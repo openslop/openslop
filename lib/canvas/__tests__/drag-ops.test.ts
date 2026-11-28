@@ -79,6 +79,14 @@ describe("moveDraggedElement", () => {
 		]);
 	});
 
+	it("no-ops when content is dropped on its own scene", () => {
+		const editor = makeEditor([
+			scene("s1", [content("a"), content("b"), content("c")]),
+		]);
+		moveDraggedElement(editor, "a", "s1");
+		expect(layout(editor)).toEqual([["s1", ["a", "b", "c"]]]);
+	});
+
 	it("no-ops when either id is missing", () => {
 		const editor = makeEditor([scene("s1", [content("a")])]);
 		moveDraggedElement(editor, "a", "gone");
