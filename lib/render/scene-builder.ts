@@ -23,7 +23,8 @@ export type BuildLayoutOptions = Pick<
 	| "captionStyle"
 	| "filmGrain"
 	| "rgbSplit"
->;
+> &
+	Partial<Pick<RenderLayout, "fps">>;
 
 // Durations accumulated on the frame grid land a few ULPs above a whole frame.
 // Without this slack the total ceils into a trailing frame with no content.
@@ -98,12 +99,10 @@ export function buildRenderLayout(
 		captionStyle,
 		filmGrain,
 		rgbSplit,
+		fps = DEFAULT_FPS,
 	}: BuildLayoutOptions,
 ): RenderLayout {
-	const config = {
-		fps: DEFAULT_FPS,
-		...ASPECT_RATIO_DIMENSIONS[aspectRatio].output,
-	};
+	const config = { fps, ...ASPECT_RATIO_DIMENSIONS[aspectRatio].output };
 	// Scenes are laid down one rounded duration at a time while layers are
 	// positioned from the accumulated seconds; snapping here keeps them equal.
 	const onGrid = (sec: number) =>

@@ -1,5 +1,10 @@
 import { AttributeSchema } from "./attributes/schema";
-import { runBeforeGenerate, runTransformPrompt } from "./plugins";
+import {
+	runAfterGenerate,
+	runBeforeGenerate,
+	runOnError,
+	runTransformPrompt,
+} from "./plugins";
 import type {
 	Connector,
 	ConnectorPlugin,
@@ -44,7 +49,14 @@ export abstract class BaseConnector<
 	}
 
 	async generate(params: TParams, ctx: PluginContext = {}): Promise<TResult> {
-		return this._generate(await this.prepareParams(params, ctx), ctx.signal);
+		try {
+			const prepared = await this.prepareParams(params, ctx);
+			const result = await this._generate(prepared, ctx.signal);
+			return await runAfterGenerate(this.plugins, result, ctx);
+		} catch (error) {
+			await runOnError(this.plugins, error, ctx);
+			throw error;
+		}
 	}
 
 	protected abstract _generate(

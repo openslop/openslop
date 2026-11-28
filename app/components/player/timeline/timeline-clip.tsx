@@ -10,7 +10,6 @@ import type { ResultKind } from "@/lib/canvas/types";
 import { LOOP_FACES } from "@/lib/connectors/attributes/common";
 import { truncateMiddle } from "@/lib/format";
 import { lineText } from "@/lib/captions/caption-layout";
-import { renderPrompt } from "@/lib/connectors/name-refs";
 import { isGenerationActive } from "@/lib/generation/snapshots";
 import { GenerationIndicator } from "@/app/components/canvas/elements/generation-indicator";
 import { useGenerationStatus } from "@/app/components/canvas/hooks/use-generation-status";
@@ -213,6 +212,7 @@ export function ClipOutline({
 export function TimelineClip({
 	clip,
 	width,
+	label,
 	selected,
 	sceneNumber,
 	pxPerSec,
@@ -220,6 +220,7 @@ export function TimelineClip({
 }: {
 	clip: TimelineClipData;
 	width: number;
+	label: string;
 	selected: boolean;
 	/** Set on foreground clips, which are the scenes of the video. */
 	sceneNumber?: number;
@@ -252,7 +253,7 @@ export function TimelineClip({
 		>
 			<ClipHeader
 				icon={config.Icon}
-				label={renderPrompt(element.prompt) || config.label}
+				label={label || config.label}
 				width={width}
 			/>
 			<div className="flex min-h-0 flex-1">

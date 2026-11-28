@@ -1,6 +1,10 @@
 import type { VendorParams } from "@/lib/connectors/models";
 import type { SFXGenerateParams } from "@/lib/connectors/types";
-import { BaseElevenLabsAudio, OUTPUT_FORMAT } from "../elevenlabs";
+import {
+	BaseElevenLabsAudio,
+	ELEVENLABS_AUDIO_FORMAT,
+	toElevenLabsOutputFormat,
+} from "../elevenlabs";
 import type { SFXProvider } from "../types";
 
 type SFXRequest = VendorParams<SFXGenerateParams>;
@@ -13,6 +17,7 @@ export class ElevenLabsSFX
 	implements SFXProvider
 {
 	protected readonly blobConfig = { type: "sfx", provider: "elevenlabs" };
+	protected readonly outputFormat = ELEVENLABS_AUDIO_FORMAT;
 
 	protected costUsd() {
 		return USD_PER_GENERATION;
@@ -23,7 +28,7 @@ export class ElevenLabsSFX
 			text: params.prompt,
 			durationSeconds: params.durationSeconds,
 			modelId: params.model,
-			outputFormat: OUTPUT_FORMAT,
+			outputFormat: toElevenLabsOutputFormat(this.outputFormat),
 		});
 	}
 }

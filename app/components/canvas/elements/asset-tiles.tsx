@@ -24,7 +24,7 @@ const editing = (name: string, onSelect: () => void): TilePrimary => ({
 	onSelect,
 });
 
-export function ArtStyleAssetTile() {
+export function ArtStyleAssetTile(tile: TileProps) {
 	const editor = useSlateStatic();
 	const { editAsset } = useAssetEditors();
 	return (
@@ -34,14 +34,15 @@ export function ArtStyleAssetTile() {
 			fallback="icon"
 			primary={editing("Art style", () => editAsset("asset_style"))}
 			onDelete={() => deleteArtStyle(editor)}
+			{...tile}
 		/>
 	);
 }
 
-type NamedTileProps = { name: string; onDelete: () => void };
+type NamedTileProps = TileProps & { name: string; onDelete: () => void };
 
 /** A named asset by its image, or a character by their voice when they have no avatar. */
-export function NamedAssetTile({ name, onDelete }: NamedTileProps) {
+export function NamedAssetTile({ name, ...tile }: NamedTileProps) {
 	const { editAsset } = useAssetEditors();
 	const { type, kind, url, status, startedAt, queuedReason } =
 		useImageAsset(name);
@@ -55,7 +56,7 @@ export function NamedAssetTile({ name, onDelete }: NamedTileProps) {
 			startedAt={startedAt}
 			queuedReason={queuedReason}
 			primary={editing(name, () => editAsset(type, name))}
-			onDelete={onDelete}
+			{...tile}
 		/>
 	) : (
 		<AssetTile
@@ -63,7 +64,7 @@ export function NamedAssetTile({ name, onDelete }: NamedTileProps) {
 			Icon={Mic}
 			fallback="icon"
 			primary={editing(name, () => editAsset("asset_voice", name))}
-			onDelete={onDelete}
+			{...tile}
 		/>
 	);
 }

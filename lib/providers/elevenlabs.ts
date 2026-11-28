@@ -7,12 +7,25 @@ import { streamToBuffer } from "./stream";
 
 type AudioResult = { data: ArrayBuffer } & RawResult;
 
-const BITRATE_KBPS = 128;
-export const OUTPUT_FORMAT: AllowedOutputFormats = `mp3_44100_${BITRATE_KBPS}`;
+export type AudioFormat = {
+	sampleRate: number;
+	bitrateKbps: number;
+};
 
 /** An estimate from size alone, right for the constant-bitrate MP3 ElevenLabs streams. */
-const cbrDurationSec = (data: ArrayBuffer): number =>
-	(data.byteLength * 8) / (BITRATE_KBPS * 1000);
+const cbrDurationSec = (format: AudioFormat, data: ArrayBuffer): number =>
+	(data.byteLength * 8) / (format.bitrateKbps * 1000);
+
+export const ELEVENLABS_AUDIO_FORMAT: AudioFormat = {
+	sampleRate: 44100,
+	bitrateKbps: 128,
+};
+
+export function toElevenLabsOutputFormat(
+	format: AudioFormat,
+): AllowedOutputFormats {
+	return `mp3_${format.sampleRate}_${format.bitrateKbps}` as AllowedOutputFormats;
+}
 
 /** Reading the account behind the key is the cheapest authenticated call. */
 export const validateElevenLabsKey = (apiKey: string) =>
@@ -35,6 +48,8 @@ export abstract class BaseElevenLabsAudio<
 		return validateElevenLabsKey(this.apiKey);
 	}
 
+	protected abstract readonly outputFormat: AudioFormat;
+
 	/** ElevenLabs reports no per-request cost, so each provider prices from its published rate. */
 	protected abstract costUsd(durationSec: number): number;
 
@@ -56,7 +71,7 @@ export abstract class BaseElevenLabsAudio<
 	protected async _generate(params: TParams) {
 		const stream = await this.requestStream(params);
 		const data = await streamToBuffer(stream);
-		const durationSec = cbrDurationSec(data);
+		const durationSec = cbrDurationSec(this.outputFormat, data);
 		return {
 			data,
 			costUsd: this.costUsd(durationSec),

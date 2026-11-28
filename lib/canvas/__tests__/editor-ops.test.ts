@@ -337,7 +337,7 @@ describe("applyElementVersion", () => {
 });
 
 describe("resetTrim", () => {
-	it("drops only the edge it is given and keeps the rest of the layout", () => {
+	it("drops the trim and keeps the rest of the layout", () => {
 		const el = content("video", "v1", "a fox", {
 			trimStart: "1",
 			trimEnd: "4",
@@ -345,18 +345,31 @@ describe("resetTrim", () => {
 		});
 		const editor = makeEditor([scene([el])]);
 
-		resetTrim(editor, "v1", "end");
+		resetTrim(editor, "v1");
 
 		const node = (editor.children[0] as Scene).children[0];
-		expect(node.layoutAttributes).toEqual({ trimStart: "1", volume: "5" });
+		expect(node.layoutAttributes).toEqual({ volume: "5" });
+	});
+
+	it("drops only the edges it is given", () => {
+		const el = content("video", "v1", "a fox", {
+			trimStart: "1",
+			trimEnd: "4",
+		});
+		const editor = makeEditor([scene([el])]);
+
+		resetTrim(editor, "v1", ["end"]);
+
+		const node = (editor.children[0] as Scene).children[0];
+		expect(node.layoutAttributes).toEqual({ trimStart: "1" });
 	});
 
 	it("leaves the document untouched when there is no trim", () => {
 		const editor = makeEditor([scene([content("video", "v1", "a fox")])]);
 		const before = editor.children;
 
-		resetTrim(editor, "v1", "start");
-		resetTrim(editor, "v1", "end");
+		resetTrim(editor, "v1");
+		resetTrim(editor, "v1", ["start"]);
 
 		expect(editor.children).toBe(before);
 	});

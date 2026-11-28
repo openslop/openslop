@@ -1,5 +1,10 @@
-import { describe, expect, it } from "vitest";
-import { runBeforeGenerate, runTransformPrompt } from "../plugins";
+import { describe, expect, it, vi } from "vitest";
+import {
+	runAfterGenerate,
+	runBeforeGenerate,
+	runOnError,
+	runTransformPrompt,
+} from "../plugins";
 import type { ConnectorPlugin } from "../types";
 
 describe("plugins", () => {
@@ -26,6 +31,20 @@ describe("plugins", () => {
 		expect((result as Record<string, unknown>).tag).toBe("second");
 	});
 
+	it("runs afterGenerate sequentially", async () => {
+		const plugins: ConnectorPlugin[] = [
+			{
+				name: "upper",
+				afterGenerate: (r) => ({
+					...(r as object),
+					text: ((r as Record<string, string>).text ?? "").toUpperCase(),
+				}),
+			},
+		];
+		const result = await runAfterGenerate(plugins, { text: "hello" }, {});
+		expect((result as Record<string, string>).text).toBe("HELLO");
+	});
+
 	it("runs transformPrompt sequentially", async () => {
 		const plugins: ConnectorPlugin[] = [
 			{ name: "prefix", transformPrompt: (p) => `[prefix] ${p}` },
@@ -33,6 +52,22 @@ describe("plugins", () => {
 		];
 		const result = await runTransformPrompt(plugins, "hello", {});
 		expect(result).toBe("[prefix] hello [suffix]");
+	});
+
+	it("runs onError for all plugins", async () => {
+		const error = new Error("fail");
+		const a = vi.fn();
+		const b = vi.fn();
+		await runOnError(
+			[
+				{ name: "a", onError: a },
+				{ name: "b", onError: b },
+			],
+			error,
+			{},
+		);
+		expect(a).toHaveBeenCalledWith(error, {});
+		expect(b).toHaveBeenCalledWith(error, {});
 	});
 
 	it("skips undefined hooks", async () => {

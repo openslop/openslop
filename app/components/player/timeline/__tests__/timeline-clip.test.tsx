@@ -71,6 +71,7 @@ const markup = (
 						minDuration: 0,
 					}}
 					width={duration * PX_PER_SEC}
+					label="slow pan"
 					selected={false}
 					sceneNumber={sceneNumber}
 					pxPerSec={PX_PER_SEC}

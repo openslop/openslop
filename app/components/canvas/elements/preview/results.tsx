@@ -127,7 +127,8 @@ export function MediaPreview({
 				outputKind={outputKind}
 				src={url}
 				alt="Generated"
-				interactive
+				videoInteractive
+				objectFit="contain"
 			/>
 			{error && <ErrorMessage message={error} />}
 			<ResultOverlay

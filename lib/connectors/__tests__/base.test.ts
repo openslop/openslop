@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { BaseConnector } from "../base";
 import type { ConnectorPlugin, ConnectorType } from "../types";
 
@@ -23,31 +23,43 @@ describe("BaseConnector", () => {
 		expect(seen[0]).toEqual({ prompt: "hi", ...model });
 	});
 
-	it("fails loudly when transformPrompt throws", async () => {
+	it("runs onError when transformPrompt throws", async () => {
+		const onError = vi.fn();
 		const plugins: ConnectorPlugin[] = [
 			{
 				name: "bad-transform",
 				transformPrompt: () => {
 					throw new Error("transform failed");
 				},
+				onError,
 			},
 		];
 		const c = new TestConnector({ projectId: "project-1", model, plugins });
 		await expect(c.generate({ prompt: "hi" })).rejects.toThrow(
 			"transform failed",
 		);
+		expect(onError).toHaveBeenCalledWith(
+			new Error("transform failed"),
+			expect.any(Object),
+		);
 	});
 
-	it("fails loudly when beforeGenerate throws", async () => {
+	it("runs onError when beforeGenerate throws", async () => {
+		const onError = vi.fn();
 		const plugins: ConnectorPlugin[] = [
 			{
 				name: "bad-before",
 				beforeGenerate: () => {
 					throw new Error("before failed");
 				},
+				onError,
 			},
 		];
 		const c = new TestConnector({ projectId: "project-1", model, plugins });
 		await expect(c.generate({ prompt: "hi" })).rejects.toThrow("before failed");
+		expect(onError).toHaveBeenCalledWith(
+			new Error("before failed"),
+			expect.any(Object),
+		);
 	});
 });

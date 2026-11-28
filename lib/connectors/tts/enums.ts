@@ -2,8 +2,10 @@ export const TTS_GENDERS = ["masculine", "feminine"] as const;
 export type TTSGender = (typeof TTS_GENDERS)[number];
 
 export const TTS_AGES = ["child", "adult"] as const;
+export type TTSAge = (typeof TTS_AGES)[number];
 
 export const TTS_PITCHES = ["high", "medium", "low"] as const;
+export type TTSPitch = (typeof TTS_PITCHES)[number];
 
 export const TTS_SPEEDS = ["slow", "medium", "fast"] as const;
 export type TTSSpeed = (typeof TTS_SPEEDS)[number];
@@ -68,6 +70,7 @@ export const TTS_ACCENTS = [
 	"spanish",
 	"japanese",
 ] as const;
+export type TTSAccent = (typeof TTS_ACCENTS)[number];
 
 export const TTS_EMOTIONS = [
 	"happy",

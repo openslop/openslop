@@ -8,6 +8,7 @@ import {
 	type ReactNode,
 } from "react";
 import { Timeline as TimelineIcon } from "@/components/ui/icon";
+import { renderPrompt } from "@/lib/connectors/name-refs";
 import { toFrames } from "@/lib/render/frames";
 import { clamp, cn } from "@/lib/utils";
 import { usePlayerControl } from "../player-control-context";
@@ -107,6 +108,7 @@ function Clip({
 					<TimelineClip
 						clip={clip}
 						width={width}
+						label={renderPrompt(clip.element.prompt)}
 						selected={selected}
 						sceneNumber={numbered ? clip.element.sceneNumber : undefined}
 						pxPerSec={pxPerSec}

@@ -5,23 +5,23 @@ import type {
 } from "@dnd-kit/core";
 import { ActionMenu } from "@/components/ui/action-menu";
 import { IconButton } from "@/components/ui/icon-button";
-import type { ContentType } from "@/lib/canvas/types";
 
-export interface InsertOption {
-	key: ContentType;
+export interface InsertOption<K extends string = string> {
+	key: K;
 	label: string;
 	icon: React.ReactNode;
 }
 
-export function InsertMenu({
+export function InsertMenu<K extends string>({
 	options,
 	onInsert,
 	onOpenChange,
 }: {
-	options: InsertOption[];
-	onInsert: (key: ContentType) => void;
-	onOpenChange: (open: boolean) => void;
+	options: InsertOption<K>[];
+	onInsert: (key: K) => void;
+	onOpenChange?: (open: boolean) => void;
 }) {
+	if (options.length === 0) return null;
 	return (
 		<ActionMenu
 			items={options.map(({ key, label, icon }) => ({

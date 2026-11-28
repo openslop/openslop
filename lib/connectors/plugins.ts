@@ -1,6 +1,6 @@
 import type { ConnectorPlugin, PluginContext } from "./types";
 
-type TransformHook = "beforeGenerate" | "transformPrompt";
+type TransformHook = "beforeGenerate" | "afterGenerate" | "transformPrompt";
 
 /** Threads a value through every plugin that implements the hook, in order. */
 async function fold<T>(
@@ -27,10 +27,26 @@ export function runBeforeGenerate<T>(
 	return fold(plugins, "beforeGenerate", params, ctx);
 }
 
+export function runAfterGenerate<T>(
+	plugins: ConnectorPlugin[],
+	result: T,
+	ctx: PluginContext,
+): Promise<T> {
+	return fold(plugins, "afterGenerate", result, ctx);
+}
+
 export function runTransformPrompt(
 	plugins: ConnectorPlugin[],
 	prompt: string,
 	ctx: PluginContext,
 ): Promise<string> {
 	return fold(plugins, "transformPrompt", prompt, ctx);
+}
+
+export async function runOnError(
+	plugins: ConnectorPlugin[],
+	error: unknown,
+	ctx: PluginContext,
+): Promise<void> {
+	for (const plugin of plugins) await plugin.onError?.(error, ctx);
 }

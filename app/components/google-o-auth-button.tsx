@@ -3,9 +3,13 @@ import { Button } from "@/components/ui/button";
 
 interface GoogleOAuthButtonProps {
 	onClick: () => void;
+	children?: React.ReactNode;
 }
 
-export default function GoogleOAuthButton({ onClick }: GoogleOAuthButtonProps) {
+export default function GoogleOAuthButton({
+	onClick,
+	children,
+}: GoogleOAuthButtonProps) {
 	return (
 		<Button
 			type="button"
@@ -15,7 +19,7 @@ export default function GoogleOAuthButton({ onClick }: GoogleOAuthButtonProps) {
 			className="w-full gap-2.5"
 		>
 			<GoogleIcon />
-			Continue with Google
+			{children ?? "Continue with Google"}
 		</Button>
 	);
 }

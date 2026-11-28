@@ -148,6 +148,8 @@ const TRIM_KEYS = {
 	end: "trimEnd",
 } as const satisfies Record<TrimEdge, string>;
 
+const BOTH_EDGES: TrimEdge[] = ["start", "end"];
+
 /** To the hundredth: the layout snaps whatever is stored onto the frame grid. */
 export const setTrimPoint = (
 	editor: Editor,
@@ -156,14 +158,18 @@ export const setTrimPoint = (
 	sec: number,
 ): void => mergeAttrs(editor, id, { [TRIM_KEYS[edge]]: String(round(sec, 2)) });
 
-export function resetTrim(editor: Editor, id: string, edge: TrimEdge): void {
+export function resetTrim(
+	editor: Editor,
+	id: string,
+	edges = BOTH_EDGES,
+): void {
 	const [element, path] = requireElement(editor, id);
 	const layout = element.layoutAttributes ?? {};
-	const key = TRIM_KEYS[edge];
-	if (!(key in layout)) return;
+	const keys = edges.map((edge) => TRIM_KEYS[edge]);
+	if (!keys.some((key) => key in layout)) return;
 	Transforms.setNodes(
 		editor,
-		{ layoutAttributes: omit(layout, key) },
+		{ layoutAttributes: omit(layout, keys) },
 		{ at: path },
 	);
 }

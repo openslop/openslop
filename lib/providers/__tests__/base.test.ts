@@ -1,11 +1,11 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 
-import { BaseProvider, chargedUsd, type RawResult } from "../base";
+import { BaseProvider, chargedUsd, type WithMetadata } from "../base";
 import type { BundleFile } from "@/lib/api/asset-bundle";
 import { spyAssetBundle } from "./_asset-bundle";
 
 type TestParams = { prompt: string; size?: number };
-type TestRawResult = { data: string } & RawResult;
+type TestRawResult = { data: string; costUsd: number } & WithMetadata;
 
 class TestProvider extends BaseProvider<TestParams, TestRawResult> {
 	protected readonly blobConfig = { type: "test", provider: "mock" };

@@ -44,12 +44,14 @@ type ModelSelectProps = {
 
 export function ModelSelect({
 	side = "bottom",
+	align = "start",
 	tooltip,
 	footer,
 	children,
 	...menu
 }: ModelSelectProps & {
 	side?: "top" | "bottom";
+	align?: "start" | "center" | "end";
 	tooltip?: ReactNode;
 	/** Rows after the models, such as a `ConfigureModelsItem`. */
 	footer?: ReactNode;
@@ -67,7 +69,7 @@ export function ModelSelect({
 				</DropdownMenuTrigger>
 				<DropdownMenuContent
 					side={side}
-					align="start"
+					align={align}
 					className="max-h-80 min-w-72 overflow-y-auto"
 				>
 					<ModelMenuItems {...menu} />
