@@ -6,7 +6,9 @@ import { getVolumeGain } from "@/lib/canvas/element-attributes";
 import type { VisualKind } from "@/lib/canvas/types";
 import { MediaWithSkeleton } from "@/lib/components/media-with-skeleton";
 import { GenerationIndicator } from "../generation-indicator";
+import { getPrimaryUrl } from "@/lib/connectors/asset-url";
 import type {
+	ElementPreviewProps,
 	GenerationState,
 	PlaceholderProps,
 	PreviewOverlays,
@@ -94,14 +96,11 @@ export function MediaPlaceholder({
 }
 
 export function MediaResult({
-	url,
+	result,
 	outputKind,
 	...state
-}: PlaceholderProps &
-	PreviewOverlays & {
-		url: string | undefined;
-		outputKind: VisualKind;
-	}) {
+}: ElementPreviewProps & { outputKind: VisualKind }) {
+	const url = getPrimaryUrl(result, outputKind);
 	if (!url) return <MediaPlaceholder {...state} />;
 	return (
 		<MediaPreview key={url} {...state} url={url} outputKind={outputKind} />

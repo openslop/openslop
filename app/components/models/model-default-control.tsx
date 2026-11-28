@@ -20,7 +20,6 @@ export function ModelDefaultControl({
 	chain,
 	onChange,
 	label,
-	className,
 }: {
 	/** Every type this control sets; the first decides what it shows. */
 	types: ConnectorType[];
@@ -28,7 +27,6 @@ export function ModelDefaultControl({
 	chain: ModelDefaults;
 	onChange: (models: ConnectorModels) => void;
 	label: string;
-	className?: string;
 }) {
 	const [type] = types;
 	const model = defaultModelFor(type, chain);
@@ -49,7 +47,6 @@ export function ModelDefaultControl({
 				model={model}
 				label={`${label} model`}
 				inherited={!pinnedHere}
-				className={className}
 			/>
 		</ModelSelect>
 	);

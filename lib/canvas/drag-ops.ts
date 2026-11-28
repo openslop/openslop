@@ -7,7 +7,7 @@ import type { CanvasBlock } from "./types";
 export type SortableData = { type: "scene" | "content"; sceneId: string };
 
 /** The shape dnd-kit hands back for the dragged and the hovered item. */
-export type DragEntry = { id: string | number; data: { current?: unknown } };
+type DragEntry = { id: string | number; data: { current?: unknown } };
 
 /** Where an incoming cross-scene drag would land. */
 export type DragTransfer = { sceneId: string; atIndex: number };

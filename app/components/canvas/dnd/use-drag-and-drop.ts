@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useState } from "react";
 import {
 	type DragEndEvent,
 	type DragOverEvent,
@@ -13,19 +13,14 @@ import {
 import { sortableKeyboardCoordinates } from "@dnd-kit/sortable";
 import { Editor } from "slate";
 import { useSlateSelector } from "slate-react";
+import { shallow } from "zustand/shallow";
 import { crossSceneTransfer, moveDraggedElement } from "@/lib/canvas/drag-ops";
 import { isScene } from "@/lib/canvas/scenes";
 import { createDragTransferStore } from "./drag-transfer-context";
 
-const SCENE_ID_SEPARATOR = ",";
-
-// Selecting the ids rather than the document keeps the canvas off the
-// per-keystroke render path: it re-renders only when the scene order changes.
-const selectSceneIdKey = (editor: Editor) =>
-	editor.children
-		.filter(isScene)
-		.map((scene) => scene.id)
-		.join(SCENE_ID_SEPARATOR);
+// Ids, not the document, so the canvas re-renders only when the scene order changes.
+const selectSceneIds = (editor: Editor) =>
+	editor.children.filter(isScene).map((scene) => scene.id);
 
 export function useDragAndDrop(editor: Editor) {
 	const [activeId, setActiveId] = useState<UniqueIdentifier | null>(null);
@@ -39,11 +34,7 @@ export function useDragAndDrop(editor: Editor) {
 		}),
 	);
 
-	const sceneIdKey = useSlateSelector(selectSceneIdKey);
-	const sceneItems = useMemo<string[]>(
-		() => sceneIdKey.split(SCENE_ID_SEPARATOR).filter(Boolean),
-		[sceneIdKey],
-	);
+	const sceneItems = useSlateSelector(selectSceneIds, shallow);
 
 	const handleDragStart = useCallback((event: DragStartEvent) => {
 		setActiveId(event.active.id);

@@ -38,7 +38,7 @@ export type BundleFileData = BundleFileBase & {
 };
 
 /** Bytes that live at someone else's URL. Re-hosted, never referenced. */
-export type BundleFileRemote = BundleFileBase & {
+type BundleFileRemote = BundleFileBase & {
 	url: string;
 };
 

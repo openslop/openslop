@@ -28,7 +28,6 @@ export function findSegmentIndexAtFrame(
 	frame: number,
 	fps: number,
 ): number {
-	if (segments.length === 0) return -1;
 	const index = segments.findIndex(
 		({ start, duration }) => frame < toFrames(start + duration, fps),
 	);

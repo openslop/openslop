@@ -4,7 +4,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { MediaResult } from "../results";
 
 describe("MediaResult", () => {
-	it("renders the media instead of the placeholder once a url arrives", () => {
+	it("renders the media instead of the placeholder once a result arrives", () => {
 		const html = renderToStaticMarkup(
 			<TooltipProvider>
 				<MediaResult
@@ -13,7 +13,7 @@ describe("MediaResult", () => {
 					queuedReason={null}
 					error={null}
 					onDiscard={() => {}}
-					url="https://cdn.example.com/a.png"
+					result={{ durationSec: 1, imageUrl: "https://cdn.example.com/a.png" }}
 					outputKind="image"
 				/>
 			</TooltipProvider>,

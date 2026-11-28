@@ -25,11 +25,6 @@ export function applyScriptToEditor(
 		Editor.normalize(editor, { force: true });
 	};
 
-	if (HistoryEditor.isHistoryEditor(editor)) {
-		HistoryEditor.withoutSaving(editor, replaceChildren);
-		editor.history = { undos: [], redos: [] };
-		return;
-	}
-
-	replaceChildren();
+	HistoryEditor.withoutSaving(editor, replaceChildren);
+	editor.history = { undos: [], redos: [] };
 }

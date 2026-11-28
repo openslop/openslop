@@ -1,5 +1,3 @@
-import { getTrimEnd, getTrimStart } from "@/lib/canvas/element-attributes";
-import type { ContentElement } from "@/lib/canvas/types";
 import type { Caption } from "@remotion/captions";
 import { clamp } from "@/lib/utils";
 import {
@@ -44,12 +42,6 @@ export function trimClip(
 	);
 	return { trimStartSec, trimDurationSec: trimEndSec - trimStartSec };
 }
-
-export const elementTrim = (
-	element: ContentElement,
-	mediaDurationSec: number,
-): Trim =>
-	trimClip(mediaDurationSec, getTrimStart(element), getTrimEnd(element));
 
 /** Where the clip opens in its media, and how long it plays there. */
 export const playedTrim = ({ element, duration }: Sequence): Trim => ({

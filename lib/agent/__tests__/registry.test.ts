@@ -555,9 +555,6 @@ describe("executeToolCall", () => {
 						duration: { sec: 5, maxSec: 15 },
 					},
 				],
-				editScript: () => {
-					throw new Error("nothing to apply");
-				},
 			}),
 		);
 

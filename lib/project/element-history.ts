@@ -70,7 +70,7 @@ export function parseElementVersions(rows: unknown): ElementVersion[] {
 		.map(toVersion);
 }
 
-export async function fetchElementVersions(
+async function fetchElementVersions(
 	projectId: string,
 	elementId: string,
 ): Promise<ElementVersion[]> {
