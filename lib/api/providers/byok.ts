@@ -9,11 +9,7 @@ import { ElevenLabsSTT } from "@/lib/providers/stt/elevenlabs";
 import { CartesiaTTS } from "@/lib/providers/tts/cartesia";
 import type { ProviderType, Providers } from "@/lib/providers/types";
 import { RunwareVideo } from "@/lib/providers/video/runware";
-import {
-	MissingProviderKeyError,
-	readProviderKey,
-	setKeyStatus,
-} from "../provider-keys";
+import { readProviderKey, setKeyStatus } from "../provider-keys";
 
 type VendorClass<K extends ProviderType> = new (apiKey: string) => Providers[K];
 
@@ -45,9 +41,7 @@ export async function byokProviderFor<K extends ProviderType>(
 	const Ctor = VENDORS[provider][type];
 	if (!Ctor)
 		throw new Error(`"${provider}" does not serve ${type} generations`);
-	const key = await readProviderKey(userId, provider);
-	if (!key) throw new MissingProviderKeyError(provider);
-	return new Ctor(key);
+	return new Ctor(await readProviderKey(userId, provider));
 }
 
 /**

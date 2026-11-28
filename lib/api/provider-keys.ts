@@ -116,8 +116,8 @@ export async function saveProviderKey(
 export async function readProviderKey(
 	userId: string,
 	provider: Provider,
-): Promise<string | null> {
-	return z
+): Promise<string> {
+	const key = z
 		.string()
 		.nullable()
 		.parse(
@@ -127,6 +127,8 @@ export async function readProviderKey(
 				"Failed to read provider key",
 			),
 		);
+	if (!key) throw new MissingProviderKeyError(provider);
+	return key;
 }
 
 export async function deleteProviderKey(
