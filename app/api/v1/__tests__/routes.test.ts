@@ -489,8 +489,11 @@ describe("API routes", () => {
 				userId: "user-1",
 				connectorType: "llm",
 				request: { provider: "openslop", model: "Claude Opus 5" },
+				status: "processing",
+			});
+			expect(mockUpdateJob).toHaveBeenCalledExactlyOnceWith("job-abc", {
 				status: "completed",
-				costUsd: 0.003,
+				cost_usd: 0.003,
 			});
 		});
 
@@ -516,8 +519,9 @@ describe("API routes", () => {
 			disconnect();
 
 			await vi.waitFor(() =>
-				expect(mockCreateJob).toHaveBeenCalledWith(
-					expect.objectContaining({ costUsd: 0.003 }),
+				expect(mockUpdateJob).toHaveBeenCalledWith(
+					"job-abc",
+					expect.objectContaining({ cost_usd: 0.003 }),
 				),
 			);
 		});
@@ -531,12 +535,9 @@ describe("API routes", () => {
 
 			await POST(makeRequest("/api/v1/llm", { prompt: "hi" }));
 
-			expect(mockCreateJob).toHaveBeenCalledExactlyOnceWith({
-				userId: "user-1",
-				connectorType: "llm",
-				request: { provider: "openslop", model: "Claude Opus 5" },
+			expect(mockUpdateJob).toHaveBeenCalledExactlyOnceWith("job-abc", {
 				status: "completed",
-				costUsd: 0.02,
+				cost_usd: 0.02,
 			});
 		});
 
@@ -552,7 +553,11 @@ describe("API routes", () => {
 			);
 
 			expect(mockCreateJob).toHaveBeenCalledWith(
-				expect.objectContaining({ projectId: PROJECT_ID, costUsd: 0.02 }),
+				expect.objectContaining({ projectId: PROJECT_ID }),
+			);
+			expect(mockUpdateJob).toHaveBeenCalledWith(
+				"job-abc",
+				expect.objectContaining({ cost_usd: 0.02 }),
 			);
 			expect(mockLLMGenerate).toHaveBeenCalledWith(
 				expect.not.objectContaining({ projectId: PROJECT_ID }),
@@ -580,7 +585,7 @@ describe("API routes", () => {
 			expect(mockLLMGenerate).not.toHaveBeenCalled();
 		});
 
-		it("records nothing when the stream breaks", async () => {
+		it("books no cost when the stream breaks", async () => {
 			const { POST } = await import("@/app/api/v1/llm/route");
 			mockLLMStream.mockReturnValue(
 				(async function* () {
@@ -594,13 +599,45 @@ describe("API routes", () => {
 			);
 			await res.text().catch(() => undefined);
 
-			expect(mockCreateJob).not.toHaveBeenCalled();
+			expect(mockUpdateJob).not.toHaveBeenCalled();
 		});
 
 		it("returns 400 for missing prompt", async () => {
 			const { POST } = await import("@/app/api/v1/llm/route");
 			const res = await POST(makeRequest("/api/v1/llm", {}));
 			expect(res.status).toBe(400);
+		});
+
+		it("books a streamed call's cost when its project is deleted mid-call", async () => {
+			let projectDeleted = false;
+			mockCreateJob.mockImplementation(async () => {
+				if (projectDeleted)
+					throw new Error("insert violates foreign key constraint");
+				return { id: "job-abc" };
+			});
+			mockLLMStream.mockReturnValue(
+				(async function* () {
+					yield { text: "Hi", done: false };
+					projectDeleted = true;
+					yield { text: "", done: true };
+					return 0.003;
+				})(),
+			);
+			const { POST } = await import("@/app/api/v1/llm/route");
+
+			const res = await POST(
+				makeRequest("/api/v1/llm", {
+					prompt: "hi",
+					stream: true,
+					projectId: PROJECT_ID,
+				}),
+			);
+			await res.text().catch(() => undefined);
+
+			expect(mockUpdateJob).toHaveBeenCalledExactlyOnceWith("job-abc", {
+				status: "completed",
+				cost_usd: 0.003,
+			});
 		});
 	});
 
@@ -645,9 +682,12 @@ describe("API routes", () => {
 					userId: "user-1",
 					projectId: PROJECT_ID,
 					connectorType: "llm",
-					costUsd: 0.5,
 				}),
 			);
+			expect(mockUpdateJob).toHaveBeenCalledExactlyOnceWith("job-abc", {
+				status: "completed",
+				cost_usd: 0.5,
+			});
 		});
 
 		it("returns 404 before the turn starts for a project the caller cannot see", async () => {
@@ -656,6 +696,33 @@ describe("API routes", () => {
 			expect((await turn()).status).toBe(404);
 			expect(mockOwnsProject).toHaveBeenCalledExactlyOnceWith(PROJECT_ID);
 			expect(mockLLMStream).not.toHaveBeenCalled();
+		});
+
+		it("books a turn's cost when its project is deleted mid-turn", async () => {
+			let projectDeleted = false;
+			mockCreateJob.mockImplementation(async () => {
+				if (projectDeleted)
+					throw new Error("insert violates foreign key constraint");
+				return { id: "job-abc" };
+			});
+			mockStreamAgentTurn.mockImplementation(
+				async ({
+					recordSpend,
+				}: {
+					recordSpend: (costUsd: number) => Promise<unknown>;
+				}) => {
+					projectDeleted = true;
+					await recordSpend(0.5);
+					return new Response();
+				},
+			);
+
+			await turn();
+
+			expect(mockUpdateJob).toHaveBeenCalledExactlyOnceWith("job-abc", {
+				status: "completed",
+				cost_usd: 0.5,
+			});
 		});
 	});
 
