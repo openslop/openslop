@@ -4,7 +4,7 @@ import type { SceneSegment } from "@/lib/render/scene-segments";
 
 export type StoryboardItem = {
 	scene: Scene;
-	sceneIndex: number;
+	sceneNumber: number;
 	foreground: ContentElement | null;
 	/** Seek target, or null while the scene has nothing on the timeline yet. */
 	start: number | null;
@@ -20,7 +20,7 @@ export function buildStoryboardItems(
 	);
 	return scenes.map((scene, index) => ({
 		scene,
-		sceneIndex: index + 1,
+		sceneNumber: index + 1,
 		foreground: scene.children.find(isForeground) ?? null,
 		start: startBySceneId.get(scene.id) ?? null,
 	}));

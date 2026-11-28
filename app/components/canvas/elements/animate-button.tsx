@@ -4,7 +4,7 @@ import { ReactEditor, useSlateStatic } from "slate-react";
 import { MagicVideo } from "@/components/ui/icon";
 import { useSloppy } from "@/app/components/sloppy/sloppy-provider";
 import { WAIT_FOR_SLOPPY } from "@/app/components/sloppy/turn-display";
-import { parentSceneId, sceneIndexOf } from "@/lib/canvas/scenes";
+import { parentSceneId, sceneNumberOf } from "@/lib/canvas/scenes";
 import type { ContentElement } from "@/lib/canvas/types";
 import { isGenerationActive } from "@/lib/generation/snapshots";
 import { animateImagePrompt } from "@/lib/script/refine/animate-prompt";
@@ -39,7 +39,7 @@ export function AnimateButton({ element }: { element: ContentElement }) {
 				setActive("sloppy");
 				void send(
 					animateImagePrompt(
-						sceneIndexOf(editor.children, parentSceneId(editor, path)),
+						sceneNumberOf(editor.children, parentSceneId(editor, path)),
 					),
 				);
 			}}

@@ -74,7 +74,7 @@ export function Storyboard() {
 			<ConfirmDeleteDialog
 				target={deleting}
 				onClose={() => setDeleting(undefined)}
-				title={(item) => `Delete scene ${item.sceneIndex}?`}
+				title={(item) => `Delete scene ${item.sceneNumber}?`}
 				description="This removes the scene and everything in it. Undo from the canvas to bring it back."
 				actionLabel="Delete scene"
 				onConfirm={(item) => removeBlock(editor, item.scene.id)}

@@ -31,7 +31,7 @@ export function StoryboardScene({
 		<div className="flex shrink-0 flex-col items-center gap-1.5">
 			<button
 				type="button"
-				aria-label={sceneLabel(item.sceneIndex)}
+				aria-label={sceneLabel(item.sceneNumber)}
 				aria-current={isActive ? "true" : undefined}
 				onClick={onSelect}
 				onKeyDown={handleKeyDown}
@@ -49,7 +49,7 @@ export function StoryboardScene({
 				</div>
 			</button>
 			<span className="text-badge-xs text-muted-foreground">
-				{item.sceneIndex}
+				{item.sceneNumber}
 			</span>
 		</div>
 	);

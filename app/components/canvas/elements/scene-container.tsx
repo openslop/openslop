@@ -24,8 +24,8 @@ const SCENE_FRAME_CLASS =
 interface SceneProps {
 	attributes: RenderElementProps["attributes"];
 	scene: Scene;
-	/** 1-based position in the document, resolved by whoever mounts the scene. */
-	sceneIndex: number;
+	/** Resolved by whoever mounts the scene. */
+	sceneNumber: number;
 	children: React.ReactNode;
 }
 
@@ -42,12 +42,12 @@ function useDropPadding(scene: Scene): React.CSSProperties {
 }
 
 function SceneHeader({
-	sceneIndex,
+	sceneNumber,
 	collapsed,
 	onToggle,
 	scene,
 }: {
-	sceneIndex: number;
+	sceneNumber: number;
 	collapsed: boolean;
 	onToggle: () => void;
 	scene: Scene;
@@ -55,7 +55,7 @@ function SceneHeader({
 	const segment = useSceneSegment(scene);
 	const label = (
 		<>
-			{sceneLabel(sceneIndex)}
+			{sceneLabel(sceneNumber)}
 			{segment && (
 				<SceneTimestamp start={segment.start} duration={segment.duration} />
 			)}
@@ -81,7 +81,7 @@ function SceneHeader({
 function CollapsedScene({
 	attributes,
 	scene,
-	sceneIndex,
+	sceneNumber,
 	children,
 }: SceneProps) {
 	const dropPadding = useDropPadding(scene);
@@ -107,7 +107,7 @@ function CollapsedScene({
 				    with the expanded header instead of shifting right. */}
 				<div className="-ml-[34px]">
 					<SceneHeader
-						sceneIndex={sceneIndex}
+						sceneNumber={sceneNumber}
 						collapsed
 						onToggle={() => toggle(scene.id)}
 						scene={scene}
@@ -145,7 +145,7 @@ function CollapsedScene({
 function ExpandedScene({
 	attributes,
 	scene,
-	sceneIndex,
+	sceneNumber,
 	children,
 }: SceneProps) {
 	const dropPadding = useDropPadding(scene);
@@ -164,7 +164,7 @@ function ExpandedScene({
 		>
 			<div className="relative z-1">
 				<SceneHeader
-					sceneIndex={sceneIndex}
+					sceneNumber={sceneNumber}
 					collapsed={false}
 					onToggle={() => toggle(scene.id)}
 					scene={scene}
