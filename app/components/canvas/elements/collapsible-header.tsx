@@ -15,7 +15,7 @@ export function CollapsibleHeader({
 	collapsed: boolean;
 	onToggle: () => void;
 	ariaLabel: string;
-	rightSlot?: ReactNode;
+	rightSlot: ReactNode;
 }) {
 	const Icon = collapsed ? ChevronRight : ChevronDown;
 	return (
@@ -33,11 +33,9 @@ export function CollapsibleHeader({
 				<Icon />
 			</IconButton>
 			{label}
-			{rightSlot && (
-				<div className="ml-auto opacity-0 group-hover/collapsible:opacity-100 focus-within:opacity-100 transition-opacity duration-200 p-1">
-					{rightSlot}
-				</div>
-			)}
+			<div className="ml-auto opacity-0 group-hover/collapsible:opacity-100 focus-within:opacity-100 transition-opacity duration-200 p-1">
+				{rightSlot}
+			</div>
 		</div>
 	);
 }

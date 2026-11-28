@@ -12,7 +12,7 @@ export const VIDEO_LENGTH_TARGETS = [
 /** `auto` is a choice, not an absence: write to fit the material, on no budget. */
 export const VIDEO_LENGTHS = ["auto", ...VIDEO_LENGTH_TARGETS] as const;
 
-export type VideoLengthTarget = (typeof VIDEO_LENGTH_TARGETS)[number];
+type VideoLengthTarget = (typeof VIDEO_LENGTH_TARGETS)[number];
 export type VideoLength = (typeof VIDEO_LENGTHS)[number];
 
 export const DEFAULT_VIDEO_LENGTH: VideoLength = "auto";
@@ -26,7 +26,7 @@ const wordsForSeconds = (sec: number): number =>
 export const estimateSpeechSec = (words: number): number =>
 	(words * 60) / SPEECH_WORDS_PER_MINUTE;
 
-export type VideoLengthSpec = {
+type VideoLengthSpec = {
 	label: string;
 	/** The budget a script is written to, since a writer writes words, not seconds. */
 	minWords: number;

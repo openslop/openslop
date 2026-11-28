@@ -142,7 +142,7 @@ export function ProviderCard({
 	// A link that names a provider has to land on it, not at the top of a list
 	// it happens to be in.
 	useEffect(() => {
-		if (selected && card.current) scrollIntoContainer(card.current, "center");
+		if (selected && card.current) scrollIntoContainer(card.current);
 	}, [selected]);
 
 	if (!key && !editing) return null;

@@ -5,7 +5,6 @@ import {
 	LocalUploadGrant,
 	LocalUploadRequest,
 	UPLOAD_KINDS,
-	UPLOAD_PATHNAME,
 	type UploadKind,
 } from "@/lib/upload/upload-files";
 import { createLocalUploadToken } from "./local-storage";
@@ -13,8 +12,7 @@ import { createSessionRouteHandler } from "./route-handler";
 
 const ClientTokenRequestSchema = z.object({
 	type: z.literal("blob.generate-client-token"),
-	payload: z.object({
-		pathname: z.string().regex(UPLOAD_PATHNAME, "Invalid upload path"),
+	payload: LocalUploadRequest.extend({
 		clientPayload: z.string().nullable(),
 		multipart: z.boolean(),
 	}),

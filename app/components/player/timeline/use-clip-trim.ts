@@ -72,11 +72,11 @@ export function useClipTrim(
 	const handles = {
 		start: {
 			...useEdgeDrag(pxPerSec, trimBy("start"), commit("start")),
-			onDoubleClick: () => resetTrim(editor, element.id, ["start"]),
+			onDoubleClick: () => resetTrim(editor, element.id, "start"),
 		},
 		end: {
 			...useEdgeDrag(pxPerSec, trimBy("end"), commit("end")),
-			onDoubleClick: () => resetTrim(editor, element.id, ["end"]),
+			onDoubleClick: () => resetTrim(editor, element.id, "end"),
 		},
 	};
 

@@ -97,8 +97,7 @@ export function MediaViewerDialog({
 						outputKind={kind}
 						src={src}
 						alt={name}
-						objectFit="contain"
-						videoInteractive
+						interactive
 					/>
 				</div>
 			</DialogContent>

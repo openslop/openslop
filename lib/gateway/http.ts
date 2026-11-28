@@ -16,7 +16,6 @@ import {
 } from "@/lib/connectors/types";
 import {
 	AssetGateway,
-	GatewayClient,
 	JobPollSchema,
 	JobSubmissionSchema,
 	type JobPoll,
@@ -54,14 +53,10 @@ export class HttpAssetGateway<TParams> extends AssetGateway<TParams> {
 }
 
 /** Text runs in the request rather than as a job, and may stream. */
-export class HttpLLMGateway extends GatewayClient<
-	LLMGenerateParams,
-	LLMGenerateResult
-> {
+export class HttpLLMGateway {
 	private readonly route: string;
 
 	constructor(private readonly config: ResolvedConnectorConfig) {
-		super();
 		this.route = `${apiPrefixFor(config.model.provider)}/llm`;
 	}
 

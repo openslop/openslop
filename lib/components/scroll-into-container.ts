@@ -1,15 +1,11 @@
-export type ScrollBlock = "center" | "end";
-
 type Extent = { top: number; height: number };
 
 export function scrollTopFor(
 	container: Extent,
 	node: Extent,
 	scrollTop: number,
-	block: ScrollBlock,
 ): number {
-	const slack =
-		(container.height - node.height) * (block === "center" ? 0.5 : 1);
+	const slack = (container.height - node.height) / 2;
 	return Math.max(0, node.top - container.top + scrollTop - slack);
 }
 
@@ -25,11 +21,7 @@ export function scrollableAncestor(node: Element): HTMLElement | null {
  * `scrollIntoView` aligns every scroll-container ancestor, including
  * `overflow: hidden` ones the user has no way to scroll back.
  */
-export function scrollIntoContainer(
-	node: Element,
-	block: ScrollBlock,
-	behavior: ScrollBehavior = "smooth",
-) {
+export function scrollIntoContainer(node: Element) {
 	const container = scrollableAncestor(node);
 	const target = container ?? document.scrollingElement;
 	if (!target) return;
@@ -41,7 +33,6 @@ export function scrollIntoContainer(
 		extent,
 		node.getBoundingClientRect(),
 		target.scrollTop,
-		block,
 	);
-	target.scrollTo({ top, behavior });
+	target.scrollTo({ top, behavior: "smooth" });
 }

@@ -80,8 +80,6 @@ export type ModelEntries = {
 	stt: ModelEntry;
 };
 
-export type ModelTable = Record<string, ModelEntry>;
-
 export type ModelsByProvider<E extends ModelEntry = ModelEntry> = Partial<
 	Record<Provider, Record<string, E>>
 >;
@@ -115,7 +113,7 @@ export interface PluginContext {
 	signal?: AbortSignal;
 }
 
-export interface ConnectorPlugin<TParams = unknown, TResult = unknown> {
+export interface ConnectorPlugin<TParams = unknown> {
 	name: string;
 	dependencies?: readonly Dependency[];
 	/** The model the element generates on, when it is picked somewhere other than the element. */
@@ -125,15 +123,10 @@ export interface ConnectorPlugin<TParams = unknown, TResult = unknown> {
 		params: TParams,
 		ctx: PluginContext,
 	): TParams | Promise<TParams>;
-	afterGenerate?(
-		result: TResult,
-		ctx: PluginContext,
-	): TResult | Promise<TResult>;
 	transformPrompt?(
 		prompt: string,
 		ctx: PluginContext,
 	): string | Promise<string>;
-	onError?(error: unknown, ctx: PluginContext): void | Promise<void>;
 }
 
 export interface ConnectorConfig {
@@ -201,7 +194,6 @@ export const LLMGenerateResultSchema = z.object({
 	usage: z
 		.object({ inputTokens: z.number(), outputTokens: z.number() })
 		.optional(),
-	metadata: z.record(z.string(), z.unknown()).optional(),
 });
 
 export type LLMGenerateResult = z.infer<typeof LLMGenerateResultSchema>;

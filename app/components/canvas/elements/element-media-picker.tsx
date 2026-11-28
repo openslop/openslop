@@ -1,6 +1,5 @@
 "use client";
 
-import type { ComponentProps } from "react";
 import { Plus } from "@/components/ui/icon";
 import { Spinner } from "@/components/ui/spinner";
 import { useGenerationQueue } from "@/lib/generation/generation-queue-provider";
@@ -21,9 +20,9 @@ import { MediaPicker, useMediaPickerUploading } from "./media-picker";
 function AddMediaPickerButton({
 	kind,
 	disabled,
-	...props
-}: Omit<ComponentProps<typeof ElementActionButton>, "icon" | "label"> & {
+}: {
 	kind: UploadKind;
+	disabled: boolean;
 }) {
 	const uploading = useMediaPickerUploading();
 	const label = uploading ? `Uploading ${kind}…` : `Add ${kind}`;
@@ -33,7 +32,6 @@ function AddMediaPickerButton({
 			label={label}
 			tooltip={label}
 			disabled={disabled || uploading}
-			{...props}
 		/>
 	);
 }

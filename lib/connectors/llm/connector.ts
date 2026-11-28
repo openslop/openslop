@@ -1,6 +1,5 @@
 import { HttpLLMGateway } from "@/lib/gateway/http";
 import { BaseConnector } from "../base";
-import { runOnError } from "../plugins";
 import type {
 	LLMConnector,
 	LLMGenerateParams,
@@ -32,12 +31,6 @@ export class HttpLLMConnector
 		params: LLMGenerateParams,
 		signal?: AbortSignal,
 	): AsyncGenerator<LLMStreamChunk> {
-		try {
-			const prepared = await this.prepareParams(params, {});
-			yield* this.gateway.stream(prepared, signal);
-		} catch (error) {
-			await runOnError(this.plugins, error, {});
-			throw error;
-		}
+		yield* this.gateway.stream(await this.prepareParams(params, {}), signal);
 	}
 }

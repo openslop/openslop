@@ -3,12 +3,6 @@ import { AssetBundle } from "@/lib/api/asset-bundle";
 import type { ValidationResult } from "@/lib/connectors/provider-key";
 import { errorMessage } from "@/lib/errors";
 
-export type WithMetadata<
-	T extends Record<string, unknown> = Record<string, unknown>,
-> = {
-	metadata?: T;
-};
-
 export type Priced<T> = { output: T; costUsd: number };
 
 /** The vendor charged for a result the app then failed to keep, so the charge still has to be booked. */
@@ -35,7 +29,10 @@ export interface ProviderContract {
 }
 
 /** What a vendor call hands back before it is stored. */
-export type RawResult = WithMetadata & { costUsd: number };
+export type RawResult = {
+	metadata?: Record<string, unknown>;
+	costUsd: number;
+};
 
 /** A provider that turns a request into a stored asset bundle. */
 export interface AssetProvider<TParams> extends ProviderContract {

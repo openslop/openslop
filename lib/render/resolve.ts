@@ -1,6 +1,4 @@
-import type { Descendant } from "slate";
-import { CONTENT_TYPES } from "@/lib/canvas/types";
-import { isScene } from "@/lib/canvas/scenes";
+import { CONTENT_TYPES, type Scene } from "@/lib/canvas/types";
 import { getPromptText } from "@/lib/generation/inputs";
 import { getPrimaryUrl } from "@/lib/connectors/asset-url";
 import type { ElementSnapshot } from "@/lib/generation/snapshots";
@@ -9,17 +7,19 @@ import {
 	getLoop,
 	getLoops,
 	getMotion,
+	getTrimEnd,
+	getTrimStart,
 	getVolume,
 } from "../canvas/element-attributes";
-import { elementTrim } from "./clip-trim";
+import { trimClip } from "./clip-trim";
 
 export function resolveElements(
-	nodes: Descendant[],
+	scenes: Scene[],
 	getSnapshot: (id: string) => ElementSnapshot,
 ): ResolvedElement[] {
 	const resolved: ResolvedElement[] = [];
 
-	for (const [sceneIndex, scene] of nodes.filter(isScene).entries()) {
+	for (const [sceneIndex, scene] of scenes.entries()) {
 		for (const element of scene.children) {
 			const snapshot = getSnapshot(element.id);
 			if (!snapshot.result) continue;
@@ -29,7 +29,6 @@ export function resolveElements(
 			if (!url) continue;
 
 			const { durationSec: mediaDurationSec, textTimestamps } = snapshot.result;
-			const trim = elementTrim(element, mediaDurationSec);
 
 			resolved.push({
 				id: element.id,
@@ -40,7 +39,11 @@ export function resolveElements(
 				sceneNumber: sceneIndex + 1,
 				prompt: getPromptText(element),
 				url,
-				...trim,
+				...trimClip(
+					mediaDurationSec,
+					getTrimStart(element),
+					getTrimEnd(element),
+				),
 				mediaDurationSec,
 				loops: getLoops(element),
 				loop: getLoop(element),

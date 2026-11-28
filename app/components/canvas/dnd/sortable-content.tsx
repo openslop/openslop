@@ -13,13 +13,11 @@ import { SortableItem } from "./sortable-item";
 import { useDropIndex } from "./drag-transfer-context";
 import { InsertMenu, type InsertOption } from "./sortable-actions";
 
-const INSERT_OPTIONS: InsertOption<ContentType>[] = ELEMENT_LIST.map(
-	({ type, label }) => ({
-		key: type,
-		label,
-		icon: <ElementTypeIcon type={type} />,
-	}),
-);
+const INSERT_OPTIONS: InsertOption[] = ELEMENT_LIST.map(({ type, label }) => ({
+	key: type,
+	label,
+	icon: <ElementTypeIcon type={type} />,
+}));
 
 export function SortableContent({
 	attributes,

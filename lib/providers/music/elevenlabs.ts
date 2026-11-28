@@ -1,11 +1,7 @@
 import { isToggleOn } from "@/lib/canvas/types";
 import type { VendorParams } from "@/lib/connectors/models";
 import type { MusicGenerateParams } from "@/lib/connectors/types";
-import {
-	BaseElevenLabsAudio,
-	ELEVENLABS_AUDIO_FORMAT,
-	toElevenLabsOutputFormat,
-} from "../elevenlabs";
+import { BaseElevenLabsAudio, OUTPUT_FORMAT } from "../elevenlabs";
 import type { MusicProvider } from "../types";
 
 type MusicRequest = VendorParams<MusicGenerateParams>;
@@ -18,7 +14,6 @@ export class ElevenLabsMusic
 	implements MusicProvider
 {
 	protected readonly blobConfig = { type: "music", provider: "elevenlabs" };
-	protected readonly outputFormat = ELEVENLABS_AUDIO_FORMAT;
 
 	protected costUsd(durationSec: number) {
 		return durationSec * USD_PER_SECOND;
@@ -32,7 +27,7 @@ export class ElevenLabsMusic
 					? params.durationSeconds * 1000
 					: undefined,
 			modelId: params.model as "music_v1",
-			outputFormat: toElevenLabsOutputFormat(this.outputFormat),
+			outputFormat: OUTPUT_FORMAT,
 			forceInstrumental: !isToggleOn(params.lyrics),
 		});
 	}

@@ -41,7 +41,7 @@ export const optionalResolution = {
 	resolution: z.enum(MEDIA_RESOLUTIONS).optional(),
 } as const;
 
-export const referenceImageUrlOrDataUri = z
+const referenceImageUrlOrDataUri = z
 	.string()
 	.refine((value) => parseImageSource(value) !== null, {
 		error: "An image must be a data URI or an HTTP(S) URL",

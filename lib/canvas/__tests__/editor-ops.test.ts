@@ -10,7 +10,6 @@ import {
 	findBlockById,
 	findElementById,
 	updateElementText,
-	replaceGenerationAttrs,
 	mergeAttrs,
 	removeBlock,
 } from "../editor-ops";
@@ -248,38 +247,6 @@ describe("duplicateElement", () => {
 	});
 });
 
-describe("replaceGenerationAttrs", () => {
-	it("drops attributes the new set does not carry", () => {
-		const el = content("image", "n1", "", { style: "ink", ratio: "16:9" });
-		const editor = makeEditor([scene([el])]);
-
-		replaceGenerationAttrs(editor, [0, 0], { style: "oil" });
-
-		const node = editor.children[0] as Scene;
-		expect(node.children[0].generationAttributes).toEqual({ style: "oil" });
-	});
-
-	it("leaves the element's layout attributes untouched", () => {
-		const el = content("image", "n1", "", { style: "ink", motion: "pan" });
-		const editor = makeEditor([scene([el])]);
-
-		replaceGenerationAttrs(editor, [0, 0], { style: "oil" });
-
-		const node = editor.children[0] as Scene;
-		expect(node.children[0].layoutAttributes).toEqual({ motion: "pan" });
-	});
-
-	it("stringifies numeric values", () => {
-		const el = content("image", "n1");
-		const editor = makeEditor([scene([el])]);
-
-		replaceGenerationAttrs(editor, [0, 0], { seed: 7 });
-
-		const node = editor.children[0] as Scene;
-		expect(node.children[0].generationAttributes).toEqual({ seed: "7" });
-	});
-});
-
 describe("mergeAttrs", () => {
 	it("merges new attrs into existing", () => {
 		const el = content("speech", "n1", "", { name: "Lyra" });
@@ -331,10 +298,46 @@ describe("applyElementVersion", () => {
 		const node = (editor.children[0] as Scene).children[0];
 		expect(node.generationAttributes).toEqual({ style: "oil" });
 	});
+
+	it("drops attributes the new set does not carry", () => {
+		const el = content("image", "n1", "", { style: "ink", ratio: "16:9" });
+		const editor = makeEditor([scene([el])]);
+
+		applyElementVersion(editor, "n1", {
+			inputs: { prompt: "", attributes: { style: "oil" } },
+		});
+
+		const node = editor.children[0] as Scene;
+		expect(node.children[0].generationAttributes).toEqual({ style: "oil" });
+	});
+
+	it("leaves the element's layout attributes untouched", () => {
+		const el = content("image", "n1", "", { style: "ink", motion: "pan" });
+		const editor = makeEditor([scene([el])]);
+
+		applyElementVersion(editor, "n1", {
+			inputs: { prompt: "", attributes: { style: "oil" } },
+		});
+
+		const node = editor.children[0] as Scene;
+		expect(node.children[0].layoutAttributes).toEqual({ motion: "pan" });
+	});
+
+	it("stringifies numeric values", () => {
+		const el = content("image", "n1");
+		const editor = makeEditor([scene([el])]);
+
+		applyElementVersion(editor, "n1", {
+			inputs: { prompt: "", attributes: { seed: 7 } },
+		});
+
+		const node = editor.children[0] as Scene;
+		expect(node.children[0].generationAttributes).toEqual({ seed: "7" });
+	});
 });
 
 describe("resetTrim", () => {
-	it("drops the trim and keeps the rest of the layout", () => {
+	it("drops only the edge it is given and keeps the rest of the layout", () => {
 		const el = content("video", "v1", "a fox", {
 			trimStart: "1",
 			trimEnd: "4",
@@ -342,31 +345,18 @@ describe("resetTrim", () => {
 		});
 		const editor = makeEditor([scene([el])]);
 
-		resetTrim(editor, "v1");
+		resetTrim(editor, "v1", "end");
 
 		const node = (editor.children[0] as Scene).children[0];
-		expect(node.layoutAttributes).toEqual({ volume: "5" });
-	});
-
-	it("drops only the edges it is given", () => {
-		const el = content("video", "v1", "a fox", {
-			trimStart: "1",
-			trimEnd: "4",
-		});
-		const editor = makeEditor([scene([el])]);
-
-		resetTrim(editor, "v1", ["end"]);
-
-		const node = (editor.children[0] as Scene).children[0];
-		expect(node.layoutAttributes).toEqual({ trimStart: "1" });
+		expect(node.layoutAttributes).toEqual({ trimStart: "1", volume: "5" });
 	});
 
 	it("leaves the document untouched when there is no trim", () => {
 		const editor = makeEditor([scene([content("video", "v1", "a fox")])]);
 		const before = editor.children;
 
-		resetTrim(editor, "v1");
-		resetTrim(editor, "v1", ["start"]);
+		resetTrim(editor, "v1", "start");
+		resetTrim(editor, "v1", "end");
 
 		expect(editor.children).toBe(before);
 	});

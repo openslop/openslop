@@ -35,11 +35,6 @@ export default function ComposerHero() {
 	const hour = useClientValue<number | undefined>(localHour, undefined);
 	const projectId = useProjectId();
 
-	const start = (brief: string) => {
-		openWorkspace();
-		send(brief);
-	};
-
 	return (
 		<div className="flex w-full max-w-4xl flex-col items-center px-4">
 			<BackToMySlopLink />
@@ -57,7 +52,8 @@ export default function ComposerHero() {
 				value={value}
 				onValueChange={setValue}
 				onSubmit={(brief) => {
-					start(brief);
+					openWorkspace();
+					send(brief);
 					setValue("");
 				}}
 			/>

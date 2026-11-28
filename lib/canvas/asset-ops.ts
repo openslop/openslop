@@ -96,12 +96,7 @@ export function restoreDraft(
 	);
 }
 
-const EMPTY_INPUTS = {
-	prompt: "",
-	attributes: {},
-	reads: {},
-	dependencies: {},
-};
+const EMPTY_INPUTS = { prompt: "", attributes: {} };
 
 /** Back to a blank prompt with no settings, as the draft first was. */
 export function clearDraft(editor: Editor, id: string): void {

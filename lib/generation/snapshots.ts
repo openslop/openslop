@@ -136,7 +136,7 @@ export class SnapshotStore {
 		);
 	}
 
-	commit(version: CommittedVersion): CommittedVersion {
+	commit(version: CommittedVersion): void {
 		const { elementId, result, inputs, connectorType, pinned } = version;
 		this.update(elementId, {
 			status: "idle",
@@ -147,6 +147,5 @@ export class SnapshotStore {
 			connectorType,
 			pinned,
 		});
-		return version;
 	}
 }

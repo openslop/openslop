@@ -9,6 +9,3 @@ export const IMAGE_MIME_TYPES: Record<ImageFormat, string> = {
 	png: "image/png",
 	webp: "image/webp",
 };
-
-export const EFFECT_TYPES = ["smoke", "rain", "orbs", "lightning"] as const;
-export type EffectType = (typeof EFFECT_TYPES)[number];

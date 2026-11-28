@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { cn } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ImageWithShimmer } from "./image-with-shimmer";
 import { useMediaSettled } from "./use-media-settled";
@@ -10,20 +11,18 @@ interface MediaWithSkeletonProps {
 	outputKind: ResultKind;
 	src: string;
 	alt: string;
-	videoInteractive?: boolean;
-	objectFit?: "cover" | "contain";
+	interactive?: boolean;
 }
 
 export function MediaWithSkeleton({
 	outputKind,
 	src,
 	alt,
-	videoInteractive = false,
-	objectFit = "cover",
+	interactive = false,
 }: MediaWithSkeletonProps) {
 	const [video, setVideo] = useState<HTMLVideoElement | null>(null);
 	const videoSettled = useMediaSettled(video);
-	const fitClass = objectFit === "contain" ? "object-contain" : "object-cover";
+	const fitClass = interactive ? "object-contain" : "object-cover";
 
 	if (outputKind === "image") {
 		return (
@@ -41,8 +40,12 @@ export function MediaWithSkeleton({
 			<video
 				ref={setVideo}
 				src={src}
-				controls={videoInteractive}
-				className={`w-full h-full ${fitClass} ${videoInteractive ? "" : "pointer-events-none"}`}
+				controls={interactive}
+				className={cn(
+					"w-full h-full",
+					fitClass,
+					!interactive && "pointer-events-none",
+				)}
 			/>
 			{!videoSettled && <Skeleton className="absolute inset-0" />}
 		</>

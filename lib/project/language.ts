@@ -13,9 +13,3 @@ export function languageLabel(choice: LanguageChoice): string {
 		? "Auto"
 		: (displayNames.of(choice) ?? choice);
 }
-
-export function declaredLanguage(
-	choice: LanguageChoice | undefined,
-): TTSLanguage | undefined {
-	return choice === AUTO_LANGUAGE ? undefined : choice;
-}

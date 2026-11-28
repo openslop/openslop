@@ -128,9 +128,10 @@ export async function updateJob(
 		cost_usd?: number;
 	},
 ): Promise<void> {
-	const update = omitBy(patch, isUndefined);
-	if (Object.keys(update).length === 0) return;
 	const supabase = createServiceClient();
-	const { error } = await supabase.from("jobs").update(update).eq("id", jobId);
+	const { error } = await supabase
+		.from("jobs")
+		.update(omitBy(patch, isUndefined))
+		.eq("id", jobId);
 	if (error) throw new Error(`Failed to update job: ${error.message}`);
 }
