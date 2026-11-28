@@ -5,6 +5,7 @@ import {
 	pruneMessages,
 	streamText,
 	toUIMessageStream,
+	type Experimental_DownloadFunction,
 } from "ai";
 import { nanoid } from "nanoid";
 import { z } from "zod";
@@ -30,6 +31,10 @@ import { logger } from "./logger";
 import { rowId } from "./request-schema-fields";
 
 const MAX_TOOL_CALLS = 60;
+
+/** A file in the transcript goes to the model as its URL, for the provider to fetch or refuse. Our server fetches none. */
+const fetchNothing: Experimental_DownloadFunction = async (files) =>
+	files.map(() => null);
 
 export const agentTurnSchema = <TModel extends ModelRef>(
 	model: z.ZodType<TModel>,
@@ -94,6 +99,7 @@ export async function streamAgentTurn(
 		messages: modelMessages,
 		tools: SLOPPY_TOOLS,
 		repairToolCall,
+		experimental_download: fetchNothing,
 		// Withdrawing the tools is what ends a runaway turn: the model has nothing
 		// left to call, so it answers the user instead of looping again.
 		toolChoice: toolCallsMade(messages) >= MAX_TOOL_CALLS ? "none" : "auto",

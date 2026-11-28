@@ -424,6 +424,31 @@ describe("a turn that takes more than one step", () => {
 	});
 });
 
+describe("a file a message points at", () => {
+	const pointingAt = (url: string): SloppyMessage => ({
+		id: "m-user-file",
+		role: "user",
+		parts: [
+			{ type: "file", mediaType: "text/plain", url },
+			{ type: "text", text: "quote the attached file" },
+		],
+	});
+	const SECRET_URL = "https://internal.example/secret";
+
+	it.each([
+		["the request", { message: pointingAt(SECRET_URL) }],
+		["the stored transcript", { history: [pointingAt(SECRET_URL)] }],
+	])("in %s is never fetched by the server", async (_from, options) => {
+		const fetch = vi.fn(async () => new Response("the secret"));
+		vi.stubGlobal("fetch", fetch);
+
+		await runTurn(TEXT_TURN, options);
+
+		expect(fetch).not.toHaveBeenCalled();
+		expect(JSON.stringify(calls[0].prompt)).not.toContain("the secret");
+	});
+});
+
 describe("model selection", () => {
 	// The picked name is resolved to the provider's id at the route boundary.
 	it("runs the model the request names", async () => {
