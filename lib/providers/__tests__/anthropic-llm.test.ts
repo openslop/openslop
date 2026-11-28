@@ -1,11 +1,8 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import type {
-	LanguageModelV3CallOptions,
-	LanguageModelV3StreamPart,
-} from "@ai-sdk/provider";
+import type { LanguageModelV3CallOptions } from "@ai-sdk/provider";
 import { generateText, tool, type ModelMessage } from "ai";
 import { z } from "zod";
-import { MockLanguageModelV3, simulateReadableStream } from "ai/test";
+import { MockLanguageModelV3 } from "ai/test";
 
 const { createAnthropic } = vi.hoisted(() => ({
 	createAnthropic: vi.fn(() => () => model),
@@ -44,29 +41,6 @@ function respondWith(text: string) {
 			usage: USAGE,
 			warnings: [],
 		};
-	};
-}
-
-function streamWith(deltas: string[], tail: LanguageModelV3StreamPart[] = []) {
-	const chunks: LanguageModelV3StreamPart[] = [
-		{ type: "stream-start", warnings: [] },
-		{ type: "text-start", id: "t0" },
-		...deltas.map((delta) => ({
-			type: "text-delta" as const,
-			id: "t0",
-			delta,
-		})),
-		{ type: "text-end", id: "t0" },
-		...tail,
-		{
-			type: "finish",
-			finishReason: { unified: "stop", raw: "end_turn" },
-			usage: USAGE,
-		},
-	];
-	model.doStream = async (options) => {
-		calls.push(options);
-		return { stream: simulateReadableStream({ chunks, chunkDelayInMs: 0 }) };
 	};
 }
 
@@ -278,76 +252,6 @@ describe("AnthropicLLM", () => {
 					model: "custom",
 				}),
 			).rejects.toThrow('No price for Anthropic model "custom"');
-		});
-
-		it("returns what a stream cost once it ends", async () => {
-			streamWith(["Hi"]);
-
-			const stream = new AnthropicLLM("test-key").stream({
-				prompt: "hi",
-				model: MODEL_ID,
-			});
-			let next = await stream.next();
-			while (!next.done) next = await stream.next();
-
-			expect(next.value).toBeCloseTo((10 * 5 + 5 * 25) / 1_000_000);
-		});
-	});
-
-	describe("stream", () => {
-		it("yields text chunks and a final done event", async () => {
-			streamWith(["Hello", " world"]);
-
-			const provider = new AnthropicLLM("test-key");
-			const chunks: { text: string; done: boolean }[] = [];
-			for await (const chunk of provider.stream({
-				prompt: "hi",
-				model: MODEL_ID,
-			})) {
-				chunks.push(chunk);
-			}
-
-			expect(chunks).toEqual([
-				{ text: "Hello", done: false },
-				{ text: " world", done: false },
-				{ text: "", done: true },
-			]);
-		});
-
-		it("throws on a mid-stream error instead of ending as a clean success", async () => {
-			streamWith(["Once upon"], [{ type: "error", error: "overloaded" }]);
-
-			const provider = new AnthropicLLM("test-key");
-			const read = async () => {
-				const chunks: { text: string; done: boolean }[] = [];
-				for await (const chunk of provider.stream({
-					prompt: "hi",
-					model: MODEL_ID,
-				})) {
-					chunks.push(chunk);
-				}
-				return chunks;
-			};
-
-			await expect(read()).rejects.toThrow("overloaded");
-		});
-
-		it("names the API's reason when the stream carries its error object", async () => {
-			const refusal = { type: "overloaded_error", message: "Overloaded" };
-			streamWith([], [{ type: "error", error: refusal }]);
-
-			const provider = new AnthropicLLM("test-key");
-			const read = async () => {
-				for await (const chunk of provider.stream({
-					prompt: "hi",
-					model: MODEL_ID,
-				})) {
-					void chunk;
-				}
-			};
-
-			await expect(read()).rejects.toThrow("Anthropic: Overloaded");
-			await expect(read()).rejects.toHaveProperty("cause", refusal);
 		});
 	});
 });

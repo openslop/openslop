@@ -2,13 +2,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 
 const mockLLMGenerate = vi.fn();
-const mockLLMStream = vi.fn();
 const mockTTSSearch = vi.fn();
 
 vi.mock("@/lib/api/providers/openslop", () => ({
 	hostedProviderFor: (type: string) =>
 		type === "llm"
-			? { generate: mockLLMGenerate, stream: mockLLMStream }
+			? { generate: mockLLMGenerate }
 			: { search: mockTTSSearch, generate: vi.fn(), poll: vi.fn() },
 }));
 
@@ -467,65 +466,6 @@ describe("API routes", () => {
 			);
 		});
 
-		it("returns SSE stream when stream=true", async () => {
-			const { POST } = await import("@/app/api/v1/llm/route");
-			mockLLMStream.mockReturnValue(
-				(async function* () {
-					yield { text: "Hi", done: false };
-					yield { text: "", done: true };
-					return 0.003;
-				})(),
-			);
-
-			const res = await POST(
-				makeRequest("/api/v1/llm", { prompt: "hi", stream: true }),
-			);
-
-			expect(res.headers.get("content-type")).toBe("text/event-stream");
-			const text = await res.text();
-			expect(text).toContain("data:");
-			expect(text).toContain('"text":"Hi"');
-			expect(mockCreateJob).toHaveBeenCalledExactlyOnceWith({
-				userId: "user-1",
-				connectorType: "llm",
-				request: { provider: "openslop", model: "Claude Opus 5" },
-				status: "processing",
-			});
-			expect(mockUpdateJob).toHaveBeenCalledExactlyOnceWith("job-abc", {
-				status: "completed",
-				cost_usd: 0.003,
-			});
-		});
-
-		it("books a streamed call's cost when the client disconnects mid-stream", async () => {
-			const { POST } = await import("@/app/api/v1/llm/route");
-			const { promise: disconnected, resolve: disconnect } =
-				Promise.withResolvers<void>();
-			mockLLMStream.mockReturnValue(
-				(async function* () {
-					yield { text: "Hi", done: false };
-					await disconnected;
-					yield { text: "", done: true };
-					return 0.003;
-				})(),
-			);
-
-			const res = await POST(
-				makeRequest("/api/v1/llm", { prompt: "hi", stream: true }),
-			);
-			const reader = res.body?.getReader();
-			await reader?.read();
-			await reader?.cancel();
-			disconnect();
-
-			await vi.waitFor(() =>
-				expect(mockUpdateJob).toHaveBeenCalledWith(
-					"job-abc",
-					expect.objectContaining({ cost_usd: 0.003 }),
-				),
-			);
-		});
-
 		it("records what the call cost", async () => {
 			const { POST } = await import("@/app/api/v1/llm/route");
 			mockLLMGenerate.mockResolvedValue({
@@ -535,6 +475,12 @@ describe("API routes", () => {
 
 			await POST(makeRequest("/api/v1/llm", { prompt: "hi" }));
 
+			expect(mockCreateJob).toHaveBeenCalledExactlyOnceWith({
+				userId: "user-1",
+				connectorType: "llm",
+				request: { provider: "openslop", model: "Claude Opus 5" },
+				status: "processing",
+			});
 			expect(mockUpdateJob).toHaveBeenCalledExactlyOnceWith("job-abc", {
 				status: "completed",
 				cost_usd: 0.02,
@@ -585,19 +531,11 @@ describe("API routes", () => {
 			expect(mockLLMGenerate).not.toHaveBeenCalled();
 		});
 
-		it("books no cost when the stream breaks", async () => {
+		it("books no cost when the call fails", async () => {
 			const { POST } = await import("@/app/api/v1/llm/route");
-			mockLLMStream.mockReturnValue(
-				(async function* () {
-					yield { text: "Hi", done: false };
-					throw new Error("overloaded");
-				})(),
-			);
+			mockLLMGenerate.mockRejectedValue(new Error("overloaded"));
 
-			const res = await POST(
-				makeRequest("/api/v1/llm", { prompt: "hi", stream: true }),
-			);
-			await res.text().catch(() => undefined);
+			await POST(makeRequest("/api/v1/llm", { prompt: "hi" }));
 
 			expect(mockUpdateJob).not.toHaveBeenCalled();
 		});
@@ -608,31 +546,22 @@ describe("API routes", () => {
 			expect(res.status).toBe(400);
 		});
 
-		it("books a streamed call's cost when its project is deleted mid-call", async () => {
+		it("books a call's cost when its project is deleted mid-call", async () => {
 			let projectDeleted = false;
 			mockCreateJob.mockImplementation(async () => {
 				if (projectDeleted)
 					throw new Error("insert violates foreign key constraint");
 				return { id: "job-abc" };
 			});
-			mockLLMStream.mockReturnValue(
-				(async function* () {
-					yield { text: "Hi", done: false };
-					projectDeleted = true;
-					yield { text: "", done: true };
-					return 0.003;
-				})(),
-			);
+			mockLLMGenerate.mockImplementation(async () => {
+				projectDeleted = true;
+				return { output: { text: "Hi", model: "x" }, costUsd: 0.003 };
+			});
 			const { POST } = await import("@/app/api/v1/llm/route");
 
-			const res = await POST(
-				makeRequest("/api/v1/llm", {
-					prompt: "hi",
-					stream: true,
-					projectId: PROJECT_ID,
-				}),
+			await POST(
+				makeRequest("/api/v1/llm", { prompt: "hi", projectId: PROJECT_ID }),
 			);
-			await res.text().catch(() => undefined);
 
 			expect(mockUpdateJob).toHaveBeenCalledExactlyOnceWith("job-abc", {
 				status: "completed",
@@ -695,7 +624,7 @@ describe("API routes", () => {
 
 			expect((await turn()).status).toBe(404);
 			expect(mockOwnsProject).toHaveBeenCalledExactlyOnceWith(PROJECT_ID);
-			expect(mockLLMStream).not.toHaveBeenCalled();
+			expect(mockStreamAgentTurn).not.toHaveBeenCalled();
 		});
 
 		it("books a turn's cost when its project is deleted mid-turn", async () => {

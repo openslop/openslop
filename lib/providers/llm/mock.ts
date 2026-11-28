@@ -9,7 +9,6 @@ import type { ValidationResult } from "@/lib/connectors/provider-key";
 import {
 	type LLMGenerateParams,
 	type LLMGenerateResult,
-	type LLMStreamChunk,
 	MODEL_REF_KEYS,
 } from "@/lib/connectors/types";
 import { SCENE_MARKER_PATTERN } from "@/lib/canvas/constants";
@@ -22,7 +21,7 @@ import type { AgentToolName } from "@/lib/agent/tools/registry";
 import { DERIVE_INSTRUCTION } from "@/lib/project/derive-art-style";
 import { animateImageScene } from "@/lib/script/refine/animate-prompt";
 import type { RefineOp } from "@/lib/script/refine/types";
-import { pickRandom, sleep } from "@/lib/utils";
+import { pickRandom } from "@/lib/utils";
 import type { Priced } from "../base";
 import { MOCK_COST_USD } from "../mock-utils";
 import type { AgentModel } from "./agent-model";
@@ -66,22 +65,6 @@ export class MockLLM implements LLMProvider {
 			},
 			costUsd: MOCK_COST_USD,
 		};
-	}
-
-	async *stream(
-		params: LLMGenerateParams,
-	): AsyncGenerator<LLMStreamChunk, number> {
-		await sleep(500);
-		const text = mockResponse(params);
-		let offset = 0;
-		while (offset < text.length) {
-			const size = 1 + Math.floor(Math.random() * 12);
-			await sleep(20 + Math.random() * 40);
-			yield { text: text.slice(offset, offset + size), done: false };
-			offset += size;
-		}
-		yield { text: "", done: true };
-		return MOCK_COST_USD;
 	}
 
 	agentModel(modelId: string): AgentModel {

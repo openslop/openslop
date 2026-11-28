@@ -13,14 +13,6 @@ function jsonResponse(data: unknown) {
 	});
 }
 
-function sseResponse(events: unknown[]) {
-	const body = events.map((e) => `data: ${JSON.stringify(e)}\n\n`).join("");
-	return new Response(body, {
-		status: 200,
-		headers: { "content-type": "text/event-stream" },
-	});
-}
-
 const HOSTED_IMAGE = {
 	provider: "openslop",
 	model: "Seedream 5 Lite",
@@ -194,7 +186,15 @@ describe("HTTP gateways", () => {
 	});
 
 	describe("HttpLLMGateway", () => {
-		it("posts a non-streaming generation", async () => {
+		it("posts a BYOK generation to the third-party route", async () => {
+			fetchMock.mockResolvedValue(jsonResponse({ text: "Hi", model: "x" }));
+
+			await new HttpLLMGateway(config(BYOK_LLM)).generate({ prompt: "hi" });
+
+			expect(fetchMock.mock.calls[0][0]).toBe(`/api/third-party/llm`);
+		});
+
+		it("posts a generation", async () => {
 			const response = { text: "Hello!", model: "claude-3" };
 			fetchMock.mockResolvedValue(jsonResponse(response));
 
@@ -213,12 +213,6 @@ describe("HTTP gateways", () => {
 				(gateway: HttpLLMGateway, signal: AbortSignal) =>
 					gateway.generate({ prompt: "hi" }, signal),
 				jsonResponse({ text: "Hello!", model: "x" }),
-			],
-			[
-				"stream",
-				(gateway: HttpLLMGateway, signal: AbortSignal) =>
-					Array.fromAsync(gateway.stream({ prompt: "hi" }, signal)),
-				sseResponse([{ text: "Hi", done: true }]),
 			],
 		] as const)(
 			"hands the abort signal to a %s request",
@@ -241,12 +235,6 @@ describe("HTTP gateways", () => {
 				(gateway: HttpLLMGateway) => gateway.generate({ prompt: "hi" }),
 				jsonResponse({ text: "Hello!", model: "x" }),
 			],
-			[
-				"stream",
-				(gateway: HttpLLMGateway) =>
-					Array.fromAsync(gateway.stream({ prompt: "hi" })),
-				sseResponse([{ text: "Hi", done: true }]),
-			],
 		] as const)("books a %s to its project", async (_, call, response) => {
 			fetchMock.mockResolvedValue(response);
 
@@ -255,42 +243,6 @@ describe("HTTP gateways", () => {
 			expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toMatchObject({
 				projectId: "project-1",
 			});
-		});
-
-		it("streams SSE chunks", async () => {
-			const chunks = [
-				{ text: "Hel", done: false },
-				{ text: "lo!", done: true },
-			];
-			fetchMock.mockResolvedValue(sseResponse(chunks));
-
-			const gateway = new HttpLLMGateway(config(BYOK_LLM));
-
-			expect(await Array.fromAsync(gateway.stream({ prompt: "hi" }))).toEqual(
-				chunks,
-			);
-			expect(fetchMock.mock.calls[0][0]).toBe(`/api/third-party/llm`);
-			expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toMatchObject({
-				stream: true,
-			});
-		});
-
-		it("throws on a stream chunk of the wrong shape", async () => {
-			fetchMock.mockResolvedValue(sseResponse([{ text: 1, done: false }]));
-
-			const gateway = new HttpLLMGateway(config(HOSTED_LLM));
-			await expect(
-				Array.fromAsync(gateway.stream({ prompt: "hi" })),
-			).rejects.toThrow(ZodError);
-		});
-
-		it("throws when a stream response has no body", async () => {
-			fetchMock.mockResolvedValue(new Response(null));
-
-			const gateway = new HttpLLMGateway(config(HOSTED_LLM));
-			await expect(
-				Array.fromAsync(gateway.stream({ prompt: "hi" })),
-			).rejects.toThrow("No response body");
 		});
 	});
 });

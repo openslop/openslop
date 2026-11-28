@@ -7,7 +7,6 @@ import { agentTurnSchema, streamAgentTurn } from "./agent-turn";
 import { bodySchema, LLM_FIELDS } from "./generation-schema";
 import { withOwnedProject } from "./with-owned-project";
 import { badRequest } from "./response";
-import { createSSEStreamResponse } from "./sse";
 import type { RouteFamily } from "./route-families";
 
 export const createLLMRouteHandler = <TPicked extends ModelRef>(
@@ -18,15 +17,8 @@ export const createLLMRouteHandler = <TPicked extends ModelRef>(
 		label: "LLM generation",
 		handle: withOwnedProject(async ({ user, input }) => {
 			const llm = await family.providerFor(user.id, "llm", input);
-			const params = vendorParams("llm", omit(input, "stream", "projectId"));
+			const params = vendorParams("llm", omit(input, "projectId"));
 			const recordSpend = await family.openSpend(user.id, input);
-			if (input.stream)
-				return createSSEStreamResponse(
-					(async function* () {
-						await recordSpend(yield* llm.stream(params));
-					})(),
-					"LLM",
-				);
 			const { output, costUsd } = await llm.generate(params);
 			await recordSpend(costUsd);
 			return NextResponse.json(output);
