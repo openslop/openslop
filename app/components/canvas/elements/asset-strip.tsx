@@ -60,7 +60,7 @@ export function AssetCanvasStrip() {
 			<AssetStripArtStyle />
 			<AssetStripNamedAssets />
 			<AssetStripReferences />
-			<li className="self-center">{add}</li>
+			<li className="flex h-18 items-center">{add}</li>
 		</AssetStrip>
 	);
 }
