@@ -31,10 +31,6 @@ export function useGenerate(element: GeneratedElement) {
 		queue.enqueueGraph([current]);
 	}, [queue, element, buildContext]);
 
-	const discard = useCallback(() => {
-		queue.discard(node.id);
-	}, [queue, node.id]);
-
 	return {
 		node,
 		...generation,
@@ -44,6 +40,6 @@ export function useGenerate(element: GeneratedElement) {
 		hasPrompt: hasPrompt(node),
 		hasResult: Boolean(result),
 		generate,
-		discard,
+		cancel: () => queue.cancel(node.id),
 	};
 }

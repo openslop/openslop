@@ -18,7 +18,7 @@ import { MediaWithSkeleton } from "@/lib/components/media-with-skeleton";
 import { formatCost, formatDateTime } from "@/lib/format";
 import { toastError } from "@/lib/toast-error";
 
-export type Viewed = {
+export type MediaViewerProps = {
 	src: string;
 	kind: VisualKind;
 	name: string;
@@ -30,7 +30,7 @@ export type Viewed = {
 	costUsd?: number;
 };
 
-function ViewerActions({ src }: Pick<Viewed, "src">) {
+function ViewerActions({ src }: Pick<MediaViewerProps, "src">) {
 	const copyLink = () =>
 		navigator.clipboard.writeText(src).then(
 			() => toast("Copied the link"),
@@ -58,7 +58,13 @@ export function MediaViewerDialog({
 	costUsd,
 	open,
 	onOpenChange,
-}: Viewed & { open: boolean; onOpenChange: (open: boolean) => void }) {
+}: MediaViewerProps & {
+	open: boolean;
+	onOpenChange: (open: boolean) => void;
+}) {
+	const details = [context, createdAt && `Created ${formatDateTime(createdAt)}`]
+		.filter(Boolean)
+		.join(" · ");
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>
 			<DialogContent
@@ -76,11 +82,7 @@ export function MediaViewerDialog({
 					<div className="flex min-w-0 flex-col">
 						<DialogTitle className="truncate text-label">{name}</DialogTitle>
 						<DialogDescription className="flex items-center gap-1.5 text-label-xs">
-							<span className="truncate">
-								{[context, createdAt && `Created ${formatDateTime(createdAt)}`]
-									.filter(Boolean)
-									.join(" · ")}
-							</span>
+							{details && <span className="truncate">{details}</span>}
 							{costUsd !== undefined && (
 								<Badge variant="muted" size="inlineXs">
 									<Tag />

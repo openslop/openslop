@@ -12,6 +12,7 @@ import {
 	type CanvasElement,
 	type NameRefElement,
 	type ElementOf,
+	isMediaDraftType,
 } from "./types";
 
 export const isContentType = (type: string): type is ContentType =>
@@ -37,6 +38,9 @@ export const isAssetType = (type: string): type is AssetType =>
 
 export const isAssetElement = (node: unknown): node is AssetElement =>
 	Element.isElement(node) && isAssetType(node.type);
+
+export const isProjectAsset = (node: unknown): node is AssetElement =>
+	isAssetElement(node) && !isMediaDraftType(node.type);
 
 export const isElementType = (type: string): type is ElementType =>
 	Object.hasOwn(ELEMENT_TYPES, type);

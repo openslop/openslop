@@ -1,6 +1,6 @@
 import { CONTENT_TYPES, type ContentElement } from "@/lib/canvas/types";
 import { useGenerate } from "../hooks/use-generate";
-import { PlaceholderBallsLoader } from "./preview/placeholder-balls";
+import { PlaceholderBallsLoader } from "./placeholder-balls";
 import { MediaWithSkeleton } from "@/lib/components/media-with-skeleton";
 import { getPrimaryUrl } from "@/lib/connectors/asset-url";
 import { getTrimStart } from "@/lib/canvas/element-attributes";

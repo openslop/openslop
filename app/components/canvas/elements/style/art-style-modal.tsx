@@ -23,7 +23,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { User } from "@/components/ui/icon";
 import { AssetDialog } from "../named-asset/asset-dialog";
 import { FieldHeader, FieldLabel, TextAreaField } from "../named-asset/fields";
-import { AssetTile } from "../asset-tile";
+import { ViewableTile } from "../asset-tiles";
 import { TileRow } from "../attributes/tile-row";
 import { ReferenceImages } from "./reference-images";
 import { ArtStylePresets } from "./art-style-presets";
@@ -60,7 +60,7 @@ export function ArtStyleModal({ onClose }: { onClose: () => void }) {
 	return (
 		<AssetDialog
 			title="Art style"
-			description="This text is added to every image, including character avatars. For a closer match, also upload reference images in the style you want."
+			description="This text is added to every image, including character avatars. For a closer match, also add project references in the style you want."
 			className="max-w-3xl"
 			onClose={onClose}
 		>
@@ -82,7 +82,7 @@ export function ArtStyleModal({ onClose }: { onClose: () => void }) {
 						tooltip={
 							hasReferences
 								? undefined
-								: "Upload reference images or character avatars to describe their art style"
+								: "Upload project references or character avatars to describe their art style"
 						}
 					>
 						{deriving && <Spinner />}
@@ -116,7 +116,7 @@ function CharacterAvatars({ avatars }: { avatars: CharacterAvatar[] }) {
 			) : (
 				<TileRow>
 					{avatars.map(({ name, url }) => (
-						<AssetTile
+						<ViewableTile
 							key={name}
 							name={name}
 							previewUrl={url}

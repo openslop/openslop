@@ -5,13 +5,13 @@ import { createEditor, Editor, type Descendant } from "slate";
 import { HistoryEditor, withHistory } from "slate-history";
 import { Slate, useSlateStatic, type RenderElementProps } from "slate-react";
 import { getAssets } from "@/lib/canvas/assets";
+import { isProjectAsset } from "@/lib/canvas/guards";
 import { createCanvasElement } from "@/lib/canvas/create-canvas-element";
 import { updateElementText } from "@/lib/canvas/editor-ops";
 import { getElementBodyText } from "@/lib/canvas/osml-serializer";
 import { getContentElements } from "@/lib/canvas/scenes";
 import {
 	draftedType,
-	isMediaDraftType,
 	type AssetElement,
 	type ContentElement,
 	type MediaDraftType,
@@ -49,9 +49,7 @@ const renderElement = renderCanvasElement({
 
 /** The draft's prompt as the canvas would type it, beside the assets its chips resolve against. */
 function scratchValue(canvas: Descendant[], draft: Draft): Descendant[] {
-	const assets = getAssets(canvas).filter(
-		(asset) => !isMediaDraftType(asset.type),
-	);
+	const assets = getAssets(canvas).filter(isProjectAsset);
 	const prompt = createCanvasElement(draftedType(draft.type), {
 		text: getElementBodyText(draft),
 	});

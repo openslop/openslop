@@ -9,7 +9,6 @@ import {
 	AlertCircle,
 	CloudUploadFilled,
 	History,
-	Maximize2,
 	Tag,
 	CornerDownLeft,
 } from "@/components/ui/icon";
@@ -39,6 +38,7 @@ import { useElementGeneration } from "./element-generation-context";
 import { HeaderIconButton } from "./header-icon-button";
 import { TilePrimaryAction, useViewLarger } from "./tile-actions";
 import { MediaWithSkeleton } from "@/lib/components/media-with-skeleton";
+import type { MediaViewerProps } from "./media-viewer";
 
 const PROMPT_LENGTH = 72;
 
@@ -77,6 +77,17 @@ function HistoryTotal({ elementId }: { elementId: string }) {
 	);
 }
 
+function VersionThumbnail(viewed: MediaViewerProps) {
+	const largeView = useViewLarger(viewed);
+	return (
+		<div className="group/tile relative aspect-video w-16 shrink-0 overflow-hidden rounded-md border border-border bg-muted">
+			<MediaWithSkeleton outputKind={viewed.kind} src={viewed.src} alt="" />
+			<TilePrimaryAction {...largeView.primary} />
+			{largeView.dialog}
+		</div>
+	);
+}
+
 function ElementVersionThumbnail({
 	version: { result, createdAt },
 	name,
@@ -85,23 +96,16 @@ function ElementVersionThumbnail({
 	name: string;
 }) {
 	const src = result.videoUrl ?? result.imageUrl;
-	const kind = result.videoUrl ? "video" : "image";
-	const viewer = useViewLarger(
-		src
-			? { src, kind, name, context: "Version history", createdAt }
-			: undefined,
-	);
 	if (!src) return null;
 	return (
-		<div className="group/tile relative aspect-video w-16 shrink-0 overflow-hidden rounded-md border border-border bg-muted">
-			<MediaWithSkeleton outputKind={kind} src={src} alt="" />
-			<TilePrimaryAction
-				label={`View ${name} larger`}
-				icon={Maximize2}
-				onSelect={viewer.show}
-			/>
-			{viewer.dialog}
-		</div>
+		<VersionThumbnail
+			src={src}
+			kind={result.videoUrl ? "video" : "image"}
+			name={name}
+			context="Version history"
+			createdAt={createdAt}
+			costUsd={result.costUsd}
+		/>
 	);
 }
 

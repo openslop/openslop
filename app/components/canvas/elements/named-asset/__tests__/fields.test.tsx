@@ -49,4 +49,29 @@ describe("TextAreaField", () => {
 
 		expect(field().value).toBe("short");
 	});
+
+	it("holds its text read-only under a lock, and is editable again once the lock is gone", async () => {
+		const renderWithLock = (lock?: string) =>
+			act(() =>
+				root.render(
+					<TextAreaField
+						label="Look"
+						value="tall"
+						onChange={write}
+						lock={lock}
+					/>,
+				),
+			);
+
+		await renderWithLock("Unlock");
+
+		expect(field().readOnly).toBe(true);
+		expect(field().getAttribute("aria-disabled")).toBe("true");
+		expect(container.textContent).toContain("Unlock");
+
+		await renderWithLock();
+
+		expect(field().readOnly).toBe(false);
+		expect(container.textContent).not.toContain("Unlock");
+	});
 });

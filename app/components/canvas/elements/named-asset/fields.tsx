@@ -1,12 +1,13 @@
 "use client";
 
-import { useId, type ReactNode } from "react";
+import { useId, type ReactNode, type Ref } from "react";
 import { useSlateStatic } from "slate-react";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { InfoTip } from "@/components/ui/info-tip";
 import { Input } from "@/components/ui/input";
 import { SelectMenuItem, SelectMenuTrigger } from "@/components/ui/select-menu";
 import { Switch } from "@/components/ui/switch";
@@ -18,10 +19,17 @@ import type { AttributeDef } from "@/lib/connectors/attributes/schema";
 import { cn } from "@/lib/utils";
 import { useWriteThrough } from "@/app/components/canvas/hooks/use-write-through";
 
-export function FieldLabel({ children }: { children: ReactNode }) {
+export function FieldLabel({
+	info,
+	children,
+}: {
+	info?: string;
+	children: ReactNode;
+}) {
 	return (
-		<span className="text-label-xs uppercase tracking-wide text-muted-foreground">
+		<span className="flex items-center gap-1 text-label-xs uppercase tracking-wide text-muted-foreground">
 			{children}
+			{info && <InfoTip label={info} />}
 		</span>
 	);
 }
@@ -51,6 +59,8 @@ export function TextAreaField({
 	rows = 4,
 	autoFocus,
 	className,
+	ref,
+	lock,
 }: {
 	label: string;
 	aside?: ReactNode;
@@ -60,9 +70,12 @@ export function TextAreaField({
 	rows?: number;
 	autoFocus?: boolean;
 	className?: string;
+	ref?: Ref<HTMLTextAreaElement>;
+	lock?: ReactNode;
 }) {
 	const id = useId();
 	const [draft, setDraft] = useWriteThrough(value, onChange);
+	const locked = Boolean(lock);
 	return (
 		<div className={cn("flex flex-col gap-1", className)}>
 			<FieldHeader aside={aside}>
@@ -70,16 +83,26 @@ export function TextAreaField({
 					<FieldLabel>{label}</FieldLabel>
 				</label>
 			</FieldHeader>
-			<Textarea
-				id={id}
-				size="sm"
-				rows={rows}
-				autoFocus={autoFocus}
-				value={draft}
-				onChange={(e) => setDraft(e.target.value)}
-				placeholder={placeholder}
-				className="grow resize-none"
-			/>
+			<div className="relative flex grow flex-col">
+				<Textarea
+					ref={ref}
+					id={id}
+					size="sm"
+					rows={rows}
+					autoFocus={autoFocus && !locked}
+					readOnly={locked}
+					aria-disabled={locked}
+					value={draft}
+					onChange={(e) => setDraft(e.target.value)}
+					placeholder={placeholder}
+					className="grow resize-none"
+				/>
+				{locked && (
+					<div className="absolute inset-0 flex items-center justify-center">
+						{lock}
+					</div>
+				)}
+			</div>
 		</div>
 	);
 }
