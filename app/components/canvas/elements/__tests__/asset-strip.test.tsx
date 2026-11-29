@@ -32,6 +32,7 @@ import {
 
 vi.mock("@/app/components/canvas/workspace-context", () => ({
 	useShowWorkspace: () => true,
+	useOpenWorkspace: () => () => {},
 }));
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
@@ -148,12 +149,14 @@ describe("AssetStrip", () => {
 		expect(store.getState().media).toHaveLength(1);
 	});
 
-	it("does not offer to delete a reference's file", async () => {
+	it("does not offer to delete a reference's file, nor view it larger off the references editor", async () => {
 		await openUploadedReference();
 
-		await chooseTileMenuItem("Reference 1");
-
-		expect(menuItems()).not.toContain("Delete");
+		expect(
+			document.body.querySelector(
+				'button[aria-label="More actions for Reference 1"]',
+			),
+		).toBeNull();
 		expect(
 			document.body.querySelector('button[aria-label="Delete Reference 1"]'),
 		).toBeNull();

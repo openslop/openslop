@@ -3,7 +3,7 @@
 import { useMemo, useState, type ReactNode } from "react";
 import omit from "lodash/omit";
 import { createRequiredContext } from "@/lib/components/create-required-context";
-import { useShowWorkspace } from "../workspace-context";
+import { useOpenWorkspace, useShowWorkspace } from "../workspace-context";
 import type { PanelKey } from "./panel-keys";
 
 type Notices = Partial<Record<PanelKey, string>>;
@@ -23,6 +23,7 @@ export { useEditorPanel };
 /** One panel open at a time, so the rail's exclusivity is the state, not a rule. */
 export function EditorPanelProvider({ children }: { children: ReactNode }) {
 	const showWorkspace = useShowWorkspace();
+	const openWorkspace = useOpenWorkspace();
 	const [active, setActive] = useState<PanelKey | null>(
 		showWorkspace ? null : "sloppy",
 	);
@@ -33,14 +34,16 @@ export function EditorPanelProvider({ children }: { children: ReactNode }) {
 			active,
 			setActive: (key) => {
 				setActive(key);
-				if (key) setNotices((seen) => (key in seen ? omit(seen, key) : seen));
+				if (!key) return;
+				openWorkspace();
+				setNotices((seen) => (key in seen ? omit(seen, key) : seen));
 			},
 			notices,
 			notify: (key, notice) => {
 				if (key !== active) setNotices((seen) => ({ ...seen, [key]: notice }));
 			},
 		}),
-		[active, notices],
+		[active, notices, openWorkspace],
 	);
 	return <EditorPanelContext value={value}>{children}</EditorPanelContext>;
 }

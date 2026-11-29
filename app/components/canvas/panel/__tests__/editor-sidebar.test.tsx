@@ -16,6 +16,7 @@ Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 
 vi.mock("@/app/components/canvas/workspace-context", () => ({
 	useShowWorkspace: () => true,
+	useOpenWorkspace: () => () => {},
 }));
 vi.mock("../assets-panel", () => ({ AssetsPanel: () => null }));
 vi.mock("../canvas-history-panel", () => ({ CanvasHistoryPanel: () => null }));

@@ -35,6 +35,7 @@ vi.mock("@/lib/connectors/use-create-connector", () => ({
 }));
 vi.mock("@/app/components/canvas/workspace-context", () => ({
 	useShowWorkspace: () => true,
+	useOpenWorkspace: () => () => {},
 }));
 vi.mock("@/lib/connectors/use-default-models", () => ({
 	useDefaultModels: () => ({ llm: { provider: "openai", model: "test" } }),
@@ -137,7 +138,7 @@ describe("ArtStyleModal", () => {
 		);
 		expect(deriveButton().getAttribute("aria-disabled")).toBe("true");
 		expect(deriveButton().getAttribute("aria-label")).toBe(
-			"Upload reference images or character avatars to describe their art style",
+			"Upload project references or character avatars to describe their art style",
 		);
 	});
 

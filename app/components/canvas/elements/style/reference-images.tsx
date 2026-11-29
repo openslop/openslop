@@ -8,19 +8,20 @@ import { ReferenceTile } from "../asset-tiles";
 import { TileRow } from "../attributes/tile-row";
 import { NoReferenceImages } from "../reference-images";
 
-/** The project's reference images, added from the media picker like an element's. */
 export function ReferenceImages() {
 	const { urls, add, remove } = useReferenceImages();
 	return (
-		<section aria-label="Reference images" className="flex flex-col gap-2">
+		<section aria-label="Project references" className="flex flex-col gap-2">
 			<FieldHeader
 				aside={
 					<MediaPicker kind="image" onPickMany={add}>
-						<AddButton label="Add reference image" />
+						<AddButton label="Add project reference" />
 					</MediaPicker>
 				}
 			>
-				<FieldLabel>Reference images</FieldLabel>
+				<FieldLabel info="Added to every image and video in the project as a reference, so use them rarely">
+					Project references
+				</FieldLabel>
 			</FieldHeader>
 			{urls.length === 0 ? (
 				<NoReferenceImages />

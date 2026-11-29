@@ -117,4 +117,51 @@ describe("AssetTile", () => {
 			document.body.querySelector('[data-slot="thumbnail-caption"] .icon'),
 		).not.toBeNull();
 	});
+
+	it("offers no View larger when told the face opens a view of its own", async () => {
+		canvas.render(
+			<TooltipProvider>
+				<AssetTile
+					name="Mia"
+					previewUrl={AVATAR}
+					Icon={User}
+					primary={{ label: "Edit Mia", icon: Pencil, onSelect: onEdit }}
+					viewLarger={false}
+				/>
+			</TooltipProvider>,
+		);
+
+		expect(query(MENU)).toBeNull();
+		await click(EDIT);
+		expect(onEdit).toHaveBeenCalledOnce();
+	});
+
+	describe("large, as an output preview", () => {
+		const onCancel = vi.fn();
+		const renderLarge = (
+			props: Partial<React.ComponentProps<typeof AssetTile>> = {},
+		) =>
+			canvas.render(
+				<TooltipProvider>
+					<AssetTile name="Mia" variant="preview" Icon={User} {...props} />
+				</TooltipProvider>,
+			);
+
+		it("opens the result larger from its menu, with no caption under it", async () => {
+			renderLarge({ previewUrl: AVATAR });
+
+			expect(query('[data-slot="thumbnail-caption"]')).toBeNull();
+			await viewLarger();
+			expect(viewer()?.querySelector("img")?.getAttribute("src")).toBe(AVATAR);
+		});
+
+		it("cancels a generation from beside its indicator, in place of the menu", async () => {
+			renderLarge({ status: "generating", startedAt: 0, onCancel });
+
+			expect(query('[role="status"]')).not.toBeNull();
+			expect(query(MENU)).toBeNull();
+			await click('button[aria-label="Cancel generation"]');
+			expect(onCancel).toHaveBeenCalledOnce();
+		});
+	});
 });

@@ -102,7 +102,7 @@ export function ElementContainer({
 					className="flex-1 min-w-0 flex items-center select-none"
 					contentEditable={false}
 				>
-					<OutputPreview outputKind={config.outputKind} />
+					<OutputPreview outputKind={config.outputKind} name={config.label} />
 				</div>
 			</div>
 		</ElementGenerationProvider>

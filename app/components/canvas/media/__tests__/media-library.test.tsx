@@ -26,6 +26,7 @@ vi.mock("@/lib/connectors/use-create-connector", () => ({
 
 vi.mock("@/app/components/canvas/workspace-context", () => ({
 	useShowWorkspace: () => true,
+	useOpenWorkspace: () => () => {},
 }));
 vi.mock("../../elements/audio-player", () => ({ AudioPlayer: () => null }));
 

@@ -60,7 +60,7 @@ export function ArtStyleModal({ onClose }: { onClose: () => void }) {
 	return (
 		<AssetDialog
 			title="Art style"
-			description="This text is added to every image, including character avatars. For a closer match, also upload reference images in the style you want."
+			description="This text is added to every image, including character avatars. For a closer match, also add project references in the style you want."
 			className="max-w-3xl"
 			onClose={onClose}
 		>
@@ -82,7 +82,7 @@ export function ArtStyleModal({ onClose }: { onClose: () => void }) {
 						tooltip={
 							hasReferences
 								? undefined
-								: "Upload reference images or character avatars to describe their art style"
+								: "Upload project references or character avatars to describe their art style"
 						}
 					>
 						{deriving && <Spinner />}

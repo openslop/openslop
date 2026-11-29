@@ -27,7 +27,7 @@ import {
 import { AssetTile } from "../asset-tile";
 import { MediaPicker } from "../media-picker";
 import { AddButton } from "@/components/ui/add-button";
-import { TileMenu, TileRemoveActions, useViewLarger } from "../tile-actions";
+import { TileActions, TileCorner, useViewLarger } from "../tile-actions";
 import type { AttributeTarget, LaidOutTarget } from "./attribute-target";
 import { AttributePopoverSection, AttributeTrigger } from "./attribute-trigger";
 import { TileRow } from "./tile-row";
@@ -81,8 +81,9 @@ function FrameTile({
 				</ThumbnailFace>
 				<ThumbnailCaption>{label}</ThumbnailCaption>
 			</ThumbnailRadio>
-			<TileRemoveActions name={label} onRemove={onRemove} />
-			{viewer.item && <TileMenu label={label}>{viewer.item}</TileMenu>}
+			<TileCorner>
+				<TileActions name={label} onRemove={onRemove} menu={viewer.item} />
+			</TileCorner>
 			{viewer.dialog}
 		</div>
 	);

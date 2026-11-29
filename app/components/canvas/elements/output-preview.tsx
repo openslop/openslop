@@ -1,22 +1,38 @@
 import { memo } from "react";
 import type { ResultKind } from "@/lib/canvas/types";
-import { PREVIEWS_BY_KIND } from "./preview/registry";
-import { UploadedBadge } from "./preview/uploaded-badge";
+import { getPrimaryUrl } from "@/lib/connectors/asset-url";
+import { AssetTile } from "./asset-tile";
+import { MEDIA_KINDS } from "./media-kinds";
+import { AudioResultPreview } from "./audio-result-preview";
+import { ErrorMessage } from "./generation-overlays";
+import { UploadedBadge } from "./uploaded-badge";
 import { useElementGeneration } from "./element-generation-context";
 
-function OutputPreviewComponent({ outputKind }: { outputKind: ResultKind }) {
-	const { status, startedAt, result, error, discard } = useElementGeneration();
-	const Preview = PREVIEWS_BY_KIND[outputKind];
-
+function OutputPreviewComponent({
+	outputKind,
+	name,
+}: {
+	outputKind: ResultKind;
+	name: string;
+}) {
+	const { status, startedAt, result, error, cancel } = useElementGeneration();
+	if (outputKind === "audio") return <AudioResultPreview />;
 	return (
-		<Preview
+		<AssetTile
+			variant="preview"
+			name={name}
+			previewUrl={getPrimaryUrl(result, outputKind)}
+			previewKind={outputKind}
+			costUsd={result?.costUsd}
+			Icon={MEDIA_KINDS[outputKind].Icon}
 			status={status}
 			startedAt={startedAt}
-			result={result}
-			error={error}
-			onDiscard={discard}
-			topRight={<UploadedBadge />}
-		/>
+			onCancel={cancel}
+			badge={<UploadedBadge />}
+			fallback="orbs"
+		>
+			{error && <ErrorMessage message={error} />}
+		</AssetTile>
 	);
 }
 

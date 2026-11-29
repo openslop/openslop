@@ -66,7 +66,7 @@ export default function ComposerHero() {
 			<Button
 				variant="panel"
 				size="sm"
-				className="mt-3"
+				className="relative mt-3"
 				onClick={openWorkspace}
 			>
 				Skip to a blank canvas

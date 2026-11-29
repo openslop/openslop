@@ -25,7 +25,7 @@ import {
 	updateElementText,
 	type AttributeChanges,
 } from "./editor-ops";
-import { isAssetElement } from "./guards";
+import { isAssetElement, isProjectAsset } from "./guards";
 import type { ElementVersion } from "@/lib/generation/versions";
 import type { AssetType, MediaDraftType } from "./types";
 
@@ -132,6 +132,18 @@ export function addNamedAsset(
 ): void {
 	for (const type of ASSET_KIND_SPECS[kind].types)
 		ensureAsset(editor, type, name);
+}
+
+/** Returns what puts each back where it was. */
+export function removeProjectAssets(editor: Editor): () => void {
+	const removed = editor.children.flatMap((node, index) =>
+		isProjectAsset(node) ? [{ node, index }] : [],
+	);
+	Transforms.removeNodes(editor, { at: [], match: isProjectAsset });
+	return () => {
+		for (const { node, index } of removed)
+			Transforms.insertNodes(editor, node, { at: [index] });
+	};
 }
 
 /** Removes everything named `name`, returning what puts it back. */

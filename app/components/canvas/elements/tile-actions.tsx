@@ -56,87 +56,34 @@ export function TilePrimaryAction({
 	);
 }
 
-/** A tile's other actions, behind the ⋮ on its toolbar in the top-right corner. */
-export function TileMenu({
-	label,
-	children,
-}: {
-	label: string;
-	children: ReactNode;
-}) {
+export function TileCorner({ children }: { children: ReactNode }) {
 	return (
-		<Toolbar
-			variant="tile"
-			className={cn(
-				"absolute top-1 right-1 z-10 transition-opacity",
-				REVEAL_ON_HOVER,
-			)}
-		>
-			<DropdownMenu modal={false}>
-				<DropdownMenuTrigger asChild>
-					<TileToolbarButton
-						label={`More actions for ${label}`}
-						tooltip="More actions"
-					>
-						<MoreVertical size={ICON_SIZES.header} />
-					</TileToolbarButton>
-				</DropdownMenuTrigger>
-				<DropdownMenuContent align="end" className="min-w-40">
-					{children}
-				</DropdownMenuContent>
-			</DropdownMenu>
-		</Toolbar>
-	);
-}
-
-export function TileMenuItem({
-	icon: Icon,
-	children,
-	...props
-}: ComponentProps<typeof DropdownMenuItem> & { icon: IconComponent }) {
-	return (
-		<DropdownMenuItem {...props}>
-			<Icon />
+		<div className="absolute top-1 right-1 z-30 flex items-center gap-1 empty:hidden">
 			{children}
-		</DropdownMenuItem>
+		</div>
 	);
 }
 
-/** A button on a tile's toolbar, with its tooltip; menus take it as their trigger. */
-function TileToolbarButton({
-	label,
-	tooltip,
-	...props
-}: ComponentProps<typeof ToolbarButton> & { label: string; tooltip: string }) {
-	return (
-		<SimpleTooltip label={tooltip}>
-			<ToolbarButton aria-label={label} onMouseDown={keepFocus} {...props} />
-		</SimpleTooltip>
-	);
-}
-
-/** Remove and Delete, on their own toolbar in the tile's top-left corner; nothing when the tile offers neither. */
-export function TileRemoveActions({
+export function TileActions({
 	name,
 	onRemove,
 	removeFrom,
 	onDelete,
+	menu,
 }: {
 	name: string;
 	onRemove?: () => void;
 	/** What Remove takes the tile off, when its label should say. */
 	removeFrom?: string;
 	onDelete?: () => void;
+	menu?: ReactNode;
 }) {
-	if (!onRemove && !onDelete) return null;
+	if (!onRemove && !onDelete && !menu) return null;
 	const from = removeFrom ? ` from ${removeFrom}` : "";
 	return (
 		<Toolbar
 			variant="tile"
-			className={cn(
-				"absolute top-1 left-1 z-10 transition-opacity",
-				REVEAL_ON_HOVER,
-			)}
+			className={cn("transition-opacity", REVEAL_ON_HOVER)}
 		>
 			{onRemove && (
 				<TileToolbarButton
@@ -157,7 +104,47 @@ export function TileRemoveActions({
 					<Trash2 size={ICON_SIZES.header} />
 				</TileToolbarButton>
 			)}
+			{menu && (
+				<DropdownMenu modal={false}>
+					<DropdownMenuTrigger asChild>
+						<TileToolbarButton
+							label={`More actions for ${name}`}
+							tooltip="More actions"
+						>
+							<MoreVertical size={ICON_SIZES.header} />
+						</TileToolbarButton>
+					</DropdownMenuTrigger>
+					<DropdownMenuContent align="end" className="min-w-40">
+						{menu}
+					</DropdownMenuContent>
+				</DropdownMenu>
+			)}
 		</Toolbar>
+	);
+}
+
+export function TileMenuItem({
+	icon: Icon,
+	children,
+	...props
+}: ComponentProps<typeof DropdownMenuItem> & { icon: IconComponent }) {
+	return (
+		<DropdownMenuItem {...props}>
+			<Icon />
+			{children}
+		</DropdownMenuItem>
+	);
+}
+
+function TileToolbarButton({
+	label,
+	tooltip,
+	...props
+}: ComponentProps<typeof ToolbarButton> & { label: string; tooltip: string }) {
+	return (
+		<SimpleTooltip label={tooltip}>
+			<ToolbarButton aria-label={label} onMouseDown={keepFocus} {...props} />
+		</SimpleTooltip>
 	);
 }
 

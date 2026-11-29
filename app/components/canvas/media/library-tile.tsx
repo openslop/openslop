@@ -24,7 +24,7 @@ import type { MediaItem } from "@/lib/project/media";
 import { useProject } from "@/lib/project/use-project";
 import { toastError } from "@/lib/toast-error";
 import { MediaLibraryItem } from "../elements/asset-tiles";
-import { UploadedLabel } from "../elements/preview/uploaded-badge";
+import { UploadedLabel } from "../elements/uploaded-badge";
 import { captionsActions, captionsPending } from "../elements/captions-menu";
 import { TileMenuItem } from "../elements/tile-actions";
 import { usesFor, type MediaUse } from "./media-uses";

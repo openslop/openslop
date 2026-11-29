@@ -13,7 +13,13 @@ vi.mock("@/lib/components/use-peaks", () => ({
 }));
 let element: { layoutAttributes: { volume: string } };
 vi.mock("@/app/components/canvas/elements/element-generation-context", () => ({
-	useElementGeneration: () => ({ element }),
+	useElementGeneration: () => ({
+		element,
+		status: "idle",
+		startedAt: null,
+		error: null,
+		result: { audioUrl: "https://audio/sfx.mp3", durationSec: 2 },
+	}),
 }));
 
 let canvas: ReturnType<typeof mountOnCanvas>;
@@ -21,13 +27,7 @@ let canvas: ReturnType<typeof mountOnCanvas>;
 function renderPreview() {
 	canvas.render(
 		<TooltipProvider>
-			<AudioResultPreview
-				status="idle"
-				startedAt={null}
-				error={null}
-				onDiscard={() => {}}
-				result={{ audioUrl: "https://audio/sfx.mp3", durationSec: 2 }}
-			/>
+			<AudioResultPreview />
 		</TooltipProvider>,
 	);
 }

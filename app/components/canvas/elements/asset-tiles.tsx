@@ -18,11 +18,12 @@ import { LoadRequestItem, useLoadRequest } from "../media/load-request";
 
 type TileProps = { children?: ReactNode };
 
-const editing = (name: string, onSelect: () => void): TilePrimary => ({
-	label: `Edit ${name}`,
-	icon: Pencil,
-	onSelect,
-});
+/** A face that opens the editor, which has View larger itself. */
+const editing = (name: string, onSelect: () => void) =>
+	({
+		primary: { label: `Edit ${name}`, icon: Pencil, onSelect },
+		viewLarger: false,
+	}) satisfies { primary: TilePrimary; viewLarger: boolean };
 
 export function ArtStyleAssetTile(tile: TileProps) {
 	const editor = useSlateStatic();
@@ -32,7 +33,7 @@ export function ArtStyleAssetTile(tile: TileProps) {
 			name="Art style"
 			Icon={Palette}
 			fallback="icon"
-			primary={editing("Art style", () => editAsset("asset_style"))}
+			{...editing("Art style", () => editAsset("asset_style"))}
 			onDelete={() => deleteArtStyle(editor)}
 			{...tile}
 		/>
@@ -53,7 +54,7 @@ export function NamedAssetTile({ name, ...tile }: NamedTileProps) {
 			Icon={ASSET_KIND_ICONS[kind]}
 			status={status}
 			startedAt={startedAt}
-			primary={editing(name, () => editAsset(type, name))}
+			{...editing(name, () => editAsset(type, name))}
 			{...tile}
 		/>
 	) : (
@@ -61,7 +62,7 @@ export function NamedAssetTile({ name, ...tile }: NamedTileProps) {
 			name={name}
 			Icon={Mic}
 			fallback="icon"
-			primary={editing(name, () => editAsset("asset_voice", name))}
+			{...editing(name, () => editAsset("asset_voice", name))}
 			{...tile}
 		/>
 	);
@@ -75,17 +76,17 @@ const referenceName = (index: number) => `Reference ${index + 1}`;
 export function ReferenceTile({
 	url,
 	index,
-	primary,
 	onRemove,
-}: ReferenceTileProps & { primary?: TilePrimary }) {
+	...face
+}: ReferenceTileProps & Partial<ReturnType<typeof editing>>) {
 	return (
 		<AssetTile
 			name={referenceName(index)}
 			previewUrl={url}
 			context="Reference image"
 			Icon={Image}
-			primary={primary}
 			onRemove={onRemove}
+			{...face}
 			removeFrom="references"
 		/>
 	);
@@ -97,7 +98,7 @@ export function ReferenceAssetTile(tile: ReferenceTileProps) {
 	return (
 		<ReferenceTile
 			{...tile}
-			primary={editing(referenceName(tile.index), () =>
+			{...editing(referenceName(tile.index), () =>
 				editAsset("asset_references"),
 			)}
 		/>

@@ -3,6 +3,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, type ReactNode } from "react";
 import { Dialog } from "@/components/ui/dialog";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import type { AssetResult } from "@/lib/connectors/types";
 import { namesOfKind, findAsset } from "@/lib/canvas/assets";
 import { asset } from "@/lib/canvas/__tests__/_assets";
 import { getElementBodyText } from "@/lib/canvas/osml-serializer";
@@ -18,9 +20,11 @@ Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 const Nothing = () => null;
 const toast = Object.assign(vi.fn(), { dismiss: vi.fn() });
 vi.mock("sonner", () => ({ toast }));
+let result: AssetResult | null = null;
 vi.mock("@/app/components/canvas/elements/element-generation-context", () => ({
 	ElementGenerationProvider: ({ children }: { children: ReactNode }) =>
 		children,
+	useElementGeneration: () => ({ result }),
 }));
 vi.mock("@/app/components/canvas/elements/generate-button", () => ({
 	ElementGenerateButton: Nothing,
@@ -53,7 +57,10 @@ const { NewNamedAssetDialog } = await import("../new-named-asset-dialog");
 const { ImageAssetEditModal } = await import("../image-asset-edit-modal");
 
 let canvas: ReturnType<typeof mountOnCanvas>;
-afterEach(() => canvas.unmount());
+afterEach(() => {
+	canvas.unmount();
+	result = null;
+});
 
 const field = <T extends HTMLElement>(selector: string) => {
 	const found = document.body.querySelector<T>(selector);
@@ -179,9 +186,11 @@ describe("CharacterEditModal", () => {
 	const onClose = vi.fn();
 	const open = () =>
 		canvas.render(
-			<Dialog open>
-				<CharacterEditModal name="Mia" onClose={onClose} />
-			</Dialog>,
+			<TooltipProvider>
+				<Dialog open>
+					<CharacterEditModal name="Mia" onClose={onClose} />
+				</Dialog>
+			</TooltipProvider>,
 		);
 
 	it("shows the appearance the avatar asset holds and writes edits back to it", async () => {
@@ -194,6 +203,24 @@ describe("CharacterEditModal", () => {
 
 		expect(appearanceOf("Mia")).toBe("a girl with a red scarf");
 		expect(canvas.editor.children).toHaveLength(1);
+	});
+
+	it("locks the appearance over an uploaded avatar until unlocked, then edits it from the end", async () => {
+		result = { imageUrl: "mia.png", durationSec: 0, uploaded: true };
+		canvas = mountOnCanvas([mia("a girl")]);
+		open();
+		const appearance = field<HTMLTextAreaElement>("textarea");
+		expect(appearance.readOnly).toBe(true);
+
+		const unlock = Array.from(document.body.querySelectorAll("button")).find(
+			(button) => button.textContent === "Unlock",
+		);
+		if (!unlock) throw new Error("no Unlock button");
+		await act(async () => unlock.click());
+
+		expect(appearance.readOnly).toBe(false);
+		expect(document.activeElement).toBe(appearance);
+		expect(appearance.selectionStart).toBe("a girl".length);
 	});
 
 	it("opens on the appearance, not on the controls beside it", () => {
