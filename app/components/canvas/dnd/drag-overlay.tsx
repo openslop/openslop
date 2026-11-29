@@ -6,7 +6,7 @@ import { useAssets } from "@/lib/canvas/use-assets";
 import { CompactElement } from "../elements/compact-element";
 import { ElementContainer } from "../elements/element-container";
 import { SceneContainer } from "../elements/scene-container";
-import { useSceneIndex } from "../hooks/use-scene-index";
+import { useSceneNumber } from "../hooks/use-scene-number";
 import { withCanvas } from "../plugins/with-canvas";
 import { DragHandle, InsertButton } from "./sortable-actions";
 import {
@@ -25,7 +25,7 @@ export function DragOverlayPreview({ block }: { block: CanvasBlock }) {
 		[assets, block],
 	);
 
-	const sceneIndex = useSceneIndex(block.id);
+	const sceneNumber = useSceneNumber(block.id);
 	const collapsed = useSceneCollapsed(block.id);
 
 	const renderElement = useMemo(
@@ -35,14 +35,14 @@ export function DragOverlayPreview({ block }: { block: CanvasBlock }) {
 					<SceneContainer
 						attributes={attributes}
 						scene={scene}
-						sceneIndex={sceneIndex}
+						sceneNumber={sceneNumber}
 					>
 						{children}
 					</SceneContainer>
 				),
 				Content: collapsed ? CompactElement : ElementContainer,
 			}),
-		[collapsed, sceneIndex],
+		[collapsed, sceneNumber],
 	);
 
 	return (

@@ -6,7 +6,7 @@ import {
 } from "@/app/components/scene-selection/active-scene-context";
 import { useSceneCollapsed } from "../view-mode-context";
 import { SceneContainer } from "../elements/scene-container";
-import { useSceneIndex } from "../hooks/use-scene-index";
+import { useSceneNumber } from "../hooks/use-scene-number";
 import { SortableItem } from "./sortable-item";
 
 export function SortableScene({
@@ -20,7 +20,7 @@ export function SortableScene({
 }) {
 	const isActive = useIsActiveScene(scene.id);
 	const collapsed = useSceneCollapsed(scene.id);
-	const sceneIndex = useSceneIndex(scene.id);
+	const sceneNumber = useSceneNumber(scene.id);
 	return (
 		<SortableItem
 			sceneId={scene.id}
@@ -34,7 +34,7 @@ export function SortableScene({
 			<SceneContainer
 				attributes={attributes}
 				scene={scene}
-				sceneIndex={sceneIndex}
+				sceneNumber={sceneNumber}
 			>
 				{children}
 			</SceneContainer>
