@@ -13,7 +13,7 @@ Please also refer to our [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 ## Setup
 
 - npm only. no pnpm, no yarn
-- Node 22+ for local mode, 20.9+ against a Supabase project. CI is on 22
+- Node 22+. CI is on 22
 - Two ways to run it: [local mode](#develop-in-local-mode), with no accounts, or [against your own Supabase project](#develop-against-a-supabase-project)
 - Provider keys go in the app, leave them out and you get mocks, so no need to pay for an API
 - On a Windows clone made before `.gitattributes` landed, run `git rm --cached -r . -q && git reset --hard` once to re-check files out with LF line endings
