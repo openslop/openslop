@@ -15,7 +15,6 @@ let loading = false;
 vi.mock("../sloppy-provider", () => ({ useSloppy: () => ({ loading }) }));
 vi.mock("@/app/components/canvas/workspace-context", () => ({
 	useShowWorkspace: () => true,
-	useOpenWorkspace: () => () => {},
 }));
 
 type Panel = ReturnType<typeof useEditorPanel>;

@@ -32,7 +32,6 @@ import {
 
 vi.mock("@/app/components/canvas/workspace-context", () => ({
 	useShowWorkspace: () => true,
-	useOpenWorkspace: () => () => {},
 }));
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });

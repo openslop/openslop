@@ -16,7 +16,6 @@ import { StartFramePicker } from "../start-frame-picker";
 
 vi.mock("@/app/components/canvas/workspace-context", () => ({
 	useShowWorkspace: () => true,
-	useOpenWorkspace: () => () => {},
 }));
 
 vi.mock("../use-previous-pictures", () => ({

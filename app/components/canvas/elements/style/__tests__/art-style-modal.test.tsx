@@ -35,7 +35,6 @@ vi.mock("@/lib/connectors/use-create-connector", () => ({
 }));
 vi.mock("@/app/components/canvas/workspace-context", () => ({
 	useShowWorkspace: () => true,
-	useOpenWorkspace: () => () => {},
 }));
 vi.mock("@/lib/connectors/use-default-models", () => ({
 	useDefaultModels: () => ({ llm: { provider: "openai", model: "test" } }),

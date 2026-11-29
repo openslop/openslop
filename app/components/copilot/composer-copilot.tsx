@@ -10,7 +10,6 @@ import {
 	LayersPlus,
 	Lightbulb,
 	Media,
-	Palette,
 	Proportions,
 	RotateCcw,
 	Translate,
@@ -92,7 +91,7 @@ function AttachMenu({
 	uploadMedia: () => void;
 	uploading: boolean;
 }) {
-	const { openCreateNamedAsset, editAsset } = useAssetEditors();
+	const { openCreateNamedAsset } = useAssetEditors();
 	const iconClass = "mr-1.5 h-3.5 w-3.5 text-foreground";
 	const items: ActionMenuItem[] = [
 		{
@@ -106,12 +105,6 @@ function AttachMenu({
 			label: "Create asset",
 			icon: <LayersPlus className={iconClass} />,
 			onSelect: () => openCreateNamedAsset(),
-		},
-		{
-			key: "art-style",
-			label: "Set art style",
-			icon: <Palette className={iconClass} />,
-			onSelect: () => editAsset("asset_style"),
 		},
 	];
 
