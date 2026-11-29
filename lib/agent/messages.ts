@@ -149,5 +149,5 @@ export async function parseSloppyMessage(
 		metadataSchema,
 		tools: SLOPPY_TOOLS,
 	});
-	return parsed.success ? (parsed.data[0] ?? null) : null;
+	return parsed.success ? parsed.data[0] : null;
 }

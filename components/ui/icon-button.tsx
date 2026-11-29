@@ -35,8 +35,6 @@ export function IconButton({
 	className,
 	unavailable,
 	onClick,
-	children,
-	ref,
 	...props
 }: React.ComponentProps<"button"> & {
 	ariaLabel: string;
@@ -50,7 +48,6 @@ export function IconButton({
 }) {
 	return (
 		<button
-			ref={ref}
 			type="button"
 			aria-label={ariaLabel}
 			className={cn(
@@ -64,9 +61,7 @@ export function IconButton({
 			aria-disabled={unavailable || undefined}
 			onClick={unavailable ? undefined : onClick}
 			{...props}
-		>
-			{children}
-		</button>
+		/>
 	);
 }
 

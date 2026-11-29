@@ -1,11 +1,10 @@
 import { Editor, Transforms } from "slate";
-import { HistoryEditor } from "slate-history";
 import type { CanvasEditor } from "@/lib/canvas/types";
 import { deserializeWithScenes } from "./serialize";
 
 /**
- * Replaces the document outside undo history and clears the stack,
- * whose entries point at paths this swap removes.
+ * Replaces the document and clears the undo stack, whose entries point at
+ * paths this swap removes.
  */
 export function applyScriptToEditor(
 	editor: CanvasEditor,
@@ -14,17 +13,13 @@ export function applyScriptToEditor(
 ): void {
 	const nodes = deserializeWithScenes(script, editor.defaultModels(), sceneId);
 
-	const replaceChildren = () => {
-		Editor.withoutNormalizing(editor, () => {
-			Transforms.removeNodes(editor, {
-				at: [],
-				match: (_node, path) => path.length === 1,
-			});
-			Transforms.insertNodes(editor, nodes, { at: [0] });
+	Editor.withoutNormalizing(editor, () => {
+		Transforms.removeNodes(editor, {
+			at: [],
+			match: (_node, path) => path.length === 1,
 		});
-		Editor.normalize(editor, { force: true });
-	};
-
-	HistoryEditor.withoutSaving(editor, replaceChildren);
+		Transforms.insertNodes(editor, nodes, { at: [0] });
+	});
+	Editor.normalize(editor, { force: true });
 	editor.history = { undos: [], redos: [] };
 }

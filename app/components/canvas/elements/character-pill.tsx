@@ -3,14 +3,6 @@
 import type { ReactNode } from "react";
 import { NamedAssetImage } from "./named-asset-image";
 
-function CharacterName({ name }: { name: string }) {
-	return (
-		<span className="truncate text-label-xs font-medium text-foreground">
-			{name}
-		</span>
-	);
-}
-
 export function CharacterPill({
 	name,
 	children,
@@ -25,7 +17,11 @@ export function CharacterPill({
 			}`}
 		>
 			<NamedAssetImage name={name} className="rounded-md" />
-			{name && <CharacterName name={name} />}
+			{name && (
+				<span className="truncate text-label-xs font-medium text-foreground">
+					{name}
+				</span>
+			)}
 			{children}
 		</div>
 	);

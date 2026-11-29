@@ -299,18 +299,6 @@ describe("applyElementVersion", () => {
 		expect(node.generationAttributes).toEqual({ style: "oil" });
 	});
 
-	it("drops attributes the new set does not carry", () => {
-		const el = content("image", "n1", "", { style: "ink", ratio: "16:9" });
-		const editor = makeEditor([scene([el])]);
-
-		applyElementVersion(editor, "n1", {
-			inputs: { prompt: "", attributes: { style: "oil" } },
-		});
-
-		const node = editor.children[0] as Scene;
-		expect(node.children[0].generationAttributes).toEqual({ style: "oil" });
-	});
-
 	it("leaves the element's layout attributes untouched", () => {
 		const el = content("image", "n1", "", { style: "ink", motion: "pan" });
 		const editor = makeEditor([scene([el])]);

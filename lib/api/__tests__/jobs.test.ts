@@ -9,7 +9,6 @@ const table = {
 	select: vi.fn(() => table),
 	eq: vi.fn(() => table),
 	in: vi.fn(() => table),
-	single: vi.fn(() => table),
 	maybeSingle: vi.fn(() => table),
 	then: (resolve: (answer: Answer) => void) => resolve(table.answer),
 };
@@ -26,7 +25,6 @@ vi.mock("@/lib/supabase/service", () => ({
 vi.mock("@/lib/supabase/server", () => ({
 	createClient: async () => ({ from: () => table }),
 }));
-vi.mock("@vercel/queue", () => ({ send: vi.fn() }));
 
 const JOB_ID = "00000000-0000-0000-0000-000000000001";
 

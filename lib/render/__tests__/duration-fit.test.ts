@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import type { Descendant } from "slate";
 import { EMPTY_SNAPSHOT } from "@/lib/generation/snapshots";
 import { estimateVisualSpans, type VisualSpan } from "../visual-spans";
 import {
@@ -7,6 +6,7 @@ import {
 	durationFits,
 	fallsShort,
 } from "../duration-fit";
+import { element, scene, words } from "./_script";
 
 const span = (over: Partial<VisualSpan> = {}): VisualSpan => ({
 	id: "e1",
@@ -57,60 +57,32 @@ describe("durationFits", () => {
 	});
 });
 
-const words = (count: number) => Array(count).fill("word").join(" ");
-
-const node = (
-	id: string,
-	type: "video" | "speech",
-	text: string,
-	generationAttributes?: Record<string, string>,
-) => ({
-	id,
-	type,
-	generationAttributes,
-	children: [{ id: `${id}-t`, text }],
-});
-
 describe("durationFits over an estimated canvas", () => {
 	it("fits a video to the speech that runs on past the scene it sits in", () => {
+		const video = element("video", "A pan.", { duration: "4" });
 		const script = [
-			{
-				id: "s1",
-				type: "scene",
-				children: [
-					node("video1", "video", "A pan.", { duration: "4" }),
-					node("n1", "speech", words(15)),
-				],
-			},
-			{
-				id: "s2",
-				type: "scene",
-				children: [node("n2", "speech", words(15))],
-			},
-		] as unknown as Descendant[];
+			scene(video, element("speech", words(15))),
+			scene(element("speech", words(15))),
+		];
 
 		const [fit] = durationFits(
 			estimateVisualSpans(script, () => EMPTY_SNAPSHOT),
 		);
 
-		expect(fit.span.id).toBe("video1");
+		expect(fit.span.id).toBe(video.id);
 		expect(fit.duration).toBe(11);
 	});
 
 	it("caps a video at the longest its own model generates", () => {
 		const script = [
-			{
-				id: "s1",
-				type: "scene",
-				children: [
-					node("video1", "video", "A pan.", {
-						provider: "runware",
-						model: "Seedance 2.5",
-					}),
-					node("n1", "speech", words(120)),
-				],
-			},
-		] as unknown as Descendant[];
+			scene(
+				element("video", "A pan.", {
+					provider: "runware",
+					model: "Seedance 2.5",
+				}),
+				element("speech", words(120)),
+			),
+		];
 
 		const [fit] = durationFits(
 			estimateVisualSpans(script, () => EMPTY_SNAPSHOT),

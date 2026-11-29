@@ -87,10 +87,7 @@ function CollapsedScene({
 	const dropPadding = useDropPadding(scene);
 	const { toggle } = useViewMode();
 
-	const foregroundElement = useMemo(
-		() => scene.children.find(isForeground) ?? null,
-		[scene.children],
-	);
+	const foregroundElement = scene.children.find(isForeground);
 
 	const childArray = Children.toArray(children);
 	const overflowCount = Math.max(0, childArray.length - COLLAPSED_MAX_VISIBLE);
