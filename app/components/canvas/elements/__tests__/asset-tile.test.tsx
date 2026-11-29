@@ -82,17 +82,47 @@ describe("AssetTile", () => {
 		expect(document.activeElement).toBe(document.body.querySelector(MENU));
 	});
 
-	it("removes and deletes from their own buttons, not the menu", async () => {
+	it("puts Remove and Delete in the ⋮ after the rest, leaving one corner button", async () => {
 		renderTile(AVATAR, { onRemove, onDelete });
 
-		await click('button[aria-label="Remove Mia"]');
-		expect(onRemove).toHaveBeenCalledOnce();
-		await click('button[aria-label="Delete Mia"]');
+		expect(query('button[aria-label="Remove Mia"]')).toBeNull();
+		await chooseTileMenuItem("Mia");
+		expect(menuItems()).toEqual(["View larger", "Remove", "Delete"]);
+	});
+
+	it("deletes from the ⋮", async () => {
+		renderTile(AVATAR, { onRemove, onDelete });
+
+		await chooseTileMenuItem("Mia", "Delete");
+
 		expect(onDelete).toHaveBeenCalledOnce();
 		expect(onEdit).not.toHaveBeenCalled();
+	});
 
-		await chooseTileMenuItem("Mia");
-		expect(menuItems()).toEqual(["View larger"]);
+	it("opens larger from the face when it has nothing else to do", async () => {
+		canvas.render(
+			<TooltipProvider>
+				<AssetTile
+					name="Mia"
+					previewUrl={AVATAR}
+					Icon={User}
+					onRemove={onRemove}
+				/>
+			</TooltipProvider>,
+		);
+
+		expect(query(MENU)).toBeNull();
+		await click('button[aria-label="View Mia larger"]');
+		expect(viewer()?.querySelector("img")?.getAttribute("src")).toBe(AVATAR);
+		expect(query('button[aria-label="Remove Mia"]')).not.toBeNull();
+	});
+
+	it("shows a lone Remove or Delete as the corner button itself", async () => {
+		renderTile(undefined, { onDelete });
+
+		expect(query(MENU)).toBeNull();
+		await click('button[aria-label="Delete Mia"]');
+		expect(onDelete).toHaveBeenCalledOnce();
 	});
 
 	it("shows no corner buttons when the tile can be neither removed nor deleted", () => {
@@ -100,13 +130,6 @@ describe("AssetTile", () => {
 
 		expect(query('button[aria-label="Remove Mia"]')).toBeNull();
 		expect(query('button[aria-label="Delete Mia"]')).toBeNull();
-	});
-
-	it("hides the ⋮ when only Remove and Delete would have been in it", () => {
-		renderTile(undefined, { onRemove, onDelete });
-
-		expect(query(MENU)).toBeNull();
-		expect(query('button[aria-label="Remove Mia"]')).not.toBeNull();
 	});
 
 	it("leads the caption with the asset's icon", () => {

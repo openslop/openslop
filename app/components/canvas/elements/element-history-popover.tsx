@@ -9,7 +9,6 @@ import {
 	AlertCircle,
 	CloudUploadFilled,
 	History,
-	Maximize2,
 	Tag,
 	CornerDownLeft,
 } from "@/components/ui/icon";
@@ -91,15 +90,11 @@ function ElementVersionThumbnail({
 			? { src, kind, name, context: "Version history", createdAt }
 			: undefined,
 	);
-	if (!src) return null;
+	if (!src || !viewer.primary) return null;
 	return (
 		<div className="group/tile relative aspect-video w-16 shrink-0 overflow-hidden rounded-md border border-border bg-muted">
 			<MediaWithSkeleton outputKind={kind} src={src} alt="" />
-			<TilePrimaryAction
-				label={`View ${name} larger`}
-				icon={Maximize2}
-				onSelect={viewer.show}
-			/>
+			<TilePrimaryAction {...viewer.primary} />
 			{viewer.dialog}
 		</div>
 	);

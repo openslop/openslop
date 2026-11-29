@@ -8,7 +8,6 @@ import { flatAttributes } from "@/lib/canvas/element-attributes";
 import { findElementById } from "@/lib/canvas/editor-ops";
 import {
 	chooseTileMenuItem,
-	click,
 	mountOnCanvas,
 } from "@/app/components/canvas/__tests__/_mount";
 import { EditorPanelProvider } from "@/app/components/canvas/panel/editor-panel-context";
@@ -116,10 +115,10 @@ describe("StartFramePicker", () => {
 		expect(tile("Previous scene")?.getAttribute("aria-checked")).toBe("true");
 	});
 
-	it("forgets the uploaded picture from its corner button", async () => {
+	it("forgets the uploaded picture from its menu", async () => {
 		openPicker(PICTURE);
 
-		await click('button[aria-label="Remove Uploaded picture"]');
+		await chooseTileMenuItem("Uploaded picture", "Remove");
 
 		const [video] = findElementById(canvas.editor, "v1") ?? [];
 		const attributes = video && flatAttributes(video);

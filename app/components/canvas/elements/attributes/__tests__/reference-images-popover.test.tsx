@@ -107,7 +107,7 @@ function open(element: ContentElement, continuity = false) {
 }
 
 const tile = (name: string) =>
-	document.body.querySelector(`button[aria-label="More actions for ${name}"]`);
+	document.body.querySelector(`button[aria-label="View ${name} larger"]`);
 
 describe("ReferenceImagesPopover", () => {
 	it("shows the images that tagged assets add, and counts them", () => {

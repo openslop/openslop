@@ -1,5 +1,6 @@
 "use client";
 
+import compact from "lodash/compact";
 import { useState, type ComponentProps, type ReactNode } from "react";
 import {
 	DropdownMenu,
@@ -64,6 +65,14 @@ export function TileCorner({ children }: { children: ReactNode }) {
 	);
 }
 
+type TileAction = {
+	label: string;
+	ariaLabel: string;
+	icon: IconComponent;
+	onSelect: () => void;
+	destructive?: boolean;
+};
+
 export function TileActions({
 	name,
 	onRemove,
@@ -78,33 +87,39 @@ export function TileActions({
 	onDelete?: () => void;
 	menu?: ReactNode;
 }) {
-	if (!onRemove && !onDelete && !menu) return null;
 	const from = removeFrom ? ` from ${removeFrom}` : "";
+	const actions = compact<TileAction>([
+		onRemove && {
+			label: `Remove${from}`,
+			ariaLabel: `Remove ${name}${from}`,
+			icon: X,
+			onSelect: onRemove,
+		},
+		onDelete && {
+			label: "Delete",
+			ariaLabel: `Delete ${name}`,
+			icon: Trash2,
+			onSelect: onDelete,
+			destructive: true,
+		},
+	]);
+	if (!menu && actions.length === 0) return null;
+	const [lone] = actions;
 	return (
 		<Toolbar
 			variant="tile"
 			className={cn("transition-opacity", REVEAL_ON_HOVER)}
 		>
-			{onRemove && (
+			{!menu && actions.length === 1 ? (
 				<TileToolbarButton
-					label={`Remove ${name}${from}`}
-					tooltip={`Remove${from}`}
-					onClick={onRemove}
+					label={lone.ariaLabel}
+					tooltip={lone.label}
+					tone={lone.destructive ? "destructive" : undefined}
+					onClick={lone.onSelect}
 				>
-					<X size={ICON_SIZES.header} />
+					<lone.icon size={ICON_SIZES.header} />
 				</TileToolbarButton>
-			)}
-			{onDelete && (
-				<TileToolbarButton
-					label={`Delete ${name}`}
-					tooltip="Delete"
-					tone="destructive"
-					onClick={onDelete}
-				>
-					<Trash2 size={ICON_SIZES.header} />
-				</TileToolbarButton>
-			)}
-			{menu && (
+			) : (
 				<DropdownMenu modal={false}>
 					<DropdownMenuTrigger asChild>
 						<TileToolbarButton
@@ -116,6 +131,16 @@ export function TileActions({
 					</DropdownMenuTrigger>
 					<DropdownMenuContent align="end" className="min-w-40">
 						{menu}
+						{actions.map((action) => (
+							<TileMenuItem
+								key={action.label}
+								icon={action.icon}
+								variant={action.destructive ? "destructive" : undefined}
+								onSelect={action.onSelect}
+							>
+								{action.label}
+							</TileMenuItem>
+						))}
 					</DropdownMenuContent>
 				</DropdownMenu>
 			)}
@@ -155,6 +180,11 @@ export function useViewLarger(viewed: Viewed | undefined) {
 	return viewed
 		? {
 				show,
+				primary: {
+					label: `View ${viewed.name} larger`,
+					icon: Maximize2,
+					onSelect: show,
+				} satisfies TilePrimary,
 				item: (
 					<TileMenuItem icon={Maximize2} onSelect={show}>
 						View larger
@@ -164,7 +194,7 @@ export function useViewLarger(viewed: Viewed | undefined) {
 					<MediaViewerDialog {...viewed} open={open} onOpenChange={setOpen} />
 				),
 			}
-		: { show, item: null, dialog: null };
+		: { show, primary: undefined, item: null, dialog: null };
 }
 
 /** Plays a tile's video in place with no controls, back to its still when stopped or done; the face plays and stops it. */

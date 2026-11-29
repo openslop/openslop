@@ -10,7 +10,6 @@ import { EditorPanelProvider } from "@/app/components/canvas/panel/editor-panel-
 import {
 	chooseTileMenuItem,
 	click,
-	menuItems,
 	mountOnCanvas,
 	noHistory,
 } from "@/app/components/canvas/__tests__/_mount";
@@ -88,7 +87,7 @@ describe("MediaLibrary", () => {
 		expect(store.getState().media).toEqual([]);
 	});
 
-	it("deletes a picture from its corner button once confirmed", async () => {
+	it("deletes a picture from its menu once confirmed", async () => {
 		open();
 		await act(async () =>
 			store
@@ -96,10 +95,7 @@ describe("MediaLibrary", () => {
 				.addMedia([{ kind: "image", name: "pic.png", url: "https://i/p" }]),
 		);
 
-		await chooseTileMenuItem("pic");
-		expect(menuItems()).not.toContain("Delete");
-
-		await click('button[aria-label="Delete pic"]');
+		await chooseTileMenuItem("pic", "Delete");
 
 		expect(store.getState().media).toHaveLength(1);
 		expect(document.querySelector("[role=alertdialog]")?.textContent).toContain(
@@ -162,7 +158,7 @@ describe("MediaLibrary", () => {
 		);
 		expect(document.body.textContent).not.toContain("$");
 
-		await chooseTileMenuItem("generated", "View larger");
+		await click('button[aria-label="View generated larger"]');
 		expect(
 			document.querySelector('[role=dialog] [data-slot="badge"]')?.textContent,
 		).toBe("$0.12");
@@ -181,7 +177,7 @@ describe("MediaLibrary", () => {
 			]),
 		);
 
-		await chooseTileMenuItem("uploaded", "View larger");
+		await click('button[aria-label="View uploaded larger"]');
 		expect(document.querySelector("[role=dialog]")?.textContent).not.toContain(
 			"$",
 		);

@@ -132,9 +132,12 @@ export function AssetTile({
 				}
 			: undefined,
 	);
-	const menuItems = (viewer.item || menu) && (
+	const viewOnFace = !primary && !look.preview;
+	const face = viewOnFace ? viewer.primary : primary;
+	const viewItem = !viewOnFace && viewer.item;
+	const menuItems = (viewItem || menu) && (
 		<>
-			{viewer.item}
+			{viewItem}
 			{menu}
 		</>
 	);
@@ -151,7 +154,7 @@ export function AssetTile({
 					variant={variant}
 				/>
 				{children}
-				{primary && <TilePrimaryAction {...primary} />}
+				{face && <TilePrimaryAction {...face} />}
 				<TileCorner>
 					{isGenerationActive(status) ? (
 						<>
