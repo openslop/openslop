@@ -59,10 +59,6 @@ describe("parseElementVersions", () => {
 		expect(version?.result).toEqual(result);
 	});
 
-	it("treats a project with no history as empty", () => {
-		expect(parseElementVersions(null)).toEqual([]);
-	});
-
 	it("throws on a row it cannot trust", () => {
 		expect(() =>
 			parseElementVersions([row({ connector_type: "gif" })]),

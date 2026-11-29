@@ -80,12 +80,8 @@ export function useFileUpload({
 	};
 
 	const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-		const files = Array.from(e.target.files ?? []);
-		try {
-			await upload(files);
-		} finally {
-			if (inputRef.current) inputRef.current.value = "";
-		}
+		await upload(Array.from(e.target.files ?? []));
+		if (inputRef.current) inputRef.current.value = "";
 	};
 
 	const inputElement = (

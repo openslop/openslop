@@ -28,7 +28,7 @@ export async function withRunware<T>(
 			});
 		throw rejection;
 	} finally {
-		runware.disconnect?.();
+		runware.disconnect();
 	}
 }
 

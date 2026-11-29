@@ -64,10 +64,7 @@ const versionRowId = (projectId: string, version: CommittedVersion): string =>
 	);
 
 export function parseElementVersions(rows: unknown): ElementVersion[] {
-	return z
-		.array(RowSchema)
-		.parse(rows ?? [])
-		.map(toVersion);
+	return z.array(RowSchema).parse(rows).map(toVersion);
 }
 
 async function fetchElementVersions(
