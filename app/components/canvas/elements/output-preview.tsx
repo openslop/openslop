@@ -1,13 +1,36 @@
 import { memo } from "react";
 import type { ResultKind, VisualKind } from "@/lib/canvas/types";
 import { getPrimaryUrl } from "@/lib/connectors/asset-url";
-import { AssetTile } from "./asset-tile";
+import { AssetTile, type AssetTileProps } from "./asset-tile";
 import { useViewLarger } from "./tile-actions";
 import { MEDIA_KINDS } from "./media-kinds";
 import { AudioResultPreview } from "./audio-result-preview";
 import { ErrorMessage } from "./generation-overlays";
 import { UploadedBadge } from "./uploaded-badge";
 import { useElementGeneration } from "./element-generation-context";
+
+/** An output with its media, which its ⋮ shows larger. */
+function ViewableOutputTile({
+	costUsd,
+	...tile
+}: AssetTileProps & {
+	previewUrl: string;
+	previewKind: VisualKind;
+	costUsd: number | undefined;
+}) {
+	const largeView = useViewLarger({
+		src: tile.previewUrl,
+		kind: tile.previewKind,
+		name: tile.name,
+		costUsd,
+	});
+	return (
+		<AssetTile {...tile} menu={largeView.menuItem}>
+			{tile.children}
+			{largeView.dialog}
+		</AssetTile>
+	);
+}
 
 function VisualOutputPreview({
 	outputKind,
@@ -19,30 +42,23 @@ function VisualOutputPreview({
 	const { status, startedAt, queuedReason, result, error, cancel } =
 		useElementGeneration();
 	const url = getPrimaryUrl(result, outputKind);
-	const largeView = useViewLarger({
-		src: url,
-		kind: outputKind,
+	const tile = {
+		variant: "output",
 		name,
-		costUsd: result?.costUsd,
-	});
-	return (
-		<AssetTile
-			variant="output"
-			name={name}
-			previewUrl={url}
-			previewKind={outputKind}
-			Icon={MEDIA_KINDS[outputKind].Icon}
-			status={status}
-			startedAt={startedAt}
-			queuedReason={queuedReason}
-			onCancel={cancel}
-			badge={<UploadedBadge />}
-			menu={largeView.menuItem}
-			fallback="orbs"
-		>
-			{error && <ErrorMessage message={error} />}
-			{largeView.dialog}
-		</AssetTile>
+		previewKind: outputKind,
+		Icon: MEDIA_KINDS[outputKind].Icon,
+		status,
+		startedAt,
+		queuedReason,
+		onCancel: cancel,
+		badge: <UploadedBadge />,
+		fallback: "orbs",
+		children: error && <ErrorMessage message={error} />,
+	} satisfies AssetTileProps;
+	return url ? (
+		<ViewableOutputTile {...tile} previewUrl={url} costUsd={result?.costUsd} />
+	) : (
+		<AssetTile {...tile} />
 	);
 }
 

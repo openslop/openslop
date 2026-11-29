@@ -26,11 +26,17 @@ const onDelete = vi.fn();
 
 type Actions = { onRemove?: () => void; onDelete?: () => void };
 
+const EDITABLE = {
+	name: "Mia",
+	Icon: User,
+	primary: { label: "Edit Mia", icon: Pencil, onSelect: onEdit },
+};
+
 /** An editable tile that keeps View larger in its ⋮, as callers whose face has a job do. */
 function EditableTile({
 	previewUrl,
 	...actions
-}: Actions & { previewUrl?: string }) {
+}: Actions & { previewUrl: string }) {
 	const largeView = useViewLarger({
 		src: previewUrl,
 		kind: "image",
@@ -39,10 +45,8 @@ function EditableTile({
 	return (
 		<>
 			<AssetTile
-				name="Mia"
+				{...EDITABLE}
 				previewUrl={previewUrl}
-				Icon={User}
-				primary={{ label: "Edit Mia", icon: Pencil, onSelect: onEdit }}
 				menu={largeView.menuItem}
 				{...actions}
 			/>
@@ -54,7 +58,11 @@ function EditableTile({
 function renderTile(previewUrl?: string, actions: Actions = {}) {
 	canvas.render(
 		<TooltipProvider>
-			<EditableTile previewUrl={previewUrl} {...actions} />
+			{previewUrl ? (
+				<EditableTile previewUrl={previewUrl} {...actions} />
+			) : (
+				<AssetTile {...EDITABLE} {...actions} />
+			)}
 		</TooltipProvider>,
 	);
 }

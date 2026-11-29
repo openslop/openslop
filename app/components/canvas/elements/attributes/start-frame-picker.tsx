@@ -39,6 +39,35 @@ const FRAME_SOURCE_LABEL: Record<FrameSource["kind"], string> = {
 	upload: "Uploaded picture",
 };
 
+function FramePictureActions({
+	picture,
+	label,
+	onRemove,
+}: {
+	picture: string;
+	label: string;
+	onRemove?: () => void;
+}) {
+	const largeView = useViewLarger({
+		src: picture,
+		kind: "image",
+		name: label,
+		context: "Start frame",
+	});
+	return (
+		<>
+			<TileCorner>
+				<TileActions
+					name={label}
+					onRemove={onRemove}
+					menu={largeView.menuItem}
+				/>
+			</TileCorner>
+			{largeView.dialog}
+		</>
+	);
+}
+
 function FrameTile({
 	kind,
 	onSelect,
@@ -53,12 +82,6 @@ function FrameTile({
 	children?: React.ReactNode;
 }) {
 	const label = FRAME_SOURCE_LABEL[kind];
-	const largeView = useViewLarger({
-		src: picture,
-		kind: "image",
-		name: label,
-		context: "Start frame",
-	});
 	return (
 		<div className="group/tile relative">
 			<ThumbnailRadio
@@ -77,14 +100,13 @@ function FrameTile({
 				</ThumbnailFace>
 				<ThumbnailCaption>{label}</ThumbnailCaption>
 			</ThumbnailRadio>
-			<TileCorner>
-				<TileActions
-					name={label}
+			{picture && (
+				<FramePictureActions
+					picture={picture}
+					label={label}
 					onRemove={onRemove}
-					menu={largeView.menuItem}
 				/>
-			</TileCorner>
-			{largeView.dialog}
+			)}
 		</div>
 	);
 }

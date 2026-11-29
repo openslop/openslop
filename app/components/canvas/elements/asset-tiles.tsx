@@ -153,7 +153,7 @@ function VisualMediaTile({
 				fallback="icon"
 				primary={primary ?? largeView.primary}
 				menu={
-					primary && largeView.menuItem ? (
+					primary ? (
 						<>
 							{largeView.menuItem}
 							{menu}

@@ -18,7 +18,9 @@ import { MediaWithSkeleton } from "@/lib/components/media-with-skeleton";
 import { formatCost, formatDateTime } from "@/lib/format";
 import { toastError } from "@/lib/toast-error";
 
-export type ViewerBaseProps = {
+export type MediaViewerProps = {
+	src: string;
+	kind: VisualKind;
 	name: string;
 	/** Where the media sits in the project, e.g. "Character". */
 	context?: string;
@@ -26,11 +28,6 @@ export type ViewerBaseProps = {
 	createdAt?: string;
 	/** What generating it cost, for media that records it. */
 	costUsd?: number;
-};
-
-export type MediaViewerProps = ViewerBaseProps & {
-	src: string;
-	kind: VisualKind;
 };
 
 function ViewerActions({ src }: Pick<MediaViewerProps, "src">) {

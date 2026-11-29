@@ -20,8 +20,7 @@ import { keepFocus } from "@/components/ui/keep-focus";
 import { Toolbar, ToolbarButton } from "@/components/ui/toolbar";
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
-import type { VisualKind } from "@/lib/canvas/types";
-import { MediaViewerDialog, type ViewerBaseProps } from "./media-viewer";
+import { MediaViewerDialog, type MediaViewerProps } from "./media-viewer";
 
 // Touch has no hover, so there the controls always show.
 const REVEAL_ON_HOVER =
@@ -172,14 +171,10 @@ function TileToolbarButton({
 	);
 }
 
-/** The large view of `src`, once there is one: its menu item, and the dialog that outlives the menu closing. */
-export function useViewLarger({
-	src,
-	...viewed
-}: ViewerBaseProps & { src: string | undefined; kind: VisualKind }) {
+/** The large view of `viewed`: its face action, its menu item, and the dialog that outlives the menu closing. */
+export function useViewLarger(viewed: MediaViewerProps) {
 	const [open, setOpen] = useState(false);
 	const show = () => setOpen(true);
-	if (!src) return { primary: undefined, menuItem: null, dialog: null };
 	return {
 		primary: {
 			label: `View ${viewed.name} larger`,
@@ -192,12 +187,7 @@ export function useViewLarger({
 			</TileMenuItem>
 		),
 		dialog: (
-			<MediaViewerDialog
-				{...viewed}
-				src={src}
-				open={open}
-				onOpenChange={setOpen}
-			/>
+			<MediaViewerDialog {...viewed} open={open} onOpenChange={setOpen} />
 		),
 	};
 }
