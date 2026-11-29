@@ -1,8 +1,9 @@
 import memoize from "lodash/memoize";
-import { MODELS } from "@/lib/connectors/models";
+import { MODELS, modelEntry } from "@/lib/connectors/models";
 import {
 	BYOK_PROVIDERS,
 	type BYOKProvider,
+	MANAGED_PROVIDER,
 } from "@/lib/connectors/provider-catalog";
 import { MockImage } from "@/lib/providers/image/mock";
 import { MockLLM } from "@/lib/providers/llm/mock";
@@ -33,8 +34,7 @@ const MOCKS: { [K in ProviderType]: new () => Providers[K] } = {
 
 /** A hosted model is picked from its vendor's table, so the vendor holds the very same entry. */
 function hostedVendor(type: ProviderType, model: string): BYOKProvider {
-	const entry = MODELS[type].openslop?.[model];
-	if (!entry) throw new Error(`OpenSlop hosts no ${type} model "${model}"`);
+	const entry = modelEntry(type, { provider: MANAGED_PROVIDER, model });
 	const vendor = BYOK_PROVIDERS.find((p) => MODELS[type][p]?.[model] === entry);
 	if (!vendor) throw new Error(`No vendor serves hosted ${type} "${model}"`);
 	return vendor;

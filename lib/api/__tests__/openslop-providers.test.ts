@@ -136,7 +136,7 @@ describe("hostedProviderFor", () => {
 		const hostedProviderFor = await loadHostedProviderFor();
 
 		expect(() => hostedProviderFor("video", "Seedance 2.5")).toThrow(
-			'OpenSlop hosts no video model "Seedance 2.5"',
+			'"openslop" has no video model "Seedance 2.5"',
 		);
 	});
 });
