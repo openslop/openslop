@@ -68,7 +68,7 @@ const { useGenerateAll } = await import("../hooks/use-generate-all");
 const { useGenerateScope } = await import("../hooks/use-generate-scope");
 
 function useScopeForAll(elements: ContentElement[]) {
-	const children: Descendant[] = [scene(elements, "scene-1")];
+	const children: Descendant[] = [scene(elements)];
 	// Stands in for Slate's provider by seeding the document the selector reads.
 	// eslint-disable-next-line react-hooks/globals
 	editorUnderTest = { children } as unknown as Editor;

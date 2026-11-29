@@ -14,13 +14,7 @@ function Slider({
 	"aria-label": ariaLabel,
 	...props
 }: React.ComponentProps<typeof SliderPrimitive.Root>) {
-	const thumbs = (
-		Array.isArray(value)
-			? value
-			: Array.isArray(defaultValue)
-				? defaultValue
-				: [min, max]
-	).length;
+	const thumbs = (value ?? defaultValue ?? [min, max]).length;
 
 	return (
 		<SliderPrimitive.Root
