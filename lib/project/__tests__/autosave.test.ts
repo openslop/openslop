@@ -297,6 +297,23 @@ describe("createAutosaver", () => {
 			expect(settled).toBe(true);
 		});
 
+		it("waits for the save a version preview flushed", async () => {
+			const save = Promise.withResolvers<void>();
+			saveProject.mockReturnValueOnce(save.promise);
+			const autosaver = build();
+			edit();
+			autosaver.schedule();
+			autosaver.suspend();
+
+			let settled = false;
+			const settling = autosaver.settle().then(() => (settled = true));
+			await vi.advanceTimersByTimeAsync(0);
+			expect(settled).toBe(false);
+
+			save.resolve();
+			await settling;
+		});
+
 		it("saves an edit made while a save was in flight", async () => {
 			const save = Promise.withResolvers<void>();
 			saveProject.mockReturnValueOnce(save.promise);

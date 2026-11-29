@@ -88,6 +88,7 @@ export function createAutosaver({
 		schedule,
 		flush: schedule.flush,
 		settle: async () => {
+			await queue.onIdle();
 			while (!suspended && !isEqual(buildInput(), lastSaved)) {
 				schedule();
 				schedule.flush();

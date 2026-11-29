@@ -29,14 +29,13 @@ beforeEach(() => {
 		"fetch",
 		vi.fn(async () => Response.json({ deploymentId: served() })),
 	);
-	document.documentElement.dataset.dplId = "dpl-1";
+	vi.stubEnv("NEXT_DEPLOYMENT_ID", "dpl-1");
 	root = createRoot(document.body.appendChild(document.createElement("div")));
 	act(() => root.render(<NewVersionWatcher />));
 });
 
 afterEach(() => {
 	act(() => root.unmount());
-	delete document.documentElement.dataset.dplId;
 	vi.mocked(toast).mockClear();
 	vi.unstubAllGlobals();
 	vi.useRealTimers();

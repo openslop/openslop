@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
+import { Button } from "@/components/ui/button";
 import { reloadWhenReady } from "@/lib/components/reload-when-ready";
 import { untilDismissed } from "@/lib/toast-error";
 
@@ -10,7 +11,7 @@ export const CHECK_INTERVAL_MS = 10 * 60 * 1000;
 
 const DeploymentResponse = z.object({ deploymentId: z.string().nullable() });
 
-// A plain fetch, so Skew Protection answers from the newest deployment, not this page's.
+// A plain fetch, so Skew Protection answers from the newest deployment; a failed check retries next time.
 const latestDeployment = async () => {
 	const response = await fetch("/api/deployment").catch(() => null);
 	if (!response?.ok) return null;
@@ -21,19 +22,20 @@ const toastNewVersion = () =>
 	toast("A new version of OpenSlop is available", {
 		...untilDismissed,
 		id: "new-version",
-		action: {
-			label: "Reload",
-			onClick: (event) => {
-				// Sonner closes the toast on click unless prevented; keep it if a save fails.
-				event.preventDefault();
-				void reloadWhenReady();
-			},
-		},
+		action: (
+			<Button
+				variant="secondary"
+				size="sm"
+				onClick={() => void reloadWhenReady()}
+			>
+				Reload
+			</Button>
+		),
 	});
 
 export function NewVersionWatcher() {
 	useEffect(() => {
-		const own = document.documentElement.dataset.dplId;
+		const own = process.env.NEXT_DEPLOYMENT_ID;
 		if (!own) return;
 
 		const watching = new AbortController();
