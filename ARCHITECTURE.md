@@ -106,7 +106,7 @@ The canvas is the project. Each term means one thing everywhere in the code:
 | **Plugin**                | `lib/connectors/registry.ts`         | Per-type behaviour: extra dependencies (a shot uses its named assets' images), metadata reads (art style, references), prompt hooks. No special cases in the graph. |
 | **Graph node**            | `GenerationNode`, `lib/generation/`  | One per generated element: its inputs and edges to the elements it uses.                                                                                            |
 | **Stale**                 | `staleness.ts`                       | A node with no result, a regenerated dependency or changed inputs. The stale reason names what changed.                                                             |
-| **Queue**                 | `GenerationQueue`                    | Runs stale nodes, dependencies first, a few per media type at a time. It rebuilds each node from the live canvas when its job starts.                               |
+| **Queue**                 | `GenerationQueue`                    | Runs stale nodes, dependencies first, a few per media type at a time. Each node is built from the live canvas when it is queued, and runs as built.                 |
 | **Snapshot store**        | `SnapshotStore`                      | Each element's status, result and error, keyed by element id. Apart from the canvas, so typing never churns results and results never rewrite the script.           |
 | **Take**                  | `versions.ts`                        | One result with the inputs it came from. An element's history lists its takes and restores any of them.                                                             |
 | **Pinned**                | `pinned` on a snapshot               | A result the user supplied, such as an upload. It never regenerates.                                                                                                |
@@ -115,10 +115,10 @@ The canvas is the project. Each term means one thing everywhere in the code:
 
 | Term                | Where                  | Means                                                                                                                                                                         |
 | ------------------- | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Project store**   | `lib/project/store.ts` | A Zustand store for what is not on the canvas: title, settings, pinned models, media. It owns saving and version history.                                                     |
+| **Project store**   | `lib/project/store.ts` | A Zustand store for what is not on the canvas: title, settings, pinned models, media. Saving and version history live beside it in `autosave.ts` and `canvas-history.ts`.     |
 | **Script settings** | `ScriptSettings`       | Language, length and format, read by the script writer.                                                                                                                       |
 | **Format**          | `video-format.ts`      | Who speaks: cinematic (characters on screen), faceless (voices over pictures), explainer (a voice, nobody on screen) or audiobook (voices, sound and music, no visuals).      |
-| **Video settings**  | `VideoSettings`        | Aspect ratio, captions, caption style, transition. Layout only.                                                                                                               |
+| **Video settings**  | `VideoSettings`        | Aspect ratio, captions, caption style, transition. Layout only, except the aspect ratio, which images and videos are generated at.                                            |
 | **Template**        | `lib/templates/`       | A starting brief with its characters, art style, references and length. Applied before a project has a script.                                                                |
 | **Media**           | `lib/project/media.ts` | The project's own files. Uploads land there through `useMediaUpload`; Media panel takes land via `useAddDraftTakesToMedia`. Removing one never touches the elements using it. |
 
@@ -138,7 +138,7 @@ The harness is client-side, so Sloppy works through the same canvas, queue and s
 | Term            | Where                    | Means                                                                                                                                                                                   |
 | --------------- | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Layout**      | `lib/render/`            | Resolves the canvas and snapshots into a timeline: scene lengths from the speech, visuals spanned across them, transitions. The one length model, shared by preview, render and Sloppy. |
-| **Captions**    | `lib/captions/`          | Word timings from an STT job per spoken clip, styled by the video settings.                                                                                                             |
+| **Captions**    | `lib/captions/`          | Word timings from a speech clip's TTS job, or an STT job for clips without them, styled by the video settings.                                                                          |
 | **Composition** | `remotion/`              | One Remotion composition that draws the timeline as React.                                                                                                                              |
 | **Player**      | `app/components/player/` | Plays the composition in the editor, so the preview is the export.                                                                                                                      |
 | **Render**      | `/api/render`            | Remotion Lambdas render the same composition in parallel chunks to an MP4 in S3.                                                                                                        |
@@ -174,6 +174,6 @@ Supabase Postgres with row-level security. Generated files live in Vercel Blob.
 
 - **Hosted model:** a row in its type's `openslop/models.ts` and in `lib/api/providers/openslop.ts`.
 - **BYOK provider:** a provider catalog entry, a models map under `lib/connectors/<type>/<provider>/`, and a vendor class per type with `validate()`.
-- **Media type:** a connector, a provider, a models map, a row in `lib/api/asset-routes.ts`, and two route files.
+- **Media type:** a connector, a provider, a models map, a row in `lib/api/asset-routes.ts`, and two route files per route family.
 - **Per-type generation behaviour:** a plugin in `lib/connectors/registry.ts`.
 - **Sloppy tool:** a `defineTool` in `lib/agent/tools/`, added to the registry.
