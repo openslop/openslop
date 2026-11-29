@@ -86,15 +86,7 @@ export function breakMask(breaks: readonly number[]): string {
 	);
 }
 
-/**
- * Shared slider track used by both the seek bar and the volume bar. Renders a
- * rest track, a hover preview fill, a progress fill, and a thumb, all driven by
- * the `--scrub-*` tokens on one linear scale; breaks only mask the track.
- *
- * `value` and the hover ratio reach the DOM as `--scrub-pos` / `--scrub-preview`
- * on the root, so the track below stays referentially stable while the
- * playhead moves.
- */
+/** `value` and the hover ratio reach the DOM as `--scrub-pos` / `--scrub-preview`, so the track stays stable while the playhead moves. */
 export function ScrubBar({
 	value,
 	ariaLabel,

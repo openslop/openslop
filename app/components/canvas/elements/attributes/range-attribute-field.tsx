@@ -5,7 +5,7 @@ import { useSlateStatic } from "slate-react";
 import { SliderField } from "@/components/ui/slider";
 import { mergeAttrs } from "@/lib/canvas/editor-ops";
 import { parseNumber } from "@/lib/canvas/element-attributes";
-import type { GeneratedElement } from "@/lib/canvas/types";
+import type { AttributeTarget } from "./attribute-target";
 
 /** A slider whose readout follows the drag; the value is written once, on release or per arrow key. */
 export function RangeAttributeField({
@@ -17,11 +17,8 @@ export function RangeAttributeField({
 	min,
 	max,
 	fallback,
-}: {
-	element: GeneratedElement;
-	attrKey: string;
+}: AttributeTarget & {
 	value: string;
-	label: string;
 	format: (value: string) => string;
 	min: number;
 	max: number;

@@ -85,13 +85,12 @@ export function useGenerateScope(
 	);
 
 	// Built again at the click, for the same reason as a single element's generate.
-	const run = useCallback(() => {
+	const run = () =>
 		queue.enqueueGraph(
 			buildNodes(elements(), buildContext()).filter(
 				(node) => hasPrompt(node) && needsGeneration(node, queue),
 			),
 		);
-	}, [queue, elements, buildContext]);
 
 	const counts = { empty: nodes.length === 0, active, pending, stale };
 

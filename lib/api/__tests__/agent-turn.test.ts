@@ -89,7 +89,6 @@ async function startTurn(
 				};
 			},
 		}),
-		modelId: "test-model",
 		providerOptions: {},
 		cachedPrefix: options.cachedPrefix ?? {},
 		costOf: () => 0.42,

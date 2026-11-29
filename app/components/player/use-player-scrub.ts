@@ -4,11 +4,6 @@ import { useMemo, useRef } from "react";
 import { usePlayerControl } from "./player-control-context";
 import { silenceMediaIn } from "./silence-media";
 
-/**
- * Seeking while scrubbing. The composition's media tags run on their own clock,
- * so a seek mid-playback leaks audio from the old position unless they are
- * silenced. Shared by every scrub surface.
- */
 export function usePlayerScrub() {
 	const { player } = usePlayerControl();
 	const wasPlaying = useRef(false);

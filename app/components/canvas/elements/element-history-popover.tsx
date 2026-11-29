@@ -44,12 +44,6 @@ const PROMPT_LENGTH = 72;
 
 const SKELETON_ROWS = [0, 1, 2];
 
-const Dot = () => (
-	<span aria-hidden="true" className="text-muted-foreground">
-		·
-	</span>
-);
-
 function CostBadge({
 	costUsd,
 	size,
@@ -135,7 +129,9 @@ function ElementVersionRow({
 				<div className="flex min-w-0 flex-1 flex-col gap-0.5">
 					<span className="flex items-center gap-1.5 text-label-xs text-foreground">
 						<span className="font-numeric">v{label}</span>
-						<Dot />
+						<span aria-hidden="true" className="text-muted-foreground">
+							·
+						</span>
 						{uploaded && (
 							<Badge variant="subtle" size="inlineXs">
 								<CloudUploadFilled />

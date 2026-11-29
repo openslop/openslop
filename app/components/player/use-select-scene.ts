@@ -1,6 +1,5 @@
 "use client";
 
-import { useCallback } from "react";
 import { scrollToScene } from "@/app/components/canvas/utils/scroll-to";
 import { useSetActiveSceneId } from "@/app/components/scene-selection/active-scene-context";
 import { clamp } from "@/lib/utils";
@@ -18,15 +17,12 @@ export function useSelectScene() {
 	const setActiveSceneId = useSetActiveSceneId();
 	const scrub = usePlayerScrub();
 
-	return useCallback(
-		(sceneId: string, startSec: number | null) => {
-			setActiveSceneId(sceneId);
-			scrollToScene(sceneId);
-			if (startSec === null) return;
-			scrub.seekTo(
-				toFrames(clamp(startSec, 0, layout.totalDurationSec), layout.fps),
-			);
-		},
-		[layout.fps, layout.totalDurationSec, scrub, setActiveSceneId],
-	);
+	return (sceneId: string, startSec: number | null) => {
+		setActiveSceneId(sceneId);
+		scrollToScene(sceneId);
+		if (startSec === null) return;
+		scrub.seekTo(
+			toFrames(clamp(startSec, 0, layout.totalDurationSec), layout.fps),
+		);
+	};
 }

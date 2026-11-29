@@ -319,9 +319,8 @@ class Card:
         """The element card's tinted type pill: bg media/15, text media."""
         t = self.t
         tint = t["m_" + kind]
-        icon = {"speech": "voice", "image": "image", "video": "video", "sound": "wave-sine", "music": "music"}[kind]
         bg = mix(t["elcard"], tint, 0.15)
-        return self.pill(x, y, label, size, bg, tint, icon=icon, h=h, pad=5, cls=cls, weight=500, icon_size=11)
+        return self.pill(x, y, label, size, bg, tint, icon=KIND_ICON[kind], h=h, pad=5, cls=cls, weight=500, icon_size=11)
 
     def model_badge(self, x, y, label, provider="openslop", size=9, cls="", icon_name=None):
         t = self.t
@@ -842,10 +841,7 @@ def card_canvas(theme):
             c.image(img, x, y, 30, 30, rx=6)
         else:
             c.rect(x, y, 30, 30, t["secondary"] if dashed else t["card"], rx=6, stroke=t["border2"], extra='stroke-dasharray="3 2"' if dashed else "")
-            if dashed:
-                c.icon(ic, x + 8, y + 8, 14, t["muted"])
-            else:
-                c.icon(ic, x + 8, y + 8, 14, t["muted"])
+            c.icon(ic, x + 8, y + 8, 14, t["muted"])
         c.text(x + 15, y + 39, lab, 7, t["muted"], anchor="middle")
 
     # scene header

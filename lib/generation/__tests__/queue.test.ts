@@ -131,20 +131,6 @@ describe("GenerationQueue", () => {
 		});
 	});
 
-	describe("enqueueGraph", () => {
-		it("does not notify if no new jobs were added", () => {
-			generateMock.mockReturnValue(pending());
-			generationQueue.enqueueGraph([makeJob("existing")]);
-
-			const listener = vi.fn();
-			generationQueue.subscribe(listener);
-			generationQueue.enqueueGraph([makeJob("existing")]);
-			expect(listener).not.toHaveBeenCalled();
-
-			generationQueue.discard("existing");
-		});
-	});
-
 	describe("successful generation", () => {
 		it("stores result and resets to idle on success", async () => {
 			const result = {

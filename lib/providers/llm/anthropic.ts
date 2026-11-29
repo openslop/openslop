@@ -194,7 +194,6 @@ export class AnthropicLLM implements LLMProvider {
 				model: this.model(modelId),
 				middleware: [fitImageLimits(modelId), strictTools],
 			}),
-			modelId,
 			providerOptions: {
 				anthropic: { ...thinking(DEFAULT_THINKING_LEVEL), ...CACHED },
 			},

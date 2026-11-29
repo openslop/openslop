@@ -35,7 +35,6 @@ function TooltipTrigger({
 function TooltipContent({
 	className,
 	sideOffset = 6,
-	children,
 	...props
 }: React.ComponentProps<typeof TooltipPrimitive.Content>) {
 	return (
@@ -48,9 +47,7 @@ function TooltipContent({
 					className,
 				)}
 				{...props}
-			>
-				{children}
-			</TooltipPrimitive.Content>
+			/>
 		</TooltipPrimitive.Portal>
 	);
 }

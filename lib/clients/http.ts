@@ -33,7 +33,6 @@ function buildInit(method: string, body: unknown): RequestInit {
 }
 
 export function buildUrl(url: string, params?: QueryParams): string {
-	if (!params) return url;
 	const query = new URLSearchParams(
 		mapValues(omitBy(params, isUndefined), String),
 	).toString();

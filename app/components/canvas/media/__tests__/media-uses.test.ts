@@ -1,20 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { createCanvasElement } from "@/lib/canvas/create-canvas-element";
-import type { ContentElement, Scene } from "@/lib/canvas/types";
 import { asset } from "@/lib/canvas/__tests__/_assets";
+import { scene } from "@/app/components/canvas/__tests__/fixtures";
 import { usesFor } from "../media-uses";
-
-const scene = (id: string, ...children: ContentElement[]): Scene => ({
-	id,
-	type: "scene",
-	children,
-});
 
 const nodes = [
 	asset("asset_avatar", { name: "Mia" }),
 	asset("asset_voice", { name: "Narrator" }),
-	scene("s1", createCanvasElement("image", { id: "i1" })),
-	scene("s2", createCanvasElement("video", { id: "v1" })),
+	scene([createCanvasElement("image", { id: "i1" })], "s1"),
+	scene([createCanvasElement("video", { id: "v1" })], "s2"),
 ];
 
 const targetsOf = (kind: "image" | "video" | "audio") =>

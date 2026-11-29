@@ -295,12 +295,10 @@ export class GenerationQueue {
 			});
 			this.snapshots.notify();
 		} finally {
-			if (!signal.aborted) this.finalizeJob(elementId);
+			if (!signal.aborted) {
+				this.active.delete(elementId);
+				this.processQueue();
+			}
 		}
-	}
-
-	private finalizeJob(elementId: string) {
-		this.active.delete(elementId);
-		this.processQueue();
 	}
 }

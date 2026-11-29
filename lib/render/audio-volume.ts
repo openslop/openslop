@@ -1,11 +1,7 @@
 import { interpolate } from "remotion";
 import { fadeRamp } from "./fade-ramp";
 
-/**
- * Resolves an audio element's volume to either a constant scalar or a
- * per-frame function that bakes in a fade envelope. Returning a scalar when
- * possible lets Remotion skip per-frame evaluation.
- */
+/** A scalar when there is no fade, so Remotion skips per-frame evaluation. */
 export function audioVolume(
 	multiplier: number,
 	durationInFrames: number,

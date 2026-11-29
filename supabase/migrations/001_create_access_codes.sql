@@ -1,4 +1,3 @@
--- Create access_codes table
 create table if not exists access_codes (
   id uuid primary key default gen_random_uuid(),
   code text unique not null,
