@@ -8,6 +8,7 @@ import {
 } from "@/lib/project/saved-project";
 import { createClient } from "@/lib/supabase/server";
 import { AccountSchema } from "@/lib/user/account";
+import { UserProvider } from "@/lib/user/user-provider";
 import ProjectEditor from "./project-editor";
 
 export default async function ProjectPage({
@@ -44,13 +45,16 @@ export default async function ProjectPage({
 	]);
 
 	return (
-		<ProjectEditor
+		<UserProvider
 			key={id}
-			projectId={id}
-			initial={parseSavedProject(project)}
-			initialTranscript={transcript}
 			account={AccountSchema.parse(user)}
 			providerKeys={providerKeys}
-		/>
+		>
+			<ProjectEditor
+				projectId={id}
+				initial={parseSavedProject(project)}
+				initialTranscript={transcript}
+			/>
+		</UserProvider>
 	);
 }

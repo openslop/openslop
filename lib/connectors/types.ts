@@ -28,7 +28,7 @@ export type AssetConnectorType = (typeof ASSET_CONNECTOR_TYPES)[number];
 
 export const CONNECTOR_TYPES = [...ASSET_CONNECTOR_TYPES, "llm"] as const;
 
-export type ConnectorType = AssetConnectorType | "llm";
+export type ConnectorType = (typeof CONNECTOR_TYPES)[number];
 
 export const PROVIDERS = [
 	"openslop",

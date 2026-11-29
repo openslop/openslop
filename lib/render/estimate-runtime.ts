@@ -1,6 +1,6 @@
 import type { Descendant } from "slate";
 import { isSpeech } from "@/lib/canvas/guards";
-import { isScene } from "@/lib/canvas/scenes";
+import { getContentElements, isScene } from "@/lib/canvas/scenes";
 import { spokenWords } from "@/lib/canvas/spoken-words";
 import { CONTENT_TYPES, type ContentElement } from "@/lib/canvas/types";
 import {
@@ -41,15 +41,13 @@ export const estimateRuntime = (
 ): number => {
 	const scenes = descendants.filter(isScene);
 	const snapshots = new Map(
-		scenes
-			.flatMap(({ children }) => children)
-			.map((element) => {
-				const held = getSnapshot(element.id);
-				return [
-					element.id,
-					holdsPinnedResult(held) ? held : scriptedSnapshot(element),
-				];
-			}),
+		getContentElements(descendants).map((element) => {
+			const held = getSnapshot(element.id);
+			return [
+				element.id,
+				holdsPinnedResult(held) ? held : scriptedSnapshot(element),
+			];
+		}),
 	);
 	const resolved = resolveElements(
 		scenes,

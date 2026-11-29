@@ -6,7 +6,7 @@ Every card is plain SVG plus CSS keyframes, so it plays on GitHub with no script
 Colors come from the tokens in app/globals.css, icons from components/ui/icons/*.css and
 provider marks from public/icons, so the cards stay true to the editor.
 
-Run from anywhere: python3 assets/gen-features.py
+Needs Pillow. Run from anywhere: python3 assets/gen-features.py
 """
 import glob
 import html

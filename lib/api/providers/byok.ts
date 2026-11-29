@@ -32,7 +32,6 @@ const VENDORS: Record<
 	},
 };
 
-/** The only place a stored key is read, one generation at a time. */
 export async function byokProviderFor<K extends ProviderType>(
 	userId: string,
 	provider: BYOKProvider,

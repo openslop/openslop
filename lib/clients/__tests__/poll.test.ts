@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { UnreachableError } from "@/lib/clients/http";
+import { UnreachableError } from "../http";
 import { awaitCompletion, pollUpdates } from "../poll";
 
 type Job = { status: string; url?: string };

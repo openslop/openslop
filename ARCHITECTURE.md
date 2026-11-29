@@ -52,7 +52,7 @@ lib/
   auth/              Session, access codes, impersonation
   canvas/            Slate document model: element types, guards, OSML parse/serialize
   captions/          Word timings, caption style, layout and presets
-  clients/           HTTP and SSE clients
+  clients/           HTTP client and the poll loop
   color/             Color helpers
   components/        Shared React hooks and media components with no domain logic
   connectors/        Editor-facing client API per media type, models and plugins
