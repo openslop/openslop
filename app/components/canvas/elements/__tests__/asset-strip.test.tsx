@@ -104,16 +104,14 @@ describe("AssetStrip", () => {
 		expect(openPanel()).toBe("assets");
 	});
 
-	it("lists the assets beside the + button, not with it", () => {
+	it("puts the + button after the last asset", () => {
 		openCanvasStrip([references("https://img/a.png")]);
 
 		expect(placeholder()).toBeNull();
 		expect(
 			list()?.querySelector('button[aria-label="Edit Reference 1"]'),
 		).not.toBeNull();
-		const add = document.querySelector(ADD);
-		expect(add).not.toBeNull();
-		expect(list()?.contains(add)).toBe(false);
+		expect(list()?.lastElementChild?.querySelector(ADD)).not.toBeNull();
 	});
 
 	const openVideo = async () => {

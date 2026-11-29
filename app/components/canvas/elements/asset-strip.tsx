@@ -38,25 +38,30 @@ export function AssetCanvasStrip() {
 	const names = useNamedAssetNames();
 	const { urls } = useReferenceImages();
 	const hasAssets = hasArtStyle || names.length > 0 || urls.length > 0;
-	return (
-		<div className="flex items-start gap-2">
-			<div className="min-w-0 flex-1">
-				{hasAssets ? (
-					<AssetStrip>
-						<AssetStripArtStyle />
-						<AssetStripNamedAssets />
-						<AssetStripReferences />
-					</AssetStrip>
-				) : (
+	const add = (
+		<AddButton label="Add asset" onClick={() => setActive("assets")} />
+	);
+	if (!hasAssets) {
+		return (
+			<div className="flex items-start gap-2">
+				<div className="min-w-0 flex-1">
 					<EmptyState
 						icon={FolderOpen}
 						title="No assets yet"
 						description="Assets you add show up here"
 					/>
-				)}
+				</div>
+				{add}
 			</div>
-			<AddButton label="Add asset" onClick={() => setActive("assets")} />
-		</div>
+		);
+	}
+	return (
+		<AssetStrip>
+			<AssetStripArtStyle />
+			<AssetStripNamedAssets />
+			<AssetStripReferences />
+			<li className="self-center">{add}</li>
+		</AssetStrip>
 	);
 }
 
