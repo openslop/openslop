@@ -1,4 +1,5 @@
 import type { Editor } from "slate";
+import { HistoryEditor } from "slate-history";
 import { removeProjectAssets } from "@/lib/canvas/asset-ops";
 import { getAssets, referenceUrls } from "@/lib/canvas/assets";
 import { isProjectAsset } from "@/lib/canvas/guards";
@@ -11,12 +12,21 @@ export const hasResettableAssets = (nodes: readonly unknown[]): boolean =>
 		(asset) => isProjectAsset(asset) && asset.type !== "asset_references",
 	);
 
+/** Outside undo history, so the toast's Undo is the one way back to the brief and settings too. */
+function withoutHistory(editor: Editor, change: () => void): void {
+	HistoryEditor.withoutSaving(editor, change);
+	editor.history = { undos: [], redos: [] };
+}
+
 export function resetProject(editor: Editor, store: ProjectStore): () => void {
 	const snapshot = extractStoreSnapshot(store);
 	store.getState().reset();
-	const restoreAssets = removeProjectAssets(editor);
+	let restoreAssets = () => {};
+	withoutHistory(editor, () => {
+		restoreAssets = removeProjectAssets(editor);
+	});
 	return () => {
 		store.setState(snapshot);
-		restoreAssets();
+		withoutHistory(editor, restoreAssets);
 	};
 }

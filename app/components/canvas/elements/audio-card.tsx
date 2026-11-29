@@ -7,10 +7,12 @@ import { TileActions, TileCorner } from "./tile-actions";
 export function AudioCard({
 	name,
 	menu,
+	onDelete,
 	children,
 }: {
 	name: string;
 	menu?: ReactNode;
+	onDelete?: () => void;
 	children: ReactNode;
 }) {
 	return (
@@ -26,7 +28,7 @@ export function AudioCard({
 				{children}
 			</div>
 			<TileCorner>
-				<TileActions name={name} menu={menu} />
+				<TileActions name={name} menu={menu} onDelete={onDelete} />
 			</TileCorner>
 		</div>
 	);

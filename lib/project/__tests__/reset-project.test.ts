@@ -1,3 +1,4 @@
+import { withHistory } from "slate-history";
 import { describe, expect, it } from "vitest";
 import {
 	asset,
@@ -45,6 +46,16 @@ describe("resetProject", () => {
 
 		expect(extractStoreSnapshot(store)).toEqual(before.project);
 		expect(labels(editor.children)).toEqual(before.assets);
+	});
+
+	it("leaves nothing for the editor's undo to bring back by halves", () => {
+		const { store } = filledProject();
+		const editor = withHistory(filledProject().editor);
+
+		const restore = resetProject(editor, store);
+		expect(editor.history.undos).toEqual([]);
+		restore();
+		expect(editor.history.undos).toEqual([]);
 	});
 });
 
