@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { prefetch as PrefetchFn } from "remotion";
 import { memoAsync } from "@/lib/memo-async";
+import { allSequences } from "@/lib/render/sequences";
 import type { RenderLayout } from "@/lib/render/types";
 import { toastError } from "@/lib/toast-error";
 
@@ -12,11 +13,7 @@ const loadPrefetch = memoAsync(
 );
 
 export function collectUrls(layout: RenderLayout): Set<string> {
-	const urls = new Set<string>();
-	for (const { element } of layout.series) urls.add(element.url);
-	for (const list of Object.values(layout.sequences))
-		if (list) for (const { element } of list) urls.add(element.url);
-	return urls;
+	return new Set(allSequences(layout).map(({ element }) => element.url));
 }
 
 /**

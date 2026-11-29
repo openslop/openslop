@@ -152,7 +152,7 @@ describe("deserializeWithScenes", () => {
 		expect(getElementText(speech)).toContain("5 < 10 & 20 > 15");
 	});
 
-	it("round-trips with serializeWithScenes preserving attributes", () => {
+	it("round-trips through serializeOSMLWithScenes, keeping the attributes", () => {
 		const original = [
 			makeScene([
 				makeEl("image", "", {

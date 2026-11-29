@@ -26,7 +26,7 @@ const SUCCESS: Parameters<typeof mockGatewaySequence>[0] = [
 	{ payload: [toCaption("hello", 0, 0.5)] },
 ];
 
-describe("BaseTTSConnector", () => {
+describe("HttpTTSConnector", () => {
 	it("speaks in the voice its speaker's voice found, through the speaker-voice plugin", async () => {
 		const fetchSpy = mockGatewaySequence(SUCCESS);
 		const connector = new HttpTTSConnector({

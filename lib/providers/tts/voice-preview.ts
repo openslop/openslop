@@ -11,14 +11,7 @@ import { audioOf, hostedAudio, type AudioBytes } from "../hosted-audio";
 import { PREVIEW_LINES } from "./preview-lines";
 import type { TTSProvider } from "./base";
 
-/**
- * Fetches a voice preview URL after verifying its origin matches the
- * provider's allow-list. The origin check covers protocol (HTTPS only),
- * hostname, and port — preventing the caller from coercing a plaintext
- * HTTP request that would leak any attached `Authorization` header.
- * `redirect: "manual"` so any cross-origin redirect is surfaced as a
- * non-`ok` response instead of replaying credentials.
- */
+/** Fetches only from the provider's own HTTPS origin and never follows a redirect, so an attached key cannot leak. */
 export function fetchAllowedVoicePreview(
 	url: string,
 	allowedHost: string,

@@ -40,9 +40,10 @@ app/                 Next.js routes and the editor UI
     providers/       Connects and removes provider keys
     validate-code/   Private beta access codes
     dev/             Dev-only sign-in as any user, used by local mode
+    mcp/             Your own agent's MCP endpoint
   components/        Editor UI: canvas, player, Sloppy, composer, settings, projects
   projects/[id]/     The editor page
-  login/ signup/ auth/   Sign-in pages and the auth callback
+  login/ signup/ auth/ oauth/   Sign-in pages, the auth callback and the agent consent page
 components/
   ui/                The design system, see DESIGN.md
   captions/          Caption drawing shared by the player and the render
@@ -169,6 +170,8 @@ Supabase Postgres with row-level security. Generated files live in Vercel Blob.
 | `funds`                        | Money added to a balance that hosted jobs spend    |
 | `provider_keys`                | One row per user and provider: vault id, last four |
 | `conversations` and `messages` | One Sloppy conversation per project, and its turns |
+| `element_history`              | Every take of an element: its inputs and result    |
+| `access_codes`                 | Private beta access codes                          |
 
 ## Adding things
 

@@ -35,7 +35,7 @@ export function Disclosure({
 				aria-expanded={open}
 				aria-controls={bodyId}
 				disabled={disabled}
-				className="flex items-center gap-1.5 self-start rounded-md px-1 py-0.5 text-left text-label-xs text-muted-foreground transition-colors enabled:hover:text-foreground focus-ring"
+				className="flex items-center gap-1.5 self-start rounded-md px-1 py-0.5 text-left text-label-xs text-muted-foreground transition-colors hover:text-foreground focus-ring"
 			>
 				{marker ?? <Chevron className="h-3 w-3" />}
 				{icon}

@@ -109,7 +109,6 @@ export function presentToolCall(
 export const retentionOf = (toolName: string): Retention =>
 	isToolName(toolName) ? TOOLS[toolName].retention : "always";
 
-/** Calls that are part of writing the script, so what is rendered from the canvas is mid-change. */
 export const DRAFTING_TOOLS: ReadonlySet<string> = new Set(
 	Object.entries(TOOLS)
 		.filter(([, def]) => def.draftsScript)

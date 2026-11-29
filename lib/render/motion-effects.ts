@@ -93,11 +93,7 @@ export function coverScale(
 	return rotationCover + translateCover;
 }
 
-/**
- * Pure: returns the CSS `transform` value for `effect` at `frame`. The chosen
- * scale always covers the frame at the given aspect ratio (default 16:9),
- * regardless of the effect's translation or rotation.
- */
+/** The scale always covers the frame at the given aspect ratio, whatever the translation or rotation. */
 export function motionTransform(
 	effect: MotionEffect,
 	frame: number,

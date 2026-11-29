@@ -20,7 +20,7 @@ function mockSuccess(metadata?: Record<string, unknown>) {
 	});
 }
 
-describe("BaseSFXConnector", () => {
+describe("HttpSFXConnector", () => {
 	it("generates audio via provider", async () => {
 		mockSuccess();
 		const result = await new HttpSFXConnector(config).generate({

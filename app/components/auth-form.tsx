@@ -8,6 +8,7 @@ import EmailSentCard from "./email-sent-card";
 import GoogleOAuthButton from "./google-oauth-button";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Separator } from "@/components/ui/separator";
 
 interface AuthFormProps {
 	heading: string;
@@ -23,9 +24,9 @@ interface AuthFormProps {
 function OrDivider() {
 	return (
 		<div className="flex w-full items-center gap-3">
-			<div className="h-px flex-1 bg-border" />
+			<Separator className="flex-1" />
 			<span className="text-label text-muted-foreground">OR</span>
-			<div className="h-px flex-1 bg-border" />
+			<Separator className="flex-1" />
 		</div>
 	);
 }
