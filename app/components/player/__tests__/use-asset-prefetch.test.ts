@@ -9,7 +9,7 @@ import type {
 	Sequence,
 	RenderLayout,
 } from "@/lib/render/types";
-import { DEFAULT_CAPTION_STYLE } from "@/lib/captions/caption-style";
+import { layoutOf } from "@/lib/render/__tests__/_layout";
 import { toastError } from "@/lib/toast-error";
 import {
 	awaitPrefetch,
@@ -57,22 +57,7 @@ function seq(element: ResolvedElement): Sequence {
 }
 
 function layout(partial: Partial<RenderLayout>): RenderLayout {
-	return {
-		series: [],
-		sequences: {},
-		fps: 30,
-		width: 1920,
-		height: 1080,
-		totalDurationSec: 1,
-		totalFrames: 30,
-		captions: true,
-		captionStyle: DEFAULT_CAPTION_STYLE,
-		transitionType: "none",
-		filmGrain: false,
-		rgbSplit: false,
-		transitionDurationSec: 0,
-		...partial,
-	};
+	return { ...layoutOf([]), ...partial };
 }
 
 function fakeHandle(): PrefetchHandle {

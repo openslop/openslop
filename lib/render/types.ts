@@ -1,8 +1,7 @@
 import type { ContentType, ElementRole, LayerType } from "@/lib/canvas/types";
 import type { Caption } from "@remotion/captions";
-import type { CaptionStyle } from "../captions/caption-style";
+import type { VideoSettings } from "../project/video-settings";
 import type { MotionEffect } from "./motion-effect-names";
-import type { TransitionType } from "./transitions";
 
 /** Where a clip opens in its media, and how long it plays from there. */
 export type Trim = {
@@ -42,7 +41,7 @@ export type Sequence = {
 	maxDuration?: number;
 };
 
-export type RenderLayout = {
+export type RenderLayout = Omit<VideoSettings, "aspectRatio"> & {
 	series: Sequence[];
 	sequences: Partial<Record<ContentType, Sequence[]>>;
 	fps: number;
@@ -50,12 +49,7 @@ export type RenderLayout = {
 	height: number;
 	totalDurationSec: number;
 	totalFrames: number;
-	transitionType: TransitionType;
 	transitionDurationSec: number;
-	captions: boolean;
-	captionStyle: CaptionStyle;
-	filmGrain: boolean;
-	rgbSplit: boolean;
 };
 
 export const COMPOSITION_ID = "VideoComposition";
