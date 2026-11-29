@@ -20,8 +20,7 @@ export function useRenderLayout(editor: Editor): {
 	const queue = useGenerationQueue();
 	const resultVersion = useQueueSelector((q) => q.getResultVersion());
 	const videoSettings = useProject((s) => s.videoSettings);
-	// Selecting the key rather than the document keeps every layout consumer off
-	// the per-keystroke render path: they update when the rendered video would.
+	// Selecting the key, not the document, keeps layout consumers off the per-keystroke render path.
 	const layoutKey = useSlateSelector(({ children }) =>
 		getLayoutKey(children, queue.getElementSnapshot),
 	);

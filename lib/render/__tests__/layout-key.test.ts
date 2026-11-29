@@ -10,7 +10,6 @@ import { splitAttributes } from "@/lib/canvas/element-attributes";
 
 const generated = { ...EMPTY_SNAPSHOT, result: { durationSec: 1 } };
 
-/** The key with every element generated, except the ids in `pending`. */
 const keyOf = (nodes: Scene[], pending: string[] = []) =>
 	getLayoutKey(nodes, (id) =>
 		pending.includes(id) ? EMPTY_SNAPSHOT : generated,
