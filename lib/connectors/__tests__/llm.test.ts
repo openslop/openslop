@@ -109,11 +109,6 @@ describe("BaseLLMConnector", () => {
 			(connector: HttpLLMConnector, signal: AbortSignal) =>
 				connector.generate({ prompt: "test" }, { signal }),
 		],
-		[
-			"stream",
-			(connector: HttpLLMConnector, signal: AbortSignal) =>
-				connector.stream({ prompt: "test" }, signal).next(),
-		],
 	] as const)(
 		"hands the caller's abort signal to the %s request",
 		async (_, call) => {
@@ -128,50 +123,4 @@ describe("BaseLLMConnector", () => {
 			);
 		},
 	);
-
-	it("runs onError when transformPrompt throws during stream", async () => {
-		const onError = vi.fn();
-		const connector = new HttpLLMConnector({
-			projectId: "project-1",
-			model,
-			plugins: [
-				{
-					name: "bad-transform",
-					transformPrompt: () => {
-						throw new Error("transform failed");
-					},
-					onError,
-				},
-			],
-		});
-		const gen = connector.stream({ prompt: "test" });
-		await expect(gen.next()).rejects.toThrow("transform failed");
-		expect(onError).toHaveBeenCalledWith(
-			new Error("transform failed"),
-			expect.any(Object),
-		);
-	});
-
-	it("runs onError when beforeGenerate throws during stream", async () => {
-		const onError = vi.fn();
-		const connector = new HttpLLMConnector({
-			projectId: "project-1",
-			model,
-			plugins: [
-				{
-					name: "bad-before",
-					beforeGenerate: () => {
-						throw new Error("before failed");
-					},
-					onError,
-				},
-			],
-		});
-		const gen = connector.stream({ prompt: "test" });
-		await expect(gen.next()).rejects.toThrow("before failed");
-		expect(onError).toHaveBeenCalledWith(
-			new Error("before failed"),
-			expect.any(Object),
-		);
-	});
 });

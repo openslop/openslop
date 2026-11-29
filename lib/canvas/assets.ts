@@ -4,7 +4,7 @@ import uniq from "lodash/uniq";
 import type { Descendant } from "slate";
 import { parseReferenceImages } from "@/lib/connectors/attributes/reference-images";
 import { VoiceSchema, type Voice } from "@/lib/project/types";
-import { fromKeys } from "@/lib/utils";
+import { fromKeys, keysOf } from "@/lib/utils";
 import { flatAttributes } from "./element-attributes";
 import { isAssetElement } from "./guards";
 import { getElementBodyText } from "./osml-serializer";
@@ -79,7 +79,7 @@ export const ASSET_KIND_SPECS = {
 
 export type AssetKind = keyof typeof ASSET_KIND_SPECS;
 
-export const ASSET_KINDS = Object.keys(ASSET_KIND_SPECS) as AssetKind[];
+export const ASSET_KINDS = keysOf(ASSET_KIND_SPECS);
 
 export type ImageAssetType = (typeof ASSET_KIND_SPECS)[AssetKind]["types"][0];
 
@@ -171,6 +171,18 @@ export const referenceUrls = (nodes: readonly unknown[]): string[] =>
 			REFERENCE_URLS_ATTR
 		],
 	) ?? [];
+
+/** An empty override is custom too: it clears the project's for this element. */
+export function resolveElementReferences(
+	element: CanvasElement,
+	attrKey: string,
+	projectUrls: string[],
+): { urls: string[]; overridden: boolean } {
+	const own = parseReferenceImages(element.generationAttributes?.[attrKey]);
+	return own
+		? { urls: own, overridden: true }
+		: { urls: projectUrls, overridden: false };
+}
 
 export const voiceFrom = (voice?: AssetElement<"asset_voice">): Voice =>
 	VoiceSchema.parse(flatAttributes(voice ?? {}));

@@ -4,15 +4,10 @@ import { AnthropicLLM } from "@/lib/providers/llm/anthropic";
 import { ElevenLabsSTT } from "@/lib/providers/stt/elevenlabs";
 import { CartesiaTTS } from "@/lib/providers/tts/cartesia";
 import { RunwareVideo } from "@/lib/providers/video/runware";
-import {
-	MissingProviderKeyError,
-	readProviderKey,
-	setKeyStatus,
-} from "@/lib/api/provider-keys";
+import { readProviderKey, setKeyStatus } from "@/lib/api/provider-keys";
 import { byokProviderFor, validateKey, verifyProviderKey } from "../byok";
 
-vi.mock("@/lib/api/provider-keys", async (importOriginal) => ({
-	...(await importOriginal<typeof import("@/lib/api/provider-keys")>()),
+vi.mock("@/lib/api/provider-keys", () => ({
 	readProviderKey: vi.fn(),
 	setKeyStatus: vi.fn(),
 }));
@@ -58,14 +53,6 @@ describe("byokProviderFor", () => {
 			'"anthropic" does not serve video generations',
 		);
 		expect(readProviderKey).not.toHaveBeenCalled();
-	});
-
-	it("tells the caller to connect the vendor when the account stored no key", async () => {
-		vi.mocked(readProviderKey).mockResolvedValue(null);
-
-		await expect(byokProviderFor("u1", "cartesia", "tts")).rejects.toThrow(
-			MissingProviderKeyError,
-		);
 	});
 });
 

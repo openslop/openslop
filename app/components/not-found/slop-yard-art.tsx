@@ -1,3 +1,5 @@
+import styles from "./slop-yard.module.css";
+
 const HAND_FINGERS = [
 	{ x: 4, y: -14, height: 34 },
 	{ x: 18, y: -20, height: 40 },
@@ -86,7 +88,7 @@ export function SceneDefs() {
 	);
 }
 
-export function Skyline({ spinClass }: { spinClass: string }) {
+export function Skyline() {
 	return (
 		<g
 			strokeWidth="2"
@@ -98,7 +100,7 @@ export function Skyline({ spinClass }: { spinClass: string }) {
 				r="36"
 				strokeDasharray="28 18"
 				strokeWidth="5"
-				className={spinClass}
+				className={styles.spin}
 			/>
 			<path d="M56 104c0-14 12-24 26-24 6-14 26-18 38-8 16-6 32 4 32 20 12 2 18 10 18 18H56z" />
 			<path d="M222 124c0-11 9-19 21-19 5-11 21-14 30-6 13-5 26 3 26 16 10 2 15 8 15 14H222z" />
@@ -116,7 +118,7 @@ export function Skyline({ spinClass }: { spinClass: string }) {
 	);
 }
 
-export function Yard({ spinClass }: { spinClass: string }) {
+export function Yard() {
 	return (
 		<g strokeWidth="2.5">
 			<rect
@@ -166,7 +168,7 @@ export function Yard({ spinClass }: { spinClass: string }) {
 					r="17"
 					strokeWidth="4"
 					strokeDasharray="14 10"
-					className={`stroke-muted-foreground ${spinClass}`}
+					className={`stroke-muted-foreground ${styles.spin}`}
 				/>
 			</g>
 
@@ -243,13 +245,7 @@ export function RegeneratedTwin() {
 	);
 }
 
-export function Sloppy({
-	blinkClass,
-	scanClass,
-}: {
-	blinkClass: string;
-	scanClass: string;
-}) {
+export function Sloppy() {
 	return (
 		<g strokeWidth="3" transform="translate(-24 0)">
 			<ellipse
@@ -350,11 +346,16 @@ export function Sloppy({
 			<path
 				d="M332 158h136"
 				strokeWidth="3"
-				className={`stroke-muted-foreground/50 ${scanClass}`}
+				className={`stroke-muted-foreground/50 ${styles.scan}`}
 			/>
 
 			<path d="M400 130v-30l18-14" />
-			<circle cx="420" cy="84" r="8" className={`fill-caution ${blinkClass}`} />
+			<circle
+				cx="420"
+				cy="84"
+				r="8"
+				className={`fill-caution ${styles.blink}`}
+			/>
 
 			<path
 				d="M300 171h14"

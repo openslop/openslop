@@ -164,6 +164,12 @@ Usa OpenSlop en tu propio Mac, Windows o Linux. Tus proyectos y vídeos se queda
 - **[Plantillas](../../lib/templates/templates.ts)** — POV Life, Sleep Story, True Crime y más. Cada una siembra un estilo, sus personajes y una duración.
 - **[Mocks para desarrollo](../../.env.example)** — Deja sin definir la clave de un proveedor y sus llamadas devuelven resultados de prueba, así puedes construir sin pagar.
 
+## Agentes compatibles
+
+Usa tu propio agente de programación para crear vídeos en OpenSlop gratis, en línea en [app.openslop.ai](https://app.openslop.ai) o [en tu propia computadora](local-mode.es.md). [Cómo conectarlo](../agents.md).
+
+<img height="16" valign="middle" alt="" src="../../assets/agents/amp.svg" />&nbsp;[Amp](https://ampcode.com/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/agents/antigravity.svg" />&nbsp;[Antigravity CLI](https://antigravity.google/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/agents/openai.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../assets/agents/openai-white.svg#gh-dark-mode-only" />&nbsp;[ChatGPT](https://chatgpt.com/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/agents/claude.svg" />&nbsp;[Claude Code](https://claude.com/product/claude-code) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/agents/claude.svg" />&nbsp;[Claude Desktop](https://claude.ai/download) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/agents/codex.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../assets/agents/codex-white.svg#gh-dark-mode-only" />&nbsp;[Codex](https://openai.com/codex) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/agents/cursor.svg" />&nbsp;[Cursor](https://cursor.com/cli) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/agents/devin.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../assets/agents/devin-white.svg#gh-dark-mode-only" />&nbsp;[Devin](https://devin.ai/cli) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/agents/droid.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../assets/agents/droid-white.svg#gh-dark-mode-only" />&nbsp;[Droid](https://www.factory.ai/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/agents/fx.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../assets/agents/fx-white.svg#gh-dark-mode-only" />&nbsp;[fx](https://fx.sh/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/agents/gemini.svg" />&nbsp;[Gemini CLI](https://github.com/google-gemini/gemini-cli) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/agents/copilot.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../assets/agents/copilot-white.svg#gh-dark-mode-only" />&nbsp;[GitHub Copilot](https://github.com/features/copilot) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/agents/grok.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../assets/agents/grok-white.svg#gh-dark-mode-only" />&nbsp;[Grok](https://x.ai/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/agents/hermes.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../assets/agents/hermes-white.svg#gh-dark-mode-only" />&nbsp;[Hermes](https://github.com/NousResearch/hermes-agent) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/agents/kimi.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../assets/agents/kimi-white.svg#gh-dark-mode-only" />&nbsp;[Kimi Code](https://www.kimi.com/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/agents/kiro.svg" />&nbsp;[Kiro](https://kiro.dev/cli/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/agents/mastracode.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../assets/agents/mastracode-white.svg#gh-dark-mode-only" />&nbsp;[Mastra Code](https://mastra.ai/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/agents/vibe.svg" />&nbsp;[Mistral Vibe](https://mistral.ai/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/agents/muse.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../assets/agents/muse-white.svg#gh-dark-mode-only" />&nbsp;[Muse Code](https://developer.meta.com/ai/products/muse-code/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/agents/pi.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../assets/agents/pi-white.svg#gh-dark-mode-only" />&nbsp;[Oh My Pi](https://github.com/can1357/oh-my-pi) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/agents/opencode.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../assets/agents/opencode-white.svg#gh-dark-mode-only" />&nbsp;[OpenCode](https://opencode.ai/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/agents/pi.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../assets/agents/pi-white.svg#gh-dark-mode-only" />&nbsp;[Pi](https://github.com/badlogic/pi-mono/tree/main/packages/coding-agent) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/agents/vscode.svg" />&nbsp;[VS Code](https://code.visualstudio.com/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/agents/windsurf.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../assets/agents/windsurf-white.svg#gh-dark-mode-only" />&nbsp;[Windsurf](https://windsurf.com/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/agents/zed.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../assets/agents/zed-white.svg#gh-dark-mode-only" />&nbsp;[Zed](https://zed.dev/)
+
 ## Tecnologías
 
 | Capa           | Tecnología                                                                                                         |
@@ -195,6 +201,76 @@ Cómo está organizado el código y cómo encajan sus capas: [`ARCHITECTURE.md`]
 | `npm run test:e2e`        | Pruebas de humo (Playwright)                             |
 | `npm run db:push`         | Sube las migraciones a tu proyecto de Supabase vinculado |
 | `npm run remotion:studio` | Abre Remotion Studio                                     |
+
+<details>
+<summary><strong>Preguntas frecuentes</strong></summary>
+<br />
+
+<details>
+<summary>¿OpenSlop es gratis?</summary>
+<br />
+
+Sí. Es de código abierto con la [licencia Apache 2.0](../../LICENSE). En línea, los modelos alojados vienen con tu cuenta. En modo local, usas tus propias claves de IA.
+
+</details>
+
+<details>
+<summary>¿Necesito una invitación?</summary>
+<br />
+
+Solo para la app en línea. El [modo local](local-mode.es.md) funciona hoy en tu propio Mac, Windows o Linux.
+
+</details>
+
+<details>
+<summary>¿Qué modelos de IA puedo usar?</summary>
+<br />
+
+Imágenes y vídeo de Runware, voces de Cartesia, música y efectos de sonido de ElevenLabs, y Claude de Anthropic para escribir. Eliges el modelo de cada tarjeta.
+
+</details>
+
+<details>
+<summary>¿Puedo usar un guion que ya tengo?</summary>
+<br />
+
+Sí. Pégalo en el cuadro de texto en lugar de una idea de una línea.
+
+</details>
+
+<details>
+<summary>¿Dónde se guardan mis proyectos y vídeos?</summary>
+<br />
+
+En línea, en la nube con tu cuenta. En modo local, en tu computadora, y solo tus peticiones a los servicios de IA salen a internet.
+
+</details>
+
+<details>
+<summary>¿Cómo obtengo el vídeo terminado?</summary>
+<br />
+
+Haz clic en **Export** para un MP4 de hasta 4K. Se renderiza en la nube en línea, o en tu computadora en modo local.
+
+</details>
+
+<details>
+<summary>¿Y si cambio un prompt después de generar?</summary>
+<br />
+
+La tarjeta dice **Stale** y por qué, así sabes qué volver a generar.
+
+</details>
+
+<details>
+<summary>¿Dónde consigo ayuda?</summary>
+<br />
+
+Pregunta en [Discord](https://discord.gg/zeP5482ced) o escribe a [hi@openslop.ai](mailto:hi@openslop.ai).
+
+</details>
+
+</details>
 
 ## Contribuir
 

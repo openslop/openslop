@@ -52,11 +52,13 @@ function BottomTransportBarComponent() {
 			</div>
 			<div className="scrollbar-overlay flex min-w-0 items-center gap-2 overflow-x-auto @max-xl:mask-r-from-85%">
 				<div className="flex flex-1 items-center gap-2">
-					{canSeek && <TimeDisplay />}
 					{canSeek && (
-						<div className="hidden @lg:contents">
-							<ScenePill />
-						</div>
+						<>
+							<TimeDisplay />
+							<div className="hidden @lg:contents">
+								<ScenePill />
+							</div>
+						</>
 					)}
 				</div>
 

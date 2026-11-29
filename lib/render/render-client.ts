@@ -1,5 +1,5 @@
 import { apiJson } from "@/lib/clients/http";
-import { pollUpdates } from "@/lib/providers/poll";
+import { pollUpdates } from "@/lib/clients/poll";
 import { RenderHandle, RenderProgress } from "./render-api";
 import type { Resolution } from "./resolutions";
 import type { RenderLayout } from "./types";

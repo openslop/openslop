@@ -19,10 +19,7 @@ import { ElementCaptionsButton } from "./element-captions-button";
 import { ElementVoiceButton } from "./element-voice-button";
 import { fromKeys, keysOf } from "@/lib/utils";
 
-type ElementControl = ComponentType<{
-	element: ContentElement;
-	className?: string;
-}>;
+type ElementControl = ComponentType<{ element: ContentElement }>;
 
 /** How a content type looks on the canvas, and the controls its card adds to every card's own. */
 type ElementPresentation = {

@@ -164,6 +164,12 @@ Generate all（すべて生成）は、すべての要素をキューに入れ�
 - **[テンプレート](../../lib/templates/templates.ts)** — POV Life、Sleep Story、True Crime など。それぞれがスタイル、キャラクター、長さの種になります。
 - **[開発用のモック](../../.env.example)** — プロバイダーのキーを未設定のままにすると、その呼び出しは用意された結果に切り替わるので、お金をかけずに開発できます。
 
+## 対応エージェント
+
+自分のコーディングエージェントで、OpenSlop の動画を無料で作れます。オンラインの [app.openslop.ai](https://app.openslop.ai) でも、[自分のパソコン](local-mode.ja.md)でも使えます。[接続方法](../agents.md)
+
+<img height="16" valign="middle" alt="" src="../../assets/agents/amp.svg" />&nbsp;[Amp](https://ampcode.com/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/agents/antigravity.svg" />&nbsp;[Antigravity CLI](https://antigravity.google/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/agents/openai.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../assets/agents/openai-white.svg#gh-dark-mode-only" />&nbsp;[ChatGPT](https://chatgpt.com/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/agents/claude.svg" />&nbsp;[Claude Code](https://claude.com/product/claude-code) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/agents/claude.svg" />&nbsp;[Claude Desktop](https://claude.ai/download) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/agents/codex.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../assets/agents/codex-white.svg#gh-dark-mode-only" />&nbsp;[Codex](https://openai.com/codex) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/agents/cursor.svg" />&nbsp;[Cursor](https://cursor.com/cli) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/agents/devin.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../assets/agents/devin-white.svg#gh-dark-mode-only" />&nbsp;[Devin](https://devin.ai/cli) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/agents/droid.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../assets/agents/droid-white.svg#gh-dark-mode-only" />&nbsp;[Droid](https://www.factory.ai/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/agents/fx.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../assets/agents/fx-white.svg#gh-dark-mode-only" />&nbsp;[fx](https://fx.sh/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/agents/gemini.svg" />&nbsp;[Gemini CLI](https://github.com/google-gemini/gemini-cli) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/agents/copilot.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../assets/agents/copilot-white.svg#gh-dark-mode-only" />&nbsp;[GitHub Copilot](https://github.com/features/copilot) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/agents/grok.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../assets/agents/grok-white.svg#gh-dark-mode-only" />&nbsp;[Grok](https://x.ai/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/agents/hermes.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../assets/agents/hermes-white.svg#gh-dark-mode-only" />&nbsp;[Hermes](https://github.com/NousResearch/hermes-agent) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/agents/kimi.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../assets/agents/kimi-white.svg#gh-dark-mode-only" />&nbsp;[Kimi Code](https://www.kimi.com/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/agents/kiro.svg" />&nbsp;[Kiro](https://kiro.dev/cli/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/agents/mastracode.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../assets/agents/mastracode-white.svg#gh-dark-mode-only" />&nbsp;[Mastra Code](https://mastra.ai/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/agents/vibe.svg" />&nbsp;[Mistral Vibe](https://mistral.ai/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/agents/muse.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../assets/agents/muse-white.svg#gh-dark-mode-only" />&nbsp;[Muse Code](https://developer.meta.com/ai/products/muse-code/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/agents/pi.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../assets/agents/pi-white.svg#gh-dark-mode-only" />&nbsp;[Oh My Pi](https://github.com/can1357/oh-my-pi) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/agents/opencode.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../assets/agents/opencode-white.svg#gh-dark-mode-only" />&nbsp;[OpenCode](https://opencode.ai/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/agents/pi.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../assets/agents/pi-white.svg#gh-dark-mode-only" />&nbsp;[Pi](https://github.com/badlogic/pi-mono/tree/main/packages/coding-agent) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/agents/vscode.svg" />&nbsp;[VS Code](https://code.visualstudio.com/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/agents/windsurf.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../assets/agents/windsurf-white.svg#gh-dark-mode-only" />&nbsp;[Windsurf](https://windsurf.com/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/agents/zed.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../assets/agents/zed-white.svg#gh-dark-mode-only" />&nbsp;[Zed](https://zed.dev/)
+
 ## 技術スタック
 
 | レイヤー       | 技術                                                                                                         |
@@ -195,6 +201,76 @@ Generate all（すべて生成）は、すべての要素をキューに入れ�
 | `npm run test:e2e`        | スモークテスト（Playwright）                                |
 | `npm run db:push`         | マイグレーションをリンク済みの Supabase プロジェクトに push |
 | `npm run remotion:studio` | Remotion Studio を開く                                      |
+
+<details>
+<summary><strong>よくある質問</strong></summary>
+<br />
+
+<details>
+<summary>OpenSlop は無料ですか？</summary>
+<br />
+
+はい。[Apache 2.0 ライセンス](../../LICENSE)のオープンソースです。オンラインではホスト型モデルがアカウントに付いてきます。ローカルモードでは自分の AI キーを使います。
+
+</details>
+
+<details>
+<summary>招待は必要ですか？</summary>
+<br />
+
+オンライン版だけです。[ローカルモード](local-mode.ja.md)なら、今すぐ自分の Mac、Windows、Linux で使えます。
+
+</details>
+
+<details>
+<summary>どの AI モデルを使えますか？</summary>
+<br />
+
+画像と動画は Runware、音声は Cartesia、音楽と効果音は ElevenLabs、執筆は Anthropic の Claude です。モデルはカードごとに選べます。
+
+</details>
+
+<details>
+<summary>手持ちの台本は使えますか？</summary>
+<br />
+
+はい。一行のアイデアの代わりに、入力欄に貼り付けてください。
+
+</details>
+
+<details>
+<summary>プロジェクトと動画はどこに保存されますか？</summary>
+<br />
+
+オンラインではアカウントのクラウドに、ローカルモードではこのパソコンに保存されます。ネットに出るのは AI サービスへのリクエストだけです。
+
+</details>
+
+<details>
+<summary>完成した動画はどう受け取りますか？</summary>
+<br />
+
+**Export** をクリックすると最大 4K の MP4 を書き出します。オンラインではクラウドで、ローカルモードではこのパソコンでレンダリングします。
+
+</details>
+
+<details>
+<summary>生成後にプロンプトを変えたらどうなりますか？</summary>
+<br />
+
+カードに **Stale** とその理由が出るので、何を生成し直せばいいかわかります。
+
+</details>
+
+<details>
+<summary>困ったときは？</summary>
+<br />
+
+[Discord](https://discord.gg/zeP5482ced) で聞くか、[hi@openslop.ai](mailto:hi@openslop.ai) にメールしてください。
+
+</details>
+
+</details>
 
 ## コントリビュート
 

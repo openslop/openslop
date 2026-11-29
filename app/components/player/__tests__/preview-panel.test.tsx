@@ -11,7 +11,7 @@ vi.mock("../render-layout-context", () => ({
 		ready: state.ready,
 	}),
 }));
-vi.mock("../../sloppy/sloppy-provider", () => ({
+vi.mock("@/app/components/sloppy/sloppy-provider", () => ({
 	useSloppy: () => ({ writingScript: state.writingScript }),
 }));
 vi.mock("../queue-progress-bar", () => ({

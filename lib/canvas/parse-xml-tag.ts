@@ -1,7 +1,7 @@
 import { unescapeXml } from "./xml-escape";
 
 /** An OSML open tag split into its name and its attributes. */
-export type XmlTag = {
+type XmlTag = {
 	tag: string;
 	attributes: Record<string, string>;
 };

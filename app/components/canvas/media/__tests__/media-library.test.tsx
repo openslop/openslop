@@ -10,7 +10,6 @@ import { EditorPanelProvider } from "@/app/components/canvas/panel/editor-panel-
 import {
 	chooseTileMenuItem,
 	click,
-	menuItems,
 	mountOnCanvas,
 	noHistory,
 } from "@/app/components/canvas/__tests__/_mount";
@@ -27,9 +26,9 @@ vi.mock("@/lib/connectors/use-create-connector", () => ({
 vi.mock("@/app/components/canvas/workspace-context", () => ({
 	useShowWorkspace: () => true,
 }));
-vi.mock("../../elements/audio-player", () => ({ AudioPlayer: () => null }));
-
-Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+vi.mock("@/app/components/canvas/elements/audio-player", () => ({
+	AudioPlayer: () => null,
+}));
 
 let canvas: ReturnType<typeof mountOnCanvas>;
 let store: ProjectStore;
@@ -52,6 +51,13 @@ const open = () => {
 		</ProjectStoreProvider>,
 	);
 };
+
+const confirm = (label: string) =>
+	act(async () =>
+		Array.from(document.querySelectorAll("[role=alertdialog] button"))
+			.find((button) => button.textContent === label)
+			?.dispatchEvent(new MouseEvent("click", { bubbles: true })),
+	);
 
 const chooseCaptions = (action: string) =>
 	chooseTileMenuItem("song", "Captions", action);
@@ -76,16 +82,12 @@ describe("MediaLibrary", () => {
 			"Delete theme?",
 		);
 
-		await act(async () =>
-			Array.from(document.querySelectorAll("[role=alertdialog] button"))
-				.find((button) => button.textContent === "Delete")
-				?.dispatchEvent(new MouseEvent("click", { bubbles: true })),
-		);
+		await confirm("Delete");
 
 		expect(store.getState().media).toEqual([]);
 	});
 
-	it("offers to delete a picture", async () => {
+	it("deletes a picture from its menu once confirmed", async () => {
 		open();
 		await act(async () =>
 			store
@@ -93,9 +95,16 @@ describe("MediaLibrary", () => {
 				.addMedia([{ kind: "image", name: "pic.png", url: "https://i/p" }]),
 		);
 
-		await chooseTileMenuItem("pic");
+		await chooseTileMenuItem("pic", "Delete");
 
-		expect(menuItems()).toContain("Delete");
+		expect(store.getState().media).toHaveLength(1);
+		expect(document.querySelector("[role=alertdialog]")?.textContent).toContain(
+			"Delete pic?",
+		);
+
+		await confirm("Delete");
+
+		expect(store.getState().media).toEqual([]);
 	});
 
 	it("generates, regenerates and removes a file's captions from its Captions submenu", async () => {
@@ -124,11 +133,7 @@ describe("MediaLibrary", () => {
 		expect(transcribe).toHaveBeenCalledTimes(2);
 
 		await chooseCaptions("Remove captions");
-		await act(async () =>
-			Array.from(document.querySelectorAll("[role=alertdialog] button"))
-				.find((button) => button.textContent === "Remove captions")
-				?.dispatchEvent(new MouseEvent("click", { bubbles: true })),
-		);
+		await confirm("Remove captions");
 
 		expect(store.getState().media[0]?.captions).toBeUndefined();
 	});
@@ -153,7 +158,7 @@ describe("MediaLibrary", () => {
 		);
 		expect(document.body.textContent).not.toContain("$");
 
-		await chooseTileMenuItem("generated", "View larger");
+		await click('button[aria-label="View generated larger"]');
 		expect(
 			document.querySelector('[role=dialog] [data-slot="badge"]')?.textContent,
 		).toBe("$0.12");
@@ -172,7 +177,7 @@ describe("MediaLibrary", () => {
 			]),
 		);
 
-		await chooseTileMenuItem("uploaded", "View larger");
+		await click('button[aria-label="View uploaded larger"]');
 		expect(document.querySelector("[role=dialog]")?.textContent).not.toContain(
 			"$",
 		);

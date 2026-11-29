@@ -6,8 +6,7 @@ import { isSpeech } from "./guards";
 import type { ContentElement } from "./types";
 import { estimateSpeechSec } from "../project/video-length";
 
-export const countWords = (text: string) =>
-	text.split(/\s+/).filter(Boolean).length;
+const countWords = (text: string) => text.split(/\s+/).filter(Boolean).length;
 
 export const spokenWords = (element: ContentElement) =>
 	countWords(getElementBodyText(element));

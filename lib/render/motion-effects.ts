@@ -18,7 +18,6 @@ const ZERO: Components = { tx: 0, ty: 0, rotation: 0, extraScale: 0 };
 const easeInOut = Easing.inOut(Easing.ease);
 
 function ramp(frame: number, duration: number, from: number, to: number) {
-	if (duration <= 0) return to;
 	return interpolate(frame, [0, duration], [from, to], {
 		extrapolateLeft: "clamp",
 		extrapolateRight: "clamp",

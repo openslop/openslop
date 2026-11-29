@@ -1,18 +1,14 @@
-import isString from "lodash/isString";
-import pickBy from "lodash/pickBy";
 import uniq from "lodash/uniq";
 import { Editor, Transforms } from "slate";
 import { HistoryEditor } from "slate-history";
-import {
-	parseReferenceImages,
-	serializeReferenceImages,
-} from "@/lib/connectors/attributes/reference-images";
+import { serializeReferenceImages } from "@/lib/connectors/attributes/reference-images";
 import {
 	findAsset,
 	isAsset,
 	isNamedAsset,
 	ASSET_KIND_SPECS,
 	type AssetKind,
+	resolveElementReferences,
 	REFERENCE_URLS_ATTR,
 	referenceUrls,
 	requireAsset,
@@ -23,9 +19,10 @@ import {
 	mergeAttrs,
 	requireElement,
 	updateElementText,
+	withAttrs,
 	type AttributeChanges,
 } from "./editor-ops";
-import { isAssetElement } from "./guards";
+import { isAssetElement, isProjectAsset } from "./guards";
 import type { ElementVersion } from "@/lib/generation/versions";
 import type { AssetType, MediaDraftType } from "./types";
 
@@ -42,7 +39,7 @@ export function setAsset(
 		Transforms.insertNodes(
 			editor,
 			createCanvasElement(type, {
-				attrs: pickBy({ name, ...attrs }, isString),
+				attrs: withAttrs({}, { name, ...attrs }),
 				text: text?.trim(),
 				defaultModels: editor.defaultModels(),
 			}),
@@ -76,11 +73,13 @@ export function addElementReferences(
 	added: string[],
 ): void {
 	const [element] = requireElement(editor, id);
-	const current =
-		parseReferenceImages(element.generationAttributes?.[attrKey]) ??
-		referenceUrls(editor.children);
+	const { urls } = resolveElementReferences(
+		element,
+		attrKey,
+		referenceUrls(editor.children),
+	);
 	mergeAttrs(editor, id, {
-		[attrKey]: serializeReferenceImages(uniq([...current, ...added])),
+		[attrKey]: serializeReferenceImages(uniq([...urls, ...added])),
 	});
 }
 
@@ -96,12 +95,7 @@ export function restoreDraft(
 	);
 }
 
-const EMPTY_INPUTS = {
-	prompt: "",
-	attributes: {},
-	reads: {},
-	dependencies: {},
-};
+const EMPTY_INPUTS = { prompt: "", attributes: {} };
 
 /** Back to a blank prompt with no settings, as the draft first was. */
 export function clearDraft(editor: Editor, id: string): void {
@@ -132,6 +126,18 @@ export function addNamedAsset(
 ): void {
 	for (const type of ASSET_KIND_SPECS[kind].types)
 		ensureAsset(editor, type, name);
+}
+
+/** Returns what puts each back where it was. */
+export function removeProjectAssets(editor: Editor): () => void {
+	const removed = editor.children.flatMap((node, index) =>
+		isProjectAsset(node) ? [{ node, index }] : [],
+	);
+	Transforms.removeNodes(editor, { at: [], match: isProjectAsset });
+	return () => {
+		for (const { node, index } of removed)
+			Transforms.insertNodes(editor, node, { at: [index] });
+	};
 }
 
 /** Removes everything named `name`, returning what puts it back. */

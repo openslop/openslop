@@ -25,7 +25,11 @@ export function ImageAssetEditModal({
 			onClose={onClose}
 			actions={<DeleteNamedAssetButton name={name} onDeleted={onClose} />}
 		>
-			<AppearanceEditor element={imageAsset} modelLabel="Image model" />
+			<AppearanceEditor
+				name={name}
+				element={imageAsset}
+				modelLabel="Image model"
+			/>
 		</AssetDialog>
 	);
 }

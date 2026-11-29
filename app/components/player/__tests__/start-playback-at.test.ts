@@ -37,7 +37,6 @@ function makePlayer(containerNode: HTMLDivElement | null = null) {
 }
 
 describe("startPlaybackAt", () => {
-	// Regression for #425: playing in the seek's tick freezes the frame driver.
 	it("holds the play back until the frame after the seek", () => {
 		const { player, calls } = makePlayer();
 

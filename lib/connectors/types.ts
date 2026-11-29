@@ -28,7 +28,7 @@ export type AssetConnectorType = (typeof ASSET_CONNECTOR_TYPES)[number];
 
 export const CONNECTOR_TYPES = [...ASSET_CONNECTOR_TYPES, "llm"] as const;
 
-export type ConnectorType = AssetConnectorType | "llm";
+export type ConnectorType = (typeof CONNECTOR_TYPES)[number];
 
 export const PROVIDERS = [
 	"openslop",
@@ -206,20 +206,9 @@ export const LLMGenerateResultSchema = z.object({
 
 export type LLMGenerateResult = z.infer<typeof LLMGenerateResultSchema>;
 
-export const LLMStreamChunkSchema = z.object({
-	text: z.string(),
-	done: z.boolean(),
-});
-
-export type LLMStreamChunk = z.infer<typeof LLMStreamChunkSchema>;
-
 export interface LLMConnector extends Connector {
 	readonly type: "llm";
 	generate(params: LLMGenerateParams): Promise<LLMGenerateResult>;
-	stream(
-		params: LLMGenerateParams,
-		signal?: AbortSignal,
-	): AsyncGenerator<LLMStreamChunk>;
 }
 
 export type MusicGenerateParams = ConnectorGenerateParams & {

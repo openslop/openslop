@@ -24,10 +24,10 @@ import {
 	START_FRAME,
 	UPLOADED_FRAME_ATTR,
 } from "@/lib/connectors/video/start-frame";
-import { AssetTile } from "../asset-tile";
+import { ViewableTile } from "../asset-tiles";
 import { MediaPicker } from "../media-picker";
 import { AddButton } from "@/components/ui/add-button";
-import { RemoveItem, TileMenu, useViewLarger } from "../tile-actions";
+import { TileActions, TileCorner, useViewLarger } from "../tile-actions";
 import type { AttributeTarget, LaidOutTarget } from "./attribute-target";
 import { AttributePopoverSection, AttributeTrigger } from "./attribute-trigger";
 import { TileRow } from "./tile-row";
@@ -38,6 +38,35 @@ const FRAME_SOURCE_LABEL: Record<FrameSource["kind"], string> = {
 	previous: "Previous scene",
 	upload: "Uploaded picture",
 };
+
+function FramePictureActions({
+	picture,
+	label,
+	onRemove,
+}: {
+	picture: string;
+	label: string;
+	onRemove?: () => void;
+}) {
+	const largeView = useViewLarger({
+		src: picture,
+		kind: "image",
+		name: label,
+		context: "Start frame",
+	});
+	return (
+		<>
+			<TileCorner>
+				<TileActions
+					name={label}
+					onRemove={onRemove}
+					menu={largeView.menuItem}
+				/>
+			</TileCorner>
+			{largeView.dialog}
+		</>
+	);
+}
 
 function FrameTile({
 	kind,
@@ -53,16 +82,6 @@ function FrameTile({
 	children?: React.ReactNode;
 }) {
 	const label = FRAME_SOURCE_LABEL[kind];
-	const viewer = useViewLarger(
-		picture
-			? {
-					src: picture,
-					kind: "image",
-					name: label,
-					context: "Start frame",
-				}
-			: undefined,
-	);
 	return (
 		<div className="group/tile relative">
 			<ThumbnailRadio
@@ -81,13 +100,13 @@ function FrameTile({
 				</ThumbnailFace>
 				<ThumbnailCaption>{label}</ThumbnailCaption>
 			</ThumbnailRadio>
-			{(viewer.item || onRemove) && (
-				<TileMenu label={label}>
-					{viewer.item}
-					{onRemove && <RemoveItem onSelect={onRemove} />}
-				</TileMenu>
+			{picture && (
+				<FramePictureActions
+					picture={picture}
+					label={label}
+					onRemove={onRemove}
+				/>
 			)}
-			{viewer.dialog}
 		</div>
 	);
 }
@@ -183,7 +202,7 @@ export function DraftStartFrame({
 		>
 			{source.kind === "upload" && (
 				<TileRow columns={2}>
-					<AssetTile
+					<ViewableTile
 						name={label}
 						previewUrl={source.url}
 						context="Start frame"

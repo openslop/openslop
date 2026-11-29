@@ -6,7 +6,7 @@ import {
 	isScriptEmpty,
 	parentSceneId,
 	previousVisual,
-	sceneIndexOf,
+	sceneNumberOf,
 	sceneVisuals,
 } from "../scenes";
 import { element } from "./_assets";
@@ -50,25 +50,25 @@ describe("isScriptEmpty", () => {
 	});
 });
 
-describe("sceneIndexOf", () => {
+describe("sceneNumberOf", () => {
 	it("returns 0 for an empty list", () => {
-		expect(sceneIndexOf([], "anything")).toBe(0);
+		expect(sceneNumberOf([], "anything")).toBe(0);
 	});
 
 	it("returns 0 when the id is not found", () => {
-		expect(sceneIndexOf([scene("a"), scene("b")], "missing")).toBe(0);
+		expect(sceneNumberOf([scene("a"), scene("b")], "missing")).toBe(0);
 	});
 
 	it("returns the 1-based position of the matching scene", () => {
-		expect(sceneIndexOf([scene("a"), scene("b"), scene("c")], "a")).toBe(1);
-		expect(sceneIndexOf([scene("a"), scene("b"), scene("c")], "b")).toBe(2);
-		expect(sceneIndexOf([scene("a"), scene("b"), scene("c")], "c")).toBe(3);
+		expect(sceneNumberOf([scene("a"), scene("b"), scene("c")], "a")).toBe(1);
+		expect(sceneNumberOf([scene("a"), scene("b"), scene("c")], "b")).toBe(2);
+		expect(sceneNumberOf([scene("a"), scene("b"), scene("c")], "c")).toBe(3);
 	});
 
 	it("ignores non-scene siblings when counting", () => {
 		const nodes = [speech("t1"), scene("a"), speech("t2"), scene("b")];
-		expect(sceneIndexOf(nodes, "a")).toBe(1);
-		expect(sceneIndexOf(nodes, "b")).toBe(2);
+		expect(sceneNumberOf(nodes, "a")).toBe(1);
+		expect(sceneNumberOf(nodes, "b")).toBe(2);
 	});
 });
 

@@ -124,5 +124,4 @@ export const LLM_FIELDS = {
 		.optional(),
 	temperature: z.number().optional(),
 	...optionalReferenceImages,
-	stream: z.boolean().optional(),
 } as const;

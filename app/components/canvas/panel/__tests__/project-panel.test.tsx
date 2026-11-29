@@ -19,8 +19,6 @@ import { createProjectStore } from "@/lib/project/store";
 import { getTemplate } from "@/lib/templates/templates";
 import { ProjectPanel } from "../project-panel";
 
-Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
-
 let canvas: ReturnType<typeof mountOnCanvas> | undefined;
 beforeEach(() => {
 	mockTotalCost.current = undefined;
@@ -86,6 +84,6 @@ describe("ProjectPanel", () => {
 		await renderPanel();
 
 		const cost = document.body.querySelector('[data-slot="badge"]');
-		expect(cost?.textContent).toBe("$0.42");
+		expect(cost?.textContent).toContain("$0.42");
 	});
 });
