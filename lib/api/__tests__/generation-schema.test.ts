@@ -182,7 +182,7 @@ describe("music and SFX fields", () => {
 describe("STT fields", () => {
 	const schema = bodySchema(hostedModel("stt"), STT_FIELDS);
 	const stt = (mediaUrl: unknown) =>
-		schema.safeParse({ model: "Scribe v2", mediaUrl });
+		schema.safeParse({ model: "Scribe v3", mediaUrl });
 
 	it("takes a clip from our store, with no prompt", () => {
 		const mediaUrl = `${STORE}/assets/upload/user/abc/clip.mp4`;

@@ -78,7 +78,7 @@ const OPENSLOP_PROVIDERS: {
 		"Eleven Music v1": hosted("ELEVENLABS_API_KEY", ElevenLabsMusic, MockMusic),
 	},
 	stt: {
-		"Scribe v2": hosted("ELEVENLABS_API_KEY", ElevenLabsSTT, MockSTT),
+		"Scribe v3": hosted("ELEVENLABS_API_KEY", ElevenLabsSTT, MockSTT),
 	},
 };
 
