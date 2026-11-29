@@ -37,6 +37,12 @@ npm run local
 | Runs jobs in-process, stores files in local Supabase Storage | Need no Vercel account or OIDC token |
 | Renders exports on your machine with Chrome Headless Shell   | Can test export without Lambda       |
 
+The OpenSlop provider spends a balance, which starts at $0. To add $10 to the local user while it runs:
+
+```bash
+npx supabase db query "insert into funds (user_id, amount_usd, kind) select id, 10, 'grant' from auth.users"
+```
+
 <kbd>Ctrl</kbd>+<kbd>C</kbd> stops the app and Supabase. The user-facing walkthrough is [docs/local-mode.md](docs/local-mode.md).
 
 ### Develop against a Supabase project
