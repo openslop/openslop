@@ -11,8 +11,6 @@ import {
 import {
 	Maximize2,
 	MoreVertical,
-	Play,
-	Stop,
 	Trash2,
 	X,
 	type IconComponent,
@@ -21,7 +19,6 @@ import { ICON_SIZES } from "@/components/ui/icon-button";
 import { keepFocus } from "@/components/ui/keep-focus";
 import { Toolbar, ToolbarButton } from "@/components/ui/toolbar";
 import { SimpleTooltip } from "@/components/ui/tooltip";
-import { toastError } from "@/lib/toast-error";
 import { cn } from "@/lib/utils";
 import { MediaViewerDialog, type Viewed } from "./media-viewer";
 
@@ -195,34 +192,4 @@ export function useViewLarger(viewed: Viewed | undefined) {
 				),
 			}
 		: { primary: undefined, menuItem: null, dialog: null };
-}
-
-/** Plays a tile's video in place with no controls, back to its still when stopped or done; the face plays and stops it. */
-export function useTilePlayer(src: string | undefined, name: string) {
-	const [playing, setPlaying] = useState(false);
-	if (!src) return { primary: undefined, video: null };
-	const stop = () => setPlaying(false);
-	const primary: TilePrimary = {
-		label: `${playing ? "Stop" : "Play"} ${name}`,
-		icon: playing ? Stop : Play,
-		onSelect: () => setPlaying((was) => !was),
-	};
-	return {
-		primary,
-		video: playing && (
-			<video
-				src={src}
-				autoPlay
-				onEnded={stop}
-				onError={(event) => {
-					stop();
-					toastError(
-						event.currentTarget.error?.message || "the file could not load",
-						"Could not play video",
-					);
-				}}
-				className="pointer-events-none absolute inset-0 size-full object-cover"
-			/>
-		),
-	};
 }

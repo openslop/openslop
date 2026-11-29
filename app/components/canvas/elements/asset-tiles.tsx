@@ -1,8 +1,9 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { useSlateStatic } from "slate-react";
-import { Image, Mic, Palette, Pencil } from "@/components/ui/icon";
+import { Image, Mic, Palette, Pencil, Play, Stop } from "@/components/ui/icon";
+import { toastError } from "@/lib/toast-error";
 import type { MediaItem } from "@/lib/project/media";
 import { useImageAsset } from "../hooks/use-image-asset";
 import { ASSET_KIND_ICONS } from "./asset-kinds";
@@ -10,7 +11,7 @@ import { AssetTile, type AssetTileProps } from "./asset-tile";
 import { AudioCard } from "./audio-card";
 import { AudioPlayer } from "./audio-player";
 import { MEDIA_KINDS } from "./media-kinds";
-import { useTilePlayer, useViewLarger, type TilePrimary } from "./tile-actions";
+import { useViewLarger, type TilePrimary } from "./tile-actions";
 import { useAssetEditors } from "./asset-edit-context";
 import { deleteArtStyle } from "./delete-asset";
 import { LoadRequestItem, useLoadRequest } from "../media/load-request";
@@ -168,24 +169,29 @@ export function MediaAssetTile({
 	);
 }
 
-/** Media as a library shows it: a video's face plays it, anything else's loads its request, which is otherwise in the menu. */
+/** Media as a library shows it: a video's face plays it in place, anything else's loads its request, which is otherwise in the menu. */
 export function LibraryMediaTile({
 	item,
 	menu,
 	onDelete,
 	children,
 }: MediaTileProps) {
-	const player = useTilePlayer(
-		item.kind === "video" ? item.url : undefined,
-		item.name,
-	);
+	const [playing, setPlaying] = useState(false);
 	const request = useLoadRequest(item);
+	const play: TilePrimary | undefined =
+		item.kind === "video"
+			? {
+					label: `${playing ? "Stop" : "Play"} ${item.name}`,
+					icon: playing ? Stop : Play,
+					onSelect: () => setPlaying(!playing),
+				}
+			: undefined;
 	return (
 		<MediaAssetTile
 			item={item}
-			primary={player.primary ?? request}
+			primary={play ?? request}
 			menu={
-				player.primary && request ? (
+				play && request ? (
 					<>
 						<LoadRequestItem {...request} />
 						{menu}
@@ -196,7 +202,21 @@ export function LibraryMediaTile({
 			}
 			onDelete={onDelete}
 		>
-			{player.video}
+			{playing && (
+				<video
+					src={item.url}
+					autoPlay
+					onEnded={() => setPlaying(false)}
+					onError={(event) => {
+						setPlaying(false);
+						toastError(
+							event.currentTarget.error?.message || "the file could not load",
+							"Could not play video",
+						);
+					}}
+					className="pointer-events-none absolute inset-0 size-full object-cover"
+				/>
+			)}
 			{children}
 		</MediaAssetTile>
 	);

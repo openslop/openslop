@@ -30,6 +30,9 @@ import {
 	AssetStripReferences,
 } from "../asset-strip";
 
+const toastError = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/toast-error", () => ({ toastError }));
+
 vi.mock("@/app/components/canvas/workspace-context", () => ({
 	useShowWorkspace: () => true,
 }));
@@ -90,13 +93,18 @@ describe("AssetStrip", () => {
 		expect(openPanel()).toBe("assets");
 	});
 
-	it("shows the project's media without offering to delete it", async () => {
+	const openVideo = async () => {
 		open(<AssetStripMedia />);
 		await act(async () =>
 			store
 				.getState()
 				.addMedia([{ kind: "video", name: "intro.mp4", url: "https://v/i" }]),
 		);
+	};
+	const video = () => document.body.querySelector("video[autoplay]");
+
+	it("shows the project's media without offering to delete it", async () => {
+		await openVideo();
 
 		expect(document.body.textContent).toContain("intro");
 
@@ -106,6 +114,29 @@ describe("AssetStrip", () => {
 		expect(
 			document.body.querySelector('button[aria-label="Delete intro"]'),
 		).toBeNull();
+	});
+
+	it("plays a video in place from its face, and stops it", async () => {
+		await openVideo();
+
+		await click('button[aria-label="Play intro"]');
+		expect(video()?.getAttribute("src")).toBe("https://v/i");
+
+		await click('button[aria-label="Stop intro"]');
+		expect(video()).toBeNull();
+	});
+
+	it("goes back to its still and says so when the video fails", async () => {
+		await openVideo();
+		await click('button[aria-label="Play intro"]');
+
+		act(() => video()?.dispatchEvent(new Event("error")));
+
+		expect(video()).toBeNull();
+		expect(toastError).toHaveBeenCalledWith(
+			"the file could not load",
+			"Could not play video",
+		);
 	});
 
 	it("shows no ⋮ on media with nothing in its menu", async () => {
