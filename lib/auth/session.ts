@@ -21,11 +21,7 @@ export async function sendMagicLink({
 }: MagicLinkParams): Promise<void> {
 	const { error } = await createClient().auth.signInWithOtp({
 		email,
-		options: {
-			emailRedirectTo: callbackUrl(),
-			...(shouldCreateUser === false && { shouldCreateUser: false }),
-			...(data && { data }),
-		},
+		options: { emailRedirectTo: callbackUrl(), shouldCreateUser, data },
 	});
 	if (error) throw error;
 }

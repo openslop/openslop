@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useMemo, useState } from "react";
+import { Fragment, useState } from "react";
 import { ReactEditor, useSlateStatic } from "slate-react";
 import { ConfirmDeleteDialog } from "@/components/ui/confirm-delete-dialog";
 import { Plus } from "@/components/ui/icon";
@@ -39,10 +39,7 @@ export function Storyboard() {
 	const selectScene = useSelectScene();
 	const [deleting, setDeleting] = useState<StoryboardItem>();
 
-	const items = useMemo(
-		() => buildStoryboardItems(scenes, segments),
-		[scenes, segments],
-	);
+	const items = buildStoryboardItems(scenes, segments);
 
 	const aspectRatio = `${layout.width} / ${layout.height}`;
 
