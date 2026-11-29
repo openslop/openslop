@@ -2,6 +2,7 @@ import { memo } from "react";
 import type { ResultKind } from "@/lib/canvas/types";
 import { getPrimaryUrl } from "@/lib/connectors/asset-url";
 import { AssetTile } from "./asset-tile";
+import { useViewLarger } from "./tile-actions";
 import { MEDIA_KINDS } from "./media-kinds";
 import { AudioResultPreview } from "./audio-result-preview";
 import { ErrorMessage } from "./generation-overlays";
@@ -17,23 +18,30 @@ function OutputPreviewComponent({
 }) {
 	const { status, startedAt, queuedReason, result, error, cancel } =
 		useElementGeneration();
+	const url = getPrimaryUrl(result, outputKind);
+	const largeView = useViewLarger(
+		url && outputKind !== "audio"
+			? { src: url, kind: outputKind, name, costUsd: result?.costUsd }
+			: undefined,
+	);
 	if (outputKind === "audio") return <AudioResultPreview />;
 	return (
 		<AssetTile
 			variant="output"
 			name={name}
-			previewUrl={getPrimaryUrl(result, outputKind)}
+			previewUrl={url}
 			previewKind={outputKind}
-			costUsd={result?.costUsd}
 			Icon={MEDIA_KINDS[outputKind].Icon}
 			status={status}
 			startedAt={startedAt}
 			queuedReason={queuedReason}
 			onCancel={cancel}
 			badge={<UploadedBadge />}
+			menu={largeView.menuItem}
 			fallback="orbs"
 		>
 			{error && <ErrorMessage message={error} />}
+			{largeView.dialog}
 		</AssetTile>
 	);
 }

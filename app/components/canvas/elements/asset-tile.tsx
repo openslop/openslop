@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import type { IconComponent } from "@/components/ui/icon";
 import {
 	Thumbnail,
@@ -20,7 +20,6 @@ import {
 	TileActions,
 	TileCorner,
 	TilePrimaryAction,
-	useViewLarger,
 	type TilePrimary,
 } from "./tile-actions";
 
@@ -77,15 +76,11 @@ export function AssetTile({
 	variant = "tile",
 	previewUrl,
 	previewKind = "image",
-	context,
-	createdAt,
-	costUsd,
 	Icon,
 	status = "idle",
 	startedAt = null,
 	queuedReason = null,
 	primary,
-	viewLarger = "menu",
 	menu,
 	onRemove,
 	removeFrom,
@@ -99,23 +94,18 @@ export function AssetTile({
 	variant?: keyof typeof VARIANTS;
 	previewUrl?: string;
 	previewKind?: VisualKind;
-	/** What the picture is, as its larger view says. */
-	context?: string;
-	createdAt?: string;
-	costUsd?: number;
 	Icon: IconComponent;
 	status?: GenerationStatus;
 	startedAt?: number | null;
 	queuedReason?: string | null;
+	/** What choosing the face does. */
 	primary?: TilePrimary;
-	/** Where View larger goes: on the face, in the ⋮, or nowhere. */
-	viewLarger?: "face" | "menu" | "none";
 	onRemove?: () => void;
 	removeFrom?: string;
 	onDelete?: () => void;
 	onCancel?: () => void;
 	badge?: ReactNode;
-	/** Menu items after View larger. */
+	/** The ⋮'s items, before Remove and Delete. */
 	menu?: ReactNode;
 	/** Over the face, under its actions. */
 	children?: ReactNode;
@@ -123,26 +113,6 @@ export function AssetTile({
 }) {
 	const { objectFit, indicatorSize } = VARIANTS[variant];
 	const isOutput = variant === "output";
-	const largeView = useViewLarger(
-		previewUrl && viewLarger !== "none"
-			? {
-					src: previewUrl,
-					kind: previewKind,
-					name,
-					context,
-					createdAt,
-					costUsd,
-				}
-			: undefined,
-	);
-	const faceAction = viewLarger === "face" ? largeView.primary : primary;
-	const viewLargerMenuItem = viewLarger === "menu" && largeView.menuItem;
-	const menuItems = (viewLargerMenuItem || menu) && (
-		<>
-			{viewLargerMenuItem}
-			{menu}
-		</>
-	);
 	return (
 		<Thumbnail fullWidth={isOutput} className="group/tile relative">
 			<ThumbnailFace className="@container/tile">
@@ -158,7 +128,7 @@ export function AssetTile({
 					fallback={fallback}
 				/>
 				{children}
-				{faceAction && <TilePrimaryAction {...faceAction} />}
+				{primary && <TilePrimaryAction {...primary} />}
 				<TileCorner>
 					{isGenerationActive(status) ? (
 						<>
@@ -176,13 +146,12 @@ export function AssetTile({
 							onRemove={onRemove}
 							removeFrom={removeFrom}
 							onDelete={onDelete}
-							menu={menuItems}
+							menu={menu}
 						/>
 					)}
 					{badge}
 				</TileCorner>
 			</ThumbnailFace>
-			{largeView.dialog}
 			{!isOutput && (
 				<ThumbnailCaption title={name} icon={<Icon size={10} />}>
 					{name}
@@ -191,3 +160,5 @@ export function AssetTile({
 		</Thumbnail>
 	);
 }
+
+export type AssetTileProps = ComponentProps<typeof AssetTile>;

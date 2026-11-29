@@ -16,9 +16,8 @@ import { useImageAsset } from "@/app/components/canvas/hooks/use-image-asset";
 import { useReferenceImages } from "@/app/components/canvas/hooks/use-reference-images";
 import { MediaPicker } from "../media-picker";
 import { AddButton } from "@/components/ui/add-button";
-import { AssetTile } from "../asset-tile";
 import { ASSET_KIND_ICONS } from "../asset-kinds";
-import { ReferenceTile } from "../asset-tiles";
+import { ReferenceTile, ViewableTile } from "../asset-tiles";
 import { NoReferenceImages } from "../reference-images";
 import { TileRow } from "./tile-row";
 import type { GeneratedElement } from "@/lib/canvas/types";
@@ -139,12 +138,11 @@ function TaggedImageAssetTile({ name }: { name: string }) {
 	const { url, kind } = useImageAsset(name);
 	if (!url || !kind) return null;
 	return (
-		<AssetTile
+		<ViewableTile
 			name={name}
 			previewUrl={url}
 			context={ASSET_KIND_SPECS[kind].label}
 			Icon={ASSET_KIND_ICONS[kind]}
-			viewLarger="face"
 		/>
 	);
 }

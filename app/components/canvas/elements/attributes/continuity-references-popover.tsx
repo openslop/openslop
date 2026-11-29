@@ -8,7 +8,7 @@ import {
 	CONTINUITY_FRAMES,
 } from "@/lib/connectors/video/start-frame";
 import { cn } from "@/lib/utils";
-import { AssetTile } from "../asset-tile";
+import { ViewableTile } from "../asset-tiles";
 import { TileRow } from "./tile-row";
 import {
 	AddedReferences,
@@ -44,13 +44,12 @@ export function ContinuityReferencesPopover({
 					<div className={cn("transition-opacity", !linked && "opacity-40")}>
 						<TileRow columns={2}>
 							{pictures.map(({ name, url }) => (
-								<AssetTile
+								<ViewableTile
 									key={url}
 									name={name}
 									previewUrl={url}
 									context="Continuity"
 									Icon={Image}
-									viewLarger="face"
 								/>
 							))}
 						</TileRow>

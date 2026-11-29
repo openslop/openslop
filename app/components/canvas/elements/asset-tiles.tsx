@@ -3,28 +3,45 @@
 import type { ReactNode } from "react";
 import { useSlateStatic } from "slate-react";
 import { Image, Mic, Palette, Pencil } from "@/components/ui/icon";
-import { ASSET_KIND_SPECS } from "@/lib/canvas/assets";
 import type { MediaItem } from "@/lib/project/media";
 import { useImageAsset } from "../hooks/use-image-asset";
 import { ASSET_KIND_ICONS } from "./asset-kinds";
-import { AssetTile } from "./asset-tile";
+import { AssetTile, type AssetTileProps } from "./asset-tile";
 import { AudioCard } from "./audio-card";
 import { AudioPlayer } from "./audio-player";
 import { MEDIA_KINDS } from "./media-kinds";
-import { useTilePlayer, type TilePrimary } from "./tile-actions";
+import { useTilePlayer, useViewLarger, type TilePrimary } from "./tile-actions";
 import { useAssetEditors } from "./asset-edit-context";
 import { deleteArtStyle } from "./delete-asset";
 import { LoadRequestItem, useLoadRequest } from "../media/load-request";
 
 type TileProps = { children?: ReactNode };
 
-type EditorFace = { primary: TilePrimary; viewLarger: "none" };
-
 /** A face that opens the editor, which has View larger itself. */
-const opensEditor = (name: string, onSelect: () => void): EditorFace => ({
-	primary: { label: `Edit ${name}`, icon: Pencil, onSelect },
-	viewLarger: "none",
+const opensEditor = (name: string, onSelect: () => void): TilePrimary => ({
+	label: `Edit ${name}`,
+	icon: Pencil,
+	onSelect,
 });
+
+/** A picture whose face shows it larger. */
+export function ViewableTile({
+	context,
+	...tile
+}: AssetTileProps & { previewUrl: string; context: string }) {
+	const largeView = useViewLarger({
+		src: tile.previewUrl,
+		kind: tile.previewKind ?? "image",
+		name: tile.name,
+		context,
+	});
+	return (
+		<>
+			<AssetTile {...tile} primary={largeView.primary} />
+			{largeView.dialog}
+		</>
+	);
+}
 
 export function ArtStyleAssetTile(tile: TileProps) {
 	const editor = useSlateStatic();
@@ -34,7 +51,7 @@ export function ArtStyleAssetTile(tile: TileProps) {
 			name="Art style"
 			Icon={Palette}
 			fallback="icon"
-			{...opensEditor("Art style", () => editAsset("asset_style"))}
+			primary={opensEditor("Art style", () => editAsset("asset_style"))}
 			onDelete={() => deleteArtStyle(editor)}
 			{...tile}
 		/>
@@ -52,12 +69,11 @@ export function NamedAssetTile({ name, ...tile }: NamedTileProps) {
 		<AssetTile
 			name={name}
 			previewUrl={url}
-			context={ASSET_KIND_SPECS[kind].label}
 			Icon={ASSET_KIND_ICONS[kind]}
 			status={status}
 			startedAt={startedAt}
 			queuedReason={queuedReason}
-			{...opensEditor(name, () => editAsset(type, name))}
+			primary={opensEditor(name, () => editAsset(type, name))}
 			{...tile}
 		/>
 	) : (
@@ -65,7 +81,7 @@ export function NamedAssetTile({ name, ...tile }: NamedTileProps) {
 			name={name}
 			Icon={Mic}
 			fallback="icon"
-			{...opensEditor(name, () => editAsset("asset_voice", name))}
+			primary={opensEditor(name, () => editAsset("asset_voice", name))}
 			{...tile}
 		/>
 	);
@@ -73,38 +89,28 @@ export function NamedAssetTile({ name, ...tile }: NamedTileProps) {
 
 type ReferenceTileProps = { url: string; index: number; onRemove: () => void };
 
-const referenceLabel = (index: number) => `Reference ${index + 1}`;
-
-/** A reference image: its corner button takes it off the references. */
-export function ReferenceTile({
-	url,
-	index,
+/** What every reference image's tile shares; its corner button takes it off the references. */
+const referenceTile = ({ url, index, onRemove }: ReferenceTileProps) => ({
+	name: `Reference ${index + 1}`,
+	previewUrl: url,
+	Icon: Image,
 	onRemove,
-	...editorFace
-}: ReferenceTileProps & Partial<EditorFace>) {
-	return (
-		<AssetTile
-			name={referenceLabel(index)}
-			previewUrl={url}
-			context="Reference image"
-			Icon={Image}
-			onRemove={onRemove}
-			viewLarger="face"
-			{...editorFace}
-			removeFrom="references"
-		/>
-	);
+	removeFrom: "references",
+});
+
+/** A reference image whose face shows it larger. */
+export function ReferenceTile(props: ReferenceTileProps) {
+	return <ViewableTile {...referenceTile(props)} context="Reference image" />;
 }
 
 /** A project reference image on the canvas strip or the assets panel, where choosing it edits the references. */
-export function ReferenceAssetTile(tile: ReferenceTileProps) {
+export function ReferenceAssetTile(props: ReferenceTileProps) {
 	const { editAsset } = useAssetEditors();
+	const tile = referenceTile(props);
 	return (
-		<ReferenceTile
+		<AssetTile
 			{...tile}
-			{...opensEditor(referenceLabel(tile.index), () =>
-				editAsset("asset_references"),
-			)}
+			primary={opensEditor(tile.name, () => editAsset("asset_references"))}
 		/>
 	);
 }
@@ -115,7 +121,7 @@ type MediaTileProps = TileProps & {
 	onDelete?: () => void;
 };
 
-/** A piece of the project's media as a small tile; the caller says what its face does, if anything. */
+/** A piece of the project's media as a small tile; its face shows it larger unless the caller gives the face a job, which moves View larger to the ⋮. */
 export function MediaAssetTile({
 	item: { name, kind, url, createdAt, costUsd },
 	primary,
@@ -124,23 +130,41 @@ export function MediaAssetTile({
 	children,
 }: MediaTileProps & { primary: TilePrimary | undefined }) {
 	const previewKind = kind === "audio" ? undefined : kind;
+	const largeView = useViewLarger(
+		previewKind && {
+			src: url,
+			kind: previewKind,
+			name,
+			context: "Media",
+			createdAt,
+			costUsd,
+		},
+	);
 	return (
-		<AssetTile
-			name={name}
-			previewUrl={previewKind && url}
-			previewKind={previewKind}
-			context="Media"
-			createdAt={createdAt}
-			costUsd={costUsd}
-			Icon={MEDIA_KINDS[kind].Icon}
-			fallback="icon"
-			primary={primary}
-			viewLarger={primary ? "menu" : "face"}
-			menu={menu}
-			onDelete={onDelete}
-		>
-			{children}
-		</AssetTile>
+		<>
+			<AssetTile
+				name={name}
+				previewUrl={previewKind && url}
+				previewKind={previewKind}
+				Icon={MEDIA_KINDS[kind].Icon}
+				fallback="icon"
+				primary={primary ?? largeView.primary}
+				menu={
+					primary && largeView.menuItem ? (
+						<>
+							{largeView.menuItem}
+							{menu}
+						</>
+					) : (
+						menu
+					)
+				}
+				onDelete={onDelete}
+			>
+				{children}
+			</AssetTile>
+			{largeView.dialog}
+		</>
 	);
 }
 

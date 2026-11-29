@@ -11,6 +11,8 @@ import {
 	mountOnCanvas,
 } from "@/app/components/canvas/__tests__/_mount";
 import { AssetTile } from "../asset-tile";
+import { ViewableTile } from "../asset-tiles";
+import { useViewLarger } from "../tile-actions";
 
 const AVATAR = "https://cdn.example/mia.png";
 const EDIT = 'button[aria-label="Edit Mia"]';
@@ -22,19 +24,35 @@ let canvas: ReturnType<typeof mountOnCanvas>;
 const onRemove = vi.fn();
 const onDelete = vi.fn();
 
-function renderTile(
-	previewUrl?: string,
-	actions: { onRemove?: () => void; onDelete?: () => void } = {},
-) {
-	canvas.render(
-		<TooltipProvider>
+type Actions = { onRemove?: () => void; onDelete?: () => void };
+
+/** An editable tile that keeps View larger in its ⋮, as callers whose face has a job do. */
+function EditableTile({
+	previewUrl,
+	...actions
+}: Actions & { previewUrl?: string }) {
+	const largeView = useViewLarger(
+		previewUrl ? { src: previewUrl, kind: "image", name: "Mia" } : undefined,
+	);
+	return (
+		<>
 			<AssetTile
 				name="Mia"
 				previewUrl={previewUrl}
 				Icon={User}
 				primary={{ label: "Edit Mia", icon: Pencil, onSelect: onEdit }}
+				menu={largeView.menuItem}
 				{...actions}
 			/>
+			{largeView.dialog}
+		</>
+	);
+}
+
+function renderTile(previewUrl?: string, actions: Actions = {}) {
+	canvas.render(
+		<TooltipProvider>
+			<EditableTile previewUrl={previewUrl} {...actions} />
 		</TooltipProvider>,
 	);
 }
@@ -99,14 +117,14 @@ describe("AssetTile", () => {
 		expect(onEdit).not.toHaveBeenCalled();
 	});
 
-	it("opens larger from the face when told to", async () => {
+	it("opens larger from the face of a viewable tile", async () => {
 		canvas.render(
 			<TooltipProvider>
-				<AssetTile
+				<ViewableTile
 					name="Mia"
 					previewUrl={AVATAR}
+					context="Character"
 					Icon={User}
-					viewLarger="face"
 					onRemove={onRemove}
 				/>
 			</TooltipProvider>,
@@ -140,7 +158,7 @@ describe("AssetTile", () => {
 		).not.toBeNull();
 	});
 
-	it("offers no View larger when told the face opens a view of its own", async () => {
+	it("shows no ⋮ when the caller gives it no menu", async () => {
 		canvas.render(
 			<TooltipProvider>
 				<AssetTile
@@ -148,7 +166,6 @@ describe("AssetTile", () => {
 					previewUrl={AVATAR}
 					Icon={User}
 					primary={{ label: "Edit Mia", icon: Pencil, onSelect: onEdit }}
-					viewLarger="none"
 				/>
 			</TooltipProvider>,
 		);
@@ -169,12 +186,10 @@ describe("AssetTile", () => {
 				</TooltipProvider>,
 			);
 
-		it("opens the result larger from its menu, with no caption under it", async () => {
+		it("has no caption under it", () => {
 			renderLarge({ previewUrl: AVATAR });
 
 			expect(query('[data-slot="thumbnail-caption"]')).toBeNull();
-			await viewLarger();
-			expect(viewer()?.querySelector("img")?.getAttribute("src")).toBe(AVATAR);
 		});
 
 		it("cancels a generation from beside its indicator, in place of the menu", async () => {

@@ -24,7 +24,7 @@ import {
 	START_FRAME,
 	UPLOADED_FRAME_ATTR,
 } from "@/lib/connectors/video/start-frame";
-import { AssetTile } from "../asset-tile";
+import { ViewableTile } from "../asset-tiles";
 import { MediaPicker } from "../media-picker";
 import { AddButton } from "@/components/ui/add-button";
 import { TileActions, TileCorner, useViewLarger } from "../tile-actions";
@@ -184,12 +184,11 @@ export function DraftStartFrame({
 		>
 			{source.kind === "upload" && (
 				<TileRow columns={2}>
-					<AssetTile
+					<ViewableTile
 						name={label}
 						previewUrl={source.url}
 						context="Start frame"
 						Icon={Image}
-						viewLarger="face"
 						onRemove={() => setFrame(null)}
 					/>
 				</TileRow>

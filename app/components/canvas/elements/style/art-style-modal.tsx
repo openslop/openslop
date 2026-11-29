@@ -23,7 +23,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { User } from "@/components/ui/icon";
 import { AssetDialog } from "../named-asset/asset-dialog";
 import { FieldHeader, FieldLabel, TextAreaField } from "../named-asset/fields";
-import { AssetTile } from "../asset-tile";
+import { ViewableTile } from "../asset-tiles";
 import { TileRow } from "../attributes/tile-row";
 import { ReferenceImages } from "./reference-images";
 import { ArtStylePresets } from "./art-style-presets";
@@ -116,13 +116,12 @@ function CharacterAvatars({ avatars }: { avatars: CharacterAvatar[] }) {
 			) : (
 				<TileRow>
 					{avatars.map(({ name, url }) => (
-						<AssetTile
+						<ViewableTile
 							key={name}
 							name={name}
 							previewUrl={url}
 							context="Character avatar"
 							Icon={User}
-							viewLarger="face"
 						/>
 					))}
 				</TileRow>
