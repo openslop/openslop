@@ -17,6 +17,7 @@ import {
 	DEFAULT_THINKING_LEVEL,
 	type ThinkingLevel,
 } from "@/lib/connectors/llm/enums";
+import { isSvgUrl } from "@/lib/connectors/image/enums";
 import { resizedImage } from "../resized-image";
 import { validateByProbe } from "../validate";
 import type { Priced } from "../base";
@@ -119,12 +120,18 @@ const fitImageLimits = (modelId: string) => {
 				max,
 				batchSize: IMAGES_DROPPED_PER_BATCH,
 			});
-			if (toolResultImages(prompt).length <= MAX_FULL_SIZE_IMAGES)
+			const images = toolResultImages(prompt);
+			const resizeAll = images.length > MAX_FULL_SIZE_IMAGES;
+			// Claude reads no SVG, so one gets the raster copy an oversized image does.
+			const needsRaster = (url: URL) => resizeAll || isSvgUrl(url.href);
+			if (!images.some(({ data }) => needsRaster(data.url)))
 				return { ...params, prompt };
 			return {
 				...params,
-				prompt: await replaceImageUrls(prompt, (url) =>
-					resizedImage("anthropic", url, MAX_IMAGE_EDGE_PX),
+				prompt: await replaceImageUrls(prompt, async (url) =>
+					needsRaster(url)
+						? resizedImage("anthropic", url, MAX_IMAGE_EDGE_PX)
+						: url,
 				),
 			};
 		},
