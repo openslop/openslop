@@ -2,7 +2,6 @@
 
 import { toast, type ExternalToast } from "sonner";
 import { ApiError } from "./clients/http";
-import { toastNewVersion } from "./deployment/new-version-toast";
 import { errorMessage } from "./errors";
 
 const requestIdLine = (error: unknown): string | undefined =>
@@ -10,7 +9,7 @@ const requestIdLine = (error: unknown): string | undefined =>
 		? `Request ${error.requestId}`
 		: undefined;
 
-const untilDismissed = {
+export const untilDismissed = {
 	duration: Number.POSITIVE_INFINITY,
 	closeButton: true,
 } satisfies ExternalToast;
@@ -24,8 +23,6 @@ export function toastError(
 	label?: string,
 	options?: ExternalToast,
 ): void {
-	if (error instanceof ApiError && error.code === "stale_deployment")
-		return toastNewVersion();
 	const message = errorMessage(error);
 	toast.error(label ? `${label}: ${message}` : message, {
 		...untilDismissed,

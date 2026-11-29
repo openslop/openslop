@@ -1,13 +1,9 @@
 import { NextResponse } from "next/server";
-import {
-	serverDeploymentId,
-	type DeploymentResponse,
-} from "@/lib/deployment/deployment-id";
 
-/** The deployment serving requests now, for open tabs to compare with their own. */
 export function GET() {
-	return NextResponse.json<DeploymentResponse>(
-		{ deploymentId: serverDeploymentId() },
+	return NextResponse.json(
+		// Next stamps it per build and Vercel per deploy; unset in local dev.
+		{ deploymentId: process.env.NEXT_DEPLOYMENT_ID || null },
 		{ headers: { "Cache-Control": "no-store" } },
 	);
 }

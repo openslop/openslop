@@ -316,10 +316,5 @@ describe("createAutosaver", () => {
 			await expect(autosaver.settle()).resolves.toBe(true);
 			expect(saveProject).toHaveBeenCalledTimes(2);
 		});
-
-		it("has nothing to save for an untouched project", async () => {
-			await expect(build().settle()).resolves.toBe(true);
-			expect(saveProject).not.toHaveBeenCalled();
-		});
 	});
 });

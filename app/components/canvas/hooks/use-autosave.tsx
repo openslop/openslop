@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { toastError } from "@/lib/toast-error";
 import { onPageHidden } from "@/lib/components/on-page-hidden";
-import { holdReloadFor } from "@/lib/deployment/new-version-toast";
+import { holdReloadFor } from "@/lib/components/reload-when-saved";
 import { createAutosaver, type Autosaver } from "@/lib/project/autosave";
 import type { ProjectDocument } from "@/lib/project/project-document";
 import { useProjectStoreHandle } from "@/lib/project/project-store-provider";

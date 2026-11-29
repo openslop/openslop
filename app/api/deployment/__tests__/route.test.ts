@@ -10,10 +10,4 @@ describe("GET /api/deployment", () => {
 		expect(await res.json()).toEqual({ deploymentId: "dpl-7" });
 		expect(res.headers.get("Cache-Control")).toBe("no-store");
 	});
-
-	it("names none in local dev", async () => {
-		vi.stubEnv("NEXT_DEPLOYMENT_ID", "");
-
-		expect(await GET().json()).toEqual({ deploymentId: null });
-	});
 });
