@@ -23,7 +23,7 @@ function contentSlot([node, path]: NodeEntry<CanvasBlock>): Path {
 /**
  * Where a dragged element lands when dropped on `overId`. Scenes reorder among
  * scenes (dropping on content targets its parent scene). No-ops when either id
- * is gone or a scene is already in the target slot.
+ * is gone or the block is dropped where it already is.
  */
 export function moveDraggedElement(
 	editor: Editor,
@@ -44,6 +44,7 @@ export function moveDraggedElement(
 		return;
 	}
 
+	if (Path.isParent(overPath, activePath)) return;
 	Transforms.moveNodes(editor, { at: activePath, to: contentSlot(overEntry) });
 }
 
