@@ -4,19 +4,16 @@ import { useRef, useState } from "react";
 import { useSlateStatic } from "slate-react";
 import { Popover, PopoverContent } from "@/components/ui/popover";
 import { Textarea } from "@/components/ui/textarea";
-import type { GeneratedElement } from "@/lib/canvas/types";
 import { mergeAttrs } from "@/lib/canvas/editor-ops";
+import type { AttributeTarget } from "./attribute-target";
 import { AttributeTrigger } from "./attribute-trigger";
 
-interface TextAttributePopoverProps {
-	element: GeneratedElement;
-	attrKey: string;
+type TextAttributePopoverProps = AttributeTarget & {
 	value: string;
-	label: string;
 	tooltip: string;
 	placeholder?: string;
 	rows?: number;
-}
+};
 
 export function TextAttributePopover({
 	element,

@@ -87,9 +87,7 @@ export function AddProvidersView({
 										)}
 									</div>
 									{provider === MANAGED_PROVIDER ? (
-										// Reads like the other connected rows, but there is
-										// nothing to do: everyone generates on the hosted
-										// provider, so there is no key to bring.
+										// Everyone generates on the hosted provider, so there is no key to bring.
 										<span
 											className={buttonVariants({
 												variant: "secondary",

@@ -3,15 +3,7 @@ export type FadeRamp = {
 	output: readonly number[];
 };
 
-/**
- * Builds an input/output range for an audio fade-in/out envelope. Returns null
- * when the duration is too short to need any envelope (caller should hold at
- * full volume).
- *
- * Remotion's interpolate() requires strictly increasing input values, so when
- * the duration leaves no room for a plateau we collapse to a triangle peaking
- * at the midpoint instead of a trapezoid with equal adjacent values.
- */
+/** Null means no envelope. interpolate() needs strictly increasing input, so a fade with no room for a plateau becomes a triangle. */
 export function fadeRamp(
 	durationInFrames: number,
 	fadeFrames: number,

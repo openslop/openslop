@@ -20,7 +20,7 @@ function mockSuccess() {
 	});
 }
 
-describe("BaseImageConnector", () => {
+describe("HttpImageConnector", () => {
 	it("generates image via provider", async () => {
 		mockSuccess();
 		const result = await new HttpImageConnector(config).generate({

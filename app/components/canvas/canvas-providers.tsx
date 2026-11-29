@@ -39,13 +39,7 @@ const CanvasScopedProviders = composeProviders(
 	AssetEditProvider,
 );
 
-/**
- * Opens the editor session and composes every canvas-scoped provider into a
- * single boundary, so the top-level view stays a flat orchestrator. The
- * document lives in `<Slate>`, so consumers subscribe to the slices they need
- * and a keystroke never re-renders the shell, and they reach the editor itself
- * with `useSlateStatic()` rather than a drilled prop.
- */
+/** The document lives in `<Slate>`: consumers subscribe to the slices they need and reach the editor with `useSlateStatic()`. */
 export function CanvasProviders({ children }: { children: ReactNode }) {
 	const { editor, onDocumentChange, history } = useEditorSession();
 	useProjectHistoryHotkeys(editor);

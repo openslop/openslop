@@ -8,8 +8,9 @@ import { GenerationQueue } from "@/lib/generation/queue";
 import { buildCtx } from "@/lib/generation/__tests__/_context";
 import type { GenerationNode } from "@/lib/generation/graph";
 import { buildNode, GenerationGraph } from "@/lib/generation/generation-graph";
-import type { ContentElement, Scene } from "@/lib/canvas/types";
+import type { ContentElement } from "@/lib/canvas/types";
 import { element } from "@/lib/canvas/__tests__/_assets";
+import { scene } from "./fixtures";
 
 // No plugins, so no element depends on another and each is judged alone.
 const registry = Object.fromEntries(
@@ -55,10 +56,6 @@ const makeElement = (
 	attrs?: Record<string, string>,
 ) => element(id, type, text, { provider: "openslop", ...attrs });
 
-function wrapInScene(elements: ContentElement[]): Scene {
-	return { id: "scene-1", type: "scene", children: elements };
-}
-
 /** Commit a result for `element` as if it had just been generated. */
 function commitCurrent(element: ContentElement) {
 	queue.commitResult(buildNode(element, buildContext()), {
@@ -71,7 +68,7 @@ const { useGenerateAll } = await import("../hooks/use-generate-all");
 const { useGenerateScope } = await import("../hooks/use-generate-scope");
 
 function useScopeForAll(elements: ContentElement[]) {
-	const children: Descendant[] = [wrapInScene(elements)];
+	const children: Descendant[] = [scene(elements, "scene-1")];
 	// Stands in for Slate's provider by seeding the document the selector reads.
 	// eslint-disable-next-line react-hooks/globals
 	editorUnderTest = { children } as unknown as Editor;

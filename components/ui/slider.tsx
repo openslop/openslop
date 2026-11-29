@@ -14,15 +14,13 @@ function Slider({
 	"aria-label": ariaLabel,
 	...props
 }: React.ComponentProps<typeof SliderPrimitive.Root>) {
-	const values = React.useMemo(
-		() =>
-			Array.isArray(value)
-				? value
-				: Array.isArray(defaultValue)
-					? defaultValue
-					: [min, max],
-		[value, defaultValue, min, max],
-	);
+	const thumbs = (
+		Array.isArray(value)
+			? value
+			: Array.isArray(defaultValue)
+				? defaultValue
+				: [min, max]
+	).length;
 
 	return (
 		<SliderPrimitive.Root
@@ -46,7 +44,7 @@ function Slider({
 					className="absolute h-full bg-scrub-progress"
 				/>
 			</SliderPrimitive.Track>
-			{Array.from({ length: values.length }, (_, i) => (
+			{Array.from({ length: thumbs }, (_, i) => (
 				<SliderPrimitive.Thumb
 					data-slot="slider-thumb"
 					key={i}
