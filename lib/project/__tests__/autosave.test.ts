@@ -297,6 +297,22 @@ describe("createAutosaver", () => {
 			expect(settled).toBe(true);
 		});
 
+		it("saves an edit made while a save was in flight", async () => {
+			const save = Promise.withResolvers<void>();
+			saveProject.mockReturnValueOnce(save.promise);
+			const autosaver = build();
+			edit();
+			autosaver.schedule();
+
+			const settling = autosaver.settle();
+			await vi.advanceTimersByTimeAsync(0);
+			edit();
+			save.resolve();
+
+			await expect(settling).resolves.toBe(true);
+			expect(saveProject).toHaveBeenCalledTimes(2);
+		});
+
 		it("reports an edit left unsaved when the save fails", async () => {
 			saveProject.mockRejectedValueOnce(new Error("offline"));
 			const autosaver = build();

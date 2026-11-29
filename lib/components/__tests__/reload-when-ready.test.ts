@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { holdReloadFor, reloadWhenSaved } from "../reload-when-saved";
+import { holdReloadFor, reloadWhenReady } from "../reload-when-ready";
 
 const reload = vi.fn();
 const releases: (() => void)[] = [];
@@ -15,23 +15,23 @@ afterEach(() => {
 	vi.unstubAllGlobals();
 });
 
-describe("reloadWhenSaved", () => {
+describe("reloadWhenReady", () => {
 	it("reloads when nothing holds it back", async () => {
-		await reloadWhenSaved();
+		await reloadWhenReady();
 		expect(reload).toHaveBeenCalledOnce();
 	});
 
-	it("reloads once every holder has saved", async () => {
+	it("reloads once every holder is ready", async () => {
 		hold(true);
 		hold(true);
-		await reloadWhenSaved();
+		await reloadWhenReady();
 		expect(reload).toHaveBeenCalledOnce();
 	});
 
-	it("stays on the page when a holder could not save", async () => {
+	it("stays on the page when a holder is not ready", async () => {
 		hold(true);
 		hold(false);
-		await reloadWhenSaved();
+		await reloadWhenReady();
 		expect(reload).not.toHaveBeenCalled();
 	});
 });

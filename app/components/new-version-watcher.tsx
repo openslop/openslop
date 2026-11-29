@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { apiJson, UnreachableError } from "@/lib/clients/http";
-import { reloadWhenSaved } from "@/lib/components/reload-when-saved";
+import { reloadWhenReady } from "@/lib/components/reload-when-ready";
 import { untilDismissed } from "@/lib/toast-error";
 
 export const CHECK_INTERVAL_MS = 10 * 60 * 1000;
@@ -29,7 +29,7 @@ const toastNewVersion = () =>
 			onClick: (event) => {
 				// Sonner closes the toast on click unless prevented; keep it if a save fails.
 				event.preventDefault();
-				void reloadWhenSaved();
+				void reloadWhenReady();
 			},
 		},
 	});
@@ -39,22 +39,21 @@ export function NewVersionWatcher() {
 		const own = document.documentElement.dataset.dplId;
 		if (!own) return;
 
+		const watching = new AbortController();
 		const check = async () => {
 			if (document.visibilityState !== "visible") return;
 			const latest = await latestDeployment();
 			if (!latest || latest === own) return;
-			stop();
+			watching.abort();
 			toastNewVersion();
 		};
 		const runCheck = () => void check();
-
 		const interval = setInterval(runCheck, CHECK_INTERVAL_MS);
-		document.addEventListener("visibilitychange", runCheck);
-		const stop = () => {
-			clearInterval(interval);
-			document.removeEventListener("visibilitychange", runCheck);
-		};
-		return stop;
+		watching.signal.addEventListener("abort", () => clearInterval(interval));
+		document.addEventListener("visibilitychange", runCheck, {
+			signal: watching.signal,
+		});
+		return () => watching.abort();
 	}, []);
 
 	return null;

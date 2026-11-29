@@ -3,6 +3,7 @@
 import type { CSSProperties } from "react";
 import { Toaster } from "sonner";
 import { useTheme } from "next-themes";
+import { buttonVariants } from "@/components/ui/button";
 
 const popoverSurface: CSSProperties = {
 	"--normal-bg": "var(--popover)",
@@ -23,6 +24,7 @@ export function AppToaster() {
 				classNames: {
 					toast: "data-[styled=true]:shadow-elevation-5!",
 					content: "max-h-[40vh] flex-1 overflow-y-auto",
+					actionButton: buttonVariants({ variant: "secondary", size: "xs" }),
 				},
 			}}
 		/>

@@ -23,7 +23,7 @@ export interface Autosaver {
 	schedule: () => void;
 	/** Run any pending save immediately. */
 	flush: () => void;
-	/** Save the current state and wait for every save; true when nothing is left unsaved. */
+	/** Save until nothing is left unsaved; false once a save fails. */
 	settle: () => Promise<boolean>;
 	/** Persist any pending edit, then hold every later save until {@link resume}. */
 	suspend: () => void;
@@ -56,15 +56,18 @@ export function createAutosaver({
 
 	let lastSaved = buildInput();
 	let suspended = false;
+	let failed = false;
 
 	const persist = async (input: SaveProjectInput) => {
 		if (isEqual(input, lastSaved)) return;
 		try {
 			await saveProject(projectId, input);
+			failed = false;
 			lastSaved = input;
 			onSaved();
 			projectSaved.notify(input);
 		} catch (error) {
+			failed = true;
 			console.error("Autosave failed", error);
 			onError(error);
 		}
@@ -85,10 +88,13 @@ export function createAutosaver({
 		schedule,
 		flush: schedule.flush,
 		settle: async () => {
-			schedule();
-			schedule.flush();
-			await queue.onIdle();
-			return suspended || isEqual(buildInput(), lastSaved);
+			while (!suspended && !isEqual(buildInput(), lastSaved)) {
+				schedule();
+				schedule.flush();
+				await queue.onIdle();
+				if (failed) return false;
+			}
+			return true;
 		},
 		suspend: () => {
 			schedule.flush();
