@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { MODELS } from "@/lib/connectors/models";
 import { CONNECTOR_TYPES } from "@/lib/connectors/types";
 
 const classes = vi.hoisted(() => ({
@@ -116,7 +117,6 @@ describe("hostedProviderFor", () => {
 
 	it("finds a vendor for every hosted model", async () => {
 		const hostedProviderFor = await loadHostedProviderFor();
-		const { MODELS } = await import("@/lib/connectors/models");
 
 		const hosted = CONNECTOR_TYPES.filter((type) => type !== "voice");
 		for (const type of hosted)
