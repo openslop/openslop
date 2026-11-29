@@ -20,7 +20,7 @@ export function AttributeTrigger({
 				variant="secondary"
 				size="xs"
 				aria-label={tooltip}
-				title={tooltip}
+				tooltip={tooltip}
 				onMouseDown={keepFocus}
 				className="max-w-[140px]"
 			>

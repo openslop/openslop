@@ -41,6 +41,7 @@ export function MediaWithSkeleton({
 			<video
 				ref={setVideo}
 				src={src}
+				aria-label={alt}
 				controls={videoInteractive}
 				className={`w-full h-full ${fitClass} ${videoInteractive ? "" : "pointer-events-none"}`}
 			/>

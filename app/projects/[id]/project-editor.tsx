@@ -19,7 +19,7 @@ function Editor() {
 
 	return (
 		<div
-			className={`flex min-h-screen flex-col items-center transition-[padding] duration-700 ease-out ${
+			className={`flex min-h-screen flex-col items-center transition-[padding] duration-700 ease-out motion-reduce:transition-none ${
 				showWorkspace ? "" : "pt-[22vh]"
 			}`}
 		>
