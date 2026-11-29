@@ -18,7 +18,7 @@ import { RunwareImage } from "../image/runware";
 import { spyAssetBundle } from "./_asset-bundle";
 
 const MODEL = "bytedance:seedream@5.0-lite";
-const SVG_MODEL = "openai:gpt-image@2.6-sunburst";
+const SUNBURST = "openai:gpt-image@2.6-sunburst";
 
 describe("RunwareImage", () => {
 	const { upload } = spyAssetBundle();
@@ -109,7 +109,7 @@ describe("RunwareImage", () => {
 
 		await new RunwareImage("test-key").generate({
 			prompt: "a logo",
-			model: SVG_MODEL,
+			model: SUNBURST,
 			format: "svg",
 		});
 
@@ -129,6 +129,56 @@ describe("RunwareImage", () => {
 		);
 	});
 
+	it("asks GPT Image 2.6 for a GIF that fits Runware's 960px frame", async () => {
+		mockImageInference.mockResolvedValue([
+			{ imageBase64Data: "R0lGODlh", cost: 0.04 },
+		]);
+
+		await new RunwareImage("test-key").generate({
+			prompt: "a waving flag",
+			model: SUNBURST,
+			format: "gif",
+			resolution: "1440p",
+		});
+
+		expect(mockImageInference).toHaveBeenCalledWith(
+			expect.objectContaining({
+				outputFormat: "GIF",
+				width: 960,
+				height: 528,
+			}),
+		);
+		expect(upload).toHaveBeenCalledWith(
+			"image",
+			"runware",
+			[
+				expect.objectContaining({
+					filename: "output.gif",
+					contentType: "image/gif",
+				}),
+			],
+			undefined,
+		);
+	});
+
+	it("keeps a GIF already inside the frame limit at its size", async () => {
+		mockImageInference.mockResolvedValue([
+			{ imageBase64Data: "R0lGODlh", cost: 0.04 },
+		]);
+
+		await new RunwareImage("test-key").generate({
+			prompt: "a waving flag",
+			model: SUNBURST,
+			format: "gif",
+			width: 512,
+			height: 512,
+		});
+
+		expect(mockImageInference).toHaveBeenCalledWith(
+			expect.objectContaining({ width: 512, height: 512 }),
+		);
+	});
+
 	it("fails on a format the model cannot return", async () => {
 		await expect(
 			new RunwareImage("test-key").generate({
@@ -144,7 +194,7 @@ describe("RunwareImage", () => {
 		await expect(
 			new RunwareImage("test-key").generate({
 				prompt: "a logo",
-				model: SVG_MODEL,
+				model: SUNBURST,
 				format: "svg",
 				referenceImages: ["https://img/style.png"],
 			}),

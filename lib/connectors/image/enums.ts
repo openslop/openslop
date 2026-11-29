@@ -1,4 +1,4 @@
-export const IMAGE_FORMATS = ["jpg", "png", "webp", "svg"] as const;
+export const IMAGE_FORMATS = ["jpg", "png", "webp", "svg", "gif"] as const;
 export type ImageFormat = (typeof IMAGE_FORMATS)[number];
 
 /** What every image model can return; a model lists anything more itself. */
@@ -16,6 +16,7 @@ export const IMAGE_MIME_TYPES: Record<ImageFormat, string> = {
 	png: "image/png",
 	webp: "image/webp",
 	svg: "image/svg+xml",
+	gif: "image/gif",
 };
 
 export const EFFECT_TYPES = ["smoke", "rain", "orbs", "lightning"] as const;

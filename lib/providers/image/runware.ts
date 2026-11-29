@@ -13,7 +13,10 @@ import { pictured } from "@/lib/connectors/characters";
 import { validateRunwareKey, withRunware } from "../runware";
 import { renderSize, type VendorParams } from "@/lib/connectors/models";
 import { RUNWARE_IMAGE_MODELS } from "@/lib/connectors/image/runware/models";
-import { DEFAULT_ASPECT_RATIO } from "@/lib/project/aspect-ratio";
+import {
+	DEFAULT_ASPECT_RATIO,
+	type Dimensions,
+} from "@/lib/project/aspect-ratio";
 import type { ImageProvider } from "../types";
 
 type RawImageResult = { data: string; format: ImageFormat } & RawResult;
@@ -24,7 +27,19 @@ const RUNWARE_FORMATS: Record<ImageFormat, IOutputFormat> = {
 	png: "PNG",
 	webp: "WEBP",
 	svg: "SVG" as IOutputFormat,
+	gif: "GIF" as IOutputFormat,
 };
+
+/** Runware draws every GIF frame on one sheet, so a frame is at most 960px a side, in steps of 16. */
+const GIF_MAX_SIDE = 960;
+const SIZE_STEP = 16;
+
+function fitGif({ width, height }: Dimensions): Dimensions {
+	const scale = Math.min(1, GIF_MAX_SIDE / Math.max(width, height));
+	const fit = (side: number) =>
+		Math.floor((side * scale) / SIZE_STEP) * SIZE_STEP;
+	return { width: fit(width), height: fit(height) };
+}
 
 const imageRef = (seat: number) => `Image ${seat}`;
 
@@ -72,12 +87,15 @@ export class RunwareImage
 			throw new Error(
 				"An SVG is drawn from the prompt alone, so remove its reference images and characters or pick another format",
 			);
+		const requested = {
+			width: params.width ?? size.width,
+			height: params.height ?? size.height,
+		};
 		return withRunware(this.apiKey, async (runware) => {
 			const results = await runware.imageInference({
 				positivePrompt: renderPrompt(params.prompt, seats(cast, imageRef)),
 				model: params.model,
-				width: params.width ?? size.width,
-				height: params.height ?? size.height,
+				...(format === "gif" ? fitGif(requested) : requested),
 				outputType: "base64Data",
 				outputFormat: RUNWARE_FORMATS[format],
 				numberResults: 1,
