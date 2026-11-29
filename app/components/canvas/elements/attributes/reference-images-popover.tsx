@@ -4,14 +4,11 @@ import { useSlateStatic } from "slate-react";
 import { addElementReferences } from "@/lib/canvas/asset-ops";
 import { mergeAttrs } from "@/lib/canvas/editor-ops";
 import { RotateCcw } from "@/components/ui/icon";
-import { ASSET_KIND_SPECS } from "@/lib/canvas/assets";
+import { ASSET_KIND_SPECS, elementReferences } from "@/lib/canvas/assets";
 import { TooltipIconButton } from "@/components/ui/icon-button";
 import { Popover, PopoverContent } from "@/components/ui/popover";
 import { THUMBNAIL_POPOVER_WIDTH } from "@/components/ui/thumbnail";
-import {
-	parseReferenceImages,
-	serializeReferenceImages,
-} from "@/lib/connectors/attributes/reference-images";
+import { serializeReferenceImages } from "@/lib/connectors/attributes/reference-images";
 import { useImageAsset } from "@/app/components/canvas/hooks/use-image-asset";
 import { useReferenceImages } from "@/app/components/canvas/hooks/use-reference-images";
 import { MediaPicker } from "../media-picker";
@@ -26,19 +23,27 @@ import type { AttributeTarget, LaidOutTarget } from "./attribute-target";
 import { AttributePopoverSection, AttributeTrigger } from "./attribute-trigger";
 import { useTaggedImageAssets } from "./use-tagged-image-assets";
 
-const summarize = (override: string[] | undefined, projectCount: number) => {
-	if (!override) return `Project (${projectCount})`;
-	return override.length ? `${override.length} custom` : "None";
-};
-
 export type ReferenceImagesPopoverProps = AttributeTarget & {
 	/** References the element adds beyond these, counted in the summary. */
 	added?: number;
 	children?: React.ReactNode;
 };
 
-const ownReferences = ({ element, attrKey }: AttributeTarget) =>
-	parseReferenceImages(element.generationAttributes?.[attrKey]);
+const summarize = (urls: string[], custom: boolean) => {
+	if (!custom) return `Project (${urls.length})`;
+	return urls.length ? `${urls.length} custom` : "None";
+};
+
+function useElementReferences({ element, attrKey }: AttributeTarget) {
+	const { urls: project } = useReferenceImages();
+	const { urls, custom } = elementReferences(element, attrKey, project);
+	return {
+		urls,
+		custom,
+		source: custom ? "Custom references" : "Using project references",
+		summary: summarize(urls, custom),
+	};
+}
 
 /**
  * The element's reference images as tiles, under the menu that adds more. With no
@@ -52,9 +57,7 @@ export function ReferenceImagesEditor({
 }: LaidOutTarget & { empty?: React.ReactNode }) {
 	const { element, attrKey, label } = target;
 	const editor = useSlateStatic();
-	const { urls: projectImages } = useReferenceImages();
-	const override = ownReferences(target);
-	const urls = override ?? projectImages;
+	const { urls, custom, source } = useElementReferences(target);
 	const setOverride = (next: string[] | null) =>
 		mergeAttrs(editor, element.id, {
 			[attrKey]: next && serializeReferenceImages(next),
@@ -64,7 +67,7 @@ export function ReferenceImagesEditor({
 			title={label}
 			action={
 				<>
-					{override && (
+					{custom && (
 						<TooltipIconButton
 							label="Reset references"
 							variant="inherit"
@@ -84,22 +87,18 @@ export function ReferenceImagesEditor({
 				</>
 			}
 		>
+			<p className="mb-2 text-label">{source}</p>
 			{urls.length > 0 ? (
-				<div className="flex flex-col gap-2">
-					{!override && (
-						<span className="text-label">Using project references</span>
-					)}
-					<TileRow columns={2}>
-						{urls.map((url, index) => (
-							<ReferenceTile
-								key={url}
-								url={url}
-								index={index}
-								onRemove={() => setOverride(urls.filter((_, i) => i !== index))}
-							/>
-						))}
-					</TileRow>
-				</div>
+				<TileRow columns={2}>
+					{urls.map((url, index) => (
+						<ReferenceTile
+							key={url}
+							url={url}
+							index={index}
+							onRemove={() => setOverride(urls.filter((_, i) => i !== index))}
+						/>
+					))}
+				</TileRow>
 			) : (
 				empty
 			)}
@@ -161,12 +160,10 @@ export function ReferenceImagesPopover({
 	children,
 	...target
 }: ReferenceImagesPopoverProps) {
-	const { urls: projectImages } = useReferenceImages();
+	const references = useElementReferences(target);
 	const tagged = useTaggedImageAssets(target.element);
 	const total = added + tagged.count;
-	const summary =
-		summarize(ownReferences(target), projectImages.length) +
-		(total > 0 ? ` + ${total}` : "");
+	const summary = references.summary + (total > 0 ? ` + ${total}` : "");
 
 	return (
 		<Popover>

@@ -151,4 +151,31 @@ describe("ReferenceImagesPopover", () => {
 		expect(tile("Mia")).not.toBeNull();
 		expect(tile("Ned")).toBeNull();
 	});
+
+	it.each([
+		["one of its own", "https://img/own.png"],
+		["emptied", ""],
+	])("says the references are custom once %s", (_, images) => {
+		const element = {
+			...tagging("image"),
+			generationAttributes: { images },
+		} as ContentElement;
+		mount(
+			element,
+			<ReferenceImagesEditor {...target(element)} Section={PanelSection} />,
+		);
+
+		expect(document.body.textContent).toContain("Custom references");
+		expect(document.body.textContent).not.toContain("Using project references");
+	});
+
+	it("says the references are the project's, even with none yet", () => {
+		const element = tagging("image");
+		mount(
+			element,
+			<ReferenceImagesEditor {...target(element)} Section={PanelSection} />,
+		);
+
+		expect(document.body.textContent).toContain("Using project references");
+	});
 });

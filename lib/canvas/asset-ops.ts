@@ -1,16 +1,14 @@
 import uniq from "lodash/uniq";
 import { Editor, Transforms } from "slate";
 import { HistoryEditor } from "slate-history";
-import {
-	parseReferenceImages,
-	serializeReferenceImages,
-} from "@/lib/connectors/attributes/reference-images";
+import { serializeReferenceImages } from "@/lib/connectors/attributes/reference-images";
 import {
 	findAsset,
 	isAsset,
 	isNamedAsset,
 	ASSET_KIND_SPECS,
 	type AssetKind,
+	elementReferences,
 	REFERENCE_URLS_ATTR,
 	referenceUrls,
 	requireAsset,
@@ -75,11 +73,13 @@ export function addElementReferences(
 	added: string[],
 ): void {
 	const [element] = requireElement(editor, id);
-	const current =
-		parseReferenceImages(element.generationAttributes?.[attrKey]) ??
-		referenceUrls(editor.children);
+	const { urls } = elementReferences(
+		element,
+		attrKey,
+		referenceUrls(editor.children),
+	);
 	mergeAttrs(editor, id, {
-		[attrKey]: serializeReferenceImages(uniq([...current, ...added])),
+		[attrKey]: serializeReferenceImages(uniq([...urls, ...added])),
 	});
 }
 
