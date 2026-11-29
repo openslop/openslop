@@ -8,7 +8,7 @@ import {
 	isNamedAsset,
 	ASSET_KIND_SPECS,
 	type AssetKind,
-	elementReferences,
+	resolveElementReferences,
 	REFERENCE_URLS_ATTR,
 	referenceUrls,
 	requireAsset,
@@ -73,7 +73,7 @@ export function addElementReferences(
 	added: string[],
 ): void {
 	const [element] = requireElement(editor, id);
-	const { urls } = elementReferences(
+	const { urls } = resolveElementReferences(
 		element,
 		attrKey,
 		referenceUrls(editor.children),

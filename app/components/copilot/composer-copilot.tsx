@@ -20,8 +20,8 @@ import { IconButton, TooltipIconButton } from "@/components/ui/icon-button";
 import { AddButton } from "@/components/ui/add-button";
 import { useAssetEditors } from "@/app/components/canvas/elements/asset-edit-context";
 import { useProjectStoreHandle } from "@/lib/project/project-store-provider";
-import { hasAssetsToReset, resetProject } from "@/lib/project/reset-project";
-import { toastUndoable } from "@/lib/toast-undoable";
+import { hasResettableAssets, resetProject } from "@/lib/project/reset-project";
+import { toastWithUndo } from "@/lib/toast-with-undo";
 import { TEMPLATES, type Template } from "@/lib/templates/templates";
 import { templateBrief } from "@/lib/templates/template-brief";
 import { useTemplate } from "@/lib/templates/use-template";
@@ -154,14 +154,14 @@ function ResetButton({
 	const editor = useSlateStatic();
 	const store = useProjectStoreHandle();
 	const hasAssets = useSlateSelector(({ children }) =>
-		hasAssetsToReset(children),
+		hasResettableAssets(children),
 	);
 	const hasMedia = useProject((state) => state.media.length > 0);
 	if (!prompt.trim() && !hasAssets && !hasMedia) return null;
 	const reset = () => {
 		const restore = resetProject(editor, store);
 		onPromptChange("");
-		toastUndoable("Reset the composer", () => {
+		toastWithUndo("Reset the composer", () => {
 			restore();
 			onPromptChange(prompt);
 		});

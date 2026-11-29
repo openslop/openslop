@@ -18,12 +18,13 @@ import { LoadRequestItem, useLoadRequest } from "../media/load-request";
 
 type TileProps = { children?: ReactNode };
 
+type EditorFace = { primary: TilePrimary; viewLarger: "none" };
+
 /** A face that opens the editor, which has View larger itself. */
-const editing = (name: string, onSelect: () => void) =>
-	({
-		primary: { label: `Edit ${name}`, icon: Pencil, onSelect },
-		viewLarger: false,
-	}) satisfies { primary: TilePrimary; viewLarger: boolean };
+const opensEditor = (name: string, onSelect: () => void): EditorFace => ({
+	primary: { label: `Edit ${name}`, icon: Pencil, onSelect },
+	viewLarger: "none",
+});
 
 export function ArtStyleAssetTile(tile: TileProps) {
 	const editor = useSlateStatic();
@@ -33,7 +34,7 @@ export function ArtStyleAssetTile(tile: TileProps) {
 			name="Art style"
 			Icon={Palette}
 			fallback="icon"
-			{...editing("Art style", () => editAsset("asset_style"))}
+			{...opensEditor("Art style", () => editAsset("asset_style"))}
 			onDelete={() => deleteArtStyle(editor)}
 			{...tile}
 		/>
@@ -56,7 +57,7 @@ export function NamedAssetTile({ name, ...tile }: NamedTileProps) {
 			status={status}
 			startedAt={startedAt}
 			queuedReason={queuedReason}
-			{...editing(name, () => editAsset(type, name))}
+			{...opensEditor(name, () => editAsset(type, name))}
 			{...tile}
 		/>
 	) : (
@@ -64,7 +65,7 @@ export function NamedAssetTile({ name, ...tile }: NamedTileProps) {
 			name={name}
 			Icon={Mic}
 			fallback="icon"
-			{...editing(name, () => editAsset("asset_voice", name))}
+			{...opensEditor(name, () => editAsset("asset_voice", name))}
 			{...tile}
 		/>
 	);
@@ -72,23 +73,24 @@ export function NamedAssetTile({ name, ...tile }: NamedTileProps) {
 
 type ReferenceTileProps = { url: string; index: number; onRemove: () => void };
 
-const referenceName = (index: number) => `Reference ${index + 1}`;
+const referenceLabel = (index: number) => `Reference ${index + 1}`;
 
 /** A reference image: its corner button takes it off the references. */
 export function ReferenceTile({
 	url,
 	index,
 	onRemove,
-	...face
-}: ReferenceTileProps & Partial<ReturnType<typeof editing>>) {
+	...editorFace
+}: ReferenceTileProps & Partial<EditorFace>) {
 	return (
 		<AssetTile
-			name={referenceName(index)}
+			name={referenceLabel(index)}
 			previewUrl={url}
 			context="Reference image"
 			Icon={Image}
 			onRemove={onRemove}
-			{...face}
+			viewLarger="face"
+			{...editorFace}
 			removeFrom="references"
 		/>
 	);
@@ -100,7 +102,7 @@ export function ReferenceAssetTile(tile: ReferenceTileProps) {
 	return (
 		<ReferenceTile
 			{...tile}
-			{...editing(referenceName(tile.index), () =>
+			{...opensEditor(referenceLabel(tile.index), () =>
 				editAsset("asset_references"),
 			)}
 		/>
@@ -133,6 +135,7 @@ export function MediaAssetTile({
 			Icon={MEDIA_KINDS[kind].Icon}
 			fallback="icon"
 			primary={primary}
+			viewLarger={primary ? "menu" : "face"}
 			menu={menu}
 			onDelete={onDelete}
 		>

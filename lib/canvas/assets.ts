@@ -173,13 +173,15 @@ export const referenceUrls = (nodes: readonly unknown[]): string[] =>
 	) ?? [];
 
 /** An empty override is custom too: it clears the project's for this element. */
-export function elementReferences(
+export function resolveElementReferences(
 	element: CanvasElement,
 	attrKey: string,
-	project: string[],
-): { urls: string[]; custom: boolean } {
+	projectUrls: string[],
+): { urls: string[]; overridden: boolean } {
 	const own = parseReferenceImages(element.generationAttributes?.[attrKey]);
-	return own ? { urls: own, custom: true } : { urls: project, custom: false };
+	return own
+		? { urls: own, overridden: true }
+		: { urls: projectUrls, overridden: false };
 }
 
 export const voiceFrom = (voice?: AssetElement<"asset_voice">): Voice =>

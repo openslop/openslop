@@ -8,16 +8,16 @@ import { cn } from "@/lib/utils";
 function Thumbnail({
 	className,
 	asChild = false,
-	fill = false,
+	fullWidth = false,
 	...props
-}: React.ComponentProps<"div"> & { asChild?: boolean; fill?: boolean }) {
+}: React.ComponentProps<"div"> & { asChild?: boolean; fullWidth?: boolean }) {
 	const Comp = asChild ? Slot.Root : "div";
 	return (
 		<Comp
 			data-slot="thumbnail"
 			className={cn(
 				"flex w-(--thumbnail-width,8rem) flex-col gap-1",
-				fill && "w-full",
+				fullWidth && "w-full",
 				className,
 			)}
 			{...props}

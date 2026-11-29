@@ -53,7 +53,7 @@ function FrameTile({
 	children?: React.ReactNode;
 }) {
 	const label = FRAME_SOURCE_LABEL[kind];
-	const viewer = useViewLarger(
+	const largeView = useViewLarger(
 		picture
 			? {
 					src: picture,
@@ -82,9 +82,13 @@ function FrameTile({
 				<ThumbnailCaption>{label}</ThumbnailCaption>
 			</ThumbnailRadio>
 			<TileCorner>
-				<TileActions name={label} onRemove={onRemove} menu={viewer.item} />
+				<TileActions
+					name={label}
+					onRemove={onRemove}
+					menu={largeView.menuItem}
+				/>
 			</TileCorner>
-			{viewer.dialog}
+			{largeView.dialog}
 		</div>
 	);
 }
@@ -185,6 +189,7 @@ export function DraftStartFrame({
 						previewUrl={source.url}
 						context="Start frame"
 						Icon={Image}
+						viewLarger="face"
 						onRemove={() => setFrame(null)}
 					/>
 				</TileRow>

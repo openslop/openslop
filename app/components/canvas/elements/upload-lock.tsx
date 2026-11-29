@@ -10,10 +10,10 @@ import { useElementGeneration } from "./element-generation-context";
 export function useUploadLock(onUnlock: () => void): ReactNode {
 	const { result } = useElementGeneration();
 	const [unlockedFor, setUnlockedFor] = useState<string>();
-	const upload = result?.uploaded ? resultIdentity(result) : undefined;
-	if (upload === undefined || upload === unlockedFor) return undefined;
+	const uploadId = result?.uploaded ? resultIdentity(result) : undefined;
+	if (uploadId === undefined || uploadId === unlockedFor) return undefined;
 	const unlock = () => {
-		setUnlockedFor(upload);
+		setUnlockedFor(uploadId);
 		onUnlock();
 	};
 	return (

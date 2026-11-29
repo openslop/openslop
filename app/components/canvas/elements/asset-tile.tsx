@@ -25,28 +25,33 @@ import {
 } from "./tile-actions";
 
 const VARIANTS = {
-	tile: { fit: "cover", indicator: "sm", preview: false },
-	preview: { fit: "contain", indicator: "md", preview: true },
+	tile: { objectFit: "cover", indicatorSize: "sm" },
+	output: { objectFit: "contain", indicatorSize: "md" },
 } as const;
 
-function TileFaceContent({
+const initialOf = (name: string) => name.trim().charAt(0).toUpperCase();
+
+function TileFaceMedia({
 	name,
 	Icon,
 	src,
 	kind,
+	alt,
+	objectFit,
+	interactive,
 	generating,
 	fallback,
-	variant,
 }: {
 	name: string;
 	Icon: IconComponent;
 	src: string | undefined;
 	kind: VisualKind;
+	alt: string;
+	objectFit: "cover" | "contain";
+	interactive: boolean;
 	generating: boolean;
 	fallback: "initial" | "icon" | "orbs";
-	variant: keyof typeof VARIANTS;
 }) {
-	const { fit, preview } = VARIANTS[variant];
 	if (generating) return <PlaceholderBallsLoader generating />;
 	if (src)
 		return (
@@ -54,19 +59,15 @@ function TileFaceContent({
 				key={src}
 				outputKind={kind}
 				src={src}
-				alt={preview ? name : ""}
-				objectFit={fit}
-				videoInteractive={preview}
+				alt={alt}
+				objectFit={objectFit}
+				videoInteractive={interactive}
 			/>
 		);
 	if (fallback === "orbs") return <PlaceholderBallsLoader generating={false} />;
 	return (
 		<span className="flex items-center justify-center text-body-lg">
-			{fallback === "icon" ? (
-				<Icon className="h-5 w-5" />
-			) : (
-				name.trim().charAt(0).toUpperCase()
-			)}
+			{fallback === "icon" ? <Icon className="h-5 w-5" /> : initialOf(name)}
 		</span>
 	);
 }
@@ -84,7 +85,7 @@ export function AssetTile({
 	startedAt = null,
 	queuedReason = null,
 	primary,
-	viewLarger = true,
+	viewLarger = "menu",
 	menu,
 	onRemove,
 	removeFrom,
@@ -107,7 +108,8 @@ export function AssetTile({
 	startedAt?: number | null;
 	queuedReason?: string | null;
 	primary?: TilePrimary;
-	viewLarger?: boolean;
+	/** Where View larger goes: on the face, in the ⋮, or nowhere. */
+	viewLarger?: "face" | "menu" | "none";
 	onRemove?: () => void;
 	removeFrom?: string;
 	onDelete?: () => void;
@@ -119,9 +121,10 @@ export function AssetTile({
 	children?: ReactNode;
 	fallback?: "initial" | "icon" | "orbs";
 }) {
-	const look = VARIANTS[variant];
-	const viewer = useViewLarger(
-		previewUrl && viewLarger
+	const { objectFit, indicatorSize } = VARIANTS[variant];
+	const isOutput = variant === "output";
+	const largeView = useViewLarger(
+		previewUrl && viewLarger !== "none"
 			? {
 					src: previewUrl,
 					kind: previewKind,
@@ -132,29 +135,30 @@ export function AssetTile({
 				}
 			: undefined,
 	);
-	const viewOnFace = !primary && !look.preview;
-	const face = viewOnFace ? viewer.primary : primary;
-	const viewItem = !viewOnFace && viewer.item;
-	const menuItems = (viewItem || menu) && (
+	const faceAction = viewLarger === "face" ? largeView.primary : primary;
+	const viewLargerMenuItem = viewLarger === "menu" && largeView.menuItem;
+	const menuItems = (viewLargerMenuItem || menu) && (
 		<>
-			{viewItem}
+			{viewLargerMenuItem}
 			{menu}
 		</>
 	);
 	return (
-		<Thumbnail fill={look.preview} className="group/tile relative">
+		<Thumbnail fullWidth={isOutput} className="group/tile relative">
 			<ThumbnailFace className="@container/tile">
-				<TileFaceContent
+				<TileFaceMedia
 					name={name}
 					Icon={Icon}
 					src={previewUrl}
 					kind={previewKind}
+					alt={isOutput ? name : ""}
+					objectFit={objectFit}
+					interactive={isOutput}
 					generating={status === "generating"}
 					fallback={fallback}
-					variant={variant}
 				/>
 				{children}
-				{face && <TilePrimaryAction {...face} />}
+				{faceAction && <TilePrimaryAction {...faceAction} />}
 				<TileCorner>
 					{isGenerationActive(status) ? (
 						<>
@@ -162,7 +166,7 @@ export function AssetTile({
 								status={status}
 								startedAt={startedAt}
 								queuedReason={queuedReason}
-								size={look.indicator}
+								size={indicatorSize}
 							/>
 							{onCancel && <CancelButton onClick={onCancel} />}
 						</>
@@ -178,8 +182,8 @@ export function AssetTile({
 					{badge}
 				</TileCorner>
 			</ThumbnailFace>
-			{viewer.dialog}
-			{!look.preview && (
+			{largeView.dialog}
+			{!isOutput && (
 				<ThumbnailCaption title={name} icon={<Icon size={10} />}>
 					{name}
 				</ThumbnailCaption>

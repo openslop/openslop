@@ -20,7 +20,7 @@ function OutputPreviewComponent({
 	if (outputKind === "audio") return <AudioResultPreview />;
 	return (
 		<AssetTile
-			variant="preview"
+			variant="output"
 			name={name}
 			previewUrl={getPrimaryUrl(result, outputKind)}
 			previewKind={outputKind}

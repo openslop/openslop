@@ -122,6 +122,7 @@ function CharacterAvatars({ avatars }: { avatars: CharacterAvatar[] }) {
 							previewUrl={url}
 							context="Character avatar"
 							Icon={User}
+							viewLarger="face"
 						/>
 					))}
 				</TileRow>

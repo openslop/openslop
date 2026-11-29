@@ -5,18 +5,18 @@ import { isProjectAsset } from "@/lib/canvas/guards";
 import { extractStoreSnapshot, type ProjectStore } from "./store";
 
 /** A references asset counts only while it holds one. */
-export const hasAssetsToReset = (nodes: readonly unknown[]): boolean =>
+export const hasResettableAssets = (nodes: readonly unknown[]): boolean =>
 	referenceUrls(nodes).length > 0 ||
 	getAssets(nodes).some(
 		(asset) => isProjectAsset(asset) && asset.type !== "asset_references",
 	);
 
 export function resetProject(editor: Editor, store: ProjectStore): () => void {
-	const project = extractStoreSnapshot(store);
+	const snapshot = extractStoreSnapshot(store);
 	store.getState().reset();
 	const restoreAssets = removeProjectAssets(editor);
 	return () => {
-		store.setState(project);
+		store.setState(snapshot);
 		restoreAssets();
 	};
 }

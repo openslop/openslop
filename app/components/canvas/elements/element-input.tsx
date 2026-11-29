@@ -75,7 +75,7 @@ export function ElementPrompt({
 	children: ReactNode;
 }) {
 	const editor = useSlateStatic();
-	const lock = useUploadLock(() => {
+	const unlockButton = useUploadLock(() => {
 		Transforms.select(
 			editor,
 			Editor.end(editor, ReactEditor.findPath(editor, element)),
@@ -83,7 +83,7 @@ export function ElementPrompt({
 		ReactEditor.focus(editor);
 	});
 	return (
-		<ElementInput element={element} dir={dir} lock={lock}>
+		<ElementInput element={element} dir={dir} lock={unlockButton}>
 			{children}
 		</ElementInput>
 	);

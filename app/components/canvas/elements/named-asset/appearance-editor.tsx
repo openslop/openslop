@@ -35,11 +35,11 @@ function AppearanceField({
 }) {
 	const editor = useSlateStatic();
 	const ref = useRef<HTMLTextAreaElement>(null);
-	const lock = useUploadLock(() => focusAtEnd(ref.current));
+	const unlockButton = useUploadLock(() => focusAtEnd(ref.current));
 	return (
 		<TextAreaField
 			ref={ref}
-			lock={lock}
+			lock={unlockButton}
 			className="min-h-0 flex-1"
 			label="Appearance"
 			autoFocus

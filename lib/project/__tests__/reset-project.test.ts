@@ -5,7 +5,7 @@ import {
 	makeEditor,
 	references,
 } from "@/lib/canvas/__tests__/_assets";
-import { hasAssetsToReset, resetProject } from "../reset-project";
+import { hasResettableAssets, resetProject } from "../reset-project";
 import { createProjectStore, extractStoreSnapshot } from "../store";
 
 function filledProject() {
@@ -31,7 +31,7 @@ describe("resetProject", () => {
 			extractStoreSnapshot(createProjectStore()),
 		);
 		expect(labels(editor.children)).toEqual(["asset_media_image"]);
-		expect(hasAssetsToReset(editor.children)).toBe(false);
+		expect(hasResettableAssets(editor.children)).toBe(false);
 	});
 
 	it("puts every asset and setting back, in order, on restore", () => {
@@ -48,12 +48,12 @@ describe("resetProject", () => {
 	});
 });
 
-describe("hasAssetsToReset", () => {
+describe("hasResettableAssets", () => {
 	it("ignores the media drafts and a references asset with none left", () => {
-		expect(hasAssetsToReset([asset("asset_media_image"), references()])).toBe(
-			false,
-		);
-		expect(hasAssetsToReset([references("https://img/a.png")])).toBe(true);
-		expect(hasAssetsToReset([asset("asset_style")])).toBe(true);
+		expect(
+			hasResettableAssets([asset("asset_media_image"), references()]),
+		).toBe(false);
+		expect(hasResettableAssets([references("https://img/a.png")])).toBe(true);
+		expect(hasResettableAssets([asset("asset_style")])).toBe(true);
 	});
 });

@@ -50,6 +50,7 @@ export function ContinuityReferencesPopover({
 									previewUrl={url}
 									context="Continuity"
 									Icon={Image}
+									viewLarger="face"
 								/>
 							))}
 						</TileRow>

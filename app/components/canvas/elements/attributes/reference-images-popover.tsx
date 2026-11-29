@@ -4,7 +4,10 @@ import { useSlateStatic } from "slate-react";
 import { addElementReferences } from "@/lib/canvas/asset-ops";
 import { mergeAttrs } from "@/lib/canvas/editor-ops";
 import { RotateCcw } from "@/components/ui/icon";
-import { ASSET_KIND_SPECS, elementReferences } from "@/lib/canvas/assets";
+import {
+	ASSET_KIND_SPECS,
+	resolveElementReferences,
+} from "@/lib/canvas/assets";
 import { TooltipIconButton } from "@/components/ui/icon-button";
 import { Popover, PopoverContent } from "@/components/ui/popover";
 import { THUMBNAIL_POPOVER_WIDTH } from "@/components/ui/thumbnail";
@@ -29,19 +32,23 @@ export type ReferenceImagesPopoverProps = AttributeTarget & {
 	children?: React.ReactNode;
 };
 
-const summarize = (urls: string[], custom: boolean) => {
-	if (!custom) return `Project (${urls.length})`;
+const summarize = (urls: string[], overridden: boolean) => {
+	if (!overridden) return `Project (${urls.length})`;
 	return urls.length ? `${urls.length} custom` : "None";
 };
 
 function useElementReferences({ element, attrKey }: AttributeTarget) {
 	const { urls: project } = useReferenceImages();
-	const { urls, custom } = elementReferences(element, attrKey, project);
+	const { urls, overridden } = resolveElementReferences(
+		element,
+		attrKey,
+		project,
+	);
 	return {
 		urls,
-		custom,
-		source: custom ? "Custom references" : "Using project references",
-		summary: summarize(urls, custom),
+		overridden,
+		caption: overridden ? "Custom references" : "Using project references",
+		summary: summarize(urls, overridden),
 	};
 }
 
@@ -57,7 +64,7 @@ export function ReferenceImagesEditor({
 }: LaidOutTarget & { empty?: React.ReactNode }) {
 	const { element, attrKey, label } = target;
 	const editor = useSlateStatic();
-	const { urls, custom, source } = useElementReferences(target);
+	const { urls, overridden, caption } = useElementReferences(target);
 	const setOverride = (next: string[] | null) =>
 		mergeAttrs(editor, element.id, {
 			[attrKey]: next && serializeReferenceImages(next),
@@ -67,7 +74,7 @@ export function ReferenceImagesEditor({
 			title={label}
 			action={
 				<>
-					{custom && (
+					{overridden && (
 						<TooltipIconButton
 							label="Reset references"
 							variant="inherit"
@@ -87,7 +94,7 @@ export function ReferenceImagesEditor({
 				</>
 			}
 		>
-			<p className="mb-2 text-label">{source}</p>
+			<p className="mb-2 text-label">{caption}</p>
 			{urls.length > 0 ? (
 				<TileRow columns={2}>
 					{urls.map((url, index) => (
@@ -137,6 +144,7 @@ function TaggedImageAssetTile({ name }: { name: string }) {
 			previewUrl={url}
 			context={ASSET_KIND_SPECS[kind].label}
 			Icon={ASSET_KIND_ICONS[kind]}
+			viewLarger="face"
 		/>
 	);
 }

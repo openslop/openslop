@@ -66,7 +66,7 @@ export function TileCorner({ children }: { children: ReactNode }) {
 }
 
 type TileAction = {
-	label: string;
+	text: string;
 	ariaLabel: string;
 	icon: IconComponent;
 	onSelect: () => void;
@@ -90,13 +90,13 @@ export function TileActions({
 	const from = removeFrom ? ` from ${removeFrom}` : "";
 	const actions = compact<TileAction>([
 		onRemove && {
-			label: `Remove${from}`,
+			text: `Remove${from}`,
 			ariaLabel: `Remove ${name}${from}`,
 			icon: X,
 			onSelect: onRemove,
 		},
 		onDelete && {
-			label: "Delete",
+			text: "Delete",
 			ariaLabel: `Delete ${name}`,
 			icon: Trash2,
 			onSelect: onDelete,
@@ -104,20 +104,21 @@ export function TileActions({
 		},
 	]);
 	if (!menu && actions.length === 0) return null;
-	const [lone] = actions;
+	const [onlyAction] = actions;
+	const showsSingleButton = !menu && actions.length === 1;
 	return (
 		<Toolbar
 			variant="tile"
 			className={cn("transition-opacity", REVEAL_ON_HOVER)}
 		>
-			{!menu && actions.length === 1 ? (
+			{showsSingleButton ? (
 				<TileToolbarButton
-					label={lone.ariaLabel}
-					tooltip={lone.label}
-					tone={lone.destructive ? "destructive" : undefined}
-					onClick={lone.onSelect}
+					label={onlyAction.ariaLabel}
+					tooltip={onlyAction.text}
+					tone={onlyAction.destructive ? "destructive" : undefined}
+					onClick={onlyAction.onSelect}
 				>
-					<lone.icon size={ICON_SIZES.header} />
+					<onlyAction.icon size={ICON_SIZES.header} />
 				</TileToolbarButton>
 			) : (
 				<DropdownMenu modal={false}>
@@ -133,12 +134,12 @@ export function TileActions({
 						{menu}
 						{actions.map((action) => (
 							<TileMenuItem
-								key={action.label}
+								key={action.text}
 								icon={action.icon}
 								variant={action.destructive ? "destructive" : undefined}
 								onSelect={action.onSelect}
 							>
-								{action.label}
+								{action.text}
 							</TileMenuItem>
 						))}
 					</DropdownMenuContent>
@@ -179,13 +180,12 @@ export function useViewLarger(viewed: Viewed | undefined) {
 	const show = () => setOpen(true);
 	return viewed
 		? {
-				show,
 				primary: {
 					label: `View ${viewed.name} larger`,
 					icon: Maximize2,
 					onSelect: show,
 				} satisfies TilePrimary,
-				item: (
+				menuItem: (
 					<TileMenuItem icon={Maximize2} onSelect={show}>
 						View larger
 					</TileMenuItem>
@@ -194,7 +194,7 @@ export function useViewLarger(viewed: Viewed | undefined) {
 					<MediaViewerDialog {...viewed} open={open} onOpenChange={setOpen} />
 				),
 			}
-		: { show, primary: undefined, item: null, dialog: null };
+		: { primary: undefined, menuItem: null, dialog: null };
 }
 
 /** Plays a tile's video in place with no controls, back to its still when stopped or done; the face plays and stops it. */

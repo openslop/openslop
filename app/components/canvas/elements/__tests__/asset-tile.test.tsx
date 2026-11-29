@@ -99,13 +99,14 @@ describe("AssetTile", () => {
 		expect(onEdit).not.toHaveBeenCalled();
 	});
 
-	it("opens larger from the face when it has nothing else to do", async () => {
+	it("opens larger from the face when told to", async () => {
 		canvas.render(
 			<TooltipProvider>
 				<AssetTile
 					name="Mia"
 					previewUrl={AVATAR}
 					Icon={User}
+					viewLarger="face"
 					onRemove={onRemove}
 				/>
 			</TooltipProvider>,
@@ -147,7 +148,7 @@ describe("AssetTile", () => {
 					previewUrl={AVATAR}
 					Icon={User}
 					primary={{ label: "Edit Mia", icon: Pencil, onSelect: onEdit }}
-					viewLarger={false}
+					viewLarger="none"
 				/>
 			</TooltipProvider>,
 		);
@@ -164,7 +165,7 @@ describe("AssetTile", () => {
 		) =>
 			canvas.render(
 				<TooltipProvider>
-					<AssetTile name="Mia" variant="preview" Icon={User} {...props} />
+					<AssetTile name="Mia" variant="output" Icon={User} {...props} />
 				</TooltipProvider>,
 			);
 
