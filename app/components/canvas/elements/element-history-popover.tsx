@@ -91,6 +91,7 @@ function ElementVersionThumbnail({
 		name,
 		context: "Version history",
 		createdAt,
+		costUsd: result.costUsd,
 	});
 	if (!src || !largeView.primary) return null;
 	return (
