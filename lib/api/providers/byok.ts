@@ -13,11 +13,7 @@ import { readProviderKey, setKeyStatus } from "../provider-keys";
 
 type VendorClass<K extends ProviderType> = new (apiKey: string) => Providers[K];
 
-/**
- * Every vendor a user can bring a key for, and what each of its classes serves.
- * One home per vendor: the generation lookup and the key check read the same
- * table.
- */
+/** Every vendor and what each of its classes serves, for both route families. */
 const VENDORS: Record<
 	BYOKProvider,
 	Partial<{ [K in ProviderType]: VendorClass<K> }>
@@ -32,14 +28,22 @@ const VENDORS: Record<
 	},
 };
 
+export function vendorClass<K extends ProviderType>(
+	provider: BYOKProvider,
+	type: K,
+): VendorClass<K> {
+	const Ctor = VENDORS[provider][type];
+	if (!Ctor)
+		throw new Error(`"${provider}" does not serve ${type} generations`);
+	return Ctor;
+}
+
 export async function byokProviderFor<K extends ProviderType>(
 	userId: string,
 	provider: BYOKProvider,
 	type: K,
 ): Promise<Providers[K]> {
-	const Ctor = VENDORS[provider][type];
-	if (!Ctor)
-		throw new Error(`"${provider}" does not serve ${type} generations`);
+	const Ctor = vendorClass(provider, type);
 	return new Ctor(await readProviderKey(userId, provider));
 }
 

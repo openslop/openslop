@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { CONNECTOR_TYPES } from "@/lib/connectors/types";
 
 const classes = vi.hoisted(() => ({
 	RunwareImage: vi.fn(),
@@ -112,6 +113,16 @@ describe("hostedProviderFor", () => {
 			});
 		},
 	);
+
+	it("finds a vendor for every hosted model", async () => {
+		const hostedProviderFor = await loadHostedProviderFor();
+		const { MODELS } = await import("@/lib/connectors/models");
+
+		const hosted = CONNECTOR_TYPES.filter((type) => type !== "voice");
+		for (const type of hosted)
+			for (const model of Object.keys(MODELS[type].openslop ?? {}))
+				expect(() => hostedProviderFor(type, model)).not.toThrow();
+	});
 
 	it("builds each hosted model once", async () => {
 		const hostedProviderFor = await loadHostedProviderFor();
