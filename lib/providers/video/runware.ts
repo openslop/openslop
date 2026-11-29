@@ -1,4 +1,4 @@
-import type { VideoJob, VideoJobStatus, VideoRequest } from "./base";
+import type { VideoJob, VideoRequest } from "./base";
 import { DEFAULT_DURATION_SEC } from "@/lib/canvas/types";
 import { BaseVideoProvider } from "./base";
 import { validateRunwareKey, withRunware } from "../runware";
@@ -9,27 +9,13 @@ import { RUNWARE_VIDEO_MODELS } from "@/lib/connectors/video/runware/models";
 import { renderSize } from "@/lib/connectors/models";
 import { DEFAULT_ASPECT_RATIO } from "@/lib/project/aspect-ratio";
 
-const FINISHED: Record<string, VideoJobStatus> = {
-	success: "completed",
-	error: "failed",
-};
+type RunwareVideoTask = { status: string; videoURL?: string; cost?: number };
 
-type RunwareVideoTask = {
-	taskUUID: string;
-	status: string;
-	videoURL?: string;
-	cost?: number;
-};
-
-function toVideoJob(video: RunwareVideoTask): VideoJob {
-	return {
-		url: video.videoURL,
-		costUsd: video.cost,
-		metadata: {
-			jobId: video.taskUUID,
-			status: FINISHED[video.status] ?? "processing",
-		},
-	};
+function toVideoJob({ status, videoURL, cost }: RunwareVideoTask): VideoJob {
+	if (status === "success")
+		return { kind: "completed", url: videoURL, costUsd: cost };
+	if (status === "error") return { kind: "failed" };
+	return { kind: "pending" };
 }
 
 type ModelId =
