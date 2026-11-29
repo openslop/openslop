@@ -1,14 +1,11 @@
-import { apiFetch, apiJson } from "@/lib/clients/http";
-import { readSSE } from "@/lib/clients/sse";
+import { apiJson } from "@/lib/clients/http";
 import {
 	LLMGenerateResultSchema,
-	LLMStreamChunkSchema,
 	VoicePreviewResponseSchema,
 	VoiceSearchResponseSchema,
 	type HostedVoicePreview,
 	type LLMGenerateParams,
 	type LLMGenerateResult,
-	type LLMStreamChunk,
 	type ResolvedConnectorConfig,
 	type TTSGenerateParams,
 	type VoiceInfo,
@@ -53,7 +50,7 @@ export class HttpAssetGateway<TParams> extends AssetGateway<TParams> {
 	}
 }
 
-/** Text runs in the request rather than as a job, and may stream. */
+/** Text runs in the request rather than as a job. */
 export class HttpLLMGateway extends GatewayClient<
 	LLMGenerateParams,
 	LLMGenerateResult
@@ -74,19 +71,6 @@ export class HttpLLMGateway extends GatewayClient<
 			body: { ...params, projectId: this.config.projectId },
 			signal,
 		});
-	}
-
-	async *stream(
-		params: LLMGenerateParams,
-		signal?: AbortSignal,
-	): AsyncGenerator<LLMStreamChunk> {
-		const response = await apiFetch(this.route, {
-			method: "POST",
-			body: { ...params, projectId: this.config.projectId, stream: true },
-			signal,
-		});
-		if (!response.body) throw new Error("No response body");
-		yield* readSSE(response.body, LLMStreamChunkSchema);
 	}
 }
 

@@ -4,7 +4,7 @@ import { isByokProvider } from "@/lib/connectors/provider-catalog";
 import type { ConnectorType, ModelRef } from "@/lib/connectors/types";
 import type { ProviderType, Providers } from "@/lib/providers/types";
 import { byokModel, hostedModel, type BYOKModelRef } from "./generation-schema";
-import { createJob } from "./jobs";
+import { createJob, updateJob } from "./jobs";
 import { byokProviderFor } from "./providers/byok";
 import { hostedProviderFor } from "./providers/openslop";
 import {
@@ -26,11 +26,11 @@ export type RouteFamily<TPicked extends ModelRef> = {
 		type: K,
 		picked: TPicked,
 	) => Promise<Providers[K]>;
-	recordSpend: (
+	/** Runs before the vendor, so an LLM call's ledger row lands while its project still exists. */
+	openSpend: (
 		userId: string,
 		picked: TPicked & { projectId?: string },
-		costUsd: number,
-	) => Promise<unknown>;
+	) => Promise<(costUsd: number) => Promise<unknown>>;
 };
 
 export const HOSTED: RouteFamily<ModelRef> = {
@@ -38,16 +38,17 @@ export const HOSTED: RouteFamily<ModelRef> = {
 	model: hostedModel,
 	providerFor: async (_userId, type, picked) =>
 		hostedProviderFor(type, picked.model),
-	// LLM calls stream instead of queueing, so each is booked as a finished job.
-	recordSpend: (userId, picked, costUsd) =>
-		createJob({
+	openSpend: async (userId, picked) => {
+		const { id } = await createJob({
 			userId,
 			projectId: picked.projectId,
 			connectorType: "llm",
 			request: pick(picked, "provider", "model"),
-			status: "completed",
-			costUsd,
-		}),
+			status: "processing",
+		});
+		return (costUsd) =>
+			updateJob(id, { status: "completed", cost_usd: costUsd });
+	},
 };
 
 export const BYOK: RouteFamily<BYOKModelRef> = {
@@ -55,7 +56,7 @@ export const BYOK: RouteFamily<BYOKModelRef> = {
 	model: byokModel,
 	providerFor: (userId, type, picked) =>
 		byokProviderFor(userId, picked.provider, type),
-	recordSpend: async () => {},
+	openSpend: async () => async () => {},
 };
 
 const isByokPick = (picked: ModelRef): picked is BYOKModelRef =>
