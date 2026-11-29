@@ -14,9 +14,13 @@ import { sortableKeyboardCoordinates } from "@dnd-kit/sortable";
 import { Editor } from "slate";
 import { useSlateSelector } from "slate-react";
 import { shallow } from "zustand/shallow";
-import { crossSceneTransfer, moveDraggedElement } from "@/lib/canvas/drag-ops";
+import { createStore } from "zustand/vanilla";
+import {
+	crossSceneTransfer,
+	moveDraggedElement,
+	type DragTransfer,
+} from "@/lib/canvas/drag-ops";
 import { isScene } from "@/lib/canvas/scenes";
-import { createDragTransferStore } from "./drag-transfer-context";
 
 // Ids, not the document, so the canvas re-renders only when the scene order changes.
 const selectSceneIds = (editor: Editor) =>
@@ -24,7 +28,9 @@ const selectSceneIds = (editor: Editor) =>
 
 export function useDragAndDrop(editor: Editor) {
 	const [activeId, setActiveId] = useState<UniqueIdentifier | null>(null);
-	const [dragTransferStore] = useState(createDragTransferStore);
+	const [dragTransferStore] = useState(() =>
+		createStore<DragTransfer | null>(() => null),
+	);
 
 	const sensors = useSensors(
 		useSensor(PointerSensor),
@@ -43,7 +49,9 @@ export function useDragAndDrop(editor: Editor) {
 	// Leaving every droppable arrives as `over: null`.
 	const handleDragOver = useCallback(
 		({ active, over }: DragOverEvent) => {
-			dragTransferStore.set(over && crossSceneTransfer(editor, active, over));
+			dragTransferStore.setState(
+				over && crossSceneTransfer(editor, active, over),
+			);
 		},
 		[dragTransferStore, editor],
 	);
@@ -51,7 +59,7 @@ export function useDragAndDrop(editor: Editor) {
 	const handleDragEnd = useCallback(
 		({ active, over }: DragEndEvent) => {
 			setActiveId(null);
-			dragTransferStore.set(null);
+			dragTransferStore.setState(null);
 
 			if (!over?.id || active.id === over.id) return;
 
@@ -62,7 +70,7 @@ export function useDragAndDrop(editor: Editor) {
 
 	const handleDragCancel = useCallback(() => {
 		setActiveId(null);
-		dragTransferStore.set(null);
+		dragTransferStore.setState(null);
 	}, [dragTransferStore]);
 
 	return {

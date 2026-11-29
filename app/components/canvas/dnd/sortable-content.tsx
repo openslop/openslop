@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Path } from "slate";
 import { RenderElementProps, ReactEditor, useSlateStatic } from "slate-react";
 import type { ContentElement, ContentType } from "@/lib/canvas/types";
@@ -30,7 +29,6 @@ export function SortableContent({
 	element: ContentElement;
 	children: React.ReactNode;
 }) {
-	const [isMenuOpen, setIsMenuOpen] = useState(false);
 	const editor = useSlateStatic();
 
 	const path = ReactEditor.findPath(editor, element);
@@ -54,13 +52,8 @@ export function SortableContent({
 				transition: "margin-top 200ms ease",
 			}}
 			insertMenu={
-				<InsertMenu
-					options={INSERT_OPTIONS}
-					onInsert={handleInsert}
-					onOpenChange={setIsMenuOpen}
-				/>
+				<InsertMenu options={INSERT_OPTIONS} onInsert={handleInsert} />
 			}
-			menuOpen={isMenuOpen}
 			disabled={collapsed}
 			readOnly={collapsed}
 			attributes={attributes}

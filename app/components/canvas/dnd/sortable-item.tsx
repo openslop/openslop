@@ -17,7 +17,6 @@ interface SortableItemProps {
 	wrapperStyle?: React.CSSProperties;
 	innerClassName?: string;
 	insertMenu?: React.ReactNode;
-	menuOpen?: boolean;
 	disabled?: boolean;
 	readOnly?: boolean;
 	attributes: RenderElementProps["attributes"];
@@ -32,7 +31,6 @@ export function SortableItem({
 	wrapperStyle,
 	innerClassName,
 	insertMenu,
-	menuOpen,
 	disabled,
 	readOnly,
 	attributes,
@@ -68,9 +66,7 @@ export function SortableItem({
 					opacity: isDragging ? 0 : 1,
 				}}
 			>
-				<div
-					className={`${styles.hoverTarget} align-middle${menuOpen ? ` ${styles.menuOpen}` : ""}`}
-				>
+				<div className={styles.hoverTarget}>
 					{!disabled && (
 						<div
 							className={`flex self-center max-sm:hidden ${styles.actions}`}
