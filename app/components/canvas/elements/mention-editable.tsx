@@ -21,14 +21,14 @@ export function MentionEditable({
 				}}
 				aria-controls={menu.mention && menu.listboxId}
 				aria-activedescendant={
-					menu.mention && optionId(menu.listboxId, menu.active)
+					menu.mention && optionId(menu.listboxId, menu.activeIndex)
 				}
 			/>
 			{menu.mention && (
 				<MentionMenu
 					mention={menu.mention}
 					groups={menu.groups}
-					active={menu.active}
+					activeIndex={menu.activeIndex}
 					listboxId={menu.listboxId}
 					onHighlight={menu.highlight}
 					onSelect={menu.select}
