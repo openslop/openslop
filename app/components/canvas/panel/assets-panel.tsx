@@ -91,10 +91,10 @@ function ReferencesCard() {
 		<>
 			{inputElement}
 			<AssetCard
-				title="References"
+				title="Project references"
 				empty={<NoReferenceImages />}
 				action={
-					<AddMediaMenu label="Add reference image" onUpload={openPicker} />
+					<AddMediaMenu label="Add project reference" onUpload={openPicker} />
 				}
 			>
 				{[

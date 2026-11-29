@@ -1,9 +1,15 @@
 import { Hourglass, Loader2, type IconComponent } from "@/components/ui/icon";
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
-import type { ActiveGenerationStatus } from "@/lib/generation/snapshots";
+import type {
+	ActiveGenerationStatus,
+	ElementSnapshot,
+} from "@/lib/generation/snapshots";
 import { useElapsedSeconds } from "@/lib/components/use-elapsed-seconds";
-import type { GenerationState } from "./preview/status";
+
+export type GenerationState = Pick<ElementSnapshot, "status" | "startedAt"> & {
+	queuedReason: string | null;
+};
 
 type Size = "sm" | "md";
 

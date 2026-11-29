@@ -135,7 +135,7 @@ describe("ArtStyleModal", () => {
 		);
 		expect(deriveButton().getAttribute("aria-disabled")).toBe("true");
 		expect(deriveButton().getAttribute("aria-label")).toBe(
-			"Upload reference images or character avatars to describe their art style",
+			"Upload project references or character avatars to describe their art style",
 		);
 	});
 

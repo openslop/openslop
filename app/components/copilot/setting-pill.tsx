@@ -40,6 +40,7 @@ export function SettingPill<T extends string>({
 		<SelectMenu
 			value={value}
 			onChange={onChange}
+			tooltip={name}
 			options={options.map((option) => ({
 				value: option.value,
 				label: option.description ? (
