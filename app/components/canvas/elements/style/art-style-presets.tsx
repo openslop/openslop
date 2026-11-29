@@ -67,7 +67,7 @@ export function ArtStylePresets({
 	value: string;
 	onSelect: (description: string) => void;
 }) {
-	const selected = value.trim();
+	const current = value.trim();
 	return (
 		<section aria-label="Presets" className="flex flex-col gap-2">
 			<FieldLabel>Presets</FieldLabel>
@@ -76,7 +76,7 @@ export function ArtStylePresets({
 					<li key={preset.description}>
 						<PresetTile
 							preset={preset}
-							selected={preset.description === selected}
+							selected={preset.description === current}
 							onSelect={() => onSelect(preset.description)}
 						/>
 					</li>

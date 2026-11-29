@@ -60,7 +60,7 @@ function MentionOption({
 export function MentionMenu({
 	mention,
 	groups,
-	active,
+	activeIndex,
 	listboxId,
 	onHighlight,
 	onSelect,
@@ -68,7 +68,7 @@ export function MentionMenu({
 }: {
 	mention: Mention;
 	groups: MentionGroup[];
-	active: number;
+	activeIndex: number;
 	listboxId: string;
 	onHighlight: (index: number) => void;
 	onSelect: (name: string) => void;
@@ -113,7 +113,7 @@ export function MentionMenu({
 											key={name}
 											id={optionId(listboxId, start + i)}
 											name={name}
-											active={start + i === active}
+											active={start + i === activeIndex}
 											onHighlight={() => onHighlight(start + i)}
 											onSelect={() => onSelect(name)}
 										/>
