@@ -9,6 +9,9 @@ import {
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
+	DropdownMenuSub,
+	DropdownMenuSubContent,
+	DropdownMenuSubTrigger,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { selectTriggerClassName } from "@/components/ui/select";
@@ -36,26 +39,62 @@ export function SelectMenuItem({
 	closeOnSelect = true,
 	className,
 	children,
+	"aria-label": ariaLabel,
 }: {
 	selected: boolean;
 	onSelect: () => void;
 	closeOnSelect?: boolean;
 	className?: string;
 	children: ReactNode;
+	"aria-label"?: string;
 }) {
 	return (
 		<DropdownMenuItem
+			aria-label={ariaLabel}
 			onSelect={(event) => {
 				if (!closeOnSelect) event.preventDefault();
 				onSelect();
 			}}
 			className={cn("py-1", className)}
 		>
-			<span className="flex w-3.5 shrink-0 items-center justify-center">
-				{selected && <Check size={ICON_SIZES.header} />}
-			</span>
+			<CheckGutter selected={selected} />
 			{children}
 		</DropdownMenuItem>
+	);
+}
+
+/** A picker row that opens a submenu of `SelectMenuItem`s, in the same check gutter. Its content fills the row, so an `ml-auto` item sits by the chevron. */
+export function SelectMenuSub({
+	selected,
+	trigger,
+	contentClassName,
+	children,
+}: {
+	selected: boolean;
+	trigger: ReactNode;
+	contentClassName?: string;
+	children: ReactNode;
+}) {
+	return (
+		<DropdownMenuSub>
+			<DropdownMenuSubTrigger className="py-1">
+				<CheckGutter selected={selected} />
+				<span className="flex min-w-0 flex-1 items-center gap-2">
+					{trigger}
+				</span>
+			</DropdownMenuSubTrigger>
+			<DropdownMenuSubContent className={contentClassName}>
+				{children}
+			</DropdownMenuSubContent>
+		</DropdownMenuSub>
+	);
+}
+
+function CheckGutter({ selected }: { selected: boolean }) {
+	return (
+		<span className="flex w-3.5 shrink-0 items-center justify-center">
+			{selected && <Check size={ICON_SIZES.header} />}
+		</span>
 	);
 }
 
