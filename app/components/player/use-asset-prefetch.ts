@@ -56,10 +56,7 @@ export function useAssetPrefetch(layout: RenderLayout): boolean {
 				if (cancelled) return;
 				const active = activeRef.current;
 				reconcilePrefetch(urls, active, prefetch);
-				// A freed handle no longer counts as prefetched.
-				setPrefetched(
-					(done) => done && new Set([...done].filter((url) => urls.has(url))),
-				);
+				setPrefetched((done) => done?.intersection(urls));
 				await awaitPrefetch([...active.values()]);
 				if (!cancelled) setPrefetched(urls);
 			})
@@ -83,8 +80,5 @@ export function useAssetPrefetch(layout: RenderLayout): boolean {
 		};
 	}, []);
 
-	return (
-		prefetched !== undefined &&
-		[...collectUrls(layout)].every((url) => prefetched.has(url))
-	);
+	return prefetched !== undefined && collectUrls(layout).isSubsetOf(prefetched);
 }
