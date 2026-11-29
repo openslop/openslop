@@ -3,6 +3,7 @@ import { toFrames } from "../frames";
 import type { ResolvedElement, Sequence, RenderLayout } from "../types";
 import {
 	buildSceneSegments,
+	findAdjacentSegmentStart,
 	findSegmentIndexAtFrame,
 	type SceneSegment,
 } from "../scene-segments";
@@ -92,6 +93,41 @@ describe("findSegmentIndexAtFrame", () => {
 					fps,
 				);
 				expect(index).toBe(step);
+			}
+		},
+	);
+});
+
+describe("findAdjacentSegmentStart", () => {
+	it("finds the next start after the frame", () => {
+		expect(findAdjacentSegmentStart(segments, 0, FPS, 1)).toBe(48);
+		expect(findAdjacentSegmentStart(segments, 60, FPS, 1)).toBe(120);
+	});
+
+	it("finds the previous start before the frame", () => {
+		expect(findAdjacentSegmentStart(segments, 130, FPS, -1)).toBe(120);
+		expect(findAdjacentSegmentStart(segments, 120, FPS, -1)).toBe(48);
+	});
+
+	it("has nothing past either end", () => {
+		expect(findAdjacentSegmentStart(segments, 120, FPS, 1)).toBeUndefined();
+		expect(findAdjacentSegmentStart(segments, 0, FPS, -1)).toBeUndefined();
+		expect(findAdjacentSegmentStart([], 0, FPS, 1)).toBeUndefined();
+	});
+
+	it.each([24, 25, 30])(
+		"lands each step in the next segment across unaligned starts at %ifps",
+		(fps) => {
+			const starts = [0, ...[151, 307, 461].map((f) => unalignedStart(f, fps))];
+			const unaligned = starts.map((start, i) =>
+				seg(`s${i}`, start, (starts[i + 1] ?? starts[i] + 2) - start),
+			);
+			let frame = 0;
+			for (let step = 1; step < unaligned.length; step++) {
+				const next = findAdjacentSegmentStart(unaligned, frame, fps, 1);
+				if (next === undefined) throw new Error(`no start after ${frame}`);
+				frame = next;
+				expect(findSegmentIndexAtFrame(unaligned, frame, fps)).toBe(step);
 			}
 		},
 	);
