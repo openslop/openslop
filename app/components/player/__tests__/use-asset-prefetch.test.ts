@@ -18,8 +18,12 @@ import {
 	useAssetPrefetch,
 } from "../use-asset-prefetch";
 
+const remotionPrefetch = vi.hoisted(() => vi.fn<typeof PrefetchFn>());
+
 vi.mock("remotion", () => {
-	throw new Error("Loading chunk remotion failed");
+	if (!remotionPrefetch.getMockImplementation())
+		throw new Error("Loading chunk remotion failed");
+	return { prefetch: remotionPrefetch };
 });
 vi.mock("@/lib/toast-error", () => ({ toastError: vi.fn() }));
 
@@ -102,15 +106,14 @@ describe("collectUrls", () => {
 });
 
 describe("reconcilePrefetch", () => {
-	it("prefetches newly required urls and reports added=true", () => {
+	it("prefetches newly required urls", () => {
 		const active = new Map<string, PrefetchHandle>();
 		const prefetch = vi.fn(() => fakeHandle());
-		const added = reconcilePrefetch(
+		reconcilePrefetch(
 			new Set(["a", "b"]),
 			active,
 			prefetch as unknown as typeof PrefetchFn,
 		);
-		expect(added).toBe(true);
 		expect(prefetch).toHaveBeenCalledTimes(2);
 		expect([...active.keys()].sort()).toEqual(["a", "b"]);
 	});
@@ -118,21 +121,20 @@ describe("reconcilePrefetch", () => {
 	it("frees and removes handles for urls no longer desired", () => {
 		const stale = fakeHandle();
 		const active = new Map<string, PrefetchHandle>([["old", stale]]);
-		const added = reconcilePrefetch(
+		reconcilePrefetch(
 			new Set<string>(),
 			active,
 			vi.fn() as unknown as typeof PrefetchFn,
 		);
 		expect(stale.free).toHaveBeenCalledTimes(1);
 		expect(active.has("old")).toBe(false);
-		expect(added).toBe(false);
 	});
 
-	it("does not re-prefetch already-active urls and reports added=false", () => {
+	it("does not re-prefetch already-active urls", () => {
 		const existing = fakeHandle();
 		const active = new Map<string, PrefetchHandle>([["a", existing]]);
 		const prefetch = vi.fn(() => fakeHandle());
-		const added = reconcilePrefetch(
+		reconcilePrefetch(
 			new Set(["a"]),
 			active,
 			prefetch as unknown as typeof PrefetchFn,
@@ -140,14 +142,13 @@ describe("reconcilePrefetch", () => {
 		expect(prefetch).not.toHaveBeenCalled();
 		expect(existing.free).not.toHaveBeenCalled();
 		expect(active.get("a")).toBe(existing);
-		expect(added).toBe(false);
 	});
 
 	it("simultaneously frees stale handles and adds new ones in one pass", () => {
 		const stale = fakeHandle();
 		const active = new Map<string, PrefetchHandle>([["old", stale]]);
 		const prefetch = vi.fn(() => fakeHandle());
-		const added = reconcilePrefetch(
+		reconcilePrefetch(
 			new Set(["new"]),
 			active,
 			prefetch as unknown as typeof PrefetchFn,
@@ -155,7 +156,6 @@ describe("reconcilePrefetch", () => {
 		expect(stale.free).toHaveBeenCalledTimes(1);
 		expect(active.has("old")).toBe(false);
 		expect(active.has("new")).toBe(true);
-		expect(added).toBe(true);
 	});
 });
 
@@ -213,10 +213,12 @@ describe("useAssetPrefetch", () => {
 		return null;
 	}
 
-	const mount = () =>
+	const render = (urls = ["a"]) =>
 		act(() =>
 			root.render(
-				createElement(Reader, { layout: layout({ series: [seq(el("a"))] }) }),
+				createElement(Reader, {
+					layout: layout({ series: urls.map((url) => seq(el(url))) }),
+				}),
 			),
 		);
 
@@ -229,7 +231,7 @@ describe("useAssetPrefetch", () => {
 	afterEach(() => act(() => root.unmount()));
 
 	it("stays not ready and tells the user when the player cannot load", async () => {
-		mount();
+		render();
 		await settle();
 
 		expect(ready).toBe(false);
@@ -241,10 +243,33 @@ describe("useAssetPrefetch", () => {
 	});
 
 	it("says nothing once the layout it was loading for is gone", async () => {
-		mount();
+		render();
 		act(() => root.render(null));
 		await settle();
 
 		expect(toastError).not.toHaveBeenCalled();
+	});
+
+	it("is not ready for a layout until every asset it plays is prefetched", async () => {
+		remotionPrefetch.mockImplementation((url) =>
+			url === "b"
+				? {
+						...fakeHandle(),
+						waitUntilDone: () => new Promise<string>(() => {}),
+					}
+				: fakeHandle(),
+		);
+		render(["a"]);
+		await settle();
+		expect(ready).toBe(true);
+
+		render(["b"]);
+		expect(ready).toBe(false);
+		await settle();
+
+		render(["a"]);
+		expect(ready).toBe(false);
+		await settle();
+		expect(ready).toBe(true);
 	});
 });
