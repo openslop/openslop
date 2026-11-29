@@ -11,11 +11,15 @@ Object.assign(HTMLMediaElement, { HAVE_NOTHING: 0, HAVE_METADATA: 1 });
 const container = document.body.appendChild(document.createElement("div"));
 let root: Root;
 
-function render() {
+function render(alt = "") {
 	root = createRoot(container);
 	act(() =>
 		root.render(
-			<MediaWithSkeleton outputKind="video" src="https://vid/a.mp4" alt="" />,
+			<MediaWithSkeleton
+				outputKind="video"
+				src="https://vid/a.mp4"
+				alt={alt}
+			/>,
 		),
 	);
 }
@@ -39,6 +43,11 @@ function settle(media: HTMLMediaElement, state: Partial<HTMLMediaElement>) {
 }
 
 describe("MediaWithSkeleton video", () => {
+	it("names the video with its alt text", () => {
+		render("Scene preview");
+		expect(video().getAttribute("aria-label")).toBe("Scene preview");
+	});
+
 	it("shimmers until the video has its metadata", () => {
 		render();
 		expect(shimmering()).toBe(true);

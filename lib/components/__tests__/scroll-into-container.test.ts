@@ -1,5 +1,7 @@
-import { describe, expect, it } from "vitest";
-import { scrollTopFor } from "../scroll-into-container";
+// @vitest-environment happy-dom
+
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { scrollIntoContainer, scrollTopFor } from "../scroll-into-container";
 
 const extent = (top: number, height: number) => ({ top, height });
 
@@ -30,5 +32,32 @@ describe("scrollTopFor", () => {
 		expect(scrollTopFor(extent(100, 500), extent(120, 40), 0, "center")).toBe(
 			0,
 		);
+	});
+});
+
+describe("scrollIntoContainer", () => {
+	afterEach(() => {
+		vi.unstubAllGlobals();
+		document.body.replaceChildren();
+	});
+
+	function scrolledBehavior(reducedMotion: boolean) {
+		vi.stubGlobal("matchMedia", () => ({ matches: reducedMotion }));
+		const container = document.body.appendChild(document.createElement("div"));
+		container.style.overflowY = "auto";
+		const scrollTo = vi.spyOn(container, "scrollTo");
+		scrollIntoContainer(
+			container.appendChild(document.createElement("div")),
+			"center",
+		);
+		return scrollTo.mock.calls[0]?.[0];
+	}
+
+	it("scrolls smoothly by default", () => {
+		expect(scrolledBehavior(false)).toMatchObject({ behavior: "smooth" });
+	});
+
+	it("jumps when the user prefers reduced motion", () => {
+		expect(scrolledBehavior(true)).toMatchObject({ behavior: "auto" });
 	});
 });
