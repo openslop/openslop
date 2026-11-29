@@ -21,7 +21,7 @@ import type { ImageProvider } from "../types";
 
 type RawImageResult = { data: string; format: ImageFormat } & RawResult;
 
-/** The SDK types leave out SVG, which the API takes for the models that list it. */
+/** The SDK types leave out SVG and GIF, which the API takes for the models that list them. */
 const RUNWARE_FORMATS: Record<ImageFormat, IOutputFormat> = {
 	jpg: "JPG",
 	png: "PNG",
@@ -30,14 +30,14 @@ const RUNWARE_FORMATS: Record<ImageFormat, IOutputFormat> = {
 	gif: "GIF" as IOutputFormat,
 };
 
-/** Runware draws every GIF frame on one sheet, so a frame is at most 960px a side, in steps of 16. */
+/** Runware draws every GIF frame on one sheet. */
 const GIF_MAX_SIDE = 960;
-const SIZE_STEP = 16;
+const GIF_SIZE_STEP = 16;
 
 function fitGif({ width, height }: Dimensions): Dimensions {
 	const scale = Math.min(1, GIF_MAX_SIDE / Math.max(width, height));
 	const fit = (side: number) =>
-		Math.floor((side * scale) / SIZE_STEP) * SIZE_STEP;
+		Math.floor((side * scale) / GIF_SIZE_STEP) * GIF_SIZE_STEP;
 	return { width: fit(width), height: fit(height) };
 }
 
