@@ -1,11 +1,16 @@
-import type { ModelRef, ModelsByProvider, VisualModelEntry } from "../types";
+import type { ImageModelEntry, ModelRef, ModelsByProvider } from "../types";
+import { RASTER_IMAGE_FORMATS } from "./enums";
 import { OPENSLOP_IMAGE_MODELS } from "./openslop/models";
 import { RUNWARE_IMAGE_MODELS } from "./runware/models";
 
 export const IMAGE_MODELS = {
 	openslop: OPENSLOP_IMAGE_MODELS,
 	runware: RUNWARE_IMAGE_MODELS,
-} satisfies ModelsByProvider<VisualModelEntry>;
+} satisfies ModelsByProvider<ImageModelEntry>;
+
+/** The formats a model returns, its default first. */
+export const imageFormats = ({ formats }: ImageModelEntry) =>
+	formats ?? RASTER_IMAGE_FORMATS;
 
 export const DEFAULT_IMAGE_MODEL: ModelRef = {
 	provider: "openslop",

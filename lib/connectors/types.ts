@@ -63,6 +63,11 @@ export type VisualModelEntry = ModelEntry & {
 	resolutions: readonly [MediaResolution, ...MediaResolution[]];
 };
 
+/** An image model also says which formats it returns, its default first, when it is more than the raster ones. */
+export type ImageModelEntry = VisualModelEntry & {
+	formats?: readonly [ImageFormat, ...ImageFormat[]];
+};
+
 /** A video model also says the longest clip it generates in one go. */
 export type VideoModelEntry = VisualModelEntry & {
 	maxDurationSec: number;
@@ -73,7 +78,7 @@ export type ModelEntries = {
 	llm: ModelEntry;
 	tts: ModelEntry;
 	voice: ModelEntry;
-	image: VisualModelEntry;
+	image: ImageModelEntry;
 	video: VideoModelEntry;
 	sfx: ModelEntry;
 	music: ModelEntry;

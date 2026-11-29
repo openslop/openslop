@@ -18,6 +18,7 @@ import { RunwareImage } from "../image/runware";
 import { spyAssetBundle } from "./_asset-bundle";
 
 const MODEL = "bytedance:seedream@5.0-lite";
+const SVG_MODEL = "openai:gpt-image@2.6-sunburst";
 
 describe("RunwareImage", () => {
 	const { upload } = spyAssetBundle();
@@ -99,6 +100,56 @@ describe("RunwareImage", () => {
 			],
 			undefined,
 		);
+	});
+
+	it("asks GPT Image 2.6 for an SVG and stores it as one", async () => {
+		mockImageInference.mockResolvedValue([
+			{ imageBase64Data: "PHN2Zy8+", cost: 0.05 },
+		]);
+
+		await new RunwareImage("test-key").generate({
+			prompt: "a logo",
+			model: SVG_MODEL,
+			format: "svg",
+		});
+
+		expect(mockImageInference).toHaveBeenCalledWith(
+			expect.objectContaining({ outputFormat: "SVG" }),
+		);
+		expect(upload).toHaveBeenCalledWith(
+			"image",
+			"runware",
+			[
+				expect.objectContaining({
+					filename: "output.svg",
+					contentType: "image/svg+xml",
+				}),
+			],
+			undefined,
+		);
+	});
+
+	it("fails on a format the model cannot return", async () => {
+		await expect(
+			new RunwareImage("test-key").generate({
+				prompt: "a logo",
+				model: MODEL,
+				format: "svg",
+			}),
+		).rejects.toThrow(`${MODEL} cannot return svg`);
+		expect(mockImageInference).not.toHaveBeenCalled();
+	});
+
+	it("fails on an SVG with reference images, which Runware rejects", async () => {
+		await expect(
+			new RunwareImage("test-key").generate({
+				prompt: "a logo",
+				model: SVG_MODEL,
+				format: "svg",
+				referenceImages: ["https://img/style.png"],
+			}),
+		).rejects.toThrow("An SVG is drawn from the prompt alone");
+		expect(mockImageInference).not.toHaveBeenCalled();
 	});
 
 	it("passes custom dimensions", async () => {
