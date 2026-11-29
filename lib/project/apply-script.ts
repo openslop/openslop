@@ -2,10 +2,6 @@ import { Editor, Transforms } from "slate";
 import type { CanvasEditor } from "@/lib/canvas/types";
 import { deserializeWithScenes } from "./serialize";
 
-/**
- * Replaces the document and clears the undo stack, whose entries point at
- * paths this swap removes.
- */
 export function applyScriptToEditor(
 	editor: CanvasEditor,
 	script: string,
@@ -21,5 +17,6 @@ export function applyScriptToEditor(
 		Transforms.insertNodes(editor, nodes, { at: [0] });
 	});
 	Editor.normalize(editor, { force: true });
+	// Undo entries point at paths the swap removed.
 	editor.history = { undos: [], redos: [] };
 }
