@@ -59,6 +59,9 @@ export function MediaViewerDialog({
 	open,
 	onOpenChange,
 }: Viewed & { open: boolean; onOpenChange: (open: boolean) => void }) {
+	const details = [context, createdAt && `Created ${formatDateTime(createdAt)}`]
+		.filter(Boolean)
+		.join(" · ");
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>
 			<DialogContent
@@ -76,11 +79,7 @@ export function MediaViewerDialog({
 					<div className="flex min-w-0 flex-col">
 						<DialogTitle className="truncate text-label">{name}</DialogTitle>
 						<DialogDescription className="flex items-center gap-1.5 text-label-xs">
-							<span className="truncate">
-								{[context, createdAt && `Created ${formatDateTime(createdAt)}`]
-									.filter(Boolean)
-									.join(" · ")}
-							</span>
+							{details && <span className="truncate">{details}</span>}
 							{costUsd !== undefined && (
 								<Badge variant="muted" size="inlineXs">
 									<Tag />
