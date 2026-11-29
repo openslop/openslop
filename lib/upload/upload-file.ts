@@ -1,5 +1,5 @@
 import { upload } from "@vercel/blob/client";
-import { apiJson } from "@/lib/clients/http";
+import { apiJson, deploymentHeaders } from "@/lib/clients/http";
 import { isLocalMode, localBucket, localObjectUrl } from "@/lib/local-mode";
 import { createClient } from "@/lib/supabase/client";
 import {
@@ -28,6 +28,7 @@ const uploadToBlob: Uploader = async (kind, pathname, file) => {
 	const { url } = await upload(pathname, file, {
 		access: "public",
 		handleUploadUrl: `/api/upload/${kind}`,
+		headers: deploymentHeaders(),
 		contentType: file.type,
 		multipart: file.size > MULTIPART_MIN_BYTES,
 	});

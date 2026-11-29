@@ -33,6 +33,16 @@ describe("apiFetch", () => {
 		expect(fetchMock).toHaveBeenCalledWith("/api/render", { method: "GET" });
 	});
 
+	it("pins the request to the deployment that built the page", async () => {
+		vi.stubEnv("NEXT_DEPLOYMENT_ID", "dpl-1");
+		fetchMock.mockResolvedValue({ ok: true });
+
+		await apiFetch("/api/render");
+
+		const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+		expect(new Headers(init.headers).get("x-deployment-id")).toBe("dpl-1");
+	});
+
 	it("JSON-encodes plain object bodies", async () => {
 		fetchMock.mockResolvedValue({ ok: true });
 

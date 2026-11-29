@@ -3,7 +3,6 @@
 import { useEffect } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
-import { apiJson, UnreachableError } from "@/lib/clients/http";
 import { reloadWhenReady } from "@/lib/components/reload-when-ready";
 import { untilDismissed } from "@/lib/toast-error";
 
@@ -11,14 +10,12 @@ export const CHECK_INTERVAL_MS = 10 * 60 * 1000;
 
 const DeploymentResponse = z.object({ deploymentId: z.string().nullable() });
 
-const latestDeployment = () =>
-	apiJson("/api/deployment", DeploymentResponse).then(
-		({ deploymentId }) => deploymentId,
-		(error: unknown) => {
-			if (error instanceof UnreachableError) return null;
-			throw error;
-		},
-	);
+// A plain fetch, so Skew Protection answers from the newest deployment, not this page's.
+const latestDeployment = async () => {
+	const response = await fetch("/api/deployment").catch(() => null);
+	if (!response?.ok) return null;
+	return DeploymentResponse.parse(await response.json()).deploymentId;
+};
 
 const toastNewVersion = () =>
 	toast("A new version of OpenSlop is available", {

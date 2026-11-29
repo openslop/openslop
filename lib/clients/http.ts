@@ -64,9 +64,25 @@ function asUnreachable(error: unknown): never {
 	throw error;
 }
 
+// Vercel Skew Protection serves a request carrying these from the deployment that built this page.
+export const deploymentHeaders = (): Record<string, string> => {
+	const deploymentId = process.env.NEXT_DEPLOYMENT_ID;
+	return deploymentId ? { "x-deployment-id": deploymentId } : {};
+};
+
+function pinToDeployment(init?: RequestInit): RequestInit | undefined {
+	const pin = Object.entries(deploymentHeaders());
+	if (pin.length === 0) return init;
+	const headers = new Headers(init?.headers);
+	for (const [name, value] of pin) headers.set(name, value);
+	return { ...init, headers };
+}
+
 /** `fetch` for our own API routes, surfacing their error envelope as a thrown `ApiError`. */
 export const fetchOrThrow: typeof fetch = async (input, init) => {
-	const response = await fetch(input, init).catch(asUnreachable);
+	const response = await fetch(input, pinToDeployment(init)).catch(
+		asUnreachable,
+	);
 	if (!response.ok)
 		throw new ApiError(
 			await readErrorMessage(response),
