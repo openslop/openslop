@@ -31,9 +31,11 @@ function EditableTile({
 	previewUrl,
 	...actions
 }: Actions & { previewUrl?: string }) {
-	const largeView = useViewLarger(
-		previewUrl ? { src: previewUrl, kind: "image", name: "Mia" } : undefined,
-	);
+	const largeView = useViewLarger({
+		src: previewUrl,
+		kind: "image",
+		name: "Mia",
+	});
 	return (
 		<>
 			<AssetTile

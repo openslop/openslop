@@ -18,9 +18,7 @@ import { MediaWithSkeleton } from "@/lib/components/media-with-skeleton";
 import { formatCost, formatDateTime } from "@/lib/format";
 import { toastError } from "@/lib/toast-error";
 
-export type Viewed = {
-	src: string;
-	kind: VisualKind;
+export type ViewerBaseProps = {
 	name: string;
 	/** Where the media sits in the project, e.g. "Character". */
 	context?: string;
@@ -30,7 +28,12 @@ export type Viewed = {
 	costUsd?: number;
 };
 
-function ViewerActions({ src }: Pick<Viewed, "src">) {
+export type MediaViewerProps = ViewerBaseProps & {
+	src: string;
+	kind: VisualKind;
+};
+
+function ViewerActions({ src }: Pick<MediaViewerProps, "src">) {
 	const copyLink = () =>
 		navigator.clipboard.writeText(src).then(
 			() => toast("Copied the link"),
@@ -58,7 +61,10 @@ export function MediaViewerDialog({
 	costUsd,
 	open,
 	onOpenChange,
-}: Viewed & { open: boolean; onOpenChange: (open: boolean) => void }) {
+}: MediaViewerProps & {
+	open: boolean;
+	onOpenChange: (open: boolean) => void;
+}) {
 	const details = [context, createdAt && `Created ${formatDateTime(createdAt)}`]
 		.filter(Boolean)
 		.join(" · ");

@@ -53,16 +53,12 @@ function FrameTile({
 	children?: React.ReactNode;
 }) {
 	const label = FRAME_SOURCE_LABEL[kind];
-	const largeView = useViewLarger(
-		picture
-			? {
-					src: picture,
-					kind: "image",
-					name: label,
-					context: "Start frame",
-				}
-			: undefined,
-	);
+	const largeView = useViewLarger({
+		src: picture,
+		kind: "image",
+		name: label,
+		context: "Start frame",
+	});
 	return (
 		<div className="group/tile relative">
 			<ThumbnailRadio

@@ -1,5 +1,5 @@
 import { memo } from "react";
-import type { ResultKind } from "@/lib/canvas/types";
+import type { ResultKind, VisualKind } from "@/lib/canvas/types";
 import { getPrimaryUrl } from "@/lib/connectors/asset-url";
 import { AssetTile } from "./asset-tile";
 import { useViewLarger } from "./tile-actions";
@@ -9,22 +9,22 @@ import { ErrorMessage } from "./generation-overlays";
 import { UploadedBadge } from "./uploaded-badge";
 import { useElementGeneration } from "./element-generation-context";
 
-function OutputPreviewComponent({
+function VisualOutputPreview({
 	outputKind,
 	name,
 }: {
-	outputKind: ResultKind;
+	outputKind: VisualKind;
 	name: string;
 }) {
 	const { status, startedAt, queuedReason, result, error, cancel } =
 		useElementGeneration();
 	const url = getPrimaryUrl(result, outputKind);
-	const largeView = useViewLarger(
-		url && outputKind !== "audio"
-			? { src: url, kind: outputKind, name, costUsd: result?.costUsd }
-			: undefined,
-	);
-	if (outputKind === "audio") return <AudioResultPreview />;
+	const largeView = useViewLarger({
+		src: url,
+		kind: outputKind,
+		name,
+		costUsd: result?.costUsd,
+	});
 	return (
 		<AssetTile
 			variant="output"
@@ -43,6 +43,20 @@ function OutputPreviewComponent({
 			{error && <ErrorMessage message={error} />}
 			{largeView.dialog}
 		</AssetTile>
+	);
+}
+
+function OutputPreviewComponent({
+	outputKind,
+	name,
+}: {
+	outputKind: ResultKind;
+	name: string;
+}) {
+	return outputKind === "audio" ? (
+		<AudioResultPreview />
+	) : (
+		<VisualOutputPreview outputKind={outputKind} name={name} />
 	);
 }
 

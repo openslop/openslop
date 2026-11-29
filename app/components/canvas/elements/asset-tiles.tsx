@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import { useSlateStatic } from "slate-react";
 import { Image, Mic, Palette, Pencil, Play, Stop } from "@/components/ui/icon";
 import { toastError } from "@/lib/toast-error";
+import type { VisualKind } from "@/lib/canvas/types";
 import type { MediaItem } from "@/lib/project/media";
 import { useImageAsset } from "../hooks/use-image-asset";
 import { ASSET_KIND_ICONS } from "./asset-kinds";
@@ -122,31 +123,32 @@ type MediaTileProps = TileProps & {
 	onDelete?: () => void;
 };
 
-/** A piece of the project's media as a small tile; its face shows it larger unless the caller gives the face a job, which moves View larger to the ⋮. */
-export function MediaAssetTile({
+type MediaAssetTileProps = MediaTileProps & {
+	primary: TilePrimary | undefined;
+};
+
+/** A picture or video whose face shows it larger unless the caller gives the face a job, which moves View larger to the ⋮. */
+function VisualMediaTile({
 	item: { name, kind, url, createdAt, costUsd },
 	primary,
 	menu,
 	onDelete,
 	children,
-}: MediaTileProps & { primary: TilePrimary | undefined }) {
-	const previewKind = kind === "audio" ? undefined : kind;
-	const largeView = useViewLarger(
-		previewKind && {
-			src: url,
-			kind: previewKind,
-			name,
-			context: "Media",
-			createdAt,
-			costUsd,
-		},
-	);
+}: MediaAssetTileProps & { item: { kind: VisualKind } }) {
+	const largeView = useViewLarger({
+		src: url,
+		kind,
+		name,
+		context: "Media",
+		createdAt,
+		costUsd,
+	});
 	return (
 		<>
 			<AssetTile
 				name={name}
-				previewUrl={previewKind && url}
-				previewKind={previewKind}
+				previewUrl={url}
+				previewKind={kind}
 				Icon={MEDIA_KINDS[kind].Icon}
 				fallback="icon"
 				primary={primary ?? largeView.primary}
@@ -166,6 +168,26 @@ export function MediaAssetTile({
 			</AssetTile>
 			{largeView.dialog}
 		</>
+	);
+}
+
+/** A piece of the project's media as a small tile; audio has no picture, so only its icon. */
+export function MediaAssetTile(props: MediaAssetTileProps) {
+	const { item, primary, menu, onDelete, children } = props;
+	const { kind } = item;
+	return kind === "audio" ? (
+		<AssetTile
+			name={item.name}
+			Icon={MEDIA_KINDS.audio.Icon}
+			fallback="icon"
+			primary={primary}
+			menu={menu}
+			onDelete={onDelete}
+		>
+			{children}
+		</AssetTile>
+	) : (
+		<VisualMediaTile {...props} item={{ ...item, kind }} />
 	);
 }
 

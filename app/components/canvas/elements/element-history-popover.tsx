@@ -85,11 +85,13 @@ function ElementVersionThumbnail({
 }) {
 	const src = result.videoUrl ?? result.imageUrl;
 	const kind = result.videoUrl ? "video" : "image";
-	const largeView = useViewLarger(
-		src
-			? { src, kind, name, context: "Version history", createdAt }
-			: undefined,
-	);
+	const largeView = useViewLarger({
+		src,
+		kind,
+		name,
+		context: "Version history",
+		createdAt,
+	});
 	if (!src || !largeView.primary) return null;
 	return (
 		<div className="group/tile relative aspect-video w-16 shrink-0 overflow-hidden rounded-md border border-border bg-muted">
