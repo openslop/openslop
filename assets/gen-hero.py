@@ -3,7 +3,7 @@
 worked through by Sloppy, built on the canvas and played on the timeline. Plain SVG and CSS keyframes,
 so it plays on GitHub. Helpers come from gen-features.py; assets/hero-src holds real generations.
 
-Needs fonttools and brotli. Run from anywhere: python3 assets/gen-hero.py
+Needs fonttools, brotli and Pillow. Run from anywhere: python3 assets/gen-hero.py
 """
 import base64
 import functools
@@ -639,7 +639,7 @@ def sloppy_turn(c, p):
     c.raw("</g>")
     scroll.append((rt + 0.4, max(118, ry + rh - 30)))
 
-    # WorkingStatus: the orb and a shimmering "<status> · Ns" under the newest step, ticking each second
+    # StepRun: the orb and a shimmering "<status> · Ns" under the newest step, ticking each second
     statuses = [(land - 0.4, "Slopping…", first_status)] + statuses
     for k, (at, label, sy) in enumerate(statuses):
         until = statuses[k + 1][0] if k + 1 < len(statuses) else end

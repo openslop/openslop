@@ -3,21 +3,13 @@ import { createConnector, resolveAttributeSchema } from "../factory";
 import { DEFAULT_MODELS } from "../models";
 import { CONTENT_TYPES, ownsModel } from "@/lib/canvas/types";
 import { keysOf } from "@/lib/utils";
-import type { ConnectorType } from "../types";
+import { CONNECTOR_TYPES } from "../types";
 
 const stubConfig = {};
 
 describe("createConnector", () => {
 	it("creates all connector types, each reporting the type it was registered under", () => {
-		const types: ConnectorType[] = [
-			"llm",
-			"music",
-			"sfx",
-			"image",
-			"tts",
-			"video",
-		];
-		for (const type of types) {
+		for (const type of CONNECTOR_TYPES) {
 			const connector = createConnector(
 				type,
 				DEFAULT_MODELS[type],

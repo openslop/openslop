@@ -4,7 +4,7 @@ import uniq from "lodash/uniq";
 import type { Descendant } from "slate";
 import { parseReferenceImages } from "@/lib/connectors/attributes/reference-images";
 import { VoiceSchema, type Voice } from "@/lib/project/types";
-import { fromKeys } from "@/lib/utils";
+import { fromKeys, keysOf } from "@/lib/utils";
 import { flatAttributes } from "./element-attributes";
 import { isAssetElement } from "./guards";
 import { getElementBodyText } from "./osml-serializer";
@@ -79,7 +79,7 @@ export const ASSET_KIND_SPECS = {
 
 export type AssetKind = keyof typeof ASSET_KIND_SPECS;
 
-export const ASSET_KINDS = Object.keys(ASSET_KIND_SPECS) as AssetKind[];
+export const ASSET_KINDS = keysOf(ASSET_KIND_SPECS);
 
 export type ImageAssetType = (typeof ASSET_KIND_SPECS)[AssetKind]["types"][0];
 

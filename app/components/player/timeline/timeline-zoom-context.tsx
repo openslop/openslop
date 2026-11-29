@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { createRequiredContext } from "@/lib/components/create-required-context";
 import { useElementWidth } from "@/lib/components/use-element-width";
+import { toSeconds } from "@/lib/render/frames";
 import { usePlayerControl } from "../player-control-context";
 import { useLayout } from "../render-layout-context";
 import { useTimelineZoom } from "./use-timeline-zoom";
@@ -18,7 +19,7 @@ function useZoomedViewport() {
 		layout.totalDurationSec,
 		width - RULER_TAIL_PX,
 		node,
-		() => (player?.getCurrentFrame() ?? 0) / layout.fps,
+		() => toSeconds(player?.getCurrentFrame() ?? 0, layout.fps),
 	);
 	return { viewportRef: ref, viewport: node, viewportWidth: width, ...zoom };
 }

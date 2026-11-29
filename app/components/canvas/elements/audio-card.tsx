@@ -22,7 +22,7 @@ export function AudioCard({
 			>
 				{name}
 			</ThumbnailCaption>
-			<div className="flex min-h-7 flex-wrap items-center gap-x-2 gap-y-1 [--waveform-height:1.25rem]">
+			<div className="flex min-h-7 flex-wrap items-center gap-x-2 gap-y-1">
 				{children}
 			</div>
 			{menu && <TileMenu label={name}>{menu}</TileMenu>}

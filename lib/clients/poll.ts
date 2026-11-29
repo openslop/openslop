@@ -1,4 +1,4 @@
-import { UnreachableError } from "@/lib/clients/http";
+import { UnreachableError } from "./http";
 import { sleep } from "@/lib/utils";
 
 const POLL_INTERVAL_MS = 5000;

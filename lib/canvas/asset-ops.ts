@@ -1,5 +1,3 @@
-import isString from "lodash/isString";
-import pickBy from "lodash/pickBy";
 import uniq from "lodash/uniq";
 import { Editor, Transforms } from "slate";
 import { HistoryEditor } from "slate-history";
@@ -23,6 +21,7 @@ import {
 	mergeAttrs,
 	requireElement,
 	updateElementText,
+	withAttrs,
 	type AttributeChanges,
 } from "./editor-ops";
 import { isAssetElement } from "./guards";
@@ -42,7 +41,7 @@ export function setAsset(
 		Transforms.insertNodes(
 			editor,
 			createCanvasElement(type, {
-				attrs: pickBy({ name, ...attrs }, isString),
+				attrs: withAttrs({}, { name, ...attrs }),
 				text: text?.trim(),
 				defaultModels: editor.defaultModels(),
 			}),
