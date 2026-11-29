@@ -81,9 +81,7 @@ export const fitDurations = defineTool({
 		const short = fits.filter(fallsShort);
 		const leftAlone = scoped.length - fits.length;
 
-		const { applied, failures } = changes.length
-			? ctx.editScript(changes.map(toSetOp))
-			: { applied: 0, failures: [] };
+		const { applied, failures } = ctx.editScript(changes.map(toSetOp));
 
 		return report(
 			headline({

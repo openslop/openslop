@@ -4,7 +4,7 @@ import { Search } from "@/components/ui/icon";
 export const NoReferenceImages = () => (
 	<EmptyState
 		icon={Search}
-		title="No reference images yet"
-		description="Reference images you add show up here"
+		title="No references yet"
+		description="References you add show up here"
 	/>
 );

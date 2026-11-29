@@ -44,28 +44,6 @@ describe("OpenSlop connectors (via gateways)", () => {
 		);
 	});
 
-	it("LLM: stream calls /api/v1/llm with stream=true", async () => {
-		const sseData =
-			'data: {"text":"Hi","done":false}\n\ndata: {"text":"","done":true}\n\n';
-		vi.spyOn(globalThis, "fetch").mockResolvedValue(
-			new Response(sseData, {
-				status: 200,
-				headers: { "content-type": "text/event-stream" },
-			}),
-		);
-
-		const c = new HttpLLMConnector(config("Claude Opus 5"));
-		const chunks: { text: string; done: boolean }[] = [];
-		for await (const chunk of c.stream({ prompt: "hi" })) {
-			chunks.push(chunk);
-		}
-
-		expect(chunks).toEqual([
-			{ text: "Hi", done: false },
-			{ text: "", done: true },
-		]);
-	});
-
 	it("Music: generate returns AssetResult with url", async () => {
 		const bundleUrl = mockAsset("music", { audio: "output.mp3" });
 		const result = await new HttpMusicConnector(

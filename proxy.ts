@@ -8,6 +8,6 @@ export async function proxy(request: NextRequest) {
 // `api` routes refresh the session in `withSession`; doing it here too doubles the round trip.
 export const config = {
 	matcher: [
-		"/((?!api/|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+		"/((?!api/|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|woff2)$).*)",
 	],
 };

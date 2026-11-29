@@ -2,16 +2,16 @@
 
 import TextareaAutosize from "react-textarea-autosize";
 import { useRef } from "react";
+import { useSlateSelector, useSlateStatic } from "slate-react";
 import {
 	CornerDownLeft,
 	FilmSlate,
 	Hourglass,
-	ImagePlus,
 	LayersPlus,
 	Lightbulb,
 	Media,
-	Palette,
 	Proportions,
+	RotateCcw,
 	Translate,
 	X,
 } from "@/components/ui/icon";
@@ -19,10 +19,12 @@ import { ActionMenu, type ActionMenuItem } from "@/components/ui/action-menu";
 import { IconButton, TooltipIconButton } from "@/components/ui/icon-button";
 import { AddButton } from "@/components/ui/add-button";
 import { useAssetEditors } from "@/app/components/canvas/elements/asset-edit-context";
+import { useProjectStoreHandle } from "@/lib/project/project-store-provider";
+import { hasResettableAssets, resetProject } from "@/lib/project/reset-project";
+import { toastWithUndo } from "@/lib/toast-with-undo";
 import { TEMPLATES, type Template } from "@/lib/templates/templates";
 import { templateBrief } from "@/lib/templates/template-brief";
 import { useTemplate } from "@/lib/templates/use-template";
-import { useReferenceImages } from "@/app/components/canvas/hooks/use-reference-images";
 import { useProject } from "@/lib/project/use-project";
 import {
 	LANGUAGE_CHOICES,
@@ -83,15 +85,13 @@ const TEMPLATE_OPTIONS: SettingPillOption<string>[] = TEMPLATES.map(
 );
 
 function AttachMenu({
-	uploadReferences,
 	uploadMedia,
 	uploading,
 }: {
-	uploadReferences: () => void;
 	uploadMedia: () => void;
 	uploading: boolean;
 }) {
-	const { openCreateNamedAsset, editAsset } = useAssetEditors();
+	const { openCreateNamedAsset } = useAssetEditors();
 	const iconClass = "mr-1.5 h-3.5 w-3.5 text-foreground";
 	const items: ActionMenuItem[] = [
 		{
@@ -101,22 +101,10 @@ function AttachMenu({
 			onSelect: uploadMedia,
 		},
 		{
-			key: "upload",
-			label: "Upload reference images",
-			icon: <ImagePlus className={iconClass} />,
-			onSelect: uploadReferences,
-		},
-		{
 			key: "asset",
 			label: "Create asset",
 			icon: <LayersPlus className={iconClass} />,
 			onSelect: () => openCreateNamedAsset(),
-		},
-		{
-			key: "art-style",
-			label: "Set art style",
-			icon: <Palette className={iconClass} />,
-			onSelect: () => editAsset("asset_style"),
 		},
 	];
 
@@ -156,6 +144,39 @@ function TemplatePill({
 	);
 }
 
+function ResetButton({
+	prompt,
+	onPromptChange,
+}: {
+	prompt: string;
+	onPromptChange: (value: string) => void;
+}) {
+	const editor = useSlateStatic();
+	const store = useProjectStoreHandle();
+	const hasAssets = useSlateSelector(({ children }) =>
+		hasResettableAssets(children),
+	);
+	const hasMedia = useProject((state) => state.media.length > 0);
+	if (!prompt.trim() && !hasAssets && !hasMedia) return null;
+	const reset = () => {
+		const restore = resetProject(editor, store);
+		onPromptChange("");
+		toastWithUndo("Reset the composer", () => {
+			restore();
+			onPromptChange(prompt);
+		});
+	};
+	return (
+		<TooltipIconButton
+			label="Reset"
+			onClick={reset}
+			className="absolute top-1.5 right-4"
+		>
+			<RotateCcw />
+		</TooltipIconButton>
+	);
+}
+
 interface ComposerCopilotProps {
 	value: string;
 	onValueChange: (value: string) => void;
@@ -179,19 +200,13 @@ export default function ComposerCopilot({
 		format: videoFormat,
 		language,
 	} = useProject((state) => state.scriptSettings);
-	const { add: addReferenceImages } = useReferenceImages();
 	const model = useDefaultModels().llm;
 
-	const references = useMediaUpload({
-		kinds: ["image"],
-		multiple: true,
-		onUpload: addReferenceImages,
-	});
 	const media = useMediaUpload({
 		kinds: UploadKindSchema.options,
 		multiple: true,
 	});
-	const uploadingCount = references.uploading.length + media.uploading.length;
+	const uploadingCount = media.uploading.length;
 	const hasText = value.trim().length > 0;
 	const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -209,36 +224,38 @@ export default function ComposerCopilot({
 			{...media.dropZoneProps}
 			className="ambient-glow relative w-full rounded-xl bg-card transition-shadow focus-within:shadow-elevation-5"
 		>
-			<div className="px-4 py-3">
-				<AssetStrip>
-					<AssetStripArtStyle />
-					<AssetStripNamedAssets />
-					<AssetStripReferences />
-					<AssetStripMedia />
-					<AssetStripUploading count={uploadingCount} />
-				</AssetStrip>
-				<div className="flex flex-col gap-1 sm:flex-row sm:items-baseline">
-					{template && (
-						<TemplatePill template={template} onRemove={clearTemplate} />
-					)}
-					<TextareaAutosize
-						ref={textareaRef}
-						aria-label={PROMPT_LABEL}
-						placeholder={template ? undefined : PROMPT_LABEL}
-						value={value}
-						onChange={(e) => onValueChange(e.target.value)}
-						onKeyDown={(e) => {
-							if ((e.metaKey || e.ctrlKey) && e.key === "Enter") handleSubmit();
-						}}
-						className="max-h-[40vh] min-w-0 flex-1 resize-none overflow-y-auto bg-transparent font-body text-body text-foreground caret-accent placeholder:text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:rounded-sm"
-					/>
+			<div className="relative px-4 py-3">
+				<ResetButton prompt={value} onPromptChange={onValueChange} />
+				<div className="pr-10">
+					<AssetStrip>
+						<AssetStripArtStyle />
+						<AssetStripNamedAssets />
+						<AssetStripReferences />
+						<AssetStripMedia />
+						<AssetStripUploading count={uploadingCount} />
+					</AssetStrip>
+					<div className="flex flex-col gap-1 sm:flex-row sm:items-baseline">
+						{template && (
+							<TemplatePill template={template} onRemove={clearTemplate} />
+						)}
+						<TextareaAutosize
+							ref={textareaRef}
+							aria-label={PROMPT_LABEL}
+							placeholder={template ? undefined : PROMPT_LABEL}
+							value={value}
+							onChange={(e) => onValueChange(e.target.value)}
+							onKeyDown={(e) => {
+								if ((e.metaKey || e.ctrlKey) && e.key === "Enter")
+									handleSubmit();
+							}}
+							className="max-h-[40vh] min-w-0 flex-1 resize-none overflow-y-auto bg-transparent font-body text-body text-foreground caret-accent placeholder:text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:rounded-sm"
+						/>
+					</div>
 				</div>
 				<div className="flex items-center justify-between gap-2 pt-2">
 					<div className="scrollbar-overlay flex min-w-0 items-center gap-1 overflow-x-auto mask-r-from-85% *:shrink-0 sm:flex-wrap sm:gap-2 sm:overflow-visible sm:mask-none">
-						{references.inputElement}
 						{media.inputElement}
 						<AttachMenu
-							uploadReferences={references.openPicker}
 							uploadMedia={media.openPicker}
 							uploading={uploadingCount > 0}
 						/>
@@ -265,6 +282,7 @@ export default function ComposerCopilot({
 						/>
 						<ModelSelect
 							type="llm"
+							tooltip="Model"
 							value={model}
 							onChange={(llm) => updateModels({ llm })}
 						>
@@ -276,7 +294,7 @@ export default function ComposerCopilot({
 							</ButtonMenuTrigger>
 						</ModelSelect>
 						<SettingPill
-							name="Video length"
+							name="Length"
 							icon={<Hourglass />}
 							value={videoLength}
 							options={VIDEO_LENGTH_OPTIONS}

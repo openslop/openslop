@@ -10,7 +10,6 @@ import {
 	findBlockById,
 	findElementById,
 	updateElementText,
-	replaceGenerationAttrs,
 	mergeAttrs,
 	removeBlock,
 } from "../editor-ops";
@@ -248,38 +247,6 @@ describe("duplicateElement", () => {
 	});
 });
 
-describe("replaceGenerationAttrs", () => {
-	it("drops attributes the new set does not carry", () => {
-		const el = content("image", "n1", "", { style: "ink", ratio: "16:9" });
-		const editor = makeEditor([scene([el])]);
-
-		replaceGenerationAttrs(editor, [0, 0], { style: "oil" });
-
-		const node = editor.children[0] as Scene;
-		expect(node.children[0].generationAttributes).toEqual({ style: "oil" });
-	});
-
-	it("leaves the element's layout attributes untouched", () => {
-		const el = content("image", "n1", "", { style: "ink", motion: "pan" });
-		const editor = makeEditor([scene([el])]);
-
-		replaceGenerationAttrs(editor, [0, 0], { style: "oil" });
-
-		const node = editor.children[0] as Scene;
-		expect(node.children[0].layoutAttributes).toEqual({ motion: "pan" });
-	});
-
-	it("stringifies numeric values", () => {
-		const el = content("image", "n1");
-		const editor = makeEditor([scene([el])]);
-
-		replaceGenerationAttrs(editor, [0, 0], { seed: 7 });
-
-		const node = editor.children[0] as Scene;
-		expect(node.children[0].generationAttributes).toEqual({ seed: "7" });
-	});
-});
-
 describe("mergeAttrs", () => {
 	it("merges new attrs into existing", () => {
 		const el = content("speech", "n1", "", { name: "Lyra" });
@@ -330,6 +297,42 @@ describe("applyElementVersion", () => {
 		expect(Editor.string(editor, [0, 0])).toBe(`${ZERO_WIDTH_SPACE}a wolf`);
 		const node = (editor.children[0] as Scene).children[0];
 		expect(node.generationAttributes).toEqual({ style: "oil" });
+	});
+
+	it("drops attributes the new set does not carry", () => {
+		const el = content("image", "n1", "", { style: "ink", ratio: "16:9" });
+		const editor = makeEditor([scene([el])]);
+
+		applyElementVersion(editor, "n1", {
+			inputs: { prompt: "", attributes: { style: "oil" } },
+		});
+
+		const node = editor.children[0] as Scene;
+		expect(node.children[0].generationAttributes).toEqual({ style: "oil" });
+	});
+
+	it("leaves the element's layout attributes untouched", () => {
+		const el = content("image", "n1", "", { style: "ink", motion: "pan" });
+		const editor = makeEditor([scene([el])]);
+
+		applyElementVersion(editor, "n1", {
+			inputs: { prompt: "", attributes: { style: "oil" } },
+		});
+
+		const node = editor.children[0] as Scene;
+		expect(node.children[0].layoutAttributes).toEqual({ motion: "pan" });
+	});
+
+	it("stringifies numeric values", () => {
+		const el = content("image", "n1");
+		const editor = makeEditor([scene([el])]);
+
+		applyElementVersion(editor, "n1", {
+			inputs: { prompt: "", attributes: { seed: 7 } },
+		});
+
+		const node = editor.children[0] as Scene;
+		expect(node.children[0].generationAttributes).toEqual({ seed: "7" });
 	});
 });
 

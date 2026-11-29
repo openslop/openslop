@@ -105,7 +105,7 @@ function SelectItem({
 		<SelectPrimitive.Item
 			data-slot="select-item"
 			className={cn(
-				"relative flex w-full cursor-pointer items-center gap-2 rounded-md py-1.5 pr-8 pl-2 text-label outline-none select-none focus:bg-button-hover data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0",
+				"relative flex w-full cursor-pointer items-center gap-2 rounded-md py-1.5 pr-8 pl-2 text-label outline-none select-none focus:bg-button-hover unavailable:pointer-events-none unavailable:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0",
 				className,
 			)}
 			{...props}

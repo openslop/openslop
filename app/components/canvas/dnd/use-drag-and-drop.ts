@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useState } from "react";
 import {
 	type DragEndEvent,
 	type DragOverEvent,
@@ -13,23 +13,24 @@ import {
 import { sortableKeyboardCoordinates } from "@dnd-kit/sortable";
 import { Editor } from "slate";
 import { useSlateSelector } from "slate-react";
-import { crossSceneTransfer, moveDraggedElement } from "@/lib/canvas/drag-ops";
+import { shallow } from "zustand/shallow";
+import { createStore } from "zustand/vanilla";
+import {
+	crossSceneTransfer,
+	moveDraggedElement,
+	type DragTransfer,
+} from "@/lib/canvas/drag-ops";
 import { isScene } from "@/lib/canvas/scenes";
-import { createDragTransferStore } from "./drag-transfer-context";
 
-const SCENE_ID_SEPARATOR = ",";
-
-// Selecting the ids rather than the document keeps the canvas off the
-// per-keystroke render path: it re-renders only when the scene order changes.
-const selectSceneIdKey = (editor: Editor) =>
-	editor.children
-		.filter(isScene)
-		.map((scene) => scene.id)
-		.join(SCENE_ID_SEPARATOR);
+// Ids, not the document, so the canvas re-renders only when the scene order changes.
+const selectSceneIds = (editor: Editor) =>
+	editor.children.filter(isScene).map((scene) => scene.id);
 
 export function useDragAndDrop(editor: Editor) {
 	const [activeId, setActiveId] = useState<UniqueIdentifier | null>(null);
-	const [dragTransferStore] = useState(createDragTransferStore);
+	const [dragTransferStore] = useState(() =>
+		createStore<DragTransfer | null>(() => null),
+	);
 
 	const sensors = useSensors(
 		useSensor(PointerSensor),
@@ -39,11 +40,7 @@ export function useDragAndDrop(editor: Editor) {
 		}),
 	);
 
-	const sceneIdKey = useSlateSelector(selectSceneIdKey);
-	const sceneItems = useMemo<string[]>(
-		() => sceneIdKey.split(SCENE_ID_SEPARATOR).filter(Boolean),
-		[sceneIdKey],
-	);
+	const sceneItems = useSlateSelector(selectSceneIds, shallow);
 
 	const handleDragStart = useCallback((event: DragStartEvent) => {
 		setActiveId(event.active.id);
@@ -52,7 +49,9 @@ export function useDragAndDrop(editor: Editor) {
 	// Leaving every droppable arrives as `over: null`.
 	const handleDragOver = useCallback(
 		({ active, over }: DragOverEvent) => {
-			dragTransferStore.set(over && crossSceneTransfer(editor, active, over));
+			dragTransferStore.setState(
+				over && crossSceneTransfer(editor, active, over),
+			);
 		},
 		[dragTransferStore, editor],
 	);
@@ -60,7 +59,7 @@ export function useDragAndDrop(editor: Editor) {
 	const handleDragEnd = useCallback(
 		({ active, over }: DragEndEvent) => {
 			setActiveId(null);
-			dragTransferStore.set(null);
+			dragTransferStore.setState(null);
 
 			if (!over?.id || active.id === over.id) return;
 
@@ -71,7 +70,7 @@ export function useDragAndDrop(editor: Editor) {
 
 	const handleDragCancel = useCallback(() => {
 		setActiveId(null);
-		dragTransferStore.set(null);
+		dragTransferStore.setState(null);
 	}, [dragTransferStore]);
 
 	return {

@@ -7,7 +7,7 @@ import type { ProjectDocument } from "./project-document";
 
 export const AUTOSAVE_DEBOUNCE_MS = 2000;
 
-export interface AutosaverOptions {
+interface AutosaverOptions {
 	projectId: string;
 	/**
 	 * Read once at construction for the baseline and then when the debounce

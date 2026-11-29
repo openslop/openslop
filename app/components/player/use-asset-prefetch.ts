@@ -21,27 +21,22 @@ export function collectUrls(layout: RenderLayout): Set<string> {
 
 /**
  * Frees handles for URLs no longer needed and prefetches newly required ones,
- * mutating `active` in place. Returns true if any new prefetch was started.
+ * mutating `active` in place.
  */
 export function reconcilePrefetch(
 	desired: Set<string>,
 	active: Map<string, PrefetchHandle>,
 	prefetch: typeof PrefetchFn,
-): boolean {
+): void {
 	for (const [url, handle] of active) {
 		if (!desired.has(url)) {
 			handle.free();
 			active.delete(url);
 		}
 	}
-	let added = false;
 	for (const url of desired) {
-		if (!active.has(url)) {
-			active.set(url, prefetch(url));
-			added = true;
-		}
+		if (!active.has(url)) active.set(url, prefetch(url));
 	}
-	return added;
 }
 
 export async function awaitPrefetch(handles: PrefetchHandle[]): Promise<void> {
@@ -50,19 +45,20 @@ export async function awaitPrefetch(handles: PrefetchHandle[]): Promise<void> {
 
 export function useAssetPrefetch(layout: RenderLayout): boolean {
 	const activeRef = useRef(new Map<string, PrefetchHandle>());
-	const [ready, setReady] = useState(false);
+	const [prefetched, setPrefetched] = useState<ReadonlySet<string>>();
 
 	useEffect(() => {
 		let cancelled = false;
+		const urls = collectUrls(layout);
 
 		loadPrefetch()
 			.then(async (prefetch) => {
 				if (cancelled) return;
 				const active = activeRef.current;
-				if (reconcilePrefetch(collectUrls(layout), active, prefetch))
-					setReady(false);
+				reconcilePrefetch(urls, active, prefetch);
+				setPrefetched((done) => done?.intersection(urls));
 				await awaitPrefetch([...active.values()]);
-				if (!cancelled) setReady(true);
+				if (!cancelled) setPrefetched(urls);
 			})
 			.catch((error: unknown) => {
 				if (!cancelled)
@@ -84,5 +80,5 @@ export function useAssetPrefetch(layout: RenderLayout): boolean {
 		};
 	}, []);
 
-	return ready;
+	return prefetched !== undefined && collectUrls(layout).isSubsetOf(prefetched);
 }

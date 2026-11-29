@@ -2,7 +2,6 @@ import { createAnthropic } from "@ai-sdk/anthropic";
 import type { SharedV3ProviderOptions } from "@ai-sdk/provider";
 import {
 	generateText,
-	streamText,
 	type FilePart,
 	type LanguageModelMiddleware,
 	type LanguageModelUsage,
@@ -10,12 +9,10 @@ import {
 	type TextPart,
 	wrapLanguageModel,
 } from "ai";
-import { z } from "zod";
-import type { LLMGenerateResult, LLMStreamChunk } from "@/lib/connectors/types";
+import type { LLMGenerateResult } from "@/lib/connectors/types";
 import { ANTHROPIC_LLM_MODELS } from "@/lib/connectors/llm/anthropic/models";
 import { parseImageSource } from "@/lib/api/image-source";
 import { logger } from "@/lib/api/logger";
-import { errorMessage } from "@/lib/errors";
 import {
 	DEFAULT_THINKING_LEVEL,
 	type ThinkingLevel,
@@ -30,20 +27,6 @@ import {
 	replaceImageUrls,
 	toolResultImages,
 } from "./tool-result-images";
-
-/** A refusal mid-stream arrives as the API's error object, not an Error. */
-const StreamFailure = z.object({ message: z.string() });
-
-function failed(error: unknown): unknown {
-	if (error instanceof Error) return error;
-	const failure = StreamFailure.safeParse(error);
-	return new Error(
-		failure.success
-			? `Anthropic: ${failure.data.message}`
-			: errorMessage(error),
-		{ cause: error },
-	);
-}
 
 const SUPPORTED_IMAGE_MEDIA_TYPES: readonly string[] = [
 	"image/jpeg",
@@ -260,19 +243,5 @@ export class AnthropicLLM implements LLMProvider {
 			},
 			costUsd: costOf(params.model, result.usage),
 		};
-	}
-
-	// fullStream, not textStream: textStream filters error parts out, which
-	// would end a failed generation as a clean, empty success.
-	async *stream(params: LLMRequest): AsyncGenerator<LLMStreamChunk, number> {
-		const result = streamText(this.buildRequest(params));
-		for await (const part of result.fullStream) {
-			if (part.type === "text-delta") yield { text: part.text, done: false };
-			if (part.type === "error") throw failed(part.error);
-		}
-		const usage = await result.usage;
-		logger.info({ usage }, "LLM usage");
-		yield { text: "", done: true };
-		return costOf(params.model, usage);
 	}
 }

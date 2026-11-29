@@ -15,15 +15,7 @@ import { loopStrideSec } from "./audio-fade";
 import { toFrames, toSeconds } from "./frames";
 import { transitionOverlapSec } from "./transitions";
 
-export type BuildLayoutOptions = Pick<
-	VideoSettings,
-	| "transitionType"
-	| "aspectRatio"
-	| "captions"
-	| "captionStyle"
-	| "filmGrain"
-	| "rgbSplit"
-> &
+export type BuildLayoutOptions = VideoSettings &
 	Partial<Pick<RenderLayout, "fps">>;
 
 // Durations accumulated on the frame grid land a few ULPs above a whole frame.
@@ -92,22 +84,16 @@ const isStill = ({ element }: Sequence) =>
  */
 export function buildRenderLayout(
 	elements: ResolvedElement[],
-	{
-		transitionType,
-		aspectRatio,
-		captions,
-		captionStyle,
-		filmGrain,
-		rgbSplit,
-		fps = DEFAULT_FPS,
-	}: BuildLayoutOptions,
+	{ aspectRatio, fps = DEFAULT_FPS, ...settings }: BuildLayoutOptions,
 ): RenderLayout {
 	const config = { fps, ...ASPECT_RATIO_DIMENSIONS[aspectRatio].output };
 	// Scenes are laid down one rounded duration at a time while layers are
 	// positioned from the accumulated seconds; snapping here keeps them equal.
 	const onGrid = (sec: number) =>
 		toSeconds(toFrames(sec, config.fps), config.fps);
-	const transitionDurationSec = onGrid(transitionOverlapSec(transitionType));
+	const transitionDurationSec = onGrid(
+		transitionOverlapSec(settings.transitionType),
+	);
 	const series: Sequence[] = [];
 	const sequences: SequenceMap = {};
 	let cursor = 0;
@@ -167,6 +153,7 @@ export function buildRenderLayout(
 		still.duration = totalDuration(still);
 
 	return {
+		...settings,
 		...config,
 		series,
 		sequences,
@@ -175,11 +162,6 @@ export function buildRenderLayout(
 			2,
 			Math.ceil(totalDurationSec * config.fps - FRAME_EPSILON),
 		),
-		transitionType,
 		transitionDurationSec,
-		captions,
-		captionStyle,
-		filmGrain,
-		rgbSplit,
 	};
 }

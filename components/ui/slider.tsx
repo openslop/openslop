@@ -32,7 +32,7 @@ function Slider({
 			min={min}
 			max={max}
 			className={cn(
-				"group relative flex h-6 w-full cursor-pointer touch-none items-center select-none data-[disabled]:cursor-default data-[disabled]:opacity-50",
+				"group relative flex h-6 w-full cursor-pointer touch-none items-center select-none unavailable:cursor-default unavailable:opacity-50",
 				className,
 			)}
 			{...props}
@@ -51,7 +51,7 @@ function Slider({
 					data-slot="slider-thumb"
 					key={i}
 					aria-label={ariaLabel}
-					className="block size-2.5 shrink-0 cursor-ew-resize rounded-full bg-scrub-progress transition-transform group-hover:scale-125 active:scale-125 focus-ring disabled:pointer-events-none"
+					className="block size-2.5 shrink-0 cursor-ew-resize rounded-full bg-scrub-progress transition-transform group-hover:scale-125 active:scale-125 focus-ring group-unavailable:pointer-events-none"
 				/>
 			))}
 		</SliderPrimitive.Root>

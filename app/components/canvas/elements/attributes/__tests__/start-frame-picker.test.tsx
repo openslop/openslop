@@ -28,8 +28,6 @@ vi.mock("@/lib/project/use-media-upload", () => ({
 	}),
 }));
 
-Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
-
 const PICTURE = "https://img/frame.png";
 
 let canvas: ReturnType<typeof mountOnCanvas>;
@@ -115,6 +113,30 @@ describe("StartFramePicker", () => {
 		const viewer = document.body.querySelectorAll('[role="dialog"]')[1];
 		expect(viewer?.querySelector("img")?.src).toBe(PICTURE);
 		expect(tile("Previous scene")?.getAttribute("aria-checked")).toBe("true");
+	});
+
+	it("forgets the uploaded picture from its menu", async () => {
+		openPicker(PICTURE);
+
+		await chooseTileMenuItem("Uploaded picture", "Remove");
+
+		const [video] = findElementById(canvas.editor, "v1") ?? [];
+		const attributes = video && flatAttributes(video);
+		expect(attributes?.startFrame).toBe("none");
+		expect(attributes).not.toHaveProperty("uploadedFrame");
+	});
+
+	it("shows no ⋮ on a tile with no picture to view larger", () => {
+		openPicker("none", PICTURE);
+
+		expect(
+			document.body.querySelector('button[aria-label="More actions for None"]'),
+		).toBeNull();
+		expect(
+			document.body.querySelector(
+				'button[aria-label="More actions for Uploaded picture"]',
+			),
+		).not.toBeNull();
 	});
 
 	it("offers the media library when the start frame is not a picture", () => {

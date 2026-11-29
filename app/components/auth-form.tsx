@@ -5,7 +5,7 @@ import { sendMagicLink, signInWithGoogle } from "@/lib/auth/session";
 import { errorMessage } from "@/lib/errors";
 import OnboardingCard from "./onboarding-card";
 import EmailSentCard from "./email-sent-card";
-import GoogleOAuthButton from "./google-o-auth-button";
+import GoogleOAuthButton from "./google-oauth-button";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 

@@ -13,17 +13,13 @@ import { DEFAULT_VIDEO_LENGTH, VIDEO_LENGTHS } from "./video-length";
 
 const optionalString = z.string().min(1).optional().catch(undefined);
 
-export const genderSchema = z.enum(TTS_GENDERS).optional().catch(undefined);
 export const languageSchema = z.enum(TTS_LANGUAGES).optional().catch(undefined);
-export const ageSchema = z.enum(TTS_AGES).optional().catch(undefined);
-export const pitchSchema = z.enum(TTS_PITCHES).optional().catch(undefined);
-export const accentSchema = z.enum(TTS_ACCENTS).optional().catch(undefined);
 
-export const voiceTraitsSchema = z.object({
-	gender: genderSchema,
-	age: ageSchema,
-	pitch: pitchSchema,
-	accent: accentSchema,
+const voiceTraitsSchema = z.object({
+	gender: z.enum(TTS_GENDERS).optional().catch(undefined),
+	age: z.enum(TTS_AGES).optional().catch(undefined),
+	pitch: z.enum(TTS_PITCHES).optional().catch(undefined),
+	accent: z.enum(TTS_ACCENTS).optional().catch(undefined),
 	description: optionalString,
 	language: languageSchema,
 });

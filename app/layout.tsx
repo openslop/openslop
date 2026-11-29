@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { Instrument_Serif } from "next/font/google";
 import "./globals.css";
-import { ThemeProvider } from "./components/theme-provider";
+import { ThemeProvider } from "next-themes";
 import { AppToaster } from "./components/app-toaster";
 import { GlobalErrorToaster } from "./components/global-error-toaster";
 import { NewVersionWatcher } from "./components/new-version-watcher";

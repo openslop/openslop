@@ -30,11 +30,12 @@ import {
 	AssetStripReferences,
 } from "../asset-strip";
 
+const toastError = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/toast-error", () => ({ toastError }));
+
 vi.mock("@/app/components/canvas/workspace-context", () => ({
 	useShowWorkspace: () => true,
 }));
-
-Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 
 let canvas: ReturnType<typeof mountOnCanvas>;
 let store: ProjectStore;
@@ -92,19 +93,64 @@ describe("AssetStrip", () => {
 		expect(openPanel()).toBe("assets");
 	});
 
-	it("shows the project's media without offering to delete it", async () => {
+	const openVideo = async () => {
 		open(<AssetStripMedia />);
 		await act(async () =>
 			store
 				.getState()
 				.addMedia([{ kind: "video", name: "intro.mp4", url: "https://v/i" }]),
 		);
+	};
+	const video = () => document.body.querySelector("video[autoplay]");
+
+	it("shows the project's media without offering to delete it", async () => {
+		await openVideo();
 
 		expect(document.body.textContent).toContain("intro");
 
 		await chooseTileMenuItem("intro");
 
 		expect(menuItems()).not.toContain("Delete");
+		expect(
+			document.body.querySelector('button[aria-label="Delete intro"]'),
+		).toBeNull();
+	});
+
+	it("plays a video in place from its face, and stops it", async () => {
+		await openVideo();
+
+		await click('button[aria-label="Play intro"]');
+		expect(video()?.getAttribute("src")).toBe("https://v/i");
+
+		await click('button[aria-label="Stop intro"]');
+		expect(video()).toBeNull();
+	});
+
+	it("goes back to its still and says so when the video fails", async () => {
+		await openVideo();
+		await click('button[aria-label="Play intro"]');
+
+		act(() => video()?.dispatchEvent(new Event("error")));
+
+		expect(video()).toBeNull();
+		expect(toastError).toHaveBeenCalledWith(
+			"the file could not load",
+			"Could not play video",
+		);
+	});
+
+	it("shows no ⋮ on media with nothing in its menu", async () => {
+		open(<AssetStripMedia />);
+		await act(async () =>
+			store
+				.getState()
+				.addMedia([{ kind: "audio", name: "voice.mp3", url: "https://a/v" }]),
+		);
+
+		expect(document.body.textContent).toContain("voice");
+		expect(
+			document.body.querySelector('button[aria-label^="More actions"]'),
+		).toBeNull();
 	});
 
 	const openUploadedReference = async () => {
@@ -125,18 +171,23 @@ describe("AssetStrip", () => {
 	it("takes a reference off the references and keeps its file", async () => {
 		await openUploadedReference();
 
-		await chooseTileMenuItem("Reference 1", "Remove from references");
+		await click('button[aria-label="Remove Reference 1 from references"]');
 
 		expect(referenceUrls()).toEqual([]);
 		expect(store.getState().media).toHaveLength(1);
 	});
 
-	it("does not offer to delete a reference's file", async () => {
+	it("does not offer to delete a reference's file, nor view it larger off the references editor", async () => {
 		await openUploadedReference();
 
-		await chooseTileMenuItem("Reference 1");
-
-		expect(menuItems()).not.toContain("Delete");
+		expect(
+			document.body.querySelector(
+				'button[aria-label="More actions for Reference 1"]',
+			),
+		).toBeNull();
+		expect(
+			document.body.querySelector('button[aria-label="Delete Reference 1"]'),
+		).toBeNull();
 	});
 
 	it("shows an uploaded reference once, as a reference", async () => {

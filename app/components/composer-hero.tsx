@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, RobotFill } from "@/components/ui/icon";
 import { Button } from "@/components/ui/button";
@@ -11,11 +11,10 @@ import ComposerCopilot from "./copilot/composer-copilot";
 import TemplateGallery from "./template-gallery";
 import { greetingFor } from "./greetings";
 import { useProjectId } from "@/lib/project/project-provider";
+import { useClientValue } from "@/lib/components/use-client-value";
 import { cn } from "@/lib/utils";
 
-const noSubscription = () => () => {};
 const localHour = () => new Date().getHours();
-const unknownHour = () => undefined;
 
 function BackToMySlopLink() {
 	return (
@@ -33,13 +32,8 @@ export default function ComposerHero() {
 	const { applyTemplate } = useTemplate();
 	const { send } = useSloppy();
 	const [value, setValue] = useState("");
-	const hour = useSyncExternalStore(noSubscription, localHour, unknownHour);
+	const hour = useClientValue<number | undefined>(localHour, undefined);
 	const projectId = useProjectId();
-
-	const start = (brief: string) => {
-		openWorkspace();
-		send(brief);
-	};
 
 	return (
 		<div className="flex w-full max-w-4xl flex-col items-center px-4">
@@ -58,7 +52,8 @@ export default function ComposerHero() {
 				value={value}
 				onValueChange={setValue}
 				onSubmit={(brief) => {
-					start(brief);
+					openWorkspace();
+					send(brief);
 					setValue("");
 				}}
 			/>
@@ -66,7 +61,7 @@ export default function ComposerHero() {
 			<Button
 				variant="panel"
 				size="sm"
-				className="mt-3"
+				className="relative mt-3"
 				onClick={openWorkspace}
 			>
 				Skip to a blank canvas

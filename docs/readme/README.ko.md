@@ -164,6 +164,12 @@ Generate all(모두 생성)은 모든 요소를 큐에 넣고 의존하는 것�
 - **[템플릿](../../lib/templates/templates.ts)** — POV Life, Sleep Story, True Crime 등. 각각 스타일, 캐릭터, 길이를 미리 채워 줍니다.
 - **[개발용 목(mock)](../../.env.example)** — 공급자 키를 비워 두면 그 호출은 미리 준비된 결과로 대체되어, 돈을 내지 않고도 개발할 수 있습니다.
 
+## 지원 에이전트
+
+내 코딩 에이전트로 OpenSlop에서 무료로 동영상을 만드세요. 온라인 [app.openslop.ai](https://app.openslop.ai)에서도, [내 컴퓨터](local-mode.ko.md)에서도 됩니다. [연결 방법](../agents.md)
+
+<img height="16" valign="middle" alt="" src="../../assets/agents/amp.svg" />&nbsp;[Amp](https://ampcode.com/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/agents/antigravity.svg" />&nbsp;[Antigravity CLI](https://antigravity.google/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/agents/openai.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../assets/agents/openai-white.svg#gh-dark-mode-only" />&nbsp;[ChatGPT](https://chatgpt.com/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/agents/claude.svg" />&nbsp;[Claude Code](https://claude.com/product/claude-code) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/agents/claude.svg" />&nbsp;[Claude Desktop](https://claude.ai/download) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/agents/codex.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../assets/agents/codex-white.svg#gh-dark-mode-only" />&nbsp;[Codex](https://openai.com/codex) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/agents/cursor.svg" />&nbsp;[Cursor](https://cursor.com/cli) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/agents/devin.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../assets/agents/devin-white.svg#gh-dark-mode-only" />&nbsp;[Devin](https://devin.ai/cli) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/agents/droid.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../assets/agents/droid-white.svg#gh-dark-mode-only" />&nbsp;[Droid](https://www.factory.ai/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/agents/fx.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../assets/agents/fx-white.svg#gh-dark-mode-only" />&nbsp;[fx](https://fx.sh/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/agents/gemini.svg" />&nbsp;[Gemini CLI](https://github.com/google-gemini/gemini-cli) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/agents/copilot.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../assets/agents/copilot-white.svg#gh-dark-mode-only" />&nbsp;[GitHub Copilot](https://github.com/features/copilot) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/agents/grok.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../assets/agents/grok-white.svg#gh-dark-mode-only" />&nbsp;[Grok](https://x.ai/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/agents/hermes.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../assets/agents/hermes-white.svg#gh-dark-mode-only" />&nbsp;[Hermes](https://github.com/NousResearch/hermes-agent) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/agents/kimi.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../assets/agents/kimi-white.svg#gh-dark-mode-only" />&nbsp;[Kimi Code](https://www.kimi.com/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/agents/kiro.svg" />&nbsp;[Kiro](https://kiro.dev/cli/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/agents/mastracode.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../assets/agents/mastracode-white.svg#gh-dark-mode-only" />&nbsp;[Mastra Code](https://mastra.ai/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/agents/vibe.svg" />&nbsp;[Mistral Vibe](https://mistral.ai/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/agents/muse.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../assets/agents/muse-white.svg#gh-dark-mode-only" />&nbsp;[Muse Code](https://developer.meta.com/ai/products/muse-code/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/agents/pi.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../assets/agents/pi-white.svg#gh-dark-mode-only" />&nbsp;[Oh My Pi](https://github.com/can1357/oh-my-pi) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/agents/opencode.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../assets/agents/opencode-white.svg#gh-dark-mode-only" />&nbsp;[OpenCode](https://opencode.ai/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/agents/pi.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../assets/agents/pi-white.svg#gh-dark-mode-only" />&nbsp;[Pi](https://github.com/badlogic/pi-mono/tree/main/packages/coding-agent) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/agents/vscode.svg" />&nbsp;[VS Code](https://code.visualstudio.com/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/agents/windsurf.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../assets/agents/windsurf-white.svg#gh-dark-mode-only" />&nbsp;[Windsurf](https://windsurf.com/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/agents/zed.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../assets/agents/zed-white.svg#gh-dark-mode-only" />&nbsp;[Zed](https://zed.dev/)
+
 ## 기술 스택
 
 | 계층       | 기술                                                                                                         |
@@ -195,6 +201,76 @@ Generate all(모두 생성)은 모든 요소를 큐에 넣고 의존하는 것�
 | `npm run test:e2e`        | 스모크 테스트 (Playwright)                     |
 | `npm run db:push`         | 마이그레이션을 연결된 Supabase 프로젝트에 푸시 |
 | `npm run remotion:studio` | Remotion Studio 열기                           |
+
+<details>
+<summary><strong>자주 묻는 질문</strong></summary>
+<br />
+
+<details>
+<summary>OpenSlop은 무료인가요?</summary>
+<br />
+
+네. [Apache 2.0 라이선스](../../LICENSE)의 오픈 소스입니다. 온라인에서는 호스팅 모델이 계정에 포함되고, 로컬 모드에서는 내 AI 키를 씁니다.
+
+</details>
+
+<details>
+<summary>초대가 필요한가요?</summary>
+<br />
+
+온라인 앱만 필요합니다. [로컬 모드](local-mode.ko.md)는 지금 바로 내 Mac, Windows, Linux에서 실행됩니다.
+
+</details>
+
+<details>
+<summary>어떤 AI 모델을 쓸 수 있나요?</summary>
+<br />
+
+이미지와 동영상은 Runware, 음성은 Cartesia, 음악과 효과음은 ElevenLabs, 글쓰기는 Anthropic의 Claude입니다. 카드마다 모델을 고를 수 있습니다.
+
+</details>
+
+<details>
+<summary>가지고 있는 대본을 쓸 수 있나요?</summary>
+<br />
+
+네. 한 줄 아이디어 대신 입력창에 붙여 넣으세요.
+
+</details>
+
+<details>
+<summary>프로젝트와 동영상은 어디에 저장되나요?</summary>
+<br />
+
+온라인에서는 내 계정의 클라우드에, 로컬 모드에서는 이 컴퓨터에 저장됩니다. 인터넷으로 나가는 건 AI 서비스 요청뿐입니다.
+
+</details>
+
+<details>
+<summary>완성된 동영상은 어떻게 받나요?</summary>
+<br />
+
+**Export**를 누르면 최대 4K MP4로 내보냅니다. 온라인에서는 클라우드에서, 로컬 모드에서는 이 컴퓨터에서 렌더링합니다.
+
+</details>
+
+<details>
+<summary>생성한 뒤 프롬프트를 바꾸면요?</summary>
+<br />
+
+카드에 **Stale**과 이유가 표시되어 무엇을 다시 생성할지 알 수 있습니다.
+
+</details>
+
+<details>
+<summary>도움은 어디서 받나요?</summary>
+<br />
+
+[Discord](https://discord.gg/zeP5482ced)에서 묻거나 [hi@openslop.ai](mailto:hi@openslop.ai)로 메일을 보내세요.
+
+</details>
+
+</details>
 
 ## 기여하기
 

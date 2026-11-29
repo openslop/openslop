@@ -6,7 +6,7 @@ import round from "lodash/round";
 import { Editor, Element, type NodeEntry, Path, Transforms } from "slate";
 import type { CanvasBlock, CanvasElement } from "./types";
 import { reconcileAttributes } from "@/lib/connectors/attributes/reconcile";
-import type { ElementVersion } from "@/lib/generation/versions";
+import type { GenerationInputs } from "@/lib/generation/inputs";
 import type { TrimEdge } from "@/lib/render/clip-trim";
 import { flatAttributes, splitAttributes } from "./element-attributes";
 import { withoutCaretMarker, ZERO_WIDTH_SPACE } from "./constants";
@@ -100,26 +100,18 @@ export function updateElementText(
 	});
 }
 
-export function replaceGenerationAttrs(
-	editor: Editor,
-	path: Path,
-	attributes: Record<string, string | number>,
-): void {
-	Transforms.setNodes(
-		editor,
-		{ generationAttributes: mapValues(attributes, String) },
-		{ at: path },
-	);
-}
-
 /** Puts an element back on the prompt and attributes a version was generated from. */
 export function applyElementVersion(
 	editor: Editor,
 	id: string,
-	{ inputs }: Pick<ElementVersion, "inputs">,
+	{ inputs }: { inputs: Pick<GenerationInputs, "prompt" | "attributes"> },
 ): void {
 	const [, path] = requireElement(editor, id);
-	replaceGenerationAttrs(editor, path, inputs.attributes);
+	Transforms.setNodes(
+		editor,
+		{ generationAttributes: mapValues(inputs.attributes, String) },
+		{ at: path },
+	);
 	updateElementText(editor, id, inputs.prompt);
 }
 

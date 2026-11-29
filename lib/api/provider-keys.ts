@@ -58,12 +58,7 @@ const HOSTED_KEY: ProviderKeyRecord = {
 	createdAt: "",
 };
 
-/**
- * The keys an account can generate on: the hosted one, then whatever it has
- * stored. Only ever the metadata: the key itself lives in the vault and is
- * read one generation at a time. Read through the caller's own session, so
- * row-level security is a second lock on the filter below.
- */
+/** Read through the caller's own session, so row-level security is a second lock on the filter below. */
 export async function listProviderKeys(
 	userId: string,
 ): Promise<ProviderKeyRecord[]> {
@@ -116,8 +111,8 @@ export async function saveProviderKey(
 export async function readProviderKey(
 	userId: string,
 	provider: Provider,
-): Promise<string | null> {
-	return z
+): Promise<string> {
+	const key = z
 		.string()
 		.nullable()
 		.parse(
@@ -127,6 +122,8 @@ export async function readProviderKey(
 				"Failed to read provider key",
 			),
 		);
+	if (!key) throw new MissingProviderKeyError(provider);
+	return key;
 }
 
 export async function deleteProviderKey(

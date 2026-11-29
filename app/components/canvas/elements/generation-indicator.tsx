@@ -1,8 +1,15 @@
 import { Hourglass, Loader2, type IconComponent } from "@/components/ui/icon";
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
-import type { ActiveGenerationStatus } from "@/lib/generation/snapshots";
+import type {
+	ActiveGenerationStatus,
+	ElementSnapshot,
+} from "@/lib/generation/snapshots";
 import { useElapsedSeconds } from "@/lib/components/use-elapsed-seconds";
+
+export type GenerationState = Pick<ElementSnapshot, "status" | "startedAt"> & {
+	queuedReason: string | null;
+};
 
 type Size = "sm" | "md";
 
@@ -42,11 +49,11 @@ const SIZE_CLASSES: Record<
 export function GenerationIndicator({
 	status,
 	startedAt,
+	queuedReason,
 	size = "md",
 	className,
-}: {
+}: GenerationState & {
 	status: ActiveGenerationStatus;
-	startedAt: number | null;
 	size?: Size;
 	className?: string;
 }) {
@@ -54,12 +61,13 @@ export function GenerationIndicator({
 	const sizes = SIZE_CLASSES[size];
 	const seconds = useElapsedSeconds(startedAt);
 	const label = labelFor(seconds);
+	const description = queuedReason ?? label;
 
 	return (
-		<SimpleTooltip label={label}>
+		<SimpleTooltip label={description}>
 			<span
 				role="status"
-				aria-label={label}
+				aria-label={description}
 				className={cn(
 					"relative flex items-center justify-center rounded-full overflow-hidden text-on-media-foreground transition-[opacity,background-color]",
 					sizes.wrapper,

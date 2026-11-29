@@ -176,6 +176,12 @@ Bring your own accounts. A provider whose key is unset falls back to a mock, so 
   <a href=".env.example"><kbd>+ more, see .env.example</kbd></a>
 </p>
 
+## Supported agents
+
+Use your own coding agent to make videos in OpenSlop for free, online at [app.openslop.ai](https://app.openslop.ai) or [on your own computer](docs/local-mode.md). [How to connect it](docs/agents.md).
+
+<img height="16" valign="middle" alt="" src="assets/agents/amp.svg" />&nbsp;[Amp](https://ampcode.com/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="assets/agents/antigravity.svg" />&nbsp;[Antigravity CLI](https://antigravity.google/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="assets/agents/openai.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="assets/agents/openai-white.svg#gh-dark-mode-only" />&nbsp;[ChatGPT](https://chatgpt.com/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="assets/agents/claude.svg" />&nbsp;[Claude Code](https://claude.com/product/claude-code) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="assets/agents/claude.svg" />&nbsp;[Claude Desktop](https://claude.ai/download) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="assets/agents/codex.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="assets/agents/codex-white.svg#gh-dark-mode-only" />&nbsp;[Codex](https://openai.com/codex) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="assets/agents/cursor.svg" />&nbsp;[Cursor](https://cursor.com/cli) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="assets/agents/devin.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="assets/agents/devin-white.svg#gh-dark-mode-only" />&nbsp;[Devin](https://devin.ai/cli) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="assets/agents/droid.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="assets/agents/droid-white.svg#gh-dark-mode-only" />&nbsp;[Droid](https://www.factory.ai/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="assets/agents/fx.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="assets/agents/fx-white.svg#gh-dark-mode-only" />&nbsp;[fx](https://fx.sh/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="assets/agents/gemini.svg" />&nbsp;[Gemini CLI](https://github.com/google-gemini/gemini-cli) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="assets/agents/copilot.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="assets/agents/copilot-white.svg#gh-dark-mode-only" />&nbsp;[GitHub Copilot](https://github.com/features/copilot) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="assets/agents/grok.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="assets/agents/grok-white.svg#gh-dark-mode-only" />&nbsp;[Grok](https://x.ai/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="assets/agents/hermes.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="assets/agents/hermes-white.svg#gh-dark-mode-only" />&nbsp;[Hermes](https://github.com/NousResearch/hermes-agent) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="assets/agents/kimi.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="assets/agents/kimi-white.svg#gh-dark-mode-only" />&nbsp;[Kimi Code](https://www.kimi.com/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="assets/agents/kiro.svg" />&nbsp;[Kiro](https://kiro.dev/cli/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="assets/agents/mastracode.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="assets/agents/mastracode-white.svg#gh-dark-mode-only" />&nbsp;[Mastra Code](https://mastra.ai/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="assets/agents/vibe.svg" />&nbsp;[Mistral Vibe](https://mistral.ai/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="assets/agents/muse.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="assets/agents/muse-white.svg#gh-dark-mode-only" />&nbsp;[Muse Code](https://developer.meta.com/ai/products/muse-code/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="assets/agents/pi.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="assets/agents/pi-white.svg#gh-dark-mode-only" />&nbsp;[Oh My Pi](https://github.com/can1357/oh-my-pi) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="assets/agents/opencode.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="assets/agents/opencode-white.svg#gh-dark-mode-only" />&nbsp;[OpenCode](https://opencode.ai/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="assets/agents/pi.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="assets/agents/pi-white.svg#gh-dark-mode-only" />&nbsp;[Pi](https://github.com/badlogic/pi-mono/tree/main/packages/coding-agent) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="assets/agents/vscode.svg" />&nbsp;[VS Code](https://code.visualstudio.com/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="assets/agents/windsurf.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="assets/agents/windsurf-white.svg#gh-dark-mode-only" />&nbsp;[Windsurf](https://windsurf.com/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="assets/agents/zed.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="assets/agents/zed-white.svg#gh-dark-mode-only" />&nbsp;[Zed](https://zed.dev/)
+
 ## Tech stack
 
 | Layer     | Tech                                                                                                         |
@@ -206,6 +212,76 @@ How the code is laid out and how its layers fit together: [`ARCHITECTURE.md`](AR
 | `npm run test:e2e`        | Smoke tests (Playwright)                        |
 | `npm run db:push`         | Push migrations to your linked Supabase project |
 | `npm run remotion:studio` | Open Remotion Studio                            |
+
+<details>
+<summary><strong>FAQ</strong></summary>
+<br />
+
+<details>
+<summary>Is OpenSlop free?</summary>
+<br />
+
+Yes. It's open source under the [Apache 2.0 license](LICENSE). Online, hosted models come with your account. In local mode, you use your own AI keys.
+
+</details>
+
+<details>
+<summary>Do I need an invite?</summary>
+<br />
+
+Only for the online app. [Local mode](docs/local-mode.md) runs on your own Mac, Windows or Linux computer today.
+
+</details>
+
+<details>
+<summary>Which AI models can I use?</summary>
+<br />
+
+Images and video from Runware, voices from Cartesia, music and sound effects from ElevenLabs, and Claude from Anthropic for writing. You pick the model for each card.
+
+</details>
+
+<details>
+<summary>Can I use a script I already have?</summary>
+<br />
+
+Yes. Paste it into the prompt box instead of a one-line idea.
+
+</details>
+
+<details>
+<summary>Where are my projects and videos stored?</summary>
+<br />
+
+Online, in the cloud with your account. In local mode, on your computer, and only your requests to AI services go online.
+
+</details>
+
+<details>
+<summary>How do I get the finished video?</summary>
+<br />
+
+Click **Export** for an MP4 up to 4K. It renders in the cloud online, or on your computer in local mode.
+
+</details>
+
+<details>
+<summary>What if I change a prompt after generating?</summary>
+<br />
+
+The card says **Stale** and why, so you know what to generate again.
+
+</details>
+
+<details>
+<summary>Where can I get help?</summary>
+<br />
+
+Ask on [Discord](https://discord.gg/zeP5482ced) or email [hi@openslop.ai](mailto:hi@openslop.ai).
+
+</details>
+
+</details>
 
 ## Contributing
 

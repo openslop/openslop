@@ -21,10 +21,12 @@ describe("proxy matcher", () => {
 		expect(matches(path)).toBe(false);
 	});
 
-	it.each(["/_next/static/chunk.js", "/favicon.ico", "/logo.svg"])(
-		"skips static asset %s",
-		(path) => {
-			expect(matches(path)).toBe(false);
-		},
-	);
+	it.each([
+		"/_next/static/chunk.js",
+		"/favicon.ico",
+		"/logo.svg",
+		"/fonts/captions/Anton-400.woff2",
+	])("skips static asset %s", (path) => {
+		expect(matches(path)).toBe(false);
+	});
 });

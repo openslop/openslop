@@ -8,12 +8,12 @@ export const VIDEO_FORMAT_TARGETS = [
 /** `auto` is not classified yet; Sloppy picks the format closest to the request. */
 export const VIDEO_FORMAT_CHOICES = ["auto", ...VIDEO_FORMAT_TARGETS] as const;
 
-export type VideoFormatTarget = (typeof VIDEO_FORMAT_TARGETS)[number];
+type VideoFormatTarget = (typeof VIDEO_FORMAT_TARGETS)[number];
 export type VideoFormat = (typeof VIDEO_FORMAT_CHOICES)[number];
 
 export const DEFAULT_VIDEO_FORMAT: VideoFormat = "auto";
 
-export type VideoFormatSpec = {
+type VideoFormatSpec = {
 	label: string;
 	/** One sentence for the user, next to the choice. Sloppy's rules for it live in the video-formats skill. */
 	summary: string;
