@@ -13,10 +13,6 @@ import { buildRenderLayout } from "@/lib/render/scene-builder";
 import { useProject } from "@/lib/project/use-project";
 import type { RenderLayout } from "@/lib/render/types";
 
-// Selecting the key rather than the document keeps every layout consumer off
-// the per-keystroke render path: they update when the rendered video would.
-const selectLayoutKey = ({ children }: Editor) => getLayoutKey(children);
-
 export function useRenderLayout(editor: Editor): {
 	layout: RenderLayout;
 	scenes: Scene[];
@@ -24,7 +20,11 @@ export function useRenderLayout(editor: Editor): {
 	const queue = useGenerationQueue();
 	const resultVersion = useQueueSelector((q) => q.getResultVersion());
 	const videoSettings = useProject((s) => s.videoSettings);
-	const layoutKey = useSlateSelector(selectLayoutKey);
+	// Selecting the key rather than the document keeps every layout consumer off
+	// the per-keystroke render path: they update when the rendered video would.
+	const layoutKey = useSlateSelector(({ children }) =>
+		getLayoutKey(children, queue.getElementSnapshot),
+	);
 
 	return useMemo(() => {
 		const scenes = editor.children.filter(isScene);
