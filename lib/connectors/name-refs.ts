@@ -9,7 +9,7 @@ export function findNameRef(
 	text: string,
 ): { name: string; start: number; end: number } | undefined {
 	const match = NAME_REF.exec(text);
-	if (!match?.[1]) return undefined;
+	if (!match) return undefined;
 	return {
 		name: match[1],
 		start: match.index,
@@ -18,7 +18,7 @@ export function findNameRef(
 }
 
 export const referencedNames = (prompt: string): string[] =>
-	uniq(Array.from(prompt.matchAll(NAME_REFS), ([, name = ""]) => name));
+	uniq(Array.from(prompt.matchAll(NAME_REFS), ([, name]) => name));
 
 export const seats =
 	(cast: readonly { name: string }[], token: (seat: number) => string) =>

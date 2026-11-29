@@ -1,17 +1,4 @@
-export const VIDEO_FORMAT_TARGETS = [
-	"cinematic",
-	"faceless",
-	"explainer",
-	"audiobook",
-] as const;
-
-/** `auto` is not classified yet; Sloppy picks the format closest to the request. */
-export const VIDEO_FORMAT_CHOICES = ["auto", ...VIDEO_FORMAT_TARGETS] as const;
-
-type VideoFormatTarget = (typeof VIDEO_FORMAT_TARGETS)[number];
-export type VideoFormat = (typeof VIDEO_FORMAT_CHOICES)[number];
-
-export const DEFAULT_VIDEO_FORMAT: VideoFormat = "auto";
+import { keysOf } from "@/lib/utils";
 
 type VideoFormatSpec = {
 	label: string;
@@ -40,7 +27,17 @@ export const VIDEO_FORMAT_SPECS = {
 		summary:
 			"A narrator and character voices with music and sound, and no visuals. For audiobooks, audio dramas and podcasts.",
 	},
-} as const satisfies Record<VideoFormatTarget, VideoFormatSpec>;
+} as const satisfies Record<string, VideoFormatSpec>;
+
+/** `auto` is not classified yet; Sloppy picks the format closest to the request. */
+export const VIDEO_FORMAT_CHOICES = [
+	"auto",
+	...keysOf(VIDEO_FORMAT_SPECS),
+] as const;
+
+export type VideoFormat = (typeof VIDEO_FORMAT_CHOICES)[number];
+
+export const DEFAULT_VIDEO_FORMAT: VideoFormat = "auto";
 
 const AUTO_SUMMARY = "Sloppy picks the format that fits your brief.";
 

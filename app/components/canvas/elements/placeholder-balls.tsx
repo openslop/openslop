@@ -23,15 +23,10 @@ const PLACEHOLDER_BALLS: PlaceholderBall[] = [
 	{ color: "#5eaebf", size: "16px", duration: "6.3s", x: "85px", y: "-180px" },
 ];
 
-function useStaticRotations() {
-	const [rotations] = useState(() =>
+function PlaceholderBalls({ generating }: { generating: boolean }) {
+	const [staticRotations] = useState(() =>
 		PLACEHOLDER_BALLS.map(() => Math.floor(Math.random() * 360)),
 	);
-	return rotations;
-}
-
-function PlaceholderBalls({ generating }: { generating: boolean }) {
-	const staticRotations = useStaticRotations();
 	return PLACEHOLDER_BALLS.map((ball, i) => (
 		<span
 			key={i}
