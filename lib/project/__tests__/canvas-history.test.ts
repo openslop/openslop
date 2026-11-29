@@ -233,6 +233,62 @@ describe("CanvasHistory", () => {
 		});
 	});
 
+	describe("current", () => {
+		it("is false until a save lands", () => {
+			expect(history.getState().current).toBe(false);
+		});
+
+		it("turns true when a save lands and false on the next edit", async () => {
+			await history.record(content("a"));
+			expect(history.getState().current).toBe(true);
+
+			history.noteEdit();
+			expect(history.getState().current).toBe(false);
+
+			await history.record(content("b"));
+			expect(history.getState().current).toBe(true);
+		});
+
+		it("stays false when the canvas changed while the save was being written", async () => {
+			const created = Promise.withResolvers<CanvasVersion>();
+			vi.spyOn(storage, "create").mockReturnValueOnce(created.promise);
+
+			const saving = history.record(content("a"));
+			history.noteEdit();
+			created.resolve({ id: "v1", updatedAt: "updated-v1" });
+			await saving;
+
+			expect(history.getState().current).toBe(false);
+		});
+
+		it("ignores the canvas writes of a preview and comes back after it", async () => {
+			await history.record(content("saved"));
+
+			await history.preview("v1");
+			history.noteEdit();
+			history.backToLatest();
+			history.noteEdit();
+			vi.advanceTimersByTime(0);
+			expect(history.getState().current).toBe(true);
+
+			history.noteEdit();
+			expect(history.getState().current).toBe(false);
+		});
+
+		it("is false after a restore until the restored state is saved", async () => {
+			await history.record(content("old"));
+			vi.advanceTimersByTime(FOLD_WINDOW_MS);
+			await history.record(content("new"));
+
+			await history.preview("v1");
+			history.restore();
+			expect(history.getState().current).toBe(false);
+
+			await history.record(content("old"));
+			expect(history.getState().current).toBe(true);
+		});
+	});
+
 	describe("load", () => {
 		it("reports a failed read and retries on the next load", async () => {
 			vi.spyOn(console, "error").mockImplementation(() => {});

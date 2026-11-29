@@ -38,5 +38,11 @@ export function useCanvasVersions(
 		[autosaver, history],
 	);
 
-	return { history, onDocumentChange: autosaver.schedule };
+	return {
+		history,
+		onDocumentChange: () => {
+			history.noteEdit();
+			autosaver.schedule();
+		},
+	};
 }

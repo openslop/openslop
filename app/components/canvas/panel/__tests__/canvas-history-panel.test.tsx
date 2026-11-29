@@ -32,14 +32,15 @@ const content = (script: string): SavedProject => ({
 
 /** Three saved versions, newest first; the canvas holds edits not saved yet. */
 function setUp() {
+	const saved = { id: "v4", updatedAt: "2026-11-02" };
 	const storage: CanvasVersionStorage = {
 		list: () =>
 			Promise.resolve(
 				["v3", "v2", "v1"].map((id) => ({ id, updatedAt: "2026-11-01" })),
 			),
 		read: (id) => Promise.resolve(content(id)),
-		create: () => Promise.reject(new Error("not saved in this test")),
-		update: () => Promise.reject(new Error("not saved in this test")),
+		create: () => Promise.resolve(saved),
+		update: () => Promise.resolve(saved),
 	};
 	let live = content("unsaved edits");
 	const document: ProjectDocument = {
@@ -86,6 +87,10 @@ async function open(history: CanvasHistory) {
 	);
 }
 
+const pills = () =>
+	Array.from(container.querySelectorAll("li")).map((row) =>
+		row.textContent?.includes("Current"),
+	);
 const rows = () => Array.from(container.querySelectorAll("li"));
 const buttons = (row: number) =>
 	Array.from(rows()[row]?.querySelectorAll("button") ?? []).map(
@@ -136,5 +141,33 @@ describe("CanvasHistoryPanel", () => {
 		await press(0, "View");
 		expect(onCanvas()).toBe("unsaved edits");
 		expect(history.getState().previewId).toBeNull();
+	});
+
+	it("marks no version Current until a save lands", async () => {
+		await open(setUp().history);
+		expect(pills()).toEqual([false, false, false]);
+	});
+
+	it("marks the top version Current right after a save, until the next edit", async () => {
+		const { history } = setUp();
+		await open(history);
+
+		await act(() => history.record(content("saved")));
+		expect(pills()).toEqual([true, false, false, false]);
+
+		await act(async () => history.noteEdit());
+		expect(pills()).toEqual([false, false, false, false]);
+	});
+
+	it("hides Current while another version is previewed and brings it back", async () => {
+		const { history } = setUp();
+		await open(history);
+		await act(() => history.record(content("saved")));
+
+		await press(1, "View");
+		expect(pills()).toEqual([false, false, false, false]);
+
+		await act(async () => history.backToLatest());
+		expect(pills()).toEqual([true, false, false, false]);
 	});
 });

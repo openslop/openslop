@@ -13,6 +13,12 @@ export type CanvasHistoryState = {
 	versions: readonly CanvasVersion[];
 	status: "loading" | "ready" | "failed";
 	previewId: string | null;
+	/**
+	 * The canvas still matches the newest version: true from the save that
+	 * recorded it until the next edit. Autosave waits before saving, so between
+	 * an edit and that save it is false.
+	 */
+	current: boolean;
 };
 
 export interface CanvasVersionStorage {
@@ -39,11 +45,16 @@ export class CanvasHistory {
 		versions: [],
 		status: "loading",
 		previewId: null,
+		current: false,
 	};
 	/** The version still absorbing saves, and when it stops taking them. */
 	private open: { id: string; until: number } | null = null;
 	/** What the canvas returns to, held for as long as a preview lasts. */
 	private stash: SavedProject | null = null;
+	/** Edits seen so far, so a save can tell whether the canvas moved on since it landed. */
+	private edits = 0;
+	/** True while the echo of our own canvas write is still arriving. */
+	private settling = false;
 	/** One write at a time, so each save sees the version the last one opened. */
 	private readonly writes = new PQueue({ concurrency: 1 });
 	private readonly emitter = createEmitter();
@@ -74,10 +85,19 @@ export class CanvasHistory {
 		}
 	};
 
-	record = (content: SavedProject): Promise<void> =>
-		this.writes.add(() => this.write(content));
+	/** Call on every canvas change. Changes we write ourselves during a preview don't count. */
+	noteEdit = (): void => {
+		if (this.state.previewId !== null || this.settling) return;
+		this.edits += 1;
+		if (this.state.current) this.setState({ current: false });
+	};
 
-	private async write(content: SavedProject) {
+	record = (content: SavedProject): Promise<void> => {
+		const editsAtSave = this.edits;
+		return this.writes.add(() => this.write(content, editsAtSave));
+	};
+
+	private async write(content: SavedProject, editsAtSave: number) {
 		const version =
 			this.open && Date.now() < this.open.until
 				? await this.storage.update(this.open.id, content)
@@ -88,6 +108,7 @@ export class CanvasHistory {
 				version,
 				...this.state.versions.filter((entry) => entry.id !== version.id),
 			],
+			current: this.edits === editsAtSave,
 		});
 	}
 
@@ -101,14 +122,23 @@ export class CanvasHistory {
 	};
 
 	backToLatest = (): void => {
-		if (this.stash) this.document.write(this.stash);
+		if (this.stash) {
+			// The editor reports this write after we return; it is not an edit.
+			this.settling = true;
+			setTimeout(() => {
+				this.settling = false;
+			}, 0);
+			this.document.write(this.stash);
+		}
 		this.endPreview();
 	};
 
 	/** Adopts what is on screen, edits made during the preview included. */
 	restore = (): void => {
 		this.open = null;
+		this.edits += 1;
 		this.endPreview();
+		this.setState({ current: false });
 		this.autosaver.schedule();
 	};
 
