@@ -101,19 +101,7 @@ export const DEFAULT_DURATION_SEC = Number(DEFAULT_DURATION);
 export const snapDurationUp = (seconds: number, maxSec: number): number =>
 	clamp(Math.ceil(seconds), DURATION_MIN, maxSec);
 
-export const VOLUME_OPTIONS = [
-	"0",
-	"1",
-	"2",
-	"3",
-	"4",
-	"5",
-	"6",
-	"7",
-	"8",
-	"9",
-	"10",
-] as const;
+export const VOLUME_OPTIONS = range(0, 11).map(String);
 
 export const LOOPS_MIN = 1;
 export const LOOPS_RULE = `A whole number, ${LOOPS_MIN} or more.`;
@@ -273,7 +261,7 @@ export type Scene = {
 
 export type CanvasBlock = Scene | CanvasElement;
 
-export type CanvasText = {
+type CanvasText = {
 	id: string;
 	text: string;
 };

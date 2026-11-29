@@ -555,9 +555,6 @@ describe("executeToolCall", () => {
 						duration: { sec: 5, maxSec: 15 },
 					},
 				],
-				editScript: () => {
-					throw new Error("nothing to apply");
-				},
 			}),
 		);
 
@@ -824,7 +821,7 @@ describe("a call the editor cannot run", () => {
 describe("presentToolCall", () => {
 	it("presents a call to a tool the editor can run", () => {
 		expect(presentToolCall("set_title", { title: "Moon Cat" })).toMatchObject({
-			label: "Naming the project",
+			label: "Naming project",
 		});
 	});
 

@@ -27,9 +27,9 @@ vi.mock("@/lib/connectors/use-create-connector", () => ({
 vi.mock("@/app/components/canvas/workspace-context", () => ({
 	useShowWorkspace: () => true,
 }));
-vi.mock("../../elements/audio-player", () => ({ AudioPlayer: () => null }));
-
-Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+vi.mock("@/app/components/canvas/elements/audio-player", () => ({
+	AudioPlayer: () => null,
+}));
 
 let canvas: ReturnType<typeof mountOnCanvas>;
 let store: ProjectStore;

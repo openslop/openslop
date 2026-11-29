@@ -14,7 +14,7 @@ import { TileCorner } from "./tile-actions";
 import { UploadedBadge } from "./uploaded-badge";
 
 function AudioResult({ src }: { src: string }) {
-	const { element, status, startedAt } = useElementGeneration();
+	const { element, status, startedAt, queuedReason } = useElementGeneration();
 	return (
 		<div className="flex w-full min-h-16 flex-col gap-1 overflow-hidden rounded-lg border border-border bg-element-card px-2 py-1.5">
 			<div className="flex flex-wrap items-center justify-end gap-1.5 empty:hidden">
@@ -25,6 +25,7 @@ function AudioResult({ src }: { src: string }) {
 					<GenerationIndicator
 						status={status}
 						startedAt={startedAt}
+						queuedReason={queuedReason}
 						className="shrink-0"
 					/>
 				)}
@@ -35,7 +36,8 @@ function AudioResult({ src }: { src: string }) {
 }
 
 function AudioPlaceholder() {
-	const { status, startedAt, error, cancel } = useElementGeneration();
+	const { status, startedAt, queuedReason, error, cancel } =
+		useElementGeneration();
 	const [mask] = useState(() =>
 		soundwaveMaskStyle(
 			Array.from({ length: AUDIO_SAMPLE_COUNT }, () => 20 + Math.random() * 80),
@@ -51,7 +53,11 @@ function AudioPlaceholder() {
 			{error && <ErrorMessage message={error} />}
 			{isGenerationActive(status) && (
 				<TileCorner>
-					<GenerationIndicator status={status} startedAt={startedAt} />
+					<GenerationIndicator
+						status={status}
+						startedAt={startedAt}
+						queuedReason={queuedReason}
+					/>
 					<CancelButton onClick={cancel} />
 				</TileCorner>
 			)}

@@ -54,13 +54,9 @@
 }
 
 .hoverTarget:hover > .actions,
-.hoverTarget.menuOpen > .actions {
+.actions:has([aria-expanded="true"]) {
 	opacity: 1;
 	pointer-events: auto;
-}
-
-.actions button {
-	border: none;
 }
 
 .dragOverlay :global(.animate-fadeInUp) {

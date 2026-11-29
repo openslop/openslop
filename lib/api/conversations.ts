@@ -9,7 +9,7 @@ import type { SloppyMessage } from "@/lib/agent/types";
 /** One client per request: `createClient` re-reads cookies and rebuilds an adapter each call. */
 const client = cache(createClient);
 
-export async function findConversation(
+async function findConversation(
 	projectId: string,
 	userId: string,
 ): Promise<string | null> {

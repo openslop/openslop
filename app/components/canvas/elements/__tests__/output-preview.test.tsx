@@ -11,8 +11,6 @@ import type { AssetResult } from "@/lib/connectors/types";
 import type { GenerationStatus } from "@/lib/generation/snapshots";
 import { OutputPreview } from "../output-preview";
 
-Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
-
 const cancel = vi.fn();
 let generation: {
 	status: GenerationStatus;

@@ -133,6 +133,28 @@ describe("applyRefineOp — insert", () => {
 		expect(getContentTexts(editor)).toEqual(["hello"]);
 	});
 
+	it("checks a new element's values against the project's default model", () => {
+		const editor = makeEditor([scene([content("speech", "n1", "hello")])], {
+			video: { provider: "runware", model: "Kling 4 Omni" },
+		});
+
+		const result = applyRefineOp(editor, {
+			op: "insert",
+			elements: [
+				{ type: "video", text: "a city", attrs: { resolution: "1080p" } },
+			],
+		});
+
+		expect(result.ok).toBe(true);
+		const [video] = contentElements(editor).filter(
+			({ type }) => type === "video",
+		);
+		expect(flatAttributes(video)).toMatchObject({
+			model: "Kling 4 Omni",
+			resolution: "1080p",
+		});
+	});
+
 	it("reports every problem across an insert's elements at once", () => {
 		const editor = makeEditor([scene([content("speech", "n1", "hello")])]);
 
@@ -414,6 +436,21 @@ describe("applyRefineOp — set", () => {
 			reason: 'set: speech offers no emotion "unoffered"',
 		});
 		expect(getContentTexts(editor)).toEqual(["hello"]);
+	});
+
+	it("refuses a model on speech, which speaks on its voice's", () => {
+		const editor = makeEditor([scene([content("speech", "n1", "hello")])]);
+
+		const result = applyRefineOp(editor, {
+			op: "set",
+			id: "n1",
+			attrs: { provider: "cartesia", model: "Sonic 3.6" },
+		});
+
+		expect(result).toEqual({
+			ok: false,
+			reason: 'set: speech offers no provider "cartesia", model "Sonic 3.6"',
+		});
 	});
 
 	it("keeps the caret marker when text is replaced or cleared", () => {

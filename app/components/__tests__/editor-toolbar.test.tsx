@@ -21,7 +21,7 @@ vi.mock("@/lib/generation/generation-queue-provider", () => ({
 		select({ isBusy: () => state.generating }),
 }));
 
-vi.mock("../balance-pill", () => ({ BalancePill: () => null }));
+vi.mock("../project-cost-badge", () => ({ ToolbarProjectCost: () => null }));
 
 vi.mock("@/lib/project/use-project", () => ({
 	useProject: (select: (state: { title: string }) => unknown) =>
@@ -50,8 +50,6 @@ vi.mock("../sloppy/sloppy-provider", () => ({
 }));
 
 vi.mock("../player/export-button", () => ({ ExportButton: () => null }));
-
-Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 
 const container = document.body.appendChild(document.createElement("div"));
 let root: Root;

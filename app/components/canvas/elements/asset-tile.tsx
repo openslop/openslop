@@ -82,6 +82,7 @@ export function AssetTile({
 	Icon,
 	status = "idle",
 	startedAt = null,
+	queuedReason = null,
 	primary,
 	viewLarger = true,
 	menu,
@@ -104,6 +105,7 @@ export function AssetTile({
 	Icon: IconComponent;
 	status?: GenerationStatus;
 	startedAt?: number | null;
+	queuedReason?: string | null;
 	primary?: TilePrimary;
 	viewLarger?: boolean;
 	onRemove?: () => void;
@@ -156,6 +158,7 @@ export function AssetTile({
 							<GenerationIndicator
 								status={status}
 								startedAt={startedAt}
+								queuedReason={queuedReason}
 								size={look.indicator}
 							/>
 							{onCancel && <CancelButton onClick={onCancel} />}

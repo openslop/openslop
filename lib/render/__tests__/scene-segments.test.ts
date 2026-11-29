@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { toFrames } from "../frames";
 import type { ResolvedElement, Sequence, RenderLayout } from "../types";
-import { DEFAULT_CAPTION_STYLE } from "@/lib/captions/caption-style";
 import {
 	buildSceneSegments,
 	findSegmentIndexAtFrame,
 	type SceneSegment,
 } from "../scene-segments";
 import { blankScene } from "../blank-scene";
+import { layoutOf } from "./_layout";
 
 const seg = (
 	sceneId: string,
@@ -127,21 +127,7 @@ const sequence = (
 const layout = (
 	series: Sequence[] = [],
 	transitionDurationSec = 0,
-): RenderLayout => ({
-	series,
-	sequences: {},
-	fps: 24,
-	width: 1920,
-	height: 1080,
-	totalDurationSec: 0,
-	totalFrames: 0,
-	captions: true,
-	captionStyle: DEFAULT_CAPTION_STYLE,
-	transitionType: "none",
-	filmGrain: false,
-	rgbSplit: false,
-	transitionDurationSec,
-});
+): RenderLayout => ({ ...layoutOf([]), series, transitionDurationSec });
 
 const segmentsOf = (series: Sequence[], transitionDurationSec = 0) =>
 	buildSceneSegments(layout(series, transitionDurationSec));

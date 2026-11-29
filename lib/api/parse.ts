@@ -11,11 +11,10 @@ function toResult<TSchema extends z.ZodType>(
 	schema: TSchema,
 	input: unknown,
 	label: string,
-	fallbackMessage: string,
 ): ParseResult<z.infer<TSchema>> {
 	const parsed = schema.safeParse(input);
 	if (parsed.success) return { ok: true, data: parsed.data };
-	const message = parsed.error.issues[0]?.message ?? fallbackMessage;
+	const { message } = parsed.error.issues[0];
 	logger.warn(`${label}: ${message}`);
 	return { ok: false, response: badRequest(message) };
 }
@@ -32,7 +31,7 @@ export async function parseBody<TSchema extends z.ZodType>(
 		logger.warn(`${label}: malformed JSON body`);
 		return { ok: false, response: badRequest("Invalid JSON") };
 	}
-	return toResult(schema, body, label, "Invalid request body");
+	return toResult(schema, body, label);
 }
 
 export function parseSearchParams<TSchema extends z.ZodType>(
@@ -44,6 +43,5 @@ export function parseSearchParams<TSchema extends z.ZodType>(
 		schema,
 		Object.fromEntries(request.nextUrl.searchParams),
 		label,
-		"Invalid query parameters",
 	);
 }

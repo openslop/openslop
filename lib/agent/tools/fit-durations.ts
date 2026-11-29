@@ -73,7 +73,7 @@ export const fitDurations = defineTool({
 	}),
 	output: z.string(),
 	icon: Hourglass,
-	label: "Fitting video elements to the speech",
+	label: "Fitting video durations",
 	execute: async ({ element_ids }, ctx) => {
 		const { scoped, unknown } = scopeTo(ctx.estimateVisualSpans(), element_ids);
 		const fits = durationFits(scoped);
@@ -81,9 +81,7 @@ export const fitDurations = defineTool({
 		const short = fits.filter(fallsShort);
 		const leftAlone = scoped.length - fits.length;
 
-		const { applied, failures } = changes.length
-			? ctx.editScript(changes.map(toSetOp))
-			: { applied: 0, failures: [] };
+		const { applied, failures } = ctx.editScript(changes.map(toSetOp));
 
 		return report(
 			headline({

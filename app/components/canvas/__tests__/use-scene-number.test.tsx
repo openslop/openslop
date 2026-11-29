@@ -6,9 +6,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { createEditor, Transforms, type Descendant } from "slate";
 import { Slate, withReact } from "slate-react";
 import { SCENE_TYPE } from "@/lib/canvas/types";
-import { useSceneIndex } from "../hooks/use-scene-index";
-
-Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+import { useSceneNumber } from "../hooks/use-scene-number";
 
 const scene = (id: string): Descendant => ({
 	id,
@@ -23,7 +21,7 @@ const scene = (id: string): Descendant => ({
 });
 
 function SceneNumber({ sceneId }: { sceneId: string }) {
-	return useSceneIndex(sceneId);
+	return useSceneNumber(sceneId);
 }
 
 const container = document.body.appendChild(document.createElement("div"));
@@ -46,7 +44,7 @@ beforeEach(async () => {
 
 afterEach(() => act(() => root.unmount()));
 
-describe("useSceneIndex", () => {
+describe("useSceneNumber", () => {
 	it("numbers a scene by its place in the document", () => {
 		expect(container.textContent).toBe("3");
 	});

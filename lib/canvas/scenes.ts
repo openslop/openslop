@@ -46,7 +46,7 @@ const numberScenes = memoizeOne(
 		new Map(nodes.filter(isScene).map((scene, index) => [scene.id, index + 1])),
 );
 
-export function sceneIndexOf(nodes: Descendant[], sceneId: string): number {
+export function sceneNumberOf(nodes: Descendant[], sceneId: string): number {
 	return numberScenes(nodes).get(sceneId) ?? 0;
 }
 

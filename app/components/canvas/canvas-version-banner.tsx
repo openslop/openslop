@@ -41,15 +41,14 @@ export function CanvasVersionBanner() {
 						{version
 							? `Viewing the version from ${relativeTime(version.updatedAt)}.`
 							: "Viewing a saved version."}{" "}
-						Edits made here aren&apos;t saved unless you either{" "}
 						<BannerAction onClick={history.restore}>
-							restore this version
+							Restore this version
 						</BannerAction>{" "}
-						or{" "}
+						to keep it and the edits you made here, or{" "}
 						<BannerAction onClick={history.backToLatest}>
 							return to latest
-						</BannerAction>
-						.
+						</BannerAction>{" "}
+						without them.
 					</p>
 				</div>
 			)}

@@ -64,16 +64,16 @@ export default function SlopYard() {
 			>
 				<SceneDefs />
 				<Layer depth={4}>
-					<Skyline spinClass={styles.spin} />
+					<Skyline />
 				</Layer>
 				<Layer depth={9}>
-					<Yard spinClass={styles.spin} />
+					<Yard />
 				</Layer>
 				<Layer depth={14}>
 					<RegeneratedTwin />
 				</Layer>
 				<Layer depth={22}>
-					<Sloppy blinkClass={styles.blink} scanClass={styles.scan} />
+					<Sloppy />
 				</Layer>
 				<Layer depth={34}>
 					<SlopYardForeground />

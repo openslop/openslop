@@ -28,39 +28,31 @@ describe("getLayoutKey", () => {
 	it("returns the same key for identical element lists", () => {
 		const a = [el("s1", { loops: "2" }), el("s2")];
 		const b = [el("s1", { loops: "2" }), el("s2")];
-		expect(getLayoutKey(scene(a), "none")).toBe(getLayoutKey(scene(b), "none"));
+		expect(getLayoutKey(scene(a))).toBe(getLayoutKey(scene(b)));
 	});
 
 	it("changes when elements are reordered", () => {
 		const a = [el("s1"), el("s2")];
 		const b = [el("s2"), el("s1")];
-		expect(getLayoutKey(scene(a), "none")).not.toBe(
-			getLayoutKey(scene(b), "none"),
-		);
+		expect(getLayoutKey(scene(a))).not.toBe(getLayoutKey(scene(b)));
 	});
 
 	it("changes when an element is added", () => {
 		const a = [el("s1")];
 		const b = [el("s1"), el("s2")];
-		expect(getLayoutKey(scene(a), "none")).not.toBe(
-			getLayoutKey(scene(b), "none"),
-		);
+		expect(getLayoutKey(scene(a))).not.toBe(getLayoutKey(scene(b)));
 	});
 
 	it("changes when loops changes on any element", () => {
 		const a = [el("s1", { loops: "1" })];
 		const b = [el("s1", { loops: "4" })];
-		expect(getLayoutKey(scene(a), "none")).not.toBe(
-			getLayoutKey(scene(b), "none"),
-		);
+		expect(getLayoutKey(scene(a))).not.toBe(getLayoutKey(scene(b)));
 	});
 
 	it("changes when volume changes on any element", () => {
 		const a = [el("s1", { volume: "10" })];
 		const b = [el("s1", { volume: "3" })];
-		expect(getLayoutKey(scene(a), "none")).not.toBe(
-			getLayoutKey(scene(b), "none"),
-		);
+		expect(getLayoutKey(scene(a))).not.toBe(getLayoutKey(scene(b)));
 	});
 
 	it("changes when an element moves to another scene", () => {
@@ -73,13 +65,13 @@ describe("getLayoutKey", () => {
 			{ id: "scene-2", type: SCENE_TYPE, children: [] },
 		];
 		// The flattened order is identical; only the scene each one sits in moved.
-		expect(getLayoutKey(before, "none")).not.toBe(getLayoutKey(after, "none"));
+		expect(getLayoutKey(before)).not.toBe(getLayoutKey(after));
 	});
 
 	it("is stable across unrelated attribute changes", () => {
 		const a = [el("s1", { emotion: "happy" })];
 		const b = [el("s1", { emotion: "sad" })];
-		expect(getLayoutKey(scene(a), "none")).toBe(getLayoutKey(scene(b), "none"));
+		expect(getLayoutKey(scene(a))).toBe(getLayoutKey(scene(b)));
 	});
 
 	it("is stable across text edits (text is not in the element body)", () => {
@@ -92,11 +84,6 @@ describe("getLayoutKey", () => {
 				children: [{ id: "s1-t", text: "rain" }],
 			},
 		];
-		expect(getLayoutKey(scene(a), "none")).toBe(getLayoutKey(scene(b), "none"));
-	});
-
-	it("changes when transition type changes", () => {
-		const els = [el("s1")];
-		expect(getLayoutKey(els, "none")).not.toBe(getLayoutKey(els, "fade"));
+		expect(getLayoutKey(scene(a))).toBe(getLayoutKey(scene(b)));
 	});
 });

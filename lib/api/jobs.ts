@@ -58,7 +58,6 @@ export async function createJob(input: {
 	connectorType: ConnectorType;
 	request: Record<string, unknown>;
 	status?: JobStatus;
-	costUsd?: number;
 }): Promise<{ id: string }> {
 	const supabase = createServiceClient();
 	const { data, error } = await supabase
@@ -69,7 +68,6 @@ export async function createJob(input: {
 			connector_type: input.connectorType,
 			request: input.request,
 			status: input.status,
-			cost_usd: input.costUsd,
 		})
 		.select("id")
 		.single();

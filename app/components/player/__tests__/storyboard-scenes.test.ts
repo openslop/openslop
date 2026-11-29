@@ -28,7 +28,7 @@ describe("buildStoryboardItems", () => {
 			[scene("a", ["image"]), scene("b", ["video"])],
 			[],
 		);
-		expect(items.map((item) => item.sceneIndex)).toEqual([1, 2]);
+		expect(items.map((item) => item.sceneNumber)).toEqual([1, 2]);
 	});
 
 	it("takes the seek target from the matching segment", () => {

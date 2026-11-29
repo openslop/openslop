@@ -15,7 +15,8 @@ function OutputPreviewComponent({
 	outputKind: ResultKind;
 	name: string;
 }) {
-	const { status, startedAt, result, error, cancel } = useElementGeneration();
+	const { status, startedAt, queuedReason, result, error, cancel } =
+		useElementGeneration();
 	if (outputKind === "audio") return <AudioResultPreview />;
 	return (
 		<AssetTile
@@ -27,6 +28,7 @@ function OutputPreviewComponent({
 			Icon={MEDIA_KINDS[outputKind].Icon}
 			status={status}
 			startedAt={startedAt}
+			queuedReason={queuedReason}
 			onCancel={cancel}
 			badge={<UploadedBadge />}
 			fallback="orbs"

@@ -21,9 +21,7 @@ export function upsertMessage(
 	return index === -1 ? [...messages, message] : messages.with(index, message);
 }
 
-export function trailingAssistant(
-	messages: SloppyMessage[],
-): SloppyMessage | null {
+function trailingAssistant(messages: SloppyMessage[]): SloppyMessage | null {
 	const last = messages.at(-1);
 	return last?.role === "assistant" ? last : null;
 }
