@@ -66,6 +66,7 @@ describe("TextAreaField", () => {
 		await renderWithLock("Unlock");
 
 		expect(field().readOnly).toBe(true);
+		expect(field().getAttribute("aria-disabled")).toBe("true");
 		expect(container.textContent).toContain("Unlock");
 
 		await renderWithLock();

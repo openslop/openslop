@@ -37,8 +37,11 @@ function show(shown: Partial<typeof generation>) {
 }
 
 describe("OutputPreview", () => {
-	it("opens the result larger from its menu", async () => {
+	it("names the result for a screen reader and opens it larger from its menu", async () => {
 		await show({ result: { imageUrl: FOX, durationSec: 0 } });
+		expect(
+			document.body.querySelector(`img[src="${FOX}"]`)?.getAttribute("alt"),
+		).toBe("Image");
 
 		await chooseTileMenuItem("Image", "View larger");
 

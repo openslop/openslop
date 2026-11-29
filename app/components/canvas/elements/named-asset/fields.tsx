@@ -91,13 +91,11 @@ export function TextAreaField({
 					rows={rows}
 					autoFocus={autoFocus && !locked}
 					readOnly={locked}
+					aria-disabled={locked}
 					value={draft}
 					onChange={(e) => setDraft(e.target.value)}
 					placeholder={placeholder}
-					className={cn(
-						"grow resize-none",
-						locked && "text-muted-foreground opacity-40",
-					)}
+					className="grow resize-none"
 				/>
 				{locked && (
 					<div className="absolute inset-0 flex items-center justify-center">

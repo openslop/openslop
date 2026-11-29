@@ -54,7 +54,7 @@ function TileFaceContent({
 				key={src}
 				outputKind={kind}
 				src={src}
-				alt=""
+				alt={preview ? name : ""}
 				objectFit={fit}
 				videoInteractive={preview}
 			/>
