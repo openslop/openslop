@@ -1,7 +1,6 @@
 import type { ImageGenerateParams } from "@/lib/connectors/types";
 import type { BundleFile } from "@/lib/api/asset-bundle";
 import {
-	DEFAULT_IMAGE_FORMAT,
 	IMAGE_MIME_TYPES,
 	type ImageFormat,
 } from "@/lib/connectors/image/enums";
@@ -57,10 +56,11 @@ export class RunwareImage
 	}
 
 	protected async _generate(params: VendorParams<ImageGenerateParams>) {
-		const format = params.format ?? DEFAULT_IMAGE_FORMAT;
 		const entry = runwareModel(params.model);
 		if (!entry) throw new Error(`Runware has no image model "${params.model}"`);
-		if (!imageFormats(entry).includes(format))
+		const formats = imageFormats(entry);
+		const format = params.format ?? formats[0];
+		if (!formats.includes(format))
 			throw new Error(`${entry.id} cannot return ${format}`);
 		const size = renderSize(entry, DEFAULT_ASPECT_RATIO, params.resolution);
 		const cast = pictured(params.characterAssets ?? []);

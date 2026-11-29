@@ -1,15 +1,8 @@
-export const IMAGE_FORMATS = ["jpg", "png", "webp", "svg"] as const;
+/** What every image model returns, JPEG first since every video model takes a JPEG frame. */
+export const RASTER_IMAGE_FORMATS = ["jpg", "png", "webp"] as const;
+
+export const IMAGE_FORMATS = [...RASTER_IMAGE_FORMATS, "svg"] as const;
 export type ImageFormat = (typeof IMAGE_FORMATS)[number];
-
-/** What every image model can return; a model lists anything more itself. */
-export const RASTER_IMAGE_FORMATS = [
-	"jpg",
-	"png",
-	"webp",
-] as const satisfies readonly ImageFormat[];
-
-/** Every video model takes a JPEG frame; WebP is smaller but not all of them read it. */
-export const DEFAULT_IMAGE_FORMAT: ImageFormat = "jpg";
 
 export const IMAGE_MIME_TYPES: Record<ImageFormat, string> = {
 	jpg: "image/jpeg",

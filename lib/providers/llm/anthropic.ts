@@ -120,16 +120,12 @@ const fitImageLimits = (modelId: string) => {
 				max,
 				batchSize: IMAGES_DROPPED_PER_BATCH,
 			});
-			const images = toolResultImages(prompt);
-			const resizeAll = images.length > MAX_FULL_SIZE_IMAGES;
-			// Claude reads no SVG, so one gets the raster copy an oversized image does.
-			const needsRaster = (url: URL) => resizeAll || isSvgUrl(url.href);
-			if (!images.some(({ data }) => needsRaster(data.url)))
-				return { ...params, prompt };
+			const resizeAll = toolResultImages(prompt).length > MAX_FULL_SIZE_IMAGES;
 			return {
 				...params,
+				// Claude reads no SVG, so one gets the raster copy an oversized image does.
 				prompt: await replaceImageUrls(prompt, async (url) =>
-					needsRaster(url)
+					resizeAll || isSvgUrl(url.href)
 						? resizedImage("anthropic", url, MAX_IMAGE_EDGE_PX)
 						: url,
 				),
