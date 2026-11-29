@@ -109,7 +109,7 @@ describe("AssetStrip", () => {
 
 		expect(placeholder()).toBeNull();
 		expect(
-			list()?.querySelector('[aria-label="More actions for Reference 1"]'),
+			list()?.querySelector('button[aria-label="Edit Reference 1"]'),
 		).not.toBeNull();
 		const add = document.querySelector(ADD);
 		expect(add).not.toBeNull();
