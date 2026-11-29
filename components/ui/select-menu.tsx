@@ -63,25 +63,25 @@ export function SelectMenuItem({
 	);
 }
 
-/** A picker row that opens a submenu of `SelectMenuItem`s, in the same check gutter. */
+/** A picker row that opens a submenu of `SelectMenuItem`s, in the same check gutter. Its content fills the row, so an `ml-auto` item sits by the chevron. */
 export function SelectMenuSub({
 	selected,
 	trigger,
-	className,
 	contentClassName,
 	children,
 }: {
 	selected: boolean;
 	trigger: ReactNode;
-	className?: string;
 	contentClassName?: string;
 	children: ReactNode;
 }) {
 	return (
 		<DropdownMenuSub>
-			<DropdownMenuSubTrigger className={cn("py-1", className)}>
+			<DropdownMenuSubTrigger className="py-1">
 				<CheckGutter selected={selected} />
-				{trigger}
+				<span className="flex min-w-0 flex-1 items-center gap-2">
+					{trigger}
+				</span>
 			</DropdownMenuSubTrigger>
 			<DropdownMenuSubContent className={contentClassName}>
 				{children}

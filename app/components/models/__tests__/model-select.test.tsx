@@ -11,10 +11,11 @@ const keyed = new Set<Provider>();
 const openSettings = vi.fn();
 let onlyProvider: Provider | null = null;
 
-vi.mock("../use-provider-keys", () => ({
-	useProviderKeyLookup: () => (provider: Provider) =>
-		keyed.has(provider) ? { provider } : null,
-}));
+vi.mock("../use-provider-keys", () => {
+	const keyFor = (provider: Provider) =>
+		keyed.has(provider) ? { provider } : null;
+	return { useProviderKeyLookup: () => keyFor, useProviderKey: keyFor };
+});
 
 vi.mock("@/lib/settings/use-settings", () => ({
 	useSettings: () => ({ open: openSettings }),
@@ -44,7 +45,8 @@ afterEach(() => {
 });
 
 /** Opens a speech-to-text picker, served today by OpenSlop, Cartesia and ElevenLabs. */
-function openPicker(value: ModelRef, onChange = vi.fn()) {
+function openPicker(value: ModelRef) {
+	const onChange = vi.fn();
 	const container = document.body.appendChild(document.createElement("div"));
 	root = createRoot(container);
 	act(() =>
@@ -61,7 +63,6 @@ function openPicker(value: ModelRef, onChange = vi.fn()) {
 		trigger?.dispatchEvent(
 			new PointerEvent("pointerdown", { bubbles: true, button: 0 }),
 		);
-		trigger?.click();
 	});
 	return onChange;
 }
