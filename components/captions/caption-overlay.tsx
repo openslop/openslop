@@ -22,7 +22,7 @@ const ALIGN_X: Record<CaptionAlignX, CSSProperties["justifyContent"]> = {
 	right: "flex-end",
 };
 
-const TRANSFORM: Record<CaptionCasing, CSSProperties["textTransform"]> = {
+const CASING: Record<CaptionCasing, CSSProperties["textTransform"]> = {
 	none: "none",
 	upper: "uppercase",
 	lower: "lowercase",
@@ -119,7 +119,7 @@ export function CaptionOverlay({
 					textShadow: "0 0.08em 0.2em rgba(0, 0, 0, 0.55)",
 					lineHeight: 1.25,
 					textAlign: style.alignX,
-					textTransform: TRANSFORM[style.casing],
+					textTransform: CASING[style.casing],
 				}}
 			>
 				{words.map((word, index) => (

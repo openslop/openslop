@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { ContentType } from "@/lib/canvas/types";
-import type { ElementSnapshot } from "@/lib/generation/snapshots";
+import {
+	EMPTY_SNAPSHOT,
+	type ElementSnapshot,
+} from "@/lib/generation/snapshots";
 import { element as scriptElement } from "@/lib/canvas/__tests__/_assets";
 import {
 	autoCaptionElements,
@@ -9,16 +12,6 @@ import {
 } from "../auto-captions";
 import { captionsNodeId } from "../captions-job";
 import { toCaption } from "../word-captions";
-
-const idle: ElementSnapshot = {
-	status: "idle",
-	startedAt: null,
-	result: null,
-	error: null,
-	resultInputs: null,
-	connectorType: null,
-	pinned: false,
-};
 
 const spoken = { audioUrl: "https://example.com/a.wav", durationSec: 2 };
 const words = [toCaption("hi", 0, 1)];
@@ -43,7 +36,7 @@ const snapshots: Record<string, Partial<ElementSnapshot>> = {
 };
 
 const getSnapshot = (id: string): ElementSnapshot => ({
-	...idle,
+	...EMPTY_SNAPSHOT,
 	...snapshots[id],
 });
 

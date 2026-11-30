@@ -18,7 +18,7 @@ const preset = (label: string, style: Partial<CaptionStyle>): LabeledStyle => ({
 	style: { ...DEFAULT_CAPTION_STYLE, ...style },
 });
 
-const text = (style: Partial<CaptionTextStyle>): CaptionTextStyle => ({
+const textStyle = (style: Partial<CaptionTextStyle>): CaptionTextStyle => ({
 	...DEFAULT_CAPTION_STYLE.base,
 	...style,
 });
@@ -30,23 +30,23 @@ const PRESETS = {
 		fontSize: 62,
 		casing: "upper",
 		alignX: "center",
-		base: text({ bold: false }),
-		activeWord: text({ fill: "#6DC7C8", bold: false }),
+		base: textStyle({ bold: false }),
+		activeWord: textStyle({ fill: "#6DC7C8", bold: false }),
 	}),
 	pop: preset("Pop", {
 		font: "montserrat",
 		fontSize: 40,
 		casing: "none",
-		activeWord: text({ fill: "#ffe14d", bold: true }),
+		activeWord: textStyle({ fill: "#ffe14d", bold: true }),
 		alignX: "center",
 		alignY: "middle",
-		base: text({ bold: false }),
+		base: textStyle({ bold: false }),
 	}),
 	boxed: preset("Boxed", {
 		font: "oswald",
 		casing: "upper",
 		alignX: "center",
-		activeWord: text({ background: "#FE2953" }),
+		activeWord: textStyle({ background: "#FE2953" }),
 	}),
 	spotlight: preset("Spotlight", {
 		alignX: "center",
@@ -59,8 +59,8 @@ const PRESETS = {
 		lineMs: 0,
 		alignX: "center",
 		alignY: "middle",
-		base: text({ border: null }),
-		activeWord: text({
+		base: textStyle({ border: null }),
+		activeWord: textStyle({
 			fill: "#c77dff",
 			italic: true,
 			bold: false,
