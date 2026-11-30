@@ -129,29 +129,6 @@ describe("RunwareImage", () => {
 		);
 	});
 
-	it("fails on a format the model cannot return", async () => {
-		await expect(
-			new RunwareImage("test-key").generate({
-				prompt: "a logo",
-				model: MODEL,
-				format: "svg",
-			}),
-		).rejects.toThrow(`${MODEL} cannot return svg`);
-		expect(mockImageInference).not.toHaveBeenCalled();
-	});
-
-	it("fails on an SVG with reference images, which Runware rejects", async () => {
-		await expect(
-			new RunwareImage("test-key").generate({
-				prompt: "a logo",
-				model: SVG_MODEL,
-				format: "svg",
-				referenceImages: ["https://img/style.png"],
-			}),
-		).rejects.toThrow("An SVG is drawn from the prompt alone");
-		expect(mockImageInference).not.toHaveBeenCalled();
-	});
-
 	it("passes custom dimensions", async () => {
 		mockImageInference.mockResolvedValue([
 			{ imageBase64Data: "data", cost: 0.02 },

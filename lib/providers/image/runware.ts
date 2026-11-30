@@ -58,20 +58,13 @@ export class RunwareImage
 	protected async _generate(params: VendorParams<ImageGenerateParams>) {
 		const entry = runwareModel(params.model);
 		if (!entry) throw new Error(`Runware has no image model "${params.model}"`);
-		const formats = imageFormats(entry);
-		const format = params.format ?? formats[0];
-		if (!formats.includes(format))
-			throw new Error(`${entry.id} cannot return ${format}`);
+		const format = params.format ?? imageFormats(entry)[0];
 		const size = renderSize(entry, DEFAULT_ASPECT_RATIO, params.resolution);
 		const cast = pictured(params.characterAssets ?? []);
 		const referenceImages = [
 			...cast.map(({ avatarUrl }) => avatarUrl),
 			...(params.referenceImages ?? []),
 		];
-		if (format === "svg" && referenceImages.length > 0)
-			throw new Error(
-				"An SVG is drawn from the prompt alone, so remove its reference images and characters or pick another format",
-			);
 		return withRunware(this.apiKey, async (runware) => {
 			const results = await runware.imageInference({
 				positivePrompt: renderPrompt(params.prompt, seats(cast, imageRef)),
