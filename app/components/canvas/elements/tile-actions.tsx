@@ -48,7 +48,7 @@ export function TilePrimaryAction({
 				aria-label={label}
 				className="focus-ring absolute inset-0 flex items-center justify-center bg-on-media/55 text-on-media-foreground opacity-0 transition group-hover/tile:opacity-100 focus-visible:opacity-100 focus-visible:ring-inset"
 			>
-				<Icon size={ICON_SIZES.header} />
+				<Icon size={ICON_SIZES.header} className="@max-[6rem]/tile:size-3" />
 			</button>
 		</SimpleTooltip>
 	);
@@ -56,7 +56,7 @@ export function TilePrimaryAction({
 
 export function TileCorner({ children }: { children: ReactNode }) {
 	return (
-		<div className="absolute top-1 right-1 z-30 flex items-center gap-1 empty:hidden">
+		<div className="absolute top-1 right-1 z-30 flex items-center gap-1 empty:hidden @max-[6rem]/tile:top-0.5 @max-[6rem]/tile:right-0.5">
 			{children}
 		</div>
 	);
@@ -106,7 +106,7 @@ export function TileActions({
 	return (
 		<Toolbar
 			variant="tile"
-			className={cn("transition-opacity", REVEAL_ON_HOVER)}
+			className={cn("transition-opacity @max-[6rem]/tile:p-0", REVEAL_ON_HOVER)}
 		>
 			{showsSingleButton ? (
 				<TileToolbarButton
@@ -166,7 +166,12 @@ function TileToolbarButton({
 }: ComponentProps<typeof ToolbarButton> & { label: string; tooltip: string }) {
 	return (
 		<SimpleTooltip label={tooltip}>
-			<ToolbarButton aria-label={label} onMouseDown={keepFocus} {...props} />
+			<ToolbarButton
+				aria-label={label}
+				onMouseDown={keepFocus}
+				className="@max-[6rem]/tile:group-data-[variant=tile]/toolbar:size-4 @max-[6rem]/tile:group-data-[variant=tile]/toolbar:[&_.icon]:size-2.5"
+				{...props}
+			/>
 		</SimpleTooltip>
 	);
 }
