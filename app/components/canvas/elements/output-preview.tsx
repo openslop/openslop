@@ -1,9 +1,4 @@
 import { memo, useEffect, useEffectEvent } from "react";
-import { Node } from "slate";
-import { useSlateStatic } from "slate-react";
-import { sceneLabel } from "@/lib/canvas/constants";
-import { findBlockById } from "@/lib/canvas/editor-ops";
-import { isScene, sceneNumberOf } from "@/lib/canvas/scenes";
 import type { ResultKind, VisualKind } from "@/lib/canvas/types";
 import { getPrimaryUrl } from "@/lib/connectors/asset-url";
 import {
@@ -21,20 +16,12 @@ import { useElementGeneration } from "./element-generation-context";
 
 /** Mounts only while the viewer is open, so no tile watches the history it shows. */
 function OutputDetails() {
-	const editor = useSlateStatic();
 	const { element, result } = useElementGeneration();
 	const loadHistory = useEffectEvent(useLoadElementHistory());
 	useEffect(() => loadHistory(element.id), [element.id]);
 	const { versions, activeIndex } = useElementHistory(element.id);
-	const entry = findBlockById(editor, element.id);
-	const parent = entry && Node.parent(editor, entry[1]);
 	return (
 		<MediaViewerDetails
-			context={
-				isScene(parent)
-					? sceneLabel(sceneNumberOf(editor.children, parent.id))
-					: undefined
-			}
 			createdAt={versions[activeIndex]?.createdAt}
 			costUsd={result?.costUsd}
 		/>

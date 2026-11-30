@@ -7,7 +7,7 @@ import {
 	click,
 	mountOnCanvas,
 } from "@/app/components/canvas/__tests__/_mount";
-import type { ContentElement, Scene } from "@/lib/canvas/types";
+import type { ContentElement } from "@/lib/canvas/types";
 import type { AssetResult } from "@/lib/connectors/types";
 import type { GenerationStatus } from "@/lib/generation/snapshots";
 import { formatDateTime } from "@/lib/format";
@@ -44,11 +44,6 @@ vi.mock("@/app/components/canvas/hooks/use-element-history", () => ({
 	useLoadElementHistory: () => loadHistory,
 }));
 
-const SCENES: Scene[] = [
-	{ id: "s1", type: "scene", children: [] },
-	{ id: "s2", type: "scene", children: [IMAGE] },
-];
-
 const FOX = "https://cdn.example/fox.png";
 
 let canvas: ReturnType<typeof mountOnCanvas>;
@@ -56,7 +51,7 @@ afterEach(() => canvas.unmount());
 
 function show(shown: Partial<typeof generation>) {
 	generation = { status: "idle", result: null, error: null, ...shown };
-	canvas = mountOnCanvas(SCENES);
+	canvas = mountOnCanvas();
 	return canvas.render(
 		<TooltipProvider>
 			<OutputPreview outputKind="image" name="Image" />
@@ -82,7 +77,7 @@ describe("OutputPreview", () => {
 			document.body.querySelector(
 				'[role="dialog"] [data-slot="dialog-description"]',
 			)?.textContent,
-		).toContain(`Scene 2 · Created ${formatDateTime(CREATED_AT)}`);
+		).toContain(`Created ${formatDateTime(CREATED_AT)}`);
 	});
 
 	it("marks an uploaded result", async () => {
