@@ -37,7 +37,7 @@ vi.mock("../element-generation-context", () => ({
 
 const loadHistory = vi.fn();
 const CREATED_AT = "2026-11-29T15:04:00.000Z";
-vi.mock("../../hooks/use-element-history", () => ({
+vi.mock("@/app/components/canvas/hooks/use-element-history", () => ({
 	useElementHistory: () => ({
 		versions: [{ createdAt: CREATED_AT }],
 		activeIndex: 0,
