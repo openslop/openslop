@@ -125,7 +125,7 @@ describe("deserializeWithScenes", () => {
 		const osml = [
 			'<asset_style id="a1">noir &amp; "moody"</asset_style>',
 			'<asset_voice id="a2" provider="openslop" model="Sonic 3.6" name="Narrator" gender="feminine"></asset_voice>',
-			'<asset_avatar id="a3" name="Ada &lt;the first&gt;" provider="openslop" model="Seedream 5 Lite">tall</asset_avatar>',
+			'<asset_avatar id="a3" resolution="1440p" format="jpg" name="Ada &lt;the first&gt;" provider="openslop" model="Seedream 5 Lite">tall</asset_avatar>',
 			'<asset_voice id="a4" provider="openslop" model="Sonic 3.6" name="Ada &lt;the first&gt;"></asset_voice>',
 			`<asset_references id="a5" images="${stored("a.png")}?x=1&amp;y=2,${stored("b.png")}"></asset_references>`,
 		].join("\n");

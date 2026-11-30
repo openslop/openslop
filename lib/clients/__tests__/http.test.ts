@@ -150,10 +150,10 @@ describe("apiFetch", () => {
 		fetchMock.mockResolvedValue({ ok: true });
 		const { signal } = new AbortController();
 
-		await apiFetch("/api/v1/video/job-1", { signal });
+		await apiFetch("/api/jobs/job-1", { signal });
 
 		expect(fetchMock).toHaveBeenCalledWith(
-			"/api/v1/video/job-1",
+			"/api/jobs/job-1",
 			expect.objectContaining({ method: "GET", signal }),
 		);
 	});

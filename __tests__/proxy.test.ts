@@ -14,7 +14,7 @@ describe("proxy matcher", () => {
 
 	it.each([
 		"/api/v1/image",
-		"/api/v1/image/job-1",
+		"/api/jobs/job-1",
 		"/api/render/progress",
 		"/api/queues/asset-generate",
 	])("leaves %s to the route's own auth guard", (path) => {

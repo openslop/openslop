@@ -166,9 +166,9 @@ describe("resolveElements", () => {
 				result: { imageUrl: "https://example.com/i.png", durationSec: 0 },
 			}),
 		};
-		const bySnapshot = (id: string) => snapshots[id] ?? makeSnapshot();
+		const getSnapshot = (id: string) => snapshots[id] ?? makeSnapshot();
 		const resolveOne = (element: ContentElement) =>
-			resolveElements([wrap([element])], bySnapshot)[0];
+			resolveElements([wrap([element])], getSnapshot)[0];
 
 		it("captions an element with the words on its own result", () => {
 			expect(resolveOne(makeElement("vid", "video")).captions).toEqual(heard);

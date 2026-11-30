@@ -94,7 +94,7 @@ Chaque scène est une pile de cartes : voix, image, vidéo, son, musique. Modifi
 
 </td>
 <td width="50%">
-  <img src="../../assets/features/canvas-dark.svg" alt="Survoler une ligne ouvre le menu d'insertion avec les six types d'éléments et une nouvelle carte Sound apparaît" width="100%">
+  <img src="../../assets/features/canvas-dark.svg" alt="Survoler une ligne ouvre le menu d'insertion avec les cinq types d'éléments et une nouvelle carte Sound apparaît" width="100%">
 </td>
 </tr>
 <tr>
@@ -180,7 +180,6 @@ Utilisez votre propre agent de code pour créer des vidéos dans OpenSlop gratui
 | Auth + BDD | [Supabase](https://supabase.com) (Auth, Postgres, RLS)                                                       |
 | Vidéo      | [Remotion 4](https://remotion.dev) (composition, rendu, lecteur)                                             |
 | Stockage   | [Vercel Blob](https://vercel.com/docs/storage/vercel-blob) (stockage des ressources générées)                |
-| Icônes     | Jeu maison de SVG masqués (`components/ui/icon.tsx` + `components/ui/icons/`), aucune dépendance d'icônes    |
 
 ## Structure du projet
 

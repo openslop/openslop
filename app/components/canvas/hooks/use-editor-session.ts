@@ -10,11 +10,7 @@ interface EditorSession {
 	history: CanvasHistory;
 }
 
-/**
- * Owns every wire between the Slate editor and the project: the saved script
- * it opens on, autosave and version history. Views render the editor; they
- * don't assemble it.
- */
+/** Every wire between the Slate editor and the project: the script it opens on, autosave and version history. */
 export function useEditorSession(): EditorSession {
 	const script = useInitialScript();
 	const editor = useEditorSetup(script);

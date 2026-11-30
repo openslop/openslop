@@ -7,8 +7,7 @@ import { needsGeneration } from "@/lib/generation/staleness";
 import { buildNode, createGraphFor } from "@/lib/generation/generation-graph";
 import { buildCtx } from "@/lib/generation/__tests__/_context";
 
-// Memos hold across renders, as React's do: the bug is a graph kept from an
-// earlier render. Each render reads its slots back in call order.
+// Memos hold across renders as React's do, read back in call order.
 let slots: unknown[] = [];
 let slot = 0;
 const render = <T>(hook: () => T): T => {

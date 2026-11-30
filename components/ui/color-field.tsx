@@ -16,19 +16,10 @@ import "./color-field.css";
 const CHECKERBOARD =
 	"repeating-conic-gradient(currentColor 0% 25%, transparent 0% 50%) 50% / 8px 8px";
 
-function Swatch({
-	color,
-	className,
-}: {
-	color: string | null;
-	className?: string;
-}) {
+function Swatch({ color }: { color: string | null }) {
 	return (
 		<span
-			className={cn(
-				"block rounded-full border border-border text-muted-foreground",
-				className,
-			)}
+			className="block h-5 w-5 rounded-full border border-border text-muted-foreground"
 			style={color ? { backgroundColor: color } : { background: CHECKERBOARD }}
 		/>
 	);
@@ -57,7 +48,7 @@ function SwatchButton({
 					selected && "ring-2 ring-accent",
 				)}
 			>
-				<Swatch color={color} className="h-5 w-5" />
+				<Swatch color={color} />
 			</button>
 		</SimpleTooltip>
 	);
@@ -91,7 +82,7 @@ export function ColorField({
 					aria-label={label}
 					className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md transition-colors hover:bg-media-toggle-hover-bg focus-ring"
 				>
-					<Swatch color={value} className="h-5 w-5" />
+					<Swatch color={value} />
 				</PopoverTrigger>
 			</SimpleTooltip>
 			<PopoverContent align="end" className="w-60 p-3">

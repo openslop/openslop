@@ -10,7 +10,10 @@ import {
 } from "@/lib/canvas/assets";
 import { TooltipIconButton } from "@/components/ui/icon-button";
 import { Popover, PopoverContent } from "@/components/ui/popover";
-import { THUMBNAIL_POPOVER_WIDTH } from "@/components/ui/thumbnail";
+import {
+	THUMBNAIL_POPOVER_WIDTH,
+	ThumbnailGrid,
+} from "@/components/ui/thumbnail";
 import { serializeReferenceImages } from "@/lib/connectors/attributes/reference-images";
 import { useImageAsset } from "@/app/components/canvas/hooks/use-image-asset";
 import { useReferenceImages } from "@/app/components/canvas/hooks/use-reference-images";
@@ -19,7 +22,6 @@ import { AddButton } from "@/components/ui/add-button";
 import { ASSET_KIND_ICONS } from "../asset-kinds";
 import { ReferenceTile, ViewableTile } from "../asset-tiles";
 import { NoReferenceImages } from "../reference-images";
-import { TileRow } from "./tile-row";
 import type { GeneratedElement } from "@/lib/canvas/types";
 import type { AttributeTarget, LaidOutTarget } from "./attribute-target";
 import { AttributePopoverSection, AttributeTrigger } from "./attribute-trigger";
@@ -95,7 +97,7 @@ export function ReferenceImagesEditor({
 		>
 			<p className="mb-2 text-label">{caption}</p>
 			{urls.length > 0 ? (
-				<TileRow columns={2}>
+				<ThumbnailGrid columns={2}>
 					{urls.map((url, index) => (
 						<ReferenceTile
 							key={url}
@@ -104,7 +106,7 @@ export function ReferenceImagesEditor({
 							onRemove={() => setOverride(urls.filter((_, i) => i !== index))}
 						/>
 					))}
-				</TileRow>
+				</ThumbnailGrid>
 			) : (
 				empty
 			)}
@@ -152,11 +154,11 @@ function TaggedReferences({ element }: { element: GeneratedElement }) {
 	if (tagged.count === 0) return null;
 	return (
 		<AddedReferences caption={`+${tagged.count} from tagged assets`}>
-			<TileRow columns={2}>
+			<ThumbnailGrid columns={2}>
 				{tagged.names.map((name) => (
 					<TaggedImageAssetTile key={name} name={name} />
 				))}
-			</TileRow>
+			</ThumbnailGrid>
 		</AddedReferences>
 	);
 }

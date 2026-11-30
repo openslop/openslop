@@ -73,7 +73,7 @@ describe("HTTP gateways", () => {
 
 			expect(await gateway.poll("job-1")).toEqual(poll);
 			expect(fetchMock).toHaveBeenCalledWith(
-				`/api/v1/video/job-1`,
+				`/api/jobs/job-1`,
 				expect.objectContaining({ method: "GET" }),
 			);
 		});
@@ -104,7 +104,7 @@ describe("HTTP gateways", () => {
 			);
 
 			expect(fetchMock).toHaveBeenCalledWith(
-				`/api/v1/video/job-1`,
+				`/api/jobs/job-1`,
 				expect.objectContaining({ signal }),
 			);
 		});

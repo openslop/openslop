@@ -94,7 +94,7 @@ Cada cena é uma pilha de cartões: fala, imagem, vídeo, som, música. Edite qu
 
 </td>
 <td width="50%">
-  <img src="../../assets/features/canvas-dark.svg" alt="Passar o mouse sobre uma linha abre o menu de inserção com os seis tipos de elemento e um novo cartão Sound aparece" width="100%">
+  <img src="../../assets/features/canvas-dark.svg" alt="Passar o mouse sobre uma linha abre o menu de inserção com os cinco tipos de elemento e um novo cartão Sound aparece" width="100%">
 </td>
 </tr>
 <tr>
@@ -172,15 +172,14 @@ Use seu próprio agente de programação para criar vídeos no OpenSlop de graç
 
 ## Stack
 
-| Camada        | Tecnologia                                                                                                          |
-| ------------- | ------------------------------------------------------------------------------------------------------------------- |
-| Framework     | [Next.js 16](https://nextjs.org) (App Router)                                                                       |
-| Linguagem     | [TypeScript 5](https://www.typescriptlang.org)                                                                      |
-| UI            | [React 19](https://react.dev), [Tailwind CSS 4](https://tailwindcss.com), [shadcn/ui](https://ui.shadcn.com)        |
-| Auth + BD     | [Supabase](https://supabase.com) (Auth, Postgres, RLS)                                                              |
-| Vídeo         | [Remotion 4](https://remotion.dev) (composição, renderização, player)                                               |
-| Armazenamento | [Vercel Blob](https://vercel.com/docs/storage/vercel-blob) (armazenamento dos assets gerados)                       |
-| Ícones        | Conjunto próprio de SVGs com máscara (`components/ui/icon.tsx` + `components/ui/icons/`), sem dependência de ícones |
+| Camada        | Tecnologia                                                                                                   |
+| ------------- | ------------------------------------------------------------------------------------------------------------ |
+| Framework     | [Next.js 16](https://nextjs.org) (App Router)                                                                |
+| Linguagem     | [TypeScript 5](https://www.typescriptlang.org)                                                               |
+| UI            | [React 19](https://react.dev), [Tailwind CSS 4](https://tailwindcss.com), [shadcn/ui](https://ui.shadcn.com) |
+| Auth + BD     | [Supabase](https://supabase.com) (Auth, Postgres, RLS)                                                       |
+| Vídeo         | [Remotion 4](https://remotion.dev) (composição, renderização, player)                                        |
+| Armazenamento | [Vercel Blob](https://vercel.com/docs/storage/vercel-blob) (armazenamento dos assets gerados)                |
 
 ## Estrutura do projeto
 

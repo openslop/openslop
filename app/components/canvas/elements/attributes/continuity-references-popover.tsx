@@ -8,8 +8,8 @@ import {
 	CONTINUITY_FRAMES,
 } from "@/lib/connectors/video/start-frame";
 import { cn } from "@/lib/utils";
+import { ThumbnailGrid } from "@/components/ui/thumbnail";
 import { ViewableTile } from "../asset-tiles";
-import { TileRow } from "./tile-row";
 import {
 	AddedReferences,
 	ReferenceImagesPopover,
@@ -42,7 +42,7 @@ export function ContinuityReferencesPopover({
 			<AddedReferences caption={caption(previous, linked)} action={toggle}>
 				{pictures.length > 0 && (
 					<div className={cn("transition-opacity", !linked && "opacity-40")}>
-						<TileRow columns={2}>
+						<ThumbnailGrid columns={2}>
 							{pictures.map(({ name, url }) => (
 								<ViewableTile
 									key={url}
@@ -52,7 +52,7 @@ export function ContinuityReferencesPopover({
 									Icon={Image}
 								/>
 							))}
-						</TileRow>
+						</ThumbnailGrid>
 					</div>
 				)}
 			</AddedReferences>

@@ -40,7 +40,7 @@ type SequenceMap = RenderLayout["sequences"];
  * shorter than the copy overlaps them, which is how a looping effect crossfades
  * across its seam rather than cutting.
  */
-function pushSequence(
+function pushCopies(
 	sequences: SequenceMap,
 	element: ResolvedElement,
 	start: number,
@@ -61,12 +61,6 @@ function cutAt(list: Sequence[] = [], cutoff: number) {
 			sequence.maxDuration = sequence.duration;
 		}
 	}
-}
-
-function getForegroundCursor(current: Sequence | undefined, cursor: number) {
-	return current
-		? Math.max(cursor, current.start + totalDuration(current))
-		: cursor;
 }
 
 const isStill = ({ element }: Sequence) =>
@@ -107,16 +101,18 @@ export function buildRenderLayout(
 		};
 		const stride = onGrid(loopStrideSec(element));
 		let current = series.at(-1);
-		const foregroundCursor = getForegroundCursor(current, cursor);
+		const foregroundCursor = current
+			? Math.max(cursor, current.start + totalDuration(current))
+			: cursor;
 
 		switch (element.role) {
 			case "effect": {
-				pushSequence(sequences, element, cursor, stride);
+				pushCopies(sequences, element, cursor, stride);
 				break;
 			}
 			case "background": {
 				cutAt(sequences[element.type], foregroundCursor);
-				pushSequence(sequences, element, foregroundCursor, stride);
+				pushCopies(sequences, element, foregroundCursor, stride);
 				break;
 			}
 			case "foreground": {
@@ -136,7 +132,7 @@ export function buildRenderLayout(
 				}
 				overlaySec += element.trimDurationSec;
 				current.minDuration = Math.max(current.minDuration, overlaySec);
-				pushSequence(sequences, element, cursor, stride);
+				pushCopies(sequences, element, cursor, stride);
 				cursor += element.trimDurationSec;
 				break;
 			}

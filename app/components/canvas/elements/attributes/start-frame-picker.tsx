@@ -8,6 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import {
 	ThumbnailCaption,
 	ThumbnailFace,
+	ThumbnailGrid,
 	ThumbnailRadio,
 	ThumbnailRadioGrid,
 	THUMBNAIL_POPOVER_WIDTH,
@@ -30,7 +31,6 @@ import { AddButton } from "@/components/ui/add-button";
 import { TileActions, TileCorner, useViewLarger } from "../tile-actions";
 import type { AttributeTarget, LaidOutTarget } from "./attribute-target";
 import { AttributePopoverSection, AttributeTrigger } from "./attribute-trigger";
-import { TileRow } from "./tile-row";
 import { usePreviousPictures } from "./use-previous-pictures";
 
 const FRAME_SOURCE_LABEL: Record<FrameSource["kind"], string> = {
@@ -201,7 +201,7 @@ export function DraftStartFrame({
 			}
 		>
 			{source.kind === "upload" && (
-				<TileRow columns={2}>
+				<ThumbnailGrid columns={2}>
 					<ViewableTile
 						name={label}
 						previewUrl={source.url}
@@ -209,7 +209,7 @@ export function DraftStartFrame({
 						Icon={Image}
 						onRemove={() => setFrame(null)}
 					/>
-				</TileRow>
+				</ThumbnailGrid>
 			)}
 		</Section>
 	);

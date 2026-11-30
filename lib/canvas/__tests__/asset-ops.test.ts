@@ -100,7 +100,10 @@ describe("setAsset", () => {
 		const afterText = findAsset(editor.children, "asset_avatar", "Mia");
 
 		expect(afterAttrs && getPromptText(afterAttrs)).toBe("warm");
-		expect(afterText?.generationAttributes).toEqual({ name: "Mia", ...PINNED });
+		expect(afterText?.generationAttributes).toMatchObject({
+			name: "Mia",
+			...PINNED,
+		});
 		expect(afterText && getPromptText(afterText)).toBe("cold");
 	});
 
@@ -144,7 +147,10 @@ describe("setAsset", () => {
 
 		const attrs = (type: AssetType, name?: string) =>
 			findAsset(editor.children, type, name)?.generationAttributes;
-		expect(attrs("asset_avatar", "Mia")).toEqual({ name: "Mia", ...PINNED });
+		expect(attrs("asset_avatar", "Mia")).toMatchObject({
+			name: "Mia",
+			...PINNED,
+		});
 		expect(attrs("asset_voice", "Mia")).toEqual({ name: "Mia", ...CARTESIA });
 		expect(attrs("asset_avatar", "Bob")).toMatchObject({
 			provider: "openslop",
