@@ -9,7 +9,7 @@ const requestIdLine = (error: unknown): string | undefined =>
 		? `Request ${error.requestId}`
 		: undefined;
 
-export const untilDismissed = {
+const untilDismissed = {
 	duration: Number.POSITIVE_INFINITY,
 	closeButton: true,
 } satisfies ExternalToast;

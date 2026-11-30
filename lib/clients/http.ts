@@ -3,6 +3,7 @@ import mapValues from "lodash/mapValues";
 import omitBy from "lodash/omitBy";
 import type { z } from "zod";
 import { ApiErrorEnvelope } from "@/lib/api/error-envelope";
+import { createEmitter } from "@/lib/store/emitter";
 
 export type QueryParams = Record<string, string | number | undefined>;
 
@@ -64,13 +65,27 @@ function asUnreachable(error: unknown): never {
 	throw error;
 }
 
+const DEPLOYMENT_HEADER = "x-deployment-id";
+
 // Vercel Skew Protection serves the request from the deployment that built this page.
 function pinToDeployment(init?: RequestInit): RequestInit | undefined {
 	const deploymentId = process.env.NEXT_DEPLOYMENT_ID;
 	if (!deploymentId) return init;
 	const headers = new Headers(init?.headers);
-	headers.set("x-deployment-id", deploymentId);
+	headers.set(DEPLOYMENT_HEADER, deploymentId);
 	return { ...init, headers };
+}
+
+const newerDeployment = createEmitter();
+
+/** Hears each response from a newer deployment than this page's code, once pinning lapses. */
+export const onNewerDeployment = newerDeployment.subscribe;
+
+function isFromNewerDeployment(response: Response): boolean {
+	const deploymentId = process.env.NEXT_DEPLOYMENT_ID;
+	if (!deploymentId) return false;
+	const servedBy = response.headers.get(DEPLOYMENT_HEADER);
+	return servedBy !== null && servedBy !== deploymentId;
 }
 
 /** `fetch` for our own API routes, surfacing their error envelope as a thrown `ApiError`. */
@@ -78,6 +93,7 @@ export const fetchOrThrow: typeof fetch = async (input, init) => {
 	const response = await fetch(input, pinToDeployment(init)).catch(
 		asUnreachable,
 	);
+	if (isFromNewerDeployment(response)) newerDeployment.notify();
 	if (!response.ok)
 		throw new ApiError(
 			await readErrorMessage(response),

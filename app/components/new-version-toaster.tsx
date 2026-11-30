@@ -1,0 +1,34 @@
+"use client";
+
+import { useEffect } from "react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { CloseButton } from "@/components/ui/close-button";
+import { ToastCard } from "@/components/ui/toast-card";
+import { onNewerDeployment } from "@/lib/clients/http";
+
+function NewVersionToast({ toastId }: { toastId: string | number }) {
+	return (
+		<ToastCard>
+			<span className="text-label font-medium">
+				A new version of OpenSlop is available
+			</span>
+			<Button variant="generate" size="sm" onClick={() => location.reload()}>
+				Reload
+			</Button>
+			<CloseButton onClick={() => toast.dismiss(toastId)} />
+		</ToastCard>
+	);
+}
+
+const toastNewVersion = () =>
+	toast.custom((id) => <NewVersionToast toastId={id} />, {
+		id: "new-version",
+		position: "bottom-right",
+		duration: Number.POSITIVE_INFINITY,
+	});
+
+export function NewVersionToaster() {
+	useEffect(() => onNewerDeployment(toastNewVersion), []);
+	return null;
+}

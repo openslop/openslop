@@ -5,7 +5,7 @@ import "./globals.css";
 import { ThemeProvider } from "next-themes";
 import { AppToaster } from "./components/app-toaster";
 import { GlobalErrorToaster } from "./components/global-error-toaster";
-import { NewVersionWatcher } from "./components/new-version-watcher";
+import { NewVersionToaster } from "./components/new-version-toaster";
 import { ToastErrorBoundary } from "./components/toast-error-boundary";
 
 const slopella = localFont({
@@ -68,7 +68,7 @@ export default function RootLayout({
 						<ToastErrorBoundary>{children}</ToastErrorBoundary>
 					</div>
 					<GlobalErrorToaster />
-					<NewVersionWatcher />
+					<NewVersionToaster />
 					<AppToaster />
 				</ThemeProvider>
 			</body>
