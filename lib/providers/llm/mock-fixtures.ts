@@ -108,18 +108,9 @@ export const MOCK_QUICK_THOUGHTS = [
 ];
 
 /** Markdown, so a mock reply shows how a real one renders. */
-export const MOCK_ANSWER = `No API key is set, so I'm a **mock**. Here's what I can still do:
+export const MOCK_DONE = `**Done.** No API key is set, so I'm a **mock**:
 
-- **Edit the script:** ask me to *change*, *shorten* or *rewrite* something and I'll edit scene 1.
-- **Animate an image:** say “animate the image in scene 2” and I'll swap it for a video.
-- **Start a project:** on a blank canvas I name it, add the cast and write a script.
+- **First message:** I name the project, add the cast and write a script.
+- **Every message after:** I edit scene 1, or say “animate the image in scene 2” and I'll swap it for a video.
 
 To talk to a real model, set \`ANTHROPIC_API_KEY\` in \`.env.local\` and restart the dev server.`;
-
-export const MOCK_DONE = `**Done.** Here's what changed:
-
-1. Read the script
-2. Edited one element
-3. Fit the videos to the speech
-
-That's as much as a mock can do without an API key. Set \`ANTHROPIC_API_KEY\` for a real model.`;

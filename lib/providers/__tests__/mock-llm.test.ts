@@ -50,6 +50,12 @@ const user = (text: string): LanguageModelV3Prompt => [
 	{ role: "user", content: [{ type: "text", text }] },
 ];
 
+const laterTurn = (text: string): LanguageModelV3Prompt => [
+	...user("a story about a girl in a red cloak"),
+	{ role: "assistant", content: [{ type: "text", text: "Done." }] },
+	...user(text),
+];
+
 const ran = (toolName: string, result: string): LanguageModelV3Prompt => [
 	{
 		role: "assistant",
@@ -156,24 +162,21 @@ describe("the mock agent model", () => {
 		});
 		prompt.push(...ran("write_script", "The script is on the canvas."));
 
-		const reread = await step(prompt);
-		expect(reread.toolName).toBe("read_script");
-		prompt.push(...ran("read_script", WRITTEN_CANVAS));
+		expect((await step(prompt)).toolName).toBe("fit_durations");
+		prompt.push(...ran("fit_durations", "Every video fits its speech."));
 
-		const answer = await step(prompt);
-		expect(answer.toolName).toBeUndefined();
-		expect(answer.text).not.toBe("");
+		const done = await step(prompt);
+		expect(done.toolName).toBeUndefined();
+		expect(done.text).not.toBe("");
 	});
 
-	it("writes a new project once, even when the ask reads like an edit", async () => {
+	it("starts the project on a first turn even with a script on the canvas", async () => {
 		const prompt = user("add a scene about a fox");
 		const steps = [
-			["read_script", EMPTY_CANVAS],
+			["read_script", WRITTEN_CANVAS],
 			["set_title", "Set the title."],
 			["edit_script", "Applied 3 operations."],
 			["write_script", "The script is on the canvas."],
-			["read_script", WRITTEN_CANVAS],
-			["edit_script", "Applied 1 operation."],
 			["fit_durations", "Every video fits its speech."],
 		] as const;
 
@@ -185,8 +188,8 @@ describe("the mock agent model", () => {
 		expect((await step(prompt)).toolName).toBeUndefined();
 	});
 
-	it("makes one edit to a script already on the canvas, then finishes", async () => {
-		const prompt = user("make the opening warmer");
+	it("makes one edit on a later turn, then finishes", async () => {
+		const prompt = laterTurn("what is this video about?");
 
 		expect((await step(prompt)).toolName).toBe("read_script");
 		prompt.push(...ran("read_script", WRITTEN_CANVAS));
