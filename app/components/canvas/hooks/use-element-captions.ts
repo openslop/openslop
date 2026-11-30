@@ -44,8 +44,7 @@ export function useElementCaptions(
 		status,
 		error,
 		generate: () => generateSTT([element]),
-		remove: () =>
-			queue.reviseResult(element, (current) => replaceCaptions(current)),
+		remove: () => queue.reviseResult(element, replaceCaptions),
 		reset: () => queue.reviseResult(element, resetCaptions),
 	};
 }

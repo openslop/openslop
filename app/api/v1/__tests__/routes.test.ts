@@ -4,11 +4,7 @@ import { NextRequest } from "next/server";
 const mockTTSSearch = vi.fn();
 
 vi.mock("@/lib/api/providers/openslop", () => ({
-	hostedProviderFor: () => ({
-		search: mockTTSSearch,
-		generate: vi.fn(),
-		poll: vi.fn(),
-	}),
+	hostedProviderFor: () => ({ search: mockTTSSearch }),
 }));
 
 const mockCreateJob = vi.fn();
@@ -57,7 +53,6 @@ const HOSTED_MODELS: Record<string, string> = {
 	video: "Seedance 2 Fast",
 	music: "Eleven Music v1",
 	sfx: "Eleven Text to Sound v3",
-	llm: "Claude Opus 5",
 	tts: "Sonic 3.6",
 };
 

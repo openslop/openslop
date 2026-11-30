@@ -111,8 +111,6 @@ export const BundleResponseSchema = BundleContentsSchema.extend({
 
 export type BundleResponse = z.infer<typeof BundleResponseSchema>;
 
-type UploadOptions = { id?: string };
-
 export class AssetBundle {
 	static baseUrl = process.env.NEXT_PUBLIC_BLOB_URL ?? "";
 
@@ -175,7 +173,7 @@ export class AssetBundle {
 		provider: string,
 		files: BundleFile[],
 		metadata?: Record<string, unknown>,
-		{ id }: UploadOptions = {},
+		{ id }: { id?: string } = {},
 	): Promise<BundleResponse> {
 		// Two callers naming the same bundle write the same bytes, so the second may overwrite.
 		const named = id !== undefined;
