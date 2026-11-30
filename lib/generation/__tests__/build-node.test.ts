@@ -1,5 +1,8 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { element as elementWithText } from "@/lib/canvas/__tests__/_assets";
+import {
+	element as elementWithText,
+	stored,
+} from "@/lib/canvas/__tests__/_assets";
 import { createCanvasElement } from "@/lib/canvas/create-canvas-element";
 import {
 	type ElementType,
@@ -60,7 +63,7 @@ beforeEach(() => {
 	store = createProjectStore();
 	assets = [
 		make("asset_style", "noir"),
-		make("asset_references", "", { images: "a.png" }),
+		make("asset_references", "", { images: stored("a.png") }),
 		avatar("Alice", "red hair"),
 	];
 });
@@ -120,7 +123,7 @@ describe("buildNode", () => {
 		expect(idsOf(img)).toEqual(["img"]);
 		expect(resolve(img).inputs.reads).toMatchObject({
 			"the art style": "noir",
-			"the reference images": "a.png",
+			"the reference images": stored("a.png"),
 		});
 	});
 
@@ -145,7 +148,7 @@ describe("buildNode", () => {
 		expect(node.dependsOn).toEqual({});
 		expect(node.inputs.reads).toMatchObject({
 			"the art style": "noir",
-			"the reference images": "a.png",
+			"the reference images": stored("a.png"),
 		});
 	});
 

@@ -5,6 +5,7 @@ import {
 	labels,
 	makeEditor,
 	references,
+	stored,
 } from "@/lib/canvas/__tests__/_assets";
 import { hasResettableAssets, resetProject } from "../reset-project";
 import { createProjectStore, extractStoreSnapshot } from "../store";
@@ -64,7 +65,7 @@ describe("hasResettableAssets", () => {
 		expect(
 			hasResettableAssets([asset("asset_media_image"), references()]),
 		).toBe(false);
-		expect(hasResettableAssets([references("https://img/a.png")])).toBe(true);
+		expect(hasResettableAssets([references(stored("a.png"))])).toBe(true);
 		expect(hasResettableAssets([asset("asset_style")])).toBe(true);
 	});
 });

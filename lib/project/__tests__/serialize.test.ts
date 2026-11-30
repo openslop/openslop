@@ -8,6 +8,7 @@ import {
 	type ContentElement,
 	type Scene,
 } from "@/lib/canvas/types";
+import { stored } from "@/lib/canvas/__tests__/_assets";
 import { isAssetElement } from "@/lib/canvas/guards";
 import { isScene } from "@/lib/canvas/scenes";
 import { getPromptText } from "@/lib/generation/inputs";
@@ -126,7 +127,7 @@ describe("deserializeWithScenes", () => {
 			'<asset_voice id="a2" provider="openslop" model="Sonic 3.6" name="Narrator" gender="feminine"></asset_voice>',
 			'<asset_avatar id="a3" resolution="1440p" format="jpg" name="Ada &lt;the first&gt;" provider="openslop" model="Seedream 5 Lite">tall</asset_avatar>',
 			'<asset_voice id="a4" provider="openslop" model="Sonic 3.6" name="Ada &lt;the first&gt;"></asset_voice>',
-			'<asset_references id="a5" images="https://cdn/a.png?x=1&amp;y=2,https://cdn/b.png"></asset_references>',
+			`<asset_references id="a5" images="${stored("a.png")}?x=1&amp;y=2,${stored("b.png")}"></asset_references>`,
 		].join("\n");
 
 		expect(serializeOSMLWithScenes(deserializeWithScenes(osml))).toBe(
@@ -156,12 +157,12 @@ describe("deserializeWithScenes", () => {
 		const original = [
 			makeScene([
 				makeEl("image", "", {
-					referenceImagesOverride: "https://cdn/a.png",
+					referenceImagesOverride: stored("a.png"),
 					motion: "pushIn",
 				}),
 				makeEl("speech", "hello"),
 			]),
-			makeScene([makeEl("video", "", { startFrame: "https://cdn/b.png" })]),
+			makeScene([makeEl("video", "", { startFrame: stored("b.png") })]),
 		];
 
 		const osml = serializeOSMLWithScenes(original);
@@ -172,7 +173,7 @@ describe("deserializeWithScenes", () => {
 		const firstImage = scenes[0].children[0];
 		expect(firstImage.type).toBe("image");
 		expect(flatAttributes(firstImage).referenceImagesOverride).toBe(
-			"https://cdn/a.png",
+			stored("a.png"),
 		);
 		expect(flatAttributes(firstImage).motion).toBe("pushIn");
 
@@ -182,6 +183,6 @@ describe("deserializeWithScenes", () => {
 
 		const secondVideo = scenes[1].children[0];
 		expect(secondVideo.type).toBe("video");
-		expect(flatAttributes(secondVideo).startFrame).toBe("https://cdn/b.png");
+		expect(flatAttributes(secondVideo).startFrame).toBe(stored("b.png"));
 	});
 });

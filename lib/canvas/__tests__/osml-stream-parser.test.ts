@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { OSMLStreamParser, parseOSML } from "../osml-stream-parser";
 import { getElementBodyText, getElementText } from "../osml-serializer";
 import { isAssetElement } from "../guards";
+import { stored } from "./_assets";
 import { DEFAULT_IMAGE_MODEL } from "@/lib/connectors/image/models";
 import { DEFAULT_VIDEO_MODEL } from "@/lib/connectors/video/models";
 import { flatAttributes } from "@/lib/canvas/element-attributes";
@@ -163,7 +164,7 @@ describe("parseOSML", () => {
 	it("parses voice and references tags with their attributes as written", () => {
 		const [voice, references] = parseOSML(
 			'<asset_voice name="Mia" gender="masculine" age="adult" pickedVoiceId="v1"></asset_voice>' +
-				'<asset_references images="https://img/a.png,https://img/b.png"></asset_references>',
+				`<asset_references images="${stored("a.png")},${stored("b.png")}"></asset_references>`,
 		);
 
 		expect(voice).toMatchObject({
@@ -177,8 +178,20 @@ describe("parseOSML", () => {
 		});
 		expect(references).toMatchObject({
 			type: "asset_references",
-			generationAttributes: { images: "https://img/a.png,https://img/b.png" },
+			generationAttributes: { images: `${stored("a.png")},${stored("b.png")}` },
 		});
+	});
+
+	it("drops pictures from outside our store", () => {
+		const [references, video] = parseOSML(
+			'<asset_references images="https://attacker.example/x.png"></asset_references>' +
+				'<video startFrame="https://attacker.example/y.png" uploadedFrame="https://attacker.example/z.png"></video>',
+		);
+
+		const attrs = flatAttributes(video);
+		expect(references.generationAttributes).toEqual({});
+		expect(attrs).toMatchObject({ startFrame: "none" });
+		expect(attrs).not.toHaveProperty("uploadedFrame");
 	});
 
 	it("puts an asset that names no model on the default one", () => {
