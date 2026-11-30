@@ -1,7 +1,8 @@
 import { memo, useEffect, useEffectEvent } from "react";
-import { useSlateStatic } from "slate-react";
+import { Node } from "slate";
+import { ReactEditor, useSlateStatic } from "slate-react";
 import { sceneLabel } from "@/lib/canvas/constants";
-import { sceneNumberHolding } from "@/lib/canvas/scenes";
+import { isScene, sceneNumberOf } from "@/lib/canvas/scenes";
 import type { ResultKind, VisualKind } from "@/lib/canvas/types";
 import { getPrimaryUrl } from "@/lib/connectors/asset-url";
 import {
@@ -17,35 +18,36 @@ import { ErrorMessage } from "./generation-overlays";
 import { UploadedBadge } from "./uploaded-badge";
 import { useElementGeneration } from "./element-generation-context";
 
-type OutputDetailsProps = { elementId: string; costUsd: number | undefined };
-
 /** Mounts only while the viewer is open, so no tile watches the history it shows. */
-function OutputDetails({ elementId, costUsd }: OutputDetailsProps) {
+function OutputDetails() {
+	const editor = useSlateStatic();
+	const { element, result } = useElementGeneration();
 	const loadHistory = useEffectEvent(useLoadElementHistory());
-	useEffect(() => loadHistory(elementId), [elementId]);
-	const { versions, activeIndex } = useElementHistory(elementId);
-	const sceneNumber = sceneNumberHolding(useSlateStatic().children, elementId);
+	useEffect(() => loadHistory(element.id), [element.id]);
+	const { versions, activeIndex } = useElementHistory(element.id);
+	const parent = Node.parent(editor, ReactEditor.findPath(editor, element));
 	return (
 		<MediaViewerDetails
-			context={sceneNumber === undefined ? undefined : sceneLabel(sceneNumber)}
+			context={
+				isScene(parent)
+					? sceneLabel(sceneNumberOf(editor.children, parent.id))
+					: undefined
+			}
 			createdAt={versions[activeIndex]?.createdAt}
-			costUsd={costUsd}
+			costUsd={result?.costUsd}
 		/>
 	);
 }
 
 /** An output with its media, which its ⋮ shows larger. */
-function ViewableOutputTile({
-	elementId,
-	costUsd,
-	...tile
-}: AssetTileProps &
-	OutputDetailsProps & { previewUrl: string; previewKind: VisualKind }) {
+function ViewableOutputTile(
+	tile: AssetTileProps & { previewUrl: string; previewKind: VisualKind },
+) {
 	const largeView = useViewLarger({
 		src: tile.previewUrl,
 		kind: tile.previewKind,
 		name: tile.name,
-		details: <OutputDetails elementId={elementId} costUsd={costUsd} />,
+		details: <OutputDetails />,
 	});
 	return (
 		<AssetTile {...tile} menu={largeView.menuItem}>
@@ -62,7 +64,7 @@ function VisualOutputPreview({
 	outputKind: VisualKind;
 	name: string;
 }) {
-	const { element, status, startedAt, queuedReason, result, error, cancel } =
+	const { status, startedAt, queuedReason, result, error, cancel } =
 		useElementGeneration();
 	const url = getPrimaryUrl(result, outputKind);
 	const tile = {
@@ -79,12 +81,7 @@ function VisualOutputPreview({
 		children: error && <ErrorMessage message={error} />,
 	} satisfies AssetTileProps;
 	return url ? (
-		<ViewableOutputTile
-			{...tile}
-			previewUrl={url}
-			elementId={element.id}
-			costUsd={result?.costUsd}
-		/>
+		<ViewableOutputTile {...tile} previewUrl={url} />
 	) : (
 		<AssetTile {...tile} />
 	);

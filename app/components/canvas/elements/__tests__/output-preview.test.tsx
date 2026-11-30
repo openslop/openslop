@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 
+import { Editable, type RenderElementProps } from "slate-react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import {
@@ -7,7 +8,7 @@ import {
 	click,
 	mountOnCanvas,
 } from "@/app/components/canvas/__tests__/_mount";
-import type { Scene } from "@/lib/canvas/types";
+import type { ContentElement, Scene } from "@/lib/canvas/types";
 import type { AssetResult } from "@/lib/connectors/types";
 import type { GenerationStatus } from "@/lib/generation/snapshots";
 import { formatDateTime } from "@/lib/format";
@@ -20,10 +21,15 @@ let generation: {
 	error: string | null;
 };
 const ELEMENT_ID = "image-1";
+const IMAGE: ContentElement = {
+	id: ELEMENT_ID,
+	type: "image",
+	children: [{ id: "t", text: "" }],
+};
 vi.mock("../element-generation-context", () => ({
 	useElementGeneration: () => ({
 		...generation,
-		element: { id: ELEMENT_ID },
+		element: IMAGE,
 		startedAt: 0,
 		cancel,
 	}),
@@ -41,14 +47,23 @@ vi.mock("../../hooks/use-element-history", () => ({
 
 const SCENES: Scene[] = [
 	{ id: "s1", type: "scene", children: [] },
-	{
-		id: "s2",
-		type: "scene",
-		children: [
-			{ id: ELEMENT_ID, type: "image", children: [{ id: "t", text: "" }] },
-		],
-	},
+	{ id: "s2", type: "scene", children: [IMAGE] },
 ];
+
+const renderElement = ({
+	attributes,
+	children,
+	element,
+}: RenderElementProps) => (
+	<div {...attributes}>
+		{children}
+		{element.id === ELEMENT_ID && (
+			<div contentEditable={false}>
+				<OutputPreview outputKind="image" name="Image" />
+			</div>
+		)}
+	</div>
+);
 
 const FOX = "https://cdn.example/fox.png";
 
@@ -60,7 +75,7 @@ function show(shown: Partial<typeof generation>) {
 	canvas = mountOnCanvas(SCENES);
 	return canvas.render(
 		<TooltipProvider>
-			<OutputPreview outputKind="image" name="Image" />
+			<Editable renderElement={renderElement} />
 		</TooltipProvider>,
 	);
 }
