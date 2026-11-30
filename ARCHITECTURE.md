@@ -35,6 +35,7 @@ app/                 Next.js routes and the editor UI
     v1/              Hosted model routes per media type (agent, llm, image, video, tts, stt, music, sfx)
     third-party/     The same routes on the user's own key (BYOK)
     queues/          Vercel Queue worker that runs generation jobs
+    jobs/            Reports a generation job's status, for both route families
     render/          Starts an export and reports its progress
     upload/          Uploads per kind (image, video, audio)
     providers/       Connects and removes provider keys
@@ -177,6 +178,6 @@ Supabase Postgres with row-level security. Generated files live in Vercel Blob.
 
 - **Hosted model:** a row in its type's `openslop/models.ts`. The vendor whose table it is picked from serves it.
 - **BYOK provider:** a provider catalog entry, a models map under `lib/connectors/<type>/<provider>/`, and a vendor class per type with `validate()`.
-- **Media type:** a connector, a provider, a models map, a row in `lib/api/asset-routes.ts`, and two route files per route family.
+- **Media type:** a connector, a provider, a models map, a row in `lib/api/asset-routes.ts`, and a route file per route family.
 - **Per-type generation behaviour:** a plugin in `lib/connectors/registry.ts`.
 - **Sloppy tool:** a `defineTool` in `lib/agent/tools/`, added to the registry.
