@@ -236,7 +236,7 @@
 	--grain-opacity: 0.2;
 	--grain-bg-opacity: 0.26;
 	--glow: var(--blurple-500-a);
-	--ambient-light: var(--indicator-foreground);
+	--ambient-light: var(--muted-foreground);
 	--resizer: #dddadb;
 	--resizer-shadow: #f3f1f0;
 	--resizer-hover: #998c93;
@@ -349,6 +349,7 @@
 
 	--indicator: #4f273a;
 	--indicator-foreground: #e4b5d4;
+	--ambient-light: var(--indicator-foreground);
 
 	/* Brighter media tints for dark surfaces */
 	--media-speech: var(--grey-600);
@@ -693,6 +694,50 @@
 
 .dark .dither-grain {
 	--grain-opacity: 0.38;
+}
+
+/* A warm grey highlight that keeps circling the hero composer's edge */
+@property --composer-beam-angle {
+	syntax: "<angle>";
+	inherits: false;
+	initial-value: 0deg;
+}
+
+.composer-beam::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	padding: 1px;
+	border-radius: inherit;
+	pointer-events: none;
+	background: conic-gradient(
+		from var(--composer-beam-angle),
+		transparent 0 62%,
+		color-mix(in oklab, var(--muted-foreground) 45%, transparent) 80%,
+		var(--foreground) 90%,
+		transparent
+	);
+	-webkit-mask:
+		linear-gradient(#000 0 0) content-box,
+		linear-gradient(#000 0 0);
+	-webkit-mask-composite: xor;
+	mask:
+		linear-gradient(#000 0 0) content-box,
+		linear-gradient(#000 0 0);
+	mask-composite: exclude;
+	animation: composer-beam 5s linear infinite;
+}
+
+@keyframes composer-beam {
+	to {
+		--composer-beam-angle: 360deg;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.composer-beam::after {
+		animation: none;
+	}
 }
 
 /* Active (currently playing) scene. Painted on the scene's content box, not on

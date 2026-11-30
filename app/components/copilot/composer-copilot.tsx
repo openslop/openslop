@@ -222,7 +222,7 @@ export default function ComposerCopilot({
 	return (
 		<div
 			{...media.dropZoneProps}
-			className="relative w-full rounded-xl bg-card transition-shadow focus-within:shadow-elevation-5"
+			className="composer-beam relative w-full rounded-xl bg-card transition-shadow focus-within:shadow-elevation-5"
 		>
 			<div className="relative px-4 py-3">
 				<ResetButton prompt={value} onPromptChange={onValueChange} />
