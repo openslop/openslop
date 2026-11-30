@@ -30,6 +30,13 @@ const uploadedCaptions = () => {
 };
 
 describe("ElevenLabsSTT", () => {
+	const transcribe = () =>
+		new ElevenLabsSTT("key").generate({
+			prompt: "",
+			mediaUrl: MEDIA_URL,
+			model: "scribe_v3",
+		});
+
 	it("keeps only spoken words, without the spacing Scribe times between them", async () => {
 		mockConvert.mockResolvedValue({
 			audioDurationSecs: 2,
@@ -42,17 +49,35 @@ describe("ElevenLabsSTT", () => {
 			],
 		});
 
-		await new ElevenLabsSTT("key").generate({
-			prompt: "",
-			mediaUrl: MEDIA_URL,
-			model: "scribe_v2",
-		});
+		await transcribe();
 
 		expect(uploadedCaptions()).toEqual([
 			toCaption("Hi", 0, 0.4),
 			toCaption("there,", 0.5, 1),
 			toCaption("pal", 1.5, 2),
 		]);
+	});
+
+	it("asks Scribe v3 for word timings of the stored clip and bills batch Scribe's hourly rate", async () => {
+		mockConvert.mockResolvedValue({ audioDurationSecs: 1800, words: [] });
+
+		const { costUsd } = await transcribe();
+
+		expect(mockConvert).toHaveBeenCalledWith({
+			modelId: "scribe_v3",
+			cloudStorageUrl: MEDIA_URL,
+			timestampsGranularity: "word",
+			tagAudioEvents: false,
+		});
+		expect(costUsd).toBeCloseTo(0.1);
+	});
+
+	it("fails when ElevenLabs reports no audio duration", async () => {
+		mockConvert.mockResolvedValue({ words: [] });
+
+		await expect(transcribe()).rejects.toThrow(
+			"ElevenLabs reported no audio duration",
+		);
 	});
 });
 

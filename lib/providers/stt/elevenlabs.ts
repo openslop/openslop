@@ -1,8 +1,5 @@
 import { ElevenLabsClient } from "@elevenlabs/elevenlabs-js";
-import type {
-	SpeechToTextConvertRequestModelId,
-	SpeechToTextWordResponseModel,
-} from "@elevenlabs/elevenlabs-js/api";
+import type { SpeechToTextWordResponseModel } from "@elevenlabs/elevenlabs-js/api";
 import type { Caption } from "@remotion/captions";
 import type { BundleFile } from "@/lib/api/asset-bundle";
 import { BaseProvider } from "../base";
@@ -12,8 +9,8 @@ import type { RawSTT, STTRequest } from "./base";
 import { validateElevenLabsKey } from "../elevenlabs";
 import type { STTProvider } from "../types";
 
-/** ElevenLabs reports no per-request cost; batch Scribe is $0.22 an hour. */
-const USD_PER_HOUR = 0.22;
+/** ElevenLabs reports no per-request cost, so we bill batch Scribe's hourly rate. */
+const USD_PER_HOUR = 0.2;
 
 /** Sounds like laughter are not captions, and Scribe times the spacing between words as tokens of its own. */
 const isTimedWord = (
@@ -50,7 +47,7 @@ export class ElevenLabsSTT
 	protected async _generate({ mediaUrl, model }: STTRequest) {
 		const { words, audioDurationSecs } = await this.client.speechToText.convert(
 			{
-				modelId: model as SpeechToTextConvertRequestModelId,
+				modelId: model,
 				cloudStorageUrl: mediaUrl,
 				timestampsGranularity: "word",
 				tagAudioEvents: false,
