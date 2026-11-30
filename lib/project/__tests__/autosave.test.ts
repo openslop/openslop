@@ -269,85 +269,29 @@ describe("createAutosaver", () => {
 		expect(onError).toHaveBeenCalledWith(boom);
 		expect(onSaved).not.toHaveBeenCalled();
 	});
+	describe("isSaved", () => {
+		it("is true for an untouched project", () => {
+			expect(build().isSaved()).toBe(true);
+		});
 
-	describe("settle", () => {
-		it("saves a pending edit without waiting out the debounce", async () => {
+		it("is false until a pending edit lands", async () => {
 			const autosaver = build();
 			edit();
 			autosaver.schedule();
+			expect(autosaver.isSaved()).toBe(false);
 
-			await expect(autosaver.settle()).resolves.toBe(true);
-			expect(saveProject).toHaveBeenCalledOnce();
+			await vi.advanceTimersByTimeAsync(AUTOSAVE_DEBOUNCE_MS);
+			expect(autosaver.isSaved()).toBe(true);
 		});
 
-		it("waits for a save still in flight", async () => {
-			const save = Promise.withResolvers<void>();
-			saveProject.mockReturnValueOnce(save.promise);
-			const autosaver = build();
-			edit();
-			autosaver.schedule();
-
-			let settled = false;
-			const settling = autosaver.settle().then(() => (settled = true));
-			await vi.advanceTimersByTimeAsync(0);
-			expect(settled).toBe(false);
-
-			save.resolve();
-			await settling;
-			expect(settled).toBe(true);
-		});
-
-		it("waits for the save a version preview flushed", async () => {
-			const save = Promise.withResolvers<void>();
-			saveProject.mockReturnValueOnce(save.promise);
-			const autosaver = build();
-			edit();
-			autosaver.schedule();
-			autosaver.suspend();
-
-			let settled = false;
-			const settling = autosaver.settle().then(() => (settled = true));
-			await vi.advanceTimersByTimeAsync(0);
-			expect(settled).toBe(false);
-
-			save.resolve();
-			await settling;
-		});
-
-		it("saves an edit made while a save was in flight", async () => {
-			const save = Promise.withResolvers<void>();
-			saveProject.mockReturnValueOnce(save.promise);
-			const autosaver = build();
-			edit();
-			autosaver.schedule();
-
-			const settling = autosaver.settle();
-			await vi.advanceTimersByTimeAsync(0);
-			edit();
-			save.resolve();
-
-			await expect(settling).resolves.toBe(true);
-			expect(saveProject).toHaveBeenCalledTimes(2);
-		});
-
-		it("reports an edit left unsaved when the save fails", async () => {
+		it("is false while the save failed", async () => {
 			saveProject.mockRejectedValueOnce(new Error("offline"));
 			const autosaver = build();
 			edit();
 			autosaver.schedule();
 
-			await expect(autosaver.settle()).resolves.toBe(false);
-		});
-
-		it("retries an edit whose save failed", async () => {
-			saveProject.mockRejectedValueOnce(new Error("offline"));
-			const autosaver = build();
-			edit();
-			autosaver.schedule();
-			await expect(autosaver.settle()).resolves.toBe(false);
-
-			await expect(autosaver.settle()).resolves.toBe(true);
-			expect(saveProject).toHaveBeenCalledTimes(2);
+			await vi.advanceTimersByTimeAsync(AUTOSAVE_DEBOUNCE_MS);
+			expect(autosaver.isSaved()).toBe(false);
 		});
 	});
 });

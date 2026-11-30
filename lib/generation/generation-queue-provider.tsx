@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { toast } from "sonner";
-import { holdReloadFor } from "@/lib/components/reload-when-ready";
+import { warnBeforeUnload } from "@/lib/components/warn-before-unload";
 import { createStoreContext } from "@/lib/store/create-store-context";
 import { ElementHistory, type ElementVersionStorage } from "./history";
 import { GenerationQueue } from "./queue";
@@ -38,15 +37,7 @@ export function GenerationQueueProvider({
 		return { queue, history };
 	});
 	useEffect(() => () => queue.cancelAll(), [queue]);
-	useEffect(
-		() =>
-			holdReloadFor(async () => {
-				if (!queue.isBusy()) return true;
-				toast("Reload once generating finishes", { id: "reload-held" });
-				return false;
-			}),
-		[queue],
-	);
+	useEffect(() => warnBeforeUnload(queue.isBusy), [queue]);
 	return (
 		<GenerationQueueContext value={queue}>
 			<ElementHistoryContext value={history}>{children}</ElementHistoryContext>

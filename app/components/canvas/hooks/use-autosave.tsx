@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { toastError } from "@/lib/toast-error";
 import { onPageHidden } from "@/lib/components/on-page-hidden";
-import { holdReloadFor } from "@/lib/components/reload-when-ready";
+import { warnBeforeUnload } from "@/lib/components/warn-before-unload";
 import { createAutosaver, type Autosaver } from "@/lib/project/autosave";
 import type { ProjectDocument } from "@/lib/project/project-document";
 import { useProjectStoreHandle } from "@/lib/project/project-store-provider";
@@ -41,7 +41,7 @@ export function useAutosave(
 
 	useEffect(() => onPageHidden(autosaver.flush), [autosaver]);
 
-	useEffect(() => holdReloadFor(autosaver.settle), [autosaver]);
+	useEffect(() => warnBeforeUnload(() => !autosaver.isSaved()), [autosaver]);
 
 	useEffect(() => store.subscribe(autosaver.schedule), [store, autosaver]);
 

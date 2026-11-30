@@ -48,12 +48,15 @@ describe("NewVersionWatcher", () => {
 		expect(toast).not.toHaveBeenCalled();
 	});
 
-	it("offers a reload once, then stops asking", async () => {
+	it("keeps offering one reload toast while a newer deployment runs", async () => {
 		served.mockReturnValue("dpl-2");
 		await tick();
 		await tick();
-		expect(toast).toHaveBeenCalledOnce();
-		expect(fetch).toHaveBeenCalledOnce();
+		expect(toast).toHaveBeenCalledTimes(2);
+		expect(toast).toHaveBeenLastCalledWith(
+			expect.any(String),
+			expect.objectContaining({ id: "new-version" }),
+		);
 	});
 
 	it("asks when the tab comes back into view, never while hidden", async () => {
