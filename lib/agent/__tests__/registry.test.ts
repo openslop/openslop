@@ -722,7 +722,7 @@ describe("model tools", () => {
 		["openslop", "Seedance 2 Fast"],
 		["runware", "Seedance 2.5"],
 	] as const)(
-		"hands back a model's quirks with its values (%s, %s)",
+		"hands back a model's skill with its values (%s, %s)",
 		async (provider, model) => {
 			const outcome = await run("read_model_attributes", {
 				type: "video",
@@ -734,12 +734,12 @@ describe("model tools", () => {
 				new RegExp(`^- <video> with model="${model}": .*duration`),
 			);
 			expect(outcome.ok && outcome.output).toContain(
-				`\n\n# Quirks of ${model}\n\n${seedance.content}`,
+				`\n\n# Skill for ${model}\n\n${seedance.content}`,
 			);
 		},
 	);
 
-	it("hands back the quirks of a model with no attributes of its own", async () => {
+	it("hands back the skill of a model with no attributes of its own", async () => {
 		const outcome = await run("read_model_attributes", {
 			type: "speech",
 			provider: "openslop",
@@ -747,11 +747,11 @@ describe("model tools", () => {
 		});
 
 		expect(outcome.ok && outcome.output).toBe(
-			`This model has no attributes of its own.\n\n# Quirks of Sonic 3.6\n\n${cartesiaSonic.content}`,
+			`This model has no attributes of its own.\n\n# Skill for Sonic 3.6\n\n${cartesiaSonic.content}`,
 		);
 	});
 
-	it("adds no quirks section for a model without quirks", async () => {
+	it("adds no skill section for a model without one", async () => {
 		const outcome = await run("read_model_attributes", {
 			type: "image",
 			provider: "runware",

@@ -1,6 +1,6 @@
 import { dedent } from "@/lib/dedent";
 import { nameRef } from "@/lib/connectors/name-refs";
-import type { ModelQuirks } from "./model-quirks";
+import type { ModelSkill } from "./model-skills";
 
 // Based on https://kling.ai/quickstart/klingai-video-3-omni-model-user-guide, https://kling.ai/quickstart/kling-4-model-user-guide and https://kling.ai/blog/kling-video-3-omni-reference-workflows-multi-element
 export const klingOmni = {
@@ -11,4 +11,4 @@ export const klingOmni = {
 		- Keep writing ${nameRef("Name")}. OpenSlop turns it into Kling's own reference, so never write <<<element_N>>> or @Element tags.
 		- Kling 4 Omni handles fast action well: tracking, orbiting and close-ups inside moving scenes.
 	`,
-} as const satisfies ModelQuirks;
+} as const satisfies ModelSkill;

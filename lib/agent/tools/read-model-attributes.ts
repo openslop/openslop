@@ -9,7 +9,7 @@ import {
 	type AttributeDef,
 } from "@/lib/connectors/attributes/schema";
 import { disjunction } from "@/lib/format";
-import { quirksOf } from "../skills/model-quirks";
+import { modelSkillOf } from "../skills/model-skills";
 import { defineTool } from "./define-tool";
 
 const allowedValues = (def: AttributeDef): string =>
@@ -19,7 +19,7 @@ const allowedValues = (def: AttributeDef): string =>
 
 export const readModelAttributes = defineTool({
 	description: dedent`
-	  Read the values a model allows for the attributes that depend on it, like duration, and how to prompt it if it has quirks.
+	  Read the values a model allows for the attributes that depend on it, like duration, and its skill for prompting it, if it has one.
 	  Read it before setting one of those attributes, switching an element's model, or writing for the model.
 	`,
 	input: modelRefSchema
@@ -37,9 +37,9 @@ export const readModelAttributes = defineTool({
 			defs.length === 0
 				? "This model has no attributes of its own."
 				: `- <${type}> with model="${model.model}": ${values.join(", ")}.`;
-		const quirks = quirksOf(model.model);
-		return quirks
-			? `${attributes}\n\n# Quirks of ${model.model}\n\n${quirks}`
+		const skill = modelSkillOf(model.model);
+		return skill
+			? `${attributes}\n\n# Skill for ${model.model}\n\n${skill}`
 			: attributes;
 	},
 });

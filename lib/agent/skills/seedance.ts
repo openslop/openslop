@@ -1,6 +1,6 @@
 import { dedent } from "@/lib/dedent";
 import { nameRef } from "@/lib/connectors/name-refs";
-import type { ModelQuirks } from "./model-quirks";
+import type { ModelSkill } from "./model-skills";
 
 // Based on https://docs.volcengine.com/docs/ark/seedance-2-0-prompt-guide and https://docs.volcengine.com/docs/ark/seedance-2-5-prompt-guide
 export const seedance = {
@@ -12,4 +12,4 @@ export const seedance = {
 		- Seedance speaks the dialogue in the voice attached to each character, so never describe how a voice sounds.
 		- Keep writing ${nameRef("Name")}. OpenSlop turns it into Seedance's own reference, so never write @Image tags.
 	`,
-} as const satisfies ModelQuirks;
+} as const satisfies ModelSkill;

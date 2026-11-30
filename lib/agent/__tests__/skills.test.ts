@@ -5,7 +5,7 @@ import { TEMPLATES } from "@/lib/templates/templates";
 import { sloppyInstructions } from "../prompt";
 import { listModels } from "@/lib/connectors/models";
 import { CONNECTOR_TYPES } from "@/lib/connectors/types";
-import { MODEL_QUIRKS } from "../skills/model-quirks";
+import { MODEL_SKILLS } from "../skills/model-skills";
 import { SKILL_INDEX, SKILLS, type SkillName } from "../skills/registry";
 import type { AgentToolContext } from "../tools/context";
 import { executeToolCall } from "../tools/registry";
@@ -41,21 +41,21 @@ describe("skills", () => {
 	});
 });
 
-describe("model quirks", () => {
+describe("model skills", () => {
 	const catalogNames = CONNECTOR_TYPES.flatMap(listModels).map(
 		({ model }) => model,
 	);
-	const quirkModels = MODEL_QUIRKS.flatMap(({ models }) => models);
+	const skillModels = MODEL_SKILLS.flatMap(({ models }) => models);
 
 	it("cover only models in the catalog, each model once", () => {
-		expect(catalogNames).toEqual(expect.arrayContaining(quirkModels));
-		expect(new Set(quirkModels).size).toBe(quirkModels.length);
+		expect(catalogNames).toEqual(expect.arrayContaining(skillModels));
+		expect(new Set(skillModels).size).toBe(skillModels.length);
 	});
 
 	it("stay out of the system prompt", () => {
 		const [system] = sloppyInstructions({});
 
-		for (const { models, content } of MODEL_QUIRKS) {
+		for (const { models, content } of MODEL_SKILLS) {
 			expect(system?.content).not.toContain(content);
 			for (const model of models) expect(system?.content).not.toContain(model);
 		}

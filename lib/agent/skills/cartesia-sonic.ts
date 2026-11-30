@@ -1,5 +1,5 @@
 import { dedent } from "@/lib/dedent";
-import type { ModelQuirks } from "./model-quirks";
+import type { ModelSkill } from "./model-skills";
 
 // Based on https://docs.cartesia.ai/build-with-cartesia/sonic-3/prompting-tips and https://docs.cartesia.ai/build-with-cartesia/sonic-3/ssml-tags
 export const cartesiaSonic = {
@@ -10,4 +10,4 @@ export const cartesiaSonic = {
 		- The emotion only comes through when the words carry the same feeling. Sonic is most reliable with neutral, calm, angry, content, sad and scared.
 		- Never write Sonic's own tags like <emotion>, <speed>, <break> or <spell>: they break the script. Use the emotion and speed attributes and punctuation.
 	`,
-} as const satisfies ModelQuirks;
+} as const satisfies ModelSkill;

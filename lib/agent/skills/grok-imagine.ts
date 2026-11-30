@@ -1,5 +1,5 @@
 import { dedent } from "@/lib/dedent";
-import type { ModelQuirks } from "./model-quirks";
+import type { ModelSkill } from "./model-skills";
 
 // Based on https://docs.x.ai/developers/model-capabilities/images/prompting-guide and https://runware.ai/docs/models/xai-grok-imagine-image-2-0/guides/prompting.md
 export const grokImagine = {
@@ -8,4 +8,4 @@ export const grokImagine = {
 		- Open with the subject. A prompt that starts with mood, film stock or exclusions gets a styled scene with a stand-in subject.
 		- Describe what you want, not what to avoid. A long avoid list gets ignored, and what's on it tends to show up anyway.
 	`,
-} as const satisfies ModelQuirks;
+} as const satisfies ModelSkill;

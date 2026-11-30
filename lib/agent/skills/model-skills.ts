@@ -4,9 +4,9 @@ import { grokImagine } from "./grok-imagine";
 import { klingOmni } from "./kling-omni";
 import { seedance } from "./seedance";
 
-export type ModelQuirks = { models: readonly string[]; content: string };
+export type ModelSkill = { models: readonly string[]; content: string };
 
-export const MODEL_QUIRKS: readonly ModelQuirks[] = [
+export const MODEL_SKILLS: readonly ModelSkill[] = [
 	cartesiaSonic,
 	klingOmni,
 	seedance,
@@ -14,5 +14,5 @@ export const MODEL_QUIRKS: readonly ModelQuirks[] = [
 	gptImage,
 ];
 
-export const quirksOf = (model: string): string | undefined =>
-	MODEL_QUIRKS.find(({ models }) => models.includes(model))?.content;
+export const modelSkillOf = (model: string): string | undefined =>
+	MODEL_SKILLS.find(({ models }) => models.includes(model))?.content;
