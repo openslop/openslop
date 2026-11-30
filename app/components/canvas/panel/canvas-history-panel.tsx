@@ -53,7 +53,7 @@ function CanvasVersionRow({
 					<span className="flex min-w-0 items-center gap-1.5 text-label-xs text-muted-foreground">
 						<span className="truncate">{relativeTime(version.updatedAt)}</span>
 						{isCurrent && (
-							<Badge variant="subtle" size="inlineXs">
+							<Badge variant="muted" size="inlineXs">
 								Current
 							</Badge>
 						)}
