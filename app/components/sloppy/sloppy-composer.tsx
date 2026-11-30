@@ -2,7 +2,12 @@
 
 import TextareaAutosize from "react-textarea-autosize";
 import { useRef, useState } from "react";
-import { CornerDownLeft, Lightbulb, Plus, SquareFilled } from "@/components/ui/icon";
+import {
+	CornerDownLeft,
+	Lightbulb,
+	Plus,
+	SquareFilled,
+} from "@/components/ui/icon";
 import { keepFocus } from "@/components/ui/keep-focus";
 import { MediaPicker } from "@/app/components/canvas/elements/media-picker";
 import {
@@ -10,7 +15,12 @@ import {
 	ModelSelectTrigger,
 } from "@/app/components/models/model-select";
 import { useDefaultModels } from "@/lib/connectors/use-default-models";
-import { resolveMediaAttachments, withMediaNudge, type MediaAttachment } from "@/lib/project/media-nudge";
+import {
+	resolveMediaAttachments,
+	withMediaNudge,
+	type MediaAttachment,
+} from "@/lib/project/media-nudge";
+import { useProjectStoreHandle } from "@/lib/project/project-store-provider";
 import { useProject } from "@/lib/project/use-project";
 import { UploadKindSchema } from "@/lib/upload/upload-files";
 import { pickOther } from "@/lib/utils";
@@ -65,8 +75,8 @@ function SuggestionButton({
 
 export function SloppyComposer() {
 	const { send, stop, loading } = useSloppy();
-	const media = useProject((state) => state.media);
-	const [attached, setAttached] = useState<readonly MediaAttachment[]>([]);
+	const store = useProjectStoreHandle();
+	const [attached, setAttached] = useState<MediaAttachment[]>([]);
 	const [value, setValue] = useState("");
 	const textareaRef = useRef<HTMLTextAreaElement>(null);
 	const hasText = value.trim().length > 0;
@@ -76,10 +86,11 @@ export function SloppyComposer() {
 		setValue(pickOther(SUGGESTIONS, value));
 		textareaRef.current?.focus();
 	};
-	const handlePickMany = (urls: string[]) => {
-		const picked = resolveMediaAttachments(media, urls);
-		setAttached((current) => [...current, ...picked]);
-	};
+	const attach = (urls: string[]) =>
+		setAttached((current) => [
+			...current,
+			...resolveMediaAttachments(store.getState().media, urls),
+		]);
 
 	const submit = () => {
 		if (!hasText || loading) return;
@@ -108,28 +119,24 @@ export function SloppyComposer() {
 			/>
 			<div className="flex items-center justify-between gap-2">
 				<div className="flex min-w-0 items-center gap-1">
-				<ModelPicker />
+					<ModelPicker />
 					<SuggestionButton
 						onPick={suggest}
 						blocker={suggestionBlocker(loading, hasText && !showsSuggestion)}
 					/>
-					<MediaPicker
-						kinds={UploadKindSchema.options}
-						onPickMany={handlePickMany}
-						>
+					<MediaPicker kinds={UploadKindSchema.options} onPickMany={attach}>
 						<TooltipIconButton
 							label="Add media"
-							ariaLabel="Add media"
 							variant="quiet"
 							size="sm"
 							onMouseDown={keepFocus}
 						>
-						<Plus />
-				</TooltipIconButton>
+							<Plus />
+						</TooltipIconButton>
 					</MediaPicker>
 				</div>
 				{loading ? (
-				<TooltipIconButton label="Stop Sloppy" onClick={stop}>
+					<TooltipIconButton label="Stop Sloppy" onClick={stop}>
 						<SquareFilled />
 					</TooltipIconButton>
 				) : (

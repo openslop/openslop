@@ -47,7 +47,11 @@ import {
 	type VideoFormat,
 } from "@/lib/project/video-format";
 import { useMediaUpload } from "@/lib/project/use-media-upload";
-import { resolveMediaAttachments, withMediaNudge, type MediaAttachment } from "@/lib/project/media-nudge";
+import {
+	resolveMediaAttachments,
+	withMediaNudge,
+	type MediaAttachment,
+} from "@/lib/project/media-nudge";
 import { UploadKindSchema } from "@/lib/upload/upload-files";
 import { pickOther } from "@/lib/utils";
 import {
@@ -209,24 +213,27 @@ export default function ComposerCopilot({
 		language,
 	} = useProject((state) => state.scriptSettings);
 	const model = useDefaultModels().llm;
-	const mediaItems = useProject((state) => state.media);
-	const [attached, setAttached] = useState<readonly MediaAttachment[]>([]);
-	const media = useMediaUpload(
+
+	const store = useProjectStoreHandle();
+	const [attached, setAttached] = useState<MediaAttachment[]>([]);
+	const media = useMediaUpload({
 		kinds: UploadKindSchema.options,
 		multiple: true,
-		onUpload: (urls) => {
-			setAttached((current) => [...current, ...resolveMediaAttachments(mediaItems, urls)]);
-	},
+		onUpload: (urls) =>
+			setAttached((current) => [
+				...current,
+				...resolveMediaAttachments(store.getState().media, urls),
+			]),
 	});
 	const uploadingCount = media.uploading.length;
 	const hasText = value.trim().length > 0;
-	const textareaRef = useRef<HTMLTextAreaElement>(null);		
+	const textareaRef = useRef<HTMLTextAreaElement>(null);
+
 	const handleSubmit = () => {
-		if (hasText) {
-			onSubmit(withMediaNudge(templateBrief(template, value), attached));
-			setAttached([]);
-		}
-	};		
+		if (!hasText) return;
+		onSubmit(withMediaNudge(templateBrief(template, value), attached));
+		setAttached([]);
+	};
 
 	const suggestIdea = () => {
 		onValueChange(pickOther(IDEAS, value));

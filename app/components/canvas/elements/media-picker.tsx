@@ -9,7 +9,7 @@ import {
 	PopoverHeader,
 	PopoverTrigger,
 } from "@/components/ui/popover";
-import { SegmentedControl } from "@/components/ui/segmented-control";
+import { MediaToggle } from "@/components/ui/media-toggle";
 import {
 	ThumbnailGrid,
 	THUMBNAIL_POPOVER_WIDTH,
@@ -22,7 +22,7 @@ import type { UploadKind } from "@/lib/upload/upload-files";
 import { useEditorPanel } from "../panel/editor-panel-context";
 import { LoadRequestItem, useLoadRequest } from "../media/load-request";
 import { MediaAssetTile } from "./asset-tiles";
-import { EmptyLibrary, MEDIA_KINDS, MediaSearch } from "./media-kinds";
+import { EmptyLibrary, KIND_OPTIONS, MediaSearch } from "./media-kinds";
 import { uploadingTiles } from "./uploading-tile";
 
 /** Choosing the tile uses the media for whatever asked; its request waits in the menu. */
@@ -63,22 +63,24 @@ function MediaChoices({
 	const items = findMedia(media, selectedKind, query);
 	return (
 		<>
-			{kinds.length > 1 && (
-			<SegmentedControl
-				value={selectedKind}
-				options={kinds.map((kind) => ({
-					value: kind,
-					label: MEDIA_KINDS[kind].label,
-					Icon: MEDIA_KINDS[kind].Icon,
-				}))}
-				onChange={setSelectedKind}
-				ariaLabel="Media kind"
-			/>
-		)}
 			<div className="flex items-center gap-1">
 				<div className="min-w-0 flex-1">
-					<MediaSearch kind={selectedKind} query={query} onQueryChange={setQuery} />
+					<MediaSearch
+						kind={selectedKind}
+						query={query}
+						onQueryChange={setQuery}
+					/>
 				</div>
+				{kinds.length > 1 && (
+					<MediaToggle
+						ariaLabel="Media type"
+						value={selectedKind}
+						onChange={setSelectedKind}
+						options={KIND_OPTIONS.filter((option) =>
+							kinds.includes(option.value),
+						)}
+					/>
+				)}
 				<TooltipIconButton
 					label={`Upload ${selectedKind}`}
 					variant="inherit"

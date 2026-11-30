@@ -71,7 +71,7 @@ export function MediaSearch({
 	);
 }
 
-const KIND_OPTIONS = UploadKindSchema.options.map((kind) => ({
+export const KIND_OPTIONS = UploadKindSchema.options.map((kind) => ({
 	value: kind,
 	label: MEDIA_KINDS[kind].label,
 	icon: MEDIA_KINDS[kind].Icon,
