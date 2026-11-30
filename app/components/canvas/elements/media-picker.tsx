@@ -13,34 +13,15 @@ import {
 	ThumbnailGrid,
 	THUMBNAIL_POPOVER_WIDTH,
 } from "@/components/ui/thumbnail";
-import { findMedia, type MediaItem } from "@/lib/project/media";
+import { findMedia } from "@/lib/project/media";
 import { useMediaUpload } from "@/lib/project/use-media-upload";
 import { useProject } from "@/lib/project/use-project";
 import { createRequiredContext } from "@/lib/components/create-required-context";
 import type { UploadKind } from "@/lib/upload/upload-files";
 import { useEditorPanel } from "../panel/editor-panel-context";
-import { LoadRequestItem, useLoadRequest } from "../media/load-request";
 import { MediaAssetTile } from "./asset-tiles";
 import { EmptyLibrary, MediaSearch } from "./media-kinds";
 import { uploadingTiles } from "./uploading-tile";
-
-/** Choosing the tile uses the media for whatever asked; its request waits in the menu. */
-function MediaChoice({
-	item,
-	onPick,
-}: {
-	item: MediaItem;
-	onPick: () => void;
-}) {
-	const request = useLoadRequest(item);
-	return (
-		<MediaAssetTile
-			item={item}
-			primary={{ label: "Use this", icon: PlusCircle, onSelect: onPick }}
-			menu={request && <LoadRequestItem {...request} />}
-		/>
-	);
-}
 
 type MediaUpload = ReturnType<typeof useMediaUpload>;
 
@@ -82,10 +63,14 @@ function MediaChoices({
 					<ThumbnailGrid columns={2}>
 						{uploadingTiles(upload.uploading)}
 						{items.map((item) => (
-							<MediaChoice
+							<MediaAssetTile
 								key={item.name}
 								item={item}
-								onPick={() => onPick(item.url)}
+								primary={{
+									label: "Use this",
+									icon: PlusCircle,
+									onSelect: () => onPick(item.url),
+								}}
 							/>
 						))}
 					</ThumbnailGrid>
