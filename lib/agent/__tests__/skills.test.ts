@@ -3,7 +3,8 @@ import { ProjectDataSchema } from "@/lib/project/store";
 import { MOTION_EFFECTS } from "@/lib/render/motion-effect-names";
 import { TEMPLATES } from "@/lib/templates/templates";
 import { sloppyInstructions } from "../prompt";
-import { MODELS } from "@/lib/connectors/models";
+import { listModels } from "@/lib/connectors/models";
+import { CONNECTOR_TYPES } from "@/lib/connectors/types";
 import { MODEL_QUIRKS } from "../skills/model-quirks";
 import { SKILL_INDEX, SKILLS, type SkillName } from "../skills/registry";
 import type { AgentToolContext } from "../tools/context";
@@ -41,8 +42,8 @@ describe("skills", () => {
 });
 
 describe("model quirks", () => {
-	const catalogNames = Object.values(MODELS).flatMap((byProvider) =>
-		Object.values(byProvider).flatMap((models) => Object.keys(models ?? {})),
+	const catalogNames = CONNECTOR_TYPES.flatMap(listModels).map(
+		({ model }) => model,
 	);
 	const quirkModels = MODEL_QUIRKS.flatMap(({ models }) => models);
 
