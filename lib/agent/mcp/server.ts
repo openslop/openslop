@@ -12,11 +12,9 @@ import { SLOPPY_TOOLS } from "../tools/registry";
 import type { BridgeOutcome } from "./bridge";
 import { callTab } from "./call-tab";
 
-export type McpContext = {
-	supabase: SupabaseClient;
-	userId: string;
-	origin: string;
-};
+export type McpUser = { supabase: SupabaseClient; userId: string };
+
+type McpContext = McpUser & { origin: string };
 
 type McpTool = {
 	description: ToolSet[string]["description"];
@@ -27,7 +25,7 @@ type McpTool = {
 const inTab = (name: string, spec: ToolSet[string]): McpTool => ({
 	description: spec.description,
 	inputSchema: { type: "object", ...asSchema(spec.inputSchema).jsonSchema },
-	run: (input, { supabase, userId }) => callTab(supabase, userId)(name, input),
+	run: (input, { supabase, userId }) => callTab(supabase, userId, name, input),
 });
 
 const newSlop: McpTool = {
@@ -58,11 +56,12 @@ const TOOL_LIST = Object.entries(TOOLS).map(
 	}),
 );
 
-/** The tools as a stateless MCP server, each call run as the user in `ctx`. */
+/** The tools as a stateless MCP server, each call run as `user`. */
 export async function handleMcp(
 	request: Request,
-	ctx: McpContext,
+	user: McpUser,
 ): Promise<Response> {
+	const ctx = { ...user, origin: new URL(request.url).origin };
 	// Raw JSON Schemas are the advanced case the low-level Server is kept for.
 	const server = new Server(
 		{ name: "openslop", version: "1.0.0" },

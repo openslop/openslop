@@ -4,9 +4,16 @@ import type { BridgeOutcome } from "../bridge";
 import { handleMcp } from "../server";
 
 const tab = vi.hoisted(() => ({
-	call: vi.fn<(toolName: string, input: unknown) => Promise<BridgeOutcome>>(),
+	call: vi.fn<
+		(
+			supabase: unknown,
+			userId: string,
+			toolName: string,
+			input: unknown,
+		) => Promise<BridgeOutcome>
+	>(),
 }));
-vi.mock("../call-tab", () => ({ callTab: () => tab.call }));
+vi.mock("../call-tab", () => ({ callTab: tab.call }));
 
 const insert = vi.fn(() => ({
 	select: () => ({
@@ -28,7 +35,7 @@ const rpc = async (method: string, params: object = {}) => {
 			},
 			body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
 		}),
-		{ supabase, userId: "u1", origin: "http://localhost:3000" },
+		{ supabase, userId: "u1" },
 	);
 	return (await response.json()).result;
 };
@@ -44,7 +51,7 @@ it("lists Sloppy's tools and new_slop with their input schemas", async () => {
 it("hands a call to the tab and returns its output as text", async () => {
 	tab.call.mockResolvedValueOnce({ ok: true, output: { title: "Rain Cat" } });
 	const result = await rpc("tools/call", { name: "read_title", arguments: {} });
-	expect(tab.call).toHaveBeenCalledWith("read_title", {});
+	expect(tab.call).toHaveBeenCalledWith(supabase, "u1", "read_title", {});
 	expect(result).toEqual({
 		content: [{ type: "text", text: '{"title":"Rain Cat"}' }],
 	});

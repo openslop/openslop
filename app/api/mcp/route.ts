@@ -20,9 +20,5 @@ export const POST = (request: Request) =>
 				},
 			});
 		await supabase.realtime.setAuth(token);
-		return handleMcp(request, {
-			supabase,
-			userId: user.id,
-			origin: new URL(request.url).origin,
-		});
+		return handleMcp(request, { supabase, userId: user.id });
 	});
