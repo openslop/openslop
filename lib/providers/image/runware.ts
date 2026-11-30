@@ -12,7 +12,10 @@ import { pictured } from "@/lib/connectors/characters";
 import { validateRunwareKey, withRunware } from "../runware";
 import { renderSize, type VendorParams } from "@/lib/connectors/models";
 import { RUNWARE_IMAGE_MODELS } from "@/lib/connectors/image/runware/models";
-import { DEFAULT_ASPECT_RATIO } from "@/lib/project/aspect-ratio";
+import {
+	DEFAULT_ASPECT_RATIO,
+	type Dimensions,
+} from "@/lib/project/aspect-ratio";
 import type { ImageProvider } from "../types";
 
 type RawImageResult = { data: string; format: ImageFormat } & RawResult;
@@ -26,8 +29,16 @@ const RUNWARE_FORMATS: Record<ImageFormat, IOutputFormat> = {
 	gif: "GIF" as IOutputFormat,
 };
 
-/** Runware caps GIF frames at 960px a side; this is the largest 16:9 under it in steps of 16. */
-const GIF_SIZE = { width: 960, height: 528 };
+const GIF_MAX_SIDE = 960;
+const SIZE_STEP = 16;
+
+/** Runware takes GIF frames at most 960px a side, in steps of 16. */
+function fitGif({ width, height }: Dimensions): Dimensions {
+	const scale = Math.min(1, GIF_MAX_SIDE / Math.max(width, height));
+	const fit = (side: number) =>
+		Math.floor((side * scale) / SIZE_STEP) * SIZE_STEP;
+	return { width: fit(width), height: fit(height) };
+}
 
 const imageRef = (seat: number) => `Image ${seat}`;
 
@@ -63,10 +74,15 @@ export class RunwareImage
 		const entry = runwareModel(params.model);
 		if (!entry) throw new Error(`Runware has no image model "${params.model}"`);
 		const format = params.format ?? imageFormats(entry)[0];
-		const size =
-			format === "gif"
-				? GIF_SIZE
-				: renderSize(entry, DEFAULT_ASPECT_RATIO, params.resolution);
+		const { width, height } = renderSize(
+			entry,
+			DEFAULT_ASPECT_RATIO,
+			params.resolution,
+		);
+		const size = {
+			width: params.width ?? width,
+			height: params.height ?? height,
+		};
 		const cast = pictured(params.characterAssets ?? []);
 		const referenceImages = [
 			...cast.map(({ avatarUrl }) => avatarUrl),
@@ -76,8 +92,7 @@ export class RunwareImage
 			const results = await runware.imageInference({
 				positivePrompt: renderPrompt(params.prompt, seats(cast, imageRef)),
 				model: params.model,
-				width: params.width ?? size.width,
-				height: params.height ?? size.height,
+				...(format === "gif" ? fitGif(size) : size),
 				outputType: "base64Data",
 				outputFormat: RUNWARE_FORMATS[format],
 				numberResults: 1,

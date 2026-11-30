@@ -138,11 +138,12 @@ describe("RunwareImage", () => {
 			prompt: "a waving flag",
 			model: SUNBURST,
 			format: "gif",
-			resolution: "1440p",
+			width: 1440,
+			height: 2560,
 		});
 
 		expect(mockImageInference).toHaveBeenCalledWith(
-			expect.objectContaining({ outputFormat: "GIF", width: 960, height: 528 }),
+			expect.objectContaining({ outputFormat: "GIF", width: 528, height: 960 }),
 		);
 		expect(upload).toHaveBeenCalledWith(
 			"image",
