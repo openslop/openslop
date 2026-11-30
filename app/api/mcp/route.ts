@@ -1,5 +1,4 @@
 import { createClient } from "@supabase/supabase-js";
-import { callTab } from "@/lib/agent/mcp/call-tab";
 import { handleMcp } from "@/lib/agent/mcp/server";
 import { withErrorEnvelope } from "@/lib/api/with-auth";
 import { supabaseAnonKey, supabaseUrl } from "@/lib/supabase/env";
@@ -10,6 +9,7 @@ export const POST = (request: Request) =>
 		const token = request.headers.get("authorization")?.replace(/^Bearer /, "");
 		const supabase = createClient(supabaseUrl(), supabaseAnonKey(), {
 			auth: { persistSession: false },
+			global: { headers: { Authorization: `Bearer ${token}` } },
 		});
 		const user = token && (await supabase.auth.getUser(token)).data.user;
 		if (!token || !user)
@@ -20,5 +20,5 @@ export const POST = (request: Request) =>
 				},
 			});
 		await supabase.realtime.setAuth(token);
-		return handleMcp(request, callTab(supabase, user.id));
+		return handleMcp(request, { supabase, userId: user.id });
 	});
