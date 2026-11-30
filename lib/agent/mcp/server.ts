@@ -9,8 +9,14 @@ import { OPENSLOP_INSTRUCTIONS } from "../prompt";
 import { SLOPPY_TOOLS } from "../tools/registry";
 import type { BridgeOutcome } from "./bridge";
 import { runInOpenProject } from "./run-in-open-project";
-import type { McpTool, McpUser } from "./tools/define-mcp-tool";
-import { MCP_TOOLS } from "./tools/registry";
+import type { McpContext, McpUser } from "./server-tools/define-server-tool";
+import { SERVER_TOOLS } from "./server-tools/registry";
+
+type McpTool = {
+	description: ToolSet[string]["description"];
+	inputSchema: object;
+	run: (input: unknown, ctx: McpContext) => Promise<BridgeOutcome>;
+};
 
 const sloppyTool = (name: string, spec: ToolSet[string]): McpTool => ({
 	description: spec.description,
@@ -26,7 +32,7 @@ const TOOLS: Record<string, McpTool> = {
 			sloppyTool(name, spec),
 		]),
 	),
-	...MCP_TOOLS,
+	...SERVER_TOOLS,
 };
 
 const TOOL_LIST = Object.entries(TOOLS).map(
