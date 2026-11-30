@@ -67,12 +67,6 @@ export function packRows(
 	return { placements, width, height: y + rowHeight };
 }
 
-function webgl2(canvas: HTMLCanvasElement): WebGL2RenderingContext {
-	const gl = canvas.getContext("webgl2", { antialias: false, depth: false });
-	if (!gl) throw new Error("The generating animation needs WebGL2");
-	return gl;
-}
-
 function context2d(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
 	const context = canvas.getContext("2d");
 	if (!context) throw new Error("Couldn't draw the generating animation");
@@ -99,11 +93,12 @@ function createProgram(gl: WebGL2RenderingContext) {
 	return program;
 }
 
-/** Draws every job into one atlas and reads it back, so any number of tiles costs one context. */
+/** Draws every job into one atlas and reads it back, so any number of tiles costs one context. Null without WebGL2. */
 function createAtlas() {
 	const canvas = document.createElement("canvas");
 	canvas.width = ATLAS_WIDTH;
-	const gl = webgl2(canvas);
+	const gl = canvas.getContext("webgl2", { antialias: false, depth: false });
+	if (!gl) return null;
 	const program = createProgram(gl);
 	gl.useProgram(program);
 	gl.bindVertexArray(gl.createVertexArray());
@@ -159,7 +154,9 @@ function jobOf({ element, seed }: Tile, scale: (width: number) => number) {
 }
 
 function createRenderer() {
-	const render = createAtlas();
+	const atlas = createAtlas();
+	if (!atlas) return () => undefined;
+	const render = atlas;
 	const still = document.createElement("canvas");
 	const tiles = new Map<Element, Tile>();
 	const moving = new Set<Tile>();
