@@ -14,7 +14,7 @@ import {
 import type { VisualKind } from "@/lib/canvas/types";
 import { MediaWithSkeleton } from "@/lib/components/media-with-skeleton";
 import { GenerationIndicator } from "./generation-indicator";
-import { PlaceholderBallsLoader } from "./placeholder-balls";
+import { DitherLoader } from "./dither-loader";
 import { CancelButton } from "./generation-overlays";
 import {
 	TileActions,
@@ -49,9 +49,9 @@ function TileFaceMedia({
 	objectFit: "cover" | "contain";
 	interactive: boolean;
 	generating: boolean;
-	fallback: "initial" | "icon" | "orbs";
+	fallback: "initial" | "icon" | "dither";
 }) {
-	if (generating) return <PlaceholderBallsLoader generating />;
+	if (generating) return <DitherLoader type={kind} generating />;
 	if (src)
 		return (
 			<MediaWithSkeleton
@@ -63,7 +63,8 @@ function TileFaceMedia({
 				videoInteractive={interactive}
 			/>
 		);
-	if (fallback === "orbs") return <PlaceholderBallsLoader generating={false} />;
+	if (fallback === "dither")
+		return <DitherLoader type={kind} generating={false} />;
 	return (
 		<span className="flex items-center justify-center text-body-lg">
 			{fallback === "icon" ? <Icon className="h-5 w-5" /> : initialOf(name)}
@@ -109,7 +110,7 @@ export function AssetTile({
 	menu?: ReactNode;
 	/** Over the face, under its actions. */
 	children?: ReactNode;
-	fallback?: "initial" | "icon" | "orbs";
+	fallback?: "initial" | "icon" | "dither";
 }) {
 	const { objectFit, indicatorSize } = VARIANTS[variant];
 	const isOutput = variant === "output";

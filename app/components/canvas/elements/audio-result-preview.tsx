@@ -1,15 +1,10 @@
-import { useState } from "react";
 import { getVolumeGain } from "@/lib/canvas/element-attributes";
-import {
-	AUDIO_SAMPLE_COUNT,
-	soundwaveMaskStyle,
-} from "@/lib/components/soundwave";
 import { isGenerationActive } from "@/lib/generation/snapshots";
 import { AudioPlayer } from "./audio-player";
 import { useElementGeneration } from "./element-generation-context";
 import { GenerationIndicator } from "./generation-indicator";
 import { CancelButton, ErrorMessage } from "./generation-overlays";
-import { PlaceholderBallsLoader } from "./placeholder-balls";
+import { DitherLoader } from "./dither-loader";
 import { TileCorner } from "./tile-actions";
 import { UploadedBadge } from "./uploaded-badge";
 
@@ -36,20 +31,11 @@ function AudioResult({ src }: { src: string }) {
 }
 
 function AudioPlaceholder() {
-	const { status, startedAt, queuedReason, error, cancel } =
+	const { element, status, startedAt, queuedReason, error, cancel } =
 		useElementGeneration();
-	const [mask] = useState(() =>
-		soundwaveMaskStyle(
-			Array.from({ length: AUDIO_SAMPLE_COUNT }, () => 20 + Math.random() * 80),
-		),
-	);
 	return (
-		<div className="relative h-16 w-full overflow-hidden rounded-lg border border-border bg-muted">
-			<div className="absolute inset-0 blur-[6px]" aria-hidden="true">
-				<div className="absolute inset-0" style={mask}>
-					<PlaceholderBallsLoader generating={status === "generating"} />
-				</div>
-			</div>
+		<div className="relative h-16 w-full overflow-hidden rounded-lg border border-border">
+			<DitherLoader type={element.type} generating={status === "generating"} />
 			{error && <ErrorMessage message={error} />}
 			{isGenerationActive(status) && (
 				<TileCorner>
@@ -66,8 +52,8 @@ function AudioPlaceholder() {
 }
 
 export function AudioResultPreview() {
-	const { result } = useElementGeneration();
-	return result?.audioUrl ? (
+	const { result, status } = useElementGeneration();
+	return result?.audioUrl && status !== "generating" ? (
 		<AudioResult src={result.audioUrl} />
 	) : (
 		<AudioPlaceholder />

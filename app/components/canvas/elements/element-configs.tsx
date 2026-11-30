@@ -17,6 +17,7 @@ import { AnimateButton } from "./animate-button";
 import { CharacterSwitcher } from "./character-switcher";
 import { ElementCaptionsButton } from "./element-captions-button";
 import { ElementVoiceButton } from "./element-voice-button";
+import { MEDIA_TINT } from "./media-tint";
 import { fromKeys, keysOf } from "@/lib/utils";
 
 type ElementControl = ComponentType<{ element: ContentElement }>;
@@ -45,7 +46,7 @@ const PRESENTATION: Record<ContentType, ElementPresentation> = {
 		label: "Speech",
 		Icon: Voice,
 		iconBgClass: "bg-media-speech/15",
-		colorClass: "text-media-speech",
+		colorClass: MEDIA_TINT.speech,
 		placeholder: "What is said...",
 		lead: CharacterSwitcher,
 		tools: [ElementVoiceButton, ElementCaptionsButton],
@@ -54,7 +55,7 @@ const PRESENTATION: Record<ContentType, ElementPresentation> = {
 		label: "Image",
 		Icon: ImageIcon,
 		iconBgClass: "bg-media-image/15",
-		colorClass: "text-media-image",
+		colorClass: MEDIA_TINT.image,
 		placeholder: "Describe the image...",
 		actions: [AnimateButton],
 	},
@@ -62,7 +63,7 @@ const PRESENTATION: Record<ContentType, ElementPresentation> = {
 		label: "Video",
 		Icon: Video,
 		iconBgClass: "bg-media-video/15",
-		colorClass: "text-media-video",
+		colorClass: MEDIA_TINT.video,
 		placeholder: "Describe the video...",
 		tools: [ElementCaptionsButton],
 	},
@@ -70,14 +71,14 @@ const PRESENTATION: Record<ContentType, ElementPresentation> = {
 		label: "Sound",
 		Icon: Waveform,
 		iconBgClass: "bg-media-sound/15",
-		colorClass: "text-media-sound",
+		colorClass: MEDIA_TINT.sound,
 		placeholder: "Describe the sound effect...",
 	},
 	music: {
 		label: "Music",
 		Icon: Music,
 		iconBgClass: "bg-media-music/15",
-		colorClass: "text-media-music",
+		colorClass: MEDIA_TINT.music,
 		placeholder: "Describe the music...",
 		tools: [ElementCaptionsButton],
 	},

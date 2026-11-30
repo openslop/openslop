@@ -52,7 +52,7 @@ function VisualOutputPreview({
 		queuedReason,
 		onCancel: cancel,
 		badge: <UploadedBadge />,
-		fallback: "orbs",
+		fallback: "dither",
 		children: error && <ErrorMessage message={error} />,
 	} satisfies AssetTileProps;
 	return url ? (
