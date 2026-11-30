@@ -111,7 +111,7 @@ function LoadingRows() {
 
 export function CanvasHistoryPanel() {
 	const history = useCanvasHistory();
-	const { versions, status, previewId, current } = useCanvasHistoryState();
+	const { versions, status, previewId, currentId } = useCanvasHistoryState();
 
 	useEffect(() => {
 		void history.load();
@@ -149,12 +149,12 @@ export function CanvasHistoryPanel() {
 
 	return (
 		<ul className="flex flex-col gap-3">
-			{versions.map((version, index) => (
+			{versions.map((version) => (
 				<CanvasVersionRow
 					key={version.id}
 					version={version}
 					previewing={version.id === previewId}
-					isCurrent={index === 0 && current && previewId === null}
+					isCurrent={version.id === currentId && previewId === null}
 					onView={() =>
 						history.preview(version.id).catch((error: unknown) => {
 							toastError(error, "Opening this version failed");

@@ -38,11 +38,17 @@ export function useCanvasVersions(
 		[autosaver, history],
 	);
 
-	return {
-		history,
-		onDocumentChange: () => {
-			history.noteEdit();
-			autosaver.schedule();
-		},
-	};
+	useEffect(() => store.subscribe(history.noteChange), [store, history]);
+
+	useEffect(() => {
+		let lastVersion = queue.getResultVersion();
+		return queue.subscribe(() => {
+			const version = queue.getResultVersion();
+			if (version === lastVersion) return;
+			lastVersion = version;
+			history.noteChange();
+		});
+	}, [queue, history]);
+
+	return { history, onDocumentChange: history.noteChange };
 }

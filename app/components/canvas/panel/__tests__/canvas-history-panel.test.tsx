@@ -58,9 +58,16 @@ function setUp() {
 		resume: vi.fn(),
 		onProjectSaved: vi.fn(() => () => {}),
 	};
+	const history = new CanvasHistory(storage, document, autosaver);
 	return {
-		history: new CanvasHistory(storage, document, autosaver),
+		history,
 		onCanvas: () => live.script,
+		save: () => act(() => history.record(live)),
+		edit: (script: string) =>
+			act(async () => {
+				live = content(script);
+				history.noteChange();
+			}),
 	};
 }
 
@@ -87,11 +94,8 @@ async function open(history: CanvasHistory) {
 	);
 }
 
-const pills = () =>
-	Array.from(container.querySelectorAll("li")).map((row) =>
-		row.textContent?.includes("Current"),
-	);
 const rows = () => Array.from(container.querySelectorAll("li"));
+const pills = () => rows().map((row) => row.textContent?.includes("Current"));
 const buttons = (row: number) =>
 	Array.from(rows()[row]?.querySelectorAll("button") ?? []).map(
 		(button) => button.textContent,
@@ -149,20 +153,20 @@ describe("CanvasHistoryPanel", () => {
 	});
 
 	it("marks the top version Current right after a save, until the next edit", async () => {
-		const { history } = setUp();
+		const { history, save, edit } = setUp();
 		await open(history);
 
-		await act(() => history.record(content("saved")));
+		await save();
 		expect(pills()).toEqual([true, false, false, false]);
 
-		await act(async () => history.noteEdit());
+		await edit("typed");
 		expect(pills()).toEqual([false, false, false, false]);
 	});
 
 	it("hides Current while another version is previewed and brings it back", async () => {
-		const { history } = setUp();
+		const { history, save } = setUp();
 		await open(history);
-		await act(() => history.record(content("saved")));
+		await save();
 
 		await press(1, "View");
 		expect(pills()).toEqual([false, false, false, false]);

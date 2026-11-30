@@ -5,8 +5,6 @@ import { onPageHidden } from "@/lib/components/on-page-hidden";
 import { warnBeforeUnload } from "@/lib/components/warn-before-unload";
 import { createAutosaver, type Autosaver } from "@/lib/project/autosave";
 import type { ProjectDocument } from "@/lib/project/project-document";
-import { useProjectStoreHandle } from "@/lib/project/project-store-provider";
-import { useGenerationQueue } from "@/lib/generation/generation-queue-provider";
 const AUTOSAVE_TOAST = { id: "autosave", position: "bottom-right" as const };
 
 function SavedToast() {
@@ -21,9 +19,6 @@ export function useAutosave(
 	projectId: string,
 	document: ProjectDocument,
 ): Autosaver {
-	const queue = useGenerationQueue();
-	const store = useProjectStoreHandle();
-
 	const [autosaver] = useState(() =>
 		createAutosaver({
 			projectId,
@@ -42,18 +37,6 @@ export function useAutosave(
 	useEffect(() => onPageHidden(autosaver.flush), [autosaver]);
 
 	useEffect(() => warnBeforeUnload(() => !autosaver.isSaved()), [autosaver]);
-
-	useEffect(() => store.subscribe(autosaver.schedule), [store, autosaver]);
-
-	useEffect(() => {
-		let lastVersion = queue.getResultVersion();
-		return queue.subscribe(() => {
-			const version = queue.getResultVersion();
-			if (version === lastVersion) return;
-			lastVersion = version;
-			autosaver.schedule();
-		});
-	}, [queue, autosaver]);
 
 	return autosaver;
 }

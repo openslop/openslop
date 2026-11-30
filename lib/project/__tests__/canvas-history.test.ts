@@ -233,59 +233,70 @@ describe("CanvasHistory", () => {
 		});
 	});
 
-	describe("current", () => {
-		it("is false until a save lands", () => {
-			expect(history.getState().current).toBe(false);
+	describe("currentId", () => {
+		const save = (script: string) => {
+			document.write(content(script));
+			return history.record(content(script));
+		};
+		const edit = (script: string) => {
+			document.write(content(script));
+			history.noteChange();
+		};
+		const currentId = () => history.getState().currentId;
+
+		it("is null until a save lands", () => {
+			expect(currentId()).toBeNull();
 		});
 
-		it("turns true when a save lands and false on the next edit", async () => {
-			await history.record(content("a"));
-			expect(history.getState().current).toBe(true);
+		it("names the version a save wrote until the next edit", async () => {
+			await save("a");
+			expect(currentId()).toBe("v1");
 
-			history.noteEdit();
-			expect(history.getState().current).toBe(false);
+			edit("b");
+			expect(currentId()).toBeNull();
 
-			await history.record(content("b"));
-			expect(history.getState().current).toBe(true);
+			await save("b");
+			expect(currentId()).toBe("v1");
 		});
 
-		it("stays false when the canvas changed while the save was being written", async () => {
+		it("stays null when the canvas moved on before the version was written", async () => {
 			const created = Promise.withResolvers<CanvasVersion>();
 			vi.spyOn(storage, "create").mockReturnValueOnce(created.promise);
 
-			const saving = history.record(content("a"));
-			history.noteEdit();
+			const saving = save("a");
+			edit("ab");
 			created.resolve({ id: "v1", updatedAt: "updated-v1" });
 			await saving;
 
-			expect(history.getState().current).toBe(false);
+			expect(currentId()).toBeNull();
 		});
 
-		it("ignores the canvas writes of a preview and comes back after it", async () => {
-			await history.record(content("saved"));
+		it("ignores the canvas writes of a preview and holds after it", async () => {
+			await save("old");
+			vi.advanceTimersByTime(FOLD_WINDOW_MS);
+			await save("saved");
 
 			await history.preview("v1");
-			history.noteEdit();
+			history.noteChange();
 			history.backToLatest();
-			history.noteEdit();
-			vi.advanceTimersByTime(0);
-			expect(history.getState().current).toBe(true);
+			history.noteChange();
+			expect(currentId()).toBe("v2");
 
-			history.noteEdit();
-			expect(history.getState().current).toBe(false);
+			edit("typed");
+			expect(currentId()).toBeNull();
 		});
 
-		it("is false after a restore until the restored state is saved", async () => {
-			await history.record(content("old"));
+		it("is null after a restore until the restored state is saved", async () => {
+			await save("old");
 			vi.advanceTimersByTime(FOLD_WINDOW_MS);
-			await history.record(content("new"));
+			await save("new");
 
 			await history.preview("v1");
 			history.restore();
-			expect(history.getState().current).toBe(false);
+			expect(currentId()).toBeNull();
 
-			await history.record(content("old"));
-			expect(history.getState().current).toBe(true);
+			await save("old");
+			expect(currentId()).toBe("v3");
 		});
 	});
 
