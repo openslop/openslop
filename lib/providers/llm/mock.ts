@@ -114,8 +114,8 @@ type MockStep = { say?: string; toolName?: AgentToolName; input?: unknown };
 
 const READ_SCRIPT: MockStep = { toolName: "read_script", input: {} };
 
-/** Read-only calls a real turn makes to look around before it acts. */
 const NO_INPUT = () => ({});
+/** Read-only calls a real turn makes to look around before it acts. */
 const LOOKS: { toolName: AgentToolName; input: () => unknown }[] = [
 	{ toolName: "read_media", input: NO_INPUT },
 	{ toolName: "read_generation", input: NO_INPUT },
@@ -191,9 +191,9 @@ function afterReading(asked: string, { text: script }: ToolResult): MockStep {
 	return { toolName: "edit_script", input: { ops } };
 }
 
-/** A new project is named, given its assets, then written; a replaced script is read again, and an edit is fitted. */
 type NextStep = (actions: ToolResult[]) => MockStep;
 
+/** A new project is named, given its assets, then written; a replaced script is read again, and an edit is fitted. */
 const NEXT_STEP: Record<string, NextStep> = {
 	write_script: () => READ_SCRIPT,
 	set_title: () => ({ toolName: "edit_script", input: { ops: MOCK_ASSETS } }),

@@ -164,7 +164,6 @@ describe("AssetBundle", () => {
 			expect(result.provider).toBe("runware");
 			expect(result.result.image).toBe("output.png");
 			expect(result.id).toBeTruthy();
-			// 2 calls: one for the file, one for manifest.json
 			expect(putMock).toHaveBeenCalledTimes(2);
 			for (const [, , options] of putMock.mock.calls) {
 				expect(options).toMatchObject({ allowOverwrite: false });

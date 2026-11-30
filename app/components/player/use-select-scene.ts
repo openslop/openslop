@@ -7,11 +7,7 @@ import { toFrames } from "@/lib/render/frames";
 import { usePlayerScrub } from "./use-player-scrub";
 import { useLayout } from "./render-layout-context";
 
-/**
- * Picking a scene: mark it active, bring it into view on the canvas, and move
- * the playhead to where it starts. A scene with nothing on the timeline yet has
- * no start, and is selected without seeking.
- */
+/** A scene with nothing on the timeline yet has no start, so it is selected without seeking. */
 export function useSelectScene() {
 	const { layout } = useLayout();
 	const setActiveSceneId = useSetActiveSceneId();

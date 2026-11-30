@@ -179,12 +179,7 @@ export function defaultSourceFor(
 	return "recommended";
 }
 
-/**
- * Whether a scope asks for anything other than what OpenSlop recommends.
- * Pinning the recommended model is not a change, so a scope that only names
- * defaults has nothing to reset — and a pin the catalog has since dropped
- * resolves back to the default, so it does not count either.
- */
+/** Whether any pin in a scope resolves to something other than the recommended model. */
 export function differsFromRecommended(models: ConnectorModels): boolean {
 	return CONNECTOR_TYPES.some(
 		(type) =>

@@ -1272,12 +1272,16 @@ describe("GenerationQueue", () => {
 		});
 
 		it("leaves no error on a dependent released for a reason other than failure", async () => {
-			generateMock.mockResolvedValue({ imageUrl: "x.png", durationSec: 0 });
+			generateMock.mockImplementation(pending);
 
 			generationQueue.enqueueGraph([makeJob("image", [makeJob("alice")])]);
-			await vi.runAllTimersAsync();
+			await vi.advanceTimersByTimeAsync(0);
+			generationQueue.cancel("alice");
 
-			expect(generationQueue.getElementSnapshot("image").error).toBeNull();
+			expect(generationQueue.getElementSnapshot("image")).toMatchObject({
+				status: "idle",
+				error: null,
+			});
 		});
 	});
 });

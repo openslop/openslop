@@ -47,7 +47,7 @@ export function ElementInput({
 			<div
 				contentEditable={locked ? false : undefined}
 				className={cn(
-					"overflow-hidden text-start text-label leading-relaxed transition-[max-height,opacity] duration-200",
+					"overflow-hidden text-start text-label leading-relaxed transition-opacity duration-200",
 					locked ? "text-muted-foreground opacity-40" : "text-foreground",
 				)}
 			>

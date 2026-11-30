@@ -206,7 +206,7 @@ export function SelectMenu<T extends string>({
 				<DropdownMenuContent
 					side={side}
 					align={align}
-					className={cn("min-w-32", contentClassName)}
+					className={contentClassName}
 				>
 					{options.map((option) => (
 						<SelectMenuItem

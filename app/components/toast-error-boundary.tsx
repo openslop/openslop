@@ -33,8 +33,5 @@ function ToastErrorFallback({ label }: { label?: string }, info: ErrorInfo) {
 	return <RenderErrorFallback label={label} {...info} />;
 }
 
-/**
- * Catches render errors in its subtree, toasts them, and shows a fallback with
- * a retry button. Built on Next's `catchError` so the error clears on navigation.
- */
+/** Built on Next's `catchError` so the error clears on navigation. */
 export const ToastErrorBoundary = catchError(ToastErrorFallback);
