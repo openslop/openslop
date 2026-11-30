@@ -51,15 +51,6 @@ function costOf(modelId: string, usage: LanguageModelUsage): number {
 const CACHED = { cacheControl: { type: "ephemeral" } };
 const CACHED_PREFIX: SharedV3ProviderOptions = { anthropic: CACHED };
 
-/**
- * `display` defaults to "omitted", which streams empty thinking blocks.
- * Summarized is what makes thoughts visible.
- */
-const THINKING = {
-	thinking: { type: "adaptive", display: "summarized" },
-	effort: "high",
-};
-
 /** The API's cap on images per request. Models with a 200k-token context window take fewer. */
 const MAX_IMAGES_PER_REQUEST = 600;
 const MAX_IMAGES_PER_REQUEST_BY_MODEL: Partial<Record<ModelId, number>> = {
@@ -158,9 +149,7 @@ export class AnthropicLLM implements LLMProvider {
 				model: this.model(modelId),
 				middleware: [fitImageLimits(modelId), strictTools],
 			}),
-			providerOptions: {
-				anthropic: { ...THINKING, ...CACHED },
-			},
+			providerOptions: CACHED_PREFIX,
 			cachedPrefix: CACHED_PREFIX,
 			costOf: (usage) => costOf(modelId, usage),
 		};

@@ -131,7 +131,7 @@ export class GenerationQueue {
 		result: AssetResult,
 		{ pinned = false }: { pinned?: boolean } = {},
 	): void {
-		this.cancel(node.id);
+		this.abortJob(node.id);
 		this.commit({
 			elementId: node.id,
 			elementType: node.job.elementType,
@@ -140,6 +140,7 @@ export class GenerationQueue {
 			result,
 			pinned,
 		});
+		this.processQueue();
 	}
 
 	/** An edit keeps the inputs of the result it edits, so it goes stale with it. */

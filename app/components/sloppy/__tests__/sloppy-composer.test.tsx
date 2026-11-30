@@ -1,0 +1,74 @@
+// @vitest-environment happy-dom
+
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { act } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { type } from "@/app/components/canvas/__tests__/_mount";
+import { SloppyComposer } from "../sloppy-composer";
+
+const send = vi.fn();
+
+vi.mock("../sloppy-provider", () => ({
+	useSloppy: () => ({ send, stop: vi.fn(), loading: false }),
+}));
+vi.mock("@/app/components/models/model-select", () => ({
+	ModelSelect: () => null,
+	ModelSelectTrigger: () => null,
+}));
+vi.mock("@/lib/connectors/use-default-models", () => ({
+	useDefaultModels: () => ({ llm: "claude-opus-5-5" }),
+}));
+vi.mock("@/lib/project/use-project", () => ({ useProject: () => vi.fn() }));
+
+const container = document.body.appendChild(document.createElement("div"));
+let root: Root;
+
+const textarea = () =>
+	container.querySelector<HTMLTextAreaElement>(
+		'textarea[aria-label="Message Sloppy"]',
+	);
+
+async function typeAndPressEnter(text: string, isComposing: boolean) {
+	const input = textarea();
+	if (!input) throw new Error("No composer");
+	await type(input, text);
+	act(() => {
+		input.dispatchEvent(
+			new KeyboardEvent("keydown", {
+				key: "Enter",
+				isComposing,
+				bubbles: true,
+			}),
+		);
+	});
+}
+
+beforeEach(() => {
+	send.mockReset();
+	root = createRoot(container);
+	act(() =>
+		root.render(
+			<TooltipProvider>
+				<SloppyComposer />
+			</TooltipProvider>,
+		),
+	);
+});
+
+afterEach(() => act(() => root.unmount()));
+
+describe("SloppyComposer", () => {
+	it("sends the message on Enter", async () => {
+		await typeAndPressEnter("make it shorter", false);
+
+		expect(send).toHaveBeenCalledWith("make it shorter");
+	});
+
+	it("keeps the message while Enter confirms an input method's word", async () => {
+		await typeAndPressEnter("短く", true);
+
+		expect(send).not.toHaveBeenCalled();
+		expect(textarea()?.value).toBe("短く");
+	});
+});

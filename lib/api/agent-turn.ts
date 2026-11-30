@@ -93,6 +93,7 @@ export async function streamAgentTurn(
 		instructions: sloppyInstructions(cachedPrefix),
 		messages: modelMessages,
 		tools: SLOPPY_TOOLS,
+		reasoning: "high",
 		repairToolCall,
 		// Withdrawing the tools is what ends a runaway turn: the model has nothing
 		// left to call, so it answers the user instead of looping again.

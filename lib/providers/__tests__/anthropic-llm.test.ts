@@ -122,12 +122,54 @@ describe("agentModel", () => {
 
 		expect(agent.providerOptions.anthropic).toMatchObject({
 			cacheControl: { type: "ephemeral" },
-			thinking: { type: "adaptive", display: "summarized" },
 		});
 		expect(agent.cachedPrefix).toEqual({
 			anthropic: { cacheControl: { type: "ephemeral" } },
 		});
 	});
+
+	it.each([
+		[
+			"claude-opus-5-5",
+			{ type: "adaptive", display: "summarized" },
+			{ effort: "high" },
+		],
+		["claude-haiku-4-5-20251001", { type: "enabled" }, undefined],
+	])(
+		"asks %s for thinking the API takes on it",
+		async (modelId, thinking, outputConfig) => {
+			const { createAnthropic: realAnthropic } =
+				await vi.importActual<typeof import("@ai-sdk/anthropic")>(
+					"@ai-sdk/anthropic",
+				);
+			const sent: Record<string, unknown>[] = [];
+			const fetch = async (_url: RequestInfo | URL, init?: RequestInit) => {
+				sent.push(JSON.parse(String(init?.body)));
+				return Response.json({
+					id: "msg",
+					type: "message",
+					role: "assistant",
+					model: modelId,
+					content: [{ type: "text", text: "ok" }],
+					stop_reason: "end_turn",
+					usage: { input_tokens: 1, output_tokens: 1 },
+				});
+			};
+			const { providerOptions } = new AnthropicLLM("test-key").agentModel(
+				modelId,
+			);
+
+			await generateText({
+				model: realAnthropic({ apiKey: "test-key", fetch })(modelId),
+				prompt: "hi",
+				reasoning: "high",
+				providerOptions,
+			});
+
+			expect(sent[0]?.thinking).toMatchObject(thinking);
+			expect(sent[0]?.output_config).toEqual(outputConfig);
+		},
+	);
 
 	const lookAt = (index: number, extension = "png"): ModelMessage[] => [
 		{

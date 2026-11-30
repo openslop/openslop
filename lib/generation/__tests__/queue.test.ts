@@ -1052,6 +1052,26 @@ describe("GenerationQueue", () => {
 			expect(startedIds()).toContain("image");
 		});
 
+		it("runs a waiting dependent on a result pinned over its generating dependency", async () => {
+			generateMock.mockImplementation(({ id }) =>
+				id === "alice"
+					? pending()
+					: Promise.resolve({ imageUrl: `${id}.png`, durationSec: 0 }),
+			);
+			const alice = makeJob("alice");
+			generationQueue.enqueueGraph([makeJob("image", [alice])]);
+			await vi.advanceTimersByTimeAsync(0);
+
+			const uploaded = { imageUrl: "upload.png", durationSec: 0 };
+			generationQueue.commitResult(alice, uploaded, { pinned: true });
+			await vi.runAllTimersAsync();
+
+			const imageCall = generateMock.mock.calls.find(
+				([node]) => node.id === "image",
+			);
+			expect(imageCall?.[1]).toEqual({ alice: uploaded });
+		});
+
 		it("queues a dependency two levels down", () => {
 			generateMock.mockImplementation(pending);
 
