@@ -48,8 +48,9 @@ function costOf(modelId: string, usage: LanguageModelUsage): number {
 }
 
 /** A prefix the API keeps between requests and bills at the cache-read rate. */
-const CACHED = { cacheControl: { type: "ephemeral" } };
-const CACHED_PREFIX: SharedV3ProviderOptions = { anthropic: CACHED };
+const CACHED_PREFIX: SharedV3ProviderOptions = {
+	anthropic: { cacheControl: { type: "ephemeral" } },
+};
 
 /** The API's cap on images per request. Models with a 200k-token context window take fewer. */
 const MAX_IMAGES_PER_REQUEST = 600;
