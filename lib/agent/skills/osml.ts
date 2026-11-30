@@ -26,6 +26,9 @@ export const osml = {
 	content: dedent`
 		The script is XML with one tag per element, in play order. Never nest tags. Write only the story, using only the elements the format allows (see video-formats).
 
+		## Models
+		Before writing for a model, read it once with read_model_attributes and follow the skill it returns.
+
 		## Language
 		The script language is the language in read_script_settings. If it is auto, use the language the user wrote their topic or script in, or English if unsure.
 		- Everything spoken or sung is in the script language: <speech>, lines inside a <video> prompt, and <music> lyrics.

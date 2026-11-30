@@ -9,6 +9,7 @@ import {
 	type AttributeDef,
 } from "@/lib/connectors/attributes/schema";
 import { disjunction } from "@/lib/format";
+import { modelSkillOf } from "../skills/model-skills";
 import { defineTool } from "./define-tool";
 
 const allowedValues = (def: AttributeDef): string =>
@@ -18,8 +19,8 @@ const allowedValues = (def: AttributeDef): string =>
 
 export const readModelAttributes = defineTool({
 	description: dedent`
-	  Read the values a model allows for the attributes that depend on it, like duration.
-	  Read it before setting one of them or switching an element's model.
+	  Read the values a model allows for the attributes that depend on it, like duration, and its skill for prompting it, if it has one.
+	  Read it before setting one of those attributes, switching an element's model, or writing for the model.
 	`,
 	input: modelRefSchema
 		.extend({ type: ContentTypeSchema })
@@ -31,8 +32,14 @@ export const readModelAttributes = defineTool({
 	label: ({ model }) => `Reading ${model ?? "model"} options`,
 	execute: async ({ type, ...model }) => {
 		const defs = attributeSchemaFor(type, model).modelDefs;
-		if (defs.length === 0) return "This model has no attributes of its own.";
 		const values = defs.map((def) => `${def.key} ${allowedValues(def)}`);
-		return `- <${type}> with model="${model.model}": ${values.join(", ")}.`;
+		const attributes =
+			defs.length === 0
+				? "This model has no attributes of its own."
+				: `- <${type}> with model="${model.model}": ${values.join(", ")}.`;
+		const skill = modelSkillOf(model.model);
+		return skill
+			? `${attributes}\n\n# Skill for ${model.model}\n\n${skill}`
+			: attributes;
 	},
 });
