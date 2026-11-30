@@ -275,12 +275,6 @@ describe("createAutosaver", () => {
 			expect(build().isSaved()).toBe(true);
 		});
 
-		it("ignores changes it was never asked to save", () => {
-			const autosaver = build();
-			edit();
-			expect(autosaver.isSaved()).toBe(true);
-		});
-
 		it("is false until a pending edit lands", async () => {
 			const autosaver = build();
 			edit();
