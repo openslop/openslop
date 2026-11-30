@@ -10,9 +10,14 @@ import { onNewerDeployment } from "@/lib/clients/http";
 function NewVersionToast({ toastId }: { toastId: string | number }) {
 	return (
 		<ToastCard>
-			<span className="text-label font-medium">
-				A new version of OpenSlop is available
-			</span>
+			<div className="flex min-w-0 flex-1 flex-col">
+				<span className="text-label font-medium">
+					A new version of OpenSlop is available
+				</span>
+				<span className="text-label text-muted-foreground">
+					Reload to keep things working
+				</span>
+			</div>
 			<Button variant="generate" size="sm" onClick={() => location.reload()}>
 				Reload
 			</Button>
