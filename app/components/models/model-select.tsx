@@ -103,34 +103,32 @@ function ModelMenuItems({ type, value, onChange }: ModelSelectProps) {
 		({ provider }) => keyFor(provider) !== null,
 	);
 	const groups = groupByProvider(models);
+	const rows =
+		groups.length === 1 ? (
+			<ModelRows models={models} value={value} onChange={onChange} />
+		) : (
+			groups.map((group) => (
+				<SelectMenuSub
+					key={group.provider}
+					selected={group.provider === value.provider}
+					contentClassName={MENU_CLASS_NAME}
+					trigger={
+						<>
+							<ProviderIcon provider={group.provider} size={14} />
+							<span className="min-w-0 truncate">
+								{PROVIDER_CATALOG[group.provider].name}
+							</span>
+						</>
+					}
+				>
+					<ModelRows models={group.models} value={value} onChange={onChange} />
+				</SelectMenuSub>
+			))
+		);
 
 	return (
 		<>
-			{groups.length === 1 ? (
-				<ModelRows models={models} value={value} onChange={onChange} />
-			) : (
-				groups.map((group) => (
-					<SelectMenuSub
-						key={group.provider}
-						selected={group.provider === value.provider}
-						contentClassName={MENU_CLASS_NAME}
-						trigger={
-							<>
-								<ProviderIcon provider={group.provider} size={14} />
-								<span className="min-w-0 truncate">
-									{PROVIDER_CATALOG[group.provider].name}
-								</span>
-							</>
-						}
-					>
-						<ModelRows
-							models={group.models}
-							value={value}
-							onChange={onChange}
-						/>
-					</SelectMenuSub>
-				))
-			)}
+			{rows}
 			{models.length > 0 && <DropdownMenuSeparator />}
 			<ConfigureModelsItem />
 		</>

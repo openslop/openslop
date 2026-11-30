@@ -8,29 +8,16 @@ import type { ModelRef, Provider } from "@/lib/connectors/types";
 
 const keyed = new Set<Provider>();
 const openSettings = vi.fn();
-let onlyProvider: Provider | null = null;
 
 vi.mock("../use-provider-keys", () => {
 	const keyFor = (provider: Provider) =>
 		keyed.has(provider) ? { provider } : null;
-	return { useProviderKeyLookup: () => keyFor, useProviderKey: keyFor };
+	return { useProviderKeyLookup: () => keyFor };
 });
 
 vi.mock("@/lib/settings/use-settings", () => ({
 	useSettings: () => ({ open: openSettings }),
 }));
-
-vi.mock("@/lib/connectors/models", async (importOriginal) => {
-	const actual =
-		await importOriginal<typeof import("@/lib/connectors/models")>();
-	return {
-		...actual,
-		listModels: (type: Parameters<typeof actual.listModels>[0]) =>
-			actual
-				.listModels(type)
-				.filter((entry) => !onlyProvider || entry.provider === onlyProvider),
-	};
-});
 
 import { ModelSelect } from "../model-select";
 
@@ -40,7 +27,6 @@ afterEach(() => {
 	act(() => root?.unmount());
 	document.body.innerHTML = "";
 	keyed.clear();
-	onlyProvider = null;
 });
 
 /** Opens a speech-to-text picker, served today by OpenSlop, Cartesia and ElevenLabs. */
@@ -159,7 +145,6 @@ describe("ModelSelect", () => {
 	});
 
 	it("lists the models directly when one provider serves the type", () => {
-		onlyProvider = "openslop";
 		keyed.add("openslop");
 		openPicker({ provider: "openslop", model: "Scribe v2" });
 

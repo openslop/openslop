@@ -10,7 +10,6 @@ const tabSchema = z.enum(["models", "mcp"]);
 export type SettingsTab = z.infer<typeof tabSchema>;
 
 const TAB_PARAM = "settings";
-/** Which provider the tab should open on, so a "connect" link lands on it. */
 const PROVIDER_PARAM = "provider";
 
 export type SettingsRoute = {
@@ -24,8 +23,8 @@ const parse = <T>(schema: z.ZodType<T>, value: string | null): T | null =>
 	schema.safeParse(value).data ?? null;
 
 /**
- * Settings live in the URL, so every way in is the same way: a menu item, a
- * "connect" affordance next to a model, and a pasted link all just navigate.
+ * Settings live in the URL, so every way in is the same way: a menu item and a
+ * pasted link both just navigate.
  */
 export function useSettings(): SettingsRoute {
 	const router = useRouter();
