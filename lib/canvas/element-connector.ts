@@ -49,7 +49,6 @@ export function resolveElementConnector(
 
 type SchemaFor = (attributes: Record<string, string>) => AttributeSchema;
 
-/** An image asset takes an image element's settings, less the timeline's motion. */
 const imageAssetSchema: SchemaFor = (attributes) =>
 	AttributeSchema.from([
 		nameDef,
