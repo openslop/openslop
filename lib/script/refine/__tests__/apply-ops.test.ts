@@ -15,6 +15,7 @@ import { isContentElement } from "@/lib/canvas/guards";
 import { isScene } from "@/lib/canvas/scenes";
 import { ZERO_WIDTH_SPACE } from "@/lib/canvas/constants";
 import { asset, label, makeEditor } from "@/lib/canvas/__tests__/_assets";
+import { createCanvasElement } from "@/lib/canvas/create-canvas-element";
 import { getPromptText } from "@/lib/generation/inputs";
 import { DEFAULT_MODELS } from "@/lib/connectors/models";
 import {
@@ -547,7 +548,9 @@ describe("applyRefineOp — mixed operations", () => {
 });
 
 describe("applyRefineOp — assets", () => {
-	const LOOK = DEFAULT_MODELS.image;
+	const LOOK = createCanvasElement("asset_avatar", {
+		attrs: DEFAULT_MODELS.image,
+	}).generationAttributes;
 	const VOICE = DEFAULT_MODELS.tts;
 
 	const describeAssets = (editor: Editor) =>

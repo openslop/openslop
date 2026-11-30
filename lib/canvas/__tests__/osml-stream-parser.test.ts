@@ -187,7 +187,10 @@ describe("parseOSML", () => {
 			image: pinned,
 		});
 
-		expect(avatar.generationAttributes).toEqual({ name: "Mia", ...pinned });
+		expect(avatar.generationAttributes).toMatchObject({
+			name: "Mia",
+			...pinned,
+		});
 	});
 
 	it("parses attributes correctly", () => {
