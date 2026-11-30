@@ -64,17 +64,12 @@ function asUnreachable(error: unknown): never {
 	throw error;
 }
 
-// Vercel Skew Protection serves a request carrying these from the deployment that built this page.
-export const deploymentHeaders = (): Record<string, string> => {
-	const deploymentId = process.env.NEXT_DEPLOYMENT_ID;
-	return deploymentId ? { "x-deployment-id": deploymentId } : {};
-};
-
+// Vercel Skew Protection serves the request from the deployment that built this page.
 function pinToDeployment(init?: RequestInit): RequestInit | undefined {
-	const pin = Object.entries(deploymentHeaders());
-	if (pin.length === 0) return init;
+	const deploymentId = process.env.NEXT_DEPLOYMENT_ID;
+	if (!deploymentId) return init;
 	const headers = new Headers(init?.headers);
-	for (const [name, value] of pin) headers.set(name, value);
+	headers.set("x-deployment-id", deploymentId);
 	return { ...init, headers };
 }
 

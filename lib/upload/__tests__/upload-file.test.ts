@@ -19,7 +19,6 @@ describe("uploadFile", () => {
 	});
 
 	it("uploads straight to the store through the route for its kind", async () => {
-		vi.stubEnv("NEXT_DEPLOYMENT_ID", "dpl-1");
 		await uploadFile("video", file);
 
 		const [pathname, body, options] = mockUpload.mock.calls[0];
@@ -29,7 +28,6 @@ describe("uploadFile", () => {
 		expect(options).toEqual({
 			access: "public",
 			handleUploadUrl: "/api/upload/video",
-			headers: { "x-deployment-id": "dpl-1" },
 			contentType: "video/mp4",
 			multipart: false,
 		});
