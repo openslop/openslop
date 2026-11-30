@@ -1,7 +1,7 @@
 "use client";
 
+import type { ComponentProps, ReactNode } from "react";
 import type { IconComponent } from "@/components/ui/icon";
-import { Skeleton } from "@/components/ui/skeleton";
 import {
 	Thumbnail,
 	ThumbnailCaption,
@@ -14,23 +14,69 @@ import {
 import type { VisualKind } from "@/lib/canvas/types";
 import { MediaWithSkeleton } from "@/lib/components/media-with-skeleton";
 import { GenerationIndicator } from "./generation-indicator";
+import { DitherLoader } from "./dither-loader";
+import { CancelButton } from "./generation-overlays";
 import {
-	DeleteItem,
-	RemoveItem,
-	TileMenu,
+	TileActions,
+	TileCorner,
 	TilePrimaryAction,
-	useViewLarger,
 	type TilePrimary,
 } from "./tile-actions";
 
-/** A picture or initial over its name: choosing the face does `primary`; the ⋮ holds the rest. */
+const VARIANTS = {
+	tile: { objectFit: "cover", indicatorSize: "sm" },
+	output: { objectFit: "contain", indicatorSize: "md" },
+} as const;
+
+const initialOf = (name: string) => name.trim().charAt(0).toUpperCase();
+
+function TileFaceMedia({
+	name,
+	Icon,
+	src,
+	kind,
+	alt,
+	objectFit,
+	interactive,
+	generating,
+	fallback,
+}: {
+	name: string;
+	Icon: IconComponent;
+	src: string | undefined;
+	kind: VisualKind;
+	alt: string;
+	objectFit: "cover" | "contain";
+	interactive: boolean;
+	generating: boolean;
+	fallback: "initial" | "icon" | "dither";
+}) {
+	if (generating) return <DitherLoader type={kind} generating />;
+	if (src)
+		return (
+			<MediaWithSkeleton
+				key={src}
+				outputKind={kind}
+				src={src}
+				alt={alt}
+				objectFit={objectFit}
+				videoInteractive={interactive}
+			/>
+		);
+	if (fallback === "dither")
+		return <DitherLoader type={kind} generating={false} />;
+	return (
+		<span className="flex items-center justify-center text-body-lg">
+			{fallback === "icon" ? <Icon className="h-5 w-5" /> : initialOf(name)}
+		</span>
+	);
+}
+
 export function AssetTile({
 	name,
+	variant = "tile",
 	previewUrl,
 	previewKind = "image",
-	context,
-	createdAt,
-	costUsd,
 	Icon,
 	status = "idle",
 	startedAt = null,
@@ -38,89 +84,82 @@ export function AssetTile({
 	primary,
 	menu,
 	onRemove,
+	removeFrom,
 	onDelete,
+	onCancel,
+	badge,
 	children,
 	fallback = "initial",
 }: {
 	name: string;
+	variant?: keyof typeof VARIANTS;
 	previewUrl?: string;
 	previewKind?: VisualKind;
-	/** What the picture is, as its larger view says. */
-	context?: string;
-	createdAt?: string;
-	costUsd?: number;
 	Icon: IconComponent;
 	status?: GenerationStatus;
 	startedAt?: number | null;
 	queuedReason?: string | null;
+	/** What choosing the face does. */
 	primary?: TilePrimary;
 	onRemove?: () => void;
+	removeFrom?: string;
 	onDelete?: () => void;
-	/** Menu items between View larger and Remove or Delete. */
-	menu?: React.ReactNode;
+	onCancel?: () => void;
+	badge?: ReactNode;
+	/** The ⋮'s items, before Remove and Delete. */
+	menu?: ReactNode;
 	/** Over the face, under its actions. */
-	children?: React.ReactNode;
-	fallback?: "initial" | "icon";
+	children?: ReactNode;
+	fallback?: "initial" | "icon" | "dither";
 }) {
-	const viewer = useViewLarger(
-		previewUrl
-			? {
-					src: previewUrl,
-					kind: previewKind,
-					name,
-					context,
-					createdAt,
-					costUsd,
-				}
-			: undefined,
-	);
-	const fallbackContent =
-		fallback === "icon" ? (
-			<Icon className="h-5 w-5" />
-		) : (
-			name.trim().charAt(0).toUpperCase()
-		);
+	const { objectFit, indicatorSize } = VARIANTS[variant];
+	const isOutput = variant === "output";
 	return (
-		<Thumbnail className="group/tile relative">
+		<Thumbnail fullWidth={isOutput} className="group/tile relative">
 			<ThumbnailFace className="@container/tile">
-				{previewUrl ? (
-					<MediaWithSkeleton
-						key={previewUrl}
-						outputKind={previewKind}
-						src={previewUrl}
-						alt=""
-					/>
-				) : (
-					<span className="flex items-center justify-center text-body-lg">
-						{fallbackContent}
-					</span>
-				)}
-				{status === "generating" && (
-					<Skeleton className="absolute inset-0" aria-hidden />
-				)}
+				<TileFaceMedia
+					name={name}
+					Icon={Icon}
+					src={previewUrl}
+					kind={previewKind}
+					alt={isOutput ? name : ""}
+					objectFit={objectFit}
+					interactive={isOutput}
+					generating={status === "generating"}
+					fallback={fallback}
+				/>
 				{children}
 				{primary && <TilePrimaryAction {...primary} />}
-				{isGenerationActive(status) ? (
-					<GenerationIndicator
-						status={status}
-						startedAt={startedAt}
-						queuedReason={queuedReason}
-						size="sm"
-						className="absolute top-1 right-1"
-					/>
-				) : (
-					<TileMenu label={name}>
-						{viewer.item}
-						{menu}
-						{onRemove && <RemoveItem onSelect={onRemove} />}
-						{onDelete && <DeleteItem onSelect={onDelete} />}
-					</TileMenu>
-				)}
+				<TileCorner>
+					{isGenerationActive(status) ? (
+						<>
+							<GenerationIndicator
+								status={status}
+								startedAt={startedAt}
+								queuedReason={queuedReason}
+								size={indicatorSize}
+							/>
+							{onCancel && <CancelButton onClick={onCancel} />}
+						</>
+					) : (
+						<TileActions
+							name={name}
+							onRemove={onRemove}
+							removeFrom={removeFrom}
+							onDelete={onDelete}
+							menu={menu}
+						/>
+					)}
+					{badge}
+				</TileCorner>
 			</ThumbnailFace>
-			{viewer.dialog}
-			<ThumbnailCaption title={name} icon={<Icon size={10} />}>
-				{name}
-			</ThumbnailCaption>
+			{!isOutput && (
+				<ThumbnailCaption title={name} icon={<Icon size={10} />}>
+					{name}
+				</ThumbnailCaption>
+			)}
 		</Thumbnail>
 	);
 }
+
+export type AssetTileProps = ComponentProps<typeof AssetTile>;

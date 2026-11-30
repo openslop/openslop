@@ -41,7 +41,11 @@ export function CharacterEditModal({
 				onCheckedChange={toggle("asset_avatar")}
 			/>
 			{avatar && (
-				<AppearanceEditor element={avatar} modelLabel="Avatar model" />
+				<AppearanceEditor
+					name={name}
+					element={avatar}
+					modelLabel="Avatar model"
+				/>
 			)}
 			<SwitchField
 				label="Voice"

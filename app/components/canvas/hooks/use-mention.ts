@@ -32,7 +32,7 @@ export function useMention() {
 	const groups = typed ? mentionGroups(names, typed.query) : [];
 	const options = groups.flatMap((group) => group.names);
 	const mention = typed !== dismissed && options.length > 0 ? typed : undefined;
-	const active = highlighted.for === mention ? highlighted.index : 0;
+	const activeIndex = highlighted.for === mention ? highlighted.index : 0;
 
 	const select = (name: string) => {
 		if (mention) insertNameRef(editor, mention, name);
@@ -41,27 +41,27 @@ export function useMention() {
 	const highlight = (index: number) => setHighlighted({ for: mention, index });
 
 	const move = (step: number) =>
-		highlight((active + step + options.length) % options.length);
+		highlight((activeIndex + step + options.length) % options.length);
 
 	const onKeyDown = (event: KeyboardEvent) => {
-		const name = options[active];
+		const name = options[activeIndex];
 		if (!mention || !name) return;
-		const keys: Record<string, () => void> = {
+		const actions: Record<string, () => void> = {
 			ArrowDown: () => move(1),
 			ArrowUp: () => move(-1),
 			Enter: () => select(name),
 			Tab: () => select(name),
 		};
-		const handle = keys[event.key];
-		if (!handle) return;
+		const action = actions[event.key];
+		if (!action) return;
 		event.preventDefault();
-		handle();
+		action();
 	};
 
 	return {
 		mention,
 		groups,
-		active,
+		activeIndex,
 		highlight,
 		listboxId,
 		select,

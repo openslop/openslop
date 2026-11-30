@@ -1,18 +1,14 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Editor, Transforms } from "slate";
 import { ReactEditor, useSlateStatic } from "slate-react";
 import { ZERO_WIDTH_SPACE } from "@/lib/canvas/constants";
 import { getElementText } from "@/lib/canvas/osml-serializer";
-import { resultIdentity } from "@/lib/connectors/asset-url";
 import type { ContentElement } from "@/lib/canvas/types";
-import { Lock } from "@/components/ui/icon";
-import { Button } from "@/components/ui/button";
-import { SimpleTooltip } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { ELEMENT_CONFIGS } from "./element-configs";
-import { useElementGeneration } from "./element-generation-context";
+import { useUploadLock } from "./upload-lock";
 
 const LOOKS = {
 	card: "bg-element-input",
@@ -34,7 +30,7 @@ export function ElementInput({
 	lock?: ReactNode;
 	children: ReactNode;
 }) {
-	const locked = lock !== undefined;
+	const locked = Boolean(lock);
 	return (
 		<div
 			dir={dir}
@@ -69,7 +65,6 @@ export function ElementInput({
 	);
 }
 
-/** An element card's prompt, locked over an upload until the user unlocks that upload. */
 export function ElementPrompt({
 	element,
 	dir,
@@ -80,33 +75,15 @@ export function ElementPrompt({
 	children: ReactNode;
 }) {
 	const editor = useSlateStatic();
-	const { result } = useElementGeneration();
-	const [unlockedFor, setUnlockedFor] = useState<string>();
-	const upload = result?.uploaded ? resultIdentity(result) : undefined;
-	const locked = upload !== undefined && upload !== unlockedFor;
-	const unlock = () => {
-		setUnlockedFor(upload);
+	const unlockButton = useUploadLock(() => {
 		Transforms.select(
 			editor,
 			Editor.end(editor, ReactEditor.findPath(editor, element)),
 		);
 		ReactEditor.focus(editor);
-	};
+	});
 	return (
-		<ElementInput
-			element={element}
-			dir={dir}
-			lock={
-				locked ? (
-					<SimpleTooltip label="Unlock the prompt to regenerate over the upload">
-						<Button variant="secondary" size="xs" onClick={unlock}>
-							<Lock />
-							Unlock
-						</Button>
-					</SimpleTooltip>
-				) : undefined
-			}
-		>
+		<ElementInput element={element} dir={dir} lock={unlockButton}>
 			{children}
 		</ElementInput>
 	);

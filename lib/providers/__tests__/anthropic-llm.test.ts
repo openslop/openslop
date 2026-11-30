@@ -269,7 +269,7 @@ describe("agentModel", () => {
 		});
 	});
 
-	const lookAt = (index: number): ModelMessage[] => [
+	const lookAt = (index: number, extension = "png"): ModelMessage[] => [
 		{
 			role: "assistant",
 			content: [
@@ -296,7 +296,7 @@ describe("agentModel", () => {
 								mediaType: "image",
 								data: {
 									type: "url",
-									url: new URL(`https://cdn.test/${index}.png`),
+									url: new URL(`https://cdn.test/${index}.${extension}`),
 								},
 							},
 						],
@@ -328,6 +328,23 @@ describe("agentModel", () => {
 		const sent = await sendLooks(MODEL_ID, count);
 
 		expect(sent.match(new RegExp(`https://${host}/`, "g"))).toHaveLength(count);
+	});
+
+	it("sends Claude an SVG as a raster copy, since it reads none", async () => {
+		respondWith("ok");
+		const { model } = new AnthropicLLM("test-key").agentModel(MODEL_ID);
+		await generateText({
+			model,
+			messages: [
+				{ role: "user", content: "look at the logo" },
+				...lookAt(0, "svg"),
+				...lookAt(1),
+			],
+		});
+		const sent = JSON.stringify(calls.at(-1)?.prompt);
+
+		expect(sent).toContain("https://small.test/0.svg");
+		expect(sent).toContain("https://cdn.test/1.png");
 	});
 
 	it("drops the oldest images a batch at a time past the model's limit", async () => {

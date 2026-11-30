@@ -6,13 +6,6 @@ import { HttpAssetGateway, HttpLLMGateway, HttpTTSGateway } from "../http";
 /** Routes are app-relative, so they parse against any origin. */
 const parseUrl = (url: string) => new URL(url, "http://localhost");
 
-function jsonResponse(data: unknown) {
-	return new Response(JSON.stringify(data), {
-		status: 200,
-		headers: { "content-type": "application/json" },
-	});
-}
-
 const HOSTED_IMAGE = {
 	provider: "openslop",
 	model: "Seedream 5 Lite",
@@ -42,7 +35,7 @@ describe("HTTP gateways", () => {
 			[BYOK_IMAGE, "/api/third-party"],
 		] as const)("posts %o generations to %s", async (model, prefix) => {
 			const submission = { jobId: "job-1", status: "pending" };
-			fetchMock.mockResolvedValue(jsonResponse(submission));
+			fetchMock.mockResolvedValue(Response.json(submission));
 
 			const gateway = new HttpAssetGateway(config(model), "image");
 
@@ -55,7 +48,7 @@ describe("HTTP gateways", () => {
 
 		it("books the generation to its project", async () => {
 			fetchMock.mockResolvedValue(
-				jsonResponse({ jobId: "job-1", status: "pending" }),
+				Response.json({ jobId: "job-1", status: "pending" }),
 			);
 
 			await new HttpAssetGateway(config(HOSTED_IMAGE), "image").generate({
@@ -76,7 +69,7 @@ describe("HTTP gateways", () => {
 				error: null,
 				costUsd: 0.04,
 			};
-			fetchMock.mockResolvedValue(jsonResponse(poll));
+			fetchMock.mockResolvedValue(Response.json(poll));
 
 			const gateway = new HttpAssetGateway(config(HOSTED_VIDEO), "video");
 
@@ -88,7 +81,7 @@ describe("HTTP gateways", () => {
 		});
 
 		it("throws on a poll answer of the wrong shape", async () => {
-			fetchMock.mockResolvedValue(jsonResponse({ jobId: "job-1" }));
+			fetchMock.mockResolvedValue(Response.json({ jobId: "job-1" }));
 
 			await expect(
 				new HttpAssetGateway(config(HOSTED_VIDEO), "video").poll("job-1"),
@@ -97,7 +90,7 @@ describe("HTTP gateways", () => {
 
 		it("hands the abort signal to the poll request", async () => {
 			fetchMock.mockResolvedValue(
-				jsonResponse({
+				Response.json({
 					jobId: "job-1",
 					status: "processing",
 					result: null,
@@ -124,7 +117,7 @@ describe("HTTP gateways", () => {
 			const voices = [
 				{ id: "v1", name: "Alice", gender: "feminine", description: "Warm" },
 			];
-			fetchMock.mockResolvedValue(jsonResponse({ voices }));
+			fetchMock.mockResolvedValue(Response.json({ voices }));
 
 			const gateway = new HttpTTSGateway(config(HOSTED_TTS));
 
@@ -148,7 +141,7 @@ describe("HTTP gateways", () => {
 					previewUrl: "https://vendor/a.mp3",
 				},
 			];
-			fetchMock.mockResolvedValue(jsonResponse({ voices }));
+			fetchMock.mockResolvedValue(Response.json({ voices }));
 
 			await expect(
 				new HttpTTSGateway(config(BYOK_TTS)).searchVoices({}),
@@ -157,7 +150,7 @@ describe("HTTP gateways", () => {
 
 		it("asks its own family for a voice's preview, naming the model", async () => {
 			const preview = { url: "https://assets/preview.mp3", durationSec: 6 };
-			fetchMock.mockResolvedValue(jsonResponse({ preview }));
+			fetchMock.mockResolvedValue(Response.json({ preview }));
 
 			await expect(
 				new HttpTTSGateway(config(BYOK_TTS)).voicePreview("v-sol"),
@@ -171,7 +164,7 @@ describe("HTTP gateways", () => {
 		});
 
 		it("names its model when the key is the user's own", async () => {
-			fetchMock.mockResolvedValue(jsonResponse({ voices: [] }));
+			fetchMock.mockResolvedValue(Response.json({ voices: [] }));
 
 			await new HttpTTSGateway(config(BYOK_TTS)).searchVoices({
 				query: undefined,
@@ -187,7 +180,7 @@ describe("HTTP gateways", () => {
 
 	describe("HttpLLMGateway", () => {
 		it("posts a BYOK generation to the third-party route", async () => {
-			fetchMock.mockResolvedValue(jsonResponse({ text: "Hi", model: "x" }));
+			fetchMock.mockResolvedValue(Response.json({ text: "Hi", model: "x" }));
 
 			await new HttpLLMGateway(config(BYOK_LLM)).generate({ prompt: "hi" });
 
@@ -196,7 +189,7 @@ describe("HTTP gateways", () => {
 
 		it("posts a generation", async () => {
 			const response = { text: "Hello!", model: "claude-3" };
-			fetchMock.mockResolvedValue(jsonResponse(response));
+			fetchMock.mockResolvedValue(Response.json(response));
 
 			const gateway = new HttpLLMGateway(config(HOSTED_LLM));
 
@@ -212,7 +205,7 @@ describe("HTTP gateways", () => {
 				"generation",
 				(gateway: HttpLLMGateway, signal: AbortSignal) =>
 					gateway.generate({ prompt: "hi" }, signal),
-				jsonResponse({ text: "Hello!", model: "x" }),
+				Response.json({ text: "Hello!", model: "x" }),
 			],
 		] as const)(
 			"hands the abort signal to a %s request",
@@ -233,7 +226,7 @@ describe("HTTP gateways", () => {
 			[
 				"generation",
 				(gateway: HttpLLMGateway) => gateway.generate({ prompt: "hi" }),
-				jsonResponse({ text: "Hello!", model: "x" }),
+				Response.json({ text: "Hello!", model: "x" }),
 			],
 		] as const)("books a %s to its project", async (_, call, response) => {
 			fetchMock.mockResolvedValue(response);

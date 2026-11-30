@@ -127,20 +127,9 @@ function SelectedWash() {
 	);
 }
 
-function CornerChip({
-	className,
-	children,
-}: {
-	className?: string;
-	children: ReactNode;
-}) {
+function CornerChip({ children }: { children: ReactNode }) {
 	return (
-		<span
-			className={cn(
-				"absolute bottom-0.5 left-0.5 flex h-3.5 max-w-full items-center rounded-tr-sm rounded-bl-sm bg-on-media/65 px-1 text-badge-xs text-on-media-foreground",
-				className,
-			)}
-		>
+		<span className="absolute bottom-0.5 left-0.5 flex h-3.5 max-w-full items-center rounded-tr-sm rounded-bl-sm bg-on-media/65 px-1 font-numeric text-badge-xs text-on-media-foreground">
 			{children}
 		</span>
 	);
@@ -282,7 +271,7 @@ export function TimelineClip({
 				/>
 			) : null}
 			{sceneNumber ? (
-				<CornerChip className="font-numeric">
+				<CornerChip>
 					<span className="truncate">
 						{fit(sceneLabel(sceneNumber), width)}
 					</span>

@@ -10,16 +10,11 @@ import {
 import { keepFocus } from "@/components/ui/keep-focus";
 import { SectionTitle } from "@/components/ui/section-title";
 import { Separator } from "@/components/ui/separator";
-import { ASSET_KIND_SPECS, type AssetKind } from "@/lib/canvas/assets";
+import { ASSET_KIND_SPECS } from "@/lib/canvas/assets";
 import type { Mention, MentionGroup } from "@/lib/canvas/name-refs";
 import { cn } from "@/lib/utils";
 import { ASSET_KIND_ICONS } from "./asset-kinds";
 import { NamedAssetImage } from "./named-asset-image";
-
-function KindIcon({ kind }: { kind: AssetKind }) {
-	const Icon = ASSET_KIND_ICONS[kind];
-	return <Icon size="1em" />;
-}
 
 export const optionId = (listboxId: string, index: number) =>
 	`${listboxId}-${index}`;
@@ -60,7 +55,7 @@ function MentionOption({
 export function MentionMenu({
 	mention,
 	groups,
-	active,
+	activeIndex,
 	listboxId,
 	onHighlight,
 	onSelect,
@@ -68,7 +63,7 @@ export function MentionMenu({
 }: {
 	mention: Mention;
 	groups: MentionGroup[];
-	active: number;
+	activeIndex: number;
 	listboxId: string;
 	onHighlight: (index: number) => void;
 	onSelect: (name: string) => void;
@@ -97,6 +92,7 @@ export function MentionMenu({
 				<div id={listboxId} role="listbox" aria-label="Named assets">
 					{groups.map(({ kind, names, start }) => {
 						const headingId = `${listboxId}-${kind}`;
+						const KindIcon = ASSET_KIND_ICONS[kind];
 						return (
 							<Fragment key={kind}>
 								{start > 0 && <Separator className="my-1" />}
@@ -105,7 +101,7 @@ export function MentionMenu({
 										id={headingId}
 										className="flex items-center gap-1.5 px-2 py-1.5"
 									>
-										<KindIcon kind={kind} />
+										<KindIcon size="1em" />
 										{ASSET_KIND_SPECS[kind].plural}
 									</SectionTitle>
 									{names.map((name, i) => (
@@ -113,7 +109,7 @@ export function MentionMenu({
 											key={name}
 											id={optionId(listboxId, start + i)}
 											name={name}
-											active={start + i === active}
+											active={start + i === activeIndex}
 											onHighlight={() => onHighlight(start + i)}
 											onSelect={() => onSelect(name)}
 										/>

@@ -269,4 +269,30 @@ describe("createAutosaver", () => {
 		expect(onError).toHaveBeenCalledWith(boom);
 		expect(onSaved).not.toHaveBeenCalled();
 	});
+
+	describe("isSaved", () => {
+		it("is true for an untouched project", () => {
+			expect(build().isSaved()).toBe(true);
+		});
+
+		it("is false until a pending edit lands", async () => {
+			const autosaver = build();
+			edit();
+			autosaver.schedule();
+			expect(autosaver.isSaved()).toBe(false);
+
+			await vi.advanceTimersByTimeAsync(AUTOSAVE_DEBOUNCE_MS);
+			expect(autosaver.isSaved()).toBe(true);
+		});
+
+		it("is false while the save failed", async () => {
+			saveProject.mockRejectedValueOnce(new Error("offline"));
+			const autosaver = build();
+			edit();
+			autosaver.schedule();
+
+			await vi.advanceTimersByTimeAsync(AUTOSAVE_DEBOUNCE_MS);
+			expect(autosaver.isSaved()).toBe(false);
+		});
+	});
 });

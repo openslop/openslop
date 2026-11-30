@@ -34,6 +34,19 @@ export function findSegmentIndexAtFrame(
 	return index === -1 ? segments.length - 1 : index;
 }
 
+/** The frame of the next (1) or previous (-1) scene start, rounded like {@link findSegmentIndexAtFrame}. */
+export function findAdjacentSegmentStart(
+	segments: SceneSegment[],
+	frame: number,
+	fps: number,
+	direction: -1 | 1,
+): number | undefined {
+	const starts = segments.map(({ start }) => toFrames(start, fps));
+	return direction === 1
+		? starts.find((start) => start > frame)
+		: starts.findLast((start) => start < frame);
+}
+
 function toThumbnail(element: ResolvedElement): SeekThumbnail | null {
 	const { outputKind } = CONTENT_TYPES[element.type];
 	if (outputKind === "audio") return null;

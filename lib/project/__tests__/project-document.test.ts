@@ -1,7 +1,7 @@
 import { createEditor, type Editor } from "slate";
 import { withHistory } from "slate-history";
 import { describe, expect, it } from "vitest";
-import type { Scene } from "@/lib/canvas/types";
+import { isScene } from "@/lib/canvas/scenes";
 import { GenerationQueue } from "@/lib/generation/queue";
 import {
 	resolveDefaultModels,
@@ -29,9 +29,7 @@ const contentWith = (
 });
 
 const firstScene = (editor: Editor) => {
-	const scene = editor.children.find(
-		(node): node is Scene => "type" in node && node.type === "scene",
-	);
+	const scene = editor.children.find(isScene);
 	if (!scene) throw new Error("no scene");
 	return scene;
 };

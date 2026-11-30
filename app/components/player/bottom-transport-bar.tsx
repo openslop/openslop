@@ -4,7 +4,7 @@ import { memo } from "react";
 import { ChevronsLeft, ChevronsRight, Pause, Play } from "@/components/ui/icon";
 import { TooltipIconButton } from "@/components/ui/icon-button";
 import { cn } from "@/lib/utils";
-import { toFrames } from "@/lib/render/frames";
+import { findAdjacentSegmentStart } from "@/lib/render/scene-segments";
 import { BottomViewToggle } from "./bottom-view-toggle";
 import { usePlayerControl } from "./player-control-context";
 import { usePlayerPlacement } from "./player-placement-context";
@@ -36,12 +36,12 @@ function BottomTransportBarComponent() {
 
 	const seekToAdjacentScene = (direction: -1 | 1) => {
 		if (!player) return;
-		const frame = player.getCurrentFrame();
-		const starts = segments.map(({ start }) => toFrames(start, layout.fps));
-		const target =
-			direction === 1
-				? starts.find((start) => start > frame)
-				: starts.findLast((start) => start < frame);
+		const target = findAdjacentSegmentStart(
+			segments,
+			player.getCurrentFrame(),
+			layout.fps,
+			direction,
+		);
 		if (target !== undefined) player.seekTo(target);
 	};
 

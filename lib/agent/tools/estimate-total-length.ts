@@ -1,3 +1,4 @@
+import sumBy from "lodash/sumBy";
 import { dedent } from "@/lib/dedent";
 import { z } from "zod";
 import {
@@ -23,7 +24,7 @@ export const estimateTotalLength = defineTool({
 	icon: Hourglass,
 	label: "Timing video",
 	execute: async (_input, ctx) => {
-		const words = ctx.countSpokenWords();
+		const words = sumBy(ctx.estimateSpeechLengths(), "words");
 		const runtime = ctx.estimateRuntime();
 		const { length } = ctx.readProject().scriptSettings;
 		const estimate = `About ${seconds(runtime)} of video (${minutes(runtime)} minutes), carrying ${words} spoken words.`;

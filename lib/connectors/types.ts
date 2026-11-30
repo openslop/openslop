@@ -63,7 +63,7 @@ export type VisualModelEntry = ModelEntry & {
 	resolutions: readonly [MediaResolution, ...MediaResolution[]];
 };
 
-/** An image model also says which formats it returns, its default first, when it is more than the raster ones. */
+/** An image model may list the formats it returns, default first. Unlisted means the raster formats. */
 export type ImageModelEntry = VisualModelEntry & {
 	formats?: readonly [ImageFormat, ...ImageFormat[]];
 };

@@ -33,7 +33,7 @@ Read before UI work. Flag code that deviates.
 - **Surfaces:** recessed (`surface-recessed`), page (`background`), raised (`card`, `element-card`, `surface-elevated`), separated by a hairline `border`.
 - **Primary:** `generate`, for the main action.
 - **Accent:** blurple `accent` / `ring`, for focus, selection, links, and entry-page calls to action only.
-- **State:** `destructive`, `success`, `caution`, `tertiary`, each with a `-foreground` for solid fills, plus a soft form for banners.
+- **State:** `destructive`, `success`, `caution`, `tertiary`, each with a `-foreground` for solid fills. `caution` also has a soft form for banners.
 - **Indicator:** berry, for caution on content only. Reads as status, never as a button.
 - **Media tints:** one per media type, only to tell types apart.
 - **Scrims:** `overlay` and `on-media` are theme-independent dark washes. Opacity sets the strength.
@@ -46,7 +46,7 @@ Read before UI work. Flag code that deviates.
 - **Instrument Serif**, **Sentient:** marketing only. No monospace stack.
 
 - Sizes come from the named scale (`text-badge-xs` to `text-hero`). Never `text-xs`, `text-sm`, or `text-[Npx]`.
-- Each size bakes its line-height. Add `leading-*` only to override, and wherever `font-body` or `font-title` applies, since their unlayered line-height wins.
+- Each size from `text-label-xs` up bakes its line-height. Add `leading-*` only to override, and wherever `font-body` or `font-title` applies, since their unlayered line-height wins.
 
 ## Spacing, radius, elevation
 
@@ -68,7 +68,7 @@ Read before UI work. Flag code that deviates.
 
 ## Icons
 
-One filled, masked SVG set (`components/ui/icons/`) that inherits color and size from its text. No icon dependency.
+One filled, masked SVG set (`components/ui/icons/`) that inherits color from its text and is 16px unless given a `size`. No icon dependency.
 
 ## Motion and texture
 

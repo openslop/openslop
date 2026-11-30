@@ -1,20 +1,10 @@
 import type { Caption } from "@remotion/captions";
+import { keysOf } from "@/lib/utils";
 import {
 	DEFAULT_CAPTION_STYLE,
 	type CaptionStyle,
 	type CaptionTextStyle,
 } from "./caption-style";
-
-export const CAPTION_PRESET_KEYS = [
-	"classic",
-	"karaoke",
-	"pop",
-	"boxed",
-	"spotlight",
-	"neon",
-] as const;
-
-export type CaptionPresetKey = (typeof CAPTION_PRESET_KEYS)[number];
 
 type LabeledStyle = {
 	label: string;
@@ -33,8 +23,7 @@ const text = (style: Partial<CaptionTextStyle>): CaptionTextStyle => ({
 	...style,
 });
 
-/** Keyed by {@link CAPTION_PRESET_KEYS}, so every key names exactly one preset. */
-const PRESETS: Record<CaptionPresetKey, LabeledStyle> = {
+const PRESETS = {
 	classic: preset("Classic", { alignX: "center" }),
 	karaoke: preset("Karaoke", {
 		font: "bangers",
@@ -79,6 +68,10 @@ const PRESETS: Record<CaptionPresetKey, LabeledStyle> = {
 		}),
 	}),
 };
+
+export type CaptionPresetKey = keyof typeof PRESETS;
+
+export const CAPTION_PRESET_KEYS = keysOf(PRESETS);
 
 export const CAPTION_PRESETS: readonly CaptionPreset[] =
 	CAPTION_PRESET_KEYS.map((key) => ({ key, ...PRESETS[key] }));

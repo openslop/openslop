@@ -67,10 +67,9 @@ export class MockLLM implements LLMProvider {
 		};
 	}
 
-	agentModel(modelId: string): AgentModel {
+	agentModel(): AgentModel {
 		return {
 			model: mockAgentModel(),
-			modelId,
 			providerOptions: {},
 			cachedPrefix: {},
 			costOf: () => MOCK_COST_USD,

@@ -5,8 +5,6 @@ import { CONTENT_TYPES, ownsModel } from "@/lib/canvas/types";
 import { keysOf } from "@/lib/utils";
 import { CONNECTOR_TYPES } from "../types";
 
-const stubConfig = {};
-
 describe("createConnector", () => {
 	it("creates all connector types, each reporting the type it was registered under", () => {
 		for (const type of CONNECTOR_TYPES) {
@@ -14,7 +12,6 @@ describe("createConnector", () => {
 				type,
 				DEFAULT_MODELS[type],
 				"project-1",
-				stubConfig,
 			);
 			expect(connector.type).toBe(type);
 		}

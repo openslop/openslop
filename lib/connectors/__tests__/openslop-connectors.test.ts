@@ -8,13 +8,6 @@ import { toCaption } from "@/lib/captions/word-captions";
 const config = (model: string) =>
 	({ model: { provider: "openslop", model }, projectId: "project-1" }) as const;
 
-function jsonResponse(data: unknown, status = 200) {
-	return new Response(JSON.stringify(data), {
-		status,
-		headers: { "content-type": "application/json" },
-	});
-}
-
 const TEST_ID = "test-id";
 
 function mockAsset(type: string, result: Record<string, string>) {
@@ -26,7 +19,7 @@ function mockAsset(type: string, result: Record<string, string>) {
 describe("OpenSlop connectors (via gateways)", () => {
 	it("LLM: generate calls /api/v1/llm", async () => {
 		vi.spyOn(globalThis, "fetch").mockResolvedValue(
-			jsonResponse({
+			Response.json({
 				text: "Hello",
 				model: "test-model",
 				usage: { inputTokens: 5, outputTokens: 3 },
@@ -83,7 +76,7 @@ describe("OpenSlop connectors (via gateways)", () => {
 
 	it("TTS: searchVoices calls /api/v1/tts/voices", async () => {
 		vi.spyOn(globalThis, "fetch").mockResolvedValue(
-			jsonResponse({
+			Response.json({
 				voices: [
 					{ id: "v1", name: "Voice 1", language: "en", description: "" },
 				],

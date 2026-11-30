@@ -15,11 +15,9 @@ export interface InsertOption<K extends string = string> {
 export function InsertMenu<K extends string>({
 	options,
 	onInsert,
-	onOpenChange,
 }: {
 	options: InsertOption<K>[];
 	onInsert: (key: K) => void;
-	onOpenChange?: (open: boolean) => void;
 }) {
 	if (options.length === 0) return null;
 	return (
@@ -32,7 +30,6 @@ export function InsertMenu<K extends string>({
 			}))}
 			contentClassName="w-40"
 			itemClassName="rounded-lg py-1"
-			onOpenChange={onOpenChange}
 		>
 			<InsertButton />
 		</ActionMenu>

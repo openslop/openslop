@@ -18,6 +18,17 @@ const SECURITY_HEADERS = [
 	{ key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
 ];
 
+// Each API response names the deployment that served it, so a stale tab can tell.
+const deploymentId = process.env.NEXT_DEPLOYMENT_ID;
+const DEPLOYMENT_HEADERS = deploymentId
+	? [
+			{
+				source: "/api/:path*",
+				headers: [{ key: "x-deployment-id", value: deploymentId }],
+			},
+		]
+	: [];
+
 const nextConfig: NextConfig = {
 	devIndicators: { position: "bottom-right" },
 	// Loads its per-platform compositor binary at runtime
@@ -38,7 +49,10 @@ const nextConfig: NextConfig = {
 		],
 	},
 	async headers() {
-		return [{ source: "/:path*", headers: SECURITY_HEADERS }];
+		return [
+			{ source: "/:path*", headers: SECURITY_HEADERS },
+			...DEPLOYMENT_HEADERS,
+		];
 	},
 };
 

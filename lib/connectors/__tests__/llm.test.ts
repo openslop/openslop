@@ -2,21 +2,12 @@ import { describe, expect, it, vi, beforeEach } from "vitest";
 import { HttpLLMConnector } from "../llm/connector";
 import type { ConnectorPlugin } from "../types";
 
-function mockJsonResponse(data: unknown) {
-	return new Response(JSON.stringify(data), {
-		status: 200,
-		headers: { "content-type": "application/json" },
-	});
-}
-
 const llmResult = { text: "Hello", model: "test-model" };
 const model = { provider: "openslop", model: "Claude Opus 5" } as const;
 
-describe("BaseLLMConnector", () => {
+describe("HttpLLMConnector", () => {
 	beforeEach(() => {
-		vi.spyOn(globalThis, "fetch").mockResolvedValue(
-			mockJsonResponse(llmResult),
-		);
+		vi.spyOn(globalThis, "fetch").mockResolvedValue(Response.json(llmResult));
 	});
 
 	it("runs transformPrompt plugin", async () => {

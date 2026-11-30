@@ -8,14 +8,16 @@ import { cn } from "@/lib/utils";
 function Thumbnail({
 	className,
 	asChild = false,
+	fullWidth = false,
 	...props
-}: React.ComponentProps<"div"> & { asChild?: boolean }) {
+}: React.ComponentProps<"div"> & { asChild?: boolean; fullWidth?: boolean }) {
 	const Comp = asChild ? Slot.Root : "div";
 	return (
 		<Comp
 			data-slot="thumbnail"
 			className={cn(
 				"flex w-(--thumbnail-width,8rem) flex-col gap-1",
+				fullWidth && "w-full",
 				className,
 			)}
 			{...props}
@@ -30,8 +32,6 @@ const thumbnailFaceVariants = cva(
 			look: {
 				card: "border-border bg-card",
 				muted: "border-border bg-muted",
-				dashed:
-					"border-dashed border-border bg-muted transition-colors hover:text-foreground",
 			},
 			selected: { true: "border-accent ring-2 ring-accent" },
 		},

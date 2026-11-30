@@ -63,9 +63,9 @@ export const isGenerationActive = (
 ): status is ActiveGenerationStatus => status !== "idle";
 
 /**
- * Per-element generation state and the results already seen for it, with a
- * subscription for observers. Knows nothing about scheduling: mutators leave
- * notifying to the caller so a batch of edits lands as one update.
+ * Per-element generation state, with a subscription for observers. Knows
+ * nothing about scheduling: mutators leave notifying to the caller so a batch
+ * of edits lands as one update.
  */
 export class SnapshotStore {
 	private state: Map<string, ElementSnapshot>;

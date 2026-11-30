@@ -9,9 +9,17 @@ import { AudioResultPreview } from "../audio-result-preview";
 vi.mock("@/lib/components/use-peaks", () => ({
 	usePeaks: () => ({ status: "ready", peaks: [] }),
 }));
-let element: { layoutAttributes: { volume: string } };
+let element: { type: string; layoutAttributes: { volume: string } };
+let status = "idle";
 vi.mock("@/app/components/canvas/elements/element-generation-context", () => ({
-	useElementGeneration: () => ({ element }),
+	useElementGeneration: () => ({
+		element,
+		status,
+		startedAt: null,
+		queuedReason: null,
+		error: null,
+		result: { audioUrl: "https://audio/sfx.mp3", durationSec: 2 },
+	}),
 }));
 
 let canvas: ReturnType<typeof mountOnCanvas>;
@@ -19,20 +27,14 @@ let canvas: ReturnType<typeof mountOnCanvas>;
 function renderPreview() {
 	canvas.render(
 		<TooltipProvider>
-			<AudioResultPreview
-				status="idle"
-				startedAt={null}
-				queuedReason={null}
-				error={null}
-				onDiscard={() => {}}
-				result={{ audioUrl: "https://audio/sfx.mp3", durationSec: 2 }}
-			/>
+			<AudioResultPreview />
 		</TooltipProvider>,
 	);
 }
 
 beforeEach(() => {
-	element = { layoutAttributes: { volume: "2" } };
+	element = { type: "sound", layoutAttributes: { volume: "2" } };
+	status = "idle";
 	canvas = mountOnCanvas();
 	renderPreview();
 });
@@ -53,10 +55,18 @@ describe("AudioResultPreview", () => {
 	it("applies a volume change to the audio already playing", async () => {
 		const playing = audio();
 
-		element = { layoutAttributes: { volume: "9" } };
+		element = { type: "sound", layoutAttributes: { volume: "9" } };
 		renderPreview();
 
 		expect(audio()).toBe(playing);
 		expect(playing.volume).toBe(volumeToGain(9));
+	});
+
+	it("swaps the result for the generating animation while it regenerates", () => {
+		status = "generating";
+		renderPreview();
+
+		expect(document.body.querySelector("audio")).toBeNull();
+		expect(document.body.querySelector("canvas")).not.toBeNull();
 	});
 });

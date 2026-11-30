@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { createEditor, Transforms, Element, Editor } from "slate";
+import { HistoryEditor, withHistory } from "slate-history";
 import { withReact } from "slate-react";
 import { withNodeId } from "../plugins/with-node-id";
+import { content } from "./fixtures";
 
 function makeEditor() {
 	const editor = withNodeId(withReact(createEditor()));
@@ -58,6 +60,39 @@ describe("withNodeId", () => {
 			expect(first.id).toBeDefined();
 			expect(second.id).toBeDefined();
 			expect(first.id).not.toBe(second.id);
+		});
+	});
+
+	describe("undo and redo", () => {
+		function makeHistoryEditor() {
+			const editor = withNodeId(withHistory(withReact(createEditor())));
+			editor.children = [
+				content("speech", "a", "one"),
+				content("speech", "b", "two"),
+			];
+			return editor;
+		}
+		const ids = (editor: Editor) => editor.children.map((node) => node.id);
+
+		it("brings a merged element back with its own id", () => {
+			const editor = makeHistoryEditor();
+			Transforms.mergeNodes(editor, { at: [1] });
+			expect(ids(editor)).toEqual(["a"]);
+
+			HistoryEditor.undo(editor);
+
+			expect(ids(editor)).toEqual(["a", "b"]);
+		});
+
+		it("keeps a split's new id through undo and redo", () => {
+			const editor = makeHistoryEditor();
+			Transforms.splitNodes(editor, { at: { path: [0, 0], offset: 1 } });
+			const split = ids(editor);
+
+			HistoryEditor.undo(editor);
+			HistoryEditor.redo(editor);
+
+			expect(ids(editor)).toEqual(split);
 		});
 	});
 

@@ -12,7 +12,6 @@
 
 # testing
 /coverage
-/test-results
 
 # playwright
 /test-results/
@@ -44,6 +43,9 @@ yarn-error.log*
 # vercel
 .vercel
 .turbo
+
+# python
+__pycache__/
 
 # typescript
 *.tsbuildinfo

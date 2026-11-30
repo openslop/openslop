@@ -1,7 +1,6 @@
 import type { ImageGenerateParams } from "@/lib/connectors/types";
 import type { BundleFile } from "@/lib/api/asset-bundle";
 import {
-	DEFAULT_IMAGE_FORMAT,
 	IMAGE_MIME_TYPES,
 	type ImageFormat,
 } from "@/lib/connectors/image/enums";
@@ -13,33 +12,18 @@ import { pictured } from "@/lib/connectors/characters";
 import { validateRunwareKey, withRunware } from "../runware";
 import { renderSize, type VendorParams } from "@/lib/connectors/models";
 import { RUNWARE_IMAGE_MODELS } from "@/lib/connectors/image/runware/models";
-import {
-	DEFAULT_ASPECT_RATIO,
-	type Dimensions,
-} from "@/lib/project/aspect-ratio";
+import { DEFAULT_ASPECT_RATIO } from "@/lib/project/aspect-ratio";
 import type { ImageProvider } from "../types";
 
 type RawImageResult = { data: string; format: ImageFormat } & RawResult;
 
-/** The SDK types leave out SVG and GIF, which the API takes for the models that list them. */
+/** The SDK types leave out SVG, which the API takes for the models that list it. */
 const RUNWARE_FORMATS: Record<ImageFormat, IOutputFormat> = {
 	jpg: "JPG",
 	png: "PNG",
 	webp: "WEBP",
 	svg: "SVG" as IOutputFormat,
-	gif: "GIF" as IOutputFormat,
 };
-
-/** Runware draws every GIF frame on one sheet. */
-const GIF_MAX_SIDE = 960;
-const GIF_SIZE_STEP = 16;
-
-function fitGif({ width, height }: Dimensions): Dimensions {
-	const scale = Math.min(1, GIF_MAX_SIDE / Math.max(width, height));
-	const fit = (side: number) =>
-		Math.floor((side * scale) / GIF_SIZE_STEP) * GIF_SIZE_STEP;
-	return { width: fit(width), height: fit(height) };
-}
 
 const imageRef = (seat: number) => `Image ${seat}`;
 
@@ -72,30 +56,21 @@ export class RunwareImage
 	}
 
 	protected async _generate(params: VendorParams<ImageGenerateParams>) {
-		const format = params.format ?? DEFAULT_IMAGE_FORMAT;
 		const entry = runwareModel(params.model);
 		if (!entry) throw new Error(`Runware has no image model "${params.model}"`);
-		if (!imageFormats(entry).includes(format))
-			throw new Error(`${entry.id} cannot return ${format}`);
+		const format = params.format ?? imageFormats(entry)[0];
 		const size = renderSize(entry, DEFAULT_ASPECT_RATIO, params.resolution);
 		const cast = pictured(params.characterAssets ?? []);
 		const referenceImages = [
 			...cast.map(({ avatarUrl }) => avatarUrl),
 			...(params.referenceImages ?? []),
 		];
-		if (format === "svg" && referenceImages.length > 0)
-			throw new Error(
-				"An SVG is drawn from the prompt alone, so remove its reference images and characters or pick another format",
-			);
-		const requested = {
-			width: params.width ?? size.width,
-			height: params.height ?? size.height,
-		};
 		return withRunware(this.apiKey, async (runware) => {
 			const results = await runware.imageInference({
 				positivePrompt: renderPrompt(params.prompt, seats(cast, imageRef)),
 				model: params.model,
-				...(format === "gif" ? fitGif(requested) : requested),
+				width: params.width ?? size.width,
+				height: params.height ?? size.height,
 				outputType: "base64Data",
 				outputFormat: RUNWARE_FORMATS[format],
 				numberResults: 1,

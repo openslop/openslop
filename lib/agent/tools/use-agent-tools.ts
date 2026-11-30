@@ -6,10 +6,7 @@ import pick from "lodash/pick";
 import { findElementById, requireElement } from "@/lib/canvas/editor-ops";
 import { serializeOSMLWithScenes } from "@/lib/canvas/osml-serializer";
 import { getContentElements } from "@/lib/canvas/scenes";
-import {
-	countSpokenWords,
-	estimateSpeechLengths,
-} from "@/lib/canvas/spoken-words";
+import { estimateSpeechLengths } from "@/lib/canvas/spoken-words";
 import { isGenerated } from "@/lib/canvas/types";
 import { estimateRuntime } from "@/lib/render/estimate-runtime";
 import { estimateVisualSpans } from "@/lib/render/visual-spans";
@@ -62,7 +59,6 @@ export function useAgentTools() {
 				readScript: () => serializeOSMLWithScenes(editor.children),
 				markScriptRead,
 				isScriptReadCurrent,
-				countSpokenWords: () => countSpokenWords(editor.children),
 				estimateSpeechLengths: () => estimateSpeechLengths(editor.children),
 				estimateVisualSpans: () =>
 					estimateVisualSpans(editor.children, queue.getElementSnapshot),

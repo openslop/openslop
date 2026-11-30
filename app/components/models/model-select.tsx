@@ -15,6 +15,7 @@ import { InfoTip } from "@/components/ui/info-tip";
 import {
 	InlineMenuTrigger,
 	SelectMenuItem,
+	SelectMenuSub,
 	SelectMenuTrigger,
 } from "@/components/ui/select-menu";
 import {
@@ -25,12 +26,18 @@ import {
 } from "@/components/ui/tooltip";
 import { listModels, sameModel } from "@/lib/connectors/models";
 import { PROVIDER_CATALOG } from "@/lib/connectors/provider-catalog";
-import type { ConnectorType, ModelRef, Provider } from "@/lib/connectors/types";
+import {
+	PROVIDERS,
+	type ConnectorType,
+	type ModelEntry,
+	type ModelRef,
+	type Provider,
+} from "@/lib/connectors/types";
 import { useSettings } from "@/lib/settings/use-settings";
 import { cn } from "@/lib/utils";
 import { ModelChips } from "./model-chips";
 import { ProviderIcon } from "./provider-icon";
-import { useProviderKeyLookup } from "./use-provider-keys";
+import { useProviderKey, useProviderKeyLookup } from "./use-provider-keys";
 
 /** Read aloud, the icon says nothing, so the provider is spelled out. */
 export const modelLabel = ({ provider, model }: ModelRef): string =>
@@ -70,7 +77,7 @@ export function ModelSelect({
 				<DropdownMenuContent
 					side={side}
 					align={align}
-					className="max-h-80 min-w-72 overflow-y-auto"
+					className={MENU_CLASS_NAME}
 				>
 					<ModelMenuItems {...menu} />
 					{footer}
@@ -85,12 +92,92 @@ export function ModelSelect({
 	);
 }
 
+const MENU_CLASS_NAME = "max-h-80 min-w-72 overflow-y-auto";
+
+type ModelOption = ModelRef & ModelEntry;
+
+function groupByProvider(models: ModelOption[]) {
+	return PROVIDERS.map((provider) => ({
+		provider,
+		models: models.filter((entry) => entry.provider === provider),
+	})).filter((group) => group.models.length > 0);
+}
+
 /** Mounted only while the menu is open, so a closed picker subscribes to nothing. */
 function ModelMenuItems({ type, value, onChange }: ModelSelectProps) {
+	const models = listModels(type);
+	const groups = groupByProvider(models);
+
+	if (groups.length === 1)
+		return <ModelRows models={models} value={value} onChange={onChange} />;
+	return groups.map((group) => (
+		<ProviderMenu
+			key={group.provider}
+			provider={group.provider}
+			selected={group.provider === value.provider}
+		>
+			<ModelRows
+				models={group.models}
+				value={value}
+				onChange={onChange}
+				connectHints={false}
+			/>
+		</ProviderMenu>
+	));
+}
+
+/** A provider's row, and the submenu of its models. A missing key is flagged here, once. */
+function ProviderMenu({
+	provider,
+	selected,
+	children,
+}: {
+	provider: Provider;
+	selected: boolean;
+	children: ReactNode;
+}) {
+	const missing = useProviderKey(provider) === null;
+	return (
+		<SelectMenuSub
+			selected={selected}
+			contentClassName={MENU_CLASS_NAME}
+			trigger={
+				<>
+					<ProviderIcon
+						provider={provider}
+						size={14}
+						className={cn(missing && "opacity-40")}
+					/>
+					<span
+						className={cn(
+							"min-w-0 truncate",
+							missing && "text-muted-foreground",
+						)}
+					>
+						{PROVIDER_CATALOG[provider].name}
+					</span>
+					{missing && <ConnectHint provider={provider} />}
+				</>
+			}
+		>
+			{children}
+		</SelectMenuSub>
+	);
+}
+
+function ModelRows({
+	models,
+	value,
+	onChange,
+	connectHints = true,
+}: Pick<ModelSelectProps, "value" | "onChange"> & {
+	models: ModelOption[];
+	connectHints?: boolean;
+}) {
 	const keyFor = useProviderKeyLookup();
 	const settings = useSettings();
 
-	return listModels(type).map((entry) => {
+	return models.map((entry) => {
 		const { provider, model, description } = entry;
 		const missing = keyFor(provider) === null;
 		return (
@@ -116,7 +203,7 @@ function ModelMenuItems({ type, value, onChange }: ModelSelectProps) {
 					{model}
 				</span>
 				{description && <InfoTip label={description} />}
-				{missing ? (
+				{missing && connectHints ? (
 					<ConnectHint provider={provider} />
 				) : (
 					<ModelChips meta={entry} className="ml-auto" />

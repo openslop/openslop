@@ -8,7 +8,6 @@ export const IMAGE_MODELS = {
 	runware: RUNWARE_IMAGE_MODELS,
 } satisfies ModelsByProvider<ImageModelEntry>;
 
-/** The formats a model returns, its default first. */
 export const imageFormats = ({ formats }: ImageModelEntry) =>
 	formats ?? RASTER_IMAGE_FORMATS;
 

@@ -26,7 +26,7 @@ export async function rankBySimilarity(
 
 	const [queryEmbedding, voiceEmbeddings] = await Promise.all([
 		embedText(queryText),
-		embedTexts(voices.map((v) => `${v.name} ${v.description ?? ""}`)),
+		embedTexts(voices.map((v) => `${v.name} ${v.description}`)),
 	]);
 
 	const scored = voices.map((voice, i) => ({

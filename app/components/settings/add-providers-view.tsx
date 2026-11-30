@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Check, Link } from "@/components/ui/icon";
 import { SearchField } from "@/components/ui/search-field";
@@ -31,10 +31,7 @@ export function AddProvidersView({
 
 	const capabilities =
 		MODEL_GROUPS.find((group) => group.key === groupKey)?.types ?? null;
-	const matches = useMemo(
-		() => searchProviders(query, capabilities),
-		[query, capabilities],
-	);
+	const matches = searchProviders(query, capabilities);
 
 	return (
 		<div className="flex flex-col gap-3">
@@ -87,9 +84,7 @@ export function AddProvidersView({
 										)}
 									</div>
 									{provider === MANAGED_PROVIDER ? (
-										// Reads like the other connected rows, but there is
-										// nothing to do: everyone generates on the hosted
-										// provider, so there is no key to bring.
+										// Everyone generates on the hosted provider, so there is no key to bring.
 										<span
 											className={buttonVariants({
 												variant: "secondary",

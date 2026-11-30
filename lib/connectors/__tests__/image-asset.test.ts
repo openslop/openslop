@@ -11,18 +11,18 @@ describe("image-asset plugin", () => {
 		};
 		expect(beforeGenerate?.(params, {})).toEqual({
 			prompt:
-				"Character turnaround sheet of Alice: a close-up of the face, plus full-body front, side and three-quarter views. A young girl with red hair. Same look and outfit in every view. Plain light gray background with nothing else on it. No text",
+				"Character turnaround sheet of Alice with exactly three views: a close-up of the face, a full-body front view and a full-body back view. A young girl with red hair. Same look and outfit in every view. Plain light gray background with nothing else on it. No text",
 			model: "Seedream 5 Lite",
 		});
 	});
 
-	it("frames a location as an empty establishing shot", () => {
+	it("frames a location as an empty three-quarter view that shows its layout", () => {
 		const { beforeGenerate } = createImageAssetPlugin("location");
 		expect(
 			beforeGenerate?.({ prompt: "A thatched cottage", name: "Cottage" }, {}),
 		).toEqual({
 			prompt:
-				"Wide establishing shot of Cottage. A thatched cottage. Empty of people and animals. No text",
+				"Wide three-quarter angle view of Cottage, showing its depth and layout. A thatched cottage. Empty of people and animals. No text",
 		});
 	});
 
