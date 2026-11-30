@@ -5,7 +5,6 @@ import {
 	bodySchema,
 	byokModel,
 	hostedModel,
-	LLM_FIELDS,
 	MUSIC_FIELDS,
 	STT_FIELDS,
 	VIDEO_FIELDS,
@@ -92,22 +91,6 @@ describe("bodySchema with BYOK models", () => {
 				model: "Seedream 5 Lite",
 			}).success,
 		).toBe(false);
-	});
-});
-
-describe("LLM fields", () => {
-	const schema = bodySchema(hostedModel("llm"), LLM_FIELDS);
-	const withMaxTokens = (maxTokens: unknown) =>
-		schema.safeParse({ prompt: "hi", model: "Claude Opus 5", maxTokens });
-
-	it("takes a positive whole maxTokens", () => {
-		expect(withMaxTokens(4096).data?.maxTokens).toBe(4096);
-	});
-
-	it.each([0, 1.5, "4096"])("refuses maxTokens %j", (maxTokens) => {
-		expect(withMaxTokens(maxTokens).error?.issues[0]?.message).toBe(
-			"maxTokens must be a positive integer",
-		);
 	});
 });
 

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { ZodError } from "zod";
 import type { ModelRef } from "@/lib/connectors/types";
-import { HttpAssetGateway, HttpLLMGateway, HttpTTSGateway } from "../http";
+import { HttpAssetGateway, HttpTTSGateway } from "../http";
 
 /** Routes are app-relative, so they parse against any origin. */
 const parseUrl = (url: string) => new URL(url, "http://localhost");
@@ -17,8 +17,6 @@ const HOSTED_VIDEO = {
 } as const;
 const HOSTED_TTS = { provider: "openslop", model: "Sonic 3.6" } as const;
 const BYOK_TTS = { provider: "cartesia", model: "Sonic 3.6" } as const;
-const HOSTED_LLM = { provider: "openslop", model: "Claude Opus 5" } as const;
-const BYOK_LLM = { provider: "anthropic", model: "Claude Sonnet 5" } as const;
 const config = (model: ModelRef) => ({ model, projectId: "project-1" });
 
 describe("HTTP gateways", () => {
@@ -175,67 +173,6 @@ describe("HTTP gateways", () => {
 			expect(url.searchParams.get("provider")).toBe("cartesia");
 			expect(url.searchParams.get("model")).toBe("Sonic 3.6");
 			expect(url.searchParams.has("query")).toBe(false);
-		});
-	});
-
-	describe("HttpLLMGateway", () => {
-		it("posts a BYOK generation to the third-party route", async () => {
-			fetchMock.mockResolvedValue(Response.json({ text: "Hi", model: "x" }));
-
-			await new HttpLLMGateway(config(BYOK_LLM)).generate({ prompt: "hi" });
-
-			expect(fetchMock.mock.calls[0][0]).toBe(`/api/third-party/llm`);
-		});
-
-		it("posts a generation", async () => {
-			const response = { text: "Hello!", model: "claude-3" };
-			fetchMock.mockResolvedValue(Response.json(response));
-
-			const gateway = new HttpLLMGateway(config(HOSTED_LLM));
-
-			expect(await gateway.generate({ prompt: "hi" })).toEqual(response);
-			expect(fetchMock).toHaveBeenCalledWith(
-				`/api/v1/llm`,
-				expect.objectContaining({ method: "POST" }),
-			);
-		});
-
-		it.each([
-			[
-				"generation",
-				(gateway: HttpLLMGateway, signal: AbortSignal) =>
-					gateway.generate({ prompt: "hi" }, signal),
-				Response.json({ text: "Hello!", model: "x" }),
-			],
-		] as const)(
-			"hands the abort signal to a %s request",
-			async (_, call, response) => {
-				fetchMock.mockResolvedValue(response);
-				const { signal } = new AbortController();
-
-				await call(new HttpLLMGateway(config(HOSTED_LLM)), signal);
-
-				expect(fetchMock).toHaveBeenCalledWith(
-					`/api/v1/llm`,
-					expect.objectContaining({ signal }),
-				);
-			},
-		);
-
-		it.each([
-			[
-				"generation",
-				(gateway: HttpLLMGateway) => gateway.generate({ prompt: "hi" }),
-				Response.json({ text: "Hello!", model: "x" }),
-			],
-		] as const)("books a %s to its project", async (_, call, response) => {
-			fetchMock.mockResolvedValue(response);
-
-			await call(new HttpLLMGateway(config(HOSTED_LLM)));
-
-			expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toMatchObject({
-				projectId: "project-1",
-			});
 		});
 	});
 });

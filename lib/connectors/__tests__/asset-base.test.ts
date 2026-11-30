@@ -2,7 +2,7 @@ import { describe, expect, it, vi, beforeEach } from "vitest";
 import { BaseAssetConnector } from "../asset-base";
 import { AssetBundle, type BundleResponse } from "@/lib/api/asset-bundle";
 import type { AssetGateway, JobPoll } from "@/lib/gateway/base";
-import type { ConnectorType, ResolvedConnectorConfig } from "../types";
+import type { AssetConnectorType, ResolvedConnectorConfig } from "../types";
 
 type TestParams = { prompt: string };
 type TestResult = { imageUrl?: string; durationSec: number };
@@ -41,7 +41,7 @@ function makeGateway(
 }
 
 class TestAssetConnector extends BaseAssetConnector<TestParams, TestResult> {
-	readonly type: ConnectorType = "image";
+	readonly type: AssetConnectorType = "image";
 	readonly assetKey = "image";
 
 	constructor(
@@ -194,7 +194,7 @@ describe("BaseAssetConnector", () => {
 	describe("storage namespace", () => {
 		it("resolves from the namespace the provider wrote, not the connector type", async () => {
 			class ReroutedConnector extends TestAssetConnector {
-				readonly type: ConnectorType = "video";
+				readonly type: AssetConnectorType = "video";
 			}
 			const connector = new ReroutedConnector(
 				config,

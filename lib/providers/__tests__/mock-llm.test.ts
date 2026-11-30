@@ -11,16 +11,6 @@ import { MockLLM } from "../llm/mock";
 import { MOCK_ASSETS_OSML, MOCK_SCRIPT } from "../llm/mock-fixtures";
 
 describe("MockLLM", () => {
-	it("falls back to a script for anything else", async () => {
-		const {
-			output: { text },
-		} = await new MockLLM().generate({
-			prompt: "write me a video",
-		});
-
-		expect(text).toContain("<speech");
-	});
-
 	it("writes only attribute values the canvas keeps", () => {
 		const elements = new OSMLStreamParser().appendChunk(
 			MOCK_ASSETS_OSML + MOCK_SCRIPT,

@@ -26,7 +26,7 @@ export type RouteFamily<TPicked extends ModelRef> = {
 		type: K,
 		picked: TPicked,
 	) => Promise<Providers[K]>;
-	/** Runs before the vendor, so an LLM call's ledger row lands while its project still exists. */
+	/** Runs before the vendor, so an agent turn's ledger row lands while its project still exists. */
 	openSpend: (
 		userId: string,
 		picked: TPicked & { projectId?: string },

@@ -12,11 +12,11 @@ import { useCreateConnector } from "../use-create-connector";
 
 describe("useCreateConnector", () => {
 	it("creates connectors booked to the open project", () => {
-		useCreateConnector()("llm", DEFAULT_MODELS.llm);
+		useCreateConnector()("image", DEFAULT_MODELS.image);
 
 		expect(createConnector).toHaveBeenCalledExactlyOnceWith(
-			"llm",
-			DEFAULT_MODELS.llm,
+			"image",
+			DEFAULT_MODELS.image,
 			"project-1",
 		);
 	});
