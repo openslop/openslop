@@ -1,6 +1,12 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { z, ZodError } from "zod";
-import { ApiError, apiFetch, apiJson, UnreachableError } from "../http";
+import {
+	ApiError,
+	apiFetch,
+	apiJson,
+	onOtherDeployment,
+	UnreachableError,
+} from "../http";
 
 describe("apiFetch", () => {
 	let fetchMock: ReturnType<typeof vi.fn>;
@@ -31,6 +37,34 @@ describe("apiFetch", () => {
 		await apiFetch("/api/render");
 
 		expect(fetchMock).toHaveBeenCalledWith("/api/render", { method: "GET" });
+	});
+
+	it("pins the request to the deployment that built the page", async () => {
+		vi.stubEnv("NEXT_DEPLOYMENT_ID", "dpl-1");
+		fetchMock.mockResolvedValue(new Response());
+
+		await apiFetch("/api/render");
+
+		const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+		expect(new Headers(init.headers).get("x-deployment-id")).toBe("dpl-1");
+	});
+
+	it("announces a response from another deployment", async () => {
+		vi.stubEnv("NEXT_DEPLOYMENT_ID", "dpl-1");
+		const heard = vi.fn();
+		onTestFinished(onOtherDeployment(heard));
+		const servedBy = (id: string) =>
+			fetchMock.mockResolvedValueOnce(
+				new Response(null, { headers: { "x-deployment-id": id } }),
+			);
+
+		servedBy("dpl-1");
+		await apiFetch("/api/render");
+		expect(heard).not.toHaveBeenCalled();
+
+		servedBy("dpl-2");
+		await apiFetch("/api/render");
+		expect(heard).toHaveBeenCalledOnce();
 	});
 
 	it("JSON-encodes plain object bodies", async () => {

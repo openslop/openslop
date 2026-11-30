@@ -6,10 +6,8 @@ import { Download } from "@/components/ui/icon";
 import { CloseButton } from "@/components/ui/close-button";
 import { Progress } from "@/components/ui/progress";
 import { Spinner } from "@/components/ui/spinner";
+import { ToastCard } from "@/components/ui/toast-card";
 import { formatBytes } from "@/lib/format";
-
-const cardClass =
-	"flex w-[320px] items-center gap-3 rounded-xl border border-border bg-popover p-3 text-popover-foreground shadow-elevation-5";
 
 export function ExportProgressToast({
 	progress,
@@ -19,7 +17,7 @@ export function ExportProgressToast({
 	onView: () => void;
 }) {
 	return (
-		<div className={cardClass}>
+		<ToastCard className="w-[320px]">
 			<Spinner className="text-muted-foreground" />
 			<div className="flex min-w-0 flex-1 flex-col gap-1.5">
 				<span className="text-label font-medium">Exporting video…</span>
@@ -34,7 +32,7 @@ export function ExportProgressToast({
 			>
 				View
 			</Button>
-		</div>
+		</ToastCard>
 	);
 }
 
@@ -50,7 +48,7 @@ export function ExportDoneToast({
 	onView: () => void;
 }) {
 	return (
-		<div className={cardClass}>
+		<ToastCard className="w-[320px]">
 			<div className="flex min-w-0 flex-1 flex-col">
 				<button
 					type="button"
@@ -70,6 +68,6 @@ export function ExportDoneToast({
 				</a>
 			</Button>
 			<CloseButton onClick={() => toast.dismiss(toastId)} />
-		</div>
+		</ToastCard>
 	);
 }
