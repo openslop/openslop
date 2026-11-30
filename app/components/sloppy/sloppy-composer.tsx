@@ -2,14 +2,17 @@
 
 import TextareaAutosize from "react-textarea-autosize";
 import { useRef, useState } from "react";
-import { CornerDownLeft, Lightbulb, SquareFilled } from "@/components/ui/icon";
+import { CornerDownLeft, Lightbulb, Plus, SquareFilled } from "@/components/ui/icon";
 import { keepFocus } from "@/components/ui/keep-focus";
+import { MediaPicker } from "@/app/components/canvas/elements/media-picker";
 import {
 	ModelSelect,
 	ModelSelectTrigger,
 } from "@/app/components/models/model-select";
 import { useDefaultModels } from "@/lib/connectors/use-default-models";
+import { resolveMediaAttachments, withMediaNudge, type MediaAttachment } from "@/lib/project/media-nudge";
 import { useProject } from "@/lib/project/use-project";
+import { UploadKindSchema } from "@/lib/upload/upload-files";
 import { pickOther } from "@/lib/utils";
 import { PanelCard } from "../canvas/panel/panel-card";
 import { TooltipIconButton } from "@/components/ui/icon-button";
@@ -62,6 +65,8 @@ function SuggestionButton({
 
 export function SloppyComposer() {
 	const { send, stop, loading } = useSloppy();
+	const media = useProject((state) => state.media);
+	const [attached, setAttached] = useState<readonly MediaAttachment[]>([]);
 	const [value, setValue] = useState("");
 	const textareaRef = useRef<HTMLTextAreaElement>(null);
 	const hasText = value.trim().length > 0;
@@ -71,11 +76,16 @@ export function SloppyComposer() {
 		setValue(pickOther(SUGGESTIONS, value));
 		textareaRef.current?.focus();
 	};
+	const handlePickMany = (urls: string[]) => {
+		const picked = resolveMediaAttachments(media, urls);
+		setAttached((current) => [...current, ...picked]);
+	};
 
 	const submit = () => {
 		if (!hasText || loading) return;
 		setValue("");
-		send(value);
+		send(withMediaNudge(value, attached));
+		setAttached([]);
 	};
 
 	return (
@@ -98,14 +108,28 @@ export function SloppyComposer() {
 			/>
 			<div className="flex items-center justify-between gap-2">
 				<div className="flex min-w-0 items-center gap-1">
-					<ModelPicker />
+				<ModelPicker />
 					<SuggestionButton
 						onPick={suggest}
 						blocker={suggestionBlocker(loading, hasText && !showsSuggestion)}
 					/>
+					<MediaPicker
+						kinds={UploadKindSchema.options}
+						onPickMany={handlePickMany}
+						>
+						<TooltipIconButton
+							label="Add media"
+							ariaLabel="Add media"
+							variant="quiet"
+							size="sm"
+							onMouseDown={keepFocus}
+						>
+						<Plus />
+				</TooltipIconButton>
+					</MediaPicker>
 				</div>
 				{loading ? (
-					<TooltipIconButton label="Stop Sloppy" onClick={stop}>
+				<TooltipIconButton label="Stop Sloppy" onClick={stop}>
 						<SquareFilled />
 					</TooltipIconButton>
 				) : (
