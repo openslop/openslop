@@ -65,7 +65,7 @@ const toolError = (message: string) => ({
 	content: [text(message)],
 });
 
-/** What the agent sees is what Sloppy's model sees: the tool's own model output, else the output as text. */
+/** What the agent sees is what Sloppy's model sees. */
 async function mcpContent(
 	toModelOutput: ToModelOutput,
 	input: unknown,

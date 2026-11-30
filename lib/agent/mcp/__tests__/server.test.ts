@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { afterEach, expect, it, vi } from "vitest";
+import { expect, it, vi } from "vitest";
 import { BLOB_BASE_URL } from "@/lib/blob";
 import type { BridgeOutcome } from "../bridge";
 import { handleMcp } from "../server";
@@ -20,7 +20,6 @@ vi.mock("@/lib/providers/resized-image", () => ({
 	resizedImage: async (_provider: string, url: URL) =>
 		new URL(`${url.href}.webp`),
 }));
-afterEach(() => vi.unstubAllGlobals());
 
 const insert = vi.fn(() => ({
 	select: () => ({
