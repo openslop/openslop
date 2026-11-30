@@ -8,6 +8,6 @@ export const grokImagine = {
 		"Quirks of the Grok Imagine image model (2.0). Load it before writing <image> prompts for it.",
 	content: dedent`
 		- Open with the subject. A prompt that starts with mood, film stock or exclusions gets a styled scene with a stand-in subject.
-		- Never list what to leave out. Long negative lists get ignored and can even add what they exclude, so describe what you want instead.
+		- Describe what you want, not what to avoid. A long avoid list gets ignored, and what's on it tends to show up anyway.
 	`,
 } as const satisfies Skill;
