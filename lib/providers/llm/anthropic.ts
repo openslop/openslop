@@ -48,16 +48,8 @@ function costOf(modelId: string, usage: LanguageModelUsage): number {
 }
 
 /** A prefix the API keeps between requests and bills at the cache-read rate. */
-const CACHED = { cacheControl: { type: "ephemeral" } };
-const CACHED_PREFIX: SharedV3ProviderOptions = { anthropic: CACHED };
-
-/**
- * `display` defaults to "omitted", which streams empty thinking blocks.
- * Summarized is what makes thoughts visible.
- */
-const THINKING = {
-	thinking: { type: "adaptive", display: "summarized" },
-	effort: "high",
+const CACHED_PREFIX: SharedV3ProviderOptions = {
+	anthropic: { cacheControl: { type: "ephemeral" } },
 };
 
 /** The API's cap on images per request. Models with a 200k-token context window take fewer. */
@@ -158,9 +150,7 @@ export class AnthropicLLM implements LLMProvider {
 				model: this.model(modelId),
 				middleware: [fitImageLimits(modelId), strictTools],
 			}),
-			providerOptions: {
-				anthropic: { ...THINKING, ...CACHED },
-			},
+			providerOptions: CACHED_PREFIX,
 			cachedPrefix: CACHED_PREFIX,
 			costOf: (usage) => costOf(modelId, usage),
 		};
