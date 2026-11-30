@@ -22,7 +22,6 @@ import { apiPrefixFor } from "./prefix";
  * the models OpenSlop hosts, and the third-party prefix serves the ones a user
  * brings a key for. Every route under a prefix speaks the same protocol, so
  * which one to post to is the model's provider's decision, not a subclass's.
- * A job is polled at `/api/jobs`, whichever prefix it was posted to.
  */
 export class HttpAssetGateway<TParams> implements AssetGateway<TParams> {
 	protected readonly route: string;

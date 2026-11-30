@@ -14,7 +14,6 @@ vi.mock("@/lib/api/providers/openslop", () => ({
 const mockCreateJob = vi.fn();
 const mockEnqueueJob = vi.fn();
 const mockUpdateJob = vi.fn();
-const mockGetJob = vi.fn();
 const mockReadBalance = vi.fn();
 vi.mock("@/lib/user/balance", async (importOriginal) => ({
 	...(await importOriginal()),
@@ -25,7 +24,6 @@ vi.mock("@/lib/supabase/server", () => ({ createClient: async () => ({}) }));
 vi.mock("@/lib/api/jobs", () => ({
 	createJob: (...args: unknown[]) => mockCreateJob(...args),
 	updateJob: (...args: unknown[]) => mockUpdateJob(...args),
-	getJob: (...args: unknown[]) => mockGetJob(...args),
 }));
 vi.mock("@/lib/api/job-queue", () => ({
 	enqueueJob: (...args: unknown[]) => mockEnqueueJob(...args),
