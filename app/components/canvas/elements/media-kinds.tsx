@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { EmptyState } from "@/components/ui/empty-state";
 import {
 	Image,
@@ -77,29 +78,38 @@ const KIND_OPTIONS = UploadKindSchema.options.map((kind) => ({
 	icon: MEDIA_KINDS[kind].Icon,
 }));
 
-/** A library's search by name beside the toggle for which kind it shows. */
+/** A library's search by name beside the toggle for which of its `kinds` it shows, then any `children`. */
 export function MediaLibraryFilter({
 	kind,
+	kinds = UploadKindSchema.options,
 	onKindChange,
 	query,
 	onQueryChange,
+	children,
 }: {
 	kind: UploadKind;
+	kinds?: readonly UploadKind[];
 	onKindChange: (kind: UploadKind) => void;
 	query: string;
 	onQueryChange: (query: string) => void;
+	children?: ReactNode;
 }) {
 	return (
 		<div className="flex items-center gap-2">
 			<div className="min-w-0 flex-1">
 				<MediaSearch kind={kind} query={query} onQueryChange={onQueryChange} />
 			</div>
-			<MediaToggle
-				ariaLabel="Media type"
-				value={kind}
-				onChange={onKindChange}
-				options={KIND_OPTIONS}
-			/>
+			{kinds.length > 1 && (
+				<MediaToggle
+					ariaLabel="Media type"
+					value={kind}
+					onChange={onKindChange}
+					options={KIND_OPTIONS.filter((option) =>
+						kinds.includes(option.value),
+					)}
+				/>
+			)}
+			{children}
 		</div>
 	);
 }

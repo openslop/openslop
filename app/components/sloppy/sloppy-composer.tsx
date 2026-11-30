@@ -2,16 +2,31 @@
 
 import TextareaAutosize from "react-textarea-autosize";
 import { useRef, useState } from "react";
-import { CornerDownLeft, Lightbulb, SquareFilled } from "@/components/ui/icon";
+import {
+	CornerDownLeft,
+	Lightbulb,
+	Plus,
+	SquareFilled,
+} from "@/components/ui/icon";
 import { keepFocus } from "@/components/ui/keep-focus";
 import {
-	ModelSelect,
-	ModelSelectTrigger,
-} from "@/app/components/models/model-select";
+	MediaPickerPopover,
+	useMediaPicker,
+} from "@/app/components/canvas/elements/media-picker";
+import { ModelSelect, modelLabel } from "@/app/components/models/model-select";
+import { ProviderIcon } from "@/app/components/models/provider-icon";
+import { ButtonMenuTrigger } from "@/components/ui/select-menu";
 import { useDefaultModels } from "@/lib/connectors/use-default-models";
+import { withMediaNudge } from "@/lib/project/media-nudge";
 import { useProject } from "@/lib/project/use-project";
+import { UploadKindSchema } from "@/lib/upload/upload-files";
 import { pickOther } from "@/lib/utils";
 import { PanelCard } from "../canvas/panel/panel-card";
+import {
+	AssetStrip,
+	AssetStripUploading,
+} from "../canvas/elements/asset-strip";
+import { LibraryMediaTile } from "../canvas/elements/asset-tiles";
 import { TooltipIconButton } from "@/components/ui/icon-button";
 import { useSloppy } from "./sloppy-provider";
 import { WAIT_FOR_SLOPPY } from "./turn-display";
@@ -27,7 +42,12 @@ function ModelPicker() {
 			onChange={(llm) => updateModels({ llm })}
 			side="top"
 		>
-			<ModelSelectTrigger model={model} label="Model" />
+			<ButtonMenuTrigger
+				icon={<ProviderIcon provider={model.provider} />}
+				aria-label={`Model: ${modelLabel(model)}`}
+			>
+				{model.model}
+			</ButtonMenuTrigger>
 		</ModelSelect>
 	);
 }
@@ -35,6 +55,12 @@ function ModelPicker() {
 function suggestionBlocker(sloppyBusy: boolean, hasOwnText: boolean) {
 	if (sloppyBusy) return WAIT_FOR_SLOPPY;
 	if (hasOwnText) return "Clear your message to get a suggestion";
+	return null;
+}
+
+function sendBlocker(hasText: boolean, uploading: boolean) {
+	if (uploading) return "Wait for the upload to finish";
+	if (!hasText) return "Type a message first";
 	return null;
 }
 
@@ -49,8 +75,6 @@ function SuggestionButton({
 		<TooltipIconButton
 			label={blocker ?? "Suggest a prompt"}
 			ariaLabel="Suggest a prompt"
-			variant="quiet"
-			size="sm"
 			unavailable={blocker !== null}
 			onMouseDown={keepFocus}
 			onClick={onPick}
@@ -62,6 +86,10 @@ function SuggestionButton({
 
 export function SloppyComposer() {
 	const { send, stop, loading } = useSloppy();
+	const [attached, setAttached] = useState<string[]>([]);
+	const attachedMedia = useProject((state) => state.media).filter((item) =>
+		attached.includes(item.url),
+	);
 	const [value, setValue] = useState("");
 	const textareaRef = useRef<HTMLTextAreaElement>(null);
 	const hasText = value.trim().length > 0;
@@ -71,15 +99,37 @@ export function SloppyComposer() {
 		setValue(pickOther(SUGGESTIONS, value));
 		textareaRef.current?.focus();
 	};
+	const picker = useMediaPicker({
+		kinds: UploadKindSchema.options,
+		onPickMany: (urls) => setAttached((current) => [...current, ...urls]),
+	});
+	const blocker = sendBlocker(hasText, picker.upload.uploading.length > 0);
 
 	const submit = () => {
-		if (!hasText || loading) return;
+		if (blocker || loading) return;
 		setValue("");
-		send(value);
+		send(withMediaNudge(value, attachedMedia));
+		setAttached([]);
 	};
 
 	return (
 		<PanelCard>
+			<AssetStrip label="Attached media" size="sm">
+				{attachedMedia.map((item) => (
+					<li key={item.url}>
+						<LibraryMediaTile
+							item={item}
+							onRemove={() =>
+								setAttached((current) =>
+									current.filter((url) => url !== item.url),
+								)
+							}
+							removeFrom="message"
+						/>
+					</li>
+				))}
+				<AssetStripUploading count={picker.upload.uploading.length} />
+			</AssetStrip>
 			<TextareaAutosize
 				ref={textareaRef}
 				name="message"
@@ -102,6 +152,11 @@ export function SloppyComposer() {
 			/>
 			<div className="flex items-center justify-between gap-2">
 				<div className="flex min-w-0 items-center gap-1">
+					<MediaPickerPopover picker={picker}>
+						<TooltipIconButton label="Add media" onMouseDown={keepFocus}>
+							<Plus />
+						</TooltipIconButton>
+					</MediaPickerPopover>
 					<ModelPicker />
 					<SuggestionButton
 						onPick={suggest}
@@ -114,10 +169,10 @@ export function SloppyComposer() {
 					</TooltipIconButton>
 				) : (
 					<TooltipIconButton
-						label={hasText ? "Send to Sloppy" : "Type a message first"}
+						label={blocker ?? "Send to Sloppy"}
 						ariaLabel="Send to Sloppy"
 						onClick={submit}
-						unavailable={!hasText}
+						unavailable={blocker !== null}
 					>
 						<CornerDownLeft />
 					</TooltipIconButton>

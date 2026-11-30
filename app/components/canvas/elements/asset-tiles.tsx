@@ -105,11 +105,12 @@ export function ReferenceTile({ url, index, onRemove }: ReferenceTileProps) {
 	);
 }
 
-type MediaTileProps = TileProps & {
-	item: MediaItem;
-	menu?: ReactNode;
-	onDelete?: () => void;
-};
+type MediaTileProps = TileProps &
+	Pick<AssetTileProps, "onRemove" | "removeFrom"> & {
+		item: MediaItem;
+		menu?: ReactNode;
+		onDelete?: () => void;
+	};
 
 type MediaAssetTileProps = MediaTileProps & { primary?: TilePrimary };
 
@@ -119,6 +120,8 @@ function VisualMediaTile({
 	primary,
 	menu,
 	onDelete,
+	onRemove,
+	removeFrom,
 	children,
 }: MediaAssetTileProps & { item: { kind: VisualKind } }) {
 	const largeView = useViewLarger({
@@ -149,6 +152,8 @@ function VisualMediaTile({
 					)
 				}
 				onDelete={onDelete}
+				onRemove={onRemove}
+				removeFrom={removeFrom}
 			>
 				{children}
 			</AssetTile>
@@ -162,8 +167,8 @@ export function MediaAssetTile({
 	item,
 	primary,
 	menu,
-	onDelete,
 	children,
+	...actions
 }: MediaAssetTileProps) {
 	const request = useLoadRequest(item);
 	const face = primary ?? request;
@@ -184,7 +189,7 @@ export function MediaAssetTile({
 			fallback="icon"
 			primary={face}
 			menu={tileMenu}
-			onDelete={onDelete}
+			{...actions}
 		>
 			{children}
 		</AssetTile>
@@ -193,7 +198,7 @@ export function MediaAssetTile({
 			item={{ ...item, kind }}
 			primary={face}
 			menu={tileMenu}
-			onDelete={onDelete}
+			{...actions}
 		>
 			{children}
 		</VisualMediaTile>
@@ -204,8 +209,8 @@ export function MediaAssetTile({
 export function LibraryMediaTile({
 	item,
 	menu,
-	onDelete,
 	children,
+	...actions
 }: MediaTileProps) {
 	const [playing, setPlaying] = useState(false);
 	const play: TilePrimary | undefined =
@@ -217,7 +222,7 @@ export function LibraryMediaTile({
 				}
 			: undefined;
 	return (
-		<MediaAssetTile item={item} primary={play} menu={menu} onDelete={onDelete}>
+		<MediaAssetTile item={item} primary={play} menu={menu} {...actions}>
 			{playing && (
 				<video
 					src={item.url}

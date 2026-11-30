@@ -22,6 +22,10 @@ import {
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
+/** `chip` is as tall as a chip, for rows that carry one, so plain rows beside them line up. */
+const ROW_SIZES = { default: "py-1", chip: "min-h-8 py-1" } as const;
+type RowSize = keyof typeof ROW_SIZES;
+
 export interface SelectMenuOption<T extends string> {
 	value: T;
 	label: ReactNode;
@@ -32,12 +36,14 @@ export interface SelectMenuOption<T extends string> {
 export function SelectMenuItem({
 	selected,
 	onSelect,
+	size = "default",
 	className,
 	children,
 	"aria-label": ariaLabel,
 }: {
 	selected: boolean;
 	onSelect: () => void;
+	size?: RowSize;
 	className?: string;
 	children: ReactNode;
 	"aria-label"?: string;
@@ -48,7 +54,7 @@ export function SelectMenuItem({
 			aria-checked={selected}
 			aria-label={ariaLabel}
 			onSelect={onSelect}
-			className={cn("py-1", className)}
+			className={cn(ROW_SIZES[size], className)}
 		>
 			<CheckGutter selected={selected} />
 			{children}
@@ -60,17 +66,19 @@ export function SelectMenuItem({
 export function SelectMenuSub({
 	selected,
 	trigger,
+	size = "default",
 	contentClassName,
 	children,
 }: {
 	selected: boolean;
 	trigger: ReactNode;
+	size?: RowSize;
 	contentClassName?: string;
 	children: ReactNode;
 }) {
 	return (
 		<DropdownMenuSub>
-			<DropdownMenuSubTrigger className="py-1">
+			<DropdownMenuSubTrigger className={ROW_SIZES[size]}>
 				<CheckGutter selected={selected} />
 				<span className="flex min-w-0 flex-1 items-center gap-2">
 					{trigger}
@@ -116,6 +124,7 @@ export function InlineMenuTrigger({
 /** A ghost button that opens a menu: the icon names it, the text is its value. */
 export function ButtonMenuTrigger({
 	icon,
+	className,
 	children,
 	...props
 }: ComponentProps<typeof Button> & { icon?: ReactNode }) {
@@ -125,6 +134,7 @@ export function ButtonMenuTrigger({
 			variant="ghost"
 			size="sm"
 			onMouseDown={keepFocus}
+			className={cn("min-w-0", className)}
 			{...props}
 		>
 			{icon}

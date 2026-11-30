@@ -20,45 +20,51 @@ import { createRequiredContext } from "@/lib/components/create-required-context"
 import type { UploadKind } from "@/lib/upload/upload-files";
 import { useEditorPanel } from "../panel/editor-panel-context";
 import { MediaAssetTile } from "./asset-tiles";
-import { EmptyLibrary, MediaSearch } from "./media-kinds";
+import { EmptyLibrary, MediaLibraryFilter } from "./media-kinds";
 import { uploadingTiles } from "./uploading-tile";
 
 type MediaUpload = ReturnType<typeof useMediaUpload>;
 
 /** Mounted only while the popover is open, so a closed picker reads no media. */
 function MediaChoices({
-	kind,
+	kinds,
 	upload,
 	onPick,
 }: {
-	kind: UploadKind;
+	kinds: readonly UploadKind[];
 	upload: MediaUpload;
 	onPick: (url: string) => void;
 }) {
 	const [query, setQuery] = useState("");
+	const [selectedKind, setSelectedKind] = useState<UploadKind>(
+		kinds[0] ?? "image",
+	);
 	const media = useProject((state) => state.media);
-	const items = findMedia(media, kind, query);
+	const items = findMedia(media, selectedKind, query);
 	return (
 		<>
-			<div className="flex items-center gap-1">
-				<div className="min-w-0 flex-1">
-					<MediaSearch kind={kind} query={query} onQueryChange={setQuery} />
-				</div>
+			<MediaLibraryFilter
+				kind={selectedKind}
+				kinds={kinds}
+				onKindChange={setSelectedKind}
+				query={query}
+				onQueryChange={setQuery}
+			>
 				<TooltipIconButton
-					label={`Upload ${kind}`}
+					label={`Upload ${selectedKind}`}
 					variant="inherit"
 					disabled={upload.uploading.length > 0}
 					onClick={upload.openPicker}
 				>
 					<Upload />
 				</TooltipIconButton>
-			</div>
+			</MediaLibraryFilter>
 			<div
 				className="-mx-1 mt-2 max-h-80 overflow-y-auto overscroll-contain px-1"
 				{...upload.dropZoneProps}
 			>
 				{items.length === 0 && upload.uploading.length === 0 ? (
-					<EmptyLibrary kind={kind} query={query} />
+					<EmptyLibrary kind={selectedKind} query={query} />
 				) : (
 					<ThumbnailGrid columns={2}>
 						{uploadingTiles(upload.uploading)}
@@ -90,17 +96,10 @@ type PickTarget =
 	| { onPick: (url: string) => void | Promise<void>; onPickMany?: never }
 	| { onPickMany: (urls: string[]) => void | Promise<void>; onPick?: never };
 
-/** Supplies media from the project's own, the computer or the Media panel, picked in a popover its `children` open. */
-export function MediaPicker({
-	kind,
-	children,
-	...target
-}: {
-	kind: UploadKind;
-	children: ReactNode;
-} & PickTarget) {
+type PickerOptions = { kinds: readonly UploadKind[] } & PickTarget;
+
+export function useMediaPicker({ kinds, ...target }: PickerOptions) {
 	const [open, setOpen] = useState(false);
-	const { setActive } = useEditorPanel();
 	const pick = (urls: string[]) => {
 		setOpen(false);
 		if (target.onPickMany) void target.onPickMany(urls);
@@ -108,10 +107,21 @@ export function MediaPicker({
 	};
 	// Outlives the popover, so an upload still running when it closes lands.
 	const upload = useMediaUpload({
-		kinds: [kind],
+		kinds,
 		multiple: target.onPickMany !== undefined,
 		onUpload: pick,
 	});
+	return { kinds, open, setOpen, pick, upload };
+}
+
+export function MediaPickerPopover({
+	picker: { kinds, open, setOpen, pick, upload },
+	children,
+}: {
+	picker: ReturnType<typeof useMediaPicker>;
+	children: ReactNode;
+}) {
+	const { setActive } = useEditorPanel();
 	return (
 		<Popover open={open} onOpenChange={setOpen}>
 			{upload.inputElement}
@@ -136,11 +146,23 @@ export function MediaPicker({
 					}
 				/>
 				<MediaChoices
-					kind={kind}
+					kinds={kinds}
 					upload={upload}
 					onPick={(url) => pick([url])}
 				/>
 			</PopoverContent>
 		</Popover>
+	);
+}
+
+/** Supplies media from the project's own, the computer or the Media panel, picked in a popover its `children` open. */
+export function MediaPicker({
+	children,
+	...options
+}: PickerOptions & { children: ReactNode }) {
+	return (
+		<MediaPickerPopover picker={useMediaPicker(options)}>
+			{children}
+		</MediaPickerPopover>
 	);
 }

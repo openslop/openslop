@@ -13,6 +13,7 @@ import { getPrimaryUrl } from "@/lib/connectors/asset-url";
 import { useQueueSelector } from "@/lib/generation/generation-queue-provider";
 import type { MediaItem } from "@/lib/project/media";
 import { useProject } from "@/lib/project/use-project";
+import { cn } from "@/lib/utils";
 import { useReferenceImages } from "../hooks/use-reference-images";
 import { useEditorPanel } from "../panel/editor-panel-context";
 import { deleteNamedAsset } from "./delete-asset";
@@ -24,9 +25,28 @@ import {
 	ReferenceTile,
 } from "./asset-tiles";
 
-export function AssetStrip({ children }: { children: ReactNode }) {
+const STRIP_SIZES = {
+	default: "",
+	sm: "[--thumbnail-width:5rem]",
+} as const;
+
+export function AssetStrip({
+	label = "Assets",
+	size = "default",
+	children,
+}: {
+	label?: string;
+	size?: keyof typeof STRIP_SIZES;
+	children: ReactNode;
+}) {
 	return (
-		<ul aria-label="Assets" className="flex flex-wrap gap-2 pb-1 empty:hidden">
+		<ul
+			aria-label={label}
+			className={cn(
+				"flex flex-wrap gap-2 pb-1 empty:hidden",
+				STRIP_SIZES[size],
+			)}
+		>
 			{children}
 		</ul>
 	);

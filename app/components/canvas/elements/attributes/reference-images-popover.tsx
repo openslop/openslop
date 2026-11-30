@@ -85,7 +85,7 @@ export function ReferenceImagesEditor({
 						</TooltipIconButton>
 					)}
 					<MediaPicker
-						kind="image"
+						kinds={["image"]}
 						onPickMany={(picked) =>
 							addElementReferences(editor, element.id, attrKey, picked)
 						}

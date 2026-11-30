@@ -111,6 +111,7 @@ function ModelMenuItems({ type, value, onChange }: ModelSelectProps) {
 				<SelectMenuSub
 					key={group.provider}
 					selected={group.provider === value.provider}
+					size="chip"
 					contentClassName={MENU_CLASS_NAME}
 					trigger={
 						<>
@@ -148,6 +149,7 @@ function ModelRows({
 				aria-label={modelLabel({ provider, model })}
 				selected={sameModel({ provider, model }, value)}
 				onSelect={() => onChange({ provider, model })}
+				size="chip"
 				className="gap-2"
 			>
 				<ProviderIcon provider={provider} size={14} />

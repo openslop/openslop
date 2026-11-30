@@ -47,6 +47,7 @@ import {
 	type VideoFormat,
 } from "@/lib/project/video-format";
 import { useMediaUpload } from "@/lib/project/use-media-upload";
+import { withMediaNudge } from "@/lib/project/media-nudge";
 import { UploadKindSchema } from "@/lib/upload/upload-files";
 import { pickOther } from "@/lib/utils";
 import {
@@ -209,16 +210,21 @@ export default function ComposerCopilot({
 	} = useProject((state) => state.scriptSettings);
 	const model = useDefaultModels().llm;
 
+	const store = useProjectStoreHandle();
 	const media = useMediaUpload({
 		kinds: UploadKindSchema.options,
 		multiple: true,
 	});
 	const uploadingCount = media.uploading.length;
 	const hasText = value.trim().length > 0;
+	const canSubmit = hasText && uploadingCount === 0;
 	const textareaRef = useRef<HTMLTextAreaElement>(null);
 
 	const handleSubmit = () => {
-		if (hasText) onSubmit(templateBrief(template, value));
+		if (!canSubmit) return;
+		onSubmit(
+			withMediaNudge(templateBrief(template, value), store.getState().media),
+		);
 	};
 
 	const suggestIdea = () => {
@@ -329,7 +335,7 @@ export default function ComposerCopilot({
 						<TooltipIconButton
 							label="Submit"
 							onClick={handleSubmit}
-							disabled={!hasText}
+							disabled={!canSubmit}
 						>
 							<CornerDownLeft />
 						</TooltipIconButton>
