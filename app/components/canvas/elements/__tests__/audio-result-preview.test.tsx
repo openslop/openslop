@@ -9,11 +9,12 @@ import { AudioResultPreview } from "../audio-result-preview";
 vi.mock("@/lib/components/use-peaks", () => ({
 	usePeaks: () => ({ status: "ready", peaks: [] }),
 }));
-let element: { layoutAttributes: { volume: string } };
+let element: { type: string; layoutAttributes: { volume: string } };
+let status = "idle";
 vi.mock("@/app/components/canvas/elements/element-generation-context", () => ({
 	useElementGeneration: () => ({
 		element,
-		status: "idle",
+		status,
 		startedAt: null,
 		queuedReason: null,
 		error: null,
@@ -32,7 +33,8 @@ function renderPreview() {
 }
 
 beforeEach(() => {
-	element = { layoutAttributes: { volume: "2" } };
+	element = { type: "sound", layoutAttributes: { volume: "2" } };
+	status = "idle";
 	canvas = mountOnCanvas();
 	renderPreview();
 });
@@ -53,10 +55,18 @@ describe("AudioResultPreview", () => {
 	it("applies a volume change to the audio already playing", async () => {
 		const playing = audio();
 
-		element = { layoutAttributes: { volume: "9" } };
+		element = { type: "sound", layoutAttributes: { volume: "9" } };
 		renderPreview();
 
 		expect(audio()).toBe(playing);
 		expect(playing.volume).toBe(volumeToGain(9));
+	});
+
+	it("swaps the result for the generating animation while it regenerates", () => {
+		status = "generating";
+		renderPreview();
+
+		expect(document.body.querySelector("audio")).toBeNull();
+		expect(document.body.querySelector("canvas")).not.toBeNull();
 	});
 });

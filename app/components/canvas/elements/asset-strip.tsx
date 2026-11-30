@@ -21,7 +21,7 @@ import {
 	ArtStyleAssetTile,
 	LibraryMediaTile,
 	NamedAssetTile,
-	ReferenceAssetTile,
+	ReferenceTile,
 } from "./asset-tiles";
 
 export function AssetStrip({ children }: { children: ReactNode }) {
@@ -91,7 +91,7 @@ export function AssetStripReferences() {
 	const references = useReferenceImages();
 	return references.urls.map((url, index) => (
 		<li key={url}>
-			<ReferenceAssetTile
+			<ReferenceTile
 				url={url}
 				index={index}
 				onRemove={() => references.remove(index)}

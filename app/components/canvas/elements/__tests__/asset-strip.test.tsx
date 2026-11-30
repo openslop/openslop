@@ -109,7 +109,7 @@ describe("AssetStrip", () => {
 
 		expect(placeholder()).toBeNull();
 		expect(
-			list()?.querySelector('button[aria-label="Edit Reference 1"]'),
+			list()?.querySelector('button[aria-label="View Reference 1 larger"]'),
 		).not.toBeNull();
 		expect(list()?.lastElementChild?.querySelector(ADD)).not.toBeNull();
 	});
@@ -229,7 +229,7 @@ describe("AssetStrip", () => {
 			document.querySelectorAll('[aria-label="Assets"] > li'),
 		).toHaveLength(1);
 		expect(
-			document.querySelector('button[aria-label="Edit Reference 1"]'),
+			document.querySelector('button[aria-label="View Reference 1 larger"]'),
 		).not.toBeNull();
 	});
 });

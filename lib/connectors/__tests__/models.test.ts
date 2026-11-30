@@ -98,6 +98,12 @@ describe("resolveModel", () => {
 			}),
 		).toEqual({ provider: "openslop", model: "Eleven Text to Sound v3" });
 	});
+
+	it("moves captions saved on Scribe v2 onto v3", () => {
+		expect(
+			resolveModel("stt", { provider: "openslop", model: "Scribe v2" }),
+		).toEqual({ provider: "openslop", model: "Scribe v3" });
+	});
 });
 
 describe("listModels", () => {

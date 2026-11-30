@@ -70,9 +70,6 @@ describe("AssetEditProvider", () => {
 	});
 
 	it("shows only the dialog of the asset opened last", () => {
-		act(() => editors.editAsset("asset_references"));
-		expect(openDialogs()).toEqual(["asset_style"]);
-
 		act(() => editors.editAsset("asset_voice", "Narrator"));
 		expect(openDialogs()).toEqual(["character Narrator"]);
 

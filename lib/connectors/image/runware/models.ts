@@ -1,3 +1,5 @@
+import { RASTER_IMAGE_FORMATS } from "../enums";
+
 export const RUNWARE_IMAGE_MODELS = {
 	"Muse Image": {
 		id: "meta:muse@image",
@@ -28,6 +30,7 @@ export const RUNWARE_IMAGE_MODELS = {
 		cost: "medium",
 		speed: "low",
 		resolutions: ["1152p", "1440p"],
+		formats: [...RASTER_IMAGE_FORMATS, "svg", "gif"],
 		description:
 			"OpenAI's image model, best for detailed compositions and precise edits from reference images.",
 	},

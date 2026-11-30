@@ -91,28 +91,16 @@ export function NamedAssetTile({ name, ...tile }: NamedTileProps) {
 
 type ReferenceTileProps = { url: string; index: number; onRemove: () => void };
 
-/** What every reference image's tile shares; its corner button takes it off the references. */
-const referenceTile = ({ url, index, onRemove }: ReferenceTileProps) => ({
-	name: `Reference ${index + 1}`,
-	previewUrl: url,
-	Icon: Image,
-	onRemove,
-	removeFrom: "references",
-});
-
-/** A reference image whose face shows it larger. */
-export function ReferenceTile(props: ReferenceTileProps) {
-	return <ViewableTile {...referenceTile(props)} context="Reference image" />;
-}
-
-/** A project reference image on the canvas strip or the assets panel, where choosing it edits the references. */
-export function ReferenceAssetTile(props: ReferenceTileProps) {
-	const { editAsset } = useAssetEditors();
-	const tile = referenceTile(props);
+/** A reference image whose face shows it larger and whose corner button takes it off the references. */
+export function ReferenceTile({ url, index, onRemove }: ReferenceTileProps) {
 	return (
-		<AssetTile
-			{...tile}
-			primary={opensEditor(tile.name, () => editAsset("asset_references"))}
+		<ViewableTile
+			name={`Reference ${index + 1}`}
+			previewUrl={url}
+			Icon={Image}
+			onRemove={onRemove}
+			removeFrom="references"
+			context="Reference image"
 		/>
 	);
 }

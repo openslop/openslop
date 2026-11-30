@@ -5,7 +5,6 @@ import {
 	bodySchema,
 	byokModel,
 	hostedModel,
-	LLM_FIELDS,
 	MUSIC_FIELDS,
 	STT_FIELDS,
 	VIDEO_FIELDS,
@@ -95,22 +94,6 @@ describe("bodySchema with BYOK models", () => {
 	});
 });
 
-describe("LLM fields", () => {
-	const schema = bodySchema(hostedModel("llm"), LLM_FIELDS);
-	const withMaxTokens = (maxTokens: unknown) =>
-		schema.safeParse({ prompt: "hi", model: "Claude Opus 5", maxTokens });
-
-	it("takes a positive whole maxTokens", () => {
-		expect(withMaxTokens(4096).data?.maxTokens).toBe(4096);
-	});
-
-	it.each([0, 1.5, "4096"])("refuses maxTokens %j", (maxTokens) => {
-		expect(withMaxTokens(maxTokens).error?.issues[0]?.message).toBe(
-			"maxTokens must be a positive integer",
-		);
-	});
-});
-
 describe("video fields", () => {
 	const schema = bodySchema(hostedModel("video"), VIDEO_FIELDS);
 	const video = (fields: Record<string, unknown>) =>
@@ -182,7 +165,7 @@ describe("music and SFX fields", () => {
 describe("STT fields", () => {
 	const schema = bodySchema(hostedModel("stt"), STT_FIELDS);
 	const stt = (mediaUrl: unknown) =>
-		schema.safeParse({ model: "Scribe v2", mediaUrl });
+		schema.safeParse({ model: "Scribe v3", mediaUrl });
 
 	it("takes a clip from our store, with no prompt", () => {
 		const mediaUrl = `${STORE}/assets/upload/user/abc/clip.mp4`;

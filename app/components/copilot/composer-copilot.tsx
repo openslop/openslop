@@ -10,6 +10,7 @@ import {
 	LayersPlus,
 	Lightbulb,
 	Media,
+	Palette,
 	Proportions,
 	RotateCcw,
 	Translate,
@@ -91,7 +92,7 @@ function AttachMenu({
 	uploadMedia: () => void;
 	uploading: boolean;
 }) {
-	const { openCreateNamedAsset } = useAssetEditors();
+	const { openCreateNamedAsset, editAsset } = useAssetEditors();
 	const iconClass = "mr-1.5 h-3.5 w-3.5 text-foreground";
 	const items: ActionMenuItem[] = [
 		{
@@ -105,6 +106,12 @@ function AttachMenu({
 			label: "Create asset",
 			icon: <LayersPlus className={iconClass} />,
 			onSelect: () => openCreateNamedAsset(),
+		},
+		{
+			key: "art-style",
+			label: "Set art style",
+			icon: <Palette className={iconClass} />,
+			onSelect: () => editAsset("asset_style"),
 		},
 	];
 
@@ -222,7 +229,7 @@ export default function ComposerCopilot({
 	return (
 		<div
 			{...media.dropZoneProps}
-			className="ambient-glow relative w-full rounded-xl bg-card transition-shadow focus-within:shadow-elevation-5"
+			className="composer-beam relative w-full rounded-xl bg-card transition-shadow focus-within:shadow-elevation-5"
 		>
 			<div className="relative px-4 py-3">
 				<ResetButton prompt={value} onPromptChange={onValueChange} />

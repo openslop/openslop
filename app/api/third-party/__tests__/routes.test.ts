@@ -20,10 +20,7 @@ vi.mock("@/lib/api/logger", () => ({
 const mockGetUser = vi.fn();
 vi.mock("@/lib/api/auth", () => ({ getUser: () => mockGetUser() }));
 
-const mockLLMGenerate = vi.fn();
-vi.mock("@/lib/api/providers/byok", () => ({
-	byokProviderFor: async () => ({ generate: mockLLMGenerate }),
-}));
+vi.mock("@/lib/api/providers/byok", () => ({ byokProviderFor: vi.fn() }));
 
 const postTo = async (route: string, body: Record<string, unknown>) => {
 	const { POST } = await import(`@/app/api/third-party/${route}/route`);
@@ -87,28 +84,6 @@ describe("POST /api/third-party/image", () => {
 		const res = await post({ prompt: "cat", model: "Seedream 5 Lite" });
 
 		expect(res.status).toBe(400);
-		expect(mockCreateJob).not.toHaveBeenCalled();
-	});
-});
-
-describe("POST /api/third-party/llm", () => {
-	beforeEach(() => {
-		mockGetUser.mockResolvedValue({ id: "user-1", app_metadata: {} });
-	});
-
-	it("books no spend, since the caller pays the vendor directly", async () => {
-		mockLLMGenerate.mockResolvedValue({
-			output: { text: "Hello", model: "claude-sonnet-5" },
-			costUsd: 0.02,
-		});
-
-		const res = await postTo("llm", {
-			prompt: "hi",
-			provider: "anthropic",
-			model: "Claude Sonnet 5",
-		});
-
-		expect(res.status).toBe(200);
 		expect(mockCreateJob).not.toHaveBeenCalled();
 	});
 });

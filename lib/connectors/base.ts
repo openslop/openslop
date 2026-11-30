@@ -8,7 +8,7 @@ import {
 import type {
 	Connector,
 	ConnectorPlugin,
-	ConnectorType,
+	AssetConnectorType,
 	ModelRef,
 	PluginContext,
 	ResolvedConnectorConfig,
@@ -18,7 +18,7 @@ export abstract class BaseConnector<
 	TParams extends { prompt: string } = { prompt: string },
 	TResult = unknown,
 > implements Connector {
-	abstract readonly type: ConnectorType;
+	abstract readonly type: AssetConnectorType;
 	protected plugins: ConnectorPlugin[];
 	protected readonly model: ModelRef;
 

@@ -1,59 +1,21 @@
 import { createAnthropic } from "@ai-sdk/anthropic";
 import type { SharedV3ProviderOptions } from "@ai-sdk/provider";
 import {
-	generateText,
-	type FilePart,
 	type LanguageModelMiddleware,
 	type LanguageModelUsage,
-	type SystemModelMessage,
-	type TextPart,
 	wrapLanguageModel,
 } from "ai";
-import type { LLMGenerateResult } from "@/lib/connectors/types";
 import { ANTHROPIC_LLM_MODELS } from "@/lib/connectors/llm/anthropic/models";
-import { parseImageSource } from "@/lib/api/image-source";
-import { logger } from "@/lib/api/logger";
-import {
-	DEFAULT_THINKING_LEVEL,
-	type ThinkingLevel,
-} from "@/lib/connectors/llm/enums";
+import { isSvgUrl } from "@/lib/connectors/image/enums";
 import { resizedImage } from "../resized-image";
 import { validateByProbe } from "../validate";
-import type { Priced } from "../base";
 import type { AgentModel } from "./agent-model";
-import type { LLMProvider, LLMRequest } from "./base";
+import type { LLMProvider } from "./base";
 import {
 	keepNewestImages,
 	replaceImageUrls,
 	toolResultImages,
 } from "./tool-result-images";
-
-const SUPPORTED_IMAGE_MEDIA_TYPES: readonly string[] = [
-	"image/jpeg",
-	"image/png",
-	"image/gif",
-	"image/webp",
-];
-
-function toImagePart(image: string): FilePart {
-	const source = parseImageSource(image);
-	if (!source) {
-		throw new Error(
-			"Anthropic reference image must be an http(s) URL or a base64 data URI",
-		);
-	}
-	if (source.kind === "url") {
-		return { type: "file", mediaType: "image/*", data: new URL(source.url) };
-	}
-	if (!SUPPORTED_IMAGE_MEDIA_TYPES.includes(source.mediaType)) {
-		throw new Error(
-			`Anthropic reference image media type "${source.mediaType}" is not supported; expected one of ${SUPPORTED_IMAGE_MEDIA_TYPES.join(", ")}`,
-		);
-	}
-	return { type: "file", mediaType: source.mediaType, data: source.data };
-}
-
-const DEFAULT_MAX_TOKENS = 65536;
 
 type ModelId =
 	(typeof ANTHROPIC_LLM_MODELS)[keyof typeof ANTHROPIC_LLM_MODELS]["id"];
@@ -93,10 +55,10 @@ const CACHED_PREFIX: SharedV3ProviderOptions = { anthropic: CACHED };
  * `display` defaults to "omitted", which streams empty thinking blocks.
  * Summarized is what makes thoughts visible.
  */
-const thinking = (effort: ThinkingLevel) => ({
+const THINKING = {
 	thinking: { type: "adaptive", display: "summarized" },
-	effort,
-});
+	effort: "high",
+};
 
 /** The API's cap on images per request. Models with a 200k-token context window take fewer. */
 const MAX_IMAGES_PER_REQUEST = 600;
@@ -119,12 +81,14 @@ const fitImageLimits = (modelId: string) => {
 				max,
 				batchSize: IMAGES_DROPPED_PER_BATCH,
 			});
-			if (toolResultImages(prompt).length <= MAX_FULL_SIZE_IMAGES)
-				return { ...params, prompt };
+			const resizeAll = toolResultImages(prompt).length > MAX_FULL_SIZE_IMAGES;
 			return {
 				...params,
-				prompt: await replaceImageUrls(prompt, (url) =>
-					resizedImage("anthropic", url, MAX_IMAGE_EDGE_PX),
+				// Claude can't read SVG, so it gets the same raster copy as an oversized image.
+				prompt: await replaceImageUrls(prompt, async (url) =>
+					resizeAll || isSvgUrl(url.href)
+						? resizedImage("anthropic", url, MAX_IMAGE_EDGE_PX)
+						: url,
 				),
 			};
 		},
@@ -195,52 +159,10 @@ export class AnthropicLLM implements LLMProvider {
 				middleware: [fitImageLimits(modelId), strictTools],
 			}),
 			providerOptions: {
-				anthropic: { ...thinking(DEFAULT_THINKING_LEVEL), ...CACHED },
+				anthropic: { ...THINKING, ...CACHED },
 			},
 			cachedPrefix: CACHED_PREFIX,
 			costOf: (usage) => costOf(modelId, usage),
-		};
-	}
-
-	private buildRequest(params: LLMRequest) {
-		const images = params.referenceImages ?? [];
-		const content: (FilePart | TextPart)[] = [
-			...images.map(toImagePart),
-			{ type: "text", text: params.prompt },
-		];
-		const instructions: SystemModelMessage[] = params.systemPrompt
-			? [
-					{
-						role: "system",
-						content: params.systemPrompt,
-						providerOptions: CACHED_PREFIX,
-					},
-				]
-			: [];
-		return {
-			model: this.model(params.model),
-			instructions,
-			messages: [{ role: "user" as const, content }],
-			maxOutputTokens: params.maxTokens ?? DEFAULT_MAX_TOKENS,
-			providerOptions: {
-				anthropic: thinking(params.thinkingLevel || DEFAULT_THINKING_LEVEL),
-			},
-		};
-	}
-
-	async generate(params: LLMRequest): Promise<Priced<LLMGenerateResult>> {
-		const result = await generateText(this.buildRequest(params));
-		logger.info({ usage: result.usage }, "LLM usage");
-		return {
-			output: {
-				text: result.text,
-				model: result.finalStep.response.modelId,
-				usage: {
-					inputTokens: result.usage.inputTokens ?? 0,
-					outputTokens: result.usage.outputTokens ?? 0,
-				},
-			},
-			costUsd: costOf(params.model, result.usage),
 		};
 	}
 }

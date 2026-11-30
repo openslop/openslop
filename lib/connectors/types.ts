@@ -6,7 +6,6 @@ import type { MediaResolution } from "@/lib/project/aspect-ratio";
 import type { CharacterSchema } from "@/lib/api/request-schema-fields";
 import type { AttributeSchema } from "./attributes/schema";
 import type { ImageFormat } from "./image/enums";
-import type { ThinkingLevel } from "./llm/enums";
 import {
 	TTS_GENDERS,
 	type TTSEmotion,
@@ -63,6 +62,11 @@ export type VisualModelEntry = ModelEntry & {
 	resolutions: readonly [MediaResolution, ...MediaResolution[]];
 };
 
+/** An image model may list the formats it returns, default first. Unlisted means the raster formats. */
+export type ImageModelEntry = VisualModelEntry & {
+	formats?: readonly [ImageFormat, ...ImageFormat[]];
+};
+
 /** A video model also says the longest clip it generates in one go. */
 export type VideoModelEntry = VisualModelEntry & {
 	maxDurationSec: number;
@@ -73,7 +77,7 @@ export type ModelEntries = {
 	llm: ModelEntry;
 	tts: ModelEntry;
 	voice: ModelEntry;
-	image: VisualModelEntry;
+	image: ImageModelEntry;
 	video: VideoModelEntry;
 	sfx: ModelEntry;
 	music: ModelEntry;
@@ -183,32 +187,8 @@ export const AssetResultSchema = z.object({
 export type AssetResult = z.infer<typeof AssetResultSchema>;
 
 export interface Connector {
-	readonly type: ConnectorType;
+	readonly type: AssetConnectorType;
 	generate(params: ConnectorGenerateParams): Promise<unknown>;
-}
-
-export type LLMGenerateParams = ConnectorGenerateParams & {
-	systemPrompt?: string;
-	thinkingLevel?: ThinkingLevel;
-	maxTokens?: number;
-	temperature?: number;
-	referenceImages?: string[];
-};
-
-export const LLMGenerateResultSchema = z.object({
-	text: z.string(),
-	model: z.string(),
-	usage: z
-		.object({ inputTokens: z.number(), outputTokens: z.number() })
-		.optional(),
-	metadata: z.record(z.string(), z.unknown()).optional(),
-});
-
-export type LLMGenerateResult = z.infer<typeof LLMGenerateResultSchema>;
-
-export interface LLMConnector extends Connector {
-	readonly type: "llm";
-	generate(params: LLMGenerateParams): Promise<LLMGenerateResult>;
 }
 
 export type MusicGenerateParams = ConnectorGenerateParams & {

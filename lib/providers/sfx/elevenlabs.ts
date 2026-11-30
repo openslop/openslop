@@ -1,3 +1,4 @@
+import type { SfxModelId } from "@elevenlabs/elevenlabs-js/api";
 import type { VendorParams } from "@/lib/connectors/models";
 import type { SFXGenerateParams } from "@/lib/connectors/types";
 import {
@@ -27,7 +28,7 @@ export class ElevenLabsSFX
 		return this.client.textToSoundEffects.convert({
 			text: params.prompt,
 			durationSeconds: params.durationSeconds,
-			modelId: params.model,
+			modelId: params.model as SfxModelId,
 			outputFormat: toElevenLabsOutputFormat(this.outputFormat),
 		});
 	}

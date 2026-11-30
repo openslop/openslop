@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import { BaseConnector } from "../base";
-import type { ConnectorPlugin, ConnectorType } from "../types";
+import type { ConnectorPlugin, AssetConnectorType } from "../types";
 
 class TestConnector extends BaseConnector {
-	readonly type: ConnectorType = "llm";
+	readonly type: AssetConnectorType = "image";
 	protected async _generate(): Promise<unknown> {
 		return {};
 	}

@@ -1,14 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 
-const mockLLMGenerate = vi.fn();
 const mockTTSSearch = vi.fn();
 
 vi.mock("@/lib/api/providers/openslop", () => ({
-	hostedProviderFor: (type: string) =>
-		type === "llm"
-			? { generate: mockLLMGenerate }
-			: { search: mockTTSSearch, generate: vi.fn(), poll: vi.fn() },
+	hostedProviderFor: () => ({
+		search: mockTTSSearch,
+		generate: vi.fn(),
+		poll: vi.fn(),
+	}),
 }));
 
 const mockCreateJob = vi.fn();
@@ -428,145 +428,6 @@ describe("API routes", () => {
 				makeRequest("/api/v1/sfx", { prompt: "boom", model: "invalid" }),
 			);
 			expect(res.status).toBe(400);
-		});
-	});
-
-	describe("POST /api/v1/llm", () => {
-		it("returns generate result", async () => {
-			const { POST } = await import("@/app/api/v1/llm/route");
-			mockLLMGenerate.mockResolvedValue({
-				output: {
-					text: "Hello",
-					model: "claude-sonnet-4-5-20250929",
-					usage: { inputTokens: 5, outputTokens: 3 },
-				},
-				costUsd: 0.0001,
-			});
-
-			const res = await POST(makeRequest("/api/v1/llm", { prompt: "hi" }));
-			expect(res.status).toBe(200);
-			expect((await res.json()).text).toBe("Hello");
-		});
-
-		// The name survives the boundary; this route is where it becomes the id
-		// Anthropic's own API takes.
-		it("forwards the vendor's id for the model it was asked for", async () => {
-			const { POST } = await import("@/app/api/v1/llm/route");
-			mockLLMGenerate.mockResolvedValue({
-				output: { text: "Hello", model: "x" },
-				costUsd: 0,
-			});
-
-			await POST(
-				makeRequest("/api/v1/llm", { prompt: "hi", model: "Claude Opus 5" }),
-			);
-
-			expect(mockLLMGenerate).toHaveBeenCalledWith(
-				expect.objectContaining({ model: "claude-opus-5" }),
-			);
-		});
-
-		it("records what the call cost", async () => {
-			const { POST } = await import("@/app/api/v1/llm/route");
-			mockLLMGenerate.mockResolvedValue({
-				output: { text: "Hello", model: "x" },
-				costUsd: 0.02,
-			});
-
-			await POST(makeRequest("/api/v1/llm", { prompt: "hi" }));
-
-			expect(mockCreateJob).toHaveBeenCalledExactlyOnceWith({
-				userId: "user-1",
-				connectorType: "llm",
-				request: { provider: "openslop", model: "Claude Opus 5" },
-				status: "processing",
-			});
-			expect(mockUpdateJob).toHaveBeenCalledExactlyOnceWith("job-abc", {
-				status: "completed",
-				cost_usd: 0.02,
-			});
-		});
-
-		it("books what the call cost to the project it names", async () => {
-			const { POST } = await import("@/app/api/v1/llm/route");
-			mockLLMGenerate.mockResolvedValue({
-				output: { text: "Hello", model: "x" },
-				costUsd: 0.02,
-			});
-
-			await POST(
-				makeRequest("/api/v1/llm", { prompt: "hi", projectId: PROJECT_ID }),
-			);
-
-			expect(mockCreateJob).toHaveBeenCalledWith(
-				expect.objectContaining({ projectId: PROJECT_ID }),
-			);
-			expect(mockUpdateJob).toHaveBeenCalledWith(
-				"job-abc",
-				expect.objectContaining({ cost_usd: 0.02 }),
-			);
-			expect(mockLLMGenerate).toHaveBeenCalledWith(
-				expect.not.objectContaining({ projectId: PROJECT_ID }),
-			);
-		});
-
-		it("returns 404 without calling the model for a project the caller cannot see", async () => {
-			mockOwnsProject.mockResolvedValue(false);
-			const { POST } = await import("@/app/api/v1/llm/route");
-
-			const res = await POST(
-				makeRequest("/api/v1/llm", { prompt: "hi", projectId: PROJECT_ID }),
-			);
-
-			expect(res.status).toBe(404);
-			expect(mockLLMGenerate).not.toHaveBeenCalled();
-		});
-
-		it("returns 402 without calling the model once the balance is spent", async () => {
-			mockReadBalance.mockResolvedValue(0);
-			const { POST } = await import("@/app/api/v1/llm/route");
-			const res = await POST(makeRequest("/api/v1/llm", { prompt: "hi" }));
-
-			expect(res.status).toBe(402);
-			expect(mockLLMGenerate).not.toHaveBeenCalled();
-		});
-
-		it("books no cost when the call fails", async () => {
-			const { POST } = await import("@/app/api/v1/llm/route");
-			mockLLMGenerate.mockRejectedValue(new Error("overloaded"));
-
-			await POST(makeRequest("/api/v1/llm", { prompt: "hi" }));
-
-			expect(mockUpdateJob).not.toHaveBeenCalled();
-		});
-
-		it("returns 400 for missing prompt", async () => {
-			const { POST } = await import("@/app/api/v1/llm/route");
-			const res = await POST(makeRequest("/api/v1/llm", {}));
-			expect(res.status).toBe(400);
-		});
-
-		it("books a call's cost when its project is deleted mid-call", async () => {
-			let projectDeleted = false;
-			mockCreateJob.mockImplementation(async () => {
-				if (projectDeleted)
-					throw new Error("insert violates foreign key constraint");
-				return { id: "job-abc" };
-			});
-			mockLLMGenerate.mockImplementation(async () => {
-				projectDeleted = true;
-				return { output: { text: "Hi", model: "x" }, costUsd: 0.003 };
-			});
-			const { POST } = await import("@/app/api/v1/llm/route");
-
-			await POST(
-				makeRequest("/api/v1/llm", { prompt: "hi", projectId: PROJECT_ID }),
-			);
-
-			expect(mockUpdateJob).toHaveBeenCalledExactlyOnceWith("job-abc", {
-				status: "completed",
-				cost_usd: 0.003,
-			});
 		});
 	});
 

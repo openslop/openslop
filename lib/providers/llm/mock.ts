@@ -6,11 +6,7 @@ import { MockLanguageModelV3, simulateReadableStream } from "ai/test";
 import omit from "lodash/omit";
 import sampleSize from "lodash/sampleSize";
 import type { ValidationResult } from "@/lib/connectors/provider-key";
-import {
-	type LLMGenerateParams,
-	type LLMGenerateResult,
-	MODEL_REF_KEYS,
-} from "@/lib/connectors/types";
+import { MODEL_REF_KEYS } from "@/lib/connectors/types";
 import { SCENE_MARKER_PATTERN } from "@/lib/canvas/constants";
 import { flatAttributes } from "@/lib/canvas/element-attributes";
 import { isAssetElement } from "@/lib/canvas/guards";
@@ -18,11 +14,9 @@ import { getElementBodyText } from "@/lib/canvas/osml-serializer";
 import { parseOSML } from "@/lib/canvas/osml-stream-parser";
 import { SKILL_NAMES } from "@/lib/agent/skills/registry";
 import type { AgentToolName } from "@/lib/agent/tools/registry";
-import { DERIVE_INSTRUCTION } from "@/lib/project/derive-art-style";
 import { animateImageScene } from "@/lib/script/refine/animate-prompt";
 import type { RefineOp } from "@/lib/script/refine/types";
 import { pickRandom } from "@/lib/utils";
-import type { Priced } from "../base";
 import { MOCK_COST_USD } from "../mock-utils";
 import type { AgentModel } from "./agent-model";
 import type { LLMProvider } from "./base";
@@ -32,7 +26,6 @@ import {
 	MOCK_DONE,
 	MOCK_QUICK_THOUGHTS,
 	MOCK_SCRIPT,
-	MOCK_STYLE,
 	MOCK_THOUGHT,
 	MOCK_TITLE,
 } from "./mock-fixtures";
@@ -46,25 +39,9 @@ const MOCK_ASSETS: RefineOp[] = parseOSML(MOCK_ASSETS_OSML)
 		text: getElementBodyText(asset),
 	}));
 
-const mockResponse = ({ prompt }: LLMGenerateParams): string =>
-	prompt.startsWith(DERIVE_INSTRUCTION) ? MOCK_STYLE : MOCK_SCRIPT;
-
 export class MockLLM implements LLMProvider {
 	async validate(): Promise<ValidationResult> {
 		return { ok: true };
-	}
-
-	async generate(
-		params: LLMGenerateParams,
-	): Promise<Priced<LLMGenerateResult>> {
-		return {
-			output: {
-				text: mockResponse(params),
-				model: "mock",
-				usage: { inputTokens: 0, outputTokens: 0 },
-			},
-			costUsd: MOCK_COST_USD,
-		};
 	}
 
 	agentModel(): AgentModel {

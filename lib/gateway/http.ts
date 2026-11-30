@@ -1,11 +1,8 @@
 import { apiJson } from "@/lib/clients/http";
 import {
-	LLMGenerateResultSchema,
 	VoicePreviewResponseSchema,
 	VoiceSearchResponseSchema,
 	type HostedVoicePreview,
-	type LLMGenerateParams,
-	type LLMGenerateResult,
 	type ResolvedConnectorConfig,
 	type TTSGenerateParams,
 	type VoiceInfo,
@@ -13,7 +10,6 @@ import {
 } from "@/lib/connectors/types";
 import {
 	AssetGateway,
-	GatewayClient,
 	JobPollSchema,
 	JobSubmissionSchema,
 	type JobPoll,
@@ -27,14 +23,13 @@ import { apiPrefixFor } from "./prefix";
  * brings a key for. Every route under a prefix speaks the same protocol, so
  * which one to post to is the model's provider's decision, not a subclass's.
  */
-export class HttpAssetGateway<TParams> extends AssetGateway<TParams> {
+export class HttpAssetGateway<TParams> implements AssetGateway<TParams> {
 	protected readonly route: string;
 
 	constructor(
 		protected readonly config: ResolvedConnectorConfig,
 		path: string,
 	) {
-		super();
 		this.route = `${apiPrefixFor(config.model.provider)}/${path}`;
 	}
 
@@ -47,30 +42,6 @@ export class HttpAssetGateway<TParams> extends AssetGateway<TParams> {
 
 	async poll(jobId: string, signal?: AbortSignal): Promise<JobPoll> {
 		return apiJson(`${this.route}/${jobId}`, JobPollSchema, { signal });
-	}
-}
-
-/** Text runs in the request rather than as a job. */
-export class HttpLLMGateway extends GatewayClient<
-	LLMGenerateParams,
-	LLMGenerateResult
-> {
-	private readonly route: string;
-
-	constructor(private readonly config: ResolvedConnectorConfig) {
-		super();
-		this.route = `${apiPrefixFor(config.model.provider)}/llm`;
-	}
-
-	async generate(
-		params: LLMGenerateParams,
-		signal?: AbortSignal,
-	): Promise<LLMGenerateResult> {
-		return apiJson(this.route, LLMGenerateResultSchema, {
-			method: "POST",
-			body: { ...params, projectId: this.config.projectId },
-			signal,
-		});
 	}
 }
 

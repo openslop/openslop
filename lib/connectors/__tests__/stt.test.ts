@@ -23,7 +23,7 @@ describe("HttpSTTConnector", () => {
 
 		const result = await new HttpSTTConnector({
 			projectId: "project-1",
-			model: { provider: "openslop", model: "Scribe v2" },
+			model: { provider: "openslop", model: "Scribe v3" },
 		}).generate({ prompt: "", mediaUrl: "https://blob/v.mp4" });
 
 		expect(result).toEqual({ durationSec: 3, textTimestamps: words });

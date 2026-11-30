@@ -1,3 +1,4 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/client";
 import { selectColumns } from "@/lib/supabase/select-columns";
@@ -17,19 +18,26 @@ export const PROJECT_ROW_COLUMNS = selectColumns(ProjectRowSchema);
 
 export type SaveProjectInput = SavedProject & ProjectMeta;
 
+export async function insertProject(
+	supabase: SupabaseClient,
+	userId: string,
+): Promise<ProjectRow> {
+	const { data, error } = await supabase
+		.from("projects")
+		.insert({ user_id: userId })
+		.select(PROJECT_ROW_COLUMNS)
+		.single();
+	if (error) throw error;
+	return ProjectRowSchema.parse(data);
+}
+
 export async function createProject(): Promise<ProjectRow> {
 	const supabase = createClient();
 	const {
 		data: { user },
 	} = await supabase.auth.getUser();
 	if (!user) throw new Error("Not authenticated");
-	const { data, error } = await supabase
-		.from("projects")
-		.insert({ user_id: user.id })
-		.select(PROJECT_ROW_COLUMNS)
-		.single();
-	if (error) throw error;
-	return ProjectRowSchema.parse(data);
+	return insertProject(supabase, user.id);
 }
 
 export async function deleteProject(id: string): Promise<void> {

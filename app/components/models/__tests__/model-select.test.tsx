@@ -86,7 +86,7 @@ describe("ModelSelect", () => {
 	it("lists the providers first, in catalog order", () => {
 		for (const provider of ["openslop", "cartesia", "elevenlabs"] as const)
 			keyed.add(provider);
-		openPicker({ provider: "openslop", model: "Scribe v2" });
+		openPicker({ provider: "openslop", model: "Scribe v3" });
 
 		expect(
 			menuRows()
@@ -98,7 +98,7 @@ describe("ModelSelect", () => {
 	it("marks the provider of the selected model, without opening it", () => {
 		keyed.add("openslop");
 		keyed.add("elevenlabs");
-		openPicker({ provider: "elevenlabs", model: "Scribe v2" });
+		openPicker({ provider: "elevenlabs", model: "Scribe v3" });
 
 		expect(isChecked(providerRow("ElevenLabs"))).toBe(true);
 		expect(isChecked(providerRow("OpenSlop"))).toBe(false);
@@ -107,7 +107,7 @@ describe("ModelSelect", () => {
 	it("opens a provider into its models, each read out with its provider", () => {
 		keyed.add("openslop");
 		keyed.add("cartesia");
-		const onChange = openPicker({ provider: "openslop", model: "Scribe v2" });
+		const onChange = openPicker({ provider: "openslop", model: "Scribe v3" });
 
 		const rows = openProvider("Cartesia");
 		expect(rows.map((row) => row.getAttribute("aria-label"))).toEqual([
@@ -124,7 +124,7 @@ describe("ModelSelect", () => {
 	it("lists only providers with a key, and never offers to connect one", () => {
 		keyed.add("openslop");
 		keyed.add("cartesia");
-		openPicker({ provider: "openslop", model: "Scribe v2" });
+		openPicker({ provider: "openslop", model: "Scribe v3" });
 
 		expect(
 			menuRows()
@@ -135,7 +135,7 @@ describe("ModelSelect", () => {
 	});
 
 	it("ends with Configure models, the only row when nothing is connected", () => {
-		openPicker({ provider: "openslop", model: "Scribe v2" });
+		openPicker({ provider: "openslop", model: "Scribe v3" });
 
 		expect(menuRows().map((row) => row.textContent)).toEqual([
 			"Configure models",
@@ -146,12 +146,12 @@ describe("ModelSelect", () => {
 
 	it("lists the models directly when one provider serves the type", () => {
 		keyed.add("openslop");
-		openPicker({ provider: "openslop", model: "Scribe v2" });
+		openPicker({ provider: "openslop", model: "Scribe v3" });
 
 		const rows = menuRows();
 		expect(rows.some((row) => row.hasAttribute("aria-haspopup"))).toBe(false);
 		expect(rows.map((row) => row.textContent)).toEqual([
-			expect.stringContaining("Scribe v2"),
+			expect.stringContaining("Scribe v3"),
 			"Configure models",
 		]);
 		expect(rows.map(isChecked)).toEqual([true, false]);
