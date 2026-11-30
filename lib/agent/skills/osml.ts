@@ -66,7 +66,7 @@ export const osml = {
 
 		## <music>
 		- Music for the scenes from here to the next <music>. The body is a music prompt (see music-prompts).
-		- Put it right before the first element it plays under.
+		- It starts once the visual and the lines before it have ended.
 		- loops: how many times it repeats (default ${DEFAULT_LOOPS}). ${LOOPS_RULE} Music written to its runtime plays once; repeat only a short loop.
 		- ${lyricsDef.key}: "${TOGGLE_ON}" makes it a song with vocals (default "${lyricsDef.default}", instrumental). Use it only when the story needs a song, like a music video or a character singing, and never under speech.
 	`,
