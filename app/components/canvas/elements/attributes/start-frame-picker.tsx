@@ -93,7 +93,7 @@ function FrameTile({
 			>
 				<ThumbnailFace>
 					{picture ? (
-						<MediaWithSkeleton outputkinds={["image"]} src={picture} alt="" />
+						<MediaWithSkeleton outputKind="image" src={picture} alt="" />
 					) : (
 						children
 					)}
