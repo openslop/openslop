@@ -1,4 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
+import { cartesiaSonic } from "../skills/cartesia-sonic";
+import { seedance } from "../skills/seedance";
 import type { AgentToolContext } from "../tools/context";
 import { executeToolCall, presentToolCall } from "../tools/registry";
 import { BLOB_BASE_URL } from "@/lib/blob";
@@ -713,6 +715,51 @@ describe("model tools", () => {
 
 		expect(outcome.ok && outcome.output).toMatch(
 			/^- <video> with model="Kling 3 Omni": .*duration/,
+		);
+	});
+
+	it.each([
+		["openslop", "Seedance 2 Fast"],
+		["runware", "Seedance 2.5"],
+	] as const)(
+		"hands back a model's quirks with its values (%s, %s)",
+		async (provider, model) => {
+			const outcome = await run("read_model_attributes", {
+				type: "video",
+				provider,
+				model,
+			});
+
+			expect(outcome.ok && outcome.output).toMatch(
+				new RegExp(`^- <video> with model="${model}": .*duration`),
+			);
+			expect(outcome.ok && outcome.output).toContain(
+				`\n\n# Quirks of ${model}\n\n${seedance.content}`,
+			);
+		},
+	);
+
+	it("hands back the quirks of a model with no attributes of its own", async () => {
+		const outcome = await run("read_model_attributes", {
+			type: "speech",
+			provider: "openslop",
+			model: "Sonic 3.6",
+		});
+
+		expect(outcome.ok && outcome.output).toBe(
+			`This model has no attributes of its own.\n\n# Quirks of Sonic 3.6\n\n${cartesiaSonic.content}`,
+		);
+	});
+
+	it("adds no quirks section for a model without quirks", async () => {
+		const outcome = await run("read_model_attributes", {
+			type: "image",
+			provider: "runware",
+			model: "Muse Image",
+		});
+
+		expect(outcome.ok && outcome.output).toMatch(
+			/^- <image> with model="Muse Image": [^\n]*\.$/,
 		);
 	});
 

@@ -3,6 +3,8 @@ import { ProjectDataSchema } from "@/lib/project/store";
 import { MOTION_EFFECTS } from "@/lib/render/motion-effect-names";
 import { TEMPLATES } from "@/lib/templates/templates";
 import { sloppyInstructions } from "../prompt";
+import { MODELS } from "@/lib/connectors/models";
+import { MODEL_QUIRKS } from "../skills/model-quirks";
 import { SKILL_INDEX, SKILLS, type SkillName } from "../skills/registry";
 import type { AgentToolContext } from "../tools/context";
 import { executeToolCall } from "../tools/registry";
@@ -35,6 +37,27 @@ describe("skills", () => {
 
 	it("carries the app's own values into a skill", () => {
 		expect(skill("osml").content).toContain(MOTION_EFFECTS.join(", "));
+	});
+});
+
+describe("model quirks", () => {
+	const catalogNames = Object.values(MODELS).flatMap((byProvider) =>
+		Object.values(byProvider).flatMap((models) => Object.keys(models ?? {})),
+	);
+	const quirkModels = MODEL_QUIRKS.flatMap(({ models }) => models);
+
+	it("cover only models in the catalog, each model once", () => {
+		expect(catalogNames).toEqual(expect.arrayContaining(quirkModels));
+		expect(new Set(quirkModels).size).toBe(quirkModels.length);
+	});
+
+	it("stay out of the system prompt", () => {
+		const [system] = sloppyInstructions({});
+
+		for (const { models, content } of MODEL_QUIRKS) {
+			expect(system?.content).not.toContain(content);
+			for (const model of models) expect(system?.content).not.toContain(model);
+		}
 	});
 });
 
