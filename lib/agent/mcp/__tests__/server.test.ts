@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { afterEach, expect, it, vi } from "vitest";
+import { BLOB_BASE_URL } from "@/lib/blob";
 import type { BridgeOutcome } from "../bridge";
 import { handleMcp } from "../server";
 
@@ -82,7 +83,7 @@ it("returns a string output as the text itself", async () => {
 });
 
 it("shows the agent a result's images as readable copies", async () => {
-	const url = "https://cdn.test/cat.svg";
+	const url = `${BLOB_BASE_URL}/assets/image/test/cat.svg`;
 	const fetchImage = vi.fn(
 		async () => new Response(new Blob(["webp"], { type: "image/webp" })),
 	);
@@ -103,6 +104,25 @@ it("shows the agent a result's images as readable copies", async () => {
 			data: Buffer.from("webp").toString("base64"),
 			mimeType: "image/webp",
 		},
+	]);
+});
+
+it("never fetches an image outside our store", async () => {
+	const url = "http://169.254.169.254/latest/meta-data";
+	const fetchImage = vi.fn();
+	vi.stubGlobal("fetch", fetchImage);
+	runInOpenProject.mockResolvedValueOnce({
+		ok: true,
+		output: { durationSec: 0, images: [{ url }], words: [] },
+	});
+	const result = await rpc("tools/call", {
+		name: "view_result",
+		arguments: { id: "e1" },
+	});
+	expect(fetchImage).not.toHaveBeenCalled();
+	expect(result.content).toEqual([
+		{ type: "text", text: `image: ${url}` },
+		{ type: "text", text: `not shown: ${url}` },
 	]);
 });
 

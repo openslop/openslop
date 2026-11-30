@@ -1,5 +1,5 @@
 import { asSchema, type ToolSet } from "ai";
-import { fetchOk } from "@/lib/api/asset-bundle";
+import { AssetBundle, fetchOk } from "@/lib/api/asset-bundle";
 import { resizedImage } from "@/lib/providers/resized-image";
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
@@ -43,6 +43,8 @@ const text = (text: string) => ({ type: "text" as const, text });
 
 async function image(url: URL) {
 	const copy = await resizedImage("mcp", url, MAX_IMAGE_EDGE_PX);
+	// The tab's answer is unchecked, so fetching anything outside our store would be SSRF.
+	if (!AssetBundle.holds(copy.href)) return text(`not shown: ${url.href}`);
 	const blob = await (await fetchOk(copy.href, "image")).blob();
 	return {
 		type: "image" as const,
