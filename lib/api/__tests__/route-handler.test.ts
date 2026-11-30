@@ -189,7 +189,7 @@ describe("createSessionRouteHandler", () => {
 });
 
 describe("jobPollHandler", () => {
-	const request = new NextRequest("http://localhost/api/v1/image/bruh");
+	const request = new NextRequest("http://localhost/api/jobs/bruh");
 
 	function poll(jobId: string) {
 		return jobPollHandler(request, { params: Promise.resolve({ jobId }) });
@@ -205,6 +205,12 @@ describe("jobPollHandler", () => {
 		mockGetJob.mockResolvedValue(null);
 		const res = await poll("00000000-0000-0000-0000-000000000000");
 		expect(res.status).toBe(404);
+	});
+
+	it("returns 500 when the lookup fails", async () => {
+		mockGetJob.mockRejectedValue(new Error("db error"));
+		const res = await poll("00000000-0000-0000-0000-000000000000");
+		expect(res.status).toBe(500);
 	});
 
 	function storedJob(ageMs: number) {

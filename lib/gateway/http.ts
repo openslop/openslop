@@ -41,7 +41,7 @@ export class HttpAssetGateway<TParams> implements AssetGateway<TParams> {
 	}
 
 	async poll(jobId: string, signal?: AbortSignal): Promise<JobPoll> {
-		return apiJson(`${this.route}/${jobId}`, JobPollSchema, { signal });
+		return apiJson(`/api/jobs/${jobId}`, JobPollSchema, { signal });
 	}
 }
 
