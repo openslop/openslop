@@ -132,7 +132,7 @@ describe("agentModel", () => {
 		[
 			"claude-opus-5-5",
 			{ type: "adaptive", display: "summarized" },
-			{ effort: "high" },
+			{ effort: "medium" },
 		],
 		["claude-haiku-4-5-20251001", { type: "enabled" }, undefined],
 	])(
@@ -162,7 +162,7 @@ describe("agentModel", () => {
 			await generateText({
 				model: realAnthropic({ apiKey: "test-key", fetch })(modelId),
 				prompt: "hi",
-				reasoning: "high",
+				reasoning: "medium",
 				providerOptions,
 			});
 
