@@ -6,6 +6,6 @@ export function withMediaNudge(
 	media: readonly MediaItem[],
 ): string {
 	if (media.length === 0) return text;
-	const names = media.map((item) => `${item.name} (${item.url})`).join(", ");
-	return `${text}\n[Attached from the media library: ${names}]`;
+	const names = media.map((item) => item.name).join(", ");
+	return `${text}\n[Attached: ${names}]`;
 }

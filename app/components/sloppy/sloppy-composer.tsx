@@ -13,10 +13,9 @@ import {
 	MediaPickerPopover,
 	useMediaPicker,
 } from "@/app/components/canvas/elements/media-picker";
-import {
-	ModelSelect,
-	ModelSelectTrigger,
-} from "@/app/components/models/model-select";
+import { ModelSelect, modelLabel } from "@/app/components/models/model-select";
+import { ProviderIcon } from "@/app/components/models/provider-icon";
+import { ButtonMenuTrigger } from "@/components/ui/select-menu";
 import { useDefaultModels } from "@/lib/connectors/use-default-models";
 import { withMediaNudge } from "@/lib/project/media-nudge";
 import { useProjectStoreHandle } from "@/lib/project/project-store-provider";
@@ -39,7 +38,12 @@ function ModelPicker() {
 			onChange={(llm) => updateModels({ llm })}
 			side="top"
 		>
-			<ModelSelectTrigger model={model} label="Model" />
+			<ButtonMenuTrigger
+				icon={<ProviderIcon provider={model.provider} />}
+				aria-label={`Model: ${modelLabel(model)}`}
+			>
+				{model.model}
+			</ButtonMenuTrigger>
 		</ModelSelect>
 	);
 }
@@ -67,8 +71,6 @@ function SuggestionButton({
 		<TooltipIconButton
 			label={blocker ?? "Suggest a prompt"}
 			ariaLabel="Suggest a prompt"
-			variant="quiet"
-			size="sm"
 			unavailable={blocker !== null}
 			onMouseDown={keepFocus}
 			onClick={onPick}
@@ -129,21 +131,16 @@ export function SloppyComposer() {
 			/>
 			<div className="flex items-center justify-between gap-2">
 				<div className="flex min-w-0 items-center gap-1">
+					<MediaPickerPopover picker={picker}>
+						<TooltipIconButton label="Add media" onMouseDown={keepFocus}>
+							<Plus />
+						</TooltipIconButton>
+					</MediaPickerPopover>
 					<ModelPicker />
 					<SuggestionButton
 						onPick={suggest}
 						blocker={suggestionBlocker(loading, hasText && !showsSuggestion)}
 					/>
-					<MediaPickerPopover picker={picker}>
-						<TooltipIconButton
-							label="Add media"
-							variant="quiet"
-							size="sm"
-							onMouseDown={keepFocus}
-						>
-							<Plus />
-						</TooltipIconButton>
-					</MediaPickerPopover>
 				</div>
 				{loading ? (
 					<TooltipIconButton label="Stop Sloppy" onClick={stop}>

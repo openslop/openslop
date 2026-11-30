@@ -67,17 +67,19 @@ export function SelectMenuItem({
 export function SelectMenuSub({
 	selected,
 	trigger,
+	className,
 	contentClassName,
 	children,
 }: {
 	selected: boolean;
 	trigger: ReactNode;
+	className?: string;
 	contentClassName?: string;
 	children: ReactNode;
 }) {
 	return (
 		<DropdownMenuSub>
-			<DropdownMenuSubTrigger className="py-1">
+			<DropdownMenuSubTrigger className={cn("py-1", className)}>
 				<CheckGutter selected={selected} />
 				<span className="flex min-w-0 flex-1 items-center gap-2">
 					{trigger}

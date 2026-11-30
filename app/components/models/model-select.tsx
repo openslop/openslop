@@ -86,6 +86,8 @@ export function ModelSelect({
 }
 
 const MENU_CLASS_NAME = "max-h-80 min-w-72 overflow-y-auto";
+/** As tall as a model row's chips, so providers and models line up. */
+const ROW_CLASS_NAME = "min-h-8";
 
 type ModelOption = ModelRef & ModelEntry;
 
@@ -111,6 +113,7 @@ function ModelMenuItems({ type, value, onChange }: ModelSelectProps) {
 				<SelectMenuSub
 					key={group.provider}
 					selected={group.provider === value.provider}
+					className={ROW_CLASS_NAME}
 					contentClassName={MENU_CLASS_NAME}
 					trigger={
 						<>
@@ -148,7 +151,7 @@ function ModelRows({
 				aria-label={modelLabel({ provider, model })}
 				selected={sameModel({ provider, model }, value)}
 				onSelect={() => onChange({ provider, model })}
-				className="gap-2"
+				className={cn("gap-2", ROW_CLASS_NAME)}
 			>
 				<ProviderIcon provider={provider} size={14} />
 				<span className="min-w-0 truncate">{model}</span>

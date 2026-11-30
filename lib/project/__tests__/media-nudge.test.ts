@@ -21,13 +21,13 @@ describe("withMediaNudge", () => {
 
 	it("appends one line naming a single file", () => {
 		expect(withMediaNudge("Make a trailer", [theme])).toBe(
-			"Make a trailer\n[Attached from the media library: theme (https://example.com/theme.mp3)]",
+			"Make a trailer\n[Attached: theme]",
 		);
 	});
 
 	it("lists several files separated by commas", () => {
 		expect(withMediaNudge("Use these", [theme, intro])).toBe(
-			"Use these\n[Attached from the media library: theme (https://example.com/theme.mp3), intro (https://example.com/intro.png)]",
+			"Use these\n[Attached: theme, intro]",
 		);
 	});
 });
