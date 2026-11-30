@@ -53,7 +53,7 @@ function openPicker(value: ModelRef) {
 }
 
 const menuRows = (menu: ParentNode = document.body) =>
-	Array.from(menu.querySelectorAll<HTMLElement>('[role="menuitem"]'));
+	Array.from(menu.querySelectorAll<HTMLElement>('[role^="menuitem"]'));
 
 const providerRow = (name: string) => {
 	const row = menuRows().find(
@@ -119,6 +119,16 @@ describe("ModelSelect", () => {
 			provider: "cartesia",
 			model: "Ink Whisper",
 		});
+	});
+
+	it("reads out which model is picked", () => {
+		keyed.add("openslop");
+		keyed.add("cartesia");
+		openPicker({ provider: "cartesia", model: "Ink Whisper" });
+
+		const [row] = openProvider("Cartesia");
+		expect(row?.getAttribute("role")).toBe("menuitemradio");
+		expect(row?.getAttribute("aria-checked")).toBe("true");
 	});
 
 	it("lists only providers with a key, and never offers to connect one", () => {

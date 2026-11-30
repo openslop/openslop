@@ -50,6 +50,8 @@ export function SelectMenuItem({
 }) {
 	return (
 		<DropdownMenuItem
+			role="menuitemradio"
+			aria-checked={selected}
 			aria-label={ariaLabel}
 			onSelect={(event) => {
 				if (!closeOnSelect) event.preventDefault();

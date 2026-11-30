@@ -19,7 +19,8 @@ import {
 	DropdownMenuSubTrigger,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Check, Contrast, LogOut, Settings, User } from "@/components/ui/icon";
+import { Contrast, LogOut, Settings, User } from "@/components/ui/icon";
+import { SelectMenuItem } from "@/components/ui/select-menu";
 import ImpersonateDialog from "./impersonate-dialog";
 import { SettingsDialog } from "./settings/settings-dialog";
 import { useSettings } from "@/lib/settings/use-settings";
@@ -75,15 +76,13 @@ function UserProfile() {
 						<DropdownMenuSubContent>
 							<DropdownMenuLabel className="text-label">Mode</DropdownMenuLabel>
 							{THEME_MODES.map((mode) => (
-								<DropdownMenuItem
+								<SelectMenuItem
 									key={mode.value}
-									onClick={() => setTheme(mode.value)}
+									selected={theme === mode.value}
+									onSelect={() => setTheme(mode.value)}
 								>
-									<span className="flex w-4 items-center justify-center">
-										{theme === mode.value && <Check className="size-3.5" />}
-									</span>
 									{mode.label}
-								</DropdownMenuItem>
+								</SelectMenuItem>
 							))}
 						</DropdownMenuSubContent>
 					</DropdownMenuSub>

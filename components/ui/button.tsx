@@ -68,7 +68,6 @@ function Button({
 	const button = (
 		<Comp
 			data-slot="button"
-			aria-label={tooltip}
 			className={cn(buttonVariants({ variant, size, className }))}
 			aria-disabled={unavailable || undefined}
 			onClick={unavailable ? undefined : onClick}
