@@ -66,8 +66,3 @@ public/assets/
 .claude/plans/
 .claude/launch.json
 .gstack/
-
-.env*.local
-
-.remotion
-.remotion/bundle

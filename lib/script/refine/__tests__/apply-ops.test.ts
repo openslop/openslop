@@ -14,7 +14,13 @@ import { findElementById } from "@/lib/canvas/editor-ops";
 import { isContentElement } from "@/lib/canvas/guards";
 import { isScene } from "@/lib/canvas/scenes";
 import { ZERO_WIDTH_SPACE } from "@/lib/canvas/constants";
-import { asset, label, makeEditor } from "@/lib/canvas/__tests__/_assets";
+import {
+	asset,
+	label,
+	makeEditor,
+	stored,
+} from "@/lib/canvas/__tests__/_assets";
+import { createCanvasElement } from "@/lib/canvas/create-canvas-element";
 import { getPromptText } from "@/lib/generation/inputs";
 import { DEFAULT_MODELS } from "@/lib/connectors/models";
 import {
@@ -547,7 +553,9 @@ describe("applyRefineOp — mixed operations", () => {
 });
 
 describe("applyRefineOp — assets", () => {
-	const LOOK = DEFAULT_MODELS.image;
+	const LOOK = createCanvasElement("asset_avatar", {
+		attrs: DEFAULT_MODELS.image,
+	}).generationAttributes;
 	const VOICE = DEFAULT_MODELS.tts;
 
 	const describeAssets = (editor: Editor) =>
@@ -617,7 +625,7 @@ describe("applyRefineOp — assets", () => {
 	it("rewrites the asset already under that type and name, keeping one of each", () => {
 		const editor = makeCanvas([
 			asset("asset_style", { text: "noir" }),
-			asset("asset_references", { attrs: { images: "a.png" } }),
+			asset("asset_references", { attrs: { images: stored("a.png") } }),
 			asset("asset_avatar", { name: "Mia", text: "a girl" }),
 			asset("asset_voice", { name: "Mia", attrs: { age: "child" } }),
 			asset("asset_avatar", { name: "Kai", text: "a boy" }),
@@ -629,7 +637,7 @@ describe("applyRefineOp — assets", () => {
 			{
 				op: "asset",
 				type: "asset_references",
-				attrs: { images: "a.png,b.png" },
+				attrs: { images: `${stored("a.png")},${stored("b.png")}` },
 				text: "",
 			},
 			{
@@ -665,7 +673,11 @@ describe("applyRefineOp — assets", () => {
 				"",
 			],
 			["asset_style", {}, "muted watercolor"],
-			["asset_references", { images: "a.png,b.png" }, ""],
+			[
+				"asset_references",
+				{ images: `${stored("a.png")},${stored("b.png")}` },
+				"",
+			],
 			[
 				"asset_avatar:Mia",
 				{ ...LOOK, name: "Mia" },
@@ -737,7 +749,7 @@ describe("applyRefineOp — assets", () => {
 		expect(describeAssets(editor)).toEqual([]);
 	});
 
-	it("keeps an asset's description when an insert rewrites it with no text", () => {
+	it("keeps an asset's description when an asset op rewrites it with no text", () => {
 		const editor = makeCanvas([
 			asset("asset_avatar", { name: "Mia", text: "a girl" }),
 		]);

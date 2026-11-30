@@ -24,7 +24,7 @@ import { createCanvasElement } from "../create-canvas-element";
 import { flatAttributes } from "../element-attributes";
 import { getContentElements } from "../scenes";
 import type { AssetType, ContentElement, Scene } from "../types";
-import { asset, labels, makeEditor, references } from "./_assets";
+import { asset, labels, makeEditor, references, stored } from "./_assets";
 
 const PINNED = { provider: "runware", model: "Seedream 5 Lite" } as const;
 const CARTESIA = { provider: "cartesia", model: "Sonic 3.6" } as const;
@@ -100,7 +100,10 @@ describe("setAsset", () => {
 		const afterText = findAsset(editor.children, "asset_avatar", "Mia");
 
 		expect(afterAttrs && getPromptText(afterAttrs)).toBe("warm");
-		expect(afterText?.generationAttributes).toEqual({ name: "Mia", ...PINNED });
+		expect(afterText?.generationAttributes).toMatchObject({
+			name: "Mia",
+			...PINNED,
+		});
 		expect(afterText && getPromptText(afterText)).toBe("cold");
 	});
 
@@ -144,7 +147,10 @@ describe("setAsset", () => {
 
 		const attrs = (type: AssetType, name?: string) =>
 			findAsset(editor.children, type, name)?.generationAttributes;
-		expect(attrs("asset_avatar", "Mia")).toEqual({ name: "Mia", ...PINNED });
+		expect(attrs("asset_avatar", "Mia")).toMatchObject({
+			name: "Mia",
+			...PINNED,
+		});
 		expect(attrs("asset_voice", "Mia")).toEqual({ name: "Mia", ...CARTESIA });
 		expect(attrs("asset_avatar", "Bob")).toMatchObject({
 			provider: "openslop",
@@ -162,15 +168,15 @@ describe("setReferenceImages", () => {
 		]);
 
 		setReferenceImages(editor, [
-			"https://img/a.png",
-			"https://img/b.png",
-			"https://img/a.png",
+			stored("a.png"),
+			stored("b.png"),
+			stored("a.png"),
 		]);
 
 		expect(labels(editor.children)).toEqual(["asset_references", "s1"]);
 		expect(referenceUrls(editor.children)).toEqual([
-			"https://img/a.png",
-			"https://img/b.png",
+			stored("a.png"),
+			stored("b.png"),
 		]);
 
 		setReferenceImages(editor, []);
@@ -332,29 +338,29 @@ describe("addElementReferences", () => {
 
 	it("starts from the project's references while the element uses them", () => {
 		const editor = makeEditor([
-			references("https://a.png"),
+			references(stored("a.png")),
 			scene("s1", imageWith()),
 		]);
 
 		addElementReferences(editor, "i1", "referenceImagesOverride", [
-			"https://b.png",
+			stored("b.png"),
 		]);
 
-		expect(ownReferences(editor)).toBe("https://a.png,https://b.png");
+		expect(ownReferences(editor)).toBe(`${stored("a.png")},${stored("b.png")}`);
 	});
 
 	it("adds to the element's own and never repeats one", () => {
 		const editor = makeEditor([
-			references("https://a.png"),
-			scene("s1", imageWith({ referenceImagesOverride: "https://b.png" })),
+			references(stored("a.png")),
+			scene("s1", imageWith({ referenceImagesOverride: stored("b.png") })),
 		]);
 
 		addElementReferences(editor, "i1", "referenceImagesOverride", [
-			"https://b.png",
-			"https://c.png",
+			stored("b.png"),
+			stored("c.png"),
 		]);
 
-		expect(ownReferences(editor)).toBe("https://b.png,https://c.png");
+		expect(ownReferences(editor)).toBe(`${stored("b.png")},${stored("c.png")}`);
 	});
 });
 

@@ -24,11 +24,7 @@ type ConnectorTypeMap = {
 	stt: HttpSTTConnector;
 };
 
-/**
- * The connector serving each type. One class covers every provider of that
- * type: a generation reaches the same routes either way, and which family it
- * posts to follows from the provider the config carries.
- */
+/** One connector class per type, whatever provider serves it. */
 const CONNECTORS: Record<AssetConnectorType, ProviderConstructor> = {
 	music: HttpMusicConnector,
 	sfx: HttpSFXConnector,

@@ -28,33 +28,26 @@ export interface SelectMenuOption<T extends string> {
 	icon?: ReactNode;
 }
 
-/**
- * One menu row in a picker: a fixed check gutter so labels line up whether or
- * not the row is selected. `closeOnSelect={false}` keeps the menu open, for
- * pickers that toggle several values in a row.
- */
+/** One row in a single-choice picker: a fixed check gutter so labels line up whether or not the row is selected. */
 export function SelectMenuItem({
 	selected,
 	onSelect,
-	closeOnSelect = true,
 	className,
 	children,
 	"aria-label": ariaLabel,
 }: {
 	selected: boolean;
 	onSelect: () => void;
-	closeOnSelect?: boolean;
 	className?: string;
 	children: ReactNode;
 	"aria-label"?: string;
 }) {
 	return (
 		<DropdownMenuItem
+			role="menuitemradio"
+			aria-checked={selected}
 			aria-label={ariaLabel}
-			onSelect={(event) => {
-				if (!closeOnSelect) event.preventDefault();
-				onSelect();
-			}}
+			onSelect={onSelect}
 			className={cn("py-1", className)}
 		>
 			<CheckGutter selected={selected} />
@@ -208,7 +201,7 @@ export function SelectMenu<T extends string>({
 				<DropdownMenuContent
 					side={side}
 					align={align}
-					className={cn("min-w-32", contentClassName)}
+					className={contentClassName}
 				>
 					{options.map((option) => (
 						<SelectMenuItem

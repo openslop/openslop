@@ -24,8 +24,6 @@ const [PlayerControlContext, usePlayerControl] =
 export { usePlayerControl };
 
 export function PlayerControlProvider({ children }: { children: ReactNode }) {
-	// `registerPlayer` is the mounted player's ref callback, so this state is the
-	// only copy of the handle — nothing downstream mirrors it.
 	const [player, registerPlayer] = useState<PlayerRef | null>(null);
 	const { showPlayer } = usePlayerPlacement();
 	// The preview remounts whenever the panel moves, hides or waits on the queue.

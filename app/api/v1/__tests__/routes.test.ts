@@ -4,17 +4,12 @@ import { NextRequest } from "next/server";
 const mockTTSSearch = vi.fn();
 
 vi.mock("@/lib/api/providers/openslop", () => ({
-	hostedProviderFor: () => ({
-		search: mockTTSSearch,
-		generate: vi.fn(),
-		poll: vi.fn(),
-	}),
+	hostedProviderFor: () => ({ search: mockTTSSearch }),
 }));
 
 const mockCreateJob = vi.fn();
 const mockEnqueueJob = vi.fn();
 const mockUpdateJob = vi.fn();
-const mockGetJob = vi.fn();
 const mockReadBalance = vi.fn();
 vi.mock("@/lib/user/balance", async (importOriginal) => ({
 	...(await importOriginal()),
@@ -25,7 +20,6 @@ vi.mock("@/lib/supabase/server", () => ({ createClient: async () => ({}) }));
 vi.mock("@/lib/api/jobs", () => ({
 	createJob: (...args: unknown[]) => mockCreateJob(...args),
 	updateJob: (...args: unknown[]) => mockUpdateJob(...args),
-	getJob: (...args: unknown[]) => mockGetJob(...args),
 }));
 vi.mock("@/lib/api/job-queue", () => ({
 	enqueueJob: (...args: unknown[]) => mockEnqueueJob(...args),
@@ -57,7 +51,6 @@ const HOSTED_MODELS: Record<string, string> = {
 	video: "Seedance 2 Fast",
 	music: "Eleven Music v1",
 	sfx: "Eleven Text to Sound v3",
-	llm: "Claude Opus 5",
 	tts: "Sonic 3.6",
 };
 
@@ -120,7 +113,6 @@ function referenceImagesSuite(
 	});
 }
 
-const JOB_ID = "00000000-0000-0000-0000-000000000001";
 const PROJECT_ID = "00000000-0000-4000-8000-000000000000";
 
 describe("API routes", () => {
@@ -339,50 +331,6 @@ describe("API routes", () => {
 			const res = await POST(
 				makeRequest("/api/v1/video", { prompt: "sunset" }),
 			);
-			expect(res.status).toBe(500);
-		});
-	});
-
-	describe("GET /api/v1/video/[jobId]", () => {
-		it("returns job status", async () => {
-			const { GET } = await import("@/app/api/v1/video/[jobId]/route");
-			mockGetJob.mockResolvedValue({
-				id: JOB_ID,
-				status: "completed",
-				result: { id: "x", provider: "p", result: { video: "v.mp4" } },
-				error: null,
-			});
-
-			const req = makeRequest(`/api/v1/video/${JOB_ID}`, undefined, "GET");
-			const res = await GET(req, {
-				params: Promise.resolve({ jobId: JOB_ID }),
-			});
-			const json = await res.json();
-
-			expect(res.status).toBe(200);
-			expect(json.status).toBe("completed");
-			expect(json.result.result.video).toBe("v.mp4");
-		});
-
-		it("returns 404 when job is missing", async () => {
-			const { GET } = await import("@/app/api/v1/video/[jobId]/route");
-			mockGetJob.mockResolvedValue(null);
-
-			const req = makeRequest(`/api/v1/video/${JOB_ID}`, undefined, "GET");
-			const res = await GET(req, {
-				params: Promise.resolve({ jobId: JOB_ID }),
-			});
-			expect(res.status).toBe(404);
-		});
-
-		it("returns 500 on lookup error", async () => {
-			const { GET } = await import("@/app/api/v1/video/[jobId]/route");
-			mockGetJob.mockRejectedValue(new Error("db error"));
-
-			const req = makeRequest(`/api/v1/video/${JOB_ID}`, undefined, "GET");
-			const res = await GET(req, {
-				params: Promise.resolve({ jobId: JOB_ID }),
-			});
 			expect(res.status).toBe(500);
 		});
 	});

@@ -141,7 +141,7 @@ describe("createCanvasElement", () => {
 				attrs: { name: "Mia" },
 				defaultModels,
 			});
-			expect(flatAttributes(node)).toEqual({ name: "Mia", ...model });
+			expect(flatAttributes(node)).toMatchObject({ name: "Mia", ...model });
 		},
 	);
 

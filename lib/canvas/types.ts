@@ -24,7 +24,7 @@ type ElementSpec = {
 	ownsModel?: false;
 };
 
-/** The presentation-free facts about a content type. Its look lives in the canvas's `elementConfigs`. */
+/** The presentation-free facts about a content type. Its look lives in the canvas's `ELEMENT_CONFIGS`. */
 export type ContentSpec = ElementSpec & {
 	connector: AssetConnectorType;
 	outputKind: ResultKind;

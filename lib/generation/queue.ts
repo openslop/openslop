@@ -3,7 +3,7 @@ import type { AssetConnectorType, AssetResult } from "../connectors/types";
 import { errorMessage } from "../errors";
 import { createEmitter } from "../store/emitter";
 import {
-	resolveConcurrencyLimits,
+	DEFAULT_CONCURRENCY_LIMITS,
 	type ConcurrencyLimits,
 } from "./concurrency";
 import { generateForElement } from "./generate-for-element";
@@ -45,7 +45,7 @@ export class GenerationQueue {
 		limits?: Partial<ConcurrencyLimits>;
 		initialState?: Record<string, ElementSnapshot>;
 	} = {}) {
-		this.limits = resolveConcurrencyLimits(limits);
+		this.limits = { ...DEFAULT_CONCURRENCY_LIMITS, ...limits };
 		this.snapshots = new SnapshotStore(initialState);
 	}
 

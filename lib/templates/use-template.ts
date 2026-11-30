@@ -1,6 +1,5 @@
 "use client";
 
-import { useCallback } from "react";
 import { useSlateStatic } from "slate-react";
 import { useGenerationQueue } from "@/lib/generation/generation-queue-provider";
 import { useBuildContext } from "@/lib/generation/use-build-context";
@@ -23,13 +22,9 @@ export function useTemplate(): {
 
 	return {
 		template: getTemplateById(templateId),
-		applyTemplate: useCallback(
-			(id: string) => applyTemplate(editor, store, queue, buildContext, id),
-			[editor, store, queue, buildContext],
-		),
-		clearTemplate: useCallback(
-			() => store.getState().updateScriptSettings({ template: undefined }),
-			[store],
-		),
+		applyTemplate: (id) =>
+			applyTemplate(editor, store, queue, buildContext, id),
+		clearTemplate: () =>
+			store.getState().updateScriptSettings({ template: undefined }),
 	};
 }

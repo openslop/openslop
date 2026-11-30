@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { stored } from "@/lib/canvas/__tests__/_assets";
 import { AttributeSchema } from "@/lib/connectors/attributes/schema";
 import { frameSource, openingOn, startFrameDef } from "../start-frame";
 
@@ -25,12 +26,9 @@ describe("frameSource", () => {
 describe("startFrameDef", () => {
 	const schema = AttributeSchema.from([startFrameDef]);
 
-	it.each(["none", "previous", "https://img/frame.png"])(
-		"offers %s",
-		(frame) => {
-			expect(schema.offers("startFrame", frame)).toBe(true);
-		},
-	);
+	it.each(["none", "previous", stored("frame.png")])("offers %s", (frame) => {
+		expect(schema.offers("startFrame", frame)).toBe(true);
+	});
 
 	it("offers no value that would fall through to nothing", () => {
 		expect(schema.offers("startFrame", "not a url")).toBe(false);

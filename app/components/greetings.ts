@@ -43,14 +43,9 @@ const DAYPARTS = [
 	{ beforeHour: 22, greetings: TIME_OF_DAY_GREETINGS.evening },
 ];
 
-function greetingsAt(hour: number): string[] {
-	return (
-		DAYPARTS.find(({ beforeHour }) => hour < beforeHour)?.greetings ??
-		TIME_OF_DAY_GREETINGS.lateNight
-	);
-}
-
 export function greetingFor(projectId: string, hour: number): string {
-	const greetings = greetingsAt(hour);
+	const greetings =
+		DAYPARTS.find(({ beforeHour }) => hour < beforeHour)?.greetings ??
+		TIME_OF_DAY_GREETINGS.lateNight;
 	return greetings[parseInt(projectId.slice(0, 8), 16) % greetings.length];
 }

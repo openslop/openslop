@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { references } from "@/lib/canvas/__tests__/_assets";
+import { references, stored } from "@/lib/canvas/__tests__/_assets";
 import { createCanvasElement } from "@/lib/canvas/create-canvas-element";
 import { createReferenceImagesPlugin } from "@/lib/connectors/image/plugins/reference-images";
 import { pluginCtx, readsOf } from "./_state-ctx";
@@ -9,7 +9,7 @@ const plugin = createReferenceImagesPlugin();
 const image = (attrs: Record<string, string> = {}) =>
 	createCanvasElement("image", { id: "el", attrs });
 
-const OWN = "https://img/own.png, https://img/two.png";
+const OWN = `${stored("own.png")}, ${stored("two.png")}`;
 
 describe("createReferenceImagesPlugin", () => {
 	const STORE = "https://img/store.png";
@@ -20,15 +20,15 @@ describe("createReferenceImagesPlugin", () => {
 			"uses the project's images",
 			{},
 			{},
-			[references("https://img/a.png", "https://img/b.png")],
-			{ referenceImages: ["https://img/a.png", "https://img/b.png"] },
+			[references(stored("a.png"), stored("b.png"))],
+			{ referenceImages: [stored("a.png"), stored("b.png")] },
 		],
 		[
 			"uses the element's override in place of the project's images",
 			{},
 			{ referenceImagesOverride: OWN },
 			[references(STORE)],
-			{ referenceImages: ["https://img/own.png", "https://img/two.png"] },
+			{ referenceImages: [stored("own.png"), stored("two.png")] },
 		],
 		[
 			"generates with no images on an empty override",
@@ -47,10 +47,10 @@ describe("createReferenceImagesPlugin", () => {
 	});
 
 	it("reads the project's references only while inheriting them", () => {
-		const held = references("https://img/a.png");
+		const held = references(stored("a.png"));
 
 		expect(readsOf(plugin, image(), [held])).toEqual({
-			"the reference images": "https://img/a.png",
+			"the reference images": stored("a.png"),
 		});
 		expect(
 			readsOf(plugin, image({ referenceImagesOverride: OWN }), [held]),

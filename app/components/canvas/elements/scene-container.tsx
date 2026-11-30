@@ -8,9 +8,10 @@ import type { Scene } from "@/lib/canvas/types";
 import { useSceneSegment } from "@/app/components/player/render-layout-context";
 import { isForeground } from "@/lib/canvas/guards";
 import { sceneLabel } from "@/lib/canvas/constants";
+import { ChevronDown, ChevronRight } from "@/components/ui/icon";
+import { IconButton } from "@/components/ui/icon-button";
 import { useDropIndex } from "../dnd/drag-transfer-context";
 import { useSceneCollapsed, useViewMode } from "../view-mode-context";
-import { CollapsibleHeader } from "./collapsible-header";
 import { ForegroundPreview } from "./foreground-preview";
 import { PlayFromHereButton } from "./play-from-here-button";
 import { SceneDeleteButton } from "./scene-delete-button";
@@ -44,37 +45,39 @@ function useDropPadding(scene: Scene): React.CSSProperties {
 function SceneHeader({
 	sceneNumber,
 	collapsed,
-	onToggle,
 	scene,
 }: {
 	sceneNumber: number;
 	collapsed: boolean;
-	onToggle: () => void;
 	scene: Scene;
 }) {
 	const segment = useSceneSegment(scene);
-	const label = (
-		<>
+	const { toggle } = useViewMode();
+	const Icon = collapsed ? ChevronRight : ChevronDown;
+	return (
+		<div
+			className="flex items-center gap-1 select-none text-badge text-muted-foreground font-medium mb-2 h-5"
+			contentEditable={false}
+		>
+			<IconButton
+				ariaLabel={collapsed ? "Expand scene" : "Collapse scene"}
+				size="sm"
+				variant="quiet"
+				className="ml-1 opacity-0 transition-opacity duration-200 group-hover/collapsible:opacity-100 focus-visible:opacity-100"
+				onClick={() => toggle(scene.id)}
+			>
+				<Icon />
+			</IconButton>
 			{sceneLabel(sceneNumber)}
 			{segment && (
 				<SceneTimestamp start={segment.start} duration={segment.duration} />
 			)}
-		</>
-	);
-	return (
-		<CollapsibleHeader
-			label={label}
-			collapsed={collapsed}
-			onToggle={onToggle}
-			ariaLabel={collapsed ? "Expand scene" : "Collapse scene"}
-			rightSlot={
-				<div className="flex items-center gap-1">
-					<SceneGenerateButton scene={scene} />
-					<PlayFromHereButton scene={scene} />
-					<SceneDeleteButton scene={scene} />
-				</div>
-			}
-		/>
+			<div className="ml-auto flex items-center gap-1 p-1 opacity-0 group-hover/collapsible:opacity-100 focus-within:opacity-100 transition-opacity duration-200">
+				<SceneGenerateButton scene={scene} />
+				<PlayFromHereButton scene={scene} />
+				<SceneDeleteButton scene={scene} />
+			</div>
+		</div>
 	);
 }
 
@@ -85,7 +88,6 @@ function CollapsedScene({
 	children,
 }: SceneProps) {
 	const dropPadding = useDropPadding(scene);
-	const { toggle } = useViewMode();
 
 	const foregroundElement = scene.children.find(isForeground);
 
@@ -103,12 +105,7 @@ function CollapsedScene({
 				{/* Pull the header back over the drag-handle gutter so it lines up
 				    with the expanded header instead of shifting right. */}
 				<div className="-ml-[34px]">
-					<SceneHeader
-						sceneNumber={sceneNumber}
-						collapsed
-						onToggle={() => toggle(scene.id)}
-						scene={scene}
-					/>
+					<SceneHeader sceneNumber={sceneNumber} collapsed scene={scene} />
 				</div>
 				<div className="flex flex-col gap-0.5 flex-1 min-h-0 overflow-hidden transition-all duration-300 ease-out motion-reduce:transition-none">
 					{childArray.slice(0, COLLAPSED_MAX_VISIBLE)}
@@ -146,7 +143,6 @@ function ExpandedScene({
 	children,
 }: SceneProps) {
 	const dropPadding = useDropPadding(scene);
-	const { toggle } = useViewMode();
 	const childIds = useMemo(
 		() => scene.children.map((child) => child.id),
 		[scene.children],
@@ -163,7 +159,6 @@ function ExpandedScene({
 				<SceneHeader
 					sceneNumber={sceneNumber}
 					collapsed={false}
-					onToggle={() => toggle(scene.id)}
 					scene={scene}
 				/>
 				<SortableContext

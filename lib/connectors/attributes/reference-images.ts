@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { storedUrl } from "@/lib/api/request-schema-fields";
 import type { AttributeDef } from "./schema";
 
 export const REFERENCE_IMAGES_ATTR = "referenceImagesOverride";
@@ -20,9 +21,17 @@ export function parseReferenceImages(
 export const serializeReferenceImages = (urls: string[]): string =>
 	urls.join(",");
 
+const storedImages = z.array(storedUrl("A reference image"));
+
 export const imagesEdit = {
 	kind: "images",
-	value: z.string().describe("Image URLs, comma-separated. Empty clears them."),
+	value: z
+		.string()
+		.refine(
+			(value) => storedImages.safeParse(parseReferenceImages(value)).success,
+			{ error: "Reference images must be files in our store" },
+		)
+		.describe("Image URLs, comma-separated. Empty clears them."),
 } as const;
 
 /** No default: an absent value is what makes an element inherit the project's references. */

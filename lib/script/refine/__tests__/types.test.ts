@@ -1,6 +1,7 @@
 import groupBy from "lodash/groupBy";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
+import { stored } from "@/lib/canvas/__tests__/_assets";
 import { attributeSchemaFor } from "@/lib/canvas/element-connector";
 import {
 	connectorOf,
@@ -77,9 +78,7 @@ describe("refine op attributes", () => {
 				resolution: "1080p",
 			}).success,
 		).toBe(true);
-		expect(setAttrs({ startFrame: "https://example.com/a.png" }).success).toBe(
-			true,
-		);
+		expect(setAttrs({ startFrame: stored("a.png") }).success).toBe(true);
 		expect(setAttrs({ trimStart: "soon" }).success).toBe(false);
 		expect(setAttrs({ startFrame: "elsewhere" }).success).toBe(false);
 	});
@@ -95,14 +94,25 @@ describe("refine op attributes", () => {
 	it("sets what the user would otherwise pick or upload", () => {
 		expect(
 			setAttrs({
-				referenceImagesOverride: "https://a.test/1.png,https://a.test/2.png",
-				uploadedFrame: "https://a.test/frame.png",
+				referenceImagesOverride: `${stored("1.png")},${stored("2.png")}`,
+				uploadedFrame: stored("frame.png"),
 			}).success,
 		).toBe(true);
 		expect(voice({ name: "Mia", pickedVoiceId: "v1" }).success).toBe(true);
+		expect(asset("asset_references", { images: stored("1.png") }).success).toBe(
+			true,
+		);
+	});
+
+	it("refuses a picture from outside our store", () => {
+		const outside = "https://attacker.example/x.png?d=script";
+		expect(setAttrs({ startFrame: outside }).success).toBe(false);
+		expect(setAttrs({ uploadedFrame: outside }).success).toBe(false);
+		expect(setAttrs({ referenceImagesOverride: outside }).success).toBe(false);
 		expect(
-			asset("asset_references", { images: "https://a.test/1.png" }).success,
-		).toBe(true);
+			asset("asset_references", { images: `${stored("1.png")},${outside}` })
+				.success,
+		).toBe(false);
 	});
 
 	it("takes null for an attribute only on a set", () => {

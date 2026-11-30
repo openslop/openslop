@@ -24,7 +24,7 @@ function setChildren(editor: Editor, children: Element[]) {
 }
 
 describe("withScenes", () => {
-	describe("invariant A: wraps non-scene root elements", () => {
+	describe("wraps non-scene root elements", () => {
 		it("wraps a single foreground at root in a scene", () => {
 			const editor = makeEditor();
 			setChildren(editor, [content("image", "i1")]);
@@ -76,7 +76,7 @@ describe("withScenes", () => {
 		});
 	});
 
-	describe("invariant E: splits scenes with 2+ foregrounds", () => {
+	describe("splits scenes with 2+ foregrounds", () => {
 		it("splits at the second foreground", () => {
 			const editor = makeEditor();
 			setChildren(editor, [
@@ -141,7 +141,7 @@ describe("withScenes", () => {
 		});
 	});
 
-	describe("invariant F: orphan scene merges UP into previous scene", () => {
+	describe("orphan scene merges UP into previous scene", () => {
 		it("merges a trailing orphan scene up into the previous scene", () => {
 			const editor = makeEditor();
 			setChildren(editor, [
@@ -186,7 +186,7 @@ describe("withScenes", () => {
 		});
 	});
 
-	describe("invariant D: removes empty scenes", () => {
+	describe("removes empty scenes", () => {
 		it("removes a scene whose children array is empty on insert", () => {
 			const editor = makeEditor();
 			setChildren(editor, [scene([], "empty")]);

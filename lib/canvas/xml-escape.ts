@@ -1,9 +1,4 @@
-/**
- * OSML is the persisted project format, so anything a user types into element
- * text or an attribute has to survive a serialize/parse round trip. Without
- * escaping, a quote or angle bracket in a prompt truncates the attribute or
- * reparses as a new tag, silently destroying the element on reload.
- */
+// OSML is saved, so a quote or angle bracket a user types must survive a serialize/parse round trip.
 
 const ESCAPES: Record<string, string> = {
 	"&": "&amp;",

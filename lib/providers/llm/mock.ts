@@ -21,7 +21,6 @@ import { MOCK_COST_USD } from "../mock-utils";
 import type { AgentModel } from "./agent-model";
 import type { LLMProvider } from "./base";
 import {
-	MOCK_ANSWER,
 	MOCK_ASSETS_OSML,
 	MOCK_DONE,
 	MOCK_QUICK_THOUGHTS,
@@ -61,8 +60,6 @@ const IMAGE_ID = /<image[^>]*\bid="([^"]+)"/;
 /** What a script reads as between one scene marker and the next. */
 const sceneSection = (script: string, scene: number): string =>
 	script.split(SCENE_MARKER_PATTERN)[scene] ?? "";
-const EDIT_REQUEST =
-	/\b(add|remove|delete|change|edit|rewrite|shorten|lengthen|make|replace|move|swap|fix|tweak|animate|shorter|longer|warmer|colder)\b/i;
 
 function textOf(message: LanguageModelV3Prompt[number]): string {
 	if (typeof message.content === "string") return message.content;
@@ -94,6 +91,9 @@ function lastUserText(prompt: LanguageModelV3Prompt): string {
 	return user ? textOf(user) : "";
 }
 
+const isFirstTurn = (prompt: LanguageModelV3Prompt): boolean =>
+	prompt.filter((message) => message.role === "user").length === 1;
+
 function parts(
 	kind: "text" | "reasoning",
 	id: string,
@@ -114,8 +114,8 @@ type MockStep = { say?: string; toolName?: AgentToolName; input?: unknown };
 
 const READ_SCRIPT: MockStep = { toolName: "read_script", input: {} };
 
-/** Read-only calls a real turn makes to look around before it acts. */
 const NO_INPUT = () => ({});
+/** Read-only calls a real turn makes to look around before it acts. */
 const LOOKS: { toolName: AgentToolName; input: () => unknown }[] = [
 	{ toolName: "read_media", input: NO_INPUT },
 	{ toolName: "read_generation", input: NO_INPUT },
@@ -149,21 +149,19 @@ function lookAround(results: ToolResult[]): MockStep | undefined {
 	return { toolName, input: input() };
 }
 
-/**
- * Only edits when the message reads like a request to change something, so a
- * plain question gets a plain answer the way a real model would give one.
- */
-function afterReading(asked: string, { text: script }: ToolResult): MockStep {
-	const scene = animateImageScene(asked);
+/** A first turn always starts the project; every later turn edits it. */
+function afterReading(
+	prompt: LanguageModelV3Prompt,
+	{ text: script }: ToolResult,
+): MockStep {
+	const scene = animateImageScene(lastUserText(prompt));
 	const elementId =
 		scene === null
 			? ELEMENT_ID.exec(sceneSection(script, 1))?.[1]
 			: IMAGE_ID.exec(sceneSection(script, scene))?.[1];
 
-	if (!elementId)
+	if (isFirstTurn(prompt) || !elementId)
 		return { toolName: "set_title", input: { title: MOCK_TITLE } };
-
-	if (scene === null && !EDIT_REQUEST.test(asked)) return { say: MOCK_ANSWER };
 
 	const ops =
 		scene === null
@@ -191,11 +189,11 @@ function afterReading(asked: string, { text: script }: ToolResult): MockStep {
 	return { toolName: "edit_script", input: { ops } };
 }
 
-/** A new project is named, given its assets, then written; a replaced script is read again, and an edit is fitted. */
 type NextStep = (actions: ToolResult[]) => MockStep;
 
+/** A new project is named, given its assets, then written; a written or edited script is fitted. */
 const NEXT_STEP: Record<string, NextStep> = {
-	write_script: () => READ_SCRIPT,
+	write_script: () => ({ toolName: "fit_durations", input: {} }),
 	set_title: () => ({ toolName: "edit_script", input: { ops: MOCK_ASSETS } }),
 	edit_script: (actions) =>
 		actions.at(-2)?.toolName === "set_title"
@@ -218,10 +216,7 @@ function mockCall(
 	const last = actions.at(-1);
 	// The canvas is never in the prompt, so a turn reads it before anything else.
 	if (!last) return READ_SCRIPT;
-	return (
-		NEXT_STEP[last.toolName]?.(actions) ??
-		afterReading(lastUserText(prompt), last)
-	);
+	return NEXT_STEP[last.toolName]?.(actions) ?? afterReading(prompt, last);
 }
 
 /** A turn thinks hard before its first step, and only now and then after that. */

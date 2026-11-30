@@ -40,12 +40,10 @@ export const editScript = defineTool({
 	}),
 	output: z.string(),
 	icon: Pencil,
-	label: ({ ops }) => {
-		const count = ops?.length ?? 0;
-		return count
-			? `Making ${count} ${plural(count, "edit")}`
-			: "Editing script";
-	},
+	label: ({ ops }) =>
+		ops?.length
+			? `Making ${ops.length} ${plural(ops.length, "edit")}`
+			: "Editing script",
 	execute: async ({ ops }, ctx) => {
 		if (!ctx.isScriptReadCurrent())
 			throw new Error(

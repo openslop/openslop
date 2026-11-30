@@ -74,7 +74,6 @@ function CanvasVersionRow({
 						type="button"
 						variant="secondary"
 						size="sm"
-						aria-label="View"
 						tooltip={
 							generating
 								? "Wait for generation to finish"
