@@ -100,7 +100,12 @@ export function SloppyComposer() {
 	const submit = () => {
 		if (blocker || loading) return;
 		setValue("");
-		send(withMediaNudge(value, store.getState().media, attached));
+		send(
+			withMediaNudge(
+				value,
+				store.getState().media.filter((item) => attached.includes(item.url)),
+			),
+		);
 		setAttached([]);
 	};
 

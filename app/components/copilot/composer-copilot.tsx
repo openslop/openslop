@@ -1,7 +1,7 @@
 "use client";
 
 import TextareaAutosize from "react-textarea-autosize";
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { useSlateSelector, useSlateStatic } from "slate-react";
 import {
 	CornerDownLeft,
@@ -211,11 +211,9 @@ export default function ComposerCopilot({
 	const model = useDefaultModels().llm;
 
 	const store = useProjectStoreHandle();
-	const [attached, setAttached] = useState<string[]>([]);
 	const media = useMediaUpload({
 		kinds: UploadKindSchema.options,
 		multiple: true,
-		onUpload: (urls) => setAttached((current) => [...current, ...urls]),
 	});
 	const uploadingCount = media.uploading.length;
 	const hasText = value.trim().length > 0;
@@ -225,13 +223,8 @@ export default function ComposerCopilot({
 	const handleSubmit = () => {
 		if (!canSubmit) return;
 		onSubmit(
-			withMediaNudge(
-				templateBrief(template, value),
-				store.getState().media,
-				attached,
-			),
+			withMediaNudge(templateBrief(template, value), store.getState().media),
 		);
-		setAttached([]);
 	};
 
 	const suggestIdea = () => {

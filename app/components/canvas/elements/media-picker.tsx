@@ -9,7 +9,6 @@ import {
 	PopoverHeader,
 	PopoverTrigger,
 } from "@/components/ui/popover";
-import { MediaToggle } from "@/components/ui/media-toggle";
 import {
 	ThumbnailGrid,
 	THUMBNAIL_POPOVER_WIDTH,
@@ -22,7 +21,7 @@ import type { UploadKind } from "@/lib/upload/upload-files";
 import { useEditorPanel } from "../panel/editor-panel-context";
 import { LoadRequestItem, useLoadRequest } from "../media/load-request";
 import { MediaAssetTile } from "./asset-tiles";
-import { EmptyLibrary, KIND_OPTIONS, MediaSearch } from "./media-kinds";
+import { EmptyLibrary, MediaLibraryFilter } from "./media-kinds";
 import { uploadingTiles } from "./uploading-tile";
 
 /** Choosing the tile uses the media for whatever asked; its request waits in the menu. */
@@ -63,24 +62,13 @@ function MediaChoices({
 	const items = findMedia(media, selectedKind, query);
 	return (
 		<>
-			<div className="flex items-center gap-1">
-				<div className="min-w-0 flex-1">
-					<MediaSearch
-						kind={selectedKind}
-						query={query}
-						onQueryChange={setQuery}
-					/>
-				</div>
-				{kinds.length > 1 && (
-					<MediaToggle
-						ariaLabel="Media type"
-						value={selectedKind}
-						onChange={setSelectedKind}
-						options={KIND_OPTIONS.filter((option) =>
-							kinds.includes(option.value),
-						)}
-					/>
-				)}
+			<MediaLibraryFilter
+				kind={selectedKind}
+				kinds={kinds}
+				onKindChange={setSelectedKind}
+				query={query}
+				onQueryChange={setQuery}
+			>
 				<TooltipIconButton
 					label={`Upload ${selectedKind}`}
 					variant="inherit"
@@ -89,7 +77,7 @@ function MediaChoices({
 				>
 					<Upload />
 				</TooltipIconButton>
-			</div>
+			</MediaLibraryFilter>
 			<div
 				className="-mx-1 mt-2 max-h-80 overflow-y-auto overscroll-contain px-1"
 				{...upload.dropZoneProps}
@@ -125,7 +113,6 @@ type PickTarget =
 
 type PickerOptions = { kinds: readonly UploadKind[] } & PickTarget;
 
-/** A picker's open state and upload, for a caller that also needs to see the upload landing. */
 export function useMediaPicker({ kinds, ...target }: PickerOptions) {
 	const [open, setOpen] = useState(false);
 	const pick = (urls: string[]) => {
@@ -142,7 +129,6 @@ export function useMediaPicker({ kinds, ...target }: PickerOptions) {
 	return { kinds, open, setOpen, pick, upload };
 }
 
-/** The popover over a picker from `useMediaPicker`, opened by its `children`. */
 export function MediaPickerPopover({
 	picker: { kinds, open, setOpen, pick, upload },
 	children,
