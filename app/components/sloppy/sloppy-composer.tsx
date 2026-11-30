@@ -18,11 +18,15 @@ import { ProviderIcon } from "@/app/components/models/provider-icon";
 import { ButtonMenuTrigger } from "@/components/ui/select-menu";
 import { useDefaultModels } from "@/lib/connectors/use-default-models";
 import { withMediaNudge } from "@/lib/project/media-nudge";
-import { useProjectStoreHandle } from "@/lib/project/project-store-provider";
 import { useProject } from "@/lib/project/use-project";
 import { UploadKindSchema } from "@/lib/upload/upload-files";
 import { pickOther } from "@/lib/utils";
 import { PanelCard } from "../canvas/panel/panel-card";
+import {
+	AssetStrip,
+	AssetStripUploading,
+} from "../canvas/elements/asset-strip";
+import { LibraryMediaTile } from "../canvas/elements/asset-tiles";
 import { TooltipIconButton } from "@/components/ui/icon-button";
 import { useSloppy } from "./sloppy-provider";
 import { WAIT_FOR_SLOPPY } from "./turn-display";
@@ -82,8 +86,10 @@ function SuggestionButton({
 
 export function SloppyComposer() {
 	const { send, stop, loading } = useSloppy();
-	const store = useProjectStoreHandle();
 	const [attached, setAttached] = useState<string[]>([]);
+	const attachedMedia = useProject((state) => state.media).filter((item) =>
+		attached.includes(item.url),
+	);
 	const [value, setValue] = useState("");
 	const textareaRef = useRef<HTMLTextAreaElement>(null);
 	const hasText = value.trim().length > 0;
@@ -102,17 +108,28 @@ export function SloppyComposer() {
 	const submit = () => {
 		if (blocker || loading) return;
 		setValue("");
-		send(
-			withMediaNudge(
-				value,
-				store.getState().media.filter((item) => attached.includes(item.url)),
-			),
-		);
+		send(withMediaNudge(value, attachedMedia));
 		setAttached([]);
 	};
 
 	return (
 		<PanelCard>
+			<AssetStrip label="Attached media" size="sm">
+				{attachedMedia.map((item) => (
+					<li key={item.url}>
+						<LibraryMediaTile
+							item={item}
+							onRemove={() =>
+								setAttached((current) =>
+									current.filter((url) => url !== item.url),
+								)
+							}
+							removeFrom="message"
+						/>
+					</li>
+				))}
+				<AssetStripUploading count={picker.upload.uploading.length} />
+			</AssetStrip>
 			<TextareaAutosize
 				ref={textareaRef}
 				name="message"
