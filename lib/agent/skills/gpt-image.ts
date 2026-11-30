@@ -7,7 +7,7 @@ export const gptImage = {
 	description:
 		"Quirks of the GPT Image model (2.6 Sunburst). Load it before writing <image> prompts for it.",
 	content: dedent`
-		- GPT Image adds text and numbers of its own, so whenever the image shows any text, add "no other text".
+		- If the image shows text, put the exact words in quotes and end the prompt with "No other text."
 		- Spell unusual words and brand names out letter by letter, like "Zyqo (Z-Y-Q-O)".
 	`,
 } as const satisfies Skill;
