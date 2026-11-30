@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { CloseButton } from "@/components/ui/close-button";
 import { ToastCard } from "@/components/ui/toast-card";
-import { onNewerDeployment } from "@/lib/clients/http";
+import { onOtherDeployment } from "@/lib/clients/http";
 
 function NewVersionToast({ toastId }: { toastId: string | number }) {
 	return (
@@ -34,6 +34,12 @@ const toastNewVersion = () =>
 	});
 
 export function NewVersionToaster() {
-	useEffect(() => onNewerDeployment(toastNewVersion), []);
+	useEffect(() => {
+		const stop = onOtherDeployment(() => {
+			stop();
+			toastNewVersion();
+		});
+		return stop;
+	}, []);
 	return null;
 }

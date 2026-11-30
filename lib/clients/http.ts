@@ -76,12 +76,12 @@ function pinToDeployment(init?: RequestInit): RequestInit | undefined {
 	return { ...init, headers };
 }
 
-const newerDeployment = createEmitter();
+const otherDeployment = createEmitter();
 
-/** Hears each response from a newer deployment than this page's code, once pinning lapses. */
-export const onNewerDeployment = newerDeployment.subscribe;
+/** Hears each response from a deployment other than this page's, once pinning lapses. */
+export const onOtherDeployment = otherDeployment.subscribe;
 
-function isFromNewerDeployment(response: Response): boolean {
+function isFromOtherDeployment(response: Response): boolean {
 	const deploymentId = process.env.NEXT_DEPLOYMENT_ID;
 	if (!deploymentId) return false;
 	const servedBy = response.headers.get(DEPLOYMENT_HEADER);
@@ -93,7 +93,7 @@ export const fetchOrThrow: typeof fetch = async (input, init) => {
 	const response = await fetch(input, pinToDeployment(init)).catch(
 		asUnreachable,
 	);
-	if (isFromNewerDeployment(response)) newerDeployment.notify();
+	if (isFromOtherDeployment(response)) otherDeployment.notify();
 	if (!response.ok)
 		throw new ApiError(
 			await readErrorMessage(response),

@@ -23,7 +23,7 @@ export interface Autosaver {
 	schedule: () => void;
 	/** Run any pending save immediately. */
 	flush: () => void;
-	/** True once every edit has landed. */
+	/** False while an edit waits, a save runs, or the last save failed. */
 	isSaved: () => boolean;
 	/** Persist any pending edit, then hold every later save until {@link resume}. */
 	suspend: () => void;
@@ -56,15 +56,19 @@ export function createAutosaver({
 
 	let lastSaved = buildInput();
 	let suspended = false;
+	let pending = false;
+	let failed = false;
 
 	const persist = async (input: SaveProjectInput) => {
 		if (isEqual(input, lastSaved)) return;
 		try {
 			await saveProject(projectId, input);
+			failed = false;
 			lastSaved = input;
 			onSaved();
 			projectSaved.notify(input);
 		} catch (error) {
+			failed = true;
 			console.error("Autosave failed", error);
 			onError(error);
 		}
@@ -74,19 +78,25 @@ export function createAutosaver({
 	 * Reads the payload as the debounce fires, not as the save runs, so a save
 	 * queued behind a slow one still writes the state it was scheduled for.
 	 */
-	const schedule = debounce(() => {
+	const save = debounce(() => {
+		pending = false;
 		if (suspended) return;
 		const input = buildInput();
 		queue.clear();
 		void queue.add(() => persist(input));
 	}, AUTOSAVE_DEBOUNCE_MS);
 
+	const schedule = () => {
+		pending = true;
+		save();
+	};
+
 	return {
 		schedule,
-		flush: schedule.flush,
-		isSaved: () => suspended || isEqual(buildInput(), lastSaved),
+		flush: save.flush,
+		isSaved: () => !pending && !failed && queue.size + queue.pending === 0,
 		suspend: () => {
-			schedule.flush();
+			save.flush();
 			suspended = true;
 		},
 		resume: () => {

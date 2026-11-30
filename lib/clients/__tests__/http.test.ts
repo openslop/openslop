@@ -1,10 +1,10 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { z, ZodError } from "zod";
 import {
 	ApiError,
 	apiFetch,
 	apiJson,
-	onNewerDeployment,
+	onOtherDeployment,
 	UnreachableError,
 } from "../http";
 
@@ -49,10 +49,10 @@ describe("apiFetch", () => {
 		expect(new Headers(init.headers).get("x-deployment-id")).toBe("dpl-1");
 	});
 
-	it("announces a response from a newer deployment", async () => {
+	it("announces a response from another deployment", async () => {
 		vi.stubEnv("NEXT_DEPLOYMENT_ID", "dpl-1");
 		const heard = vi.fn();
-		const stop = onNewerDeployment(heard);
+		onTestFinished(onOtherDeployment(heard));
 		const servedBy = (id: string) =>
 			fetchMock.mockResolvedValueOnce(
 				new Response(null, { headers: { "x-deployment-id": id } }),
@@ -65,7 +65,6 @@ describe("apiFetch", () => {
 		servedBy("dpl-2");
 		await apiFetch("/api/render");
 		expect(heard).toHaveBeenCalledOnce();
-		stop();
 	});
 
 	it("JSON-encodes plain object bodies", async () => {
