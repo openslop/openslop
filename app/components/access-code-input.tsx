@@ -28,12 +28,6 @@ export default function AccessCodeInput() {
 	const [validating, startValidating] = useTransition();
 	const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
-	const resetWithError = (message: string) => {
-		setError(message);
-		setValues(emptyAccessCode());
-		inputRefs.current[0]?.focus();
-	};
-
 	const submitCode = (code: string) => {
 		setError("");
 		startValidating(async () => {
@@ -46,7 +40,9 @@ export default function AccessCodeInput() {
 				router.push(redirect);
 			} catch (cause) {
 				console.error("Access code validation failed", cause);
-				resetWithError(errorMessage(cause));
+				setError(errorMessage(cause));
+				setValues(emptyAccessCode());
+				inputRefs.current[0]?.focus();
 			}
 		});
 	};

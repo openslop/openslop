@@ -1,6 +1,5 @@
 import { ElevenLabsClient } from "@elevenlabs/elevenlabs-js";
 import type { SpeechToTextWordResponseModel } from "@elevenlabs/elevenlabs-js/api";
-import type { Caption } from "@remotion/captions";
 import type { BundleFile } from "@/lib/api/asset-bundle";
 import { BaseProvider } from "../base";
 import { timestampsFile } from "../timestamps-file";
@@ -17,9 +16,6 @@ const isTimedWord = (
 	word: SpeechToTextWordResponseModel,
 ): word is SpeechToTextWordResponseModel & TimedToken =>
 	word.type === "word" && word.start !== undefined && word.end !== undefined;
-
-const toCaptions = (words: SpeechToTextWordResponseModel[]): Caption[] =>
-	trimmedWords(words.filter(isTimedWord));
 
 export class ElevenLabsSTT
 	extends BaseProvider<STTRequest, RawSTT>
@@ -53,7 +49,7 @@ export class ElevenLabsSTT
 				tagAudioEvents: false,
 			},
 		);
-		const textTimestamps = toCaptions(words);
+		const textTimestamps = trimmedWords(words.filter(isTimedWord));
 		if (audioDurationSecs === undefined)
 			throw new Error("ElevenLabs reported no audio duration");
 		return {

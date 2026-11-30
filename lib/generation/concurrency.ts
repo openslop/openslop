@@ -4,7 +4,7 @@ import type { AssetConnectorType } from "../connectors/types";
 export type ConcurrencyLimits = Record<AssetConnectorType, number>;
 
 /** Keeps our shared provider keys under their rate limits. */
-const DEFAULT_CONCURRENCY_LIMITS: ConcurrencyLimits = {
+export const DEFAULT_CONCURRENCY_LIMITS: ConcurrencyLimits = {
 	video: 3,
 	image: 3,
 	tts: 1,
@@ -13,7 +13,3 @@ const DEFAULT_CONCURRENCY_LIMITS: ConcurrencyLimits = {
 	sfx: 1,
 	stt: 1,
 };
-
-export const resolveConcurrencyLimits = (
-	overrides: Partial<ConcurrencyLimits> = {},
-): ConcurrencyLimits => ({ ...DEFAULT_CONCURRENCY_LIMITS, ...overrides });
