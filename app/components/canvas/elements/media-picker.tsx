@@ -123,17 +123,11 @@ type PickTarget =
 	| { onPick: (url: string) => void | Promise<void>; onPickMany?: never }
 	| { onPickMany: (urls: string[]) => void | Promise<void>; onPick?: never };
 
-/** Supplies media from the project's own, the computer or the Media panel, picked in a popover its `children` open. */
-export function MediaPicker({
-	kinds,
-	children,
-	...target
-}: {
-	kinds: readonly UploadKind[];
-	children: ReactNode;
-} & PickTarget) {
+type PickerOptions = { kinds: readonly UploadKind[] } & PickTarget;
+
+/** A picker's open state and upload, for a caller that also needs to see the upload landing. */
+export function useMediaPicker({ kinds, ...target }: PickerOptions) {
 	const [open, setOpen] = useState(false);
-	const { setActive } = useEditorPanel();
 	const pick = (urls: string[]) => {
 		setOpen(false);
 		if (target.onPickMany) void target.onPickMany(urls);
@@ -145,6 +139,18 @@ export function MediaPicker({
 		multiple: target.onPickMany !== undefined,
 		onUpload: pick,
 	});
+	return { kinds, open, setOpen, pick, upload };
+}
+
+/** The popover over a picker from `useMediaPicker`, opened by its `children`. */
+export function MediaPickerPopover({
+	picker: { kinds, open, setOpen, pick, upload },
+	children,
+}: {
+	picker: ReturnType<typeof useMediaPicker>;
+	children: ReactNode;
+}) {
+	const { setActive } = useEditorPanel();
 	return (
 		<Popover open={open} onOpenChange={setOpen}>
 			{upload.inputElement}
@@ -175,5 +181,17 @@ export function MediaPicker({
 				/>
 			</PopoverContent>
 		</Popover>
+	);
+}
+
+/** Supplies media from the project's own, the computer or the Media panel, picked in a popover its `children` open. */
+export function MediaPicker({
+	children,
+	...options
+}: PickerOptions & { children: ReactNode }) {
+	return (
+		<MediaPickerPopover picker={useMediaPicker(options)}>
+			{children}
+		</MediaPickerPopover>
 	);
 }

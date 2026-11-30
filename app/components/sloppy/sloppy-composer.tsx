@@ -9,7 +9,10 @@ import {
 	SquareFilled,
 } from "@/components/ui/icon";
 import { keepFocus } from "@/components/ui/keep-focus";
-import { MediaPicker } from "@/app/components/canvas/elements/media-picker";
+import {
+	MediaPickerPopover,
+	useMediaPicker,
+} from "@/app/components/canvas/elements/media-picker";
 import {
 	ModelSelect,
 	ModelSelectTrigger,
@@ -44,6 +47,12 @@ function ModelPicker() {
 function suggestionBlocker(sloppyBusy: boolean, hasOwnText: boolean) {
 	if (sloppyBusy) return WAIT_FOR_SLOPPY;
 	if (hasOwnText) return "Clear your message to get a suggestion";
+	return null;
+}
+
+function sendBlocker(hasText: boolean, uploading: boolean) {
+	if (uploading) return "Wait for the upload to finish";
+	if (!hasText) return "Type a message first";
 	return null;
 }
 
@@ -82,11 +91,14 @@ export function SloppyComposer() {
 		setValue(pickOther(SUGGESTIONS, value));
 		textareaRef.current?.focus();
 	};
-	const attach = (urls: string[]) =>
-		setAttached((current) => [...current, ...urls]);
+	const picker = useMediaPicker({
+		kinds: UploadKindSchema.options,
+		onPickMany: (urls) => setAttached((current) => [...current, ...urls]),
+	});
+	const blocker = sendBlocker(hasText, picker.upload.uploading.length > 0);
 
 	const submit = () => {
-		if (!hasText || loading) return;
+		if (blocker || loading) return;
 		setValue("");
 		send(withMediaNudge(value, store.getState().media, attached));
 		setAttached([]);
@@ -117,7 +129,7 @@ export function SloppyComposer() {
 						onPick={suggest}
 						blocker={suggestionBlocker(loading, hasText && !showsSuggestion)}
 					/>
-					<MediaPicker kinds={UploadKindSchema.options} onPickMany={attach}>
+					<MediaPickerPopover picker={picker}>
 						<TooltipIconButton
 							label="Add media"
 							variant="quiet"
@@ -126,7 +138,7 @@ export function SloppyComposer() {
 						>
 							<Plus />
 						</TooltipIconButton>
-					</MediaPicker>
+					</MediaPickerPopover>
 				</div>
 				{loading ? (
 					<TooltipIconButton label="Stop Sloppy" onClick={stop}>
@@ -134,10 +146,10 @@ export function SloppyComposer() {
 					</TooltipIconButton>
 				) : (
 					<TooltipIconButton
-						label={hasText ? "Send to Sloppy" : "Type a message first"}
+						label={blocker ?? "Send to Sloppy"}
 						ariaLabel="Send to Sloppy"
 						onClick={submit}
-						unavailable={!hasText}
+						unavailable={blocker !== null}
 					>
 						<CornerDownLeft />
 					</TooltipIconButton>

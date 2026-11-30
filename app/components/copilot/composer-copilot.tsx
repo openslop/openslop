@@ -219,10 +219,11 @@ export default function ComposerCopilot({
 	});
 	const uploadingCount = media.uploading.length;
 	const hasText = value.trim().length > 0;
+	const canSubmit = hasText && uploadingCount === 0;
 	const textareaRef = useRef<HTMLTextAreaElement>(null);
 
 	const handleSubmit = () => {
-		if (!hasText) return;
+		if (!canSubmit) return;
 		onSubmit(
 			withMediaNudge(
 				templateBrief(template, value),
@@ -341,7 +342,7 @@ export default function ComposerCopilot({
 						<TooltipIconButton
 							label="Submit"
 							onClick={handleSubmit}
-							disabled={!hasText}
+							disabled={!canSubmit}
 						>
 							<CornerDownLeft />
 						</TooltipIconButton>
