@@ -1,8 +1,5 @@
 import { ElevenLabsClient } from "@elevenlabs/elevenlabs-js";
-import type {
-	SpeechToTextConvertRequestModelId,
-	SpeechToTextWordResponseModel,
-} from "@elevenlabs/elevenlabs-js/api";
+import type { SpeechToTextWordResponseModel } from "@elevenlabs/elevenlabs-js/api";
 import type { Caption } from "@remotion/captions";
 import type { BundleFile } from "@/lib/api/asset-bundle";
 import { BaseProvider } from "../base";
@@ -50,7 +47,7 @@ export class ElevenLabsSTT
 	protected async _generate({ mediaUrl, model }: STTRequest) {
 		const { words, audioDurationSecs } = await this.client.speechToText.convert(
 			{
-				modelId: model as SpeechToTextConvertRequestModelId,
+				modelId: model,
 				cloudStorageUrl: mediaUrl,
 				timestampsGranularity: "word",
 				tagAudioEvents: false,

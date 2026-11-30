@@ -30,6 +30,13 @@ const uploadedCaptions = () => {
 };
 
 describe("ElevenLabsSTT", () => {
+	const transcribe = () =>
+		new ElevenLabsSTT("key").generate({
+			prompt: "",
+			mediaUrl: MEDIA_URL,
+			model: "scribe_v3",
+		});
+
 	it("keeps only spoken words, without the spacing Scribe times between them", async () => {
 		mockConvert.mockResolvedValue({
 			audioDurationSecs: 2,
@@ -42,11 +49,7 @@ describe("ElevenLabsSTT", () => {
 			],
 		});
 
-		await new ElevenLabsSTT("key").generate({
-			prompt: "",
-			mediaUrl: MEDIA_URL,
-			model: "scribe_v3",
-		});
+		await transcribe();
 
 		expect(uploadedCaptions()).toEqual([
 			toCaption("Hi", 0, 0.4),
@@ -58,11 +61,7 @@ describe("ElevenLabsSTT", () => {
 	it("asks Scribe v3 for word timings of the stored clip and bills batch Scribe's hourly rate", async () => {
 		mockConvert.mockResolvedValue({ audioDurationSecs: 1800, words: [] });
 
-		const { costUsd } = await new ElevenLabsSTT("key").generate({
-			prompt: "",
-			mediaUrl: MEDIA_URL,
-			model: "scribe_v3",
-		});
+		const { costUsd } = await transcribe();
 
 		expect(mockConvert).toHaveBeenCalledWith({
 			modelId: "scribe_v3",
@@ -76,13 +75,9 @@ describe("ElevenLabsSTT", () => {
 	it("fails when ElevenLabs reports no audio duration", async () => {
 		mockConvert.mockResolvedValue({ words: [] });
 
-		await expect(
-			new ElevenLabsSTT("key").generate({
-				prompt: "",
-				mediaUrl: MEDIA_URL,
-				model: "scribe_v3",
-			}),
-		).rejects.toThrow("ElevenLabs reported no audio duration");
+		await expect(transcribe()).rejects.toThrow(
+			"ElevenLabs reported no audio duration",
+		);
 	});
 });
 
