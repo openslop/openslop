@@ -9,7 +9,7 @@ import type { RawSTT, STTRequest } from "./base";
 import { validateElevenLabsKey } from "../elevenlabs";
 import type { STTProvider } from "../types";
 
-/** ElevenLabs reports no per-request cost; batch Scribe is $0.20 an hour. */
+/** ElevenLabs reports no per-request cost, so we bill batch Scribe's hourly rate. */
 const USD_PER_HOUR = 0.2;
 
 /** Sounds like laughter are not captions, and Scribe times the spacing between words as tokens of its own. */
