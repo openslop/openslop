@@ -9,7 +9,7 @@ export const POST = (request: Request) =>
 		const token = request.headers.get("authorization")?.replace(/^Bearer /, "");
 		const supabase = createClient(supabaseUrl(), supabaseAnonKey(), {
 			auth: { persistSession: false },
-			global: { headers: { authorization: `Bearer ${token}` } },
+			global: { headers: { Authorization: `Bearer ${token}` } },
 		});
 		const user = token && (await supabase.auth.getUser(token)).data.user;
 		if (!token || !user)

@@ -40,7 +40,6 @@ const newSlop: McpTool = {
 	},
 };
 
-/** Sloppy's tools run in the newest open project tab; new_slop runs here, so it works with none open. */
 const TOOLS: Record<string, McpTool> = {
 	...Object.fromEntries(
 		Object.entries<ToolSet[string]>(SLOPPY_TOOLS).map(([name, spec]) => [

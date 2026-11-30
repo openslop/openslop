@@ -65,7 +65,6 @@ it("reports a failed call as a tool error", async () => {
 });
 
 it("makes a new slop for the user without a project tab", async () => {
-	tab.call.mockClear();
 	const result = await rpc("tools/call", { name: "new_slop", arguments: {} });
 	expect(tab.call).not.toHaveBeenCalled();
 	expect(insert).toHaveBeenCalledWith({ user_id: "u1" });
