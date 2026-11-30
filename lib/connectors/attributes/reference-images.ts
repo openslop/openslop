@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { AssetBundle } from "@/lib/api/asset-bundle";
+import { storedUrl } from "@/lib/api/request-schema-fields";
 import type { AttributeDef } from "./schema";
 
 export const REFERENCE_IMAGES_ATTR = "referenceImagesOverride";
@@ -21,12 +21,14 @@ export function parseReferenceImages(
 export const serializeReferenceImages = (urls: string[]): string =>
 	urls.join(",");
 
+const storedImages = z.array(storedUrl("A reference image"));
+
 export const imagesEdit = {
 	kind: "images",
 	value: z
 		.string()
 		.refine(
-			(value) => (parseReferenceImages(value) ?? []).every(AssetBundle.holds),
+			(value) => storedImages.safeParse(parseReferenceImages(value)).success,
 			{ error: "Reference images must be files in our store" },
 		)
 		.describe("Image URLs, comma-separated. Empty clears them."),
