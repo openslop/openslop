@@ -1,7 +1,7 @@
 "use client";
 
 import TextareaAutosize from "react-textarea-autosize";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { useSlateSelector, useSlateStatic } from "slate-react";
 import {
 	CornerDownLeft,
@@ -47,6 +47,7 @@ import {
 	type VideoFormat,
 } from "@/lib/project/video-format";
 import { useMediaUpload } from "@/lib/project/use-media-upload";
+import { resolveMediaAttachments, withMediaNudge, type MediaAttachment } from "@/lib/project/media-nudge";
 import { UploadKindSchema } from "@/lib/upload/upload-files";
 import { pickOther } from "@/lib/utils";
 import {
@@ -208,17 +209,24 @@ export default function ComposerCopilot({
 		language,
 	} = useProject((state) => state.scriptSettings);
 	const model = useDefaultModels().llm;
-
-	const media = useMediaUpload({
+	const mediaItems = useProject((state) => state.media);
+	const [attached, setAttached] = useState<readonly MediaAttachment[]>([]);
+	const media = useMediaUpload(
 		kinds: UploadKindSchema.options,
 		multiple: true,
+		onUpload: (urls) => {
+			setAttached((current) => [...current, ...resolveMediaAttachments(mediaItems, urls)]);
+	},
 	});
 	const uploadingCount = media.uploading.length;
 	const hasText = value.trim().length > 0;
-	const textareaRef = useRef<HTMLTextAreaElement>(null);
-
+	const textareaRef = useRef<HTMLTextAreaElement>(null);		
 	const handleSubmit = () => {
-		if (hasText) onSubmit(templateBrief(template, value));
+		if (hasText) {
+			onSubmit(withMediaNudge(templateBrief(template, value), attached));
+			setAttached([]);
+		}
+		}
 	};
 
 	const suggestIdea = () => {
