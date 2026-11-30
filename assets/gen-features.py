@@ -820,7 +820,7 @@ def card_sloppy(theme):
 
 
 # =====================================================================================
-# 3. The storyboard canvas — scenes, elements, the seven types
+# 3. The storyboard canvas — scenes, elements, the five types
 # =====================================================================================
 def card_canvas(theme):
     c = Card("canvas", "A storyboard you can edit", "A scene holds element cards; hovering a row shows the insert control, its menu lists the five element types, and a new Sound card appears where it was picked.", 12, theme)

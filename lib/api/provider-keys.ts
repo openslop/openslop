@@ -18,11 +18,7 @@ import { selectColumns } from "@/lib/supabase/select-columns";
 import { createServiceClient } from "@/lib/supabase/service";
 import { byokProviderField } from "./request-schema-fields";
 
-/**
- * The account has no key for a provider it was asked to generate with. An
- * expected failure with one wording and one status, so every route that can hit
- * it answers the same way: the uniform error envelope maps it to a 400.
- */
+/** The account has no key for a provider it was asked to generate with. */
 export class MissingProviderKeyError extends Error {
 	constructor(readonly provider: Provider) {
 		super(`Connect ${PROVIDER_CATALOG[provider].name} to use this model.`);

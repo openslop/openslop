@@ -94,7 +94,7 @@ OpenSlop の使い方は 2 つあります。
 
 </td>
 <td width="50%">
-  <img src="../../assets/features/canvas-dark.svg" alt="行にホバーすると6種類の要素の挿入メニューが開き、新しい Sound カードが現れる" width="100%">
+  <img src="../../assets/features/canvas-dark.svg" alt="行にホバーすると5種類の要素の挿入メニューが開き、新しい Sound カードが現れる" width="100%">
 </td>
 </tr>
 <tr>
@@ -180,7 +180,6 @@ Generate all（すべて生成）は、すべての要素をキューに入れ�
 | 認証 + DB      | [Supabase](https://supabase.com)（Auth、Postgres、RLS）                                                      |
 | 動画           | [Remotion 4](https://remotion.dev)（コンポジション、レンダリング、プレイヤー）                               |
 | ストレージ     | [Vercel Blob](https://vercel.com/docs/storage/vercel-blob)（生成したアセットの保存先）                       |
-| アイコン       | 自前のマスク SVG セット（`components/ui/icon.tsx` + `components/ui/icons/`）。アイコンの依存なし             |
 
 ## プロジェクト構成
 

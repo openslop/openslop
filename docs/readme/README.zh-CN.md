@@ -94,7 +94,7 @@ OpenSlop 有两种用法：
 
 </td>
 <td width="50%">
-  <img src="../../assets/features/canvas-dark.svg" alt="鼠标悬停在一行上打开插入菜单，列出六种元素类型，一张新的 Sound 卡片出现" width="100%">
+  <img src="../../assets/features/canvas-dark.svg" alt="鼠标悬停在一行上打开插入菜单，列出五种元素类型，一张新的 Sound 卡片出现" width="100%">
 </td>
 </tr>
 <tr>
@@ -180,7 +180,6 @@ Generate all（全部生成）会把每个元素排进队列，并先处理依�
 | 认证 + 数据库 | [Supabase](https://supabase.com)（Auth、Postgres、RLS）                                                      |
 | 视频          | [Remotion 4](https://remotion.dev)（合成、渲染、播放器）                                                     |
 | 存储          | [Vercel Blob](https://vercel.com/docs/storage/vercel-blob)（生成资源的存储）                                 |
-| 图标          | 自研的遮罩 SVG 图标集（`components/ui/icon.tsx` + `components/ui/icons/`），无图标依赖                       |
 
 ## 项目结构
 

@@ -11,11 +11,7 @@ export interface SettingPillOption<T extends string> {
 	description?: string;
 }
 
-/**
- * One composer setting: a menu button showing the selected option, which opens the
- * picker for the rest. The pill's face and its accessible name both come from
- * the options, so they cannot drift from what the menu has checked.
- */
+/** The pill's face and accessible name come from the options, so they cannot drift from what the menu has checked. */
 export function SettingPill<T extends string>({
 	name,
 	icon,

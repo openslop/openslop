@@ -94,7 +94,7 @@ OpenSlop은 두 가지 방법으로 쓸 수 있습니다.
 
 </td>
 <td width="50%">
-  <img src="../../assets/features/canvas-dark.svg" alt="줄에 마우스를 올리면 여섯 가지 요소 유형이 있는 삽입 메뉴가 열리고 새 Sound 카드가 나타납니다" width="100%">
+  <img src="../../assets/features/canvas-dark.svg" alt="줄에 마우스를 올리면 다섯 가지 요소 유형이 있는 삽입 메뉴가 열리고 새 Sound 카드가 나타납니다" width="100%">
 </td>
 </tr>
 <tr>
@@ -180,7 +180,6 @@ Generate all(모두 생성)은 모든 요소를 큐에 넣고 의존하는 것�
 | 인증 + DB  | [Supabase](https://supabase.com) (Auth, Postgres, RLS)                                                       |
 | 비디오     | [Remotion 4](https://remotion.dev) (합성, 렌더링, 플레이어)                                                  |
 | 스토리지   | [Vercel Blob](https://vercel.com/docs/storage/vercel-blob) (생성된 에셋 저장)                                |
-| 아이콘     | 자체 제작 마스크 SVG 세트 (`components/ui/icon.tsx` + `components/ui/icons/`), 아이콘 의존성 없음            |
 
 ## 프로젝트 구조
 

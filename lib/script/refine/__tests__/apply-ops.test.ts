@@ -737,7 +737,7 @@ describe("applyRefineOp — assets", () => {
 		expect(describeAssets(editor)).toEqual([]);
 	});
 
-	it("keeps an asset's description when an insert rewrites it with no text", () => {
+	it("keeps an asset's description when an asset op rewrites it with no text", () => {
 		const editor = makeCanvas([
 			asset("asset_avatar", { name: "Mia", text: "a girl" }),
 		]);

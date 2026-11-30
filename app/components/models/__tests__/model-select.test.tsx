@@ -144,7 +144,7 @@ describe("ModelSelect", () => {
 		expect(openSettings).toHaveBeenCalledWith("models");
 	});
 
-	it("lists the models directly when one provider serves the type", () => {
+	it("lists the models directly when only one provider is connected", () => {
 		keyed.add("openslop");
 		openPicker({ provider: "openslop", model: "Scribe v3" });
 

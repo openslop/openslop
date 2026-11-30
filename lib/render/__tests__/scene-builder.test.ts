@@ -82,15 +82,13 @@ describe("buildRenderLayout", () => {
 			expect(layout.totalDurationSec).toBe(5);
 		});
 
-		it("plays consecutive foreground elements end-to-end", () => {
+		it("starts each foreground where the last ends, less one transition", () => {
 			const layout = crossfaded([
 				el({ id: "img1", type: "image", trimDurationSec: 5 }),
 				el({ id: "video1", type: "video", trimDurationSec: 3 }),
 			]);
 			expect(layout.series).toHaveLength(2);
 			expect(layout.series[0].start).toBe(0);
-			// Each foreground past the first overlaps the previous by one rendered
-			// transition to match what <TransitionSeries> renders.
 			expect(layout.series[1].start).toBeCloseTo(5 - OVERLAP, 5);
 			expect(layout.totalDurationSec).toBeCloseTo(8 - OVERLAP, 5);
 		});

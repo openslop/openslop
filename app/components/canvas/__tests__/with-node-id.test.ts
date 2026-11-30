@@ -50,7 +50,6 @@ describe("withNodeId", () => {
 	describe("split_node", () => {
 		it("produces a new, different ID for the split node", () => {
 			const editor = makeEditor();
-			// Place cursor in middle of "Hello"
 			Transforms.select(editor, { path: [0, 0], offset: 2 });
 			Editor.normalize(editor, { force: true });
 			Transforms.splitNodes(editor);

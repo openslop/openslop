@@ -32,7 +32,7 @@ The numbers match the diagram.
 ```
 app/                 Next.js routes and the editor UI
   api/
-    v1/              Hosted model routes per media type (agent, llm, image, video, tts, stt, music, sfx)
+    v1/              Hosted model routes per media type (agent, image, video, tts, stt, music, sfx)
     third-party/     The same routes on the user's own key (BYOK)
     queues/          Vercel Queue worker that runs generation jobs
     render/          Starts an export and reports its progress
@@ -103,7 +103,7 @@ The canvas is the project. Each term means one thing everywhere in the code:
 | **Media draft**           | `asset_media_<type>`                 | A Media panel prompt. It generates like the content type it drafts, outside the script.                                                                             |
 | **Generation attributes** | `generationAttributes`               | What a model makes: model, duration, voice. A change makes the element stale.                                                                                       |
 | **Layout attributes**     | `LAYOUT_ATTRIBUTE_KEYS`              | How a result plays: volume, loop, trim, motion. A change never costs a regeneration.                                                                                |
-| **Connector**             | `lib/connectors/`                    | Turns an element into a generation request, one per media type: LLM, image, video, TTS, voice, STT, music, sound.                                                   |
+| **Connector**             | `lib/connectors/`                    | Turns an element into a generation request, one per media type: image, video, TTS, voice, STT, music, sound.                                                        |
 | **Plugin**                | `lib/connectors/registry.ts`         | Per-type behaviour: extra dependencies (a shot uses its named assets' images), metadata reads (art style, references), prompt hooks. No special cases in the graph. |
 | **Graph node**            | `GenerationNode`, `lib/generation/`  | One per generated element: its inputs and edges to the elements it uses.                                                                                            |
 | **Stale**                 | `staleness.ts`                       | A node with a result and a regenerated dependency or changed inputs. The stale reason names what changed.                                                           |
@@ -119,7 +119,7 @@ The canvas is the project. Each term means one thing everywhere in the code:
 | **Project store**   | `lib/project/store.ts` | A Zustand store for what is not on the canvas: title, settings, pinned models, media. Saving and version history live beside it in `autosave.ts` and `canvas-history.ts`.     |
 | **Script settings** | `ScriptSettings`       | Language, length and format, read by Sloppy.                                                                                                                                  |
 | **Format**          | `video-format.ts`      | Who speaks: cinematic (characters on screen), faceless (voices over pictures), explainer (a voice, nobody on screen) or audiobook (voices, sound and music, no visuals).      |
-| **Video settings**  | `VideoSettings`        | Aspect ratio, captions, caption style, transition. Layout only, except the aspect ratio, which images and videos are generated at.                                            |
+| **Video settings**  | `VideoSettings`        | Aspect ratio, captions, caption style, transition, film grain, RGB split. Layout only, except the aspect ratio, which images and videos are generated at.                     |
 | **Template**        | `lib/templates/`       | A starting brief with its characters, art style, references and length. Applied before a project has a script.                                                                |
 | **Media**           | `lib/project/media.ts` | The project's own files. Uploads land there through `useMediaUpload`; Media panel takes land via `useAddDraftTakesToMedia`. Removing one never touches the elements using it. |
 
@@ -142,7 +142,7 @@ The harness is client-side, so Sloppy works through the same canvas, queue and s
 | **Captions**    | `lib/captions/`          | Word timings from a speech clip's TTS job, or an STT job for clips without them, styled by the video settings.                                                                          |
 | **Composition** | `remotion/`              | One Remotion composition that draws the timeline as React.                                                                                                                              |
 | **Player**      | `app/components/player/` | Plays the composition in the editor, so the preview is the export.                                                                                                                      |
-| **Render**      | `/api/render`            | Remotion Lambdas render the same composition in parallel chunks to an MP4 in S3.                                                                                                        |
+| **Render**      | `/api/render`            | Remotion Lambdas render the same composition in parallel chunks to an MP4 in S3, or this machine renders it in local mode.                                                              |
 
 ## Models and keys
 

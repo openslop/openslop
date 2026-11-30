@@ -33,12 +33,10 @@ const eslintConfig = defineConfig([
 		"out/**",
 		"build/**",
 		"next-env.d.ts",
-		// Remotion bundle output
 		".remotion/**",
 	]),
 	{ rules: restrictImports() },
 	{
-		// lib/ is the domain layer: it must never import from app/ (the UI layer)
 		files: ["lib/**/*.{ts,tsx}"],
 		rules: restrictImports(LIB_TO_APP, MEDIA_UPLOAD),
 	},
@@ -62,7 +60,6 @@ const eslintConfig = defineConfig([
 	{
 		settings: { "import/ignore": ["node_modules"] },
 		rules: {
-			// Allow unused vars prefixed with _
 			"@typescript-eslint/no-unused-vars": [
 				"error",
 				{ argsIgnorePattern: "^_", varsIgnorePattern: "^_" },
