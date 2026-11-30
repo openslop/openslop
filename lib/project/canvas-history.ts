@@ -1,4 +1,3 @@
-import isEqual from "lodash/isEqual";
 import PQueue from "p-queue";
 import { createEmitter } from "@/lib/store/emitter";
 import type { Autosaver } from "./autosave";
@@ -14,8 +13,6 @@ export type CanvasHistoryState = {
 	versions: readonly CanvasVersion[];
 	status: "loading" | "ready" | "failed";
 	previewId: string | null;
-	/** The version this session wrote, while the canvas still matches it. */
-	currentId: string | null;
 };
 
 export interface CanvasVersionStorage {
@@ -42,13 +39,11 @@ export class CanvasHistory {
 		versions: [],
 		status: "loading",
 		previewId: null,
-		currentId: null,
 	};
 	/** The version still absorbing saves, and when it stops taking them. */
 	private open: { id: string; until: number } | null = null;
 	/** What the canvas returns to, held for as long as a preview lasts. */
 	private stash: SavedProject | null = null;
-	private lastWritten: SavedProject | null = null;
 	/** One write at a time, so each save sees the version the last one opened. */
 	private readonly writes = new PQueue({ concurrency: 1 });
 	private readonly emitter = createEmitter();
@@ -79,11 +74,6 @@ export class CanvasHistory {
 		}
 	};
 
-	noteChange = (): void => {
-		this.recheckCurrent();
-		this.autosaver.schedule();
-	};
-
 	record = (content: SavedProject): Promise<void> =>
 		this.writes.add(() => this.write(content));
 
@@ -93,24 +83,12 @@ export class CanvasHistory {
 				? await this.storage.update(this.open.id, content)
 				: await this.storage.create(content);
 		this.open = { id: version.id, until: Date.now() + FOLD_WINDOW_MS };
-		this.lastWritten = content;
 		this.setState({
 			versions: [
 				version,
 				...this.state.versions.filter((entry) => entry.id !== version.id),
 			],
-			currentId: this.matchesCanvas() ? version.id : null,
 		});
-	}
-
-	private matchesCanvas(): boolean {
-		return isEqual(this.lastWritten, this.stash ?? this.document.read());
-	}
-
-	private recheckCurrent() {
-		if (this.state.currentId !== null && !this.matchesCanvas()) {
-			this.setState({ currentId: null });
-		}
 	}
 
 	preview = async (id: string): Promise<void> => {
@@ -136,7 +114,6 @@ export class CanvasHistory {
 
 	private endPreview() {
 		this.stash = null;
-		this.recheckCurrent();
 		this.autosaver.resume();
 		this.setState({ previewId: null });
 	}
