@@ -27,9 +27,7 @@ export const imagesEdit = {
 		.string()
 		.refine(
 			(value) => (parseReferenceImages(value) ?? []).every(AssetBundle.holds),
-			{
-				error: "Reference images must be files in our store",
-			},
+			{ error: "Reference images must be files in our store" },
 		)
 		.describe("Image URLs, comma-separated. Empty clears them."),
 } as const;

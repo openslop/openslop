@@ -22,7 +22,6 @@ export const asset = <T extends AssetType>(
 		text,
 	});
 
-/** A file in our store, the only place a canvas picture may come from. */
 export const stored = (name: string): string =>
 	`${BLOB_BASE_URL}/assets/${name}`;
 

@@ -188,9 +188,10 @@ describe("parseOSML", () => {
 				'<video startFrame="https://attacker.example/y.png" uploadedFrame="https://attacker.example/z.png"></video>',
 		);
 
+		const attrs = flatAttributes(video);
 		expect(references.generationAttributes).toEqual({});
-		expect(flatAttributes(video)).toMatchObject({ startFrame: "none" });
-		expect(flatAttributes(video)).not.toHaveProperty("uploadedFrame");
+		expect(attrs).toMatchObject({ startFrame: "none" });
+		expect(attrs).not.toHaveProperty("uploadedFrame");
 	});
 
 	it("puts an asset that names no model on the default one", () => {
