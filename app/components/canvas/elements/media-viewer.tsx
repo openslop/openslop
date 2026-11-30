@@ -79,7 +79,7 @@ export function MediaViewerDialog({
 				className="max-w-4xl gap-2"
 			>
 				<div className="flex items-center justify-between gap-3">
-					<div className="flex min-w-0 flex-col">
+					<div className="flex min-w-0 flex-col gap-0.5">
 						<DialogTitle className="truncate text-label">{name}</DialogTitle>
 						<DialogDescription className="flex items-center gap-1.5 text-label-xs">
 							{details && <span className="truncate">{details}</span>}
