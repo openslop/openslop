@@ -123,7 +123,7 @@ const fitImageLimits = (modelId: string) => {
 			const resizeAll = toolResultImages(prompt).length > MAX_FULL_SIZE_IMAGES;
 			return {
 				...params,
-				// Claude reads no SVG, so one gets the raster copy an oversized image does.
+				// Claude can't read SVG, so it gets the same raster copy as an oversized image.
 				prompt: await replaceImageUrls(prompt, async (url) =>
 					resizeAll || isSvgUrl(url.href)
 						? resizedImage("anthropic", url, MAX_IMAGE_EDGE_PX)

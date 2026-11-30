@@ -11,7 +11,7 @@ export function FrameImage({
 	src: string;
 	style: React.CSSProperties;
 }) {
-	// `ImageDecoder` reads no SVG; the browser draws one sharp at the frame's size.
+	// ImageDecoder cannot decode SVG, so <Img> draws it, sharp at any size.
 	return canDecodeFrames && !isSvgUrl(src) ? (
 		<AnimatedImage src={src} fit="cover" style={style} />
 	) : (

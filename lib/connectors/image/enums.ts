@@ -11,7 +11,7 @@ export const IMAGE_MIME_TYPES: Record<ImageFormat, string> = {
 	svg: "image/svg+xml",
 };
 
-/** Stored SVGs keep their extension, the only sign of one from its URL. */
+/** A stored SVG keeps its .svg extension, the only way to spot one by URL. */
 export const isSvgUrl = (url: string) => /\.svg(?:[?#]|$)/i.test(url);
 
 export const EFFECT_TYPES = ["smoke", "rain", "orbs", "lightning"] as const;
