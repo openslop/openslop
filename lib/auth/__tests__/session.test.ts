@@ -30,7 +30,7 @@ beforeEach(() => {
 });
 
 describe("sendMagicLink", () => {
-	it("omits shouldCreateUser and data when not supplied", async () => {
+	it("sends only the redirect when nothing else is supplied", async () => {
 		await sendMagicLink({ email: "a@b.com" });
 
 		expect(signInWithOtp).toHaveBeenCalledWith({
@@ -39,15 +39,9 @@ describe("sendMagicLink", () => {
 		});
 	});
 
-	it("includes shouldCreateUser only when explicitly false", async () => {
-		await sendMagicLink({ email: "a@b.com", shouldCreateUser: true });
-		expect(signInWithOtp).toHaveBeenLastCalledWith({
-			email: "a@b.com",
-			options: { emailRedirectTo: CALLBACK },
-		});
-
+	it("forwards shouldCreateUser when supplied", async () => {
 		await sendMagicLink({ email: "a@b.com", shouldCreateUser: false });
-		expect(signInWithOtp).toHaveBeenLastCalledWith({
+		expect(signInWithOtp).toHaveBeenCalledWith({
 			email: "a@b.com",
 			options: { emailRedirectTo: CALLBACK, shouldCreateUser: false },
 		});

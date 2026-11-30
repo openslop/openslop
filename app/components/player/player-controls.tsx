@@ -3,7 +3,7 @@
 import { Maximize, Volume2, VolumeX } from "@/components/ui/icon";
 import { scrollToScene } from "@/app/components/canvas/utils/scroll-to";
 import { Button } from "@/components/ui/button";
-import { IconButton } from "@/components/ui/icon-button";
+import { TooltipIconButton } from "@/components/ui/icon-button";
 import { toSeconds } from "@/lib/render/frames";
 import { gainToPosition, positionToGain } from "@/lib/render/gain-taper";
 import { formatTime } from "@/lib/render/timestamps";
@@ -72,13 +72,13 @@ export function VolumeControl() {
 
 	return (
 		<div className="flex items-center gap-1.5">
-			<IconButton
+			<TooltipIconButton
 				onClick={toggleMute}
-				ariaLabel={muted ? "Unmute" : "Mute"}
+				label={muted ? "Unmute" : "Mute"}
 				disabled={!player}
 			>
 				{muted || volume === 0 ? <VolumeX /> : <Volume2 />}
-			</IconButton>
+			</TooltipIconButton>
 			<div className="hidden @md:block">
 				<ScrubBar
 					className="w-18"
@@ -101,12 +101,12 @@ export function FullscreenButton() {
 		else player.requestFullscreen();
 	};
 	return (
-		<IconButton
+		<TooltipIconButton
 			onClick={onFullscreen}
-			ariaLabel="Fullscreen"
+			label="Fullscreen"
 			disabled={!player}
 		>
 			<Maximize />
-		</IconButton>
+		</TooltipIconButton>
 	);
 }

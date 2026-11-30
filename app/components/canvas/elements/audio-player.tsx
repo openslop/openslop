@@ -44,9 +44,9 @@ export function AudioPlayer({
 				className="flex-1 basis-[160px] min-w-0 h-10"
 				onPlay={() => setPlaying(true)}
 				onPause={() => setPlaying(false)}
-				onTimeUpdate={(time, duration) => {
+				onTimeUpdate={(time, total) => {
 					setCurrentTime(time);
-					setDuration(duration);
+					setDuration(total);
 				}}
 				onFinish={() => setPlaying(false)}
 			/>

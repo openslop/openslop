@@ -53,12 +53,7 @@ export function AssetEditProvider({ children }: { children: ReactNode }) {
 	return (
 		<AssetEditContext value={editors}>
 			{children}
-			<Dialog
-				open={editing !== null}
-				onOpenChange={(open) => {
-					if (!open) close();
-				}}
-			>
+			<Dialog open={editing !== null} onOpenChange={close}>
 				{editing?.dialog === "create" && (
 					<NewNamedAssetDialog
 						preset={editing.preset}

@@ -86,7 +86,7 @@ const ran = (toolName: string, result: string): LanguageModelV3Prompt => [
 ];
 
 async function step(prompt: LanguageModelV3Prompt): Promise<Step> {
-	const { model } = new MockLLM().agentModel("mock");
+	const { model } = new MockLLM().agentModel();
 	if (!(model instanceof MockLanguageModelV3))
 		throw new Error("the mock agent runs on a mock model");
 	const { stream } = await model.doStream({ prompt });

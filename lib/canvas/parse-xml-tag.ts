@@ -16,6 +16,6 @@ export function parseXmlTag(tagString: string): XmlTag {
 			unescapeXml(value),
 		]),
 	);
-	const [rawTag = ""] = trimmed.split(/\s/, 1);
+	const [rawTag] = trimmed.split(/\s/, 1);
 	return { tag: rawTag.replace(/\/$/, ""), attributes };
 }

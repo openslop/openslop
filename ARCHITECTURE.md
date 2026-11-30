@@ -40,9 +40,10 @@ app/                 Next.js routes and the editor UI
     providers/       Connects and removes provider keys
     validate-code/   Private beta access codes
     dev/             Dev-only sign-in as any user, used by local mode
+    mcp/             Your own agent's MCP endpoint
   components/        Editor UI: canvas, player, Sloppy, composer, settings, projects
   projects/[id]/     The editor page
-  login/ signup/ auth/   Sign-in pages and the auth callback
+  login/ signup/ auth/ oauth/   Sign-in pages, the auth callback and the agent consent page
 components/
   ui/                The design system, see DESIGN.md
   captions/          Caption drawing shared by the player and the render
@@ -105,7 +106,7 @@ The canvas is the project. Each term means one thing everywhere in the code:
 | **Connector**             | `lib/connectors/`                    | Turns an element into a generation request, one per media type: LLM, image, video, TTS, voice, STT, music, sound.                                                   |
 | **Plugin**                | `lib/connectors/registry.ts`         | Per-type behaviour: extra dependencies (a shot uses its named assets' images), metadata reads (art style, references), prompt hooks. No special cases in the graph. |
 | **Graph node**            | `GenerationNode`, `lib/generation/`  | One per generated element: its inputs and edges to the elements it uses.                                                                                            |
-| **Stale**                 | `staleness.ts`                       | A node with no result, a regenerated dependency or changed inputs. The stale reason names what changed.                                                             |
+| **Stale**                 | `staleness.ts`                       | A node with a result and a regenerated dependency or changed inputs. The stale reason names what changed.                                                           |
 | **Queue**                 | `GenerationQueue`                    | Runs stale nodes, dependencies first, a few per media type at a time. Each node is built from the live canvas when it is queued, and runs as built.                 |
 | **Snapshot store**        | `SnapshotStore`                      | Each element's status, result and error, keyed by element id. Apart from the canvas, so typing never churns results and results never rewrite the script.           |
 | **Take**                  | `versions.ts`                        | One result with the inputs it came from. An element's history lists its takes and restores any of them.                                                             |
@@ -116,7 +117,7 @@ The canvas is the project. Each term means one thing everywhere in the code:
 | Term                | Where                  | Means                                                                                                                                                                         |
 | ------------------- | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Project store**   | `lib/project/store.ts` | A Zustand store for what is not on the canvas: title, settings, pinned models, media. Saving and version history live beside it in `autosave.ts` and `canvas-history.ts`.     |
-| **Script settings** | `ScriptSettings`       | Language, length and format, read by the script writer.                                                                                                                       |
+| **Script settings** | `ScriptSettings`       | Language, length and format, read by Sloppy.                                                                                                                                  |
 | **Format**          | `video-format.ts`      | Who speaks: cinematic (characters on screen), faceless (voices over pictures), explainer (a voice, nobody on screen) or audiobook (voices, sound and music, no visuals).      |
 | **Video settings**  | `VideoSettings`        | Aspect ratio, captions, caption style, transition. Layout only, except the aspect ratio, which images and videos are generated at.                                            |
 | **Template**        | `lib/templates/`       | A starting brief with its characters, art style, references and length. Applied before a project has a script.                                                                |
@@ -169,10 +170,12 @@ Supabase Postgres with row-level security. Generated files live in Vercel Blob.
 | `funds`                        | Money added to a balance that hosted jobs spend    |
 | `provider_keys`                | One row per user and provider: vault id, last four |
 | `conversations` and `messages` | One Sloppy conversation per project, and its turns |
+| `element_history`              | Every take of an element: its inputs and result    |
+| `access_codes`                 | Private beta access codes                          |
 
 ## Adding things
 
-- **Hosted model:** a row in its type's `openslop/models.ts` and in `lib/api/providers/openslop.ts`.
+- **Hosted model:** a row in its type's `openslop/models.ts`. The vendor whose table it is picked from serves it.
 - **BYOK provider:** a provider catalog entry, a models map under `lib/connectors/<type>/<provider>/`, and a vendor class per type with `validate()`.
 - **Media type:** a connector, a provider, a models map, a row in `lib/api/asset-routes.ts`, and two route files per route family.
 - **Per-type generation behaviour:** a plugin in `lib/connectors/registry.ts`.

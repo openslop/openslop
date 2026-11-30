@@ -25,7 +25,6 @@ export type AgentToolContext = Pick<
 	readScript: () => string;
 	markScriptRead: () => void;
 	isScriptReadCurrent: () => boolean;
-	countSpokenWords: () => number;
 	estimateSpeechLengths: () => SpeechEstimate[];
 	estimateVisualSpans: () => VisualSpan[];
 	estimateRuntime: () => number;

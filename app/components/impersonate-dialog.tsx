@@ -44,11 +44,10 @@ function ImpersonateDialogBody() {
 		try {
 			await impersonateUser(email);
 			window.location.assign("/");
-			return;
 		} catch (cause) {
 			setError(errorMessage(cause));
+			setLoading(false);
 		}
-		setLoading(false);
 	};
 
 	return (

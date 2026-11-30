@@ -3,9 +3,8 @@
 import { Badge } from "@/components/ui/badge";
 import { CloudUploadFilled } from "@/components/ui/icon";
 import { SimpleTooltip } from "@/components/ui/tooltip";
-import { useElementGeneration } from "../element-generation-context";
+import { useElementGeneration } from "./element-generation-context";
 
-/** Marks media the user supplied rather than generated, saying what that means here. */
 export function UploadedLabel({ tooltip }: { tooltip: string }) {
 	return (
 		<SimpleTooltip label={tooltip}>

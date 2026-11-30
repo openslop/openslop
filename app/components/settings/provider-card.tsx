@@ -163,36 +163,30 @@ export function ProviderCard({
 			{editing ? (
 				<ProviderKeyForm provider={provider} onSaved={done} onCancel={done} />
 			) : (
-				key && (
-					<div className="flex flex-wrap items-center gap-2">
-						<Button
-							size="sm"
-							variant="generate"
-							disabled={testing}
-							onClick={test}
-						>
-							{testing ? <Spinner /> : <RefreshCw />}
-							{testing ? "Testing…" : "Test"}
-						</Button>
-						<Button
-							size="sm"
-							variant="generate"
-							onClick={() => setEditing(true)}
-						>
-							<Pencil />
-							Replace key
-						</Button>
-						<Button
-							size="sm"
-							variant="destructive"
-							className="ml-auto"
-							onClick={() => setRemoving(provider)}
-						>
-							<Trash2 />
-							Delete key
-						</Button>
-					</div>
-				)
+				<div className="flex flex-wrap items-center gap-2">
+					<Button
+						size="sm"
+						variant="generate"
+						disabled={testing}
+						onClick={test}
+					>
+						{testing ? <Spinner /> : <RefreshCw />}
+						{testing ? "Testing…" : "Test"}
+					</Button>
+					<Button size="sm" variant="generate" onClick={() => setEditing(true)}>
+						<Pencil />
+						Replace key
+					</Button>
+					<Button
+						size="sm"
+						variant="destructive"
+						className="ml-auto"
+						onClick={() => setRemoving(provider)}
+					>
+						<Trash2 />
+						Delete key
+					</Button>
+				</div>
 			)}
 
 			<ConfirmDeleteDialog

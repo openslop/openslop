@@ -6,7 +6,7 @@ import { RotateCcw } from "@/components/ui/icon";
 import { TooltipIconButton } from "@/components/ui/icon-button";
 import { Input } from "@/components/ui/input";
 import { mergeAttrs } from "@/lib/canvas/editor-ops";
-import type { GeneratedElement } from "@/lib/canvas/types";
+import type { AttributeTarget } from "./attribute-target";
 
 type InputProps = Omit<
 	ComponentProps<typeof Input>,
@@ -21,13 +21,11 @@ export function InputAttributeField({
 	label,
 	parse,
 	...inputProps
-}: InputProps & {
-	element: GeneratedElement;
-	attrKey: string;
-	value: string;
-	label: string;
-	parse: (text: string) => string | undefined;
-}) {
+}: InputProps &
+	AttributeTarget & {
+		value: string;
+		parse: (text: string) => string | undefined;
+	}) {
 	const editor = useSlateStatic();
 	const [draft, setDraft] = useState(value);
 	const text = draft.trim();

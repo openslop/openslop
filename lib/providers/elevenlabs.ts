@@ -3,7 +3,6 @@ import type { AllowedOutputFormats } from "@elevenlabs/elevenlabs-js/api";
 import type { BundleFile } from "@/lib/api/asset-bundle";
 import { BaseProvider, type RawResult } from "./base";
 import { validateByProbe } from "./validate";
-import { streamToBuffer } from "./stream";
 
 type AudioResult = { data: ArrayBuffer } & RawResult;
 
@@ -70,7 +69,7 @@ export abstract class BaseElevenLabsAudio<
 
 	protected async _generate(params: TParams) {
 		const stream = await this.requestStream(params);
-		const data = await streamToBuffer(stream);
+		const data = await new Response(stream).arrayBuffer();
 		const durationSec = cbrDurationSec(this.outputFormat, data);
 		return {
 			data,

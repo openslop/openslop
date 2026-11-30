@@ -34,7 +34,6 @@ const context = (over: Partial<AgentToolContext> = {}): AgentToolContext => ({
 	readScript: () => "<speech>hi</speech>",
 	markScriptRead: () => {},
 	isScriptReadCurrent: () => true,
-	countSpokenWords: () => 1,
 	estimateSpeechLengths: () => [],
 	estimateVisualSpans: () => [],
 	estimateRuntime: () => 0,
@@ -421,7 +420,7 @@ describe("executeToolCall", () => {
 		const outcome = await executeToolCall(
 			{ toolName: "estimate_total_length", input: {} },
 			context({
-				countSpokenWords: () => 700,
+				estimateSpeechLengths: () => [{ id: "s1", words: 700, seconds: 233 }],
 				estimateRuntime: () => 240,
 			}),
 		);
@@ -450,7 +449,7 @@ describe("executeToolCall", () => {
 		const outcome = await executeToolCall(
 			{ toolName: "estimate_total_length", input: {} },
 			context({
-				countSpokenWords: () => 1000,
+				estimateSpeechLengths: () => [{ id: "s1", words: 1000, seconds: 333 }],
 				estimateRuntime: () => 600,
 				readProject: () => project({ scriptSettings: { length: "auto" } }),
 			}),

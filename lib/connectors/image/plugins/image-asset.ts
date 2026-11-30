@@ -8,7 +8,7 @@ type Framing = { lead: (name: string) => string; rules: string[] };
 const FRAMINGS: Record<AssetKind, Framing> = {
 	character: {
 		lead: (name) =>
-			`Character turnaround sheet of ${name}: a close-up of the face, plus full-body front, side and three-quarter views`,
+			`Character turnaround sheet of ${name} with exactly three views: a close-up of the face, a full-body front view and a full-body back view`,
 		rules: [
 			"Same look and outfit in every view",
 			"Plain light gray background with nothing else on it",
@@ -16,7 +16,8 @@ const FRAMINGS: Record<AssetKind, Framing> = {
 		],
 	},
 	location: {
-		lead: (name) => `Wide establishing shot of ${name}`,
+		lead: (name) =>
+			`Wide three-quarter angle view of ${name}, showing its depth and layout`,
 		rules: ["Empty of people and animals", "No text"],
 	},
 	prop: {

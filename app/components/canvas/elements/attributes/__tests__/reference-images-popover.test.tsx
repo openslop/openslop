@@ -107,7 +107,7 @@ function open(element: ContentElement, continuity = false) {
 }
 
 const tile = (name: string) =>
-	document.body.querySelector(`button[aria-label="More actions for ${name}"]`);
+	document.body.querySelector(`button[aria-label="View ${name} larger"]`);
 
 describe("ReferenceImagesPopover", () => {
 	it("shows the images that tagged assets add, and counts them", () => {
@@ -150,5 +150,32 @@ describe("ReferenceImagesPopover", () => {
 		expect(document.body.textContent).toContain("+1 from tagged assets");
 		expect(tile("Mia")).not.toBeNull();
 		expect(tile("Ned")).toBeNull();
+	});
+
+	it.each([
+		["one of its own", "https://img/own.png"],
+		["emptied", ""],
+	])("says the references are custom once %s", (_, images) => {
+		const element = {
+			...tagging("image"),
+			generationAttributes: { images },
+		} as ContentElement;
+		mount(
+			element,
+			<ReferenceImagesEditor {...target(element)} Section={PanelSection} />,
+		);
+
+		expect(document.body.textContent).toContain("Custom references");
+		expect(document.body.textContent).not.toContain("Using project references");
+	});
+
+	it("says the references are the project's, even with none yet", () => {
+		const element = tagging("image");
+		mount(
+			element,
+			<ReferenceImagesEditor {...target(element)} Section={PanelSection} />,
+		);
+
+		expect(document.body.textContent).toContain("Using project references");
 	});
 });

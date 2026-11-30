@@ -1,4 +1,3 @@
-import { useCallback } from "react";
 import { useSlateStatic } from "slate-react";
 import { enqueueCaptions } from "@/lib/captions/auto-captions";
 import { captionsNodeId } from "@/lib/captions/captions-job";
@@ -21,16 +20,13 @@ export function useGenerateSTT() {
 	const queue = useGenerationQueue();
 	const editor = useSlateStatic();
 	const projectId = useProjectId();
-	return useCallback(
-		(elements: ElementRef[]) =>
-			enqueueCaptions(
-				queue,
-				elements,
-				resolveModel("stt", editor.defaultModels().stt),
-				projectId,
-			),
-		[queue, editor, projectId],
-	);
+	return (elements: ElementRef[]) =>
+		enqueueCaptions(
+			queue,
+			elements,
+			resolveModel("stt", editor.defaultModels().stt),
+			projectId,
+		);
 }
 
 export function useElementCaptions(

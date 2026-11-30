@@ -21,6 +21,9 @@ export function scrollableAncestor(node: Element): HTMLElement | null {
 	return null;
 }
 
+const prefersReducedMotion = () =>
+	window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 /**
  * `scrollIntoView` aligns every scroll-container ancestor, including
  * `overflow: hidden` ones the user has no way to scroll back.
@@ -28,7 +31,7 @@ export function scrollableAncestor(node: Element): HTMLElement | null {
 export function scrollIntoContainer(
 	node: Element,
 	block: ScrollBlock,
-	behavior: ScrollBehavior = "smooth",
+	behavior: ScrollBehavior = prefersReducedMotion() ? "auto" : "smooth",
 ) {
 	const container = scrollableAncestor(node);
 	const target = container ?? document.scrollingElement;

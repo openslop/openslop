@@ -1,4 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
+import { MODELS } from "@/lib/connectors/models";
+import { CONNECTOR_TYPES } from "@/lib/connectors/types";
 
 const classes = vi.hoisted(() => ({
 	RunwareImage: vi.fn(),
@@ -113,6 +115,15 @@ describe("hostedProviderFor", () => {
 		},
 	);
 
+	it("finds a vendor for every hosted model", async () => {
+		const hostedProviderFor = await loadHostedProviderFor();
+
+		const hosted = CONNECTOR_TYPES.filter((type) => type !== "voice");
+		for (const type of hosted)
+			for (const model of Object.keys(MODELS[type].openslop ?? {}))
+				expect(() => hostedProviderFor(type, model)).not.toThrow();
+	});
+
 	it("builds each hosted model once", async () => {
 		const hostedProviderFor = await loadHostedProviderFor();
 
@@ -125,7 +136,7 @@ describe("hostedProviderFor", () => {
 		const hostedProviderFor = await loadHostedProviderFor();
 
 		expect(() => hostedProviderFor("video", "Seedance 2.5")).toThrow(
-			'OpenSlop hosts no video model "Seedance 2.5"',
+			'"openslop" has no video model "Seedance 2.5"',
 		);
 	});
 });

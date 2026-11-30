@@ -9,32 +9,22 @@ import { DEFAULT_DURATION_SEC } from "@/lib/canvas/types";
 import type { VideoGenerateParams } from "@/lib/connectors/types";
 import { ChargedError, type ProviderContract } from "../base";
 
-export type VideoJobStatus = "queued" | "processing" | "completed" | "failed";
-
 export type VideoRequest = VendorParams<VideoGenerateParams>;
 
-export type VideoJobMetadata = {
-	jobId: string;
-	durationSec?: number;
-	status?: VideoJobStatus;
-};
+type NoVideo = { kind: "pending" } | { kind: "failed" };
 
-export type VideoJob = {
-	url?: string;
-	costUsd?: number;
-	metadata: VideoJobMetadata;
-};
-
-export type FinishedVideo = { url: string; metadata: VideoJobMetadata };
+/** What the vendor reports for a job. A completed one should carry its video. */
+export type VideoJob =
+	| NoVideo
+	| { kind: "completed"; url?: string; costUsd?: number; durationSec?: number };
 
 export type VideoProviderResponse = BundleResponse & {
-	metadata: VideoJobMetadata;
+	metadata: { jobId: string; durationSec: number };
 };
 
 /** A provider that is still working has no asset to hand back yet. */
 export type VideoPoll =
-	| { kind: "pending" }
-	| { kind: "failed" }
+	| NoVideo
 	| { kind: "ready"; asset: VideoProviderResponse; costUsd: number };
 
 export interface VideoProvider extends ProviderContract {
@@ -52,43 +42,30 @@ export abstract class BaseVideoProvider implements VideoProvider {
 
 	protected abstract _poll(jobId: string): Promise<VideoJob>;
 
-	protected async store({
-		url,
-		metadata,
-	}: FinishedVideo): Promise<VideoProviderResponse> {
-		const bundle = await AssetBundle.upload(
-			this.blobConfig.type,
-			this.blobConfig.provider,
-			[
-				{
-					key: "video",
-					filename: "output.mp4",
-					contentType: "video/mp4",
-					url,
-				},
-			],
-			metadata,
-		);
-		return { ...bundle, metadata };
-	}
-
 	async poll(jobId: string, request: VideoRequest): Promise<VideoPoll> {
 		const job = await this._poll(jobId);
-		if (job.metadata.status === "failed") return { kind: "failed" };
-		if (job.metadata.status !== "completed") return { kind: "pending" };
+		if (job.kind !== "completed") return job;
 		if (!job.url) throw new Error("Video job completed without a video");
 		const metadata = {
-			...job.metadata,
-			durationSec:
-				job.metadata.durationSec ?? request.duration ?? DEFAULT_DURATION_SEC,
+			jobId,
+			durationSec: job.durationSec ?? request.duration ?? DEFAULT_DURATION_SEC,
 		};
 		const costUsd = job.costUsd ?? 0;
 		try {
-			return {
-				kind: "ready",
-				asset: await this.store({ url: job.url, metadata }),
-				costUsd,
-			};
+			const bundle = await AssetBundle.upload(
+				this.blobConfig.type,
+				this.blobConfig.provider,
+				[
+					{
+						key: "video",
+						filename: "output.mp4",
+						contentType: "video/mp4",
+						url: job.url,
+					},
+				],
+				metadata,
+			);
+			return { kind: "ready", asset: { ...bundle, metadata }, costUsd };
 		} catch (error) {
 			if (error instanceof EmptyRemoteFileError) return { kind: "pending" };
 			throw new ChargedError(costUsd, error);

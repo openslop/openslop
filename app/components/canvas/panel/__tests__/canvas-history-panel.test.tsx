@@ -52,6 +52,7 @@ function setUp() {
 	const autosaver: Autosaver = {
 		schedule: vi.fn(),
 		flush: vi.fn(),
+		isSaved: vi.fn(() => true),
 		suspend: vi.fn(),
 		resume: vi.fn(),
 		onProjectSaved: vi.fn(() => () => {}),

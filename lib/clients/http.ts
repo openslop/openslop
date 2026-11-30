@@ -3,6 +3,7 @@ import mapValues from "lodash/mapValues";
 import omitBy from "lodash/omitBy";
 import type { z } from "zod";
 import { ApiErrorEnvelope } from "@/lib/api/error-envelope";
+import { createEmitter } from "@/lib/store/emitter";
 
 export type QueryParams = Record<string, string | number | undefined>;
 
@@ -32,7 +33,6 @@ function buildInit(method: string, body: unknown): RequestInit {
 }
 
 export function buildUrl(url: string, params?: QueryParams): string {
-	if (!params) return url;
 	const query = new URLSearchParams(
 		mapValues(omitBy(params, isUndefined), String),
 	).toString();
@@ -65,9 +65,35 @@ function asUnreachable(error: unknown): never {
 	throw error;
 }
 
+const DEPLOYMENT_HEADER = "x-deployment-id";
+
+// Vercel Skew Protection serves the request from the deployment that built this page.
+function pinToDeployment(init?: RequestInit): RequestInit | undefined {
+	const deploymentId = process.env.NEXT_DEPLOYMENT_ID;
+	if (!deploymentId) return init;
+	const headers = new Headers(init?.headers);
+	headers.set(DEPLOYMENT_HEADER, deploymentId);
+	return { ...init, headers };
+}
+
+const otherDeployment = createEmitter();
+
+/** Hears each response from a deployment other than this page's, once pinning lapses. */
+export const onOtherDeployment = otherDeployment.subscribe;
+
+function isFromOtherDeployment(response: Response): boolean {
+	const deploymentId = process.env.NEXT_DEPLOYMENT_ID;
+	if (!deploymentId) return false;
+	const servedBy = response.headers.get(DEPLOYMENT_HEADER);
+	return servedBy !== null && servedBy !== deploymentId;
+}
+
 /** `fetch` for our own API routes, surfacing their error envelope as a thrown `ApiError`. */
 export const fetchOrThrow: typeof fetch = async (input, init) => {
-	const response = await fetch(input, init).catch(asUnreachable);
+	const response = await fetch(input, pinToDeployment(init)).catch(
+		asUnreachable,
+	);
+	if (isFromOtherDeployment(response)) otherDeployment.notify();
 	if (!response.ok)
 		throw new ApiError(
 			await readErrorMessage(response),

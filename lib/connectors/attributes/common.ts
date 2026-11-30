@@ -11,7 +11,7 @@ import {
 	TOGGLE_ON,
 	VOLUME_OPTIONS,
 } from "@/lib/canvas/types";
-import { DEFAULT_IMAGE_FORMAT, IMAGE_FORMATS } from "../image/enums";
+import type { ImageFormat } from "../image/enums";
 import type { MediaResolution } from "@/lib/project/aspect-ratio";
 import {
 	DEFAULT_MOTION,
@@ -97,12 +97,15 @@ export const resolutionDef = (
 	perModel: true,
 });
 
-export const formatDef: AttributeDef = {
+export const formatDef = (
+	options: readonly [ImageFormat, ...ImageFormat[]],
+): AttributeDef => ({
 	key: "format",
 	label: "Image format",
-	edit: { kind: "enum", value: z.enum(IMAGE_FORMATS), icon: Image },
-	default: DEFAULT_IMAGE_FORMAT,
-};
+	edit: { kind: "enum", value: z.enum(options), icon: Image },
+	default: options[0],
+	perModel: true,
+});
 
 export const LOOP_FACES = {
 	off: { icon: Freeze, label: "Freeze on last frame" },

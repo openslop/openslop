@@ -53,27 +53,21 @@ export function ModelsTab({
 					</Button>
 				}
 			>
-				{shown.length === 0 ? (
-					<p className="rounded-xl border border-dashed border-border p-6 text-center text-label text-muted-foreground">
-						No providers connected yet. Add one to generate on your own key.
-					</p>
-				) : (
-					<div className="flex flex-col gap-2">
-						{shown.map((provider) =>
-							provider === MANAGED_PROVIDER ? (
-								<HostedProviderCard key={provider} />
-							) : (
-								<ProviderCard
-									key={provider}
-									provider={provider}
-									selected={provider === selected}
-									// A link pointing at a row that is gone has nothing to open.
-									onDismissed={() => settings.open("models")}
-								/>
-							),
-						)}
-					</div>
-				)}
+				<div className="flex flex-col gap-2">
+					{shown.map((provider) =>
+						provider === MANAGED_PROVIDER ? (
+							<HostedProviderCard key={provider} />
+						) : (
+							<ProviderCard
+								key={provider}
+								provider={provider}
+								selected={provider === selected}
+								// A link pointing at a row that is gone has nothing to open.
+								onDismissed={() => settings.open("models")}
+							/>
+						),
+					)}
+				</div>
 			</SettingsSection>
 
 			<Separator />

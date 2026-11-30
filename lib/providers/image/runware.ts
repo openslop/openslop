@@ -1,22 +1,44 @@
 import type { ImageGenerateParams } from "@/lib/connectors/types";
 import type { BundleFile } from "@/lib/api/asset-bundle";
 import {
-	DEFAULT_IMAGE_FORMAT,
 	IMAGE_MIME_TYPES,
 	type ImageFormat,
 } from "@/lib/connectors/image/enums";
+import type { IOutputFormat } from "@runware/sdk-js";
+import { imageFormats } from "@/lib/connectors/image/models";
 import { BaseProvider, type RawResult } from "../base";
 import { renderPrompt, seats } from "@/lib/connectors/name-refs";
 import { pictured } from "@/lib/connectors/characters";
 import { validateRunwareKey, withRunware } from "../runware";
 import { renderSize, type VendorParams } from "@/lib/connectors/models";
 import { RUNWARE_IMAGE_MODELS } from "@/lib/connectors/image/runware/models";
-import { DEFAULT_ASPECT_RATIO } from "@/lib/project/aspect-ratio";
+import {
+	DEFAULT_ASPECT_RATIO,
+	type Dimensions,
+} from "@/lib/project/aspect-ratio";
 import type { ImageProvider } from "../types";
 
 type RawImageResult = { data: string; format: ImageFormat } & RawResult;
 
-const RUNWARE_FORMATS = { jpg: "JPG", png: "PNG", webp: "WEBP" } as const;
+/** The SDK types leave out SVG and GIF, which the API takes for the models that list them. */
+const RUNWARE_FORMATS: Record<ImageFormat, IOutputFormat> = {
+	jpg: "JPG",
+	png: "PNG",
+	webp: "WEBP",
+	svg: "SVG" as IOutputFormat,
+	gif: "GIF" as IOutputFormat,
+};
+
+const GIF_MAX_SIDE = 960;
+const SIZE_STEP = 16;
+
+/** Runware takes GIF frames at most 960px a side, in steps of 16. */
+function fitGif({ width, height }: Dimensions): Dimensions {
+	const scale = Math.min(1, GIF_MAX_SIDE / Math.max(width, height));
+	const fit = (side: number) =>
+		Math.floor((side * scale) / SIZE_STEP) * SIZE_STEP;
+	return { width: fit(width), height: fit(height) };
+}
 
 const imageRef = (seat: number) => `Image ${seat}`;
 
@@ -49,10 +71,18 @@ export class RunwareImage
 	}
 
 	protected async _generate(params: VendorParams<ImageGenerateParams>) {
-		const format = params.format ?? DEFAULT_IMAGE_FORMAT;
 		const entry = runwareModel(params.model);
 		if (!entry) throw new Error(`Runware has no image model "${params.model}"`);
-		const size = renderSize(entry, DEFAULT_ASPECT_RATIO, params.resolution);
+		const format = params.format ?? imageFormats(entry)[0];
+		const { width, height } = renderSize(
+			entry,
+			DEFAULT_ASPECT_RATIO,
+			params.resolution,
+		);
+		const size = {
+			width: params.width ?? width,
+			height: params.height ?? height,
+		};
 		const cast = pictured(params.characterAssets ?? []);
 		const referenceImages = [
 			...cast.map(({ avatarUrl }) => avatarUrl),
@@ -62,8 +92,7 @@ export class RunwareImage
 			const results = await runware.imageInference({
 				positivePrompt: renderPrompt(params.prompt, seats(cast, imageRef)),
 				model: params.model,
-				width: params.width ?? size.width,
-				height: params.height ?? size.height,
+				...(format === "gif" ? fitGif(size) : size),
 				outputType: "base64Data",
 				outputFormat: RUNWARE_FORMATS[format],
 				numberResults: 1,
