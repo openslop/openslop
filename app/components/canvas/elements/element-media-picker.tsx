@@ -52,7 +52,7 @@ export function AddMediaButton() {
 			uploadedMedia(store.getState().media, url, kind),
 		);
 	return (
-		<MediaPicker kind={kind} onPick={pick}>
+		<MediaPicker kinds={[kind]} onPick={pick}>
 			<AddMediaPickerButton kind={kind} disabled={isGenerationActive(status)} />
 		</MediaPicker>
 	);
