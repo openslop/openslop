@@ -7,7 +7,6 @@ import { TooltipIconButton } from "@/components/ui/icon-button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import {
-	ConfigureModelsItem,
 	ModelSelect,
 	ModelSelectTrigger,
 } from "@/app/components/models/model-select";
@@ -154,12 +153,7 @@ export function VoicePicker({
 		<div className="flex min-w-0 flex-col gap-1.5">
 			<FieldHeader
 				aside={
-					<ModelSelect
-						type="voice"
-						value={model}
-						onChange={onModelChange}
-						footer={<ConfigureModelsItem />}
-					>
+					<ModelSelect type="voice" value={model} onChange={onModelChange}>
 						<ModelSelectTrigger model={model} label="Voice model" />
 					</ModelSelect>
 				}
