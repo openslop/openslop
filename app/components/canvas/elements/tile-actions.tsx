@@ -106,7 +106,7 @@ export function TileActions({
 	return (
 		<Toolbar
 			variant="tile"
-			className={cn("transition-opacity @max-[6rem]/tile:p-0", REVEAL_ON_HOVER)}
+			className={cn("transition-opacity", REVEAL_ON_HOVER)}
 		>
 			{showsSingleButton ? (
 				<TileToolbarButton
@@ -166,12 +166,7 @@ function TileToolbarButton({
 }: ComponentProps<typeof ToolbarButton> & { label: string; tooltip: string }) {
 	return (
 		<SimpleTooltip label={tooltip}>
-			<ToolbarButton
-				aria-label={label}
-				onMouseDown={keepFocus}
-				className="@max-[6rem]/tile:group-data-[variant=tile]/toolbar:size-4 @max-[6rem]/tile:group-data-[variant=tile]/toolbar:[&_.icon]:size-2.5"
-				{...props}
-			/>
+			<ToolbarButton aria-label={label} onMouseDown={keepFocus} {...props} />
 		</SimpleTooltip>
 	);
 }
