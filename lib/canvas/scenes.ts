@@ -50,6 +50,17 @@ export function sceneNumberOf(nodes: Descendant[], sceneId: string): number {
 	return numberScenes(nodes).get(sceneId) ?? 0;
 }
 
+/** The number of the scene holding the element, if a scene holds it. */
+export function sceneNumberHolding(
+	nodes: Descendant[],
+	elementId: string,
+): number | undefined {
+	const index = nodes
+		.filter(isScene)
+		.findIndex((scene) => scene.children.some(({ id }) => id === elementId));
+	return index < 0 ? undefined : index + 1;
+}
+
 type SceneVisual = { sceneNumber: number; visual: ContentElement };
 
 /** Each scene's one foreground element, by the scene's number. */

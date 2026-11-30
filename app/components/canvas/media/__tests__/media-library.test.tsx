@@ -161,7 +161,7 @@ describe("MediaLibrary", () => {
 		await click('button[aria-label="View generated larger"]');
 		expect(
 			document.querySelector('[role=dialog] [data-slot="badge"]')?.textContent,
-		).toBe("$0.12");
+		).toBe("Cost$0.12");
 	});
 
 	it("leaves the cost out of the larger view of uploaded media", async () => {

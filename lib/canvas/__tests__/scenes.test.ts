@@ -6,6 +6,7 @@ import {
 	isScriptEmpty,
 	parentSceneId,
 	previousVisual,
+	sceneNumberHolding,
 	sceneNumberOf,
 	sceneVisuals,
 } from "../scenes";
@@ -69,6 +70,18 @@ describe("sceneNumberOf", () => {
 		const nodes = [speech("t1"), scene("a"), speech("t2"), scene("b")];
 		expect(sceneNumberOf(nodes, "a")).toBe(1);
 		expect(sceneNumberOf(nodes, "b")).toBe(2);
+	});
+});
+
+describe("sceneNumberHolding", () => {
+	it("numbers the scene holding the element, counting scenes only", () => {
+		const nodes = [speech("asset"), scene("a"), scene("b", [speech("line")])];
+		expect(sceneNumberHolding(nodes, "line")).toBe(2);
+	});
+
+	it("leaves an element outside every scene unnumbered", () => {
+		const nodes = [speech("asset"), scene("a", [speech("line")])];
+		expect(sceneNumberHolding(nodes, "asset")).toBeUndefined();
 	});
 });
 

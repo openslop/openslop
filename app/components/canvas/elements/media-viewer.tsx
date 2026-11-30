@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { CloseButton } from "@/components/ui/close-button";
@@ -28,7 +29,37 @@ export type MediaViewerProps = {
 	createdAt?: string;
 	/** What generating it cost, for media that records it. */
 	costUsd?: number;
+	/** Replaces the details line, for details read only while the viewer is open. */
+	details?: ReactNode;
 };
+
+type ViewerDetails = Pick<
+	MediaViewerProps,
+	"context" | "createdAt" | "costUsd"
+>;
+
+/** Where the media sits, when it was made and what it cost. */
+export function MediaViewerDetails({
+	context,
+	createdAt,
+	costUsd,
+}: ViewerDetails) {
+	const details = [context, createdAt && `Created ${formatDateTime(createdAt)}`]
+		.filter(Boolean)
+		.join(" · ");
+	return (
+		<DialogDescription className="flex items-center gap-1.5 text-label-xs">
+			{details && <span className="truncate">{details}</span>}
+			{costUsd !== undefined && (
+				<Badge variant="muted" size="inlineXs">
+					<Tag />
+					<span className="sr-only">Cost</span>
+					<span>{formatCost(costUsd)}</span>
+				</Badge>
+			)}
+		</DialogDescription>
+	);
+}
 
 function ViewerActions({ src }: Pick<MediaViewerProps, "src">) {
 	const copyLink = () =>
@@ -56,15 +87,19 @@ export function MediaViewerDialog({
 	context,
 	createdAt,
 	costUsd,
+	details = (
+		<MediaViewerDetails
+			context={context}
+			createdAt={createdAt}
+			costUsd={costUsd}
+		/>
+	),
 	open,
 	onOpenChange,
 }: MediaViewerProps & {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
 }) {
-	const details = [context, createdAt && `Created ${formatDateTime(createdAt)}`]
-		.filter(Boolean)
-		.join(" · ");
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>
 			<DialogContent
@@ -76,25 +111,17 @@ export function MediaViewerDialog({
 						event.currentTarget.focus();
 				}}
 				showCloseButton={false}
-				className="max-w-4xl gap-2"
+				className="max-w-7xl gap-2"
 			>
 				<div className="flex items-center justify-between gap-3">
 					<div className="flex min-w-0 flex-col gap-0.5">
 						<DialogTitle className="truncate text-label">{name}</DialogTitle>
-						<DialogDescription className="flex items-center gap-1.5 text-label-xs">
-							{details && <span className="truncate">{details}</span>}
-							{costUsd !== undefined && (
-								<Badge variant="muted" size="inlineXs">
-									<Tag />
-									<span>{formatCost(costUsd)}</span>
-								</Badge>
-							)}
-						</DialogDescription>
+						{details}
 					</div>
 					<ViewerActions src={src} />
 				</div>
 				<Separator bleed />
-				<div className="relative h-[75dvh] overflow-hidden rounded-md">
+				<div className="relative h-[80dvh] overflow-hidden rounded-md">
 					<MediaWithSkeleton
 						outputKind={kind}
 						src={src}

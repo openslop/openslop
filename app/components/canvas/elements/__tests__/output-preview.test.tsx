@@ -7,8 +7,10 @@ import {
 	click,
 	mountOnCanvas,
 } from "@/app/components/canvas/__tests__/_mount";
+import type { Scene } from "@/lib/canvas/types";
 import type { AssetResult } from "@/lib/connectors/types";
 import type { GenerationStatus } from "@/lib/generation/snapshots";
+import { formatDateTime } from "@/lib/format";
 import { OutputPreview } from "../output-preview";
 
 const cancel = vi.fn();
@@ -17,9 +19,36 @@ let generation: {
 	result: AssetResult | null;
 	error: string | null;
 };
+const ELEMENT_ID = "image-1";
 vi.mock("../element-generation-context", () => ({
-	useElementGeneration: () => ({ ...generation, startedAt: 0, cancel }),
+	useElementGeneration: () => ({
+		...generation,
+		element: { id: ELEMENT_ID },
+		startedAt: 0,
+		cancel,
+	}),
 }));
+
+const loadHistory = vi.fn();
+const CREATED_AT = "2026-11-29T15:04:00.000Z";
+vi.mock("../../hooks/use-element-history", () => ({
+	useElementHistory: () => ({
+		versions: [{ createdAt: CREATED_AT }],
+		activeIndex: 0,
+	}),
+	useLoadElementHistory: () => loadHistory,
+}));
+
+const SCENES: Scene[] = [
+	{ id: "s1", type: "scene", children: [] },
+	{
+		id: "s2",
+		type: "scene",
+		children: [
+			{ id: ELEMENT_ID, type: "image", children: [{ id: "t", text: "" }] },
+		],
+	},
+];
 
 const FOX = "https://cdn.example/fox.png";
 
@@ -28,7 +57,7 @@ afterEach(() => canvas.unmount());
 
 function show(shown: Partial<typeof generation>) {
 	generation = { status: "idle", result: null, error: null, ...shown };
-	canvas = mountOnCanvas();
+	canvas = mountOnCanvas(SCENES);
 	return canvas.render(
 		<TooltipProvider>
 			<OutputPreview outputKind="image" name="Image" />
@@ -42,12 +71,19 @@ describe("OutputPreview", () => {
 		expect(
 			document.body.querySelector(`img[src="${FOX}"]`)?.getAttribute("alt"),
 		).toBe("Image");
+		expect(loadHistory).not.toHaveBeenCalled();
 
 		await chooseTileMenuItem("Image", "View larger");
 
 		expect(
 			document.body.querySelector('[role="dialog"] img')?.getAttribute("src"),
 		).toBe(FOX);
+		expect(loadHistory).toHaveBeenCalledWith(ELEMENT_ID);
+		expect(
+			document.body.querySelector(
+				'[role="dialog"] [data-slot="dialog-description"]',
+			)?.textContent,
+		).toContain(`Scene 2 · Created ${formatDateTime(CREATED_AT)}`);
 	});
 
 	it("marks an uploaded result", async () => {
