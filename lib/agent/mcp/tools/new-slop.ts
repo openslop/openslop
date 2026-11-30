@@ -1,0 +1,13 @@
+import { z } from "zod";
+import { insertProject } from "@/lib/project/api";
+import { defineMcpTool } from "./define-mcp-tool";
+
+export const newSlop = defineMcpTool({
+	description:
+		"Make a new, empty slop (an OpenSlop project) and get its link. Use it whenever the user asks for a new slop or video, even if a project is open, since every other tool works in the project tab opened last. Ask the user to open the link, wait until they say it's open, then carry on.",
+	input: z.object({}),
+	execute: async (_input, { supabase, userId, origin }) => {
+		const { id } = await insertProject(supabase, userId);
+		return { url: `${origin}/projects/${id}` };
+	},
+});

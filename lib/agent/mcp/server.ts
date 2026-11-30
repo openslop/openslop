@@ -1,51 +1,32 @@
 import { asSchema, type ToolSet } from "ai";
-import type { SupabaseClient } from "@supabase/supabase-js";
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import {
 	CallToolRequestSchema,
 	ListToolsRequestSchema,
 } from "@modelcontextprotocol/sdk/types.js";
-import { insertProject } from "@/lib/project/api";
 import { OPENSLOP_INSTRUCTIONS } from "../prompt";
 import { SLOPPY_TOOLS } from "../tools/registry";
 import type { BridgeOutcome } from "./bridge";
-import { callTab } from "./call-tab";
+import { runInOpenProject } from "./run-in-open-project";
+import type { McpTool, McpUser } from "./tools/define-mcp-tool";
+import { MCP_TOOLS } from "./tools/registry";
 
-export type McpUser = { supabase: SupabaseClient; userId: string };
-
-type McpContext = McpUser & { origin: string };
-
-type McpTool = {
-	description: ToolSet[string]["description"];
-	inputSchema: object;
-	run: (input: unknown, ctx: McpContext) => Promise<BridgeOutcome>;
-};
-
-const inTab = (name: string, spec: ToolSet[string]): McpTool => ({
+const sloppyTool = (name: string, spec: ToolSet[string]): McpTool => ({
 	description: spec.description,
 	inputSchema: { type: "object", ...asSchema(spec.inputSchema).jsonSchema },
-	run: (input, { supabase, userId }) => callTab(supabase, userId, name, input),
+	run: (input, { supabase, userId }) =>
+		runInOpenProject(supabase, userId, name, input),
 });
-
-const newSlop: McpTool = {
-	description:
-		"Make a new, empty slop (an OpenSlop project) and get its link. Use it whenever the user asks for a new slop or video, even if a project is open, since every other tool works in the project tab opened last. Ask the user to open the link, wait until they say it's open, then carry on.",
-	inputSchema: { type: "object", properties: {} },
-	run: async (_input, { supabase, userId, origin }) => {
-		const { id } = await insertProject(supabase, userId);
-		return { ok: true, output: { url: `${origin}/projects/${id}` } };
-	},
-};
 
 const TOOLS: Record<string, McpTool> = {
 	...Object.fromEntries(
 		Object.entries<ToolSet[string]>(SLOPPY_TOOLS).map(([name, spec]) => [
 			name,
-			inTab(name, spec),
+			sloppyTool(name, spec),
 		]),
 	),
-	new_slop: newSlop,
+	...MCP_TOOLS,
 };
 
 const TOOL_LIST = Object.entries(TOOLS).map(

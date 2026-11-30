@@ -3,17 +3,18 @@ import { expect, it, vi } from "vitest";
 import type { BridgeOutcome } from "../bridge";
 import { handleMcp } from "../server";
 
-const tab = vi.hoisted(() => ({
-	call: vi.fn<
-		(
-			supabase: unknown,
-			userId: string,
-			toolName: string,
-			input: unknown,
-		) => Promise<BridgeOutcome>
-	>(),
+const { runInOpenProject } = vi.hoisted(() => ({
+	runInOpenProject:
+		vi.fn<
+			(
+				supabase: unknown,
+				userId: string,
+				toolName: string,
+				input: unknown,
+			) => Promise<BridgeOutcome>
+		>(),
 }));
-vi.mock("../call-tab", () => ({ callTab: tab.call }));
+vi.mock("../run-in-open-project", () => ({ runInOpenProject }));
 
 const insert = vi.fn(() => ({
 	select: () => ({
@@ -49,16 +50,24 @@ it("lists Sloppy's tools and new_slop with their input schemas", async () => {
 });
 
 it("hands a call to the tab and returns its output as text", async () => {
-	tab.call.mockResolvedValueOnce({ ok: true, output: { title: "Rain Cat" } });
+	runInOpenProject.mockResolvedValueOnce({
+		ok: true,
+		output: { title: "Rain Cat" },
+	});
 	const result = await rpc("tools/call", { name: "read_title", arguments: {} });
-	expect(tab.call).toHaveBeenCalledWith(supabase, "u1", "read_title", {});
+	expect(runInOpenProject).toHaveBeenCalledWith(
+		supabase,
+		"u1",
+		"read_title",
+		{},
+	);
 	expect(result).toEqual({
 		content: [{ type: "text", text: '{"title":"Rain Cat"}' }],
 	});
 });
 
 it("reports a failed call as a tool error", async () => {
-	tab.call.mockResolvedValueOnce({
+	runInOpenProject.mockResolvedValueOnce({
 		ok: false,
 		errorText: "Open a project in OpenSlop, then retry.",
 	});
@@ -73,7 +82,7 @@ it("reports a failed call as a tool error", async () => {
 
 it("makes a new slop for the user without a project tab", async () => {
 	const result = await rpc("tools/call", { name: "new_slop", arguments: {} });
-	expect(tab.call).not.toHaveBeenCalled();
+	expect(runInOpenProject).not.toHaveBeenCalled();
 	expect(insert).toHaveBeenCalledWith({ user_id: "u1" });
 	expect(JSON.parse(result.content[0].text)).toEqual({
 		url: "http://localhost:3000/projects/p1",

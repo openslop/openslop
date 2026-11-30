@@ -12,7 +12,7 @@ import {
 const ANSWER_WAIT_MS = 240_000;
 
 /** Runs each call in the user's newest open project tab and waits for its answer. */
-export const callTab = (
+export const runInOpenProject = (
 	supabase: SupabaseClient,
 	userId: string,
 	toolName: string,
