@@ -1,4 +1,5 @@
 import { AnimatedImage, Img } from "remotion";
+import { isSvgUrl } from "@/lib/connectors/image/enums";
 
 const canDecodeFrames = typeof ImageDecoder !== "undefined";
 
@@ -10,7 +11,8 @@ export function FrameImage({
 	src: string;
 	style: React.CSSProperties;
 }) {
-	return canDecodeFrames ? (
+	// ImageDecoder cannot decode SVG, so <Img> draws it, sharp at any size.
+	return canDecodeFrames && !isSvgUrl(src) ? (
 		<AnimatedImage src={src} fit="cover" style={style} />
 	) : (
 		<Img src={src} crossOrigin="anonymous" style={style} />

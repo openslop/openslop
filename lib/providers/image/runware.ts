@@ -1,10 +1,11 @@
 import type { ImageGenerateParams } from "@/lib/connectors/types";
 import type { BundleFile } from "@/lib/api/asset-bundle";
 import {
-	DEFAULT_IMAGE_FORMAT,
 	IMAGE_MIME_TYPES,
 	type ImageFormat,
 } from "@/lib/connectors/image/enums";
+import type { IOutputFormat } from "@runware/sdk-js";
+import { imageFormats } from "@/lib/connectors/image/models";
 import { BaseProvider, type RawResult } from "../base";
 import { renderPrompt, seats } from "@/lib/connectors/name-refs";
 import { pictured } from "@/lib/connectors/characters";
@@ -16,7 +17,13 @@ import type { ImageProvider } from "../types";
 
 type RawImageResult = { data: string; format: ImageFormat } & RawResult;
 
-const RUNWARE_FORMATS = { jpg: "JPG", png: "PNG", webp: "WEBP" } as const;
+/** The SDK types leave out SVG, which the API takes for the models that list it. */
+const RUNWARE_FORMATS: Record<ImageFormat, IOutputFormat> = {
+	jpg: "JPG",
+	png: "PNG",
+	webp: "WEBP",
+	svg: "SVG" as IOutputFormat,
+};
 
 const imageRef = (seat: number) => `Image ${seat}`;
 
@@ -49,9 +56,9 @@ export class RunwareImage
 	}
 
 	protected async _generate(params: VendorParams<ImageGenerateParams>) {
-		const format = params.format ?? DEFAULT_IMAGE_FORMAT;
 		const entry = runwareModel(params.model);
 		if (!entry) throw new Error(`Runware has no image model "${params.model}"`);
+		const format = params.format ?? imageFormats(entry)[0];
 		const size = renderSize(entry, DEFAULT_ASPECT_RATIO, params.resolution);
 		const cast = pictured(params.characterAssets ?? []);
 		const referenceImages = [
