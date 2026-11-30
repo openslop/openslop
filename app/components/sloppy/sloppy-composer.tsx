@@ -15,11 +15,7 @@ import {
 	ModelSelectTrigger,
 } from "@/app/components/models/model-select";
 import { useDefaultModels } from "@/lib/connectors/use-default-models";
-import {
-	resolveMediaAttachments,
-	withMediaNudge,
-	type MediaAttachment,
-} from "@/lib/project/media-nudge";
+import { withMediaNudge } from "@/lib/project/media-nudge";
 import { useProjectStoreHandle } from "@/lib/project/project-store-provider";
 import { useProject } from "@/lib/project/use-project";
 import { UploadKindSchema } from "@/lib/upload/upload-files";
@@ -76,7 +72,7 @@ function SuggestionButton({
 export function SloppyComposer() {
 	const { send, stop, loading } = useSloppy();
 	const store = useProjectStoreHandle();
-	const [attached, setAttached] = useState<MediaAttachment[]>([]);
+	const [attached, setAttached] = useState<string[]>([]);
 	const [value, setValue] = useState("");
 	const textareaRef = useRef<HTMLTextAreaElement>(null);
 	const hasText = value.trim().length > 0;
@@ -87,15 +83,12 @@ export function SloppyComposer() {
 		textareaRef.current?.focus();
 	};
 	const attach = (urls: string[]) =>
-		setAttached((current) => [
-			...current,
-			...resolveMediaAttachments(store.getState().media, urls),
-		]);
+		setAttached((current) => [...current, ...urls]);
 
 	const submit = () => {
 		if (!hasText || loading) return;
 		setValue("");
-		send(withMediaNudge(value, attached));
+		send(withMediaNudge(value, store.getState().media, attached));
 		setAttached([]);
 	};
 

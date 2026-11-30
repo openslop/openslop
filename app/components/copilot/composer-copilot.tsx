@@ -47,11 +47,7 @@ import {
 	type VideoFormat,
 } from "@/lib/project/video-format";
 import { useMediaUpload } from "@/lib/project/use-media-upload";
-import {
-	resolveMediaAttachments,
-	withMediaNudge,
-	type MediaAttachment,
-} from "@/lib/project/media-nudge";
+import { withMediaNudge } from "@/lib/project/media-nudge";
 import { UploadKindSchema } from "@/lib/upload/upload-files";
 import { pickOther } from "@/lib/utils";
 import {
@@ -215,15 +211,11 @@ export default function ComposerCopilot({
 	const model = useDefaultModels().llm;
 
 	const store = useProjectStoreHandle();
-	const [attached, setAttached] = useState<MediaAttachment[]>([]);
+	const [attached, setAttached] = useState<string[]>([]);
 	const media = useMediaUpload({
 		kinds: UploadKindSchema.options,
 		multiple: true,
-		onUpload: (urls) =>
-			setAttached((current) => [
-				...current,
-				...resolveMediaAttachments(store.getState().media, urls),
-			]),
+		onUpload: (urls) => setAttached((current) => [...current, ...urls]),
 	});
 	const uploadingCount = media.uploading.length;
 	const hasText = value.trim().length > 0;
@@ -231,7 +223,13 @@ export default function ComposerCopilot({
 
 	const handleSubmit = () => {
 		if (!hasText) return;
-		onSubmit(withMediaNudge(templateBrief(template, value), attached));
+		onSubmit(
+			withMediaNudge(
+				templateBrief(template, value),
+				store.getState().media,
+				attached,
+			),
+		);
 		setAttached([]);
 	};
 

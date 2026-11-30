@@ -1,21 +1,13 @@
-import { requireMedia, type MediaItem } from "./media";
+import type { MediaItem } from "./media";
 
-/** A library file attached to the message being composed. */
-export type MediaAttachment = Pick<MediaItem, "name" | "url">;
-
-/** Names the attached files under the message, so Sloppy can open them with view_media. */
+/** Names the attached files still in the library under the message, so Sloppy can open them with view_media. */
 export function withMediaNudge(
 	text: string,
-	items: readonly MediaAttachment[],
-): string {
-	if (items.length === 0) return text;
-	const attached = items.map((item) => `${item.name} (${item.url})`).join(", ");
-	return `${text}\n[Attached from the media library: ${attached}]`;
-}
-
-export function resolveMediaAttachments(
-	media: MediaItem[],
+	media: readonly MediaItem[],
 	urls: readonly string[],
-): MediaAttachment[] {
-	return urls.map((url) => ({ name: requireMedia(media, url).name, url }));
+): string {
+	const attached = media.filter((item) => urls.includes(item.url));
+	if (attached.length === 0) return text;
+	const names = attached.map((item) => `${item.name} (${item.url})`).join(", ");
+	return `${text}\n[Attached from the media library: ${names}]`;
 }
