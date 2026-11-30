@@ -46,7 +46,7 @@ function CanvasVersionRow({
 		>
 			<div className="relative z-10 flex items-center gap-2.5 p-3 text-panel-fg">
 				<UserAvatar user={user} size="sm" />
-				<div className="flex min-w-0 flex-1 flex-col">
+				<div className="flex min-w-0 flex-1 flex-col gap-0.5">
 					<time dateTime={version.updatedAt} className="truncate text-label-xs">
 						{formatDateTime(version.updatedAt)}
 					</time>
