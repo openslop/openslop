@@ -93,7 +93,7 @@ function FrameTile({
 			>
 				<ThumbnailFace>
 					{picture ? (
-						<MediaWithSkeleton outputKind="image" src={picture} alt="" />
+						<MediaWithSkeleton outputkinds={["image"]} src={picture} alt="" />
 					) : (
 						children
 					)}
@@ -149,7 +149,7 @@ function StartFrameOptions({ element, attrKey, label }: AttributeTarget) {
 		<AttributePopoverSection
 			title={label}
 			action={
-				<MediaPicker kind="image" onPick={(url) => setFrame(url, url)}>
+				<MediaPicker kinds={["image"]} onPick={(url) => setFrame(url, url)}>
 					<AddButton label="Add start frame" />
 				</MediaPicker>
 			}
@@ -195,7 +195,7 @@ export function DraftStartFrame({
 		<Section
 			title={label}
 			action={
-				<MediaPicker kind="image" onPick={setFrame}>
+				<MediaPicker kinds={["image"]} onPick={setFrame}>
 					<AddButton label="Add start frame" />
 				</MediaPicker>
 			}
