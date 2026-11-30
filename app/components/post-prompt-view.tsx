@@ -1,6 +1,7 @@
 "use client";
 
 import { DotGrid } from "@/components/ui/dot-grid";
+import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { UNTITLED_PROJECT } from "@/lib/project/project-document";
 import { useProject } from "@/lib/project/use-project";
@@ -51,7 +52,12 @@ export default function PostPromptView() {
 
 						<div className="flex min-h-0 flex-1 overflow-hidden">
 							<div className="flex-1 overflow-y-auto scrollbar-gutter-stable">
-								<div className="@container/canvas mx-auto max-w-6xl px-4 py-4">
+								<div
+									className={cn(
+										"@container/canvas mx-auto max-w-6xl px-4 py-4",
+										placement === "right" && "pr-0.5",
+									)}
+								>
 									<ProjectTitle />
 									<AssetCanvasStrip />
 									<Canvas />

@@ -686,6 +686,15 @@
 	mix-blend-mode: overlay;
 }
 
+/* Grain on the generating placeholders, a touch stronger than on surfaces */
+.dither-grain {
+	--grain-opacity: 0.3;
+}
+
+.dark .dither-grain {
+	--grain-opacity: 0.38;
+}
+
 /* The same light wrapping a surface: a soft halo off every edge, with a wider one fading in and out */
 .ambient-glow {
 	isolation: isolate;
