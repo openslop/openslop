@@ -1,7 +1,6 @@
 "use client";
 
 import type { ComponentProps, ReactNode } from "react";
-import { Badge } from "@/components/ui/badge";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -9,7 +8,7 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Link, Settings } from "@/components/ui/icon";
+import { Settings } from "@/components/ui/icon";
 import { ICON_SIZES } from "@/components/ui/icon-button";
 import { InfoTip } from "@/components/ui/info-tip";
 import {
@@ -19,7 +18,6 @@ import {
 	SelectMenuTrigger,
 } from "@/components/ui/select-menu";
 import {
-	SimpleTooltip,
 	Tooltip,
 	TooltipContent,
 	TooltipTrigger,
@@ -31,13 +29,12 @@ import {
 	type ConnectorType,
 	type ModelEntry,
 	type ModelRef,
-	type Provider,
 } from "@/lib/connectors/types";
 import { useSettings } from "@/lib/settings/use-settings";
 import { cn } from "@/lib/utils";
 import { ModelChips } from "./model-chips";
 import { ProviderIcon } from "./provider-icon";
-import { useProviderKey, useProviderKeyLookup } from "./use-provider-keys";
+import { useProviderKeyLookup } from "./use-provider-keys";
 
 /** Read aloud, the icon says nothing, so the provider is spelled out. */
 export const modelLabel = ({ provider, model }: ModelRef): string =>
@@ -53,15 +50,12 @@ export function ModelSelect({
 	side = "bottom",
 	align = "start",
 	tooltip,
-	footer,
 	children,
 	...menu
 }: ModelSelectProps & {
 	side?: "top" | "bottom";
 	align?: "start" | "center" | "end";
 	tooltip?: ReactNode;
-	/** Rows after the models, such as a `ConfigureModelsItem`. */
-	footer?: ReactNode;
 	children: ReactNode;
 }) {
 	return (
@@ -80,7 +74,6 @@ export function ModelSelect({
 					className={MENU_CLASS_NAME}
 				>
 					<ModelMenuItems {...menu} />
-					{footer}
 				</DropdownMenuContent>
 			</DropdownMenu>
 			{tooltip && (
@@ -105,63 +98,42 @@ function groupByProvider(models: ModelOption[]) {
 
 /** Mounted only while the menu is open, so a closed picker subscribes to nothing. */
 function ModelMenuItems({ type, value, onChange }: ModelSelectProps) {
-	const models = listModels(type);
+	const keyFor = useProviderKeyLookup();
+	const models = listModels(type).filter(
+		({ provider }) => keyFor(provider) !== null,
+	);
 	const groups = groupByProvider(models);
 
-	if (groups.length === 1)
-		return <ModelRows models={models} value={value} onChange={onChange} />;
-	return groups.map((group) => (
-		<ProviderMenu
-			key={group.provider}
-			provider={group.provider}
-			selected={group.provider === value.provider}
-		>
-			<ModelRows
-				models={group.models}
-				value={value}
-				onChange={onChange}
-				connectHints={false}
-			/>
-		</ProviderMenu>
-	));
-}
-
-/** A provider's row, and the submenu of its models. A missing key is flagged here, once. */
-function ProviderMenu({
-	provider,
-	selected,
-	children,
-}: {
-	provider: Provider;
-	selected: boolean;
-	children: ReactNode;
-}) {
-	const missing = useProviderKey(provider) === null;
 	return (
-		<SelectMenuSub
-			selected={selected}
-			contentClassName={MENU_CLASS_NAME}
-			trigger={
-				<>
-					<ProviderIcon
-						provider={provider}
-						size={14}
-						className={cn(missing && "opacity-40")}
-					/>
-					<span
-						className={cn(
-							"min-w-0 truncate",
-							missing && "text-muted-foreground",
-						)}
+		<>
+			{groups.length === 1 ? (
+				<ModelRows models={models} value={value} onChange={onChange} />
+			) : (
+				groups.map((group) => (
+					<SelectMenuSub
+						key={group.provider}
+						selected={group.provider === value.provider}
+						contentClassName={MENU_CLASS_NAME}
+						trigger={
+							<>
+								<ProviderIcon provider={group.provider} size={14} />
+								<span className="min-w-0 truncate">
+									{PROVIDER_CATALOG[group.provider].name}
+								</span>
+							</>
+						}
 					>
-						{PROVIDER_CATALOG[provider].name}
-					</span>
-					{missing && <ConnectHint provider={provider} />}
-				</>
-			}
-		>
-			{children}
-		</SelectMenuSub>
+						<ModelRows
+							models={group.models}
+							value={value}
+							onChange={onChange}
+						/>
+					</SelectMenuSub>
+				))
+			)}
+			{models.length > 0 && <DropdownMenuSeparator />}
+			<ConfigureModelsItem />
+		</>
 	);
 }
 
@@ -169,78 +141,33 @@ function ModelRows({
 	models,
 	value,
 	onChange,
-	connectHints = true,
-}: Pick<ModelSelectProps, "value" | "onChange"> & {
-	models: ModelOption[];
-	connectHints?: boolean;
-}) {
-	const keyFor = useProviderKeyLookup();
-	const settings = useSettings();
-
+}: Pick<ModelSelectProps, "value" | "onChange"> & { models: ModelOption[] }) {
 	return models.map((entry) => {
 		const { provider, model, description } = entry;
-		const missing = keyFor(provider) === null;
 		return (
 			<SelectMenuItem
 				key={`${provider}/${model}`}
 				aria-label={modelLabel({ provider, model })}
 				selected={sameModel({ provider, model }, value)}
-				onSelect={() =>
-					missing
-						? settings.open("models", provider)
-						: onChange({ provider, model })
-				}
+				onSelect={() => onChange({ provider, model })}
 				className="gap-2"
 			>
-				<ProviderIcon
-					provider={provider}
-					size={14}
-					className={cn(missing && "opacity-40")}
-				/>
-				<span
-					className={cn("min-w-0 truncate", missing && "text-muted-foreground")}
-				>
-					{model}
-				</span>
+				<ProviderIcon provider={provider} size={14} />
+				<span className="min-w-0 truncate">{model}</span>
 				{description && <InfoTip label={description} />}
-				{missing && connectHints ? (
-					<ConnectHint provider={provider} />
-				) : (
-					<ModelChips meta={entry} className="ml-auto" />
-				)}
+				<ModelChips meta={entry} className="ml-auto" />
 			</SelectMenuItem>
 		);
 	});
 }
 
-/** A way into the models settings from a picker that stands far from them. */
-export function ConfigureModelsItem() {
+function ConfigureModelsItem() {
 	const settings = useSettings();
 	return (
-		<>
-			<DropdownMenuSeparator />
-			<DropdownMenuItem
-				onSelect={() => settings.open("models")}
-				className="py-1"
-			>
-				<Settings />
-				Configure models
-			</DropdownMenuItem>
-		</>
-	);
-}
-
-/** A status, not a button, so it never nests one inside a menu row. */
-export function ConnectHint({ provider }: { provider: Provider }) {
-	const label = `Add your ${PROVIDER_CATALOG[provider].name} API key to generate with this model`;
-	return (
-		<SimpleTooltip label={label}>
-			<Badge variant="muted" size="xs" className="ml-auto">
-				<Link />
-				<span aria-hidden="true">Connect</span>
-				<span className="sr-only">{label}</span>
-			</Badge>
-		</SimpleTooltip>
+		<DropdownMenuItem onSelect={() => settings.open("models")} className="py-1">
+			<Settings />
+			Configure models
+		</DropdownMenuItem>
 	);
 }
 

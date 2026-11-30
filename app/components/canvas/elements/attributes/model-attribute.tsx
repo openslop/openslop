@@ -2,7 +2,6 @@
 
 import { useSlateStatic } from "slate-react";
 import {
-	ConfigureModelsItem,
 	ModelPanelTrigger,
 	ModelSelect,
 	ModelSelectTrigger,
@@ -36,7 +35,6 @@ export function ModelAttribute({
 			type={type}
 			value={value}
 			tooltip={`${label} · ${MODEL_PROVENANCE[modelSourceFor(type, value, chain)]}`}
-			footer={<ConfigureModelsItem />}
 			onChange={(next) => mergeAttrs(editor, element.id, next)}
 		>
 			{look === "panel" ? (

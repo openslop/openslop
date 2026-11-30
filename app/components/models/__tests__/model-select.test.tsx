@@ -2,7 +2,6 @@
 
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import type { ModelRef, Provider } from "@/lib/connectors/types";
@@ -33,7 +32,7 @@ vi.mock("@/lib/connectors/models", async (importOriginal) => {
 	};
 });
 
-import { ConnectHint, ModelSelect } from "../model-select";
+import { ModelSelect } from "../model-select";
 
 let root: Root | undefined;
 
@@ -112,6 +111,7 @@ describe("ModelSelect", () => {
 
 	it("marks the provider of the selected model, without opening it", () => {
 		keyed.add("openslop");
+		keyed.add("elevenlabs");
 		openPicker({ provider: "elevenlabs", model: "Scribe v2" });
 
 		expect(isChecked(providerRow("ElevenLabs"))).toBe(true);
@@ -119,6 +119,7 @@ describe("ModelSelect", () => {
 	});
 
 	it("opens a provider into its models, each read out with its provider", () => {
+		keyed.add("openslop");
 		keyed.add("cartesia");
 		const onChange = openPicker({ provider: "openslop", model: "Scribe v2" });
 
@@ -134,24 +135,27 @@ describe("ModelSelect", () => {
 		});
 	});
 
-	it("flags a provider without a key once, and sends its models to settings", () => {
+	it("lists only providers with a key, and never offers to connect one", () => {
 		keyed.add("openslop");
-		const onChange = openPicker({ provider: "openslop", model: "Scribe v2" });
+		keyed.add("cartesia");
+		openPicker({ provider: "openslop", model: "Scribe v2" });
 
-		expect(providerRow("ElevenLabs").textContent).toContain("Connect");
 		expect(
-			providerRow("ElevenLabs").querySelector(".sr-only")?.textContent,
-		).toBe("Add your ElevenLabs API key to generate with this model");
-		expect(providerRow("OpenSlop").querySelector(".sr-only")).toBeNull();
+			menuRows()
+				.filter((row) => row.hasAttribute("aria-haspopup"))
+				.map((row) => row.textContent),
+		).toEqual(["OpenSlop", "Cartesia"]);
+		expect(document.body.textContent).not.toContain("Connect");
+	});
 
-		const rows = openProvider("ElevenLabs");
-		expect(rows.some((row) => row.textContent?.includes("API key"))).toBe(
-			false,
-		);
+	it("ends with Configure models, the only row when nothing is connected", () => {
+		openPicker({ provider: "openslop", model: "Scribe v2" });
 
-		act(() => rows[0]?.click());
-		expect(onChange).not.toHaveBeenCalled();
-		expect(openSettings).toHaveBeenCalledWith("models", "elevenlabs");
+		expect(menuRows().map((row) => row.textContent)).toEqual([
+			"Configure models",
+		]);
+		act(() => menuRows()[0]?.click());
+		expect(openSettings).toHaveBeenCalledWith("models");
 	});
 
 	it("lists the models directly when one provider serves the type", () => {
@@ -161,24 +165,10 @@ describe("ModelSelect", () => {
 
 		const rows = menuRows();
 		expect(rows.some((row) => row.hasAttribute("aria-haspopup"))).toBe(false);
-		expect(rows.map((row) => row.getAttribute("aria-label"))).toEqual([
-			"Scribe v2 (OpenSlop)",
+		expect(rows.map((row) => row.textContent)).toEqual([
+			expect.stringContaining("Scribe v2"),
+			"Configure models",
 		]);
-		expect(rows.map(isChecked)).toEqual([true]);
-	});
-});
-
-describe("ConnectHint", () => {
-	it("shows Connect, reads out the API-key label, and nests no button in the menu row", () => {
-		const html = renderToStaticMarkup(
-			<TooltipProvider>
-				<ConnectHint provider="anthropic" />
-			</TooltipProvider>,
-		);
-		expect(html).toContain(">Connect</span>");
-		expect(html).toContain(
-			"Add your Anthropic API key to generate with this model",
-		);
-		expect(html).not.toContain("<button");
+		expect(rows.map(isChecked)).toEqual([true, false]);
 	});
 });
