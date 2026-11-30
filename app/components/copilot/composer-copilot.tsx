@@ -226,8 +226,7 @@ export default function ComposerCopilot({
 			onSubmit(withMediaNudge(templateBrief(template, value), attached));
 			setAttached([]);
 		}
-		}
-	};
+	};		
 
 	const suggestIdea = () => {
 		onValueChange(pickOther(IDEAS, value));
