@@ -695,53 +695,6 @@
 	--grain-opacity: 0.38;
 }
 
-/* The same light wrapping a surface: a soft halo off every edge, with a wider one fading in and out */
-.ambient-glow {
-	isolation: isolate;
-}
-
-.ambient-glow::before,
-.ambient-glow::after {
-	content: "";
-	position: absolute;
-	inset: 0;
-	z-index: -1;
-	border-radius: inherit;
-	pointer-events: none;
-}
-
-.ambient-glow::before {
-	box-shadow:
-		0 0 12px color-mix(in oklab, var(--ambient-light) 45%, transparent),
-		0 0 32px color-mix(in oklab, var(--ambient-light) 25%, transparent);
-	opacity: 0.6;
-	transition: opacity var(--duration-fast) var(--ease-casual);
-}
-
-.ambient-glow:focus-within::before {
-	opacity: 1;
-}
-
-.ambient-glow::after {
-	box-shadow:
-		0 0 20px 2px color-mix(in oklab, var(--ambient-light) 30%, transparent),
-		0 0 48px 4px color-mix(in oklab, var(--ambient-light) 18%, transparent);
-	opacity: 0;
-	animation: ambient-breathe 4s ease-in-out infinite alternate;
-}
-
-@keyframes ambient-breathe {
-	to {
-		opacity: 1;
-	}
-}
-
-@media (prefers-reduced-motion: reduce) {
-	.ambient-glow::after {
-		animation: none;
-	}
-}
-
 /* Active (currently playing) scene. Painted on the scene's content box, not on
    the wrapper that carries inter-scene spacing, so highlighting never moves the
    scene. */
