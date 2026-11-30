@@ -17,8 +17,8 @@ claude mcp add --transport http openslop https://app.openslop.ai/api/mcp
 
 In [local mode](local-mode.md), use `http://localhost:3000/api/mcp` instead. The first time, your agent opens a browser to sign in to OpenSlop and asks you to allow it. **Settings > MCP** has the URL to copy, and lists the agents you've allowed so you can disconnect them.
 
-Then open a project in OpenSlop. The agent works on the project you opened last, and its edits show up as it makes them. OpenSlop's working rules and skills come with the server, so the agent writes scripts the way Sloppy does.
+Then open a project in OpenSlop, or ask the agent for a new slop and open the link it gives you. The agent works on the project you opened last, and its edits show up as it makes them. OpenSlop's working rules and skills come with the server, so the agent writes scripts the way Sloppy does.
 
 ## How it works
 
-The MCP endpoint lists Sloppy's tools. Your agent signs in through Supabase Auth's OAuth server and calls them as you. Each call goes over a private Supabase Realtime channel to your newest open project tab, which runs it the way Sloppy would and sends back the result.
+The MCP endpoint lists Sloppy's tools. Your agent signs in through Supabase Auth's OAuth server and calls them as you. Each call goes over a private Supabase Realtime channel to your newest open project tab, which runs it the way Sloppy would and sends back the result. `new_slop` runs on the server instead, so it works with no project open.
