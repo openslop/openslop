@@ -1,7 +1,8 @@
 import { memo, useEffect, useEffectEvent } from "react";
 import { Node } from "slate";
-import { ReactEditor, useSlateStatic } from "slate-react";
+import { useSlateStatic } from "slate-react";
 import { sceneLabel } from "@/lib/canvas/constants";
+import { findBlockById } from "@/lib/canvas/editor-ops";
 import { isScene, sceneNumberOf } from "@/lib/canvas/scenes";
 import type { ResultKind, VisualKind } from "@/lib/canvas/types";
 import { getPrimaryUrl } from "@/lib/connectors/asset-url";
@@ -25,7 +26,8 @@ function OutputDetails() {
 	const loadHistory = useEffectEvent(useLoadElementHistory());
 	useEffect(() => loadHistory(element.id), [element.id]);
 	const { versions, activeIndex } = useElementHistory(element.id);
-	const parent = Node.parent(editor, ReactEditor.findPath(editor, element));
+	const entry = findBlockById(editor, element.id);
+	const parent = entry && Node.parent(editor, entry[1]);
 	return (
 		<MediaViewerDetails
 			context={

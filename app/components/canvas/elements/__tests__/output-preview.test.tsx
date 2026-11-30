@@ -1,6 +1,5 @@
 // @vitest-environment happy-dom
 
-import { Editable, type RenderElementProps } from "slate-react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import {
@@ -50,21 +49,6 @@ const SCENES: Scene[] = [
 	{ id: "s2", type: "scene", children: [IMAGE] },
 ];
 
-const renderElement = ({
-	attributes,
-	children,
-	element,
-}: RenderElementProps) => (
-	<div {...attributes}>
-		{children}
-		{element.id === ELEMENT_ID && (
-			<div contentEditable={false}>
-				<OutputPreview outputKind="image" name="Image" />
-			</div>
-		)}
-	</div>
-);
-
 const FOX = "https://cdn.example/fox.png";
 
 let canvas: ReturnType<typeof mountOnCanvas>;
@@ -75,7 +59,7 @@ function show(shown: Partial<typeof generation>) {
 	canvas = mountOnCanvas(SCENES);
 	return canvas.render(
 		<TooltipProvider>
-			<Editable renderElement={renderElement} />
+			<OutputPreview outputKind="image" name="Image" />
 		</TooltipProvider>,
 	);
 }
