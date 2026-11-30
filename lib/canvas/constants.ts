@@ -1,12 +1,6 @@
 export const ZERO_WIDTH_SPACE = "\u200B";
 
-/**
- * Content elements lead with a zero-width leaf so backspacing past the start of
- * an element cannot delete the element by accident: the first backspace
- * eats the marker, and only a second one removes the element. That leaf is
- * structure, not content, so anything reading an element as authored text has
- * to drop it, or it round trips into the saved script and comes back doubled.
- */
+/** Drops the zero-width leaf that guards an element from backspace deletion: it is structure, not authored text. */
 export const withoutCaretMarker = (text: string): string =>
 	text.replaceAll(ZERO_WIDTH_SPACE, "");
 

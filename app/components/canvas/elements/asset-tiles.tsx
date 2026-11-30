@@ -111,9 +111,7 @@ type MediaTileProps = TileProps & {
 	onDelete?: () => void;
 };
 
-type MediaAssetTileProps = MediaTileProps & {
-	primary: TilePrimary | undefined;
-};
+type MediaAssetTileProps = MediaTileProps & { primary?: TilePrimary };
 
 /** A picture or video whose face shows it larger unless the caller gives the face a job, which moves View larger to the ⋮. */
 function VisualMediaTile({
@@ -159,27 +157,50 @@ function VisualMediaTile({
 	);
 }
 
-/** A piece of the project's media as a small tile; audio has no picture, so only its icon. */
-export function MediaAssetTile(props: MediaAssetTileProps) {
-	const { item, primary, menu, onDelete, children } = props;
+/** A piece of the project's media as a small tile; audio has no picture, so only its icon. Its request takes the face unless the caller gave the face a job, which moves the request to the ⋮. */
+export function MediaAssetTile({
+	item,
+	primary,
+	menu,
+	onDelete,
+	children,
+}: MediaAssetTileProps) {
+	const request = useLoadRequest(item);
+	const face = primary ?? request;
+	const tileMenu =
+		primary && request ? (
+			<>
+				<LoadRequestItem {...request} />
+				{menu}
+			</>
+		) : (
+			menu
+		);
 	const { kind } = item;
 	return kind === "audio" ? (
 		<AssetTile
 			name={item.name}
 			Icon={MEDIA_KINDS.audio.Icon}
 			fallback="icon"
-			primary={primary}
-			menu={menu}
+			primary={face}
+			menu={tileMenu}
 			onDelete={onDelete}
 		>
 			{children}
 		</AssetTile>
 	) : (
-		<VisualMediaTile {...props} item={{ ...item, kind }} />
+		<VisualMediaTile
+			item={{ ...item, kind }}
+			primary={face}
+			menu={tileMenu}
+			onDelete={onDelete}
+		>
+			{children}
+		</VisualMediaTile>
 	);
 }
 
-/** Media as a library shows it: a video's face plays it in place, anything else's loads its request, which is otherwise in the menu. */
+/** Media as a library shows it: a video's face plays it in place. */
 export function LibraryMediaTile({
 	item,
 	menu,
@@ -187,7 +208,6 @@ export function LibraryMediaTile({
 	children,
 }: MediaTileProps) {
 	const [playing, setPlaying] = useState(false);
-	const request = useLoadRequest(item);
 	const play: TilePrimary | undefined =
 		item.kind === "video"
 			? {
@@ -197,21 +217,7 @@ export function LibraryMediaTile({
 				}
 			: undefined;
 	return (
-		<MediaAssetTile
-			item={item}
-			primary={play ?? request}
-			menu={
-				play && request ? (
-					<>
-						<LoadRequestItem {...request} />
-						{menu}
-					</>
-				) : (
-					menu
-				)
-			}
-			onDelete={onDelete}
-		>
+		<MediaAssetTile item={item} primary={play} menu={menu} onDelete={onDelete}>
 			{playing && (
 				<video
 					src={item.url}

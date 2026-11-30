@@ -12,10 +12,7 @@ export const fromStatus = (response: Response): ValidationResult => {
 	throw new Error(`The provider answered ${response.status}.`);
 };
 
-/**
- * A check that hangs would hold the request open for the whole platform limit
- * with the user watching a spinner.
- */
+/** A hung check would hold the request open for the platform's whole limit. */
 const TIMEOUT_MS = 5_000;
 
 export const probe = (url: string, init?: RequestInit) =>

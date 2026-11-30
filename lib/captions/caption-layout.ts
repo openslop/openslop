@@ -28,8 +28,8 @@ export function wordsAt(
 	tokens: readonly TikTokToken[],
 	seconds: number,
 ): CaptionWord[] {
-	const active = tokens.findLastIndex(({ fromMs }) => fromMs <= seconds * 1000);
-	return tokens.map(({ text }, index) => ({ text, active: index === active }));
+	const activeIndex = tokens.findLastIndex((t) => t.fromMs <= seconds * 1000);
+	return tokens.map(({ text }, i) => ({ text, active: i === activeIndex }));
 }
 
 /** Captions join a line until it has run `lineMs`. */

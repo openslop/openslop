@@ -343,10 +343,12 @@ describe("a turn that takes more than one step", () => {
 		await runTurn(TEXT_TURN, {
 			message: answered(reading("call-1", "the script")),
 			history: recorded(spent, reading("call-1", "the script")),
-			model: "claude-opus-5",
+			model: "claude-haiku-4-5-20251001",
 		});
 
-		expect(provider.agentModel).toHaveBeenCalledWith("claude-opus-5");
+		expect(provider.agentModel).toHaveBeenCalledWith(
+			"claude-haiku-4-5-20251001",
+		);
 	});
 
 	it("does not take what a turn cost from the editor", async () => {

@@ -1,7 +1,6 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useMemo } from "react";
 import { z } from "zod";
 import { ProviderSchema, type Provider } from "@/lib/connectors/types";
 
@@ -31,34 +30,28 @@ export function useSettings(): SettingsRoute {
 	const pathname = usePathname();
 	const params = useSearchParams();
 
-	const navigate = useCallback(
-		(next: URLSearchParams) => {
-			const query = next.toString();
-			router.replace(query ? `${pathname}?${query}` : pathname, {
-				scroll: false,
-			});
-		},
-		[router, pathname],
-	);
+	const navigate = (next: URLSearchParams) => {
+		const query = next.toString();
+		router.replace(query ? `${pathname}?${query}` : pathname, {
+			scroll: false,
+		});
+	};
 
-	return useMemo(
-		() => ({
-			tab: parse(tabSchema, params.get(TAB_PARAM)),
-			provider: parse(ProviderSchema, params.get(PROVIDER_PARAM)),
-			open: (tab, provider) => {
-				const next = new URLSearchParams(params);
-				next.set(TAB_PARAM, tab);
-				if (provider) next.set(PROVIDER_PARAM, provider);
-				else next.delete(PROVIDER_PARAM);
-				navigate(next);
-			},
-			close: () => {
-				const next = new URLSearchParams(params);
-				next.delete(TAB_PARAM);
-				next.delete(PROVIDER_PARAM);
-				navigate(next);
-			},
-		}),
-		[params, navigate],
-	);
+	return {
+		tab: parse(tabSchema, params.get(TAB_PARAM)),
+		provider: parse(ProviderSchema, params.get(PROVIDER_PARAM)),
+		open: (tab, provider) => {
+			const next = new URLSearchParams(params);
+			next.set(TAB_PARAM, tab);
+			if (provider) next.set(PROVIDER_PARAM, provider);
+			else next.delete(PROVIDER_PARAM);
+			navigate(next);
+		},
+		close: () => {
+			const next = new URLSearchParams(params);
+			next.delete(TAB_PARAM);
+			next.delete(PROVIDER_PARAM);
+			navigate(next);
+		},
+	};
 }

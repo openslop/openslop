@@ -56,13 +56,13 @@ export function trimCaptions(
 ): TrimmedCaptions {
 	const trimStartMs = trimStartSec * 1000;
 	const trimEndMs = trimStartMs + trimDurationSec * 1000;
-	const start = captions.filter(
+	const from = captions.filter(
 		(caption) => caption.startMs < trimStartMs,
 	).length;
-	const end = captions.filter((caption) => caption.endMs <= trimEndMs).length;
+	const to = captions.filter((caption) => caption.endMs <= trimEndMs).length;
 	return {
-		trimIndexOffset: start,
-		words: captions.slice(start, end).map((caption) => ({
+		trimIndexOffset: from,
+		words: captions.slice(from, to).map((caption) => ({
 			...caption,
 			startMs: caption.startMs - trimStartMs,
 			endMs: caption.endMs - trimStartMs,

@@ -46,7 +46,6 @@ export function SelectField<T extends string>({
 						key={option.value}
 						value={option.value}
 						disabled={option.disabled}
-						className="text-label"
 					>
 						{option.label}
 					</SelectItem>

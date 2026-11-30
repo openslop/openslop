@@ -39,7 +39,7 @@ const blackBg: React.CSSProperties = { backgroundColor: "black" };
 
 const fallbackHtml5AudioProps = { crossOrigin: "anonymous" } as const;
 
-function AudioSequence({ element }: { element: ResolvedElement }) {
+function AudioElementPlayer({ element }: { element: ResolvedElement }) {
 	const { durationInFrames, fps } = useVideoConfig();
 	const gain = volumeToGain(element.volume);
 	const fadeFrames = toFrames(audioFadeSec(element), fps);
@@ -98,7 +98,7 @@ function SequenceContent({ element }: { element: ResolvedElement }) {
 				</MotionLayer>
 			);
 		case "audio":
-			return <AudioSequence element={element} />;
+			return <AudioElementPlayer element={element} />;
 	}
 }
 
