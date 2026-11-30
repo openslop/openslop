@@ -1,5 +1,4 @@
 import { HttpImageConnector } from "./image/connector";
-import { HttpLLMConnector } from "./llm/connector";
 import { HttpMusicConnector } from "./music/connector";
 import { HttpSFXConnector } from "./sfx/connector";
 import { HttpSTTConnector } from "./stt/connector";
@@ -9,14 +8,13 @@ import { HttpVoiceConnector } from "./voice/connector";
 import type { AttributeSchema } from "./attributes/schema";
 import type {
 	ConnectorConfig,
-	ConnectorType,
+	AssetConnectorType,
 	ModelRef,
 	ProviderConstructor,
 	TTSConnector,
 } from "./types";
 
 type ConnectorTypeMap = {
-	llm: HttpLLMConnector;
 	music: HttpMusicConnector;
 	sfx: HttpSFXConnector;
 	image: HttpImageConnector;
@@ -31,8 +29,7 @@ type ConnectorTypeMap = {
  * type: a generation reaches the same routes either way, and which family it
  * posts to follows from the provider the config carries.
  */
-const CONNECTORS: Record<ConnectorType, ProviderConstructor> = {
-	llm: HttpLLMConnector,
+const CONNECTORS: Record<AssetConnectorType, ProviderConstructor> = {
 	music: HttpMusicConnector,
 	sfx: HttpSFXConnector,
 	image: HttpImageConnector,
@@ -42,7 +39,7 @@ const CONNECTORS: Record<ConnectorType, ProviderConstructor> = {
 	stt: HttpSTTConnector,
 };
 
-export function createConnector<T extends ConnectorType>(
+export function createConnector<T extends AssetConnectorType>(
 	type: T,
 	model: ModelRef,
 	projectId: string,
@@ -56,7 +53,7 @@ export function createConnector<T extends ConnectorType>(
 }
 
 export function resolveAttributeSchema(
-	type: ConnectorType,
+	type: AssetConnectorType,
 	model: ModelRef,
 ): AttributeSchema {
 	return CONNECTORS[type].attributesFor(model);

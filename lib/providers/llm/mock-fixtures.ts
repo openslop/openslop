@@ -95,9 +95,6 @@ export const MOCK_SCRIPT = `<music>Gentle, playful storybook orchestral bed, 1:4
 <speech name="Granny" emotion="elated">"Red, my darling! And who is this handsome fellow you've brought along?"</speech>
 `;
 
-export const MOCK_STYLE =
-	"Warm, painterly storybook illustration with soft watercolor washes, gentle outlines, and golden hour lighting; whimsical and nostalgic.";
-
 /** Long-winded so the mock thinks for a couple of seconds, the way a real model does. */
 export const MOCK_THOUGHT =
 	"Reading the canvas to see what is already on it. Working out which scene the request points at, which elements sit inside that scene, and what the script currently says about each of them. Weighing whether this reads as a question to answer or as an edit to make, since the two want different tools, and a wrong guess there means an edit nobody asked for. Then picking the smallest change that does what was asked, so nothing else in the script has to move around, and nothing already on the canvas gets rewritten by accident. ";

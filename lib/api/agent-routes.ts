@@ -1,29 +1,10 @@
-import omit from "lodash/omit";
-import { NextResponse } from "next/server";
 import { parseSloppyMessage } from "@/lib/agent/messages";
-import { modelEntry, vendorParams } from "@/lib/connectors/models";
+import { modelEntry } from "@/lib/connectors/models";
 import type { ModelRef } from "@/lib/connectors/types";
 import { agentTurnSchema, streamAgentTurn } from "./agent-turn";
-import { bodySchema, LLM_FIELDS } from "./generation-schema";
 import { withOwnedProject } from "./with-owned-project";
 import { badRequest } from "./response";
 import type { RouteFamily } from "./route-families";
-
-export const createLLMRouteHandler = <TPicked extends ModelRef>(
-	family: RouteFamily<TPicked>,
-) =>
-	family.createHandler({
-		schema: bodySchema(family.model("llm"), LLM_FIELDS),
-		label: "LLM generation",
-		handle: withOwnedProject(async ({ user, input }) => {
-			const llm = await family.providerFor(user.id, "llm", input);
-			const params = vendorParams("llm", omit(input, "projectId"));
-			const recordSpend = await family.openSpend(user.id, input);
-			const { output, costUsd } = await llm.generate(params);
-			await recordSpend(costUsd);
-			return NextResponse.json(output);
-		}),
-	});
 
 export const createAgentRouteHandler = <TPicked extends ModelRef>(
 	family: RouteFamily<TPicked>,

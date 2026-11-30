@@ -92,11 +92,16 @@ describe("AssetsPanel", () => {
 		).not.toBeNull();
 	});
 
-	it("opens the art style dialog from a reference image", async () => {
+	it("shows a reference image larger instead of opening the art style", async () => {
 		open([references("https://img/a.png")]);
 
-		await click('button[aria-label="Edit Reference 1"]');
+		await click('button[aria-label="View Reference 1 larger"]');
 
-		expect(openDialog()).toBe("asset_style");
+		expect(openDialog()).toBeUndefined();
+		expect(
+			document.body.querySelector(
+				'[role="dialog"] img[src="https://img/a.png"]',
+			),
+		).not.toBeNull();
 	});
 });

@@ -1,10 +1,6 @@
 import { z } from "zod";
 import { BundleResponseSchema } from "@/lib/api/asset-bundle";
 
-export abstract class GatewayClient<TParams = unknown, TResult = unknown> {
-	abstract generate(params: TParams): Promise<TResult>;
-}
-
 export const JOB_STATUSES = [
 	"pending",
 	"processing",
@@ -34,9 +30,7 @@ export const JobPollSchema = JobSubmissionSchema.extend({
 
 export type JobPoll = z.infer<typeof JobPollSchema>;
 
-export abstract class AssetGateway<TParams> extends GatewayClient<
-	TParams,
-	JobSubmission
-> {
-	abstract poll(jobId: string, signal?: AbortSignal): Promise<JobPoll>;
+export interface AssetGateway<TParams> {
+	generate(params: TParams): Promise<JobSubmission>;
+	poll(jobId: string, signal?: AbortSignal): Promise<JobPoll>;
 }

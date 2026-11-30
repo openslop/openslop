@@ -1,5 +1,4 @@
 import { describe, expect, it, vi } from "vitest";
-import { HttpLLMConnector } from "../llm/connector";
 import { HttpMusicConnector } from "../music/connector";
 import { HttpTTSConnector } from "../tts/connector";
 import { mockGatewaySequence, mockGatewaySuccess } from "./_gateway-mock";
@@ -17,26 +16,6 @@ function mockAsset(type: string, result: Record<string, string>) {
 }
 
 describe("OpenSlop connectors (via gateways)", () => {
-	it("LLM: generate calls /api/v1/llm", async () => {
-		vi.spyOn(globalThis, "fetch").mockResolvedValue(
-			Response.json({
-				text: "Hello",
-				model: "test-model",
-				usage: { inputTokens: 5, outputTokens: 3 },
-			}),
-		);
-
-		const c = new HttpLLMConnector(config("Claude Opus 5"));
-		const result = await c.generate({ prompt: "hello" });
-
-		expect(result.text).toBe("Hello");
-		expect(result.model).toBe("test-model");
-		expect(fetch).toHaveBeenCalledWith(
-			"/api/v1/llm",
-			expect.objectContaining({ method: "POST" }),
-		);
-	});
-
 	it("Music: generate returns AssetResult with url", async () => {
 		const bundleUrl = mockAsset("music", { audio: "output.mp3" });
 		const result = await new HttpMusicConnector(

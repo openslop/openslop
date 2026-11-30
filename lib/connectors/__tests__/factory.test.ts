@@ -3,11 +3,11 @@ import { createConnector, resolveAttributeSchema } from "../factory";
 import { DEFAULT_MODELS } from "../models";
 import { CONTENT_TYPES, ownsModel } from "@/lib/canvas/types";
 import { keysOf } from "@/lib/utils";
-import { CONNECTOR_TYPES } from "../types";
+import { ASSET_CONNECTOR_TYPES } from "../types";
 
 describe("createConnector", () => {
 	it("creates all connector types, each reporting the type it was registered under", () => {
-		for (const type of CONNECTOR_TYPES) {
+		for (const type of ASSET_CONNECTOR_TYPES) {
 			const connector = createConnector(
 				type,
 				DEFAULT_MODELS[type],
@@ -66,9 +66,5 @@ describe("resolveAttributeSchema", () => {
 			expect(keys.includes("provider")).toBe(ownsModel(type));
 			expect(keys.includes("model")).toBe(ownsModel(type));
 		}
-	});
-
-	it("llm has no element-settings attributes, inherited empty from the base connector", () => {
-		expect(resolveAttributeSchema("llm", DEFAULT_MODELS.llm).keys).toEqual([]);
 	});
 });

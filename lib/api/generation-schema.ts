@@ -1,7 +1,6 @@
 import { z } from "zod";
 import { TOGGLE_OFF, TOGGLE_ON } from "@/lib/canvas/types";
 import { IMAGE_FORMATS } from "@/lib/connectors/image/enums";
-import { THINKING_LEVELS } from "@/lib/connectors/llm/enums";
 import { hasModel, listModels } from "@/lib/connectors/models";
 import {
 	isByokProvider,
@@ -111,17 +110,4 @@ export const MUSIC_FIELDS = {
 export const STT_FIELDS = {
 	prompt: z.string().default(""),
 	mediaUrl: storedUrl("mediaUrl"),
-} as const;
-
-const INVALID_MAX_TOKENS = "maxTokens must be a positive integer";
-
-export const LLM_FIELDS = {
-	systemPrompt: z.string().optional(),
-	thinkingLevel: z.enum(THINKING_LEVELS).optional(),
-	maxTokens: z
-		.int({ error: INVALID_MAX_TOKENS })
-		.positive({ error: INVALID_MAX_TOKENS })
-		.optional(),
-	temperature: z.number().optional(),
-	...optionalReferenceImages,
 } as const;
