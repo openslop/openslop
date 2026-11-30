@@ -47,21 +47,16 @@ function CanvasVersionRow({
 			<div className="relative z-10 flex items-center gap-2.5 p-3 text-panel-fg">
 				<UserAvatar user={user} size="sm" />
 				<div className="flex min-w-0 flex-1 flex-col">
-					<span className="flex min-w-0 items-center gap-1.5">
-						<time
-							dateTime={version.updatedAt}
-							className="truncate text-label-xs"
-						>
-							{formatDateTime(version.updatedAt)}
-						</time>
+					<time dateTime={version.updatedAt} className="truncate text-label-xs">
+						{formatDateTime(version.updatedAt)}
+					</time>
+					<span className="flex min-w-0 items-center gap-1.5 text-label-xs text-muted-foreground">
+						<span className="truncate">{relativeTime(version.updatedAt)}</span>
 						{isCurrent && (
-							<Badge variant="muted" size="inlineXs">
+							<Badge variant="subtle" size="inlineXs">
 								Current
 							</Badge>
 						)}
-					</span>
-					<span className="truncate text-label-xs text-muted-foreground">
-						{relativeTime(version.updatedAt)}
 					</span>
 				</div>
 				{previewing ? (
