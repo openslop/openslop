@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { UserAvatar } from "@/app/components/user-avatar";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { AlertCircle, Eye, RotateCcw } from "@/components/ui/icon";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -22,11 +23,13 @@ const SKELETON_ROWS = [0, 1, 2];
 function CanvasVersionRow({
 	version,
 	previewing,
+	isCurrent,
 	onView,
 	onRestore,
 }: {
 	version: CanvasVersion;
 	previewing: boolean;
+	isCurrent: boolean;
 	onView: () => void;
 	onRestore: () => void;
 }) {
@@ -43,12 +46,17 @@ function CanvasVersionRow({
 		>
 			<div className="relative z-10 flex items-center gap-2.5 p-3 text-panel-fg">
 				<UserAvatar user={user} size="sm" />
-				<div className="flex min-w-0 flex-1 flex-col">
+				<div className="flex min-w-0 flex-1 flex-col gap-0.5">
 					<time dateTime={version.updatedAt} className="truncate text-label-xs">
 						{formatDateTime(version.updatedAt)}
 					</time>
-					<span className="truncate text-label-xs text-muted-foreground">
-						{relativeTime(version.updatedAt)}
+					<span className="flex min-w-0 items-center gap-1.5 text-label-xs text-muted-foreground">
+						<span className="truncate">{relativeTime(version.updatedAt)}</span>
+						{isCurrent && (
+							<Badge variant="muted" size="inlineXs">
+								Current
+							</Badge>
+						)}
 					</span>
 				</div>
 				{previewing ? (
@@ -136,11 +144,12 @@ export function CanvasHistoryPanel() {
 
 	return (
 		<ul className="flex flex-col gap-3">
-			{versions.map((version) => (
+			{versions.map((version, index) => (
 				<CanvasVersionRow
 					key={version.id}
 					version={version}
 					previewing={version.id === previewId}
+					isCurrent={index === 0 && previewId === null}
 					onView={() =>
 						history.preview(version.id).catch((error: unknown) => {
 							toastError(error, "Opening this version failed");

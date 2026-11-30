@@ -87,6 +87,7 @@ async function open(history: CanvasHistory) {
 }
 
 const rows = () => Array.from(container.querySelectorAll("li"));
+const pills = () => rows().map((row) => row.textContent?.includes("Current"));
 const buttons = (row: number) =>
 	Array.from(rows()[row]?.querySelectorAll("button") ?? []).map(
 		(button) => button.textContent,
@@ -136,5 +137,17 @@ describe("CanvasHistoryPanel", () => {
 		await press(0, "View");
 		expect(onCanvas()).toBe("unsaved edits");
 		expect(history.getState().previewId).toBeNull();
+	});
+
+	it("marks the top version Current, hiding it while another version is previewed", async () => {
+		const { history } = setUp();
+		await open(history);
+		expect(pills()).toEqual([true, false, false]);
+
+		await press(1, "View");
+		expect(pills()).toEqual([false, false, false]);
+
+		await act(async () => history.backToLatest());
+		expect(pills()).toEqual([true, false, false]);
 	});
 });
