@@ -1,4 +1,5 @@
-import { nameDef, OWN_MODEL_DEFS } from "@/lib/connectors/attributes/common";
+import without from "lodash/without";
+import { motionDef, nameDef } from "@/lib/connectors/attributes/common";
 import { referenceImagesDef } from "@/lib/connectors/attributes/reference-images";
 import { AttributeSchema } from "@/lib/connectors/attributes/schema";
 import { resolveAttributeSchema } from "@/lib/connectors/factory";
@@ -46,30 +47,33 @@ export function resolveElementConnector(
 	};
 }
 
-const IMAGE_ASSET_ATTRIBUTES = AttributeSchema.from([
-	nameDef,
-	...OWN_MODEL_DEFS,
-	referenceImagesDef,
-]);
+type SchemaFor = (attributes: Record<string, string>) => AttributeSchema;
+
+const imageAssetSchema: SchemaFor = (attributes) =>
+	AttributeSchema.from([
+		nameDef,
+		...without(attributeSchemaFor("image", attributes).defs, motionDef),
+	]);
 
 /** A project asset's attributes are its own; content and drafts take their connector's. */
-const OWN_ATTRIBUTES: Partial<Record<ElementType, AttributeSchema>> = {
-	asset_avatar: IMAGE_ASSET_ATTRIBUTES,
-	asset_location: IMAGE_ASSET_ATTRIBUTES,
-	asset_prop: IMAGE_ASSET_ATTRIBUTES,
-	asset_voice: VOICE_ATTRIBUTES,
-	asset_style: AttributeSchema.from([]),
-	asset_references: AttributeSchema.from([
-		{ ...referenceImagesDef, key: REFERENCE_URLS_ATTR, hidden: true },
-	]),
-} satisfies Record<ProjectAssetType, AttributeSchema>;
+const OWN_ATTRIBUTES: Partial<Record<ElementType, SchemaFor>> = {
+	asset_avatar: imageAssetSchema,
+	asset_location: imageAssetSchema,
+	asset_prop: imageAssetSchema,
+	asset_voice: () => VOICE_ATTRIBUTES,
+	asset_style: () => AttributeSchema.from([]),
+	asset_references: () =>
+		AttributeSchema.from([
+			{ ...referenceImagesDef, key: REFERENCE_URLS_ATTR, hidden: true },
+		]),
+} satisfies Record<ProjectAssetType, SchemaFor>;
 
 export function attributeSchemaFor(
 	type: ElementType,
 	attributes: Record<string, string> = {},
 ): AttributeSchema {
 	const own = OWN_ATTRIBUTES[type];
-	if (own) return own;
+	if (own) return own(attributes);
 	const connector = connectorOf(type);
 	if (!connector) throw new Error(`"${type}" has no attributes`);
 	return resolveAttributeSchema(connector, resolveModel(connector, attributes));

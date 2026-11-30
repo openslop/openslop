@@ -148,6 +148,20 @@ describe("elementSchema", () => {
 });
 
 describe("asset schemas", () => {
+	it("give an image asset its model's image settings, all but motion", () => {
+		const pinned = { provider: "runware", model: "Seedream 5 Lite" };
+		const imageKeys = attributeSchemaFor("image", pinned).keys;
+		for (const type of [
+			"asset_avatar",
+			"asset_location",
+			"asset_prop",
+		] as const)
+			expect(attributeSchemaFor(type, pinned).keys).toEqual([
+				"name",
+				...imageKeys.filter((key) => key !== "motion"),
+			]);
+	});
+
 	it("drops what an asset holds outside its schema when it is created", () => {
 		expect(
 			flatAttributes(

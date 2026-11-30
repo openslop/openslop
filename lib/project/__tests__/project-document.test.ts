@@ -74,7 +74,7 @@ describe("createProjectDocument.write", () => {
 	});
 });
 
-const ASSETS = `<asset_style id="style">noir</asset_style>\n<asset_avatar id="avatar" name="Ada" provider="openslop" model="Seedream 5 Lite">tall</asset_avatar>\n<asset_voice id="voice" provider="openslop" model="Sonic 3.6" name="Ada"></asset_voice>`;
+const ASSETS = `<asset_style id="style">noir</asset_style>\n<asset_avatar id="avatar" resolution="1440p" format="jpg" name="Ada" provider="openslop" model="Seedream 5 Lite">tall</asset_avatar>\n<asset_voice id="voice" provider="openslop" model="Sonic 3.6" name="Ada"></asset_voice>`;
 const SCENE = `--- Scene 1 ---\n<speech id="line">hello</speech>\n<image id="shot">a sunset</image>`;
 
 describe("createProjectDocument.read", () => {
