@@ -5,10 +5,10 @@ import { Dialog } from "@/components/ui/dialog";
 import { useSlateStatic } from "slate-react";
 import { addNamedAsset, ensureAsset } from "@/lib/canvas/asset-ops";
 import { imageAssetTypeOf } from "@/lib/canvas/assets";
-import type { ProjectAssetType } from "@/lib/canvas/types";
 import {
 	AssetEditContext,
 	type AssetEditors,
+	type EditableAssetType,
 	type NewNamedAsset,
 } from "../asset-edit-context";
 import { ArtStyleModal } from "../style/art-style-modal";
@@ -23,13 +23,12 @@ type AssetEdit =
 	| { dialog: "imageAsset"; name: string }
 	| { dialog: "artStyle" };
 
-const DIALOG_OF: Record<ProjectAssetType, (name?: string) => AssetEdit> = {
+const DIALOG_OF: Record<EditableAssetType, (name?: string) => AssetEdit> = {
 	asset_avatar: (name = "") => ({ dialog: "character", name }),
 	asset_voice: (name = "") => ({ dialog: "character", name }),
 	asset_location: (name = "") => ({ dialog: "imageAsset", name }),
 	asset_prop: (name = "") => ({ dialog: "imageAsset", name }),
 	asset_style: () => ({ dialog: "artStyle" }),
-	asset_references: () => ({ dialog: "artStyle" }),
 };
 
 /** Mounts the asset dialogs once, so no view wires openers down to its tiles. */

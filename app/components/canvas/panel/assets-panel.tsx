@@ -15,7 +15,7 @@ import { useReferenceImages } from "../hooks/use-reference-images";
 import {
 	ArtStyleAssetTile,
 	NamedAssetTile,
-	ReferenceAssetTile,
+	ReferenceTile,
 } from "../elements/asset-tiles";
 import { useAssetEditors } from "../elements/asset-edit-context";
 import { ASSET_KIND_ICONS } from "../elements/asset-kinds";
@@ -99,7 +99,7 @@ function ReferencesCard() {
 			>
 				{[
 					...urls.map((url, index) => (
-						<ReferenceAssetTile
+						<ReferenceTile
 							key={url}
 							url={url}
 							index={index}
