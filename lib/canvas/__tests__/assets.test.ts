@@ -16,7 +16,7 @@ import {
 } from "../assets";
 import { createCanvasElement } from "../create-canvas-element";
 import type { Scene } from "../types";
-import { asset, references } from "./_assets";
+import { asset, references, stored } from "./_assets";
 
 const speech = createCanvasElement("speech", { id: "n1", text: "hello" });
 const scene: Scene = { id: "s1", type: "scene", children: [speech] };
@@ -74,8 +74,8 @@ describe("assetText of the style", () => {
 describe("referenceUrls", () => {
 	it("lists the references element's images in order, or none", () => {
 		expect(
-			referenceUrls([references("https://img/b.png", "https://img/a.png")]),
-		).toEqual(["https://img/b.png", "https://img/a.png"]);
+			referenceUrls([references(stored("b.png"), stored("a.png"))]),
+		).toEqual([stored("b.png"), stored("a.png")]);
 		expect(referenceUrls([])).toEqual([]);
 		expect(referenceUrls([asset("asset_references")])).toEqual([]);
 	});

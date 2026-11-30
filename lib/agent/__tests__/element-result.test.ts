@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { createCanvasElement } from "@/lib/canvas/create-canvas-element";
-import { references } from "@/lib/canvas/__tests__/_assets";
+import { references, stored } from "@/lib/canvas/__tests__/_assets";
 import { toCaption } from "@/lib/captions/word-captions";
 import type { ElementSnapshot } from "@/lib/generation/snapshots";
 import { elementResult } from "../element-result";
@@ -53,7 +53,7 @@ describe("elementResult", () => {
 	});
 
 	it("hands over every uploaded reference image", async () => {
-		const urls = [wolf, "https://example.com/fox.jpg"];
+		const urls = [stored("wolf.jpg"), stored("fox.jpg")];
 
 		await expect(
 			elementResult(references(...urls), snapshot()),

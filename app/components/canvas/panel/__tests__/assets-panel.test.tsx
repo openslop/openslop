@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import type { Descendant } from "slate";
 import { findAsset } from "@/lib/canvas/assets";
-import { references } from "@/lib/canvas/__tests__/_assets";
+import { references, stored } from "@/lib/canvas/__tests__/_assets";
 import { ProjectStoreProvider } from "@/lib/project/project-store-provider";
 import { createProjectStore } from "@/lib/project/store";
 import { EditorPanelProvider } from "../editor-panel-context";
@@ -93,14 +93,14 @@ describe("AssetsPanel", () => {
 	});
 
 	it("shows a reference image larger instead of opening the art style", async () => {
-		open([references("https://img/a.png")]);
+		open([references(stored("a.png"))]);
 
 		await click('button[aria-label="View Reference 1 larger"]');
 
 		expect(openDialog()).toBeUndefined();
 		expect(
 			document.body.querySelector(
-				'[role="dialog"] img[src="https://img/a.png"]',
+				`[role="dialog"] img[src="${stored("a.png")}"]`,
 			),
 		).not.toBeNull();
 	});

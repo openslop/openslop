@@ -2,6 +2,7 @@ import { z } from "zod";
 import { LinkedOff, LinkedOn } from "@/components/ui/icon";
 import { TOGGLE_OFF } from "@/lib/canvas/types";
 import { conjunction } from "@/lib/format";
+import { storedUrl } from "@/lib/api/request-schema-fields";
 import { toggleValue } from "../attributes/common";
 import type { AttributeDef } from "../attributes/schema";
 import { keysOf } from "@/lib/utils";
@@ -27,7 +28,10 @@ export const startFrameDef: AttributeDef = {
 	label: "Start frame",
 	edit: {
 		kind: "frame",
-		value: z.union([z.enum([NO_FRAME, PREVIOUS_VISUAL]), z.url()]),
+		value: z.union([
+			z.enum([NO_FRAME, PREVIOUS_VISUAL]),
+			storedUrl("A start frame"),
+		]),
 	},
 	default: NO_FRAME,
 };
@@ -72,6 +76,8 @@ export const UPLOADED_FRAME_ATTR = "uploadedFrame";
 export const uploadedFrameDef: AttributeDef = {
 	key: UPLOADED_FRAME_ATTR,
 	label: "Uploaded picture",
+	edit: { kind: "frame", value: storedUrl("An uploaded picture") },
+	hidden: true,
 };
 
 export const openingOn = (picture: string): Record<string, string> => ({

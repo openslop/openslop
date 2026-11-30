@@ -9,6 +9,7 @@ import type {
 
 import { applyRefineOp, applyRefineOps } from "../apply-ops";
 import type { RefineOp } from "../types";
+import { BLOB_BASE_URL } from "@/lib/blob";
 import { getAssets } from "@/lib/canvas/assets";
 import { findElementById } from "@/lib/canvas/editor-ops";
 import { isContentElement } from "@/lib/canvas/guards";
@@ -617,7 +618,9 @@ describe("applyRefineOp — assets", () => {
 	it("rewrites the asset already under that type and name, keeping one of each", () => {
 		const editor = makeCanvas([
 			asset("asset_style", { text: "noir" }),
-			asset("asset_references", { attrs: { images: "a.png" } }),
+			asset("asset_references", {
+				attrs: { images: `${BLOB_BASE_URL}/assets/a.png` },
+			}),
 			asset("asset_avatar", { name: "Mia", text: "a girl" }),
 			asset("asset_voice", { name: "Mia", attrs: { age: "child" } }),
 			asset("asset_avatar", { name: "Kai", text: "a boy" }),
@@ -629,7 +632,9 @@ describe("applyRefineOp — assets", () => {
 			{
 				op: "asset",
 				type: "asset_references",
-				attrs: { images: "a.png,b.png" },
+				attrs: {
+					images: `${BLOB_BASE_URL}/assets/a.png,${BLOB_BASE_URL}/assets/b.png`,
+				},
 				text: "",
 			},
 			{
@@ -665,7 +670,13 @@ describe("applyRefineOp — assets", () => {
 				"",
 			],
 			["asset_style", {}, "muted watercolor"],
-			["asset_references", { images: "a.png,b.png" }, ""],
+			[
+				"asset_references",
+				{
+					images: `${BLOB_BASE_URL}/assets/a.png,${BLOB_BASE_URL}/assets/b.png`,
+				},
+				"",
+			],
 			[
 				"asset_avatar:Mia",
 				{ ...LOOK, name: "Mia" },

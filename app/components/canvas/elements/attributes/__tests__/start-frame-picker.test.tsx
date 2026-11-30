@@ -3,7 +3,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act } from "react";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { element } from "@/lib/canvas/__tests__/_assets";
+import { element, stored } from "@/lib/canvas/__tests__/_assets";
 import { flatAttributes } from "@/lib/canvas/element-attributes";
 import { findElementById } from "@/lib/canvas/editor-ops";
 import {
@@ -28,7 +28,7 @@ vi.mock("@/lib/project/use-media-upload", () => ({
 	}),
 }));
 
-const PICTURE = "https://img/frame.png";
+const PICTURE = stored("frame.png");
 
 let canvas: ReturnType<typeof mountOnCanvas>;
 

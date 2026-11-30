@@ -4,7 +4,7 @@ import { act, type ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Descendant } from "slate";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { references } from "@/lib/canvas/__tests__/_assets";
+import { references, stored } from "@/lib/canvas/__tests__/_assets";
 import { findAsset, REFERENCE_URLS_ATTR } from "@/lib/canvas/assets";
 import { parseReferenceImages } from "@/lib/connectors/attributes/reference-images";
 import { ProjectStoreProvider } from "@/lib/project/project-store-provider";
@@ -105,7 +105,7 @@ describe("AssetStrip", () => {
 	});
 
 	it("puts the + button after the last asset", () => {
-		openCanvasStrip([references("https://img/a.png")]);
+		openCanvasStrip([references(stored("a.png"))]);
 
 		expect(placeholder()).toBeNull();
 		expect(
@@ -175,11 +175,11 @@ describe("AssetStrip", () => {
 	});
 
 	const openUploadedReference = async () => {
-		open(<AssetStripReferences />, [references("https://img/a.png")]);
+		open(<AssetStripReferences />, [references(stored("a.png"))]);
 		await act(async () =>
 			store
 				.getState()
-				.addMedia([{ kind: "image", name: "a.png", url: "https://img/a.png" }]),
+				.addMedia([{ kind: "image", name: "a.png", url: stored("a.png") }]),
 		);
 	};
 
@@ -217,12 +217,12 @@ describe("AssetStrip", () => {
 				<AssetStripReferences />
 				<AssetStripMedia />
 			</>,
-			[references("https://img/a.png")],
+			[references(stored("a.png"))],
 		);
 		await act(async () =>
 			store
 				.getState()
-				.addMedia([{ kind: "image", name: "a.png", url: "https://img/a.png" }]),
+				.addMedia([{ kind: "image", name: "a.png", url: stored("a.png") }]),
 		);
 
 		expect(

@@ -1,5 +1,6 @@
 import compact from "lodash/compact";
 import { createEditor, type Descendant, type Editor } from "slate";
+import { BLOB_BASE_URL } from "@/lib/blob";
 import type { ConnectorModels } from "@/lib/connectors/models";
 import { createCanvasElement } from "../create-canvas-element";
 import { isAssetElement, isContentElement } from "../guards";
@@ -20,6 +21,10 @@ export const asset = <T extends AssetType>(
 		attrs: name ? { name, ...attrs } : attrs,
 		text,
 	});
+
+/** A file in our store, the only place a canvas picture may come from. */
+export const stored = (name: string): string =>
+	`${BLOB_BASE_URL}/assets/${name}`;
 
 export const references = (...urls: string[]) =>
 	asset("asset_references", { attrs: { images: urls.join(",") } });
