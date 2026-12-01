@@ -5,7 +5,6 @@ import pickBy from "lodash/pickBy";
 import round from "lodash/round";
 import { Editor, Element, type NodeEntry, Path, Transforms } from "slate";
 import type { CanvasBlock, CanvasElement } from "./types";
-import { reconcileAttributes } from "@/lib/connectors/attributes/reconcile";
 import type { GenerationInputs } from "@/lib/generation/inputs";
 import type { TrimEdge } from "@/lib/render/clip-trim";
 import { flatAttributes, splitAttributes } from "./element-attributes";
@@ -123,24 +122,16 @@ export const withAttrs = (
 	changes: AttributeChanges,
 ): Record<string, string> => pickBy({ ...attributes, ...changes }, isString);
 
-/** Reconciled against the schema the merged attributes name, so a new model drops the old one's attributes. */
+/** Resolved against the schema the merged attributes name, as a reload would: a new model drops the old one's attributes, and a dropped key goes back to its default. */
 export function mergeAttrs(
 	editor: Editor,
 	id: string,
 	attrs: AttributeChanges,
 ): void {
 	const [element, path] = requireElement(editor, id);
-	const current = flatAttributes(element);
-	const merged = withAttrs(current, attrs);
-	const reconciled = withAttrs(
-		merged,
-		reconcileAttributes(
-			attributeSchemaFor(element.type, current),
-			attributeSchemaFor(element.type, merged),
-			merged,
-		),
-	);
-	Transforms.setNodes(editor, splitAttributes(reconciled), { at: path });
+	const merged = withAttrs(flatAttributes(element), attrs);
+	const resolved = attributeSchemaFor(element.type, merged).resolve(merged);
+	Transforms.setNodes(editor, splitAttributes(resolved), { at: path });
 }
 
 const TRIM_KEYS = {

@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { Editor } from "slate";
-import type { ContentElement, Scene } from "@/lib/canvas/types";
+import {
+	DEFAULT_DURATION,
+	TOGGLE_OFF,
+	type ContentElement,
+	type Scene,
+} from "@/lib/canvas/types";
 import { ZERO_WIDTH_SPACE } from "../constants";
 import {
 	applyElementVersion,
@@ -15,8 +20,11 @@ import {
 } from "../editor-ops";
 import {
 	flatAttributes,
+	getLoop,
+	getVolume,
 	splitAttributes,
 } from "@/lib/canvas/element-attributes";
+import { createCanvasElement } from "../create-canvas-element";
 import { isAssetElement } from "../guards";
 import { getContentElements } from "../scenes";
 import { inputsFor } from "@/lib/generation/__tests__/_graph";
@@ -79,9 +87,9 @@ describe("writes by id", () => {
 		mergeAttrs(editor, "img1", { format: "png" });
 		mergeAttrs(editor, voice.id, { age: "child" });
 
-		expect(findElementById(editor, "img1")?.[0].generationAttributes).toEqual({
-			format: "png",
-		});
+		expect(
+			findElementById(editor, "img1")?.[0].generationAttributes,
+		).toMatchObject({ format: "png" });
 		expect(findElementById(editor, voice.id)).toMatchObject([
 			{ generationAttributes: { name: "Mia", age: "child" } },
 			[1],
@@ -255,23 +263,51 @@ describe("mergeAttrs", () => {
 		mergeAttrs(editor, "n1", { emotion: "excited" });
 
 		const node = editor.children[0] as Scene;
-		expect(flatAttributes(node.children[0])).toEqual({
+		expect(flatAttributes(node.children[0])).toMatchObject({
 			name: "Lyra",
 			emotion: "excited",
 		});
 	});
 
 	it("removes attrs set to null", () => {
-		const el = content("speech", "n1", "", {
-			name: "Lyra",
-			emotion: "excited",
-		});
+		const el = content("speech", "n1", "", { name: "Lyra", trimStart: "2" });
 		const editor = makeEditor([scene([el])]);
 
-		mergeAttrs(editor, "n1", { emotion: null });
+		mergeAttrs(editor, "n1", { trimStart: null });
 
 		const node = editor.children[0] as Scene;
-		expect(flatAttributes(node.children[0])).toEqual({ name: "Lyra" });
+		expect(flatAttributes(node.children[0])).not.toHaveProperty("trimStart");
+	});
+
+	it("resets a value the new model doesn't offer to its default", () => {
+		const video = createCanvasElement("video", {
+			id: "v1",
+			attrs: { provider: "runware", model: "Seedance 2.5", duration: "30" },
+		});
+		const editor = makeEditor([scene([video])]);
+
+		mergeAttrs(editor, "v1", { model: "Seedance 2 Fast" });
+
+		const [node] = (editor.children[0] as Scene).children;
+		expect(node.generationAttributes).toMatchObject({
+			model: "Seedance 2 Fast",
+			duration: DEFAULT_DURATION,
+		});
+	});
+
+	it("plays a dropped attribute at its default, as a fresh element does", () => {
+		const sound = createCanvasElement("sound", { id: "s1", text: "rain" });
+		const video = createCanvasElement("video", { id: "v1", text: "a fox" });
+		const editor = makeEditor([scene([sound, video])]);
+
+		mergeAttrs(editor, "s1", { volume: "2" });
+		mergeAttrs(editor, "s1", { volume: null });
+		mergeAttrs(editor, "v1", { loop: TOGGLE_OFF });
+		mergeAttrs(editor, "v1", { loop: null });
+
+		const [dropped, unlooped] = (editor.children[0] as Scene).children;
+		expect(getVolume(dropped)).toBe(getVolume(sound));
+		expect(getLoop(unlooped)).toBe(getLoop(video));
 	});
 
 	it("handles an element with no attributes yet", () => {
@@ -281,7 +317,7 @@ describe("mergeAttrs", () => {
 		mergeAttrs(editor, "n1", { emotion: "calm" });
 
 		const node = editor.children[0] as Scene;
-		expect(flatAttributes(node.children[0])).toEqual({ emotion: "calm" });
+		expect(flatAttributes(node.children[0])).toMatchObject({ emotion: "calm" });
 	});
 });
 
@@ -371,6 +407,9 @@ describe("setTrimPoint", () => {
 		setTrimPoint(editor, "v1", "start", 1.236);
 
 		const node = (editor.children[0] as Scene).children[0];
-		expect(node.layoutAttributes).toEqual({ trimStart: "1.24", trimEnd: "4" });
+		expect(node.layoutAttributes).toMatchObject({
+			trimStart: "1.24",
+			trimEnd: "4",
+		});
 	});
 });
