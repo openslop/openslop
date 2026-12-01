@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act } from "react";
+import { act, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { type } from "@/app/components/canvas/__tests__/_mount";
@@ -14,12 +14,19 @@ vi.mock("../sloppy-provider", () => ({
 }));
 vi.mock("@/app/components/models/model-select", () => ({
 	ModelSelect: () => null,
-	ModelSelectTrigger: () => null,
+	modelLabel: () => "",
+}));
+vi.mock("@/app/components/canvas/elements/media-picker", () => ({
+	useMediaPicker: () => ({ upload: { uploading: [] } }),
+	MediaPickerPopover: ({ children }: { children: ReactNode }) => children,
 }));
 vi.mock("@/lib/connectors/use-default-models", () => ({
 	useDefaultModels: () => ({ llm: "claude-opus-5-5" }),
 }));
-vi.mock("@/lib/project/use-project", () => ({ useProject: () => vi.fn() }));
+vi.mock("@/lib/project/use-project", () => ({
+	useProject: (select: (state: object) => unknown) =>
+		select({ media: [], updateModels: vi.fn() }),
+}));
 
 const container = document.body.appendChild(document.createElement("div"));
 let root: Root;
