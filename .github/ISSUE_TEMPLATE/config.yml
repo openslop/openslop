@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Ask a question
+    url: https://github.com/openslop/openslop/discussions/categories/q-a
+    about: Get help with OpenSlop, local mode, or your AI tools.
+  - name: Suggest an idea
+    url: https://github.com/openslop/openslop/discussions/categories/ideas
+    about: Share features, models, and workflows you want in OpenSlop.
+  - name: Chat on Discord
+    url: https://discord.gg/zeP5482ced
+    about: Talk with the team and other people making videos.
