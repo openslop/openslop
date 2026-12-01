@@ -71,7 +71,11 @@ async function mcpContent(
 	input: unknown,
 	output: unknown,
 ) {
-	const model = await toModelOutput?.({ toolCallId: "", input, output });
+	const model = await toModelOutput?.({
+		toolCallId: crypto.randomUUID(),
+		input,
+		output,
+	});
 	if (!model)
 		return [text(typeof output === "string" ? output : JSON.stringify(output))];
 	if (model.type !== "content")
