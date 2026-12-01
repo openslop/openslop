@@ -26,18 +26,15 @@ function NewVersionToast({ toastId }: { toastId: string | number }) {
 	);
 }
 
-const toastNewVersion = () =>
-	toast.custom((id) => <NewVersionToast toastId={id} />, {
-		id: "new-version",
-		position: "bottom-right",
-		duration: Number.POSITIVE_INFINITY,
-	});
-
 export function NewVersionToaster() {
 	useEffect(() => {
 		const stop = onOtherDeployment(() => {
 			stop();
-			toastNewVersion();
+			toast.custom((id) => <NewVersionToast toastId={id} />, {
+				id: "new-version",
+				position: "bottom-right",
+				duration: Number.POSITIVE_INFINITY,
+			});
 		});
 		return stop;
 	}, []);

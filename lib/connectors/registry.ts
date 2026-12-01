@@ -9,22 +9,29 @@ import { fromKeys } from "@/lib/utils";
 import { createArtStylePlugin } from "./image/plugins/art-style";
 import { createImageAssetPlugin } from "./image/plugins/image-asset";
 import { createReferenceImagesPlugin } from "./image/plugins/reference-images";
+import { createCharacterAssetsPlugin } from "./plugins/character-assets";
 import { createDimensionsPlugin } from "./plugins/dimensions";
-import { buildVisualPlugins } from "./plugins/visual-chain";
 import { createSpeakerVoicePlugin } from "./tts/plugins/speaker-voice";
 import { createVideoOutputRulesPlugin } from "./video/plugins/output-rules";
 import { createPreviousVisualPlugin } from "./video/plugins/previous-visual";
-import type { ConnectorConfig } from "./types";
+import type { ConnectorConfig, ConnectorPlugin } from "./types";
 
 /** The plugins each generated type installs: all a type does that another does not. */
 export type ConnectorRegistry = Record<GeneratedType, ConnectorConfig>;
 
+const visualPlugins = (type: "image" | "video"): ConnectorPlugin[] => [
+	createArtStylePlugin(),
+	createCharacterAssetsPlugin({ voices: type === "video" }),
+	createReferenceImagesPlugin(),
+	createDimensionsPlugin(type),
+];
+
 const CONTENT = {
 	speech: { plugins: [createSpeakerVoicePlugin()] },
-	image: { plugins: buildVisualPlugins("image") },
+	image: { plugins: visualPlugins("image") },
 	video: {
 		plugins: [
-			...buildVisualPlugins("video"),
+			...visualPlugins("video"),
 			createPreviousVisualPlugin(),
 			createVideoOutputRulesPlugin(),
 		],

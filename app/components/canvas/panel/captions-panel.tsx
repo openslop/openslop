@@ -133,7 +133,6 @@ export function CaptionsPanel() {
 							</div>
 							<NumberScrubber
 								label="Text size"
-								className="h-8"
 								icon={TextSize}
 								value={style.fontSize}
 								suffix="px"

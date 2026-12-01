@@ -116,11 +116,10 @@ export function buildRenderLayout(
 				break;
 			}
 			case "foreground": {
-				cursor = foregroundCursor;
-				if (series.length > 0) {
-					// TransitionSeries overlaps each sequence with the one before it by the transition.
-					cursor -= transitionDurationSec;
-				}
+				// TransitionSeries overlaps each sequence with the one before it by the transition.
+				cursor = current
+					? foregroundCursor - transitionDurationSec
+					: foregroundCursor;
 				series.push(sequenceAt(element, cursor, MIN_DURATION_SEC));
 				overlaySec = 0;
 				break;

@@ -8,7 +8,6 @@ import type { ResolvedElement, RenderLayout } from "./types";
 export type SeekThumbnail = { url: string; kind: VisualKind };
 
 export type SceneSegment = {
-	id: string;
 	sceneId: string;
 	label: string;
 	start: number;
@@ -74,7 +73,6 @@ export function buildSceneSegments(layout: RenderLayout): SceneSegment[] {
 			last.duration = Math.max(0, last.duration - layout.transitionDurationSec);
 		}
 		segments.push({
-			id: element.id,
 			sceneId: element.sceneId,
 			label: sceneLabel(element.sceneNumber),
 			start,
