@@ -10,13 +10,14 @@ import {
 } from "@/components/ui/popover";
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import {
-	CAPTION_FONTS,
 	captionFontLabel,
+	captionFontsFor,
 	captionFontStack,
 	type CaptionFont,
 } from "@/lib/captions/caption-fonts";
+import { useProject } from "@/lib/project/use-project";
 
-/** Full-width font picker; each row is set in the face it selects. */
+/** Full-width font picker; each row is set in the face it selects, faces for the project's script first. */
 export function CaptionFontField({
 	value,
 	onChange,
@@ -26,8 +27,9 @@ export function CaptionFontField({
 }) {
 	const [open, setOpen] = useState(false);
 	const [query, setQuery] = useState("");
+	const language = useProject((state) => state.scriptSettings.language);
 
-	const matches = CAPTION_FONTS.filter((font) =>
+	const matches = captionFontsFor(language).filter((font) =>
 		captionFontLabel(font).toLowerCase().includes(query.trim().toLowerCase()),
 	);
 
