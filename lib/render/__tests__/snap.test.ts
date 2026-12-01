@@ -72,6 +72,12 @@ describe("snapTrimEdge", () => {
 		expect(trim.trimDurationSec).toBe(5);
 	});
 
+	it("leaves a handle that hasn't moved where it is, a target in reach or not", () => {
+		const { trim, snappedSec } = snapTrimEdge(clip, "end", 0, [5.9], 0.15);
+		expect(snappedSec).toBeNull();
+		expect(trim).toEqual({ trimStartSec: 0, trimDurationSec: 4 });
+	});
+
 	it("moves freely toward a target the media can't reach", () => {
 		const short = {
 			element: el({ trimDurationSec: 9.9 }),

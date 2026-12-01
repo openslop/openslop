@@ -46,7 +46,10 @@ export function snapTrimEdge(
 	thresholdSec: number,
 ): SnappedTrim {
 	const restSec = edgeSec(clip, edge, playedTrim(clip));
-	const target = snapTarget(restSec + deltaSec, targets, thresholdSec);
+	const target =
+		deltaSec === 0
+			? null
+			: snapTarget(restSec + deltaSec, targets, thresholdSec);
 	if (target !== null) {
 		const trim = trimEdge(clip, edge, target - restSec);
 		if (Math.abs(edgeSec(clip, edge, trim) - target) < EPSILON_SEC)
