@@ -35,21 +35,12 @@ type Amount = { kind: "suggested"; usd: number } | CustomAmount;
 
 const NO_AMOUNT: CustomAmount = { kind: "custom", input: "", touched: false };
 
-const usdOf = (amount: Amount) =>
-	amount.kind === "suggested" ? amount.usd : Number(amount.input);
-
 type PromotionCode =
 	| { status: "editing"; code: string }
 	| { status: "applied"; code: string; discountLabel: string }
 	| { status: "rejected"; code: string; error: string };
 
-const NO_PROMOTION_CODE: PromotionCode = { status: "editing", code: "" };
-
 const dollars = (usd: number) => `$${usd}`;
-
-/** A 400 from a billing route is about the promotion code: the amount is checked before sending. */
-const rejection = (cause: unknown) =>
-	cause instanceof ApiError && cause.status === 400 ? cause.message : null;
 
 const RANGE = `${dollars(MIN_TOP_UP_USD)} to ${dollars(MAX_TOP_UP_USD)}`;
 
@@ -76,22 +67,29 @@ function AddFundsForm() {
 	const promotionCodeId = useId();
 	const promotionCodeErrorId = useId();
 	const [amount, setAmount] = useState<Amount>(NO_AMOUNT);
-	const [promotion, setPromotion] = useState<PromotionCode>(NO_PROMOTION_CODE);
+	const [promotion, setPromotion] = useState<PromotionCode>({
+		status: "editing",
+		code: "",
+	});
 	const [checking, startChecking] = useTransition();
 	const [paying, startPaying] = useTransition();
 
-	const amountUsd = usdOf(amount);
+	const amountUsd =
+		amount.kind === "suggested" ? amount.usd : Number(amount.input);
 	const valid = TopUpAmountUsd.safeParse(amountUsd).success;
 	const custom = amount.kind === "custom" ? amount : NO_AMOUNT;
 	const customError = custom.touched && custom.input !== "" && !valid;
 	const code = promotion.code.trim();
 
-	const reject = (cause: unknown) => {
-		const error = rejection(cause);
-		if (error)
-			setPromotion({ status: "rejected", code: promotion.code, error });
-		else toastError(cause);
-	};
+	// The amount is checked before sending, so a billing route's 400 is about the code.
+	const reject = (cause: unknown) =>
+		cause instanceof ApiError && cause.status === 400
+			? setPromotion({
+					status: "rejected",
+					code: promotion.code,
+					error: cause.message,
+				})
+			: toastError(cause);
 
 	const apply = () =>
 		startChecking(async () => {
@@ -264,17 +262,8 @@ function AddFundsForm() {
 						className="w-full"
 						disabled={paying || !valid}
 					>
-						{paying ? (
-							<>
-								<Spinner />
-								Opening checkout…
-							</>
-						) : (
-							<>
-								<CreditCard />
-								Continue to payment
-							</>
-						)}
+						{paying ? <Spinner /> : <CreditCard />}
+						Continue to payment
 					</Button>
 				</DialogFooter>
 			</form>
