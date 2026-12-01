@@ -3,13 +3,6 @@ import uniq from "lodash/uniq";
 import type { LanguageChoice } from "@/lib/project/language";
 import { keysOf } from "@/lib/utils";
 
-/**
- * The caption faces, self-hosted so the editor preview and the exported render
- * draw with the same glyphs. Each entry names a real font family, so one
- * `font-family` value works in both once the files are loaded — the editor
- * registers them in `app/components/canvas/caption-fonts.tsx`, the renderer in
- * `remotion/components/active-caption-font.tsx`.
- */
 export type CaptionScript = "latin" | "devanagari";
 
 /** Fontsource's subset ranges; a Latin file carries none, so it stays the family's catch-all. */
@@ -19,6 +12,13 @@ const UNICODE_RANGES: Record<CaptionScript, string | undefined> = {
 		"U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+20F0,U+25CC,U+A830-A839,U+A8E0-A8FF,U+11B00-11B09",
 };
 
+/**
+ * The caption faces, self-hosted so the editor preview and the exported render
+ * draw with the same glyphs. Each entry names a real font family, so one
+ * `font-family` value works in both once the files are loaded — the editor
+ * registers them in `app/components/canvas/caption-fonts.tsx`, the renderer in
+ * `remotion/components/active-caption-font.tsx`.
+ */
 export type CaptionFontFile = {
 	/** Path under `public/fonts`. */
 	file: string;
@@ -163,15 +163,9 @@ export type CaptionFont = keyof typeof CAPTION_FONT_SPECS;
 export const captionFontLabel = (font: CaptionFont): string =>
 	CAPTION_FONT_SPECS[font].label;
 
-export const captionFontScripts = (font: CaptionFont): CaptionScript[] =>
-	uniq(
-		CAPTION_FONT_SPECS[font].files.map(({ script }: CaptionFontFile) => script),
-	);
+const coversScript = (font: CaptionFont, script: CaptionScript) =>
+	CAPTION_FONT_SPECS[font].files.some((file) => file.script === script);
 
-export const coversScript = (font: CaptionFont, script: CaptionScript) =>
-	captionFontScripts(font).includes(script);
-
-/** The bundled face that draws a script for any face that lacks it. */
 const SCRIPT_FALLBACKS: Record<Exclude<CaptionScript, "latin">, CaptionFont> = {
 	devanagari: "notoSansDevanagari",
 };
@@ -224,7 +218,6 @@ export function loadCaptionFonts(
 	return Promise.all(pending).then(() => undefined);
 }
 
-/** The scripts a project's language is written in, where a bundled face covers it. */
 const LANGUAGE_SCRIPTS: Partial<Record<LanguageChoice, CaptionScript>> = {
 	hi: "devanagari",
 	mr: "devanagari",
@@ -233,7 +226,6 @@ const LANGUAGE_SCRIPTS: Partial<Record<LanguageChoice, CaptionScript>> = {
 export const fontsForScript = (script: CaptionScript): CaptionFont[] =>
 	CAPTION_FONTS.filter((font) => coversScript(font, script));
 
-/** Every face, those drawn for the project's script first. */
 export function captionFontsFor(language: LanguageChoice): CaptionFont[] {
 	const script = LANGUAGE_SCRIPTS[language];
 	return script

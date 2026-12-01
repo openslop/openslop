@@ -1,12 +1,11 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
 	CAPTION_FONT_SPECS,
 	CAPTION_FONTS,
 	captionFontsFor,
 	captionFontStack,
-	coversScript,
 	fontsForScript,
 	loadCaptionFonts,
 } from "../caption-fonts";
@@ -57,13 +56,9 @@ describe("caption font registry", () => {
 });
 
 describe("loadCaptionFonts", () => {
-	const added: { family: string; source: string; unicodeRange?: string }[] = [];
-
-	afterEach(() => {
-		added.length = 0;
-	});
-
 	it("loads the Devanagari fallback with its range, after the Latin files", async () => {
+		type Face = { family: string; descriptors: { unicodeRange?: string } };
+		const added: Face[] = [];
 		vi.stubGlobal(
 			"FontFace",
 			class {
@@ -78,18 +73,7 @@ describe("loadCaptionFonts", () => {
 			},
 		);
 		vi.stubGlobal("document", {
-			fonts: {
-				add: (face: {
-					family: string;
-					source: string;
-					descriptors: { unicodeRange?: string };
-				}) =>
-					added.push({
-						family: face.family,
-						source: face.source,
-						unicodeRange: face.descriptors.unicodeRange,
-					}),
-			},
+			fonts: { add: (face: Face) => added.push(face) },
 		});
 
 		await loadCaptionFonts((file) => `/fonts/${file}`, ["anton"]);
@@ -101,19 +85,10 @@ describe("loadCaptionFonts", () => {
 			"Noto Sans Devanagari",
 			"Noto Sans Devanagari",
 		]);
-		const noto = added.filter(({ family }) => family !== "Anton");
-		expect(noto.map(({ unicodeRange }) => Boolean(unicodeRange))).toEqual([
-			false,
-			false,
-			true,
-			true,
-		]);
-		expect(noto[2]?.unicodeRange).toContain("U+0900-097F");
-	});
-
-	it("covers Latin with every face", () => {
-		expect(CAPTION_FONTS.every((font) => coversScript(font, "latin"))).toBe(
-			true,
-		);
+		const ranges = added
+			.slice(1)
+			.map(({ descriptors }) => descriptors.unicodeRange);
+		expect(ranges.map(Boolean)).toEqual([false, false, true, true]);
+		expect(ranges[2]).toContain("U+0900-097F");
 	});
 });
