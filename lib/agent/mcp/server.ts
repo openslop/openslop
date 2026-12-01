@@ -14,16 +14,18 @@ import { runInOpenProject } from "./run-in-open-project";
 import type { McpContext, McpUser } from "./server-tools/define-server-tool";
 import { SERVER_TOOLS } from "./server-tools/registry";
 
-type ToModelOutput = ToolSet[string]["toModelOutput"];
+type AiTool = ToolSet[string];
+
+type ToModelOutput = AiTool["toModelOutput"];
 
 type McpTool = {
-	description: ToolSet[string]["description"];
+	description: AiTool["description"];
 	inputSchema: object;
 	run: (input: unknown, ctx: McpContext) => Promise<BridgeOutcome>;
 	toModelOutput?: ToModelOutput;
 };
 
-const sloppyTool = (name: string, spec: ToolSet[string]): McpTool => ({
+const sloppyTool = (name: string, spec: AiTool): McpTool => ({
 	description: spec.description,
 	inputSchema: { type: "object", ...asSchema(spec.inputSchema).jsonSchema },
 	run: (input, { supabase, userId }) =>
@@ -31,61 +33,9 @@ const sloppyTool = (name: string, spec: ToolSet[string]): McpTool => ({
 	toModelOutput: spec.toModelOutput,
 });
 
-type ModelPart = Extract<
-	Awaited<ReturnType<NonNullable<ToModelOutput>>>,
-	{ type: "content" }
->["value"][number];
-
-// Every MCP client can read a bounded webp, which an SVG or a huge PNG is not.
-const MAX_IMAGE_EDGE_PX = 3000;
-
-const text = (text: string) => ({ type: "text" as const, text });
-
-async function image(url: URL) {
-	const copy = await resizedImage("mcp", url, MAX_IMAGE_EDGE_PX);
-	// The tab's answer is unchecked, so fetching anything outside our store would be SSRF.
-	if (!AssetBundle.holds(copy.href)) return text(`not shown: ${url.href}`);
-	const blob = await (await fetchOk(copy.href, "image")).blob();
-	return {
-		type: "image" as const,
-		data: Buffer.from(await blob.arrayBuffer()).toString("base64"),
-		mimeType: blob.type,
-	};
-}
-
-function mcpPart(part: ModelPart) {
-	if (part.type === "text") return text(part.text);
-	if (part.type === "file" && part.data.type === "url")
-		return image(part.data.url);
-	throw new Error(`MCP can't carry a ${part.type} part of a tool result`);
-}
-
-const toolError = (message: string) => ({
-	isError: true,
-	content: [text(message)],
-});
-
-/** What the agent sees is what Sloppy's model sees. */
-async function mcpContent(
-	toModelOutput: ToModelOutput,
-	input: unknown,
-	output: unknown,
-) {
-	const model = await toModelOutput?.({
-		toolCallId: crypto.randomUUID(),
-		input,
-		output,
-	});
-	if (!model)
-		return [text(typeof output === "string" ? output : JSON.stringify(output))];
-	if (model.type !== "content")
-		throw new Error(`MCP can't carry a ${model.type} tool result`);
-	return Promise.all(model.value.map(mcpPart));
-}
-
 const TOOLS: Record<string, McpTool> = {
 	...Object.fromEntries(
-		Object.entries<ToolSet[string]>(SLOPPY_TOOLS).map(([name, spec]) => [
+		Object.entries<AiTool>(SLOPPY_TOOLS).map(([name, spec]) => [
 			name,
 			sloppyTool(name, spec),
 		]),
@@ -101,6 +51,70 @@ const TOOL_LIST = Object.entries(TOOLS).map(
 	}),
 );
 
+type ContentPart = Extract<
+	Awaited<ReturnType<NonNullable<ToModelOutput>>>,
+	{ type: "content" }
+>["value"][number];
+
+// Every MCP client can read a bounded webp, which an SVG or a huge PNG is not.
+const MAX_IMAGE_EDGE_PX = 3000;
+
+const textPart = (text: string) => ({ type: "text" as const, text });
+
+async function imagePart(url: URL) {
+	const copy = await resizedImage("mcp", url, MAX_IMAGE_EDGE_PX);
+	// The tab's answer is unchecked, so fetching anything outside our store would be SSRF.
+	if (!AssetBundle.holds(copy.href)) return textPart(`not shown: ${url.href}`);
+	const blob = await (await fetchOk(copy.href, "image")).blob();
+	return {
+		type: "image" as const,
+		data: Buffer.from(await blob.arrayBuffer()).toString("base64"),
+		mimeType: blob.type,
+	};
+}
+
+function toMcpPart(part: ContentPart) {
+	if (part.type === "text") return textPart(part.text);
+	if (part.type === "file" && part.data.type === "url")
+		return imagePart(part.data.url);
+	throw new Error(`MCP can't carry a ${part.type} part of a tool result`);
+}
+
+/** What the agent sees is what Sloppy's model sees. */
+async function toMcpContent(
+	toModelOutput: ToModelOutput,
+	input: unknown,
+	output: unknown,
+) {
+	const result = await toModelOutput?.({
+		toolCallId: crypto.randomUUID(),
+		input,
+		output,
+	});
+	if (!result)
+		return [
+			textPart(typeof output === "string" ? output : JSON.stringify(output)),
+		];
+	if (result.type !== "content")
+		throw new Error(`MCP can't carry a ${result.type} tool result`);
+	return Promise.all(result.value.map(toMcpPart));
+}
+
+const toolError = (message: string) => ({
+	isError: true,
+	content: [textPart(message)],
+});
+
+async function callTool(name: string, input: unknown, ctx: McpContext) {
+	const tool = TOOLS[name];
+	if (!tool) return toolError(`${name} is not an OpenSlop tool.`);
+	const outcome = await tool.run(input, ctx);
+	if (!outcome.ok) return toolError(outcome.errorText);
+	return {
+		content: await toMcpContent(tool.toModelOutput, input, outcome.output),
+	};
+}
+
 /** The tools as a stateless MCP server, each call run as `user`. */
 export async function handleMcp(
 	request: Request,
@@ -115,15 +129,9 @@ export async function handleMcp(
 	server.setRequestHandler(ListToolsRequestSchema, () => ({
 		tools: TOOL_LIST,
 	}));
-	server.setRequestHandler(CallToolRequestSchema, async ({ params }) => {
-		const tool = TOOLS[params.name];
-		if (!tool) return toolError(`${params.name} is not an OpenSlop tool.`);
-		const input = params.arguments ?? {};
-		const outcome = await tool.run(input, ctx);
-		return outcome.ok
-			? { content: await mcpContent(tool.toModelOutput, input, outcome.output) }
-			: toolError(outcome.errorText);
-	});
+	server.setRequestHandler(CallToolRequestSchema, ({ params }) =>
+		callTool(params.name, params.arguments ?? {}, ctx),
+	);
 	const transport = new WebStandardStreamableHTTPServerTransport({
 		sessionIdGenerator: undefined,
 		enableJsonResponse: true,
