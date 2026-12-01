@@ -1,7 +1,6 @@
 import type { ComponentPropsWithoutRef } from "react";
 import { cn } from "@/lib/utils";
 
-/** Add an icon as a `--<name>-icon` variable in its `icons/` category file and an `icon("<name>")` export below. */
 export interface IconProps extends ComponentPropsWithoutRef<"span"> {
 	/** Pixel size (number) or any CSS length. Defaults to 16. */
 	size?: number | string;
@@ -42,6 +41,7 @@ function icon(name: string): IconComponent {
 	return Component;
 }
 
+// To add an icon, define `--<name>-icon` in its `icons/` category file and export `icon("<name>")` here.
 export const AlertCircle = icon("alert");
 export const AlertCircleFilled = icon("alert-filled");
 export const AlertTriangle = icon("alert-triangle");

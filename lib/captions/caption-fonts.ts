@@ -15,10 +15,7 @@ export type CaptionFontSpec = {
 
 const VARIABLE = "100 900";
 
-/**
- * Self-hosted caption faces, so the editor preview and the render draw the same
- * glyphs. Ordered as the picker lists them: workhorses first, display faces last.
- */
+/** Self-hosted so preview and render match; picker order: workhorses first, display faces last. */
 export const CAPTION_FONT_SPECS = {
 	inter: {
 		label: "Inter",

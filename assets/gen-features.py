@@ -391,9 +391,9 @@ class Card:
         out.append("</g>")
         self.raw("".join(out))
 
-    # The orbs loader: eleven orbs of
-    # diameter 400px+size, blurred 58px, hard-light, each orbiting a pivot 400px right of its own
-    # left edge, the whole loader scaled 0.5 inside a preview about 146px tall.
+    # The orbs loader: eleven orbs of diameter 400px+size, blurred 58px, hard-light, each orbiting
+    # a pivot 400px right of its own left edge, the whole loader scaled 0.5 inside a preview about
+    # 146px tall.
     BALLS = [
         ("#cab3d6", 14, 4.2, 40, -100), ("#f5aa64", 16, 5.8, -50, 280), ("#f58c02", 10, 7.3, 90, 220), ("#94c9e9", 18, 6.4, -75, -70),
         ("#eeaeca", 20, 10, 25, 120), ("#f57802", 12, 3.7, -40, 190), ("#cab3d6", 11, 2.6, 75, -150), ("#f5aa64", 17, 6.9, -25, 140),
