@@ -17,6 +17,8 @@ const buttonVariants = cva(
 				secondary:
 					"border border-border bg-secondary text-secondary-foreground hover:bg-button-hover",
 				outline: "border border-border bg-transparent hover:bg-button-hover",
+				toggle:
+					"bg-surface-recessed text-muted-foreground hover:text-foreground aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow-elevation-1",
 				ghost: "hover:bg-button-hover hover:text-foreground",
 				/** The side panel's quiet look, for chrome next to a primary action. */
 				panel:

@@ -2,6 +2,7 @@ import memoize from "lodash/memoize";
 import Stripe from "stripe";
 import { z } from "zod";
 import { requiredEnv } from "@/lib/env";
+import { formatCost } from "@/lib/format";
 import type { TopUpRequest } from "./top-up";
 
 export const stripe = memoize(
@@ -15,13 +16,31 @@ export const TopUpMetadata = z.object({
 	openslop_top_up_usd: z.coerce.number().positive(),
 });
 
-async function promotionCodeId(code: string): Promise<string | undefined> {
+const INVALID_COUPON =
+	"That coupon code isn't valid. Check it, or leave it empty.";
+
+type Coupon = { ok: true; label: string } | { ok: false; error: string };
+
+async function findPromotionCode(code: string) {
 	const { data } = await stripe().promotionCodes.list({
 		code,
 		active: true,
 		limit: 1,
+		expand: ["data.promotion.coupon"],
 	});
-	return data[0]?.id;
+	return data.at(0);
+}
+
+const discountLabel = ({ percent_off, amount_off }: Stripe.Coupon) =>
+	amount_off === null
+		? `${percent_off}% off`
+		: `${formatCost(amount_off / 100)} off`;
+
+export async function describeCoupon(code: string): Promise<Coupon> {
+	const coupon = (await findPromotionCode(code))?.promotion.coupon;
+	return coupon && typeof coupon !== "string"
+		? { ok: true, label: discountLabel(coupon) }
+		: { ok: false, error: INVALID_COUPON };
 }
 
 type Checkout = { ok: true; url: string } | { ok: false; error: string };
@@ -32,12 +51,9 @@ export async function createTopUpCheckout(
 	{ amountUsd, promotionCode, returnPath }: TopUpRequest,
 	origin: string,
 ): Promise<Checkout> {
-	const promotion = promotionCode && (await promotionCodeId(promotionCode));
-	if (promotionCode && !promotion)
-		return {
-			ok: false,
-			error: "That coupon code isn't valid. Check it, or leave it empty.",
-		};
+	const promotion =
+		promotionCode && (await findPromotionCode(promotionCode))?.id;
+	if (promotionCode && !promotion) return { ok: false, error: INVALID_COUPON };
 
 	const metadata: Record<keyof z.infer<typeof TopUpMetadata>, string> = {
 		openslop_user_id: user.id,

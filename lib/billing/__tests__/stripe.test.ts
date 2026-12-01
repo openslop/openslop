@@ -1,6 +1,6 @@
 import Stripe from "stripe";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { createTopUpCheckout, stripe } from "../stripe";
+import { createTopUpCheckout, describeCoupon, stripe } from "../stripe";
 
 function stubStripe() {
 	vi.stubEnv("STRIPE_SECRET_KEY", "sk_test_openslop");
@@ -91,5 +91,29 @@ describe("createTopUpCheckout", () => {
 			ok: false,
 			error: "This promotion code is only for first-time customers.",
 		});
+	});
+});
+
+describe("describeCoupon", () => {
+	const promotionCode = (coupon: object) =>
+		({ data: [{ id: "promo_1", promotion: { coupon } }] }) as never;
+
+	beforeEach(() => {
+		stubs = stubStripe();
+	});
+
+	it.each([
+		[{ percent_off: 20, amount_off: null }, "20% off"],
+		[{ percent_off: null, amount_off: 500 }, "$5.00 off"],
+	])("names the discount of %o", async (coupon, label) => {
+		stubs.listCodes.mockResolvedValue(promotionCode(coupon));
+
+		expect(await describeCoupon("LAUNCH")).toEqual({ ok: true, label });
+	});
+
+	it("refuses a code with no live promotion", async () => {
+		stubs.listCodes.mockResolvedValue({ data: [] } as never);
+
+		expect(await describeCoupon("NOPE")).toMatchObject({ ok: false });
 	});
 });
