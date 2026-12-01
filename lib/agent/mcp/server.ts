@@ -61,6 +61,9 @@ const MAX_IMAGE_EDGE_PX = 3000;
 
 const textPart = (text: string) => ({ type: "text" as const, text });
 
+const asText = (output: unknown) =>
+	typeof output === "string" ? output : JSON.stringify(output);
+
 async function imagePart(url: URL) {
 	const copy = await resizedImage("mcp", url, MAX_IMAGE_EDGE_PX);
 	// The tab's answer is unchecked, so fetching anything outside our store would be SSRF.
@@ -91,10 +94,7 @@ async function toMcpContent(
 		input,
 		output,
 	});
-	if (!result)
-		return [
-			textPart(typeof output === "string" ? output : JSON.stringify(output)),
-		];
+	if (!result) return [textPart(asText(output))];
 	if (result.type !== "content")
 		throw new Error(`MCP can't carry a ${result.type} tool result`);
 	return Promise.all(result.value.map(toMcpPart));
