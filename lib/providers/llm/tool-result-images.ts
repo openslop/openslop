@@ -29,7 +29,7 @@ export const toolResultImages = (prompt: LanguageModelV4Prompt) =>
 
 const mapToolResultImages = (
 	prompt: LanguageModelV4Prompt,
-	map: (image: ImageUrlPart) => ContentItem,
+	mapImage: (image: ImageUrlPart) => ContentItem,
 ): LanguageModelV4Prompt =>
 	prompt.map((message) => {
 		if (message.role !== "tool") return message;
@@ -37,7 +37,7 @@ const mapToolResultImages = (
 			if (part.type !== "tool-result" || part.output.type !== "content")
 				return part;
 			const value = part.output.value.map((item) =>
-				isImageUrlPart(item) ? map(item) : item,
+				isImageUrlPart(item) ? mapImage(item) : item,
 			);
 			return { ...part, output: { ...part.output, value } };
 		});
@@ -51,8 +51,8 @@ export function keepNewestImages(
 ): LanguageModelV4Prompt {
 	const images = toolResultImages(prompt);
 	if (images.length <= max) return prompt;
-	const overflow = Math.ceil((images.length - max) / batchSize) * batchSize;
-	const dropped = new Set(images.slice(0, overflow));
+	const dropCount = Math.ceil((images.length - max) / batchSize) * batchSize;
+	const dropped = new Set(images.slice(0, dropCount));
 	const note: ContentItem = {
 		type: "text",
 		text: `An earlier image, dropped because only the newest ${max} images stay in view. Go by what you saw of it. To see it again, look at no more than ${max - batchSize + 1} images at a time.`,

@@ -9,14 +9,14 @@ export async function* pollUpdates<T>(
 	poll: () => Promise<T>,
 	intervalMs = POLL_INTERVAL_MS,
 ): AsyncGenerator<T, never> {
-	let unreachable = 0;
+	let unreachableStreak = 0;
 	for (;;) {
 		try {
 			yield await poll();
-			unreachable = 0;
+			unreachableStreak = 0;
 		} catch (error) {
 			if (!(error instanceof UnreachableError)) throw error;
-			if (++unreachable >= MAX_UNREACHABLE_POLLS) throw error;
+			if (++unreachableStreak >= MAX_UNREACHABLE_POLLS) throw error;
 		}
 		await sleep(intervalMs);
 	}

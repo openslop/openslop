@@ -55,11 +55,10 @@ export abstract class BaseProvider<
 	protected abstract _generate(params: TParams): Promise<TRawResult>;
 
 	protected async store(result: TRawResult): Promise<BundleResponse> {
-		const files = this.toFiles(result);
 		return AssetBundle.upload(
 			this.blobConfig.type,
 			this.blobConfig.provider,
-			files,
+			this.toFiles(result),
 			result.metadata,
 		);
 	}
