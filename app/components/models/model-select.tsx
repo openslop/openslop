@@ -23,12 +23,16 @@ import {
 	TooltipTrigger,
 } from "@/components/ui/tooltip";
 import {
-	DEFAULT_REASONING,
 	REASONING_LABELS,
 	REASONING_LEVELS,
 	reasoningMeta,
 } from "@/lib/connectors/llm/reasoning";
-import { listModels, sameModel, type ModelPin } from "@/lib/connectors/models";
+import {
+	listModels,
+	sameModel,
+	samePin,
+	type ModelPin,
+} from "@/lib/connectors/models";
 import { PROVIDER_CATALOG } from "@/lib/connectors/provider-catalog";
 import {
 	PROVIDERS,
@@ -152,33 +156,26 @@ function ModelMenuItems({ type, value, onChange }: ModelSelectProps) {
 	);
 }
 
-type RowsProps = ModelSelectProps & { models: ModelOption[] };
-
-function ModelRows({ type, models, ...pick }: RowsProps) {
-	return models.map((entry) =>
-		type === "llm" ? (
-			<ReasoningSub
-				key={`${entry.provider}/${entry.model}`}
-				entry={entry}
-				{...pick}
-			/>
-		) : (
-			<SelectMenuItem
-				key={`${entry.provider}/${entry.model}`}
-				aria-label={modelLabel(entry)}
-				selected={sameModel(entry, pick.value)}
-				onSelect={() =>
-					pick.onChange({ provider: entry.provider, model: entry.model })
-				}
-				size="chip"
-				className="gap-2"
-			>
-				<ModelName entry={entry} />
-				<ModelChips meta={entry} className="ml-auto" />
-			</SelectMenuItem>
-		),
-	);
+function ModelRows({
+	type,
+	models,
+	value,
+	onChange,
+}: ModelSelectProps & { models: ModelOption[] }) {
+	const Row = type === "llm" ? ReasoningSub : ModelItem;
+	return models.map((entry) => (
+		<Row
+			key={`${entry.provider}/${entry.model}`}
+			entry={entry}
+			value={value}
+			onChange={onChange}
+		/>
+	));
 }
+
+type RowProps = Pick<ModelSelectProps, "value" | "onChange"> & {
+	entry: ModelOption;
+};
 
 function ModelName({ entry }: { entry: ModelOption }) {
 	return (
@@ -190,17 +187,27 @@ function ModelName({ entry }: { entry: ModelOption }) {
 	);
 }
 
-/** A text model's row opens onto how hard it thinks, and each level carries its own cost and speed. */
-function ReasoningSub({
-	entry,
-	value,
-	onChange,
-}: Pick<ModelSelectProps, "value" | "onChange"> & { entry: ModelOption }) {
+function ModelItem({ entry, value, onChange }: RowProps) {
 	const { provider, model } = entry;
-	const picked = sameModel(entry, value);
+	return (
+		<SelectMenuItem
+			aria-label={modelLabel(entry)}
+			selected={sameModel(entry, value)}
+			onSelect={() => onChange({ provider, model })}
+			size="chip"
+			className="gap-2"
+		>
+			<ModelName entry={entry} />
+			<ModelChips meta={entry} className="ml-auto" />
+		</SelectMenuItem>
+	);
+}
+
+function ReasoningSub({ entry, value, onChange }: RowProps) {
+	const { provider, model } = entry;
 	return (
 		<SelectMenuSub
-			selected={picked}
+			selected={sameModel(entry, value)}
 			size="chip"
 			contentClassName={MENU_CLASS_NAME}
 			trigger={<ModelName entry={entry} />}
@@ -209,9 +216,7 @@ function ReasoningSub({
 				<SelectMenuItem
 					key={reasoning}
 					aria-label={`${modelLabel(entry)}, ${REASONING_LABELS[reasoning]} reasoning`}
-					selected={
-						picked && (value.reasoning ?? DEFAULT_REASONING) === reasoning
-					}
+					selected={samePin({ provider, model, reasoning }, value)}
 					onSelect={() => onChange({ provider, model, reasoning })}
 					size="chip"
 					className="gap-2"

@@ -277,6 +277,16 @@ describe("differsFromRecommended", () => {
 		).toBe(false);
 	});
 
+	it("is true for the recommended model at a level other than the default", () => {
+		const llm = DEFAULT_MODELS.llm;
+		expect(differsFromRecommended({ llm: { ...llm, reasoning: "low" } })).toBe(
+			true,
+		);
+		expect(
+			differsFromRecommended({ llm: { ...llm, reasoning: "medium" } }),
+		).toBe(false);
+	});
+
 	it("ignores a key that is not a connector type", () => {
 		expect(differsFromRecommended({ bogus: SEEDREAM })).toBe(false);
 	});

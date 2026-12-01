@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { DEFAULT_IMAGE_MODEL, IMAGE_MODELS } from "./image/models";
 import { DEFAULT_LLM_MODEL, LLM_MODELS } from "./llm/models";
-import { ReasoningLevelSchema, type ReasoningLevel } from "./llm/reasoning";
+import { DEFAULT_REASONING, ReasoningLevelSchema } from "./llm/reasoning";
 import { DEFAULT_MUSIC_MODEL, MUSIC_MODELS } from "./music/models";
 import { isProvider } from "./provider-catalog";
 import { DEFAULT_SFX_MODEL, SFX_MODELS } from "./sfx/models";
@@ -102,6 +102,10 @@ export function renderSize(
 export const sameModel = (a: ModelRef, b: ModelRef): boolean =>
 	a.provider === b.provider && a.model === b.model;
 
+export const samePin = (a: ModelPin, b: ModelPin): boolean =>
+	sameModel(a, b) &&
+	(a.reasoning ?? DEFAULT_REASONING) === (b.reasoning ?? DEFAULT_REASONING);
+
 /** The first candidate the catalog knows, as a bare pair whatever else it carried. */
 export function resolveModel(
 	type: ConnectorType,
@@ -131,12 +135,11 @@ export const modelRefSchema = z.object({
 	model: z.string(),
 });
 
-/** A pinned model, and for a text model how hard it thinks. */
 const modelPinSchema = modelRefSchema.extend({
 	reasoning: ReasoningLevelSchema.optional().catch(undefined),
 });
 
-export type ModelPin = ModelRef & { reasoning?: ReasoningLevel };
+export type ModelPin = z.infer<typeof modelPinSchema>;
 
 export const connectorModelsSchema = z.record(z.string(), modelPinSchema);
 
@@ -161,11 +164,11 @@ export function defaultModelFor(
 	type: ConnectorType,
 	defaults: ModelDefaults = {},
 ): ModelPin {
-	const pin = [defaults.project?.[type], defaults.account?.[type]].find(
-		(candidate) => hasModel(type, candidate),
-	);
-	const model = resolveModel(type, pin);
-	return pin?.reasoning ? { ...model, reasoning: pin.reasoning } : model;
+	const { provider, model, reasoning }: ModelPin =
+		[defaults.project?.[type], defaults.account?.[type]].find((candidate) =>
+			hasModel(type, candidate),
+		) ?? DEFAULT_MODELS[type];
+	return reasoning ? { provider, model, reasoning } : { provider, model };
 }
 
 /**
@@ -192,11 +195,14 @@ export function defaultSourceFor(
 	return "recommended";
 }
 
-/** Whether any pin in a scope resolves to something other than the recommended model. */
+/** Whether any pin in a scope resolves to something other than the recommended model at its default level. */
 export function differsFromRecommended(models: ConnectorModels): boolean {
 	return CONNECTOR_TYPES.some(
 		(type) =>
-			!sameModel(resolveModel(type, models[type]), DEFAULT_MODELS[type]),
+			!samePin(
+				defaultModelFor(type, { account: models }),
+				DEFAULT_MODELS[type],
+			),
 	);
 }
 
