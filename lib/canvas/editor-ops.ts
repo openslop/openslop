@@ -122,7 +122,7 @@ export const withAttrs = (
 	changes: AttributeChanges,
 ): Record<string, string> => pickBy({ ...attributes, ...changes }, isString);
 
-/** Resolved against the schema the merged attributes name, as a reload would: a new model drops the old one's attributes, and a dropped key goes back to its default. */
+/** Resolved as a reload resolves them, so a dropped key plays at its default. */
 export function mergeAttrs(
 	editor: Editor,
 	id: string,
