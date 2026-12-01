@@ -55,6 +55,19 @@ export type HeldResult = Pick<ElementSnapshot, (typeof RESULT_FIELDS)[number]>;
 export const holdsPinnedResult = ({ pinned, result }: HeldResult): boolean =>
 	pinned && result !== null;
 
+const versionPatch = ({
+	result,
+	inputs,
+	connectorType,
+	pinned,
+}: CommittedVersion) => ({
+	result,
+	error: null,
+	resultInputs: inputs,
+	connectorType,
+	pinned,
+});
+
 export type ActiveGenerationStatus = Exclude<GenerationStatus, "idle">;
 
 /** A generation is active from the moment it is queued until it settles. */
@@ -137,16 +150,16 @@ export class SnapshotStore {
 	}
 
 	commit(version: CommittedVersion): CommittedVersion {
-		const { elementId, result, inputs, connectorType, pinned } = version;
-		this.update(elementId, {
+		this.update(version.elementId, {
 			status: "idle",
 			startedAt: null,
-			result,
-			error: null,
-			resultInputs: inputs,
-			connectorType,
-			pinned,
+			...versionPatch(version),
 		});
 		return version;
+	}
+
+	/** Holds `version` again, leaving whatever status the element is in. */
+	restore(version: CommittedVersion) {
+		this.update(version.elementId, versionPatch(version));
 	}
 }
