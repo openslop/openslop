@@ -7,6 +7,7 @@ import {
 	CornerDownLeft,
 	FilmSlate,
 	Hourglass,
+	InsertElement,
 	LayersPlus,
 	Lightbulb,
 	Media,
@@ -19,6 +20,16 @@ import {
 import { ActionMenu, type ActionMenuItem } from "@/components/ui/action-menu";
 import { IconButton, TooltipIconButton } from "@/components/ui/icon-button";
 import { AddButton } from "@/components/ui/add-button";
+import { Button } from "@/components/ui/button";
+import {
+	Dialog,
+	DialogBody,
+	DialogContent,
+	DialogDescription,
+	DialogHeader,
+	DialogTitle,
+	DialogTrigger,
+} from "@/components/ui/dialog";
 import { useAssetEditors } from "@/app/components/canvas/elements/asset-edit-context";
 import { useProjectStoreHandle } from "@/lib/project/project-store-provider";
 import { hasResettableAssets, resetProject } from "@/lib/project/reset-project";
@@ -32,7 +43,6 @@ import {
 	languageLabel,
 	type LanguageChoice,
 } from "@/lib/project/language";
-import { useDefaultModels } from "@/lib/connectors/use-default-models";
 import { ASPECT_RATIOS, type AspectRatio } from "@/lib/project/aspect-ratio";
 import { useVideoSetting } from "@/lib/project/use-video-setting";
 import {
@@ -60,9 +70,10 @@ import {
 } from "@/app/components/canvas/elements/asset-strip";
 import { SettingPill, type SettingPillOption } from "./setting-pill";
 import { IDEAS } from "./ideas";
-import { ModelSelect, modelLabel } from "@/app/components/models/model-select";
-import { ButtonMenuTrigger } from "@/components/ui/select-menu";
-import { ProviderIcon } from "@/app/components/models/provider-icon";
+import {
+	ModelsPanel,
+	type ModelsPanelFrameProps,
+} from "@/app/components/canvas/panel/models-panel";
 
 const ASPECT_RATIO_OPTIONS: SettingPillOption<AspectRatio>[] =
 	ASPECT_RATIOS.map((value) => ({ value, label: value }));
@@ -152,6 +163,34 @@ function TemplatePill({
 	);
 }
 
+function DialogFrame({ title, info, children }: ModelsPanelFrameProps) {
+	return (
+		<>
+			<DialogHeader className="shrink-0">
+				<DialogTitle>{title}</DialogTitle>
+				<DialogDescription>{info}</DialogDescription>
+			</DialogHeader>
+			<DialogBody>{children}</DialogBody>
+		</>
+	);
+}
+
+function ModelsButton() {
+	return (
+		<Dialog>
+			<DialogTrigger asChild>
+				<Button variant="ghost" size="sm">
+					<InsertElement />
+					Models
+				</Button>
+			</DialogTrigger>
+			<DialogContent className="max-w-sm">
+				<ModelsPanel Frame={DialogFrame} />
+			</DialogContent>
+		</Dialog>
+	);
+}
+
 function ResetButton({
 	prompt,
 	onPromptChange,
@@ -199,7 +238,6 @@ export default function ComposerCopilot({
 	const { template, applyTemplate, clearTemplate } = useTemplate();
 	const aspectRatio = useVideoSetting("aspectRatio");
 	const updateVideoSettings = useProject((state) => state.updateVideoSettings);
-	const updateModels = useProject((state) => state.updateModels);
 	const updateScriptSettings = useProject(
 		(state) => state.updateScriptSettings,
 	);
@@ -208,7 +246,6 @@ export default function ComposerCopilot({
 		format: videoFormat,
 		language,
 	} = useProject((state) => state.scriptSettings);
-	const model = useDefaultModels().llm;
 
 	const store = useProjectStoreHandle();
 	const media = useMediaUpload({
@@ -293,19 +330,7 @@ export default function ComposerCopilot({
 							options={LANGUAGE_OPTIONS}
 							onChange={(next) => updateScriptSettings({ language: next })}
 						/>
-						<ModelSelect
-							type="llm"
-							tooltip="Model"
-							value={model}
-							onChange={(llm) => updateModels({ llm })}
-						>
-							<ButtonMenuTrigger
-								icon={<ProviderIcon provider={model.provider} />}
-								aria-label={`Model: ${modelLabel(model)}`}
-							>
-								{model.model}
-							</ButtonMenuTrigger>
-						</ModelSelect>
+						<ModelsButton />
 						<SettingPill
 							name="Length"
 							icon={<Hourglass />}

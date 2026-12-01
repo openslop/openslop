@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { memo, type ReactNode } from "react";
+import { memo, type ComponentType, type ReactNode } from "react";
 import {
 	FolderOpen,
 	FolderOpenFill,
@@ -48,8 +48,8 @@ type PanelEntry = {
 	label: string;
 	icon: IconComponent;
 	iconActive: IconComponent;
-	Panel: () => React.ReactNode;
-	Footer?: () => React.ReactNode;
+	Panel: ComponentType;
+	Footer?: ComponentType;
 };
 
 const PANELS: Record<PanelKey, PanelEntry> = {

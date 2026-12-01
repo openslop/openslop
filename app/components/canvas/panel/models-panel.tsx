@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ComponentType, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { InfoTip } from "@/components/ui/info-tip";
 import { Settings } from "@/components/ui/icon";
@@ -34,7 +34,25 @@ const TIER_OPTIONS = (["project", "account"] as const).map((value) => ({
 	label: TIERS[value].label,
 }));
 
-export function ModelsPanel() {
+export type ModelsPanelFrameProps = {
+	title: string;
+	info: string;
+	children: ReactNode;
+};
+
+function CardFrame({ title, info, children }: ModelsPanelFrameProps) {
+	return (
+		<PanelCard title={title} action={<InfoTip label={info} />}>
+			{children}
+		</PanelCard>
+	);
+}
+
+export function ModelsPanel({
+	Frame = CardFrame,
+}: {
+	Frame?: ComponentType<ModelsPanelFrameProps>;
+}) {
 	const [tier, setTier] = useState<DefaultsTier>("project");
 	const chain = useModelChain();
 	const updateProjectModels = useProject((state) => state.updateModels);
@@ -52,7 +70,7 @@ export function ModelsPanel() {
 				};
 
 	return (
-		<PanelCard title="Default models" action={<InfoTip label={info} />}>
+		<Frame title="Default models" info={info}>
 			<SegmentedControl
 				value={tier}
 				options={TIER_OPTIONS}
@@ -80,6 +98,6 @@ export function ModelsPanel() {
 				<Settings />
 				Manage
 			</Button>
-		</PanelCard>
+		</Frame>
 	);
 }
