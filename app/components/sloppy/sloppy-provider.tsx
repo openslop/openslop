@@ -11,7 +11,7 @@ import type { Editor } from "slate";
 import { useSlateStatic } from "slate-react";
 import { agentPathFor } from "@/lib/agent/client";
 import { tapToolInputText } from "@/lib/agent/tap-tool-input";
-import type { ModelRef } from "@/lib/connectors/types";
+import type { ModelPin } from "@/lib/connectors/models";
 import { useDefaultModels } from "@/lib/connectors/use-default-models";
 import {
 	hasPendingToolCall,
@@ -84,7 +84,7 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 	const editor = useSlateStatic();
 	const runTool = useAgentTools();
 	const model = useDefaultModels().llm;
-	const turnModel = useRef<ModelRef>(undefined);
+	const turnModel = useRef<ModelPin>(undefined);
 	// Stopping drops the output of a tool call still in flight
 	const turn = useRef<AbortController>(undefined);
 	// Between steps the SDK reads as ready, with every call answered, until it sends the next one.

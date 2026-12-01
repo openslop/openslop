@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+	connectorModelsSchema,
 	DEFAULT_MODELS,
 	defaultModelFor,
 	differsFromRecommended,
@@ -179,6 +180,30 @@ describe("defaultModelFor", () => {
 				project: { image: { provider: "openslop", model: "Retired v0" } },
 			}),
 		).toEqual(SLOP_IMAGE);
+	});
+
+	const OPUS = { provider: "openslop", model: "Claude Opus 5.5" } as const;
+	const SONNET = { provider: "anthropic", model: "Claude Sonnet 5" } as const;
+
+	it("keeps the reasoning level of the scope its model came from", () => {
+		expect(
+			defaultModelFor("llm", {
+				project: { llm: { ...OPUS, reasoning: "high" } },
+				account: { llm: { ...SONNET, reasoning: "low" } },
+			}),
+		).toEqual({ ...OPUS, reasoning: "high" });
+		expect(
+			defaultModelFor("llm", {
+				project: { llm: OPUS },
+				account: { llm: { ...SONNET, reasoning: "low" } },
+			}),
+		).toEqual(OPUS);
+	});
+
+	it("drops a reasoning level it doesn't know", () => {
+		expect(
+			connectorModelsSchema.parse({ llm: { ...OPUS, reasoning: "max" } }),
+		).toEqual({ llm: OPUS });
 	});
 });
 

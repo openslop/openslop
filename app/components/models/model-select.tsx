@@ -22,7 +22,13 @@ import {
 	TooltipContent,
 	TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { listModels, sameModel } from "@/lib/connectors/models";
+import {
+	DEFAULT_REASONING,
+	REASONING_LABELS,
+	REASONING_LEVELS,
+	reasoningMeta,
+} from "@/lib/connectors/llm/reasoning";
+import { listModels, sameModel, type ModelPin } from "@/lib/connectors/models";
 import { PROVIDER_CATALOG } from "@/lib/connectors/provider-catalog";
 import {
 	PROVIDERS,
@@ -42,8 +48,8 @@ export const modelLabel = ({ provider, model }: ModelRef): string =>
 
 type ModelSelectProps = {
 	type: ConnectorType;
-	value: ModelRef;
-	onChange: (model: ModelRef) => void;
+	value: ModelPin;
+	onChange: (model: ModelPin) => void;
 };
 
 export function ModelSelect({
@@ -105,7 +111,12 @@ function ModelMenuItems({ type, value, onChange }: ModelSelectProps) {
 	const groups = groupByProvider(models);
 	const rows =
 		groups.length === 1 ? (
-			<ModelRows models={models} value={value} onChange={onChange} />
+			<ModelRows
+				type={type}
+				models={models}
+				value={value}
+				onChange={onChange}
+			/>
 		) : (
 			groups.map((group) => (
 				<SelectMenuSub
@@ -122,7 +133,12 @@ function ModelMenuItems({ type, value, onChange }: ModelSelectProps) {
 						</>
 					}
 				>
-					<ModelRows models={group.models} value={value} onChange={onChange} />
+					<ModelRows
+						type={type}
+						models={group.models}
+						value={value}
+						onChange={onChange}
+					/>
 				</SelectMenuSub>
 			))
 		);
@@ -136,29 +152,81 @@ function ModelMenuItems({ type, value, onChange }: ModelSelectProps) {
 	);
 }
 
-function ModelRows({
-	models,
-	value,
-	onChange,
-}: Pick<ModelSelectProps, "value" | "onChange"> & { models: ModelOption[] }) {
-	return models.map((entry) => {
-		const { provider, model, description } = entry;
-		return (
+type RowsProps = ModelSelectProps & { models: ModelOption[] };
+
+function ModelRows({ type, models, ...pick }: RowsProps) {
+	return models.map((entry) =>
+		type === "llm" ? (
+			<ReasoningSub
+				key={`${entry.provider}/${entry.model}`}
+				entry={entry}
+				{...pick}
+			/>
+		) : (
 			<SelectMenuItem
-				key={`${provider}/${model}`}
-				aria-label={modelLabel({ provider, model })}
-				selected={sameModel({ provider, model }, value)}
-				onSelect={() => onChange({ provider, model })}
+				key={`${entry.provider}/${entry.model}`}
+				aria-label={modelLabel(entry)}
+				selected={sameModel(entry, pick.value)}
+				onSelect={() =>
+					pick.onChange({ provider: entry.provider, model: entry.model })
+				}
 				size="chip"
 				className="gap-2"
 			>
-				<ProviderIcon provider={provider} size={14} />
-				<span className="min-w-0 truncate">{model}</span>
-				{description && <InfoTip label={description} />}
+				<ModelName entry={entry} />
 				<ModelChips meta={entry} className="ml-auto" />
 			</SelectMenuItem>
-		);
-	});
+		),
+	);
+}
+
+function ModelName({ entry }: { entry: ModelOption }) {
+	return (
+		<>
+			<ProviderIcon provider={entry.provider} size={14} />
+			<span className="min-w-0 truncate">{entry.model}</span>
+			{entry.description && <InfoTip label={entry.description} />}
+		</>
+	);
+}
+
+/** A text model's row opens onto how hard it thinks, and each level carries its own cost and speed. */
+function ReasoningSub({
+	entry,
+	value,
+	onChange,
+}: Pick<ModelSelectProps, "value" | "onChange"> & { entry: ModelOption }) {
+	const { provider, model } = entry;
+	const picked = sameModel(entry, value);
+	return (
+		<SelectMenuSub
+			selected={picked}
+			size="chip"
+			contentClassName={MENU_CLASS_NAME}
+			trigger={<ModelName entry={entry} />}
+		>
+			{REASONING_LEVELS.map((reasoning) => (
+				<SelectMenuItem
+					key={reasoning}
+					aria-label={`${modelLabel(entry)}, ${REASONING_LABELS[reasoning]} reasoning`}
+					selected={
+						picked && (value.reasoning ?? DEFAULT_REASONING) === reasoning
+					}
+					onSelect={() => onChange({ provider, model, reasoning })}
+					size="chip"
+					className="gap-2"
+				>
+					<span className="min-w-0 truncate">
+						{REASONING_LABELS[reasoning]}
+					</span>
+					<ModelChips
+						meta={reasoningMeta(entry, reasoning)}
+						className="ml-auto"
+					/>
+				</SelectMenuItem>
+			))}
+		</SelectMenuSub>
+	);
 }
 
 function ConfigureModelsItem() {

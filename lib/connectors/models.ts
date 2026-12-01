@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { DEFAULT_IMAGE_MODEL, IMAGE_MODELS } from "./image/models";
 import { DEFAULT_LLM_MODEL, LLM_MODELS } from "./llm/models";
+import { ReasoningLevelSchema, type ReasoningLevel } from "./llm/reasoning";
 import { DEFAULT_MUSIC_MODEL, MUSIC_MODELS } from "./music/models";
 import { isProvider } from "./provider-catalog";
 import { DEFAULT_SFX_MODEL, SFX_MODELS } from "./sfx/models";
@@ -130,7 +131,14 @@ export const modelRefSchema = z.object({
 	model: z.string(),
 });
 
-export const connectorModelsSchema = z.record(z.string(), modelRefSchema);
+/** A pinned model, and for a text model how hard it thinks. */
+const modelPinSchema = modelRefSchema.extend({
+	reasoning: ReasoningLevelSchema.optional().catch(undefined),
+});
+
+export type ModelPin = ModelRef & { reasoning?: ReasoningLevel };
+
+export const connectorModelsSchema = z.record(z.string(), modelPinSchema);
 
 export type ConnectorModels = z.infer<typeof connectorModelsSchema>;
 
@@ -148,11 +156,16 @@ export type ModelSource = "element" | "project" | "account" | "recommended";
 
 export type DefaultSource = Exclude<ModelSource, "element">;
 
+/** The reasoning level travels with the scope its model came from. */
 export function defaultModelFor(
 	type: ConnectorType,
 	defaults: ModelDefaults = {},
-): ModelRef {
-	return resolveModel(type, defaults.project?.[type], defaults.account?.[type]);
+): ModelPin {
+	const pin = [defaults.project?.[type], defaults.account?.[type]].find(
+		(candidate) => hasModel(type, candidate),
+	);
+	const model = resolveModel(type, pin);
+	return pin?.reasoning ? { ...model, reasoning: pin.reasoning } : model;
 }
 
 /**
