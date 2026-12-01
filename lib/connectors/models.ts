@@ -159,7 +159,6 @@ export type ModelSource = "element" | "project" | "account" | "recommended";
 
 export type DefaultSource = Exclude<ModelSource, "element">;
 
-/** The reasoning level travels with the scope its model came from. */
 export function defaultModelFor(
 	type: ConnectorType,
 	defaults: ModelDefaults = {},
@@ -168,7 +167,7 @@ export function defaultModelFor(
 		[defaults.project?.[type], defaults.account?.[type]].find((candidate) =>
 			hasModel(type, candidate),
 		) ?? DEFAULT_MODELS[type];
-	return reasoning ? { provider, model, reasoning } : { provider, model };
+	return { provider, model, reasoning };
 }
 
 /**
@@ -195,7 +194,7 @@ export function defaultSourceFor(
 	return "recommended";
 }
 
-/** Whether any pin in a scope resolves to something other than the recommended model at its default level. */
+/** Whether any pin in a scope resolves to something other than the recommended model. */
 export function differsFromRecommended(models: ConnectorModels): boolean {
 	return CONNECTOR_TYPES.some(
 		(type) =>

@@ -21,7 +21,7 @@ const STEP: Record<ReasoningLevel, number> = { low: -1, medium: 0, high: 1 };
 const shift = (tier: Tier, by: number): Tier =>
 	TIERS[clamp(TIERS.indexOf(tier) + by, 0, TIERS.length - 1)] ?? tier;
 
-/** Thinking longer spends more tokens and time, so each level off medium moves cost and speed one tier. */
+/** Thinking longer spends more tokens and time. */
 export function reasoningMeta(
 	{ cost, speed }: ModelMeta,
 	level: ReasoningLevel,
