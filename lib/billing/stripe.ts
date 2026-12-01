@@ -45,23 +45,15 @@ export async function previewPromotionCode(
 		: { ok: false, error: INVALID_PROMOTION_CODE };
 }
 
-/** Empty without a code, null for a code Stripe doesn't know. */
-async function discountsFor(
-	code: string | undefined,
-): Promise<Stripe.Checkout.SessionCreateParams.Discount[] | null> {
-	if (!code) return [];
-	const promotionCode = await findPromotionCode(code);
-	return promotionCode ? [{ promotion_code: promotionCode.id }] : null;
-}
-
 // No payment_method_types: Stripe offers Link, wallets and cards from the dashboard.
 export async function createTopUpCheckoutSession(
 	user: { id: string; email?: string },
 	{ amountUsd, promotionCode, returnPath }: TopUpRequest,
 	origin: string,
 ): Promise<Result<{ url: string }>> {
-	const discounts = await discountsFor(promotionCode);
-	if (!discounts) return { ok: false, error: INVALID_PROMOTION_CODE };
+	const found = promotionCode && (await findPromotionCode(promotionCode));
+	if (promotionCode && !found)
+		return { ok: false, error: INVALID_PROMOTION_CODE };
 
 	const metadata = {
 		openslop_user_id: user.id,
@@ -82,7 +74,7 @@ export async function createTopUpCheckoutSession(
 					},
 				},
 			],
-			discounts,
+			discounts: found ? [{ promotion_code: found.id }] : [],
 			customer_email: user.email,
 			client_reference_id: user.id,
 			metadata,

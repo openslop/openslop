@@ -13,10 +13,13 @@ describe("TopUpRequest", () => {
 		expect(request({ amountUsd }).success).toBe(false);
 	});
 
-	it.each(["//evil.example", "https://evil.example", "evil"])(
-		"refuses to send the user back to %s",
-		(returnPath) => {
-			expect(request({ returnPath }).success).toBe(false);
-		},
-	);
+	it.each([
+		"//evil.example",
+		"/\\evil.example",
+		"/\t/evil.example",
+		"https://evil.example",
+		"evil",
+	])("refuses to send the user back to %s", (returnPath) => {
+		expect(request({ returnPath }).success).toBe(false);
+	});
 });

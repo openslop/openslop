@@ -6,7 +6,12 @@ export const MAX_TOP_UP_USD = 500;
 
 const promotionCode = z.string().trim().min(1).max(64);
 
-const sameSitePath = z.string().regex(/^\/(?!\/)/);
+const PROBE_ORIGIN = "https://openslop.invalid";
+
+const sameSitePath = z
+	.string()
+	.startsWith("/")
+	.refine((path) => URL.parse(path, PROBE_ORIGIN)?.origin === PROBE_ORIGIN);
 
 export const TopUpAmountUsd = z.int().min(MIN_TOP_UP_USD).max(MAX_TOP_UP_USD);
 

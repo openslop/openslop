@@ -63,6 +63,16 @@ describe("toastError", () => {
 		);
 	});
 
+	it("offers no top-up in local mode, where there is nothing to pay", () => {
+		vi.stubEnv("NEXT_PUBLIC_OPENSLOP_LOCAL", "1");
+		toastError(new ApiError("You've run out of balance", null, 402));
+		vi.unstubAllEnvs();
+		expect(errorToast).toHaveBeenLastCalledWith(
+			"You've run out of balance",
+			expect.objectContaining({ action: undefined }),
+		);
+	});
+
 	it("lets caller options override the defaults", () => {
 		toastError(new Error("boom"), "Save failed", {
 			id: "autosave",

@@ -5,6 +5,7 @@ import { OUT_OF_BALANCE_STATUS } from "./api/error-envelope";
 import { ApiError } from "./clients/http";
 import { MANAGED_PROVIDER } from "./connectors/provider-catalog";
 import { errorMessage } from "./errors";
+import { isLocalMode } from "./local-mode";
 import { openSettings } from "./settings/use-settings";
 
 const requestIdLine = (error: unknown): string | undefined =>
@@ -18,7 +19,9 @@ const addFunds: ExternalToast["action"] = {
 };
 
 const actionFor = (error: unknown) =>
-	error instanceof ApiError && error.status === OUT_OF_BALANCE_STATUS
+	!isLocalMode() &&
+	error instanceof ApiError &&
+	error.status === OUT_OF_BALANCE_STATUS
 		? addFunds
 		: undefined;
 
