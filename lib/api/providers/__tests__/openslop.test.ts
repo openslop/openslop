@@ -45,7 +45,7 @@ vi.mock("@/lib/providers/tts/mock", () => ({ MockTTS: classes.MockTTS }));
 /** The hosted table caches each provider for the life of its module, so every case loads a fresh one. */
 async function loadHostedProviderFor() {
 	vi.resetModules();
-	return (await import("../providers/openslop")).hostedProviderFor;
+	return (await import("../openslop")).hostedProviderFor;
 }
 
 const HOSTED = [

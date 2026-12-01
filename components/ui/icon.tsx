@@ -1,16 +1,7 @@
 import type { ComponentPropsWithoutRef } from "react";
 import { cn } from "@/lib/utils";
 
-/**
- * Self-contained icon library backed by the masked-SVG token set in
- * `icons/`, one file per category (arrows, layout, design, text, media,
- * timeline, files, actions, status, social, ai, misc). Each icon is a CSS
- * variable (`--<name>-icon`) holding a `currentColor` data-URI; the `.icon`
- * base class in `icons/base.css` paints it with the current text color via
- * `mask-image`, so icons inherit color and size (`1em`) like text. Add a new
- * icon by dropping its `--<name>-icon` variable into the matching category
- * file and an `icon("<name>")` export below.
- */
+/** Add an icon as a `--<name>-icon` variable in its `icons/` category file and an `icon("<name>")` export below. */
 export interface IconProps extends ComponentPropsWithoutRef<"span"> {
 	/** Pixel size (number) or any CSS length. Defaults to 16. */
 	size?: number | string;

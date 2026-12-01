@@ -19,7 +19,7 @@ vi.mock("../provider-keys", () => ({
 	MissingProviderKeyError: class MissingProviderKeyError extends Error {},
 }));
 
-describe("unexpected route errors", () => {
+describe("withErrorEnvelope", () => {
 	it("returns a generic message and logs the internal error under the platform request id", async () => {
 		const internal =
 			'Postgres error: relation "users_private_notes" does not exist';

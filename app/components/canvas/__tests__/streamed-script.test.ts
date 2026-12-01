@@ -10,7 +10,7 @@ import { withAssets } from "../plugins/with-assets";
 import { withLayout } from "../plugins/with-layout";
 import { withNodeId } from "../plugins/with-node-id";
 import { withScenes } from "../plugins/with-scenes";
-import { shape } from "./fixtures";
+import { shape } from "./_fixtures";
 
 const SCRIPT = `<image>A lighthouse at dusk, waves crashing</image>
 <speech>The light had burned for a hundred years.</speech>

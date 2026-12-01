@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
-import { cartesiaSonic } from "../skills/cartesia-sonic";
-import { seedance } from "../skills/seedance";
-import type { AgentToolContext } from "../tools/context";
-import { executeToolCall, presentToolCall } from "../tools/registry";
+import { cartesiaSonic } from "@/lib/agent/skills/cartesia-sonic";
+import { seedance } from "@/lib/agent/skills/seedance";
+import type { AgentToolContext } from "../context";
+import { executeToolCall, presentToolCall } from "../registry";
 import { BLOB_BASE_URL } from "@/lib/blob";
 import { ProjectDataSchema } from "@/lib/project/store";
 import type { DeepPartial, ScriptSettings } from "@/lib/project/types";

@@ -29,7 +29,7 @@
 </p>
 
 <p align="center">
-  <img src="../../assets/openslop-hero-dark.svg" alt="OpenSlop - seu criador de vídeo com IA gratuito" width="100%">
+  <img src="../../assets/openslop-hero-dark.svg" alt="OpenSlop - o estúdio de produção com IA de código aberto" width="100%">
 </p>
 
 ---
@@ -157,7 +157,7 @@ Use o OpenSlop no seu próprio Mac, Windows ou Linux. Seus projetos e vídeos fi
 
 **Também vem na caixa:**
 
-- **[Legendas](../../app/components/canvas/panel/captions-panel.tsx)** — Seis predefinições, doze fontes, revelação palavra por palavra ou linha por linha, e cada cor, borda e posição é sua para mudar.
+- **[Legendas](../../app/components/canvas/panel/captions-panel.tsx)** — Seis predefinições, doze fontes, um comprimento de linha ajustável, e cada cor, borda e posição é sua para mudar.
 - **[Exportação em até 4K](../../app/components/player/export-button.tsx)** — Renderiza no Remotion Lambda em blocos paralelos e entrega um MP4.
 - **[Histórico de versões](../../app/components/canvas/panel/canvas-history-panel.tsx)** — Salva automaticamente enquanto você trabalha, agrupado em checkpoints. Veja qualquer versão e restaure.
 - **[Personagens e estilo de arte](../../app/components/canvas/elements/asset-strip.tsx)** — Dê nome a um personagem uma vez e cada imagem, fala e avatar fica consistente.

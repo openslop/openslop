@@ -8,7 +8,7 @@ import { withNodeId } from "../plugins/with-node-id";
 import { withOSMLClipboard } from "../plugins/with-osml-clipboard";
 import { findAsset } from "@/lib/canvas/assets";
 import { getContentElements } from "@/lib/canvas/scenes";
-import { content, scene, seedScene } from "./fixtures";
+import { content, scene, seedScene } from "./_fixtures";
 import { getElementBodyText } from "@/lib/canvas/osml-serializer";
 import type { CanvasEditor, Scene } from "@/lib/canvas/types";
 

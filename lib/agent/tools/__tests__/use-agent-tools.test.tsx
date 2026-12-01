@@ -9,7 +9,7 @@ import { requireElement } from "@/lib/canvas/editor-ops";
 import { getElementBodyText } from "@/lib/canvas/osml-serializer";
 import { createProjectStore } from "@/lib/project/store";
 import { EMPTY_SNAPSHOT } from "@/lib/generation/snapshots";
-import { useAgentTools } from "../tools/use-agent-tools";
+import { useAgentTools } from "../use-agent-tools";
 
 let editor: Editor;
 const store = createProjectStore();

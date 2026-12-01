@@ -74,7 +74,7 @@ remotion/            Remotion entry point and the composition
 supabase/            Local config and database migrations
 scripts/             npm run local, Remotion deploys, dark diagram export
 e2e/                 Playwright smoke tests
-docs/                Diagrams, the local mode guide and translated READMEs
+docs/                Diagrams, the local mode and agents guides, and translated READMEs
 ```
 
 ## Canvas and generation

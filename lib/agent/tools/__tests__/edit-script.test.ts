@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { AssetTypeSchema, ContentTypeSchema } from "@/lib/canvas/types";
-import { editScript } from "../tools/edit-script";
+import { editScript } from "../edit-script";
 
 const parses = (op: Record<string, unknown>) =>
 	editScript.input.safeParse({ ops: [op] }).success;

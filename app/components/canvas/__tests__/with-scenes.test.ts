@@ -5,7 +5,7 @@ import { withScenes } from "../plugins/with-scenes";
 import { withNodeId } from "../plugins/with-node-id";
 import type { ContentElement, Scene } from "@/lib/canvas/types";
 import { isScene } from "@/lib/canvas/scenes";
-import { content, scene, shape } from "./fixtures";
+import { content, scene, shape } from "./_fixtures";
 
 function makeEditor() {
 	return withNodeId(withScenes(withReact(createEditor())));

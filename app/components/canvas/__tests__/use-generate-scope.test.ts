@@ -10,7 +10,7 @@ import type { GenerationNode } from "@/lib/generation/graph";
 import { buildNode, GenerationGraph } from "@/lib/generation/generation-graph";
 import type { ContentElement } from "@/lib/canvas/types";
 import { element } from "@/lib/canvas/__tests__/_assets";
-import { scene } from "./fixtures";
+import { scene } from "./_fixtures";
 
 // No plugins, so no element depends on another and each is judged alone.
 const registry = Object.fromEntries(
