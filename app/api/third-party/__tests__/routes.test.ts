@@ -23,12 +23,13 @@ vi.mock("@/lib/api/auth", () => ({ getUser: () => mockGetUser() }));
 vi.mock("@/lib/api/providers/byok", () => ({ byokProviderFor: vi.fn() }));
 
 const postTo = async (route: string, body: Record<string, unknown>) => {
-	const { POST } = await import(`@/app/api/third-party/${route}/route`);
+	const { POST } = await import("@/app/api/third-party/[type]/route");
 	return POST(
 		new NextRequest(new URL(`http://localhost:3000/api/third-party/${route}`), {
 			method: "POST",
 			body: JSON.stringify(body),
 		}),
+		{ params: Promise.resolve({ type: route }) },
 	);
 };
 
