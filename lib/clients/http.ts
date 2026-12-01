@@ -52,6 +52,7 @@ export class ApiError extends Error {
 	constructor(
 		message: string,
 		readonly requestId: string | null,
+		readonly status: number,
 	) {
 		super(message);
 		this.name = "ApiError";
@@ -98,6 +99,7 @@ export const fetchOrThrow: typeof fetch = async (input, init) => {
 		throw new ApiError(
 			await readErrorMessage(response),
 			response.headers.get("x-vercel-id"),
+			response.status,
 		);
 	return response;
 };

@@ -87,6 +87,7 @@
 		"slate-react": "^0.123.0",
 		"sonner": "^2.0.7",
 		"streamdown": "2.7.1",
+		"stripe": "23.1.0",
 		"tailwind-merge": "^3.5.0",
 		"use-stick-to-bottom": "^1.1.6",
 		"uuid": "^14.0.2",

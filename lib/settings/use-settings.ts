@@ -18,6 +18,28 @@ export type SettingsRoute = {
 	close: () => void;
 };
 
+export function settingsQuery(
+	params: URLSearchParams,
+	tab: SettingsTab,
+	provider?: Provider,
+): string {
+	const next = new URLSearchParams(params);
+	next.set(TAB_PARAM, tab);
+	if (provider) next.set(PROVIDER_PARAM, provider);
+	else next.delete(PROVIDER_PARAM);
+	return next.toString();
+}
+
+/** For code outside React. Next keeps useSearchParams in sync with history.pushState. */
+export function openSettings(tab: SettingsTab, provider?: Provider): void {
+	const params = new URLSearchParams(window.location.search);
+	window.history.pushState(
+		null,
+		"",
+		`?${settingsQuery(params, tab, provider)}`,
+	);
+}
+
 const parse = <T>(schema: z.ZodType<T>, value: string | null): T | null =>
 	schema.safeParse(value).data ?? null;
 
@@ -30,28 +52,20 @@ export function useSettings(): SettingsRoute {
 	const pathname = usePathname();
 	const params = useSearchParams();
 
-	const navigate = (next: URLSearchParams) => {
-		const query = next.toString();
+	const navigate = (query: string) =>
 		router.replace(query ? `${pathname}?${query}` : pathname, {
 			scroll: false,
 		});
-	};
 
 	return {
 		tab: parse(tabSchema, params.get(TAB_PARAM)),
 		provider: parse(ProviderSchema, params.get(PROVIDER_PARAM)),
-		open: (tab, provider) => {
-			const next = new URLSearchParams(params);
-			next.set(TAB_PARAM, tab);
-			if (provider) next.set(PROVIDER_PARAM, provider);
-			else next.delete(PROVIDER_PARAM);
-			navigate(next);
-		},
+		open: (tab, provider) => navigate(settingsQuery(params, tab, provider)),
 		close: () => {
 			const next = new URLSearchParams(params);
 			next.delete(TAB_PARAM);
 			next.delete(PROVIDER_PARAM);
-			navigate(next);
+			navigate(next.toString());
 		},
 	};
 }

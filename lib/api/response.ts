@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import type { ApiErrorEnvelope } from "./error-envelope";
+import { OUT_OF_BALANCE_STATUS, type ApiErrorEnvelope } from "./error-envelope";
 
 function errorResponse(body: ApiErrorEnvelope, status: number) {
 	return NextResponse.json<ApiErrorEnvelope>(body, { status });
@@ -25,8 +25,8 @@ export function outOfBalance() {
 	return errorResponse(
 		{
 			error:
-				"You've run out of balance for OpenSlop models. Please top up your account or pick a different provider via Profile picture > Settings > Models. Contact hi@openslop.ai or post on our Discord for help: https://discord.gg/zeP5482ced",
+				"You've run out of balance for OpenSlop models. Add funds, or pick a different provider in Settings > Models. Contact hi@openslop.ai or post on our Discord for help: https://discord.gg/zeP5482ced",
 		},
-		402,
+		OUT_OF_BALANCE_STATUS,
 	);
 }

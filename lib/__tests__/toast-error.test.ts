@@ -45,12 +45,22 @@ describe("toastError", () => {
 	});
 
 	it("shows the request id a failed route answered with", () => {
-		toastError(new ApiError("Export failed", "iad1::abc-123"));
+		toastError(new ApiError("Export failed", "iad1::abc-123", 500));
 		expect(errorToast).toHaveBeenCalledWith("Export failed", {
 			duration: Number.POSITIVE_INFINITY,
 			closeButton: true,
 			description: "Request iad1::abc-123",
 		});
+	});
+
+	it("offers to add funds when the hosted balance has run out", () => {
+		toastError(new ApiError("You've run out of balance", null, 402));
+		expect(errorToast).toHaveBeenCalledWith(
+			"You've run out of balance",
+			expect.objectContaining({
+				action: expect.objectContaining({ label: "Add funds" }),
+			}),
+		);
 	});
 
 	it("lets caller options override the defaults", () => {
