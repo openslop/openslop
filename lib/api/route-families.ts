@@ -15,9 +15,8 @@ import {
 /**
  * Everything that differs between the two route families, in one place: who
  * a generation route lets in, how it names its models, whose key a picked
- * model runs on, whether its streamed LLM spend is booked, and what it charges
- * for a vendor's cost. A route picks a family and a connector type; nothing
- * else about it varies.
+ * model runs on, and whether its streamed LLM spend is booked. A route picks a
+ * family and a connector type; nothing else about it varies.
  */
 export type RouteFamily<TPicked extends ModelRef> = {
 	createHandler: typeof createHostedRouteHandler;
@@ -37,7 +36,7 @@ export type RouteFamily<TPicked extends ModelRef> = {
 
 const PLATFORM_FEE = 0.25;
 
-const hostedPriceUsd = (vendorUsd: number) => vendorUsd * (1 + PLATFORM_FEE);
+const withPlatformFee = (vendorUsd: number) => vendorUsd * (1 + PLATFORM_FEE);
 
 export const HOSTED: RouteFamily<ModelRef> = {
 	createHandler: createHostedRouteHandler,
@@ -55,10 +54,10 @@ export const HOSTED: RouteFamily<ModelRef> = {
 		return (costUsd) =>
 			updateJob(id, {
 				status: "completed",
-				cost_usd: hostedPriceUsd(costUsd),
+				cost_usd: withPlatformFee(costUsd),
 			});
 	},
-	priceUsd: hostedPriceUsd,
+	priceUsd: withPlatformFee,
 };
 
 export const BYOK: RouteFamily<BYOKModelRef> = {
@@ -73,7 +72,7 @@ export const BYOK: RouteFamily<BYOKModelRef> = {
 const isByokPick = (picked: ModelRef): picked is BYOKModelRef =>
 	isByokProvider(picked.provider);
 
-/** For the worker, which serves both families from one queue: the one place the server branches on the family. */
+/** For the worker, which serves both families from one queue. */
 export const providerForPick = <K extends ProviderType>(
 	userId: string,
 	type: K,

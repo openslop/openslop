@@ -1,16 +1,20 @@
 import type Stripe from "stripe";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { stripe } from "../stripe";
-import { fundsFromEvent, recordFunds, verifiedEvent } from "../webhook";
+import {
+	fundsEntriesFor,
+	recordFundsEntries,
+	constructWebhookEvent,
+} from "../webhook";
 
 const upsert = vi.fn();
 vi.mock("@/lib/supabase/service", () => ({
 	createServiceClient: () => ({ from: () => ({ upsert }) }),
 }));
 
-const TOP_UP = { openslop_user_id: "user-1", openslop_top_up_usd: "50" };
+const TOP_UP = { openslop_user_id: "user-1", openslop_credit_usd: "50" };
 
-/** A $50 top-up that a 20% coupon brought down to $40. */
+/** A $50 top-up that a 20% promotion code brought down to $40. */
 const PAID_40 = { id: "pi_1", amount_received: 4000, metadata: TOP_UP };
 
 function stubStripe() {
@@ -38,21 +42,21 @@ const PURCHASE = {
 const event = (type: string, object: object) =>
 	({ type, data: { object } }) as unknown as Stripe.Event;
 
-describe("fundsFromEvent", () => {
+describe("fundsEntriesFor", () => {
 	it.each([
 		"checkout.session.completed",
 		"checkout.session.async_payment_succeeded",
 	])("adds the full top-up once %s is paid", async (type) => {
 		const session = { id: "cs_1", payment_status: "paid", metadata: TOP_UP };
 
-		expect(await fundsFromEvent(event(type, session))).toEqual([PURCHASE]);
+		expect(await fundsEntriesFor(event(type, session))).toEqual([PURCHASE]);
 	});
 
 	it("waits for a delayed payment to clear", async () => {
 		const session = { id: "cs_1", payment_status: "unpaid", metadata: TOP_UP };
 
 		expect(
-			await fundsFromEvent(event("checkout.session.completed", session)),
+			await fundsEntriesFor(event("checkout.session.completed", session)),
 		).toEqual([]);
 	});
 
@@ -60,7 +64,7 @@ describe("fundsFromEvent", () => {
 		const session = { id: "cs_1", payment_status: "paid", metadata: {} };
 
 		expect(
-			await fundsFromEvent(event("checkout.session.completed", session)),
+			await fundsEntriesFor(event("checkout.session.completed", session)),
 		).toEqual([]);
 	});
 
@@ -73,7 +77,7 @@ describe("fundsFromEvent", () => {
 		} as never);
 
 		expect(
-			await fundsFromEvent(
+			await fundsEntriesFor(
 				event("charge.refunded", { id: "ch_1", payment_intent: "pi_1" }),
 			),
 		).toEqual([
@@ -88,7 +92,7 @@ describe("fundsFromEvent", () => {
 
 	it("takes back a disputed top-up", async () => {
 		expect(
-			await fundsFromEvent(
+			await fundsEntriesFor(
 				event("charge.dispute.created", {
 					id: "dp_1",
 					amount: 4000,
@@ -106,11 +110,11 @@ describe("fundsFromEvent", () => {
 	});
 });
 
-describe("recordFunds", () => {
+describe("recordFundsEntries", () => {
 	beforeEach(() => upsert.mockReset().mockResolvedValue({ error: null }));
 
 	it("adds nothing for a replayed event's rows", async () => {
-		await recordFunds([PURCHASE]);
+		await recordFundsEntries([PURCHASE]);
 
 		expect(upsert).toHaveBeenCalledExactlyOnceWith([PURCHASE], {
 			onConflict: "source_id",
@@ -121,11 +125,11 @@ describe("recordFunds", () => {
 	it("throws when the row doesn't land, so Stripe retries", async () => {
 		upsert.mockResolvedValue({ error: { message: "db down" } });
 
-		await expect(recordFunds([PURCHASE])).rejects.toThrow("db down");
+		await expect(recordFundsEntries([PURCHASE])).rejects.toThrow("db down");
 	});
 });
 
-describe("verifiedEvent", () => {
+describe("constructWebhookEvent", () => {
 	const payload = JSON.stringify({
 		id: "evt_1",
 		object: "event",
@@ -136,13 +140,15 @@ describe("verifiedEvent", () => {
 		stripe().webhooks.generateTestHeaderString({ payload, secret });
 
 	it("reads an event Stripe signed", () => {
-		expect(verifiedEvent(payload, signed("whsec_openslop"))?.id).toBe("evt_1");
+		expect(constructWebhookEvent(payload, signed("whsec_openslop"))?.id).toBe(
+			"evt_1",
+		);
 	});
 
 	it.each([
 		["a forged signature", () => signed("whsec_someone_else")],
 		["no signature", () => null],
 	])("refuses %s", (_, signature) => {
-		expect(verifiedEvent(payload, signature())).toBeNull();
+		expect(constructWebhookEvent(payload, signature())).toBeNull();
 	});
 });

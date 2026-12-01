@@ -3,93 +3,100 @@ import { requiredEnv } from "@/lib/env";
 import { createServiceClient } from "@/lib/supabase/service";
 import { stripe, TopUpMetadata } from "./stripe";
 
-type FundsRow = {
+type FundsEntry = {
 	user_id: string;
 	amount_usd: number;
 	kind: "purchase" | "refund";
-	/** The Stripe object behind the row, so a replayed event adds nothing. */
+	/** The Stripe object behind the entry, so a replayed event adds nothing. */
 	source_id: string;
 };
 
+/** A refund or dispute: the Stripe object's id and the cents it returns to the card. */
+type Reversal = { id: string; amount: number };
+
 const roundToCent = (usd: number) => Math.round(usd * 100) / 100;
 
-const topUpOf = (metadata: Stripe.Metadata | null) =>
-	TopUpMetadata.safeParse(metadata).data ?? null;
+const parseTopUpMetadata = (metadata: Stripe.Metadata | null) =>
+	TopUpMetadata.safeParse(metadata).data;
 
-function purchase(session: Stripe.Checkout.Session): FundsRow[] {
-	const topUp = topUpOf(session.metadata);
+function creditForCheckoutSession(
+	session: Stripe.Checkout.Session,
+): FundsEntry[] {
+	const topUp = parseTopUpMetadata(session.metadata);
 	if (!topUp || session.payment_status === "unpaid") return [];
 	return [
 		{
 			user_id: topUp.openslop_user_id,
-			amount_usd: topUp.openslop_top_up_usd,
+			amount_usd: topUp.openslop_credit_usd,
 			kind: "purchase",
 			source_id: session.id,
 		},
 	];
 }
 
-/** A coupon paid for part of the top-up, so each take-back is a share of what was paid. */
-async function clawback(
+/** A coupon paid for part of the credit, so each reversal takes back its share of what was paid. */
+async function debitsForReversals(
 	paymentIntent: string | Stripe.PaymentIntent | null,
-	takeBacks: { id: string; cents: number }[],
-): Promise<FundsRow[]> {
-	if (!paymentIntent || takeBacks.length === 0) return [];
+	reversals: Reversal[],
+): Promise<FundsEntry[]> {
+	if (!paymentIntent || reversals.length === 0) return [];
 	const intent =
 		typeof paymentIntent === "string"
 			? await stripe().paymentIntents.retrieve(paymentIntent)
 			: paymentIntent;
-	const topUp = topUpOf(intent.metadata);
+	const topUp = parseTopUpMetadata(intent.metadata);
 	if (!topUp) return [];
-	return takeBacks.map(({ id, cents }) => ({
+	return reversals.map(({ id, amount }) => ({
 		user_id: topUp.openslop_user_id,
 		amount_usd: -roundToCent(
-			(topUp.openslop_top_up_usd * cents) / intent.amount_received,
+			(topUp.openslop_credit_usd * amount) / intent.amount_received,
 		),
 		kind: "refund",
 		source_id: id,
 	}));
 }
 
-async function refunds(charge: Stripe.Charge): Promise<FundsRow[]> {
+async function debitsForRefundedCharge(
+	charge: Stripe.Charge,
+): Promise<FundsEntry[]> {
 	const { data } = await stripe().refunds.list({
 		charge: charge.id,
 		limit: 100,
 	});
-	const kept = data.filter(
-		({ status }) => status === "succeeded" || status === "pending",
-	);
-	return clawback(
+	return debitsForReversals(
 		charge.payment_intent,
-		kept.map(({ id, amount }) => ({ id, cents: amount })),
+		data.filter(({ status }) => status === "succeeded" || status === "pending"),
 	);
 }
 
-export async function fundsFromEvent(event: Stripe.Event): Promise<FundsRow[]> {
+export async function fundsEntriesFor(
+	event: Stripe.Event,
+): Promise<FundsEntry[]> {
 	switch (event.type) {
 		case "checkout.session.completed":
 		case "checkout.session.async_payment_succeeded":
-			return purchase(event.data.object);
+			return creditForCheckoutSession(event.data.object);
 		case "charge.refunded":
-			return refunds(event.data.object);
-		case "charge.dispute.created": {
-			const { id, amount, payment_intent } = event.data.object;
-			return clawback(payment_intent, [{ id, cents: amount }]);
-		}
+			return debitsForRefundedCharge(event.data.object);
+		case "charge.dispute.created":
+			return debitsForReversals(event.data.object.payment_intent, [
+				event.data.object,
+			]);
 		default:
 			return [];
 	}
 }
 
-export async function recordFunds(rows: FundsRow[]): Promise<void> {
-	if (rows.length === 0) return;
+export async function recordFundsEntries(entries: FundsEntry[]): Promise<void> {
+	if (entries.length === 0) return;
 	const { error } = await createServiceClient()
 		.from("funds")
-		.upsert(rows, { onConflict: "source_id", ignoreDuplicates: true });
+		.upsert(entries, { onConflict: "source_id", ignoreDuplicates: true });
 	if (error) throw new Error(`Failed to record funds: ${error.message}`);
 }
 
-export function verifiedEvent(
+/** Null when the request didn't come from Stripe. */
+export function constructWebhookEvent(
 	payload: string,
 	signature: string | null,
 ): Stripe.Event | null {

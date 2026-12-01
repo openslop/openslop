@@ -30,10 +30,10 @@ export function settingsQuery(
 	return next.toString();
 }
 
-/** For code outside React. Next keeps useSearchParams in sync with history.pushState. */
+/** For code outside React. Next keeps useSearchParams in sync with history.replaceState. */
 export function openSettings(tab: SettingsTab, provider?: Provider): void {
 	const params = new URLSearchParams(window.location.search);
-	window.history.pushState(
+	window.history.replaceState(
 		null,
 		"",
 		`?${settingsQuery(params, tab, provider)}`,

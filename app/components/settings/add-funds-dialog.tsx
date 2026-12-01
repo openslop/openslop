@@ -11,22 +11,47 @@ import {
 	DialogTitle,
 	MountedDialog,
 } from "@/components/ui/dialog";
+import { FieldError } from "@/components/ui/field-error";
 import { Badge } from "@/components/ui/badge";
 import { CheckCircle, CreditCard } from "@/components/ui/icon";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
 import {
-	AppliedCoupon,
-	CheckoutSession,
+	CheckoutRedirect,
 	MAX_TOP_UP_USD,
 	MIN_TOP_UP_USD,
+	PromotionCodePreview,
 	SUGGESTED_TOP_UPS_USD,
-	TopUpRequest,
+	TopUpAmountUsd,
 } from "@/lib/billing/top-up";
 import { ApiError, apiJson } from "@/lib/clients/http";
 import { settingsQuery } from "@/lib/settings/use-settings";
 import { toastError } from "@/lib/toast-error";
+
+type CustomAmount = { kind: "custom"; input: string; touched: boolean };
+
+type Amount = { kind: "suggested"; usd: number } | CustomAmount;
+
+const NO_AMOUNT: CustomAmount = { kind: "custom", input: "", touched: false };
+
+const usdOf = (amount: Amount) =>
+	amount.kind === "suggested" ? amount.usd : Number(amount.input);
+
+type PromotionCode =
+	| { status: "editing"; code: string }
+	| { status: "applied"; code: string; discountLabel: string }
+	| { status: "rejected"; code: string; error: string };
+
+const NO_PROMOTION_CODE: PromotionCode = { status: "editing", code: "" };
+
+const dollars = (usd: number) => `$${usd}`;
+
+/** A 400 from a billing route is about the promotion code: the amount is checked before sending. */
+const rejection = (cause: unknown) =>
+	cause instanceof ApiError && cause.status === 400 ? cause.message : null;
+
+const RANGE = `${dollars(MIN_TOP_UP_USD)} to ${dollars(MAX_TOP_UP_USD)}`;
 
 export function AddFundsDialog({
 	open,
@@ -47,38 +72,42 @@ function AddFundsForm() {
 	const params = useSearchParams();
 	const amountLabelId = useId();
 	const customId = useId();
-	const couponId = useId();
-	const errorId = useId();
 	const customErrorId = useId();
-	const [suggested, setSuggested] = useState<number | null>(null);
-	const [custom, setCustom] = useState("");
-	const [customTouched, setCustomTouched] = useState(false);
-	const [coupon, setCoupon] = useState("");
-	const [applied, setApplied] = useState<string | null>(null);
-	const [error, setError] = useState<string | null>(null);
+	const promotionCodeId = useId();
+	const promotionCodeErrorId = useId();
+	const [amount, setAmount] = useState<Amount>(NO_AMOUNT);
+	const [promotion, setPromotion] = useState<PromotionCode>(NO_PROMOTION_CODE);
 	const [checking, startChecking] = useTransition();
 	const [paying, startPaying] = useTransition();
 
-	const amountUsd = suggested ?? Number(custom);
-	const valid = TopUpRequest.shape.amountUsd.safeParse(amountUsd).success;
-	const customError = customTouched && custom !== "" && !valid;
-	const code = coupon.trim();
+	const amountUsd = usdOf(amount);
+	const valid = TopUpAmountUsd.safeParse(amountUsd).success;
+	const custom = amount.kind === "custom" ? amount : NO_AMOUNT;
+	const customError = custom.touched && custom.input !== "" && !valid;
+	const code = promotion.code.trim();
 
-	const showError = (cause: unknown) =>
-		cause instanceof ApiError && cause.status === 400
-			? setError(cause.message)
-			: toastError(cause);
+	const reject = (cause: unknown) => {
+		const error = rejection(cause);
+		if (error)
+			setPromotion({ status: "rejected", code: promotion.code, error });
+		else toastError(cause);
+	};
 
 	const apply = () =>
 		startChecking(async () => {
 			try {
-				const { label } = await apiJson("/api/billing/coupon", AppliedCoupon, {
-					method: "POST",
-					body: { code },
+				const { discountLabel } = await apiJson(
+					"/api/billing/promotion-code",
+					PromotionCodePreview,
+					{ method: "POST", body: { promotionCode: code } },
+				);
+				setPromotion({
+					status: "applied",
+					code: promotion.code,
+					discountLabel,
 				});
-				setApplied(label);
 			} catch (cause) {
-				showError(cause);
+				reject(cause);
 			}
 		});
 
@@ -87,7 +116,7 @@ function AddFundsForm() {
 			try {
 				const { url } = await apiJson(
 					"/api/billing/checkout",
-					CheckoutSession,
+					CheckoutRedirect,
 					{
 						method: "POST",
 						body: {
@@ -99,7 +128,7 @@ function AddFundsForm() {
 				);
 				window.location.assign(url);
 			} catch (cause) {
-				showError(cause);
+				reject(cause);
 			}
 		});
 
@@ -107,7 +136,6 @@ function AddFundsForm() {
 		<DialogContent className="max-w-sm">
 			<form
 				className="flex flex-col gap-4"
-				onChange={() => setError(null)}
 				onSubmit={(event) => {
 					event.preventDefault();
 					pay();
@@ -121,7 +149,7 @@ function AddFundsForm() {
 				</DialogHeader>
 
 				<div className="flex flex-col gap-2">
-					<Label id={amountLabelId} className="text-label">
+					<Label id={amountLabelId} size="sm">
 						Select amount
 					</Label>
 					<div
@@ -129,26 +157,29 @@ function AddFundsForm() {
 						aria-labelledby={amountLabelId}
 						className="grid grid-cols-3 gap-2"
 					>
-						{SUGGESTED_TOP_UPS_USD.map((usd) => (
-							<Button
-								key={usd}
-								type="button"
-								variant="toggle"
-								size="sm"
-								aria-pressed={suggested === usd}
-								onClick={() => {
-									setSuggested(suggested === usd ? null : usd);
-									setCustom("");
-								}}
-							>
-								{`$${usd}`}
-							</Button>
-						))}
+						{SUGGESTED_TOP_UPS_USD.map((usd) => {
+							const selected =
+								amount.kind === "suggested" && amount.usd === usd;
+							return (
+								<Button
+									key={usd}
+									type="button"
+									variant="toggle"
+									size="sm"
+									aria-pressed={selected}
+									onClick={() =>
+										setAmount(selected ? NO_AMOUNT : { kind: "suggested", usd })
+									}
+								>
+									{dollars(usd)}
+								</Button>
+							);
+						})}
 					</div>
 				</div>
 
 				<div className="flex flex-col gap-2">
-					<Label htmlFor={customId} className="text-label">
+					<Label htmlFor={customId} size="sm">
 						Or enter custom amount
 					</Label>
 					<Input
@@ -161,46 +192,47 @@ function AddFundsForm() {
 						min={MIN_TOP_UP_USD}
 						max={MAX_TOP_UP_USD}
 						step={1}
-						placeholder={`$${MIN_TOP_UP_USD} to $${MAX_TOP_UP_USD}`}
-						value={custom}
-						onChange={(event) => {
-							setCustom(event.target.value);
-							setSuggested(null);
+						placeholder={RANGE}
+						value={custom.input}
+						onChange={(event) =>
+							setAmount({ ...custom, input: event.target.value })
+						}
+						onBlur={() => {
+							if (amount.kind === "custom")
+								setAmount({ ...amount, touched: true });
 						}}
-						onBlur={() => setCustomTouched(true)}
 						aria-invalid={customError}
 						aria-describedby={customError ? customErrorId : undefined}
 					/>
 					{customError && (
-						<p
-							id={customErrorId}
-							role="alert"
-							className="text-label-xs text-destructive"
-						>
-							{`Enter a whole amount from $${MIN_TOP_UP_USD} to $${MAX_TOP_UP_USD}.`}
-						</p>
+						<FieldError id={customErrorId}>
+							Enter a whole amount from {RANGE}.
+						</FieldError>
 					)}
 				</div>
 
 				<div className="flex flex-col gap-2">
-					<Label htmlFor={couponId} className="text-label">
+					<Label htmlFor={promotionCodeId} size="sm">
 						Coupon code
 					</Label>
 					<div className="flex gap-2">
 						<Input
-							id={couponId}
+							id={promotionCodeId}
 							size="sm"
-							name="coupon"
+							name="promotionCode"
 							autoComplete="off"
 							spellCheck={false}
 							placeholder="Optional"
-							value={coupon}
-							onChange={(event) => {
-								setCoupon(event.target.value);
-								setApplied(null);
-							}}
-							aria-invalid={!!error}
-							aria-describedby={error ? errorId : undefined}
+							value={promotion.code}
+							onChange={(event) =>
+								setPromotion({ status: "editing", code: event.target.value })
+							}
+							aria-invalid={promotion.status === "rejected"}
+							aria-describedby={
+								promotion.status === "rejected"
+									? promotionCodeErrorId
+									: undefined
+							}
 						/>
 						<Button
 							type="button"
@@ -213,23 +245,16 @@ function AddFundsForm() {
 							Apply
 						</Button>
 					</div>
-					{applied && (
+					{promotion.status === "applied" && (
 						<Badge role="status">
 							<CheckCircle />
-							{applied}
+							{promotion.discountLabel}
 						</Badge>
 					)}
+					{promotion.status === "rejected" && (
+						<FieldError id={promotionCodeErrorId}>{promotion.error}</FieldError>
+					)}
 				</div>
-
-				{error && (
-					<p
-						id={errorId}
-						role="alert"
-						className="text-label-xs text-destructive"
-					>
-						{error}
-					</p>
-				)}
 
 				<DialogFooter>
 					<Button
@@ -239,8 +264,17 @@ function AddFundsForm() {
 						className="w-full"
 						disabled={paying || !valid}
 					>
-						{paying ? <Spinner /> : <CreditCard />}
-						{paying ? "Opening checkout…" : "Continue to payment"}
+						{paying ? (
+							<>
+								<Spinner />
+								Opening checkout…
+							</>
+						) : (
+							<>
+								<CreditCard />
+								Continue to payment
+							</>
+						)}
 					</Button>
 				</DialogFooter>
 			</form>

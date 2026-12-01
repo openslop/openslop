@@ -6,21 +6,24 @@ export const MAX_TOP_UP_USD = 500;
 
 const promotionCode = z.string().trim().min(1).max(64);
 
-export const CouponRequest = z.object({ code: promotionCode });
+const sameSitePath = z.string().regex(/^\/(?!\/)/);
 
-export const AppliedCoupon = z.object({ label: z.string() });
+export const TopUpAmountUsd = z.int().min(MIN_TOP_UP_USD).max(MAX_TOP_UP_USD);
 
-export type AppliedCoupon = z.infer<typeof AppliedCoupon>;
+export const PromotionCodeRequest = z.object({ promotionCode });
+
+export const PromotionCodePreview = z.object({ discountLabel: z.string() });
+
+export type PromotionCodePreview = z.infer<typeof PromotionCodePreview>;
 
 export const TopUpRequest = z.object({
-	amountUsd: z.int().min(MIN_TOP_UP_USD).max(MAX_TOP_UP_USD),
+	amountUsd: TopUpAmountUsd,
 	promotionCode: promotionCode.optional(),
-	/** Where Stripe sends the user back to, always on this site. */
-	returnPath: z.string().regex(/^\/(?!\/)/),
+	returnPath: sameSitePath,
 });
 
 export type TopUpRequest = z.infer<typeof TopUpRequest>;
 
-export const CheckoutSession = z.object({ url: z.url() });
+export const CheckoutRedirect = z.object({ url: z.url() });
 
-export type CheckoutSession = z.infer<typeof CheckoutSession>;
+export type CheckoutRedirect = z.infer<typeof CheckoutRedirect>;

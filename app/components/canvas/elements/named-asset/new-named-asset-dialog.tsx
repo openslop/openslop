@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { FieldError } from "@/components/ui/field-error";
 import { Input } from "@/components/ui/input";
 import {
 	DialogContent,
@@ -78,9 +79,9 @@ export function NewNamedAssetDialog({
 				/>
 
 				{collision && (
-					<span className="text-label-xs text-destructive" role="alert">
+					<FieldError>
 						“{normalized}” is already taken. Pick another name.
-					</span>
+					</FieldError>
 				)}
 
 				<DialogFooter>

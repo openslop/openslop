@@ -13,13 +13,13 @@ export const stripe = memoize(
 /** Stamped on every top-up's session and payment, so the webhook can tell ours from the account's other payments. */
 export const TopUpMetadata = z.object({
 	openslop_user_id: z.string().min(1),
-	openslop_top_up_usd: z.coerce.number().positive(),
+	openslop_credit_usd: z.coerce.number().positive(),
 });
 
-const INVALID_COUPON =
+const INVALID_PROMOTION_CODE =
 	"That coupon code isn't valid. Check it, or leave it empty.";
 
-type Coupon = { ok: true; label: string } | { ok: false; error: string };
+type Result<T> = ({ ok: true } & T) | { ok: false; error: string };
 
 async function findPromotionCode(code: string) {
 	const { data } = await stripe().promotionCodes.list({
@@ -36,29 +36,37 @@ const discountLabel = ({ percent_off, amount_off }: Stripe.Coupon) =>
 		? `${percent_off}% off`
 		: `${formatCost(amount_off / 100)} off`;
 
-export async function describeCoupon(code: string): Promise<Coupon> {
+export async function previewPromotionCode(
+	code: string,
+): Promise<Result<{ discountLabel: string }>> {
 	const coupon = (await findPromotionCode(code))?.promotion.coupon;
 	return coupon && typeof coupon !== "string"
-		? { ok: true, label: discountLabel(coupon) }
-		: { ok: false, error: INVALID_COUPON };
+		? { ok: true, discountLabel: discountLabel(coupon) }
+		: { ok: false, error: INVALID_PROMOTION_CODE };
 }
 
-type Checkout = { ok: true; url: string } | { ok: false; error: string };
+/** Empty without a code, null for a code Stripe doesn't know. */
+async function discountsFor(
+	code: string | undefined,
+): Promise<Stripe.Checkout.SessionCreateParams.Discount[] | null> {
+	if (!code) return [];
+	const promotionCode = await findPromotionCode(code);
+	return promotionCode ? [{ promotion_code: promotionCode.id }] : null;
+}
 
 // No payment_method_types: Stripe offers Link, wallets and cards from the dashboard.
-export async function createTopUpCheckout(
+export async function createTopUpCheckoutSession(
 	user: { id: string; email?: string },
 	{ amountUsd, promotionCode, returnPath }: TopUpRequest,
 	origin: string,
-): Promise<Checkout> {
-	const promotion =
-		promotionCode && (await findPromotionCode(promotionCode))?.id;
-	if (promotionCode && !promotion) return { ok: false, error: INVALID_COUPON };
+): Promise<Result<{ url: string }>> {
+	const discounts = await discountsFor(promotionCode);
+	if (!discounts) return { ok: false, error: INVALID_PROMOTION_CODE };
 
-	const metadata: Record<keyof z.infer<typeof TopUpMetadata>, string> = {
+	const metadata = {
 		openslop_user_id: user.id,
-		openslop_top_up_usd: String(amountUsd),
-	};
+		openslop_credit_usd: String(amountUsd),
+	} satisfies Record<keyof z.infer<typeof TopUpMetadata>, string>;
 	const returnUrl = new URL(returnPath, origin).toString();
 
 	try {
@@ -74,7 +82,7 @@ export async function createTopUpCheckout(
 					},
 				},
 			],
-			discounts: promotion ? [{ promotion_code: promotion }] : undefined,
+			discounts,
 			customer_email: user.email,
 			client_reference_id: user.id,
 			metadata,

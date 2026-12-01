@@ -102,31 +102,38 @@ function ProviderHeading({
 	);
 }
 
-/** The URL holds the dialog, so the out-of-balance toast opens it the same way the button does. */
 export function HostedProviderCard() {
-	const settings = useSettings();
-
 	return (
 		<Tile>
 			<ProviderHeading provider={MANAGED_PROVIDER}>
 				<KeyStatusBadge status="valid" />
 				<BalanceBadge />
-				{!isLocalMode() && (
-					<Button
-						size="sm"
-						variant="generate"
-						onClick={() => settings.open("models", MANAGED_PROVIDER)}
-					>
-						<Plus />
-						Add funds
-					</Button>
-				)}
+				{!isLocalMode() && <AddFunds />}
 			</ProviderHeading>
+		</Tile>
+	);
+}
+
+/** The URL holds the dialog, so the out-of-balance toast opens it the same way the button does. */
+function AddFunds() {
+	const settings = useSettings();
+	return (
+		<>
+			<Button
+				size="sm"
+				variant="generate"
+				onClick={() => settings.open("models", MANAGED_PROVIDER)}
+			>
+				<Plus />
+				Add funds
+			</Button>
 			<AddFundsDialog
 				open={settings.provider === MANAGED_PROVIDER}
-				onOpenChange={(open) => !open && settings.open("models")}
+				onOpenChange={(open) => {
+					if (!open) settings.open("models");
+				}}
 			/>
-		</Tile>
+		</>
 	);
 }
 
