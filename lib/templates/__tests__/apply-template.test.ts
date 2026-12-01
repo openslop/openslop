@@ -146,6 +146,17 @@ describe("applyTemplate", () => {
 		expect(store.getState().media).toEqual(media);
 	});
 
+	it("keeps the models the project pins", () => {
+		store
+			.getState()
+			.updateModels({ llm: { provider: "anthropic", model: "claude-sonnet" } });
+		const { models } = store.getState();
+
+		apply("pov-life");
+
+		expect(store.getState().models).toEqual(models);
+	});
+
 	it("leaves the script's scenes where they are", () => {
 		editor.children = [
 			{

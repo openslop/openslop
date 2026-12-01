@@ -20,9 +20,9 @@ export function applyTemplate(
 ) {
 	const template = getTemplate(templateId);
 	const project = store.getState();
-	const { videoSettings, media } = project;
+	const { videoSettings, media, models } = project;
 	project.reset();
-	store.setState({ videoSettings, media });
+	store.setState({ videoSettings, media, models });
 	project.updateScriptSettings({
 		template: template.id,
 		length: template.length,

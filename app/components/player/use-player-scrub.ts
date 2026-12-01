@@ -22,7 +22,8 @@ export function usePlayerScrub() {
 			if (wasPlaying.current) silenceMediaIn(player.getContainerNode());
 		},
 		end() {
-			if (wasPlaying.current) player?.play();
+			if (wasPlaying.current && player)
+				requestAnimationFrame(() => player.play());
 			wasPlaying.current = false;
 		},
 	};
