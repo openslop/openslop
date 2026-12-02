@@ -1,7 +1,4 @@
-import type {
-	LanguageModelV4,
-	SharedV3ProviderOptions,
-} from "@ai-sdk/provider";
+import type { LanguageModelV4 } from "@ai-sdk/provider";
 import {
 	type LanguageModelMiddleware,
 	type LanguageModelUsage,
@@ -39,12 +36,12 @@ export type ImageLimits = {
 };
 
 /** What sets one vendor apart on the AI SDK; everything else is shared. */
-export type AiSdkVendor = {
+export type AiSdkVendor = Pick<
+	AgentModel,
+	"providerOptions" | "cachedPrefix"
+> & {
 	provider: BYOKProvider;
 	model: (apiKey: string, modelId: string) => LanguageModelV4;
-	providerOptions: SharedV3ProviderOptions;
-	/** Marks a system message the provider keeps between requests. */
-	cachedPrefix: SharedV3ProviderOptions;
 	prices: Readonly<Record<string, TokenPrice>>;
 	images: (modelId: string) => ImageLimits;
 	middleware?: LanguageModelMiddleware[];

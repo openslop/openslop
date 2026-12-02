@@ -1,7 +1,7 @@
 import { createOpenAI } from "@ai-sdk/openai";
 import type { SharedV3ProviderOptions } from "@ai-sdk/provider";
 import { OPENAI_TEXT_MODELS } from "@/lib/connectors/llm/openai/models";
-import { isSvgUrl } from "@/lib/connectors/image/enums";
+import { isGifUrl, isSvgUrl } from "@/lib/connectors/image/enums";
 import { validateByProbe } from "../validate";
 import type { AgentModel } from "./agent-model";
 import {
@@ -24,8 +24,6 @@ const PRICES: Record<ModelId, TokenPrice> = {
 
 /** Each request carries the whole transcript, reasoning included, so OpenAI keeps none of it. */
 const STATELESS: SharedV3ProviderOptions = { openai: { store: false } };
-
-const isGifUrl = (url: string) => /\.gif(?:[?#]|$)/i.test(url);
 
 const OPENAI: AiSdkVendor = {
 	provider: "openai",
