@@ -25,9 +25,7 @@ export type TokenPrice = {
 };
 
 export type ImageLimits = {
-	/** The API's cap on images per request, the oldest dropped `batchSize` at a time past it. */
 	maxImages: number;
-	batchSize: number;
 	/** Past this many images, every one is sent at most `maxEdgePx` a side. */
 	maxFullSize: number;
 	maxEdgePx: number;
@@ -68,15 +66,17 @@ function costOf(
 	);
 }
 
+const IMAGES_DROPPED_PER_BATCH = 10;
+
 const fitImages = (
 	provider: BYOKProvider,
-	{ maxImages, batchSize, maxFullSize, maxEdgePx, unreadable }: ImageLimits,
+	{ maxImages, maxFullSize, maxEdgePx, unreadable }: ImageLimits,
 ) =>
 	({
 		transformParams: async ({ params }) => {
 			const prompt = keepNewestImages(params.prompt, {
 				max: maxImages,
-				batchSize,
+				batchSize: IMAGES_DROPPED_PER_BATCH,
 			});
 			const resizeAll = toolResultImages(prompt).length > maxFullSize;
 			return {
@@ -90,7 +90,6 @@ const fitImages = (
 		},
 	}) satisfies LanguageModelMiddleware;
 
-/** Sloppy's model on one vendor: its images fitted to the API, its usage priced. */
 export function aiSdkAgentModel(
 	vendor: AiSdkVendor,
 	apiKey: string,

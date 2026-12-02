@@ -32,10 +32,9 @@ const OPENAI: AiSdkVendor = {
 	// OpenAI caches a repeated prefix by itself, so there is nothing to mark.
 	cachedPrefix: {},
 	prices: PRICES,
-	// The API reads neither SVG nor animated GIF, and resizes large images itself.
+	// The API resizes large images itself.
 	images: () => ({
 		maxImages: 1500,
-		batchSize: 10,
 		maxFullSize: Infinity,
 		maxEdgePx: 2048,
 		unreadable: (url) => isSvgUrl(url) || isGifUrl(url),
