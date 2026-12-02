@@ -56,7 +56,7 @@ function ImpersonateDialogBody() {
 				<DialogHeader>
 					<DialogTitle className="flex items-center gap-2">
 						Impersonate user
-						<Badge variant="caution">Dev only</Badge>
+						<Badge variant="muted">Dev only</Badge>
 					</DialogTitle>
 					<DialogDescription>
 						Signs you in as this user on the live Supabase project.
