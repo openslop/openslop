@@ -24,40 +24,31 @@ const textStyle = (style: Partial<CaptionTextStyle>): CaptionTextStyle => ({
 });
 
 const PRESETS = {
-	classic: preset("Classic", { alignX: "center" }),
+	classic: preset("Classic", {}),
 	karaoke: preset("Karaoke", {
 		font: "bangers",
 		fontSize: 62,
 		casing: "upper",
-		alignX: "center",
 		base: textStyle({ bold: false }),
 		activeWord: textStyle({ fill: "#6DC7C8", bold: false }),
 	}),
 	pop: preset("Pop", {
 		font: "montserrat",
-		fontSize: 40,
-		casing: "none",
-		activeWord: textStyle({ fill: "#ffe14d", bold: true }),
-		alignX: "center",
+		activeWord: textStyle({ fill: "#ffe14d" }),
 		alignY: "middle",
 		base: textStyle({ bold: false }),
 	}),
 	boxed: preset("Boxed", {
 		font: "oswald",
 		casing: "upper",
-		alignX: "center",
 		activeWord: textStyle({ background: "#FE2953" }),
 	}),
-	spotlight: preset("Spotlight", {
-		alignX: "center",
-		alignY: "bottom",
-	}),
+	spotlight: preset("Spotlight", {}),
 	neon: preset("Neon", {
 		font: "bebasNeue",
 		fontSize: 80,
 		casing: "upper",
 		lineMs: 0,
-		alignX: "center",
 		alignY: "middle",
 		base: textStyle({ border: null }),
 		activeWord: textStyle({

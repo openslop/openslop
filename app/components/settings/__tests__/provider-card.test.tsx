@@ -11,7 +11,7 @@ vi.mock("@/lib/user/use-account", () => ({
 	useAccount: () => vi.fn(),
 }));
 vi.mock("@/app/components/models/use-provider-keys", () => ({
-	useProviderKey: () => key.current,
+	useProviderKeyLookup: () => () => key.current,
 }));
 vi.mock("@/app/components/settings/provider-key-form", () => ({
 	ProviderKeyForm: (props: typeof form.current) => {
