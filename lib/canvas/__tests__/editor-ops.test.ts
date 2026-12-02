@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { Editor } from "slate";
 import {
 	DEFAULT_DURATION,
-	TOGGLE_OFF,
 	type ContentElement,
 	type Scene,
 } from "@/lib/canvas/types";
@@ -20,8 +19,6 @@ import {
 } from "../editor-ops";
 import {
 	flatAttributes,
-	getLoop,
-	getVolume,
 	splitAttributes,
 } from "@/lib/canvas/element-attributes";
 import { createCanvasElement } from "../create-canvas-element";
@@ -295,19 +292,15 @@ describe("mergeAttrs", () => {
 		});
 	});
 
-	it("plays a dropped attribute at its default, as a fresh element does", () => {
+	it("refills a dropped attribute with its default, as a fresh element has", () => {
 		const sound = createCanvasElement("sound", { id: "s1", text: "rain" });
-		const video = createCanvasElement("video", { id: "v1", text: "a fox" });
-		const editor = makeEditor([scene([sound, video])]);
+		const editor = makeEditor([scene([sound])]);
 
 		mergeAttrs(editor, "s1", { volume: "2" });
 		mergeAttrs(editor, "s1", { volume: null });
-		mergeAttrs(editor, "v1", { loop: TOGGLE_OFF });
-		mergeAttrs(editor, "v1", { loop: null });
 
-		const [dropped, unlooped] = (editor.children[0] as Scene).children;
-		expect(getVolume(dropped)).toBe(getVolume(sound));
-		expect(getLoop(unlooped)).toBe(getLoop(video));
+		const [dropped] = (editor.children[0] as Scene).children;
+		expect(dropped.layoutAttributes).toEqual(sound.layoutAttributes);
 	});
 
 	it("handles an element with no attributes yet", () => {

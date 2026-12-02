@@ -1,4 +1,4 @@
-import { getVolumeGain } from "@/lib/canvas/element-attributes";
+import { getVolumeGain } from "@/lib/canvas/element-playback";
 import { isGenerationActive } from "@/lib/generation/snapshots";
 import { AudioPlayer } from "./audio-player";
 import { useElementGeneration } from "./element-generation-context";

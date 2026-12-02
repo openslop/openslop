@@ -7,7 +7,8 @@ import {
 	holdsPinnedResult,
 	type ElementSnapshot,
 } from "@/lib/generation/snapshots";
-import { getDuration, getMaxDuration } from "../canvas/element-attributes";
+import { getMaxDuration } from "../canvas/element-attributes";
+import { getDuration } from "../canvas/element-playback";
 
 /** A video's `duration` attribute and the longest its model generates. */
 export type DurationSetting = { sec: number; maxSec: number };
