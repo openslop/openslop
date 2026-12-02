@@ -16,6 +16,7 @@ import { useProject } from "@/lib/project/use-project";
 import { useSettings } from "@/lib/settings/use-settings";
 import { toastError } from "@/lib/toast-error";
 import { useAccount } from "@/lib/user/use-account";
+import { keysOf } from "@/lib/utils";
 import { PanelCard, PanelField } from "./panel-card";
 
 const TIERS = {
@@ -29,7 +30,7 @@ const TIERS = {
 	},
 } as const satisfies Record<DefaultsTier, { label: string; info: string }>;
 
-const TIER_OPTIONS = (["project", "account"] as const).map((value) => ({
+const TIER_OPTIONS = keysOf(TIERS).map((value) => ({
 	value,
 	label: TIERS[value].label,
 }));

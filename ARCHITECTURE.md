@@ -37,6 +37,7 @@ app/                 Next.js routes and the editor UI
     queues/          Vercel Queue worker that runs generation jobs
     jobs/            Reports a generation job's status, for both route families
     render/          Starts an export and reports its progress
+    billing/         Stripe Checkout for top-ups, and the webhook that adds the funds
     upload/          Uploads per kind (image, video, audio)
     providers/       Connects and removes provider keys
     validate-code/   Private beta access codes
@@ -52,6 +53,7 @@ lib/
   agent/             Sloppy: tools, registry, prompt and turn context, and the MCP server for your own agent
   api/               Route plumbing: auth, asset routes, job queue, agent turn
   auth/              Session, access codes, impersonation
+  billing/           Stripe Checkout sessions, top-up limits and the webhook that records funds
   canvas/            Slate document model: element types, guards, OSML parse/serialize
   captions/          Word timings, caption style, layout and presets
   clients/           HTTP client and the poll loop
