@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Check, ChevronDown, CloudUpload } from "@/components/ui/icon";
 import { IconButton } from "@/components/ui/icon-button";
 import { SearchField } from "@/components/ui/search-field";
+import { Spinner } from "@/components/ui/spinner";
 import {
 	Popover,
 	PopoverContent,
@@ -83,7 +84,7 @@ export function CaptionFontField({
 						unavailable={uploading}
 						onClick={upload.openPicker}
 					>
-						<CloudUpload />
+						{uploading ? <Spinner /> : <CloudUpload />}
 					</IconButton>
 				</div>
 				<ul className="mt-1 max-h-56 overflow-y-auto">
