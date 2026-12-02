@@ -4,14 +4,11 @@ import {
 	MediaToggle,
 	type MediaToggleOption,
 } from "@/components/ui/media-toggle";
-import {
-	BOTTOM_VIEWS,
-	BOTTOM_VIEW_KEYS,
-	type BottomView,
-} from "./bottom-views";
+import { keysOf } from "@/lib/utils";
+import { BOTTOM_VIEWS, type BottomView } from "./bottom-views";
 import { useBottomView } from "./bottom-view-context";
 
-const OPTIONS: MediaToggleOption<BottomView>[] = BOTTOM_VIEW_KEYS.map(
+const OPTIONS: MediaToggleOption<BottomView>[] = keysOf(BOTTOM_VIEWS).map(
 	(value) => ({
 		value,
 		label: BOTTOM_VIEWS[value].label,
