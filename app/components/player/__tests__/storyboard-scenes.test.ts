@@ -14,7 +14,6 @@ const scene = (id: string, childTypes: string[]): Scene => ({
 });
 
 const segment = (sceneId: string, start: number): SceneSegment => ({
-	id: `${sceneId}-fg`,
 	sceneId,
 	start,
 	duration: 3,

@@ -5,6 +5,7 @@
 			"env": ["BLOB_READ_WRITE_TOKEN"]
 		},
 		"deploy:remotion-site": {
+			"cache": false,
 			"env": ["REMOTION_AWS_ACCESS_KEY_ID", "REMOTION_AWS_SECRET_ACCESS_KEY"]
 		}
 	},

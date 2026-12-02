@@ -25,7 +25,7 @@ describe("DEFAULT_MODELS", () => {
 });
 
 describe("hasModel", () => {
-	it("is true only for a pair a provider lists", () => {
+	it("is true for a pair a provider lists", () => {
 		expect(hasModel("image", SEEDREAM)).toBe(true);
 		expect(hasModel("image", SLOP_IMAGE)).toBe(true);
 	});
@@ -90,7 +90,7 @@ describe("resolveModel", () => {
 		expect(resolveModel("image")).toEqual(SLOP_IMAGE);
 	});
 
-	it("moves a sound saved on Text to Sound v2 onto v3", () => {
+	it("falls back to the recommended sound model for one no provider lists", () => {
 		expect(
 			resolveModel("sfx", {
 				provider: "openslop",
@@ -99,7 +99,7 @@ describe("resolveModel", () => {
 		).toEqual({ provider: "openslop", model: "Eleven Text to Sound v3" });
 	});
 
-	it("moves captions saved on Scribe v2 onto v3", () => {
+	it("falls back to the recommended captions model for one no provider lists", () => {
 		expect(
 			resolveModel("stt", { provider: "openslop", model: "Scribe v2" }),
 		).toEqual({ provider: "openslop", model: "Scribe v3" });
@@ -134,10 +134,10 @@ describe("modalitiesFor", () => {
 });
 
 describe("defaultModelFor", () => {
-	it("defaults new projects to Claude Opus 5.5 on OpenSlop for text", () => {
+	it("defaults new projects to Claude Opus 5.5 at medium on OpenSlop for text", () => {
 		expect(defaultModelFor("llm")).toEqual({
 			provider: "openslop",
-			model: "Claude Opus 5.5",
+			model: "Claude Opus 5.5 (Medium)",
 		});
 	});
 

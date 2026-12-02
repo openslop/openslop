@@ -5,7 +5,7 @@ import type { ConnectorType } from "../types";
 
 /** No capability asked for: the "All" filter. */
 const all: ConnectorType[] | null = null;
-const capabilities = (key: string) =>
+const groupTypes = (key: string) =>
 	MODEL_GROUPS.find((group) => group.key === key)?.types ?? all;
 const names = (query: string, capabilities: ConnectorType[] | null = all) =>
 	searchProviders(query, capabilities).map((match) => match.provider);
@@ -34,16 +34,20 @@ describe("searchProviders", () => {
 	});
 
 	it("says which models matched, so a row can explain itself", () => {
+		const levels = (model: string, ...names: string[]) =>
+			names.map((level) => `${model} (${level})`);
+		const EFFORT = ["Low", "Medium", "High", "Extra high"];
+		const OPUS = [
+			...levels("Claude Opus 5.5", ...EFFORT),
+			...levels("Claude Opus 5", ...EFFORT),
+		];
+		const SONNET = levels("Claude Sonnet 5", ...EFFORT);
+		const HAIKU = levels("Claude Haiku 4.5", "Minimal", ...EFFORT);
 		expect(searchProviders("claude", all)).toEqual([
-			{ provider: "openslop", models: ["Claude Opus 5.5", "Claude Opus 5"] },
+			{ provider: "openslop", models: OPUS },
 			{
 				provider: "anthropic",
-				models: [
-					"Claude Opus 5.5",
-					"Claude Opus 5",
-					"Claude Sonnet 5",
-					"Claude Haiku 4.5",
-				],
+				models: [...OPUS, ...SONNET, ...HAIKU],
 			},
 		]);
 	});
@@ -55,19 +59,19 @@ describe("searchProviders", () => {
 	});
 
 	it("narrows to the capability being browsed", () => {
-		expect(names("", capabilities("videos"))).toEqual(["openslop", "runware"]);
-		expect(names("", capabilities("speech"))).toEqual(["openslop", "cartesia"]);
+		expect(names("", groupTypes("videos"))).toEqual(["openslop", "runware"]);
+		expect(names("", groupTypes("speech"))).toEqual(["openslop", "cartesia"]);
 	});
 
 	// A model can only be reached through a provider the filter still allows.
 	it("keeps the capability filter over a model match", () => {
-		expect(names("seedream", capabilities("speech"))).toEqual([]);
+		expect(names("seedream", groupTypes("speech"))).toEqual([]);
 	});
 
 	// Under a capability tab only that tab's models can match or be the reason.
 	it("ignores a model match outside the browsed capability", () => {
-		expect(searchProviders("image", capabilities("speech"))).toEqual([]);
-		expect(searchProviders("scribe", capabilities("speech"))).toEqual([]);
+		expect(searchProviders("image", groupTypes("speech"))).toEqual([]);
+		expect(searchProviders("scribe", groupTypes("speech"))).toEqual([]);
 	});
 
 	it("finds nothing for a query no one matches", () => {

@@ -26,19 +26,19 @@ export abstract class BaseJobConnector<
 		signal?: AbortSignal,
 	): Promise<TResult> {
 		const { jobId } = await this.gateway.generate(params);
-		const completed = await awaitCompletion(
+		const settled = await awaitCompletion(
 			() => this.gateway.poll(jobId, signal),
 			(job) => isTerminal(job.status),
 		);
-		if (completed.status === "failed") {
-			throw new Error(completed.error ?? "Generation failed");
+		if (settled.status === "failed") {
+			throw new Error(settled.error ?? "Generation failed");
 		}
-		if (!completed.result) {
+		if (!settled.result) {
 			throw new Error("Generation completed without a result");
 		}
 		return {
-			...(await this.resolveBundle(AssetBundle.fromResponse(completed.result))),
-			costUsd: completed.costUsd ?? undefined,
+			...(await this.resolveBundle(AssetBundle.fromResponse(settled.result))),
+			costUsd: settled.costUsd ?? undefined,
 		};
 	}
 }

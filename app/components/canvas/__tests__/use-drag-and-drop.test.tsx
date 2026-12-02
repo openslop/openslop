@@ -13,7 +13,7 @@ import { afterEach, expect, it } from "vitest";
 import { canvasCollisionDetection } from "../dnd/collision-detection";
 import { SortableItem } from "../dnd/sortable-item";
 import { useDragAndDrop } from "../dnd/use-drag-and-drop";
-import { content, scene } from "./fixtures";
+import { content, scene } from "./_fixtures";
 
 let root: Root;
 let editor: Editor;

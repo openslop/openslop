@@ -13,7 +13,7 @@ import { getElementBodyText } from "@/lib/canvas/osml-serializer";
 import { asset, labels } from "@/lib/canvas/__tests__/_assets";
 import { withAssets } from "../plugins/with-assets";
 import { withNodeId } from "../plugins/with-node-id";
-import { content, scene } from "./fixtures";
+import { content, scene } from "./_fixtures";
 
 const STYLE = asset("asset_style", { text: "noir" });
 const AVATAR = asset("asset_avatar", { name: "Mia", text: "a girl" });

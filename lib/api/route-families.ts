@@ -1,7 +1,7 @@
 import pick from "lodash/pick";
 import type { z } from "zod";
 import { isByokProvider } from "@/lib/connectors/provider-catalog";
-import type { ConnectorType, ModelRef } from "@/lib/connectors/types";
+import type { ConnectorType, ModelRef, Provider } from "@/lib/connectors/types";
 import type { ProviderType, Providers } from "@/lib/providers/types";
 import { byokModel, hostedModel, type BYOKModelRef } from "./generation-schema";
 import { createJob, updateJob } from "./jobs";
@@ -31,7 +31,12 @@ export type RouteFamily<TPicked extends ModelRef> = {
 		userId: string,
 		picked: TPicked & { projectId?: string },
 	) => Promise<(costUsd: number) => Promise<unknown>>;
+	priceUsd: (vendorUsd: number) => number;
 };
+
+const PLATFORM_FEE = 0.25;
+
+const withPlatformFee = (vendorUsd: number) => vendorUsd * (1 + PLATFORM_FEE);
 
 export const HOSTED: RouteFamily<ModelRef> = {
 	createHandler: createHostedRouteHandler,
@@ -47,8 +52,12 @@ export const HOSTED: RouteFamily<ModelRef> = {
 			status: "processing",
 		});
 		return (costUsd) =>
-			updateJob(id, { status: "completed", cost_usd: costUsd });
+			updateJob(id, {
+				status: "completed",
+				cost_usd: withPlatformFee(costUsd),
+			});
 	},
+	priceUsd: withPlatformFee,
 };
 
 export const BYOK: RouteFamily<BYOKModelRef> = {
@@ -57,12 +66,13 @@ export const BYOK: RouteFamily<BYOKModelRef> = {
 	providerFor: (userId, type, picked) =>
 		byokProviderFor(userId, picked.provider, type),
 	openSpend: async () => async () => {},
+	priceUsd: (vendorUsd) => vendorUsd,
 };
 
 const isByokPick = (picked: ModelRef): picked is BYOKModelRef =>
 	isByokProvider(picked.provider);
 
-/** For the worker, which serves both families from one queue: the one place the server branches on the family. */
+/** For the worker, which serves both families from one queue. */
 export const providerForPick = <K extends ProviderType>(
 	userId: string,
 	type: K,
@@ -71,3 +81,6 @@ export const providerForPick = <K extends ProviderType>(
 	isByokPick(picked)
 		? BYOK.providerFor(userId, type, picked)
 		: HOSTED.providerFor(userId, type, picked);
+
+export const familyFor = (provider: Provider) =>
+	isByokProvider(provider) ? BYOK : HOSTED;

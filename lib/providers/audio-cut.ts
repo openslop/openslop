@@ -39,11 +39,11 @@ export async function trimAudio(
  */
 export function secondsCap(durations: number[], budget: number): number {
 	const ascending = [...durations].sort((a, b) => a - b);
-	let left = budget;
+	let remaining = budget;
 	for (const [rank, seconds] of ascending.entries()) {
-		const evenly = left / (ascending.length - rank);
-		if (seconds > evenly) return evenly;
-		left -= seconds;
+		const evenShare = remaining / (ascending.length - rank);
+		if (seconds > evenShare) return evenShare;
+		remaining -= seconds;
 	}
 	return Infinity;
 }

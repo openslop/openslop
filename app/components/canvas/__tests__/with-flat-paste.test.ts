@@ -8,7 +8,7 @@ import { withAssets } from "../plugins/with-assets";
 import { asset } from "@/lib/canvas/__tests__/_assets";
 import { CanvasEditor } from "@/lib/canvas/types";
 import { isScene } from "@/lib/canvas/scenes";
-import { content, scene, seedScene, shape } from "./fixtures";
+import { content, scene, seedScene, shape } from "./_fixtures";
 
 function makeEditor(): CanvasEditor {
 	return withNodeId(withFlatPaste(withScenes(withReact(createEditor()))));

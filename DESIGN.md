@@ -58,6 +58,7 @@ Read before UI work. Flag code that deviates.
 
 - `variant` sets color, `size` sets dimensions. Never hand-size with `h-*`, `px-*`, or `text-*`; add a named size.
 - Loudest to quietest: `generate` (primary, one per context), `accent` (entry-page calls to action), `secondary`, `outline`, `panel` / `ghost` (quiet chrome), `link` (in running text). `destructive` removes things.
+- `toggle` is one choice among a few separate buttons: a `secondary` button that inverts to `foreground` on `background` while `aria-pressed`.
 - Icon buttons follow the same ladder and name their action in a tooltip and an accessible label.
 - Unavailable controls style through the `unavailable:` variant (`:disabled` or `aria-disabled`). `hover:` and `active:` skip those states.
 

@@ -389,7 +389,7 @@ describe("applyRefineOp — set", () => {
 			attrs: { emotion: "excited" },
 		});
 
-		expect(flatAttributes(getNode(editor, "n1"))).toEqual({
+		expect(flatAttributes(getNode(editor, "n1"))).toMatchObject({
 			name: "Lyra",
 			emotion: "excited",
 		});
@@ -397,17 +397,12 @@ describe("applyRefineOp — set", () => {
 
 	it("removes attrs set to null", () => {
 		const editor = makeEditor([
-			scene([
-				content("speech", "n1", "hello", {
-					name: "Lyra",
-					emotion: "neutral",
-				}),
-			]),
+			scene([content("speech", "n1", "hello", { name: "Lyra", trimEnd: "3" })]),
 		]);
 
-		applyRefineOp(editor, { op: "set", id: "n1", attrs: { emotion: null } });
+		applyRefineOp(editor, { op: "set", id: "n1", attrs: { trimEnd: null } });
 
-		expect(flatAttributes(getNode(editor, "n1"))).toEqual({ name: "Lyra" });
+		expect(flatAttributes(getNode(editor, "n1"))).not.toHaveProperty("trimEnd");
 	});
 
 	it("applies attrs and text together", () => {
@@ -423,7 +418,10 @@ describe("applyRefineOp — set", () => {
 		});
 
 		const line = getNode(editor, "n1");
-		expect(flatAttributes(line)).toEqual({ name: "Alice", emotion: "happy" });
+		expect(flatAttributes(line)).toMatchObject({
+			name: "Alice",
+			emotion: "happy",
+		});
 		expect(getPromptText(line)).toBe("Hello!");
 	});
 

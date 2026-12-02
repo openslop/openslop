@@ -18,9 +18,7 @@ const positiveNumber = z
 
 const optionalPositiveNumber = z
 	.union([z.number(), z.string()])
-	.transform((value) =>
-		typeof value === "string" && value.trim() === "" ? NaN : Number(value),
-	)
+	.transform(Number)
 	.pipe(positiveNumber)
 	.optional();
 

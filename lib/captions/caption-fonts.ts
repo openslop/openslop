@@ -17,13 +17,6 @@ const LANGUAGE_SCRIPTS: Partial<Record<LanguageChoice, CaptionScript>> = {
 	mr: "devanagari",
 };
 
-/**
- * The caption faces, self-hosted so the editor preview and the exported render
- * draw with the same glyphs. Each entry names a real font family, so one
- * `font-family` value works in both once the files are loaded — the editor
- * registers them in `app/components/canvas/caption-fonts.tsx`, the renderer in
- * `remotion/components/active-caption-font.tsx`.
- */
 export type CaptionFontFile = {
 	/** Path under `public/fonts`. */
 	file: string;
@@ -64,7 +57,7 @@ const cuts = (
 
 const HINDI = ["latin", "devanagari"] as const;
 
-/** Ordered as the picker lists them: workhorses first, display faces last, then the Hindi faces. */
+/** Self-hosted so preview and render match; picker order: workhorses first, display faces last, then the Hindi faces. */
 export const CAPTION_FONT_SPECS = {
 	inter: {
 		label: "Inter",

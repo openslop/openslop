@@ -1,12 +1,28 @@
 "use client";
 
 import { toast, type ExternalToast } from "sonner";
+import { OUT_OF_BALANCE_STATUS } from "./api/error-envelope";
 import { ApiError } from "./clients/http";
+import { MANAGED_PROVIDER } from "./connectors/provider-catalog";
 import { errorMessage } from "./errors";
+import { isLocalMode } from "./local-mode";
+import { openSettings } from "./settings/use-settings";
 
 const requestIdLine = (error: unknown): string | undefined =>
 	error instanceof ApiError && error.requestId
 		? `Request ${error.requestId}`
+		: undefined;
+
+const addFunds: ExternalToast["action"] = {
+	label: "Add funds",
+	onClick: () => openSettings("models", MANAGED_PROVIDER),
+};
+
+const actionFor = (error: unknown) =>
+	!isLocalMode() &&
+	error instanceof ApiError &&
+	error.status === OUT_OF_BALANCE_STATUS
+		? addFunds
 		: undefined;
 
 /**
@@ -23,6 +39,7 @@ export function toastError(
 		duration: Number.POSITIVE_INFINITY,
 		closeButton: true,
 		description: requestIdLine(error),
+		action: actionFor(error),
 		...options,
 	});
 }

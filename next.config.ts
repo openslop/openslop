@@ -2,8 +2,7 @@ import type { NextConfig } from "next";
 import { BLOB_BASE_URL } from "./lib/blob";
 import { isLocalMode } from "./lib/local-mode";
 
-// Must track the same blob URLs lib/blob.ts + lib/api/asset-bundle.ts read —
-// an unlisted hostname 404s in an optimized <Image> (e.g. ProjectsList).
+// Must list every blob host lib/blob.ts and lib/api/asset-bundle.ts read, or an optimized <Image> 404s.
 const blobPatterns = [process.env.NEXT_PUBLIC_BLOB_URL, BLOB_BASE_URL]
 	.filter((url): url is string => Boolean(url))
 	.map((url) => new URL(`${url}/**`));

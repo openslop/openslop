@@ -5,7 +5,7 @@ import {
 	type LanguageModelUsage,
 	wrapLanguageModel,
 } from "ai";
-import { ANTHROPIC_LLM_MODELS } from "@/lib/connectors/llm/anthropic/models";
+import { ANTHROPIC_TEXT_MODELS } from "@/lib/connectors/llm/anthropic/models";
 import { isSvgUrl } from "@/lib/connectors/image/enums";
 import { resizedImage } from "../resized-image";
 import { validateByProbe } from "../validate";
@@ -18,7 +18,7 @@ import {
 } from "./tool-result-images";
 
 type ModelId =
-	(typeof ANTHROPIC_LLM_MODELS)[keyof typeof ANTHROPIC_LLM_MODELS]["id"];
+	(typeof ANTHROPIC_TEXT_MODELS)[keyof typeof ANTHROPIC_TEXT_MODELS]["id"];
 
 const USD_PER_MTOK: Record<
 	ModelId,
@@ -139,15 +139,11 @@ export class AnthropicLLM implements LLMProvider {
 		});
 	}
 
-	private model(modelId: string) {
-		return createAnthropic({ apiKey: this.apiKey })(modelId);
-	}
-
 	/** Caching the last block too keeps a turn's transcript warm across its round trips. */
 	agentModel(modelId: string): AgentModel {
 		return {
 			model: wrapLanguageModel({
-				model: this.model(modelId),
+				model: createAnthropic({ apiKey: this.apiKey })(modelId),
 				middleware: [fitImageLimits(modelId), strictTools],
 			}),
 			providerOptions: CACHED_PREFIX,

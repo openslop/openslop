@@ -8,7 +8,7 @@ import {
 import { buildNode } from "@/lib/generation/generation-graph";
 import type { BuildContext } from "@/lib/generation/graph";
 import type { GenerationQueue } from "@/lib/generation/queue";
-import type { ProjectStore } from "@/lib/project/store";
+import { ProjectDataSchema, type ProjectStore } from "@/lib/project/store";
 import { getTemplate } from "./templates";
 
 export function applyTemplate(
@@ -19,13 +19,14 @@ export function applyTemplate(
 	templateId: string,
 ) {
 	const template = getTemplate(templateId);
-	const project = store.getState();
-	const { videoSettings, media } = project;
-	project.reset();
-	store.setState({ videoSettings, media });
-	project.updateScriptSettings({
-		template: template.id,
-		length: template.length,
+	const { title, scriptSettings } = ProjectDataSchema.parse({});
+	store.setState({
+		title,
+		scriptSettings: {
+			...scriptSettings,
+			template: template.id,
+			length: template.length,
+		},
 	});
 
 	const characters = Object.entries(template.characters);
