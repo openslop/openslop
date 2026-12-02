@@ -8,12 +8,7 @@ import { toastError } from "@/lib/toast-error";
 import { CaptionFontLibrary } from "../caption-fonts";
 
 vi.mock("@/lib/captions/caption-fonts", () => ({
-	captionFontsFor: () => ["inter"],
 	loadCaptionFonts: vi.fn(),
-}));
-vi.mock("@/lib/project/use-project", () => ({
-	useProject: (select: (state: unknown) => unknown) =>
-		select({ scriptSettings: { language: "en" } }),
 }));
 vi.mock("@/lib/toast-error", () => ({ toastError: vi.fn() }));
 
@@ -33,7 +28,7 @@ describe("CaptionFontLibrary", () => {
 		const failure = new Error("404 Not Found");
 		vi.mocked(loadCaptionFonts).mockRejectedValue(failure);
 
-		act(() => root.render(<CaptionFontLibrary />));
+		act(() => root.render(<CaptionFontLibrary fonts={["inter"]} />));
 		await settle();
 
 		expect(toastError).toHaveBeenCalledWith(

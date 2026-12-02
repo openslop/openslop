@@ -2,12 +2,10 @@
 
 import { useEffect } from "react";
 import {
-	captionFontsFor,
 	loadCaptionFonts,
 	type CaptionFont,
 } from "@/lib/captions/caption-fonts";
 import { useCaptionStyle } from "@/lib/captions/use-caption-style";
-import { useProject } from "@/lib/project/use-project";
 import { useVideoSetting } from "@/lib/project/use-video-setting";
 import { toastError } from "@/lib/toast-error";
 
@@ -29,13 +27,15 @@ export function ActiveCaptionFont() {
 	return null;
 }
 
-/** The faces the picker offers this project, for the picker and presets that set each row in its own face. */
-export function CaptionFontLibrary() {
-	const language = useProject((state) => state.scriptSettings.language);
-
+/** Faces a list sets each row in, registered while the list is shown. */
+export function CaptionFontLibrary({
+	fonts,
+}: {
+	fonts: readonly CaptionFont[];
+}) {
 	useEffect(() => {
-		register(captionFontsFor(language));
-	}, [language]);
+		register(fonts);
+	}, [fonts]);
 
 	return null;
 }

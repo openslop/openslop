@@ -1,3 +1,4 @@
+import upperFirst from "lodash/upperFirst";
 import { dedent } from "@/lib/dedent";
 import merge from "lodash/merge";
 import { z } from "zod";
@@ -15,8 +16,11 @@ import {
 	CAPTION_RANGES,
 	CaptionStyleSchema,
 } from "@/lib/captions/caption-style";
-import { captionFontsFor } from "@/lib/captions/caption-fonts";
-import { AUTO_LANGUAGE } from "@/lib/project/language";
+import {
+	CAPTION_FONTS,
+	CAPTION_SCRIPTS,
+	captionFontsDrawing,
+} from "@/lib/captions/caption-fonts";
 import { Film } from "@/components/ui/icon";
 import { ASPECT_RATIOS, AspectRatioSchema } from "@/lib/project/aspect-ratio";
 import { TRANSITION_TYPES } from "@/lib/render/transitions";
@@ -50,7 +54,7 @@ export const updateVideoSettings = defineTool({
 	    a captionStyle sent with it applies on top. Without one, captionStyle changes apply to
 	    the style the project already has.
 	  - captionStyle:
-	    - font: ${captionFontsFor(AUTO_LANGUAGE).join(", ")}. read_video_settings lists the faces drawn in the project's language.
+	    - font: ${CAPTION_FONTS.join(", ")}${CAPTION_SCRIPTS.map((script) => `; for ${upperFirst(script)} text: ${captionFontsDrawing(script).join(", ")}`).join("")}
 	    - fontSize: ${range(CAPTION_RANGES.fontSize)}, authored against a ${CAPTION_BASE_HEIGHT}px-tall frame
 	    - casing: ${CAPTION_CASINGS.join(", ")}
 	    - alignX: ${CAPTION_ALIGN_X.join(", ")}; alignY: ${CAPTION_ALIGN_Y.join(", ")}

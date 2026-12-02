@@ -6,8 +6,8 @@ import {
 	captionFontFiles,
 	captionFontsFor,
 	captionFontStack,
+	captionFontsDrawing,
 	loadCaptionFonts,
-	nativeCaptionFonts,
 } from "../caption-fonts";
 
 const HINDI_FACES = [
@@ -30,10 +30,8 @@ describe("caption font registry", () => {
 		expect(existsSync(path.join("public/fonts", file))).toBe(true);
 	});
 
-	it("declares which faces draw a language's own script", () => {
-		expect(nativeCaptionFonts("hi")).toEqual(HINDI_FACES);
-		expect(nativeCaptionFonts("mr")).toEqual(HINDI_FACES);
-		expect(nativeCaptionFonts("en")).toEqual([]);
+	it("declares which faces draw Devanagari", () => {
+		expect(captionFontsDrawing("devanagari")).toEqual(HINDI_FACES);
 	});
 
 	it("falls back to a bundled Devanagari face for a face without it", () => {
@@ -51,17 +49,14 @@ describe("caption font registry", () => {
 		}
 	});
 
-	it("offers other languages only the Latin faces, in the registry's order", () => {
-		const latinFaces = CAPTION_FONTS.filter(
-			(font) => font === "poppins" || !HINDI_FACES.includes(font),
-		);
-		expect(captionFontsFor("en")).toEqual(latinFaces);
-		expect(captionFontsFor("auto")).toEqual(latinFaces);
+	it("offers other languages every face, in the registry's order", () => {
+		expect(captionFontsFor("en")).toEqual(CAPTION_FONTS);
+		expect(captionFontsFor("auto")).toEqual(CAPTION_FONTS);
 	});
 });
 
 describe("loadCaptionFonts", () => {
-	it("loads the Devanagari fallback with its range, after the Latin files", async () => {
+	it("loads only the fallback's Devanagari files, with their range, after the face", async () => {
 		type Face = { family: string; descriptors: { unicodeRange?: string } };
 		const added: Face[] = [];
 		vi.stubGlobal(
@@ -87,13 +82,9 @@ describe("loadCaptionFonts", () => {
 			"Anton",
 			"Noto Sans Devanagari",
 			"Noto Sans Devanagari",
-			"Noto Sans Devanagari",
-			"Noto Sans Devanagari",
 		]);
-		const ranges = added
-			.slice(1)
-			.map(({ descriptors }) => descriptors.unicodeRange);
-		expect(ranges.map(Boolean)).toEqual([false, false, true, true]);
-		expect(ranges[2]).toContain("U+0900-097F");
+		const ranges = added.map(({ descriptors }) => descriptors.unicodeRange);
+		expect(ranges.map(Boolean)).toEqual([false, true, true]);
+		expect(ranges[1]).toContain("U+0900-097F");
 	});
 });

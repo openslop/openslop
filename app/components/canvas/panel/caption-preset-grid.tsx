@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import isEqual from "lodash/isEqual";
+import uniq from "lodash/uniq";
 import {
 	CAPTION_PRESETS,
 	CAPTION_THUMBNAIL_SAMPLE,
@@ -9,6 +10,7 @@ import {
 } from "@/lib/captions/caption-presets";
 import type { CaptionStyle } from "@/lib/captions/caption-style";
 import { cn } from "@/lib/utils";
+import { CaptionFontLibrary } from "../caption-fonts";
 import { CaptionStage, useCaptionCycle } from "./caption-stage";
 
 const WIDTH = 96;
@@ -16,6 +18,8 @@ const HEIGHT = 54;
 // Thumbnails preview the look, not the framing, so they use a legible fixed
 // size rather than the preset's percentage of the frame height.
 const FONT_PX = 11;
+
+const PRESET_FONTS = uniq(CAPTION_PRESETS.map(({ style }) => style.font));
 
 function PresetCard({
 	preset,
@@ -66,6 +70,7 @@ export function CaptionPresetGrid({
 }) {
 	return (
 		<div className="grid grid-cols-2 gap-1">
+			<CaptionFontLibrary fonts={PRESET_FONTS} />
 			{CAPTION_PRESETS.map((preset) => (
 				<PresetCard
 					key={preset.key}

@@ -28,7 +28,6 @@ import { useVideoSetting } from "@/lib/project/use-video-setting";
 import { ModelDefaultControl } from "@/app/components/models/model-default-control";
 import { groupFor } from "@/lib/connectors/model-groups";
 import { useModelChain } from "@/lib/connectors/use-default-models";
-import { CaptionFontLibrary } from "../caption-fonts";
 import { AutoCaptionsButton } from "./auto-captions-button";
 import { CaptionFontField } from "./caption-font-field";
 import { CaptionPresetGrid } from "./caption-preset-grid";
@@ -100,8 +99,6 @@ export function CaptionsPanel() {
 
 			{captionsEnabled && (
 				<>
-					<CaptionFontLibrary />
-
 					<PanelCard title="Presets">
 						<CaptionPresetGrid style={style} onSelect={setStyle} />
 					</PanelCard>

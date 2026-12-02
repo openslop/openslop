@@ -10,12 +10,14 @@ import {
 } from "@/components/ui/popover";
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import {
+	CAPTION_FONTS,
 	captionFontLabel,
 	captionFontsFor,
 	captionFontStack,
 	type CaptionFont,
 } from "@/lib/captions/caption-fonts";
 import { useProject } from "@/lib/project/use-project";
+import { CaptionFontLibrary } from "../caption-fonts";
 
 /** Full-width font picker; each row is set in the face it selects, faces for the project's script first. */
 export function CaptionFontField({
@@ -56,6 +58,7 @@ export function CaptionFontField({
 				align="start"
 				className="w-(--radix-popover-trigger-width) min-w-0 p-1"
 			>
+				<CaptionFontLibrary fonts={CAPTION_FONTS} />
 				<SearchField
 					autoFocus
 					value={query}
