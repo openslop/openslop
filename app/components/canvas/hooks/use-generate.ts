@@ -1,4 +1,3 @@
-import { useCallback } from "react";
 import {
 	useGenerationQueue,
 	useQueueSelector,
@@ -22,14 +21,14 @@ export function useGenerate(element: GeneratedElement) {
 	const reason = useQueueSelector((q) => staleReason(node, q));
 
 	// Built again at the click: a live node's job may lag, see useLiveNode.
-	const generate = useCallback(() => {
+	const generate = () => {
 		const current = buildNode(element, buildContext());
 		if (!hasPrompt(current)) {
 			queue.setError(current.id, "Enter a prompt first");
 			return;
 		}
 		queue.enqueueGraph([current]);
-	}, [queue, element, buildContext]);
+	};
 
 	return {
 		node,

@@ -1,8 +1,9 @@
-import { NextResponse } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import type { JobPoll, JobSubmission } from "@/lib/gateway/base";
 import type { ModelRef } from "@/lib/connectors/types";
 import { errorMessage } from "@/lib/errors";
+import { fromKeys, keysOf } from "@/lib/utils";
 import { createJob, getJob, updateJob, type JobConnectorType } from "./jobs";
 import { enqueueJob } from "./job-queue";
 import { failIfExpired } from "./job-deadline";
@@ -31,7 +32,7 @@ const ASSET_ROUTES = {
 	stt: { fields: STT_FIELDS, label: "Captions generation" },
 } satisfies Record<JobConnectorType, { fields: z.ZodRawShape; label: string }>;
 
-export const createAssetRouteHandler = <TPicked extends ModelRef>(
+const assetRouteHandler = <TPicked extends ModelRef>(
 	family: RouteFamily<TPicked>,
 	type: JobConnectorType,
 ) => {
@@ -59,6 +60,24 @@ export const createAssetRouteHandler = <TPicked extends ModelRef>(
 			return NextResponse.json<JobSubmission>({ jobId: id, status: "pending" });
 		}),
 	});
+};
+
+const AssetRouteParams = z.object({ type: z.enum(keysOf(ASSET_ROUTES)) });
+
+/** One route per family serves every asset type, named by the path. */
+export const createAssetRouteHandler = <TPicked extends ModelRef>(
+	family: RouteFamily<TPicked>,
+) => {
+	const handlers = fromKeys(keysOf(ASSET_ROUTES), (type) =>
+		assetRouteHandler(family, type),
+	);
+	return async (
+		request: NextRequest,
+		context: { params: Promise<unknown> },
+	) => {
+		const parsed = AssetRouteParams.safeParse(await context.params);
+		return parsed.success ? handlers[parsed.data.type](request) : notFound();
+	};
 };
 
 export const jobPollHandler = createSessionParamRouteHandler({

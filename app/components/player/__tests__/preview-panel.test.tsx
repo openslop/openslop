@@ -33,7 +33,7 @@ const render = (next: Partial<typeof state>) => {
 	return renderToStaticMarkup(<PreviewPanel />);
 };
 
-describe("PreviewPanelBody", () => {
+describe("PreviewPanel", () => {
 	it("shows the loader while the first generation is busy, before any series exist", () => {
 		// ready folds in queue.isBusy(); a fresh project has an empty series.
 		const html = render({ ready: false, seriesLength: 0 });

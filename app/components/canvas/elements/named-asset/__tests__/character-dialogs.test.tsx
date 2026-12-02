@@ -8,7 +8,7 @@ import type { AssetResult } from "@/lib/connectors/types";
 import { namesOfKind, findAsset } from "@/lib/canvas/assets";
 import { asset } from "@/lib/canvas/__tests__/_assets";
 import { getElementBodyText } from "@/lib/canvas/osml-serializer";
-import { content, scene } from "@/app/components/canvas/__tests__/fixtures";
+import { content, scene } from "@/app/components/canvas/__tests__/_fixtures";
 import {
 	click,
 	mountOnCanvas,

@@ -10,7 +10,6 @@ import { SloppyProvider, useSloppy } from "../sloppy-provider";
 
 const state = vi.hoisted(() => ({
 	messages: [] as SloppyMessage[],
-	status: "streaming",
 	setMessages: vi.fn(),
 	sendMessage: vi.fn(),
 	stop: vi.fn(),
@@ -33,7 +32,6 @@ vi.mock("@ai-sdk/react", () => ({
 			sendMessage: state.sendMessage,
 			stop: state.stop,
 			addToolOutput: state.addToolOutput,
-			status: state.status,
 		};
 	},
 }));
@@ -87,7 +85,6 @@ function Probe({
 
 beforeEach(() => {
 	state.messages = [asked, pending];
-	state.status = "streaming";
 	vi.clearAllMocks();
 	root = createRoot(container);
 	render();
@@ -208,7 +205,6 @@ describe("SloppyProvider loading", () => {
 
 	beforeEach(() => {
 		state.messages = [asked, answered];
-		state.status = "ready";
 		render();
 		act(() => current().send("make it shorter"));
 	});

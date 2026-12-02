@@ -9,7 +9,16 @@ export async function GET(request: Request) {
 	const failed = NextResponse.redirect(
 		`${origin}/login?error=auth_callback_failed`,
 	);
-	if (!code) return failed;
+	if (!code) {
+		logger.error(
+			{
+				error: searchParams.get("error"),
+				description: searchParams.get("error_description"),
+			},
+			"Auth callback has no code",
+		);
+		return failed;
+	}
 
 	const supabase = await createClient();
 	const { error } = await supabase.auth.exchangeCodeForSession(code);

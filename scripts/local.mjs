@@ -39,7 +39,9 @@ function openBrowser(url) {
 	spawn(command, [...args, url], {
 		stdio: "ignore",
 		detached: true,
-	}).unref();
+	})
+		.on("error", () => console.log(`\nOpen ${url} to sign in.\n`))
+		.unref();
 }
 
 async function ensureLocalUser(url, secretKey) {

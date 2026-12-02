@@ -15,7 +15,6 @@ const seg = (
 	start: number,
 	duration: number,
 ): SceneSegment => ({
-	id: `${sceneId}-fg`,
 	sceneId,
 	start,
 	duration,
@@ -177,7 +176,6 @@ describe("buildSceneSegments", () => {
 		const segments = segmentsOf([sequence(0, 2, resolved("a.png"))]);
 		expect(segments).toEqual([
 			{
-				id: "a.png-el",
 				sceneId: "s1",
 				start: 0,
 				duration: 2,

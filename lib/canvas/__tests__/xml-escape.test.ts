@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { escapeXml, unescapeXml } from "../xml-escape";
 
-describe("xmlEscape", () => {
+describe("escapeXml and unescapeXml", () => {
 	it("round-trips the characters that would break an OSML tag", () => {
 		const raw = 'a 24" monitor & a <box> for R&D';
 		expect(escapeXml(raw)).toBe(

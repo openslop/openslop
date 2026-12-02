@@ -8,7 +8,7 @@ import {
 	holdsPinnedResult,
 	type ElementSnapshot,
 } from "@/lib/generation/snapshots";
-import { getDuration } from "../canvas/element-attributes";
+import { getDuration } from "../canvas/element-playback";
 import { estimateSpeechSec } from "../project/video-length";
 import { resolveElements } from "./resolve";
 import { buildRenderLayout, type BuildLayoutOptions } from "./scene-builder";

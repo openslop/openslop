@@ -28,9 +28,9 @@ export function searchProviders(
 		const models = uniq(
 			types.flatMap((type) => Object.keys(MODELS[type][provider] ?? {})),
 		).filter((name) => name.toLowerCase().includes(needle));
-		const named = PROVIDER_CATALOG[provider].name
+		const nameMatches = PROVIDER_CATALOG[provider].name
 			.toLowerCase()
 			.includes(needle);
-		return named || models.length > 0 ? [{ provider, models }] : [];
+		return nameMatches || models.length > 0 ? [{ provider, models }] : [];
 	});
 }

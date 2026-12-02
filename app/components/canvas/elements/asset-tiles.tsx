@@ -208,7 +208,6 @@ export function MediaAssetTile({
 /** Media as a library shows it: a video's face plays it in place. */
 export function LibraryMediaTile({
 	item,
-	menu,
 	children,
 	...actions
 }: MediaTileProps) {
@@ -222,7 +221,7 @@ export function LibraryMediaTile({
 				}
 			: undefined;
 	return (
-		<MediaAssetTile item={item} primary={play} menu={menu} {...actions}>
+		<MediaAssetTile item={item} primary={play} {...actions}>
 			{playing && (
 				<video
 					src={item.url}

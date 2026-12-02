@@ -163,20 +163,8 @@ export class GenerationQueue {
 		});
 	}
 
-	restoreResult({
-		elementId,
-		inputs,
-		result,
-		connectorType,
-		pinned,
-	}: CommittedVersion): void {
-		this.snapshots.update(elementId, {
-			result,
-			error: null,
-			resultInputs: inputs,
-			connectorType,
-			pinned,
-		});
+	restoreResult(version: CommittedVersion): void {
+		this.snapshots.restore(version);
 		this.snapshots.notify();
 	}
 

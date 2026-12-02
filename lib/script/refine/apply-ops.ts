@@ -56,26 +56,25 @@ function nameProblem(
 	return taken && taken !== kind ? `${name} is already a ${taken}` : undefined;
 }
 
+function applyOp(editor: Editor, op: RefineOp): RefineOpResult {
+	switch (op.op) {
+		case "insert":
+			return applyInsert(editor, op);
+		case "asset":
+			return applyAsset(editor, op);
+		case "remove":
+			return applyRemove(editor, op);
+		case "move":
+			return applyMove(editor, op);
+		case "set":
+			return applySet(editor, op);
+	}
+}
+
 export function applyRefineOp(editor: Editor, op: RefineOp): RefineOpResult {
-	let result: RefineOpResult = OK;
+	let result = OK;
 	Editor.withoutNormalizing(editor, () => {
-		switch (op.op) {
-			case "insert":
-				result = applyInsert(editor, op);
-				break;
-			case "asset":
-				result = applyAsset(editor, op);
-				break;
-			case "remove":
-				result = applyRemove(editor, op);
-				break;
-			case "move":
-				result = applyMove(editor, op);
-				break;
-			case "set":
-				result = applySet(editor, op);
-				break;
-		}
+		result = applyOp(editor, op);
 	});
 	return result;
 }
