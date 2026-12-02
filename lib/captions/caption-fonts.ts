@@ -2,14 +2,14 @@ import { z } from "zod";
 import { storedUrl } from "@/lib/api/request-schema-fields";
 import { keysOf } from "@/lib/utils";
 
-export type CaptionFontFile = {
+type CaptionFontFile = {
 	/** Path under `public/fonts`. */
 	file: string;
 	/** A range covers a variable font; a single value covers a static cut. */
 	weight: string;
 };
 
-export type CaptionFontSpec = {
+type CaptionFontSpec = {
 	label: string;
 	fallback: string;
 	files: CaptionFontFile[];
@@ -123,38 +123,4 @@ export const captionFontLabel = (font: CaptionFontChoice): string =>
 export function captionFontStack(font: CaptionFontChoice): string {
 	const { family, fallback } = resolve(font);
 	return `"${family}", ${fallback}`;
-}
-
-function filesOf(
-	font: CaptionFontChoice,
-	bundledUrl: (file: string) => string,
-): { url: string; weight?: string }[] {
-	if (isUploadedFont(font)) return [{ url: font.url }];
-	return CAPTION_FONT_SPECS[font].files.map(({ file, weight }) => ({
-		url: bundledUrl(file),
-		weight,
-	}));
-}
-
-const registered = new Set<string>();
-
-/** A face is remembered once it loads, so a failed fetch is retried by the next caller. */
-export function loadCaptionFonts(
-	bundledUrl: (file: string) => string,
-	fonts: readonly CaptionFontChoice[] = CAPTION_FONTS,
-): Promise<void> {
-	const pending = fonts
-		.filter((font) => !registered.has(captionFontFamily(font)))
-		.map(async (font) => {
-			const family = captionFontFamily(font);
-			const faces = await Promise.all(
-				filesOf(font, bundledUrl).map(({ url, weight }) =>
-					new FontFace(family, `url(${url})`, { weight }).load(),
-				),
-			);
-			for (const face of faces) document.fonts.add(face);
-			registered.add(family);
-		});
-
-	return Promise.all(pending).then(() => undefined);
 }

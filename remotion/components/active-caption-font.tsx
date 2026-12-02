@@ -6,10 +6,10 @@ import {
 	staticFile,
 } from "remotion";
 import {
-	loadCaptionFonts,
 	captionFontLabel,
 	type CaptionFontChoice,
 } from "@/lib/captions/caption-fonts";
+import { loadCaptionFont } from "@/lib/captions/load-caption-font";
 
 /**
  * The one face this composition captions with. Rendering is held until it is
@@ -21,11 +21,9 @@ export function ActiveCaptionFont({ font }: { font: CaptionFontChoice }) {
 	);
 
 	useEffect(() => {
-		loadCaptionFonts((file) => staticFile(`fonts/${file}`), [font]).then(
+		loadCaptionFont(font, (file) => staticFile(`fonts/${file}`)).then(
 			() => continueRender(handle),
-			// Throwing would only make another rejected promise; `cancelRender`
-			// fails the render with the real error instead of stalling the handle.
-			(error) => cancelRender(error),
+			cancelRender,
 		);
 	}, [font, handle]);
 
