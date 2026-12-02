@@ -130,7 +130,7 @@ Regardez le montage se remplir, sous-titres mot par mot. Quatre pistes en dessou
 
 ### Apportez vos propres clés
 
-Les modèles hébergés viennent avec votre compte. Collez une clé Anthropic, Runware, Cartesia ou ElevenLabs et leurs modèles apparaissent dans chaque sélecteur. Les clés vivent dans Supabase Vault et n'atteignent jamais le navigateur.
+Les modèles hébergés viennent avec votre compte. Collez une clé Anthropic, OpenAI, Runware, Cartesia ou ElevenLabs et leurs modèles apparaissent dans chaque sélecteur. Les clés vivent dans Supabase Vault et n'atteignent jamais le navigateur.
 
 [Modèles et clés de fournisseurs →](../../ARCHITECTURE.md#models-and-keys)
 

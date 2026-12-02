@@ -130,7 +130,7 @@ Generate all（すべて生成）は、すべての要素をキューに入れ�
 
 ### 自分のキーを持ち込む
 
-ホストされたモデルはアカウントについてきます。Anthropic、Runware、Cartesia、ElevenLabs のキーを貼り付けると、そのモデルがすべての選択肢に現れます。キーは Supabase Vault に置かれ、ブラウザには決して届きません。
+ホストされたモデルはアカウントについてきます。Anthropic、OpenAI、Runware、Cartesia、ElevenLabs のキーを貼り付けると、そのモデルがすべての選択肢に現れます。キーは Supabase Vault に置かれ、ブラウザには決して届きません。
 
 [モデルとプロバイダーキー →](../../ARCHITECTURE.md#models-and-keys)
 

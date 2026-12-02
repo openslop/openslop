@@ -1,21 +1,16 @@
 import { createAnthropic } from "@ai-sdk/anthropic";
 import type { SharedV3ProviderOptions } from "@ai-sdk/provider";
-import {
-	type LanguageModelMiddleware,
-	type LanguageModelUsage,
-	wrapLanguageModel,
-} from "ai";
+import type { LanguageModelMiddleware } from "ai";
 import { ANTHROPIC_TEXT_MODELS } from "@/lib/connectors/llm/anthropic/models";
 import { isSvgUrl } from "@/lib/connectors/image/enums";
-import { resizedImage } from "../resized-image";
 import { validateByProbe } from "../validate";
 import type { AgentModel } from "./agent-model";
-import type { LLMProvider } from "./base";
 import {
-	keepNewestImages,
-	replaceImageUrls,
-	toolResultImages,
-} from "./tool-result-images";
+	aiSdkAgentModel,
+	type AiSdkVendor,
+	type ImageLimits,
+} from "./ai-sdk-llm";
+import type { LLMProvider } from "./base";
 
 type ModelId =
 	(typeof ANTHROPIC_TEXT_MODELS)[keyof typeof ANTHROPIC_TEXT_MODELS]["id"];
@@ -32,20 +27,19 @@ const USD_PER_MTOK: Record<
 
 const CACHE_WRITE_RATE = 1.25;
 
-function costOf(modelId: string, usage: LanguageModelUsage): number {
-	const price = USD_PER_MTOK[modelId as ModelId];
-	if (!price) throw new Error(`No price for Anthropic model "${modelId}"`);
-	const { noCacheTokens, cacheReadTokens, cacheWriteTokens } =
-		usage.inputTokenDetails;
-	const billableInput =
-		(noCacheTokens ?? 0) +
-		(cacheReadTokens ?? 0) * price.cacheReadRate +
-		(cacheWriteTokens ?? 0) * CACHE_WRITE_RATE;
-	return (
-		(billableInput * price.input + (usage.outputTokens ?? 0) * price.output) /
-		1_000_000
-	);
-}
+const PRICES = Object.fromEntries(
+	Object.entries(USD_PER_MTOK).map(
+		([modelId, { input, output, cacheReadRate }]) => [
+			modelId,
+			{
+				input,
+				output,
+				cacheRead: input * cacheReadRate,
+				cacheWrite: input * CACHE_WRITE_RATE,
+			},
+		],
+	),
+);
 
 /** A prefix the API keeps between requests and bills at the cache-read rate. */
 const CACHED_PREFIX: SharedV3ProviderOptions = {
@@ -57,35 +51,18 @@ const MAX_IMAGES_PER_REQUEST = 600;
 const MAX_IMAGES_PER_REQUEST_BY_MODEL: Partial<Record<ModelId, number>> = {
 	"claude-haiku-4-5-20251001": 100,
 };
-const IMAGES_DROPPED_PER_BATCH = 10;
 
 // Past this many images in one request, the API refuses any over MAX_IMAGE_EDGE_PX.
-const MAX_FULL_SIZE_IMAGES = 20;
-const MAX_IMAGE_EDGE_PX = 3000;
-
-const fitImageLimits = (modelId: string) => {
-	const max =
+// Claude can't read SVG, so it gets the same raster copy as an oversized image.
+const imageLimits = (modelId: string): ImageLimits => ({
+	maxImages:
 		MAX_IMAGES_PER_REQUEST_BY_MODEL[modelId as ModelId] ??
-		MAX_IMAGES_PER_REQUEST;
-	return {
-		transformParams: async ({ params }) => {
-			const prompt = keepNewestImages(params.prompt, {
-				max,
-				batchSize: IMAGES_DROPPED_PER_BATCH,
-			});
-			const resizeAll = toolResultImages(prompt).length > MAX_FULL_SIZE_IMAGES;
-			return {
-				...params,
-				// Claude can't read SVG, so it gets the same raster copy as an oversized image.
-				prompt: await replaceImageUrls(prompt, async (url) =>
-					resizeAll || isSvgUrl(url.href)
-						? resizedImage("anthropic", url, MAX_IMAGE_EDGE_PX)
-						: url,
-				),
-			};
-		},
-	} satisfies LanguageModelMiddleware;
-};
+		MAX_IMAGES_PER_REQUEST,
+	batchSize: 10,
+	maxFullSize: 20,
+	maxEdgePx: 3000,
+	unreadable: isSvgUrl,
+});
 
 type SchemaNode = Record<string, unknown>;
 
@@ -126,6 +103,16 @@ const strictTools = {
 	}),
 } satisfies LanguageModelMiddleware;
 
+const ANTHROPIC: AiSdkVendor = {
+	name: "Anthropic",
+	model: (apiKey, modelId) => createAnthropic({ apiKey })(modelId),
+	providerOptions: CACHED_PREFIX,
+	cachedPrefix: CACHED_PREFIX,
+	prices: PRICES,
+	images: imageLimits,
+	middleware: [strictTools],
+};
+
 export class AnthropicLLM implements LLMProvider {
 	constructor(private readonly apiKey: string) {}
 
@@ -141,14 +128,6 @@ export class AnthropicLLM implements LLMProvider {
 
 	/** Caching the last block too keeps a turn's transcript warm across its round trips. */
 	agentModel(modelId: string): AgentModel {
-		return {
-			model: wrapLanguageModel({
-				model: createAnthropic({ apiKey: this.apiKey })(modelId),
-				middleware: [fitImageLimits(modelId), strictTools],
-			}),
-			providerOptions: CACHED_PREFIX,
-			cachedPrefix: CACHED_PREFIX,
-			costOf: (usage) => costOf(modelId, usage),
-		};
+		return aiSdkAgentModel(ANTHROPIC, this.apiKey, modelId);
 	}
 }

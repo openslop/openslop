@@ -130,7 +130,7 @@ Generate all（全部生成）会把每个元素排进队列，并先处理依�
 
 ### 带上你自己的密钥
 
-托管模型随账号附带。粘贴一个 Anthropic、Runware、Cartesia 或 ElevenLabs 的密钥，它们的模型就会出现在每个选择器里。密钥存放在 Supabase Vault 中，永远不会到达浏览器。
+托管模型随账号附带。粘贴一个 Anthropic、OpenAI、Runware、Cartesia 或 ElevenLabs 的密钥，它们的模型就会出现在每个选择器里。密钥存放在 Supabase Vault 中，永远不会到达浏览器。
 
 [模型和提供商密钥 →](../../ARCHITECTURE.md#models-and-keys)
 

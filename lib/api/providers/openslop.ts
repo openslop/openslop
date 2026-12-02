@@ -17,6 +17,7 @@ import { vendorClass } from "./byok";
 
 const HOSTED_KEYS: Record<BYOKProvider, string> = {
 	anthropic: "ANTHROPIC_API_KEY",
+	openai: "OPENAI_API_KEY",
 	runware: "RUNWARE_API_KEY",
 	cartesia: "CARTESIA_API_KEY",
 	elevenlabs: "ELEVENLABS_API_KEY",

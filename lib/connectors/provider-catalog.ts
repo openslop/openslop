@@ -33,6 +33,13 @@ export const PROVIDER_CATALOG: Record<typeof MANAGED_PROVIDER, ProviderMeta> &
 		mark: { src: "/icons/claude.svg", masked: false },
 		keysUrl: "https://console.anthropic.com/settings/keys",
 	},
+	openai: {
+		name: "OpenAI",
+		description:
+			"GPT models for scripting and Sloppy, and GPT Image for images.",
+		mark: { src: "/icons/openai.svg", masked: true },
+		keysUrl: "https://platform.openai.com/api-keys",
+	},
 	runware: {
 		name: "Runware",
 		description: "Image and video generation across many open model families.",
