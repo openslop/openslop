@@ -1,31 +1,22 @@
-import type { BundleResponse } from "./asset-bundle";
 import type { VendorParams } from "@/lib/connectors/models";
-import type { Priced } from "@/lib/providers/base";
-import type {
-	ImageGenerateParams,
-	ModelRef,
-	MusicGenerateParams,
-	SFXGenerateParams,
-	SourcedSTTParams,
-	VoicedTTSParams,
-} from "@/lib/connectors/types";
+import type { ModelRef } from "@/lib/connectors/types";
+import type { AssetProvider } from "@/lib/providers/base";
 import {
 	jobVendorParams,
 	providerForJob,
 	type JobHandler,
-	type JobRequest,
 } from "./handlers/base";
 import { videoHandler } from "./handlers/video";
 import type { JobConnectorType } from "./jobs";
 
-function assetHandler<TReq extends ModelRef>(
-	providerFor: (job: JobRequest) => Promise<{
-		generate(p: VendorParams<TReq>): Promise<Priced<BundleResponse>>;
-	}>,
-): JobHandler<TReq> {
+function assetHandler(
+	type: Exclude<JobConnectorType, "video">,
+): JobHandler<ModelRef> {
 	return {
 		process: async (job) => {
-			const provider = await providerFor(job);
+			// Each vendor types its own params; the route already validated this request for its type.
+			const provider: AssetProvider<VendorParams<ModelRef>> =
+				await providerForJob(type, job);
 			const { output, costUsd } = await provider.generate(jobVendorParams(job));
 			return { kind: "completed", result: output, costUsd };
 		},
@@ -33,21 +24,11 @@ function assetHandler<TReq extends ModelRef>(
 }
 
 const HANDLERS: Record<JobConnectorType, JobHandler> = {
-	image: assetHandler<ImageGenerateParams & ModelRef>((job) =>
-		providerForJob("image", job),
-	),
-	music: assetHandler<MusicGenerateParams & ModelRef>((job) =>
-		providerForJob("music", job),
-	),
-	sfx: assetHandler<SFXGenerateParams & ModelRef>((job) =>
-		providerForJob("sfx", job),
-	),
-	stt: assetHandler<SourcedSTTParams & ModelRef>((job) =>
-		providerForJob("stt", job),
-	),
-	tts: assetHandler<VoicedTTSParams & ModelRef>((job) =>
-		providerForJob("tts", job),
-	),
+	image: assetHandler("image"),
+	music: assetHandler("music"),
+	sfx: assetHandler("sfx"),
+	stt: assetHandler("stt"),
+	tts: assetHandler("tts"),
 	video: videoHandler,
 };
 
