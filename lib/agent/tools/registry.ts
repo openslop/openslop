@@ -8,6 +8,7 @@ import { estimateSpeechLengths } from "./estimate-speech-lengths";
 import { estimateTotalLength } from "./estimate-total-length";
 import { editScript } from "./edit-script";
 import { fitDurations } from "./fit-durations";
+import { generate } from "./generate";
 import { generateCaptions } from "./generate-captions";
 import { listModels } from "./list-models";
 import { loadSkill } from "./load-skill";
@@ -41,6 +42,7 @@ const TOOLS = {
 	write_script: writeScript,
 	update_script_settings: updateScriptSettings,
 	update_video_settings: updateVideoSettings,
+	generate,
 	generate_captions: generateCaptions,
 	caption_media: captionMedia,
 	view_result: viewResult,
@@ -112,6 +114,13 @@ export const retentionOf = (toolName: string): Retention =>
 export const DRAFTING_TOOLS: ReadonlySet<string> = new Set(
 	Object.entries(TOOLS)
 		.filter(([, def]) => def.draftsScript)
+		.map(([name]) => name),
+);
+
+/** Tools whose call can leave elements needing generation. */
+export const CANVAS_TOOLS: ReadonlySet<string> = new Set(
+	Object.entries(TOOLS)
+		.filter(([, def]) => def.draftsScript || def.editsCanvas)
 		.map(([name]) => name),
 );
 

@@ -13,6 +13,34 @@ const read = (...chunks: string[]) => {
 };
 
 describe("OSMLStreamParser", () => {
+	it("marks an element complete once its close tag lands, returning it in that chunk", () => {
+		const parser = new OSMLStreamParser();
+		const [opened] = parser.appendChunk("<speech>Hello");
+		expect(opened?.status).toBe("streaming");
+
+		expect(parser.appendChunk(" world")[0]?.status).toBe("streaming");
+		const [closed] = parser.appendChunk("</speech>");
+
+		expect(closed).toBe(opened);
+		expect(closed).toMatchObject({ status: "complete", text: "Hello world" });
+	});
+
+	it("completes each element in a chunk that closes several", () => {
+		const [elements] = read("<speech>One</speech><image>Two</image><music>");
+
+		expect(elements?.map(({ type, status }) => [type, status])).toEqual([
+			["speech", "complete"],
+			["image", "complete"],
+			["music", "streaming"],
+		]);
+	});
+
+	it("leaves an element streaming when a close tag names another", () => {
+		const [elements] = read("<speech>One</image>");
+
+		expect(elements).toMatchObject([{ type: "speech", status: "streaming" }]);
+	});
+
 	it("reads a single complete tag", () => {
 		const [elements] = read("<image>a sunset</image>");
 

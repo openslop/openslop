@@ -15,6 +15,7 @@ const state = vi.hoisted(() => ({
 	stop: vi.fn(),
 	addToolOutput: vi.fn(),
 	runTool: vi.fn(),
+	autoGenerate: vi.fn(),
 	onToolCall: undefined as ChatOnToolCallCallback<SloppyMessage> | undefined,
 	onFinish: undefined as ChatOnFinishCallback<SloppyMessage> | undefined,
 }));
@@ -43,6 +44,10 @@ vi.mock("@/lib/project/project-provider", () => ({
 
 vi.mock("@/lib/agent/tools/use-agent-tools", () => ({
 	useAgentTools: () => state.runTool,
+}));
+
+vi.mock("@/lib/generation/use-auto-generate", () => ({
+	useAutoGenerate: () => state.autoGenerate,
 }));
 
 vi.mock("slate-react", () => ({ useSlateStatic: () => ({}) }));
@@ -225,5 +230,71 @@ describe("SloppyProvider loading", () => {
 		act(() => current().stop());
 
 		expect(current().loading).toBe(false);
+	});
+});
+
+describe("SloppyProvider auto-generation", () => {
+	const callTool = (toolName: string) => {
+		state.runTool.mockResolvedValueOnce({ ok: true, output: "done" });
+		return state.onToolCall?.({
+			toolCall: {
+				type: "tool-call",
+				toolCallId: "call-1",
+				toolName,
+				input: {},
+			},
+		} as Parameters<NonNullable<typeof state.onToolCall>>[0]);
+	};
+
+	const finish = (outcome: {
+		finishReason: "tool-calls" | "stop";
+		isAbort?: boolean;
+	}) =>
+		act(() =>
+			state.onFinish?.({
+				message: asked,
+				messages: [asked],
+				isAbort: outcome.isAbort ?? false,
+				isDisconnect: false,
+				isError: false,
+				finishReason: outcome.finishReason,
+			}),
+		);
+
+	beforeEach(() => {
+		act(() => current().send("make it shorter"));
+	});
+
+	it("generates what went stale once a turn that changed the canvas ends", async () => {
+		await callTool("edit_script");
+		finish({ finishReason: "tool-calls" });
+		expect(state.autoGenerate).not.toHaveBeenCalled();
+
+		finish({ finishReason: "stop" });
+		expect(state.autoGenerate).toHaveBeenCalledExactlyOnceWith();
+	});
+
+	it("leaves a turn that only read the project alone", async () => {
+		await callTool("read_script");
+		finish({ finishReason: "stop" });
+
+		expect(state.autoGenerate).not.toHaveBeenCalled();
+	});
+
+	it("leaves a turn the user stopped alone", async () => {
+		await callTool("write_script");
+		finish({ finishReason: "stop", isAbort: true });
+
+		expect(state.autoGenerate).not.toHaveBeenCalled();
+	});
+
+	it("starts each turn without the last one's changes", async () => {
+		await callTool("edit_script");
+		finish({ finishReason: "stop" });
+		act(() => current().send("now read it"));
+		await callTool("read_script");
+		finish({ finishReason: "stop" });
+
+		expect(state.autoGenerate).toHaveBeenCalledTimes(1);
 	});
 });

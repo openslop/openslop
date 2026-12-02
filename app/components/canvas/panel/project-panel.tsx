@@ -9,6 +9,7 @@ import {
 	type IconComponent,
 } from "@/components/ui/icon";
 import { SelectMenuTrigger } from "@/components/ui/select-menu";
+import { Switch } from "@/components/ui/switch";
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import { useProject } from "@/lib/project/use-project";
 import { languageLabel } from "@/lib/project/language";
@@ -40,6 +41,23 @@ function FixedSetting({
 	);
 }
 
+function YoloField() {
+	const yoloMode = useProject((state) => state.yoloMode);
+	const setYoloMode = useProject((state) => state.setYoloMode);
+	return (
+		<PanelField
+			label="YOLO mode"
+			info="Generates each element as soon as Sloppy or your agent writes or changes it, instead of when you press generate"
+		>
+			<Switch
+				aria-label="YOLO mode"
+				checked={yoloMode}
+				onCheckedChange={setYoloMode}
+			/>
+		</PanelField>
+	);
+}
+
 export function ProjectPanel() {
 	const { language, length, format, template } = useProject(
 		(state) => state.scriptSettings,
@@ -47,6 +65,7 @@ export function ProjectPanel() {
 
 	return (
 		<PanelCard title="Project">
+			<YoloField />
 			<FixedSetting
 				label="Language"
 				Icon={Translate}

@@ -5,6 +5,8 @@ import { useRef, useState } from "react";
 import {
 	CornerDownLeft,
 	Lightbulb,
+	Lightning,
+	LightningFilled,
 	Plus,
 	SquareFilled,
 } from "@/components/ui/icon";
@@ -49,6 +51,26 @@ function ModelPicker() {
 				{model.model}
 			</ButtonMenuTrigger>
 		</ModelSelect>
+	);
+}
+
+function YoloToggle() {
+	const yoloMode = useProject((state) => state.yoloMode);
+	const setYoloMode = useProject((state) => state.setYoloMode);
+	return (
+		<TooltipIconButton
+			label={
+				yoloMode
+					? "YOLO mode is on: what Sloppy writes generates right away"
+					: "YOLO mode: generate what Sloppy writes right away"
+			}
+			ariaLabel="YOLO mode"
+			aria-pressed={yoloMode}
+			onMouseDown={keepFocus}
+			onClick={() => setYoloMode(!yoloMode)}
+		>
+			{yoloMode ? <LightningFilled /> : <Lightning />}
+		</TooltipIconButton>
 	);
 }
 
@@ -158,6 +180,7 @@ export function SloppyComposer() {
 						</TooltipIconButton>
 					</MediaPickerPopover>
 					<ModelPicker />
+					<YoloToggle />
 					<SuggestionButton
 						onPick={suggest}
 						blocker={suggestionBlocker(loading, hasText && !showsSuggestion)}

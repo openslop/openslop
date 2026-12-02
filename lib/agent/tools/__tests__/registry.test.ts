@@ -50,11 +50,15 @@ const context = (over: Partial<AgentToolContext> = {}): AgentToolContext => ({
 	updateModels: () => {},
 	isConnected: () => true,
 	generateCaptions: () => ({ queued: [], skipped: [] }),
+	generate: () => ({ queued: 0, skipped: 0 }),
 	captionMedia: async () => {},
 	setElementResult: async () => {},
 	viewMedia: async () => ({ durationSec: 0, images: [], words: [] }),
 	...over,
 });
+
+const YOLO_OFF =
+	"YOLO mode is off: nothing generates until the user, or you when asked, starts it.";
 
 describe("executeToolCall", () => {
 	it("names the clips generate_captions queued and every one it skipped, with why", async () => {
@@ -144,8 +148,51 @@ describe("executeToolCall", () => {
 
 		expect(outcome).toEqual({
 			ok: true,
-			output: "No element on the canvas generates media.",
+			output: `${YOLO_OFF}
+No element on the canvas generates media.`,
 		});
+	});
+
+	it("says when YOLO mode will generate what the agent changes", async () => {
+		const outcome = await executeToolCall(
+			{ toolName: "read_generation", input: {} },
+			context({
+				readProject: () =>
+					ProjectDataSchema.parse({ ...project(), yoloMode: true }),
+			}),
+		);
+
+		expect(outcome.ok && outcome.output).toMatch(/^YOLO mode is on:/);
+	});
+
+	it.each([
+		[{ scope: "project" }],
+		[{ scope: "scene", scene: 2 }],
+		[{ scope: "elements", ids: ["img1", "vid1"] }],
+	])(
+		"queues generation for %j and says what it queued and skipped",
+		async (target) => {
+			const generate = vi.fn(() => ({ queued: 2, skipped: 1 }));
+			const outcome = await executeToolCall(
+				{ toolName: "generate", input: target },
+				context({ generate }),
+			);
+
+			expect(generate).toHaveBeenCalledWith(target);
+			expect(outcome).toEqual({
+				ok: true,
+				output: "Queued 2 elements, skipped 1.",
+			});
+		},
+	);
+
+	it("refuses a scene without its number", async () => {
+		const outcome = await executeToolCall(
+			{ toolName: "generate", input: { scope: "scene" } },
+			context(),
+		);
+
+		expect(outcome.ok).toBe(false);
 	});
 
 	it("reports where each element's generation stands", async () => {
@@ -167,6 +214,7 @@ describe("executeToolCall", () => {
 
 		expect(outcome.ok && outcome.output).toBe(
 			[
+				YOLO_OFF,
 				"- n1: generated",
 				"- img1: stale (The prompt changed — regenerate to update)",
 				"- ai1: failed (Provider returned 503)",

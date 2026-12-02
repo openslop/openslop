@@ -6,6 +6,31 @@ import { SCENE_TYPE } from "@/lib/canvas/types";
 import { createScriptWriter } from "../script-writer";
 
 describe("createScriptWriter", () => {
+	it("hands on each element once its close tag lands, with it already in the document", () => {
+		const editor = makeEditor();
+		const seen: [string, string[][]][] = [];
+		const write = createScriptWriter(editor, (id) =>
+			seen.push([id, elements(editor)]),
+		);
+
+		write('<speech id="a">Once upon');
+		expect(seen).toEqual([]);
+
+		write(' a time</speech><image id="b">A ');
+		write("forest</image><speech></speech>");
+
+		expect(seen).toEqual([
+			["a", [["speech", "Once upon a time"]]],
+			[
+				"b",
+				[
+					["speech", "Once upon a time"],
+					["image", "A forest"],
+				],
+			],
+		]);
+	});
+
 	it("grows an element in the document as its text arrives", () => {
 		const editor = makeEditor();
 		const write = createScriptWriter(editor);

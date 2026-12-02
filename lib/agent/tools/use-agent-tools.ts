@@ -23,6 +23,8 @@ import { useGenerationQueue } from "@/lib/generation/generation-queue-provider";
 import { buildNode, buildNodes } from "@/lib/generation/generation-graph";
 import { staleReason } from "@/lib/generation/stale-reason";
 import { useBuildContext } from "@/lib/generation/use-build-context";
+import { generateElements } from "@/lib/generation/generate-elements";
+import { useAutoGenerate } from "@/lib/generation/use-auto-generate";
 import { findProviderKey } from "@/lib/connectors/provider-key";
 import { applyRefineOps } from "@/lib/script/refine/apply-ops";
 import { useProjectStoreHandle } from "@/lib/project/project-store-provider";
@@ -36,6 +38,7 @@ import {
 import { elementResult, resultView } from "../element-result";
 import { elementState } from "../element-state";
 import { PROJECT_SETTERS, type AgentToolContext } from "./context";
+import { targetElements } from "./generate";
 import { executeToolCall } from "./registry";
 
 export function useAgentTools() {
@@ -48,6 +51,7 @@ export function useAgentTools() {
 	const buildContext = useBuildContext();
 	const projectId = useProjectId();
 	const captionMedia = useCaptionMedia();
+	const autoGenerate = useAutoGenerate();
 
 	return useCallback(
 		(call: { toolName: string; input: unknown }) => {
@@ -94,8 +98,15 @@ export function useAgentTools() {
 					const current = isScriptReadCurrent();
 					const report = applyRefineOps(editor, ops);
 					if (current) markScriptRead();
+					autoGenerate(report.inserted);
 					return report;
 				},
+				generate: (target) =>
+					generateElements(
+						queue,
+						targetElements(editor.children, target),
+						buildContext(),
+					),
 				isConnected: (provider) =>
 					findProviderKey(account.getState().providerKeys, provider) !== null,
 				generateCaptions: (ids) => {
@@ -138,6 +149,15 @@ export function useAgentTools() {
 			};
 			return executeToolCall(call, ctx);
 		},
-		[editor, store, account, queue, buildContext, projectId, captionMedia],
+		[
+			editor,
+			store,
+			account,
+			queue,
+			buildContext,
+			projectId,
+			captionMedia,
+			autoGenerate,
+		],
 	);
 }

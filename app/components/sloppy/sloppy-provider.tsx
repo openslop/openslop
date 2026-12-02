@@ -19,11 +19,13 @@ import {
 } from "@/lib/agent/messages";
 import { sloppyMetadataSchema, type SloppyMessage } from "@/lib/agent/types";
 import {
+	CANVAS_TOOLS,
 	DRAFTING_TOOLS,
 	SCRIPT_STREAM_FIELDS,
 	type AgentToolName,
 } from "@/lib/agent/tools/registry";
 import { useAgentTools } from "@/lib/agent/tools/use-agent-tools";
+import { useAutoGenerate } from "@/lib/generation/use-auto-generate";
 import { createRequiredContext } from "@/lib/components/create-required-context";
 import { createScriptSink } from "@/lib/script/script-writer";
 import {
@@ -50,16 +52,19 @@ const [SloppyControlContext, useSloppy] =
 
 export { useSloppyMessages, useSloppy };
 
-/** Writes each script-streaming call onto the canvas while its OSML is still streaming in. */
+/** Writes each script-streaming call onto the canvas while its OSML is still streaming in, handing on each element it finishes. */
 class SloppyTransport extends DefaultChatTransport<SloppyMessage> {
 	private readonly editor: Editor;
+	private readonly onComplete: (id: string) => void;
 
 	constructor(
 		editor: Editor,
+		onComplete: (id: string) => void,
 		options: HttpChatTransportInitOptions<SloppyMessage>,
 	) {
 		super(options);
 		this.editor = editor;
+		this.onComplete = onComplete;
 	}
 
 	protected processResponseStream(stream: ReadableStream<Uint8Array>) {
@@ -67,7 +72,7 @@ class SloppyTransport extends DefaultChatTransport<SloppyMessage> {
 			.processResponseStream(stream)
 			.pipeThrough(
 				tapToolInputText(SCRIPT_STREAM_FIELDS, () =>
-					createScriptSink(this.editor),
+					createScriptSink(this.editor, this.onComplete),
 				),
 			);
 	}
@@ -83,6 +88,9 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 	const initialTranscript = useInitialTranscript();
 	const editor = useSlateStatic();
 	const runTool = useAgentTools();
+	const autoGenerate = useAutoGenerate();
+	// Whether this turn ran a tool that can leave elements needing generation.
+	const changedCanvas = useRef(false);
 	const model = useDefaultModels().llm;
 	const turnModel = useRef<ModelRef>(undefined);
 	// Stopping drops the output of a tool call still in flight
@@ -95,7 +103,7 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 			messages: initialTranscript,
 			messageMetadataSchema: sloppyMetadataSchema,
 			// eslint-disable-next-line react-hooks/refs -- the SDK calls this per request, not per render
-			transport: new SloppyTransport(editor, {
+			transport: new SloppyTransport(editor, (id) => autoGenerate([id]), {
 				fetch: fetchOrThrow,
 				prepareSendMessagesRequest: ({ messages, body }) => {
 					const picked = turnModel.current ?? model;
@@ -116,6 +124,7 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 			// Not awaited: the SDK awaits each call in turn, so this runs a step's calls together.
 			onToolCall: ({ toolCall }) => {
 				const signal = turn.current?.signal;
+				if (CANVAS_TOOLS.has(toolCall.toolName)) changedCanvas.current = true;
 				const call = {
 					tool: toolCall.toolName as AgentToolName,
 					toolCallId: toolCall.toolCallId,
@@ -136,7 +145,11 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 			onFinish: ({ isAbort, isDisconnect, isError, finishReason }) => {
 				const broken = isAbort || isDisconnect || isError;
 				if (broken) setMessages((current) => settleUnansweredCalls(current));
-				if (broken || finishReason !== "tool-calls") setLoading(false);
+				if (broken || finishReason !== "tool-calls") {
+					setLoading(false);
+					if (!broken && changedCanvas.current) autoGenerate();
+					changedCanvas.current = false;
+				}
 			},
 			onError: (error) => toastError(error, "Sloppy could not finish that"),
 			throttle: 50,
@@ -147,6 +160,7 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 		() => ({
 			send: (message) => {
 				turnModel.current = model;
+				changedCanvas.current = false;
 				turn.current = new AbortController();
 				setLoading(true);
 				void sendMessage({ text: message });

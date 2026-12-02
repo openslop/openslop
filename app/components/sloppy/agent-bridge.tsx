@@ -14,6 +14,7 @@ import {
 import { writeToolInputText } from "@/lib/agent/tap-tool-input";
 import { SCRIPT_STREAM_FIELDS } from "@/lib/agent/tools/registry";
 import { useAgentTools } from "@/lib/agent/tools/use-agent-tools";
+import { useAutoGenerate } from "@/lib/generation/use-auto-generate";
 import { errorMessage } from "@/lib/errors";
 import { createScriptSink } from "@/lib/script/script-writer";
 import { createClient } from "@/lib/supabase/client";
@@ -24,6 +25,7 @@ import { useOpenWorkspace } from "../canvas/workspace-context";
 export function AgentBridge() {
 	const editor = useSlateStatic();
 	const runTool = useAgentTools();
+	const autoGenerate = useAutoGenerate();
 	const openWorkspace = useOpenWorkspace();
 	const { id: userId } = useUser();
 
@@ -32,7 +34,7 @@ export function AgentBridge() {
 		// write_script puts its text on the canvas as the input streams in; MCP calls arrive whole, so write it here.
 		writeToolInputText(
 			SCRIPT_STREAM_FIELDS,
-			() => createScriptSink(editor),
+			() => createScriptSink(editor, (id) => autoGenerate([id])),
 			call,
 		);
 		return runTool(call);
