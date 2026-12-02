@@ -33,7 +33,7 @@ function usePoster(src: string, atSec: number): Poster | null {
 	return poster?.key === key ? poster : null;
 }
 
-/** A still of the video at `atSec` for a thumbnail that never plays; a `<video>` only when the still cannot be decoded. */
+/** A still of the video at `atSec` for a thumbnail that never plays. */
 export function VideoPoster({
 	src,
 	atSec = 0,
@@ -67,7 +67,6 @@ export function VideoPoster({
 			src={poster.url}
 			alt={alt}
 			fill
-			unoptimized
 			draggable={false}
 			className={className}
 		/>

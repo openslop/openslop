@@ -7,6 +7,7 @@ import {
 } from "mediabunny";
 import zipObject from "lodash/zipObject";
 import { memoAsync } from "@/lib/memo-async";
+import { clamp } from "@/lib/utils";
 import { uploadFile } from "@/lib/upload/upload-file";
 import { FRAMES, FRAME_KEYS, type FrameKey } from "./start-frame";
 
@@ -69,9 +70,8 @@ export const previewFrames = memoAsync(
 	{ max: PREVIEW_VIDEOS_KEPT },
 );
 
-/** Where a poster at `sec` into the media falls, kept on the track. */
 export const posterTimestamp = (start: number, end: number, sec: number) =>
-	Math.min(end, start + Math.max(0, sec));
+	clamp(start + sec, start, end);
 
 async function decodePoster(videoUrl: string, sec: number): Promise<Blob> {
 	const input = new Input({

@@ -6,6 +6,7 @@ import { ImageWithShimmer } from "./image-with-shimmer";
 import { useMediaSettled } from "./use-media-settled";
 import { VideoPoster } from "./video-poster";
 import type { ResultKind } from "@/lib/canvas/types";
+import { mediaUrlAt } from "@/lib/render/clip-trim";
 
 interface MediaWithSkeletonProps {
 	outputKind: ResultKind;
@@ -21,13 +22,13 @@ export function MediaWithSkeleton({
 	src,
 	alt,
 	videoInteractive = false,
-	atSec,
+	atSec = 0,
 	objectFit = "cover",
 }: MediaWithSkeletonProps) {
 	const [media, setMedia] = useState<
 		HTMLImageElement | HTMLVideoElement | null
 	>(null);
-	const videoSettled = useMediaSettled(media);
+	const settled = useMediaSettled(media);
 	const fitClass = objectFit === "contain" ? "object-contain" : "object-cover";
 
 	if (outputKind === "image") {
@@ -46,7 +47,7 @@ export function MediaWithSkeleton({
 			{videoInteractive ? (
 				<video
 					ref={setMedia}
-					src={src}
+					src={mediaUrlAt(src, atSec)}
 					aria-label={alt}
 					controls
 					className={`w-full h-full ${fitClass}`}
@@ -60,7 +61,7 @@ export function MediaWithSkeleton({
 					className={`w-full h-full ${fitClass} pointer-events-none`}
 				/>
 			)}
-			{!videoSettled && <Skeleton className="absolute inset-0" />}
+			{!settled && <Skeleton className="absolute inset-0" />}
 		</>
 	);
 }
