@@ -9,37 +9,24 @@ import {
 	aiSdkAgentModel,
 	type AiSdkVendor,
 	type ImageLimits,
+	type TokenPrice,
 } from "./ai-sdk-llm";
 import type { LLMProvider } from "./base";
 
 type ModelId =
 	(typeof ANTHROPIC_TEXT_MODELS)[keyof typeof ANTHROPIC_TEXT_MODELS]["id"];
 
-const USD_PER_MTOK: Record<
-	ModelId,
-	{ input: number; output: number; cacheReadRate: number }
-> = {
-	"claude-opus-5-5": { input: 4, output: 20, cacheReadRate: 0.05 },
-	"claude-opus-5": { input: 5, output: 25, cacheReadRate: 0.1 },
-	"claude-sonnet-5": { input: 2, output: 10, cacheReadRate: 0.1 },
-	"claude-haiku-4-5-20251001": { input: 1, output: 5, cacheReadRate: 0.1 },
+const PRICES: Record<ModelId, TokenPrice> = {
+	"claude-opus-5-5": { input: 4, output: 20, cacheRead: 0.2, cacheWrite: 5 },
+	"claude-opus-5": { input: 5, output: 25, cacheRead: 0.5, cacheWrite: 6.25 },
+	"claude-sonnet-5": { input: 2, output: 10, cacheRead: 0.2, cacheWrite: 2.5 },
+	"claude-haiku-4-5-20251001": {
+		input: 1,
+		output: 5,
+		cacheRead: 0.1,
+		cacheWrite: 1.25,
+	},
 };
-
-const CACHE_WRITE_RATE = 1.25;
-
-const PRICES = Object.fromEntries(
-	Object.entries(USD_PER_MTOK).map(
-		([modelId, { input, output, cacheReadRate }]) => [
-			modelId,
-			{
-				input,
-				output,
-				cacheRead: input * cacheReadRate,
-				cacheWrite: input * CACHE_WRITE_RATE,
-			},
-		],
-	),
-);
 
 /** A prefix the API keeps between requests and bills at the cache-read rate. */
 const CACHED_PREFIX: SharedV3ProviderOptions = {
@@ -52,13 +39,12 @@ const MAX_IMAGES_PER_REQUEST_BY_MODEL: Partial<Record<ModelId, number>> = {
 	"claude-haiku-4-5-20251001": 100,
 };
 
-// Past this many images in one request, the API refuses any over MAX_IMAGE_EDGE_PX.
-// Claude can't read SVG, so it gets the same raster copy as an oversized image.
 const imageLimits = (modelId: string): ImageLimits => ({
 	maxImages:
 		MAX_IMAGES_PER_REQUEST_BY_MODEL[modelId as ModelId] ??
 		MAX_IMAGES_PER_REQUEST,
 	batchSize: 10,
+	// Past 20 images in one request, the API refuses any over 3000 px a side.
 	maxFullSize: 20,
 	maxEdgePx: 3000,
 	unreadable: isSvgUrl,
@@ -104,8 +90,9 @@ const strictTools = {
 } satisfies LanguageModelMiddleware;
 
 const ANTHROPIC: AiSdkVendor = {
-	name: "Anthropic",
+	provider: "anthropic",
 	model: (apiKey, modelId) => createAnthropic({ apiKey })(modelId),
+	// Caching the last block too keeps a turn's transcript warm across its round trips.
 	providerOptions: CACHED_PREFIX,
 	cachedPrefix: CACHED_PREFIX,
 	prices: PRICES,
@@ -126,7 +113,6 @@ export class AnthropicLLM implements LLMProvider {
 		});
 	}
 
-	/** Caching the last block too keeps a turn's transcript warm across its round trips. */
 	agentModel(modelId: string): AgentModel {
 		return aiSdkAgentModel(ANTHROPIC, this.apiKey, modelId);
 	}

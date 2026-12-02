@@ -1,7 +1,8 @@
+import { createOpenAI } from "@ai-sdk/openai";
 import type { SharedV3ProviderOptions } from "@ai-sdk/provider";
 import { OPENAI_TEXT_MODELS } from "@/lib/connectors/llm/openai/models";
 import { isSvgUrl } from "@/lib/connectors/image/enums";
-import { openai, validateOpenAIKey } from "../openai";
+import { validateByProbe } from "../validate";
 import type { AgentModel } from "./agent-model";
 import {
 	aiSdkAgentModel,
@@ -24,16 +25,14 @@ const PRICES: Record<ModelId, TokenPrice> = {
 /** Each request carries the whole transcript, reasoning included, so OpenAI keeps none of it. */
 const STATELESS: SharedV3ProviderOptions = { openai: { store: false } };
 
-/** OpenAI caches a repeated prefix by itself, so there is nothing to mark. */
-const NO_MARK: SharedV3ProviderOptions = {};
-
 const isGifUrl = (url: string) => /\.gif(?:[?#]|$)/i.test(url);
 
 const OPENAI: AiSdkVendor = {
-	name: "OpenAI",
-	model: (apiKey, modelId) => openai(apiKey).responses(modelId),
+	provider: "openai",
+	model: (apiKey, modelId) => createOpenAI({ apiKey }).responses(modelId),
 	providerOptions: STATELESS,
-	cachedPrefix: NO_MARK,
+	// OpenAI caches a repeated prefix by itself, so there is nothing to mark.
+	cachedPrefix: {},
 	prices: PRICES,
 	// The API reads neither SVG nor animated GIF, and resizes large images itself.
 	images: () => ({
@@ -48,8 +47,11 @@ const OPENAI: AiSdkVendor = {
 export class OpenAILLM implements LLMProvider {
 	constructor(private readonly apiKey: string) {}
 
+	/** Listing models is the cheapest call the API authenticates. */
 	async validate() {
-		return validateOpenAIKey(this.apiKey);
+		return validateByProbe("https://api.openai.com/v1/models", {
+			headers: { Authorization: `Bearer ${this.apiKey}` },
+		});
 	}
 
 	agentModel(modelId: string): AgentModel {

@@ -7,6 +7,10 @@ import {
 	type LanguageModelUsage,
 	wrapLanguageModel,
 } from "ai";
+import {
+	type BYOKProvider,
+	PROVIDER_CATALOG,
+} from "@/lib/connectors/provider-catalog";
 import { resizedImage } from "../resized-image";
 import type { AgentModel } from "./agent-model";
 import {
@@ -36,7 +40,7 @@ export type ImageLimits = {
 
 /** What sets one vendor apart on the AI SDK; everything else is shared. */
 export type AiSdkVendor = {
-	name: string;
+	provider: BYOKProvider;
 	model: (apiKey: string, modelId: string) => LanguageModelV4;
 	providerOptions: SharedV3ProviderOptions;
 	/** Marks a system message the provider keeps between requests. */
@@ -46,13 +50,16 @@ export type AiSdkVendor = {
 	middleware?: LanguageModelMiddleware[];
 };
 
-export function costOf(
-	vendor: Pick<AiSdkVendor, "name" | "prices">,
+function costOf(
+	{ provider, prices }: Pick<AiSdkVendor, "provider" | "prices">,
 	modelId: string,
 	usage: LanguageModelUsage,
 ): number {
-	const price = vendor.prices[modelId];
-	if (!price) throw new Error(`No price for ${vendor.name} model "${modelId}"`);
+	const price = prices[modelId];
+	if (!price)
+		throw new Error(
+			`No price for ${PROVIDER_CATALOG[provider].name} model "${modelId}"`,
+		);
 	const { noCacheTokens, cacheReadTokens, cacheWriteTokens } =
 		usage.inputTokenDetails;
 	return (
@@ -65,7 +72,7 @@ export function costOf(
 }
 
 const fitImages = (
-	provider: string,
+	provider: BYOKProvider,
 	{ maxImages, batchSize, maxFullSize, maxEdgePx, unreadable }: ImageLimits,
 ) =>
 	({
@@ -96,7 +103,7 @@ export function aiSdkAgentModel(
 		model: wrapLanguageModel({
 			model: vendor.model(apiKey, modelId),
 			middleware: [
-				fitImages(vendor.name.toLowerCase(), vendor.images(modelId)),
+				fitImages(vendor.provider, vendor.images(modelId)),
 				...(vendor.middleware ?? []),
 			],
 		}),
