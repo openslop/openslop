@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createDimensionsPlugin } from "@/lib/connectors/plugins/dimensions";
 import { createCanvasElement } from "@/lib/canvas/create-canvas-element";
 import { projectSettings } from "@/lib/generation/__tests__/_context";
-import { pluginCtx, readsOf } from "./_state-ctx";
+import { pluginCtx, readsOf } from "./_plugin-ctx";
 
 const SEEDANCE = { provider: "runware", model: "Seedance 2 Fast" } as const;
 const SLOP_IMAGE = { provider: "openslop", model: "Muse Image" } as const;

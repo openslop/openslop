@@ -6,7 +6,7 @@ import {
 	type ParamsWithCharacters,
 } from "../plugins/character-assets";
 import type { AssetResult } from "../types";
-import { dependenciesOf, pluginCtx } from "./_state-ctx";
+import { dependenciesOf, pluginCtx } from "./_plugin-ctx";
 
 const RED = "https://img/red.png";
 const GRANNY = "https://img/granny.png";

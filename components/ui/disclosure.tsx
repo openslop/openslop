@@ -2,6 +2,7 @@
 
 import { useId, useState, type ReactNode } from "react";
 import { ChevronDown, ChevronRight } from "@/components/ui/icon";
+import { ICON_SIZES } from "@/components/ui/icon-button";
 
 /** The body only mounts while open, so costly children belong in a component. */
 export function Disclosure({
@@ -37,7 +38,7 @@ export function Disclosure({
 				disabled={disabled}
 				className="flex items-center gap-1.5 self-start rounded-md px-1 py-0.5 text-left text-label-xs text-muted-foreground transition-colors hover:text-foreground focus-ring"
 			>
-				{marker ?? <Chevron className="h-3 w-3" />}
+				{marker ?? <Chevron size={ICON_SIZES.sm} />}
 				{icon}
 				<span className={pending ? "shimmer" : undefined}>{label}</span>
 			</button>

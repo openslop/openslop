@@ -371,7 +371,7 @@ def composer(c, timeline):
         c.raw("</g>")
 
     x, y, w, h = CB["x"], CB["y"], CB["w"], CB["h"]
-    # .ambient-glow: berry light around the composer, breathing
+    # .light-rays: berry light around the composer, breathing
     c.defs.append('<filter id="glow" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="9"/></filter>')
     c.css.append(".breathe{animation:kf-breathe 4s ease-in-out infinite alternate}@keyframes kf-breathe{from{opacity:.55}to{opacity:1}}")
     c.raw(f'<g class="breathe"><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="14" fill="none" stroke="#e4b5d4" stroke-opacity=".5" stroke-width="5" filter="url(#glow)"/></g>')

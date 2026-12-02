@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Scene } from "@/lib/canvas/types";
 import type { SceneSegment } from "@/lib/render/scene-segments";
-import { buildStoryboardItems } from "../storyboard/storyboard-scenes";
+import { buildStoryboardItems } from "../storyboard-scenes";
 
 const scene = (id: string, childTypes: string[]): Scene => ({
 	id,

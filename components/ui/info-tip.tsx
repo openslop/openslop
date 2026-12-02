@@ -1,4 +1,5 @@
 import { Info } from "@/components/ui/icon";
+import { ICON_SIZES } from "@/components/ui/icon-button";
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
@@ -20,7 +21,7 @@ export function InfoTip({
 					className,
 				)}
 			>
-				<Info className="size-3.5" />
+				<Info size={ICON_SIZES.header} />
 			</span>
 		</SimpleTooltip>
 	);

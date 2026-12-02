@@ -423,7 +423,7 @@ class Card:
         self.raw(self.wrap("".join(out), cls))
 
     def media_placeholder(self, x, y, w, h, cls="", animate=True, seed=3):
-        """MediaPlaceholder: a bordered 16:9 box with the orbs inside."""
+        """A bordered 16:9 media box with the orbs inside."""
         t = self.t
         self.rect(x, y, w, h, t["elcard"], rx=6, stroke=t["border"], cls=cls)
         self.balls(x + 1, y + 1, w - 2, h - 2, cls=cls, animate=animate, seed=seed)

@@ -18,7 +18,7 @@ export function Reasoning({
 			// once Sloppy moves on, while a reader's own toggle still sticks.
 			key={String(open)}
 			defaultOpen={open}
-			icon={<Lightbulb className="h-3 w-3" />}
+			icon={<Lightbulb size={12} />}
 			label={streaming ? "Thinking…" : "Done thinking"}
 			pending={streaming}
 		>

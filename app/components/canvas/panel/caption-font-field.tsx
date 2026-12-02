@@ -47,7 +47,7 @@ export function CaptionFontField({
 					<span style={{ fontFamily: captionFontStack(value) }}>
 						{captionFontLabel(value)}
 					</span>
-					<ChevronDown className="h-4 w-4 text-muted-foreground" />
+					<ChevronDown className="text-muted-foreground" />
 				</PopoverTrigger>
 			</SimpleTooltip>
 			<PopoverContent
@@ -78,9 +78,7 @@ export function CaptionFontField({
 								<span style={{ fontFamily: captionFontStack(font) }}>
 									{captionFontLabel(font)}
 								</span>
-								{font === value && (
-									<Check className="h-3.5 w-3.5 text-accent" />
-								)}
+								{font === value && <Check size={14} className="text-accent" />}
 							</button>
 						</li>
 					))}

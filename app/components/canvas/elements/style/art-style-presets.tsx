@@ -49,7 +49,7 @@ function PresetTile({
 							onError={() => setBroken(true)}
 						/>
 					) : (
-						<Palette className="h-5 w-5" />
+						<Palette size={20} />
 					)}
 				</ThumbnailFace>
 				<span className="text-label text-muted-foreground">
