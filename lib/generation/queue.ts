@@ -253,10 +253,7 @@ export class GenerationQueue {
 		const { signal } = controller;
 		this.active.set(elementId, { controller, connectorType });
 
-		this.snapshots.setJob(elementId, {
-			status: "generating",
-			startedAt: Date.now(),
-		});
+		this.snapshots.start(elementId);
 		this.snapshots.notify();
 
 		try {

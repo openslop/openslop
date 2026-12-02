@@ -135,7 +135,7 @@ export class SnapshotStore {
 			({ job, outcome }) => job.status === "idle" && outcome.state === "held",
 		);
 
-	setJob(id: string, job: Job) {
+	private setJob(id: string, job: Job) {
 		this.state.set(id, { ...this.get(id), job });
 	}
 
@@ -146,6 +146,10 @@ export class SnapshotStore {
 			job: { status: "queued" },
 			outcome: outcome.state === "failed" ? EMPTY : outcome,
 		});
+	}
+
+	start(id: string) {
+		this.setJob(id, { status: "generating", startedAt: Date.now() });
 	}
 
 	/** Replaces what the element holds, leaving any job in flight. */
@@ -172,8 +176,8 @@ export class SnapshotStore {
 	}
 
 	copy(fromId: string, toId: string) {
-		const held = heldOf(this.get(fromId));
-		this.setOutcome(toId, held ? { state: "held", held } : EMPTY);
+		const { outcome } = this.get(fromId);
+		this.setOutcome(toId, outcome.state === "held" ? outcome : EMPTY);
 	}
 
 	commit(version: CommittedVersion): CommittedVersion {

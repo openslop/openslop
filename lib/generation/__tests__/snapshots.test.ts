@@ -25,7 +25,7 @@ const commit = (store: SnapshotStore, id: string, url: string) =>
 		pinned: false,
 	});
 
-const generating = { status: "generating", startedAt: 4 } as const;
+const generating = { status: "generating", startedAt: expect.any(Number) };
 
 describe("SnapshotStore", () => {
 	it("reports an unknown element as idle and empty", () => {
@@ -44,8 +44,8 @@ describe("SnapshotStore", () => {
 	it("saves only the outcomes, never a job in flight", () => {
 		const store = new SnapshotStore();
 		commit(store, "a", "a.png");
-		store.setJob("a", generating);
-		store.setJob("b", { status: "queued" });
+		store.start("a");
+		store.enqueue("b");
 
 		expect(store.outcomes()).toEqual({
 			a: store.get("a").outcome,
@@ -57,13 +57,13 @@ describe("SnapshotStore", () => {
 		const store = new SnapshotStore();
 		expect(store.getResultVersion()).toBe(0);
 
-		store.setJob("a", { status: "queued" });
+		store.enqueue("a");
 		expect(store.getResultVersion()).toBe(0);
 
 		commit(store, "a", "a.png");
 		expect(store.getResultVersion()).toBe(1);
 
-		store.setJob("a", generating);
+		store.start("a");
 		expect(store.getResultVersion()).toBe(1);
 
 		store.setOutcome("a", failedOutcome("boom"));
@@ -81,32 +81,32 @@ describe("SnapshotStore", () => {
 		const store = new SnapshotStore();
 		commit(store, "a", "a.png");
 
-		store.setJob("a", { status: "queued" });
+		store.enqueue("a");
 		expect(heldOf(store.get("a"))?.result).toEqual(result("a.png"));
 
-		store.setJob("a", generating);
+		store.start("a");
 		expect(store.get("a")).toMatchObject({
 			job: generating,
 			outcome: { state: "held" },
 		});
 	});
 
-	it("keeps a prior failure while the retry runs", () => {
+	it("drops a prior failure once its retry is queued", () => {
 		const store = new SnapshotStore();
 		store.settle("a", failedOutcome("boom"));
 
-		store.setJob("a", generating);
+		store.enqueue("a");
 
-		expect(store.get("a")).toEqual({
-			job: generating,
-			outcome: failedOutcome("boom"),
+		expect(store.get("a")).toEqual<ElementSnapshot>({
+			job: { status: "queued" },
+			outcome: { state: "empty" },
 		});
 	});
 
 	it("replaces a held result with the failure that ends its job", () => {
 		const store = new SnapshotStore();
 		commit(store, "a", "a.png");
-		store.setJob("a", generating);
+		store.start("a");
 
 		store.settle("a", failedOutcome("boom"));
 
@@ -117,8 +117,8 @@ describe("SnapshotStore", () => {
 	it("keeps a settled outcome on reset but forgets an untouched element", () => {
 		const store = new SnapshotStore();
 		commit(store, "kept", "kept.png");
-		store.setJob("kept", generating);
-		store.setJob("bare", { status: "queued" });
+		store.start("kept");
+		store.enqueue("bare");
 
 		store.resetToIdle("kept");
 		store.resetToIdle("bare");
@@ -147,8 +147,8 @@ describe("SnapshotStore", () => {
 	it("counts active and generated elements separately", () => {
 		const store = new SnapshotStore();
 		commit(store, "done", "done.png");
-		store.setJob("running", generating);
-		store.setJob("waiting", { status: "queued" });
+		store.start("running");
+		store.enqueue("waiting");
 
 		expect(store.isBusy()).toBe(true);
 		expect(store.getActiveCount()).toBe(2);
