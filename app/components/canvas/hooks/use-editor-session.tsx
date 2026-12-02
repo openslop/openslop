@@ -1,0 +1,104 @@
+import { useEffect, useId, useState } from "react";
+import { createEditor } from "slate";
+import { withHistory } from "slate-history";
+import { toast } from "sonner";
+import { onPageHidden } from "@/lib/components/on-page-hidden";
+import { warnBeforeUnload } from "@/lib/components/warn-before-unload";
+import { resolveDefaultModels } from "@/lib/connectors/models";
+import { useGenerationQueue } from "@/lib/generation/generation-queue-provider";
+import { applyScriptToEditor } from "@/lib/project/apply-script";
+import { createAutosaver } from "@/lib/project/autosave";
+import { CanvasHistory } from "@/lib/project/canvas-history";
+import { canvasVersionStorage } from "@/lib/project/canvas-version-storage";
+import { createProjectDocument } from "@/lib/project/project-document";
+import { useInitialScript, useProjectId } from "@/lib/project/project-provider";
+import { useProjectStoreHandle } from "@/lib/project/project-store-provider";
+import { toastError } from "@/lib/toast-error";
+import { useAccountStoreHandle } from "@/lib/user/account-store-provider";
+import { withCanvas } from "../plugins/with-canvas";
+import { withMediaDrafts } from "../plugins/with-media-drafts";
+
+const AUTOSAVE_TOAST = { id: "autosave", position: "bottom-right" as const };
+
+function SavedToast() {
+	return (
+		<div className="rounded-md border border-border bg-muted px-2.5 py-1.5 text-label text-muted-foreground">
+			Saved
+		</div>
+	);
+}
+
+/** Every wire between the Slate editor and the project: the script it opens on, autosave and version history. */
+export function useEditorSession() {
+	const projectId = useProjectId();
+	const script = useInitialScript();
+	const store = useProjectStoreHandle();
+	const account = useAccountStoreHandle();
+	const queue = useGenerationQueue();
+	// Scene ids render as data-scene-id, so the server render and hydration must mint the same ones.
+	const idPrefix = useId();
+
+	const [{ editor, autosaver, history }] = useState(() => {
+		const editor = withMediaDrafts(withCanvas(withHistory(createEditor())));
+		editor.defaultModels = () =>
+			resolveDefaultModels({
+				project: store.getState().models,
+				account: account.getState().models,
+			});
+		applyScriptToEditor(editor, script, (index) => `${idPrefix}${index}`);
+
+		const document = createProjectDocument({ editor, store, queue });
+		const autosaver = createAutosaver({
+			projectId,
+			document,
+			onSaved: () =>
+				toast.custom(() => <SavedToast />, {
+					...AUTOSAVE_TOAST,
+					duration: 1500,
+				}),
+			onError: (error) => toastError(error, "Save failed", AUTOSAVE_TOAST),
+		});
+		const history = new CanvasHistory(
+			canvasVersionStorage(projectId),
+			document,
+			autosaver,
+		);
+		return { editor, autosaver, history };
+	});
+
+	useEffect(() => () => autosaver.flush(), [autosaver]);
+
+	useEffect(() => onPageHidden(autosaver.flush), [autosaver]);
+
+	useEffect(() => warnBeforeUnload(() => !autosaver.isSaved()), [autosaver]);
+
+	useEffect(() => store.subscribe(autosaver.schedule), [store, autosaver]);
+
+	useEffect(() => {
+		let lastVersion = queue.getResultVersion();
+		return queue.subscribe(() => {
+			const version = queue.getResultVersion();
+			if (version === lastVersion) return;
+			lastVersion = version;
+			autosaver.schedule();
+		});
+	}, [queue, autosaver]);
+
+	useEffect(
+		() =>
+			autosaver.onProjectSaved((saved) => {
+				history
+					.record({
+						script: saved.script,
+						store: saved.store,
+						generation: saved.generation,
+					})
+					.catch((error: unknown) =>
+						toastError(error, "Saving this version failed"),
+					);
+			}),
+		[autosaver, history],
+	);
+
+	return { editor, history, onDocumentChange: autosaver.schedule };
+}
