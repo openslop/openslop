@@ -139,7 +139,6 @@ type Tile = {
 	visible: boolean;
 	/** The layout size its still frame was drawn at, so a resize redraws it. */
 	drawnAt: string;
-	maskUrl: string;
 };
 
 const sizeOf = (element: HTMLElement) =>
@@ -248,12 +247,21 @@ function createRenderer() {
 
 	function mask(tile: Tile, size: string, blob: Blob | null) {
 		if (!blob) throw new Error("Couldn't draw the still dither");
-		if (tile.drawnAt !== size || tiles.get(tile.element) !== tile) return;
-		URL.revokeObjectURL(tile.maskUrl);
-		tile.maskUrl = URL.createObjectURL(blob);
-		const image = `url(${tile.maskUrl})`;
-		tile.element.style.setProperty("mask-image", image);
-		tile.element.style.setProperty("-webkit-mask-image", image);
+		const current = () =>
+			tile.drawnAt === size && tiles.get(tile.element) === tile;
+		if (!current()) return;
+		const reader = new FileReader();
+		reader.onerror = () => {
+			throw reader.error;
+		};
+		reader.onload = () => {
+			if (!current()) return;
+			const image = `url(${reader.result})`;
+			tile.element.style.setProperty("mask-image", image);
+			tile.element.style.setProperty("-webkit-mask-image", image);
+		};
+		// A data: URL, since Chrome applies a blob: mask a frame late and blanks the tile.
+		reader.readAsDataURL(blob);
 	}
 
 	return function add(element: HTMLElement, isMoving: boolean) {
@@ -263,7 +271,6 @@ function createRenderer() {
 			moving: isMoving,
 			visible: false,
 			drawnAt: "",
-			maskUrl: "",
 		};
 		tiles.set(element, tile);
 		observer.observe(element);
@@ -272,7 +279,6 @@ function createRenderer() {
 			moving.delete(tile);
 			stills.delete(tile);
 			tiles.delete(element);
-			URL.revokeObjectURL(tile.maskUrl);
 			observer.unobserve(element);
 			resizes.unobserve(element);
 		};
