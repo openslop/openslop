@@ -67,8 +67,11 @@ export function packRows(
 	return { placements, width, height: y + rowHeight };
 }
 
-function context2d(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
-	const context = canvas.getContext("2d");
+function context2d(
+	canvas: HTMLCanvasElement,
+	settings?: CanvasRenderingContext2DSettings,
+): CanvasRenderingContext2D {
+	const context = canvas.getContext("2d", settings);
 	if (!context) throw new Error("Couldn't draw the generating animation");
 	return context;
 }
@@ -136,6 +139,7 @@ type Tile = {
 	visible: boolean;
 	/** The layout size its still frame was drawn at, so a resize redraws it. */
 	drawnAt: string;
+	maskUrl: string;
 };
 
 const sizeOf = (element: HTMLElement) =>
@@ -158,6 +162,8 @@ function createRenderer() {
 	if (!atlas) return () => undefined;
 	const render = atlas;
 	const still = document.createElement("canvas");
+	// On the CPU, so encoding a still never waits on a GPU readback.
+	const stillContext = context2d(still, { willReadFrequently: true });
 	const tiles = new Map<Element, Tile>();
 	const moving = new Set<Tile>();
 	const stills = new Set<Tile>();
@@ -229,18 +235,25 @@ function createRenderer() {
 		);
 		const sizes = shown.map(({ element }) => sizeOf(element));
 		const { pixels, placements } = render(jobs, 0);
-		const context = context2d(still);
 		placements.forEach(({ x, y, width, height }, i) => {
 			still.width = width;
 			still.height = height;
-			context.putImageData(pixels, -x, -y, x, y, width, height);
+			stillContext.putImageData(pixels, -x, -y, x, y, width, height);
 			const tile = shown[i];
-			const mask = `url(${still.toDataURL()})`;
-			tile.element.style.setProperty("mask-image", mask);
-			tile.element.style.setProperty("-webkit-mask-image", mask);
 			tile.drawnAt = sizes[i];
+			still.toBlob((blob) => mask(tile, sizes[i], blob));
 			stills.delete(tile);
 		});
+	}
+
+	function mask(tile: Tile, size: string, blob: Blob | null) {
+		if (!blob) throw new Error("Couldn't draw the still dither");
+		if (tile.drawnAt !== size || !tiles.has(tile.element)) return;
+		URL.revokeObjectURL(tile.maskUrl);
+		tile.maskUrl = URL.createObjectURL(blob);
+		const image = `url(${tile.maskUrl})`;
+		tile.element.style.setProperty("mask-image", image);
+		tile.element.style.setProperty("-webkit-mask-image", image);
 	}
 
 	return function add(element: HTMLElement, isMoving: boolean) {
@@ -250,6 +263,7 @@ function createRenderer() {
 			moving: isMoving,
 			visible: false,
 			drawnAt: "",
+			maskUrl: "",
 		};
 		tiles.set(element, tile);
 		observer.observe(element);
@@ -258,6 +272,7 @@ function createRenderer() {
 			moving.delete(tile);
 			stills.delete(tile);
 			tiles.delete(element);
+			URL.revokeObjectURL(tile.maskUrl);
 			observer.unobserve(element);
 			resizes.unobserve(element);
 		};
