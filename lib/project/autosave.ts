@@ -9,10 +9,7 @@ export const AUTOSAVE_DEBOUNCE_MS = 2000;
 
 interface AutosaverOptions {
 	projectId: string;
-	/**
-	 * Read once at construction for the baseline and then when the debounce
-	 * fires, so serializing stays off the per-keystroke path.
-	 */
+	/** Read lazily, so serializing stays off the per-keystroke path. */
 	document: Pick<ProjectDocument, "read" | "meta">;
 	onSaved: () => void;
 	onError: (error: unknown) => void;

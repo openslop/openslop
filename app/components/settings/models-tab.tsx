@@ -96,7 +96,7 @@ export function ModelsTab({
 								label={
 									<>
 										<span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-secondary text-foreground">
-											<Icon className="size-4" />
+											<Icon />
 										</span>
 										{label}
 									</>

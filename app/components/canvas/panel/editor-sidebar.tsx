@@ -141,7 +141,7 @@ function RailItem({
 	const body = (
 		<>
 			<span className="relative flex">
-				<Icon className="h-4 w-4" />
+				<Icon />
 				{notice && (
 					<span
 						aria-hidden

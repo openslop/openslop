@@ -96,7 +96,7 @@ export interface RejectedFile {
 	reason: string;
 }
 
-function sortFile(
+function classifyFile(
 	file: File,
 	kinds: readonly UploadKind[],
 ): AcceptedFile | RejectedFile {
@@ -120,8 +120,8 @@ export function partitionFiles(
 	rejected: RejectedFile[];
 } {
 	const [accepted, rejected] = partition(
-		files.map((file) => sortFile(file, kinds)),
-		(sorted): sorted is AcceptedFile => "kind" in sorted,
+		files.map((file) => classifyFile(file, kinds)),
+		(file): file is AcceptedFile => "kind" in file,
 	);
 	return { accepted, rejected };
 }

@@ -5,11 +5,7 @@ export type ImageSource =
 	| { kind: "url"; url: string }
 	| { kind: "base64"; mediaType: string; data: string };
 
-/**
- * The one contract for a caller-supplied image: an HTTP(S) URL or a base64
- * `image/*` data URI. Checked at the API boundary and parsed again by providers
- * that need the decoded parts, so both agree on what a legal image source is.
- */
+/** A caller-supplied image: an HTTP(S) URL or a base64 `image/*` data URI. */
 export function parseImageSource(value: string): ImageSource | null {
 	if (HTTP_URL.test(value)) return { kind: "url", url: value };
 

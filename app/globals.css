@@ -148,7 +148,7 @@
 
 	--radius: 0.625rem;
 
-	/* Semantic tokens (reference ramps; auto-flip in dark) */
+	/* Semantic tokens */
 	--background: #f3f1f0;
 	--foreground: var(--grey-900);
 	--foreground-secondary: var(--grey-600);
@@ -216,7 +216,7 @@
 	--input: var(--grey-30-a);
 	--ring: var(--blurple-500);
 
-	/* Scrims (theme-independent dark wash; alpha applied via opacity modifier) */
+	/* Scrims (theme-independent dark washes; `--on-media` takes an opacity modifier) */
 	--overlay: rgba(0, 0, 0, 0.5); /* modal/dialog scrim */
 	--on-media: #000; /* chrome floating over media */
 	--on-media-foreground: #fff;
