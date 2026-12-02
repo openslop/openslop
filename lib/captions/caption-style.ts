@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { CAPTION_FONTS } from "./caption-fonts";
+import { CAPTION_FONTS, UploadedFontSchema } from "./caption-fonts";
 import { BASE_OUTPUT } from "../project/aspect-ratio";
 
 export const CAPTION_CASINGS = ["none", "upper", "lower"] as const;
@@ -46,7 +46,7 @@ const captionTextStyleSchema = z.object({
 export type CaptionTextStyle = z.infer<typeof captionTextStyleSchema>;
 
 export const CaptionStyleSchema = z.object({
-	font: z.enum(CAPTION_FONTS),
+	font: z.union([z.enum(CAPTION_FONTS), UploadedFontSchema]),
 	/**
 	 * Pixels at {@link CAPTION_BASE_HEIGHT}. Renderers scale it by the real frame
 	 * height, so one value covers every output resolution.

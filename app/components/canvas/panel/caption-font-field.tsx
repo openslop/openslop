@@ -11,27 +11,26 @@ import {
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import {
 	CAPTION_FONTS,
+	captionFontKey,
 	captionFontLabel,
-	captionFontsFor,
 	captionFontStack,
-	type CaptionFont,
+	type CaptionFontChoice,
 } from "@/lib/captions/caption-fonts";
-import { useProject } from "@/lib/project/use-project";
-import { CaptionFontLibrary } from "../caption-fonts";
 
-/** Full-width font picker; each row is set in the face it selects, faces for the project's script first. */
+/** Full-width font picker; each row is set in the face it selects. */
 export function CaptionFontField({
 	value,
 	onChange,
 }: {
-	value: CaptionFont;
-	onChange: (value: CaptionFont) => void;
+	value: CaptionFontChoice;
+	onChange: (value: CaptionFontChoice) => void;
 }) {
 	const [open, setOpen] = useState(false);
 	const [query, setQuery] = useState("");
-	const language = useProject((state) => state.scriptSettings.language);
 
-	const matches = captionFontsFor(language).filter((font) =>
+	const fonts: CaptionFontChoice[] =
+		typeof value === "string" ? CAPTION_FONTS : [value, ...CAPTION_FONTS];
+	const matches = fonts.filter((font) =>
 		captionFontLabel(font).toLowerCase().includes(query.trim().toLowerCase()),
 	);
 
@@ -58,7 +57,6 @@ export function CaptionFontField({
 				align="start"
 				className="w-(--radix-popover-trigger-width) min-w-0 p-1"
 			>
-				<CaptionFontLibrary fonts={CAPTION_FONTS} />
 				<SearchField
 					autoFocus
 					value={query}
@@ -70,7 +68,7 @@ export function CaptionFontField({
 				/>
 				<ul className="mt-1 max-h-56 overflow-y-auto">
 					{matches.map((font) => (
-						<li key={font}>
+						<li key={captionFontKey(font)}>
 							<button
 								type="button"
 								onClick={() => {

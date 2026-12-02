@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
 	UploadKindSchema,
+	acceptedTypes,
+	contentTypeOf,
 	partitionFiles,
 	UPLOAD_KINDS,
 	UPLOAD_PATHNAME,
@@ -148,6 +150,34 @@ describe("partitionFiles across kinds", () => {
 		expect(partitionFiles([clip], UploadKindSchema.options).accepted).toEqual([
 			{ file: clip, kind: "video" },
 		]);
+	});
+});
+
+describe("font uploads", () => {
+	it("takes a font by its extension, whatever type the browser reports", () => {
+		const ttf = makeFile("Kalam-Regular.ttf", "");
+		const otf = makeFile("Mukta.OTF", "application/x-font-otf");
+
+		expect(partitionFiles([ttf, otf], ["font"]).accepted).toEqual([
+			{ file: ttf, kind: "font" },
+			{ file: otf, kind: "font" },
+		]);
+		expect(contentTypeOf(ttf)).toBe("font/ttf");
+		expect(contentTypeOf(otf)).toBe("font/otf");
+	});
+
+	it("rejects a file that is not a font", () => {
+		const png = makeFile("a.png", "image/png");
+
+		expect(partitionFiles([png], ["font"]).rejected).toEqual([
+			{ name: "a.png", reason: "is not a font" },
+		]);
+	});
+
+	it("lets the file picker offer font extensions", () => {
+		expect(acceptedTypes(["font"]).split(",")).toEqual(
+			expect.arrayContaining([".woff2", ".woff", ".ttf", ".otf"]),
+		);
 	});
 });
 

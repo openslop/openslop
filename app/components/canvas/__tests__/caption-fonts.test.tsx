@@ -7,9 +7,7 @@ import { loadCaptionFonts } from "@/lib/captions/caption-fonts";
 import { toastError } from "@/lib/toast-error";
 import { CaptionFontLibrary } from "../caption-fonts";
 
-vi.mock("@/lib/captions/caption-fonts", () => ({
-	loadCaptionFonts: vi.fn(),
-}));
+vi.mock("@/lib/captions/caption-fonts", () => ({ loadCaptionFonts: vi.fn() }));
 vi.mock("@/lib/toast-error", () => ({ toastError: vi.fn() }));
 
 const container = document.body.appendChild(document.createElement("div"));
@@ -28,7 +26,7 @@ describe("CaptionFontLibrary", () => {
 		const failure = new Error("404 Not Found");
 		vi.mocked(loadCaptionFonts).mockRejectedValue(failure);
 
-		act(() => root.render(<CaptionFontLibrary fonts={["inter"]} />));
+		act(() => root.render(<CaptionFontLibrary />));
 		await settle();
 
 		expect(toastError).toHaveBeenCalledWith(

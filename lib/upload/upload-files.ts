@@ -12,6 +12,17 @@ export const UploadKindSchema = z.enum([
 
 export type UploadKind = z.infer<typeof UploadKindSchema>;
 
+/** Types read from the extension, since browsers report none or a vendor one for these files. */
+const EXTENSION_TYPES: Record<string, string> = {
+	woff2: "font/woff2",
+	woff: "font/woff",
+	ttf: "font/ttf",
+	otf: "font/otf",
+};
+
+export const contentTypeOf = (file: File): string =>
+	EXTENSION_TYPES[file.name.split(".").pop()?.toLowerCase() ?? ""] ?? file.type;
+
 /** What a user may upload. Images are limited to what the export's `ImageDecoder` can decode. */
 export const UPLOAD_KINDS = {
 	image: {
@@ -35,13 +46,20 @@ export const UPLOAD_KINDS = {
 		maxBytes: 20 * 1024 * 1024,
 		contentTypes: ["audio/*"],
 	},
+	font: {
+		noun: "a font",
+		maxBytes: 10 * 1024 * 1024,
+		contentTypes: Object.values(EXTENSION_TYPES),
+	},
 } as const satisfies Record<
-	UploadKind,
+	UploadKind | "font",
 	{ noun: string; maxBytes: number; contentTypes: readonly string[] }
 >;
 
-export interface Upload {
-	kind: UploadKind;
+export type FileKind = keyof typeof UPLOAD_KINDS;
+
+export interface Upload<K extends FileKind = UploadKind> {
+	kind: K;
 	name: string;
 	url: string;
 }
@@ -76,19 +94,26 @@ const matchesContentType = (type: string, pattern: string) =>
 		? type.startsWith(pattern.slice(0, -1))
 		: type === pattern;
 
-const kindOf = (file: File, kinds: readonly UploadKind[]) =>
+const kindOf = <K extends FileKind>(file: File, kinds: readonly K[]) =>
 	kinds.find((kind) =>
-		UPLOAD_KINDS[kind].contentTypes.some((pattern) =>
-			matchesContentType(file.type, pattern),
+		UPLOAD_KINDS[kind].contentTypes.some((pattern: string) =>
+			matchesContentType(contentTypeOf(file), pattern),
 		),
 	);
 
-export const acceptedTypes = (kinds: readonly UploadKind[]) =>
-	kinds.flatMap((kind) => UPLOAD_KINDS[kind].contentTypes).join(",");
+export function acceptedTypes(kinds: readonly FileKind[]): string {
+	const types = kinds.flatMap((kind): string[] => [
+		...UPLOAD_KINDS[kind].contentTypes,
+	]);
+	const extensions = Object.keys(EXTENSION_TYPES)
+		.filter((ext) => types.includes(EXTENSION_TYPES[ext]))
+		.map((ext) => `.${ext}`);
+	return [...types, ...extensions].join(",");
+}
 
-export interface AcceptedFile {
+export interface AcceptedFile<K extends FileKind = UploadKind> {
 	file: File;
-	kind: UploadKind;
+	kind: K;
 }
 
 export interface RejectedFile {
@@ -96,10 +121,10 @@ export interface RejectedFile {
 	reason: string;
 }
 
-function sortFile(
+function sortFile<K extends FileKind>(
 	file: File,
-	kinds: readonly UploadKind[],
-): AcceptedFile | RejectedFile {
+	kinds: readonly K[],
+): AcceptedFile<K> | RejectedFile {
 	const kind = kindOf(file, kinds);
 	if (!kind)
 		return {
@@ -112,16 +137,16 @@ function sortFile(
 	return { file, kind };
 }
 
-export function partitionFiles(
+export function partitionFiles<K extends FileKind>(
 	files: File[],
-	kinds: readonly UploadKind[],
+	kinds: readonly K[],
 ): {
-	accepted: AcceptedFile[];
+	accepted: AcceptedFile<K>[];
 	rejected: RejectedFile[];
 } {
 	const [accepted, rejected] = partition(
 		files.map((file) => sortFile(file, kinds)),
-		(sorted): sorted is AcceptedFile => "kind" in sorted,
+		(sorted): sorted is AcceptedFile<K> => "kind" in sorted,
 	);
 	return { accepted, rejected };
 }

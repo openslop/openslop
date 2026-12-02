@@ -1,71 +1,35 @@
-import { existsSync } from "node:fs";
-import path from "node:path";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
-	CAPTION_FONTS,
-	captionFontFiles,
-	captionFontsFor,
+	captionFontLabel,
 	captionFontStack,
-	captionFontsDrawing,
 	loadCaptionFonts,
 } from "../caption-fonts";
 
-const HINDI_FACES = [
-	"poppins",
-	"notoSansDevanagari",
-	"hind",
-	"mukta",
-	"baloo2",
-	"teko",
-	"rozhaOne",
-	"kalam",
-];
+const UPLOADED = {
+	url: "https://blob.example.com/assets/upload/user/abc/Kalam%20Bold.ttf",
+};
 
-describe("caption font registry", () => {
-	it.each(
-		CAPTION_FONTS.flatMap((font) =>
-			captionFontFiles(font).map(({ file }) => file),
-		),
-	)("ships %s", (file) => {
-		expect(existsSync(path.join("public/fonts", file))).toBe(true);
+describe("uploaded caption fonts", () => {
+	it("is labelled by its file name", () => {
+		expect(captionFontLabel(UPLOADED)).toBe("Kalam Bold");
 	});
 
-	it("declares which faces draw Devanagari", () => {
-		expect(captionFontsDrawing("devanagari")).toEqual(HINDI_FACES);
-	});
-
-	it("falls back to a bundled Devanagari face for a face without it", () => {
-		expect(captionFontStack("anton")).toBe(
-			'"Anton", "Noto Sans Devanagari", sans-serif',
-		);
-		expect(captionFontStack("kalam")).toBe('"Kalam", cursive');
-	});
-
-	it("offers a Hindi or Marathi project every face, Devanagari faces first", () => {
-		for (const language of ["hi", "mr"] as const) {
-			const fonts = captionFontsFor(language);
-			expect(fonts.slice(0, HINDI_FACES.length)).toEqual(HINDI_FACES);
-			expect([...fonts].sort()).toEqual([...CAPTION_FONTS].sort());
-		}
-	});
-
-	it("offers other languages every face, in the registry's order", () => {
-		expect(captionFontsFor("en")).toEqual(CAPTION_FONTS);
-		expect(captionFontsFor("auto")).toEqual(CAPTION_FONTS);
+	it("is drawn in a family named after its URL", () => {
+		expect(captionFontStack(UPLOADED)).toBe(`"${UPLOADED.url}", sans-serif`);
 	});
 });
 
 describe("loadCaptionFonts", () => {
-	it("loads only the fallback's Devanagari files, with their range, after the face", async () => {
-		type Face = { family: string; descriptors: { unicodeRange?: string } };
-		const added: Face[] = [];
+	afterEach(() => vi.unstubAllGlobals());
+
+	it("loads an uploaded font from its own URL, not a bundled path", async () => {
+		const added: { family: string; source: string }[] = [];
 		vi.stubGlobal(
 			"FontFace",
 			class {
 				constructor(
 					readonly family: string,
 					readonly source: string,
-					readonly descriptors: { unicodeRange?: string },
 				) {}
 				async load() {
 					return this;
@@ -73,18 +37,16 @@ describe("loadCaptionFonts", () => {
 			},
 		);
 		vi.stubGlobal("document", {
-			fonts: { add: (face: Face) => added.push(face) },
+			fonts: { add: (face: (typeof added)[number]) => added.push(face) },
 		});
 
-		await loadCaptionFonts((file) => `/fonts/${file}`, ["anton"]);
+		await loadCaptionFonts((file) => `/fonts/${file}`, [UPLOADED]);
 
-		expect(added.map(({ family }) => family)).toEqual([
-			"Anton",
-			"Noto Sans Devanagari",
-			"Noto Sans Devanagari",
+		expect(added).toEqual([
+			expect.objectContaining({
+				family: UPLOADED.url,
+				source: `url(${UPLOADED.url})`,
+			}),
 		]);
-		const ranges = added.map(({ descriptors }) => descriptors.unicodeRange);
-		expect(ranges.map(Boolean)).toEqual([false, true, true]);
-		expect(ranges[1]).toContain("U+0900-097F");
 	});
 });

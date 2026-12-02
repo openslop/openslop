@@ -8,8 +8,8 @@ import {
 	type AcceptedFile,
 	acceptedTypes,
 	partitionFiles,
+	type FileKind,
 	type Upload,
-	type UploadKind,
 } from "./upload-files";
 
 const carriesFiles = (data: DataTransfer) => data.types.includes("Files");
@@ -32,17 +32,17 @@ function useBlockStrayFileDrops() {
 	}, []);
 }
 
-export function useFileUpload({
+export function useFileUpload<K extends FileKind>({
 	kinds,
 	onUpload,
 	multiple = false,
 }: {
-	kinds: readonly UploadKind[];
-	onUpload: (uploads: Upload[]) => void | Promise<void>;
+	kinds: readonly K[];
+	onUpload: (uploads: Upload<K>[]) => void | Promise<void>;
 	multiple?: boolean;
 }) {
 	const inputRef = useRef<HTMLInputElement>(null);
-	const [uploading, setUploading] = useState<AcceptedFile[]>([]);
+	const [uploading, setUploading] = useState<AcceptedFile<K>[]>([]);
 	const [isDraggingOver, setIsDraggingOver] = useState(false);
 
 	useBlockStrayFileDrops();
@@ -64,7 +64,7 @@ export function useFileUpload({
 					url: await uploadFile(kind, file),
 				})),
 			);
-			const uploads: Upload[] = [];
+			const uploads: Upload<K>[] = [];
 			for (const result of results) {
 				if (result.status === "fulfilled") uploads.push(result.value);
 				else toastError(result.reason);

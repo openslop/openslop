@@ -3,13 +3,13 @@
 import { useEffect } from "react";
 import {
 	loadCaptionFonts,
-	type CaptionFont,
+	type CaptionFontChoice,
 } from "@/lib/captions/caption-fonts";
 import { useCaptionStyle } from "@/lib/captions/use-caption-style";
 import { useVideoSetting } from "@/lib/project/use-video-setting";
 import { toastError } from "@/lib/toast-error";
 
-const register = (fonts: readonly CaptionFont[]) =>
+const register = (fonts?: readonly CaptionFontChoice[]) =>
 	loadCaptionFonts((file) => `/fonts/${file}`, fonts).catch((error: unknown) =>
 		toastError(error, "Couldn't load caption fonts"),
 	);
@@ -27,15 +27,11 @@ export function ActiveCaptionFont() {
 	return null;
 }
 
-/** Faces a list sets each row in, registered while the list is shown. */
-export function CaptionFontLibrary({
-	fonts,
-}: {
-	fonts: readonly CaptionFont[];
-}) {
+/** The whole library, for the picker and presets that set each row in its own face. */
+export function CaptionFontLibrary() {
 	useEffect(() => {
-		register(fonts);
-	}, [fonts]);
+		register();
+	}, []);
 
 	return null;
 }
