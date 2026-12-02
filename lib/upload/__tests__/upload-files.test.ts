@@ -162,8 +162,8 @@ describe("font uploads", () => {
 			{ file: ttf, kind: "font" },
 			{ file: otf, kind: "font" },
 		]);
-		expect(contentTypeOf(ttf)).toBe("font/ttf");
-		expect(contentTypeOf(otf)).toBe("font/otf");
+		expect(contentTypeOf("font", ttf)).toBe("font/ttf");
+		expect(contentTypeOf("font", otf)).toBe("font/otf");
 	});
 
 	it("rejects a file that is not a font", () => {

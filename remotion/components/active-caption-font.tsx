@@ -7,7 +7,7 @@ import {
 } from "remotion";
 import {
 	loadCaptionFonts,
-	captionFontKey,
+	captionFontLabel,
 	type CaptionFontChoice,
 } from "@/lib/captions/caption-fonts";
 
@@ -17,7 +17,7 @@ import {
  */
 export function ActiveCaptionFont({ font }: { font: CaptionFontChoice }) {
 	const [handle] = useState(() =>
-		delayRender(`Loading caption font: ${captionFontKey(font)}`),
+		delayRender(`Loading caption font: ${captionFontLabel(font)}`),
 	);
 
 	useEffect(() => {

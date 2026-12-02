@@ -12,16 +12,20 @@ export const UploadKindSchema = z.enum([
 
 export type UploadKind = z.infer<typeof UploadKindSchema>;
 
-/** Types read from the extension, since browsers report none or a vendor one for these files. */
-const EXTENSION_TYPES: Record<string, string> = {
+type UploadKindSpec = {
+	noun: string;
+	maxBytes: number;
+	contentTypes: readonly string[];
+	/** Types read from the extension, for files browsers report no type or a vendor one for. */
+	extensionTypes?: Readonly<Record<string, string>>;
+};
+
+const FONT_TYPES = {
 	woff2: "font/woff2",
 	woff: "font/woff",
 	ttf: "font/ttf",
 	otf: "font/otf",
 };
-
-export const contentTypeOf = (file: File): string =>
-	EXTENSION_TYPES[file.name.split(".").pop()?.toLowerCase() ?? ""] ?? file.type;
 
 /** What a user may upload. Images are limited to what the export's `ImageDecoder` can decode. */
 export const UPLOAD_KINDS = {
@@ -49,14 +53,19 @@ export const UPLOAD_KINDS = {
 	font: {
 		noun: "a font",
 		maxBytes: 10 * 1024 * 1024,
-		contentTypes: Object.values(EXTENSION_TYPES),
+		contentTypes: Object.values(FONT_TYPES),
+		extensionTypes: FONT_TYPES,
 	},
-} as const satisfies Record<
-	UploadKind | "font",
-	{ noun: string; maxBytes: number; contentTypes: readonly string[] }
->;
+} as const satisfies Record<UploadKind | "font", UploadKindSpec>;
 
 export type FileKind = keyof typeof UPLOAD_KINDS;
+
+const specOf = (kind: FileKind): UploadKindSpec => UPLOAD_KINDS[kind];
+
+export const contentTypeOf = (kind: FileKind, file: File): string =>
+	specOf(kind).extensionTypes?.[
+		file.name.split(".").pop()?.toLowerCase() ?? ""
+	] ?? file.type;
 
 export interface Upload<K extends FileKind = UploadKind> {
 	kind: K;
@@ -95,21 +104,23 @@ const matchesContentType = (type: string, pattern: string) =>
 		: type === pattern;
 
 const kindOf = <K extends FileKind>(file: File, kinds: readonly K[]) =>
-	kinds.find((kind) =>
-		UPLOAD_KINDS[kind].contentTypes.some((pattern: string) =>
-			matchesContentType(contentTypeOf(file), pattern),
-		),
-	);
+	kinds.find((kind) => {
+		const type = contentTypeOf(kind, file);
+		return specOf(kind).contentTypes.some((pattern) =>
+			matchesContentType(type, pattern),
+		);
+	});
 
-export function acceptedTypes(kinds: readonly FileKind[]): string {
-	const types = kinds.flatMap((kind): string[] => [
-		...UPLOAD_KINDS[kind].contentTypes,
-	]);
-	const extensions = Object.keys(EXTENSION_TYPES)
-		.filter((ext) => types.includes(EXTENSION_TYPES[ext]))
-		.map((ext) => `.${ext}`);
-	return [...types, ...extensions].join(",");
-}
+export const acceptedTypes = (kinds: readonly FileKind[]) =>
+	kinds
+		.flatMap((kind) => {
+			const { contentTypes, extensionTypes = {} } = specOf(kind);
+			return [
+				...contentTypes,
+				...Object.keys(extensionTypes).map((extension) => `.${extension}`),
+			];
+		})
+		.join(",");
 
 export interface AcceptedFile<K extends FileKind = UploadKind> {
 	file: File;

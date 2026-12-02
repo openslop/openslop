@@ -6,11 +6,12 @@ import {
 } from "../caption-fonts";
 
 const UPLOADED = {
-	url: "https://blob.example.com/assets/upload/user/abc/Kalam%20Bold.ttf",
+	url: "https://blob.example.com/assets/upload/user/abc/Kalam_Bold.ttf",
+	name: "Kalam Bold",
 };
 
 describe("uploaded caption fonts", () => {
-	it("is labelled by its file name", () => {
+	it("is labelled by the name it was uploaded with", () => {
 		expect(captionFontLabel(UPLOADED)).toBe("Kalam Bold");
 	});
 

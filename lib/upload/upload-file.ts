@@ -29,7 +29,7 @@ const uploadToBlob: Uploader = async (kind, pathname, file) => {
 	const { url } = await upload(pathname, file, {
 		access: "public",
 		handleUploadUrl: `/api/upload/${kind}`,
-		contentType: contentTypeOf(file),
+		contentType: contentTypeOf(kind, file),
 		multipart: file.size > MULTIPART_MIN_BYTES,
 	});
 	return url;
@@ -43,7 +43,7 @@ const uploadLocally: Uploader = async (kind, pathname, file) => {
 	const { error } = await createClient()
 		.storage.from(localBucket())
 		.uploadToSignedUrl(pathname, token, file, {
-			contentType: contentTypeOf(file),
+			contentType: contentTypeOf(kind, file),
 		});
 	if (error) throw error;
 	return localObjectUrl(pathname);

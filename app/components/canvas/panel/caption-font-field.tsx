@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Check, ChevronDown } from "@/components/ui/icon";
+import { Check, ChevronDown, CloudUpload } from "@/components/ui/icon";
+import { TooltipIconButton } from "@/components/ui/icon-button";
 import { SearchField } from "@/components/ui/search-field";
 import {
 	Popover,
@@ -11,11 +12,13 @@ import {
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import {
 	CAPTION_FONTS,
-	captionFontKey,
+	captionFontFamily,
 	captionFontLabel,
 	captionFontStack,
 	type CaptionFontChoice,
+	type UploadedFont,
 } from "@/lib/captions/caption-fonts";
+import { useFontUpload } from "@/lib/captions/use-font-upload";
 
 /** Full-width font picker; each row is set in the face it selects. */
 export function CaptionFontField({
@@ -68,7 +71,7 @@ export function CaptionFontField({
 				/>
 				<ul className="mt-1 max-h-56 overflow-y-auto">
 					{matches.map((font) => (
-						<li key={captionFontKey(font)}>
+						<li key={captionFontFamily(font)}>
 							<button
 								type="button"
 								onClick={() => {
@@ -95,5 +98,28 @@ export function CaptionFontField({
 				</ul>
 			</PopoverContent>
 		</Popover>
+	);
+}
+
+export function CaptionFontUpload({
+	onUpload,
+}: {
+	onUpload: (font: UploadedFont) => void;
+}) {
+	const { openPicker, uploading, inputElement } = useFontUpload(onUpload);
+	const busy = uploading.length > 0;
+
+	return (
+		<>
+			{inputElement}
+			<TooltipIconButton
+				label={busy ? "Uploading font…" : "Upload font"}
+				variant="quiet"
+				unavailable={busy}
+				onClick={openPicker}
+			>
+				<CloudUpload />
+			</TooltipIconButton>
+		</>
 	);
 }

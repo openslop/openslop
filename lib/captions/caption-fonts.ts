@@ -90,62 +90,62 @@ export const CAPTION_FONTS = keysOf(CAPTION_FONT_SPECS);
 
 export type CaptionFont = keyof typeof CAPTION_FONT_SPECS;
 
-export const UploadedFontSchema = z.object({ url: z.url() });
+export const UploadedFontSchema = z.object({ url: z.url(), name: z.string() });
 
 export type UploadedFont = z.infer<typeof UploadedFontSchema>;
 
-/** A bundled face, or a font file the user uploaded. */
 export type CaptionFontChoice = CaptionFont | UploadedFont;
 
-/** An uploaded font's family is its URL, so two uploads never share a name. */
-export const captionFontKey = (font: CaptionFontChoice): string =>
-	typeof font === "string" ? font : font.url;
+type ResolvedFont = { family: string; label: string; fallback: string };
+
+/** An uploaded font's family is its URL, so it never clashes with a bundled face or another upload. */
+function resolve(font: CaptionFontChoice): ResolvedFont {
+	if (typeof font !== "string")
+		return { family: font.url, label: font.name, fallback: "sans-serif" };
+	const { label, fallback } = CAPTION_FONT_SPECS[font];
+	return { family: label, label, fallback };
+}
+
+export const captionFontFamily = (font: CaptionFontChoice): string =>
+	resolve(font).family;
 
 export const captionFontLabel = (font: CaptionFontChoice): string =>
-	typeof font === "string"
-		? CAPTION_FONT_SPECS[font].label
-		: decodeURIComponent(
-				new URL(font.url).pathname.split("/").pop() ?? font.url,
-			).replace(/\.\w+$/, "");
+	resolve(font).label;
 
-export const captionFontStack = (font: CaptionFontChoice): string =>
-	typeof font === "string"
-		? `"${CAPTION_FONT_SPECS[font].label}", ${CAPTION_FONT_SPECS[font].fallback}`
-		: `"${font.url}", sans-serif`;
+export function captionFontStack(font: CaptionFontChoice): string {
+	const { family, fallback } = resolve(font);
+	return `"${family}", ${fallback}`;
+}
 
-const facesOf = (
+const sourcesOf = (
 	font: CaptionFontChoice,
-	url: (file: string) => string,
-): FontFace[] =>
+	bundledUrl: (file: string) => string,
+): { url: string; weight?: string }[] =>
 	typeof font === "string"
-		? CAPTION_FONT_SPECS[font].files.map(
-				({ file, weight }) =>
-					new FontFace(CAPTION_FONT_SPECS[font].label, `url(${url(file)})`, {
-						weight,
-					}),
-			)
-		: [new FontFace(font.url, `url(${font.url})`)];
+		? CAPTION_FONT_SPECS[font].files.map(({ file, weight }) => ({
+				url: bundledUrl(file),
+				weight,
+			}))
+		: [{ url: font.url }];
 
 const registered = new Set<string>();
 
-/**
- * Registers caption faces with the document. Callers supply the URL for a
- * bundled file, since the editor serves `public/` at the site root while the
- * renderer resolves bundled assets itself. A face is remembered only once it
- * has loaded, so a failed fetch is retried by the next caller.
- */
+/** A face is remembered once it loads, so a failed fetch is retried by the next caller. */
 export function loadCaptionFonts(
-	url: (file: string) => string,
+	bundledUrl: (file: string) => string,
 	fonts: readonly CaptionFontChoice[] = CAPTION_FONTS,
 ): Promise<void> {
 	const pending = fonts
-		.filter((font) => !registered.has(captionFontKey(font)))
+		.filter((font) => !registered.has(captionFontFamily(font)))
 		.map(async (font) => {
+			const family = captionFontFamily(font);
 			const faces = await Promise.all(
-				facesOf(font, url).map((face) => face.load()),
+				sourcesOf(font, bundledUrl).map(({ url, weight }) =>
+					new FontFace(family, `url(${url})`, { weight }).load(),
+				),
 			);
 			for (const face of faces) document.fonts.add(face);
-			registered.add(captionFontKey(font));
+			registered.add(family);
 		});
 
 	return Promise.all(pending).then(() => undefined);
