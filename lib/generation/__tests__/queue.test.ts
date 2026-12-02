@@ -1267,5 +1267,24 @@ describe("GenerationQueue", () => {
 				EMPTY_SNAPSHOT,
 			);
 		});
+
+		it("keeps a dependent's result when a retry of its earlier failed dependency is cancelled", async () => {
+			generateMock.mockRejectedValueOnce(new Error("avatar boom"));
+			vi.spyOn(console, "error").mockImplementation(() => {});
+			const alice = makeJob("alice");
+			const image = makeJob("image", [alice]);
+			const result = { imageUrl: "image.png", durationSec: 0 };
+
+			generationQueue.enqueueGraph([alice]);
+			await vi.runAllTimersAsync();
+			generationQueue.commitResult(image, result);
+			generateMock.mockImplementation(pending);
+			generationQueue.enqueueGraph([image]);
+			generationQueue.cancel("alice");
+
+			const snapshot = generationQueue.getElementSnapshot("image");
+			expect(snapshot.job.status).toBe("idle");
+			expect(heldOf(snapshot)?.result).toEqual(result);
+		});
 	});
 });

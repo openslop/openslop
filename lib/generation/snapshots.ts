@@ -139,6 +139,15 @@ export class SnapshotStore {
 		this.state.set(id, { ...this.get(id), job });
 	}
 
+	/** Drops the failure being retried, so any failure it settles into is from this run. */
+	enqueue(id: string) {
+		const { outcome } = this.get(id);
+		this.state.set(id, {
+			job: { status: "queued" },
+			outcome: outcome.state === "failed" ? EMPTY : outcome,
+		});
+	}
+
 	/** Replaces what the element holds, leaving any job in flight. */
 	setOutcome(id: string, outcome: Outcome) {
 		const current = this.get(id);

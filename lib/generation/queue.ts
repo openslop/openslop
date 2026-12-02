@@ -74,7 +74,7 @@ export class GenerationQueue {
 		for (const node of flattenGraph(roots)) {
 			if (this.snapshots.isActive(node.id)) continue;
 			if (!rootIds.has(node.id) && !needsGeneration(node, this)) continue;
-			this.snapshots.setJob(node.id, { status: "queued" });
+			this.snapshots.enqueue(node.id);
 			this.pending.push(node);
 			added = true;
 		}
