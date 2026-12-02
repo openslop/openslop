@@ -56,10 +56,9 @@ const outputText = (output: unknown): string =>
 	typeof output === "string" ? output : JSON.stringify(output);
 
 export function Tool({ part }: { part: ToolUIPart<SloppyTools> }) {
-	const { icon: Icon, label } = toolPresentation(part);
 	return (
 		<>
-			<Disclosure icon={<Icon size={12} />} label={label}>
+			<Disclosure {...toolPresentation(part)}>
 				<DisclosureJson value={part.input} />
 			</Disclosure>
 			{part.state === "output-available" && (

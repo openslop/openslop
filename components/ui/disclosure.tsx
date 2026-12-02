@@ -1,12 +1,16 @@
 "use client";
 
 import { useId, useState, type ReactNode } from "react";
-import { ChevronDown, ChevronRight } from "@/components/ui/icon";
+import {
+	ChevronDown,
+	ChevronRight,
+	type IconComponent,
+} from "@/components/ui/icon";
 import { ICON_SIZES } from "@/components/ui/icon-button";
 
 /** The body only mounts while open, so costly children belong in a component. */
 export function Disclosure({
-	icon,
+	icon: Icon,
 	label,
 	children,
 	marker,
@@ -14,7 +18,7 @@ export function Disclosure({
 	defaultOpen = false,
 	disabled = false,
 }: {
-	icon?: ReactNode;
+	icon?: IconComponent;
 	label: ReactNode;
 	children: ReactNode;
 	/** Stands in for the chevron, such as a loader while work is in flight. */
@@ -39,7 +43,7 @@ export function Disclosure({
 				className="flex items-center gap-1.5 self-start rounded-md px-1 py-0.5 text-left text-label-xs text-muted-foreground transition-colors hover:text-foreground focus-ring"
 			>
 				{marker ?? <Chevron size={ICON_SIZES.sm} />}
-				{icon}
+				{Icon && <Icon size={ICON_SIZES.sm} />}
 				<span className={pending ? "shimmer" : undefined}>{label}</span>
 			</button>
 			{open && (

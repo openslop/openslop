@@ -96,7 +96,7 @@ export function StepRun({
 	return (
 		<Disclosure
 			marker={live ? <OrbLoader /> : undefined}
-			icon={!live && face && <face.icon size={12} />}
+			icon={live ? undefined : face?.icon}
 			disabled={!latest}
 			label={live ? <LiveLabel steps={steps} /> : runLabel(steps, seconds)}
 		>
