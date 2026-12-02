@@ -4,8 +4,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import type { ModelPin } from "@/lib/connectors/models";
-import type { ConnectorType, Provider } from "@/lib/connectors/types";
+import type { ModelRef, Provider } from "@/lib/connectors/types";
 
 const keyed = new Set<Provider>();
 const openSettings = vi.fn();
@@ -30,15 +29,15 @@ afterEach(() => {
 	keyed.clear();
 });
 
-/** Opens a speech-to-text picker by default, served today by OpenSlop, Cartesia and ElevenLabs. */
-function openPicker(value: ModelPin, type: ConnectorType = "stt") {
+/** Opens a speech-to-text picker, served today by OpenSlop, Cartesia and ElevenLabs. */
+function openPicker(value: ModelRef) {
 	const onChange = vi.fn();
 	const container = document.body.appendChild(document.createElement("div"));
 	root = createRoot(container);
 	act(() =>
 		root?.render(
 			<TooltipProvider>
-				<ModelSelect type={type} value={value} onChange={onChange}>
+				<ModelSelect type="stt" value={value} onChange={onChange}>
 					<button type="button">Pick</button>
 				</ModelSelect>
 			</TooltipProvider>,
@@ -166,54 +165,5 @@ describe("ModelSelect", () => {
 			"Configure models",
 		]);
 		expect(rows.map(isChecked)).toEqual([true, false]);
-	});
-
-	describe("for a text model", () => {
-		const OPUS = { provider: "openslop", model: "Claude Opus 5.5" } as const;
-
-		const openOpus = (value: ModelPin) => {
-			keyed.add("openslop");
-			const onChange = openPicker(value, "llm");
-			return { onChange, levels: openProvider("Claude Opus 5.5") };
-		};
-
-		const chipsIn = (row: HTMLElement) =>
-			Array.from(row.querySelectorAll(".sr-only")).map(
-				(chip) => chip.textContent,
-			);
-
-		it("opens each model into its reasoning levels, chips on the levels only", () => {
-			const { levels } = openOpus(OPUS);
-
-			expect(levels.map((row) => row.getAttribute("aria-label"))).toEqual([
-				"Claude Opus 5.5 (OpenSlop), Low reasoning",
-				"Claude Opus 5.5 (OpenSlop), Medium reasoning",
-				"Claude Opus 5.5 (OpenSlop), High reasoning",
-			]);
-			expect(chipsIn(providerRow("Claude Opus 5.5"))).toEqual([]);
-			expect(levels.map(chipsIn)).toEqual([
-				["Moderate", "Balanced"],
-				["Expensive", "Slow"],
-				["Expensive", "Slow"],
-			]);
-		});
-
-		it("checks medium for a pick that names no level", () => {
-			const { levels } = openOpus(OPUS);
-
-			expect(levels.map((row) => row.getAttribute("aria-checked"))).toEqual([
-				"false",
-				"true",
-				"false",
-			]);
-		});
-
-		it("checks the level picked, and hands back the one chosen", () => {
-			const { levels, onChange } = openOpus({ ...OPUS, reasoning: "low" });
-
-			expect(levels[0]?.getAttribute("aria-checked")).toBe("true");
-			act(() => levels[2]?.click());
-			expect(onChange).toHaveBeenCalledWith({ ...OPUS, reasoning: "high" });
-		});
 	});
 });

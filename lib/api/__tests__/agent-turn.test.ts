@@ -25,10 +25,9 @@ const { conversations, provider, recordSpend } = vi.hoisted(() => ({
 
 vi.mock("../conversations", () => conversations);
 
+import type { ReasoningLevel } from "@/lib/connectors/types";
 import type { LLMProvider } from "@/lib/providers/llm/base";
-import { modelRefSchema } from "@/lib/connectors/models";
-import type { ReasoningLevel } from "@/lib/connectors/llm/reasoning";
-import { agentTurnSchema, streamAgentTurn } from "../agent-turn";
+import { streamAgentTurn } from "../agent-turn";
 import { logger } from "../logger";
 
 const USAGE = {
@@ -103,7 +102,7 @@ async function startTurn(
 		recordSpend,
 		message: options.message ?? asked("make it shorter"),
 		model: options.model ?? "claude-opus-5",
-		reasoning: options.reasoning ?? "medium",
+		reasoning: options.reasoning,
 		llm: async () => provider as unknown as LLMProvider,
 	});
 }
@@ -128,31 +127,12 @@ beforeEach(() => {
 	conversations.listConversationMessages.mockResolvedValue([]);
 });
 
-describe("agentTurnSchema", () => {
-	const parse = (body: object) =>
-		agentTurnSchema(modelRefSchema).parse({
-			projectId: "00000000-0000-4000-8000-000000000000",
-			message: {},
-			provider: "anthropic",
-			model: "Claude Opus 5.5",
-			...body,
-		});
-
-	it("thinks at medium unless the pick says otherwise", () => {
-		expect(parse({}).reasoning).toBe("medium");
-		expect(parse({ reasoning: "high" }).reasoning).toBe("high");
-	});
-});
-
 describe("streamAgentTurn", () => {
-	it.each(["low", "high"] as const)(
-		"asks the model to think at the %s level picked",
-		async (reasoning) => {
-			await runTurn(TEXT_TURN, { reasoning });
+	it("asks the model to think at the level its pick names", async () => {
+		await runTurn(TEXT_TURN, { reasoning: "xhigh" });
 
-			expect(calls[0]).toMatchObject({ reasoning });
-		},
-	);
+		expect(calls[0]).toMatchObject({ reasoning: "xhigh" });
+	});
 
 	it("records what came in before asking the model", async () => {
 		await runTurn(TEXT_TURN);

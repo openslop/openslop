@@ -22,17 +22,7 @@ import {
 	TooltipContent,
 	TooltipTrigger,
 } from "@/components/ui/tooltip";
-import {
-	REASONING_LABELS,
-	REASONING_LEVELS,
-	reasoningMeta,
-} from "@/lib/connectors/llm/reasoning";
-import {
-	listModels,
-	sameModel,
-	samePin,
-	type ModelPin,
-} from "@/lib/connectors/models";
+import { listModels, sameModel } from "@/lib/connectors/models";
 import { PROVIDER_CATALOG } from "@/lib/connectors/provider-catalog";
 import {
 	PROVIDERS,
@@ -52,8 +42,8 @@ export const modelLabel = ({ provider, model }: ModelRef): string =>
 
 type ModelSelectProps = {
 	type: ConnectorType;
-	value: ModelPin;
-	onChange: (model: ModelPin) => void;
+	value: ModelRef;
+	onChange: (model: ModelRef) => void;
 };
 
 export function ModelSelect({
@@ -115,12 +105,7 @@ function ModelMenuItems({ type, value, onChange }: ModelSelectProps) {
 	const groups = groupByProvider(models);
 	const rows =
 		groups.length === 1 ? (
-			<ModelRows
-				type={type}
-				models={models}
-				value={value}
-				onChange={onChange}
-			/>
+			<ModelRows models={models} value={value} onChange={onChange} />
 		) : (
 			groups.map((group) => (
 				<SelectMenuSub
@@ -137,12 +122,7 @@ function ModelMenuItems({ type, value, onChange }: ModelSelectProps) {
 						</>
 					}
 				>
-					<ModelRows
-						type={type}
-						models={group.models}
-						value={value}
-						onChange={onChange}
-					/>
+					<ModelRows models={group.models} value={value} onChange={onChange} />
 				</SelectMenuSub>
 			))
 		);
@@ -157,81 +137,28 @@ function ModelMenuItems({ type, value, onChange }: ModelSelectProps) {
 }
 
 function ModelRows({
-	type,
 	models,
 	value,
 	onChange,
-}: ModelSelectProps & { models: ModelOption[] }) {
-	const Row = type === "llm" ? ReasoningSub : ModelItem;
-	return models.map((entry) => (
-		<Row
-			key={`${entry.provider}/${entry.model}`}
-			entry={entry}
-			value={value}
-			onChange={onChange}
-		/>
-	));
-}
-
-type RowProps = Pick<ModelSelectProps, "value" | "onChange"> & {
-	entry: ModelOption;
-};
-
-function ModelName({ entry }: { entry: ModelOption }) {
-	return (
-		<>
-			<ProviderIcon provider={entry.provider} size={14} />
-			<span className="min-w-0 truncate">{entry.model}</span>
-			{entry.description && <InfoTip label={entry.description} />}
-		</>
-	);
-}
-
-function ModelItem({ entry, value, onChange }: RowProps) {
-	const { provider, model } = entry;
-	return (
-		<SelectMenuItem
-			aria-label={modelLabel(entry)}
-			selected={sameModel(entry, value)}
-			onSelect={() => onChange({ provider, model })}
-			size="chip"
-			className="gap-2"
-		>
-			<ModelName entry={entry} />
-			<ModelChips meta={entry} className="ml-auto" />
-		</SelectMenuItem>
-	);
-}
-
-function ReasoningSub({ entry, value, onChange }: RowProps) {
-	const { provider, model } = entry;
-	return (
-		<SelectMenuSub
-			selected={sameModel(entry, value)}
-			size="chip"
-			contentClassName={MENU_CLASS_NAME}
-			trigger={<ModelName entry={entry} />}
-		>
-			{REASONING_LEVELS.map((reasoning) => (
-				<SelectMenuItem
-					key={reasoning}
-					aria-label={`${modelLabel(entry)}, ${REASONING_LABELS[reasoning]} reasoning`}
-					selected={samePin({ provider, model, reasoning }, value)}
-					onSelect={() => onChange({ provider, model, reasoning })}
-					size="chip"
-					className="gap-2"
-				>
-					<span className="min-w-0 truncate">
-						{REASONING_LABELS[reasoning]}
-					</span>
-					<ModelChips
-						meta={reasoningMeta(entry, reasoning)}
-						className="ml-auto"
-					/>
-				</SelectMenuItem>
-			))}
-		</SelectMenuSub>
-	);
+}: Pick<ModelSelectProps, "value" | "onChange"> & { models: ModelOption[] }) {
+	return models.map((entry) => {
+		const { provider, model, description } = entry;
+		return (
+			<SelectMenuItem
+				key={`${provider}/${model}`}
+				aria-label={modelLabel({ provider, model })}
+				selected={sameModel({ provider, model }, value)}
+				onSelect={() => onChange({ provider, model })}
+				size="chip"
+				className="gap-2"
+			>
+				<ProviderIcon provider={provider} size={14} />
+				<span className="min-w-0 truncate">{model}</span>
+				{description && <InfoTip label={description} />}
+				<ModelChips meta={entry} className="ml-auto" />
+			</SelectMenuItem>
+		);
+	});
 }
 
 function ConfigureModelsItem() {

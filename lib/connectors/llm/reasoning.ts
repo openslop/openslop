@@ -1,30 +1,41 @@
-import { z } from "zod";
-import type { ModelMeta, Tier } from "../types";
+import type { LlmModelEntry, ModelEntry, ReasoningLevel, Tier } from "../types";
 import { clamp } from "@/lib/utils";
 
-export const REASONING_LEVELS = ["low", "medium", "high"] as const;
-export const ReasoningLevelSchema = z.enum(REASONING_LEVELS);
-export type ReasoningLevel = z.infer<typeof ReasoningLevelSchema>;
+type ThinkingModel = ModelEntry & {
+	reasoning: readonly [ReasoningLevel, ...ReasoningLevel[]];
+};
 
-export const DEFAULT_REASONING: ReasoningLevel = "medium";
-
-export const REASONING_LABELS: Record<ReasoningLevel, string> = {
-	low: "Low",
-	medium: "Medium",
-	high: "High",
+const LEVELS: Record<ReasoningLevel, { label: string; step: number }> = {
+	minimal: { label: "Minimal", step: -2 },
+	low: { label: "Low", step: -1 },
+	medium: { label: "Medium", step: 0 },
+	high: { label: "High", step: 1 },
+	xhigh: { label: "Extra high", step: 2 },
 };
 
 const TIERS: readonly Tier[] = ["low", "medium", "high"];
 
-const STEP: Record<ReasoningLevel, number> = { low: -1, medium: 0, high: 1 };
-
 const shift = (tier: Tier, by: number): Tier =>
 	TIERS[clamp(TIERS.indexOf(tier) + by, 0, TIERS.length - 1)] ?? tier;
 
-/** Thinking longer spends more tokens and time. */
-export function reasoningMeta(
-	{ cost, speed }: ModelMeta,
-	level: ReasoningLevel,
-): ModelMeta {
-	return { cost: shift(cost, STEP[level]), speed: shift(speed, -STEP[level]) };
+/** A model's own tiers are its cost and speed at medium. */
+export function thinkingVariants(
+	models: Record<string, ThinkingModel>,
+): Record<string, LlmModelEntry> {
+	return Object.fromEntries(
+		Object.entries(models).flatMap(([name, { reasoning, ...entry }]) =>
+			reasoning.map((level) => {
+				const { label, step } = LEVELS[level];
+				return [
+					`${name} (${label})`,
+					{
+						...entry,
+						reasoning: level,
+						cost: shift(entry.cost, step),
+						speed: shift(entry.speed, -step),
+					},
+				];
+			}),
+		),
+	);
 }

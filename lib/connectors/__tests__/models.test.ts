@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-	connectorModelsSchema,
 	DEFAULT_MODELS,
 	defaultModelFor,
 	differsFromRecommended,
@@ -135,10 +134,10 @@ describe("modalitiesFor", () => {
 });
 
 describe("defaultModelFor", () => {
-	it("defaults new projects to Claude Opus 5.5 on OpenSlop for text", () => {
+	it("defaults new projects to Claude Opus 5.5 at medium on OpenSlop for text", () => {
 		expect(defaultModelFor("llm")).toEqual({
 			provider: "openslop",
-			model: "Claude Opus 5.5",
+			model: "Claude Opus 5.5 (Medium)",
 		});
 	});
 
@@ -180,30 +179,6 @@ describe("defaultModelFor", () => {
 				project: { image: { provider: "openslop", model: "Retired v0" } },
 			}),
 		).toEqual(SLOP_IMAGE);
-	});
-
-	const OPUS = { provider: "openslop", model: "Claude Opus 5.5" } as const;
-	const SONNET = { provider: "anthropic", model: "Claude Sonnet 5" } as const;
-
-	it("keeps the reasoning level of the scope its model came from", () => {
-		expect(
-			defaultModelFor("llm", {
-				project: { llm: { ...OPUS, reasoning: "high" } },
-				account: { llm: { ...SONNET, reasoning: "low" } },
-			}),
-		).toEqual({ ...OPUS, reasoning: "high" });
-		expect(
-			defaultModelFor("llm", {
-				project: { llm: OPUS },
-				account: { llm: { ...SONNET, reasoning: "low" } },
-			}),
-		).toEqual(OPUS);
-	});
-
-	it("drops a reasoning level it doesn't know", () => {
-		expect(
-			connectorModelsSchema.parse({ llm: { ...OPUS, reasoning: "max" } }),
-		).toEqual({ llm: OPUS });
 	});
 });
 
@@ -274,16 +249,6 @@ describe("differsFromRecommended", () => {
 			differsFromRecommended({
 				image: { provider: "openslop", model: "Retired v0" },
 			}),
-		).toBe(false);
-	});
-
-	it("is true for the recommended model at a level other than the default", () => {
-		const llm = DEFAULT_MODELS.llm;
-		expect(differsFromRecommended({ llm: { ...llm, reasoning: "low" } })).toBe(
-			true,
-		);
-		expect(
-			differsFromRecommended({ llm: { ...llm, reasoning: "medium" } }),
 		).toBe(false);
 	});
 

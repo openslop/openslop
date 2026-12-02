@@ -1,7 +1,6 @@
 import { z } from "zod";
 import { DEFAULT_IMAGE_MODEL, IMAGE_MODELS } from "./image/models";
 import { DEFAULT_LLM_MODEL, LLM_MODELS } from "./llm/models";
-import { DEFAULT_REASONING, ReasoningLevelSchema } from "./llm/reasoning";
 import { DEFAULT_MUSIC_MODEL, MUSIC_MODELS } from "./music/models";
 import { isProvider } from "./provider-catalog";
 import { DEFAULT_SFX_MODEL, SFX_MODELS } from "./sfx/models";
@@ -102,21 +101,13 @@ export function renderSize(
 export const sameModel = (a: ModelRef, b: ModelRef): boolean =>
 	a.provider === b.provider && a.model === b.model;
 
-export const samePin = (a: ModelPin, b: ModelPin): boolean =>
-	sameModel(a, b) &&
-	(a.reasoning ?? DEFAULT_REASONING) === (b.reasoning ?? DEFAULT_REASONING);
-
-const firstKnown = <T extends ModelPick>(
-	type: ConnectorType,
-	candidates: (T | undefined)[],
-) => candidates.find((pick) => hasModel(type, pick)) ?? DEFAULT_MODELS[type];
-
 /** The first candidate the catalog knows, as a bare pair whatever else it carried. */
 export function resolveModel(
 	type: ConnectorType,
 	...candidates: (ModelPick | undefined)[]
 ): ModelRef {
-	const { provider, model } = firstKnown(type, candidates);
+	const { provider, model } =
+		candidates.find((pick) => hasModel(type, pick)) ?? DEFAULT_MODELS[type];
 	return { provider, model };
 }
 
@@ -139,13 +130,7 @@ export const modelRefSchema = z.object({
 	model: z.string(),
 });
 
-const modelPinSchema = modelRefSchema.extend({
-	reasoning: ReasoningLevelSchema.optional().catch(undefined),
-});
-
-export type ModelPin = z.infer<typeof modelPinSchema>;
-
-export const connectorModelsSchema = z.record(z.string(), modelPinSchema);
+export const connectorModelsSchema = z.record(z.string(), modelRefSchema);
 
 export type ConnectorModels = z.infer<typeof connectorModelsSchema>;
 
@@ -166,12 +151,8 @@ export type DefaultSource = Exclude<ModelSource, "element">;
 export function defaultModelFor(
 	type: ConnectorType,
 	defaults: ModelDefaults = {},
-): ModelPin {
-	const { provider, model, reasoning }: ModelPin = firstKnown(type, [
-		defaults.project?.[type],
-		defaults.account?.[type],
-	]);
-	return { provider, model, reasoning };
+): ModelRef {
+	return resolveModel(type, defaults.project?.[type], defaults.account?.[type]);
 }
 
 /**
@@ -202,10 +183,7 @@ export function defaultSourceFor(
 export function differsFromRecommended(models: ConnectorModels): boolean {
 	return CONNECTOR_TYPES.some(
 		(type) =>
-			!samePin(
-				defaultModelFor(type, { account: models }),
-				DEFAULT_MODELS[type],
-			),
+			!sameModel(resolveModel(type, models[type]), DEFAULT_MODELS[type]),
 	);
 }
 

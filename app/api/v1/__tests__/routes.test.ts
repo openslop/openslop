@@ -384,7 +384,7 @@ describe("API routes", () => {
 			import("@/app/api/v1/agent/route").then(({ POST }) =>
 				POST(
 					makeRequest("/api/v1/agent", {
-						model: "Claude Opus 5",
+						model: "Claude Opus 5 (Medium)",
 						projectId: PROJECT_ID,
 						message: {
 							id: "m1",
