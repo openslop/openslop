@@ -8,6 +8,7 @@ import {
 import type { ModelRef } from "@/lib/connectors/types";
 import type { GenerationQueue } from "@/lib/generation/queue";
 import {
+	heldOf,
 	isGenerationActive,
 	type ElementSnapshot,
 } from "@/lib/generation/snapshots";
@@ -32,22 +33,23 @@ export const withoutCaptions = (
 	getSnapshot: GetSnapshot,
 ) =>
 	elements.filter(
-		({ id }) => getSnapshot(id).result?.textTimestamps === undefined,
+		({ id }) => heldOf(getSnapshot(id))?.result.textTimestamps === undefined,
 	);
 
 export const isCaptioning = (getSnapshot: GetSnapshot, id: string) =>
-	isGenerationActive(getSnapshot(captionsNodeId(id)).status);
+	isGenerationActive(getSnapshot(captionsNodeId(id)).job);
 
 function skipReason(
 	{ id, type }: ContentRef,
 	getSnapshot: GetSnapshot,
 ): string | undefined {
 	if (!isCaptionable(type)) return "never shows captions";
-	const { status, result } = getSnapshot(id);
-	if (!result) return "isn't generated yet";
-	if (isGenerationActive(status)) return "is still generating";
+	const snapshot = getSnapshot(id);
+	const held = heldOf(snapshot);
+	if (!held) return "isn't generated yet";
+	if (isGenerationActive(snapshot.job)) return "is still generating";
 	if (isCaptioning(getSnapshot, id)) return "is already being captioned";
-	if (captionsEdited(result)) return "has hand-edited captions";
+	if (captionsEdited(held.result)) return "has hand-edited captions";
 }
 
 export function planCaptions(
@@ -73,7 +75,7 @@ export function enqueueCaptions(
 ) {
 	queue.enqueueGraph(
 		elements.map((element) => {
-			const { result } = queue.getElementSnapshot(element.id);
+			const result = queue.getResult(element.id);
 			if (!result)
 				throw new Error(`Element "${element.id}" has nothing to caption`);
 			return captionsNode(element, result, model, projectId);

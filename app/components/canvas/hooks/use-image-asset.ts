@@ -14,9 +14,7 @@ export function useImageAsset(name = "") {
 	return {
 		type,
 		kind: type && kindOfType(type),
-		url: useQueueSelector((q) =>
-			getPrimaryUrl(q.getElementSnapshot(id).result, "image"),
-		),
+		url: useQueueSelector((q) => getPrimaryUrl(q.getResult(id), "image")),
 		...useGenerationStatus(id),
 	};
 }

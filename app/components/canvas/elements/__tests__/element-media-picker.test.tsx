@@ -20,7 +20,11 @@ vi.mock("@/app/components/canvas/workspace-context", () => ({
 	useShowWorkspace: () => true,
 }));
 vi.mock("../element-generation-context", () => ({
-	useElementGeneration: () => ({ element, node: element, status: "idle" }),
+	useElementGeneration: () => ({
+		element,
+		node: element,
+		job: { status: "idle" },
+	}),
 }));
 
 let canvas: ReturnType<typeof mountOnCanvas>;

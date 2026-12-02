@@ -220,14 +220,13 @@ export function TimelineClip({
 	const { element } = clip;
 	const config = ELEMENT_CONFIGS[element.type];
 	const range = formatTimeRange(clip.start, clip.duration);
-	const { status, startedAt, queuedReason } = useGenerationStatus(element.id);
-	const active = isGenerationActive(status);
-	const regenerating = status === "generating";
+	const { job, queuedReason } = useGenerationStatus(element.id);
+	const regenerating = job.status === "generating";
 	const accessibleLabel = [
 		sceneNumber && sceneLabel(sceneNumber),
 		config.label,
 		element.captions && "captioned",
-		active && "regenerating",
+		isGenerationActive(job) && "regenerating",
 		range,
 	]
 		.filter(Boolean)
@@ -261,10 +260,9 @@ export function TimelineClip({
 					/>
 				)}
 			</div>
-			{active ? (
+			{isGenerationActive(job) ? (
 				<GenerationIndicator
-					status={status}
-					startedAt={startedAt}
+					job={job}
 					queuedReason={queuedReason}
 					size="sm"
 					className="absolute top-0.5 right-0.5 z-10"

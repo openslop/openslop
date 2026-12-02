@@ -8,9 +8,11 @@ import {
 } from "./concurrency";
 import { generateForElement } from "./generate-for-element";
 import {
-	isGenerationActive,
+	errorOf,
+	heldOf,
 	SnapshotStore,
 	type ElementSnapshot,
+	type SavedOutcomes,
 } from "./snapshots";
 import { generationInputs, needsGeneration } from "./staleness";
 import type { CommittedVersion } from "./versions";
@@ -43,7 +45,7 @@ export class GenerationQueue {
 		initialState,
 	}: {
 		limits?: Partial<ConcurrencyLimits>;
-		initialState?: Record<string, ElementSnapshot>;
+		initialState?: SavedOutcomes;
 	} = {}) {
 		this.limits = { ...DEFAULT_CONCURRENCY_LIMITS, ...limits };
 		this.snapshots = new SnapshotStore(initialState);
@@ -53,11 +55,14 @@ export class GenerationQueue {
 
 	subscribe = (listener: () => void) => this.snapshots.subscribe(listener);
 	getElementSnapshot = (id: string): ElementSnapshot => this.snapshots.get(id);
+	getResult = (id: string): AssetResult | null =>
+		heldOf(this.snapshots.get(id))?.result ?? null;
 	getResultVersion = () => this.snapshots.getResultVersion();
 	getActiveCount = () => this.snapshots.getActiveCount();
 	getGeneratedCount = () => this.snapshots.getGeneratedCount();
 	isBusy = () => this.snapshots.isBusy();
-	snapshot = () => this.snapshots.all();
+	isActive = (id: string) => this.snapshots.isActive(id);
+	outcomes = () => this.snapshots.outcomes();
 
 	/** Roots are always queued: asking to generate something means regenerating it. */
 	enqueueGraph(roots: GenerationNode[]) {
@@ -66,11 +71,7 @@ export class GenerationQueue {
 		for (const node of flattenGraph(roots)) {
 			if (this.snapshots.isActive(node.id)) continue;
 			if (!rootIds.has(node.id) && !needsGeneration(node, this)) continue;
-			this.snapshots.update(node.id, {
-				status: "queued",
-				startedAt: null,
-				connectorType: node.job.connectorType,
-			});
+			this.snapshots.setJob(node.id, { status: "queued" });
 			this.pending.push(node);
 			added = true;
 		}
@@ -88,9 +89,9 @@ export class GenerationQueue {
 		this.processQueue();
 	}
 
-	replaceSnapshots(state: Record<string, ElementSnapshot>) {
+	replaceOutcomes(outcomes: SavedOutcomes) {
 		this.cancelAll();
-		this.snapshots.replaceAll(state);
+		this.snapshots.replaceAll(outcomes);
 	}
 
 	cancelAll() {
@@ -117,7 +118,7 @@ export class GenerationQueue {
 	}
 
 	setError(elementId: string, message: string) {
-		this.snapshots.update(elementId, { result: null, error: message });
+		this.snapshots.setOutcome(elementId, { state: "failed", error: message });
 		this.snapshots.notify();
 	}
 
@@ -148,18 +149,15 @@ export class GenerationQueue {
 		{ id: elementId, type: elementType }: ElementRef,
 		revise: (result: AssetResult) => AssetResult,
 	): void {
-		const { result, resultInputs, connectorType, pinned, status } =
-			this.snapshots.get(elementId);
-		if (!result || !resultInputs || !connectorType)
-			throw new Error("There is nothing here to edit yet");
-		if (isGenerationActive(status)) throw new Error("This is still generating");
+		const held = heldOf(this.snapshots.get(elementId));
+		if (!held) throw new Error("There is nothing here to edit yet");
+		if (this.snapshots.isActive(elementId))
+			throw new Error("This is still generating");
 		this.commit({
+			...held,
 			elementId,
 			elementType,
-			connectorType,
-			inputs: resultInputs,
-			result: revise(result),
-			pinned,
+			result: revise(held.result),
 		});
 	}
 
@@ -191,8 +189,7 @@ export class GenerationQueue {
 	/** The dependencies holding `node` back, each with the label it was declared under. */
 	blockingDependencies(node: GenerationNode): [string, GenerationNode][] {
 		return Object.entries(node.dependsOn).filter(
-			([, dep]) =>
-				this.snapshots.isActive(dep.id) || !this.snapshots.get(dep.id).result,
+			([, dep]) => this.snapshots.isActive(dep.id) || !this.getResult(dep.id),
 		);
 	}
 
@@ -225,16 +222,19 @@ export class GenerationQueue {
 		node: GenerationNode,
 		[label, dep]: [string, GenerationNode],
 	) {
-		const cause = this.snapshots.get(dep.id).error;
-		this.snapshots.resetToIdle(node.id);
+		const cause = errorOf(this.snapshots.get(dep.id));
 		if (cause)
-			this.snapshots.update(node.id, { error: `${label} failed: ${cause}` });
+			this.snapshots.settle(node.id, {
+				state: "failed",
+				error: `${label} failed: ${cause}`,
+			});
+		else this.snapshots.resetToIdle(node.id);
 		this.snapshots.notify();
 	}
 
 	private dependencyResults(node: GenerationNode): Record<string, AssetResult> {
 		const entries = Object.entries(node.dependsOn).flatMap(([label, dep]) => {
-			const { result } = this.snapshots.get(dep.id);
+			const result = this.getResult(dep.id);
 			return result ? [[label, result] as const] : [];
 		});
 		return Object.fromEntries(entries);
@@ -250,7 +250,7 @@ export class GenerationQueue {
 		const { signal } = controller;
 		this.active.set(elementId, { controller, connectorType });
 
-		this.snapshots.update(elementId, {
+		this.snapshots.setJob(elementId, {
 			status: "generating",
 			startedAt: Date.now(),
 		});
@@ -276,10 +276,8 @@ export class GenerationQueue {
 		} catch (error) {
 			if (signal.aborted) return;
 			console.error(`Generation failed for element ${elementId}:`, error);
-			this.snapshots.update(elementId, {
-				status: "idle",
-				startedAt: null,
-				result: null,
+			this.snapshots.settle(elementId, {
+				state: "failed",
 				error: errorMessage(error),
 			});
 			this.snapshots.notify();

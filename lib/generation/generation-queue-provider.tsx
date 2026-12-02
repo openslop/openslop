@@ -5,7 +5,7 @@ import { warnBeforeUnload } from "@/lib/components/warn-before-unload";
 import { createStoreContext } from "@/lib/store/create-store-context";
 import { ElementHistory, type ElementVersionStorage } from "./history";
 import { GenerationQueue } from "./queue";
-import type { ElementSnapshot } from "./snapshots";
+import type { SavedOutcomes } from "./snapshots";
 
 const [GenerationQueueContext, useGenerationQueue, useQueueSelector] =
 	createStoreContext<GenerationQueue>("GenerationQueueContext");
@@ -26,7 +26,7 @@ export function GenerationQueueProvider({
 	storage,
 	children,
 }: {
-	initialState: Record<string, ElementSnapshot>;
+	initialState: SavedOutcomes;
 	storage: ElementVersionStorage;
 	children: ReactNode;
 }) {

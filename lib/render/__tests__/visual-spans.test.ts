@@ -4,6 +4,7 @@ import {
 	EMPTY_SNAPSHOT,
 	type ElementSnapshot,
 } from "@/lib/generation/snapshots";
+import { heldSnapshot } from "@/lib/generation/__tests__/_snapshots";
 import { estimateVisualSpans } from "../visual-spans";
 import { element, scene, words } from "./_script";
 
@@ -56,11 +57,10 @@ describe("estimateVisualSpans", () => {
 		const upload = element("video", "", { duration: "5" });
 
 		const [span] = spansOf([scene(upload, element("speech", words(90)))], {
-			[upload.id]: {
-				...EMPTY_SNAPSHOT,
-				result: { videoUrl: "https://example.com/clip.mp4", durationSec: 60 },
-				pinned: true,
-			},
+			[upload.id]: heldSnapshot(
+				{ videoUrl: "https://example.com/clip.mp4", durationSec: 60 },
+				{ pinned: true, connectorType: "video" },
+			),
 		});
 
 		expect(span.duration).toBeUndefined();

@@ -16,13 +16,18 @@ export type ElementState = {
 
 export function elementState(
 	id: string,
-	{ status, error, result }: ElementSnapshot,
+	{ job, outcome }: ElementSnapshot,
 	staleReason: string | null,
 ): ElementState {
-	if (status !== "idle") return { id, state: status };
-	if (error) return { id, state: "failed", detail: error };
-	if (!result) return { id, state: "ungenerated" };
-	if (result.uploaded) return { id, state: "uploaded" };
-	if (staleReason) return { id, state: "stale", detail: staleReason };
-	return { id, state: "generated" };
+	if (job.status !== "idle") return { id, state: job.status };
+	switch (outcome.state) {
+		case "empty":
+			return { id, state: "ungenerated" };
+		case "failed":
+			return { id, state: "failed", detail: outcome.error };
+		case "held":
+			if (outcome.held.result.uploaded) return { id, state: "uploaded" };
+			if (staleReason) return { id, state: "stale", detail: staleReason };
+			return { id, state: "generated" };
+	}
 }

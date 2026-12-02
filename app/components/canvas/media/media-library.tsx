@@ -43,18 +43,13 @@ function PendingTile({ id, kind }: { id: string; kind: UploadKind }) {
 		(editor) =>
 			getAssets(editor.children).find((asset) => asset.id === id)?.type,
 	);
-	const { status, startedAt, queuedReason } = useGenerationStatus(id);
-	if (!type || !isMediaDraftType(type) || !isGenerationActive(status))
-		return null;
+	const { job, queuedReason } = useGenerationStatus(id);
+	if (!type || !isMediaDraftType(type) || !isGenerationActive(job)) return null;
 	const { label, Icon } = ELEMENT_CONFIGS[draftedType(type)];
 	if (kind === "audio")
 		return (
 			<AudioCard name={label}>
-				<GenerationIndicator
-					status={status}
-					startedAt={startedAt}
-					queuedReason={queuedReason}
-				/>
+				<GenerationIndicator job={job} queuedReason={queuedReason} />
 				<Skeleton className="h-5 flex-1 rounded-md" />
 			</AudioCard>
 		);
@@ -63,8 +58,7 @@ function PendingTile({ id, kind }: { id: string; kind: UploadKind }) {
 			name={label}
 			Icon={Icon}
 			fallback="icon"
-			status={status}
-			startedAt={startedAt}
+			job={job}
 			queuedReason={queuedReason}
 		/>
 	);
@@ -96,7 +90,7 @@ export function MediaLibrary({ type }: { type: MediaContentType }) {
 		shallow,
 	);
 	const pending = useQueueSelector((q) =>
-		draftIds.some((id) => isGenerationActive(q.getElementSnapshot(id).status)),
+		draftIds.some((id) => q.isActive(id)),
 	);
 
 	return (

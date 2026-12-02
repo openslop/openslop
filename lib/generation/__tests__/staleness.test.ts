@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { GenerationNode } from "../graph";
 import { GenerationQueue } from "../queue";
-import { EMPTY_SNAPSHOT } from "../snapshots";
+import { failedOutcome } from "./_snapshots";
 import { generationInputs, isNodeStale, needsGeneration } from "../staleness";
 import { jobNode as node } from "./_graph";
 
@@ -92,9 +92,9 @@ describe("isNodeStale", () => {
 		expect(needsGeneration(uploaded("watercolor"), queue)).toBe(false);
 	});
 
-	it("still generates a pinned node that has no result yet", () => {
+	it("generates a node whose last generation failed", () => {
 		const queue = new GenerationQueue({
-			initialState: { el: { ...EMPTY_SNAPSHOT, pinned: true } },
+			initialState: { el: failedOutcome("The provider refused") },
 		});
 		expect(needsGeneration(node("el"), queue)).toBe(true);
 	});

@@ -6,7 +6,7 @@ import { ASSET_URL_FIELDS } from "@/lib/connectors/asset-url";
 import { type AssetResult, CaptionSchema } from "@/lib/connectors/types";
 import { captureFrames } from "@/lib/connectors/video/capture-frames";
 import { FRAME_KEYS, FRAMES } from "@/lib/connectors/video/start-frame";
-import type { ElementSnapshot } from "@/lib/generation/snapshots";
+import { heldOf, type ElementSnapshot } from "@/lib/generation/snapshots";
 import { elementState, type ElementState } from "./element-state";
 
 /** `at` is seconds into the video a frame sits; a still has none. */
@@ -79,7 +79,7 @@ export async function elementResult(
 			ok: false,
 			reason: `is of type ${element.type}, which generates nothing`,
 		};
-	const { result } = snapshot;
+	const result = heldOf(snapshot)?.result;
 	if (!result || !holdsMedia(result)) {
 		const { state, detail } = elementState(element.id, snapshot, null);
 		return {

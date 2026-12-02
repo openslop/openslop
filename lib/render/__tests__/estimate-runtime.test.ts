@@ -6,6 +6,11 @@ import {
 	EMPTY_SNAPSHOT,
 	type ElementSnapshot,
 } from "@/lib/generation/snapshots";
+import {
+	failedOutcome,
+	heldSnapshot,
+	snapshotOf,
+} from "@/lib/generation/__tests__/_snapshots";
 import type { TransitionType } from "../transitions";
 import { estimateRuntime } from "../estimate-runtime";
 import { layoutOf } from "./_layout";
@@ -22,11 +27,11 @@ const runtime = (
 		(id) => held[id] ?? EMPTY_SNAPSHOT,
 	);
 
-const video = (durationSec: number, pinned: boolean): ElementSnapshot => ({
-	...EMPTY_SNAPSHOT,
-	result: { videoUrl: "https://example.com/clip.mp4", durationSec },
-	pinned,
-});
+const video = (durationSec: number, pinned: boolean): ElementSnapshot =>
+	heldSnapshot(
+		{ videoUrl: "https://example.com/clip.mp4", durationSec },
+		{ pinned, connectorType: "video" },
+	);
 
 describe("estimateRuntime", () => {
 	it("adds up every visual's time on screen, not just the speech over it", () => {
@@ -73,12 +78,12 @@ describe("estimateRuntime", () => {
 		);
 	});
 
-	it("counts a pinned video whose regeneration failed at its scripted duration", () => {
+	it("counts a video whose generation failed at its scripted duration", () => {
 		const clip = element("video", "A fox runs.", { duration: "8" });
 
 		expect(
 			runtime([scene(clip)], "none", {
-				[clip.id]: { ...EMPTY_SNAPSHOT, pinned: true },
+				[clip.id]: snapshotOf(failedOutcome("The provider refused")),
 			}),
 		).toBe(8);
 	});

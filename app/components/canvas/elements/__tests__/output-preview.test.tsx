@@ -9,13 +9,13 @@ import {
 } from "@/app/components/canvas/__tests__/_mount";
 import type { ContentElement } from "@/lib/canvas/types";
 import type { AssetResult } from "@/lib/connectors/types";
-import type { GenerationStatus } from "@/lib/generation/snapshots";
+import type { Job } from "@/lib/generation/snapshots";
 import { formatDateTime } from "@/lib/format";
 import { OutputPreview } from "../output-preview";
 
 const cancel = vi.fn();
 let generation: {
-	status: GenerationStatus;
+	job: Job;
 	result: AssetResult | null;
 	error: string | null;
 };
@@ -29,7 +29,6 @@ vi.mock("../element-generation-context", () => ({
 	useElementGeneration: () => ({
 		...generation,
 		element: IMAGE,
-		startedAt: 0,
 		cancel,
 	}),
 }));
@@ -50,7 +49,7 @@ let canvas: ReturnType<typeof mountOnCanvas>;
 afterEach(() => canvas.unmount());
 
 function show(shown: Partial<typeof generation>) {
-	generation = { status: "idle", result: null, error: null, ...shown };
+	generation = { job: { status: "idle" }, result: null, error: null, ...shown };
 	canvas = mountOnCanvas();
 	return canvas.render(
 		<TooltipProvider>
@@ -88,7 +87,7 @@ describe("OutputPreview", () => {
 
 	it("cancels a generation running over an earlier result", async () => {
 		await show({
-			status: "generating",
+			job: { status: "generating", startedAt: 0 },
 			result: { imageUrl: FOX, durationSec: 0 },
 		});
 

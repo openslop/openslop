@@ -53,16 +53,14 @@ function VisualOutputPreview({
 	outputKind: VisualKind;
 	name: string;
 }) {
-	const { status, startedAt, queuedReason, result, error, cancel } =
-		useElementGeneration();
+	const { job, queuedReason, result, error, cancel } = useElementGeneration();
 	const url = getPrimaryUrl(result, outputKind);
 	const tile = {
 		variant: "output",
 		name,
 		previewKind: outputKind,
 		Icon: MEDIA_KINDS[outputKind].Icon,
-		status,
-		startedAt,
+		job,
 		queuedReason,
 		onCancel: cancel,
 		badge: <UploadedBadge />,

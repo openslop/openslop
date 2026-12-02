@@ -101,7 +101,7 @@ describe("queuedReason", () => {
 		);
 
 		await finish("busy");
-		expect(queue.getElementSnapshot("scene").status).toBe("generating");
+		expect(queue.getElementSnapshot("scene").job.status).toBe("generating");
 		expect(queuedReason("scene", queue)).toBeNull();
 	});
 });

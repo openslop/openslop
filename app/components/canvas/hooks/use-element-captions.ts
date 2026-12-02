@@ -35,14 +35,14 @@ export function useElementCaptions(
 ) {
 	const queue = useGenerationQueue();
 	const generateSTT = useGenerateSTT();
-	const { status, error } = useQueueSelector((q) =>
+	const { job, outcome } = useQueueSelector((q) =>
 		q.getElementSnapshot(captionsNodeId(element.id)),
 	);
 	return {
 		captioned: result?.textTimestamps !== undefined,
 		edited: result ? captionsEdited(result) : false,
-		status,
-		error,
+		status: job.status,
+		error: outcome.state === "failed" ? outcome.error : null,
 		generate: () => generateSTT([element]),
 		remove: () => queue.reviseResult(element, replaceCaptions),
 		reset: () => queue.reviseResult(element, resetCaptions),

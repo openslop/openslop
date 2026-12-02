@@ -8,7 +8,6 @@ import {
 } from "@/lib/generation/generation-queue-provider";
 import { hasPrompt } from "@/lib/generation/graph";
 import { buildNodes } from "@/lib/generation/generation-graph";
-import { isGenerationActive } from "@/lib/generation/snapshots";
 import { isNodeStale, needsGeneration } from "@/lib/generation/staleness";
 import { useBuildContext } from "@/lib/generation/use-build-context";
 import { useLiveNodes } from "@/lib/generation/use-live-nodes";
@@ -72,9 +71,7 @@ export function useGenerateScope(
 	const nodes = useMemo(() => live.filter(hasPrompt), [live]);
 
 	const active = useQueueSelector((q) =>
-		nodes.some((node) =>
-			isGenerationActive(q.getElementSnapshot(node.id).status),
-		),
+		nodes.some((node) => q.isActive(node.id)),
 	);
 	const pending = useQueueSelector(
 		(q) => nodes.filter((node) => needsGeneration(node, q)).length,

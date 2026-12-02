@@ -75,10 +75,10 @@ vi.mock("@/app/components/canvas/elements/element-generation-context", () => ({
 	ElementGenerationProvider: ({ children }: { children: ReactNode }) =>
 		children,
 	useElementGeneration: () => {
-		const snapshot = useSyncExternalStore(queue.subscribe, () =>
-			queue.getElementSnapshot(editing),
+		const result = useSyncExternalStore(queue.subscribe, () =>
+			queue.getResult(editing),
 		);
-		return { result: snapshot.result };
+		return { result };
 	},
 }));
 

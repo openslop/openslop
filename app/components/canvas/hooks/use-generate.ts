@@ -3,6 +3,7 @@ import {
 	useQueueSelector,
 } from "@/lib/generation/generation-queue-provider";
 import { hasPrompt } from "@/lib/generation/graph";
+import { errorOf } from "@/lib/generation/snapshots";
 import { staleReason } from "@/lib/generation/stale-reason";
 import { buildNode } from "@/lib/generation/generation-graph";
 import { useBuildContext } from "@/lib/generation/use-build-context";
@@ -14,9 +15,8 @@ export function useGenerate(element: GeneratedElement) {
 	const queue = useGenerationQueue();
 	const buildContext = useBuildContext();
 	const node = useLiveNode(element);
-	const { result, error } = useQueueSelector((q) =>
-		q.getElementSnapshot(node.id),
-	);
+	const result = useQueueSelector((q) => q.getResult(node.id));
+	const error = useQueueSelector((q) => errorOf(q.getElementSnapshot(node.id)));
 	const generation = useGenerationStatus(node.id);
 	const reason = useQueueSelector((q) => staleReason(node, q));
 

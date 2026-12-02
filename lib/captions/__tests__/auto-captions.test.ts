@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { ContentType } from "@/lib/canvas/types";
+import type { ElementSnapshot } from "@/lib/generation/snapshots";
 import {
-	EMPTY_SNAPSHOT,
-	type ElementSnapshot,
-} from "@/lib/generation/snapshots";
+	heldSnapshot,
+	snapshotOf,
+} from "@/lib/generation/__tests__/_snapshots";
 import { element as scriptElement } from "@/lib/canvas/__tests__/_assets";
 import {
 	autoCaptionElements,
@@ -22,23 +23,23 @@ const captioned = {
 };
 const edited = { ...captioned, textTimestamps: [toCaption("hey", 0, 1)] };
 
-const snapshots: Record<string, Partial<ElementSnapshot>> = {
-	fresh: { result: spoken },
-	captioned: { result: captioned },
-	edited: { result: edited },
-	ungenerated: {},
-	generating: { result: spoken, status: "generating" },
-	captioning: { result: spoken },
-	[captionsNodeId("captioning")]: { status: "queued" },
-	picture: {
-		result: { imageUrl: "https://example.com/p.png", durationSec: 0 },
-	},
+const generating = { status: "generating", startedAt: 1 } as const;
+
+const snapshots: Record<string, ElementSnapshot> = {
+	fresh: heldSnapshot(spoken),
+	captioned: heldSnapshot(captioned),
+	edited: heldSnapshot(edited),
+	generating: heldSnapshot(spoken, {}, generating),
+	captioning: heldSnapshot(spoken),
+	[captionsNodeId("captioning")]: snapshotOf(undefined, { status: "queued" }),
+	picture: heldSnapshot({
+		imageUrl: "https://example.com/p.png",
+		durationSec: 0,
+	}),
 };
 
-const getSnapshot = (id: string): ElementSnapshot => ({
-	...EMPTY_SNAPSHOT,
-	...snapshots[id],
-});
+const getSnapshot = (id: string): ElementSnapshot =>
+	snapshots[id] ?? snapshotOf();
 
 const element = (id: string, type: ContentType = "speech") => ({ id, type });
 

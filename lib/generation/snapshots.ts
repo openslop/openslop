@@ -1,79 +1,87 @@
-import pick from "lodash/pick";
 import { z } from "zod";
 import { createEmitter } from "@/lib/store/emitter";
 import { ASSET_CONNECTOR_TYPES, AssetResultSchema } from "../connectors/types";
 import { GenerationInputsSchema } from "./inputs";
 import type { CommittedVersion } from "./versions";
 
-const GenerationStatusSchema = z.enum(["idle", "queued", "generating"]);
-
-export type GenerationStatus = z.infer<typeof GenerationStatusSchema>;
-
-const ElementSnapshotSchema = z.object({
-	status: GenerationStatusSchema,
-	startedAt: z.number().nullable().default(null),
-	result: AssetResultSchema.nullable(),
-	error: z.string().nullable(),
-	resultInputs: GenerationInputsSchema.nullable(),
-	connectorType: z.enum(ASSET_CONNECTOR_TYPES).nullable(),
+const HeldSchema = z.object({
+	result: AssetResultSchema,
+	inputs: GenerationInputsSchema,
+	connectorType: z.enum(ASSET_CONNECTOR_TYPES),
 	/** The result is never regenerated, so Generate All and staleness leave it be. */
-	pinned: z.boolean().default(false),
+	pinned: z.boolean(),
 });
 
-export type ElementSnapshot = z.infer<typeof ElementSnapshotSchema>;
+/** A result and the inputs that made it. */
+export type Held = z.infer<typeof HeldSchema>;
+
+const OutcomeSchema = z.discriminatedUnion("state", [
+	z.object({ state: z.literal("empty") }),
+	z.object({ state: z.literal("held"), held: HeldSchema }),
+	z.object({ state: z.literal("failed"), error: z.string() }),
+]);
+
+/** What the element's last generation left it with. Saved with the project. */
+export type Outcome = z.infer<typeof OutcomeSchema>;
 
 /** The `generation` column is untyped JSON; parse it once at the boundary. */
-export const GenerationSnapshotSchema = z.record(
-	z.string(),
-	ElementSnapshotSchema,
-);
+export const GenerationSnapshotSchema = z.record(z.string(), OutcomeSchema);
 
-export const EMPTY_SNAPSHOT: ElementSnapshot = {
-	status: "idle",
-	startedAt: null,
-	result: null,
-	error: null,
-	resultInputs: null,
-	connectorType: null,
-	pinned: false,
-};
+export type SavedOutcomes = z.infer<typeof GenerationSnapshotSchema>;
 
-const settled = (state: Record<string, ElementSnapshot>) =>
-	new Map(
-		Object.entries(state).map(([id, snapshot]) => [
-			id,
-			{ ...snapshot, status: "idle" as const, startedAt: null },
-		]),
-	);
+/** Whether a generation is in flight. Lives only as long as the tab. */
+export type Job =
+	| { status: "idle" }
+	| { status: "queued" }
+	| { status: "generating"; startedAt: number };
 
-const RESULT_FIELDS = ["result", "resultInputs", "pinned"] as const;
+export type GenerationStatus = Job["status"];
 
-/** The part of a snapshot the result version tracks. */
-export type HeldResult = Pick<ElementSnapshot, (typeof RESULT_FIELDS)[number]>;
+export type ActiveJob = Exclude<Job, { status: "idle" }>;
+
+/** An element runs two machines: a job on top of the outcome it settles into. */
+export type ElementSnapshot = { job: Job; outcome: Outcome };
+
+const IDLE: Job = { status: "idle" };
+
+const EMPTY: Outcome = { state: "empty" };
+
+export const EMPTY_SNAPSHOT: ElementSnapshot = { job: IDLE, outcome: EMPTY };
+
+const heldIn = (outcome: Outcome): Held | null =>
+	outcome.state === "held" ? outcome.held : null;
+
+export const heldOf = ({ outcome }: ElementSnapshot): Held | null =>
+	heldIn(outcome);
+
+export const errorOf = ({ outcome }: ElementSnapshot): string | null =>
+	outcome.state === "failed" ? outcome.error : null;
 
 /** Media that Generate All leaves be, so it keeps its own length. */
-export const holdsPinnedResult = ({ pinned, result }: HeldResult): boolean =>
-	pinned && result !== null;
+export const holdsPinnedResult = (snapshot: ElementSnapshot): boolean =>
+	heldOf(snapshot)?.pinned === true;
 
-const versionPatch = ({
+/** A generation is active from the moment it is queued until it settles. */
+export const isGenerationActive = (job: Job): job is ActiveJob =>
+	job.status !== "idle";
+
+const heldOutcome = ({
 	result,
 	inputs,
 	connectorType,
 	pinned,
-}: CommittedVersion) => ({
-	result,
-	error: null,
-	resultInputs: inputs,
-	connectorType,
-	pinned,
+}: CommittedVersion): Outcome => ({
+	state: "held",
+	held: { result, inputs, connectorType, pinned },
 });
 
-export type ActiveGenerationStatus = Exclude<GenerationStatus, "idle">;
-
-/** A generation is active from the moment it is queued until it settles. */
-export const isGenerationActive = (
-	status: GenerationStatus,
-): status is ActiveGenerationStatus => status !== "idle";
+const idleSnapshots = (outcomes: SavedOutcomes) =>
+	new Map(
+		Object.entries(outcomes).map(([id, outcome]) => [
+			id,
+			{ job: IDLE, outcome },
+		]),
+	);
 
 /**
  * Per-element generation state, with a subscription for observers. Knows
@@ -85,12 +93,12 @@ export class SnapshotStore {
 	private readonly emitter = createEmitter();
 	private resultVersion = 0;
 
-	constructor(initialState: Record<string, ElementSnapshot> = {}) {
-		this.state = settled(initialState);
+	constructor(initialState: SavedOutcomes = {}) {
+		this.state = idleSnapshots(initialState);
 	}
 
-	replaceAll(state: Record<string, ElementSnapshot>) {
-		this.state = settled(state);
+	replaceAll(outcomes: SavedOutcomes) {
+		this.state = idleSnapshots(outcomes);
 		this.resultVersion++;
 		this.notify();
 	}
@@ -104,11 +112,14 @@ export class SnapshotStore {
 	/** Bumps whenever any element's held result changes, so observers can rederive. */
 	getResultVersion = () => this.resultVersion;
 
-	all = (): Record<string, ElementSnapshot> => Object.fromEntries(this.state);
+	outcomes = (): SavedOutcomes =>
+		Object.fromEntries(
+			Array.from(this.state, ([id, { outcome }]) => [id, outcome]),
+		);
 
 	ids = (): string[] => Array.from(this.state.keys());
 
-	isActive = (id: string): boolean => isGenerationActive(this.get(id).status);
+	isActive = (id: string): boolean => isGenerationActive(this.get(id).job);
 
 	isBusy = (): boolean => this.getActiveCount() > 0;
 
@@ -116,50 +127,53 @@ export class SnapshotStore {
 		Array.from(this.state.values()).filter(predicate).length;
 
 	getActiveCount = (): number =>
-		this.count(({ status }) => isGenerationActive(status));
+		this.count(({ job }) => isGenerationActive(job));
 
 	getGeneratedCount = (): number =>
-		this.count(({ status, result }) => status === "idle" && result != null);
+		this.count(
+			({ job, outcome }) => job.status === "idle" && outcome.state === "held",
+		);
 
-	update(id: string, patch: Partial<ElementSnapshot>) {
+	setJob(id: string, job: Job) {
+		this.state.set(id, { ...this.get(id), job });
+	}
+
+	/** Replaces what the element holds, leaving any job in flight. */
+	setOutcome(id: string, outcome: Outcome) {
 		const current = this.get(id);
-		if (
-			RESULT_FIELDS.some((key) => key in patch && patch[key] !== current[key])
-		)
-			this.resultVersion++;
-		this.state.set(id, { ...current, ...patch });
+		if (heldOf(current) !== heldIn(outcome)) this.resultVersion++;
+		this.state.set(id, { ...current, outcome });
+	}
+
+	/** Ends the job and puts what it left in place. */
+	settle(id: string, outcome: Outcome) {
+		this.setJob(id, IDLE);
+		this.setOutcome(id, outcome);
 	}
 
 	remove(id: string) {
-		if (this.state.get(id)?.result) this.resultVersion++;
+		if (heldOf(this.get(id))) this.resultVersion++;
 		this.state.delete(id);
 	}
 
 	/** Clears in-flight progress, keeping whatever the element already had. */
 	resetToIdle(id: string) {
-		const { result, error } = this.get(id);
-		if (result || error) this.update(id, { status: "idle", startedAt: null });
-		else this.state.delete(id);
+		if (this.get(id).outcome.state === "empty") this.state.delete(id);
+		else this.setJob(id, IDLE);
 	}
 
 	copy(fromId: string, toId: string) {
-		this.update(
-			toId,
-			pick(this.get(fromId), [...RESULT_FIELDS, "connectorType"]),
-		);
+		const held = heldOf(this.get(fromId));
+		this.setOutcome(toId, held ? { state: "held", held } : EMPTY);
 	}
 
 	commit(version: CommittedVersion): CommittedVersion {
-		this.update(version.elementId, {
-			status: "idle",
-			startedAt: null,
-			...versionPatch(version),
-		});
+		this.settle(version.elementId, heldOutcome(version));
 		return version;
 	}
 
-	/** Holds `version` again, leaving whatever status the element is in. */
+	/** Holds `version` again, leaving any job in flight. */
 	restore(version: CommittedVersion) {
-		this.update(version.elementId, versionPatch(version));
+		this.setOutcome(version.elementId, heldOutcome(version));
 	}
 }

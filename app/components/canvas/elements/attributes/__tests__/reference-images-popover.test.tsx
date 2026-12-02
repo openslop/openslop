@@ -76,7 +76,7 @@ function mount(element: ContentElement, children: React.ReactNode) {
 	canvas.render(
 		<TooltipProvider>
 			<GenerationQueueProvider
-				initialState={resultQueue({ [mia.id]: { imageUrl: MIA } }).snapshot()}
+				initialState={resultQueue({ [mia.id]: { imageUrl: MIA } }).outcomes()}
 				storage={noHistory}
 			>
 				<EditorPanelProvider>{children}</EditorPanelProvider>

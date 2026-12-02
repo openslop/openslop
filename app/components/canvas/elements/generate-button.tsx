@@ -8,6 +8,7 @@ import { Spinner } from "@/components/ui/spinner";
 import {
 	isGenerationActive,
 	type GenerationStatus,
+	type Job,
 } from "@/lib/generation/snapshots";
 import { ElementActionButton } from "./element-action-button";
 import { useElementGeneration } from "./element-generation-context";
@@ -53,28 +54,28 @@ function generateTooltip(
 }
 
 export function GenerateButton({
-	status,
+	job,
 	hasPrompt,
 	hasResult,
 	queuedReason,
 	onGenerate,
 	className,
 }: {
-	status: GenerationStatus;
+	job: Job;
 	hasPrompt: boolean;
 	hasResult: boolean;
 	queuedReason: string | null;
 	onGenerate: () => void;
 	className?: string;
 }) {
-	const label = generateLabel(status, hasResult);
+	const label = generateLabel(job.status, hasResult);
 	return (
 		<ElementActionButton
-			icon={GENERATE_ICON[status]}
+			icon={GENERATE_ICON[job.status]}
 			label={label}
 			variant="generate"
 			className={className}
-			unavailable={!hasPrompt || isGenerationActive(status)}
+			unavailable={!hasPrompt || isGenerationActive(job)}
 			onClick={onGenerate}
 			tooltip={generateTooltip(hasPrompt, hasResult, queuedReason)}
 		/>
@@ -82,11 +83,11 @@ export function GenerateButton({
 }
 
 export function ElementGenerateButton() {
-	const { hasPrompt, hasResult, status, queuedReason, generate } =
+	const { hasPrompt, hasResult, job, queuedReason, generate } =
 		useElementGeneration();
 	return (
 		<GenerateButton
-			status={status}
+			job={job}
 			hasPrompt={hasPrompt}
 			hasResult={hasResult}
 			queuedReason={queuedReason}

@@ -28,7 +28,7 @@ export function useRenderLayout(editor: Editor): {
 
 	return useMemo(() => {
 		const scenes = editor.children.filter(isScene);
-		const resolved = resolveElements(scenes, queue.getElementSnapshot);
+		const resolved = resolveElements(scenes, queue.getResult);
 		return { layout: buildRenderLayout(resolved, videoSettings), scenes };
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [editor, layoutKey, resultVersion, videoSettings, queue]);

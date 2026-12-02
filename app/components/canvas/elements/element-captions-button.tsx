@@ -47,12 +47,9 @@ const GENERATING: Face = {
 };
 
 /** How the button looks before there are captions to act on; null once there are. */
-function faceOf(
-	{ result, status }: Generation,
-	captions: Captions,
-): Face | null {
+function faceOf({ result, job }: Generation, captions: Captions): Face | null {
 	if (!result) return NOT_GENERATED;
-	if (isGenerationActive(status)) return GENERATING;
+	if (isGenerationActive(job)) return GENERATING;
 	const pending = captionsPending(captions.status);
 	if (pending) return pending;
 	if (captions.captioned) return null;

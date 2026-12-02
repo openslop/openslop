@@ -43,8 +43,7 @@ function HoldStatus({ status }: { status: GenerationStatus }) {
 	const queue = useGenerationQueue();
 	vi.spyOn(queue, "getElementSnapshot").mockReturnValue({
 		...EMPTY_SNAPSHOT,
-		status,
-		startedAt: status === "generating" ? 0 : null,
+		job: status === "generating" ? { status, startedAt: 0 } : { status },
 	});
 	return null;
 }

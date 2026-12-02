@@ -11,6 +11,7 @@ import { DEFAULT_MODELS } from "@/lib/connectors/models";
 import type { AssetResult } from "@/lib/connectors/types";
 import type { generateForElement } from "@/lib/generation/generate-for-element";
 import { GenerationQueue } from "@/lib/generation/queue";
+import { EMPTY_SNAPSHOT, errorOf, heldOf } from "@/lib/generation/snapshots";
 import { jobNode } from "@/lib/generation/__tests__/_graph";
 import type { CommittedVersion } from "@/lib/generation/versions";
 import { captionsNode, captionsNodeId } from "../captions-job";
@@ -51,19 +52,18 @@ describe("captions jobs", () => {
 	});
 
 	it("lands the words on the element, under its inputs, and records no version of their own", async () => {
-		const made = queue.getElementSnapshot("speech").resultInputs;
+		const made = heldOf(queue.getElementSnapshot("speech"))?.inputs;
 		generateMock.mockResolvedValue({ durationSec: 2, textTimestamps: heard });
 		queue.enqueueGraph([stt()]);
 		await vi.runAllTimersAsync();
 
-		expect(queue.getElementSnapshot("speech")).toMatchObject({
+		expect(heldOf(queue.getElementSnapshot("speech"))).toMatchObject({
 			result: { ...spoken, textTimestamps: heard },
-			resultInputs: made,
+			inputs: made,
 		});
-		expect(queue.getElementSnapshot(captionsNodeId("speech"))).toMatchObject({
-			result: null,
-			error: null,
-		});
+		expect(queue.getElementSnapshot(captionsNodeId("speech"))).toEqual(
+			EMPTY_SNAPSHOT,
+		);
 		expect(record.mock.calls.map(([version]) => version.elementId)).toEqual([
 			"speech",
 			"speech",
@@ -81,8 +81,8 @@ describe("captions jobs", () => {
 		landing.resolve({ durationSec: 2, textTimestamps: heard });
 		await vi.runAllTimersAsync();
 
-		expect(queue.getElementSnapshot("speech").result).toEqual(remade);
-		expect(queue.getElementSnapshot(captionsNodeId("speech")).error).toMatch(
+		expect(queue.getResult("speech")).toEqual(remade);
+		expect(errorOf(queue.getElementSnapshot(captionsNodeId("speech")))).toMatch(
 			/changed/,
 		);
 	});

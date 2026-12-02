@@ -5,7 +5,7 @@ import {
 	type ContentElement,
 	type Scene,
 } from "@/lib/canvas/types";
-import type { ElementSnapshot } from "@/lib/generation/snapshots";
+import type { AssetResult } from "@/lib/connectors/types";
 import { splitAttributes } from "@/lib/canvas/element-attributes";
 import { toCaption } from "@/lib/captions/word-captions";
 
@@ -28,25 +28,12 @@ const wrap = (children: ContentElement[]): Scene => ({
 	children,
 });
 
-function makeSnapshot(
-	overrides: Partial<ElementSnapshot> = {},
-): ElementSnapshot {
-	return {
-		status: "idle",
-		startedAt: null,
-		pinned: false,
-		result: {
-			imageUrl: "https://example.com/asset.png",
-			audioUrl: "https://example.com/asset.mp3",
-			videoUrl: "https://example.com/asset.mp4",
-			durationSec: 5,
-		},
-		error: null,
-		resultInputs: null,
-		connectorType: null,
-		...overrides,
-	};
-}
+const ASSET: AssetResult = {
+	imageUrl: "https://example.com/asset.png",
+	audioUrl: "https://example.com/asset.mp3",
+	videoUrl: "https://example.com/asset.mp4",
+	durationSec: 5,
+};
 
 describe("resolveElements", () => {
 	it("resolves elements with results", () => {
@@ -54,18 +41,14 @@ describe("resolveElements", () => {
 			makeElement("img1", "image"),
 			makeElement("nar1", "speech"),
 		];
-		const snapshots: Record<string, ElementSnapshot> = {
-			img1: makeSnapshot({
-				result: { imageUrl: "https://example.com/img.png", durationSec: 3 },
-			}),
-			nar1: makeSnapshot({
-				result: { audioUrl: "https://example.com/nar.mp3", durationSec: 8 },
-			}),
+		const snapshots: Record<string, AssetResult | null> = {
+			img1: { imageUrl: "https://example.com/img.png", durationSec: 3 },
+			nar1: { audioUrl: "https://example.com/nar.mp3", durationSec: 8 },
 		};
 
 		const resolved = resolveElements(
 			[wrap(elements)],
-			(id) => snapshots[id] ?? makeSnapshot({ result: null }),
+			(id) => snapshots[id] ?? null,
 		);
 
 		expect(resolved).toHaveLength(2);
@@ -110,23 +93,21 @@ describe("resolveElements", () => {
 			makeElement("img1", "image"),
 			makeElement("nar1", "speech"),
 		];
-		const snapshots: Record<string, ElementSnapshot> = {
-			img1: makeSnapshot({
-				result: { imageUrl: "https://example.com/img.png", durationSec: 3 },
-			}),
-			nar1: makeSnapshot({ status: "idle", result: null }),
+		const snapshots: Record<string, AssetResult | null> = {
+			img1: { imageUrl: "https://example.com/img.png", durationSec: 3 },
+			nar1: null,
 		};
 
 		const resolved = resolveElements(
 			[wrap(elements)],
-			(id) => snapshots[id] ?? makeSnapshot({ result: null }),
+			(id) => snapshots[id] ?? null,
 		);
 		expect(resolved).toHaveLength(1);
 		expect(resolved[0].id).toBe("img1");
 	});
 
 	it("returns empty for no elements", () => {
-		const resolved = resolveElements([], () => makeSnapshot());
+		const resolved = resolveElements([], () => ASSET);
 		expect(resolved).toEqual([]);
 	});
 
@@ -135,7 +116,7 @@ describe("resolveElements", () => {
 			makeElement("s1", "sound", { loops: "4" }),
 			makeElement("s2", "sound"),
 		];
-		const resolved = resolveElements([wrap(elements)], () => makeSnapshot());
+		const resolved = resolveElements([wrap(elements)], () => ASSET);
 		expect(resolved[0].loops).toBe(4);
 		expect(resolved[1].loops).toBe(1);
 	});
@@ -146,7 +127,7 @@ describe("resolveElements", () => {
 			makeElement("s2", "music", { volume: "0" }),
 			makeElement("s3", "music"),
 		];
-		const resolved = resolveElements([wrap(elements)], () => makeSnapshot());
+		const resolved = resolveElements([wrap(elements)], () => ASSET);
 		expect(resolved[0].volume).toBe(3);
 		expect(resolved[1].volume).toBe(0);
 		expect(resolved[2].volume).toBe(10);
@@ -154,21 +135,17 @@ describe("resolveElements", () => {
 
 	describe("captions", () => {
 		const heard = [toCaption("one", 0, 1), toCaption("two", 2, 3)];
-		const snapshots: Record<string, ElementSnapshot> = {
-			vid: makeSnapshot({
-				result: {
-					videoUrl: "https://example.com/v.mp4",
-					durationSec: 5,
-					textTimestamps: heard,
-				},
-			}),
-			img: makeSnapshot({
-				result: { imageUrl: "https://example.com/i.png", durationSec: 0 },
-			}),
+		const snapshots: Record<string, AssetResult | null> = {
+			vid: {
+				videoUrl: "https://example.com/v.mp4",
+				durationSec: 5,
+				textTimestamps: heard,
+			},
+			img: { imageUrl: "https://example.com/i.png", durationSec: 0 },
 		};
-		const getSnapshot = (id: string) => snapshots[id] ?? makeSnapshot();
+		const getResult = (id: string) => snapshots[id] ?? ASSET;
 		const resolveOne = (element: ContentElement) =>
-			resolveElements([wrap([element])], getSnapshot)[0];
+			resolveElements([wrap([element])], getResult)[0];
 
 		it("captions an element with the words on its own result", () => {
 			expect(resolveOne(makeElement("vid", "video")).captions).toEqual(heard);
@@ -190,7 +167,7 @@ describe("resolveElements", () => {
 						}),
 					]),
 				],
-				() => makeSnapshot(),
+				() => ASSET,
 			);
 			expect(video).toMatchObject({ trimStartSec: 1, trimDurationSec: 3 });
 		});

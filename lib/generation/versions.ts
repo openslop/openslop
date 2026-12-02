@@ -3,18 +3,12 @@ import sortBy from "lodash/sortBy";
 import sum from "lodash/sum";
 import type { ElementType } from "@/lib/canvas/types";
 import { resultIdentity } from "../connectors/asset-url";
-import type { AssetConnectorType, AssetResult } from "../connectors/types";
-import { serializeInputs, type GenerationInputs } from "./inputs";
-import type { ElementSnapshot } from "./snapshots";
+import { serializeInputs } from "./inputs";
+import type { Held } from "./snapshots";
 
-export type CommittedVersion = {
+export type CommittedVersion = Held & {
 	elementId: string;
-	connectorType: AssetConnectorType;
 	elementType: ElementType;
-	inputs: GenerationInputs;
-	result: AssetResult;
-	/** The result is never regenerated. */
-	pinned: boolean;
 };
 
 export type ElementVersion = CommittedVersion & { createdAt: string };
@@ -28,13 +22,12 @@ export const versionKey = ({
 }: Pick<CommittedVersion, "inputs" | "result">): string =>
 	`${result.uploaded ? "uploaded" : "generated"}:${resultIdentity(result)}:${serializeInputs(inputs)}`;
 
-/** A failed regeneration nulls `result` but leaves `resultInputs`, so gate on both. */
 export const activeVersionIndex = (
 	versions: readonly ElementVersion[],
-	{ result, resultInputs }: Pick<ElementSnapshot, "result" | "resultInputs">,
+	held: Held | null,
 ): number => {
-	if (!result || !resultInputs) return -1;
-	const key = versionKey({ inputs: resultInputs, result });
+	if (!held) return -1;
+	const key = versionKey(held);
 	return versions.findIndex((version) => versionKey(version) === key);
 };
 

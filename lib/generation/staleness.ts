@@ -5,11 +5,11 @@ import { resultIdentity } from "../connectors/asset-url";
 import type { GenerationNode } from "./graph";
 import type { GenerationInputs } from "./inputs";
 import type { GenerationQueue } from "./queue";
-import type { HeldResult } from "./snapshots";
+import { heldOf } from "./snapshots";
 
 /** What a dependent records about `node`: the result held for it now, which arrives after the graph is built. */
 const identityOf = (node: GenerationNode, queue: GenerationQueue): string => {
-	const { result } = queue.getElementSnapshot(node.id);
+	const result = queue.getResult(node.id);
 	return result ? resultIdentity(result) : "";
 };
 
@@ -24,12 +24,12 @@ export function generationInputs(
 }
 
 function judge(node: GenerationNode, queue: GenerationQueue): boolean {
-	const snapshot: HeldResult = queue.getElementSnapshot(node.id);
-	if (!snapshot.result) return true;
-	if (snapshot.pinned) return false;
+	const held = heldOf(queue.getElementSnapshot(node.id));
+	if (!held) return true;
+	if (held.pinned) return false;
 	return (
 		Object.values(node.dependsOn).some((dep) => needsGeneration(dep, queue)) ||
-		!isEqual(generationInputs(node, queue), snapshot.resultInputs)
+		!isEqual(generationInputs(node, queue), held.inputs)
 	);
 }
 
@@ -54,6 +54,4 @@ export function needsGeneration(
 export const isNodeStale = (
 	node: GenerationNode,
 	queue: GenerationQueue,
-): boolean =>
-	Boolean(queue.getElementSnapshot(node.id).result) &&
-	needsGeneration(node, queue);
+): boolean => queue.getResult(node.id) !== null && needsGeneration(node, queue);

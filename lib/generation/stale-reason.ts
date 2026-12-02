@@ -6,6 +6,7 @@ import upperFirst from "lodash/upperFirst";
 import { namedList } from "@/lib/format";
 import type { GenerationNode } from "./graph";
 import type { GenerationQueue } from "./queue";
+import { heldOf } from "./snapshots";
 import { generationInputs, isNodeStale, needsGeneration } from "./staleness";
 
 const changedKeys = (
@@ -18,7 +19,7 @@ const changedKeys = (
 
 /** Everything about `node` that no longer matches the result it produced. */
 function changedInputs(node: GenerationNode, queue: GenerationQueue): string[] {
-	const previous = queue.getElementSnapshot(node.id).resultInputs;
+	const previous = heldOf(queue.getElementSnapshot(node.id))?.inputs;
 	if (!previous) return [];
 	const current = generationInputs(node, queue);
 	return uniq([
@@ -37,7 +38,7 @@ export function hasEditsSinceResult(
 	{ id, inputs }: GenerationNode,
 	queue: GenerationQueue,
 ): boolean {
-	const previous = queue.getElementSnapshot(id).resultInputs;
+	const previous = heldOf(queue.getElementSnapshot(id))?.inputs;
 	if (!previous) return false;
 	return (
 		inputs.prompt !== previous.prompt ||

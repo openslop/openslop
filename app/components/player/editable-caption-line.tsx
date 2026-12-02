@@ -5,7 +5,6 @@ import type { CaptionLineProps } from "@/components/captions/caption-line";
 import { CaptionOverlay } from "@/components/captions/caption-overlay";
 import { scrollToElement } from "@/app/components/canvas/utils/scroll-to";
 import { editCaption } from "@/lib/captions/caption-edits";
-import { isGenerationActive } from "@/lib/generation/snapshots";
 import {
 	useGenerationQueue,
 	useQueueSelector,
@@ -33,9 +32,7 @@ export function EditableCaptionLine({
 }: CaptionLineProps) {
 	const playing = usePlayerPlaying();
 	const queue = useGenerationQueue();
-	const regenerating = useQueueSelector((q) =>
-		isGenerationActive(q.getElementSnapshot(element.id).status),
-	);
+	const regenerating = useQueueSelector((q) => q.isActive(element.id));
 	const [draft, setDraft] = useState<Draft | null>(null);
 	const cancelled = useRef(false);
 	const overlay = { style, words, fontSizePx };

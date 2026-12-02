@@ -3,11 +3,8 @@ import { isSpeech } from "@/lib/canvas/guards";
 import { getContentElements, isScene } from "@/lib/canvas/scenes";
 import { spokenWords } from "@/lib/canvas/spoken-words";
 import { CONTENT_TYPES, type ContentElement } from "@/lib/canvas/types";
-import {
-	EMPTY_SNAPSHOT,
-	holdsPinnedResult,
-	type ElementSnapshot,
-} from "@/lib/generation/snapshots";
+import type { AssetResult } from "@/lib/connectors/types";
+import { heldOf, type ElementSnapshot } from "@/lib/generation/snapshots";
 import { getDuration } from "../canvas/element-playback";
 import { estimateSpeechSec } from "../project/video-length";
 import { resolveElements } from "./resolve";
@@ -23,14 +20,11 @@ const scriptedLengthSec = (element: ContentElement): number => {
 // resolveElements lays down only what has media to play.
 const STAND_IN_URL = "estimate";
 
-const scriptedSnapshot = (element: ContentElement): ElementSnapshot => ({
-	...EMPTY_SNAPSHOT,
-	result: {
-		durationSec: scriptedLengthSec(element),
-		imageUrl: STAND_IN_URL,
-		audioUrl: STAND_IN_URL,
-		videoUrl: STAND_IN_URL,
-	},
+const scriptedResult = (element: ContentElement): AssetResult => ({
+	durationSec: scriptedLengthSec(element),
+	imageUrl: STAND_IN_URL,
+	audioUrl: STAND_IN_URL,
+	videoUrl: STAND_IN_URL,
 });
 
 /** The runtime after Generate All: pinned media keeps its own length, everything else runs the length the script sets. */
@@ -40,18 +34,12 @@ export const estimateRuntime = (
 	getSnapshot: (id: string) => ElementSnapshot,
 ): number => {
 	const scenes = descendants.filter(isScene);
-	const snapshots = new Map(
+	const results = new Map(
 		getContentElements(descendants).map((element) => {
-			const held = getSnapshot(element.id);
-			return [
-				element.id,
-				holdsPinnedResult(held) ? held : scriptedSnapshot(element),
-			];
+			const held = heldOf(getSnapshot(element.id));
+			return [element.id, held?.pinned ? held.result : scriptedResult(element)];
 		}),
 	);
-	const resolved = resolveElements(
-		scenes,
-		(id) => snapshots.get(id) ?? EMPTY_SNAPSHOT,
-	);
+	const resolved = resolveElements(scenes, (id) => results.get(id) ?? null);
 	return buildRenderLayout(resolved, settings).totalDurationSec;
 };
