@@ -1,8 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import type { AssetResult } from "@/lib/connectors/types";
 import { inputsFor } from "./_graph";
-import { failedOutcome, heldOutcome, snapshotOf } from "./_snapshots";
+import { heldOutcome, snapshotOf } from "./_snapshots";
 import {
+	failedOutcome,
 	EMPTY_SNAPSHOT,
 	heldOf,
 	SnapshotStore,

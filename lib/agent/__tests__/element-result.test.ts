@@ -3,10 +3,10 @@ import { createCanvasElement } from "@/lib/canvas/create-canvas-element";
 import { references, stored } from "@/lib/canvas/__tests__/_assets";
 import { toCaption } from "@/lib/captions/word-captions";
 import {
-	failedOutcome,
 	heldSnapshot,
 	snapshotOf,
 } from "@/lib/generation/__tests__/_snapshots";
+import { failedOutcome } from "@/lib/generation/snapshots";
 import { elementResult } from "../element-result";
 
 const captureFrames = vi.hoisted(() =>

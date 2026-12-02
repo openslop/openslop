@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { GenerationNode } from "../graph";
 import { GenerationQueue } from "../queue";
-import { failedOutcome } from "./_snapshots";
+import { failedOutcome } from "../snapshots";
 import { generationInputs, isNodeStale, needsGeneration } from "../staleness";
 import { jobNode as node } from "./_graph";
 

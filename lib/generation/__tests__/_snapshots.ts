@@ -1,15 +1,12 @@
 import type { AssetResult } from "@/lib/connectors/types";
 import {
 	EMPTY_SNAPSHOT,
-	failedOutcome,
 	type ElementSnapshot,
 	type Held,
 	type Job,
 	type Outcome,
 } from "../snapshots";
 import { inputsFor } from "./_graph";
-
-export { failedOutcome };
 
 /** An image result made from the default inputs, unless told otherwise. */
 export const heldOutcome = (

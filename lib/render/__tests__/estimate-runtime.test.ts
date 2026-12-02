@@ -4,11 +4,11 @@ import { VideoSettingsSchema } from "@/lib/project/video-settings";
 import { estimateSpeechSec } from "@/lib/project/video-length";
 import {
 	EMPTY_SNAPSHOT,
+	failedOutcome,
 	heldOf,
 	type ElementSnapshot,
 } from "@/lib/generation/snapshots";
 import {
-	failedOutcome,
 	heldSnapshot,
 	snapshotOf,
 } from "@/lib/generation/__tests__/_snapshots";

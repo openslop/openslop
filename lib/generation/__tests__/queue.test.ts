@@ -11,16 +11,11 @@ import { pickThumbnailUrl } from "@/lib/project/thumbnail";
 import type { AssetResult } from "@/lib/connectors/types";
 import type { generateForElement } from "../generate-for-element";
 import { GenerationQueue } from "../queue";
-import { EMPTY_SNAPSHOT, errorOf, heldOf } from "../snapshots";
+import { EMPTY_SNAPSHOT, errorOf, failedOutcome, heldOf } from "../snapshots";
 import { isNodeStale } from "../staleness";
 import type { CommittedVersion } from "../versions";
 import { inputsFor, jobNode as makeJob } from "./_graph";
-import {
-	failedOutcome,
-	heldOutcome,
-	heldSnapshot,
-	snapshotOf,
-} from "./_snapshots";
+import { heldOutcome, heldSnapshot, snapshotOf } from "./_snapshots";
 import { toCaption } from "@/lib/captions/word-captions";
 
 let generateMock: Mock<typeof generateForElement>;
