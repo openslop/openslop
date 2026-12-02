@@ -39,11 +39,12 @@ function stubCompletedHandler() {
 	return handler;
 }
 
-function pendingJob(ageMs = 0) {
+function pendingJob(ageMs = 0, provider = "runware") {
 	return {
 		status: "pending",
 		id: JOB_ID,
 		connector_type: "image",
+		request: { provider, model: "m" },
 		metadata: {},
 		created_at: new Date(Date.now() - ageMs).toISOString(),
 	};
@@ -211,6 +212,39 @@ describe("processQueuedJob", () => {
 			status: "failed",
 			error: "blob unavailable",
 			cost_usd: 0.18,
+		});
+	});
+
+	describe("pricing", () => {
+		it("charges a hosted job the vendor's cost plus the platform fee", async () => {
+			mockLoadJobForProcessing.mockResolvedValue(pendingJob(0, "openslop"));
+			mockGetJobHandler.mockReturnValue({
+				process: vi
+					.fn()
+					.mockResolvedValue({ kind: "completed", result: {}, costUsd: 0.2 }),
+			});
+
+			await processQueuedJob(JOB_ID);
+
+			expect(mockUpdateJob).toHaveBeenCalledWith(
+				JOB_ID,
+				expect.objectContaining({ cost_usd: 0.25 }),
+			);
+		});
+
+		it("charges a hosted job's paid-for failure the platform fee too", async () => {
+			mockLoadJobForProcessing.mockResolvedValue(pendingJob(0, "openslop"));
+			const failure = new ChargedError(0.2, new Error("blob unavailable"));
+			mockGetJobHandler.mockReturnValue({
+				process: vi.fn().mockRejectedValue(failure),
+			});
+
+			await expect(processQueuedJob(JOB_ID)).rejects.toBe(failure);
+
+			expect(mockUpdateJob).toHaveBeenCalledWith(
+				JOB_ID,
+				expect.objectContaining({ cost_usd: 0.25 }),
+			);
 		});
 	});
 

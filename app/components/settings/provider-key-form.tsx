@@ -3,6 +3,7 @@
 import { useId, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { ExternalLink, Key } from "@/components/ui/icon";
+import { FieldError } from "@/components/ui/field-error";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -51,13 +52,13 @@ export function ProviderKeyForm({
 				save();
 			}}
 		>
-			<Label htmlFor={fieldId} className="text-label">
+			<Label htmlFor={fieldId} size="sm">
 				{meta.name} API key
 			</Label>
 			<Input
 				id={fieldId}
 				name="apiKey"
-				className="h-8 text-label"
+				size="sm"
 				type="password"
 				autoComplete="off"
 				spellCheck={false}
@@ -94,11 +95,7 @@ export function ProviderKeyForm({
 					</a>
 				</Button>
 			</div>
-			{error && (
-				<p id={errorId} role="alert" className="text-label-xs text-destructive">
-					{error}
-				</p>
-			)}
+			{error && <FieldError id={errorId}>{error}</FieldError>}
 		</form>
 	);
 }

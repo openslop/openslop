@@ -17,6 +17,7 @@ import {
 	CreditCard,
 	Hourglass,
 	Pencil,
+	Plus,
 	RefreshCw,
 	Trash2,
 } from "@/components/ui/icon";
@@ -33,12 +34,15 @@ import type { KeyStatus } from "@/lib/connectors/provider-key";
 import type { Provider } from "@/lib/connectors/types";
 import { scrollIntoContainer } from "@/lib/components/scroll-into-container";
 import { formatDate } from "@/lib/format";
+import { isLocalMode } from "@/lib/local-mode";
 import { cn } from "@/lib/utils";
 import { toastError } from "@/lib/toast-error";
+import { useSettings } from "@/lib/settings/use-settings";
 import { useAccount } from "@/lib/user/use-account";
 import { balanceLevel } from "@/lib/user/balance";
 import { useBalance } from "@/lib/user/use-balance";
 import { UsdAmount } from "../usd-amount";
+import { AddFundsDialog } from "./add-funds-dialog";
 import { ProviderKeyForm } from "./provider-key-form";
 
 const KEY_STATUS = {
@@ -104,8 +108,32 @@ export function HostedProviderCard() {
 			<ProviderHeading provider={MANAGED_PROVIDER}>
 				<KeyStatusBadge status="valid" />
 				<BalanceBadge />
+				{!isLocalMode() && <AddFunds />}
 			</ProviderHeading>
 		</Tile>
+	);
+}
+
+/** The URL holds the dialog, so the out-of-balance toast opens it the same way the button does. */
+function AddFunds() {
+	const settings = useSettings();
+	return (
+		<>
+			<Button
+				size="sm"
+				variant="generate"
+				onClick={() => settings.open("models", MANAGED_PROVIDER)}
+			>
+				<Plus />
+				Add funds
+			</Button>
+			<AddFundsDialog
+				open={settings.provider === MANAGED_PROVIDER}
+				onOpenChange={(open) => {
+					if (!open) settings.open("models");
+				}}
+			/>
+		</>
 	);
 }
 

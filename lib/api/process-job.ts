@@ -1,3 +1,4 @@
+import { ProviderSchema } from "@/lib/connectors/types";
 import { errorMessage } from "@/lib/errors";
 import { isTerminal } from "@/lib/gateway/base";
 import { chargedUsd } from "@/lib/providers/base";
@@ -5,6 +6,7 @@ import { failIfExpired } from "./job-deadline";
 import { getJobHandler } from "./job-handlers";
 import { claimJob, loadJobForProcessing, updateJob } from "./jobs";
 import { logger } from "./logger";
+import { familyFor } from "./route-families";
 
 const PENDING_RETRY_SECONDS = 5;
 
@@ -31,16 +33,18 @@ export async function processQueuedJob(
 	}
 
 	const handler = getJobHandler(job.connector_type);
+	const { priceUsd } = familyFor(ProviderSchema.parse(job.request.provider));
 
 	let outcome;
 	try {
 		outcome = await handler.process(job);
 	} catch (error) {
 		logger.error(error, `Job ${jobId} failed`);
+		const charged = chargedUsd(error);
 		await updateJob(jobId, {
 			status: "failed",
 			error: errorMessage(error),
-			cost_usd: chargedUsd(error),
+			cost_usd: charged === undefined ? undefined : priceUsd(charged),
 		});
 		throw error;
 	}
@@ -49,7 +53,7 @@ export async function processQueuedJob(
 		await updateJob(jobId, {
 			status: "completed",
 			result: outcome.result,
-			cost_usd: outcome.costUsd,
+			cost_usd: priceUsd(outcome.costUsd),
 		});
 		return null;
 	}

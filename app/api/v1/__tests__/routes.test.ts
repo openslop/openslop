@@ -407,7 +407,7 @@ describe("API routes", () => {
 			expect((await turn()).status).toBe(402);
 		});
 
-		it("books what the turn cost to its project", async () => {
+		it("books what the turn cost to its project, platform fee included", async () => {
 			mockStreamAgentTurn.mockImplementation(
 				async ({
 					recordSpend,
@@ -430,7 +430,7 @@ describe("API routes", () => {
 			);
 			expect(mockUpdateJob).toHaveBeenCalledExactlyOnceWith("job-abc", {
 				status: "completed",
-				cost_usd: 0.5,
+				cost_usd: 0.625,
 			});
 		});
 
@@ -465,7 +465,7 @@ describe("API routes", () => {
 
 			expect(mockUpdateJob).toHaveBeenCalledExactlyOnceWith("job-abc", {
 				status: "completed",
-				cost_usd: 0.5,
+				cost_usd: 0.625,
 			});
 		});
 	});
