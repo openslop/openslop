@@ -40,10 +40,10 @@ export function useLiveRead<T>(
 		);
 		// supabase-js can join before the session loads and never resend the token.
 		void supabase.realtime.setAuth().then(() => {
-			if (!cancelled)
-				channel.subscribe((status) => {
-					if (status === "SUBSCRIBED") reloadSoon();
-				});
+			if (cancelled) return;
+			channel.subscribe((status) => {
+				if (status === "SUBSCRIBED") reloadSoon();
+			});
 		});
 		return () => {
 			cancelled = true;

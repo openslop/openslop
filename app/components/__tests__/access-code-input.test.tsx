@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import AccessCodeInput from "../access-code-input";
+import { type } from "../canvas/__tests__/_mount";
 
 vi.mock("next/navigation", () => ({
 	useRouter: () => ({ push: vi.fn() }),
@@ -65,17 +66,8 @@ describe("AccessCodeInput", () => {
 			Response.json({ error: "Invalid access code" }, { status: 403 }),
 		);
 		const cells = container.querySelectorAll("input");
-		const setValue = Object.getOwnPropertyDescriptor(
-			HTMLInputElement.prototype,
-			"value",
-		)?.set;
 
-		await act(async () => {
-			for (const cell of cells) {
-				setValue?.call(cell, "A");
-				cell.dispatchEvent(new Event("input", { bubbles: true }));
-			}
-		});
+		for (const cell of cells) await type(cell, "A");
 
 		expect(container.querySelector('[role="alert"]')).not.toBeNull();
 		expect(document.activeElement).toBe(cells[0]);
