@@ -86,9 +86,13 @@ export function useEditorSession() {
 
 	useEffect(
 		() =>
-			autosaver.onProjectSaved(({ script, store, generation }) => {
+			autosaver.onProjectSaved((saved) => {
 				history
-					.record({ script, store, generation })
+					.record({
+						script: saved.script,
+						store: saved.store,
+						generation: saved.generation,
+					})
 					.catch((error: unknown) =>
 						toastError(error, "Saving this version failed"),
 					);
