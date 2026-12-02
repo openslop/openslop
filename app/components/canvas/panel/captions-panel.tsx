@@ -30,7 +30,7 @@ import { groupFor } from "@/lib/connectors/model-groups";
 import { useModelChain } from "@/lib/connectors/use-default-models";
 import { CaptionFontLibrary } from "../caption-fonts";
 import { AutoCaptionsButton } from "./auto-captions-button";
-import { CaptionFontField, CaptionFontUpload } from "./caption-font-field";
+import { CaptionFontField } from "./caption-font-field";
 import { CaptionPresetGrid } from "./caption-preset-grid";
 import { CaptionPreview } from "./caption-preview";
 import { CaptionTextStyleFields } from "./caption-text-style-fields";
@@ -131,7 +131,6 @@ export function CaptionsPanel() {
 									onChange={(font) => setStyle({ font })}
 								/>
 							</div>
-							<CaptionFontUpload onUpload={(font) => setStyle({ font })} />
 							<NumberScrubber
 								label="Text size"
 								icon={TextSize}

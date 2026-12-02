@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Check, ChevronDown, CloudUpload } from "@/components/ui/icon";
-import { TooltipIconButton } from "@/components/ui/icon-button";
+import { IconButton } from "@/components/ui/icon-button";
 import { SearchField } from "@/components/ui/search-field";
 import {
 	Popover,
@@ -16,7 +16,6 @@ import {
 	captionFontLabel,
 	captionFontStack,
 	type CaptionFontChoice,
-	type UploadedFont,
 } from "@/lib/captions/caption-fonts";
 import { useFontUpload } from "@/lib/captions/use-font-upload";
 
@@ -30,6 +29,12 @@ export function CaptionFontField({
 }) {
 	const [open, setOpen] = useState(false);
 	const [query, setQuery] = useState("");
+	const choose = (font: CaptionFontChoice) => {
+		onChange(font);
+		setOpen(false);
+	};
+	const upload = useFontUpload(choose);
+	const uploading = upload.uploading.length > 0;
 
 	const fonts: CaptionFontChoice[] =
 		typeof value === "string" ? CAPTION_FONTS : [value, ...CAPTION_FONTS];
@@ -60,24 +65,33 @@ export function CaptionFontField({
 				align="start"
 				className="w-(--radix-popover-trigger-width) min-w-0 p-1"
 			>
-				<SearchField
-					autoFocus
-					value={query}
-					onChange={(event) => setQuery(event.target.value)}
-					placeholder="Search…"
-					aria-label="Search fonts"
-					size="sm"
-					className="border-transparent"
-				/>
+				<div className="flex items-center gap-1">
+					<div className="min-w-0 flex-1">
+						<SearchField
+							autoFocus
+							value={query}
+							onChange={(event) => setQuery(event.target.value)}
+							placeholder="Search…"
+							aria-label="Search fonts"
+							size="sm"
+							className="border-transparent"
+						/>
+					</div>
+					{upload.inputElement}
+					<IconButton
+						ariaLabel={uploading ? "Uploading font…" : "Upload font"}
+						unavailable={uploading}
+						onClick={upload.openPicker}
+					>
+						<CloudUpload />
+					</IconButton>
+				</div>
 				<ul className="mt-1 max-h-56 overflow-y-auto">
 					{matches.map((font) => (
 						<li key={captionFontFamily(font)}>
 							<button
 								type="button"
-								onClick={() => {
-									onChange(font);
-									setOpen(false);
-								}}
+								onClick={() => choose(font)}
 								aria-pressed={font === value}
 								className="flex w-full items-center justify-between gap-2 rounded-md px-2 py-1.5 text-left text-body text-foreground transition-colors hover:bg-surface-hover focus-ring"
 							>
@@ -96,28 +110,5 @@ export function CaptionFontField({
 				</ul>
 			</PopoverContent>
 		</Popover>
-	);
-}
-
-export function CaptionFontUpload({
-	onUpload,
-}: {
-	onUpload: (font: UploadedFont) => void;
-}) {
-	const { openPicker, uploading, inputElement } = useFontUpload(onUpload);
-	const busy = uploading.length > 0;
-
-	return (
-		<>
-			{inputElement}
-			<TooltipIconButton
-				label={busy ? "Uploading font…" : "Upload font"}
-				variant="quiet"
-				unavailable={busy}
-				onClick={openPicker}
-			>
-				<CloudUpload />
-			</TooltipIconButton>
-		</>
 	);
 }
