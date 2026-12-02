@@ -12,20 +12,19 @@ export const readVideoSettings = defineTool({
 	description: dedent`
 	  Read how the video looks: its aspect ratio, transitions, captions and their style, and
 	  film effects, as update_video_settings sets them. captionFontsForLanguage lists the
-	  caption fonts drawn in the project's language, when it has a script of its own.
+	  caption fonts drawn in the project's language, empty when it needs none of its own.
 	`,
 	input: z.object({}),
 	output: VideoSettingsSchema.extend({
-		captionFontsForLanguage: z.array(z.enum(CAPTION_FONTS)).optional(),
+		captionFontsForLanguage: z.array(z.enum(CAPTION_FONTS)),
 	}),
 	icon: Film,
 	label: "Reading video settings",
 	execute: async (_input, ctx) => {
 		const { videoSettings, scriptSettings } = ctx.readProject();
-		const fonts = nativeCaptionFonts(scriptSettings.language);
 		return {
 			...videoSettings,
-			...(fonts.length > 0 && { captionFontsForLanguage: fonts }),
+			captionFontsForLanguage: nativeCaptionFonts(scriptSettings.language),
 		};
 	},
 	retention: "turn",
