@@ -17,6 +17,7 @@ interface AuthFormProps {
 	sentKind?: string;
 	shouldCreateUser?: boolean;
 	otpData?: Record<string, unknown>;
+	defaultError?: string;
 	footer?: React.ReactNode;
 	children?: React.ReactNode;
 }
@@ -38,12 +39,13 @@ export default function AuthForm({
 	sentKind = "login",
 	shouldCreateUser,
 	otpData,
+	defaultError = "",
 	footer,
 	children,
 }: AuthFormProps) {
 	const [email, setEmail] = useState("");
 	const [sent, setSent] = useState(false);
-	const [error, setError] = useState("");
+	const [error, setError] = useState(defaultError);
 	const [sending, startSending] = useTransition();
 
 	const handleMagicLink = (e?: React.FormEvent) => {
