@@ -87,7 +87,7 @@ const endRange = (element: ResolvedElement, minDuration: number) =>
 				maxSec: element.mediaDurationSec - element.trimStartSec,
 			};
 
-/** One edge moves, inside the media and the minimum from the other, and never past where the layout cuts it. */
+/** One edge moves, inside the media if it has any and the minimum from the other, and never past where the layout cuts it. */
 export function trimEdge(
 	{ element, duration, minDuration, maxDuration = Infinity }: Sequence,
 	edge: TrimEdge,
