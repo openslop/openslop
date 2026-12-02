@@ -44,10 +44,7 @@ function BottomTransportBarComponent() {
 			layout.fps,
 			direction,
 		);
-		if (target === undefined) return;
-		scrub.start();
-		scrub.seekTo(target);
-		scrub.end();
+		if (target !== undefined) scrub.jumpTo(target);
 	};
 
 	return (

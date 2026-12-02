@@ -25,7 +25,6 @@ export abstract class BaseJobConnector<
 		params: TParams,
 		signal?: AbortSignal,
 	): Promise<TResult> {
-		signal?.throwIfAborted();
 		const { jobId } = await this.gateway.generate(params);
 		const settled = await awaitCompletion(
 			() => this.gateway.poll(jobId, signal),

@@ -8,7 +8,7 @@ export function usePlayerScrub() {
 	const { player } = usePlayerControl();
 	const wasPlaying = useRef(false);
 
-	return {
+	const scrub = {
 		start() {
 			if (!player) return;
 			wasPlaying.current = player.isPlaying();
@@ -26,5 +26,11 @@ export function usePlayerScrub() {
 				requestAnimationFrame(() => player.play());
 			wasPlaying.current = false;
 		},
+		jumpTo(frame: number) {
+			scrub.start();
+			scrub.seekTo(frame);
+			scrub.end();
+		},
 	};
+	return scrub;
 }
