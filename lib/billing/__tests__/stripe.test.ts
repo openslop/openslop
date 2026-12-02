@@ -84,21 +84,38 @@ describe("createTopUpCheckoutSession", () => {
 		expect(stubs.createSession).not.toHaveBeenCalled();
 	});
 
-	it("explains a promotion code that exists but doesn't apply", async () => {
-		stubs.listPromotionCodes.mockResolvedValue(
-			promotionCodes({ id: "promo_1" }),
-		);
+	it.each([
+		{ param: "discounts[0][promotion_code]" },
+		{ code: "promotion_code_amount_insufficient" },
+	])(
+		"explains a promotion code that exists but doesn't apply (%o)",
+		async (flag) => {
+			stubs.listPromotionCodes.mockResolvedValue(
+				promotionCodes({ id: "promo_1" }),
+			);
+			stubs.createSession.mockRejectedValue(
+				new Stripe.errors.StripeInvalidRequestError({
+					message: "This promotion code doesn't apply to this purchase.",
+					...flag,
+				}),
+			);
+
+			expect(await checkout("WELCOME10")).toEqual({
+				ok: false,
+				error: "This promotion code doesn't apply to this purchase.",
+			});
+		},
+	);
+
+	it("still throws an unrelated invalid request", async () => {
 		stubs.createSession.mockRejectedValue(
 			new Stripe.errors.StripeInvalidRequestError({
-				message: "This promotion code is only for first-time customers.",
-				param: "discounts[0][promotion_code]",
+				message: "Invalid currency",
+				param: "line_items[0][price_data][currency]",
 			}),
 		);
 
-		expect(await checkout("FIRST")).toEqual({
-			ok: false,
-			error: "This promotion code is only for first-time customers.",
-		});
+		await expect(checkout()).rejects.toThrow("Invalid currency");
 	});
 });
 

@@ -92,10 +92,11 @@ export async function createTopUpCheckoutSession(
 		});
 		return { ok: true, url: z.url().parse(session.url) };
 	} catch (error) {
-		// A real code can still not apply, like a first-order-only code on a second top-up.
+		// A real code can still not apply (e.g. under its minimum); Stripe flags that by param or only by code.
 		if (
 			error instanceof Stripe.errors.StripeInvalidRequestError &&
-			error.param?.startsWith("discounts")
+			(error.param?.startsWith("discounts") ||
+				error.code?.startsWith("promotion_code_"))
 		)
 			return { ok: false, error: error.message };
 		throw error;
