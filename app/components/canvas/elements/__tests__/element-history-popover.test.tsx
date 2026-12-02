@@ -5,6 +5,7 @@ import { act } from "react";
 import { Editor } from "slate";
 import { ZERO_WIDTH_SPACE } from "@/lib/canvas/constants";
 import { volumeToGain } from "@/lib/canvas/element-attributes";
+import type { ContentElement } from "@/lib/canvas/types";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { inputsFor } from "@/lib/generation/__tests__/_graph";
 import { totalCostUsd, type ElementVersion } from "@/lib/generation/versions";
@@ -23,7 +24,7 @@ vi.mock("@/app/components/canvas/hooks/use-element-history", () => ({
 vi.mock("@/lib/components/use-peaks", () => ({
 	usePeaks: () => ({ status: "ready", peaks: [] }),
 }));
-let element: { layoutAttributes: { volume: string } };
+let element: ContentElement;
 vi.mock("../element-generation-context", () => ({
 	useElementGeneration: () => ({ element }),
 }));
@@ -36,7 +37,10 @@ let canvas: ReturnType<typeof mountOnCanvas>;
 
 beforeEach(() => {
 	history = { versions: [], status: "failed", activeIndex: -1 };
-	element = { layoutAttributes: { volume: "4" } };
+	element = {
+		...content("sound"),
+		layoutAttributes: { volume: "4" },
+	};
 	canvas = mountOnCanvas();
 	renderPopover();
 });
@@ -143,7 +147,10 @@ describe("ElementHistoryPopover", () => {
 			volumeToGain(4),
 		]);
 
-		element = { layoutAttributes: { volume: "8" } };
+		element = {
+			...content("sound"),
+			layoutAttributes: { volume: "8" },
+		};
 		renderPopover();
 		expect(takes().map((audio) => audio.volume)).toEqual([
 			volumeToGain(8),

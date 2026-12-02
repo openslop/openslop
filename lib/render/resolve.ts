@@ -3,14 +3,13 @@ import { getPromptText } from "@/lib/generation/inputs";
 import { getPrimaryUrl } from "@/lib/connectors/asset-url";
 import type { ElementSnapshot } from "@/lib/generation/snapshots";
 import type { ResolvedElement } from "./types";
+import { getTrimEnd, getTrimStart } from "../canvas/element-attributes";
 import {
 	getLoop,
 	getLoops,
 	getMotion,
-	getTrimEnd,
-	getTrimStart,
 	getVolume,
-} from "../canvas/element-attributes";
+} from "../canvas/element-playback";
 import { trimClip } from "./clip-trim";
 
 export function resolveElements(
