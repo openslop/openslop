@@ -26,9 +26,7 @@ const historyEditor = () =>
 describe("applyScriptToEditor", () => {
 	it("does not save project load operations to undo history", () => {
 		const editor = historyEditor();
-		const osml = serializeOSMLWithScenes([scene]);
-
-		applyScriptToEditor(editor, osml);
+		applyScriptToEditor(editor, serializeOSMLWithScenes([scene]));
 
 		expect(editor.children.filter(isScene)).toHaveLength(1);
 		expect(editor.history.undos).toEqual([]);
