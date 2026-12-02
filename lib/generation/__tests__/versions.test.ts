@@ -99,24 +99,14 @@ describe("activeVersionIndex", () => {
 	const versions = [version("a"), version("b")];
 
 	it("finds the version whose inputs made the result on screen", () => {
-		const held = {
-			result: result("b.png"),
-			inputs: inputsFor("b"),
-			connectorType: "image" as const,
-			pinned: false,
-		};
-		expect(activeVersionIndex(versions, held)).toBe(1);
+		expect(activeVersionIndex(versions, version("b"))).toBe(1);
 	});
 
 	it("tells takes from the same inputs apart by their result", () => {
 		const retaken = [version("a"), version("a", LATER, "redone.png")];
-		const held = {
-			result: result("redone.png"),
-			inputs: inputsFor("a"),
-			connectorType: "image" as const,
-			pinned: false,
-		};
-		expect(activeVersionIndex(retaken, held)).toBe(1);
+		expect(activeVersionIndex(retaken, version("a", LATER, "redone.png"))).toBe(
+			1,
+		);
 	});
 
 	it("highlights nothing when the element holds no result", () => {

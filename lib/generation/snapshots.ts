@@ -12,7 +12,6 @@ const HeldSchema = z.object({
 	pinned: z.boolean(),
 });
 
-/** A result and the inputs that made it. */
 export type Held = z.infer<typeof HeldSchema>;
 
 const OutcomeSchema = z.discriminatedUnion("state", [

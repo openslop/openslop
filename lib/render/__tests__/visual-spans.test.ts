@@ -1,18 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { Descendant } from "slate";
-import {
-	EMPTY_SNAPSHOT,
-	heldOf,
-	type ElementSnapshot,
-} from "@/lib/generation/snapshots";
-import { heldSnapshot } from "@/lib/generation/__tests__/_snapshots";
+import type { Held } from "@/lib/generation/snapshots";
+import { heldResult } from "@/lib/generation/__tests__/_snapshots";
 import { estimateVisualSpans } from "../visual-spans";
 import { element, scene, words } from "./_script";
 
-const spansOf = (
-	script: Descendant[],
-	held: Record<string, ElementSnapshot> = {},
-) => estimateVisualSpans(script, (id) => heldOf(held[id] ?? EMPTY_SNAPSHOT));
+const spansOf = (script: Descendant[], held: Record<string, Held> = {}) =>
+	estimateVisualSpans(script, (id) => held[id] ?? null);
 
 describe("estimateVisualSpans", () => {
 	it("gives a visual the speech that follows it, up to the next visual", () => {
@@ -58,7 +52,7 @@ describe("estimateVisualSpans", () => {
 		const upload = element("video", "", { duration: "5" });
 
 		const [span] = spansOf([scene(upload, element("speech", words(90)))], {
-			[upload.id]: heldSnapshot(
+			[upload.id]: heldResult(
 				{ videoUrl: "https://example.com/clip.mp4", durationSec: 60 },
 				{ pinned: true, connectorType: "video" },
 			),

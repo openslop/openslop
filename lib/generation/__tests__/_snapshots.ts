@@ -9,19 +9,21 @@ import {
 import { inputsFor } from "./_graph";
 
 /** An image result made from the default inputs, unless told otherwise. */
+export const heldResult = (
+	result: AssetResult,
+	fields: Partial<Omit<Held, "result">> = {},
+): Held => ({
+	result,
+	inputs: inputsFor(),
+	connectorType: "image",
+	pinned: false,
+	...fields,
+});
+
 export const heldOutcome = (
 	result: AssetResult,
 	fields: Partial<Omit<Held, "result">> = {},
-): Outcome => ({
-	state: "held",
-	held: {
-		result,
-		inputs: inputsFor(),
-		connectorType: "image",
-		pinned: false,
-		...fields,
-	},
-});
+): Outcome => ({ state: "held", held: heldResult(result, fields) });
 
 export const snapshotOf = (
 	outcome: Outcome = EMPTY_SNAPSHOT.outcome,

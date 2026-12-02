@@ -2,16 +2,8 @@ import { describe, expect, it } from "vitest";
 import type { Descendant } from "slate";
 import { VideoSettingsSchema } from "@/lib/project/video-settings";
 import { estimateSpeechSec } from "@/lib/project/video-length";
-import {
-	EMPTY_SNAPSHOT,
-	failedOutcome,
-	heldOf,
-	type ElementSnapshot,
-} from "@/lib/generation/snapshots";
-import {
-	heldSnapshot,
-	snapshotOf,
-} from "@/lib/generation/__tests__/_snapshots";
+import type { Held } from "@/lib/generation/snapshots";
+import { heldResult } from "@/lib/generation/__tests__/_snapshots";
 import type { TransitionType } from "../transitions";
 import { estimateRuntime } from "../estimate-runtime";
 import { layoutOf } from "./_layout";
@@ -20,16 +12,16 @@ import { element, scene, words } from "./_script";
 const runtime = (
 	script: Descendant[],
 	transitionType: TransitionType = "none",
-	held: Record<string, ElementSnapshot> = {},
+	held: Record<string, Held> = {},
 ) =>
 	estimateRuntime(
 		script,
 		{ ...VideoSettingsSchema.parse({}), transitionType },
-		(id) => heldOf(held[id] ?? EMPTY_SNAPSHOT),
+		(id) => held[id] ?? null,
 	);
 
-const video = (durationSec: number, pinned: boolean): ElementSnapshot =>
-	heldSnapshot(
+const video = (durationSec: number, pinned: boolean): Held =>
+	heldResult(
 		{ videoUrl: "https://example.com/clip.mp4", durationSec },
 		{ pinned, connectorType: "video" },
 	);
@@ -77,16 +69,6 @@ describe("estimateRuntime", () => {
 		expect(runtime([scene(clip)], "none", { [clip.id]: video(60, true) })).toBe(
 			60,
 		);
-	});
-
-	it("counts a video whose generation failed at its scripted duration", () => {
-		const clip = element("video", "A fox runs.", { duration: "8" });
-
-		expect(
-			runtime([scene(clip)], "none", {
-				[clip.id]: snapshotOf(failedOutcome("The provider refused")),
-			}),
-		).toBe(8);
 	});
 
 	it("counts a generated video at its scripted duration, which a regeneration makes it", () => {
