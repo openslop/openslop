@@ -72,4 +72,20 @@ describe("AccessCodeInput", () => {
 		expect(container.querySelector('[role="alert"]')).not.toBeNull();
 		expect(document.activeElement).toBe(cells[0]);
 	});
+
+	it("sends one request when a code is pasted while it validates", async () => {
+		const fetch = vi
+			.spyOn(globalThis, "fetch")
+			.mockReturnValue(new Promise(() => {}));
+		const cells = container.querySelectorAll("input");
+		for (const cell of cells) await type(cell, "A");
+
+		const paste = new Event("paste", { bubbles: true, cancelable: true });
+		Object.assign(paste, { clipboardData: { getData: () => "BBBBBB" } });
+		act(() => {
+			cells[0].dispatchEvent(paste);
+		});
+
+		expect(fetch).toHaveBeenCalledTimes(1);
+	});
 });

@@ -48,7 +48,7 @@ export default function AccessCodeInput() {
 	};
 
 	const applyEntry = (entry: CodeEntry | null) => {
-		if (!entry) return;
+		if (!entry || validating) return;
 		setValues(entry.values);
 		if (entry.focusIndex !== null) {
 			inputRefs.current[entry.focusIndex]?.focus();
