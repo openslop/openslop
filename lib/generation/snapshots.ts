@@ -42,7 +42,7 @@ export type ActiveJob = Exclude<Job, { status: "idle" }>;
 /** An element runs two machines: a job on top of the outcome it settles into. */
 export type ElementSnapshot = { job: Job; outcome: Outcome };
 
-const IDLE: Job = { status: "idle" };
+export const IDLE: Job = { status: "idle" };
 
 const EMPTY: Outcome = { state: "empty" };
 
@@ -57,9 +57,10 @@ export const heldOf = ({ outcome }: ElementSnapshot): Held | null =>
 export const errorOf = ({ outcome }: ElementSnapshot): string | null =>
 	outcome.state === "failed" ? outcome.error : null;
 
-/** Media that Generate All leaves be, so it keeps its own length. */
-export const holdsPinnedResult = (snapshot: ElementSnapshot): boolean =>
-	heldOf(snapshot)?.pinned === true;
+export const failedOutcome = (error: string): Outcome => ({
+	state: "failed",
+	error,
+});
 
 /** A generation is active from the moment it is queued until it settles. */
 export const isGenerationActive = (job: Job): job is ActiveJob =>

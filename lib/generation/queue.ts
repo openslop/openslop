@@ -9,9 +9,11 @@ import {
 import { generateForElement } from "./generate-for-element";
 import {
 	errorOf,
+	failedOutcome,
 	heldOf,
 	SnapshotStore,
 	type ElementSnapshot,
+	type Held,
 	type SavedOutcomes,
 } from "./snapshots";
 import { generationInputs, needsGeneration } from "./staleness";
@@ -23,7 +25,7 @@ import {
 	type NodeId,
 } from "./graph";
 
-type ActiveJob = {
+type InFlight = {
 	controller: AbortController;
 	connectorType: AssetConnectorType;
 };
@@ -36,7 +38,7 @@ type ActiveJob = {
 export class GenerationQueue {
 	private readonly snapshots: SnapshotStore;
 	private pending: GenerationNode[] = [];
-	private active = new Map<string, ActiveJob>();
+	private active = new Map<string, InFlight>();
 	private readonly limits: ConcurrencyLimits;
 	private readonly committed = createEmitter<CommittedVersion>();
 
@@ -55,8 +57,9 @@ export class GenerationQueue {
 
 	subscribe = (listener: () => void) => this.snapshots.subscribe(listener);
 	getElementSnapshot = (id: string): ElementSnapshot => this.snapshots.get(id);
+	getHeld = (id: string): Held | null => heldOf(this.snapshots.get(id));
 	getResult = (id: string): AssetResult | null =>
-		heldOf(this.snapshots.get(id))?.result ?? null;
+		this.getHeld(id)?.result ?? null;
 	getResultVersion = () => this.snapshots.getResultVersion();
 	getActiveCount = () => this.snapshots.getActiveCount();
 	getGeneratedCount = () => this.snapshots.getGeneratedCount();
@@ -118,7 +121,7 @@ export class GenerationQueue {
 	}
 
 	setError(elementId: string, message: string) {
-		this.snapshots.setOutcome(elementId, { state: "failed", error: message });
+		this.snapshots.setOutcome(elementId, failedOutcome(message));
 		this.snapshots.notify();
 	}
 
@@ -149,7 +152,7 @@ export class GenerationQueue {
 		{ id: elementId, type: elementType }: ElementRef,
 		revise: (result: AssetResult) => AssetResult,
 	): void {
-		const held = heldOf(this.snapshots.get(elementId));
+		const held = this.getHeld(elementId);
 		if (!held) throw new Error("There is nothing here to edit yet");
 		if (this.snapshots.isActive(elementId))
 			throw new Error("This is still generating");
@@ -224,10 +227,10 @@ export class GenerationQueue {
 	) {
 		const cause = errorOf(this.snapshots.get(dep.id));
 		if (cause)
-			this.snapshots.settle(node.id, {
-				state: "failed",
-				error: `${label} failed: ${cause}`,
-			});
+			this.snapshots.settle(
+				node.id,
+				failedOutcome(`${label} failed: ${cause}`),
+			);
 		else this.snapshots.resetToIdle(node.id);
 		this.snapshots.notify();
 	}
@@ -276,10 +279,7 @@ export class GenerationQueue {
 		} catch (error) {
 			if (signal.aborted) return;
 			console.error(`Generation failed for element ${elementId}:`, error);
-			this.snapshots.settle(elementId, {
-				state: "failed",
-				error: errorMessage(error),
-			});
+			this.snapshots.settle(elementId, failedOutcome(errorMessage(error)));
 			this.snapshots.notify();
 		} finally {
 			if (!signal.aborted) {

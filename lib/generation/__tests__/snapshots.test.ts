@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { AssetResult } from "@/lib/connectors/types";
 import { inputsFor } from "./_graph";
-import { failedOutcome, heldOutcome } from "./_snapshots";
+import { failedOutcome, heldOutcome, snapshotOf } from "./_snapshots";
 import {
 	EMPTY_SNAPSHOT,
 	heldOf,
@@ -37,7 +37,7 @@ describe("SnapshotStore", () => {
 	it("restores saved outcomes as idle", () => {
 		const held = heldOutcome(result("a.png"), { pinned: true });
 		const store = new SnapshotStore({ a: held });
-		expect(store.get("a")).toEqual({ job: { status: "idle" }, outcome: held });
+		expect(store.get("a")).toEqual(snapshotOf(held));
 	});
 
 	it("saves only the outcomes, never a job in flight", () => {
@@ -109,10 +109,7 @@ describe("SnapshotStore", () => {
 
 		store.settle("a", failedOutcome("boom"));
 
-		expect(store.get("a")).toEqual({
-			job: { status: "idle" },
-			outcome: failedOutcome("boom"),
-		});
+		expect(store.get("a")).toEqual(snapshotOf(failedOutcome("boom")));
 		expect(heldOf(store.get("a"))).toBeNull();
 	});
 

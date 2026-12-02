@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Descendant } from "slate";
 import {
 	EMPTY_SNAPSHOT,
+	heldOf,
 	type ElementSnapshot,
 } from "@/lib/generation/snapshots";
 import { heldSnapshot } from "@/lib/generation/__tests__/_snapshots";
@@ -11,7 +12,7 @@ import { element, scene, words } from "./_script";
 const spansOf = (
 	script: Descendant[],
 	held: Record<string, ElementSnapshot> = {},
-) => estimateVisualSpans(script, (id) => held[id] ?? EMPTY_SNAPSHOT);
+) => estimateVisualSpans(script, (id) => heldOf(held[id] ?? EMPTY_SNAPSHOT));
 
 describe("estimateVisualSpans", () => {
 	it("gives a visual the speech that follows it, up to the next visual", () => {

@@ -3,10 +3,7 @@ import { isSpeech } from "@/lib/canvas/guards";
 import { isScene } from "@/lib/canvas/scenes";
 import { spokenWords } from "@/lib/canvas/spoken-words";
 import { CONTENT_TYPES, type ContentType } from "@/lib/canvas/types";
-import {
-	holdsPinnedResult,
-	type ElementSnapshot,
-} from "@/lib/generation/snapshots";
+import type { Held } from "@/lib/generation/snapshots";
 import { getMaxDuration } from "../canvas/element-attributes";
 import { getDuration } from "../canvas/element-playback";
 
@@ -26,7 +23,7 @@ export type VisualSpan = {
 /** Speech before the first visual belongs to no visual. */
 export const estimateVisualSpans = (
 	descendants: Descendant[],
-	getSnapshot: (id: string) => ElementSnapshot,
+	getHeld: (id: string) => Held | null,
 ): VisualSpan[] => {
 	const spans: VisualSpan[] = [];
 
@@ -40,7 +37,7 @@ export const estimateVisualSpans = (
 					sceneNumber: sceneIndex + 1,
 					words: 0,
 					...(outputKind === "video" &&
-						!holdsPinnedResult(getSnapshot(element.id)) && {
+						!getHeld(element.id)?.pinned && {
 							duration: {
 								sec: getDuration(element),
 								maxSec: getMaxDuration(element),

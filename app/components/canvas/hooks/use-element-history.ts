@@ -6,7 +6,6 @@ import {
 	useQueueSelector,
 } from "@/lib/generation/generation-queue-provider";
 import type { ElementHistoryStatus } from "@/lib/generation/history";
-import { heldOf } from "@/lib/generation/snapshots";
 import {
 	activeVersionIndex,
 	totalCostUsd,
@@ -22,7 +21,7 @@ export type ElementVersionHistory = {
 export function useElementHistory(elementId: string): ElementVersionHistory {
 	const versions = useElementHistorySelector((h) => h.get(elementId));
 	const status = useElementHistorySelector((h) => h.status(elementId));
-	const held = useQueueSelector((q) => heldOf(q.getElementSnapshot(elementId)));
+	const held = useQueueSelector((q) => q.getHeld(elementId));
 	return {
 		versions,
 		status,

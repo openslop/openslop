@@ -54,7 +54,7 @@ Small diffs get read, big ones get skimmed. Deleting code is progress.
 
 > Implicit state machines are dangerous because, since the application logic implied by the state machine is scattered around the code base, it only exists in the developers' heads.
 
-FaceTime once let a caller hear the other person before they picked up: something ran in a state it should never have run in. Every test can pass and that bug still ships, because nobody wrote down the states. An implicit state machine is a doorway with no door. Name the states and the type checker puts the doors in.
+FaceTime once let a caller hear the other person before they picked up: something ran in a state it should never have run in. Every test can pass and that bug still ships, because nobody wrote down the states.
 
 ---
 

@@ -1,4 +1,7 @@
-import type { ElementSnapshot } from "@/lib/generation/snapshots";
+import {
+	isGenerationActive,
+	type ElementSnapshot,
+} from "@/lib/generation/snapshots";
 
 export type ElementState = {
 	id: string;
@@ -19,7 +22,7 @@ export function elementState(
 	{ job, outcome }: ElementSnapshot,
 	staleReason: string | null,
 ): ElementState {
-	if (job.status !== "idle") return { id, state: job.status };
+	if (isGenerationActive(job)) return { id, state: job.status };
 	switch (outcome.state) {
 		case "empty":
 			return { id, state: "ungenerated" };

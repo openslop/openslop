@@ -7,7 +7,6 @@ import {
 	useGenerationQueue,
 	useQueueSelector,
 } from "@/lib/generation/generation-queue-provider";
-import { heldOf } from "@/lib/generation/snapshots";
 import { hasEditsSinceResult } from "@/lib/generation/stale-reason";
 import { ElementActionButton } from "./element-action-button";
 import { useElementGeneration } from "./element-generation-context";
@@ -39,7 +38,7 @@ export function ResetEditsButton() {
 	const edited = useQueueSelector((q) => hasEditsSinceResult(node, q));
 
 	const reset = () => {
-		const held = heldOf(queue.getElementSnapshot(node.id));
+		const held = queue.getHeld(node.id);
 		if (!held) return;
 		applyElementVersion(editor, element.id, { inputs: held.inputs });
 	};

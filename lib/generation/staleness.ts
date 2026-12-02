@@ -5,7 +5,6 @@ import { resultIdentity } from "../connectors/asset-url";
 import type { GenerationNode } from "./graph";
 import type { GenerationInputs } from "./inputs";
 import type { GenerationQueue } from "./queue";
-import { heldOf } from "./snapshots";
 
 /** What a dependent records about `node`: the result held for it now, which arrives after the graph is built. */
 const identityOf = (node: GenerationNode, queue: GenerationQueue): string => {
@@ -24,7 +23,7 @@ export function generationInputs(
 }
 
 function judge(node: GenerationNode, queue: GenerationQueue): boolean {
-	const held = heldOf(queue.getElementSnapshot(node.id));
+	const held = queue.getHeld(node.id);
 	if (!held) return true;
 	if (held.pinned) return false;
 	return (

@@ -4,7 +4,7 @@ import { getContentElements, isScene } from "@/lib/canvas/scenes";
 import { spokenWords } from "@/lib/canvas/spoken-words";
 import { CONTENT_TYPES, type ContentElement } from "@/lib/canvas/types";
 import type { AssetResult } from "@/lib/connectors/types";
-import { heldOf, type ElementSnapshot } from "@/lib/generation/snapshots";
+import type { Held } from "@/lib/generation/snapshots";
 import { getDuration } from "../canvas/element-playback";
 import { estimateSpeechSec } from "../project/video-length";
 import { resolveElements } from "./resolve";
@@ -31,12 +31,12 @@ const scriptedResult = (element: ContentElement): AssetResult => ({
 export const estimateRuntime = (
 	descendants: Descendant[],
 	settings: BuildLayoutOptions,
-	getSnapshot: (id: string) => ElementSnapshot,
+	getHeld: (id: string) => Held | null,
 ): number => {
 	const scenes = descendants.filter(isScene);
 	const results = new Map(
 		getContentElements(descendants).map((element) => {
-			const held = heldOf(getSnapshot(element.id));
+			const held = getHeld(element.id);
 			return [element.id, held?.pinned ? held.result : scriptedResult(element)];
 		}),
 	);

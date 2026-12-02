@@ -15,7 +15,12 @@ import { EMPTY_SNAPSHOT, errorOf, heldOf } from "../snapshots";
 import { isNodeStale } from "../staleness";
 import type { CommittedVersion } from "../versions";
 import { inputsFor, jobNode as makeJob } from "./_graph";
-import { failedOutcome, heldOutcome } from "./_snapshots";
+import {
+	failedOutcome,
+	heldOutcome,
+	heldSnapshot,
+	snapshotOf,
+} from "./_snapshots";
 import { toCaption } from "@/lib/captions/word-captions";
 
 let generateMock: Mock<typeof generateForElement>;
@@ -160,10 +165,9 @@ describe("GenerationQueue", () => {
 			generationQueue.enqueueGraph([makeJob("err1")]);
 			await vi.runAllTimersAsync();
 
-			expect(generationQueue.getElementSnapshot("err1")).toEqual({
-				job: { status: "idle" },
-				outcome: { state: "failed", error: "generation failed" },
-			});
+			expect(generationQueue.getElementSnapshot("err1")).toEqual(
+				snapshotOf(failedOutcome("generation failed")),
+			);
 		});
 
 		it("converts non-Error throws to string", async () => {
@@ -373,10 +377,9 @@ describe("GenerationQueue", () => {
 	describe("setError", () => {
 		it("sets an error on an element", () => {
 			generationQueue.setError("se1", "something went wrong");
-			expect(generationQueue.getElementSnapshot("se1").outcome).toEqual({
-				state: "failed",
-				error: "something went wrong",
-			});
+			expect(generationQueue.getElementSnapshot("se1").outcome).toEqual(
+				failedOutcome("something went wrong"),
+			);
 
 			generationQueue.discard("se1");
 		});
@@ -391,18 +394,9 @@ describe("GenerationQueue", () => {
 			const node = makeJob("sm1", [], inputsFor());
 			generationQueue.commitResult(node, result);
 
-			expect(generationQueue.getElementSnapshot("sm1")).toEqual({
-				job: { status: "idle" },
-				outcome: {
-					state: "held",
-					held: {
-						result,
-						inputs: inputsFor(),
-						connectorType: "image",
-						pinned: false,
-					},
-				},
-			});
+			expect(generationQueue.getElementSnapshot("sm1")).toEqual(
+				heldSnapshot(result),
+			);
 
 			generationQueue.discard("sm1");
 		});
@@ -853,10 +847,7 @@ describe("GenerationQueue", () => {
 
 		it("populates each element, idle, from its saved outcome", () => {
 			const queue = new GenerationQueue({ initialState: { h1: held } });
-			expect(queue.getElementSnapshot("h1")).toEqual({
-				job: { status: "idle" },
-				outcome: held,
-			});
+			expect(queue.getElementSnapshot("h1")).toEqual(snapshotOf(held));
 		});
 
 		it("keeps staleness correct after rehydration", () => {
@@ -1242,10 +1233,9 @@ describe("GenerationQueue", () => {
 			expect(generationQueue.getElementSnapshot("bob").job.status).toBe(
 				"generating",
 			);
-			expect(generationQueue.getElementSnapshot("image")).toEqual({
-				job: { status: "idle" },
-				outcome: failedOutcome("alice failed: avatar boom"),
-			});
+			expect(generationQueue.getElementSnapshot("image")).toEqual(
+				snapshotOf(failedOutcome("alice failed: avatar boom")),
+			);
 
 			bob.resolve({ imageUrl: "bob.png", durationSec: 0 });
 			await vi.runAllTimersAsync();

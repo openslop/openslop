@@ -25,7 +25,10 @@ vi.mock("@/lib/project/project-provider", () => ({
 	useProjectId: () => "project-1",
 }));
 vi.mock("@/lib/generation/generation-queue-provider", () => ({
-	useGenerationQueue: () => ({ getElementSnapshot: () => EMPTY_SNAPSHOT }),
+	useGenerationQueue: () => ({
+		getElementSnapshot: () => EMPTY_SNAPSHOT,
+		getHeld: () => null,
+	}),
 }));
 vi.mock("@/lib/generation/use-build-context", () => ({
 	useBuildContext: () => () => ({ canvas: [] }),

@@ -7,11 +7,7 @@ import {
 	ThumbnailCaption,
 	ThumbnailFace,
 } from "@/components/ui/thumbnail";
-import {
-	EMPTY_SNAPSHOT,
-	isGenerationActive,
-	type Job,
-} from "@/lib/generation/snapshots";
+import { IDLE, isGenerationActive, type Job } from "@/lib/generation/snapshots";
 import type { VisualKind } from "@/lib/canvas/types";
 import { MediaWithSkeleton } from "@/lib/components/media-with-skeleton";
 import { GenerationIndicator } from "./generation-indicator";
@@ -79,7 +75,7 @@ export function AssetTile({
 	previewUrl,
 	previewKind = "image",
 	Icon,
-	job = EMPTY_SNAPSHOT.job,
+	job = IDLE,
 	queuedReason = null,
 	primary,
 	menu,

@@ -4,6 +4,7 @@ import { VideoSettingsSchema } from "@/lib/project/video-settings";
 import { estimateSpeechSec } from "@/lib/project/video-length";
 import {
 	EMPTY_SNAPSHOT,
+	heldOf,
 	type ElementSnapshot,
 } from "@/lib/generation/snapshots";
 import {
@@ -24,7 +25,7 @@ const runtime = (
 	estimateRuntime(
 		script,
 		{ ...VideoSettingsSchema.parse({}), transitionType },
-		(id) => held[id] ?? EMPTY_SNAPSHOT,
+		(id) => heldOf(held[id] ?? EMPTY_SNAPSHOT),
 	);
 
 const video = (durationSec: number, pinned: boolean): ElementSnapshot =>
