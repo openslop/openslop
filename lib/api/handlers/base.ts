@@ -5,7 +5,7 @@ import type { BundleResponse } from "../asset-bundle";
 import type { JobConnectorType, JobRow } from "../jobs";
 import { providerForPick } from "../route-families";
 
-export type JobRequest<TReq extends ModelRef = ModelRef> = {
+type JobRequest<TReq extends ModelRef = ModelRef> = {
 	user_id: string;
 	connector_type: JobConnectorType;
 	request: TReq;
