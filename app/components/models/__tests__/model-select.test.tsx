@@ -56,8 +56,8 @@ function openPicker(value: ModelPin, type: ConnectorType = "stt") {
 const menuRows = (menu: ParentNode = document.body) =>
 	Array.from(menu.querySelectorAll<HTMLElement>('[role^="menuitem"]'));
 
-const providerRow = (name: string, menu: ParentNode = document.body) => {
-	const row = menuRows(menu).find(
+const providerRow = (name: string) => {
+	const row = menuRows().find(
 		(item) =>
 			item.hasAttribute("aria-haspopup") && item.textContent?.startsWith(name),
 	);
@@ -66,8 +66,8 @@ const providerRow = (name: string, menu: ParentNode = document.body) => {
 };
 
 /** Opens a provider's submenu the way the keyboard does, and returns its rows. */
-function openProvider(name: string, menu: ParentNode = document.body) {
-	const row = providerRow(name, menu);
+function openProvider(name: string) {
+	const row = providerRow(name);
 	act(() => {
 		row.focus();
 		row.dispatchEvent(

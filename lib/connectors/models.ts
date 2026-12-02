@@ -106,13 +106,17 @@ export const samePin = (a: ModelPin, b: ModelPin): boolean =>
 	sameModel(a, b) &&
 	(a.reasoning ?? DEFAULT_REASONING) === (b.reasoning ?? DEFAULT_REASONING);
 
+const firstKnown = <T extends ModelPick>(
+	type: ConnectorType,
+	candidates: (T | undefined)[],
+) => candidates.find((pick) => hasModel(type, pick)) ?? DEFAULT_MODELS[type];
+
 /** The first candidate the catalog knows, as a bare pair whatever else it carried. */
 export function resolveModel(
 	type: ConnectorType,
 	...candidates: (ModelPick | undefined)[]
 ): ModelRef {
-	const { provider, model } =
-		candidates.find((pick) => hasModel(type, pick)) ?? DEFAULT_MODELS[type];
+	const { provider, model } = firstKnown(type, candidates);
 	return { provider, model };
 }
 
@@ -163,10 +167,10 @@ export function defaultModelFor(
 	type: ConnectorType,
 	defaults: ModelDefaults = {},
 ): ModelPin {
-	const { provider, model, reasoning }: ModelPin =
-		[defaults.project?.[type], defaults.account?.[type]].find((candidate) =>
-			hasModel(type, candidate),
-		) ?? DEFAULT_MODELS[type];
+	const { provider, model, reasoning }: ModelPin = firstKnown(type, [
+		defaults.project?.[type],
+		defaults.account?.[type],
+	]);
 	return { provider, model, reasoning };
 }
 
