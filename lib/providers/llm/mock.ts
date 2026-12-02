@@ -94,7 +94,7 @@ function lastUserText(prompt: LanguageModelV3Prompt): string {
 const isFirstTurn = (prompt: LanguageModelV3Prompt): boolean =>
 	prompt.filter((message) => message.role === "user").length === 1;
 
-function parts(
+function streamParts(
 	kind: "text" | "reasoning",
 	id: string,
 	text: string,
@@ -138,10 +138,10 @@ const LOOKS_IN_A_ROW = 3;
 
 /** Each look at most once a turn, so the looking always runs out. */
 function lookAround(results: ToolResult[]): MockStep | undefined {
-	const trailing = results.slice(
+	const trailingLooks = results.slice(
 		results.findLastIndex(({ toolName }) => !LOOK_NAMES.has(toolName)) + 1,
 	).length;
-	if (trailing >= LOOKS_IN_A_ROW || Math.random() >= LOOK_CHANCE) return;
+	if (trailingLooks >= LOOKS_IN_A_ROW || Math.random() >= LOOK_CHANCE) return;
 	const seen = new Set(results.map(({ toolName }) => toolName));
 	const unseen = LOOKS.filter(({ toolName }) => !seen.has(toolName));
 	if (unseen.length === 0) return;
@@ -239,8 +239,8 @@ function mockAgentModel() {
 			const reasoning = mockThought(results);
 			const chunks: LanguageModelV3StreamPart[] = [
 				{ type: "stream-start", warnings: [] },
-				...(reasoning ? parts("reasoning", "r0", reasoning) : []),
-				...(say ? parts("text", "t0", say) : []),
+				...(reasoning ? streamParts("reasoning", "r0", reasoning) : []),
+				...(say ? streamParts("text", "t0", say) : []),
 				...(toolName
 					? ([
 							{
