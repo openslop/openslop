@@ -1,8 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
+import { asSchema, type ToolSet } from "ai";
 import { cartesiaSonic } from "@/lib/agent/skills/cartesia-sonic";
 import { seedance } from "@/lib/agent/skills/seedance";
 import type { AgentToolContext } from "../context";
-import { executeToolCall, presentToolCall } from "../registry";
+import { executeToolCall, presentToolCall, SLOPPY_TOOLS } from "../registry";
 import { BLOB_BASE_URL } from "@/lib/blob";
 import { ProjectDataSchema } from "@/lib/project/store";
 import type { DeepPartial, ScriptSettings } from "@/lib/project/types";
@@ -165,6 +166,14 @@ No element on the canvas generates media.`,
 		expect(outcome.ok && outcome.output).toMatch(/^YOLO mode is on:/);
 	});
 
+	it.each(Object.entries<ToolSet[string]>(SLOPPY_TOOLS))(
+		"offers %s an object schema, as providers require",
+		async (_name, spec) => {
+			const schema = await asSchema(spec.inputSchema).jsonSchema;
+			expect(schema.type).toBe("object");
+		},
+	);
+
 	it.each([
 		[{ scope: "project" }],
 		[{ scope: "scene", scene: 2 }],
@@ -174,7 +183,7 @@ No element on the canvas generates media.`,
 		async (target) => {
 			const generate = vi.fn(() => ({ queued: 2, skipped: 1 }));
 			const outcome = await executeToolCall(
-				{ toolName: "generate", input: target },
+				{ toolName: "generate", input: { target } },
 				context({ generate }),
 			);
 
@@ -188,7 +197,7 @@ No element on the canvas generates media.`,
 
 	it("refuses a scene without its number", async () => {
 		const outcome = await executeToolCall(
-			{ toolName: "generate", input: { scope: "scene" } },
+			{ toolName: "generate", input: { target: { scope: "scene" } } },
 			context(),
 		);
 

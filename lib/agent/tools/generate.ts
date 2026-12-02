@@ -56,17 +56,17 @@ export const generate = defineTool({
 	  result or a stale one is queued: anything generated and current, already running, or with
 	  no prompt is skipped. It returns at once; call read_generation later to see results.
 	`,
-	input: GenerateTargetSchema,
+	input: z.object({ target: GenerateTargetSchema }),
 	output: z.string(),
 	icon: Sparkles,
-	label: (target) => {
-		if (target.scope === "scene")
+	label: ({ target }) => {
+		if (target?.scope === "scene")
 			return `Generating scene ${target.scene ?? ""}`;
-		if (target.scope === "elements" && target.ids?.length)
+		if (target?.scope === "elements" && target.ids?.length)
 			return `Generating ${target.ids.length} ${plural(target.ids.length, "element")}`;
 		return "Generating";
 	},
-	execute: async (target, ctx) => {
+	execute: async ({ target }, ctx) => {
 		const { queued, skipped } = ctx.generate(target);
 		return `Queued ${queued} ${plural(queued, "element")}, skipped ${skipped}.`;
 	},
