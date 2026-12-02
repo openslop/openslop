@@ -96,11 +96,14 @@ export type UploadedFont = z.infer<typeof UploadedFontSchema>;
 
 export type CaptionFontChoice = CaptionFont | UploadedFont;
 
+export const isUploadedFont = (font: CaptionFontChoice): font is UploadedFont =>
+	typeof font !== "string";
+
 type ResolvedFont = { family: string; label: string; fallback: string };
 
 /** An uploaded font's family is its URL, so it never clashes with a bundled face or another upload. */
 function resolve(font: CaptionFontChoice): ResolvedFont {
-	if (typeof font !== "string")
+	if (isUploadedFont(font))
 		return { family: font.url, label: font.name, fallback: "sans-serif" };
 	const { label, fallback } = CAPTION_FONT_SPECS[font];
 	return { family: label, label, fallback };
@@ -121,12 +124,12 @@ const sourcesOf = (
 	font: CaptionFontChoice,
 	bundledUrl: (file: string) => string,
 ): { url: string; weight?: string }[] =>
-	typeof font === "string"
-		? CAPTION_FONT_SPECS[font].files.map(({ file, weight }) => ({
+	isUploadedFont(font)
+		? [{ url: font.url }]
+		: CAPTION_FONT_SPECS[font].files.map(({ file, weight }) => ({
 				url: bundledUrl(file),
 				weight,
-			}))
-		: [{ url: font.url }];
+			}));
 
 const registered = new Set<string>();
 

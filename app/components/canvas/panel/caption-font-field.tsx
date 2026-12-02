@@ -16,9 +16,11 @@ import {
 	captionFontFamily,
 	captionFontLabel,
 	captionFontStack,
+	isUploadedFont,
 	type CaptionFontChoice,
 } from "@/lib/captions/caption-fonts";
 import { useFontUpload } from "@/lib/captions/use-font-upload";
+import { UploadedLabel } from "../elements/uploaded-badge";
 
 /** Full-width font picker; each row is set in the face it selects. */
 export function CaptionFontField({
@@ -37,8 +39,9 @@ export function CaptionFontField({
 	const upload = useFontUpload(choose);
 	const uploading = upload.uploading.length > 0;
 
-	const fonts: CaptionFontChoice[] =
-		typeof value === "string" ? CAPTION_FONTS : [value, ...CAPTION_FONTS];
+	const fonts: CaptionFontChoice[] = isUploadedFont(value)
+		? [value, ...CAPTION_FONTS]
+		: CAPTION_FONTS;
 	const matches = fonts.filter((font) =>
 		captionFontLabel(font).toLowerCase().includes(query.trim().toLowerCase()),
 	);
@@ -56,7 +59,10 @@ export function CaptionFontField({
 					aria-label="Caption font"
 					className="flex h-8 w-full items-center justify-between gap-2 rounded-md bg-input px-3 text-body text-foreground transition-colors hover:bg-surface-hover focus-ring"
 				>
-					<span style={{ fontFamily: captionFontStack(value) }}>
+					<span
+						className="truncate"
+						style={{ fontFamily: captionFontStack(value) }}
+					>
 						{captionFontLabel(value)}
 					</span>
 					<ChevronDown className="text-muted-foreground" />
@@ -64,7 +70,7 @@ export function CaptionFontField({
 			</SimpleTooltip>
 			<PopoverContent
 				align="start"
-				className="w-(--radix-popover-trigger-width) min-w-0 p-1"
+				className="w-64 min-w-(--radix-popover-trigger-width) p-1"
 			>
 				<div className="flex items-center gap-1">
 					<div className="min-w-0 flex-1">
@@ -96,8 +102,16 @@ export function CaptionFontField({
 								aria-pressed={font === value}
 								className="flex w-full items-center justify-between gap-2 rounded-md px-2 py-1.5 text-left text-body text-foreground transition-colors hover:bg-surface-hover focus-ring"
 							>
-								<span style={{ fontFamily: captionFontStack(font) }}>
-									{captionFontLabel(font)}
+								<span className="flex min-w-0 items-center gap-1.5">
+									<span
+										className="truncate"
+										style={{ fontFamily: captionFontStack(font) }}
+									>
+										{captionFontLabel(font)}
+									</span>
+									{isUploadedFont(font) && (
+										<UploadedLabel tooltip="Uploaded font" size="sm" />
+									)}
 								</span>
 								{font === value && <Check size={14} className="text-accent" />}
 							</button>
