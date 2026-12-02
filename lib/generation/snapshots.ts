@@ -146,7 +146,6 @@ export class SnapshotStore {
 		this.state.set(id, { ...current, outcome });
 	}
 
-	/** Ends the job and puts what it left in place. */
 	settle(id: string, outcome: Outcome) {
 		this.setJob(id, IDLE);
 		this.setOutcome(id, outcome);
