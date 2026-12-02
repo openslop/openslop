@@ -6,8 +6,8 @@ import {
 	CAPTION_FONTS,
 	captionFontsFor,
 	captionFontStack,
-	fontsForScript,
 	loadCaptionFonts,
+	nativeCaptionFonts,
 } from "../caption-fonts";
 
 const HINDI_FACES = [
@@ -30,8 +30,10 @@ describe("caption font registry", () => {
 		expect(existsSync(path.join("public/fonts", file))).toBe(true);
 	});
 
-	it("declares which faces draw Devanagari", () => {
-		expect(fontsForScript("devanagari")).toEqual(HINDI_FACES);
+	it("declares which faces draw a language's own script", () => {
+		expect(nativeCaptionFonts("hi")).toEqual(HINDI_FACES);
+		expect(nativeCaptionFonts("mr")).toEqual(HINDI_FACES);
+		expect(nativeCaptionFonts("en")).toEqual([]);
 	});
 
 	it("falls back to a bundled Devanagari face for a face without it", () => {
@@ -41,7 +43,7 @@ describe("caption font registry", () => {
 		expect(captionFontStack("kalam")).toBe('"Kalam", cursive');
 	});
 
-	it("lists the Devanagari faces first for a Hindi or Marathi project", () => {
+	it("offers a Hindi or Marathi project every face, Devanagari faces first", () => {
 		for (const language of ["hi", "mr"] as const) {
 			const fonts = captionFontsFor(language);
 			expect(fonts.slice(0, HINDI_FACES.length)).toEqual(HINDI_FACES);
@@ -49,9 +51,12 @@ describe("caption font registry", () => {
 		}
 	});
 
-	it("keeps the registry's order for other languages", () => {
-		expect(captionFontsFor("en")).toEqual(CAPTION_FONTS);
-		expect(captionFontsFor("auto")).toEqual(CAPTION_FONTS);
+	it("offers other languages only the Latin faces, in the registry's order", () => {
+		const latinFaces = CAPTION_FONTS.filter(
+			(font) => font === "poppins" || !HINDI_FACES.includes(font),
+		);
+		expect(captionFontsFor("en")).toEqual(latinFaces);
+		expect(captionFontsFor("auto")).toEqual(latinFaces);
 	});
 });
 

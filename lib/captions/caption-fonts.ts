@@ -1,5 +1,5 @@
-import sortBy from "lodash/sortBy";
 import uniq from "lodash/uniq";
+import upperFirst from "lodash/upperFirst";
 import type { LanguageChoice } from "@/lib/project/language";
 import { keysOf } from "@/lib/utils";
 
@@ -10,6 +10,11 @@ const UNICODE_RANGES: Record<CaptionScript, string | undefined> = {
 	latin: undefined,
 	devanagari:
 		"U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+20F0,U+25CC,U+A830-A839,U+A8E0-A8FF,U+11B00-11B09",
+};
+
+const LANGUAGE_SCRIPTS: Partial<Record<LanguageChoice, CaptionScript>> = {
+	hi: "devanagari",
+	mr: "devanagari",
 };
 
 /**
@@ -31,6 +36,8 @@ export type CaptionFontSpec = {
 	label: string;
 	fallback: string;
 	files: CaptionFontFile[];
+	/** The script whose projects the picker offers the face in; Latin when unset. */
+	offeredFor?: CaptionScript;
 };
 
 const VARIABLE = "100 900";
@@ -49,7 +56,7 @@ const cuts = (
 ): CaptionFontFile[] =>
 	scripts.flatMap((script) =>
 		weights.map((weight) => ({
-			file: `captions/${face}${script === "latin" ? "" : "-Devanagari"}-${weight}.woff2`,
+			file: `captions/${face}${script === "latin" ? "" : `-${upperFirst(script)}`}-${weight}.woff2`,
 			weight,
 			script,
 		})),
@@ -123,36 +130,43 @@ export const CAPTION_FONT_SPECS = {
 		label: "Noto Sans Devanagari",
 		fallback: "sans-serif",
 		files: cuts("NotoSansDevanagari", HINDI),
+		offeredFor: "devanagari",
 	},
 	hind: {
 		label: "Hind",
 		fallback: "sans-serif",
 		files: cuts("Hind", HINDI),
+		offeredFor: "devanagari",
 	},
 	mukta: {
 		label: "Mukta",
 		fallback: "sans-serif",
 		files: cuts("Mukta", HINDI),
+		offeredFor: "devanagari",
 	},
 	baloo2: {
 		label: "Baloo 2",
 		fallback: "sans-serif",
 		files: cuts("Baloo2", HINDI),
+		offeredFor: "devanagari",
 	},
 	teko: {
 		label: "Teko",
 		fallback: "sans-serif",
 		files: cuts("Teko", HINDI),
+		offeredFor: "devanagari",
 	},
 	rozhaOne: {
 		label: "Rozha One",
 		fallback: "serif",
 		files: cuts("RozhaOne", HINDI, ["400"]),
+		offeredFor: "devanagari",
 	},
 	kalam: {
 		label: "Kalam",
 		fallback: "cursive",
 		files: cuts("Kalam", HINDI),
+		offeredFor: "devanagari",
 	},
 } as const satisfies Record<string, CaptionFontSpec>;
 
@@ -202,13 +216,12 @@ export function loadCaptionFonts(
 		.map(async (font) => {
 			const { label, files } = CAPTION_FONT_SPECS[font];
 			const faces = await Promise.all(
-				files.map(({ file, weight, script }: CaptionFontFile) => {
-					const unicodeRange = UNICODE_RANGES[script];
-					return new FontFace(label, `url(${url(file)})`, {
+				files.map(({ file, weight, script }) =>
+					new FontFace(label, `url(${url(file)})`, {
 						weight,
-						...(unicodeRange && { unicodeRange }),
-					}).load();
-				}),
+						unicodeRange: UNICODE_RANGES[script],
+					}).load(),
+				),
 			);
 			// A face added later is tried first for the characters its range covers.
 			for (const face of faces) document.fonts.add(face);
@@ -218,17 +231,24 @@ export function loadCaptionFonts(
 	return Promise.all(pending).then(() => undefined);
 }
 
-const LANGUAGE_SCRIPTS: Partial<Record<LanguageChoice, CaptionScript>> = {
-	hi: "devanagari",
-	mr: "devanagari",
-};
-
-export const fontsForScript = (script: CaptionScript): CaptionFont[] =>
-	CAPTION_FONTS.filter((font) => coversScript(font, script));
-
-export function captionFontsFor(language: LanguageChoice): CaptionFont[] {
+/** The faces drawn in the language's own script, or none when it needs no bundled script of its own. */
+export function nativeCaptionFonts(language: LanguageChoice): CaptionFont[] {
 	const script = LANGUAGE_SCRIPTS[language];
 	return script
-		? sortBy(CAPTION_FONTS, (font) => !coversScript(font, script))
-		: CAPTION_FONTS;
+		? CAPTION_FONTS.filter((font) => coversScript(font, script))
+		: [];
+}
+
+function offeredFor(font: CaptionFont): CaptionScript {
+	const spec: CaptionFontSpec = CAPTION_FONT_SPECS[font];
+	return spec.offeredFor ?? "latin";
+}
+
+/** The faces the picker offers a project: its own script's faces first, then the Latin ones. */
+export function captionFontsFor(language: LanguageChoice): CaptionFont[] {
+	const script = LANGUAGE_SCRIPTS[language] ?? "latin";
+	const offered = CAPTION_FONTS.filter((font) =>
+		["latin", script].includes(offeredFor(font)),
+	);
+	return uniq([...nativeCaptionFonts(language), ...offered]);
 }
