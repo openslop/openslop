@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import without from "lodash/without";
 import { imageAttributesFor } from "@/lib/connectors/image/attributes";
 import { DEFAULT_IMAGE_MODEL } from "@/lib/connectors/image/models";
 import { DEFAULT_MODELS } from "@/lib/connectors/models";
@@ -148,7 +149,7 @@ describe("elementSchema", () => {
 });
 
 describe("asset schemas", () => {
-	it("give an image asset its model's image settings, all but motion", () => {
+	it("give an image asset its model's image settings, all but motion and length", () => {
 		const pinned = { provider: "runware", model: "Seedream 5 Lite" };
 		const imageKeys = attributeSchemaFor("image", pinned).keys;
 		for (const type of [
@@ -158,7 +159,7 @@ describe("asset schemas", () => {
 		] as const)
 			expect(attributeSchemaFor(type, pinned).keys).toEqual([
 				"name",
-				...imageKeys.filter((key) => key !== "motion"),
+				...without(imageKeys, "motion", "trimEnd"),
 			]);
 	});
 
