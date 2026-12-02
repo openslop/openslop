@@ -64,6 +64,7 @@ export async function createTopUpCheckoutSession(
 	try {
 		const session = await stripe().checkout.sessions.create({
 			mode: "payment",
+			integration_identifier: "openslop_top_up_mzkahbjp",
 			line_items: [
 				{
 					quantity: 1,
