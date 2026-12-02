@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { VideoPoster } from "@/lib/components/video-poster";
 import { clamp } from "@/lib/utils";
 import { formatTime } from "@/lib/render/timestamps";
 import type { SeekThumbnail } from "@/lib/render/scene-segments";
@@ -39,11 +40,10 @@ export function SeekTooltip({
 							className="object-contain"
 						/>
 					) : (
-						<video
+						<VideoPoster
 							src={thumbnail.url}
-							preload="metadata"
-							muted
-							playsInline
+							atSec={thumbnail.atSec}
+							alt=""
 							className="h-full w-full object-contain"
 						/>
 					)

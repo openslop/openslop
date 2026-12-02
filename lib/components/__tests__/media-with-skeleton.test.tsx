@@ -1,9 +1,20 @@
 // @vitest-environment happy-dom
 
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { MediaWithSkeleton } from "../media-with-skeleton";
+
+const posters = vi.hoisted(() => ({
+	asked: [] as [string, number][],
+}));
+
+vi.mock("@/lib/connectors/video/capture-frames", () => ({
+	videoPoster: (src: string, sec: number) => {
+		posters.asked.push([src, sec]);
+		return Promise.resolve(new Blob(["jpeg"], { type: "image/jpeg" }));
+	},
+}));
 
 // happy-dom leaves out the standard readyState constants.
 Object.assign(HTMLMediaElement, { HAVE_NOTHING: 0, HAVE_METADATA: 1 });
@@ -11,7 +22,7 @@ Object.assign(HTMLMediaElement, { HAVE_NOTHING: 0, HAVE_METADATA: 1 });
 const container = document.body.appendChild(document.createElement("div"));
 let root: Root;
 
-function render(alt = "") {
+function render(alt = "", videoInteractive = true) {
 	root = createRoot(container);
 	act(() =>
 		root.render(
@@ -19,6 +30,8 @@ function render(alt = "") {
 				outputKind="video"
 				src="https://vid/a.mp4"
 				alt={alt}
+				atSec={videoInteractive ? undefined : 12}
+				videoInteractive={videoInteractive}
 			/>,
 		),
 	);
@@ -42,7 +55,7 @@ function settle(media: HTMLMediaElement, state: Partial<HTMLMediaElement>) {
 		Object.defineProperty(media, key, { value, configurable: true });
 }
 
-describe("MediaWithSkeleton video", () => {
+describe("MediaWithSkeleton interactive video", () => {
 	it("names the video with its alt text", () => {
 		render("Scene preview");
 		expect(video().getAttribute("aria-label")).toBe("Scene preview");
@@ -86,6 +99,51 @@ describe("MediaWithSkeleton video", () => {
 					"readyState",
 					readyState,
 				);
+		}
+	});
+});
+
+describe("MediaWithSkeleton video thumbnail", () => {
+	const poster = () => container.querySelector("img");
+
+	it("shows a still from the time asked for, with no video element", async () => {
+		posters.asked = [];
+		render("Scene preview", false);
+		await act(async () => {});
+
+		expect(container.querySelector("video")).toBeNull();
+		expect(poster()?.getAttribute("alt")).toBe("Scene preview");
+		expect(poster()?.getAttribute("src")).toMatch(/^blob:/);
+		expect(posters.asked).toEqual([["https://vid/a.mp4", 12]]);
+	});
+
+	it("shimmers until the still has loaded", async () => {
+		const complete = Object.getOwnPropertyDescriptor(
+			HTMLImageElement.prototype,
+			"complete",
+		);
+		Object.defineProperty(HTMLImageElement.prototype, "complete", {
+			get: () => false,
+			configurable: true,
+		});
+		try {
+			render("", false);
+			expect(shimmering()).toBe(true);
+			await act(async () => {});
+			expect(shimmering()).toBe(true);
+
+			const image = poster();
+			if (!image) throw new Error("no poster rendered");
+			Object.defineProperty(image, "complete", {
+				value: true,
+				configurable: true,
+			});
+			act(() => image.dispatchEvent(new Event("load")));
+
+			expect(shimmering()).toBe(false);
+		} finally {
+			if (complete)
+				Object.defineProperty(HTMLImageElement.prototype, "complete", complete);
 		}
 	});
 });

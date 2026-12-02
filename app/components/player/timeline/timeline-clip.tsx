@@ -3,6 +3,7 @@ import Image from "next/image";
 import { Captions, type IconComponent } from "@/components/ui/icon";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useMediaSettled } from "@/lib/components/use-media-settled";
+import { VideoPoster } from "@/lib/components/video-poster";
 import { usePeaks } from "@/lib/components/use-peaks";
 import { ELEMENT_CONFIGS } from "@/app/components/canvas/elements/element-configs";
 import { sceneLabel } from "@/lib/canvas/constants";
@@ -13,7 +14,6 @@ import { lineText } from "@/lib/captions/caption-layout";
 import { isGenerationActive } from "@/lib/generation/snapshots";
 import { GenerationIndicator } from "@/app/components/canvas/elements/generation-indicator";
 import { useGenerationStatus } from "@/app/components/canvas/hooks/use-generation-status";
-import { mediaUrlAt } from "@/lib/render/clip-trim";
 import { formatTimeRange } from "@/lib/render/timestamps";
 import type { ResolvedElement, Trim } from "@/lib/render/types";
 import { cn } from "@/lib/utils";
@@ -65,11 +65,13 @@ function Preview({
 function FootagePreview({
 	outputKind,
 	src,
+	atSec,
 	width,
 	pending = false,
 }: {
 	outputKind: ResultKind;
 	src: string;
+	atSec: number;
 	width?: number;
 	pending?: boolean;
 }) {
@@ -90,9 +92,11 @@ function FootagePreview({
 						className="object-cover"
 					/>
 				) : (
-					<video
+					<VideoPoster
 						ref={setMedia}
 						src={src}
+						atSec={atSec}
+						alt=""
 						className="pointer-events-none h-full w-full object-cover"
 					/>
 				)}
@@ -256,7 +260,8 @@ export function TimelineClip({
 				) : (
 					<FootagePreview
 						outputKind={config.outputKind}
-						src={mediaUrlAt(element.url, element.trimStartSec)}
+						src={element.url}
+						atSec={element.trimStartSec}
 						pending={regenerating}
 					/>
 				)}
@@ -316,13 +321,15 @@ export function TimelineExtension({
 							key={i}
 							width={clipWidth}
 							outputKind={config.outputKind}
-							src={mediaUrlAt(url, trimStartSec)}
+							src={url}
+							atSec={trimStartSec}
 						/>
 					))
 				) : (
 					<FootagePreview
 						outputKind={config.outputKind}
-						src={mediaUrlAt(url, trimStartSec + trimDurationSec)}
+						src={url}
+						atSec={trimStartSec + trimDurationSec}
 					/>
 				)}
 			</div>

@@ -17,6 +17,12 @@ vi.mock("@/lib/components/use-media-settled", () => ({
 	useMediaSettled: () => true,
 }));
 
+vi.mock("@/lib/components/video-poster", () => ({
+	VideoPoster: ({ src, atSec }: { src: string; atSec: number }) => (
+		<i data-poster={`${src}@${atSec}`} />
+	),
+}));
+
 const PX_PER_SEC = 10;
 
 const element = (over: Partial<ResolvedElement> = {}): ResolvedElement => ({
@@ -81,25 +87,27 @@ const markup = (
 		</TooltipProvider>,
 	);
 
-const sources = (markup: string) =>
-	[...markup.matchAll(/<video src="([^"]*)"/g)].map(([, src]) => src);
+const posters = (markup: string) => {
+	expect(markup).not.toContain("<video");
+	return [...markup.matchAll(/data-poster="([^"]*)"/g)].map(([, at]) => at);
+};
 
 describe("TimelineClip footage", () => {
 	it("draws the footage once, from its in-point", () => {
-		expect(sources(markup(element(), 5))).toEqual(["https://vid/a.mp4"]);
-		expect(sources(markup(element({ trimStartSec: 1 }), 5))).toEqual([
-			"https://vid/a.mp4#t=1",
+		expect(posters(markup(element(), 5))).toEqual(["https://vid/a.mp4@0"]);
+		expect(posters(markup(element({ trimStartSec: 1 }), 5))).toEqual([
+			"https://vid/a.mp4@1",
 		]);
 	});
 
 	it("draws from the committed trim while a drag previews another", () => {
 		expect(
-			sources(
+			posters(
 				markup(element(), 8, {
 					trim: { trimStartSec: 0.30000000000000004, trimDurationSec: 7.7 },
 				}),
 			),
-		).toEqual(["https://vid/a.mp4"]);
+		).toEqual(["https://vid/a.mp4@0"]);
 	});
 
 	it("draws a still once, since it has no media length", () => {
@@ -168,7 +176,7 @@ describe("TimelineExtension", () => {
 			3,
 			4,
 		);
-		expect(sources(html)).toEqual(["https://vid/a.mp4#t=4"]);
+		expect(posters(html)).toEqual(["https://vid/a.mp4@4"]);
 		expect(html).toContain('aria-label="Freeze on last frame, 0:03–0:07"');
 	});
 
@@ -178,7 +186,7 @@ describe("TimelineExtension", () => {
 			4,
 			6,
 		);
-		expect(sources(html)).toEqual(Array(2).fill("https://vid/a.mp4#t=1"));
+		expect(posters(html)).toEqual(Array(2).fill("https://vid/a.mp4@1"));
 		expect(html).toContain('aria-label="Loop, 0:04–0:10"');
 	});
 });

@@ -14,6 +14,10 @@ const JPEG_QUALITY = 0.92;
 
 const PREVIEW_VIDEOS_KEPT = 40;
 
+const POSTER_LONG_SIDE_PX = 720;
+
+const POSTERS_KEPT = 200;
+
 export type Frames = Record<FrameKey, Blob>;
 
 const toJpeg = (canvas: HTMLCanvasElement): Promise<Blob> =>
@@ -63,6 +67,44 @@ export const previewFrames = memoAsync(
 	decodeFrames,
 	(videoUrl: string, endSec?: number) => `${endSec ?? ""}@${videoUrl}`,
 	{ max: PREVIEW_VIDEOS_KEPT },
+);
+
+/** Where a poster at `sec` into the media falls, kept on the track. */
+export const posterTimestamp = (start: number, end: number, sec: number) =>
+	Math.min(end, start + Math.max(0, sec));
+
+async function decodePoster(videoUrl: string, sec: number): Promise<Blob> {
+	const input = new Input({
+		source: new UrlSource(videoUrl),
+		formats: ALL_FORMATS,
+	});
+	try {
+		const track = await input.getPrimaryVideoTrack();
+		if (!track)
+			throw new Error("The video has no picture to take a poster from");
+		const [start, end] = await Promise.all([
+			track.getFirstTimestamp(),
+			track.computeDuration(),
+		]);
+		const scale = Math.min(
+			1,
+			POSTER_LONG_SIDE_PX / Math.max(track.displayWidth, track.displayHeight),
+		);
+		const frame = await new CanvasSink(track, {
+			width: Math.round(track.displayWidth * scale),
+		}).getCanvas(posterTimestamp(start, end, sec));
+		if (!frame) throw new Error("Could not decode the video's poster frame");
+		return await toJpeg(frame.canvas as HTMLCanvasElement);
+	} finally {
+		input.dispose();
+	}
+}
+
+/** Browser only. A still of a hosted video at `sec`, small enough for a thumbnail, decoded once while it is among the latest. */
+export const videoPoster = memoAsync(
+	decodePoster,
+	(videoUrl: string, sec: number) => `${sec}@${videoUrl}`,
+	{ max: POSTERS_KEPT },
 );
 
 const uploadFrame = memoAsync(

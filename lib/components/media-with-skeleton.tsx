@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ImageWithShimmer } from "./image-with-shimmer";
 import { useMediaSettled } from "./use-media-settled";
+import { VideoPoster } from "./video-poster";
 import type { ResultKind } from "@/lib/canvas/types";
 
 interface MediaWithSkeletonProps {
@@ -11,6 +12,7 @@ interface MediaWithSkeletonProps {
 	src: string;
 	alt: string;
 	videoInteractive?: boolean;
+	atSec?: number;
 	objectFit?: "cover" | "contain";
 }
 
@@ -19,10 +21,13 @@ export function MediaWithSkeleton({
 	src,
 	alt,
 	videoInteractive = false,
+	atSec,
 	objectFit = "cover",
 }: MediaWithSkeletonProps) {
-	const [video, setVideo] = useState<HTMLVideoElement | null>(null);
-	const videoSettled = useMediaSettled(video);
+	const [media, setMedia] = useState<
+		HTMLImageElement | HTMLVideoElement | null
+	>(null);
+	const videoSettled = useMediaSettled(media);
 	const fitClass = objectFit === "contain" ? "object-contain" : "object-cover";
 
 	if (outputKind === "image") {
@@ -38,13 +43,23 @@ export function MediaWithSkeleton({
 	}
 	return (
 		<>
-			<video
-				ref={setVideo}
-				src={src}
-				aria-label={alt}
-				controls={videoInteractive}
-				className={`w-full h-full ${fitClass} ${videoInteractive ? "" : "pointer-events-none"}`}
-			/>
+			{videoInteractive ? (
+				<video
+					ref={setMedia}
+					src={src}
+					aria-label={alt}
+					controls
+					className={`w-full h-full ${fitClass}`}
+				/>
+			) : (
+				<VideoPoster
+					ref={setMedia}
+					src={src}
+					atSec={atSec}
+					alt={alt}
+					className={`w-full h-full ${fitClass} pointer-events-none`}
+				/>
+			)}
 			{!videoSettled && <Skeleton className="absolute inset-0" />}
 		</>
 	);

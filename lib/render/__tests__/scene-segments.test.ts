@@ -180,7 +180,7 @@ describe("buildSceneSegments", () => {
 				start: 0,
 				duration: 2,
 				label: "Scene 1",
-				thumbnail: { url: "a.png", kind: "image" },
+				thumbnail: { url: "a.png", kind: "image", atSec: 0 },
 			},
 		]);
 	});
@@ -194,7 +194,11 @@ describe("buildSceneSegments", () => {
 			trimDurationSec: 15,
 		};
 		const [segment] = segmentsOf([sequence(0, 15, clip)]);
-		expect(segment.thumbnail).toEqual({ url: "long.mp4#t=30", kind: "video" });
+		expect(segment.thumbnail).toEqual({
+			url: "long.mp4",
+			kind: "video",
+			atSec: 30,
+		});
 	});
 
 	it("trims the previous segment by the transition overlap", () => {

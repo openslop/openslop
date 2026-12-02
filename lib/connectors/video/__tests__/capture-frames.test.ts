@@ -4,8 +4,11 @@ const media = vi.hoisted(() => ({
 	track: null as {
 		getFirstTimestamp: () => Promise<number>;
 		computeDuration: () => Promise<number>;
+		displayWidth: number;
+		displayHeight: number;
 	} | null,
 	timestamps: [] as number[][],
+	posters: [] as { timestamp: number; width?: number }[],
 	missing: false,
 	unencodable: false,
 	dispose: vi.fn(),
@@ -26,6 +29,22 @@ vi.mock("mediabunny", () => ({
 		dispose = media.dispose;
 	},
 	CanvasSink: class {
+		constructor(
+			_track: unknown,
+			readonly options: { width?: number } = {},
+		) {}
+		async getCanvas(timestamp: number) {
+			media.posters.push({ timestamp, width: this.options.width });
+			return media.missing
+				? null
+				: {
+						timestamp,
+						canvas: {
+							toBlob: (done: (blob: Blob | null) => void) =>
+								done(new Blob([`poster@${timestamp}`], { type: "image/jpeg" })),
+						},
+					};
+		}
 		async *canvasesAtTimestamps(timestamps: number[]) {
 			media.timestamps.push(timestamps);
 			for (const timestamp of timestamps)
@@ -55,14 +74,18 @@ vi.mock("@/lib/upload/upload-file", () => ({
 	},
 }));
 
-const { previewFrames, captureFrames } = await import("../capture-frames");
+const { previewFrames, captureFrames, videoPoster, posterTimestamp } =
+	await import("../capture-frames");
 
 beforeEach(() => {
 	media.track = {
 		getFirstTimestamp: () => Promise.resolve(0.5),
 		computeDuration: () => Promise.resolve(8.5),
+		displayWidth: 1080,
+		displayHeight: 1920,
 	};
 	media.timestamps = [];
+	media.posters = [];
 	media.missing = false;
 	media.unencodable = false;
 	media.inputs = 0;
@@ -154,5 +177,64 @@ describe("a video cut short", () => {
 			[0.5, 2.5, 4.5],
 			[0.5, 4.5, 8.5],
 		]);
+	});
+});
+
+describe("posterTimestamp", () => {
+	it("counts from the track's first timestamp and stays on the track", () => {
+		expect(posterTimestamp(0.5, 8.5, 0)).toBe(0.5);
+		expect(posterTimestamp(0.5, 8.5, 3)).toBe(3.5);
+		expect(posterTimestamp(0.5, 8.5, 20)).toBe(8.5);
+		expect(posterTimestamp(0.5, 8.5, -1)).toBe(0.5);
+	});
+});
+
+describe("videoPoster", () => {
+	it("decodes one small still at the time asked for, once per time, and releases the file", async () => {
+		const first = await videoPoster("https://vid/poster.mp4", 3);
+		const again = await videoPoster("https://vid/poster.mp4", 3);
+		expect(await first.text()).toBe("poster@3.5");
+		expect(again).toBe(first);
+		expect(media.posters).toEqual([{ timestamp: 3.5, width: 405 }]);
+		expect(media.dispose).toHaveBeenCalledOnce();
+	});
+
+	it("decodes each trim of one file on its own", async () => {
+		await videoPoster("https://vid/trims.mp4", 0);
+		await videoPoster("https://vid/trims.mp4", 4);
+		expect(media.posters.map(({ timestamp }) => timestamp)).toEqual([0.5, 4.5]);
+	});
+
+	it("keeps a video smaller than a thumbnail at its own size", async () => {
+		media.track = {
+			getFirstTimestamp: () => Promise.resolve(0),
+			computeDuration: () => Promise.resolve(2),
+			displayWidth: 320,
+			displayHeight: 180,
+		};
+		await videoPoster("https://vid/small.mp4", 0);
+		expect(media.posters).toEqual([{ timestamp: 0, width: 320 }]);
+	});
+
+	it("fails loudly for a file with no picture and tries again later", async () => {
+		media.track = null;
+		await expect(videoPoster("https://vid/none.mp4", 0)).rejects.toThrow(
+			/no picture/,
+		);
+		media.missing = true;
+		media.track = {
+			getFirstTimestamp: () => Promise.resolve(0),
+			computeDuration: () => Promise.resolve(2),
+			displayWidth: 640,
+			displayHeight: 360,
+		};
+		await expect(videoPoster("https://vid/none.mp4", 0)).rejects.toThrow(
+			/Could not decode/,
+		);
+		media.missing = false;
+		await expect(
+			videoPoster("https://vid/none.mp4", 0),
+		).resolves.toBeInstanceOf(Blob);
+		expect(media.dispose).toHaveBeenCalledTimes(3);
 	});
 });
