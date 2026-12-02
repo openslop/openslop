@@ -133,6 +133,9 @@
 		},
 		"@vercel/queue": {
 			"minimatch": "^11.0.1"
+		},
+		"@remotion/renderer": {
+			"ws": "^8.23.0"
 		}
 	}
 }
