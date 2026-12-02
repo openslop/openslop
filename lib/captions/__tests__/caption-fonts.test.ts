@@ -2,8 +2,8 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import {
-	CAPTION_FONT_SPECS,
 	CAPTION_FONTS,
+	captionFontFiles,
 	captionFontsFor,
 	captionFontStack,
 	loadCaptionFonts,
@@ -23,8 +23,8 @@ const HINDI_FACES = [
 
 describe("caption font registry", () => {
 	it.each(
-		Object.values(CAPTION_FONT_SPECS).flatMap(({ files }) =>
-			files.map(({ file }) => file),
+		CAPTION_FONTS.flatMap((font) =>
+			captionFontFiles(font).map(({ file }) => file),
 		),
 	)("ships %s", (file) => {
 		expect(existsSync(path.join("public/fonts", file))).toBe(true);

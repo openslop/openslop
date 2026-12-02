@@ -3,11 +3,9 @@ import upperFirst from "lodash/upperFirst";
 import type { LanguageChoice } from "@/lib/project/language";
 import { keysOf } from "@/lib/utils";
 
-type CaptionScript = "latin" | "devanagari";
-
-/** Each non-Latin script's Fontsource subset range and the bundled face that draws it for a face without it. */
+/** Each script beyond Latin: its Fontsource subset range and the bundled face that draws it for a face without it. */
 const SCRIPTS: Record<
-	Exclude<CaptionScript, "latin">,
+	"devanagari",
 	{ unicodeRange: string; fallback: CaptionFont }
 > = {
 	devanagari: {
@@ -17,138 +15,112 @@ const SCRIPTS: Record<
 	},
 };
 
+type CaptionScript = keyof typeof SCRIPTS;
+
 const LANGUAGE_SCRIPTS: Partial<Record<LanguageChoice, CaptionScript>> = {
 	hi: "devanagari",
 	mr: "devanagari",
 };
 
-type CaptionFontFile = {
-	/** Path under `public/fonts`. */
-	file: string;
-	/** A range covers a variable file; a single value covers a static one. */
-	weight: string;
-	script: CaptionScript;
-};
-
 type CaptionFontSpec = {
 	label: string;
+	/** Path stem under `public/fonts`. */
+	face: string;
+	/** One variable file, or one static file per weight; 400 and 700 when unset. */
+	weights?: "variable" | readonly string[];
+	/** Scripts drawn beyond Latin, which every face has. */
+	scripts?: readonly CaptionScript[];
 	/** The generic family for a glyph no bundled face has; sans-serif when unset. */
 	fallback?: string;
-	files: CaptionFontFile[];
 	/** Offered only to projects whose language is written in a script it draws. */
 	nativeOnly?: true;
 };
 
-const VARIABLE = "100 900";
-
-const variableFile = (face: string): CaptionFontFile => ({
-	file: `captions/${face}.woff2`,
-	weight: VARIABLE,
-	script: "latin",
-});
-
-/** One file per script and weight, named `<Face>[-<Script>]-<weight>.woff2`. */
-const staticFiles = (
-	face: string,
-	scripts: readonly CaptionScript[],
-	weights: readonly string[] = ["400", "700"],
-): CaptionFontFile[] =>
-	scripts.flatMap((script) =>
-		weights.map((weight) => ({
-			file: `captions/${face}${script === "latin" ? "" : `-${upperFirst(script)}`}-${weight}.woff2`,
-			weight,
-			script,
-		})),
-	);
-
-const LATIN_DEVANAGARI = ["latin", "devanagari"] as const;
-
 /** Self-hosted so preview and render match; picker order: workhorses first, display faces last, then the Hindi faces. */
 export const CAPTION_FONT_SPECS = {
-	inter: {
-		label: "Inter",
-		files: [{ file: "InterVariable.woff2", weight: VARIABLE, script: "latin" }],
-	},
+	inter: { label: "Inter", face: "InterVariable", weights: "variable" },
 	montserrat: {
 		label: "Montserrat",
-		files: [variableFile("Montserrat")],
+		face: "captions/Montserrat",
+		weights: "variable",
 	},
 	poppins: {
 		label: "Poppins",
-		files: staticFiles("Poppins", LATIN_DEVANAGARI),
+		face: "captions/Poppins",
+		scripts: ["devanagari"],
 	},
-	roboto: {
-		label: "Roboto",
-		files: [variableFile("Roboto")],
-	},
-	jost: {
-		label: "Jost",
-		files: [variableFile("Jost")],
-	},
+	roboto: { label: "Roboto", face: "captions/Roboto", weights: "variable" },
+	jost: { label: "Jost", face: "captions/Jost", weights: "variable" },
 	robotoCondensed: {
 		label: "Roboto Condensed",
-		files: [variableFile("RobotoCondensed")],
+		face: "captions/RobotoCondensed",
+		weights: "variable",
 	},
 	barlowCondensed: {
 		label: "Barlow Condensed",
-		files: staticFiles("BarlowCondensed", ["latin"]),
+		face: "captions/BarlowCondensed",
 	},
-	oswald: {
-		label: "Oswald",
-		files: [variableFile("Oswald")],
-	},
+	oswald: { label: "Oswald", face: "captions/Oswald", weights: "variable" },
 	bebasNeue: {
 		label: "Bebas Neue",
-		files: staticFiles("BebasNeue", ["latin"], ["400"]),
+		face: "captions/BebasNeue",
+		weights: ["400"],
 	},
-	anton: {
-		label: "Anton",
-		files: staticFiles("Anton", ["latin"], ["400"]),
-	},
+	anton: { label: "Anton", face: "captions/Anton", weights: ["400"] },
 	archivoBlack: {
 		label: "Archivo Black",
-		files: staticFiles("ArchivoBlack", ["latin"], ["400"]),
+		face: "captions/ArchivoBlack",
+		weights: ["400"],
 	},
 	bangers: {
 		label: "Bangers",
+		face: "captions/Bangers",
+		weights: ["400"],
 		fallback: "cursive",
-		files: staticFiles("Bangers", ["latin"], ["400"]),
 	},
 	notoSansDevanagari: {
 		label: "Noto Sans Devanagari",
-		files: staticFiles("NotoSansDevanagari", LATIN_DEVANAGARI),
+		face: "captions/NotoSansDevanagari",
+		scripts: ["devanagari"],
 		nativeOnly: true,
 	},
 	hind: {
 		label: "Hind",
-		files: staticFiles("Hind", LATIN_DEVANAGARI),
+		face: "captions/Hind",
+		scripts: ["devanagari"],
 		nativeOnly: true,
 	},
 	mukta: {
 		label: "Mukta",
-		files: staticFiles("Mukta", LATIN_DEVANAGARI),
+		face: "captions/Mukta",
+		scripts: ["devanagari"],
 		nativeOnly: true,
 	},
 	baloo2: {
 		label: "Baloo 2",
-		files: staticFiles("Baloo2", LATIN_DEVANAGARI),
+		face: "captions/Baloo2",
+		scripts: ["devanagari"],
 		nativeOnly: true,
 	},
 	teko: {
 		label: "Teko",
-		files: staticFiles("Teko", LATIN_DEVANAGARI),
+		face: "captions/Teko",
+		scripts: ["devanagari"],
 		nativeOnly: true,
 	},
 	rozhaOne: {
 		label: "Rozha One",
+		face: "captions/RozhaOne",
+		weights: ["400"],
+		scripts: ["devanagari"],
 		fallback: "serif",
-		files: staticFiles("RozhaOne", LATIN_DEVANAGARI, ["400"]),
 		nativeOnly: true,
 	},
 	kalam: {
 		label: "Kalam",
+		face: "captions/Kalam",
+		scripts: ["devanagari"],
 		fallback: "cursive",
-		files: staticFiles("Kalam", LATIN_DEVANAGARI),
 		nativeOnly: true,
 	},
 } as const satisfies Record<string, CaptionFontSpec>;
@@ -162,8 +134,29 @@ const specOf = (font: CaptionFont): CaptionFontSpec => CAPTION_FONT_SPECS[font];
 export const captionFontLabel = (font: CaptionFont): string =>
 	specOf(font).label;
 
+type CaptionFontFile = {
+	/** Path under `public/fonts`. */
+	file: string;
+	weight: string;
+	unicodeRange?: string;
+};
+
+/** Named `<face>.woff2` when variable, else `<face>[-<Script>]-<weight>.woff2`; only the Latin file has no range, so it stays the family's catch-all. */
+export function captionFontFiles(font: CaptionFont): CaptionFontFile[] {
+	const { face, weights = ["400", "700"], scripts = [] } = specOf(font);
+	if (weights === "variable")
+		return [{ file: `${face}.woff2`, weight: "100 900" }];
+	return [undefined, ...scripts].flatMap((script) =>
+		weights.map((weight) => ({
+			file: `${face}${script ? `-${upperFirst(script)}` : ""}-${weight}.woff2`,
+			weight,
+			unicodeRange: script && SCRIPTS[script].unicodeRange,
+		})),
+	);
+}
+
 const coversScript = (font: CaptionFont, script: CaptionScript) =>
-	specOf(font).files.some((file) => file.script === script);
+	specOf(font).scripts?.includes(script) ?? false;
 
 const fallbackFonts = (font: CaptionFont): CaptionFont[] =>
 	keysOf(SCRIPTS)
@@ -188,14 +181,11 @@ export function loadCaptionFonts(
 	const pending = uniq(fonts.flatMap((font) => [font, ...fallbackFonts(font)]))
 		.filter((font) => !registered.has(font))
 		.map(async (font) => {
-			const { label, files } = specOf(font);
 			const faces = await Promise.all(
-				files.map(({ file, weight, script }) =>
-					new FontFace(label, `url(${url(file)})`, {
+				captionFontFiles(font).map(({ file, weight, unicodeRange }) =>
+					new FontFace(captionFontLabel(font), `url(${url(file)})`, {
 						weight,
-						// A Latin file carries no range, so it stays the family's catch-all.
-						unicodeRange:
-							script === "latin" ? undefined : SCRIPTS[script].unicodeRange,
+						unicodeRange,
 					}).load(),
 				),
 			);
