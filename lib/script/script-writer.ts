@@ -18,10 +18,7 @@ const clearScript = (editor: Editor) =>
 /** Called with an element's id once its close tag lands, with the element already on the canvas. */
 export type OnElementComplete = (id: string) => void;
 
-/**
- * Clears the canvas's script, then writes OSML onto it as it arrives, each
- * element growing as its text streams in.
- */
+/** Clears the canvas's script, then writes OSML onto it as it arrives, each element growing as its text streams in. */
 export function createScriptWriter(
 	editor: Editor,
 	onComplete?: OnElementComplete,

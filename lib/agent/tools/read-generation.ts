@@ -15,17 +15,17 @@ export const readGeneration = defineTool({
 	label: "Reading generations",
 	execute: async (_input, ctx) => {
 		const mode = ctx.readProject().yoloMode
-			? "YOLO mode is on: what you write generates as it lands, and the rest of what you change once your turn ends."
+			? "YOLO mode is on: what you write or change generates by itself."
 			: "YOLO mode is off: nothing generates until the user, or you when asked, starts it.";
-		const states = ctx.elementStates();
-		if (states.length === 0)
-			return `${mode}\nNo element on the canvas generates media.`;
-		return [
-			mode,
-			...states.map(
+		const lines = ctx
+			.elementStates()
+			.map(
 				({ id, state, detail }) =>
 					`- ${id}: ${state}${detail ? ` (${detail})` : ""}`,
-			),
+			);
+		return [
+			mode,
+			...(lines.length ? lines : ["No element on the canvas generates media."]),
 		].join("\n");
 	},
 	retention: "turn",

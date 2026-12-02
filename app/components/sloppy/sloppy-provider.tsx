@@ -25,9 +25,15 @@ import {
 	type AgentToolName,
 } from "@/lib/agent/tools/registry";
 import { useAgentTools } from "@/lib/agent/tools/use-agent-tools";
-import { useAutoGenerate } from "@/lib/generation/use-auto-generate";
+import {
+	useAutoGenerate,
+	useRequeueStaleResults,
+} from "@/lib/generation/use-auto-generate";
 import { createRequiredContext } from "@/lib/components/create-required-context";
-import { createScriptSink } from "@/lib/script/script-writer";
+import {
+	createScriptSink,
+	type OnElementComplete,
+} from "@/lib/script/script-writer";
 import {
 	useProjectId,
 	useInitialTranscript,
@@ -55,11 +61,11 @@ export { useSloppyMessages, useSloppy };
 /** Writes each script-streaming call onto the canvas while its OSML is still streaming in, handing on each element it finishes. */
 class SloppyTransport extends DefaultChatTransport<SloppyMessage> {
 	private readonly editor: Editor;
-	private readonly onComplete: (id: string) => void;
+	private readonly onComplete: OnElementComplete;
 
 	constructor(
 		editor: Editor,
-		onComplete: (id: string) => void,
+		onComplete: OnElementComplete,
 		options: HttpChatTransportInitOptions<SloppyMessage>,
 	) {
 		super(options);
@@ -89,6 +95,7 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 	const editor = useSlateStatic();
 	const runTool = useAgentTools();
 	const autoGenerate = useAutoGenerate();
+	useRequeueStaleResults();
 	// Whether this turn ran a tool that can leave elements needing generation.
 	const changedCanvas = useRef(false);
 	const model = useDefaultModels().llm;

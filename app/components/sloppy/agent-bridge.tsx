@@ -12,7 +12,7 @@ import {
 	type TabPresence,
 } from "@/lib/agent/mcp/bridge";
 import { writeToolInputText } from "@/lib/agent/tap-tool-input";
-import { SCRIPT_STREAM_FIELDS } from "@/lib/agent/tools/registry";
+import { CANVAS_TOOLS, SCRIPT_STREAM_FIELDS } from "@/lib/agent/tools/registry";
 import { useAgentTools } from "@/lib/agent/tools/use-agent-tools";
 import { useAutoGenerate } from "@/lib/generation/use-auto-generate";
 import { errorMessage } from "@/lib/errors";
@@ -34,10 +34,12 @@ export function AgentBridge() {
 		// write_script puts its text on the canvas as the input streams in; MCP calls arrive whole, so write it here.
 		writeToolInputText(
 			SCRIPT_STREAM_FIELDS,
-			() => createScriptSink(editor, (id) => autoGenerate([id])),
+			() => createScriptSink(editor),
 			call,
 		);
-		return runTool(call);
+		const outcome = await runTool(call);
+		if (CANVAS_TOOLS.has(call.toolName)) autoGenerate();
+		return outcome;
 	});
 
 	useEffect(() => {

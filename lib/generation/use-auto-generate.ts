@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback } from "react";
+import { useCallback, useEffect } from "react";
 import { useSlateStatic } from "slate-react";
 import { getContentElements } from "@/lib/canvas/scenes";
 import { isGenerated } from "@/lib/canvas/types";
@@ -30,5 +30,19 @@ export function useAutoGenerate(): (ids?: string[]) => void {
 			generateElements(queue, elements, context);
 		},
 		[editor, store, queue, buildContext],
+	);
+}
+
+/** In YOLO mode, generates a result again when it lands already out of date, its inputs having changed while it ran. */
+export function useRequeueStaleResults(): void {
+	const queue = useGenerationQueue();
+	const autoGenerate = useAutoGenerate();
+	useEffect(
+		() =>
+			queue.onCommitted(({ elementId }) =>
+				// The queue still counts the committing job as running until this listener returns.
+				queueMicrotask(() => autoGenerate([elementId])),
+			),
+		[queue, autoGenerate],
 	);
 }
