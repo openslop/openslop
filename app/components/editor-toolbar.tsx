@@ -87,7 +87,7 @@ function EditorToolbarComponent() {
 	return (
 		// The first column clears the fixed account avatar.
 		<div
-			className={`relative z-40 grid w-full shrink-0 grid-cols-[minmax(--spacing(10),1fr)_minmax(0,auto)_1fr] items-center gap-3 px-4 py-1.5 ${editorStyles.copilotEnter}`}
+			className={`relative z-40 grid w-full shrink-0 grid-cols-[minmax(--spacing(10),1fr)_minmax(0,auto)_1fr] items-center gap-3 px-4 py-1.5 ${editorStyles.toolbarEnter}`}
 		>
 			<Breadcrumbs />
 			<div className="flex items-center justify-end gap-2">

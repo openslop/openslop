@@ -23,7 +23,7 @@ const field = () => {
 afterEach(() => act(() => root.render(null)));
 
 describe("TextAreaField", () => {
-	it("labels its textarea and shows the value", () => {
+	it("shows its label, placeholder and value", () => {
 		const html = renderToStaticMarkup(
 			<TextAreaField
 				label="Appearance"

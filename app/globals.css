@@ -218,7 +218,7 @@
 
 	/* Scrims (theme-independent dark wash; alpha applied via opacity modifier) */
 	--overlay: rgba(0, 0, 0, 0.5); /* modal/dialog scrim */
-	--on-media: #000; /* chrome floating over media; use /55, /70, /80 */
+	--on-media: #000; /* chrome floating over media */
 	--on-media-foreground: #fff;
 
 	/* Indicator badges: a passive status, never a control */

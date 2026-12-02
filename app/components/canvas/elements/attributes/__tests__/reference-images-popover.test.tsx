@@ -126,7 +126,7 @@ describe("ReferenceImagesPopover", () => {
 		expect(tile("Vox")).toBeNull();
 	});
 
-	it("looks as it did before when nothing tagged has an avatar", () => {
+	it("adds nothing for tagged assets when none has an avatar", () => {
 		expect(open(tagging("image", "Ned", "Vox"))).toBe(
 			"References: Project (0)",
 		);

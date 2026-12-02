@@ -75,7 +75,6 @@ describe("getLayoutKey", () => {
 	});
 
 	it("is stable across text edits (text is not in the element body)", () => {
-		// text lives on children — layout key doesn't reach into it
 		const a = [el("s1")];
 		const b: ContentElement[] = [
 			{

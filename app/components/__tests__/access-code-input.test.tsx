@@ -29,7 +29,7 @@ const submit = () =>
 	});
 
 describe("AccessCodeInput", () => {
-	it("submits the code through a form owned by the Get Started button", () => {
+	it("wraps the code cells and the Get Started button in one form", () => {
 		expect(container.firstElementChild?.tagName).toBe("FORM");
 		expect(
 			container.querySelector('[aria-label="Code character 6"]'),

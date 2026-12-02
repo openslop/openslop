@@ -1,12 +1,5 @@
 import { keysOf } from "@/lib/utils";
 
-/**
- * The caption faces, self-hosted so the editor preview and the exported render
- * draw with the same glyphs. Each entry names a real font family, so one
- * `font-family` value works in both once the files are loaded — the editor
- * registers them in `app/components/canvas/caption-fonts.tsx`, the renderer in
- * `remotion/components/active-caption-font.tsx`.
- */
 export type CaptionFontFile = {
 	/** Path under `public/fonts`. */
 	file: string;
@@ -22,7 +15,7 @@ export type CaptionFontSpec = {
 
 const VARIABLE = "100 900";
 
-/** Ordered as the picker lists them: workhorses first, display faces last. */
+/** Self-hosted so preview and render match; picker order: workhorses first, display faces last. */
 export const CAPTION_FONT_SPECS = {
 	inter: {
 		label: "Inter",

@@ -33,8 +33,6 @@ describe("QueueProgressBar", () => {
 	});
 
 	it("counts queued elements in the label, not just running ones", () => {
-		// Three elements wait or run, one finished: the label counts all three
-		// that still have work ahead of them.
 		const html = render(3, 1);
 		expect(html).toContain('aria-valuenow="25"');
 		expect(html).toContain("Generating 3 of 4 elements");

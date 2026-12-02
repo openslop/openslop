@@ -3,7 +3,7 @@ import { createEditor, Transforms, Element, Editor } from "slate";
 import { HistoryEditor, withHistory } from "slate-history";
 import { withReact } from "slate-react";
 import { withNodeId } from "../plugins/with-node-id";
-import { content } from "./fixtures";
+import { content } from "./_fixtures";
 
 function makeEditor() {
 	const editor = withNodeId(withReact(createEditor()));

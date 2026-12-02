@@ -12,7 +12,7 @@ import { getElementBodyText } from "@/lib/canvas/osml-serializer";
 import { getContentElements } from "@/lib/canvas/scenes";
 import type { CanvasEditor, ContentElement } from "@/lib/canvas/types";
 import { withNameRefs } from "../plugins/with-name-refs";
-import { content, scene, seedScene } from "./fixtures";
+import { content, scene, seedScene } from "./_fixtures";
 
 const editorWith = (element: ContentElement): CanvasEditor => {
 	const editor = withNameRefs(withReact(createEditor()));

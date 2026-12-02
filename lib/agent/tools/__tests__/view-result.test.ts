@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { toCaption } from "@/lib/captions/word-captions";
-import { describeResult } from "../tools/view-result";
+import { describeResult } from "../view-result";
 
 describe("describeResult", () => {
 	it("names an image by its URL", () => {
