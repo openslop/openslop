@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Check, ChevronDown, CloudUpload } from "@/components/ui/icon";
-import { IconButton } from "@/components/ui/icon-button";
+import { Check, ChevronDown, Upload } from "@/components/ui/icon";
+import { TooltipIconButton } from "@/components/ui/icon-button";
 import { SearchField } from "@/components/ui/search-field";
 import { Spinner } from "@/components/ui/spinner";
 import {
@@ -16,7 +16,7 @@ import {
 	captionFontFamily,
 	captionFontLabel,
 	captionFontStack,
-	captionFontSource,
+	isUploadedFont,
 	type CaptionFontChoice,
 } from "@/lib/captions/caption-fonts";
 import { useFontUpload } from "@/lib/captions/use-font-upload";
@@ -39,10 +39,9 @@ export function CaptionFontField({
 	const upload = useFontUpload(choose);
 	const uploading = upload.uploading.length > 0;
 
-	const fonts: CaptionFontChoice[] =
-		captionFontSource(value).kind === "upload"
-			? [value, ...CAPTION_FONTS]
-			: CAPTION_FONTS;
+	const fonts: CaptionFontChoice[] = isUploadedFont(value)
+		? [value, ...CAPTION_FONTS]
+		: CAPTION_FONTS;
 	const matches = fonts.filter((font) =>
 		captionFontLabel(font).toLowerCase().includes(query.trim().toLowerCase()),
 	);
@@ -86,13 +85,13 @@ export function CaptionFontField({
 						/>
 					</div>
 					{upload.inputElement}
-					<IconButton
-						ariaLabel={uploading ? "Uploading font…" : "Upload font"}
+					<TooltipIconButton
+						label={uploading ? "Uploading font…" : "Upload font"}
 						unavailable={uploading}
 						onClick={upload.openPicker}
 					>
-						{uploading ? <Spinner /> : <CloudUpload />}
-					</IconButton>
+						{uploading ? <Spinner /> : <Upload />}
+					</TooltipIconButton>
 				</div>
 				<ul className="mt-1 max-h-56 overflow-y-auto">
 					{matches.map((font) => (
@@ -110,7 +109,7 @@ export function CaptionFontField({
 									>
 										{captionFontLabel(font)}
 									</span>
-									{captionFontSource(font).kind === "upload" && (
+									{isUploadedFont(font) && (
 										<UploadedLabel tooltip="Uploaded font" size="sm" />
 									)}
 								</span>

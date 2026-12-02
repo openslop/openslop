@@ -12,7 +12,7 @@ const LIB_TO_APP = {
 const MEDIA_UPLOAD = {
 	group: ["@/lib/upload/use-file-upload", "**/use-file-upload"],
 	message:
-		"User uploads land in the project's media: use useMediaUpload, or useFontUpload for a caption font.",
+		"Upload through a domain hook: useMediaUpload for media, useFontUpload for a caption font.",
 };
 
 const CLIMB = {
