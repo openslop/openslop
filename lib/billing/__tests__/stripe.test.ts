@@ -42,9 +42,15 @@ describe("createTopUpCheckoutSession", () => {
 		expect(stubs.createSession).toHaveBeenCalledExactlyOnceWith(
 			expect.objectContaining({
 				mode: "payment",
+				managed_payments: { enabled: true },
 				line_items: [
 					expect.objectContaining({
-						price_data: expect.objectContaining({ unit_amount: 5000 }),
+						price_data: expect.objectContaining({
+							unit_amount: 5000,
+							product_data: expect.objectContaining({
+								tax_code: expect.stringMatching(/^txcd_/),
+							}),
+						}),
 					}),
 				],
 				discounts: [],

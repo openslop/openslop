@@ -16,6 +16,9 @@ export const TopUpMetadata = z.object({
 	openslop_credit_usd: z.coerce.number().positive(),
 });
 
+// Stripe tax code eligible for Managed Payments: AI as a service, cloud-based, personal use.
+const AI_SERVICE_PERSONAL_USE = "txcd_10105001";
+
 const INVALID_PROMOTION_CODE =
 	"That coupon code isn't valid. Check it, or leave it empty.";
 
@@ -65,13 +68,17 @@ export async function createTopUpCheckoutSession(
 		const session = await stripe().checkout.sessions.create({
 			mode: "payment",
 			integration_identifier: "openslop_top_up_mzkahbjp",
+			managed_payments: { enabled: true },
 			line_items: [
 				{
 					quantity: 1,
 					price_data: {
 						currency: "usd",
 						unit_amount: amountUsd * 100,
-						product_data: { name: "OpenSlop balance" },
+						product_data: {
+							name: "OpenSlop balance",
+							tax_code: AI_SERVICE_PERSONAL_USE,
+						},
 					},
 				},
 			],
