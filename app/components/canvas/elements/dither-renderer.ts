@@ -248,7 +248,7 @@ function createRenderer() {
 
 	function mask(tile: Tile, size: string, blob: Blob | null) {
 		if (!blob) throw new Error("Couldn't draw the still dither");
-		if (tile.drawnAt !== size || !tiles.has(tile.element)) return;
+		if (tile.drawnAt !== size || tiles.get(tile.element) !== tile) return;
 		URL.revokeObjectURL(tile.maskUrl);
 		tile.maskUrl = URL.createObjectURL(blob);
 		const image = `url(${tile.maskUrl})`;
