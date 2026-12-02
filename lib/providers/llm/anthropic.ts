@@ -139,15 +139,11 @@ export class AnthropicLLM implements LLMProvider {
 		});
 	}
 
-	private model(modelId: string) {
-		return createAnthropic({ apiKey: this.apiKey })(modelId);
-	}
-
 	/** Caching the last block too keeps a turn's transcript warm across its round trips. */
 	agentModel(modelId: string): AgentModel {
 		return {
 			model: wrapLanguageModel({
-				model: this.model(modelId),
+				model: createAnthropic({ apiKey: this.apiKey })(modelId),
 				middleware: [fitImageLimits(modelId), strictTools],
 			}),
 			providerOptions: CACHED_PREFIX,
