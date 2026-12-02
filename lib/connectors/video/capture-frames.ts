@@ -7,7 +7,6 @@ import {
 } from "mediabunny";
 import zipObject from "lodash/zipObject";
 import { memoAsync } from "@/lib/memo-async";
-import { clamp } from "@/lib/utils";
 import { uploadFile } from "@/lib/upload/upload-file";
 import { FRAMES, FRAME_KEYS, type FrameKey } from "./start-frame";
 
@@ -70,9 +69,6 @@ export const previewFrames = memoAsync(
 	{ max: PREVIEW_VIDEOS_KEPT },
 );
 
-export const posterTimestamp = (start: number, end: number, sec: number) =>
-	clamp(start + sec, start, end);
-
 async function decodePoster(videoUrl: string, sec: number): Promise<Blob> {
 	const input = new Input({
 		source: new UrlSource(videoUrl),
@@ -82,17 +78,14 @@ async function decodePoster(videoUrl: string, sec: number): Promise<Blob> {
 		const track = await input.getPrimaryVideoTrack();
 		if (!track)
 			throw new Error("The video has no picture to take a poster from");
-		const [start, end] = await Promise.all([
-			track.getFirstTimestamp(),
-			track.computeDuration(),
-		]);
+		const start = await track.getFirstTimestamp();
 		const scale = Math.min(
 			1,
 			POSTER_LONG_SIDE_PX / Math.max(track.displayWidth, track.displayHeight),
 		);
 		const frame = await new CanvasSink(track, {
 			width: Math.round(track.displayWidth * scale),
-		}).getCanvas(posterTimestamp(start, end, sec));
+		}).getCanvas(start + sec);
 		if (!frame) throw new Error("Could not decode the video's poster frame");
 		return await toJpeg(frame.canvas as HTMLCanvasElement);
 	} finally {

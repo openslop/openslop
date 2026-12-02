@@ -36,13 +36,13 @@ function usePoster(src: string, atSec: number): Poster | null {
 /** A still of the video at `atSec` for a thumbnail that never plays. */
 export function VideoPoster({
 	src,
-	atSec = 0,
+	atSec,
 	alt,
 	className,
 	ref,
 }: {
 	src: string;
-	atSec?: number;
+	atSec: number;
 	alt: string;
 	className?: string;
 	ref?: (media: HTMLImageElement | HTMLVideoElement | null) => void;

@@ -74,7 +74,7 @@ vi.mock("@/lib/upload/upload-file", () => ({
 	},
 }));
 
-const { previewFrames, captureFrames, videoPoster, posterTimestamp } =
+const { previewFrames, captureFrames, videoPoster } =
 	await import("../capture-frames");
 
 beforeEach(() => {
@@ -177,15 +177,6 @@ describe("a video cut short", () => {
 			[0.5, 2.5, 4.5],
 			[0.5, 4.5, 8.5],
 		]);
-	});
-});
-
-describe("posterTimestamp", () => {
-	it("counts from the track's first timestamp and stays on the track", () => {
-		expect(posterTimestamp(0.5, 8.5, 0)).toBe(0.5);
-		expect(posterTimestamp(0.5, 8.5, 3)).toBe(3.5);
-		expect(posterTimestamp(0.5, 8.5, 20)).toBe(8.5);
-		expect(posterTimestamp(0.5, 8.5, -1)).toBe(0.5);
 	});
 });
 
