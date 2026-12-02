@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { storedUrl } from "@/lib/api/request-schema-fields";
 import { keysOf } from "@/lib/utils";
 
 export type CaptionFontFile = {
@@ -90,22 +91,35 @@ export const CAPTION_FONTS = keysOf(CAPTION_FONT_SPECS);
 
 export type CaptionFont = keyof typeof CAPTION_FONT_SPECS;
 
-export const UploadedFontSchema = z.object({ url: z.url(), name: z.string() });
+export const UploadedFontSchema = z.object({
+	url: storedUrl("A caption font"),
+	name: z.string(),
+});
 
 export type UploadedFont = z.infer<typeof UploadedFontSchema>;
 
+/** A bundled face's key, or a font file the user uploaded. */
 export type CaptionFontChoice = CaptionFont | UploadedFont;
 
-export const isUploadedFont = (font: CaptionFontChoice): font is UploadedFont =>
-	typeof font !== "string";
+export type CaptionFontSource =
+	| { kind: "bundled"; font: CaptionFont }
+	| ({ kind: "upload" } & UploadedFont);
+
+export const captionFontSource = (
+	font: CaptionFontChoice,
+): CaptionFontSource =>
+	typeof font === "string"
+		? { kind: "bundled", font }
+		: { kind: "upload", ...font };
 
 type ResolvedFont = { family: string; label: string; fallback: string };
 
 /** An uploaded font's family is its URL, so it never clashes with a bundled face or another upload. */
 function resolve(font: CaptionFontChoice): ResolvedFont {
-	if (isUploadedFont(font))
-		return { family: font.url, label: font.name, fallback: "sans-serif" };
-	const { label, fallback } = CAPTION_FONT_SPECS[font];
+	const source = captionFontSource(font);
+	if (source.kind === "upload")
+		return { family: source.url, label: source.name, fallback: "sans-serif" };
+	const { label, fallback } = CAPTION_FONT_SPECS[source.font];
 	return { family: label, label, fallback };
 }
 
@@ -120,16 +134,17 @@ export function captionFontStack(font: CaptionFontChoice): string {
 	return `"${family}", ${fallback}`;
 }
 
-const sourcesOf = (
+function filesOf(
 	font: CaptionFontChoice,
 	bundledUrl: (file: string) => string,
-): { url: string; weight?: string }[] =>
-	isUploadedFont(font)
-		? [{ url: font.url }]
-		: CAPTION_FONT_SPECS[font].files.map(({ file, weight }) => ({
-				url: bundledUrl(file),
-				weight,
-			}));
+): { url: string; weight?: string }[] {
+	const source = captionFontSource(font);
+	if (source.kind === "upload") return [{ url: source.url }];
+	return CAPTION_FONT_SPECS[source.font].files.map(({ file, weight }) => ({
+		url: bundledUrl(file),
+		weight,
+	}));
+}
 
 const registered = new Set<string>();
 
@@ -143,7 +158,7 @@ export function loadCaptionFonts(
 		.map(async (font) => {
 			const family = captionFontFamily(font);
 			const faces = await Promise.all(
-				sourcesOf(font, bundledUrl).map(({ url, weight }) =>
+				filesOf(font, bundledUrl).map(({ url, weight }) =>
 					new FontFace(family, `url(${url})`, { weight }).load(),
 				),
 			);

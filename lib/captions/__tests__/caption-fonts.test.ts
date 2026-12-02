@@ -1,8 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { BLOB_BASE_URL } from "@/lib/blob";
 import {
 	captionFontLabel,
 	captionFontStack,
 	loadCaptionFonts,
+	UploadedFontSchema,
 } from "../caption-fonts";
 
 const UPLOADED = {
@@ -11,6 +13,19 @@ const UPLOADED = {
 };
 
 describe("uploaded caption fonts", () => {
+	it("must be a file in our store", () => {
+		const stored = `${BLOB_BASE_URL}/assets/upload/user/abc/Kalam.ttf`;
+		expect(
+			UploadedFontSchema.safeParse({ url: stored, name: "Kalam" }).success,
+		).toBe(true);
+		expect(
+			UploadedFontSchema.safeParse({
+				url: "https://evil.example/x.ttf",
+				name: "x",
+			}).success,
+		).toBe(false);
+	});
+
 	it("is labelled by the name it was uploaded with", () => {
 		expect(captionFontLabel(UPLOADED)).toBe("Kalam Bold");
 	});

@@ -16,7 +16,7 @@ import {
 	captionFontFamily,
 	captionFontLabel,
 	captionFontStack,
-	isUploadedFont,
+	captionFontSource,
 	type CaptionFontChoice,
 } from "@/lib/captions/caption-fonts";
 import { useFontUpload } from "@/lib/captions/use-font-upload";
@@ -39,9 +39,10 @@ export function CaptionFontField({
 	const upload = useFontUpload(choose);
 	const uploading = upload.uploading.length > 0;
 
-	const fonts: CaptionFontChoice[] = isUploadedFont(value)
-		? [value, ...CAPTION_FONTS]
-		: CAPTION_FONTS;
+	const fonts: CaptionFontChoice[] =
+		captionFontSource(value).kind === "upload"
+			? [value, ...CAPTION_FONTS]
+			: CAPTION_FONTS;
 	const matches = fonts.filter((font) =>
 		captionFontLabel(font).toLowerCase().includes(query.trim().toLowerCase()),
 	);
@@ -109,7 +110,7 @@ export function CaptionFontField({
 									>
 										{captionFontLabel(font)}
 									</span>
-									{isUploadedFont(font) && (
+									{captionFontSource(font).kind === "upload" && (
 										<UploadedLabel tooltip="Uploaded font" size="sm" />
 									)}
 								</span>
