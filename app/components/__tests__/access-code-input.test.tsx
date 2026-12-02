@@ -59,4 +59,25 @@ describe("AccessCodeInput", () => {
 				?.getAttribute("aria-invalid"),
 		).toBe("true");
 	});
+
+	it("puts focus back in the first cell after a wrong code", async () => {
+		vi.spyOn(globalThis, "fetch").mockResolvedValue(
+			Response.json({ error: "Invalid access code" }, { status: 403 }),
+		);
+		const cells = container.querySelectorAll("input");
+		const setValue = Object.getOwnPropertyDescriptor(
+			HTMLInputElement.prototype,
+			"value",
+		)?.set;
+
+		await act(async () => {
+			for (const cell of cells) {
+				setValue?.call(cell, "A");
+				cell.dispatchEvent(new Event("input", { bubbles: true }));
+			}
+		});
+
+		expect(container.querySelector('[role="alert"]')).not.toBeNull();
+		expect(document.activeElement).toBe(cells[0]);
+	});
 });

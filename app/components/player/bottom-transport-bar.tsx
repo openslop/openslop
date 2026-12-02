@@ -9,6 +9,7 @@ import { BottomViewToggle } from "./bottom-view-toggle";
 import { usePlayerControl } from "./player-control-context";
 import { usePlayerPlacement } from "./player-placement-context";
 import { useLayout } from "./render-layout-context";
+import { usePlayerScrub } from "./use-player-scrub";
 import { usePlayerPlaying } from "./use-player-state";
 import { SCRUB_BAR_HEIGHT } from "./scrub-bar";
 import { SegmentedSeekBar } from "./segmented-seek-bar";
@@ -24,6 +25,7 @@ const NOTHING_TO_PLAY = "Nothing to play yet";
 
 function BottomTransportBarComponent() {
 	const { player } = usePlayerControl();
+	const scrub = usePlayerScrub();
 	const { showPlayer } = usePlayerPlacement();
 	const { layout, ready, segments } = useLayout();
 	const playing = usePlayerPlaying();
@@ -42,7 +44,10 @@ function BottomTransportBarComponent() {
 			layout.fps,
 			direction,
 		);
-		if (target !== undefined) player.seekTo(target);
+		if (target === undefined) return;
+		scrub.start();
+		scrub.seekTo(target);
+		scrub.end();
 	};
 
 	return (

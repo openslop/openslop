@@ -17,8 +17,10 @@ export function useSelectScene() {
 		setActiveSceneId(sceneId);
 		scrollToScene(sceneId);
 		if (startSec === null) return;
+		scrub.start();
 		scrub.seekTo(
 			toFrames(clamp(startSec, 0, layout.totalDurationSec), layout.fps),
 		);
+		scrub.end();
 	};
 }
