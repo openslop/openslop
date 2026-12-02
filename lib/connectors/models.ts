@@ -139,12 +139,13 @@ export type ConnectorModels = z.infer<typeof connectorModelsSchema>;
  * pick beats its project's, which beats the account's, which beats the model
  * OpenSlop recommends.
  */
-export type ModelDefaults = {
-	project?: ConnectorModels;
-	account?: ConnectorModels;
-};
+const DEFAULT_SCOPES = ["project", "account"] as const;
 
-export type ModelSource = "element" | "project" | "account" | "recommended";
+type DefaultScope = (typeof DEFAULT_SCOPES)[number];
+
+export type ModelDefaults = Partial<Record<DefaultScope, ConnectorModels>>;
+
+export type ModelSource = "element" | DefaultScope | "recommended";
 
 export type DefaultSource = Exclude<ModelSource, "element">;
 
@@ -152,7 +153,10 @@ export function defaultModelFor(
 	type: ConnectorType,
 	defaults: ModelDefaults = {},
 ): ModelRef {
-	return resolveModel(type, defaults.project?.[type], defaults.account?.[type]);
+	return resolveModel(
+		type,
+		...DEFAULT_SCOPES.map((scope) => defaults[scope]?.[type]),
+	);
 }
 
 /**
@@ -174,9 +178,10 @@ export function defaultSourceFor(
 	type: ConnectorType,
 	defaults: ModelDefaults = {},
 ): DefaultSource {
-	if (hasModel(type, defaults.project?.[type])) return "project";
-	if (hasModel(type, defaults.account?.[type])) return "account";
-	return "recommended";
+	return (
+		DEFAULT_SCOPES.find((scope) => hasModel(type, defaults[scope]?.[type])) ??
+		"recommended"
+	);
 }
 
 /** Whether any pin in a scope resolves to something other than the recommended model. */

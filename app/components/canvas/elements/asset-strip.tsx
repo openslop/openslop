@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import type { Editor } from "slate";
-import { useSlateSelector, useSlateStatic } from "slate-react";
+import { useSlateSelector } from "slate-react";
 import { shallow } from "zustand/shallow";
 import { AddButton } from "@/components/ui/add-button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -16,7 +16,6 @@ import { useProject } from "@/lib/project/use-project";
 import { cn } from "@/lib/utils";
 import { useReferenceImages } from "../hooks/use-reference-images";
 import { useEditorPanel } from "../panel/editor-panel-context";
-import { deleteNamedAsset } from "./delete-asset";
 import { UploadingTile } from "./uploading-tile";
 import {
 	ArtStyleAssetTile,
@@ -95,14 +94,10 @@ export function AssetStripArtStyle() {
 }
 
 export function AssetStripNamedAssets() {
-	const editor = useSlateStatic();
 	const names = useNamedAssetNames();
 	return names.map((name) => (
 		<li key={name}>
-			<NamedAssetTile
-				name={name}
-				onDelete={() => deleteNamedAsset(editor, name)}
-			/>
+			<NamedAssetTile name={name} />
 		</li>
 	));
 }

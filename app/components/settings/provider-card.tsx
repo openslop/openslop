@@ -24,7 +24,7 @@ import {
 import { Spinner } from "@/components/ui/spinner";
 import { Tile } from "@/components/ui/tile";
 import { ProviderIcon } from "@/app/components/models/provider-icon";
-import { useProviderKey } from "@/app/components/models/use-provider-keys";
+import { useProviderKeyLookup } from "@/app/components/models/use-provider-keys";
 import {
 	MANAGED_PROVIDER,
 	PROVIDER_CATALOG,
@@ -148,7 +148,7 @@ export function ProviderCard({
 	onDismissed: () => void;
 }) {
 	const meta = PROVIDER_CATALOG[provider];
-	const key = useProviderKey(provider);
+	const key = useProviderKeyLookup()(provider);
 	const testKey = useAccount((state) => state.testKey);
 	const removeKey = useAccount((state) => state.removeKey);
 

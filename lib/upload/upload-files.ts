@@ -132,7 +132,7 @@ export interface RejectedFile {
 	reason: string;
 }
 
-function sortFile<K extends FileKind>(
+function classifyFile<K extends FileKind>(
 	file: File,
 	kinds: readonly K[],
 ): AcceptedFile<K> | RejectedFile {
@@ -156,8 +156,8 @@ export function partitionFiles<K extends FileKind>(
 	rejected: RejectedFile[];
 } {
 	const [accepted, rejected] = partition(
-		files.map((file) => sortFile(file, kinds)),
-		(sorted): sorted is AcceptedFile<K> => "kind" in sorted,
+		files.map((file) => classifyFile(file, kinds)),
+		(file): file is AcceptedFile<K> => "kind" in file,
 	);
 	return { accepted, rejected };
 }

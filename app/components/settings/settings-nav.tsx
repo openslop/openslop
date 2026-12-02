@@ -42,7 +42,7 @@ export function SettingsNav({
 									: "text-muted-foreground hover:bg-card/60 hover:text-foreground",
 							)}
 						>
-							<Icon className="size-3.5" />
+							<Icon size={14} />
 							{label}
 						</button>
 					))}

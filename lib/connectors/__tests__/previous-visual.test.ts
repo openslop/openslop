@@ -5,7 +5,7 @@ import {
 	type ParamsWithPreviousVisual,
 } from "../video/plugins/previous-visual";
 import type { AssetResult, ConnectorPlugin } from "../types";
-import { dependenciesOf, readsOf } from "./_state-ctx";
+import { dependenciesOf, readsOf } from "./_plugin-ctx";
 
 const captureFrames = vi.hoisted(() =>
 	vi.fn(async (_url: string, frames: readonly string[]) =>

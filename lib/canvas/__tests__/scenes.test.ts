@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { createEditor, type Editor } from "slate";
 import { ZERO_WIDTH_SPACE } from "../constants";
-import type { ContentElement, CanvasBlock, Scene } from "../types";
+import type { ContentElement, Scene } from "../types";
 import {
 	isScriptEmpty,
 	parentSceneId,
@@ -9,7 +8,7 @@ import {
 	sceneNumberOf,
 	sceneVisuals,
 } from "../scenes";
-import { element } from "./_assets";
+import { element, makeEditor } from "./_assets";
 
 const scene = (id: string, children: ContentElement[] = []): Scene => ({
 	id,
@@ -73,19 +72,13 @@ describe("sceneNumberOf", () => {
 });
 
 describe("parentSceneId", () => {
-	const editorWith = (children: CanvasBlock[]): Editor => {
-		const editor = createEditor();
-		editor.children = children;
-		return editor;
-	};
-
 	it("returns the id of the scene holding the node", () => {
-		const editor = editorWith([scene("s1"), scene("s2", [speech("n1")])]);
+		const editor = makeEditor([scene("s1"), scene("s2", [speech("n1")])]);
 		expect(parentSceneId(editor, [1, 0])).toBe("s2");
 	});
 
 	it("throws when the parent is not a scene", () => {
-		const editor = editorWith([scene("s1")]);
+		const editor = makeEditor([scene("s1")]);
 		expect(() => parentSceneId(editor, [0])).toThrow(/not inside a scene/);
 	});
 });

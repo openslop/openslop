@@ -22,7 +22,7 @@ const missingReason = (name: string | undefined) =>
 function MissingCharacterIcon() {
 	return (
 		<span className="absolute -top-1 -right-1 flex rounded-full bg-element-card p-px">
-			<AlertCircleFilled size={10} className="text-tertiary-foreground" />
+			<AlertCircleFilled size={10} className="text-indicator-foreground" />
 		</span>
 	);
 }

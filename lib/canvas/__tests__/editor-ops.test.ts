@@ -304,8 +304,7 @@ describe("mergeAttrs", () => {
 	});
 
 	it("handles an element with no attributes yet", () => {
-		const el = content("speech", "n1");
-		const editor = makeEditor([scene([el])]);
+		const editor = makeEditor([scene([content("speech", "n1")])]);
 
 		mergeAttrs(editor, "n1", { emotion: "calm" });
 
@@ -341,8 +340,7 @@ describe("applyElementVersion", () => {
 	});
 
 	it("stringifies numeric values", () => {
-		const el = content("image", "n1");
-		const editor = makeEditor([scene([el])]);
+		const editor = makeEditor([scene([content("image", "n1")])]);
 
 		applyElementVersion(editor, "n1", {
 			inputs: { prompt: "", attributes: { seed: 7 } },

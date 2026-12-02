@@ -7,7 +7,6 @@ const mockUpdateJob = vi.fn();
 vi.mock("@/lib/api/jobs", () => ({
 	createJob: (...args: unknown[]) => mockCreateJob(...args),
 	updateJob: (...args: unknown[]) => mockUpdateJob(...args),
-	getJob: vi.fn(),
 }));
 vi.mock("@/lib/api/job-queue", () => ({
 	enqueueJob: (...args: unknown[]) => mockEnqueueJob(...args),

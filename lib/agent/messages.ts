@@ -79,7 +79,7 @@ const cleared = (part: ToolResultPart): ToolResultPart => ({
 
 type LatestByTool = ReadonlyMap<string, ToolResultPart>;
 
-const isStale = (part: ToolResultPart, latest: LatestByTool) => {
+const shouldClear = (part: ToolResultPart, latest: LatestByTool) => {
 	switch (retentionOf(part.toolName)) {
 		case "always":
 			return false;
@@ -103,7 +103,7 @@ const pruneFinished = (
 		return {
 			...message,
 			content: message.content.map((part) =>
-				part.type === "tool-result" && isStale(part, latest)
+				part.type === "tool-result" && shouldClear(part, latest)
 					? cleared(part)
 					: part,
 			),

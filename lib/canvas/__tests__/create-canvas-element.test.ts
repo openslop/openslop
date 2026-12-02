@@ -63,29 +63,25 @@ describe("createCanvasElement", () => {
 
 	it("gives speech no model of its own, since it speaks on its voice's", () => {
 		const node = createCanvasElement("speech", {
-			defaultModels: { tts: { provider: "cartesia", model: "Sonic 3.6" } },
+			defaultModels: { tts: CARTESIA },
 		});
 		expect(flatAttributes(node)).not.toHaveProperty("provider");
 		expect(flatAttributes(node)).not.toHaveProperty("model");
 	});
 
 	it("still gives every type that owns a model its default", () => {
-		const pinned = { provider: "runware", model: "Seedream 5 Lite" } as const;
 		const node = createCanvasElement("image", {
-			defaultModels: { image: pinned },
+			defaultModels: { image: PINNED },
 		});
-		expect(flatAttributes(node)).toMatchObject(pinned);
+		expect(flatAttributes(node)).toMatchObject(PINNED);
 	});
 
 	it("keeps a caller-supplied model over the project's", () => {
 		const node = createCanvasElement("image", {
-			attrs: { provider: "runware", model: "Seedream 5 Lite" },
+			attrs: PINNED,
 			defaultModels: { image: { provider: "openslop", model: "Retired v0" } },
 		});
-		expect(flatAttributes(node)).toMatchObject({
-			provider: "runware",
-			model: "Seedream 5 Lite",
-		});
+		expect(flatAttributes(node)).toMatchObject(PINNED);
 	});
 
 	// A name is only meaningful on its own provider.

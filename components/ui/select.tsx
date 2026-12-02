@@ -112,7 +112,7 @@ function SelectItem({
 		>
 			<span className="absolute right-2 flex size-3.5 items-center justify-center">
 				<SelectPrimitive.ItemIndicator>
-					<Check className="size-4" />
+					<Check />
 				</SelectPrimitive.ItemIndicator>
 			</span>
 			<SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
@@ -146,7 +146,7 @@ function SelectScrollUpButton({
 			)}
 			{...props}
 		>
-			<ChevronUp className="size-4" />
+			<ChevronUp />
 		</SelectPrimitive.ScrollUpButton>
 	);
 }
@@ -164,7 +164,7 @@ function SelectScrollDownButton({
 			)}
 			{...props}
 		>
-			<ChevronDown className="size-4" />
+			<ChevronDown />
 		</SelectPrimitive.ScrollDownButton>
 	);
 }

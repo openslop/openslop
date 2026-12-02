@@ -21,7 +21,6 @@ const el = (
 ) => element("n1", type, "", attributes);
 
 const registry = DEFAULT_CONNECTOR_REGISTRY;
-const imageDefaults = registry.image;
 
 describe("resolveElementConnector", () => {
 	it("maps the element type to its connector type", () => {
@@ -37,7 +36,7 @@ describe("resolveElementConnector", () => {
 		expect(resolveElementConnector(el("image"), registry, [])).toEqual({
 			type: "image",
 			model: DEFAULT_IMAGE_MODEL,
-			config: imageDefaults,
+			config: registry.image,
 		});
 	});
 
@@ -55,7 +54,7 @@ describe("resolveElementConnector", () => {
 			[],
 		);
 		expect(connector.model).toEqual(DEFAULT_IMAGE_MODEL);
-		expect(connector.config).toBe(imageDefaults);
+		expect(connector.config).toBe(registry.image);
 	});
 });
 
@@ -118,7 +117,7 @@ describe("createCanvasElement", () => {
 			DEFAULT_IMAGE_MODEL,
 		);
 		expect(resolveElementConnector(node, registry, []).config).toBe(
-			imageDefaults,
+			registry.image,
 		);
 	});
 });
