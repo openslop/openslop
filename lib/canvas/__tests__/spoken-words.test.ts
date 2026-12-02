@@ -12,7 +12,7 @@ const scene = (...children: ContentElement[]): Scene => ({
 });
 
 describe("estimateSpeechLengths", () => {
-	it("estimates each line from its words and skips everything that isn't spoken", () => {
+	it("estimates each line from its words and the pause after it, and skips everything that isn't spoken", () => {
 		const nodes = [
 			scene(
 				element("n", "speech", words(90)),
@@ -22,14 +22,14 @@ describe("estimateSpeechLengths", () => {
 		];
 
 		expect(estimateSpeechLengths(nodes)).toEqual([
-			{ id: "n", words: 90, seconds: 30 },
-			{ id: "c", words: 3, seconds: 1 },
+			{ id: "n", words: 90, seconds: 31 },
+			{ id: "c", words: 3, seconds: 2 },
 		]);
 	});
 
 	it("counts a blank line as no words", () => {
 		expect(
 			estimateSpeechLengths([scene(element("n", "speech", "  "))]),
-		).toEqual([{ id: "n", words: 0, seconds: 0 }]);
+		).toEqual([{ id: "n", words: 0, seconds: 1 }]);
 	});
 });

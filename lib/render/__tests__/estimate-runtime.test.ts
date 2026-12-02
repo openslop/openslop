@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Descendant } from "slate";
 import { VideoSettingsSchema } from "@/lib/project/video-settings";
-import { estimateSpeechSec } from "@/lib/project/video-length";
+import { estimateLineSec } from "@/lib/project/video-length";
 import {
 	EMPTY_SNAPSHOT,
 	type ElementSnapshot,
@@ -50,7 +50,7 @@ describe("estimateRuntime", () => {
 					element("speech", words(90)),
 				),
 			]),
-		).toBe(5 + estimateSpeechSec(90));
+		).toBe(5 + estimateLineSec(90));
 	});
 
 	it("cuts an uploaded video's trims from its own length, not the scripted duration", () => {
@@ -101,7 +101,7 @@ describe("estimateRuntime", () => {
 					element("music", "Soft piano."),
 				),
 			]),
-		).toBe(estimateSpeechSec(90) + 1);
+		).toBe(estimateLineSec(90) + 1);
 	});
 
 	it("counts speech before the first visual, which plays over a blank scene", () => {
@@ -109,7 +109,7 @@ describe("estimateRuntime", () => {
 			runtime([
 				scene(element("speech", words(180)), element("image", "A forest.")),
 			]),
-		).toBe(estimateSpeechSec(180) + 1);
+		).toBe(estimateLineSec(180) + 1);
 	});
 
 	it("overlaps each scene after the first by the transition the layout snaps to frames", () => {
@@ -124,10 +124,12 @@ describe("estimateRuntime", () => {
 		);
 	});
 
-	it("estimates a speech-only script by its speech", () => {
-		expect(runtime([scene(element("speech", words(90)))])).toBe(
-			estimateSpeechSec(90),
-		);
+	it("estimates a speech-only script by its lines, each with its pause", () => {
+		expect(
+			runtime([
+				scene(element("speech", words(90)), element("speech", words(90))),
+			]),
+		).toBe(2 * estimateLineSec(90));
 	});
 
 	it("estimates an empty canvas as nothing", () => {

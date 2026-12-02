@@ -3,7 +3,7 @@ import { getContentElements } from "./scenes";
 import { getElementBodyText } from "./osml-serializer";
 import { isSpeech } from "./guards";
 import type { ContentElement } from "./types";
-import { estimateSpeechSec } from "../project/video-length";
+import { estimateLineSec } from "../project/video-length";
 
 export const spokenWords = (element: ContentElement) =>
 	getElementBodyText(element).split(/\s+/).filter(Boolean).length;
@@ -23,6 +23,6 @@ export const estimateSpeechLengths = (
 			return {
 				id: element.id,
 				words,
-				seconds: estimateSpeechSec(words),
+				seconds: estimateLineSec(words),
 			};
 		});

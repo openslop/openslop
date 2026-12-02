@@ -1,6 +1,7 @@
 import sumBy from "lodash/sumBy";
 import { dedent } from "@/lib/dedent";
 import { z } from "zod";
+import { TTS_TRAILING_PAUSE_SEC } from "@/lib/connectors/tts/enums";
 import {
 	SPEECH_WORDS_PER_MINUTE,
 	videoLengthBudget,
@@ -13,8 +14,8 @@ const minutes = (sec: number) => (sec / 60).toFixed(1);
 export const estimateTotalLength = defineTool({
 	description: dedent`
 	  Estimate how long the video will be once everything is generated, against the target length.
-	  Speech counts at ${SPEECH_WORDS_PER_MINUTE} words a minute. Each video counts its
-	  \`duration\`, or an uploaded video its own length, cut to its trim.
+	  Speech counts at ${SPEECH_WORDS_PER_MINUTE} words a minute, plus a ${seconds(TTS_TRAILING_PAUSE_SEC)} pause after each line.
+	  Each video counts its \`duration\`, or an uploaded video its own length, cut to its trim.
 
 	  You can't tell length by reading the script. To hit the target, change the script, then
 	  run this again.

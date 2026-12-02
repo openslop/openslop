@@ -1,3 +1,4 @@
+import { TTS_TRAILING_PAUSE_SEC } from "@/lib/connectors/tts/enums";
 import { keysOf } from "@/lib/utils";
 
 export const SPEECH_WORDS_PER_MINUTE = 180;
@@ -8,6 +9,9 @@ const wordsForSeconds = (sec: number): number =>
 /** The one rate the app estimates speech with. */
 export const estimateSpeechSec = (words: number): number =>
 	(words * 60) / SPEECH_WORDS_PER_MINUTE;
+
+export const estimateLineSec = (words: number): number =>
+	estimateSpeechSec(words) + TTS_TRAILING_PAUSE_SEC;
 
 type VideoLengthSpec = {
 	label: string;

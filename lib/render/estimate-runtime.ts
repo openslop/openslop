@@ -9,12 +9,12 @@ import {
 	type ElementSnapshot,
 } from "@/lib/generation/snapshots";
 import { getDuration } from "../canvas/element-playback";
-import { estimateSpeechSec } from "../project/video-length";
+import { estimateLineSec } from "../project/video-length";
 import { resolveElements } from "./resolve";
 import { buildRenderLayout, type BuildLayoutOptions } from "./scene-builder";
 
 const scriptedLengthSec = (element: ContentElement): number => {
-	if (isSpeech(element)) return estimateSpeechSec(spokenWords(element));
+	if (isSpeech(element)) return estimateLineSec(spokenWords(element));
 	if (CONTENT_TYPES[element.type].outputKind === "video")
 		return getDuration(element);
 	return 0;

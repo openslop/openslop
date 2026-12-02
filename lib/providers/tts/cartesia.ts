@@ -6,6 +6,7 @@ import {
 	DEFAULT_TTS_EMOTION,
 	DEFAULT_TTS_SPEED,
 	TTS_GENDERS,
+	TTS_TRAILING_PAUSE_SEC,
 	type TTSSpeed,
 } from "@/lib/connectors/tts/enums";
 import type { BundleFile } from "@/lib/api/asset-bundle";
@@ -60,9 +61,6 @@ const STREAMED_FORMAT: PcmFormat = {
 	sampleRate: SAMPLE_RATE,
 	channels: 1,
 };
-
-/** Silence after each line, so back-to-back lines sound natural. */
-const TRAILING_PAUSE_SEC = 1;
 
 const PREVIEW_HOST = "files.cartesia.ai";
 const PAGE_SIZE = 100;
@@ -233,7 +231,7 @@ export class CartesiaTTS
 
 			const padded = Buffer.concat([
 				pcm,
-				pcmSilence(TRAILING_PAUSE_SEC, STREAMED_FORMAT),
+				pcmSilence(TTS_TRAILING_PAUSE_SEC, STREAMED_FORMAT),
 			]);
 			return {
 				data: wavFromPcm(padded, STREAMED_FORMAT),

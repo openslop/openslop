@@ -11,6 +11,9 @@ export const TTS_SPEEDS = ["slow", "medium", "fast"] as const;
 export type TTSSpeed = (typeof TTS_SPEEDS)[number];
 export const DEFAULT_TTS_SPEED: TTSSpeed = "medium";
 
+/** Silence after each line, so back-to-back lines sound natural. */
+export const TTS_TRAILING_PAUSE_SEC = 1;
+
 export const TTS_LANGUAGES = [
 	"en",
 	"fr",
