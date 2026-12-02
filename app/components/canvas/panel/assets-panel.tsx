@@ -1,7 +1,6 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { useSlateStatic } from "slate-react";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Palette } from "@/components/ui/icon";
 import {
@@ -19,7 +18,6 @@ import {
 } from "../elements/asset-tiles";
 import { useAssetEditors } from "../elements/asset-edit-context";
 import { ASSET_KIND_ICONS } from "../elements/asset-kinds";
-import { deleteNamedAsset } from "../elements/delete-asset";
 import { uploadingTiles } from "../elements/uploading-tile";
 import { AddMediaMenu } from "../elements/add-media-menu";
 import { NoReferenceImages } from "../elements/reference-images";
@@ -48,7 +46,6 @@ function AssetCard({
 }
 
 function NamedAssetsCard({ kind }: { kind: AssetKind }) {
-	const editor = useSlateStatic();
 	const { openCreateNamedAsset } = useAssetEditors();
 	const names = useNamesOfKind(kind);
 	const { label, plural } = ASSET_KIND_SPECS[kind];
@@ -70,11 +67,7 @@ function NamedAssetsCard({ kind }: { kind: AssetKind }) {
 			}
 		>
 			{names.map((name) => (
-				<NamedAssetTile
-					key={name}
-					name={name}
-					onDelete={() => deleteNamedAsset(editor, name)}
-				/>
+				<NamedAssetTile key={name} name={name} />
 			))}
 		</AssetCard>
 	);
