@@ -1,3 +1,4 @@
+import type { LanguageModelV4CallOptions } from "@ai-sdk/provider";
 import type { Caption } from "@remotion/captions";
 import { z } from "zod";
 import type { CanvasElement } from "@/lib/canvas/types";
@@ -72,9 +73,17 @@ export type VideoModelEntry = VisualModelEntry & {
 	maxDurationSec: number;
 };
 
+export type ReasoningLevel = Exclude<
+	LanguageModelV4CallOptions["reasoning"],
+	"provider-default" | "none" | undefined
+>;
+
+/** A text model at one thinking level. Left out, it doesn't think. */
+export type LlmModelEntry = ModelEntry & { reasoning?: ReasoningLevel };
+
 /** What each connector type's catalog entries carry. */
 export type ModelEntries = {
-	llm: ModelEntry;
+	llm: LlmModelEntry;
 	tts: ModelEntry;
 	voice: ModelEntry;
 	image: ImageModelEntry;

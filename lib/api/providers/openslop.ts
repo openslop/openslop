@@ -32,10 +32,12 @@ const MOCKS: { [K in ProviderType]: new () => Providers[K] } = {
 	stt: MockSTT,
 };
 
-/** A hosted model is picked from its vendor's table, so the vendor holds the very same entry. */
+/** A hosted model is picked from its vendor's table, so the vendor serves the same id under the same name. */
 function hostedVendor(type: ProviderType, model: string): BYOKProvider {
 	const entry = modelEntry(type, { provider: MANAGED_PROVIDER, model });
-	const vendor = BYOK_PROVIDERS.find((p) => MODELS[type][p]?.[model] === entry);
+	const vendor = BYOK_PROVIDERS.find(
+		(p) => MODELS[type][p]?.[model]?.id === entry.id,
+	);
 	if (!vendor) throw new Error(`No vendor serves hosted ${type} "${model}"`);
 	return vendor;
 }

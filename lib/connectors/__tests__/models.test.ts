@@ -134,10 +134,10 @@ describe("modalitiesFor", () => {
 });
 
 describe("defaultModelFor", () => {
-	it("defaults new projects to Claude Opus 5.5 on OpenSlop for text", () => {
+	it("defaults new projects to Claude Opus 5.5 at medium on OpenSlop for text", () => {
 		expect(defaultModelFor("llm")).toEqual({
 			provider: "openslop",
-			model: "Claude Opus 5.5",
+			model: "Claude Opus 5.5 (Medium)",
 		});
 	});
 

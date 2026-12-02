@@ -19,7 +19,7 @@ import { repairToolCall } from "@/lib/agent/repair-tool-call";
 import { turnTimer } from "@/lib/agent/step-runs";
 import { SLOPPY_TOOLS } from "@/lib/agent/tools/registry";
 import type { SloppyMessage } from "@/lib/agent/types";
-import type { ModelRef } from "@/lib/connectors/types";
+import type { ModelRef, ReasoningLevel } from "@/lib/connectors/types";
 import type { LLMProvider } from "@/lib/providers/llm/base";
 import {
 	findOrCreateConversation,
@@ -47,6 +47,7 @@ export type AgentTurnRequest = {
 	recordSpend: (costUsd: number) => Promise<unknown>;
 	message: SloppyMessage;
 	model: string;
+	reasoning?: ReasoningLevel;
 	llm: () => Promise<LLMProvider>;
 };
 
@@ -93,7 +94,7 @@ export async function streamAgentTurn(
 		instructions: sloppyInstructions(cachedPrefix),
 		messages: modelMessages,
 		tools: SLOPPY_TOOLS,
-		reasoning: "medium",
+		reasoning: request.reasoning,
 		repairToolCall,
 		// Withdrawing the tools is what ends a runaway turn: the model has nothing
 		// left to call, so it answers the user instead of looping again.

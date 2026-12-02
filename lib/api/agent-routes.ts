@@ -16,13 +16,15 @@ export const createAgentRouteHandler = <TPicked extends ModelRef>(
 			const message = await parseSloppyMessage(input.message);
 			if (!message) return badRequest("message is not a Sloppy message");
 			const recordSpend = await family.openSpend(user.id, input);
+			const { id, reasoning } = modelEntry("llm", input);
 			return streamAgentTurn({
 				...input,
 				message,
 				userId: user.id,
 				recordSpend,
 				llm: () => family.providerFor(user.id, "llm", input),
-				model: modelEntry("llm", input).id,
+				model: id,
+				reasoning,
 			});
 		}),
 	});
