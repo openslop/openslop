@@ -104,15 +104,13 @@ export class GenerationStore {
 
 	ids = (): string[] => Array.from(this.generations.keys());
 
-	isActive = (id: string): boolean => this.get(id).job !== null;
-
-	isBusy = (): boolean => this.getActiveCount() > 0;
+	isBusy = (): boolean => this.getJobCount() > 0;
 
 	private count = (
 		predicate: (generation: ElementGeneration) => boolean,
 	): number => Array.from(this.generations.values()).filter(predicate).length;
 
-	getActiveCount = (): number => this.count(({ job }) => job !== null);
+	getJobCount = (): number => this.count(({ job }) => job !== null);
 
 	getGeneratedCount = (): number =>
 		this.count(({ job, outcome }) => job === null && outcome.state === "ready");

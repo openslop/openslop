@@ -6,10 +6,7 @@ import {
 	GenerationQueueProvider,
 	useGenerationQueue,
 } from "@/lib/generation/generation-queue-provider";
-import {
-	EMPTY_GENERATION,
-	type GenerationJob,
-} from "@/lib/generation/element-generation";
+import type { GenerationJob } from "@/lib/generation/element-generation";
 import type { ResolvedElement, Trim } from "@/lib/render/types";
 import { TimelineClip, TimelineExtension } from "../timeline-clip";
 
@@ -40,10 +37,7 @@ const element = (over: Partial<ResolvedElement> = {}): ResolvedElement => ({
 
 function HoldJob({ job }: { job: GenerationJob | null }) {
 	const queue = useGenerationQueue();
-	vi.spyOn(queue, "getGeneration").mockReturnValue({
-		...EMPTY_GENERATION,
-		job,
-	});
+	vi.spyOn(queue, "getJob").mockReturnValue(job);
 	return null;
 }
 

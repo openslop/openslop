@@ -130,14 +130,14 @@ describe("GenerationStore", () => {
 		expect(store.ids()).toEqual(["kept"]);
 	});
 
-	it("counts active and generated elements separately", () => {
+	it("counts jobs and generated elements separately", () => {
 		const store = new GenerationStore();
 		commit(store, "ready", "ready.png");
 		store.start("generating");
 		store.enqueue("queued");
 
 		expect(store.isBusy()).toBe(true);
-		expect(store.getActiveCount()).toBe(2);
+		expect(store.getJobCount()).toBe(2);
 		expect(store.getGeneratedCount()).toBe(1);
 	});
 

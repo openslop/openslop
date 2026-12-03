@@ -32,7 +32,7 @@ export function EditableCaptionLine({
 }: CaptionLineProps) {
 	const playing = usePlayerPlaying();
 	const queue = useGenerationQueue();
-	const regenerating = useQueueSelector((q) => q.isActive(element.id));
+	const regenerating = useQueueSelector((q) => q.getJob(element.id) !== null);
 	const [draft, setDraft] = useState<Draft | null>(null);
 	const cancelled = useRef(false);
 	const overlay = { style, words, fontSizePx };

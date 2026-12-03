@@ -16,8 +16,8 @@ import type { ContentElement } from "@/lib/canvas/types";
 export type GenerateCounts = {
 	/** Nothing in scope carries a prompt, so there is nothing to generate. */
 	empty: boolean;
-	/** Something in scope is queued or running. */
-	active: boolean;
+	/** Something in scope has a job under way. */
+	busy: boolean;
 	/** Elements with no result, or whose result no longer matches its inputs. */
 	pending: number;
 	/** Pending elements that already have a result, so a run redoes them. */
@@ -38,11 +38,11 @@ export const countPhrase = ({ pending, stale }: GenerateCounts): string =>
 	`${stale === pending ? "Regenerate" : "Generate"} ${pending} ${plural(pending, "element")}`;
 
 function describe(
-	{ empty, active, pending, stale }: GenerateCounts,
+	{ empty, busy, pending, stale }: GenerateCounts,
 	subject: GenerateSubject,
 ): string {
 	if (empty) return "Nothing to generate right now";
-	if (active) return `Generating this ${subject}…`;
+	if (busy) return `Generating this ${subject}…`;
 	if (pending === 0) return `Everything in this ${subject} is generated`;
 
 	const fresh = pending - stale;
@@ -70,8 +70,8 @@ export function useGenerateScope(
 	const live = useLiveNodes(elements);
 	const nodes = useMemo(() => live.filter(hasPrompt), [live]);
 
-	const active = useQueueSelector((q) =>
-		nodes.some((node) => q.isActive(node.id)),
+	const busy = useQueueSelector((q) =>
+		nodes.some((node) => q.getJob(node.id) !== null),
 	);
 	const pending = useQueueSelector(
 		(q) => nodes.filter((node) => needsGeneration(node, q)).length,
@@ -89,7 +89,7 @@ export function useGenerateScope(
 			),
 		);
 
-	const counts = { empty: nodes.length === 0, active, pending, stale };
+	const counts = { empty: nodes.length === 0, busy, pending, stale };
 
 	return { ...counts, run, description: describe(counts, subject) };
 }

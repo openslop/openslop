@@ -13,6 +13,7 @@ import {
 	versionOf,
 	GenerationStore,
 	type ElementGeneration,
+	type GenerationJob,
 	type Version,
 	versionFields,
 	type SavedOutcomes,
@@ -53,14 +54,14 @@ export class GenerationQueue {
 
 	subscribe = (listener: () => void) => this.store.subscribe(listener);
 	getGeneration = (id: string): ElementGeneration => this.store.get(id);
+	getJob = (id: string): GenerationJob | null => this.store.get(id).job;
 	getVersion = (id: string): Version | null => versionOf(this.store.get(id));
 	getResult = (id: string): AssetResult | null =>
 		this.getVersion(id)?.result ?? null;
 	getResultRevision = () => this.store.getResultRevision();
-	getActiveCount = () => this.store.getActiveCount();
+	getJobCount = () => this.store.getJobCount();
 	getGeneratedCount = () => this.store.getGeneratedCount();
 	isBusy = () => this.store.isBusy();
-	isActive = (id: string) => this.store.isActive(id);
 	outcomes = () => this.store.outcomes();
 
 	/** Roots are always queued: asking to generate something means regenerating it. */
@@ -68,7 +69,7 @@ export class GenerationQueue {
 		const rootIds = new Set(roots.map((root) => root.id));
 		let added = false;
 		for (const node of flattenGraph(roots)) {
-			if (this.store.isActive(node.id)) continue;
+			if (this.getJob(node.id) !== null) continue;
 			if (!rootIds.has(node.id) && !needsGeneration(node, this)) continue;
 			this.store.enqueue(node.id);
 			this.queued.push(node);
@@ -81,7 +82,7 @@ export class GenerationQueue {
 	}
 
 	cancel(elementId: string) {
-		if (!this.store.isActive(elementId)) return;
+		if (this.getJob(elementId) === null) return;
 		this.abortJob(elementId);
 		this.store.dropJob(elementId);
 		this.store.notify();
@@ -104,11 +105,11 @@ export class GenerationQueue {
 	}
 
 	discard(elementId: string) {
-		const wasActive = this.store.isActive(elementId);
-		if (wasActive) this.abortJob(elementId);
+		const hadJob = this.getJob(elementId) !== null;
+		if (hadJob) this.abortJob(elementId);
 		this.store.remove(elementId);
 		this.store.notify();
-		if (wasActive) this.processQueue();
+		if (hadJob) this.processQueue();
 	}
 
 	duplicate(fromId: string, toId: string) {
@@ -150,7 +151,7 @@ export class GenerationQueue {
 	): void {
 		const version = this.getVersion(elementId);
 		if (!version) throw new Error("There is nothing here to edit yet");
-		if (this.store.isActive(elementId))
+		if (this.getJob(elementId) !== null)
 			throw new Error("This is still generating");
 		this.commit({
 			...versionFields(version),
@@ -188,7 +189,7 @@ export class GenerationQueue {
 	/** The dependencies holding `node` back, each with the label it was declared under. */
 	blockingDependencies(node: GenerationNode): [string, GenerationNode][] {
 		return Object.entries(node.dependsOn).filter(
-			([, dep]) => this.store.isActive(dep.id) || !this.getResult(dep.id),
+			([, dep]) => this.getJob(dep.id) !== null || !this.getResult(dep.id),
 		);
 	}
 
@@ -203,7 +204,7 @@ export class GenerationQueue {
 		for (const node of this.queued) {
 			const [blocker] = this.blockingDependencies(node);
 			const runnable = !blocker && this.hasCapacity(node.request.connectorType);
-			const releasable = blocker && !this.store.isActive(blocker[1].id);
+			const releasable = blocker && this.getJob(blocker[1].id) === null;
 			if (runnable || releasable) return { node, blocker };
 		}
 	}

@@ -150,7 +150,7 @@ describe("useGenerateAll", () => {
 
 		expect(useScopeForAll(elements)).toMatchObject({
 			empty: false,
-			active: false,
+			busy: false,
 			pending: 0,
 			stale: 0,
 		});
@@ -233,7 +233,7 @@ describe("scope description", () => {
 	});
 
 	it("reports work already under way", () => {
-		vi.spyOn(queue, "isActive").mockReturnValue(true);
+		vi.spyOn(queue, "getJob").mockReturnValue({ state: "queued" });
 
 		expect(useDescription([makeElement("a", "image", "sunset")])).toBe(
 			"Generating this project…",

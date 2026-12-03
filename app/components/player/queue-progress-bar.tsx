@@ -5,11 +5,11 @@ import { useQueueSelector } from "@/lib/generation/generation-queue-provider";
 import { PlayerShimmer } from "./player-shimmer";
 
 export function QueueProgressBar() {
-	const active = useQueueSelector((q) => q.getActiveCount());
+	const jobs = useQueueSelector((q) => q.getJobCount());
 	const generated = useQueueSelector((q) => q.getGeneratedCount());
-	const total = active + generated;
-	// `generated` includes results reseeded on reload, so only an active job means progress.
-	const busy = active > 0;
+	const total = jobs + generated;
+	// `generated` includes results reseeded on reload, so only a job under way means progress.
+	const busy = jobs > 0;
 
 	return (
 		<PlayerShimmer>
@@ -19,7 +19,7 @@ export function QueueProgressBar() {
 					aria-label="Generation progress"
 				/>
 				<div className="text-label text-muted-foreground">
-					{busy ? `Generating ${active} of ${total} elements` : "Preparing…"}
+					{busy ? `Generating ${jobs} of ${total} elements` : "Preparing…"}
 				</div>
 			</div>
 		</PlayerShimmer>

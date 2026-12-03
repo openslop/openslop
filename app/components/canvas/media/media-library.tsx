@@ -89,7 +89,7 @@ export function MediaLibrary({ type }: { type: MediaContentType }) {
 		shallow,
 	);
 	const pending = useQueueSelector((q) =>
-		draftIds.some((id) => q.isActive(id)),
+		draftIds.some((id) => q.getJob(id) !== null),
 	);
 
 	return (
