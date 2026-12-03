@@ -46,7 +46,7 @@ const mount = (node: ReactNode, children: Descendant[] = []) => {
 	store = createProjectStore();
 	canvas.render(
 		<ProjectStoreProvider store={store}>
-			<GenerationQueueProvider outcomes={{}} storage={noHistory}>
+			<GenerationQueueProvider initialState={{}} storage={noHistory}>
 				<TooltipProvider>
 					<EditorPanelProvider>
 						<MediaPanelProvider>

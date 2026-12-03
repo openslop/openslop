@@ -818,16 +818,16 @@ describe("GenerationQueue", () => {
 		});
 	});
 
-	describe("saved outcomes", () => {
+	describe("initialState", () => {
 		const ready = readyOutcome({ imageUrl: "u", durationSec: 2 });
 
 		it("populates each element, idle, from its saved outcome", () => {
-			const queue = new GenerationQueue({ outcomes: { h1: ready } });
+			const queue = new GenerationQueue({ initialState: { h1: ready } });
 			expect(queue.getGeneration("h1")).toEqual(generationOf(ready));
 		});
 
 		it("keeps staleness correct after rehydration", () => {
-			const queue = new GenerationQueue({ outcomes: { h3: ready } });
+			const queue = new GenerationQueue({ initialState: { h3: ready } });
 
 			expect(isNodeStale(imageNode("h3", [], inputsFor()), queue)).toBe(false);
 			expect(

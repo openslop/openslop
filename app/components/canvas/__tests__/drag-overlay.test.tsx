@@ -36,7 +36,7 @@ afterEach(() => canvas.unmount());
 const drag = (block: ContentElement) => {
 	canvas = mountOnCanvas([asset("asset_avatar", { name: "Mia" })]);
 	return canvas.render(
-		<GenerationQueueProvider outcomes={{}} storage={noHistory}>
+		<GenerationQueueProvider initialState={{}} storage={noHistory}>
 			<TooltipProvider>
 				<ViewModeProvider>
 					<DragOverlayPreview block={block} />

@@ -22,17 +22,17 @@ export {
 };
 
 export function GenerationQueueProvider({
-	outcomes,
+	initialState,
 	storage,
 	children,
 }: {
-	outcomes: SavedOutcomes;
+	initialState: SavedOutcomes;
 	storage: ElementVersionStorage;
 	children: ReactNode;
 }) {
 	const [{ queue, history }] = useState(() => {
 		const history = new ElementHistory(storage);
-		const queue = new GenerationQueue({ outcomes });
+		const queue = new GenerationQueue({ initialState });
 		queue.onCommitted(history.record);
 		return { queue, history };
 	});

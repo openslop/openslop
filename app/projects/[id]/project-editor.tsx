@@ -42,7 +42,7 @@ export default function ProjectEditor({
 	return (
 		<TooltipProvider>
 			<GenerationQueueProvider
-				outcomes={initial.generation}
+				initialState={initial.generation}
 				storage={elementHistoryStorage(projectId)}
 			>
 				<ProjectStoreProvider store={store}>

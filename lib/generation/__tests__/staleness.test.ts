@@ -94,7 +94,7 @@ describe("isNodeStale", () => {
 
 	it("generates a node whose last generation failed", () => {
 		const queue = new GenerationQueue({
-			outcomes: { el: failedOutcome("The provider refused") },
+			initialState: { el: failedOutcome("The provider refused") },
 		});
 		expect(needsGeneration(node("el"), queue)).toBe(true);
 	});

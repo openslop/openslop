@@ -84,8 +84,8 @@ export class GenerationStore {
 	private readonly emitter = createEmitter();
 	private resultRevision = 0;
 
-	constructor(outcomes: SavedOutcomes = {}) {
-		this.generations = idleGenerations(outcomes);
+	constructor(initialState: SavedOutcomes = {}) {
+		this.generations = idleGenerations(initialState);
 	}
 
 	replaceOutcomes(outcomes: SavedOutcomes) {

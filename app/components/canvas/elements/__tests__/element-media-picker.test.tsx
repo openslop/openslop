@@ -35,7 +35,7 @@ describe("AddMediaButton", () => {
 		canvas = mountOnCanvas();
 		canvas.render(
 			<ProjectStoreProvider store={createProjectStore()}>
-				<GenerationQueueProvider outcomes={{}} storage={noHistory}>
+				<GenerationQueueProvider initialState={{}} storage={noHistory}>
 					<TooltipProvider>
 						<EditorPanelProvider>
 							<AddMediaButton />

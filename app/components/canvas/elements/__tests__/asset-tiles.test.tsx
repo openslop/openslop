@@ -64,7 +64,7 @@ const renderTile = (primary?: TilePrimary) =>
 	act(async () =>
 		canvas.render(
 			<ProjectStoreProvider store={createProjectStore()}>
-				<GenerationQueueProvider outcomes={{}} storage={madeTheShot}>
+				<GenerationQueueProvider initialState={{}} storage={madeTheShot}>
 					<TooltipProvider>
 						<EditorPanelProvider>
 							<MediaPanelProvider>

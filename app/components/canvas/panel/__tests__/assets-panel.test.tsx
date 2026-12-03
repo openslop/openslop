@@ -34,7 +34,7 @@ const open = (children: Descendant[] = []) => {
 	const store = createProjectStore();
 	canvas.render(
 		<ProjectStoreProvider store={store}>
-			<GenerationQueueProvider outcomes={{}} storage={noHistory}>
+			<GenerationQueueProvider initialState={{}} storage={noHistory}>
 				<TooltipProvider>
 					<EditorPanelProvider>
 						<MediaPanelProvider>

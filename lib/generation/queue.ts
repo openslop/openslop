@@ -45,13 +45,13 @@ export class GenerationQueue {
 
 	constructor({
 		limits,
-		outcomes,
+		initialState,
 	}: {
 		limits?: Partial<ConcurrencyLimits>;
-		outcomes?: SavedOutcomes;
+		initialState?: SavedOutcomes;
 	} = {}) {
 		this.limits = { ...DEFAULT_CONCURRENCY_LIMITS, ...limits };
-		this.store = new GenerationStore(outcomes);
+		this.store = new GenerationStore(initialState);
 	}
 
 	onCommitted = this.committed.subscribe;
