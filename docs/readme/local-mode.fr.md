@@ -110,6 +110,12 @@ Cliquez sur votre icône de profil, puis sur **Settings** > **Add providers**, e
 </tr>
 </table>
 
+## Fournisseurs pris en charge
+
+Connectez n'importe lequel avec votre propre clé à l'étape 5.
+
+<img height="16" valign="middle" alt="" src="../../public/logos/claude.svg" />&nbsp;[Anthropic](https://www.anthropic.com/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../public/logos/cartesia.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../public/logos/cartesia-white.svg#gh-dark-mode-only" />&nbsp;[Cartesia](https://cartesia.ai/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../public/logos/elevenlabs.svg" />&nbsp;[ElevenLabs](https://elevenlabs.io/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../public/logos/openai.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../public/logos/openai-white.svg#gh-dark-mode-only" />&nbsp;[OpenAI](https://openai.com/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../public/logos/runware.svg" />&nbsp;[Runware](https://runware.ai/)
+
 ## Agents pris en charge
 
 Utilisez votre propre agent de code pour créer des vidéos dans OpenSlop gratuitement, sur votre ordinateur : ajoutez `http://localhost:3000/api/mcp` comme serveur MCP. [Comment le connecter](../agents.md).

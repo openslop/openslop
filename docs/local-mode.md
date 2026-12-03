@@ -110,6 +110,12 @@ Click your profile icon, then **Settings** > **Add providers**, and connect a pr
 </tr>
 </table>
 
+## Supported providers
+
+Connect any of these with your own key in step 5.
+
+<img height="16" valign="middle" alt="" src="../public/logos/claude.svg" />&nbsp;[Anthropic](https://www.anthropic.com/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../public/logos/cartesia.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../public/logos/cartesia-white.svg#gh-dark-mode-only" />&nbsp;[Cartesia](https://cartesia.ai/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../public/logos/elevenlabs.svg" />&nbsp;[ElevenLabs](https://elevenlabs.io/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../public/logos/openai.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../public/logos/openai-white.svg#gh-dark-mode-only" />&nbsp;[OpenAI](https://openai.com/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../public/logos/runware.svg" />&nbsp;[Runware](https://runware.ai/)
+
 ## Supported agents
 
 Use your own coding agent to make videos in OpenSlop for free, right on your computer: add `http://localhost:3000/api/mcp` to it as an MCP server. [How to connect it](agents.md).

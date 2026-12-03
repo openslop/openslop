@@ -11,12 +11,12 @@ import { AccountSchema } from "@/lib/user/account";
 import { UserProvider } from "@/lib/user/user-provider";
 
 const MODEL_LOGOS: [string, Logo][] = [
-	["Cartesia", logo("cartesia", { dark: true })],
+	["Cartesia", logo("cartesia")],
 	["Claude", logo("claude")],
 	["ElevenLabs", logo("elevenlabs")],
 	["Gemini", logo("gemini")],
-	["Kling", logo("kling", { dark: true })],
-	["OpenAI", logo("openai", { dark: true })],
+	["Kling", logo("kling")],
+	["OpenAI", logo("openai")],
 	["Runware", logo("runware")],
 ];
 
