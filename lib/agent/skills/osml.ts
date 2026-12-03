@@ -29,7 +29,7 @@ export const osml = {
 		## How elements play
 		- <image>, <video>: the visuals. They play one after another.
 		- <speech>: plays in order over the visual before it, which holds until its lines end.
-		- <music>: one per visual at most. It starts with the next visual and plays until the next <music>.
+		- <music>: one per visual at most. It starts with the next visual, or after the lines before it when there are no visuals, and plays until the next <music>.
 		- <sound>: starts where it sits and can overlap anything.
 
 		## Models
@@ -75,7 +75,7 @@ export const osml = {
 
 		## <music>
 		- The body is a music prompt (see music-prompts).
-		- Put it right before the visual it starts with. Music after the last visual never plays.
+		- Put it right before the visual it starts with, or the line it starts with when the format has no visuals.
 		- loops: how many times it repeats (default ${DEFAULT_LOOPS}). ${LOOPS_RULE} Music written to its runtime plays once; repeat only a short loop.
 		- ${lyricsDef.key}: "${TOGGLE_ON}" makes it a song with vocals (default "${lyricsDef.default}", instrumental). Use it only when the story needs a song, like a music video or a character singing, and never under speech.
 	`,
