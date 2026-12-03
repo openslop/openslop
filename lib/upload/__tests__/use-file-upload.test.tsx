@@ -58,8 +58,16 @@ async function choose(...files: File[]) {
 
 it("names the kind of each file still uploading until it lands", async () => {
 	await choose(
-		new File(["a"], "theme.wav", { type: "audio/wav" }),
-		new File(["i"], "pic.png", { type: "image/png" }),
+		new File([new TextEncoder().encode("RIFF\0\0\0\0WAVE")], "theme.wav"),
+		new File(
+			[
+				new Uint8Array([
+					0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0x0d, 0x49,
+					0x48, 0x44, 0x52,
+				]),
+			],
+			"pic.png",
+		),
 	);
 
 	expect(uploading()).toBe("audio,image");

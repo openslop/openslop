@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { AssetBundle } from "../asset-bundle";
+import { blobStore } from "@/lib/blob";
 import {
 	AUDIO_FIELDS,
 	bodySchema,
@@ -11,7 +11,7 @@ import {
 } from "../generation-schema";
 
 const STORE = "https://assets.test";
-AssetBundle.baseUrl = STORE;
+blobStore.url = STORE;
 
 describe("bodySchema with a hosted model", () => {
 	const schema = bodySchema(hostedModel("image"), {});

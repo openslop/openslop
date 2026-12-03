@@ -1,13 +1,14 @@
 import { createHash } from "node:crypto";
 import PQueue from "p-queue";
 import { AssetBundle, fetchOk } from "@/lib/api/asset-bundle";
+import { blobStore } from "@/lib/blob";
 
 const BUNDLE_TYPE = "resized-image";
 const FILE_KEY = "image";
 
 /** Ours to fetch server side: in our store, or inline bytes. */
 const fetchable = (url: URL) =>
-	url.protocol === "data:" || AssetBundle.holds(url.href);
+	url.protocol === "data:" || blobStore.holds(url.href);
 
 // Each resize holds a whole source image in memory.
 const resizeQueue = new PQueue({ concurrency: 4 });

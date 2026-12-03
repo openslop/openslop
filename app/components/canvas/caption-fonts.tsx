@@ -1,18 +1,16 @@
 "use client";
 
 import { useEffect } from "react";
-import {
-	loadCaptionFonts,
-	type CaptionFont,
-} from "@/lib/captions/caption-fonts";
+import { CAPTION_FONTS } from "@/lib/captions/caption-fonts";
+import { loadCaptionFont } from "@/lib/captions/load-caption-font";
 import { useCaptionStyle } from "@/lib/captions/use-caption-style";
 import { useVideoSetting } from "@/lib/project/use-video-setting";
 import { toastError } from "@/lib/toast-error";
 
-const register = (fonts?: readonly CaptionFont[]) =>
-	loadCaptionFonts((file) => `/fonts/${file}`, fonts).catch((error: unknown) =>
-		toastError(error, "Couldn't load caption fonts"),
-	);
+const fontUrl = (file: string) => `/fonts/${file}`;
+
+const reportFailure = (error: unknown) =>
+	toastError(error, "Couldn't load caption fonts");
 
 /** The one face the project captions with, so the preview draws what it exports. */
 export function ActiveCaptionFont() {
@@ -21,16 +19,18 @@ export function ActiveCaptionFont() {
 	const font = enabled ? style.font : null;
 
 	useEffect(() => {
-		if (font) register([font]);
+		if (font) loadCaptionFont(font, fontUrl).catch(reportFailure);
 	}, [font]);
 
 	return null;
 }
 
-/** The whole library, for the picker and presets that set each row in its own face. */
+/** Every bundled face, for the picker and presets that set each row in its own face. */
 export function CaptionFontLibrary() {
 	useEffect(() => {
-		register();
+		Promise.all(
+			CAPTION_FONTS.map((font) => loadCaptionFont(font, fontUrl)),
+		).catch(reportFailure);
 	}, []);
 
 	return null;
