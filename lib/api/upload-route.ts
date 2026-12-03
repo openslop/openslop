@@ -56,7 +56,7 @@ const handlers = fromKeys(
 	isLocalMode() ? createLocalUploadRoute : createBlobUploadRoute,
 );
 
-/** Lets the browser upload a file of the kind the path names straight to the blob store, past the function body limit. */
+/** Lets the browser upload a file straight to the blob store, past the function body limit. */
 export const uploadRoute = async (
 	request: NextRequest,
 	context: { params: Promise<unknown> },
