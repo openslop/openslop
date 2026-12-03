@@ -46,17 +46,21 @@ export class GenerationGraph {
 	private readonly nodes = new Map<NodeId, GenerationNode>();
 	private readonly previousNodes: Map<NodeId, GenerationNode>;
 	private readonly visiting = new Set<NodeId>();
+	private readonly generated: Map<NodeId, GeneratedElement>;
 
 	constructor(
 		private readonly ctx: BuildContext,
 		previous?: GenerationGraph,
 	) {
 		this.previousNodes = previous?.nodes ?? new Map();
+		this.generated = new Map(
+			ctx.canvas.filter(isGenerated).map((element) => [element.id, element]),
+		);
 	}
 
 	resolve = (element: GeneratedElement): GenerationNode =>
 		this.nodes.get(element.id) ??
-		this.build(generatedById(this.ctx.canvas, element.id) ?? element);
+		this.build(this.generated.get(element.id) ?? element);
 
 	private build(element: GeneratedElement): GenerationNode {
 		const { id } = element;
