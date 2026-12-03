@@ -28,7 +28,7 @@ export const osml = {
 
 		## How elements play
 		- <image>, <video>: the visuals. They play one after another.
-		- <speech>: plays over the visual before it. That visual stays on screen until the speech ends.
+		- <speech>: lines play one after another, over the visual before them, or a blank screen if there is none. The visual stays on screen until its lines end.
 		- <music>: starts once the visual and the lines before it have both ended, and plays until the next <music>.
 		- <sound>: starts where it sits and can overlap anything.
 
