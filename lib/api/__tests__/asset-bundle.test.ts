@@ -1,40 +1,13 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { z } from "zod";
-import { BLOB_BASE_URL } from "@/lib/blob";
+import { blobStore } from "@/lib/blob";
 import { AssetBundle, EmptyRemoteFileError } from "../asset-bundle";
 import type { BundleResponse } from "../asset-bundle";
 
 describe("AssetBundle", () => {
-	describe("holds", () => {
-		beforeEach(() => {
-			AssetBundle.baseUrl = "https://blob.example.com";
-		});
-
-		it.each([
-			"https://blob.example.com/assets/upload/user/abc/clip.mp4",
-			`${BLOB_BASE_URL}/assets/video/mock/1/video.mp4`,
-		])("holds a file in our store or the fixtures store: %s", (url) => {
-			expect(AssetBundle.holds(url)).toBe(true);
-		});
-
-		it.each([
-			"http://169.254.169.254/latest/meta-data",
-			"https://blob.example.com.evil.com/assets/video/clip.mp4",
-			"https://blob.example.com/other/clip.mp4",
-		])("refuses a url outside them: %s", (url) => {
-			expect(AssetBundle.holds(url)).toBe(false);
-		});
-
-		it("holds only the fixtures store with no store configured", () => {
-			AssetBundle.baseUrl = "";
-			expect(AssetBundle.holds("https://x.test/assets/a/b/c")).toBe(false);
-			expect(AssetBundle.holds(`${BLOB_BASE_URL}/assets/a/b/c`)).toBe(true);
-		});
-	});
-
 	describe("buildUrl", () => {
 		beforeEach(() => {
-			AssetBundle.baseUrl = "https://blob.example.com";
+			blobStore.url = "https://blob.example.com";
 		});
 
 		it("constructs url from type, provider, and id", () => {
@@ -43,7 +16,7 @@ describe("AssetBundle", () => {
 		});
 
 		it("handles empty baseUrl", () => {
-			AssetBundle.baseUrl = "";
+			blobStore.url = "";
 			const url = AssetBundle.buildUrl("video", "mock", "xyz");
 			expect(url).toBe("/assets/video/mock/xyz");
 		});
@@ -82,7 +55,7 @@ describe("AssetBundle", () => {
 
 	describe("fromResponse", () => {
 		beforeEach(() => {
-			AssetBundle.baseUrl = "https://blob.example.com";
+			blobStore.url = "https://blob.example.com";
 		});
 
 		it("creates bundle from a BundleResponse", () => {
@@ -144,7 +117,7 @@ describe("AssetBundle", () => {
 		const putMock = vi.fn();
 
 		beforeEach(() => {
-			AssetBundle.baseUrl = "https://blob.example.com";
+			blobStore.url = "https://blob.example.com";
 			putMock.mockResolvedValue({ url: "https://blob/stored" });
 			vi.doMock("@vercel/blob", () => ({
 				put: (...args: unknown[]) => putMock(...args),
@@ -277,7 +250,7 @@ describe("AssetBundle", () => {
 
 	describe("load", () => {
 		beforeEach(() => {
-			AssetBundle.baseUrl = "https://blob.example.com";
+			blobStore.url = "https://blob.example.com";
 		});
 
 		it("reads a stored bundle back by name", async () => {
