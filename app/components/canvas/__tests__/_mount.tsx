@@ -3,6 +3,9 @@ import { createRoot } from "react-dom/client";
 import { createEditor, type Descendant } from "slate";
 import { Slate, withReact } from "slate-react";
 import type { ElementVersionStorage } from "@/lib/generation/history";
+import { ProjectProvider } from "@/lib/project/project-provider";
+import { ProjectStoreProvider } from "@/lib/project/project-store-provider";
+import { createProjectStore } from "@/lib/project/store";
 
 const untouched = () => Promise.reject(new Error("this test reads no history"));
 
@@ -11,6 +14,13 @@ export const noHistory: ElementVersionStorage = {
 	read: untouched,
 	write: untouched,
 };
+
+/** Inside a loaded project with a fresh store, as anything reading the build context needs. */
+export const inProject = (ui: ReactNode, store = createProjectStore()) => (
+	<ProjectProvider projectId="p1" initialScript="" initialTranscript={[]}>
+		<ProjectStoreProvider store={store}>{ui}</ProjectStoreProvider>
+	</ProjectProvider>
+);
 
 /** A canvas with no editable surface, as an asset dialog sees it. */
 export function mountOnCanvas(children: Descendant[] = []) {

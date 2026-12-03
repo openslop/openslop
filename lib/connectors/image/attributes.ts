@@ -1,3 +1,4 @@
+import { excludedAdditionsDef } from "../attributes/prompt-additions";
 import { AttributeSchema } from "../attributes/schema";
 import {
 	formatDef,
@@ -15,6 +16,7 @@ export function imageAttributesFor(model: ModelRef) {
 	return AttributeSchema.from([
 		...OWN_MODEL_DEFS,
 		referenceImagesDef,
+		excludedAdditionsDef,
 		resolutionDef(entry.resolutions),
 		formatDef(imageFormats(entry)),
 		motionDef,

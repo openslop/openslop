@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type KeyboardEvent } from "react";
+import { createContext, use, useState, type KeyboardEvent } from "react";
 import { createEditor, Editor, type Descendant } from "slate";
 import { HistoryEditor, withHistory } from "slate-history";
 import { Slate, useSlateStatic, type RenderElementProps } from "slate-react";
@@ -19,6 +19,10 @@ import {
 import { useNamedAssetNames } from "@/lib/canvas/use-assets";
 import { useWriteThrough } from "../hooks/use-write-through";
 import { ElementInput } from "../elements/element-input";
+import {
+	usePromptAdditions,
+	type PromptAdditionsState,
+} from "../elements/prompt-additions";
 import { MentionEditable } from "../elements/mention-editable";
 import { withCanvas } from "../plugins/with-canvas";
 import {
@@ -27,6 +31,29 @@ import {
 } from "../render-canvas-element";
 
 type Draft = AssetElement<MediaDraftType>;
+
+/** Read on the canvas, since the prompt's own editor is a scratch copy. */
+const DraftAdditions = createContext<PromptAdditionsState | undefined>(
+	undefined,
+);
+
+function DraftInput({
+	element,
+	children,
+}: {
+	element: ContentElement;
+	children: React.ReactNode;
+}) {
+	return (
+		<ElementInput
+			element={element}
+			look="panel"
+			additions={use(DraftAdditions)}
+		>
+			{children}
+		</ElementInput>
+	);
+}
 
 const renderElement = renderCanvasElement({
 	Scene: ({ attributes, children }) => <div {...attributes}>{children}</div>,
@@ -40,9 +67,7 @@ const renderElement = renderCanvasElement({
 		children: React.ReactNode;
 	}) => (
 		<div {...attributes}>
-			<ElementInput element={element} look="panel">
-				{children}
-			</ElementInput>
+			<DraftInput element={element}>{children}</DraftInput>
 		</div>
 	),
 });
@@ -113,6 +138,7 @@ function ScratchPrompt({
 export function DraftPrompt({ draft }: { draft: Draft }) {
 	const canvas = useSlateStatic();
 	const names = useNamedAssetNames();
+	const additions = usePromptAdditions(draft);
 	const [, write, replaced] = useWriteThrough(
 		getElementBodyText(draft),
 		(text) =>
@@ -122,10 +148,12 @@ export function DraftPrompt({ draft }: { draft: Draft }) {
 			),
 	);
 	return (
-		<ScratchPrompt
-			key={`${draft.id}:${names.join("|")}:${replaced}`}
-			draft={draft}
-			onWrite={write}
-		/>
+		<DraftAdditions value={additions}>
+			<ScratchPrompt
+				key={`${draft.id}:${names.join("|")}:${replaced}`}
+				draft={draft}
+				onWrite={write}
+			/>
+		</DraftAdditions>
 	);
 }
