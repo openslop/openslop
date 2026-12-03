@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { Check, ChevronDown, Upload } from "@/components/ui/icon";
 import { TooltipIconButton } from "@/components/ui/icon-button";
 import { SearchField } from "@/components/ui/search-field";
@@ -21,6 +21,12 @@ import {
 } from "@/lib/captions/caption-fonts";
 import { useFontUpload } from "@/lib/captions/use-font-upload";
 import { UploadedLabel } from "../elements/uploaded-badge";
+
+/** Equal cap heights, so no face's metrics make its row look bigger or smaller. */
+const previewStyle = (font: CaptionFontChoice): CSSProperties => ({
+	fontFamily: captionFontStack(font),
+	fontSizeAdjust: "cap-height 0.7",
+});
 
 /** Full-width font picker; each row is set in the face it selects. */
 export function CaptionFontField({
@@ -59,10 +65,7 @@ export function CaptionFontField({
 					aria-label="Caption font"
 					className="flex h-8 w-full items-center justify-between gap-2 rounded-md bg-input px-3 text-body text-foreground transition-colors hover:bg-surface-hover focus-ring"
 				>
-					<span
-						className="truncate"
-						style={{ fontFamily: captionFontStack(value) }}
-					>
+					<span className="truncate" style={previewStyle(value)}>
 						{captionFontLabel(value)}
 					</span>
 					<ChevronDown className="text-muted-foreground" />
@@ -103,10 +106,7 @@ export function CaptionFontField({
 								className="flex w-full items-center justify-between gap-2 rounded-md px-2 py-1.5 text-left text-body text-foreground transition-colors hover:bg-surface-hover focus-ring"
 							>
 								<span className="flex min-w-0 items-center gap-1.5">
-									<span
-										className="truncate"
-										style={{ fontFamily: captionFontStack(font) }}
-									>
+									<span className="truncate" style={previewStyle(font)}>
 										{captionFontLabel(font)}
 									</span>
 									{isUploadedFont(font) && (

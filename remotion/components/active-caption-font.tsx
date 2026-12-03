@@ -15,17 +15,23 @@ import { loadCaptionFont } from "@/lib/captions/load-caption-font";
  * The one face this composition captions with. Rendering is held until it is
  * ready, so a frame cannot be captured mid-load and bake in a fallback.
  */
-export function ActiveCaptionFont({ font }: { font: CaptionFontChoice }) {
+export function ActiveCaptionFont({
+	font,
+	text,
+}: {
+	font: CaptionFontChoice;
+	text: string;
+}) {
 	const [handle] = useState(() =>
 		delayRender(`Loading caption font: ${captionFontLabel(font)}`),
 	);
 
 	useEffect(() => {
-		loadCaptionFont(font, (file) => staticFile(`fonts/${file}`)).then(
+		loadCaptionFont(font, (file) => staticFile(`fonts/${file}`), text).then(
 			() => continueRender(handle),
 			cancelRender,
 		);
-	}, [font, handle]);
+	}, [font, text, handle]);
 
 	return null;
 }

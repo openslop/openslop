@@ -12,10 +12,13 @@ type CaptionFontFile = {
 type CaptionFontSpec = {
 	label: string;
 	fallback: string;
-	files: CaptionFontFile[];
-};
+} & (
+	| { files: CaptionFontFile[] }
+	/** Path under `public/fonts` to Google Fonts' unicode-range slices of a face too big to fetch whole. */
+	| { slices: string }
+);
 
-const VARIABLE = "100 900";
+export const VARIABLE = "100 900";
 
 /** Self-hosted so preview and render match; picker order: workhorses first, display faces last. */
 export const CAPTION_FONT_SPECS = {
@@ -42,15 +45,85 @@ export const CAPTION_FONT_SPECS = {
 		fallback: "sans-serif",
 		files: [{ file: "captions/Roboto.woff2", weight: VARIABLE }],
 	},
+	notoSans: {
+		label: "Noto Sans",
+		fallback: "sans-serif",
+		files: [{ file: "captions/NotoSans.woff2", weight: VARIABLE }],
+	},
+	notoSansJp: {
+		label: "Noto Sans JP",
+		fallback: "sans-serif",
+		slices: "captions/NotoSansJP/slices.json",
+	},
+	notoSansKr: {
+		label: "Noto Sans KR",
+		fallback: "sans-serif",
+		slices: "captions/NotoSansKR/slices.json",
+	},
+	notoSansSc: {
+		label: "Noto Sans SC",
+		fallback: "sans-serif",
+		slices: "captions/NotoSansSC/slices.json",
+	},
+	dmSans: {
+		label: "DM Sans",
+		fallback: "sans-serif",
+		files: [{ file: "captions/DMSans.woff2", weight: VARIABLE }],
+	},
+	manrope: {
+		label: "Manrope",
+		fallback: "sans-serif",
+		files: [{ file: "captions/Manrope.woff2", weight: VARIABLE }],
+	},
+	plusJakartaSans: {
+		label: "Plus Jakarta Sans",
+		fallback: "sans-serif",
+		files: [{ file: "captions/PlusJakartaSans.woff2", weight: VARIABLE }],
+	},
+	sora: {
+		label: "Sora",
+		fallback: "sans-serif",
+		files: [{ file: "captions/Sora.woff2", weight: VARIABLE }],
+	},
 	jost: {
 		label: "Jost",
 		fallback: "sans-serif",
 		files: [{ file: "captions/Jost.woff2", weight: VARIABLE }],
 	},
+	josefinSans: {
+		label: "Josefin Sans",
+		fallback: "sans-serif",
+		files: [{ file: "captions/JosefinSans.woff2", weight: VARIABLE }],
+	},
 	robotoCondensed: {
 		label: "Roboto Condensed",
 		fallback: "sans-serif",
 		files: [{ file: "captions/RobotoCondensed.woff2", weight: VARIABLE }],
+	},
+	lora: {
+		label: "Lora",
+		fallback: "serif",
+		files: [{ file: "captions/Lora.woff2", weight: VARIABLE }],
+	},
+	ebGaramond: {
+		label: "EB Garamond",
+		fallback: "serif",
+		files: [{ file: "captions/EBGaramond.woff2", weight: VARIABLE }],
+	},
+	robotoSlab: {
+		label: "Roboto Slab",
+		fallback: "serif",
+		files: [{ file: "captions/RobotoSlab.woff2", weight: VARIABLE }],
+	},
+	podkova: {
+		label: "Podkova",
+		fallback: "serif",
+		files: [{ file: "captions/Podkova.woff2", weight: VARIABLE }],
+	},
+	robotoMono: {
+		label: "Roboto Mono",
+		fallback: "monospace",
+		files: [{ file: "captions/RobotoMono.woff2", weight: VARIABLE }],
 	},
 	barlowCondensed: {
 		label: "Barlow Condensed",
