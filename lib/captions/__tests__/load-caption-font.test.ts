@@ -6,27 +6,45 @@ const UPLOADED = {
 	name: "Kalam Bold",
 };
 
+type Face = {
+	family: string;
+	source: string;
+	descriptors: FontFaceDescriptors;
+	loaded: boolean;
+};
+let added: Face[];
+let loadedText: string[];
+
+beforeEach(() => {
+	added = [];
+	loadedText = [];
+	vi.stubGlobal(
+		"FontFace",
+		class {
+			loaded = false;
+			constructor(
+				readonly family: string,
+				readonly source: string,
+				readonly descriptors: FontFaceDescriptors,
+			) {}
+			async load() {
+				this.loaded = true;
+				return this;
+			}
+		},
+	);
+	vi.stubGlobal("document", {
+		fonts: {
+			add: (face: Face) => added.push(face),
+			load: async (_: string, text: string) => loadedText.push(text),
+		},
+	});
+});
+
+afterEach(() => vi.unstubAllGlobals());
+
 describe("loadCaptionFont", () => {
-	afterEach(() => vi.unstubAllGlobals());
-
 	it("loads an uploaded font from its own URL, not a bundled path", async () => {
-		const added: { family: string; source: string }[] = [];
-		vi.stubGlobal(
-			"FontFace",
-			class {
-				constructor(
-					readonly family: string,
-					readonly source: string,
-				) {}
-				async load() {
-					return this;
-				}
-			},
-		);
-		vi.stubGlobal("document", {
-			fonts: { add: (face: (typeof added)[number]) => added.push(face) },
-		});
-
 		await loadCaptionFont(UPLOADED, (file) => `/fonts/${file}`);
 
 		expect(added).toEqual([
@@ -43,42 +61,6 @@ describe("loadCaptionFont with a sliced face", () => {
 		{ file: "captions/NotoSansJP/0.woff2", unicodeRange: "U+3041-3096" },
 		{ file: "captions/NotoSansJP/latin.woff2", unicodeRange: "U+0000-00FF" },
 	];
-	type Face = {
-		family: string;
-		source: string;
-		descriptors: FontFaceDescriptors;
-		loaded: boolean;
-	};
-	let added: Face[];
-	let loadedText: string[];
-
-	beforeEach(() => {
-		added = [];
-		loadedText = [];
-		vi.stubGlobal(
-			"FontFace",
-			class {
-				loaded = false;
-				constructor(
-					readonly family: string,
-					readonly source: string,
-					readonly descriptors: FontFaceDescriptors,
-				) {}
-				async load() {
-					this.loaded = true;
-					return this;
-				}
-			},
-		);
-		vi.stubGlobal("document", {
-			fonts: {
-				add: (face: Face) => added.push(face),
-				load: async (_: string, text: string) => loadedText.push(text),
-			},
-		});
-	});
-
-	afterEach(() => vi.unstubAllGlobals());
 
 	const stubManifest = (response: Partial<Response>) =>
 		vi.stubGlobal(
