@@ -4,11 +4,6 @@ import { cn } from "@/lib/utils";
 import type { GenerationJob } from "@/lib/generation/element-generation";
 import { useElapsedSeconds } from "@/lib/components/use-elapsed-seconds";
 
-export type GenerationState = {
-	job: GenerationJob | null;
-	queuedReason: string | null;
-};
-
 type Size = "sm" | "md";
 
 const JOB_FACE: Record<
@@ -49,8 +44,9 @@ export function GenerationIndicator({
 	queuedReason,
 	size = "md",
 	className,
-}: GenerationState & {
+}: {
 	job: GenerationJob;
+	queuedReason: string | null;
 	size?: Size;
 	className?: string;
 }) {

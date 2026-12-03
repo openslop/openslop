@@ -80,7 +80,7 @@ const mount = (readOnly = false) => {
 		<Editable readOnly={readOnly} renderElement={renderElement} />
 	);
 	return canvas.render(
-		<GenerationQueueProvider initialState={{}} storage={noHistory}>
+		<GenerationQueueProvider outcomes={{}} storage={noHistory}>
 			<TooltipProvider>
 				{readOnly ? (
 					editable

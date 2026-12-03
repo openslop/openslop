@@ -12,11 +12,11 @@ import { MEDIA_KINDS } from "./media-kinds";
 import { AudioResultPreview } from "./audio-result-preview";
 import { ErrorMessage } from "./generation-overlays";
 import { UploadedBadge } from "./uploaded-badge";
-import { useElementGeneration } from "./element-generation-context";
+import { useGenerateControls } from "./generate-controls-context";
 
 /** Mounts only while the viewer is open, so no tile watches the history it shows. */
 function OutputDetails() {
-	const { element, result } = useElementGeneration();
+	const { element, result } = useGenerateControls();
 	const loadHistory = useEffectEvent(useLoadElementHistory());
 	useEffect(() => loadHistory(element.id), [element.id]);
 	const { versions, activeIndex } = useElementHistory(element.id);
@@ -53,7 +53,7 @@ function VisualOutputPreview({
 	outputKind: VisualKind;
 	name: string;
 }) {
-	const { job, queuedReason, result, error, cancel } = useElementGeneration();
+	const { job, queuedReason, result, error, cancel } = useGenerateControls();
 	const url = getPrimaryUrl(result, outputKind);
 	const tile = {
 		variant: "output",

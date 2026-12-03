@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Spinner } from "@/components/ui/spinner";
 import type { GenerationJob } from "@/lib/generation/element-generation";
 import { ElementActionButton } from "./element-action-button";
-import { useElementGeneration } from "./element-generation-context";
+import { useGenerateControls } from "./generate-controls-context";
 
 export function StaleIndicator({ reason }: { reason: string }) {
 	return (
@@ -22,7 +22,7 @@ export function StaleIndicator({ reason }: { reason: string }) {
 }
 
 export function ElementStaleIndicator() {
-	const { staleReason } = useElementGeneration();
+	const { staleReason } = useGenerateControls();
 	if (!staleReason) return null;
 	return <StaleIndicator reason={staleReason} />;
 }
@@ -83,7 +83,7 @@ export function GenerateButton({
 
 export function ElementGenerateButton() {
 	const { hasPrompt, hasResult, job, queuedReason, generate } =
-		useElementGeneration();
+		useGenerateControls();
 	return (
 		<GenerateButton
 			job={job}

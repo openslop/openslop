@@ -35,6 +35,7 @@ import { AddButton } from "@/components/ui/add-button";
 import { LibraryTile } from "./library-tile";
 import { draftIdsOf } from "./media-panel-context";
 import { useGenerationJob } from "../hooks/use-generation-job";
+import { useQueuedReason } from "../hooks/use-queued-reason";
 
 /** Holds the place of a version still on its way; gone once it lands in the media. */
 function PendingTile({ id, kind }: { id: string; kind: UploadKind }) {
@@ -42,7 +43,8 @@ function PendingTile({ id, kind }: { id: string; kind: UploadKind }) {
 		(editor) =>
 			getAssets(editor.children).find((asset) => asset.id === id)?.type,
 	);
-	const { job, queuedReason } = useGenerationJob(id);
+	const job = useGenerationJob(id);
+	const queuedReason = useQueuedReason(id);
 	if (!type || !isMediaDraftType(type) || !job) return null;
 	const { label, Icon } = ELEMENT_CONFIGS[draftedType(type)];
 	if (kind === "audio")

@@ -10,7 +10,7 @@ import type { GenerationJob } from "@/lib/generation/element-generation";
 import { animateImagePrompt } from "@/lib/script/refine/animate-prompt";
 import { useEditorPanel } from "../panel/editor-panel-context";
 import { ElementActionButton } from "./element-action-button";
-import { useElementGeneration } from "./element-generation-context";
+import { useGenerateControls } from "./generate-controls-context";
 
 function animateBlocker(sloppyBusy: boolean, job: GenerationJob | null) {
 	if (sloppyBusy) return WAIT_FOR_SLOPPY;
@@ -20,7 +20,7 @@ function animateBlocker(sloppyBusy: boolean, job: GenerationJob | null) {
 
 export function AnimateButton({ element }: { element: ContentElement }) {
 	const editor = useSlateStatic();
-	const { result, job } = useElementGeneration();
+	const { result, job } = useGenerateControls();
 	const { send, loading } = useSloppy();
 	const { setActive } = useEditorPanel();
 	const blocker = animateBlocker(loading, job);

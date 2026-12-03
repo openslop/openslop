@@ -22,11 +22,11 @@ import {
 	captionsActions,
 	generateCaptionsItem,
 } from "./captions-menu";
-import { useElementGeneration } from "./element-generation-context";
+import type { GenerateControls } from "../hooks/use-generate";
+import { useGenerateControls } from "./generate-controls-context";
 import { HeaderIconButton } from "./header-icon-button";
 
 type Captions = ReturnType<typeof useElementCaptions>;
-type Generation = ReturnType<typeof useElementGeneration>;
 
 interface Face {
 	label: string;
@@ -46,7 +46,10 @@ const GENERATING: Face = {
 };
 
 /** How the button looks before there are captions to act on; null once there are. */
-function faceOf({ result, job }: Generation, captions: Captions): Face | null {
+function faceOf(
+	{ result, job }: Pick<GenerateControls, "result" | "job">,
+	captions: Captions,
+): Face | null {
 	if (!result) return NOT_GENERATED;
 	if (job !== null) return GENERATING;
 	if (captions.job) return CAPTIONS_PENDING[captions.job.state];
@@ -82,11 +85,11 @@ export function ElementCaptionsButton({
 }: {
 	element: ContentElement;
 }) {
-	const generation = useElementGeneration();
-	const captions = useElementCaptions(element, generation.result);
+	const controls = useGenerateControls();
+	const captions = useElementCaptions(element, controls.result);
 	const [removing, setRemoving] = useState(false);
 
-	const face = faceOf(generation, captions);
+	const face = faceOf(controls, captions);
 	if (face) return <FaceButton face={face} />;
 
 	const label = readyLabel(captions);

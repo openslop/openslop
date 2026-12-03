@@ -71,10 +71,9 @@ let queue: GenerationQueue;
 vi.mock("@/lib/generation/generation-queue-provider", () => ({
 	useGenerationQueue: () => queue,
 }));
-vi.mock("@/app/components/canvas/elements/element-generation-context", () => ({
-	ElementGenerationProvider: ({ children }: { children: ReactNode }) =>
-		children,
-	useElementGeneration: () => {
+vi.mock("@/app/components/canvas/elements/generate-controls-context", () => ({
+	GenerateControlsProvider: ({ children }: { children: ReactNode }) => children,
+	useGenerateControls: () => {
 		const result = useSyncExternalStore(queue.subscribe, () =>
 			queue.getResult(editing),
 		);

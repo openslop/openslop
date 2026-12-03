@@ -39,7 +39,7 @@ const open = () => {
 	store = createProjectStore();
 	canvas.render(
 		<ProjectStoreProvider store={store}>
-			<GenerationQueueProvider initialState={{}} storage={noHistory}>
+			<GenerationQueueProvider outcomes={{}} storage={noHistory}>
 				<TooltipProvider>
 					<EditorPanelProvider>
 						<MediaPanelProvider>

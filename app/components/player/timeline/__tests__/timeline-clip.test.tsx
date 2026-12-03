@@ -63,7 +63,7 @@ const markup = (
 ) =>
 	renderToStaticMarkup(
 		<TooltipProvider>
-			<GenerationQueueProvider initialState={{}} storage={noHistory}>
+			<GenerationQueueProvider outcomes={{}} storage={noHistory}>
 				<HoldJob job={job} />
 				<TimelineClip
 					clip={{

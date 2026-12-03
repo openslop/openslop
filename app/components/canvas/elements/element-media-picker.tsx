@@ -13,7 +13,7 @@ import {
 	uploadKindOf,
 } from "@/lib/upload/uploaded-result";
 import { ElementActionButton } from "./element-action-button";
-import { useElementGeneration } from "./element-generation-context";
+import { useGenerateControls } from "./generate-controls-context";
 import { MediaPicker, useMediaPickerUploading } from "./media-picker";
 
 /** The element's Add button, a spinner and "Uploading…" while the picker's upload lands. */
@@ -41,7 +41,7 @@ function AddMediaPickerButton({
 export function AddMediaButton() {
 	const queue = useGenerationQueue();
 	const store = useProjectStoreHandle();
-	const { element, node, job } = useElementGeneration();
+	const { element, node, job } = useGenerateControls();
 	if (!isUploadable(element)) return null;
 	const kind = uploadKindOf(element);
 	const pick = (url: string) =>

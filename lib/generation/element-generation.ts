@@ -80,16 +80,16 @@ const idleGenerations = (outcomes: SavedOutcomes) =>
  * of edits lands as one update.
  */
 export class GenerationStore {
-	private state: Map<string, ElementGeneration>;
+	private generations: Map<string, ElementGeneration>;
 	private readonly emitter = createEmitter();
 	private resultRevision = 0;
 
-	constructor(initialState: SavedOutcomes = {}) {
-		this.state = idleGenerations(initialState);
+	constructor(outcomes: SavedOutcomes = {}) {
+		this.generations = idleGenerations(outcomes);
 	}
 
-	replaceAll(outcomes: SavedOutcomes) {
-		this.state = idleGenerations(outcomes);
+	replaceOutcomes(outcomes: SavedOutcomes) {
+		this.generations = idleGenerations(outcomes);
 		this.resultRevision++;
 		this.notify();
 	}
@@ -99,16 +99,16 @@ export class GenerationStore {
 	notify = this.emitter.notify;
 
 	get = (id: string): ElementGeneration =>
-		this.state.get(id) ?? EMPTY_GENERATION;
+		this.generations.get(id) ?? EMPTY_GENERATION;
 
 	getResultRevision = () => this.resultRevision;
 
 	outcomes = (): SavedOutcomes =>
 		Object.fromEntries(
-			Array.from(this.state, ([id, { outcome }]) => [id, outcome]),
+			Array.from(this.generations, ([id, { outcome }]) => [id, outcome]),
 		);
 
-	ids = (): string[] => Array.from(this.state.keys());
+	ids = (): string[] => Array.from(this.generations.keys());
 
 	isActive = (id: string): boolean => this.get(id).job !== null;
 
@@ -116,7 +116,7 @@ export class GenerationStore {
 
 	private count = (
 		predicate: (generation: ElementGeneration) => boolean,
-	): number => Array.from(this.state.values()).filter(predicate).length;
+	): number => Array.from(this.generations.values()).filter(predicate).length;
 
 	getActiveCount = (): number => this.count(({ job }) => job !== null);
 
@@ -124,13 +124,13 @@ export class GenerationStore {
 		this.count(({ job, outcome }) => job === null && outcome.state === "ready");
 
 	private setJob(id: string, job: GenerationJob | null) {
-		this.state.set(id, { ...this.get(id), job });
+		this.generations.set(id, { ...this.get(id), job });
 	}
 
 	/** Drops the failure being retried, so any failure it settles into is from this job. */
 	enqueue(id: string) {
 		const { outcome } = this.get(id);
-		this.state.set(id, {
+		this.generations.set(id, {
 			job: { state: "queued" },
 			outcome: outcome.state === "failed" ? EMPTY : outcome,
 		});
@@ -144,7 +144,7 @@ export class GenerationStore {
 	setOutcome(id: string, outcome: Outcome) {
 		const current = this.get(id);
 		if (versionOf(current) !== versionIn(outcome)) this.resultRevision++;
-		this.state.set(id, { ...current, outcome });
+		this.generations.set(id, { ...current, outcome });
 	}
 
 	settle(id: string, outcome: Outcome) {
@@ -154,12 +154,12 @@ export class GenerationStore {
 
 	remove(id: string) {
 		if (versionOf(this.get(id))) this.resultRevision++;
-		this.state.delete(id);
+		this.generations.delete(id);
 	}
 
 	/** Drops the job, keeping whatever the element already had. */
 	dropJob(id: string) {
-		if (this.get(id).outcome.state === "empty") this.state.delete(id);
+		if (this.get(id).outcome.state === "empty") this.generations.delete(id);
 		else this.setJob(id, null);
 	}
 

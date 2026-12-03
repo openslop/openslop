@@ -1,6 +1,6 @@
 import { getVolumeGain } from "@/lib/canvas/element-playback";
 import { AudioPlayer } from "./audio-player";
-import { useElementGeneration } from "./element-generation-context";
+import { useGenerateControls } from "./generate-controls-context";
 import { GenerationIndicator } from "./generation-indicator";
 import { CancelButton, ErrorMessage } from "./generation-overlays";
 import { DitherLoader } from "./dither-loader";
@@ -8,7 +8,7 @@ import { TileCorner } from "./tile-actions";
 import { UploadedBadge } from "./uploaded-badge";
 
 function AudioResult({ src }: { src: string }) {
-	const { element, job, queuedReason } = useElementGeneration();
+	const { element, job, queuedReason } = useGenerateControls();
 	return (
 		<div className="flex w-full min-h-16 flex-col gap-1 overflow-hidden rounded-lg border border-border bg-element-card px-2 py-1.5">
 			<div className="flex flex-wrap items-center justify-end gap-1.5 empty:hidden">
@@ -29,7 +29,7 @@ function AudioResult({ src }: { src: string }) {
 }
 
 function AudioPlaceholder() {
-	const { element, job, queuedReason, error, cancel } = useElementGeneration();
+	const { element, job, queuedReason, error, cancel } = useGenerateControls();
 	return (
 		<div className="relative h-16 w-full overflow-hidden rounded-lg border border-border">
 			<DitherLoader
@@ -48,7 +48,7 @@ function AudioPlaceholder() {
 }
 
 export function AudioResultPreview() {
-	const { result, job } = useElementGeneration();
+	const { result, job } = useGenerateControls();
 	return result?.audioUrl && job?.state !== "generating" ? (
 		<AudioResult src={result.audioUrl} />
 	) : (

@@ -19,10 +19,9 @@ const Nothing = () => null;
 const toast = Object.assign(vi.fn(), { dismiss: vi.fn() });
 vi.mock("sonner", () => ({ toast }));
 let result: AssetResult | null = null;
-vi.mock("@/app/components/canvas/elements/element-generation-context", () => ({
-	ElementGenerationProvider: ({ children }: { children: ReactNode }) =>
-		children,
-	useElementGeneration: () => ({ result }),
+vi.mock("@/app/components/canvas/elements/generate-controls-context", () => ({
+	GenerateControlsProvider: ({ children }: { children: ReactNode }) => children,
+	useGenerateControls: () => ({ result }),
 }));
 vi.mock("@/app/components/canvas/elements/generate-button", () => ({
 	ElementGenerateButton: Nothing,

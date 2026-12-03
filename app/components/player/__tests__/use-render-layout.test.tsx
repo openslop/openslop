@@ -28,7 +28,7 @@ describe("useRenderLayout", () => {
 		canvas = mountOnCanvas();
 		await canvas.render(
 			<ProjectStoreProvider store={store}>
-				<GenerationQueueProvider initialState={{}} storage={noHistory}>
+				<GenerationQueueProvider outcomes={{}} storage={noHistory}>
 					<Reader onRead={(read) => (layout = read)} />
 				</GenerationQueueProvider>
 			</ProjectStoreProvider>,

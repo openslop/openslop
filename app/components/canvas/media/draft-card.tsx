@@ -15,9 +15,9 @@ import { MediaToggle } from "@/components/ui/media-toggle";
 import { ModelAttribute } from "../elements/attributes/model-attribute";
 import { ELEMENT_CONFIGS } from "../elements/element-configs";
 import {
-	ElementGenerationProvider,
-	useElementGeneration,
-} from "../elements/element-generation-context";
+	GenerateControlsProvider,
+	useGenerateControls,
+} from "../elements/generate-controls-context";
 import { GenerateButton } from "../elements/generate-button";
 import { ResetButton } from "../elements/reset-edits-button";
 import { PanelCard, PanelField } from "../panel/panel-card";
@@ -47,7 +47,7 @@ function ClearDraftButton({ draft }: { draft: AssetElement }) {
 
 /** Each job makes a new version in the media, so a draft only ever generates. */
 function DraftGenerateButton() {
-	const { hasPrompt, job, queuedReason, generate } = useElementGeneration();
+	const { hasPrompt, job, queuedReason, generate } = useGenerateControls();
 	return (
 		<GenerateButton
 			job={job}
@@ -82,13 +82,13 @@ export function DraftCard({
 			<PanelField label="Model">
 				<ModelAttribute element={draft} label="Model" look="panel" />
 			</PanelField>
-			<ElementGenerationProvider element={draft}>
+			<GenerateControlsProvider element={draft}>
 				<DraftPictures element={draft} />
 				<DraftPrompt draft={draft} />
 				<DraftSettings element={draft} />
 				<DraftGenerateButton />
 				<ClearDraftButton draft={draft} />
-			</ElementGenerationProvider>
+			</GenerateControlsProvider>
 		</PanelCard>
 	);
 }

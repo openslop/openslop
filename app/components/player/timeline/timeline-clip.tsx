@@ -12,6 +12,7 @@ import { truncateMiddle } from "@/lib/format";
 import { lineText } from "@/lib/captions/caption-layout";
 import { GenerationIndicator } from "@/app/components/canvas/elements/generation-indicator";
 import { useGenerationJob } from "@/app/components/canvas/hooks/use-generation-job";
+import { useQueuedReason } from "@/app/components/canvas/hooks/use-queued-reason";
 import { mediaUrlAt } from "@/lib/render/clip-trim";
 import { formatTimeRange } from "@/lib/render/timestamps";
 import type { ResolvedElement, Trim } from "@/lib/render/types";
@@ -219,7 +220,8 @@ export function TimelineClip({
 	const { element } = clip;
 	const config = ELEMENT_CONFIGS[element.type];
 	const range = formatTimeRange(clip.start, clip.duration);
-	const { job, queuedReason } = useGenerationJob(element.id);
+	const job = useGenerationJob(element.id);
+	const queuedReason = useQueuedReason(element.id);
 	const regenerating = job?.state === "generating";
 	const accessibleLabel = [
 		sceneNumber && sceneLabel(sceneNumber),

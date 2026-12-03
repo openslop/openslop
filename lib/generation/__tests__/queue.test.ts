@@ -133,7 +133,7 @@ describe("GenerationQueue", () => {
 	});
 
 	describe("successful generation", () => {
-		it("stores result and resets to idle on success", async () => {
+		it("stores the result and drops the job on success", async () => {
 			const result = {
 				imageUrl: "https://example.com/image.png",
 				durationSec: 0,
@@ -187,7 +187,7 @@ describe("GenerationQueue", () => {
 	});
 
 	describe("cancel", () => {
-		it("cancels a generating job and resets to idle", () => {
+		it("cancels a generating job and drops it", () => {
 			generateMock.mockReturnValue(pending());
 			generationQueue.enqueueGraph([imageNode("c1")]);
 			expect(generationQueue.getGeneration("c1").job?.state).toBe("generating");
@@ -818,16 +818,16 @@ describe("GenerationQueue", () => {
 		});
 	});
 
-	describe("initialState", () => {
+	describe("saved outcomes", () => {
 		const ready = readyOutcome({ imageUrl: "u", durationSec: 2 });
 
 		it("populates each element, idle, from its saved outcome", () => {
-			const queue = new GenerationQueue({ initialState: { h1: ready } });
+			const queue = new GenerationQueue({ outcomes: { h1: ready } });
 			expect(queue.getGeneration("h1")).toEqual(generationOf(ready));
 		});
 
 		it("keeps staleness correct after rehydration", () => {
-			const queue = new GenerationQueue({ initialState: { h3: ready } });
+			const queue = new GenerationQueue({ outcomes: { h3: ready } });
 
 			expect(isNodeStale(imageNode("h3", [], inputsFor()), queue)).toBe(false);
 			expect(

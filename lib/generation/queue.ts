@@ -39,19 +39,19 @@ type InFlight = {
 export class GenerationQueue {
 	private readonly generations: GenerationStore;
 	private queued: GenerationNode[] = [];
-	private active = new Map<string, InFlight>();
+	private inFlight = new Map<string, InFlight>();
 	private readonly limits: ConcurrencyLimits;
 	private readonly committed = createEmitter<CommittedVersion>();
 
 	constructor({
 		limits,
-		initialState,
+		outcomes,
 	}: {
 		limits?: Partial<ConcurrencyLimits>;
-		initialState?: SavedOutcomes;
+		outcomes?: SavedOutcomes;
 	} = {}) {
 		this.limits = { ...DEFAULT_CONCURRENCY_LIMITS, ...limits };
-		this.generations = new GenerationStore(initialState);
+		this.generations = new GenerationStore(outcomes);
 	}
 
 	onCommitted = this.committed.subscribe;
@@ -96,12 +96,12 @@ export class GenerationQueue {
 
 	replaceOutcomes(outcomes: SavedOutcomes) {
 		this.cancelAll();
-		this.generations.replaceAll(outcomes);
+		this.generations.replaceOutcomes(outcomes);
 	}
 
 	cancelAll() {
-		for (const { controller } of this.active.values()) controller.abort();
-		this.active.clear();
+		for (const { controller } of this.inFlight.values()) controller.abort();
+		this.inFlight.clear();
 		this.queued = [];
 		for (const id of this.generations.ids()) {
 			this.generations.dropJob(id);
@@ -183,8 +183,8 @@ export class GenerationQueue {
 	}
 
 	private abortJob(id: string) {
-		this.active.get(id)?.controller.abort();
-		this.active.delete(id);
+		this.inFlight.get(id)?.controller.abort();
+		this.inFlight.delete(id);
 		this.queued = this.queued.filter((node) => node.id !== id);
 	}
 
@@ -199,7 +199,7 @@ export class GenerationQueue {
 	}
 
 	hasCapacity(connectorType: AssetConnectorType) {
-		const generating = [...this.active.values()].filter(
+		const generating = [...this.inFlight.values()].filter(
 			(job) => job.connectorType === connectorType,
 		).length;
 		return generating < this.limits[connectorType];
@@ -253,7 +253,7 @@ export class GenerationQueue {
 		} = node;
 		const controller = new AbortController();
 		const { signal } = controller;
-		this.active.set(elementId, { controller, connectorType });
+		this.inFlight.set(elementId, { controller, connectorType });
 
 		this.generations.start(elementId);
 		this.generations.notify();
@@ -282,7 +282,7 @@ export class GenerationQueue {
 			this.generations.notify();
 		} finally {
 			if (!signal.aborted) {
-				this.active.delete(elementId);
+				this.inFlight.delete(elementId);
 				this.processQueue();
 			}
 		}

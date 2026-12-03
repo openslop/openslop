@@ -162,7 +162,7 @@ describe("GenerationStore", () => {
 		const listener = vi.fn();
 		store.subscribe(listener);
 
-		store.replaceAll({ b: store.get("a").outcome });
+		store.replaceOutcomes({ b: store.get("a").outcome });
 
 		expect(store.ids()).toEqual(["b"]);
 		expect(store.get("a")).toEqual(EMPTY_GENERATION);

@@ -12,8 +12,8 @@ vi.mock("@/lib/components/use-peaks", () => ({
 }));
 let element: { type: string; layoutAttributes: { volume: string } };
 let job: GenerationJob | null = null;
-vi.mock("@/app/components/canvas/elements/element-generation-context", () => ({
-	useElementGeneration: () => ({
+vi.mock("@/app/components/canvas/elements/generate-controls-context", () => ({
+	useGenerateControls: () => ({
 		element,
 		job,
 		queuedReason: null,

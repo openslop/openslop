@@ -11,7 +11,7 @@ import {
 } from "./generate-button";
 import { ElementHistoryPopover } from "./element-history-popover";
 import { ResetEditsButton } from "./reset-edits-button";
-import { ElementGenerationProvider } from "./element-generation-context";
+import { GenerateControlsProvider } from "./generate-controls-context";
 import { ElementSettings } from "./element-settings";
 import { ElementPrompt } from "./element-input";
 import { ELEMENT_CONFIGS } from "./element-configs";
@@ -32,7 +32,7 @@ export function ElementContainer({
 	const { dir, nodeAttributes } = splitTextDirection(attributes);
 
 	return (
-		<ElementGenerationProvider element={element}>
+		<GenerateControlsProvider element={element}>
 			<div
 				className="flex items-stretch mb-1.5 animate-fadeInUp"
 				data-element-id={element.id}
@@ -105,6 +105,6 @@ export function ElementContainer({
 					<OutputPreview outputKind={config.outputKind} name={config.label} />
 				</div>
 			</div>
-		</ElementGenerationProvider>
+		</GenerateControlsProvider>
 	);
 }

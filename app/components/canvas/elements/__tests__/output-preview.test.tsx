@@ -8,26 +8,21 @@ import {
 	mountOnCanvas,
 } from "@/app/components/canvas/__tests__/_mount";
 import type { ContentElement } from "@/lib/canvas/types";
-import type { AssetResult } from "@/lib/connectors/types";
-import type { GenerationJob } from "@/lib/generation/element-generation";
+import type { GenerateControls } from "@/app/components/canvas/hooks/use-generate";
 import { formatDateTime } from "@/lib/format";
 import { OutputPreview } from "../output-preview";
 
 const cancel = vi.fn();
-let generation: {
-	job: GenerationJob | null;
-	result: AssetResult | null;
-	error: string | null;
-};
+let controls: Pick<GenerateControls, "job" | "result" | "error">;
 const ELEMENT_ID = "image-1";
 const IMAGE: ContentElement = {
 	id: ELEMENT_ID,
 	type: "image",
 	children: [{ id: "t", text: "" }],
 };
-vi.mock("../element-generation-context", () => ({
-	useElementGeneration: () => ({
-		...generation,
+vi.mock("../generate-controls-context", () => ({
+	useGenerateControls: () => ({
+		...controls,
 		element: IMAGE,
 		cancel,
 	}),
@@ -48,8 +43,8 @@ const FOX = "https://cdn.example/fox.png";
 let canvas: ReturnType<typeof mountOnCanvas>;
 afterEach(() => canvas.unmount());
 
-function show(shown: Partial<typeof generation>) {
-	generation = {
+function show(shown: Partial<typeof controls>) {
+	controls = {
 		job: null,
 		result: null,
 		error: null,

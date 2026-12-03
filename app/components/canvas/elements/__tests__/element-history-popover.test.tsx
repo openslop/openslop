@@ -25,8 +25,8 @@ vi.mock("@/lib/components/use-peaks", () => ({
 	usePeaks: () => ({ status: "ready", peaks: [] }),
 }));
 let element: ContentElement;
-vi.mock("../element-generation-context", () => ({
-	useElementGeneration: () => ({ element }),
+vi.mock("../generate-controls-context", () => ({
+	useGenerateControls: () => ({ element }),
 }));
 const restoreVersion = vi.fn();
 vi.mock("@/lib/generation/generation-queue-provider", () => ({

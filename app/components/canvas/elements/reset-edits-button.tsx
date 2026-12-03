@@ -9,7 +9,7 @@ import {
 } from "@/lib/generation/generation-queue-provider";
 import { hasEditsSinceResult } from "@/lib/generation/stale-reason";
 import { ElementActionButton } from "./element-action-button";
-import { useElementGeneration } from "./element-generation-context";
+import { useGenerateControls } from "./generate-controls-context";
 
 export function ResetButton({
 	tooltip,
@@ -34,7 +34,7 @@ export function ResetButton({
 export function ResetEditsButton() {
 	const editor = useSlateStatic();
 	const queue = useGenerationQueue();
-	const { element, node } = useElementGeneration();
+	const { element, node } = useGenerateControls();
 	const edited = useQueueSelector((q) => hasEditsSinceResult(node, q));
 
 	const reset = () => {
