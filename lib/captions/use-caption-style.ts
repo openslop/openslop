@@ -1,25 +1,26 @@
-import { useCallback } from "react";
 import type { CaptionStyle } from "./caption-style";
-import { useProject } from "../project/use-project";
+import { useProjectStoreHandle } from "../project/project-store-provider";
 import { useVideoSetting } from "../project/use-video-setting";
 
 /**
  * The project's caption style plus a patcher. Patches are written as a whole
  * style so the persisted value is always complete, never a partial left behind
- * by a deep merge.
+ * by a deep merge. The patch lands on the style as it is when applied, so a
+ * slow caller like a font upload never undoes edits made while it ran.
  */
 export function useCaptionStyle(): [
 	CaptionStyle,
 	(patch: Partial<CaptionStyle>) => void,
 ] {
 	const style = useVideoSetting("captionStyle");
-	const updateVideoSettings = useProject((state) => state.updateVideoSettings);
+	const store = useProjectStoreHandle();
 
-	const setStyle = useCallback(
-		(patch: Partial<CaptionStyle>) =>
-			updateVideoSettings({ captionStyle: { ...style, ...patch } }),
-		[style, updateVideoSettings],
-	);
+	const setStyle = (patch: Partial<CaptionStyle>) => {
+		const { videoSettings, updateVideoSettings } = store.getState();
+		updateVideoSettings({
+			captionStyle: { ...videoSettings.captionStyle, ...patch },
+		});
+	};
 
 	return [style, setStyle];
 }
