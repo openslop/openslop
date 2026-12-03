@@ -23,11 +23,10 @@ import {
 	type ShownAddition,
 } from "@/lib/generation/prompt-additions";
 import { useBuildContext } from "@/lib/generation/use-build-context";
-import { cn } from "@/lib/utils";
 import { useAssetEditors } from "./asset-edit-context";
 import { SwitchField } from "./named-asset/fields";
 
-export type PromptAdditionsState = {
+type PromptAdditionsState = {
 	additions: ShownAddition[];
 	setIncluded: (name: string, included: boolean) => void;
 };
@@ -72,9 +71,8 @@ function AdditionChip({
 					aria-label={`${label}, ${state}`}
 					tooltip={`${label}: ${state}`}
 					onMouseDown={keepFocus}
-					className={cn(!included && "line-through")}
 				>
-					{included ? "+" : "−"} {label}
+					{included ? `+ ${label}` : <s>− {label}</s>}
 				</Button>
 			</PopoverTrigger>
 			<PopoverContent align="start" aria-label={label} className="w-72">
@@ -103,7 +101,6 @@ function AdditionChip({
 	);
 }
 
-/** One quiet chip per plugin that adds to the prompt; nothing when none does. */
 export function PromptAdditionChips({
 	additions,
 	setIncluded,

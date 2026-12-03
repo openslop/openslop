@@ -1,6 +1,12 @@
 "use client";
 
-import { createContext, use, useState, type KeyboardEvent } from "react";
+import {
+	createContext,
+	use,
+	useState,
+	type KeyboardEvent,
+	type ReactNode,
+} from "react";
 import { createEditor, Editor, type Descendant } from "slate";
 import { HistoryEditor, withHistory } from "slate-history";
 import { Slate, useSlateStatic, type RenderElementProps } from "slate-react";
@@ -20,8 +26,8 @@ import { useNamedAssetNames } from "@/lib/canvas/use-assets";
 import { useWriteThrough } from "../hooks/use-write-through";
 import { ElementInput } from "../elements/element-input";
 import {
+	PromptAdditionChips,
 	usePromptAdditions,
-	type PromptAdditionsState,
 } from "../elements/prompt-additions";
 import { MentionEditable } from "../elements/mention-editable";
 import { withCanvas } from "../plugins/with-canvas";
@@ -33,43 +39,33 @@ import {
 type Draft = AssetElement<MediaDraftType>;
 
 /** Read on the canvas, since the prompt's own editor is a scratch copy. */
-const DraftAdditions = createContext<PromptAdditionsState | undefined>(
-	undefined,
-);
+const DraftAdditions = createContext<ReactNode>(null);
 
-function DraftInput({
+function DraftContent({
+	attributes,
 	element,
 	children,
 }: {
+	attributes: RenderElementProps["attributes"];
 	element: ContentElement;
-	children: React.ReactNode;
+	children: ReactNode;
 }) {
 	return (
-		<ElementInput
-			element={element}
-			look="panel"
-			additions={use(DraftAdditions)}
-		>
-			{children}
-		</ElementInput>
+		<div {...attributes}>
+			<ElementInput
+				element={element}
+				look="panel"
+				additions={use(DraftAdditions)}
+			>
+				{children}
+			</ElementInput>
+		</div>
 	);
 }
 
 const renderElement = renderCanvasElement({
 	Scene: ({ attributes, children }) => <div {...attributes}>{children}</div>,
-	Content: ({
-		attributes,
-		element,
-		children,
-	}: {
-		attributes: RenderElementProps["attributes"];
-		element: ContentElement;
-		children: React.ReactNode;
-	}) => (
-		<div {...attributes}>
-			<DraftInput element={element}>{children}</DraftInput>
-		</div>
-	),
+	Content: DraftContent,
 });
 
 /** The draft's prompt as the canvas would type it, beside the assets its chips resolve against. */
@@ -148,7 +144,7 @@ export function DraftPrompt({ draft }: { draft: Draft }) {
 			),
 	);
 	return (
-		<DraftAdditions value={additions}>
+		<DraftAdditions value={<PromptAdditionChips {...additions} />}>
 			<ScratchPrompt
 				key={`${draft.id}:${names.join("|")}:${replaced}`}
 				draft={draft}

@@ -4,7 +4,6 @@ import type { AttributeDef } from "./schema";
 
 export const EXCLUDED_ADDITIONS_ATTR = "excludedAdditions";
 
-/** The plugins whose prompt additions the element leaves off, by name. */
 export const excludedAdditions = (element: CanvasElement): string[] =>
 	(element.generationAttributes?.[EXCLUDED_ADDITIONS_ATTR] ?? "")
 		.split(",")

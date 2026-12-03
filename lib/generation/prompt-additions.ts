@@ -1,11 +1,10 @@
-import { resolveElementConnector } from "@/lib/canvas/element-connector";
 import type { GeneratedElement } from "@/lib/canvas/types";
 import { isLeftOff } from "@/lib/connectors/attributes/prompt-additions";
-import type { PromptAddition } from "@/lib/connectors/types";
+import type { PromptAdditionLabel } from "@/lib/connectors/types";
 import type { BuildContext } from "./graph";
 import { pluginRecords } from "./generation-graph";
 
-export type ShownAddition = Pick<PromptAddition, "label" | "asset"> & {
+export type ShownAddition = PromptAdditionLabel & {
 	/** The plugin's name, which the element's exclusions list. */
 	name: string;
 	text: string;
@@ -17,8 +16,7 @@ export function promptAdditions(
 	element: GeneratedElement,
 	ctx: BuildContext,
 ): ShownAddition[] {
-	const { config } = resolveElementConnector(element, ctx.registry, ctx.canvas);
-	return (config.plugins ?? []).flatMap((plugin) => {
+	return (ctx.registry[element.type].plugins ?? []).flatMap((plugin) => {
 		const addition = plugin.promptAddition;
 		const text = addition?.text(pluginRecords([plugin], "reads", element, ctx));
 		if (!addition || !text) return [];

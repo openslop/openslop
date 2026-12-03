@@ -8,11 +8,7 @@ import { getElementText } from "@/lib/canvas/osml-serializer";
 import type { ContentElement } from "@/lib/canvas/types";
 import { cn } from "@/lib/utils";
 import { ELEMENT_CONFIGS } from "./element-configs";
-import {
-	PromptAdditionChips,
-	usePromptAdditions,
-	type PromptAdditionsState,
-} from "./prompt-additions";
+import { PromptAdditionChips, usePromptAdditions } from "./prompt-additions";
 import { useUploadLock } from "./upload-lock";
 
 const LOOKS = {
@@ -34,8 +30,7 @@ export function ElementInput({
 	dir?: string;
 	/** Shown over the prompt, which stays read-only while it is. */
 	lock?: ReactNode;
-	/** What plugins add to the prompt, shown under it. */
-	additions?: PromptAdditionsState;
+	additions?: ReactNode;
 	children: ReactNode;
 }) {
 	const locked = Boolean(lock);
@@ -61,7 +56,7 @@ export function ElementInput({
 			>
 				{children}
 			</div>
-			{additions && <PromptAdditionChips {...additions} />}
+			{additions}
 			{locked && (
 				<div
 					contentEditable={false}
@@ -97,7 +92,7 @@ export function ElementPrompt({
 			element={element}
 			dir={dir}
 			lock={unlockButton}
-			additions={additions}
+			additions={<PromptAdditionChips {...additions} />}
 		>
 			{children}
 		</ElementInput>
