@@ -1,5 +1,5 @@
 import { Editor, Path, Transforms } from "slate";
-import type { ContentType } from "./types";
+import type { ElementType } from "./types";
 import {
 	createCanvasElement,
 	type CreateElementOptions,
@@ -7,7 +7,7 @@ import {
 
 export function insertElement(
 	editor: Editor,
-	type: ContentType,
+	type: ElementType,
 	at: Path,
 	overrides?: Pick<CreateElementOptions, "attrs" | "text">,
 ): string {

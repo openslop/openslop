@@ -13,26 +13,19 @@ import {
 	modelEntry,
 } from "@/lib/connectors/models";
 import { MANAGED_PROVIDER } from "@/lib/connectors/provider-catalog";
-import type { Provider } from "@/lib/connectors/types";
 import { toastError } from "@/lib/toast-error";
 import { useSettings } from "@/lib/settings/use-settings";
 import { useAccount } from "@/lib/user/use-account";
 import { ProviderCard, HostedProviderCard } from "./provider-card";
 import { SettingsList, SettingsRow, SettingsSection } from "./settings-section";
 
-export function ModelsTab({
-	selected,
-	onAddProviders,
-}: {
-	/** The provider a link asked to open on, shown even before it has a key. */
-	selected: Provider | null;
-	onAddProviders: () => void;
-}) {
+export function ModelsTab({ onAddProviders }: { onAddProviders: () => void }) {
 	const models = useAccount((state) => state.models);
 	const setModels = useAccount((state) => state.setModels);
 	const resetModels = useAccount((state) => state.resetModels);
 	const providerKeys = useAccount((state) => state.providerKeys);
 	const settings = useSettings();
+	const selected = settings.provider;
 
 	const stored = providerKeys.map((row) => row.provider);
 	// A link that named a provider leads here: it goes first, so what the link
