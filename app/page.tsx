@@ -1,20 +1,24 @@
-import fs from "fs";
-import path from "path";
-import Image from "next/image";
 import { createClient } from "@/lib/supabase/server";
 import OnboardingCard from "./components/onboarding-card";
 import { AuthFooterLink } from "./components/auth-footer-link";
+import { LogoImage } from "./components/logo-image";
 import AccessCodeInput from "./components/access-code-input";
 import ProjectsList from "./components/projects/projects-list";
 import { listProviderKeys } from "@/lib/api/provider-keys";
 import { PROJECT_ROW_COLUMNS, ProjectRowSchema } from "@/lib/project/api";
+import { type Logo, logo } from "@/lib/logos";
 import { AccountSchema } from "@/lib/user/account";
 import { UserProvider } from "@/lib/user/user-provider";
 
-const icons = fs
-	.readdirSync(path.join(process.cwd(), "public/icons"))
-	.filter((file) => file.endsWith(".svg"))
-	.sort();
+const MODEL_LOGOS: [string, Logo][] = [
+	["Cartesia", logo("cartesia", { dark: true })],
+	["Claude", logo("claude")],
+	["ElevenLabs", logo("elevenlabs")],
+	["Gemini", logo("gemini")],
+	["Kling", logo("kling", { dark: true })],
+	["OpenAI", logo("openai", { dark: true })],
+	["Runware", logo("runware")],
+];
 
 export default async function Home() {
 	const supabase = await createClient();
@@ -49,13 +53,12 @@ export default async function Home() {
 			subtitle="OpenSlop is the open-source AI production studio. Chat your way to finished films, shows, audiobooks, YouTube videos, documentaries, dramas, and more."
 			extra={
 				<div className="flex w-full items-center justify-center gap-3 rounded-full border border-border bg-secondary px-4 py-2.5 sm:gap-5 sm:px-6 sm:py-3">
-					{icons.map((icon) => (
-						<Image
-							key={icon}
-							src={`/icons/${icon}`}
-							alt={icon.replace(".svg", "")}
-							width={28}
-							height={28}
+					{MODEL_LOGOS.map(([name, brandLogo]) => (
+						<LogoImage
+							key={name}
+							logo={brandLogo}
+							alt={name}
+							size={28}
 							className="w-7 h-7 sm:w-8 sm:h-8"
 						/>
 					))}

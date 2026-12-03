@@ -30,25 +30,25 @@ export const PROVIDER_CATALOG: Record<typeof MANAGED_PROVIDER, ProviderMeta> &
 	anthropic: {
 		name: "Anthropic",
 		description: "Claude models for scripting, editing and Sloppy's reasoning.",
-		mark: { src: "/icons/claude.svg", masked: false },
+		mark: { src: "/logos/claude.svg", masked: false },
 		keysUrl: "https://console.anthropic.com/settings/keys",
 	},
 	runware: {
 		name: "Runware",
 		description: "Image and video generation across many open model families.",
-		mark: { src: "/icons/runware.svg", masked: false },
+		mark: { src: "/logos/runware.svg", masked: false },
 		keysUrl: "https://my.runware.ai/keys",
 	},
 	cartesia: {
 		name: "Cartesia",
 		description: "Low-latency speech with a large searchable voice library.",
-		mark: { src: "/icons/cartesia.svg", masked: true },
+		mark: { src: "/logos/cartesia.svg", masked: true },
 		keysUrl: "https://play.cartesia.ai/keys",
 	},
 	elevenlabs: {
 		name: "ElevenLabs",
 		description: "Sound effects and music generation from a text prompt.",
-		mark: { src: "/icons/elevenlabs.svg", masked: false },
+		mark: { src: "/logos/elevenlabs.svg", masked: false },
 		keysUrl: "https://elevenlabs.io/app/settings/api-keys",
 	},
 };
