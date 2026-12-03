@@ -1,4 +1,4 @@
-import { type ElementGeneration } from "@/lib/generation/element-generation";
+import type { ElementGeneration } from "@/lib/generation/element-generation";
 
 export type ElementState = {
 	id: string;

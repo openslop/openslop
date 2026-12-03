@@ -7,7 +7,7 @@ import {
 	ThumbnailCaption,
 	ThumbnailFace,
 } from "@/components/ui/thumbnail";
-import { type GenerationJob } from "@/lib/generation/element-generation";
+import type { GenerationJob } from "@/lib/generation/element-generation";
 import type { VisualKind } from "@/lib/canvas/types";
 import { MediaWithSkeleton } from "@/lib/components/media-with-skeleton";
 import { GenerationIndicator } from "./generation-indicator";
