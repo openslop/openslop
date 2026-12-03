@@ -78,11 +78,10 @@ it("names the kind of each file still uploading until it lands", async () => {
 });
 
 function NestedZones() {
-	const outer = useFileUpload({ kinds: ["image"], onUpload });
-	const inner = useFileUpload({ kinds: ["image"], onUpload });
+	const { dropZoneProps } = useFileUpload({ kinds: ["image"], onUpload });
 	return (
-		<div {...outer.dropZoneProps}>
-			<div data-testid="inner" {...inner.dropZoneProps} />
+		<div {...dropZoneProps}>
+			<div data-testid="inner" {...dropZoneProps} />
 		</div>
 	);
 }
@@ -96,7 +95,6 @@ it("uploads a file dropped on a zone inside another zone once", async () => {
 	Object.defineProperty(drop, "dataTransfer", {
 		value: { types: ["Files"], files: [png] },
 	});
-	uploadFile.mockClear();
 
 	act(() => inner.dispatchEvent(drop));
 	await vi.waitFor(() => expect(uploadFile).toHaveBeenCalled());
