@@ -43,10 +43,10 @@ export function Storyboard() {
 
 	const aspectRatio = `${layout.width} / ${layout.height}`;
 
-	const addSceneBefore = (index: number) => {
-		const anchor = items[index]?.scene;
-		const at = anchor && findBlockById(editor, anchor.id)?.[1];
-		insertScene(editor, at ?? [editor.children.length]);
+	const addSceneBefore = (sceneId: string) => {
+		const found = findBlockById(editor, sceneId);
+		if (!found) throw new Error(`Scene "${sceneId}" is not on the canvas`);
+		insertScene(editor, found[1]);
 	};
 
 	return (
@@ -54,9 +54,9 @@ export function Storyboard() {
 			aria-label="Storyboard"
 			className="scrollbar-overlay flex shrink-0 items-start overflow-x-auto border-t border-border px-3 py-4"
 		>
-			{items.map((item, index) => (
+			{items.map((item) => (
 				<Fragment key={item.scene.id}>
-					<SceneInsertHandle onInsert={() => addSceneBefore(index)} />
+					<SceneInsertHandle onInsert={() => addSceneBefore(item.scene.id)} />
 					<StoryboardScene
 						item={item}
 						aspectRatio={aspectRatio}
@@ -65,7 +65,9 @@ export function Storyboard() {
 					/>
 				</Fragment>
 			))}
-			<SceneInsertHandle onInsert={() => addSceneBefore(items.length)} />
+			<SceneInsertHandle
+				onInsert={() => insertScene(editor, [editor.children.length])}
+			/>
 			<ConfirmDeleteDialog
 				target={deleting}
 				onClose={() => setDeleting(undefined)}

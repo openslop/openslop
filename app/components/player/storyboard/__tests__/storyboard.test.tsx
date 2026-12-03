@@ -13,10 +13,12 @@ import type { Scene } from "@/lib/canvas/types";
 import { Storyboard } from "../storyboard";
 
 let scenes: Scene[] = [];
-vi.mock("../../render-layout-context", () => ({
+vi.mock("@/app/components/player/render-layout-context", () => ({
 	useLayout: () => ({ layout: { width: 9, height: 16 }, segments: [], scenes }),
 }));
-vi.mock("../../use-select-scene", () => ({ useSelectScene: () => () => {} }));
+vi.mock("@/app/components/player/use-select-scene", () => ({
+	useSelectScene: () => () => {},
+}));
 vi.mock("../storyboard-scene", () => ({ StoryboardScene: () => null }));
 
 it("adds the scene before the one clicked after an edit and a new asset", () => {
