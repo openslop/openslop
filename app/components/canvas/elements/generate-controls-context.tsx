@@ -9,7 +9,6 @@ const [GenerateControlsContext, useGenerateControls] =
 	createRequiredContext<GenerateControls>("GenerateControlsContext");
 export { useGenerateControls };
 
-/** One subscription per element; children pass through, so a queue tick re-renders only the consumers. */
 export function GenerateControlsProvider({
 	element,
 	children,

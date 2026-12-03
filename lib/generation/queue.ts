@@ -31,11 +31,6 @@ type InFlight = {
 	connectorType: AssetConnectorType;
 };
 
-/**
- * Runs generation nodes, at most `limits[connectorType]` of each media type at a
- * time and never before their dependencies have settled. All per-element state
- * lives in the generation store; the queue owns only what is in flight.
- */
 export class GenerationQueue {
 	private readonly store: GenerationStore;
 	private queued: GenerationNode[] = [];

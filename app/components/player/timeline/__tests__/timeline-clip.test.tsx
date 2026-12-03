@@ -38,7 +38,6 @@ const element = (over: Partial<ResolvedElement> = {}): ResolvedElement => ({
 	...over,
 });
 
-/** Reports the job the queue holds for every element, as a regeneration under way would. */
 function HoldJob({ job }: { job: GenerationJob | null }) {
 	const queue = useGenerationQueue();
 	vi.spyOn(queue, "getGeneration").mockReturnValue({

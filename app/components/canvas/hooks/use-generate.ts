@@ -15,7 +15,6 @@ import type { GenerationNode } from "@/lib/generation/graph";
 import { useGenerationJob } from "./use-generation-job";
 import { useQueuedReason } from "./use-queued-reason";
 
-/** What an element's buttons and previews read, and the generate and cancel actions. */
 export type GenerateControls = {
 	element: GeneratedElement;
 	node: GenerationNode;

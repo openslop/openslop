@@ -37,7 +37,6 @@ import { draftIdsOf } from "./media-panel-context";
 import { useGenerationJob } from "../hooks/use-generation-job";
 import { useQueuedReason } from "../hooks/use-queued-reason";
 
-/** Holds the place of a version still on its way; gone once it lands in the media. */
 function PendingTile({ id, kind }: { id: string; kind: UploadKind }) {
 	const type = useSlateSelector(
 		(editor) =>
@@ -65,7 +64,6 @@ function PendingTile({ id, kind }: { id: string; kind: UploadKind }) {
 	);
 }
 
-/** Every version and upload of one kind, newest first, under whatever the Media panel is making now; switching type shows its kind. */
 export function MediaLibrary({ type }: { type: MediaContentType }) {
 	const { outputKind } = CONTENT_TYPES[type];
 	const [kind, setKind] = useState(outputKind);

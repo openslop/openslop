@@ -62,7 +62,6 @@ export function planCaptions(
 	return { ready, skipped };
 }
 
-/** Runs speech to text on the current result of each element. */
 export function enqueueCaptions(
 	queue: GenerationQueue,
 	elements: ElementRef[],

@@ -15,7 +15,6 @@ import type { NodeInputs } from "./inputs";
 
 export type NodeId = string;
 
-/** What a node is sent with: the connector and its configuration. */
 export type GenerationRequest = {
 	elementType: ElementType;
 	connectorType: AssetConnectorType;

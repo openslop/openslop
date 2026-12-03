@@ -19,7 +19,6 @@ import type { ElementVersion } from "@/lib/generation/versions";
 import { useEditorPanel } from "../panel/editor-panel-context";
 import { useAddDraftVersionsToMedia } from "./use-add-draft-versions-to-media";
 
-/** The drafts, or only those whose versions are `kind`. */
 export const draftIdsOf = (editor: Editor, kind?: UploadKind) =>
 	getAssets(editor.children)
 		.filter(
@@ -32,7 +31,6 @@ export const draftIdsOf = (editor: Editor, kind?: UploadKind) =>
 type MediaPanelValue = {
 	type: MediaContentType;
 	setType: (type: MediaContentType) => void;
-	/** Loads what made a version back into its draft and opens the Media panel on it. */
 	reuse: (version: ElementVersion) => void;
 	/** Every draft, its versions loaded so media can be traced back to what made it. */
 	draftIds: string[];

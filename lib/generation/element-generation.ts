@@ -21,15 +21,13 @@ const OutcomeSchema = z.discriminatedUnion("state", [
 	z.object({ state: z.literal("failed"), error: z.string() }),
 ]);
 
-/** What the element's last generation left it with. Saved with the project. */
 export type Outcome = z.infer<typeof OutcomeSchema>;
 
-/** The `generation` column is untyped JSON; parse it once at the boundary. */
 export const SavedOutcomesSchema = z.record(z.string(), OutcomeSchema);
 
 export type SavedOutcomes = z.infer<typeof SavedOutcomesSchema>;
 
-/** Generating an element, from the moment it is queued until it settles. Lives only as long as the tab. */
+/** Never saved: lives only as long as the tab. */
 export type GenerationJob =
 	| { state: "queued" }
 	| { state: "generating"; startedAt: number };
@@ -74,11 +72,7 @@ const idleGenerations = (outcomes: SavedOutcomes) =>
 		]),
 	);
 
-/**
- * Per-element generation state, with a subscription for observers. Knows
- * nothing about scheduling: mutators leave notifying to the caller so a batch
- * of edits lands as one update.
- */
+/** Mutators leave notifying to the caller, so a batch of edits lands as one update. */
 export class GenerationStore {
 	private generations: Map<string, ElementGeneration>;
 	private readonly emitter = createEmitter();
@@ -157,7 +151,6 @@ export class GenerationStore {
 		this.generations.delete(id);
 	}
 
-	/** Drops the job, keeping whatever the element already had. */
 	dropJob(id: string) {
 		if (this.get(id).outcome.state === "empty") this.generations.delete(id);
 		else this.setJob(id, null);
