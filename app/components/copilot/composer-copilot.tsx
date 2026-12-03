@@ -17,7 +17,7 @@ import {
 	X,
 } from "@/components/ui/icon";
 import { ActionMenu, type ActionMenuItem } from "@/components/ui/action-menu";
-import { IconButton, TooltipIconButton } from "@/components/ui/icon-button";
+import { TooltipIconButton } from "@/components/ui/icon-button";
 import { AddButton } from "@/components/ui/add-button";
 import { useAssetEditors } from "@/app/components/canvas/elements/asset-edit-context";
 import { useProjectStoreHandle } from "@/lib/project/project-store-provider";
@@ -139,14 +139,14 @@ function TemplatePill({
 			className="relative inline-flex self-start shrink-0 items-center gap-1 overflow-hidden rounded-full py-0.5 pl-1 pr-2 font-body text-body text-foreground whitespace-nowrap sm:mt-px sm:self-auto"
 			style={{ backgroundColor: template.color }}
 		>
-			<IconButton
-				ariaLabel="Remove template"
+			<TooltipIconButton
+				label="Remove template"
 				shape="round"
 				size="sm"
 				onClick={onRemove}
 			>
 				<X />
-			</IconButton>
+			</TooltipIconButton>
 			{template.promptPrefix}
 		</span>
 	);
@@ -185,6 +185,12 @@ function ResetButton({
 	);
 }
 
+function submitBlocker(hasText: boolean, uploading: boolean) {
+	if (uploading) return "Wait for the upload to finish";
+	if (!hasText) return "Describe your slop first";
+	return null;
+}
+
 interface ComposerCopilotProps {
 	value: string;
 	onValueChange: (value: string) => void;
@@ -216,12 +222,14 @@ export default function ComposerCopilot({
 		multiple: true,
 	});
 	const uploadingCount = media.uploading.length;
+	const uploading = uploadingCount > 0;
 	const hasText = value.trim().length > 0;
-	const canSubmit = hasText && uploadingCount === 0;
+	const ownText = hasText && !IDEAS.includes(value);
+	const blocker = submitBlocker(hasText, uploading);
 	const textareaRef = useRef<HTMLTextAreaElement>(null);
 
 	const handleSubmit = () => {
-		if (!canSubmit) return;
+		if (blocker) return;
 		onSubmit(
 			withMediaNudge(templateBrief(template, value), store.getState().media),
 		);
@@ -268,10 +276,7 @@ export default function ComposerCopilot({
 				<div className="flex items-center justify-between gap-2 pt-2">
 					<div className="scrollbar-overlay flex min-w-0 items-center gap-1 overflow-x-auto mask-r-from-85% *:shrink-0 sm:flex-wrap sm:gap-2 sm:overflow-visible sm:mask-none">
 						{media.inputElement}
-						<AttachMenu
-							uploadMedia={media.openPicker}
-							uploading={uploadingCount > 0}
-						/>
+						<AttachMenu uploadMedia={media.openPicker} uploading={uploading} />
 						<SettingPill
 							name="Aspect ratio"
 							icon={<Proportions />}
@@ -326,16 +331,20 @@ export default function ComposerCopilot({
 					</div>
 					<div className="flex shrink-0 items-center gap-1">
 						<TooltipIconButton
-							label="Suggest an idea"
+							label={
+								ownText ? "Clear your prompt to get an idea" : "Suggest an idea"
+							}
+							ariaLabel="Suggest an idea"
+							unavailable={ownText}
 							onClick={suggestIdea}
-							disabled={hasText && !IDEAS.includes(value)}
 						>
 							<Lightbulb />
 						</TooltipIconButton>
 						<TooltipIconButton
-							label="Submit"
+							label={blocker ?? "Submit"}
+							ariaLabel="Submit"
+							unavailable={blocker !== null}
 							onClick={handleSubmit}
-							disabled={!canSubmit}
 						>
 							<CornerDownLeft />
 						</TooltipIconButton>

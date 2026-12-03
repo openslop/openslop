@@ -19,8 +19,9 @@ export function ProjectCard({
 			<div className="relative">
 				<Link
 					href={href}
-					aria-label={`Open ${project.name}`}
-					className="block w-full overflow-hidden rounded-lg bg-muted focus-ring"
+					tabIndex={-1}
+					aria-hidden
+					className="block w-full overflow-hidden rounded-lg bg-muted"
 				>
 					<div className="relative aspect-square">
 						<ProjectThumbnail url={project.thumbnail_url} name={project.name} />
@@ -34,7 +35,10 @@ export function ProjectCard({
 					/>
 				</div>
 			</div>
-			<Link href={href} className="mt-2 block w-full text-left">
+			<Link
+				href={href}
+				className="mt-2 block w-full rounded-md text-left focus-ring"
+			>
 				<div className="truncate text-body font-semibold text-foreground">
 					{project.name}
 				</div>
