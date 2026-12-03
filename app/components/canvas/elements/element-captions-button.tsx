@@ -50,7 +50,7 @@ const GENERATING: Face = {
 function faceOf({ result, run }: Generation, captions: Captions): Face | null {
 	if (!result) return NOT_GENERATED;
 	if (isGenerationActive(run)) return GENERATING;
-	const pending = captionsPending(captions.status);
+	const pending = captionsPending(captions.run.state);
 	if (pending) return pending;
 	if (captions.captioned) return null;
 	return generateCaptionsItem(captions);
