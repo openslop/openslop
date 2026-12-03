@@ -82,13 +82,13 @@ export function GenerateButton({
 }
 
 export function ElementGenerateButton() {
-	const { hasPrompt, hasResult, job, queuedReason, generate } =
+	const { hasPrompt, result, job, queuedReason, generate } =
 		useGenerateControls();
 	return (
 		<GenerateButton
 			job={job}
 			hasPrompt={hasPrompt}
-			hasResult={hasResult}
+			hasResult={result !== null}
 			queuedReason={queuedReason}
 			onGenerate={generate}
 		/>

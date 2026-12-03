@@ -4,7 +4,7 @@ import {
 } from "@/lib/generation/generation-queue-provider";
 import { hasPrompt } from "@/lib/generation/graph";
 import { errorOf } from "@/lib/generation/element-generation";
-import { staleReason } from "@/lib/generation/stale-reason";
+import { staleReason as staleReasonOf } from "@/lib/generation/stale-reason";
 import { buildNode } from "@/lib/generation/generation-graph";
 import { useBuildContext } from "@/lib/generation/use-build-context";
 import { useLiveNode } from "@/lib/generation/use-live-nodes";
@@ -15,7 +15,7 @@ import type { GenerationNode } from "@/lib/generation/graph";
 import { useGenerationJob } from "./use-generation-job";
 import { useQueuedReason } from "./use-queued-reason";
 
-/** An element's generation as the UI shows it, and the actions on it. */
+/** What an element's buttons and previews read, and the generate and cancel actions. */
 export type GenerateControls = {
 	element: GeneratedElement;
 	node: GenerationNode;
@@ -25,7 +25,6 @@ export type GenerateControls = {
 	error: string | null;
 	staleReason: string | null;
 	hasPrompt: boolean;
-	hasResult: boolean;
 	generate: () => void;
 	cancel: () => void;
 };
@@ -38,7 +37,7 @@ export function useGenerate(element: GeneratedElement): GenerateControls {
 	const error = useQueueSelector((q) => errorOf(q.getGeneration(node.id)));
 	const job = useGenerationJob(node.id);
 	const queuedReason = useQueuedReason(node.id);
-	const reason = useQueueSelector((q) => staleReason(node, q));
+	const staleReason = useQueueSelector((q) => staleReasonOf(node, q));
 
 	// Built again at the click: a live node's request may lag, see useLiveNode.
 	const generate = () => {
@@ -57,9 +56,8 @@ export function useGenerate(element: GeneratedElement): GenerateControls {
 		queuedReason,
 		result,
 		error,
-		staleReason: reason,
+		staleReason,
 		hasPrompt: hasPrompt(node),
-		hasResult: Boolean(result),
 		generate,
 		cancel: () => queue.cancel(node.id),
 	};
