@@ -96,8 +96,7 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 	const runTool = useAgentTools();
 	const autoGenerate = useAutoGenerate();
 	useRequeueStaleResults();
-	// Whether this turn ran a tool that can leave elements needing generation.
-	const changedCanvas = useRef(false);
+	const ranCanvasTool = useRef(false);
 	const model = useDefaultModels().llm;
 	const turnModel = useRef<ModelRef>(undefined);
 	// Stopping drops the output of a tool call still in flight
@@ -131,7 +130,7 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 			// Not awaited: the SDK awaits each call in turn, so this runs a step's calls together.
 			onToolCall: ({ toolCall }) => {
 				const signal = turn.current?.signal;
-				if (CANVAS_TOOLS.has(toolCall.toolName)) changedCanvas.current = true;
+				if (CANVAS_TOOLS.has(toolCall.toolName)) ranCanvasTool.current = true;
 				const call = {
 					tool: toolCall.toolName as AgentToolName,
 					toolCallId: toolCall.toolCallId,
@@ -154,8 +153,8 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 				if (broken) setMessages((current) => settleUnansweredCalls(current));
 				if (broken || finishReason !== "tool-calls") {
 					setLoading(false);
-					if (!broken && changedCanvas.current) autoGenerate();
-					changedCanvas.current = false;
+					if (!broken && ranCanvasTool.current) autoGenerate();
+					ranCanvasTool.current = false;
 				}
 			},
 			onError: (error) => toastError(error, "Sloppy could not finish that"),
@@ -167,7 +166,7 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 		() => ({
 			send: (message) => {
 				turnModel.current = model;
-				changedCanvas.current = false;
+				ranCanvasTool.current = false;
 				turn.current = new AbortController();
 				setLoading(true);
 				void sendMessage({ text: message });
