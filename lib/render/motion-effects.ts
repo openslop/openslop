@@ -98,7 +98,7 @@ export function motionTransform(
 	effect: MotionEffect,
 	frame: number,
 	durationInFrames: number,
-	aspectRatio: number = 16 / 9,
+	aspectRatio = 16 / 9,
 ): string {
 	if (effect === "none") return "none";
 	const duration = Math.max(1, durationInFrames);

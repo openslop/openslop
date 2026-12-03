@@ -50,13 +50,13 @@ describe("coverScale", () => {
 	});
 
 	it("grows with rotation, scaled by aspect ratio", () => {
-		const a169 = coverScale(0, 0, 5, 16 / 9);
-		const a11 = coverScale(0, 0, 5, 1);
-		const a239 = coverScale(0, 0, 5, 2.39);
-		expect(a169).toBeGreaterThan(a11);
-		expect(a239).toBeGreaterThan(a169);
+		const wide = coverScale(0, 0, 5, 16 / 9);
+		const square = coverScale(0, 0, 5, 1);
+		const cinemascope = coverScale(0, 0, 5, 2.39);
+		expect(wide).toBeGreaterThan(square);
+		expect(cinemascope).toBeGreaterThan(wide);
 		// Exact formula: cos(θ) + AR·sin(θ)
-		expect(a169).toBeCloseTo(
+		expect(wide).toBeCloseTo(
 			Math.cos((5 * Math.PI) / 180) + (16 / 9) * Math.sin((5 * Math.PI) / 180),
 			10,
 		);
@@ -125,15 +125,15 @@ describe("motionTransform — ramped effects move from start to end", () => {
 
 describe("motionTransform — frame boundary handling", () => {
 	it("clamps frames before 0 to the start value", () => {
-		const startFrame = motionTransform("pushIn", 0, 90);
-		const before = motionTransform("pushIn", -50, 90);
-		expect(before).toBe(startFrame);
+		expect(motionTransform("pushIn", -50, 90)).toBe(
+			motionTransform("pushIn", 0, 90),
+		);
 	});
 
 	it("clamps frames past duration to the end value", () => {
-		const endFrame = motionTransform("pushIn", 90, 90);
-		const after = motionTransform("pushIn", 9999, 90);
-		expect(after).toBe(endFrame);
+		expect(motionTransform("pushIn", 9999, 90)).toBe(
+			motionTransform("pushIn", 90, 90),
+		);
 	});
 
 	it("tolerates zero/negative duration without throwing", () => {

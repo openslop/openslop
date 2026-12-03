@@ -47,9 +47,8 @@ function pushCopies(
 	stride: number,
 ) {
 	const list = (sequences[element.type] ??= []);
-	for (let i = 0; i < element.loops; i++) {
+	for (let i = 0; i < element.loops; i++)
 		list.push(sequenceAt(element, start + i * stride, 0));
-	}
 }
 
 /** Drops what starts at `cutoff` or later and cuts what runs past it. */
@@ -106,16 +105,14 @@ export function buildRenderLayout(
 			: cursor;
 
 		switch (element.role) {
-			case "effect": {
+			case "effect":
 				pushCopies(sequences, element, cursor, stride);
 				break;
-			}
-			case "background": {
+			case "background":
 				cutAt(sequences[element.type], foregroundCursor);
 				pushCopies(sequences, element, foregroundCursor, stride);
 				break;
-			}
-			case "foreground": {
+			case "foreground":
 				// TransitionSeries overlaps each sequence with the one before it by the transition.
 				cursor = current
 					? foregroundCursor - transitionDurationSec
@@ -123,8 +120,7 @@ export function buildRenderLayout(
 				series.push(sequenceAt(element, cursor, MIN_DURATION_SEC));
 				overlaySec = 0;
 				break;
-			}
-			case "overlay": {
+			case "overlay":
 				if (!current) {
 					current = sequenceAt(blankScene(element), cursor, MIN_DURATION_SEC);
 					series.push(current);
@@ -134,7 +130,6 @@ export function buildRenderLayout(
 				pushCopies(sequences, element, cursor, stride);
 				cursor += element.trimDurationSec;
 				break;
-			}
 		}
 	}
 
