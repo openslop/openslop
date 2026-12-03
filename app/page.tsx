@@ -6,18 +6,18 @@ import AccessCodeInput from "./components/access-code-input";
 import ProjectsList from "./components/projects/projects-list";
 import { listProviderKeys } from "@/lib/api/provider-keys";
 import { PROJECT_ROW_COLUMNS, ProjectRowSchema } from "@/lib/project/api";
-import { type Logo, logo } from "@/lib/logos";
+import { type Brand, logo } from "@/lib/logos";
 import { AccountSchema } from "@/lib/user/account";
 import { UserProvider } from "@/lib/user/user-provider";
 
-const MODEL_LOGOS: [string, Logo][] = [
-	["Cartesia", logo("cartesia")],
-	["Claude", logo("claude")],
-	["ElevenLabs", logo("elevenlabs")],
-	["Gemini", logo("gemini")],
-	["Kling", logo("kling")],
-	["OpenAI", logo("openai")],
-	["Runware", logo("runware")],
+const MODEL_BRANDS: [string, Brand][] = [
+	["Cartesia", "cartesia"],
+	["Claude", "claude"],
+	["ElevenLabs", "elevenlabs"],
+	["Gemini", "gemini"],
+	["Kling", "kling"],
+	["OpenAI", "openai"],
+	["Runware", "runware"],
 ];
 
 export default async function Home() {
@@ -53,10 +53,10 @@ export default async function Home() {
 			subtitle="OpenSlop is the open-source AI production studio. Chat your way to finished films, shows, audiobooks, YouTube videos, documentaries, dramas, and more."
 			extra={
 				<div className="flex w-full items-center justify-center gap-3 rounded-full border border-border bg-secondary px-4 py-2.5 sm:gap-5 sm:px-6 sm:py-3">
-					{MODEL_LOGOS.map(([name, brandLogo]) => (
+					{MODEL_BRANDS.map(([name, brand]) => (
 						<LogoImage
 							key={name}
-							logo={brandLogo}
+							logo={logo(brand)}
 							alt={name}
 							size={28}
 							className="w-7 h-7 sm:w-8 sm:h-8"
