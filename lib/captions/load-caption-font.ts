@@ -1,7 +1,6 @@
 import { memoAsync } from "@/lib/memo-async";
 import {
 	CAPTION_FONT_SPECS,
-	VARIABLE,
 	captionFontFamily,
 	isUploadedFont,
 	type CaptionFontChoice,
@@ -35,7 +34,7 @@ async function register(
 		const slices = await fetchSlices(bundledUrl(spec.slices));
 		for (const { file, unicodeRange } of slices)
 			document.fonts.add(
-				face(bundledUrl(file), { weight: VARIABLE, unicodeRange }),
+				face(bundledUrl(file), { weight: spec.weight, unicodeRange }),
 			);
 		return;
 	}
@@ -47,7 +46,7 @@ async function register(
 	for (const loaded of faces) document.fonts.add(loaded);
 }
 
-const registerOnce = memoAsync(register, (font) => captionFontFamily(font));
+const registerOnce = memoAsync(register, captionFontFamily);
 
 /** Callers share one load; a failed one is retried by the next caller. */
 export async function loadCaptionFont(

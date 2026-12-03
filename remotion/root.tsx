@@ -2,18 +2,18 @@ import React from "react";
 import { Composition } from "remotion";
 import { ActiveCaptionFont } from "./components/active-caption-font";
 import { VideoComposition } from "./compositions/video-composition";
+import { lineText } from "@/lib/captions/caption-layout";
 import { VideoSettingsSchema } from "@/lib/project/video-settings";
+import { layoutCaptions } from "@/lib/render/caption-rule";
 import { buildRenderLayout } from "@/lib/render/scene-builder";
-import { allSequences } from "@/lib/render/sequences";
 import { COMPOSITION_ID, type RenderLayout } from "@/lib/render/types";
 
 const defaultProps = buildRenderLayout([], VideoSettingsSchema.parse({}));
 
 /** Every caption character in each casing, so a sliced face fetches each glyph it draws. */
 function captionText(layout: RenderLayout): string {
-	const text = allSequences(layout)
-		.flatMap(({ element }) => element.captions ?? [])
-		.map(({ text }) => text)
+	const text = layoutCaptions(layout)
+		.map(({ line }) => lineText(line))
 		.join("");
 	return text + text.toUpperCase() + text.toLowerCase();
 }

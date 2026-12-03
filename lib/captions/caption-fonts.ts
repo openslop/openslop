@@ -15,10 +15,10 @@ type CaptionFontSpec = {
 } & (
 	| { files: CaptionFontFile[] }
 	/** Path under `public/fonts` to Google Fonts' unicode-range slices of a face too big to fetch whole. */
-	| { slices: string }
+	| { slices: string; weight: string }
 );
 
-export const VARIABLE = "100 900";
+const VARIABLE = "100 900";
 
 /** Self-hosted so preview and render match; picker order: workhorses first, display faces last. */
 export const CAPTION_FONT_SPECS = {
@@ -54,16 +54,19 @@ export const CAPTION_FONT_SPECS = {
 		label: "Noto Sans JP",
 		fallback: "sans-serif",
 		slices: "captions/NotoSansJP/slices.json",
+		weight: VARIABLE,
 	},
 	notoSansKr: {
 		label: "Noto Sans KR",
 		fallback: "sans-serif",
 		slices: "captions/NotoSansKR/slices.json",
+		weight: VARIABLE,
 	},
 	notoSansSc: {
 		label: "Noto Sans SC",
 		fallback: "sans-serif",
 		slices: "captions/NotoSansSC/slices.json",
+		weight: VARIABLE,
 	},
 	dmSans: {
 		label: "DM Sans",
