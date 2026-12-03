@@ -4,7 +4,7 @@ import type { generateForElement } from "../generate-for-element";
 import type { GenerationNode } from "../graph";
 import { GenerationQueue } from "../queue";
 import { queuedReason } from "../queued-reason";
-import { jobNode } from "./_graph";
+import { imageNode } from "./_graph";
 
 let generateMock: Mock<typeof generateForElement>;
 
@@ -20,7 +20,7 @@ const node = (
 	id: string,
 	dependsOn: Record<string, GenerationNode> = {},
 	connectorType: AssetConnectorType = "image",
-): GenerationNode => ({ ...jobNode(id, [], { connectorType }), dependsOn });
+): GenerationNode => ({ ...imageNode(id, [], { connectorType }), dependsOn });
 
 async function finish(id: string) {
 	settle.get(id)?.();

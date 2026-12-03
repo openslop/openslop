@@ -4,14 +4,14 @@ import type { GenerationNode } from "@/lib/generation/graph";
 import { GenerationQueue } from "@/lib/generation/queue";
 import { staleReason } from "@/lib/generation/stale-reason";
 import { elementState } from "../element-state";
-import { jobNode } from "@/lib/generation/__tests__/_graph";
+import { imageNode } from "@/lib/generation/__tests__/_graph";
 
 vi.mock("@/lib/generation/generate-for-element", () => ({
 	generateForElement: () => new Promise(() => {}),
 }));
 
 const node = (id: string, prompt = id, reads: Record<string, string> = {}) =>
-	jobNode(id, [], { prompt, reads });
+	imageNode(id, [], { prompt, reads });
 
 const image = (imageUrl: string): AssetResult => ({ imageUrl, durationSec: 0 });
 

@@ -3,7 +3,7 @@ import type { GenerationNode } from "../graph";
 import { GenerationQueue } from "../queue";
 import { failedOutcome } from "../element-generation";
 import { generationInputs, isNodeStale, needsGeneration } from "../staleness";
-import { jobNode as node } from "./_graph";
+import { imageNode as node } from "./_graph";
 
 const commit = (queue: GenerationQueue, target: GenerationNode, url: string) =>
 	queue.commitResult(target, { imageUrl: url, durationSec: 0 });

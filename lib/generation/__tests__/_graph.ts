@@ -8,8 +8,8 @@ import type { GenerationInputs, NodeInputs } from "../inputs";
 export const byId = (dependencies: GenerationNode[]) =>
 	keyBy(dependencies, "id");
 
-/** An image job whose prompt is its id unless given one. */
-export const jobNode = (
+/** An image node whose prompt is its id unless given one. */
+export const imageNode = (
 	id: string,
 	dependsOn: GenerationNode[] = [],
 	{

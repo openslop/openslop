@@ -16,7 +16,7 @@ import {
 	errorOf,
 	versionOf,
 } from "@/lib/generation/element-generation";
-import { jobNode } from "@/lib/generation/__tests__/_graph";
+import { imageNode } from "@/lib/generation/__tests__/_graph";
 import type { CommittedVersion } from "@/lib/generation/versions";
 import { captionsNode, captionsNodeId } from "../captions-job";
 import { toCaption } from "../word-captions";
@@ -46,7 +46,7 @@ describe("captions jobs", () => {
 		record = vi.fn();
 		stopRecording = queue.onCommitted(record);
 		generateMock.mockResolvedValue(spoken);
-		queue.enqueueGraph([jobNode("speech")]);
+		queue.enqueueGraph([imageNode("speech")]);
 		await vi.runAllTimersAsync();
 	});
 
@@ -80,7 +80,7 @@ describe("captions jobs", () => {
 		queue.enqueueGraph([stt()]);
 		await vi.advanceTimersByTimeAsync(0);
 		const remade = { ...spoken, audioUrl: "https://example.com/b.wav" };
-		queue.commitResult(jobNode("speech"), remade);
+		queue.commitResult(imageNode("speech"), remade);
 
 		landing.resolve({ durationSec: 2, textTimestamps: heard });
 		await vi.runAllTimersAsync();

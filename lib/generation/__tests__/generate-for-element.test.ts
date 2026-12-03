@@ -12,15 +12,15 @@ vi.mock("@/lib/connectors/factory", async (importOriginal) => ({
 
 import { generateForElement } from "../generate-for-element";
 import { createConnector } from "@/lib/connectors/factory";
-import { jobNode } from "./_graph";
+import { imageNode } from "./_graph";
 
-const node = jobNode("a sunset", [], {
+const node = imageNode("a sunset", [], {
 	attributes: { width: "1024" },
 	reads: { "the art style": "noir" },
 });
 
 describe("generateForElement", () => {
-	it("generates on the job's connector, booked to its project, with the node's inputs, dependency results and signal", async () => {
+	it("generates on the request's connector, booked to its project, with the node's inputs, dependency results and signal", async () => {
 		const expected: AssetResult = { imageUrl: "img.png", durationSec: 0 };
 		mockGenerate.mockResolvedValue(expected);
 		const dependencies = {
