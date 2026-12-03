@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { UnreachableError } from "../http";
+import { ApiError, UnreachableError } from "../http";
 import { awaitCompletion, pollUpdates } from "../poll";
 
 type Job = { status: string; url?: string };
@@ -40,15 +40,25 @@ describe("awaitCompletion", () => {
 		expect(poll).toHaveBeenCalledTimes(3);
 	});
 
-	it("gives up when the server stays unreachable", async () => {
-		const poll = vi
-			.fn()
-			.mockRejectedValue(new UnreachableError(new TypeError()));
-		await expect(awaitCompletion(poll, isDone, 0)).rejects.toThrow(
-			UnreachableError,
-		);
-		expect(poll).toHaveBeenCalledTimes(24);
-	});
+	const transientErrors = [
+		{
+			name: "never reaches the server",
+			error: new UnreachableError(new TypeError()),
+		},
+		{
+			name: "hits a server error",
+			error: new ApiError("Bad gateway", null, 502),
+		},
+	];
+
+	it.each(transientErrors)(
+		"gives up when every request $name",
+		async ({ error }) => {
+			const poll = vi.fn().mockRejectedValue(error);
+			await expect(awaitCompletion(poll, isDone, 0)).rejects.toBe(error);
+			expect(poll).toHaveBeenCalledTimes(24);
+		},
+	);
 
 	it("resets the unreachable count once the server answers", async () => {
 		const unreachable = new UnreachableError(new TypeError());
@@ -63,23 +73,26 @@ describe("awaitCompletion", () => {
 		expect(poll).toHaveBeenCalledTimes(48);
 	});
 
-	it("propagates errors the server answered with", async () => {
-		const poll = vi.fn().mockRejectedValue(new Error("404 Not Found"));
-		await expect(awaitCompletion(poll, isDone)).rejects.toThrow(
-			"404 Not Found",
-		);
+	it("propagates errors the request itself caused", async () => {
+		const poll = vi
+			.fn()
+			.mockRejectedValue(new ApiError("Not found", null, 404));
+		await expect(awaitCompletion(poll, isDone)).rejects.toThrow("Not found");
 		expect(poll).toHaveBeenCalledTimes(1);
 	});
 
-	it("keeps polling when a request never reaches the server", async () => {
-		const poll = vi
-			.fn()
-			.mockRejectedValueOnce(new UnreachableError(new TypeError()))
-			.mockResolvedValueOnce(makeJob("completed"));
-		const result = await awaitCompletion(poll, isDone, 10);
-		expect(result.status).toBe("completed");
-		expect(poll).toHaveBeenCalledTimes(2);
-	});
+	it.each(transientErrors)(
+		"keeps polling when a request $name",
+		async ({ error }) => {
+			const poll = vi
+				.fn()
+				.mockRejectedValueOnce(error)
+				.mockResolvedValueOnce(makeJob("completed"));
+			const result = await awaitCompletion(poll, isDone, 0);
+			expect(result.status).toBe("completed");
+			expect(poll).toHaveBeenCalledTimes(2);
+		},
+	);
 });
 
 describe("pollUpdates", () => {
