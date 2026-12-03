@@ -303,7 +303,7 @@ export type VideoGenerateParams = ConnectorGenerateParams & {
 	height?: number;
 };
 
-export interface ProviderConstructor<T extends Connector = Connector> {
+export interface ConnectorConstructor<T extends Connector = Connector> {
 	new (config: ResolvedConnectorConfig): T;
 	attributesFor(model: ModelRef): AttributeSchema;
 }

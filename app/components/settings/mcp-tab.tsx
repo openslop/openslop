@@ -48,7 +48,7 @@ function LogoImage({
 
 function AgentLogo({ name }: { name: string }) {
 	const mark = agentMark(name);
-	if (!mark) return <Mcp size={16} aria-hidden="true" />;
+	if (!mark) return <Mcp />;
 	if (!mark.dark) return <LogoImage src={mark.light} />;
 	return (
 		<>
