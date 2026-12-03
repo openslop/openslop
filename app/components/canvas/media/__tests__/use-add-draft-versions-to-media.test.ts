@@ -8,7 +8,7 @@ import { buildNode } from "@/lib/generation/generation-graph";
 import { GenerationQueue } from "@/lib/generation/queue";
 import { buildCtx } from "@/lib/generation/__tests__/_context";
 import type { Upload } from "@/lib/upload/upload-files";
-import { useAddDraftTakesToMedia } from "../use-add-draft-takes-to-media";
+import { useAddDraftVersionsToMedia } from "../use-add-draft-versions-to-media";
 
 const queue = new GenerationQueue();
 vi.mock("@/lib/generation/generation-queue-provider", () => ({
@@ -22,7 +22,7 @@ vi.mock("@/lib/project/use-project", () => ({
 }));
 
 function Probe() {
-	useAddDraftTakesToMedia();
+	useAddDraftVersionsToMedia();
 	return null;
 }
 
@@ -36,8 +36,8 @@ beforeEach(() => {
 
 afterEach(() => act(() => root.unmount()));
 
-describe("useAddDraftTakesToMedia", () => {
-	it("adds a media draft take to the media", () => {
+describe("useAddDraftVersionsToMedia", () => {
+	it("adds a media draft version to the media", () => {
 		const draft = asset("asset_media_image", { text: "A wizard" });
 
 		queue.commitResult(buildNode(draft, buildCtx([draft])), {
@@ -54,7 +54,7 @@ describe("useAddDraftTakesToMedia", () => {
 		]);
 	});
 
-	it("records costUsd on the media item when the take cost money", () => {
+	it("records costUsd on the media item when the version cost money", () => {
 		const draft = asset("asset_media_image", { text: "A wizard" });
 
 		queue.commitResult(buildNode(draft, buildCtx([draft])), {
@@ -84,7 +84,7 @@ describe("useAddDraftTakesToMedia", () => {
 		expect(added).toEqual([]);
 	});
 
-	it("stops adding takes once unmounted", () => {
+	it("stops adding versions once unmounted", () => {
 		act(() => root.unmount());
 		const draft = asset("asset_media_image", { text: "A wizard" });
 

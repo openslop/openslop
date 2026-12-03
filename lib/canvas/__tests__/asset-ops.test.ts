@@ -372,7 +372,7 @@ describe("restoreDraft", () => {
 		dependencies: {},
 	};
 
-	it("puts the draft on the take's inputs", () => {
+	it("puts the draft on the version's inputs", () => {
 		const editor = makeEditor([
 			asset("asset_media_image"),
 			scene("s1", speech("n1")),

@@ -97,7 +97,7 @@ describe("buildNode", () => {
 
 		expect(node.id).toBe(target.id);
 		expect(node.inputs.prompt).toBe("said");
-		expect(node.job).toMatchObject({
+		expect(node.request).toMatchObject({
 			elementType: type,
 			connectorType,
 		});

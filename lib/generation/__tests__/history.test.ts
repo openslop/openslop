@@ -46,7 +46,7 @@ describe("ElementHistory", () => {
 		expect(listener).toHaveBeenCalledTimes(1);
 	});
 
-	it("keeps the take an unchanged regeneration remade beside the new one", async () => {
+	it("keeps the version an unchanged regeneration remade beside the new one", async () => {
 		const history = new ElementHistory(storageOf());
 
 		await history.record(version("a"));

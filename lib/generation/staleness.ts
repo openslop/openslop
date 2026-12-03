@@ -5,11 +5,10 @@ import { resultIdentity } from "../connectors/asset-url";
 import type { GenerationNode } from "./graph";
 import type { GenerationInputs } from "./inputs";
 import type { GenerationQueue } from "./queue";
-import type { HeldResult } from "./snapshots";
 
-/** What a dependent records about `node`: the result held for it now, which arrives after the graph is built. */
+/** What a dependent records about `node`: its current result, which arrives after the graph is built. */
 const identityOf = (node: GenerationNode, queue: GenerationQueue): string => {
-	const { result } = queue.getElementSnapshot(node.id);
+	const result = queue.getResult(node.id);
 	return result ? resultIdentity(result) : "";
 };
 
@@ -24,18 +23,18 @@ export function generationInputs(
 }
 
 function judge(node: GenerationNode, queue: GenerationQueue): boolean {
-	const snapshot: HeldResult = queue.getElementSnapshot(node.id);
-	if (!snapshot.result) return true;
-	if (snapshot.pinned) return false;
+	const version = queue.getVersion(node.id);
+	if (!version) return true;
+	if (version.pinned) return false;
 	return (
 		Object.values(node.dependsOn).some((dep) => needsGeneration(dep, queue)) ||
-		!isEqual(generationInputs(node, queue), snapshot.resultInputs)
+		!isEqual(generationInputs(node, queue), version.inputs)
 	);
 }
 
 // Every card asks on every queue update; judge a node once per set of results, not once per dependent.
 const verdictsFor = memoizeOne(
-	(_queue: GenerationQueue, _resultVersion: number) =>
+	(_queue: GenerationQueue, _resultRevision: number) =>
 		new WeakMap<GenerationNode, boolean>(),
 );
 
@@ -43,7 +42,7 @@ export function needsGeneration(
 	node: GenerationNode,
 	queue: GenerationQueue,
 ): boolean {
-	const verdicts = verdictsFor(queue, queue.getResultVersion());
+	const verdicts = verdictsFor(queue, queue.getResultRevision());
 	const known = verdicts.get(node);
 	if (known !== undefined) return known;
 	const verdict = judge(node, queue);
@@ -54,6 +53,4 @@ export function needsGeneration(
 export const isNodeStale = (
 	node: GenerationNode,
 	queue: GenerationQueue,
-): boolean =>
-	Boolean(queue.getElementSnapshot(node.id).result) &&
-	needsGeneration(node, queue);
+): boolean => queue.getResult(node.id) !== null && needsGeneration(node, queue);

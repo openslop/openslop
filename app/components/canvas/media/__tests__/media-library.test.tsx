@@ -138,7 +138,7 @@ describe("MediaLibrary", () => {
 		expect(store.getState().media[0]?.captions).toBeUndefined();
 	});
 
-	it("shows what a generated take cost in its larger view, not on the tile", async () => {
+	it("shows what a generated version cost in its larger view, not on the tile", async () => {
 		open();
 		await act(async () =>
 			store.getState().addMedia([

@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { ElementSnapshot } from "@/lib/generation/snapshots";
+import type { Outcome } from "@/lib/generation/element-generation";
+import { readyOutcome } from "@/lib/generation/__tests__/_generations";
 import { AUTOSAVE_DEBOUNCE_MS, createAutosaver } from "../autosave";
 import type { SavedProject } from "../saved-project";
 import {
@@ -12,15 +13,8 @@ import {
 const saveProject = vi.hoisted(() => vi.fn());
 vi.mock("../api", () => ({ saveProject }));
 
-const imageSnapshot = (imageUrl: string): ElementSnapshot => ({
-	status: "idle",
-	startedAt: null,
-	result: { durationSec: 0, imageUrl },
-	error: null,
-	resultInputs: null,
-	connectorType: "image",
-	pinned: false,
-});
+const imageOutcome = (imageUrl: string): Outcome =>
+	readyOutcome({ durationSec: 0, imageUrl });
 
 const content = (
 	store: ProjectData,
@@ -140,13 +134,13 @@ describe("createAutosaver", () => {
 		expect(saveProject).toHaveBeenCalledTimes(1);
 	});
 
-	it("still saves when only the generation snapshot changed", async () => {
+	it("still saves when only the outcomes changed", async () => {
 		let generation: SavedProject["generation"] = {};
 		const autosaver = build(() =>
 			content(extractStoreSnapshot(store), "<osml/>", generation),
 		);
 
-		generation = { a: imageSnapshot("https://cdn/a.png") };
+		generation = { a: imageOutcome("https://cdn/a.png") };
 		autosaver.schedule();
 		await vi.advanceTimersByTimeAsync(AUTOSAVE_DEBOUNCE_MS);
 

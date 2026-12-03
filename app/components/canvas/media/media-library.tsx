@@ -16,7 +16,6 @@ import {
 } from "@/lib/canvas/types";
 import { REFERENCE_IMAGES_ATTR } from "@/lib/connectors/attributes/reference-images";
 import { useQueueSelector } from "@/lib/generation/generation-queue-provider";
-import { isGenerationActive } from "@/lib/generation/snapshots";
 import { findMedia } from "@/lib/project/media";
 import { useMediaUpload } from "@/lib/project/use-media-upload";
 import { useProject } from "@/lib/project/use-project";
@@ -35,26 +34,22 @@ import { PanelCard } from "../panel/panel-card";
 import { AddButton } from "@/components/ui/add-button";
 import { LibraryTile } from "./library-tile";
 import { draftIdsOf } from "./media-panel-context";
-import { useGenerationStatus } from "../hooks/use-generation-status";
+import { useGenerationJob } from "../hooks/use-generation-job";
+import { useQueuedReason } from "../hooks/use-queued-reason";
 
-/** Holds the place of a take still on its way; gone once it lands in the media. */
 function PendingTile({ id, kind }: { id: string; kind: UploadKind }) {
 	const type = useSlateSelector(
 		(editor) =>
 			getAssets(editor.children).find((asset) => asset.id === id)?.type,
 	);
-	const { status, startedAt, queuedReason } = useGenerationStatus(id);
-	if (!type || !isMediaDraftType(type) || !isGenerationActive(status))
-		return null;
+	const job = useGenerationJob(id);
+	const queuedReason = useQueuedReason(id);
+	if (!type || !isMediaDraftType(type) || !job) return null;
 	const { label, Icon } = ELEMENT_CONFIGS[draftedType(type)];
 	if (kind === "audio")
 		return (
 			<AudioCard name={label}>
-				<GenerationIndicator
-					status={status}
-					startedAt={startedAt}
-					queuedReason={queuedReason}
-				/>
+				<GenerationIndicator job={job} queuedReason={queuedReason} />
 				<Skeleton className="h-5 flex-1 rounded-md" />
 			</AudioCard>
 		);
@@ -63,14 +58,12 @@ function PendingTile({ id, kind }: { id: string; kind: UploadKind }) {
 			name={label}
 			Icon={Icon}
 			fallback="icon"
-			status={status}
-			startedAt={startedAt}
+			job={job}
 			queuedReason={queuedReason}
 		/>
 	);
 }
 
-/** Every take and upload of one kind, newest first, under whatever the Media panel is making now; switching type shows its kind. */
 export function MediaLibrary({ type }: { type: MediaContentType }) {
 	const { outputKind } = CONTENT_TYPES[type];
 	const [kind, setKind] = useState(outputKind);
@@ -96,7 +89,7 @@ export function MediaLibrary({ type }: { type: MediaContentType }) {
 		shallow,
 	);
 	const pending = useQueueSelector((q) =>
-		draftIds.some((id) => isGenerationActive(q.getElementSnapshot(id).status)),
+		draftIds.some((id) => q.getJob(id) !== null),
 	);
 
 	return (

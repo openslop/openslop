@@ -203,7 +203,7 @@ describe("AssetTile", () => {
 		});
 
 		it("cancels a generation from beside its indicator, in place of the menu", async () => {
-			renderLarge({ status: "generating", startedAt: 0, onCancel });
+			renderLarge({ job: { state: "generating", startedAt: 0 }, onCancel });
 
 			expect(query('[role="status"]')).not.toBeNull();
 			expect(query(MENU)).toBeNull();
