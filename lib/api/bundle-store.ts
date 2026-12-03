@@ -1,3 +1,4 @@
+import "server-only";
 import { nanoid } from "nanoid";
 import { isLocalMode } from "../local-mode";
 import {

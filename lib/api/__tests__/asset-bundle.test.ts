@@ -15,7 +15,7 @@ describe("AssetBundle", () => {
 			expect(url).toBe("https://blob.example.com/assets/image/runware/abc123");
 		});
 
-		it("handles empty baseUrl", () => {
+		it("handles an empty store url", () => {
 			blobStore.url = "";
 			const url = AssetBundle.buildUrl("video", "mock", "xyz");
 			expect(url).toBe("/assets/video/mock/xyz");
