@@ -168,13 +168,7 @@ Run OpenSlop on your own Mac, Windows or Linux computer. Your projects and video
 
 Bring your own accounts. A provider whose key is unset falls back to a mock, so none of them is required to run the app.
 
-<p>
-  <a href="https://runware.ai"><kbd><img src="https://www.google.com/s2/favicons?domain=runware.ai&amp;sz=64" alt="Runware logo" width="16" valign="middle"> Runware &middot; image, video</kbd></a> &nbsp;
-  <a href="https://elevenlabs.io"><kbd><img src="https://www.google.com/s2/favicons?domain=elevenlabs.io&amp;sz=64" alt="ElevenLabs logo" width="16" valign="middle"> ElevenLabs &middot; music, SFX, speech-to-text</kbd></a> &nbsp;
-  <a href="https://cartesia.ai"><kbd><img src="https://www.google.com/s2/favicons?domain=cartesia.ai&amp;sz=64" alt="Cartesia logo" width="16" valign="middle"> Cartesia &middot; text-to-speech, speech-to-text</kbd></a> &nbsp;
-  <a href="https://www.anthropic.com"><kbd><img src="https://www.google.com/s2/favicons?domain=anthropic.com&amp;sz=64" alt="Anthropic logo" width="16" valign="middle"> Anthropic &middot; LLM</kbd></a> &nbsp;
-  <a href=".env.example"><kbd>+ more, see .env.example</kbd></a>
-</p>
+<img height="16" valign="middle" alt="" src="assets/providers/anthropic.svg" />&nbsp;[Anthropic](https://www.anthropic.com/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="assets/providers/cartesia.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="assets/providers/cartesia-white.svg#gh-dark-mode-only" />&nbsp;[Cartesia](https://cartesia.ai/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="assets/providers/elevenlabs.svg" />&nbsp;[ElevenLabs](https://elevenlabs.io/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="assets/providers/openai.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="assets/providers/openai-white.svg#gh-dark-mode-only" />&nbsp;[OpenAI](https://openai.com/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="assets/providers/runware.svg" />&nbsp;[Runware](https://runware.ai/)
 
 ## Supported agents
 
