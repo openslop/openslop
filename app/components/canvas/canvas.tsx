@@ -1,6 +1,5 @@
 "use client";
 
-import { useMemo } from "react";
 import { useSlateStatic, type RenderPlaceholderProps } from "slate-react";
 import { DndContext, DragOverlay } from "@dnd-kit/core";
 import {
@@ -52,11 +51,9 @@ export default function Canvas() {
 		handleDragCancel,
 	} = useDragAndDrop(editor);
 
-	const activeBlock = useMemo(
-		() =>
-			activeId ? (findBlockById(editor, String(activeId))?.[0] ?? null) : null,
-		[editor, activeId],
-	);
+	const activeBlock = activeId
+		? findBlockById(editor, String(activeId))?.[0]
+		: undefined;
 
 	return (
 		<DragTransferContext value={dragTransferStore}>

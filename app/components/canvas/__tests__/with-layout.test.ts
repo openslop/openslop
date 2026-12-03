@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createEditor, Editor, Node, Transforms, type Descendant } from "slate";
 import { withReact } from "slate-react";
-import type { ConnectorModels } from "@/lib/connectors/models";
 import { asset } from "@/lib/canvas/__tests__/_assets";
 import { ZERO_WIDTH_SPACE } from "@/lib/canvas/constants";
 import { withLayout } from "../plugins/with-layout";
@@ -14,12 +13,9 @@ const ASSETS = [
 
 const SCRIPT = [scene([content("speech", "n1", "hello")])];
 
-const normalized = (
-	children: Descendant[],
-	defaultModels: ConnectorModels = {},
-) => {
+const normalized = (children: Descendant[]) => {
 	const editor = withLayout(withReact(createEditor()));
-	editor.defaultModels = () => defaultModels;
+	editor.defaultModels = () => ({});
 	editor.children = children;
 	editor.normalize({ force: true });
 	return editor.children;

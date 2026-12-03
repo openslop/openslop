@@ -11,14 +11,6 @@ export type CaptionSequence = Sequence & {
 	line: CaptionLine;
 };
 
-const sceneIdsOf = (sequences: Sequence[]) =>
-	new Set(sequences.map(({ element }) => element.sceneId));
-
-const isVideoInSpeechCaptionedScene = (
-	{ element }: Sequence,
-	speechCaptionedScenes: Set<string>,
-) => element.type === "video" && speechCaptionedScenes.has(element.sceneId);
-
 function captionLines(sequence: Sequence, lineMs: number): CaptionSequence[] {
 	const { element, start } = sequence;
 	if (!element.captions) return [];
@@ -43,15 +35,15 @@ export function layoutCaptions(
 ): CaptionSequence[] {
 	if (!layout.captions) return [];
 	const sequences = allSequences(layout);
-	const speechCaptionedScenes = sceneIdsOf(
-		sequences.filter(
-			({ element }) => element.captions && element.type === "speech",
-		),
+	const speechCaptionedScenes = new Set(
+		sequences
+			.filter(({ element }) => element.captions && element.type === "speech")
+			.map(({ element }) => element.sceneId),
 	);
 	return sequences
 		.filter(
-			(sequence) =>
-				!isVideoInSpeechCaptionedScene(sequence, speechCaptionedScenes),
+			({ element }) =>
+				element.type !== "video" || !speechCaptionedScenes.has(element.sceneId),
 		)
 		.flatMap((sequence) => captionLines(sequence, layout.captionStyle.lineMs))
 		.sort((a, b) => a.start - b.start);

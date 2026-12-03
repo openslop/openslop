@@ -16,7 +16,7 @@ const LEVELS: Record<ReasoningLevel, { label: string; step: number }> = {
 const TIERS: readonly Tier[] = ["low", "medium", "high"];
 
 const shift = (tier: Tier, by: number): Tier =>
-	TIERS[clamp(TIERS.indexOf(tier) + by, 0, TIERS.length - 1)] ?? tier;
+	TIERS[clamp(TIERS.indexOf(tier) + by, 0, TIERS.length - 1)];
 
 /** A model's own tiers are its cost and speed at medium. */
 export function thinkingVariants(
