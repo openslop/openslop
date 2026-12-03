@@ -27,10 +27,10 @@ export const osml = {
 		The script is XML with one tag per element, in play order. Never nest tags. Write only the story, using only the elements the format allows (see video-formats).
 
 		## How elements play
-		- <image>, <video>: the scenes — they play one after another.
-		- <speech>: plays in order over the current scene, which stretches to fit the lines.
-		- <music>: starts with the next scene and runs until the next <music>; only one plays at a time.
-		- <sound>: plays where it sits and can overlap anything.
+		- <image>, <video>: the visuals. They play one after another.
+		- <speech>: plays in order over the visual before it, which holds until its lines end.
+		- <music>: one per visual at most. It starts with the next visual and plays until the next <music>.
+		- <sound>: starts where it sits and can overlap anything.
 
 		## Models
 		Before writing for a model, read it once with read_model_attributes and follow the skill it returns.
@@ -74,9 +74,8 @@ export const osml = {
 		- No voices: no sighs, gasps, laughter or crying.
 
 		## <music>
-		- Music for the scenes from here to the next <music>. The body is a music prompt (see music-prompts).
-		- Only one <music> plays at a time: a new <music> cuts off the last one, so put at most one <music> in a scene.
-		- It starts once the visual and the lines before it have ended.
+		- The body is a music prompt (see music-prompts).
+		- Put it right before the visual it starts with. Music after the last visual never plays.
 		- loops: how many times it repeats (default ${DEFAULT_LOOPS}). ${LOOPS_RULE} Music written to its runtime plays once; repeat only a short loop.
 		- ${lyricsDef.key}: "${TOGGLE_ON}" makes it a song with vocals (default "${lyricsDef.default}", instrumental). Use it only when the story needs a song, like a music video or a character singing, and never under speech.
 	`,
