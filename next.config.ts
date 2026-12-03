@@ -30,8 +30,8 @@ const DEPLOYMENT_HEADERS = deploymentId
 
 const nextConfig: NextConfig = {
 	devIndicators: { position: "bottom-right" },
-	// Loads its per-platform compositor binary at runtime
-	serverExternalPackages: ["@remotion/renderer"],
+	// @remotion/renderer loads its compositor binary at runtime; mediabunny must load once per process
+	serverExternalPackages: ["@remotion/renderer", "mediabunny"],
 	images: {
 		remotePatterns: blobPatterns,
 		// Local mode serves the blob store from 127.0.0.1
