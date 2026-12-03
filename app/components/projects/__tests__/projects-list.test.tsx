@@ -42,12 +42,10 @@ afterEach(() => {
 });
 
 const cardLinks = () =>
-	Array.from(container.querySelectorAll<HTMLAnchorElement>("li a")).filter(
-		(link) => link.tabIndex >= 0,
-	);
+	Array.from(container.querySelectorAll<HTMLAnchorElement>("li a"));
 
 const cardNames = () =>
-	cardLinks().map((link) => link.firstElementChild?.textContent);
+	cardLinks().map((link) => link.children[1]?.textContent);
 
 const confirmDelete = async (name: string) => {
 	await click(`[aria-label="Delete ${name}"]`);

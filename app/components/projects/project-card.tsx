@@ -15,31 +15,15 @@ export function ProjectCard({
 	const href = `/projects/${project.id}`;
 
 	return (
-		<li className="group">
-			<div className="relative">
-				<Link
-					href={href}
-					tabIndex={-1}
+		<li className="group relative">
+			<Link href={href} className="block rounded-lg focus-ring">
+				<div
 					aria-hidden
-					className="block w-full overflow-hidden rounded-lg bg-muted"
+					className="relative aspect-square overflow-hidden rounded-lg bg-muted"
 				>
-					<div className="relative aspect-square">
-						<ProjectThumbnail url={project.thumbnail_url} name={project.name} />
-					</div>
-				</Link>
-				<div className="absolute top-2 right-2 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
-					<DeleteButton
-						ariaLabel={`Delete ${project.name}`}
-						chip
-						onClick={onDelete}
-					/>
+					<ProjectThumbnail url={project.thumbnail_url} />
 				</div>
-			</div>
-			<Link
-				href={href}
-				className="mt-2 block w-full rounded-md text-left focus-ring"
-			>
-				<div className="truncate text-body font-semibold text-foreground">
+				<div className="mt-2 truncate text-body font-semibold text-foreground">
 					{project.name}
 				</div>
 				<div
@@ -49,11 +33,18 @@ export function ProjectCard({
 					Edited {relativeTime(project.updated_at)}
 				</div>
 			</Link>
+			<div className="absolute top-2 right-2 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+				<DeleteButton
+					ariaLabel={`Delete ${project.name}`}
+					chip
+					onClick={onDelete}
+				/>
+			</div>
 		</li>
 	);
 }
 
-function ProjectThumbnail({ url, name }: { url: string | null; name: string }) {
+function ProjectThumbnail({ url }: { url: string | null }) {
 	const className =
 		"object-cover transition-transform duration-500 ease-out group-hover:scale-105";
 	if (!url) {
@@ -67,7 +58,6 @@ function ProjectThumbnail({ url, name }: { url: string | null; name: string }) {
 		return (
 			<video
 				src={url}
-				aria-label={name}
 				muted
 				playsInline
 				preload="metadata"
@@ -78,7 +68,7 @@ function ProjectThumbnail({ url, name }: { url: string | null; name: string }) {
 	return (
 		<ImageWithShimmer
 			src={url}
-			alt={name}
+			alt=""
 			fill
 			sizes="(min-width: 80rem) 200px, (min-width: 48rem) 25vw, 50vw"
 			className={className}

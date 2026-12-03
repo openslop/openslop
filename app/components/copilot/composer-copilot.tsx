@@ -224,7 +224,10 @@ export default function ComposerCopilot({
 	const uploadingCount = media.uploading.length;
 	const uploading = uploadingCount > 0;
 	const hasText = value.trim().length > 0;
-	const ownText = hasText && !IDEAS.includes(value);
+	const ideaBlocker =
+		hasText && !IDEAS.includes(value)
+			? "Clear your prompt to get an idea"
+			: null;
 	const blocker = submitBlocker(hasText, uploading);
 	const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -331,11 +334,9 @@ export default function ComposerCopilot({
 					</div>
 					<div className="flex shrink-0 items-center gap-1">
 						<TooltipIconButton
-							label={
-								ownText ? "Clear your prompt to get an idea" : "Suggest an idea"
-							}
+							label={ideaBlocker ?? "Suggest an idea"}
 							ariaLabel="Suggest an idea"
-							unavailable={ownText}
+							unavailable={ideaBlocker !== null}
 							onClick={suggestIdea}
 						>
 							<Lightbulb />

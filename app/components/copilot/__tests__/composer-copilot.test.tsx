@@ -1,30 +1,17 @@
 // @vitest-environment happy-dom
 
 import { afterEach, expect, it, vi } from "vitest";
-import { act, type ReactNode } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import type { ReactNode } from "react";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { click } from "@/app/components/canvas/__tests__/_mount";
+import { ProjectStoreProvider } from "@/lib/project/project-store-provider";
+import { createProjectStore } from "@/lib/project/store";
+import { click, mountOnCanvas } from "@/app/components/canvas/__tests__/_mount";
 import ComposerCopilot from "../composer-copilot";
 
-vi.mock("slate-react", () => ({
-	useSlateStatic: () => ({}),
-	useSlateSelector: () => false,
-}));
-vi.mock("@/lib/project/use-project", () => ({
-	useProject: (select: (state: object) => unknown) =>
-		select({ media: [], scriptSettings: {} }),
-}));
 vi.mock("@/lib/project/use-media-upload", () => ({
 	useMediaUpload: () => ({ uploading: [], dropZoneProps: {} }),
 }));
-vi.mock("@/lib/project/project-store-provider", () => ({
-	useProjectStoreHandle: () => ({ getState: () => ({ media: [] }) }),
-}));
 vi.mock("@/lib/templates/use-template", () => ({ useTemplate: () => ({}) }));
-vi.mock("@/lib/project/use-video-setting", () => ({
-	useVideoSetting: () => "9:16",
-}));
 vi.mock("@/lib/connectors/use-default-models", () => ({
 	useDefaultModels: () => ({ llm: {} }),
 }));
@@ -45,32 +32,31 @@ vi.mock("@/app/components/models/model-select", () => ({
 }));
 vi.mock("../setting-pill", () => ({ SettingPill: () => null }));
 
-const container = document.body.appendChild(document.createElement("div"));
-let root: Root;
+let canvas: ReturnType<typeof mountOnCanvas>;
 
 function mount(value: string) {
 	const onValueChange = vi.fn();
 	const onSubmit = vi.fn();
-	root = createRoot(container);
-	act(() =>
-		root.render(
+	canvas = mountOnCanvas();
+	canvas.render(
+		<ProjectStoreProvider store={createProjectStore()}>
 			<TooltipProvider>
 				<ComposerCopilot
 					value={value}
 					onValueChange={onValueChange}
 					onSubmit={onSubmit}
 				/>
-			</TooltipProvider>,
-		),
+			</TooltipProvider>
+		</ProjectStoreProvider>,
 	);
 	return { onValueChange, onSubmit };
 }
 
 const selector = (name: string) => `button[aria-label="${name}"]`;
 const button = (name: string) =>
-	container.querySelector<HTMLButtonElement>(selector(name));
+	document.body.querySelector<HTMLButtonElement>(selector(name));
 
-afterEach(() => act(() => root.unmount()));
+afterEach(() => canvas.unmount());
 
 it("keeps Submit reachable while there is no prompt, and does nothing on click", async () => {
 	const { onSubmit } = mount("");
