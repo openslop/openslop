@@ -4,6 +4,7 @@ import {
 	motionDef,
 	OWN_MODEL_DEFS,
 	resolutionDef,
+	trimEndDef,
 } from "../attributes/common";
 import { referenceImagesDef } from "../attributes/reference-images";
 import { modelEntry } from "../models";
@@ -18,5 +19,6 @@ export function imageAttributesFor(model: ModelRef) {
 		resolutionDef(entry.resolutions),
 		formatDef(imageFormats(entry)),
 		motionDef,
+		trimEndDef,
 	]);
 }

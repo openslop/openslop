@@ -108,6 +108,13 @@ describe("previous-visual plugin", () => {
 				readsOf(plugin, video({ startFrame: "previous" }), [image, video()]),
 			).toEqual({});
 		});
+
+		it("reads no end from a previous image, which hands on the same picture however long it holds", () => {
+			const held = { ...image, layoutAttributes: { trimEnd: "8" } };
+			expect(
+				readsOf(plugin, video({ startFrame: "previous" }), [held, video()]),
+			).toEqual({});
+		});
 	});
 
 	describe("beforeGenerate", () => {

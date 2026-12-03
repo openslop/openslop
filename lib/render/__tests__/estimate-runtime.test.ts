@@ -104,6 +104,18 @@ describe("estimateRuntime", () => {
 		).toBe(estimateSpeechSec(90) + 1);
 	});
 
+	it("holds a still until its trim end, past the speech after it", () => {
+		const held = (trimEnd: string) =>
+			runtime([
+				scene(
+					element("image", "A forest.", { trimEnd }),
+					element("speech", words(9)),
+				),
+			]);
+		expect(held("6")).toBe(6);
+		expect(held("1")).toBe(estimateSpeechSec(9));
+	});
+
 	it("counts speech before the first visual, which plays over a blank scene", () => {
 		expect(
 			runtime([
