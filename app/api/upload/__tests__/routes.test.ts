@@ -107,7 +107,7 @@ describe("POST /api/upload/:kind", () => {
 		);
 
 		expect(await tokenOptions()).toEqual({
-			allowedContentTypes: ["video/*"],
+			allowedContentTypes: ["video/mp4", "video/quicktime", "video/webm"],
 			maximumSizeInBytes: 500 * 1024 * 1024,
 			addRandomSuffix: false,
 		});
@@ -119,7 +119,15 @@ describe("POST /api/upload/:kind", () => {
 		);
 
 		expect(await tokenOptions()).toEqual({
-			allowedContentTypes: ["audio/*"],
+			allowedContentTypes: [
+				"audio/mpeg",
+				"audio/wav",
+				"audio/x-m4a",
+				"audio/mp4",
+				"audio/aac",
+				"audio/ogg",
+				"audio/flac",
+			],
 			maximumSizeInBytes: 20 * 1024 * 1024,
 			addRandomSuffix: false,
 		});

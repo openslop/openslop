@@ -5,7 +5,7 @@ import {
 	LocalUploadGrant,
 	LocalUploadRequest,
 	UPLOAD_KINDS,
-	type UploadKind,
+	type FileKind,
 } from "@/lib/upload/upload-files";
 import { createLocalUploadToken } from "./local-storage";
 import { createSessionRouteHandler } from "./route-handler";
@@ -19,10 +19,10 @@ const ClientTokenRequestSchema = z.object({
 });
 
 /** Lets the browser upload a file of `kind` straight to the blob store, past the function body limit. */
-export const createUploadRoute = (kind: UploadKind) =>
+export const createUploadRoute = (kind: FileKind) =>
 	isLocalMode() ? createLocalUploadRoute(kind) : createBlobUploadRoute(kind);
 
-const createLocalUploadRoute = (kind: UploadKind) =>
+const createLocalUploadRoute = (kind: FileKind) =>
 	createSessionRouteHandler({
 		schema: LocalUploadRequest,
 		label: `upload/${kind}`,
@@ -32,7 +32,7 @@ const createLocalUploadRoute = (kind: UploadKind) =>
 			}),
 	});
 
-const createBlobUploadRoute = (kind: UploadKind) =>
+const createBlobUploadRoute = (kind: FileKind) =>
 	createSessionRouteHandler({
 		schema: ClientTokenRequestSchema,
 		label: `upload/${kind}`,

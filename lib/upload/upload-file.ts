@@ -5,19 +5,19 @@ import { createClient } from "@/lib/supabase/client";
 import {
 	LocalUploadGrant,
 	uploadPathname,
-	type UploadKind,
+	type FileKind,
 } from "./upload-files";
 
 // Vercel Blob recommends multipart above this size
 const MULTIPART_MIN_BYTES = 100 * 1024 * 1024;
 
 type Uploader = (
-	kind: UploadKind,
+	kind: FileKind,
 	pathname: string,
 	file: File,
 ) => Promise<string>;
 
-export const uploadFile = (kind: UploadKind, file: File): Promise<string> =>
+export const uploadFile = (kind: FileKind, file: File): Promise<string> =>
 	(isLocalMode() ? uploadLocally : uploadToBlob)(
 		kind,
 		uploadPathname(file.name),

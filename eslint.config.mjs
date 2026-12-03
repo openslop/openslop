@@ -11,7 +11,8 @@ const LIB_TO_APP = {
 
 const MEDIA_UPLOAD = {
 	group: ["@/lib/upload/use-file-upload", "**/use-file-upload"],
-	message: "User uploads land in the project's media: use useMediaUpload.",
+	message:
+		"Upload through a domain hook: useMediaUpload for media, useFontUpload for a caption font.",
 };
 
 const CLIMB = {
@@ -44,7 +45,11 @@ const eslintConfig = defineConfig([
 		rules: restrictImports(MEDIA_UPLOAD),
 	},
 	{
-		files: ["lib/project/use-media-upload.ts", "lib/upload/**/*.{ts,tsx}"],
+		files: [
+			"lib/project/use-media-upload.ts",
+			"lib/captions/use-font-upload.ts",
+			"lib/upload/**/*.{ts,tsx}",
+		],
 		rules: restrictImports(LIB_TO_APP),
 	},
 	{
