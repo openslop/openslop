@@ -1,11 +1,11 @@
 "use client";
 
 import { Fragment, useState } from "react";
-import { ReactEditor, useSlateStatic } from "slate-react";
+import { useSlateStatic } from "slate-react";
 import { ConfirmDeleteDialog } from "@/components/ui/confirm-delete-dialog";
 import { Plus } from "@/components/ui/icon";
 import { SimpleTooltip } from "@/components/ui/tooltip";
-import { removeBlock } from "@/lib/canvas/editor-ops";
+import { findBlockById, removeBlock } from "@/lib/canvas/editor-ops";
 import { insertScene } from "@/lib/canvas/insert-scene";
 import { useLayout } from "../render-layout-context";
 import { useSelectScene } from "../use-select-scene";
@@ -45,10 +45,8 @@ export function Storyboard() {
 
 	const addSceneBefore = (index: number) => {
 		const anchor = items[index]?.scene;
-		const at = anchor
-			? ReactEditor.findPath(editor, anchor)
-			: [editor.children.length];
-		insertScene(editor, at);
+		const at = anchor && findBlockById(editor, anchor.id)?.[1];
+		insertScene(editor, at ?? [editor.children.length]);
 	};
 
 	return (
