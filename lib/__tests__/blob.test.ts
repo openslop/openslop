@@ -17,6 +17,7 @@ describe("blobStore.holds", () => {
 		"http://169.254.169.254/latest/meta-data",
 		"https://blob.example.com.evil.com/assets/video/clip.mp4",
 		"https://blob.example.com/other/clip.mp4",
+		"https://blob.example.com/assets/a.woff2),url(https://evil.com/?d=1",
 	])("refuses a url outside them: %s", (url) => {
 		expect(blobStore.holds(url)).toBe(false);
 	});
