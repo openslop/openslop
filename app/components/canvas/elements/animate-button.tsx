@@ -6,7 +6,6 @@ import { useSloppy } from "@/app/components/sloppy/sloppy-provider";
 import { WAIT_FOR_SLOPPY } from "@/app/components/sloppy/turn-display";
 import { parentSceneId, sceneNumberOf } from "@/lib/canvas/scenes";
 import type { ContentElement } from "@/lib/canvas/types";
-import { isGenerationActive } from "@/lib/generation/element-generation";
 import { animateImagePrompt } from "@/lib/script/refine/animate-prompt";
 import { useEditorPanel } from "../panel/editor-panel-context";
 import { ElementActionButton } from "./element-action-button";
@@ -20,10 +19,10 @@ function animateBlocker(sloppyBusy: boolean, generating: boolean) {
 
 export function AnimateButton({ element }: { element: ContentElement }) {
 	const editor = useSlateStatic();
-	const { result, run } = useElementGeneration();
+	const { result, job } = useElementGeneration();
 	const { send, loading } = useSloppy();
 	const { setActive } = useEditorPanel();
-	const blocker = animateBlocker(loading, isGenerationActive(run));
+	const blocker = animateBlocker(loading, job !== null);
 
 	return (
 		<ElementActionButton

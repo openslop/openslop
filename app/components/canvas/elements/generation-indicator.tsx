@@ -1,21 +1,18 @@
 import { Hourglass, Loader2, type IconComponent } from "@/components/ui/icon";
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
-import type {
-	ActiveRun,
-	GenerationRun,
-} from "@/lib/generation/element-generation";
+import type { GenerationJob } from "@/lib/generation/element-generation";
 import { useElapsedSeconds } from "@/lib/components/use-elapsed-seconds";
 
 export type GenerationState = {
-	run: GenerationRun;
+	job: GenerationJob | null;
 	queuedReason: string | null;
 };
 
 type Size = "sm" | "md";
 
-const RUN: Record<
-	ActiveRun["state"],
+const JOB_FACE: Record<
+	GenerationJob["state"],
 	{ icon: IconComponent; animation: string; label: (seconds: number) => string }
 > = {
 	queued: {
@@ -48,19 +45,19 @@ const SIZE_CLASSES: Record<
 };
 
 export function GenerationIndicator({
-	run,
+	job,
 	queuedReason,
 	size = "md",
 	className,
 }: GenerationState & {
-	run: ActiveRun;
+	job: GenerationJob;
 	size?: Size;
 	className?: string;
 }) {
-	const { icon: Icon, animation, label: labelFor } = RUN[run.state];
+	const { icon: Icon, animation, label: labelFor } = JOB_FACE[job.state];
 	const sizes = SIZE_CLASSES[size];
 	const seconds = useElapsedSeconds(
-		run.state === "generating" ? run.startedAt : null,
+		job.state === "generating" ? job.startedAt : null,
 	);
 	const label = labelFor(seconds);
 	const description = queuedReason ?? label;

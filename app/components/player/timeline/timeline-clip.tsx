@@ -10,9 +10,8 @@ import type { ResultKind } from "@/lib/canvas/types";
 import { LOOP_FACES } from "@/lib/connectors/attributes/common";
 import { truncateMiddle } from "@/lib/format";
 import { lineText } from "@/lib/captions/caption-layout";
-import { isGenerationActive } from "@/lib/generation/element-generation";
 import { GenerationIndicator } from "@/app/components/canvas/elements/generation-indicator";
-import { useGenerationRun } from "@/app/components/canvas/hooks/use-generation-run";
+import { useGenerationJob } from "@/app/components/canvas/hooks/use-generation-job";
 import { mediaUrlAt } from "@/lib/render/clip-trim";
 import { formatTimeRange } from "@/lib/render/timestamps";
 import type { ResolvedElement, Trim } from "@/lib/render/types";
@@ -220,13 +219,13 @@ export function TimelineClip({
 	const { element } = clip;
 	const config = ELEMENT_CONFIGS[element.type];
 	const range = formatTimeRange(clip.start, clip.duration);
-	const { run, queuedReason } = useGenerationRun(element.id);
-	const regenerating = run.state === "generating";
+	const { job, queuedReason } = useGenerationJob(element.id);
+	const regenerating = job?.state === "generating";
 	const accessibleLabel = [
 		sceneNumber && sceneLabel(sceneNumber),
 		config.label,
 		element.captions && "captioned",
-		isGenerationActive(run) && "regenerating",
+		job !== null && "regenerating",
 		range,
 	]
 		.filter(Boolean)
@@ -260,9 +259,9 @@ export function TimelineClip({
 					/>
 				)}
 			</div>
-			{isGenerationActive(run) ? (
+			{job ? (
 				<GenerationIndicator
-					run={run}
+					job={job}
 					queuedReason={queuedReason}
 					size="sm"
 					className="absolute top-0.5 right-0.5 z-10"

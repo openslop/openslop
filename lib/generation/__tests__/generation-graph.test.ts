@@ -73,7 +73,7 @@ describe("GenerationGraph", () => {
 		edit(image, video);
 
 		expect(
-			flattenGraph([nodeOf(video)]).map(({ job }) => job.projectId),
+			flattenGraph([nodeOf(video)]).map(({ request }) => request.projectId),
 		).toEqual([PROJECT_ID, PROJECT_ID]);
 	});
 

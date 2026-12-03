@@ -16,7 +16,6 @@ import {
 	TooltipTrigger,
 } from "@/components/ui/tooltip";
 import type { ContentElement } from "@/lib/canvas/types";
-import { isGenerationActive } from "@/lib/generation/element-generation";
 import { useElementCaptions } from "../hooks/use-element-captions";
 import {
 	captionsActions,
@@ -47,10 +46,10 @@ const GENERATING: Face = {
 };
 
 /** How the button looks before there are captions to act on; null once there are. */
-function faceOf({ result, run }: Generation, captions: Captions): Face | null {
+function faceOf({ result, job }: Generation, captions: Captions): Face | null {
 	if (!result) return NOT_GENERATED;
-	if (isGenerationActive(run)) return GENERATING;
-	const pending = captionsPending(captions.run.state);
+	if (job !== null) return GENERATING;
+	const pending = captionsPending(captions.job?.state);
 	if (pending) return pending;
 	if (captions.captioned) return null;
 	return generateCaptionsItem(captions);

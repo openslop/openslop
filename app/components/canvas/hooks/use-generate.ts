@@ -9,7 +9,7 @@ import { buildNode } from "@/lib/generation/generation-graph";
 import { useBuildContext } from "@/lib/generation/use-build-context";
 import { useLiveNode } from "@/lib/generation/use-live-nodes";
 import type { GeneratedElement } from "@/lib/canvas/types";
-import { useGenerationRun } from "./use-generation-run";
+import { useGenerationJob } from "./use-generation-job";
 
 export function useGenerate(element: GeneratedElement) {
 	const queue = useGenerationQueue();
@@ -17,10 +17,10 @@ export function useGenerate(element: GeneratedElement) {
 	const node = useLiveNode(element);
 	const result = useQueueSelector((q) => q.getResult(node.id));
 	const error = useQueueSelector((q) => errorOf(q.getGeneration(node.id)));
-	const generation = useGenerationRun(node.id);
+	const generation = useGenerationJob(node.id);
 	const reason = useQueueSelector((q) => staleReason(node, q));
 
-	// Built again at the click: a live node's job may lag, see useLiveNode.
+	// Built again at the click: a live node's request may lag, see useLiveNode.
 	const generate = () => {
 		const current = buildNode(element, buildContext());
 		if (!hasPrompt(current)) {

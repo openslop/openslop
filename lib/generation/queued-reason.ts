@@ -33,7 +33,7 @@ export function queuedReason(
 	if (!node) return null;
 	const blockers = waitingFor(node, queue);
 	if (blockers.length > 0) return `Waiting for ${namedList(blockers)}`;
-	const { connectorType } = node.job;
+	const { connectorType } = node.request;
 	if (queue.hasCapacity(connectorType)) return null;
 	return `On hold, waiting for other ${MEDIA_NAMES[connectorType]} to finish`;
 }

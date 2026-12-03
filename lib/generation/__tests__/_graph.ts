@@ -22,7 +22,7 @@ export const jobNode = (
 	id,
 	inputs: { prompt, attributes, reads },
 	dependsOn: byId(dependsOn),
-	job: {
+	request: {
 		elementType: "image",
 		connectorType,
 		model: DEFAULT_MODELS.image,

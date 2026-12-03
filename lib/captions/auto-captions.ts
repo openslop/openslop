@@ -9,7 +9,6 @@ import type { ModelRef } from "@/lib/connectors/types";
 import type { GenerationQueue } from "@/lib/generation/queue";
 import {
 	versionOf,
-	isGenerationActive,
 	type ElementGeneration,
 } from "@/lib/generation/element-generation";
 import { captionsEdited } from "./caption-edits";
@@ -38,7 +37,7 @@ export const withoutCaptions = (
 	);
 
 export const isCaptioning = (getGeneration: GetGeneration, id: string) =>
-	isGenerationActive(getGeneration(captionsNodeId(id)).run);
+	getGeneration(captionsNodeId(id)).job !== null;
 
 function skipReason(
 	{ id, type }: ContentRef,
@@ -48,7 +47,7 @@ function skipReason(
 	const generation = getGeneration(id);
 	const version = versionOf(generation);
 	if (!version) return "isn't generated yet";
-	if (isGenerationActive(generation.run)) return "is still generating";
+	if (generation.job !== null) return "is still generating";
 	if (isCaptioning(getGeneration, id)) return "is already being captioned";
 	if (captionsEdited(version.result)) return "has hand-edited captions";
 }

@@ -125,7 +125,7 @@ function useMediaCaptions(item: MediaItem) {
 	};
 	return {
 		items: captionsActions(captions, () => setRemoving(true)),
-		pending: captionsPending(generating ? "generating" : "idle"),
+		pending: captionsPending(generating ? "generating" : undefined),
 		dialog: (
 			<ConfirmDeleteDialog
 				target={removing ? item.name : undefined}

@@ -16,7 +16,6 @@ import {
 } from "@/lib/canvas/types";
 import { REFERENCE_IMAGES_ATTR } from "@/lib/connectors/attributes/reference-images";
 import { useQueueSelector } from "@/lib/generation/generation-queue-provider";
-import { isGenerationActive } from "@/lib/generation/element-generation";
 import { findMedia } from "@/lib/project/media";
 import { useMediaUpload } from "@/lib/project/use-media-upload";
 import { useProject } from "@/lib/project/use-project";
@@ -35,7 +34,7 @@ import { PanelCard } from "../panel/panel-card";
 import { AddButton } from "@/components/ui/add-button";
 import { LibraryTile } from "./library-tile";
 import { draftIdsOf } from "./media-panel-context";
-import { useGenerationRun } from "../hooks/use-generation-run";
+import { useGenerationJob } from "../hooks/use-generation-job";
 
 /** Holds the place of a version still on its way; gone once it lands in the media. */
 function PendingTile({ id, kind }: { id: string; kind: UploadKind }) {
@@ -43,13 +42,13 @@ function PendingTile({ id, kind }: { id: string; kind: UploadKind }) {
 		(editor) =>
 			getAssets(editor.children).find((asset) => asset.id === id)?.type,
 	);
-	const { run, queuedReason } = useGenerationRun(id);
-	if (!type || !isMediaDraftType(type) || !isGenerationActive(run)) return null;
+	const { job, queuedReason } = useGenerationJob(id);
+	if (!type || !isMediaDraftType(type) || !job) return null;
 	const { label, Icon } = ELEMENT_CONFIGS[draftedType(type)];
 	if (kind === "audio")
 		return (
 			<AudioCard name={label}>
-				<GenerationIndicator run={run} queuedReason={queuedReason} />
+				<GenerationIndicator job={job} queuedReason={queuedReason} />
 				<Skeleton className="h-5 flex-1 rounded-md" />
 			</AudioCard>
 		);
@@ -58,7 +57,7 @@ function PendingTile({ id, kind }: { id: string; kind: UploadKind }) {
 			name={label}
 			Icon={Icon}
 			fallback="icon"
-			run={run}
+			job={job}
 			queuedReason={queuedReason}
 		/>
 	);

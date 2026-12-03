@@ -30,7 +30,7 @@ const generating = { state: "generating", startedAt: expect.any(Number) };
 describe("GenerationStore", () => {
 	it("reports an unknown element as idle and empty", () => {
 		expect(new GenerationStore().get("nope")).toEqual<ElementGeneration>({
-			run: { state: "idle" },
+			job: null,
 			outcome: { state: "empty" },
 		});
 	});
@@ -86,7 +86,7 @@ describe("GenerationStore", () => {
 
 		store.start("a");
 		expect(store.get("a")).toMatchObject({
-			run: generating,
+			job: generating,
 			outcome: { state: "ready" },
 		});
 	});
@@ -98,7 +98,7 @@ describe("GenerationStore", () => {
 		store.enqueue("a");
 
 		expect(store.get("a")).toEqual<ElementGeneration>({
-			run: { state: "queued" },
+			job: { state: "queued" },
 			outcome: { state: "empty" },
 		});
 	});
@@ -120,11 +120,11 @@ describe("GenerationStore", () => {
 		store.start("kept");
 		store.enqueue("bare");
 
-		store.resetToIdle("kept");
-		store.resetToIdle("bare");
+		store.dropJob("kept");
+		store.dropJob("bare");
 
 		expect(store.get("kept")).toMatchObject({
-			run: { state: "idle" },
+			job: null,
 			outcome: { state: "ready", result: result("kept.png") },
 		});
 		expect(store.ids()).toEqual(["kept"]);

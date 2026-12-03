@@ -4,7 +4,6 @@ import type { ComponentProps } from "react";
 import { Plus } from "@/components/ui/icon";
 import { Spinner } from "@/components/ui/spinner";
 import { useGenerationQueue } from "@/lib/generation/generation-queue-provider";
-import { isGenerationActive } from "@/lib/generation/element-generation";
 import { uploadedMedia } from "@/lib/project/media";
 import { useProjectStoreHandle } from "@/lib/project/project-store-provider";
 import type { UploadKind } from "@/lib/upload/upload-files";
@@ -42,7 +41,7 @@ function AddMediaPickerButton({
 export function AddMediaButton() {
 	const queue = useGenerationQueue();
 	const store = useProjectStoreHandle();
-	const { element, node, run } = useElementGeneration();
+	const { element, node, job } = useElementGeneration();
 	if (!isUploadable(element)) return null;
 	const kind = uploadKindOf(element);
 	const pick = (url: string) =>
@@ -53,7 +52,7 @@ export function AddMediaButton() {
 		);
 	return (
 		<MediaPicker kinds={[kind]} onPick={pick}>
-			<AddMediaPickerButton kind={kind} disabled={isGenerationActive(run)} />
+			<AddMediaPickerButton kind={kind} disabled={job !== null} />
 		</MediaPicker>
 	);
 }

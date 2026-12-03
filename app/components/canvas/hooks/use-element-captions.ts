@@ -42,7 +42,7 @@ export function useElementCaptions(
 	return {
 		captioned: result?.textTimestamps !== undefined,
 		edited: result ? captionsEdited(result) : false,
-		run: generation.run,
+		job: generation.job,
 		error: errorOf(generation),
 		generate: () => generateSTT([element]),
 		remove: () => queue.reviseResult(element, replaceCaptions),

@@ -5,10 +5,7 @@ import { AlertCircleFilled, Hourglass, Sparkles } from "@/components/ui/icon";
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import { Badge } from "@/components/ui/badge";
 import { Spinner } from "@/components/ui/spinner";
-import {
-	isGenerationActive,
-	type GenerationRun,
-} from "@/lib/generation/element-generation";
+import { type GenerationJob } from "@/lib/generation/element-generation";
 import { ElementActionButton } from "./element-action-button";
 import { useElementGeneration } from "./element-generation-context";
 
@@ -30,17 +27,20 @@ export function ElementStaleIndicator() {
 	return <StaleIndicator reason={staleReason} />;
 }
 
-const GENERATE_ICON: Record<GenerationRun["state"], ReactNode> = {
-	generating: <Spinner />,
-	queued: <Hourglass />,
-	idle: <Sparkles />,
+type ButtonFace = { icon: ReactNode; label: string };
+
+const BUTTON_FACE: Record<GenerationJob["state"], ButtonFace> = {
+	generating: { icon: <Spinner />, label: "Generating…" },
+	queued: { icon: <Hourglass />, label: "Queued" },
 };
 
-function generateLabel(state: GenerationRun["state"], hasResult: boolean) {
-	if (state === "generating") return "Generating…";
-	if (state === "queued") return "Queued";
-	return hasResult ? "Regenerate" : "Generate";
-}
+const GENERATE_FACE: ButtonFace = { icon: <Sparkles />, label: "Generate" };
+const REGENERATE_FACE: ButtonFace = { icon: <Sparkles />, label: "Regenerate" };
+
+const generateFace = (job: GenerationJob | null, hasResult: boolean) => {
+	if (job) return BUTTON_FACE[job.state];
+	return hasResult ? REGENERATE_FACE : GENERATE_FACE;
+};
 
 function generateTooltip(
 	hasPrompt: boolean,
@@ -53,28 +53,28 @@ function generateTooltip(
 }
 
 export function GenerateButton({
-	run,
+	job,
 	hasPrompt,
 	hasResult,
 	queuedReason,
 	onGenerate,
 	className,
 }: {
-	run: GenerationRun;
+	job: GenerationJob | null;
 	hasPrompt: boolean;
 	hasResult: boolean;
 	queuedReason: string | null;
 	onGenerate: () => void;
 	className?: string;
 }) {
-	const label = generateLabel(run.state, hasResult);
+	const { icon, label } = generateFace(job, hasResult);
 	return (
 		<ElementActionButton
-			icon={GENERATE_ICON[run.state]}
+			icon={icon}
 			label={label}
 			variant="generate"
 			className={className}
-			unavailable={!hasPrompt || isGenerationActive(run)}
+			unavailable={!hasPrompt || job !== null}
 			onClick={onGenerate}
 			tooltip={generateTooltip(hasPrompt, hasResult, queuedReason)}
 		/>
@@ -82,11 +82,11 @@ export function GenerateButton({
 }
 
 export function ElementGenerateButton() {
-	const { hasPrompt, hasResult, run, queuedReason, generate } =
+	const { hasPrompt, hasResult, job, queuedReason, generate } =
 		useElementGeneration();
 	return (
 		<GenerateButton
-			run={run}
+			job={job}
 			hasPrompt={hasPrompt}
 			hasResult={hasResult}
 			queuedReason={queuedReason}

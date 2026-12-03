@@ -9,7 +9,7 @@ import {
 	Trash2,
 } from "@/components/ui/icon";
 import { Spinner } from "@/components/ui/spinner";
-import type { GenerationRun } from "@/lib/generation/element-generation";
+import type { GenerationJob } from "@/lib/generation/element-generation";
 
 /** Captions on anything that can carry them: an element's result or a library file. */
 export interface CaptionsControl {
@@ -27,9 +27,9 @@ interface CaptionsFace {
 
 /** What shows in place of the captions' actions while they are on their way. */
 export function captionsPending(
-	state: GenerationRun["state"],
+	state: GenerationJob["state"] | undefined,
 ): CaptionsFace | null {
-	if (state === "idle") return null;
+	if (!state) return null;
 	return state === "queued"
 		? { label: "Captions queued", icon: <Hourglass /> }
 		: { label: "Generating captions…", icon: <Spinner /> };

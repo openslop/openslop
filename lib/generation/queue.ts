@@ -89,7 +89,7 @@ export class GenerationQueue {
 	cancel(elementId: string) {
 		if (!this.generations.isActive(elementId)) return;
 		this.abortJob(elementId);
-		this.generations.resetToIdle(elementId);
+		this.generations.dropJob(elementId);
 		this.generations.notify();
 		this.processQueue();
 	}
@@ -104,7 +104,7 @@ export class GenerationQueue {
 		this.active.clear();
 		this.queued = [];
 		for (const id of this.generations.ids()) {
-			this.generations.resetToIdle(id);
+			this.generations.dropJob(id);
 		}
 		this.generations.notify();
 	}
@@ -140,8 +140,8 @@ export class GenerationQueue {
 		this.abortJob(node.id);
 		this.commit({
 			elementId: node.id,
-			elementType: node.job.elementType,
-			connectorType: node.job.connectorType,
+			elementType: node.request.elementType,
+			connectorType: node.request.connectorType,
 			inputs: generationInputs(node, this),
 			result,
 			pinned,
@@ -208,7 +208,7 @@ export class GenerationQueue {
 	private nextReady() {
 		for (const node of this.queued) {
 			const [blocker] = this.blockingDependencies(node);
-			const runnable = !blocker && this.hasCapacity(node.job.connectorType);
+			const runnable = !blocker && this.hasCapacity(node.request.connectorType);
 			const releasable = blocker && !this.generations.isActive(blocker[1].id);
 			if (runnable || releasable) return { node, blocker };
 		}
@@ -233,7 +233,7 @@ export class GenerationQueue {
 				node.id,
 				failedOutcome(`${label} failed: ${cause}`),
 			);
-		else this.generations.resetToIdle(node.id);
+		else this.generations.dropJob(node.id);
 		this.generations.notify();
 	}
 
@@ -249,7 +249,7 @@ export class GenerationQueue {
 	private async runJob(node: GenerationNode) {
 		const {
 			id: elementId,
-			job: { elementType, connectorType },
+			request: { elementType, connectorType },
 		} = node;
 		const controller = new AbortController();
 		const { signal } = controller;
