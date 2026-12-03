@@ -86,40 +86,33 @@ function NestedZones() {
 	);
 }
 
-function fireOnInnerZone(
-	type: "drop" | "paste",
-	data: "dataTransfer" | "clipboardData",
-	types: string[],
-) {
+const transferOf = { drop: "dataTransfer", paste: "clipboardData" } as const;
+
+function fireOnInnerZone(type: keyof typeof transferOf, types: string[]) {
 	act(() => root.render(<NestedZones />));
 	const inner = container.querySelector('[data-testid="inner"]');
 	if (!inner) throw new Error("no inner zone rendered");
 	const event = new Event(type, { bubbles: true, cancelable: true });
-	Object.defineProperty(event, data, {
+	Object.defineProperty(event, transferOf[type], {
 		value: { types, files: [new File([PNG_HEADER], "pic.png")] },
 	});
 	act(() => inner.dispatchEvent(event));
 	return event;
 }
 
-it("uploads a file dropped on a zone inside another zone once", async () => {
-	fireOnInnerZone("drop", "dataTransfer", ["Files"]);
-	await vi.waitFor(() => expect(uploadFile).toHaveBeenCalled());
-	await new Promise((resolve) => setTimeout(resolve));
+it.each(["drop", "paste"] as const)(
+	"uploads a file on %s inside nested zones once",
+	async (type) => {
+		fireOnInnerZone(type, ["Files"]);
+		await vi.waitFor(() => expect(uploadFile).toHaveBeenCalled());
+		await new Promise((resolve) => setTimeout(resolve));
 
-	expect(uploadFile).toHaveBeenCalledTimes(1);
-});
-
-it("uploads a pasted file once", async () => {
-	fireOnInnerZone("paste", "clipboardData", ["Files"]);
-	await vi.waitFor(() => expect(uploadFile).toHaveBeenCalled());
-	await new Promise((resolve) => setTimeout(resolve));
-
-	expect(uploadFile).toHaveBeenCalledTimes(1);
-});
+		expect(uploadFile).toHaveBeenCalledTimes(1);
+	},
+);
 
 it("pastes text copied from Word as text, not as the picture beside it", () => {
-	const paste = fireOnInnerZone("paste", "clipboardData", [
+	const paste = fireOnInnerZone("paste", [
 		"text/plain",
 		"text/html",
 		"text/rtf",

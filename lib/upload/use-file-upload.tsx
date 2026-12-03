@@ -122,15 +122,11 @@ export function useFileUpload<K extends FileKind>({
 			void upload(Array.from(e.dataTransfer.files));
 		},
 		onPaste: (e: React.ClipboardEvent) => {
-			const files = Array.from(e.clipboardData.files);
-			if (
-				files.length === 0 ||
-				carriesRichText(e.clipboardData) ||
-				e.isDefaultPrevented()
-			)
+			if (!carriesFiles(e.clipboardData) || carriesRichText(e.clipboardData))
 				return;
+			if (e.isDefaultPrevented()) return;
 			e.preventDefault();
-			void upload(files);
+			void upload(Array.from(e.clipboardData.files));
 		},
 	};
 
