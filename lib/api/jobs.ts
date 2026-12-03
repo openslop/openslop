@@ -2,7 +2,7 @@ import isUndefined from "lodash/isUndefined";
 import omitBy from "lodash/omitBy";
 import { z } from "zod";
 import { BundleResponseSchema, type BundleResponse } from "./asset-bundle";
-import type { ConnectorType, ModelRef } from "@/lib/connectors/types";
+import type { ConnectorType } from "@/lib/connectors/types";
 import { modelRefSchema } from "@/lib/connectors/models";
 import { JOB_STATUSES, type JobStatus } from "@/lib/gateway/base";
 import { selectColumns } from "@/lib/supabase/select-columns";
@@ -57,7 +57,7 @@ export async function createJob(input: {
 	userId: string;
 	projectId?: string | null;
 	connectorType: ConnectorType;
-	request: ModelRef & Record<string, unknown>;
+	request: JobRow["request"];
 	status?: JobStatus;
 }): Promise<{ id: string }> {
 	const supabase = createServiceClient();
