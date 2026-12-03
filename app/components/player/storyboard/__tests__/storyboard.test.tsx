@@ -1,11 +1,11 @@
 // @vitest-environment happy-dom
 
 import { act } from "react";
-import { createRoot } from "react-dom/client";
-import { createEditor, Transforms } from "slate";
-import { Editable, Slate, withReact } from "slate-react";
+import { Transforms } from "slate";
+import { Editable } from "slate-react";
 import { expect, it, vi } from "vitest";
 import { content, scene } from "@/app/components/canvas/__tests__/_fixtures";
+import { mountOnCanvas } from "@/app/components/canvas/__tests__/_mount";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { setAsset } from "@/lib/canvas/asset-ops";
 import { isScene } from "@/lib/canvas/scenes";
@@ -20,25 +20,17 @@ vi.mock("../../use-select-scene", () => ({ useSelectScene: () => () => {} }));
 vi.mock("../storyboard-scene", () => ({ StoryboardScene: () => null }));
 
 it("adds the scene before the one clicked after an edit and a new asset", () => {
-	const editor = withReact(createEditor());
-	editor.defaultModels = () => ({});
-	editor.children = [
+	const canvas = mountOnCanvas([
 		scene([content("speech", "a")], "first"),
 		scene([content("speech", "b")], "second"),
-	];
+	]);
+	const { editor } = canvas;
 	scenes = editor.children.filter(isScene);
-	const root = createRoot(
-		document.body.appendChild(document.createElement("div")),
-	);
-	act(() =>
-		root.render(
-			<TooltipProvider>
-				<Slate editor={editor} initialValue={editor.children}>
-					<Editable />
-					<Storyboard />
-				</Slate>
-			</TooltipProvider>,
-		),
+	canvas.render(
+		<TooltipProvider>
+			<Editable />
+			<Storyboard />
+		</TooltipProvider>,
 	);
 
 	act(() => {
@@ -56,5 +48,5 @@ it("adds the scene before the one clicked after an edit and a new asset", () => 
 		expect.any(String),
 		"second",
 	]);
-	act(() => root.unmount());
+	canvas.unmount();
 });
