@@ -31,7 +31,7 @@ const version = (
 });
 
 describe("VersionLog", () => {
-	it("keeps each take the same inputs made, newest last", () => {
+	it("keeps each version the same inputs made, newest last", () => {
 		const log = new VersionLog();
 		log.record(version("a"));
 		const again = version("a", LATER, "redone.png");
@@ -102,7 +102,7 @@ describe("activeVersionIndex", () => {
 		expect(activeVersionIndex(versions, version("b"))).toBe(1);
 	});
 
-	it("tells takes from the same inputs apart by their result", () => {
+	it("tells versions from the same inputs apart by their result", () => {
 		const retaken = [version("a"), version("a", LATER, "redone.png")];
 		expect(activeVersionIndex(retaken, version("a", LATER, "redone.png"))).toBe(
 			1,

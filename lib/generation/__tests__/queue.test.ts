@@ -12,15 +12,15 @@ import type { AssetResult } from "@/lib/connectors/types";
 import type { generateForElement } from "../generate-for-element";
 import { GenerationQueue } from "../queue";
 import {
-	EMPTY_SNAPSHOT,
+	EMPTY_GENERATION,
 	errorOf,
 	failedOutcome,
 	versionOf,
-} from "../snapshots";
+} from "../element-generation";
 import { isNodeStale } from "../staleness";
 import type { CommittedVersion } from "../versions";
 import { inputsFor, jobNode as makeJob } from "./_graph";
-import { readyOutcome, readySnapshot, snapshotOf } from "./_snapshots";
+import { readyOutcome, readyGeneration, generationOf } from "./_generations";
 import { toCaption } from "@/lib/captions/word-captions";
 
 let generateMock: Mock<typeof generateForElement>;
@@ -71,8 +71,8 @@ describe("GenerationQueue", () => {
 			generateMock.mockReturnValue(pending());
 			generationQueue.enqueueGraph([makeJob("e1")]);
 
-			const snapshot = generationQueue.getElementSnapshot("e1");
-			expect(snapshot.job.status).toBe("generating");
+			const generation = generationQueue.getGeneration("e1");
+			expect(generation.status.state).toBe("generating");
 
 			generationQueue.discard("e1");
 		});
@@ -87,18 +87,16 @@ describe("GenerationQueue", () => {
 			]);
 			generationQueue.enqueueGraph([makeJob("b4")]);
 
-			expect(generationQueue.getElementSnapshot("b1").job.status).toBe(
+			expect(generationQueue.getGeneration("b1").status.state).toBe(
 				"generating",
 			);
-			expect(generationQueue.getElementSnapshot("b2").job.status).toBe(
+			expect(generationQueue.getGeneration("b2").status.state).toBe(
 				"generating",
 			);
-			expect(generationQueue.getElementSnapshot("b3").job.status).toBe(
+			expect(generationQueue.getGeneration("b3").status.state).toBe(
 				"generating",
 			);
-			expect(generationQueue.getElementSnapshot("b4").job.status).toBe(
-				"queued",
-			);
+			expect(generationQueue.getGeneration("b4").status.state).toBe("queued");
 
 			generationQueue.discard("b1");
 			generationQueue.discard("b2");
@@ -117,10 +115,10 @@ describe("GenerationQueue", () => {
 				makeJob("t2", [], { connectorType: "tts" }),
 			]);
 
-			expect(queue.getElementSnapshot("i1").job.status).toBe("generating");
-			expect(queue.getElementSnapshot("i2").job.status).toBe("queued");
-			expect(queue.getElementSnapshot("t1").job.status).toBe("generating");
-			expect(queue.getElementSnapshot("t2").job.status).toBe("generating");
+			expect(queue.getGeneration("i1").status.state).toBe("generating");
+			expect(queue.getGeneration("i2").status.state).toBe("queued");
+			expect(queue.getGeneration("t1").status.state).toBe("generating");
+			expect(queue.getGeneration("t2").status.state).toBe("generating");
 
 			queue.cancelAll();
 		});
@@ -151,9 +149,9 @@ describe("GenerationQueue", () => {
 			generationQueue.enqueueGraph([makeJob("ok1")]);
 			await vi.runAllTimersAsync();
 
-			expect(generationQueue.getElementSnapshot("ok1")).toMatchObject({
-				job: { status: "idle" },
-				outcome: { state: "ready", version: { result } },
+			expect(generationQueue.getGeneration("ok1")).toMatchObject({
+				status: { state: "idle" },
+				outcome: { state: "ready", result },
 			});
 		});
 	});
@@ -165,8 +163,8 @@ describe("GenerationQueue", () => {
 			generationQueue.enqueueGraph([makeJob("err1")]);
 			await vi.runAllTimersAsync();
 
-			expect(generationQueue.getElementSnapshot("err1")).toEqual(
-				snapshotOf(failedOutcome("generation failed")),
+			expect(generationQueue.getGeneration("err1")).toEqual(
+				generationOf(failedOutcome("generation failed")),
 			);
 		});
 
@@ -176,7 +174,7 @@ describe("GenerationQueue", () => {
 			generationQueue.enqueueGraph([makeJob("err2")]);
 			await vi.runAllTimersAsync();
 
-			expect(errorOf(generationQueue.getElementSnapshot("err2"))).toBe(
+			expect(errorOf(generationQueue.getGeneration("err2"))).toBe(
 				"string error",
 			);
 		});
@@ -190,7 +188,7 @@ describe("GenerationQueue", () => {
 			await vi.runAllTimersAsync();
 
 			expect(listener).toHaveBeenCalled();
-			expect(errorOf(generationQueue.getElementSnapshot("err3"))).toBe("boom");
+			expect(errorOf(generationQueue.getGeneration("err3"))).toBe("boom");
 		});
 	});
 
@@ -198,12 +196,12 @@ describe("GenerationQueue", () => {
 		it("cancels a generating job and resets to idle", () => {
 			generateMock.mockReturnValue(pending());
 			generationQueue.enqueueGraph([makeJob("c1")]);
-			expect(generationQueue.getElementSnapshot("c1").job.status).toBe(
+			expect(generationQueue.getGeneration("c1").status.state).toBe(
 				"generating",
 			);
 
 			generationQueue.cancel("c1");
-			expect(generationQueue.getElementSnapshot("c1")).toEqual(EMPTY_SNAPSHOT);
+			expect(generationQueue.getGeneration("c1")).toEqual(EMPTY_GENERATION);
 		});
 
 		it("preserves previous result after cancellation", async () => {
@@ -220,9 +218,9 @@ describe("GenerationQueue", () => {
 			generationQueue.enqueueGraph([makeJob("c2")]);
 			generationQueue.cancel("c2");
 
-			const snapshot = generationQueue.getElementSnapshot("c2");
-			expect(snapshot.job.status).toBe("idle");
-			expect(versionOf(snapshot)?.result).toEqual(result);
+			const generation = generationQueue.getGeneration("c2");
+			expect(generation.status.state).toBe("idle");
+			expect(versionOf(generation)?.result).toEqual(result);
 		});
 
 		it("is a no-op for elements not in the queue", () => {
@@ -251,12 +249,10 @@ describe("GenerationQueue", () => {
 				makeJob("p3"),
 				makeJob("p4"),
 			]);
-			expect(generationQueue.getElementSnapshot("p4").job.status).toBe(
-				"queued",
-			);
+			expect(generationQueue.getGeneration("p4").status.state).toBe("queued");
 
 			generationQueue.cancel("p1");
-			expect(generationQueue.getElementSnapshot("p4").job.status).toBe(
+			expect(generationQueue.getGeneration("p4").status.state).toBe(
 				"generating",
 			);
 
@@ -279,10 +275,10 @@ describe("GenerationQueue", () => {
 
 			generationQueue.cancelAll();
 
-			expect(generationQueue.getElementSnapshot("a1").job.status).toBe("idle");
-			expect(generationQueue.getElementSnapshot("a2").job.status).toBe("idle");
-			expect(generationQueue.getElementSnapshot("a3").job.status).toBe("idle");
-			expect(generationQueue.getElementSnapshot("a4").job.status).toBe("idle");
+			expect(generationQueue.getGeneration("a1").status.state).toBe("idle");
+			expect(generationQueue.getGeneration("a2").status.state).toBe("idle");
+			expect(generationQueue.getGeneration("a3").status.state).toBe("idle");
+			expect(generationQueue.getGeneration("a4").status.state).toBe("idle");
 		});
 
 		it("aborts every in-flight job's signal", async () => {
@@ -303,7 +299,7 @@ describe("GenerationQueue", () => {
 			generationQueue.enqueueGraph([makeJob("d1")]);
 
 			generationQueue.discard("d1");
-			expect(generationQueue.getElementSnapshot("d1")).toEqual(EMPTY_SNAPSHOT);
+			expect(generationQueue.getGeneration("d1")).toEqual(EMPTY_GENERATION);
 		});
 
 		it("promotes queued jobs when discarding a generating element", () => {
@@ -314,12 +310,10 @@ describe("GenerationQueue", () => {
 				makeJob("d4"),
 				makeJob("d5"),
 			]);
-			expect(generationQueue.getElementSnapshot("d5").job.status).toBe(
-				"queued",
-			);
+			expect(generationQueue.getGeneration("d5").status.state).toBe("queued");
 
 			generationQueue.discard("d2");
-			expect(generationQueue.getElementSnapshot("d5").job.status).toBe(
+			expect(generationQueue.getGeneration("d5").status.state).toBe(
 				"generating",
 			);
 
@@ -340,8 +334,8 @@ describe("GenerationQueue", () => {
 
 			generationQueue.duplicate("d1", "d2");
 
-			expect(generationQueue.getElementSnapshot("d2")).toEqual(
-				generationQueue.getElementSnapshot("d1"),
+			expect(generationQueue.getGeneration("d2")).toEqual(
+				generationQueue.getGeneration("d1"),
 			);
 			expect(
 				isNodeStale(makeJob("d2", [still], { prompt: "d1" }), generationQueue),
@@ -357,9 +351,7 @@ describe("GenerationQueue", () => {
 
 			generationQueue.duplicate("d3", "d4");
 
-			expect(versionOf(generationQueue.getElementSnapshot("d4"))?.pinned).toBe(
-				true,
-			);
+			expect(versionOf(generationQueue.getGeneration("d4"))?.pinned).toBe(true);
 		});
 
 		it("lands the copy of an in-flight element idle", () => {
@@ -368,7 +360,7 @@ describe("GenerationQueue", () => {
 
 			generationQueue.duplicate("d5", "d6");
 
-			expect(generationQueue.getElementSnapshot("d6").job.status).toBe("idle");
+			expect(generationQueue.getGeneration("d6").status.state).toBe("idle");
 			expect(generationQueue.getActiveCount()).toBe(1);
 			generationQueue.discard("d5");
 		});
@@ -377,7 +369,7 @@ describe("GenerationQueue", () => {
 	describe("setError", () => {
 		it("sets an error on an element", () => {
 			generationQueue.setError("se1", "something went wrong");
-			expect(generationQueue.getElementSnapshot("se1").outcome).toEqual(
+			expect(generationQueue.getGeneration("se1").outcome).toEqual(
 				failedOutcome("something went wrong"),
 			);
 
@@ -394,8 +386,8 @@ describe("GenerationQueue", () => {
 			const node = makeJob("sm1", [], inputsFor());
 			generationQueue.commitResult(node, result);
 
-			expect(generationQueue.getElementSnapshot("sm1")).toEqual(
-				readySnapshot(result),
+			expect(generationQueue.getGeneration("sm1")).toEqual(
+				readyGeneration(result),
 			);
 
 			generationQueue.discard("sm1");
@@ -445,7 +437,7 @@ describe("GenerationQueue", () => {
 
 		it("overwrites an existing error", () => {
 			generationQueue.setError("sm3", "something went wrong");
-			expect(errorOf(generationQueue.getElementSnapshot("sm3"))).toBe(
+			expect(errorOf(generationQueue.getGeneration("sm3"))).toBe(
 				"something went wrong",
 			);
 
@@ -454,7 +446,7 @@ describe("GenerationQueue", () => {
 				durationSec: 0,
 			};
 			generationQueue.commitResult(makeJob("sm3"), uploaded);
-			expect(errorOf(generationQueue.getElementSnapshot("sm3"))).toBeNull();
+			expect(errorOf(generationQueue.getGeneration("sm3"))).toBeNull();
 			expect(generationQueue.getResult("sm3")).toEqual(uploaded);
 
 			generationQueue.discard("sm3");
@@ -477,7 +469,7 @@ describe("GenerationQueue", () => {
 			generateMock.mockReturnValue(generated.promise);
 			const inputs = inputsFor();
 			generationQueue.enqueueGraph([makeJob("sm6", [], inputs)]);
-			expect(generationQueue.getElementSnapshot("sm6").job.status).toBe(
+			expect(generationQueue.getGeneration("sm6").status.state).toBe(
 				"generating",
 			);
 
@@ -518,9 +510,7 @@ describe("GenerationQueue", () => {
 
 			generationQueue.reviseResult({ id: "rv1", type: "speech" }, () => edited);
 
-			expect(
-				versionOf(generationQueue.getElementSnapshot("rv1")),
-			).toMatchObject({
+			expect(versionOf(generationQueue.getGeneration("rv1"))).toMatchObject({
 				result: edited,
 				inputs: made,
 				pinned: false,
@@ -578,22 +568,18 @@ describe("GenerationQueue", () => {
 		});
 
 		it("revises its target under the target's inputs and keeps nothing of its own", async () => {
-			const made = versionOf(generationQueue.getElementSnapshot("lr1"))?.inputs;
+			const made = versionOf(generationQueue.getGeneration("lr1"))?.inputs;
 			generateMock.mockResolvedValue({ imageUrl: "b.png", durationSec: 0 });
 			generationQueue.enqueueGraph([
 				landing((current) => ({ ...current, imageUrl: "c.png" })),
 			]);
 			await vi.runAllTimersAsync();
 
-			expect(
-				versionOf(generationQueue.getElementSnapshot("lr1")),
-			).toMatchObject({
+			expect(versionOf(generationQueue.getGeneration("lr1"))).toMatchObject({
 				result: { imageUrl: "c.png" },
 				inputs: made,
 			});
-			expect(generationQueue.getElementSnapshot("pass").job.status).toBe(
-				"idle",
-			);
+			expect(generationQueue.getGeneration("pass").status.state).toBe("idle");
 			expect(committed.mock.calls.map(([v]) => v.elementId)).toEqual(["lr1"]);
 		});
 
@@ -608,14 +594,12 @@ describe("GenerationQueue", () => {
 			expect(generationQueue.getResult("lr1")).toMatchObject({
 				imageUrl: "a.png",
 			});
-			expect(errorOf(generationQueue.getElementSnapshot("pass"))).toBe(
-				"moved on",
-			);
+			expect(errorOf(generationQueue.getGeneration("pass"))).toBe("moved on");
 			expect(committed).not.toHaveBeenCalled();
 		});
 	});
 
-	describe("restoreResult", () => {
+	describe("restoreVersion", () => {
 		it("shows a result supplied for inputs the element has drifted from", async () => {
 			const result = {
 				imageUrl: "https://example.com/asset.png",
@@ -628,7 +612,7 @@ describe("GenerationQueue", () => {
 			generationQueue.setError("rr1", "stale");
 			expect(generationQueue.getResult("rr1")).toBeNull();
 
-			generationQueue.restoreResult({
+			generationQueue.restoreVersion({
 				elementId: "rr1",
 				elementType: "image",
 				connectorType: "image",
@@ -636,9 +620,10 @@ describe("GenerationQueue", () => {
 				result,
 				pinned: false,
 			});
-			expect(generationQueue.getElementSnapshot("rr1").outcome).toMatchObject({
+			expect(generationQueue.getGeneration("rr1").outcome).toMatchObject({
 				state: "ready",
-				version: { result, inputs },
+				result,
+				inputs,
 			});
 		});
 
@@ -658,7 +643,7 @@ describe("GenerationQueue", () => {
 			]);
 			await vi.advanceTimersByTimeAsync(0);
 
-			generationQueue.restoreResult({
+			generationQueue.restoreVersion({
 				elementId: "rr2",
 				elementType: "image",
 				connectorType: "image",
@@ -667,9 +652,9 @@ describe("GenerationQueue", () => {
 				pinned: false,
 			});
 
-			expect(generationQueue.getElementSnapshot("rr2")).toMatchObject({
-				job: { status: "generating" },
-				outcome: { state: "ready", version: { result: first } },
+			expect(generationQueue.getGeneration("rr2")).toMatchObject({
+				status: { state: "generating" },
+				outcome: { state: "ready", result: first },
 			});
 			generationQueue.discard("rr2");
 		});
@@ -683,11 +668,11 @@ describe("GenerationQueue", () => {
 			generateMock.mockResolvedValue({ imageUrl: "gen.png", durationSec: 0 });
 			generationQueue.enqueueGraph([makeJob("rr3", [], shared)]);
 			await vi.runAllTimersAsync();
-			expect(versionOf(generationQueue.getElementSnapshot("rr3"))?.pinned).toBe(
+			expect(versionOf(generationQueue.getGeneration("rr3"))?.pinned).toBe(
 				false,
 			);
 
-			generationQueue.restoreResult({
+			generationQueue.restoreVersion({
 				elementId: "rr3",
 				elementType: "image",
 				connectorType: "image",
@@ -696,9 +681,7 @@ describe("GenerationQueue", () => {
 				pinned: true,
 			});
 
-			expect(
-				versionOf(generationQueue.getElementSnapshot("rr3")),
-			).toMatchObject({
+			expect(versionOf(generationQueue.getGeneration("rr3"))).toMatchObject({
 				result: uploaded,
 				pinned: true,
 			});
@@ -715,11 +698,11 @@ describe("GenerationQueue", () => {
 				{ imageUrl: "https://example.com/up.png", durationSec: 0 },
 				{ pinned: true },
 			);
-			expect(versionOf(generationQueue.getElementSnapshot("rr4"))?.pinned).toBe(
+			expect(versionOf(generationQueue.getGeneration("rr4"))?.pinned).toBe(
 				true,
 			);
 
-			generationQueue.restoreResult({
+			generationQueue.restoreVersion({
 				elementId: "rr4",
 				elementType: "image",
 				connectorType: "image",
@@ -728,9 +711,7 @@ describe("GenerationQueue", () => {
 				pinned: false,
 			});
 
-			expect(
-				versionOf(generationQueue.getElementSnapshot("rr4")),
-			).toMatchObject({
+			expect(versionOf(generationQueue.getGeneration("rr4"))).toMatchObject({
 				result: generated,
 				pinned: false,
 			});
@@ -753,15 +734,13 @@ describe("GenerationQueue", () => {
 				makeJob("q4"),
 			]);
 
-			expect(generationQueue.getElementSnapshot("q4").job.status).toBe(
-				"queued",
-			);
+			expect(generationQueue.getGeneration("q4").status.state).toBe("queued");
 
 			first.resolve({ imageUrl: "done", durationSec: 0 });
 			await vi.advanceTimersByTimeAsync(0);
 
-			expect(generationQueue.getElementSnapshot("q1").job.status).toBe("idle");
-			expect(generationQueue.getElementSnapshot("q4").job.status).toBe(
+			expect(generationQueue.getGeneration("q1").status.state).toBe("idle");
+			expect(generationQueue.getGeneration("q4").status.state).toBe(
 				"generating",
 			);
 
@@ -778,8 +757,8 @@ describe("GenerationQueue", () => {
 			generateMock.mockReturnValue(pending());
 			generationQueue.enqueueGraph([makeJob("t1")]);
 
-			expect(generationQueue.getElementSnapshot("t1").job).toEqual({
-				status: "generating",
+			expect(generationQueue.getGeneration("t1").status).toEqual({
+				state: "generating",
 				startedAt: 1_000,
 			});
 
@@ -855,7 +834,7 @@ describe("GenerationQueue", () => {
 
 		it("populates each element, idle, from its saved outcome", () => {
 			const queue = new GenerationQueue({ initialState: { h1: ready } });
-			expect(queue.getElementSnapshot("h1")).toEqual(snapshotOf(ready));
+			expect(queue.getGeneration("h1")).toEqual(generationOf(ready));
 		});
 
 		it("keeps staleness correct after rehydration", () => {
@@ -1010,7 +989,7 @@ describe("GenerationQueue", () => {
 
 			// Bob finishing frees a batch slot, but the image depends on Alice.
 			expect(startedIds()).toEqual(["alice", "bob"]);
-			expect(generationQueue.getElementSnapshot("image").job.status).toBe(
+			expect(generationQueue.getGeneration("image").status.state).toBe(
 				"queued",
 			);
 
@@ -1047,13 +1026,13 @@ describe("GenerationQueue", () => {
 			const frame = makeJob("img", [avatar]);
 			generationQueue.enqueueGraph([makeJob("vid-1", [frame])]);
 
-			expect(generationQueue.getElementSnapshot("alice").job.status).not.toBe(
+			expect(generationQueue.getGeneration("alice").status.state).not.toBe(
 				"idle",
 			);
-			expect(generationQueue.getElementSnapshot("img").job.status).not.toBe(
+			expect(generationQueue.getGeneration("img").status.state).not.toBe(
 				"idle",
 			);
-			expect(generationQueue.getElementSnapshot("vid-1").job.status).toBe(
+			expect(generationQueue.getGeneration("vid-1").status.state).toBe(
 				"queued",
 			);
 		});
@@ -1139,10 +1118,10 @@ describe("GenerationQueue", () => {
 			generationQueue.enqueueGraph([image]);
 			await vi.runAllTimersAsync();
 
-			const snapshot = generationQueue.getElementSnapshot("image");
-			expect(snapshot.job.status).toBe("idle");
-			expect(versionOf(snapshot)).toBeNull();
-			expect(errorOf(snapshot)).toMatch(/boom/);
+			const generation = generationQueue.getGeneration("image");
+			expect(generation.status.state).toBe("idle");
+			expect(versionOf(generation)).toBeNull();
+			expect(errorOf(generation)).toMatch(/boom/);
 		});
 
 		it("releases a dependent that can never run instead of leaving it queued", async () => {
@@ -1156,12 +1135,8 @@ describe("GenerationQueue", () => {
 			generationQueue.enqueueGraph([makeJob("image", [makeJob("alice")])]);
 			await vi.runAllTimersAsync();
 
-			expect(generationQueue.getElementSnapshot("image").job.status).toBe(
-				"idle",
-			);
-			expect(errorOf(generationQueue.getElementSnapshot("alice"))).toMatch(
-				/boom/,
-			);
+			expect(generationQueue.getGeneration("image").status.state).toBe("idle");
+			expect(errorOf(generationQueue.getGeneration("alice"))).toMatch(/boom/);
 			expect(generationQueue.isBusy()).toBe(false);
 		});
 
@@ -1178,12 +1153,8 @@ describe("GenerationQueue", () => {
 			]);
 			await vi.runAllTimersAsync();
 
-			expect(errorOf(generationQueue.getElementSnapshot("b"))).toMatch(
-				/root boom/,
-			);
-			expect(errorOf(generationQueue.getElementSnapshot("a"))).toMatch(
-				/root boom/,
-			);
+			expect(errorOf(generationQueue.getGeneration("b"))).toMatch(/root boom/);
+			expect(errorOf(generationQueue.getGeneration("a"))).toMatch(/root boom/);
 		});
 
 		it("names the dependency a dependent is blocked by when it fails", async () => {
@@ -1197,10 +1168,10 @@ describe("GenerationQueue", () => {
 			generationQueue.enqueueGraph([makeJob("image", [makeJob("alice")])]);
 			await vi.runAllTimersAsync();
 
-			expect(errorOf(generationQueue.getElementSnapshot("image"))).toBe(
+			expect(errorOf(generationQueue.getGeneration("image"))).toBe(
 				"alice failed: avatar boom",
 			);
-			expect(errorOf(generationQueue.getElementSnapshot("alice"))).toBe(
+			expect(errorOf(generationQueue.getGeneration("alice"))).toBe(
 				"avatar boom",
 			);
 		});
@@ -1218,7 +1189,7 @@ describe("GenerationQueue", () => {
 			]);
 			await vi.runAllTimersAsync();
 
-			expect(errorOf(generationQueue.getElementSnapshot("a"))).toBe(
+			expect(errorOf(generationQueue.getGeneration("a"))).toBe(
 				"b failed: c failed: root boom",
 			);
 		});
@@ -1238,11 +1209,11 @@ describe("GenerationQueue", () => {
 			]);
 			await vi.advanceTimersByTimeAsync(0);
 
-			expect(generationQueue.getElementSnapshot("bob").job.status).toBe(
+			expect(generationQueue.getGeneration("bob").status.state).toBe(
 				"generating",
 			);
-			expect(generationQueue.getElementSnapshot("image")).toEqual(
-				snapshotOf(failedOutcome("alice failed: avatar boom")),
+			expect(generationQueue.getGeneration("image")).toEqual(
+				generationOf(failedOutcome("alice failed: avatar boom")),
 			);
 
 			bob.resolve({ imageUrl: "bob.png", durationSec: 0 });
@@ -1261,10 +1232,10 @@ describe("GenerationQueue", () => {
 			await vi.advanceTimersByTimeAsync(0);
 
 			expect(startedIds()).toEqual(["bob"]);
-			expect(generationQueue.getElementSnapshot("alice").job.status).toBe(
+			expect(generationQueue.getGeneration("alice").status.state).toBe(
 				"queued",
 			);
-			expect(generationQueue.getElementSnapshot("image").job.status).toBe(
+			expect(generationQueue.getGeneration("image").status.state).toBe(
 				"queued",
 			);
 		});
@@ -1276,9 +1247,7 @@ describe("GenerationQueue", () => {
 			await vi.advanceTimersByTimeAsync(0);
 			generationQueue.cancel("alice");
 
-			expect(generationQueue.getElementSnapshot("image")).toEqual(
-				EMPTY_SNAPSHOT,
-			);
+			expect(generationQueue.getGeneration("image")).toEqual(EMPTY_GENERATION);
 		});
 
 		it("keeps a dependent's result when a retry of its earlier failed dependency is cancelled", async () => {
@@ -1295,9 +1264,9 @@ describe("GenerationQueue", () => {
 			generationQueue.enqueueGraph([image]);
 			generationQueue.cancel("alice");
 
-			const snapshot = generationQueue.getElementSnapshot("image");
-			expect(snapshot.job.status).toBe("idle");
-			expect(versionOf(snapshot)?.result).toEqual(result);
+			const generation = generationQueue.getGeneration("image");
+			expect(generation.status.state).toBe("idle");
+			expect(versionOf(generation)?.result).toEqual(result);
 		});
 	});
 });

@@ -10,14 +10,14 @@ import type { GenerationQueue } from "@/lib/generation/queue";
 import {
 	versionOf,
 	isGenerationActive,
-	type ElementSnapshot,
-} from "@/lib/generation/snapshots";
+	type ElementGeneration,
+} from "@/lib/generation/element-generation";
 import { captionsEdited } from "./caption-edits";
 import { captionsNode, captionsNodeId } from "./captions-job";
 
 type ContentRef = Pick<ContentElement, "id" | "type">;
 
-type GetSnapshot = (id: string) => ElementSnapshot;
+type GetGeneration = (id: string) => ElementGeneration;
 
 type SkippedElement = { id: string; reason: string };
 
@@ -30,36 +30,37 @@ export const autoCaptionElements = (nodes: Descendant[]): ContentElement[] =>
 
 export const withoutCaptions = (
 	elements: ContentRef[],
-	getSnapshot: GetSnapshot,
+	getGeneration: GetGeneration,
 ) =>
 	elements.filter(
-		({ id }) => versionOf(getSnapshot(id))?.result.textTimestamps === undefined,
+		({ id }) =>
+			versionOf(getGeneration(id))?.result.textTimestamps === undefined,
 	);
 
-export const isCaptioning = (getSnapshot: GetSnapshot, id: string) =>
-	isGenerationActive(getSnapshot(captionsNodeId(id)).job);
+export const isCaptioning = (getGeneration: GetGeneration, id: string) =>
+	isGenerationActive(getGeneration(captionsNodeId(id)).status);
 
 function skipReason(
 	{ id, type }: ContentRef,
-	getSnapshot: GetSnapshot,
+	getGeneration: GetGeneration,
 ): string | undefined {
 	if (!isCaptionable(type)) return "never shows captions";
-	const snapshot = getSnapshot(id);
-	const version = versionOf(snapshot);
+	const generation = getGeneration(id);
+	const version = versionOf(generation);
 	if (!version) return "isn't generated yet";
-	if (isGenerationActive(snapshot.job)) return "is still generating";
-	if (isCaptioning(getSnapshot, id)) return "is already being captioned";
+	if (isGenerationActive(generation.status)) return "is still generating";
+	if (isCaptioning(getGeneration, id)) return "is already being captioned";
 	if (captionsEdited(version.result)) return "has hand-edited captions";
 }
 
 export function planCaptions(
 	elements: ContentRef[],
-	getSnapshot: GetSnapshot,
+	getGeneration: GetGeneration,
 ): { ready: ContentRef[]; skipped: SkippedElement[] } {
 	const ready: ContentRef[] = [];
 	const skipped: SkippedElement[] = [];
 	for (const element of elements) {
-		const reason = skipReason(element, getSnapshot);
+		const reason = skipReason(element, getGeneration);
 		if (reason) skipped.push({ id: element.id, reason });
 		else ready.push(element);
 	}
@@ -90,7 +91,7 @@ export function captionElements(
 	model: ModelRef,
 	projectId: string,
 ): CaptionsReport {
-	const { ready, skipped } = planCaptions(elements, queue.getElementSnapshot);
+	const { ready, skipped } = planCaptions(elements, queue.getGeneration);
 	enqueueCaptions(queue, ready, model, projectId);
 	return { queued: ready.map(({ id }) => id), skipped };
 }

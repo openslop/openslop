@@ -16,7 +16,7 @@ import {
 } from "@/lib/canvas/types";
 import { REFERENCE_IMAGES_ATTR } from "@/lib/connectors/attributes/reference-images";
 import { useQueueSelector } from "@/lib/generation/generation-queue-provider";
-import { isGenerationActive } from "@/lib/generation/snapshots";
+import { isGenerationActive } from "@/lib/generation/element-generation";
 import { findMedia } from "@/lib/project/media";
 import { useMediaUpload } from "@/lib/project/use-media-upload";
 import { useProject } from "@/lib/project/use-project";
@@ -37,19 +37,20 @@ import { LibraryTile } from "./library-tile";
 import { draftIdsOf } from "./media-panel-context";
 import { useGenerationStatus } from "../hooks/use-generation-status";
 
-/** Holds the place of a take still on its way; gone once it lands in the media. */
+/** Holds the place of a version still on its way; gone once it lands in the media. */
 function PendingTile({ id, kind }: { id: string; kind: UploadKind }) {
 	const type = useSlateSelector(
 		(editor) =>
 			getAssets(editor.children).find((asset) => asset.id === id)?.type,
 	);
-	const { job, queuedReason } = useGenerationStatus(id);
-	if (!type || !isMediaDraftType(type) || !isGenerationActive(job)) return null;
+	const { status, queuedReason } = useGenerationStatus(id);
+	if (!type || !isMediaDraftType(type) || !isGenerationActive(status))
+		return null;
 	const { label, Icon } = ELEMENT_CONFIGS[draftedType(type)];
 	if (kind === "audio")
 		return (
 			<AudioCard name={label}>
-				<GenerationIndicator job={job} queuedReason={queuedReason} />
+				<GenerationIndicator status={status} queuedReason={queuedReason} />
 				<Skeleton className="h-5 flex-1 rounded-md" />
 			</AudioCard>
 		);
@@ -58,13 +59,13 @@ function PendingTile({ id, kind }: { id: string; kind: UploadKind }) {
 			name={label}
 			Icon={Icon}
 			fallback="icon"
-			job={job}
+			status={status}
 			queuedReason={queuedReason}
 		/>
 	);
 }
 
-/** Every take and upload of one kind, newest first, under whatever the Media panel is making now; switching type shows its kind. */
+/** Every version and upload of one kind, newest first, under whatever the Media panel is making now; switching type shows its kind. */
 export function MediaLibrary({ type }: { type: MediaContentType }) {
 	const { outputKind } = CONTENT_TYPES[type];
 	const [kind, setKind] = useState(outputKind);

@@ -34,7 +34,7 @@ function judge(node: GenerationNode, queue: GenerationQueue): boolean {
 
 // Every card asks on every queue update; judge a node once per set of results, not once per dependent.
 const verdictsFor = memoizeOne(
-	(_queue: GenerationQueue, _resultVersion: number) =>
+	(_queue: GenerationQueue, _resultChangeCount: number) =>
 		new WeakMap<GenerationNode, boolean>(),
 );
 
@@ -42,7 +42,7 @@ export function needsGeneration(
 	node: GenerationNode,
 	queue: GenerationQueue,
 ): boolean {
-	const verdicts = verdictsFor(queue, queue.getResultVersion());
+	const verdicts = verdictsFor(queue, queue.getResultChangeCount());
 	const known = verdicts.get(node);
 	if (known !== undefined) return known;
 	const verdict = judge(node, queue);

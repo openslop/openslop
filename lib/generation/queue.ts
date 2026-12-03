@@ -11,11 +11,12 @@ import {
 	errorOf,
 	failedOutcome,
 	versionOf,
-	SnapshotStore,
-	type ElementSnapshot,
+	GenerationStore,
+	type ElementGeneration,
 	type Version,
+	versionFields,
 	type SavedOutcomes,
-} from "./snapshots";
+} from "./element-generation";
 import { generationInputs, needsGeneration } from "./staleness";
 import type { CommittedVersion } from "./versions";
 import {
@@ -33,10 +34,10 @@ type InFlight = {
 /**
  * Runs generation nodes, at most `limits[connectorType]` of each media type at a
  * time and never before their dependencies have settled. All per-element state
- * lives in the snapshot store; the queue owns only what is in flight.
+ * lives in the generation store; the queue owns only what is in flight.
  */
 export class GenerationQueue {
-	private readonly snapshots: SnapshotStore;
+	private readonly generations: GenerationStore;
 	private pending: GenerationNode[] = [];
 	private active = new Map<string, InFlight>();
 	private readonly limits: ConcurrencyLimits;
@@ -50,80 +51,80 @@ export class GenerationQueue {
 		initialState?: SavedOutcomes;
 	} = {}) {
 		this.limits = { ...DEFAULT_CONCURRENCY_LIMITS, ...limits };
-		this.snapshots = new SnapshotStore(initialState);
+		this.generations = new GenerationStore(initialState);
 	}
 
 	onCommitted = this.committed.subscribe;
 
-	subscribe = (listener: () => void) => this.snapshots.subscribe(listener);
-	getElementSnapshot = (id: string): ElementSnapshot => this.snapshots.get(id);
+	subscribe = (listener: () => void) => this.generations.subscribe(listener);
+	getGeneration = (id: string): ElementGeneration => this.generations.get(id);
 	getVersion = (id: string): Version | null =>
-		versionOf(this.snapshots.get(id));
+		versionOf(this.generations.get(id));
 	getResult = (id: string): AssetResult | null =>
 		this.getVersion(id)?.result ?? null;
-	getResultVersion = () => this.snapshots.getResultVersion();
-	getActiveCount = () => this.snapshots.getActiveCount();
-	getGeneratedCount = () => this.snapshots.getGeneratedCount();
-	isBusy = () => this.snapshots.isBusy();
-	isActive = (id: string) => this.snapshots.isActive(id);
-	outcomes = () => this.snapshots.outcomes();
+	getResultChangeCount = () => this.generations.getResultChangeCount();
+	getActiveCount = () => this.generations.getActiveCount();
+	getGeneratedCount = () => this.generations.getGeneratedCount();
+	isBusy = () => this.generations.isBusy();
+	isActive = (id: string) => this.generations.isActive(id);
+	outcomes = () => this.generations.outcomes();
 
 	/** Roots are always queued: asking to generate something means regenerating it. */
 	enqueueGraph(roots: GenerationNode[]) {
 		const rootIds = new Set(roots.map((root) => root.id));
 		let added = false;
 		for (const node of flattenGraph(roots)) {
-			if (this.snapshots.isActive(node.id)) continue;
+			if (this.generations.isActive(node.id)) continue;
 			if (!rootIds.has(node.id) && !needsGeneration(node, this)) continue;
-			this.snapshots.enqueue(node.id);
+			this.generations.enqueue(node.id);
 			this.pending.push(node);
 			added = true;
 		}
 		if (added) {
-			this.snapshots.notify();
+			this.generations.notify();
 			this.processQueue();
 		}
 	}
 
 	cancel(elementId: string) {
-		if (!this.snapshots.isActive(elementId)) return;
+		if (!this.generations.isActive(elementId)) return;
 		this.abortJob(elementId);
-		this.snapshots.resetToIdle(elementId);
-		this.snapshots.notify();
+		this.generations.resetToIdle(elementId);
+		this.generations.notify();
 		this.processQueue();
 	}
 
 	replaceOutcomes(outcomes: SavedOutcomes) {
 		this.cancelAll();
-		this.snapshots.replaceAll(outcomes);
+		this.generations.replaceAll(outcomes);
 	}
 
 	cancelAll() {
 		for (const { controller } of this.active.values()) controller.abort();
 		this.active.clear();
 		this.pending = [];
-		for (const id of this.snapshots.ids()) {
-			this.snapshots.resetToIdle(id);
+		for (const id of this.generations.ids()) {
+			this.generations.resetToIdle(id);
 		}
-		this.snapshots.notify();
+		this.generations.notify();
 	}
 
 	discard(elementId: string) {
-		const wasActive = this.snapshots.isActive(elementId);
+		const wasActive = this.generations.isActive(elementId);
 		if (wasActive) this.abortJob(elementId);
-		this.snapshots.remove(elementId);
-		this.snapshots.notify();
+		this.generations.remove(elementId);
+		this.generations.notify();
 		if (wasActive) this.processQueue();
 	}
 
 	duplicate(fromId: string, toId: string) {
-		this.snapshots.copy(fromId, toId);
-		this.snapshots.notify();
+		this.generations.copy(fromId, toId);
+		this.generations.notify();
 	}
 
 	setError(elementId: string, message: string) {
-		this.snapshots.setOutcome(elementId, failedOutcome(message));
-		this.snapshots.notify();
+		this.generations.setOutcome(elementId, failedOutcome(message));
+		this.generations.notify();
 	}
 
 	/**
@@ -155,29 +156,29 @@ export class GenerationQueue {
 	): void {
 		const version = this.getVersion(elementId);
 		if (!version) throw new Error("There is nothing here to edit yet");
-		if (this.snapshots.isActive(elementId))
+		if (this.generations.isActive(elementId))
 			throw new Error("This is still generating");
 		this.commit({
-			...version,
+			...versionFields(version),
 			elementId,
 			elementType,
 			result: revise(version.result),
 		});
 	}
 
-	restoreResult(version: CommittedVersion): void {
-		this.snapshots.restore(version);
-		this.snapshots.notify();
+	restoreVersion(version: CommittedVersion): void {
+		this.generations.restore(version);
+		this.generations.notify();
 	}
 
 	private commit(version: CommittedVersion): void {
-		this.snapshots.commit(version);
-		this.snapshots.notify();
+		this.generations.commit(version);
+		this.generations.notify();
 		this.committed.notify(version);
 	}
 
 	private land(id: NodeId, { on, revise }: Landing, result: AssetResult) {
-		this.snapshots.remove(id);
+		this.generations.remove(id);
 		this.reviseResult(on, (current) => revise(current, result));
 	}
 
@@ -193,7 +194,7 @@ export class GenerationQueue {
 	/** The dependencies holding `node` back, each with the label it was declared under. */
 	blockingDependencies(node: GenerationNode): [string, GenerationNode][] {
 		return Object.entries(node.dependsOn).filter(
-			([, dep]) => this.snapshots.isActive(dep.id) || !this.getResult(dep.id),
+			([, dep]) => this.generations.isActive(dep.id) || !this.getResult(dep.id),
 		);
 	}
 
@@ -208,7 +209,7 @@ export class GenerationQueue {
 		for (const node of this.pending) {
 			const [blocker] = this.blockingDependencies(node);
 			const runnable = !blocker && this.hasCapacity(node.job.connectorType);
-			const releasable = blocker && !this.snapshots.isActive(blocker[1].id);
+			const releasable = blocker && !this.generations.isActive(blocker[1].id);
 			if (runnable || releasable) return { node, blocker };
 		}
 	}
@@ -226,14 +227,14 @@ export class GenerationQueue {
 		node: GenerationNode,
 		[label, dep]: [string, GenerationNode],
 	) {
-		const cause = errorOf(this.snapshots.get(dep.id));
+		const cause = errorOf(this.generations.get(dep.id));
 		if (cause)
-			this.snapshots.settle(
+			this.generations.settle(
 				node.id,
 				failedOutcome(`${label} failed: ${cause}`),
 			);
-		else this.snapshots.resetToIdle(node.id);
-		this.snapshots.notify();
+		else this.generations.resetToIdle(node.id);
+		this.generations.notify();
 	}
 
 	private dependencyResults(node: GenerationNode): Record<string, AssetResult> {
@@ -254,8 +255,8 @@ export class GenerationQueue {
 		const { signal } = controller;
 		this.active.set(elementId, { controller, connectorType });
 
-		this.snapshots.start(elementId);
-		this.snapshots.notify();
+		this.generations.start(elementId);
+		this.generations.notify();
 
 		try {
 			const inputs = generationInputs(node, this);
@@ -277,8 +278,8 @@ export class GenerationQueue {
 		} catch (error) {
 			if (signal.aborted) return;
 			console.error(`Generation failed for element ${elementId}:`, error);
-			this.snapshots.settle(elementId, failedOutcome(errorMessage(error)));
-			this.snapshots.notify();
+			this.generations.settle(elementId, failedOutcome(errorMessage(error)));
+			this.generations.notify();
 		} finally {
 			if (!signal.aborted) {
 				this.active.delete(elementId);

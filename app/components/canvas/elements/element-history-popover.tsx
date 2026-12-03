@@ -243,7 +243,7 @@ function ElementVersionList({
 	const queue = useGenerationQueue();
 	const editor = useSlateStatic();
 	const restore = (version: ElementVersion) => {
-		queue.restoreResult(version);
+		queue.restoreVersion(version);
 		applyElementVersion(editor, elementId, version);
 		onClose();
 	};

@@ -4,7 +4,7 @@ import sum from "lodash/sum";
 import type { ElementType } from "@/lib/canvas/types";
 import { resultIdentity } from "../connectors/asset-url";
 import { serializeInputs } from "./inputs";
-import type { Version } from "./snapshots";
+import type { Version } from "./element-generation";
 
 export type CommittedVersion = Version & {
 	elementId: string;

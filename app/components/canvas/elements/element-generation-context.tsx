@@ -5,12 +5,12 @@ import { createRequiredContext } from "@/lib/components/create-required-context"
 import type { GeneratedElement } from "@/lib/canvas/types";
 import { useGenerate } from "../hooks/use-generate";
 
-type ElementGeneration = ReturnType<typeof useGenerate> & {
+type GenerationContextValue = ReturnType<typeof useGenerate> & {
 	element: GeneratedElement;
 };
 
 const [ElementGenerationContext, useElementGeneration] =
-	createRequiredContext<ElementGeneration>("ElementGenerationContext");
+	createRequiredContext<GenerationContextValue>("ElementGenerationContext");
 export { useElementGeneration };
 
 /** One subscription per element; children pass through, so a queue tick re-renders only the consumers. */

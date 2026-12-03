@@ -3,10 +3,10 @@ import { createCanvasElement } from "@/lib/canvas/create-canvas-element";
 import { references, stored } from "@/lib/canvas/__tests__/_assets";
 import { toCaption } from "@/lib/captions/word-captions";
 import {
-	readySnapshot,
-	snapshotOf,
-} from "@/lib/generation/__tests__/_snapshots";
-import { failedOutcome } from "@/lib/generation/snapshots";
+	readyGeneration,
+	generationOf,
+} from "@/lib/generation/__tests__/_generations";
+import { failedOutcome } from "@/lib/generation/element-generation";
 import { elementResult } from "../element-result";
 
 const captureFrames = vi.hoisted(() =>
@@ -24,12 +24,12 @@ describe("elementResult", () => {
 		[
 			"a generated image",
 			image,
-			readySnapshot({ imageUrl: wolf, durationSec: 0 }),
+			readyGeneration({ imageUrl: wolf, durationSec: 0 }),
 		],
 		[
 			"an uploaded avatar",
 			createCanvasElement("asset_avatar"),
-			readySnapshot(
+			readyGeneration(
 				{ imageUrl: wolf, durationSec: 0, uploaded: true },
 				{ pinned: true },
 			),
@@ -49,7 +49,7 @@ describe("elementResult", () => {
 		const urls = [stored("wolf.jpg"), stored("fox.jpg")];
 
 		await expect(
-			elementResult(references(...urls), snapshotOf()),
+			elementResult(references(...urls), generationOf()),
 		).resolves.toMatchObject({
 			ok: true,
 			view: { images: urls.map((url) => ({ url })) },
@@ -61,7 +61,7 @@ describe("elementResult", () => {
 		const videoUrl = "https://example.com/wolf.mp4";
 
 		await expect(
-			elementResult(video, readySnapshot({ videoUrl, durationSec: 6 })),
+			elementResult(video, readyGeneration({ videoUrl, durationSec: 6 })),
 		).resolves.toEqual({
 			ok: true,
 			view: {
@@ -88,7 +88,7 @@ describe("elementResult", () => {
 		await expect(
 			elementResult(
 				element,
-				readySnapshot({
+				readyGeneration({
 					audioUrl: "https://example.com/sound.mp3",
 					durationSec: 1.2,
 					textTimestamps: words && [...words],
@@ -108,37 +108,37 @@ describe("elementResult", () => {
 		[
 			"an image not drawn yet",
 			image,
-			snapshotOf(),
+			generationOf(),
 			"has not been generated yet",
 		],
 		[
 			"an image still generating",
 			image,
-			snapshotOf(undefined, { status: "generating", startedAt: 1 }),
+			generationOf(undefined, { state: "generating", startedAt: 1 }),
 			"is still generating",
 		],
 		[
 			"an image whose generation failed, with the failure's words",
 			image,
-			snapshotOf(failedOutcome("The provider rejected this key.")),
+			generationOf(failedOutcome("The provider rejected this key.")),
 			"failed to generate: The provider rejected this key.",
 		],
 		[
 			"an upload holding nothing",
 			image,
-			readySnapshot({ durationSec: 0, uploaded: true }, { pinned: true }),
+			readyGeneration({ durationSec: 0, uploaded: true }, { pinned: true }),
 			"has an empty upload",
 		],
 		[
 			"reference images never uploaded",
 			references(),
-			snapshotOf(),
+			generationOf(),
 			"has no reference images uploaded",
 		],
 		[
 			"an asset that generates nothing",
 			createCanvasElement("asset_style"),
-			snapshotOf(),
+			generationOf(),
 			"is of type asset_style, which generates nothing",
 		],
 	] as const)("explains %s", async (_, element, state, reason) => {

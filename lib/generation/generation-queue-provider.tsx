@@ -5,7 +5,7 @@ import { warnBeforeUnload } from "@/lib/components/warn-before-unload";
 import { createStoreContext } from "@/lib/store/create-store-context";
 import { ElementHistory, type ElementVersionStorage } from "./history";
 import { GenerationQueue } from "./queue";
-import type { SavedOutcomes } from "./snapshots";
+import type { SavedOutcomes } from "./element-generation";
 
 const [GenerationQueueContext, useGenerationQueue, useQueueSelector] =
 	createStoreContext<GenerationQueue>("GenerationQueueContext");

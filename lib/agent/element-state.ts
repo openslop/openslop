@@ -1,7 +1,7 @@
 import {
 	isGenerationActive,
-	type ElementSnapshot,
-} from "@/lib/generation/snapshots";
+	type ElementGeneration,
+} from "@/lib/generation/element-generation";
 
 export type ElementState = {
 	id: string;
@@ -19,17 +19,17 @@ export type ElementState = {
 
 export function elementState(
 	id: string,
-	{ job, outcome }: ElementSnapshot,
+	{ status, outcome }: ElementGeneration,
 	staleReason: string | null,
 ): ElementState {
-	if (isGenerationActive(job)) return { id, state: job.status };
+	if (isGenerationActive(status)) return { id, state: status.state };
 	switch (outcome.state) {
 		case "empty":
 			return { id, state: "ungenerated" };
 		case "failed":
 			return { id, state: "failed", detail: outcome.error };
 		case "ready":
-			if (outcome.version.result.uploaded) return { id, state: "uploaded" };
+			if (outcome.result.uploaded) return { id, state: "uploaded" };
 			if (staleReason) return { id, state: "stale", detail: staleReason };
 			return { id, state: "generated" };
 	}

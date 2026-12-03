@@ -8,8 +8,7 @@ import { Spinner } from "@/components/ui/spinner";
 import {
 	isGenerationActive,
 	type GenerationStatus,
-	type Job,
-} from "@/lib/generation/snapshots";
+} from "@/lib/generation/element-generation";
 import { ElementActionButton } from "./element-action-button";
 import { useElementGeneration } from "./element-generation-context";
 
@@ -31,15 +30,15 @@ export function ElementStaleIndicator() {
 	return <StaleIndicator reason={staleReason} />;
 }
 
-const GENERATE_ICON: Record<GenerationStatus, ReactNode> = {
+const GENERATE_ICON: Record<GenerationStatus["state"], ReactNode> = {
 	generating: <Spinner />,
 	queued: <Hourglass />,
 	idle: <Sparkles />,
 };
 
-function generateLabel(status: GenerationStatus, hasResult: boolean) {
-	if (status === "generating") return "Generating…";
-	if (status === "queued") return "Queued";
+function generateLabel(state: GenerationStatus["state"], hasResult: boolean) {
+	if (state === "generating") return "Generating…";
+	if (state === "queued") return "Queued";
 	return hasResult ? "Regenerate" : "Generate";
 }
 
@@ -54,28 +53,28 @@ function generateTooltip(
 }
 
 export function GenerateButton({
-	job,
+	status,
 	hasPrompt,
 	hasResult,
 	queuedReason,
 	onGenerate,
 	className,
 }: {
-	job: Job;
+	status: GenerationStatus;
 	hasPrompt: boolean;
 	hasResult: boolean;
 	queuedReason: string | null;
 	onGenerate: () => void;
 	className?: string;
 }) {
-	const label = generateLabel(job.status, hasResult);
+	const label = generateLabel(status.state, hasResult);
 	return (
 		<ElementActionButton
-			icon={GENERATE_ICON[job.status]}
+			icon={GENERATE_ICON[status.state]}
 			label={label}
 			variant="generate"
 			className={className}
-			unavailable={!hasPrompt || isGenerationActive(job)}
+			unavailable={!hasPrompt || isGenerationActive(status)}
 			onClick={onGenerate}
 			tooltip={generateTooltip(hasPrompt, hasResult, queuedReason)}
 		/>
@@ -83,11 +82,11 @@ export function GenerateButton({
 }
 
 export function ElementGenerateButton() {
-	const { hasPrompt, hasResult, job, queuedReason, generate } =
+	const { hasPrompt, hasResult, status, queuedReason, generate } =
 		useElementGeneration();
 	return (
 		<GenerateButton
-			job={job}
+			status={status}
 			hasPrompt={hasPrompt}
 			hasResult={hasResult}
 			queuedReason={queuedReason}

@@ -6,7 +6,10 @@ import { ASSET_URL_FIELDS } from "@/lib/connectors/asset-url";
 import { type AssetResult, CaptionSchema } from "@/lib/connectors/types";
 import { captureFrames } from "@/lib/connectors/video/capture-frames";
 import { FRAME_KEYS, FRAMES } from "@/lib/connectors/video/start-frame";
-import { versionOf, type ElementSnapshot } from "@/lib/generation/snapshots";
+import {
+	versionOf,
+	type ElementGeneration,
+} from "@/lib/generation/element-generation";
 import { elementState, type ElementState } from "./element-state";
 
 /** `at` is seconds into the video a frame sits; a still has none. */
@@ -59,7 +62,7 @@ export const resultView = async (result: AssetResult): Promise<ResultView> => ({
 
 export async function elementResult(
 	element: CanvasElement,
-	snapshot: ElementSnapshot,
+	generation: ElementGeneration,
 ): Promise<ElementResult> {
 	if (element.type === "asset_references") {
 		const urls = referenceUrls([element]);
@@ -79,9 +82,9 @@ export async function elementResult(
 			ok: false,
 			reason: `is of type ${element.type}, which generates nothing`,
 		};
-	const result = versionOf(snapshot)?.result;
+	const result = versionOf(generation)?.result;
 	if (!result || !holdsMedia(result)) {
-		const { state, detail } = elementState(element.id, snapshot, null);
+		const { state, detail } = elementState(element.id, generation, null);
 		return {
 			ok: false,
 			reason: compact([NO_RESULT[state], detail]).join(": "),

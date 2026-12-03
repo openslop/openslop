@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { Outcome } from "@/lib/generation/snapshots";
-import { readyOutcome } from "@/lib/generation/__tests__/_snapshots";
+import type { Outcome } from "@/lib/generation/element-generation";
+import { readyOutcome } from "@/lib/generation/__tests__/_generations";
 import { AUTOSAVE_DEBOUNCE_MS, createAutosaver } from "../autosave";
 import type { SavedProject } from "../saved-project";
 import {
@@ -134,7 +134,7 @@ describe("createAutosaver", () => {
 		expect(saveProject).toHaveBeenCalledTimes(1);
 	});
 
-	it("still saves when only the generation snapshot changed", async () => {
+	it("still saves when only the outcomes changed", async () => {
 		let generation: SavedProject["generation"] = {};
 		const autosaver = build(() =>
 			content(extractStoreSnapshot(store), "<osml/>", generation),

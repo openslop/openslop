@@ -45,12 +45,12 @@ function ClearDraftButton({ draft }: { draft: AssetElement }) {
 	);
 }
 
-/** Each run makes a new take in the media, so a draft only ever generates. */
+/** Each run makes a new version in the media, so a draft only ever generates. */
 function DraftGenerateButton() {
-	const { hasPrompt, job, queuedReason, generate } = useElementGeneration();
+	const { hasPrompt, status, queuedReason, generate } = useElementGeneration();
 	return (
 		<GenerateButton
-			job={job}
+			status={status}
 			hasPrompt={hasPrompt}
 			hasResult={false}
 			queuedReason={queuedReason}

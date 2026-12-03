@@ -28,9 +28,9 @@ let element: ContentElement;
 vi.mock("../element-generation-context", () => ({
 	useElementGeneration: () => ({ element }),
 }));
-const restoreResult = vi.fn();
+const restoreVersion = vi.fn();
 vi.mock("@/lib/generation/generation-queue-provider", () => ({
-	useGenerationQueue: () => ({ restoreResult }),
+	useGenerationQueue: () => ({ restoreVersion }),
 }));
 
 let canvas: ReturnType<typeof mountOnCanvas>;
@@ -63,7 +63,7 @@ const audioTake = (prompt: string): ElementVersion => ({
 	pinned: false,
 });
 
-const videoTake = (prompt: string): ElementVersion => ({
+const videoVersion = (prompt: string): ElementVersion => ({
 	...audioTake(prompt),
 	connectorType: "video",
 	elementType: "video",
@@ -73,10 +73,10 @@ const videoTake = (prompt: string): ElementVersion => ({
 afterEach(() => canvas.unmount());
 
 describe("ElementHistoryPopover", () => {
-	it("shows each take's cost and the total in the header", async () => {
+	it("shows each version's cost and the total in the header", async () => {
 		const costing = (prompt: string, costUsd?: number): ElementVersion => {
-			const take = videoTake(prompt);
-			return { ...take, result: { ...take.result, costUsd } };
+			const version = videoVersion(prompt);
+			return { ...version, result: { ...version.result, costUsd } };
 		};
 		history = {
 			versions: [costing("a", 0.25), costing("b"), costing("c", 0.12)],
@@ -109,13 +109,13 @@ describe("ElementHistoryPopover", () => {
 		expect(document.body.querySelector('[role="dialog"]')).not.toBeNull();
 	});
 
-	it("restores a take onto the queue and the element's prompt, then closes", async () => {
+	it("restores a version onto the queue and the element's prompt, then closes", async () => {
 		canvas.unmount();
 		canvas = mountOnCanvas([
 			scene([content("video", "el-1", "harbor at dusk")]),
 		]);
 		history = {
-			versions: [videoTake("harbor"), videoTake("harbor at dusk")],
+			versions: [videoVersion("harbor"), videoVersion("harbor at dusk")],
 			status: "ready",
 			activeIndex: 1,
 		};
@@ -124,15 +124,15 @@ describe("ElementHistoryPopover", () => {
 
 		await click('button[aria-label="Use this version"]');
 
-		const [take] = history.versions;
-		expect(restoreResult).toHaveBeenCalledWith(take);
+		const [version] = history.versions;
+		expect(restoreVersion).toHaveBeenCalledWith(version);
 		expect(Editor.string(canvas.editor, [0, 0])).toBe(
 			`${ZERO_WIDTH_SPACE}harbor`,
 		);
 		expect(document.body.querySelector('[role="dialog"]')).toBeNull();
 	});
 
-	it("plays each audio take at the element's volume, following a change", async () => {
+	it("plays each audio version at the element's volume, following a change", async () => {
 		history = {
 			versions: [audioTake("door"), audioTake("door slam")],
 			status: "ready",
@@ -141,8 +141,8 @@ describe("ElementHistoryPopover", () => {
 		renderPopover();
 		await click('button[aria-label="Generation history"]');
 
-		const takes = () => Array.from(document.body.querySelectorAll("audio"));
-		expect(takes().map((audio) => audio.volume)).toEqual([
+		const players = () => Array.from(document.body.querySelectorAll("audio"));
+		expect(players().map((audio) => audio.volume)).toEqual([
 			volumeToGain(4),
 			volumeToGain(4),
 		]);
@@ -152,15 +152,15 @@ describe("ElementHistoryPopover", () => {
 			layoutAttributes: { volume: "8" },
 		};
 		renderPopover();
-		expect(takes().map((audio) => audio.volume)).toEqual([
+		expect(players().map((audio) => audio.volume)).toEqual([
 			volumeToGain(8),
 			volumeToGain(8),
 		]);
 	});
 
-	it("plays a take full size over the history, which stays open behind it", async () => {
+	it("plays a version full size over the history, which stays open behind it", async () => {
 		history = {
-			versions: [videoTake("harbor"), videoTake("harbor at dusk")],
+			versions: [videoVersion("harbor"), videoVersion("harbor at dusk")],
 			status: "ready",
 			activeIndex: 1,
 		};
@@ -172,14 +172,14 @@ describe("ElementHistoryPopover", () => {
 			document.body.querySelectorAll('[role="dialog"]'),
 		);
 		expect(popover?.getAttribute("aria-label")).toBe("Generation history");
-		const take = viewer?.querySelector("video");
-		expect(take?.getAttribute("src")).toBe("https://video/harbor.mp4");
-		expect(take?.controls).toBe(true);
+		const video = viewer?.querySelector("video");
+		expect(video?.getAttribute("src")).toBe("https://video/harbor.mp4");
+		expect(video?.controls).toBe(true);
 	});
 
 	it("closes the viewer on Escape and keeps the history open", async () => {
 		history = {
-			versions: [videoTake("harbor")],
+			versions: [videoVersion("harbor")],
 			status: "ready",
 			activeIndex: 0,
 		};

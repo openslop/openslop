@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Descendant } from "slate";
-import type { Version } from "@/lib/generation/snapshots";
-import { versionWith } from "@/lib/generation/__tests__/_snapshots";
+import type { Version } from "@/lib/generation/element-generation";
+import { versionWith } from "@/lib/generation/__tests__/_generations";
 import { estimateVisualSpans } from "../visual-spans";
 import { element, scene, words } from "./_script";
 

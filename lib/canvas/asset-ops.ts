@@ -83,7 +83,7 @@ export function addElementReferences(
 	});
 }
 
-/** Puts a media draft back on the prompt and attributes one of its takes came from. */
+/** Puts a media draft back on the prompt and attributes one of its versions came from. */
 export function restoreDraft(
 	editor: Editor,
 	type: MediaDraftType,

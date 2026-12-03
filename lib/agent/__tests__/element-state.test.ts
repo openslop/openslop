@@ -18,7 +18,7 @@ const image = (imageUrl: string): AssetResult => ({ imageUrl, durationSec: 0 });
 const stateOf = (target: GenerationNode, queue: GenerationQueue) =>
 	elementState(
 		target.id,
-		queue.getElementSnapshot(target.id),
+		queue.getGeneration(target.id),
 		staleReason(target, queue),
 	);
 

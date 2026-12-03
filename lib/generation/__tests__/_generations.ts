@@ -1,11 +1,11 @@
 import type { AssetResult } from "@/lib/connectors/types";
 import {
-	EMPTY_SNAPSHOT,
-	type ElementSnapshot,
+	EMPTY_GENERATION,
+	type ElementGeneration,
 	type Version,
-	type Job,
+	type GenerationStatus,
 	type Outcome,
-} from "../snapshots";
+} from "../element-generation";
 import { inputsFor } from "./_graph";
 
 /** An image result made from the default inputs, unless told otherwise. */
@@ -23,15 +23,15 @@ export const versionWith = (
 export const readyOutcome = (
 	result: AssetResult,
 	fields: Partial<Omit<Version, "result">> = {},
-): Outcome => ({ state: "ready", version: versionWith(result, fields) });
+): Outcome => ({ state: "ready", ...versionWith(result, fields) });
 
-export const snapshotOf = (
-	outcome: Outcome = EMPTY_SNAPSHOT.outcome,
-	job: Job = EMPTY_SNAPSHOT.job,
-): ElementSnapshot => ({ job, outcome });
+export const generationOf = (
+	outcome: Outcome = EMPTY_GENERATION.outcome,
+	status: GenerationStatus = EMPTY_GENERATION.status,
+): ElementGeneration => ({ status, outcome });
 
-export const readySnapshot = (
+export const readyGeneration = (
 	result: AssetResult,
 	fields: Partial<Omit<Version, "result">> = {},
-	job?: Job,
-): ElementSnapshot => snapshotOf(readyOutcome(result, fields), job);
+	status?: GenerationStatus,
+): ElementGeneration => generationOf(readyOutcome(result, fields), status);

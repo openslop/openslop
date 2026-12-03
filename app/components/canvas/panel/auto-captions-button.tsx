@@ -34,13 +34,11 @@ export function AutoCaptionsButton() {
 		shallow,
 	);
 	const uncaptioned = (q: GenerationQueue) =>
-		planCaptions(
-			withoutCaptions(captionable, q.getElementSnapshot),
-			q.getElementSnapshot,
-		).ready;
+		planCaptions(withoutCaptions(captionable, q.getGeneration), q.getGeneration)
+			.ready;
 	const pending = useQueueSelector((q) => uncaptioned(q).length);
 	const active = useQueueSelector((q) =>
-		captionable.some(({ id }) => isCaptioning(q.getElementSnapshot, id)),
+		captionable.some(({ id }) => isCaptioning(q.getGeneration, id)),
 	);
 
 	return (

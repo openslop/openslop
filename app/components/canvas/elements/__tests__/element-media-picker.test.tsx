@@ -23,7 +23,7 @@ vi.mock("../element-generation-context", () => ({
 	useElementGeneration: () => ({
 		element,
 		node: element,
-		job: { status: "idle" },
+		status: { state: "idle" },
 	}),
 }));
 

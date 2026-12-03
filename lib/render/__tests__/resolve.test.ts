@@ -41,14 +41,14 @@ describe("resolveElements", () => {
 			makeElement("img1", "image"),
 			makeElement("nar1", "speech"),
 		];
-		const snapshots: Record<string, AssetResult | null> = {
+		const results: Record<string, AssetResult | null> = {
 			img1: { imageUrl: "https://example.com/img.png", durationSec: 3 },
 			nar1: { audioUrl: "https://example.com/nar.mp3", durationSec: 8 },
 		};
 
 		const resolved = resolveElements(
 			[wrap(elements)],
-			(id) => snapshots[id] ?? null,
+			(id) => results[id] ?? null,
 		);
 
 		expect(resolved).toHaveLength(2);
@@ -93,14 +93,14 @@ describe("resolveElements", () => {
 			makeElement("img1", "image"),
 			makeElement("nar1", "speech"),
 		];
-		const snapshots: Record<string, AssetResult | null> = {
+		const results: Record<string, AssetResult | null> = {
 			img1: { imageUrl: "https://example.com/img.png", durationSec: 3 },
 			nar1: null,
 		};
 
 		const resolved = resolveElements(
 			[wrap(elements)],
-			(id) => snapshots[id] ?? null,
+			(id) => results[id] ?? null,
 		);
 		expect(resolved).toHaveLength(1);
 		expect(resolved[0].id).toBe("img1");
@@ -135,7 +135,7 @@ describe("resolveElements", () => {
 
 	describe("captions", () => {
 		const heard = [toCaption("one", 0, 1), toCaption("two", 2, 3)];
-		const snapshots: Record<string, AssetResult | null> = {
+		const results: Record<string, AssetResult | null> = {
 			vid: {
 				videoUrl: "https://example.com/v.mp4",
 				durationSec: 5,
@@ -143,7 +143,7 @@ describe("resolveElements", () => {
 			},
 			img: { imageUrl: "https://example.com/i.png", durationSec: 0 },
 		};
-		const getResult = (id: string) => snapshots[id] ?? ASSET;
+		const getResult = (id: string) => results[id] ?? ASSET;
 		const resolveOne = (element: ContentElement) =>
 			resolveElements([wrap([element])], getResult)[0];
 

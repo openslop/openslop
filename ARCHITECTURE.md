@@ -17,7 +17,7 @@ The numbers match the diagram.
 
 1. **Write.** Sloppy, or the user, writes the script into the canvas.
 2. **Generate.** The client queues stale elements; the server runs each as a job and stores the result in Vercel Blob.
-3. **Save.** The canvas, project store and snapshots save to one `projects` row, with autosaved history in `canvas_versions`.
+3. **Save.** The canvas, project store and outcomes save to one `projects` row, with autosaved history in `canvas_versions`.
 4. **Render.** The canvas and its results lay out into one Remotion timeline. The Player previews it in the browser; Lambdas render it in parallel chunks to an MP4 in S3.
 
 <p align="center">
@@ -61,7 +61,7 @@ lib/
   components/        Shared React hooks and media components with no domain logic
   connectors/        Editor-facing client API per media type, models and plugins
   gateway/           HTTP clients to /api/v1 and /api/third-party
-  generation/        Generation graph, staleness, snapshots and queue
+  generation/        Generation graph, staleness, element generations and queue
   project/           Project store, autosave, version history, media
   providers/         Server-side vendor adapters (Anthropic, Runware, ElevenLabs, Cartesia)
   render/            Timeline layout, and the Lambda and local render backends
@@ -111,9 +111,12 @@ The canvas is the project. Each term means one thing everywhere in the code:
 | **Graph node**            | `GenerationNode`, `lib/generation/`  | One per generated element: its inputs and edges to the elements it uses.                                                                                            |
 | **Stale**                 | `staleness.ts`                       | A node with a result and a regenerated dependency or changed inputs. The stale reason names what changed.                                                           |
 | **Queue**                 | `GenerationQueue`                    | Runs stale nodes, dependencies first, a few per media type at a time. Each node is built from the live canvas when it is queued, and runs as built.                 |
-| **Snapshot store**        | `SnapshotStore`                      | Each element's status, result and error, keyed by element id. Apart from the canvas, so typing never churns results and results never rewrite the script.           |
-| **Take**                  | `versions.ts`                        | One result with the inputs it came from. An element's history lists its takes and restores any of them.                                                             |
-| **Pinned**                | `pinned` on a snapshot               | A result the user supplied, such as an upload. It never regenerates.                                                                                                |
+| **Element generation**    | `element-generation.ts`              | An element's status and outcome. Separate from the canvas, so typing never churns results and results never rewrite the script.                                     |
+| **Status**                | `GenerationStatus`                   | Whether a job is in flight for the element: idle, queued or generating. Lives only as long as the tab.                                                              |
+| **Outcome**               | `Outcome`                            | What the last generation left: nothing, a version, or the error it failed with. Saved with the project.                                                             |
+| **Result**                | `AssetResult`                        | The media a job makes or the user uploads: its URL, length, word timings and cost.                                                                                  |
+| **Version**               | `versions.ts`                        | A result with the inputs it came from. An element's history lists its versions and restores any. Not a canvas version.                                              |
+| **Pinned**                | `pinned` on a version                | A result the user supplied, such as an upload. It never regenerates.                                                                                                |
 
 ## Project
 
@@ -139,13 +142,13 @@ The harness is client-side, so Sloppy works through the same canvas, queue and s
 
 ## Layout and render
 
-| Term            | Where                    | Means                                                                                                                                                                                   |
-| --------------- | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Layout**      | `lib/render/`            | Resolves the canvas and snapshots into a timeline: scene lengths from the speech, visuals spanned across them, transitions. The one length model, shared by preview, render and Sloppy. |
-| **Captions**    | `lib/captions/`          | Word timings from a speech clip's TTS job, or an STT job for clips without them, styled by the video settings.                                                                          |
-| **Composition** | `remotion/`              | One Remotion composition that draws the timeline as React.                                                                                                                              |
-| **Player**      | `app/components/player/` | Plays the composition in the editor, so the preview is the export.                                                                                                                      |
-| **Render**      | `/api/render`            | Remotion Lambdas render the same composition in parallel chunks to an MP4 in S3, or this machine renders it in local mode.                                                              |
+| Term            | Where                    | Means                                                                                                                                                                                 |
+| --------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Layout**      | `lib/render/`            | Resolves the canvas and results into a timeline: scene lengths from the speech, visuals spanned across them, transitions. The one length model, shared by preview, render and Sloppy. |
+| **Captions**    | `lib/captions/`          | Word timings from a speech clip's TTS job, or an STT job for clips without them, styled by the video settings.                                                                        |
+| **Composition** | `remotion/`              | One Remotion composition that draws the timeline as React.                                                                                                                            |
+| **Player**      | `app/components/player/` | Plays the composition in the editor, so the preview is the export.                                                                                                                    |
+| **Render**      | `/api/render`            | Remotion Lambdas render the same composition in parallel chunks to an MP4 in S3, or this machine renders it in local mode.                                                            |
 
 ## Models and keys
 
@@ -167,13 +170,13 @@ Supabase Postgres with row-level security. Generated files live in Vercel Blob.
 
 | Table                          | Holds                                              |
 | ------------------------------ | -------------------------------------------------- |
-| `projects`                     | The canvas (as OSML), project store and snapshots  |
+| `projects`                     | The canvas (as OSML), project store and outcomes   |
 | `canvas_versions`              | Autosaved history of those columns                 |
 | `jobs`                         | Generation jobs, their status and what they cost   |
 | `funds`                        | Money added to a balance that hosted jobs spend    |
 | `provider_keys`                | One row per user and provider: vault id, last four |
 | `conversations` and `messages` | One Sloppy conversation per project, and its turns |
-| `element_history`              | Every take of an element: its inputs and result    |
+| `element_history`              | Every version of an element: its inputs and result |
 | `access_codes`                 | Private beta access codes                          |
 
 ## Adding things

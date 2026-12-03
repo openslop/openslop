@@ -1,5 +1,5 @@
 import { getVolumeGain } from "@/lib/canvas/element-playback";
-import { isGenerationActive } from "@/lib/generation/snapshots";
+import { isGenerationActive } from "@/lib/generation/element-generation";
 import { AudioPlayer } from "./audio-player";
 import { useElementGeneration } from "./element-generation-context";
 import { GenerationIndicator } from "./generation-indicator";
@@ -9,16 +9,16 @@ import { TileCorner } from "./tile-actions";
 import { UploadedBadge } from "./uploaded-badge";
 
 function AudioResult({ src }: { src: string }) {
-	const { element, job, queuedReason } = useElementGeneration();
+	const { element, status, queuedReason } = useElementGeneration();
 	return (
 		<div className="flex w-full min-h-16 flex-col gap-1 overflow-hidden rounded-lg border border-border bg-element-card px-2 py-1.5">
 			<div className="flex flex-wrap items-center justify-end gap-1.5 empty:hidden">
 				<UploadedBadge />
 			</div>
 			<div className="flex flex-1 flex-wrap items-center gap-x-2 gap-y-1.5">
-				{isGenerationActive(job) && (
+				{isGenerationActive(status) && (
 					<GenerationIndicator
-						job={job}
+						status={status}
 						queuedReason={queuedReason}
 						className="shrink-0"
 					/>
@@ -30,17 +30,18 @@ function AudioResult({ src }: { src: string }) {
 }
 
 function AudioPlaceholder() {
-	const { element, job, queuedReason, error, cancel } = useElementGeneration();
+	const { element, status, queuedReason, error, cancel } =
+		useElementGeneration();
 	return (
 		<div className="relative h-16 w-full overflow-hidden rounded-lg border border-border">
 			<DitherLoader
 				type={element.type}
-				generating={job.status === "generating"}
+				generating={status.state === "generating"}
 			/>
 			{error && <ErrorMessage message={error} />}
-			{isGenerationActive(job) && (
+			{isGenerationActive(status) && (
 				<TileCorner>
-					<GenerationIndicator job={job} queuedReason={queuedReason} />
+					<GenerationIndicator status={status} queuedReason={queuedReason} />
 					<CancelButton onClick={cancel} />
 				</TileCorner>
 			)}
@@ -49,8 +50,8 @@ function AudioPlaceholder() {
 }
 
 export function AudioResultPreview() {
-	const { result, job } = useElementGeneration();
-	return result?.audioUrl && job.status !== "generating" ? (
+	const { result, status } = useElementGeneration();
+	return result?.audioUrl && status.state !== "generating" ? (
 		<AudioResult src={result.audioUrl} />
 	) : (
 		<AudioPlaceholder />

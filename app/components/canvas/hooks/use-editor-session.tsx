@@ -75,11 +75,11 @@ export function useEditorSession() {
 	useEffect(() => store.subscribe(autosaver.schedule), [store, autosaver]);
 
 	useEffect(() => {
-		let lastVersion = queue.getResultVersion();
+		let lastChangeCount = queue.getResultChangeCount();
 		return queue.subscribe(() => {
-			const version = queue.getResultVersion();
-			if (version === lastVersion) return;
-			lastVersion = version;
+			const changeCount = queue.getResultChangeCount();
+			if (changeCount === lastChangeCount) return;
+			lastChangeCount = changeCount;
 			autosaver.schedule();
 		});
 	}, [queue, autosaver]);

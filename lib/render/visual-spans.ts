@@ -3,7 +3,7 @@ import { isSpeech } from "@/lib/canvas/guards";
 import { isScene } from "@/lib/canvas/scenes";
 import { spokenWords } from "@/lib/canvas/spoken-words";
 import { CONTENT_TYPES, type ContentType } from "@/lib/canvas/types";
-import type { Version } from "@/lib/generation/snapshots";
+import type { Version } from "@/lib/generation/element-generation";
 import { getMaxDuration } from "../canvas/element-attributes";
 import { getDuration } from "../canvas/element-playback";
 
