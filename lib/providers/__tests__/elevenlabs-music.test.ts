@@ -10,7 +10,7 @@ vi.mock("@elevenlabs/elevenlabs-js", () => ({
 }));
 
 import { ElevenLabsMusic } from "../music/elevenlabs";
-import { spyAssetBundle } from "./_asset-bundle";
+import { spyBundleStore } from "./_bundle-store";
 
 function mockReadableStream(data: Uint8Array) {
 	return new ReadableStream<Uint8Array>({
@@ -24,7 +24,7 @@ function mockReadableStream(data: Uint8Array) {
 const MODEL = "music_v1";
 
 describe("ElevenLabsMusic", () => {
-	spyAssetBundle();
+	spyBundleStore();
 
 	it("omits musicLengthMs and computes duration from buffer when no duration provided", async () => {
 		// 16000 bytes at 128 kbps CBR mp3 = 1 second

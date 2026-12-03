@@ -1,3 +1,4 @@
+import "server-only";
 import memoize from "lodash/memoize";
 import { MODELS, modelEntry } from "@/lib/connectors/models";
 import {

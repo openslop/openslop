@@ -1,6 +1,7 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { BaseAssetConnector } from "../asset-base";
 import { AssetBundle, type BundleResponse } from "@/lib/api/asset-bundle";
+import { blobStore } from "@/lib/blob";
 import type { AssetGateway, JobPoll } from "@/lib/gateway/base";
 import type { AssetConnectorType, ResolvedConnectorConfig } from "../types";
 
@@ -72,7 +73,7 @@ const config: ResolvedConnectorConfig = {
 
 describe("BaseAssetConnector", () => {
 	beforeEach(() => {
-		AssetBundle.baseUrl = "https://blob.example.com";
+		blobStore.url = "https://blob.example.com";
 	});
 
 	describe("resolveBundle", () => {

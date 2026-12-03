@@ -15,13 +15,13 @@ vi.mock("@runware/sdk-js", () => ({
 }));
 
 import { RunwareImage } from "../image/runware";
-import { spyAssetBundle } from "./_asset-bundle";
+import { spyBundleStore } from "./_bundle-store";
 
 const MODEL = "bytedance:seedream@5.0-lite";
 const SUNBURST = "openai:gpt-image@2.6-sunburst";
 
 describe("RunwareImage", () => {
-	const { upload } = spyAssetBundle();
+	const { upload } = spyBundleStore();
 
 	it("generates an image with defaults", async () => {
 		mockImageInference.mockResolvedValue([

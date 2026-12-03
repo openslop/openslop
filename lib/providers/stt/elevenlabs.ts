@@ -1,6 +1,6 @@
 import { ElevenLabsClient } from "@elevenlabs/elevenlabs-js";
 import type { SpeechToTextWordResponseModel } from "@elevenlabs/elevenlabs-js/api";
-import type { BundleFile } from "@/lib/api/asset-bundle";
+import type { BundleFile } from "@/lib/api/bundle-store";
 import { BaseProvider } from "../base";
 import { timestampsFile } from "../timestamps-file";
 import { trimmedWords, type TimedToken } from "@/lib/captions/word-captions";

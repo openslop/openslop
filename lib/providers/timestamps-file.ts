@@ -1,6 +1,7 @@
 import type { Caption } from "@remotion/captions";
 import { z } from "zod";
-import type { AssetBundle, BundleFile } from "@/lib/api/asset-bundle";
+import type { AssetBundle } from "@/lib/api/asset-bundle";
+import type { BundleFile } from "@/lib/api/bundle-store";
 import { CaptionSchema } from "@/lib/connectors/types";
 
 const KEY = "timestamps";

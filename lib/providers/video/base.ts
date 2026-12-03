@@ -1,8 +1,5 @@
-import {
-	AssetBundle,
-	EmptyRemoteFileError,
-	type BundleResponse,
-} from "@/lib/api/asset-bundle";
+import type { BundleResponse } from "@/lib/api/asset-bundle";
+import { BundleStore, EmptyRemoteFileError } from "@/lib/api/bundle-store";
 import type { VendorParams } from "@/lib/connectors/models";
 import type { ValidationResult } from "@/lib/connectors/provider-key";
 import { DEFAULT_DURATION_SEC } from "@/lib/canvas/types";
@@ -52,7 +49,7 @@ export abstract class BaseVideoProvider implements VideoProvider {
 		};
 		const costUsd = job.costUsd ?? 0;
 		try {
-			const bundle = await AssetBundle.upload(
+			const bundle = await BundleStore.upload(
 				this.blobConfig.type,
 				this.blobConfig.provider,
 				[

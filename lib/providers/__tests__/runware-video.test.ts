@@ -31,17 +31,17 @@ vi.mock("@runware/sdk-js", () => ({
 	},
 }));
 
-import { EmptyRemoteFileError } from "@/lib/api/asset-bundle";
+import { EmptyRemoteFileError } from "@/lib/api/bundle-store";
 import { DEFAULT_DURATION_SEC } from "@/lib/canvas/types";
 import { chargedUsd } from "../base";
 import { RunwareVideo } from "../video/runware";
-import { spyAssetBundle } from "./_asset-bundle";
+import { spyBundleStore } from "./_bundle-store";
 
 const MODEL = "bytedance:seedance@2.0-fast";
 const SEEDANCE_25 = "bytedance:seedance@2.5";
 
 describe("RunwareVideo", () => {
-	const { upload } = spyAssetBundle();
+	const { upload } = spyBundleStore();
 
 	describe("submit", () => {
 		it("submits a video job with defaults and deliveryMethod async", async () => {

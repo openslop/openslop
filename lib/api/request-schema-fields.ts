@@ -1,8 +1,8 @@
 import { z } from "zod";
 import { BYOK_PROVIDERS } from "@/lib/connectors/provider-catalog";
 import { HostedVoicePreviewSchema } from "@/lib/connectors/types";
+import { blobStore } from "@/lib/blob";
 import { MEDIA_RESOLUTIONS } from "@/lib/project/aspect-ratio";
-import { AssetBundle } from "./asset-bundle";
 import { parseImageSource } from "./image-source";
 
 export const byokProviderField = z.enum(BYOK_PROVIDERS);
@@ -57,7 +57,7 @@ export const optionalFrameImage = {
 export const storedUrl = (noun: string) =>
 	z
 		.url({ error: `${noun} must be an HTTP(S) URL` })
-		.refine((url) => AssetBundle.holds(url), {
+		.refine((url) => blobStore.holds(url), {
 			error: `${noun} must be a file in our store`,
 		});
 
