@@ -130,7 +130,7 @@ Watch the cut as it fills in, captions word by word. Four lanes underneath: visu
 
 ### Bring your own keys
 
-Hosted models come with your account. Paste a key for Anthropic, Runware, Cartesia, or ElevenLabs and their models show up in every picker. Keys live in Supabase Vault and never reach the browser.
+Hosted models come with your account. Paste a key for Anthropic, OpenAI, Runware, Cartesia, or ElevenLabs and their models show up in every picker. Keys live in Supabase Vault and never reach the browser.
 
 [Models and provider keys →](ARCHITECTURE.md#models-and-keys)
 
