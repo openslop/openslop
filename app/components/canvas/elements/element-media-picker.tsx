@@ -42,7 +42,7 @@ function AddMediaPickerButton({
 export function AddMediaButton() {
 	const queue = useGenerationQueue();
 	const store = useProjectStoreHandle();
-	const { element, node, status } = useElementGeneration();
+	const { element, node, run } = useElementGeneration();
 	if (!isUploadable(element)) return null;
 	const kind = uploadKindOf(element);
 	const pick = (url: string) =>
@@ -53,7 +53,7 @@ export function AddMediaButton() {
 		);
 	return (
 		<MediaPicker kinds={[kind]} onPick={pick}>
-			<AddMediaPickerButton kind={kind} disabled={isGenerationActive(status)} />
+			<AddMediaPickerButton kind={kind} disabled={isGenerationActive(run)} />
 		</MediaPicker>
 	);
 }

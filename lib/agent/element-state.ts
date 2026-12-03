@@ -19,10 +19,10 @@ export type ElementState = {
 
 export function elementState(
 	id: string,
-	{ status, outcome }: ElementGeneration,
+	{ run, outcome }: ElementGeneration,
 	staleReason: string | null,
 ): ElementState {
-	if (isGenerationActive(status)) return { id, state: status.state };
+	if (isGenerationActive(run)) return { id, state: run.state };
 	switch (outcome.state) {
 		case "empty":
 			return { id, state: "ungenerated" };

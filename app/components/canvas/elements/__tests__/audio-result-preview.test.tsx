@@ -4,18 +4,18 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { mountOnCanvas } from "@/app/components/canvas/__tests__/_mount";
 import { volumeToGain } from "@/lib/canvas/element-attributes";
-import type { GenerationStatus } from "@/lib/generation/element-generation";
+import type { GenerationRun } from "@/lib/generation/element-generation";
 import { AudioResultPreview } from "../audio-result-preview";
 
 vi.mock("@/lib/components/use-peaks", () => ({
 	usePeaks: () => ({ status: "ready", peaks: [] }),
 }));
 let element: { type: string; layoutAttributes: { volume: string } };
-let status: GenerationStatus = { state: "idle" };
+let run: GenerationRun = { state: "idle" };
 vi.mock("@/app/components/canvas/elements/element-generation-context", () => ({
 	useElementGeneration: () => ({
 		element,
-		status,
+		run,
 		queuedReason: null,
 		error: null,
 		result: { audioUrl: "https://audio/sfx.mp3", durationSec: 2 },
@@ -34,7 +34,7 @@ function renderPreview() {
 
 beforeEach(() => {
 	element = { type: "sound", layoutAttributes: { volume: "2" } };
-	status = { state: "idle" };
+	run = { state: "idle" };
 	canvas = mountOnCanvas();
 	renderPreview();
 });
@@ -63,7 +63,7 @@ describe("AudioResultPreview", () => {
 	});
 
 	it("swaps the result for the generating animation while it regenerates", () => {
-		status = { state: "generating", startedAt: 0 };
+		run = { state: "generating", startedAt: 0 };
 		renderPreview();
 
 		expect(document.body.querySelector("audio")).toBeNull();

@@ -3,7 +3,7 @@ import {
 	EMPTY_GENERATION,
 	type ElementGeneration,
 	type Version,
-	type GenerationStatus,
+	type GenerationRun,
 	type Outcome,
 } from "../element-generation";
 import { inputsFor } from "./_graph";
@@ -27,11 +27,11 @@ export const readyOutcome = (
 
 export const generationOf = (
 	outcome: Outcome = EMPTY_GENERATION.outcome,
-	status: GenerationStatus = EMPTY_GENERATION.status,
-): ElementGeneration => ({ status, outcome });
+	run: GenerationRun = EMPTY_GENERATION.run,
+): ElementGeneration => ({ run, outcome });
 
 export const readyGeneration = (
 	result: AssetResult,
 	fields: Partial<Omit<Version, "result">> = {},
-	status?: GenerationStatus,
-): ElementGeneration => generationOf(readyOutcome(result, fields), status);
+	run?: GenerationRun,
+): ElementGeneration => generationOf(readyOutcome(result, fields), run);

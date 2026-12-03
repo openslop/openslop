@@ -67,17 +67,17 @@ describe("GenerationQueue", () => {
 	});
 
 	describe("enqueue", () => {
-		it("sets element status to generating when under the concurrency limit", () => {
+		it("starts generating an element under the concurrency limit", () => {
 			generateMock.mockReturnValue(pending());
 			generationQueue.enqueueGraph([makeJob("e1")]);
 
 			const generation = generationQueue.getGeneration("e1");
-			expect(generation.status.state).toBe("generating");
+			expect(generation.run.state).toBe("generating");
 
 			generationQueue.discard("e1");
 		});
 
-		it("sets element status to queued when at the concurrency limit", () => {
+		it("queues an element at the concurrency limit", () => {
 			generateMock.mockReturnValue(pending());
 
 			generationQueue.enqueueGraph([
@@ -87,16 +87,10 @@ describe("GenerationQueue", () => {
 			]);
 			generationQueue.enqueueGraph([makeJob("b4")]);
 
-			expect(generationQueue.getGeneration("b1").status.state).toBe(
-				"generating",
-			);
-			expect(generationQueue.getGeneration("b2").status.state).toBe(
-				"generating",
-			);
-			expect(generationQueue.getGeneration("b3").status.state).toBe(
-				"generating",
-			);
-			expect(generationQueue.getGeneration("b4").status.state).toBe("queued");
+			expect(generationQueue.getGeneration("b1").run.state).toBe("generating");
+			expect(generationQueue.getGeneration("b2").run.state).toBe("generating");
+			expect(generationQueue.getGeneration("b3").run.state).toBe("generating");
+			expect(generationQueue.getGeneration("b4").run.state).toBe("queued");
 
 			generationQueue.discard("b1");
 			generationQueue.discard("b2");
@@ -115,10 +109,10 @@ describe("GenerationQueue", () => {
 				makeJob("t2", [], { connectorType: "tts" }),
 			]);
 
-			expect(queue.getGeneration("i1").status.state).toBe("generating");
-			expect(queue.getGeneration("i2").status.state).toBe("queued");
-			expect(queue.getGeneration("t1").status.state).toBe("generating");
-			expect(queue.getGeneration("t2").status.state).toBe("generating");
+			expect(queue.getGeneration("i1").run.state).toBe("generating");
+			expect(queue.getGeneration("i2").run.state).toBe("queued");
+			expect(queue.getGeneration("t1").run.state).toBe("generating");
+			expect(queue.getGeneration("t2").run.state).toBe("generating");
 
 			queue.cancelAll();
 		});
@@ -150,7 +144,7 @@ describe("GenerationQueue", () => {
 			await vi.runAllTimersAsync();
 
 			expect(generationQueue.getGeneration("ok1")).toMatchObject({
-				status: { state: "idle" },
+				run: { state: "idle" },
 				outcome: { state: "ready", result },
 			});
 		});
@@ -196,9 +190,7 @@ describe("GenerationQueue", () => {
 		it("cancels a generating job and resets to idle", () => {
 			generateMock.mockReturnValue(pending());
 			generationQueue.enqueueGraph([makeJob("c1")]);
-			expect(generationQueue.getGeneration("c1").status.state).toBe(
-				"generating",
-			);
+			expect(generationQueue.getGeneration("c1").run.state).toBe("generating");
 
 			generationQueue.cancel("c1");
 			expect(generationQueue.getGeneration("c1")).toEqual(EMPTY_GENERATION);
@@ -219,7 +211,7 @@ describe("GenerationQueue", () => {
 			generationQueue.cancel("c2");
 
 			const generation = generationQueue.getGeneration("c2");
-			expect(generation.status.state).toBe("idle");
+			expect(generation.run.state).toBe("idle");
 			expect(versionOf(generation)?.result).toEqual(result);
 		});
 
@@ -249,12 +241,10 @@ describe("GenerationQueue", () => {
 				makeJob("p3"),
 				makeJob("p4"),
 			]);
-			expect(generationQueue.getGeneration("p4").status.state).toBe("queued");
+			expect(generationQueue.getGeneration("p4").run.state).toBe("queued");
 
 			generationQueue.cancel("p1");
-			expect(generationQueue.getGeneration("p4").status.state).toBe(
-				"generating",
-			);
+			expect(generationQueue.getGeneration("p4").run.state).toBe("generating");
 
 			generationQueue.discard("p1");
 			generationQueue.discard("p2");
@@ -275,10 +265,10 @@ describe("GenerationQueue", () => {
 
 			generationQueue.cancelAll();
 
-			expect(generationQueue.getGeneration("a1").status.state).toBe("idle");
-			expect(generationQueue.getGeneration("a2").status.state).toBe("idle");
-			expect(generationQueue.getGeneration("a3").status.state).toBe("idle");
-			expect(generationQueue.getGeneration("a4").status.state).toBe("idle");
+			expect(generationQueue.getGeneration("a1").run.state).toBe("idle");
+			expect(generationQueue.getGeneration("a2").run.state).toBe("idle");
+			expect(generationQueue.getGeneration("a3").run.state).toBe("idle");
+			expect(generationQueue.getGeneration("a4").run.state).toBe("idle");
 		});
 
 		it("aborts every in-flight job's signal", async () => {
@@ -310,12 +300,10 @@ describe("GenerationQueue", () => {
 				makeJob("d4"),
 				makeJob("d5"),
 			]);
-			expect(generationQueue.getGeneration("d5").status.state).toBe("queued");
+			expect(generationQueue.getGeneration("d5").run.state).toBe("queued");
 
 			generationQueue.discard("d2");
-			expect(generationQueue.getGeneration("d5").status.state).toBe(
-				"generating",
-			);
+			expect(generationQueue.getGeneration("d5").run.state).toBe("generating");
 
 			generationQueue.discard("d3");
 			generationQueue.discard("d4");
@@ -360,7 +348,7 @@ describe("GenerationQueue", () => {
 
 			generationQueue.duplicate("d5", "d6");
 
-			expect(generationQueue.getGeneration("d6").status.state).toBe("idle");
+			expect(generationQueue.getGeneration("d6").run.state).toBe("idle");
 			expect(generationQueue.getActiveCount()).toBe(1);
 			generationQueue.discard("d5");
 		});
@@ -469,9 +457,7 @@ describe("GenerationQueue", () => {
 			generateMock.mockReturnValue(generated.promise);
 			const inputs = inputsFor();
 			generationQueue.enqueueGraph([makeJob("sm6", [], inputs)]);
-			expect(generationQueue.getGeneration("sm6").status.state).toBe(
-				"generating",
-			);
+			expect(generationQueue.getGeneration("sm6").run.state).toBe("generating");
 
 			const uploaded = {
 				imageUrl: "https://example.com/upload.png",
@@ -579,7 +565,7 @@ describe("GenerationQueue", () => {
 				result: { imageUrl: "c.png" },
 				inputs: made,
 			});
-			expect(generationQueue.getGeneration("pass").status.state).toBe("idle");
+			expect(generationQueue.getGeneration("pass").run.state).toBe("idle");
 			expect(committed.mock.calls.map(([v]) => v.elementId)).toEqual(["lr1"]);
 		});
 
@@ -653,7 +639,7 @@ describe("GenerationQueue", () => {
 			});
 
 			expect(generationQueue.getGeneration("rr2")).toMatchObject({
-				status: { state: "generating" },
+				run: { state: "generating" },
 				outcome: { state: "ready", result: first },
 			});
 			generationQueue.discard("rr2");
@@ -734,15 +720,13 @@ describe("GenerationQueue", () => {
 				makeJob("q4"),
 			]);
 
-			expect(generationQueue.getGeneration("q4").status.state).toBe("queued");
+			expect(generationQueue.getGeneration("q4").run.state).toBe("queued");
 
 			first.resolve({ imageUrl: "done", durationSec: 0 });
 			await vi.advanceTimersByTimeAsync(0);
 
-			expect(generationQueue.getGeneration("q1").status.state).toBe("idle");
-			expect(generationQueue.getGeneration("q4").status.state).toBe(
-				"generating",
-			);
+			expect(generationQueue.getGeneration("q1").run.state).toBe("idle");
+			expect(generationQueue.getGeneration("q4").run.state).toBe("generating");
 
 			generationQueue.discard("q1");
 			generationQueue.discard("q2");
@@ -757,7 +741,7 @@ describe("GenerationQueue", () => {
 			generateMock.mockReturnValue(pending());
 			generationQueue.enqueueGraph([makeJob("t1")]);
 
-			expect(generationQueue.getGeneration("t1").status).toEqual({
+			expect(generationQueue.getGeneration("t1").run).toEqual({
 				state: "generating",
 				startedAt: 1_000,
 			});
@@ -989,9 +973,7 @@ describe("GenerationQueue", () => {
 
 			// Bob finishing frees a batch slot, but the image depends on Alice.
 			expect(startedIds()).toEqual(["alice", "bob"]);
-			expect(generationQueue.getGeneration("image").status.state).toBe(
-				"queued",
-			);
+			expect(generationQueue.getGeneration("image").run.state).toBe("queued");
 
 			aliceResult.resolve({ imageUrl: "alice.png", durationSec: 0 });
 			await vi.runAllTimersAsync();
@@ -1026,15 +1008,9 @@ describe("GenerationQueue", () => {
 			const frame = makeJob("img", [avatar]);
 			generationQueue.enqueueGraph([makeJob("vid-1", [frame])]);
 
-			expect(generationQueue.getGeneration("alice").status.state).not.toBe(
-				"idle",
-			);
-			expect(generationQueue.getGeneration("img").status.state).not.toBe(
-				"idle",
-			);
-			expect(generationQueue.getGeneration("vid-1").status.state).toBe(
-				"queued",
-			);
+			expect(generationQueue.getGeneration("alice").run.state).not.toBe("idle");
+			expect(generationQueue.getGeneration("img").run.state).not.toBe("idle");
+			expect(generationQueue.getGeneration("vid-1").run.state).toBe("queued");
 		});
 
 		it("visits a dependency shared by two roots once", () => {
@@ -1119,7 +1095,7 @@ describe("GenerationQueue", () => {
 			await vi.runAllTimersAsync();
 
 			const generation = generationQueue.getGeneration("image");
-			expect(generation.status.state).toBe("idle");
+			expect(generation.run.state).toBe("idle");
 			expect(versionOf(generation)).toBeNull();
 			expect(errorOf(generation)).toMatch(/boom/);
 		});
@@ -1135,7 +1111,7 @@ describe("GenerationQueue", () => {
 			generationQueue.enqueueGraph([makeJob("image", [makeJob("alice")])]);
 			await vi.runAllTimersAsync();
 
-			expect(generationQueue.getGeneration("image").status.state).toBe("idle");
+			expect(generationQueue.getGeneration("image").run.state).toBe("idle");
 			expect(errorOf(generationQueue.getGeneration("alice"))).toMatch(/boom/);
 			expect(generationQueue.isBusy()).toBe(false);
 		});
@@ -1209,9 +1185,7 @@ describe("GenerationQueue", () => {
 			]);
 			await vi.advanceTimersByTimeAsync(0);
 
-			expect(generationQueue.getGeneration("bob").status.state).toBe(
-				"generating",
-			);
+			expect(generationQueue.getGeneration("bob").run.state).toBe("generating");
 			expect(generationQueue.getGeneration("image")).toEqual(
 				generationOf(failedOutcome("alice failed: avatar boom")),
 			);
@@ -1232,12 +1206,8 @@ describe("GenerationQueue", () => {
 			await vi.advanceTimersByTimeAsync(0);
 
 			expect(startedIds()).toEqual(["bob"]);
-			expect(generationQueue.getGeneration("alice").status.state).toBe(
-				"queued",
-			);
-			expect(generationQueue.getGeneration("image").status.state).toBe(
-				"queued",
-			);
+			expect(generationQueue.getGeneration("alice").run.state).toBe("queued");
+			expect(generationQueue.getGeneration("image").run.state).toBe("queued");
 		});
 
 		it("leaves no error on a dependent released for a reason other than failure", async () => {
@@ -1265,7 +1235,7 @@ describe("GenerationQueue", () => {
 			generationQueue.cancel("alice");
 
 			const generation = generationQueue.getGeneration("image");
-			expect(generation.status.state).toBe("idle");
+			expect(generation.run.state).toBe("idle");
 			expect(versionOf(generation)?.result).toEqual(result);
 		});
 	});

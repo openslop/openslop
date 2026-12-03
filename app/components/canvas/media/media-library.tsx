@@ -35,7 +35,7 @@ import { PanelCard } from "../panel/panel-card";
 import { AddButton } from "@/components/ui/add-button";
 import { LibraryTile } from "./library-tile";
 import { draftIdsOf } from "./media-panel-context";
-import { useGenerationStatus } from "../hooks/use-generation-status";
+import { useGenerationRun } from "../hooks/use-generation-run";
 
 /** Holds the place of a version still on its way; gone once it lands in the media. */
 function PendingTile({ id, kind }: { id: string; kind: UploadKind }) {
@@ -43,14 +43,13 @@ function PendingTile({ id, kind }: { id: string; kind: UploadKind }) {
 		(editor) =>
 			getAssets(editor.children).find((asset) => asset.id === id)?.type,
 	);
-	const { status, queuedReason } = useGenerationStatus(id);
-	if (!type || !isMediaDraftType(type) || !isGenerationActive(status))
-		return null;
+	const { run, queuedReason } = useGenerationRun(id);
+	if (!type || !isMediaDraftType(type) || !isGenerationActive(run)) return null;
 	const { label, Icon } = ELEMENT_CONFIGS[draftedType(type)];
 	if (kind === "audio")
 		return (
 			<AudioCard name={label}>
-				<GenerationIndicator status={status} queuedReason={queuedReason} />
+				<GenerationIndicator run={run} queuedReason={queuedReason} />
 				<Skeleton className="h-5 flex-1 rounded-md" />
 			</AudioCard>
 		);
@@ -59,7 +58,7 @@ function PendingTile({ id, kind }: { id: string; kind: UploadKind }) {
 			name={label}
 			Icon={Icon}
 			fallback="icon"
-			status={status}
+			run={run}
 			queuedReason={queuedReason}
 		/>
 	);

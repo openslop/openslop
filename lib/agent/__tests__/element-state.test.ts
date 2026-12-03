@@ -87,7 +87,7 @@ describe("elementState", () => {
 		});
 	});
 
-	it("reads what the queue is working on by its status", () => {
+	it("reads what the queue is working on by its run", () => {
 		const queue = new GenerationQueue({ limits: { image: 1 } });
 		queue.enqueueGraph([node("a"), node("b")]);
 

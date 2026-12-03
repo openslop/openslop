@@ -10,7 +10,7 @@ import {
 import {
 	IDLE,
 	isGenerationActive,
-	type GenerationStatus,
+	type GenerationRun,
 } from "@/lib/generation/element-generation";
 import type { VisualKind } from "@/lib/canvas/types";
 import { MediaWithSkeleton } from "@/lib/components/media-with-skeleton";
@@ -79,7 +79,7 @@ export function AssetTile({
 	previewUrl,
 	previewKind = "image",
 	Icon,
-	status = IDLE,
+	run = IDLE,
 	queuedReason = null,
 	primary,
 	menu,
@@ -96,7 +96,7 @@ export function AssetTile({
 	previewUrl?: string;
 	previewKind?: VisualKind;
 	Icon: IconComponent;
-	status?: GenerationStatus;
+	run?: GenerationRun;
 	queuedReason?: string | null;
 	/** What choosing the face does. */
 	primary?: TilePrimary;
@@ -124,16 +124,16 @@ export function AssetTile({
 					alt={isOutput ? name : ""}
 					objectFit={objectFit}
 					interactive={isOutput}
-					generating={status.state === "generating"}
+					generating={run.state === "generating"}
 					fallback={fallback}
 				/>
 				{children}
 				{primary && <TilePrimaryAction {...primary} />}
 				<TileCorner>
-					{isGenerationActive(status) ? (
+					{isGenerationActive(run) ? (
 						<>
 							<GenerationIndicator
-								status={status}
+								run={run}
 								queuedReason={queuedReason}
 								size={indicatorSize}
 							/>

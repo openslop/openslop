@@ -20,10 +20,10 @@ function animateBlocker(sloppyBusy: boolean, generating: boolean) {
 
 export function AnimateButton({ element }: { element: ContentElement }) {
 	const editor = useSlateStatic();
-	const { result, status } = useElementGeneration();
+	const { result, run } = useElementGeneration();
 	const { send, loading } = useSloppy();
 	const { setActive } = useEditorPanel();
-	const blocker = animateBlocker(loading, isGenerationActive(status));
+	const blocker = animateBlocker(loading, isGenerationActive(run));
 
 	return (
 		<ElementActionButton

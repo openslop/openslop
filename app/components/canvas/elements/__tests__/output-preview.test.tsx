@@ -9,13 +9,13 @@ import {
 } from "@/app/components/canvas/__tests__/_mount";
 import type { ContentElement } from "@/lib/canvas/types";
 import type { AssetResult } from "@/lib/connectors/types";
-import type { GenerationStatus } from "@/lib/generation/element-generation";
+import type { GenerationRun } from "@/lib/generation/element-generation";
 import { formatDateTime } from "@/lib/format";
 import { OutputPreview } from "../output-preview";
 
 const cancel = vi.fn();
 let generation: {
-	status: GenerationStatus;
+	run: GenerationRun;
 	result: AssetResult | null;
 	error: string | null;
 };
@@ -50,7 +50,7 @@ afterEach(() => canvas.unmount());
 
 function show(shown: Partial<typeof generation>) {
 	generation = {
-		status: { state: "idle" },
+		run: { state: "idle" },
 		result: null,
 		error: null,
 		...shown,
@@ -92,7 +92,7 @@ describe("OutputPreview", () => {
 
 	it("cancels a generation running over an earlier result", async () => {
 		await show({
-			status: { state: "generating", startedAt: 0 },
+			run: { state: "generating", startedAt: 0 },
 			result: { imageUrl: FOX, durationSec: 0 },
 		});
 

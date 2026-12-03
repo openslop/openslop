@@ -29,23 +29,23 @@ export const SavedOutcomesSchema = z.record(z.string(), OutcomeSchema);
 
 export type SavedOutcomes = z.infer<typeof SavedOutcomesSchema>;
 
-/** Whether a job is in flight for the element. Lives only as long as the tab. */
-export type GenerationStatus =
+/** Where the element's current generation is. Lives only as long as the tab. */
+export type GenerationRun =
 	| { state: "idle" }
 	| { state: "queued" }
 	| { state: "generating"; startedAt: number };
 
-export type ActiveStatus = Exclude<GenerationStatus, { state: "idle" }>;
+export type ActiveRun = Exclude<GenerationRun, { state: "idle" }>;
 
-/** An element runs two machines: a status on top of the outcome it settles into. */
-export type ElementGeneration = { status: GenerationStatus; outcome: Outcome };
+/** An element has two machines: its run, and the outcome the run settles into. */
+export type ElementGeneration = { run: GenerationRun; outcome: Outcome };
 
-export const IDLE: GenerationStatus = { state: "idle" };
+export const IDLE: GenerationRun = { state: "idle" };
 
 const EMPTY: Outcome = { state: "empty" };
 
 export const EMPTY_GENERATION: ElementGeneration = {
-	status: IDLE,
+	run: IDLE,
 	outcome: EMPTY,
 };
 
@@ -64,9 +64,8 @@ export const failedOutcome = (error: string): Outcome => ({
 });
 
 /** A generation is active from the moment it is queued until it settles. */
-export const isGenerationActive = (
-	status: GenerationStatus,
-): status is ActiveStatus => status.state !== "idle";
+export const isGenerationActive = (run: GenerationRun): run is ActiveRun =>
+	run.state !== "idle";
 
 /** Strips what a version travels with, such as an outcome's state or its element. */
 export const versionFields = (version: Version): Version =>
@@ -81,7 +80,7 @@ const idleGenerations = (outcomes: SavedOutcomes) =>
 	new Map(
 		Object.entries(outcomes).map(([id, outcome]) => [
 			id,
-			{ status: IDLE, outcome },
+			{ run: IDLE, outcome },
 		]),
 	);
 
@@ -121,7 +120,7 @@ export class GenerationStore {
 
 	ids = (): string[] => Array.from(this.state.keys());
 
-	isActive = (id: string): boolean => isGenerationActive(this.get(id).status);
+	isActive = (id: string): boolean => isGenerationActive(this.get(id).run);
 
 	isBusy = (): boolean => this.getActiveCount() > 0;
 
@@ -130,29 +129,29 @@ export class GenerationStore {
 	): number => Array.from(this.state.values()).filter(predicate).length;
 
 	getActiveCount = (): number =>
-		this.count(({ status }) => isGenerationActive(status));
+		this.count(({ run }) => isGenerationActive(run));
 
 	getGeneratedCount = (): number =>
 		this.count(
-			({ status, outcome }) =>
-				!isGenerationActive(status) && outcome.state === "ready",
+			({ run, outcome }) =>
+				!isGenerationActive(run) && outcome.state === "ready",
 		);
 
-	private setStatus(id: string, status: GenerationStatus) {
-		this.state.set(id, { ...this.get(id), status });
+	private setRun(id: string, run: GenerationRun) {
+		this.state.set(id, { ...this.get(id), run });
 	}
 
 	/** Drops the failure being retried, so any failure it settles into is from this run. */
 	enqueue(id: string) {
 		const { outcome } = this.get(id);
 		this.state.set(id, {
-			status: { state: "queued" },
+			run: { state: "queued" },
 			outcome: outcome.state === "failed" ? EMPTY : outcome,
 		});
 	}
 
 	start(id: string) {
-		this.setStatus(id, { state: "generating", startedAt: Date.now() });
+		this.setRun(id, { state: "generating", startedAt: Date.now() });
 	}
 
 	/** Replaces the outcome, leaving any job in flight. */
@@ -163,7 +162,7 @@ export class GenerationStore {
 	}
 
 	settle(id: string, outcome: Outcome) {
-		this.setStatus(id, IDLE);
+		this.setRun(id, IDLE);
 		this.setOutcome(id, outcome);
 	}
 
@@ -175,7 +174,7 @@ export class GenerationStore {
 	/** Clears in-flight progress, keeping whatever the element already had. */
 	resetToIdle(id: string) {
 		if (this.get(id).outcome.state === "empty") this.state.delete(id);
-		else this.setStatus(id, IDLE);
+		else this.setRun(id, IDLE);
 	}
 
 	copy(fromId: string, toId: string) {

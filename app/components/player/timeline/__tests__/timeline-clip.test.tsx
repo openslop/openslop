@@ -8,7 +8,7 @@ import {
 } from "@/lib/generation/generation-queue-provider";
 import {
 	EMPTY_GENERATION,
-	type GenerationStatus,
+	type GenerationRun,
 } from "@/lib/generation/element-generation";
 import type { ResolvedElement, Trim } from "@/lib/render/types";
 import { TimelineClip, TimelineExtension } from "../timeline-clip";
@@ -38,12 +38,12 @@ const element = (over: Partial<ResolvedElement> = {}): ResolvedElement => ({
 	...over,
 });
 
-/** Reports the status the queue holds for every element, as a regeneration under way would. */
-function HoldStatus({ state }: { state: GenerationStatus["state"] }) {
+/** Reports the run the queue holds for every element, as a regeneration under way would. */
+function HoldRun({ state }: { state: GenerationRun["state"] }) {
 	const queue = useGenerationQueue();
 	vi.spyOn(queue, "getGeneration").mockReturnValue({
 		...EMPTY_GENERATION,
-		status: state === "generating" ? { state, startedAt: 0 } : { state },
+		run: state === "generating" ? { state, startedAt: 0 } : { state },
 	});
 	return null;
 }
@@ -57,14 +57,14 @@ const markup = (
 		sceneNumber,
 	}: {
 		trim?: Trim;
-		state?: GenerationStatus["state"];
+		state?: GenerationRun["state"];
 		sceneNumber?: number;
 	} = {},
 ) =>
 	renderToStaticMarkup(
 		<TooltipProvider>
 			<GenerationQueueProvider initialState={{}} storage={noHistory}>
-				<HoldStatus state={state} />
+				<HoldRun state={state} />
 				<TimelineClip
 					clip={{
 						key: "clip",

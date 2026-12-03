@@ -67,13 +67,13 @@ export function NamedAssetTile({ name, ...tile }: NamedTileProps) {
 	const editor = useSlateStatic();
 	const onDelete = () => deleteNamedAsset(editor, name);
 	const { editAsset } = useAssetEditors();
-	const { type, kind, url, status, queuedReason } = useImageAsset(name);
+	const { type, kind, url, run, queuedReason } = useImageAsset(name);
 	return type && kind ? (
 		<AssetTile
 			name={name}
 			previewUrl={url}
 			Icon={ASSET_KIND_ICONS[kind]}
-			status={status}
+			run={run}
 			queuedReason={queuedReason}
 			primary={opensEditor(name, () => editAsset(type, name))}
 			onDelete={onDelete}
