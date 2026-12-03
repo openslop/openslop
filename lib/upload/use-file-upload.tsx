@@ -48,7 +48,7 @@ export function useFileUpload<K extends FileKind>({
 	useBlockStrayFileDrops();
 
 	const upload = async (candidates: File[]) => {
-		const { accepted, rejected } = partitionFiles(candidates, kinds);
+		const { accepted, rejected } = await partitionFiles(candidates, kinds);
 		for (const { name, reason } of rejected)
 			toastError(`${name} ${reason}`, "Not uploaded");
 
