@@ -132,7 +132,8 @@ export class SnapshotStore {
 
 	getGeneratedCount = (): number =>
 		this.count(
-			({ job, outcome }) => job.status === "idle" && outcome.state === "ready",
+			({ job, outcome }) =>
+				!isGenerationActive(job) && outcome.state === "ready",
 		);
 
 	private setJob(id: string, job: Job) {

@@ -6,7 +6,7 @@ import type { GenerationNode } from "./graph";
 import type { GenerationInputs } from "./inputs";
 import type { GenerationQueue } from "./queue";
 
-/** What a dependent records about `node`: the result version for it now, which arrives after the graph is built. */
+/** What a dependent records about `node`: its current result, which arrives after the graph is built. */
 const identityOf = (node: GenerationNode, queue: GenerationQueue): string => {
 	const result = queue.getResult(node.id);
 	return result ? resultIdentity(result) : "";
