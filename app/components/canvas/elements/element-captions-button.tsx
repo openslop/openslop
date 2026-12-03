@@ -18,8 +18,8 @@ import {
 import type { ContentElement } from "@/lib/canvas/types";
 import { useElementCaptions } from "../hooks/use-element-captions";
 import {
+	CAPTIONS_PENDING,
 	captionsActions,
-	captionsPending,
 	generateCaptionsItem,
 } from "./captions-menu";
 import { useElementGeneration } from "./element-generation-context";
@@ -49,8 +49,7 @@ const GENERATING: Face = {
 function faceOf({ result, job }: Generation, captions: Captions): Face | null {
 	if (!result) return NOT_GENERATED;
 	if (job !== null) return GENERATING;
-	const pending = captionsPending(captions.job?.state);
-	if (pending) return pending;
+	if (captions.job) return CAPTIONS_PENDING[captions.job.state];
 	if (captions.captioned) return null;
 	return generateCaptionsItem(captions);
 }

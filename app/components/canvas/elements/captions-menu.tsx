@@ -20,20 +20,16 @@ export interface CaptionsControl {
 	reset?: () => void;
 }
 
-interface CaptionsFace {
+export interface CaptionsFace {
 	label: string;
 	icon: ReactNode;
 }
 
 /** What shows in place of the captions' actions while they are on their way. */
-export function captionsPending(
-	state: GenerationJob["state"] | undefined,
-): CaptionsFace | null {
-	if (!state) return null;
-	return state === "queued"
-		? { label: "Captions queued", icon: <Hourglass /> }
-		: { label: "Generating captions…", icon: <Spinner /> };
-}
+export const CAPTIONS_PENDING: Record<GenerationJob["state"], CaptionsFace> = {
+	queued: { label: "Captions queued", icon: <Hourglass /> },
+	generating: { label: "Generating captions…", icon: <Spinner /> },
+};
 
 /** The one action before there are captions, a retry once generating them failed. */
 export function generateCaptionsItem({

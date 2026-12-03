@@ -25,7 +25,11 @@ import { useProject } from "@/lib/project/use-project";
 import { toastError } from "@/lib/toast-error";
 import { MediaLibraryItem } from "../elements/asset-tiles";
 import { UploadedLabel } from "../elements/uploaded-badge";
-import { captionsActions, captionsPending } from "../elements/captions-menu";
+import {
+	CAPTIONS_PENDING,
+	captionsActions,
+	type CaptionsFace,
+} from "../elements/captions-menu";
 import { TileMenuItem } from "../elements/tile-actions";
 import { usesFor, type MediaUse } from "./media-uses";
 
@@ -125,7 +129,7 @@ function useMediaCaptions(item: MediaItem) {
 	};
 	return {
 		items: captionsActions(captions, () => setRemoving(true)),
-		pending: captionsPending(generating ? "generating" : undefined),
+		pending: generating ? CAPTIONS_PENDING.generating : null,
 		dialog: (
 			<ConfirmDeleteDialog
 				target={removing ? item.name : undefined}
@@ -145,7 +149,7 @@ function CaptionsItem({
 	pending,
 }: {
 	items: ActionMenuItem[];
-	pending: ReturnType<typeof captionsPending>;
+	pending: CaptionsFace | null;
 }) {
 	return (
 		<DropdownMenuSub>
