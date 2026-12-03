@@ -46,8 +46,8 @@ export function createScriptWriter(
 		});
 	};
 
-	const settle = ({ id, status }: OSMLElement) => {
-		if (status === "complete" && findElementById(editor, id)) onComplete?.(id);
+	const settle = ({ id, status, text }: OSMLElement) => {
+		if (status === "complete" && text) onComplete?.(id);
 	};
 
 	return (chunk) =>
