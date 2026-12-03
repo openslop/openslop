@@ -164,6 +164,12 @@ Usa OpenSlop en tu propio Mac, Windows o Linux. Tus proyectos y vídeos se queda
 - **[Plantillas](../../lib/templates/templates.ts)** — POV Life, Sleep Story, True Crime y más. Cada una siembra un estilo, sus personajes y una duración.
 - **[Mocks para desarrollo](../../.env.example)** — Deja sin definir la clave de un proveedor y sus llamadas devuelven resultados de prueba, así puedes construir sin pagar.
 
+## Proveedores compatibles
+
+Usa tus propias cuentas. Un proveedor sin clave recurre a un mock, así que ninguno es necesario para ejecutar la app.
+
+<img height="16" valign="middle" alt="" src="../../assets/providers/anthropic.svg" />&nbsp;[Anthropic](https://www.anthropic.com/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/providers/cartesia.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../assets/providers/cartesia-white.svg#gh-dark-mode-only" />&nbsp;[Cartesia](https://cartesia.ai/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/providers/elevenlabs.svg" />&nbsp;[ElevenLabs](https://elevenlabs.io/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/providers/openai.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../assets/providers/openai-white.svg#gh-dark-mode-only" />&nbsp;[OpenAI](https://openai.com/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/providers/runware.svg" />&nbsp;[Runware](https://runware.ai/)
+
 ## Agentes compatibles
 
 No necesitas un agente para usar OpenSlop. Pero si quieres, puedes conectar el tuyo por MCP y crear vídeos con él gratis, en línea en [app.openslop.ai](https://app.openslop.ai) o [en tu propia computadora](local-mode.es.md). [Así se hace](../agents.md).

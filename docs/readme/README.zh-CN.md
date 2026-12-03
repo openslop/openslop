@@ -164,6 +164,12 @@ Generate all（全部生成）会把每个元素排进队列，并先处理依�
 - **[模板](../../lib/templates/templates.ts)** — POV Life、Sleep Story、True Crime 等等。每个模板都预设了一种风格、一组角色和一个时长。
 - **[开发用的 mock](../../.env.example)** — 不填某个提供商的密钥，它的调用就会回退到预置结果，让你不花钱也能开发。
 
+## 支持的提供商
+
+使用你自己的账号。未设置密钥的提供商会回退到 mock，所以运行应用不需要任何一个。
+
+<img height="16" valign="middle" alt="" src="../../assets/providers/anthropic.svg" />&nbsp;[Anthropic](https://www.anthropic.com/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/providers/cartesia.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../assets/providers/cartesia-white.svg#gh-dark-mode-only" />&nbsp;[Cartesia](https://cartesia.ai/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/providers/elevenlabs.svg" />&nbsp;[ElevenLabs](https://elevenlabs.io/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/providers/openai.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../assets/providers/openai-white.svg#gh-dark-mode-only" />&nbsp;[OpenAI](https://openai.com/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/providers/runware.svg" />&nbsp;[Runware](https://runware.ai/)
+
 ## 支持的智能体
 
 使用 OpenSlop 不需要智能体。如果你愿意，也可以通过 MCP 连接你自己的智能体，免费做视频，可以在线用 [app.openslop.ai](https://app.openslop.ai)，也可以[在你自己的电脑上](local-mode.zh-CN.md)运行。[如何连接](../agents.md)

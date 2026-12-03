@@ -164,6 +164,12 @@ Generate all（すべて生成）は、すべての要素をキューに入れ�
 - **[テンプレート](../../lib/templates/templates.ts)** — POV Life、Sleep Story、True Crime など。それぞれがスタイル、キャラクター、長さの種になります。
 - **[開発用のモック](../../.env.example)** — プロバイダーのキーを未設定のままにすると、その呼び出しは用意された結果に切り替わるので、お金をかけずに開発できます。
 
+## 対応プロバイダー
+
+自分のアカウントを使えます。キーが未設定のプロバイダーはモックに切り替わるので、アプリを動かすのにどれも必須ではありません。
+
+<img height="16" valign="middle" alt="" src="../../assets/providers/anthropic.svg" />&nbsp;[Anthropic](https://www.anthropic.com/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/providers/cartesia.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../assets/providers/cartesia-white.svg#gh-dark-mode-only" />&nbsp;[Cartesia](https://cartesia.ai/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/providers/elevenlabs.svg" />&nbsp;[ElevenLabs](https://elevenlabs.io/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/providers/openai.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../assets/providers/openai-white.svg#gh-dark-mode-only" />&nbsp;[OpenAI](https://openai.com/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/providers/runware.svg" />&nbsp;[Runware](https://runware.ai/)
+
 ## 対応エージェント
 
 OpenSlop はエージェントがなくても使えます。使いたい場合は、自分のエージェントを MCP で接続して、無料で動画を作れます。オンラインの [app.openslop.ai](https://app.openslop.ai) でも、[自分のパソコン](local-mode.ja.md)でも使えます。[接続方法](../agents.md)

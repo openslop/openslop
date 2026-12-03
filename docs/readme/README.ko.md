@@ -164,6 +164,12 @@ Generate all(모두 생성)은 모든 요소를 큐에 넣고 의존하는 것�
 - **[템플릿](../../lib/templates/templates.ts)** — POV Life, Sleep Story, True Crime 등. 각각 스타일, 캐릭터, 길이를 미리 채워 줍니다.
 - **[개발용 목(mock)](../../.env.example)** — 공급자 키를 비워 두면 그 호출은 미리 준비된 결과로 대체되어, 돈을 내지 않고도 개발할 수 있습니다.
 
+## 지원 공급자
+
+자기 계정을 쓰세요. 키가 없는 공급자는 목(mock)으로 대체되므로, 앱을 실행하는 데 필수인 공급자는 없습니다.
+
+<img height="16" valign="middle" alt="" src="../../assets/providers/anthropic.svg" />&nbsp;[Anthropic](https://www.anthropic.com/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/providers/cartesia.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../assets/providers/cartesia-white.svg#gh-dark-mode-only" />&nbsp;[Cartesia](https://cartesia.ai/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/providers/elevenlabs.svg" />&nbsp;[ElevenLabs](https://elevenlabs.io/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/providers/openai.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../assets/providers/openai-white.svg#gh-dark-mode-only" />&nbsp;[OpenAI](https://openai.com/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../assets/providers/runware.svg" />&nbsp;[Runware](https://runware.ai/)
+
 ## 지원 에이전트
 
 OpenSlop은 에이전트 없이도 쓸 수 있습니다. 원한다면 내 에이전트를 MCP로 연결해 무료로 동영상을 만들 수도 있습니다. 온라인 [app.openslop.ai](https://app.openslop.ai)에서도, [내 컴퓨터](local-mode.ko.md)에서도 됩니다. [연결 방법](../agents.md)
