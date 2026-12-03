@@ -15,7 +15,7 @@ export type ElementVersion = CommittedVersion & { createdAt: string };
 
 const NO_VERSIONS: readonly ElementVersion[] = [];
 
-/** One version is these inputs and this result: a retake from unchanged inputs is its own version. */
+/** One version is these inputs and this result: a regeneration from unchanged inputs is its own version. */
 export const versionKey = ({
 	inputs,
 	result,

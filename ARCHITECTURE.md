@@ -116,18 +116,19 @@ The canvas is the project. Each term means one thing everywhere in the code:
 | **Outcome**               | `Outcome`                            | What the last generation left: nothing, a version, or the error it failed with. Saved with the project.                                                             |
 | **Result**                | `AssetResult`                        | The media a job makes or the user uploads: its URL, length, word timings and cost.                                                                                  |
 | **Version**               | `versions.ts`                        | A result with the inputs it came from. An element's history lists its versions and restores any. Not a canvas version.                                              |
+| **Revision**              | `getResultRevision`                  | A number that rises whenever any element's result changes, so autosave, staleness and the layout know to rederive. Not a version.                                   |
 | **Pinned**                | `pinned` on a version                | A result the user supplied, such as an upload. It never regenerates.                                                                                                |
 
 ## Project
 
-| Term                | Where                  | Means                                                                                                                                                                         |
-| ------------------- | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Project store**   | `lib/project/store.ts` | A Zustand store for what is not on the canvas: title, settings, pinned models, media. Saving and version history live beside it in `autosave.ts` and `canvas-history.ts`.     |
-| **Script settings** | `ScriptSettings`       | Language, length and format, read by Sloppy.                                                                                                                                  |
-| **Format**          | `video-format.ts`      | Who speaks: cinematic (characters on screen), faceless (voices over pictures), explainer (a voice, nobody on screen) or audiobook (voices, sound and music, no visuals).      |
-| **Video settings**  | `VideoSettings`        | Aspect ratio, captions, caption style, transition, film grain, RGB split. Layout only, except the aspect ratio, which images and videos are generated at.                     |
-| **Template**        | `lib/templates/`       | A starting brief with its characters, art style, references and length. Applied before a project has a script.                                                                |
-| **Media**           | `lib/project/media.ts` | The project's own files. Uploads land there through `useMediaUpload`; Media panel takes land via `useAddDraftTakesToMedia`. Removing one never touches the elements using it. |
+| Term                | Where                  | Means                                                                                                                                                                               |
+| ------------------- | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Project store**   | `lib/project/store.ts` | A Zustand store for what is not on the canvas: title, settings, pinned models, media. Saving and version history live beside it in `autosave.ts` and `canvas-history.ts`.           |
+| **Script settings** | `ScriptSettings`       | Language, length and format, read by Sloppy.                                                                                                                                        |
+| **Format**          | `video-format.ts`      | Who speaks: cinematic (characters on screen), faceless (voices over pictures), explainer (a voice, nobody on screen) or audiobook (voices, sound and music, no visuals).            |
+| **Video settings**  | `VideoSettings`        | Aspect ratio, captions, caption style, transition, film grain, RGB split. Layout only, except the aspect ratio, which images and videos are generated at.                           |
+| **Template**        | `lib/templates/`       | A starting brief with its characters, art style, references and length. Applied before a project has a script.                                                                      |
+| **Media**           | `lib/project/media.ts` | The project's own files. Uploads land there through `useMediaUpload`; Media panel versions land via `useAddDraftVersionsToMedia`. Removing one never touches the elements using it. |
 
 ## Sloppy
 

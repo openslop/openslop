@@ -55,26 +55,26 @@ describe("GenerationStore", () => {
 
 	it("counts a result change only when a result actually changes", () => {
 		const store = new GenerationStore();
-		expect(store.getResultChangeCount()).toBe(0);
+		expect(store.getResultRevision()).toBe(0);
 
 		store.enqueue("a");
-		expect(store.getResultChangeCount()).toBe(0);
+		expect(store.getResultRevision()).toBe(0);
 
 		commit(store, "a", "a.png");
-		expect(store.getResultChangeCount()).toBe(1);
+		expect(store.getResultRevision()).toBe(1);
 
 		store.start("a");
-		expect(store.getResultChangeCount()).toBe(1);
+		expect(store.getResultRevision()).toBe(1);
 
 		store.setOutcome("a", failedOutcome("boom"));
-		expect(store.getResultChangeCount()).toBe(2);
+		expect(store.getResultRevision()).toBe(2);
 
 		store.setOutcome("a", failedOutcome("again"));
-		expect(store.getResultChangeCount()).toBe(2);
+		expect(store.getResultRevision()).toBe(2);
 
 		commit(store, "a", "b.png");
 		store.remove("a");
-		expect(store.getResultChangeCount()).toBe(4);
+		expect(store.getResultRevision()).toBe(4);
 	});
 
 	it("runs a job on top of a result, which stays on screen", () => {
@@ -146,9 +146,9 @@ describe("GenerationStore", () => {
 
 	it("counts active and generated elements separately", () => {
 		const store = new GenerationStore();
-		commit(store, "done", "done.png");
-		store.start("running");
-		store.enqueue("waiting");
+		commit(store, "ready", "ready.png");
+		store.start("generating");
+		store.enqueue("queued");
 
 		expect(store.isBusy()).toBe(true);
 		expect(store.getActiveCount()).toBe(2);

@@ -44,10 +44,10 @@ beforeEach(() => {
 describe("queuedReason", () => {
 	it("is null for an element that isn't queued", () => {
 		const queue = new GenerationQueue();
-		queue.enqueueGraph([node("running")]);
+		queue.enqueueGraph([node("generating")]);
 
 		expect(queuedReason("never-queued", queue)).toBeNull();
-		expect(queuedReason("running", queue)).toBeNull();
+		expect(queuedReason("generating", queue)).toBeNull();
 	});
 
 	it("names the dependency an element waits on by its label", () => {
@@ -87,7 +87,7 @@ describe("queuedReason", () => {
 		);
 	});
 
-	it("moves from a dependency to on hold to running as the queue drains", async () => {
+	it("moves from a dependency to on hold to generating as the queue drains", async () => {
 		const queue = new GenerationQueue({ limits: { image: 1, tts: 1 } });
 		queue.enqueueGraph([node("busy")]);
 		queue.enqueueGraph([

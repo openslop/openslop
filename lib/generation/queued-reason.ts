@@ -29,7 +29,7 @@ export function queuedReason(
 	id: string,
 	queue: GenerationQueue,
 ): string | null {
-	const node = queue.pendingNode(id);
+	const node = queue.queuedNode(id);
 	if (!node) return null;
 	const blockers = waitingFor(node, queue);
 	if (blockers.length > 0) return `Waiting for ${namedList(blockers)}`;

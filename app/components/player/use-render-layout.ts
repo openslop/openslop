@@ -22,7 +22,7 @@ export function useRenderLayout(editor: Editor): {
 	scenes: Scene[];
 } {
 	const queue = useGenerationQueue();
-	const resultChangeCount = useQueueSelector((q) => q.getResultChangeCount());
+	const resultRevision = useQueueSelector((q) => q.getResultRevision());
 	const videoSettings = useProject((s) => s.videoSettings);
 	const layoutKey = useSlateSelector(selectLayoutKey);
 
@@ -31,5 +31,5 @@ export function useRenderLayout(editor: Editor): {
 		const resolved = resolveElements(scenes, queue.getResult);
 		return { layout: buildRenderLayout(resolved, videoSettings), scenes };
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [editor, layoutKey, resultChangeCount, videoSettings, queue]);
+	}, [editor, layoutKey, resultRevision, videoSettings, queue]);
 }

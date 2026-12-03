@@ -13,7 +13,6 @@ const VersionSchema = z.object({
 	pinned: z.boolean(),
 });
 
-/** A result together with the inputs and connector that made it. */
 export type Version = z.infer<typeof VersionSchema>;
 
 const OutcomeSchema = z.discriminatedUnion("state", [
@@ -94,7 +93,7 @@ const idleGenerations = (outcomes: SavedOutcomes) =>
 export class GenerationStore {
 	private state: Map<string, ElementGeneration>;
 	private readonly emitter = createEmitter();
-	private resultChangeCount = 0;
+	private resultRevision = 0;
 
 	constructor(initialState: SavedOutcomes = {}) {
 		this.state = idleGenerations(initialState);
@@ -102,7 +101,7 @@ export class GenerationStore {
 
 	replaceAll(outcomes: SavedOutcomes) {
 		this.state = idleGenerations(outcomes);
-		this.resultChangeCount++;
+		this.resultRevision++;
 		this.notify();
 	}
 
@@ -113,8 +112,7 @@ export class GenerationStore {
 	get = (id: string): ElementGeneration =>
 		this.state.get(id) ?? EMPTY_GENERATION;
 
-	/** Bumps whenever any element's result changes, so observers can rederive. */
-	getResultChangeCount = () => this.resultChangeCount;
+	getResultRevision = () => this.resultRevision;
 
 	outcomes = (): SavedOutcomes =>
 		Object.fromEntries(
@@ -160,7 +158,7 @@ export class GenerationStore {
 	/** Replaces the outcome, leaving any job in flight. */
 	setOutcome(id: string, outcome: Outcome) {
 		const current = this.get(id);
-		if (versionOf(current) !== versionIn(outcome)) this.resultChangeCount++;
+		if (versionOf(current) !== versionIn(outcome)) this.resultRevision++;
 		this.state.set(id, { ...current, outcome });
 	}
 
@@ -170,7 +168,7 @@ export class GenerationStore {
 	}
 
 	remove(id: string) {
-		if (versionOf(this.get(id))) this.resultChangeCount++;
+		if (versionOf(this.get(id))) this.resultRevision++;
 		this.state.delete(id);
 	}
 

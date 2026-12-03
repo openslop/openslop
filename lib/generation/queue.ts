@@ -38,7 +38,7 @@ type InFlight = {
  */
 export class GenerationQueue {
 	private readonly generations: GenerationStore;
-	private pending: GenerationNode[] = [];
+	private queued: GenerationNode[] = [];
 	private active = new Map<string, InFlight>();
 	private readonly limits: ConcurrencyLimits;
 	private readonly committed = createEmitter<CommittedVersion>();
@@ -62,7 +62,7 @@ export class GenerationQueue {
 		versionOf(this.generations.get(id));
 	getResult = (id: string): AssetResult | null =>
 		this.getVersion(id)?.result ?? null;
-	getResultChangeCount = () => this.generations.getResultChangeCount();
+	getResultRevision = () => this.generations.getResultRevision();
 	getActiveCount = () => this.generations.getActiveCount();
 	getGeneratedCount = () => this.generations.getGeneratedCount();
 	isBusy = () => this.generations.isBusy();
@@ -77,7 +77,7 @@ export class GenerationQueue {
 			if (this.generations.isActive(node.id)) continue;
 			if (!rootIds.has(node.id) && !needsGeneration(node, this)) continue;
 			this.generations.enqueue(node.id);
-			this.pending.push(node);
+			this.queued.push(node);
 			added = true;
 		}
 		if (added) {
@@ -102,7 +102,7 @@ export class GenerationQueue {
 	cancelAll() {
 		for (const { controller } of this.active.values()) controller.abort();
 		this.active.clear();
-		this.pending = [];
+		this.queued = [];
 		for (const id of this.generations.ids()) {
 			this.generations.resetToIdle(id);
 		}
@@ -185,11 +185,11 @@ export class GenerationQueue {
 	private abortJob(id: string) {
 		this.active.get(id)?.controller.abort();
 		this.active.delete(id);
-		this.pending = this.pending.filter((node) => node.id !== id);
+		this.queued = this.queued.filter((node) => node.id !== id);
 	}
 
-	pendingNode = (id: string): GenerationNode | undefined =>
-		this.pending.find((node) => node.id === id);
+	queuedNode = (id: string): GenerationNode | undefined =>
+		this.queued.find((node) => node.id === id);
 
 	/** The dependencies holding `node` back, each with the label it was declared under. */
 	blockingDependencies(node: GenerationNode): [string, GenerationNode][] {
@@ -199,14 +199,14 @@ export class GenerationQueue {
 	}
 
 	hasCapacity(connectorType: AssetConnectorType) {
-		const running = [...this.active.values()].filter(
+		const generating = [...this.active.values()].filter(
 			(job) => job.connectorType === connectorType,
 		).length;
-		return running < this.limits[connectorType];
+		return generating < this.limits[connectorType];
 	}
 
 	private nextReady() {
-		for (const node of this.pending) {
+		for (const node of this.queued) {
 			const [blocker] = this.blockingDependencies(node);
 			const runnable = !blocker && this.hasCapacity(node.job.connectorType);
 			const releasable = blocker && !this.generations.isActive(blocker[1].id);
@@ -217,7 +217,7 @@ export class GenerationQueue {
 	private processQueue() {
 		for (let next = this.nextReady(); next; next = this.nextReady()) {
 			const { node, blocker } = next;
-			this.pending = this.pending.filter((candidate) => candidate !== node);
+			this.queued = this.queued.filter((candidate) => candidate !== node);
 			if (blocker) this.release(node, blocker);
 			else void this.runJob(node);
 		}

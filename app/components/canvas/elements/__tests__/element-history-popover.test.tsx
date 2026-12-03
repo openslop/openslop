@@ -53,7 +53,7 @@ function renderPopover() {
 	);
 }
 
-const audioTake = (prompt: string): ElementVersion => ({
+const audioVersion = (prompt: string): ElementVersion => ({
 	elementId: "el-1",
 	createdAt: "2026-01-01T00:00:00.000Z",
 	connectorType: "sfx",
@@ -64,7 +64,7 @@ const audioTake = (prompt: string): ElementVersion => ({
 });
 
 const videoVersion = (prompt: string): ElementVersion => ({
-	...audioTake(prompt),
+	...audioVersion(prompt),
 	connectorType: "video",
 	elementType: "video",
 	result: { videoUrl: `https://video/${prompt}.mp4`, durationSec: 5 },
@@ -134,7 +134,7 @@ describe("ElementHistoryPopover", () => {
 
 	it("plays each audio version at the element's volume, following a change", async () => {
 		history = {
-			versions: [audioTake("door"), audioTake("door slam")],
+			versions: [audioVersion("door"), audioVersion("door slam")],
 			status: "ready",
 			activeIndex: 1,
 		};

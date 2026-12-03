@@ -103,10 +103,10 @@ describe("activeVersionIndex", () => {
 	});
 
 	it("tells versions from the same inputs apart by their result", () => {
-		const retaken = [version("a"), version("a", LATER, "redone.png")];
-		expect(activeVersionIndex(retaken, version("a", LATER, "redone.png"))).toBe(
-			1,
-		);
+		const regenerated = [version("a"), version("a", LATER, "redone.png")];
+		expect(
+			activeVersionIndex(regenerated, version("a", LATER, "redone.png")),
+		).toBe(1);
 	});
 
 	it("highlights nothing when the element has no result", () => {
