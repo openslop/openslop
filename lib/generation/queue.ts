@@ -10,10 +10,10 @@ import { generateForElement } from "./generate-for-element";
 import {
 	errorOf,
 	failedOutcome,
-	heldOf,
+	versionOf,
 	SnapshotStore,
 	type ElementSnapshot,
-	type Held,
+	type Version,
 	type SavedOutcomes,
 } from "./snapshots";
 import { generationInputs, needsGeneration } from "./staleness";
@@ -57,9 +57,10 @@ export class GenerationQueue {
 
 	subscribe = (listener: () => void) => this.snapshots.subscribe(listener);
 	getElementSnapshot = (id: string): ElementSnapshot => this.snapshots.get(id);
-	getHeld = (id: string): Held | null => heldOf(this.snapshots.get(id));
+	getVersion = (id: string): Version | null =>
+		versionOf(this.snapshots.get(id));
 	getResult = (id: string): AssetResult | null =>
-		this.getHeld(id)?.result ?? null;
+		this.getVersion(id)?.result ?? null;
 	getResultVersion = () => this.snapshots.getResultVersion();
 	getActiveCount = () => this.snapshots.getActiveCount();
 	getGeneratedCount = () => this.snapshots.getGeneratedCount();
@@ -152,15 +153,15 @@ export class GenerationQueue {
 		{ id: elementId, type: elementType }: ElementRef,
 		revise: (result: AssetResult) => AssetResult,
 	): void {
-		const held = this.getHeld(elementId);
-		if (!held) throw new Error("There is nothing here to edit yet");
+		const version = this.getVersion(elementId);
+		if (!version) throw new Error("There is nothing here to edit yet");
 		if (this.snapshots.isActive(elementId))
 			throw new Error("This is still generating");
 		this.commit({
-			...held,
+			...version,
 			elementId,
 			elementType,
-			result: revise(held.result),
+			result: revise(version.result),
 		});
 	}
 

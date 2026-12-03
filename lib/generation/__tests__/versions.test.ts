@@ -109,7 +109,7 @@ describe("activeVersionIndex", () => {
 		);
 	});
 
-	it("highlights nothing when the element holds no result", () => {
+	it("highlights nothing when the element has no result", () => {
 		expect(activeVersionIndex(versions, null)).toBe(-1);
 	});
 });

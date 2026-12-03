@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Outcome } from "@/lib/generation/snapshots";
-import { heldOutcome } from "@/lib/generation/__tests__/_snapshots";
+import { readyOutcome } from "@/lib/generation/__tests__/_snapshots";
 import { AUTOSAVE_DEBOUNCE_MS, createAutosaver } from "../autosave";
 import type { SavedProject } from "../saved-project";
 import {
@@ -14,7 +14,7 @@ const saveProject = vi.hoisted(() => vi.fn());
 vi.mock("../api", () => ({ saveProject }));
 
 const imageOutcome = (imageUrl: string): Outcome =>
-	heldOutcome({ durationSec: 0, imageUrl });
+	readyOutcome({ durationSec: 0, imageUrl });
 
 const content = (
 	store: ProjectData,

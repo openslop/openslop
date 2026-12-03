@@ -38,9 +38,9 @@ export function ResetEditsButton() {
 	const edited = useQueueSelector((q) => hasEditsSinceResult(node, q));
 
 	const reset = () => {
-		const held = queue.getHeld(node.id);
-		if (!held) return;
-		applyElementVersion(editor, element.id, { inputs: held.inputs });
+		const version = queue.getVersion(node.id);
+		if (!version) return;
+		applyElementVersion(editor, element.id, { inputs: version.inputs });
 	};
 
 	if (!edited) return null;

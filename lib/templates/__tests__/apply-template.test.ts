@@ -14,7 +14,7 @@ import { setAsset, setReferenceImages } from "@/lib/canvas/asset-ops";
 import { buildNode } from "@/lib/generation/generation-graph";
 import { DEFAULT_MODELS } from "@/lib/connectors/models";
 import { GenerationQueue } from "@/lib/generation/queue";
-import { heldOf } from "@/lib/generation/snapshots";
+import { versionOf } from "@/lib/generation/snapshots";
 import { needsGeneration } from "@/lib/generation/staleness";
 import { applyTemplate } from "../apply-template";
 import { getTemplate } from "../templates";
@@ -184,13 +184,13 @@ describe("applyTemplate", () => {
 		const avatar = findAsset(assets(), "asset_avatar", "Protagonist");
 		if (!avatar) throw new Error("The template has no Protagonist");
 		const node = buildNode(avatar, buildContext());
-		const held = heldOf(queue.getElementSnapshot(node.id));
+		const version = versionOf(queue.getElementSnapshot(node.id));
 
-		expect(held?.result.imageUrl).toBe(
+		expect(version?.result.imageUrl).toBe(
 			getTemplate("pov-life").characters?.Protagonist?.avatar,
 		);
-		expect(held?.pinned).toBe(true);
-		expect(held?.result.uploaded).toBeUndefined();
+		expect(version?.pinned).toBe(true);
+		expect(version?.result.uploaded).toBeUndefined();
 		expect(needsGeneration(node, queue)).toBe(false);
 	});
 });

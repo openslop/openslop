@@ -99,7 +99,7 @@ describe("isNodeStale", () => {
 		expect(needsGeneration(node("el"), queue)).toBe(true);
 	});
 
-	it("judges again when the result it holds is committed for other inputs", () => {
+	it("judges again when its current result is committed for other inputs", () => {
 		const queue = new GenerationQueue();
 		const edited = framed("9:16");
 		commit(queue, framed("16:9"), "image.png");
@@ -114,7 +114,7 @@ describe("isNodeStale", () => {
 		const chain: GenerationNode[] = [];
 		for (let i = 0; i < 50; i++) chain.push(node(`shot-${i}`, chain.slice(-1)));
 		for (const shot of chain) commit(queue, shot, `${shot.id}.png`);
-		const read = vi.spyOn(queue, "getHeld");
+		const read = vi.spyOn(queue, "getVersion");
 
 		expect(chain.some((shot) => needsGeneration(shot, queue))).toBe(false);
 		expect(read.mock.calls.length).toBeLessThanOrEqual(2 * chain.length);

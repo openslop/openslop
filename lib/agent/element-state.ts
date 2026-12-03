@@ -28,8 +28,8 @@ export function elementState(
 			return { id, state: "ungenerated" };
 		case "failed":
 			return { id, state: "failed", detail: outcome.error };
-		case "held":
-			if (outcome.held.result.uploaded) return { id, state: "uploaded" };
+		case "ready":
+			if (outcome.version.result.uploaded) return { id, state: "uploaded" };
 			if (staleReason) return { id, state: "stale", detail: staleReason };
 			return { id, state: "generated" };
 	}

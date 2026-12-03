@@ -11,7 +11,7 @@ import { DEFAULT_MODELS } from "@/lib/connectors/models";
 import type { AssetResult } from "@/lib/connectors/types";
 import type { generateForElement } from "@/lib/generation/generate-for-element";
 import { GenerationQueue } from "@/lib/generation/queue";
-import { EMPTY_SNAPSHOT, errorOf, heldOf } from "@/lib/generation/snapshots";
+import { EMPTY_SNAPSHOT, errorOf, versionOf } from "@/lib/generation/snapshots";
 import { jobNode } from "@/lib/generation/__tests__/_graph";
 import type { CommittedVersion } from "@/lib/generation/versions";
 import { captionsNode, captionsNodeId } from "../captions-job";
@@ -52,12 +52,12 @@ describe("captions jobs", () => {
 	});
 
 	it("lands the words on the element, under its inputs, and records no version of their own", async () => {
-		const made = heldOf(queue.getElementSnapshot("speech"))?.inputs;
+		const made = versionOf(queue.getElementSnapshot("speech"))?.inputs;
 		generateMock.mockResolvedValue({ durationSec: 2, textTimestamps: heard });
 		queue.enqueueGraph([stt()]);
 		await vi.runAllTimersAsync();
 
-		expect(heldOf(queue.getElementSnapshot("speech"))).toMatchObject({
+		expect(versionOf(queue.getElementSnapshot("speech"))).toMatchObject({
 			result: { ...spoken, textTimestamps: heard },
 			inputs: made,
 		});
@@ -87,7 +87,7 @@ describe("captions jobs", () => {
 		);
 	});
 
-	it("runs speech to text on the result the element holds, and never regenerates it", async () => {
+	it("runs speech to text on the current result, and never regenerates it", async () => {
 		generateMock.mockClear();
 		generateMock.mockResolvedValue({ durationSec: 2, textTimestamps: heard });
 		queue.enqueueGraph([stt()]);

@@ -8,7 +8,7 @@ import {
 import type { ModelRef } from "@/lib/connectors/types";
 import type { GenerationQueue } from "@/lib/generation/queue";
 import {
-	heldOf,
+	versionOf,
 	isGenerationActive,
 	type ElementSnapshot,
 } from "@/lib/generation/snapshots";
@@ -33,7 +33,7 @@ export const withoutCaptions = (
 	getSnapshot: GetSnapshot,
 ) =>
 	elements.filter(
-		({ id }) => heldOf(getSnapshot(id))?.result.textTimestamps === undefined,
+		({ id }) => versionOf(getSnapshot(id))?.result.textTimestamps === undefined,
 	);
 
 export const isCaptioning = (getSnapshot: GetSnapshot, id: string) =>
@@ -45,11 +45,11 @@ function skipReason(
 ): string | undefined {
 	if (!isCaptionable(type)) return "never shows captions";
 	const snapshot = getSnapshot(id);
-	const held = heldOf(snapshot);
-	if (!held) return "isn't generated yet";
+	const version = versionOf(snapshot);
+	if (!version) return "isn't generated yet";
 	if (isGenerationActive(snapshot.job)) return "is still generating";
 	if (isCaptioning(getSnapshot, id)) return "is already being captioned";
-	if (captionsEdited(held.result)) return "has hand-edited captions";
+	if (captionsEdited(version.result)) return "has hand-edited captions";
 }
 
 export function planCaptions(
@@ -66,7 +66,7 @@ export function planCaptions(
 	return { ready, skipped };
 }
 
-/** Runs speech to text on the result each element holds now. */
+/** Runs speech to text on the current result of each element. */
 export function enqueueCaptions(
 	queue: GenerationQueue,
 	elements: ElementRef[],

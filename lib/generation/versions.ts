@@ -4,9 +4,9 @@ import sum from "lodash/sum";
 import type { ElementType } from "@/lib/canvas/types";
 import { resultIdentity } from "../connectors/asset-url";
 import { serializeInputs } from "./inputs";
-import type { Held } from "./snapshots";
+import type { Version } from "./snapshots";
 
-export type CommittedVersion = Held & {
+export type CommittedVersion = Version & {
 	elementId: string;
 	elementType: ElementType;
 };
@@ -24,10 +24,10 @@ export const versionKey = ({
 
 export const activeVersionIndex = (
 	versions: readonly ElementVersion[],
-	held: Held | null,
+	current: Version | null,
 ): number => {
-	if (!held) return -1;
-	const key = versionKey(held);
+	if (!current) return -1;
+	const key = versionKey(current);
 	return versions.findIndex((version) => versionKey(version) === key);
 };
 

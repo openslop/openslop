@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { ContentType } from "@/lib/canvas/types";
 import type { ElementSnapshot } from "@/lib/generation/snapshots";
 import {
-	heldSnapshot,
+	readySnapshot,
 	snapshotOf,
 } from "@/lib/generation/__tests__/_snapshots";
 import { element as scriptElement } from "@/lib/canvas/__tests__/_assets";
@@ -26,13 +26,13 @@ const edited = { ...captioned, textTimestamps: [toCaption("hey", 0, 1)] };
 const generating = { status: "generating", startedAt: 1 } as const;
 
 const snapshots: Record<string, ElementSnapshot> = {
-	fresh: heldSnapshot(spoken),
-	captioned: heldSnapshot(captioned),
-	edited: heldSnapshot(edited),
-	generating: heldSnapshot(spoken, {}, generating),
-	captioning: heldSnapshot(spoken),
+	fresh: readySnapshot(spoken),
+	captioned: readySnapshot(captioned),
+	edited: readySnapshot(edited),
+	generating: readySnapshot(spoken, {}, generating),
+	captioning: readySnapshot(spoken),
 	[captionsNodeId("captioning")]: snapshotOf(undefined, { status: "queued" }),
-	picture: heldSnapshot({
+	picture: readySnapshot({
 		imageUrl: "https://example.com/p.png",
 		durationSec: 0,
 	}),

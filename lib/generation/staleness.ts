@@ -6,7 +6,7 @@ import type { GenerationNode } from "./graph";
 import type { GenerationInputs } from "./inputs";
 import type { GenerationQueue } from "./queue";
 
-/** What a dependent records about `node`: the result held for it now, which arrives after the graph is built. */
+/** What a dependent records about `node`: the result version for it now, which arrives after the graph is built. */
 const identityOf = (node: GenerationNode, queue: GenerationQueue): string => {
 	const result = queue.getResult(node.id);
 	return result ? resultIdentity(result) : "";
@@ -23,12 +23,12 @@ export function generationInputs(
 }
 
 function judge(node: GenerationNode, queue: GenerationQueue): boolean {
-	const held = queue.getHeld(node.id);
-	if (!held) return true;
-	if (held.pinned) return false;
+	const version = queue.getVersion(node.id);
+	if (!version) return true;
+	if (version.pinned) return false;
 	return (
 		Object.values(node.dependsOn).some((dep) => needsGeneration(dep, queue)) ||
-		!isEqual(generationInputs(node, queue), held.inputs)
+		!isEqual(generationInputs(node, queue), version.inputs)
 	);
 }
 

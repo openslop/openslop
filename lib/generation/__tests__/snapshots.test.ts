@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 import type { AssetResult } from "@/lib/connectors/types";
 import { inputsFor } from "./_graph";
-import { heldOutcome, snapshotOf } from "./_snapshots";
+import { readyOutcome, snapshotOf } from "./_snapshots";
 import {
 	failedOutcome,
 	EMPTY_SNAPSHOT,
-	heldOf,
+	versionOf,
 	SnapshotStore,
 	type ElementSnapshot,
 } from "../snapshots";
@@ -36,9 +36,9 @@ describe("SnapshotStore", () => {
 	});
 
 	it("restores saved outcomes as idle", () => {
-		const held = heldOutcome(result("a.png"), { pinned: true });
-		const store = new SnapshotStore({ a: held });
-		expect(store.get("a")).toEqual(snapshotOf(held));
+		const ready = readyOutcome(result("a.png"), { pinned: true });
+		const store = new SnapshotStore({ a: ready });
+		expect(store.get("a")).toEqual(snapshotOf(ready));
 	});
 
 	it("saves only the outcomes, never a job in flight", () => {
@@ -53,7 +53,7 @@ describe("SnapshotStore", () => {
 		});
 	});
 
-	it("bumps the result version only when a held result actually changes", () => {
+	it("bumps the result version only when a result actually changes", () => {
 		const store = new SnapshotStore();
 		expect(store.getResultVersion()).toBe(0);
 
@@ -77,17 +77,17 @@ describe("SnapshotStore", () => {
 		expect(store.getResultVersion()).toBe(4);
 	});
 
-	it("runs a job on top of a held result, which stays on screen", () => {
+	it("runs a job on top of a result, which stays on screen", () => {
 		const store = new SnapshotStore();
 		commit(store, "a", "a.png");
 
 		store.enqueue("a");
-		expect(heldOf(store.get("a"))?.result).toEqual(result("a.png"));
+		expect(versionOf(store.get("a"))?.result).toEqual(result("a.png"));
 
 		store.start("a");
 		expect(store.get("a")).toMatchObject({
 			job: generating,
-			outcome: { state: "held" },
+			outcome: { state: "ready" },
 		});
 	});
 
@@ -103,7 +103,7 @@ describe("SnapshotStore", () => {
 		});
 	});
 
-	it("replaces a held result with the failure that ends its job", () => {
+	it("replaces a result with the failure that ends its job", () => {
 		const store = new SnapshotStore();
 		commit(store, "a", "a.png");
 		store.start("a");
@@ -111,7 +111,7 @@ describe("SnapshotStore", () => {
 		store.settle("a", failedOutcome("boom"));
 
 		expect(store.get("a")).toEqual(snapshotOf(failedOutcome("boom")));
-		expect(heldOf(store.get("a"))).toBeNull();
+		expect(versionOf(store.get("a"))).toBeNull();
 	});
 
 	it("keeps a settled outcome on reset but forgets an untouched element", () => {
@@ -125,7 +125,7 @@ describe("SnapshotStore", () => {
 
 		expect(store.get("kept")).toMatchObject({
 			job: { status: "idle" },
-			outcome: { state: "held", held: { result: result("kept.png") } },
+			outcome: { state: "ready", version: { result: result("kept.png") } },
 		});
 		expect(store.ids()).toEqual(["kept"]);
 	});

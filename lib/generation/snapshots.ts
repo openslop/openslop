@@ -4,7 +4,7 @@ import { ASSET_CONNECTOR_TYPES, AssetResultSchema } from "../connectors/types";
 import { GenerationInputsSchema } from "./inputs";
 import type { CommittedVersion } from "./versions";
 
-const HeldSchema = z.object({
+const VersionSchema = z.object({
 	result: AssetResultSchema,
 	inputs: GenerationInputsSchema,
 	connectorType: z.enum(ASSET_CONNECTOR_TYPES),
@@ -12,11 +12,12 @@ const HeldSchema = z.object({
 	pinned: z.boolean(),
 });
 
-export type Held = z.infer<typeof HeldSchema>;
+/** A result together with the inputs and connector that made it. */
+export type Version = z.infer<typeof VersionSchema>;
 
 const OutcomeSchema = z.discriminatedUnion("state", [
 	z.object({ state: z.literal("empty") }),
-	z.object({ state: z.literal("held"), held: HeldSchema }),
+	z.object({ state: z.literal("ready"), version: VersionSchema }),
 	z.object({ state: z.literal("failed"), error: z.string() }),
 ]);
 
@@ -47,11 +48,11 @@ const EMPTY: Outcome = { state: "empty" };
 
 export const EMPTY_SNAPSHOT: ElementSnapshot = { job: IDLE, outcome: EMPTY };
 
-const heldIn = (outcome: Outcome): Held | null =>
-	outcome.state === "held" ? outcome.held : null;
+const versionIn = (outcome: Outcome): Version | null =>
+	outcome.state === "ready" ? outcome.version : null;
 
-export const heldOf = ({ outcome }: ElementSnapshot): Held | null =>
-	heldIn(outcome);
+export const versionOf = ({ outcome }: ElementSnapshot): Version | null =>
+	versionIn(outcome);
 
 export const errorOf = ({ outcome }: ElementSnapshot): string | null =>
 	outcome.state === "failed" ? outcome.error : null;
@@ -65,14 +66,14 @@ export const failedOutcome = (error: string): Outcome => ({
 export const isGenerationActive = (job: Job): job is ActiveJob =>
 	job.status !== "idle";
 
-const heldOutcome = ({
+const readyOutcome = ({
 	result,
 	inputs,
 	connectorType,
 	pinned,
 }: CommittedVersion): Outcome => ({
-	state: "held",
-	held: { result, inputs, connectorType, pinned },
+	state: "ready",
+	version: { result, inputs, connectorType, pinned },
 });
 
 const idleSnapshots = (outcomes: SavedOutcomes) =>
@@ -109,7 +110,7 @@ export class SnapshotStore {
 
 	get = (id: string): ElementSnapshot => this.state.get(id) ?? EMPTY_SNAPSHOT;
 
-	/** Bumps whenever any element's held result changes, so observers can rederive. */
+	/** Bumps whenever any element's result changes, so observers can rederive. */
 	getResultVersion = () => this.resultVersion;
 
 	outcomes = (): SavedOutcomes =>
@@ -131,7 +132,7 @@ export class SnapshotStore {
 
 	getGeneratedCount = (): number =>
 		this.count(
-			({ job, outcome }) => job.status === "idle" && outcome.state === "held",
+			({ job, outcome }) => job.status === "idle" && outcome.state === "ready",
 		);
 
 	private setJob(id: string, job: Job) {
@@ -151,10 +152,10 @@ export class SnapshotStore {
 		this.setJob(id, { status: "generating", startedAt: Date.now() });
 	}
 
-	/** Replaces what the element holds, leaving any job in flight. */
+	/** Replaces the outcome, leaving any job in flight. */
 	setOutcome(id: string, outcome: Outcome) {
 		const current = this.get(id);
-		if (heldOf(current) !== heldIn(outcome)) this.resultVersion++;
+		if (versionOf(current) !== versionIn(outcome)) this.resultVersion++;
 		this.state.set(id, { ...current, outcome });
 	}
 
@@ -164,7 +165,7 @@ export class SnapshotStore {
 	}
 
 	remove(id: string) {
-		if (heldOf(this.get(id))) this.resultVersion++;
+		if (versionOf(this.get(id))) this.resultVersion++;
 		this.state.delete(id);
 	}
 
@@ -176,16 +177,16 @@ export class SnapshotStore {
 
 	copy(fromId: string, toId: string) {
 		const { outcome } = this.get(fromId);
-		this.setOutcome(toId, outcome.state === "held" ? outcome : EMPTY);
+		this.setOutcome(toId, outcome.state === "ready" ? outcome : EMPTY);
 	}
 
 	commit(version: CommittedVersion): CommittedVersion {
-		this.settle(version.elementId, heldOutcome(version));
+		this.settle(version.elementId, readyOutcome(version));
 		return version;
 	}
 
-	/** Holds `version` again, leaving any job in flight. */
+	/** Makes `version` current again, leaving any job in flight. */
 	restore(version: CommittedVersion) {
-		this.setOutcome(version.elementId, heldOutcome(version));
+		this.setOutcome(version.elementId, readyOutcome(version));
 	}
 }

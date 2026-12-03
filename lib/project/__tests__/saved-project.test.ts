@@ -24,7 +24,7 @@ describe("parseSavedProject", () => {
 			parseSavedProject({
 				script: "",
 				store: {},
-				generation: { el1: { state: "held" } },
+				generation: { el1: { state: "ready" } },
 			}),
 		).toThrow();
 	});

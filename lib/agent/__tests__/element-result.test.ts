@@ -3,7 +3,7 @@ import { createCanvasElement } from "@/lib/canvas/create-canvas-element";
 import { references, stored } from "@/lib/canvas/__tests__/_assets";
 import { toCaption } from "@/lib/captions/word-captions";
 import {
-	heldSnapshot,
+	readySnapshot,
 	snapshotOf,
 } from "@/lib/generation/__tests__/_snapshots";
 import { failedOutcome } from "@/lib/generation/snapshots";
@@ -24,12 +24,12 @@ describe("elementResult", () => {
 		[
 			"a generated image",
 			image,
-			heldSnapshot({ imageUrl: wolf, durationSec: 0 }),
+			readySnapshot({ imageUrl: wolf, durationSec: 0 }),
 		],
 		[
 			"an uploaded avatar",
 			createCanvasElement("asset_avatar"),
-			heldSnapshot(
+			readySnapshot(
 				{ imageUrl: wolf, durationSec: 0, uploaded: true },
 				{ pinned: true },
 			),
@@ -61,7 +61,7 @@ describe("elementResult", () => {
 		const videoUrl = "https://example.com/wolf.mp4";
 
 		await expect(
-			elementResult(video, heldSnapshot({ videoUrl, durationSec: 6 })),
+			elementResult(video, readySnapshot({ videoUrl, durationSec: 6 })),
 		).resolves.toEqual({
 			ok: true,
 			view: {
@@ -88,7 +88,7 @@ describe("elementResult", () => {
 		await expect(
 			elementResult(
 				element,
-				heldSnapshot({
+				readySnapshot({
 					audioUrl: "https://example.com/sound.mp3",
 					durationSec: 1.2,
 					textTimestamps: words && [...words],
@@ -126,7 +126,7 @@ describe("elementResult", () => {
 		[
 			"an upload holding nothing",
 			image,
-			heldSnapshot({ durationSec: 0, uploaded: true }, { pinned: true }),
+			readySnapshot({ durationSec: 0, uploaded: true }, { pinned: true }),
 			"has an empty upload",
 		],
 		[
