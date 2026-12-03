@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { startPlaybackAt, type PlaybackTarget } from "../start-playback-at";
+import { seekAndPlay, type SeekablePlayer } from "../player-seek";
 
 let frameCallbacks: FrameRequestCallback[] = [];
 
@@ -18,7 +18,7 @@ function nextFrame() {
 
 function makePlayer(containerNode: HTMLDivElement | null = null) {
 	const calls: string[] = [];
-	const player: PlaybackTarget = {
+	const player: SeekablePlayer = {
 		pause: vi.fn(() => {
 			calls.push("pause");
 		}),
@@ -36,11 +36,11 @@ function makePlayer(containerNode: HTMLDivElement | null = null) {
 	return { player, calls };
 }
 
-describe("startPlaybackAt", () => {
+describe("seekAndPlay", () => {
 	it("holds the play back until the frame after the seek", () => {
 		const { player, calls } = makePlayer();
 
-		startPlaybackAt(player, 120);
+		seekAndPlay(player, 120);
 
 		expect(calls).toEqual(["pause", "seekTo:120", "getContainerNode"]);
 
@@ -52,7 +52,7 @@ describe("startPlaybackAt", () => {
 	it("tolerates a player with no container node yet", () => {
 		const { player } = makePlayer(null);
 
-		expect(() => startPlaybackAt(player, 0)).not.toThrow();
+		expect(() => seekAndPlay(player, 0)).not.toThrow();
 		nextFrame();
 		expect(player.play).toHaveBeenCalledOnce();
 	});
