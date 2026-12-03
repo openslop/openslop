@@ -9,7 +9,7 @@ OpenSlop aims to be an expert generative AI agent that combines any models, from
 
 > The diagrams are Excalidraw files in [`docs/`](./docs). Edit one at [excalidraw.com](https://excalidraw.com), re-export it as `<name>-light.svg`, then run `npm run diagrams:dark` to regenerate the dark version.
 
-The project lives in the browser as one document. The server stays thin: it proxies models, runs generation jobs, renders and saves.
+The project lives in the browser as one document. The server stays thin: it proxies models, runs jobs, renders and saves.
 
 ## Flows
 
@@ -34,8 +34,8 @@ app/                 Next.js routes and the editor UI
   api/
     v1/              Hosted model routes: the agent, voices, and one route for every media type
     third-party/     The same routes on the user's own key (BYOK)
-    queues/          Vercel Queue worker that runs generation jobs
-    jobs/            Reports a generation job's status, for both route families
+    queues/          Vercel Queue worker that runs jobs
+    jobs/            Reports a job's status, for both route families
     render/          Starts an export and reports its progress
     billing/         Stripe Checkout for top-ups, and the webhook that adds the funds
     upload/          Uploads per kind (image, video, audio, font)
@@ -174,7 +174,7 @@ Supabase Postgres with row-level security. Generated files live in Vercel Blob.
 | ------------------------------ | -------------------------------------------------- |
 | `projects`                     | The canvas (as OSML), project store and outcomes   |
 | `canvas_versions`              | Autosaved history of those columns                 |
-| `jobs`                         | Generation jobs, their status and what they cost   |
+| `jobs`                         | Jobs, their status and what they cost              |
 | `funds`                        | Money added to a balance that hosted jobs spend    |
 | `provider_keys`                | One row per user and provider: vault id, last four |
 | `conversations` and `messages` | One Sloppy conversation per project, and its turns |

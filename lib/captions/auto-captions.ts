@@ -5,7 +5,7 @@ import {
 	type ContentElement,
 	type ElementRef,
 } from "@/lib/canvas/types";
-import type { ModelRef } from "@/lib/connectors/types";
+import type { AssetResult, ModelRef } from "@/lib/connectors/types";
 import type { GenerationQueue } from "@/lib/generation/queue";
 import {
 	versionOf,
@@ -29,12 +29,8 @@ export const autoCaptionElements = (nodes: Descendant[]): ContentElement[] =>
 
 export const withoutCaptions = (
 	elements: ContentRef[],
-	getGeneration: GetGeneration,
-) =>
-	elements.filter(
-		({ id }) =>
-			versionOf(getGeneration(id))?.result.textTimestamps === undefined,
-	);
+	getResult: (id: string) => AssetResult | null,
+) => elements.filter(({ id }) => getResult(id)?.textTimestamps === undefined);
 
 export const isCaptioning = (getGeneration: GetGeneration, id: string) =>
 	getGeneration(captionsNodeId(id)).job !== null;

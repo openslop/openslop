@@ -130,20 +130,6 @@ describe("GenerationStore", () => {
 		expect(store.ids()).toEqual(["kept"]);
 	});
 
-	it("reports each commit as the version it produced", () => {
-		const store = new GenerationStore();
-		expect(
-			store.commit({
-				elementId: "a",
-				elementType: "image",
-				connectorType: "image",
-				inputs: inputsFor("a.png"),
-				result: result("a.png"),
-				pinned: false,
-			}),
-		).toMatchObject({ elementId: "a", connectorType: "image", pinned: false });
-	});
-
 	it("counts active and generated elements separately", () => {
 		const store = new GenerationStore();
 		commit(store, "ready", "ready.png");

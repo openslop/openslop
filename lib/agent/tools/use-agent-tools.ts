@@ -112,7 +112,7 @@ export function useAgentTools() {
 							? ids.map(named)
 							: withoutCaptions(
 									autoCaptionElements(editor.children),
-									queue.getGeneration,
+									queue.getResult,
 								),
 						resolveModel("stt", editor.defaultModels().stt),
 						projectId,

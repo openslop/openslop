@@ -168,9 +168,8 @@ export class GenerationStore {
 		this.setOutcome(toId, outcome.state === "ready" ? outcome : EMPTY);
 	}
 
-	commit(version: CommittedVersion): CommittedVersion {
+	commit(version: CommittedVersion) {
 		this.settle(version.elementId, readyOutcome(version));
-		return version;
 	}
 
 	/** Makes `version` current again, leaving any job in flight. */
