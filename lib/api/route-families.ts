@@ -1,7 +1,12 @@
 import pick from "lodash/pick";
 import type { z } from "zod";
 import { isByokProvider } from "@/lib/connectors/provider-catalog";
-import type { ConnectorType, ModelRef, Provider } from "@/lib/connectors/types";
+import {
+	MODEL_REF_KEYS,
+	type ConnectorType,
+	type ModelRef,
+	type Provider,
+} from "@/lib/connectors/types";
 import type { ProviderType, Providers } from "@/lib/providers/types";
 import { byokModel, hostedModel, type BYOKModelRef } from "./generation-schema";
 import { createJob, updateJob } from "./jobs";
@@ -48,7 +53,7 @@ export const HOSTED: RouteFamily<ModelRef> = {
 			userId,
 			projectId: picked.projectId,
 			connectorType: "llm",
-			request: pick(picked, "provider", "model"),
+			request: pick(picked, MODEL_REF_KEYS),
 			status: "processing",
 		});
 		return (costUsd) =>

@@ -2,7 +2,8 @@ import isUndefined from "lodash/isUndefined";
 import omitBy from "lodash/omitBy";
 import { z } from "zod";
 import { BundleResponseSchema, type BundleResponse } from "./asset-bundle";
-import type { ConnectorType } from "@/lib/connectors/types";
+import type { ConnectorType, ModelRef } from "@/lib/connectors/types";
+import { modelRefSchema } from "@/lib/connectors/models";
 import { JOB_STATUSES, type JobStatus } from "@/lib/gateway/base";
 import { selectColumns } from "@/lib/supabase/select-columns";
 import { createClient } from "@/lib/supabase/server";
@@ -26,7 +27,7 @@ const JobRowSchema = z.object({
 	project_id: z.string().nullable(),
 	connector_type: z.enum(JOB_CONNECTOR_TYPES),
 	status: z.enum(JOB_STATUSES),
-	request: z.record(z.string(), z.unknown()),
+	request: modelRefSchema.loose(),
 	result: BundleResponseSchema.nullable(),
 	metadata: z.record(z.string(), z.unknown()),
 	error: z.string().nullable(),
@@ -56,7 +57,7 @@ export async function createJob(input: {
 	userId: string;
 	projectId?: string | null;
 	connectorType: ConnectorType;
-	request: Record<string, unknown>;
+	request: ModelRef & Record<string, unknown>;
 	status?: JobStatus;
 }): Promise<{ id: string }> {
 	const supabase = createServiceClient();
