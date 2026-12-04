@@ -3,7 +3,7 @@ import type { GenerationNode } from "../graph";
 import type { NodeInputs } from "../inputs";
 import { GenerationQueue } from "../queue";
 import { hasEditsSinceResult, staleReason } from "../stale-reason";
-import { jobNode } from "./_graph";
+import { imageNode } from "./_graph";
 
 const node = (
 	id: string,
@@ -11,7 +11,7 @@ const node = (
 		dependsOn = {},
 		...inputs
 	}: Partial<NodeInputs> & { dependsOn?: Record<string, GenerationNode> } = {},
-): GenerationNode => ({ ...jobNode(id, [], inputs), dependsOn });
+): GenerationNode => ({ ...imageNode(id, [], inputs), dependsOn });
 
 const commit = (queue: GenerationQueue, target: GenerationNode, url: string) =>
 	queue.commitResult(target, { imageUrl: url, durationSec: 0 });

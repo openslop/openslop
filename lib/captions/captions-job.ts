@@ -21,7 +21,7 @@ export function captionsNode(
 		id: captionsNodeId(element.id),
 		inputs: { prompt: "", attributes: { mediaUrl }, reads: {} },
 		dependsOn: {},
-		job: {
+		request: {
 			elementType: element.type,
 			connectorType: "stt",
 			model,

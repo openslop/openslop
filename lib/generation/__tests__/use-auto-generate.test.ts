@@ -34,7 +34,7 @@ vi.mock("../use-build-context", () => ({
 const { useAutoGenerate, useRequeueStaleResults } =
 	await import("../use-auto-generate");
 
-const status = (id: string) => queue.getElementSnapshot(id).status;
+const status = (id: string) => queue.getJob(id)?.state ?? "idle";
 
 beforeEach(() => {
 	store = createProjectStore();

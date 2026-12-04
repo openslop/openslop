@@ -125,7 +125,7 @@ function PreviousFrameTile({
 			{previous.kind === "loading" ? (
 				<Skeleton className="absolute inset-0" />
 			) : (
-				<Transition className="h-5 w-5" />
+				<Transition size={20} />
 			)}
 		</FrameTile>
 	);
@@ -156,7 +156,7 @@ function StartFrameOptions({ element, attrKey, label }: AttributeTarget) {
 		>
 			<ThumbnailRadioGrid columns={2} value={source.kind} aria-label={label}>
 				<FrameTile kind="none" onSelect={() => setFrame(NO_FRAME)}>
-					<Forbidden className="h-5 w-5" />
+					<Forbidden size={20} />
 				</FrameTile>
 				{isContentElement(element) && (
 					<PreviousFrameTile

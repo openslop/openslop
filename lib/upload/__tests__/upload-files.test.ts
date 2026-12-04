@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+	type AcceptedFile,
+	type FileKind,
 	UploadKindSchema,
+	acceptedTypes,
 	partitionFiles,
 	UPLOAD_KINDS,
 	UPLOAD_PATHNAME,
@@ -9,110 +12,183 @@ import {
 
 const MAX_IMAGE_UPLOAD_BYTES = UPLOAD_KINDS.image.maxBytes;
 
-const makeFile = (name: string, type: string, size = 1) =>
-	new File([new Uint8Array(size)], name, { type });
+const ascii = (text: string) => [...new TextEncoder().encode(text)];
+
+const HEADERS = {
+	png: [
+		0x89,
+		0x50,
+		0x4e,
+		0x47,
+		0x0d,
+		0x0a,
+		0x1a,
+		0x0a,
+		0,
+		0,
+		0,
+		0x0d,
+		...ascii("IHDR"),
+	],
+	webp: ascii("RIFF\0\0\0\0WEBP"),
+	mp4: [0, 0, 0, 0x18, ...ascii("ftypisom")],
+	mp3: [0xff, 0xfb, 0x90, 0x00],
+	ttf: [0, 1, 0, 0, 0],
+	otf: ascii("OTTO\0"),
+	pdf: ascii("%PDF-1.7"),
+	flv: [...ascii("FLV"), 0x01],
+	svg: ascii("<svg xmlns='http://www.w3.org/2000/svg'/>"),
+	text: ascii("hello"),
+};
+
+const makeFile = (
+	name: string,
+	header: number[],
+	{ size = 64, type = "" } = {},
+) => {
+	const bytes = new Uint8Array(size);
+	bytes.set(header);
+	return new File([bytes], name, { type });
+};
+
+const summarize = ({ file, kind }: AcceptedFile<FileKind>) => [
+	file.name,
+	file.type,
+	kind,
+];
 
 describe("partitionFiles", () => {
-	it("accepts image files under the size cap", () => {
-		const png = makeFile("a.png", "image/png");
-		const webp = makeFile("b.webp", "image/webp");
+	it("accepts image files under the size cap", async () => {
+		const png = makeFile("a.png", HEADERS.png);
+		const webp = makeFile("b.webp", HEADERS.webp);
 
-		expect(partitionFiles([png, webp], ["image"])).toEqual({
-			accepted: [
-				{ file: png, kind: "image" },
-				{ file: webp, kind: "image" },
-			],
-			rejected: [],
-		});
+		const { accepted, rejected } = await partitionFiles([png, webp], ["image"]);
+
+		expect(accepted.map(summarize)).toEqual([
+			["a.png", "image/png", "image"],
+			["b.webp", "image/webp", "image"],
+		]);
+		expect(rejected).toEqual([]);
 	});
 
-	it("rejects non-image files", () => {
-		const pdf = makeFile("script.pdf", "application/pdf");
+	it("types a file by its bytes, not its name or the browser's type", async () => {
+		const png = makeFile("clip.mp4", HEADERS.png, { type: "video/mp4" });
 
-		expect(partitionFiles([pdf], ["image"])).toEqual({
+		expect(
+			(await partitionFiles([png], UploadKindSchema.options)).accepted.map(
+				summarize,
+			),
+		).toEqual([["clip.mp4", "image/png", "image"]]);
+	});
+
+	it("rejects non-image files", async () => {
+		const pdf = makeFile("script.pdf", HEADERS.pdf);
+
+		expect(await partitionFiles([pdf], ["image"])).toEqual({
 			accepted: [],
 			rejected: [{ name: "script.pdf", reason: "is not an image" }],
 		});
 	});
 
-	it("rejects image formats the export cannot decode", () => {
-		const svg = makeFile("logo.svg", "image/svg+xml");
+	it("rejects image formats the export cannot decode", async () => {
+		const svg = makeFile("logo.svg", HEADERS.svg, { type: "image/svg+xml" });
 
-		expect(partitionFiles([svg], ["image"])).toEqual({
+		expect(await partitionFiles([svg], ["image"])).toEqual({
 			accepted: [],
 			rejected: [{ name: "logo.svg", reason: "is not an image" }],
 		});
 	});
 
-	it("rejects images over the size cap", () => {
-		const huge = makeFile("huge.png", "image/png", MAX_IMAGE_UPLOAD_BYTES + 1);
+	it("rejects images over the size cap", async () => {
+		const huge = makeFile("huge.png", HEADERS.png, {
+			size: MAX_IMAGE_UPLOAD_BYTES + 1,
+		});
 
-		expect(partitionFiles([huge], ["image"])).toEqual({
+		expect(await partitionFiles([huge], ["image"])).toEqual({
 			accepted: [],
 			rejected: [{ name: "huge.png", reason: "is over 10 MB" }],
 		});
 	});
 
-	it("keeps the accepted files when only some are rejected", () => {
-		const ok = makeFile("ok.png", "image/png");
-		const bad = makeFile("bad.txt", "text/plain");
+	it("keeps the accepted files when only some are rejected", async () => {
+		const ok = makeFile("ok.png", HEADERS.png);
+		const bad = makeFile("bad.txt", HEADERS.text);
 
-		const { accepted, rejected } = partitionFiles([ok, bad, ok], ["image"]);
+		const { accepted, rejected } = await partitionFiles(
+			[ok, bad, ok],
+			["image"],
+		);
 
-		expect(accepted.map(({ file }) => file)).toEqual([ok, ok]);
+		expect(accepted.map(({ file }) => file.name)).toEqual(["ok.png", "ok.png"]);
 		expect(rejected).toHaveLength(1);
 	});
 
-	it("treats a file exactly at the cap as acceptable", () => {
-		const exact = makeFile("exact.png", "image/png", MAX_IMAGE_UPLOAD_BYTES);
+	it("treats a file exactly at the cap as acceptable", async () => {
+		const exact = makeFile("exact.png", HEADERS.png, {
+			size: MAX_IMAGE_UPLOAD_BYTES,
+		});
 
-		expect(partitionFiles([exact], ["image"]).accepted).toEqual([
-			{ file: exact, kind: "image" },
+		expect((await partitionFiles([exact], ["image"])).accepted).toHaveLength(1);
+	});
+
+	it("takes videos only as videos", async () => {
+		const clip = makeFile("clip.mp4", HEADERS.mp4);
+		const still = makeFile("still.png", HEADERS.png);
+
+		const { accepted, rejected } = await partitionFiles(
+			[clip, still],
+			["video"],
+		);
+
+		expect(accepted.map(summarize)).toEqual([
+			["clip.mp4", "video/mp4", "video"],
+		]);
+		expect(rejected).toEqual([{ name: "still.png", reason: "is not a video" }]);
+	});
+
+	it("holds videos to their own size cap", async () => {
+		const big = makeFile("big.mp4", HEADERS.mp4, {
+			size: MAX_IMAGE_UPLOAD_BYTES + 1,
+		});
+		const huge = makeFile("huge.mp4", HEADERS.mp4, {
+			size: UPLOAD_KINDS.video.maxBytes + 1,
+		});
+
+		const { accepted, rejected } = await partitionFiles([big, huge], ["video"]);
+
+		expect(accepted.map(({ file }) => file.name)).toEqual(["big.mp4"]);
+		expect(rejected).toEqual([{ name: "huge.mp4", reason: "is over 500 MB" }]);
+	});
+
+	it("takes audio only as audio", async () => {
+		const song = makeFile("song.mp3", HEADERS.mp3);
+		const clip = makeFile("clip.mp4", HEADERS.mp4);
+
+		const { accepted, rejected } = await partitionFiles(
+			[song, clip],
+			["audio"],
+		);
+
+		expect(accepted.map(summarize)).toEqual([
+			["song.mp3", "audio/mpeg", "audio"],
+		]);
+		expect(rejected).toEqual([{ name: "clip.mp4", reason: "is not audio" }]);
+	});
+
+	it("rejects formats that aren't popular, even when it knows them", async () => {
+		const flv = makeFile("clip.flv", HEADERS.flv, { type: "video/x-flv" });
+
+		expect((await partitionFiles([flv], ["video"])).rejected).toEqual([
+			{ name: "clip.flv", reason: "is not a video" },
 		]);
 	});
 
-	it("takes videos only as videos", () => {
-		const clip = makeFile("clip.mp4", "video/mp4");
-		const still = makeFile("still.png", "image/png");
-
-		expect(partitionFiles([clip, still], ["video"])).toEqual({
-			accepted: [{ file: clip, kind: "video" }],
-			rejected: [{ name: "still.png", reason: "is not a video" }],
+	it("holds audio to its own size cap", async () => {
+		const huge = makeFile("huge.mp3", HEADERS.mp3, {
+			size: UPLOAD_KINDS.audio.maxBytes + 1,
 		});
-	});
 
-	it("holds videos to their own size cap", () => {
-		const big = makeFile("big.mp4", "video/mp4", MAX_IMAGE_UPLOAD_BYTES + 1);
-		const huge = makeFile(
-			"huge.mp4",
-			"video/mp4",
-			UPLOAD_KINDS.video.maxBytes + 1,
-		);
-
-		expect(partitionFiles([big, huge], ["video"])).toEqual({
-			accepted: [{ file: big, kind: "video" }],
-			rejected: [{ name: "huge.mp4", reason: "is over 500 MB" }],
-		});
-	});
-
-	it("takes audio only as audio", () => {
-		const song = makeFile("song.mp3", "audio/mpeg");
-		const clip = makeFile("clip.mp4", "video/mp4");
-
-		expect(partitionFiles([song, clip], ["audio"])).toEqual({
-			accepted: [{ file: song, kind: "audio" }],
-			rejected: [{ name: "clip.mp4", reason: "is not audio" }],
-		});
-	});
-
-	it("holds audio to its own size cap", () => {
-		const huge = makeFile(
-			"huge.mp3",
-			"audio/mpeg",
-			UPLOAD_KINDS.audio.maxBytes + 1,
-		);
-
-		expect(partitionFiles([huge], ["audio"])).toEqual({
+		expect(await partitionFiles([huge], ["audio"])).toEqual({
 			accepted: [],
 			rejected: [{ name: "huge.mp3", reason: "is over 20 MB" }],
 		});
@@ -120,34 +196,73 @@ describe("partitionFiles", () => {
 });
 
 describe("partitionFiles across kinds", () => {
-	it("uploads each file as the kind it is", () => {
-		const still = makeFile("still.png", "image/png");
-		const clip = makeFile("clip.mp4", "video/mp4");
-		const song = makeFile("song.mp3", "audio/mpeg");
+	it("uploads each file as the kind it is", async () => {
+		const still = makeFile("still.png", HEADERS.png);
+		const clip = makeFile("clip.mp4", HEADERS.mp4);
+		const song = makeFile("song.mp3", HEADERS.mp3);
 
-		expect(
-			partitionFiles([still, clip, song], UploadKindSchema.options).accepted,
-		).toEqual([
-			{ file: still, kind: "image" },
-			{ file: clip, kind: "video" },
-			{ file: song, kind: "audio" },
+		const { accepted } = await partitionFiles(
+			[still, clip, song],
+			UploadKindSchema.options,
+		);
+
+		expect(accepted.map(({ kind }) => kind)).toEqual([
+			"image",
+			"video",
+			"audio",
 		]);
 	});
 
-	it("names every kind it takes when a file is none of them", () => {
-		const pdf = makeFile("script.pdf", "application/pdf");
+	it("names every kind it takes when a file is none of them", async () => {
+		const pdf = makeFile("script.pdf", HEADERS.pdf);
 
-		expect(partitionFiles([pdf], UploadKindSchema.options).rejected).toEqual([
+		expect(
+			(await partitionFiles([pdf], UploadKindSchema.options)).rejected,
+		).toEqual([
 			{ name: "script.pdf", reason: "is not an image, a video, or audio" },
 		]);
 	});
 
-	it("holds each file to its own kind's size cap", () => {
-		const clip = makeFile("clip.mp4", "video/mp4", MAX_IMAGE_UPLOAD_BYTES + 1);
+	it("holds each file to its own kind's size cap", async () => {
+		const clip = makeFile("clip.mp4", HEADERS.mp4, {
+			size: MAX_IMAGE_UPLOAD_BYTES + 1,
+		});
 
-		expect(partitionFiles([clip], UploadKindSchema.options).accepted).toEqual([
-			{ file: clip, kind: "video" },
+		expect(
+			(await partitionFiles([clip], UploadKindSchema.options)).accepted.map(
+				({ kind }) => kind,
+			),
+		).toEqual(["video"]);
+	});
+});
+
+describe("font uploads", () => {
+	it("types a font by its bytes, whatever type the browser reports", async () => {
+		const ttf = makeFile("Kalam-Regular.ttf", HEADERS.ttf);
+		const otf = makeFile("Mukta.otf", HEADERS.otf, {
+			type: "application/x-font-otf",
+		});
+
+		const { accepted } = await partitionFiles([ttf, otf], ["font"]);
+
+		expect(accepted.map(summarize)).toEqual([
+			["Kalam-Regular.ttf", "font/ttf", "font"],
+			["Mukta.otf", "font/otf", "font"],
 		]);
+	});
+
+	it("rejects a file named like a font that isn't one", async () => {
+		const fake = makeFile("notes.ttf", HEADERS.text);
+
+		expect((await partitionFiles([fake], ["font"])).rejected).toEqual([
+			{ name: "notes.ttf", reason: "is not a font" },
+		]);
+	});
+
+	it("lets the file picker offer font extensions", () => {
+		expect(acceptedTypes(["font"]).split(",")).toEqual(
+			expect.arrayContaining([".woff2", ".woff", ".ttf", ".otf"]),
+		);
 	});
 });
 

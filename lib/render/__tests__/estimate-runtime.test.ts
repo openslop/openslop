@@ -2,10 +2,8 @@ import { describe, expect, it } from "vitest";
 import type { Descendant } from "slate";
 import { VideoSettingsSchema } from "@/lib/project/video-settings";
 import { estimateSpeechSec } from "@/lib/project/video-length";
-import {
-	EMPTY_SNAPSHOT,
-	type ElementSnapshot,
-} from "@/lib/generation/snapshots";
+import type { Version } from "@/lib/generation/element-generation";
+import { versionWith } from "@/lib/generation/__tests__/_generations";
 import type { TransitionType } from "../transitions";
 import { estimateRuntime } from "../estimate-runtime";
 import { layoutOf } from "./_layout";
@@ -14,19 +12,19 @@ import { element, scene, words } from "./_script";
 const runtime = (
 	script: Descendant[],
 	transitionType: TransitionType = "none",
-	held: Record<string, ElementSnapshot> = {},
+	versions: Record<string, Version> = {},
 ) =>
 	estimateRuntime(
 		script,
 		{ ...VideoSettingsSchema.parse({}), transitionType },
-		(id) => held[id] ?? EMPTY_SNAPSHOT,
+		(id) => versions[id] ?? null,
 	);
 
-const video = (durationSec: number, pinned: boolean): ElementSnapshot => ({
-	...EMPTY_SNAPSHOT,
-	result: { videoUrl: "https://example.com/clip.mp4", durationSec },
-	pinned,
-});
+const video = (durationSec: number, pinned: boolean): Version =>
+	versionWith(
+		{ videoUrl: "https://example.com/clip.mp4", durationSec },
+		{ pinned, connectorType: "video" },
+	);
 
 describe("estimateRuntime", () => {
 	it("adds up every visual's time on screen, not just the speech over it", () => {
@@ -73,16 +71,6 @@ describe("estimateRuntime", () => {
 		);
 	});
 
-	it("counts a pinned video whose regeneration failed at its scripted duration", () => {
-		const clip = element("video", "A fox runs.", { duration: "8" });
-
-		expect(
-			runtime([scene(clip)], "none", {
-				[clip.id]: { ...EMPTY_SNAPSHOT, pinned: true },
-			}),
-		).toBe(8);
-	});
-
 	it("counts a generated video at its scripted duration, which a regeneration makes it", () => {
 		const clip = element("video", "A fox runs.", { duration: "8" });
 
@@ -102,6 +90,18 @@ describe("estimateRuntime", () => {
 				),
 			]),
 		).toBe(estimateSpeechSec(90) + 1);
+	});
+
+	it("holds a still until its trim end, past the speech after it", () => {
+		const held = (trimEnd: string) =>
+			runtime([
+				scene(
+					element("image", "A forest.", { trimEnd }),
+					element("speech", words(9)),
+				),
+			]);
+		expect(held("6")).toBe(6);
+		expect(held("1")).toBe(estimateSpeechSec(9));
 	});
 
 	it("counts speech before the first visual, which plays over a blank scene", () => {

@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Check, Link } from "@/components/ui/icon";
 import { SearchField } from "@/components/ui/search-field";
 import { SegmentedControl } from "@/components/ui/segmented-control";
@@ -85,15 +86,10 @@ export function AddProvidersView({
 									</div>
 									{provider === MANAGED_PROVIDER ? (
 										// Everyone generates on the hosted provider, so there is no key to bring.
-										<span
-											className={buttonVariants({
-												variant: "secondary",
-												size: "sm",
-											})}
-										>
+										<Badge variant="muted" size="lg">
 											<Check />
 											Connected
-										</span>
+										</Badge>
 									) : (
 										<Button
 											size="sm"

@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import type { GenerationNode } from "../graph";
 import { GenerationQueue } from "../queue";
-import { EMPTY_SNAPSHOT } from "../snapshots";
+import { failedOutcome } from "../element-generation";
 import { generationInputs, isNodeStale, needsGeneration } from "../staleness";
-import { jobNode as node } from "./_graph";
+import { imageNode as node } from "./_graph";
 
 const commit = (queue: GenerationQueue, target: GenerationNode, url: string) =>
 	queue.commitResult(target, { imageUrl: url, durationSec: 0 });
@@ -92,14 +92,14 @@ describe("isNodeStale", () => {
 		expect(needsGeneration(uploaded("watercolor"), queue)).toBe(false);
 	});
 
-	it("still generates a pinned node that has no result yet", () => {
+	it("generates a node whose last generation failed", () => {
 		const queue = new GenerationQueue({
-			initialState: { el: { ...EMPTY_SNAPSHOT, pinned: true } },
+			initialState: { el: failedOutcome("The provider refused") },
 		});
 		expect(needsGeneration(node("el"), queue)).toBe(true);
 	});
 
-	it("judges again when the result it holds is committed for other inputs", () => {
+	it("judges again when its current result is committed for other inputs", () => {
 		const queue = new GenerationQueue();
 		const edited = framed("9:16");
 		commit(queue, framed("16:9"), "image.png");
@@ -114,7 +114,7 @@ describe("isNodeStale", () => {
 		const chain: GenerationNode[] = [];
 		for (let i = 0; i < 50; i++) chain.push(node(`shot-${i}`, chain.slice(-1)));
 		for (const shot of chain) commit(queue, shot, `${shot.id}.png`);
-		const read = vi.spyOn(queue, "getElementSnapshot");
+		const read = vi.spyOn(queue, "getVersion");
 
 		expect(chain.some((shot) => needsGeneration(shot, queue))).toBe(false);
 		expect(read.mock.calls.length).toBeLessThanOrEqual(2 * chain.length);

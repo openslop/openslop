@@ -14,7 +14,7 @@ import { AudioPlayer } from "./audio-player";
 import { MEDIA_KINDS } from "./media-kinds";
 import { useViewLarger, type TilePrimary } from "./tile-actions";
 import { useAssetEditors } from "./asset-edit-context";
-import { deleteArtStyle } from "./delete-asset";
+import { deleteArtStyle, deleteNamedAsset } from "./delete-asset";
 import { LoadRequestItem, useLoadRequest } from "../media/load-request";
 
 type TileProps = { children?: ReactNode };
@@ -60,22 +60,23 @@ export function ArtStyleAssetTile(tile: TileProps) {
 	);
 }
 
-type NamedTileProps = TileProps & { name: string; onDelete: () => void };
+type NamedTileProps = TileProps & { name: string };
 
 /** A named asset by its image, or a character by their voice when they have no avatar. */
 export function NamedAssetTile({ name, ...tile }: NamedTileProps) {
+	const editor = useSlateStatic();
+	const onDelete = () => deleteNamedAsset(editor, name);
 	const { editAsset } = useAssetEditors();
-	const { type, kind, url, status, startedAt, queuedReason } =
-		useImageAsset(name);
+	const { type, kind, url, job, queuedReason } = useImageAsset(name);
 	return type && kind ? (
 		<AssetTile
 			name={name}
 			previewUrl={url}
 			Icon={ASSET_KIND_ICONS[kind]}
-			status={status}
-			startedAt={startedAt}
+			job={job}
 			queuedReason={queuedReason}
 			primary={opensEditor(name, () => editAsset(type, name))}
+			onDelete={onDelete}
 			{...tile}
 		/>
 	) : (
@@ -84,6 +85,7 @@ export function NamedAssetTile({ name, ...tile }: NamedTileProps) {
 			Icon={Mic}
 			fallback="icon"
 			primary={opensEditor(name, () => editAsset("asset_voice", name))}
+			onDelete={onDelete}
 			{...tile}
 		/>
 	);

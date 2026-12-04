@@ -85,11 +85,7 @@ describe("getElementBodyText", () => {
 	const marked = (...texts: string[]): ContentElement => ({
 		id: "e1",
 		type: "speech",
-		children: texts.map((text, i) => ({
-			id: `t${i}`,
-			type: "speech",
-			text,
-		})),
+		children: texts.map((text, i) => ({ id: `t${i}`, text })),
 	});
 
 	it("drops the caret marker leaf", () => {

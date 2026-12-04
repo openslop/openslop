@@ -8,10 +8,16 @@ import {
 } from "./concurrency";
 import { generateForElement } from "./generate-for-element";
 import {
-	isGenerationActive,
-	SnapshotStore,
-	type ElementSnapshot,
-} from "./snapshots";
+	errorOf,
+	failedOutcome,
+	versionOf,
+	GenerationStore,
+	type ElementGeneration,
+	type GenerationJob,
+	type Version,
+	versionFields,
+	type SavedOutcomes,
+} from "./element-generation";
 import { generationInputs, needsGeneration } from "./staleness";
 import type { CommittedVersion } from "./versions";
 import {
@@ -21,20 +27,15 @@ import {
 	type NodeId,
 } from "./graph";
 
-type ActiveJob = {
+type InFlight = {
 	controller: AbortController;
 	connectorType: AssetConnectorType;
 };
 
-/**
- * Runs generation nodes, at most `limits[connectorType]` of each media type at a
- * time and never before their dependencies have settled. All per-element state
- * lives in the snapshot store; the queue owns only what is in flight.
- */
 export class GenerationQueue {
-	private readonly snapshots: SnapshotStore;
-	private pending: GenerationNode[] = [];
-	private active = new Map<string, ActiveJob>();
+	private readonly store: GenerationStore;
+	private queued: GenerationNode[] = [];
+	private inFlight = new Map<string, InFlight>();
 	private readonly limits: ConcurrencyLimits;
 	private readonly committed = createEmitter<CommittedVersion>();
 
@@ -43,82 +44,82 @@ export class GenerationQueue {
 		initialState,
 	}: {
 		limits?: Partial<ConcurrencyLimits>;
-		initialState?: Record<string, ElementSnapshot>;
+		initialState?: SavedOutcomes;
 	} = {}) {
 		this.limits = { ...DEFAULT_CONCURRENCY_LIMITS, ...limits };
-		this.snapshots = new SnapshotStore(initialState);
+		this.store = new GenerationStore(initialState);
 	}
 
 	onCommitted = this.committed.subscribe;
 
-	subscribe = (listener: () => void) => this.snapshots.subscribe(listener);
-	getElementSnapshot = (id: string): ElementSnapshot => this.snapshots.get(id);
-	getResultVersion = () => this.snapshots.getResultVersion();
-	getActiveCount = () => this.snapshots.getActiveCount();
-	getGeneratedCount = () => this.snapshots.getGeneratedCount();
-	isBusy = () => this.snapshots.isBusy();
-	snapshot = () => this.snapshots.all();
+	subscribe = (listener: () => void) => this.store.subscribe(listener);
+	getGeneration = (id: string): ElementGeneration => this.store.get(id);
+	getJob = (id: string): GenerationJob | null => this.store.get(id).job;
+	getVersion = (id: string): Version | null => versionOf(this.store.get(id));
+	getResult = (id: string): AssetResult | null =>
+		this.getVersion(id)?.result ?? null;
+	getResultRevision = () => this.store.getResultRevision();
+	getJobCount = () => this.store.getJobCount();
+	getGeneratedCount = () => this.store.getGeneratedCount();
+	isBusy = () => this.store.isBusy();
+	outcomes = () => this.store.outcomes();
 
 	/** Roots are always queued: asking to generate something means regenerating it. */
 	enqueueGraph(roots: GenerationNode[]) {
 		const rootIds = new Set(roots.map((root) => root.id));
 		let added = false;
 		for (const node of flattenGraph(roots)) {
-			if (this.snapshots.isActive(node.id)) continue;
+			if (this.getJob(node.id) !== null) continue;
 			if (!rootIds.has(node.id) && !needsGeneration(node, this)) continue;
-			this.snapshots.update(node.id, {
-				status: "queued",
-				startedAt: null,
-				connectorType: node.job.connectorType,
-			});
-			this.pending.push(node);
+			this.store.enqueue(node.id);
+			this.queued.push(node);
 			added = true;
 		}
 		if (added) {
-			this.snapshots.notify();
+			this.store.notify();
 			this.processQueue();
 		}
 	}
 
 	cancel(elementId: string) {
-		if (!this.snapshots.isActive(elementId)) return;
+		if (this.getJob(elementId) === null) return;
 		this.abortJob(elementId);
-		this.snapshots.resetToIdle(elementId);
-		this.snapshots.notify();
+		this.store.dropJob(elementId);
+		this.store.notify();
 		this.processQueue();
 	}
 
-	replaceSnapshots(state: Record<string, ElementSnapshot>) {
+	replaceOutcomes(outcomes: SavedOutcomes) {
 		this.cancelAll();
-		this.snapshots.replaceAll(state);
+		this.store.replaceOutcomes(outcomes);
 	}
 
 	cancelAll() {
-		for (const { controller } of this.active.values()) controller.abort();
-		this.active.clear();
-		this.pending = [];
-		for (const id of this.snapshots.ids()) {
-			this.snapshots.resetToIdle(id);
+		for (const { controller } of this.inFlight.values()) controller.abort();
+		this.inFlight.clear();
+		this.queued = [];
+		for (const id of this.store.ids()) {
+			this.store.dropJob(id);
 		}
-		this.snapshots.notify();
+		this.store.notify();
 	}
 
 	discard(elementId: string) {
-		const wasActive = this.snapshots.isActive(elementId);
-		if (wasActive) this.abortJob(elementId);
-		this.snapshots.remove(elementId);
-		this.snapshots.notify();
-		if (wasActive) this.processQueue();
+		const hadJob = this.getJob(elementId) !== null;
+		if (hadJob) this.abortJob(elementId);
+		this.store.remove(elementId);
+		this.store.notify();
+		if (hadJob) this.processQueue();
 	}
 
 	duplicate(fromId: string, toId: string) {
-		this.snapshots.copy(fromId, toId);
-		this.snapshots.notify();
+		this.store.copy(fromId, toId);
+		this.store.notify();
 	}
 
 	setError(elementId: string, message: string) {
-		this.snapshots.update(elementId, { result: null, error: message });
-		this.snapshots.notify();
+		this.store.setOutcome(elementId, failedOutcome(message));
+		this.store.notify();
 	}
 
 	/**
@@ -134,8 +135,8 @@ export class GenerationQueue {
 		this.abortJob(node.id);
 		this.commit({
 			elementId: node.id,
-			elementType: node.job.elementType,
-			connectorType: node.job.connectorType,
+			elementType: node.request.elementType,
+			connectorType: node.request.connectorType,
 			inputs: generationInputs(node, this),
 			result,
 			pinned,
@@ -148,66 +149,62 @@ export class GenerationQueue {
 		{ id: elementId, type: elementType }: ElementRef,
 		revise: (result: AssetResult) => AssetResult,
 	): void {
-		const { result, resultInputs, connectorType, pinned, status } =
-			this.snapshots.get(elementId);
-		if (!result || !resultInputs || !connectorType)
-			throw new Error("There is nothing here to edit yet");
-		if (isGenerationActive(status)) throw new Error("This is still generating");
+		const version = this.getVersion(elementId);
+		if (!version) throw new Error("There is nothing here to edit yet");
+		if (this.getJob(elementId) !== null)
+			throw new Error("This is still generating");
 		this.commit({
+			...versionFields(version),
 			elementId,
 			elementType,
-			connectorType,
-			inputs: resultInputs,
-			result: revise(result),
-			pinned,
+			result: revise(version.result),
 		});
 	}
 
-	restoreResult(version: CommittedVersion): void {
-		this.snapshots.restore(version);
-		this.snapshots.notify();
+	restoreVersion(version: CommittedVersion): void {
+		this.store.restore(version);
+		this.store.notify();
 	}
 
 	private commit(version: CommittedVersion): void {
-		this.snapshots.commit(version);
-		this.snapshots.notify();
+		this.store.commit(version);
+		this.store.notify();
 		this.committed.notify(version);
 	}
 
 	private land(id: NodeId, { on, revise }: Landing, result: AssetResult) {
-		this.snapshots.remove(id);
+		this.store.remove(id);
 		this.reviseResult(on, (current) => revise(current, result));
 	}
 
 	private abortJob(id: string) {
-		this.active.get(id)?.controller.abort();
-		this.active.delete(id);
-		this.pending = this.pending.filter((node) => node.id !== id);
+		this.inFlight.get(id)?.controller.abort();
+		this.inFlight.delete(id);
+		this.queued = this.queued.filter((node) => node.id !== id);
 	}
 
-	pendingNode = (id: string): GenerationNode | undefined =>
-		this.pending.find((node) => node.id === id);
+	queuedNode = (id: string): GenerationNode | undefined =>
+		this.queued.find((node) => node.id === id);
 
 	/** The dependencies holding `node` back, each with the label it was declared under. */
 	blockingDependencies(node: GenerationNode): [string, GenerationNode][] {
 		return Object.entries(node.dependsOn).filter(
-			([, dep]) =>
-				this.snapshots.isActive(dep.id) || !this.snapshots.get(dep.id).result,
+			([, dep]) => this.getJob(dep.id) !== null || !this.getResult(dep.id),
 		);
 	}
 
 	hasCapacity(connectorType: AssetConnectorType) {
-		const running = [...this.active.values()].filter(
+		const generating = [...this.inFlight.values()].filter(
 			(job) => job.connectorType === connectorType,
 		).length;
-		return running < this.limits[connectorType];
+		return generating < this.limits[connectorType];
 	}
 
 	private nextReady() {
-		for (const node of this.pending) {
+		for (const node of this.queued) {
 			const [blocker] = this.blockingDependencies(node);
-			const runnable = !blocker && this.hasCapacity(node.job.connectorType);
-			const releasable = blocker && !this.snapshots.isActive(blocker[1].id);
+			const runnable = !blocker && this.hasCapacity(node.request.connectorType);
+			const releasable = blocker && this.getJob(blocker[1].id) === null;
 			if (runnable || releasable) return { node, blocker };
 		}
 	}
@@ -215,7 +212,7 @@ export class GenerationQueue {
 	private processQueue() {
 		for (let next = this.nextReady(); next; next = this.nextReady()) {
 			const { node, blocker } = next;
-			this.pending = this.pending.filter((candidate) => candidate !== node);
+			this.queued = this.queued.filter((candidate) => candidate !== node);
 			if (blocker) this.release(node, blocker);
 			else void this.runJob(node);
 		}
@@ -225,16 +222,16 @@ export class GenerationQueue {
 		node: GenerationNode,
 		[label, dep]: [string, GenerationNode],
 	) {
-		const cause = this.snapshots.get(dep.id).error;
-		this.snapshots.resetToIdle(node.id);
+		const cause = errorOf(this.store.get(dep.id));
 		if (cause)
-			this.snapshots.update(node.id, { error: `${label} failed: ${cause}` });
-		this.snapshots.notify();
+			this.store.settle(node.id, failedOutcome(`${label} failed: ${cause}`));
+		else this.store.dropJob(node.id);
+		this.store.notify();
 	}
 
 	private dependencyResults(node: GenerationNode): Record<string, AssetResult> {
 		const entries = Object.entries(node.dependsOn).flatMap(([label, dep]) => {
-			const { result } = this.snapshots.get(dep.id);
+			const result = this.getResult(dep.id);
 			return result ? [[label, result] as const] : [];
 		});
 		return Object.fromEntries(entries);
@@ -244,17 +241,14 @@ export class GenerationQueue {
 	private async runJob(node: GenerationNode) {
 		const {
 			id: elementId,
-			job: { elementType, connectorType },
+			request: { elementType, connectorType },
 		} = node;
 		const controller = new AbortController();
 		const { signal } = controller;
-		this.active.set(elementId, { controller, connectorType });
+		this.inFlight.set(elementId, { controller, connectorType });
 
-		this.snapshots.update(elementId, {
-			status: "generating",
-			startedAt: Date.now(),
-		});
-		this.snapshots.notify();
+		this.store.start(elementId);
+		this.store.notify();
 
 		try {
 			const inputs = generationInputs(node, this);
@@ -276,16 +270,11 @@ export class GenerationQueue {
 		} catch (error) {
 			if (signal.aborted) return;
 			console.error(`Generation failed for element ${elementId}:`, error);
-			this.snapshots.update(elementId, {
-				status: "idle",
-				startedAt: null,
-				result: null,
-				error: errorMessage(error),
-			});
-			this.snapshots.notify();
+			this.store.settle(elementId, failedOutcome(errorMessage(error)));
+			this.store.notify();
 		} finally {
 			if (!signal.aborted) {
-				this.active.delete(elementId);
+				this.inFlight.delete(elementId);
 				this.processQueue();
 			}
 		}

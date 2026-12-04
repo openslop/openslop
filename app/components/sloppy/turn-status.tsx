@@ -36,7 +36,7 @@ function StepName({ step }: { step: StepPart | undefined }) {
 		: { icon: undefined, label: "Slopping" };
 	return (
 		<span className="flex items-center gap-1.5">
-			{Icon && <Icon className="h-3 w-3" />}
+			{Icon && <Icon size={12} />}
 			<span className="shimmer">{`${label}…`}</span>
 		</span>
 	);
@@ -96,7 +96,7 @@ export function StepRun({
 	return (
 		<Disclosure
 			marker={live ? <OrbLoader /> : undefined}
-			icon={!live && face && <face.icon className="h-3 w-3" />}
+			icon={live ? undefined : face?.icon}
 			disabled={!latest}
 			label={live ? <LiveLabel steps={steps} /> : runLabel(steps, seconds)}
 		>
@@ -108,7 +108,7 @@ export function StepRun({
 export function WorkedStatus({ seconds }: { seconds: number | undefined }) {
 	return (
 		<div className="flex items-center gap-1.5 self-start px-1 py-0.5 text-label-xs text-muted-foreground">
-			<Sparkles className="h-3 w-3" />
+			<Sparkles size={12} />
 			<span>
 				{seconds === undefined
 					? "Worked"

@@ -12,11 +12,7 @@ export function PlayPauseFlash({ flash }: { flash: Flash | null }) {
 				key={flash.key}
 				className="grid h-20 w-20 place-items-center rounded-full bg-on-media/55 text-on-media-foreground animate-[flashFade_500ms_ease-out_forwards]"
 			>
-				{flash.playing ? (
-					<Play className="h-7 w-7" />
-				) : (
-					<Pause className="h-7 w-7" />
-				)}
+				{flash.playing ? <Play size={28} /> : <Pause size={28} />}
 			</span>
 		</div>
 	);

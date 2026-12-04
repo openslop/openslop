@@ -20,8 +20,8 @@ describe("generateElements", () => {
 		const report = generateElements(queue, elements, buildCtx(elements));
 
 		expect(report).toEqual({ queued: 1, skipped: 1 });
-		expect(queue.getElementSnapshot("a").status).toBe("queued");
-		expect(queue.getElementSnapshot("b").status).toBe("idle");
+		expect(queue.getJob("a")?.state).toBe("queued");
+		expect(queue.getJob("b")).toBeNull();
 	});
 
 	it("skips what is already queued, so asking twice queues it once", () => {

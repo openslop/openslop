@@ -116,7 +116,7 @@ export function InlineMenuTrigger({
 			{...props}
 		>
 			{children}
-			<ChevronDown className="h-3 w-3 text-muted-foreground" />
+			<ChevronDown size={ICON_SIZES.sm} className="text-muted-foreground" />
 		</button>
 	);
 }

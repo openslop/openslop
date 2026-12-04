@@ -6,24 +6,24 @@ import { useSloppy } from "@/app/components/sloppy/sloppy-provider";
 import { WAIT_FOR_SLOPPY } from "@/app/components/sloppy/turn-display";
 import { parentSceneId, sceneNumberOf } from "@/lib/canvas/scenes";
 import type { ContentElement } from "@/lib/canvas/types";
-import { isGenerationActive } from "@/lib/generation/snapshots";
+import type { GenerationJob } from "@/lib/generation/element-generation";
 import { animateImagePrompt } from "@/lib/script/refine/animate-prompt";
 import { useEditorPanel } from "../panel/editor-panel-context";
 import { ElementActionButton } from "./element-action-button";
-import { useElementGeneration } from "./element-generation-context";
+import { useGenerateControls } from "./generate-controls-context";
 
-function animateBlocker(sloppyBusy: boolean, generating: boolean) {
+function animateBlocker(sloppyBusy: boolean, job: GenerationJob | null) {
 	if (sloppyBusy) return WAIT_FOR_SLOPPY;
-	if (generating) return "Wait for this element to finish generating";
+	if (job) return "Wait for this element to finish generating";
 	return null;
 }
 
 export function AnimateButton({ element }: { element: ContentElement }) {
 	const editor = useSlateStatic();
-	const { result, status } = useElementGeneration();
+	const { result, job } = useGenerateControls();
 	const { send, loading } = useSloppy();
 	const { setActive } = useEditorPanel();
-	const blocker = animateBlocker(loading, isGenerationActive(status));
+	const blocker = animateBlocker(loading, job);
 
 	return (
 		<ElementActionButton

@@ -8,7 +8,7 @@ import {
 } from "slate-react";
 import { Badge } from "@/components/ui/badge";
 import {
-	AlertTriangle,
+	AlertCircleFilled,
 	Pencil,
 	Plus,
 	type IconComponent,
@@ -88,8 +88,8 @@ function UnknownNamedAsset({ name }: { name: string }) {
 	const readOnly = useReadOnly();
 	return (
 		<SimpleTooltip label={`Nothing named ${name}`}>
-			<Badge variant="caution" size="inline" className="group/chip relative">
-				<AlertTriangle />
+			<Badge variant="indicator" size="inline" className="group/chip relative">
+				<AlertCircleFilled />
 				<span className="sr-only">Unknown asset: </span>
 				<span className="min-w-0 self-baseline truncate">{name}</span>
 				{!readOnly && <CreateNamedAssetButton name={name} />}

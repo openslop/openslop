@@ -1,12 +1,13 @@
 import { beforeEach, vi } from "vitest";
 import { AssetBundle } from "@/lib/api/asset-bundle";
+import { blobStore } from "@/lib/blob";
 
 /** An empty store at https://assets.test that echoes every upload back. */
 export function spyAssetBundle() {
 	const load = vi.fn<typeof AssetBundle.load>();
 	const upload = vi.fn<typeof AssetBundle.upload>();
 	beforeEach(() => {
-		AssetBundle.baseUrl = "https://assets.test";
+		blobStore.url = "https://assets.test";
 		load.mockResolvedValue(null);
 		upload.mockImplementation(
 			async (type, provider, files, metadata, options) => ({

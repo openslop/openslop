@@ -1,3 +1,4 @@
+import { logo } from "../logos";
 import { PROVIDERS, type Provider } from "./types";
 
 /**
@@ -30,25 +31,31 @@ export const PROVIDER_CATALOG: Record<typeof MANAGED_PROVIDER, ProviderMeta> &
 	anthropic: {
 		name: "Anthropic",
 		description: "Claude models for scripting, editing and Sloppy's reasoning.",
-		mark: { src: "/icons/claude.svg", masked: false },
+		mark: { src: logo("claude").light, masked: false },
 		keysUrl: "https://console.anthropic.com/settings/keys",
+	},
+	openai: {
+		name: "OpenAI",
+		description: "GPT models for scripting, editing and Sloppy's reasoning.",
+		mark: { src: "/icons/openai.svg", masked: true },
+		keysUrl: "https://platform.openai.com/api-keys",
 	},
 	runware: {
 		name: "Runware",
 		description: "Image and video generation across many open model families.",
-		mark: { src: "/icons/runware.svg", masked: false },
+		mark: { src: logo("runware").light, masked: false },
 		keysUrl: "https://my.runware.ai/keys",
 	},
 	cartesia: {
 		name: "Cartesia",
 		description: "Low-latency speech with a large searchable voice library.",
-		mark: { src: "/icons/cartesia.svg", masked: true },
+		mark: { src: logo("cartesia").light, masked: true },
 		keysUrl: "https://play.cartesia.ai/keys",
 	},
 	elevenlabs: {
 		name: "ElevenLabs",
 		description: "Sound effects and music generation from a text prompt.",
-		mark: { src: "/icons/elevenlabs.svg", masked: false },
+		mark: { src: logo("elevenlabs").light, masked: false },
 		keysUrl: "https://elevenlabs.io/app/settings/api-keys",
 	},
 };

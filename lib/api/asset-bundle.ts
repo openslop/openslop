@@ -1,6 +1,6 @@
 import { nanoid } from "nanoid";
 import { z } from "zod";
-import { BLOB_BASE_URL } from "../blob";
+import { blobStore } from "../blob";
 import { isLocalMode } from "../local-mode";
 import { putLocalObject, type ObjectBody } from "./local-storage";
 
@@ -112,8 +112,6 @@ export const BundleResponseSchema = BundleContentsSchema.extend({
 export type BundleResponse = z.infer<typeof BundleResponseSchema>;
 
 export class AssetBundle {
-	static baseUrl = process.env.NEXT_PUBLIC_BLOB_URL ?? "";
-
 	constructor(
 		readonly url: string,
 		readonly manifest: BundleContents,
@@ -136,14 +134,7 @@ export class AssetBundle {
 	}
 
 	static buildUrl(type: string, provider: string, id: string): string {
-		return `${AssetBundle.baseUrl}/assets/${type}/${provider}/${id}`;
-	}
-
-	/** Whether `url` points into our own store, or the fixtures store, so it is safe to fetch server side. */
-	static holds(url: string): boolean {
-		return [AssetBundle.baseUrl, BLOB_BASE_URL].some((base) =>
-			url.startsWith(`${base}/assets/`),
-		);
+		return `${blobStore.url}/assets/${type}/${provider}/${id}`;
 	}
 
 	static fromResponse(response: BundleResponse): AssetBundle {

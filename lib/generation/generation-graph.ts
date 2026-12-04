@@ -37,7 +37,7 @@ export const pluginRecords = <K extends keyof Declared>(
 	return pickBy(Object.assign({}, ...records));
 };
 
-/** `job` is not compared: it is how a node runs, not what it reads. */
+/** `request` is not compared: it is how a node is sent, not what it reads. */
 const isUnchanged = (before: GenerationNode, after: GenerationNode) =>
 	shallow(before.dependsOn, after.dependsOn) &&
 	isEqual(before.inputs, after.inputs);
@@ -78,7 +78,7 @@ export class GenerationGraph {
 					reads: pluginRecords(plugins, "reads", element, this.ctx),
 				},
 				dependsOn: this.dependenciesOf(element, plugins),
-				job: {
+				request: {
 					elementType: element.type,
 					connectorType: connector.type,
 					model: connector.model,

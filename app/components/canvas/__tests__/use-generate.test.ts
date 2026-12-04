@@ -73,7 +73,7 @@ const queuedImage = (spy: ReturnType<typeof vi.spyOn>) => {
 
 let enqueue: ReturnType<typeof vi.spyOn>;
 
-const useVideoGeneration = () => useGenerate(video);
+const useVideoControls = () => useGenerate(video);
 const useVideoScope = () => useGenerateScope(() => [video], "scene");
 
 beforeEach(() => {
@@ -85,10 +85,10 @@ beforeEach(() => {
 
 describe("generating after the element it depends on changed", () => {
 	it("reads that element as it is now, so a current one is not queued again", () => {
-		render(useVideoGeneration);
+		render(useVideoControls);
 		regenerateImageFromItsCard();
 
-		render(useVideoGeneration).generate();
+		render(useVideoControls).generate();
 
 		const dependency = queuedImage(enqueue);
 		expect(dependency?.inputs.prompt).toBe("a sunrise");

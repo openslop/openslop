@@ -94,24 +94,24 @@ function AttachMenu({
 	uploading: boolean;
 }) {
 	const { openCreateNamedAsset, editAsset } = useAssetEditors();
-	const iconClass = "mr-1.5 h-3.5 w-3.5 text-foreground";
+	const iconProps = { size: 14, className: "mr-1.5 text-foreground" };
 	const items: ActionMenuItem[] = [
 		{
 			key: "media",
 			label: "Upload media",
-			icon: <Media className={iconClass} />,
+			icon: <Media {...iconProps} />,
 			onSelect: uploadMedia,
 		},
 		{
 			key: "asset",
 			label: "Create asset",
-			icon: <LayersPlus className={iconClass} />,
+			icon: <LayersPlus {...iconProps} />,
 			onSelect: () => openCreateNamedAsset(),
 		},
 		{
 			key: "art-style",
 			label: "Set art style",
-			icon: <Palette className={iconClass} />,
+			icon: <Palette {...iconProps} />,
 			onSelect: () => editAsset("asset_style"),
 		},
 	];

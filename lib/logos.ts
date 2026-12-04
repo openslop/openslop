@@ -1,0 +1,40 @@
+/** A third-party logo in `public/logos/`, with a white copy where the dark theme would hide it. */
+export type Logo = { light: string; dark?: string };
+
+/** Every brand in `public/logos/`, and whether it has a `-white` copy for dark mode. */
+const HAS_WHITE_COPY = {
+	amp: false,
+	antigravity: false,
+	cartesia: true,
+	claude: false,
+	codex: true,
+	copilot: true,
+	cursor: false,
+	devin: true,
+	droid: true,
+	elevenlabs: false,
+	fx: true,
+	gemini: false,
+	grok: true,
+	hermes: true,
+	kimi: true,
+	kiro: false,
+	kling: true,
+	mastracode: true,
+	muse: true,
+	openai: true,
+	opencode: true,
+	pi: true,
+	runware: false,
+	vibe: false,
+	vscode: false,
+	windsurf: true,
+	zed: true,
+} as const;
+
+export type Brand = keyof typeof HAS_WHITE_COPY;
+
+export const logo = (brand: Brand): Logo => ({
+	light: `/logos/${brand}.svg`,
+	...(HAS_WHITE_COPY[brand] && { dark: `/logos/${brand}-white.svg` }),
+});

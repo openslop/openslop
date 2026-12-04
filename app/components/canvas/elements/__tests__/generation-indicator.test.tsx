@@ -5,7 +5,13 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import type { GenerationJob } from "@/lib/generation/element-generation";
 import { GenerationIndicator } from "../generation-indicator";
+
+const generating = (startedAt = Date.now()): GenerationJob => ({
+	state: "generating",
+	startedAt,
+});
 
 const render = (node: React.ReactNode) =>
 	renderToStaticMarkup(<TooltipProvider>{node}</TooltipProvider>);
@@ -13,11 +19,7 @@ const render = (node: React.ReactNode) =>
 describe("GenerationIndicator", () => {
 	it("is a named status marker, not a disabled button", () => {
 		const html = render(
-			<GenerationIndicator
-				status="generating"
-				startedAt={null}
-				queuedReason={null}
-			/>,
+			<GenerationIndicator job={generating()} queuedReason={null} />,
 		);
 		expect(html).toContain('role="status"');
 		expect(html).toContain('aria-label="Generating 0s"');
@@ -30,11 +32,10 @@ describe("GenerationIndicator", () => {
 		["generating", "Generating 0s"],
 	] as const)(
 		"shows the %s label beside the icon on wide screens, hidden from screen readers",
-		(status, label) => {
+		(state, label) => {
 			const html = render(
 				<GenerationIndicator
-					status={status}
-					startedAt={null}
+					job={state === "queued" ? { state } : generating()}
 					queuedReason={null}
 				/>,
 			);
@@ -52,11 +53,7 @@ describe("GenerationIndicator", () => {
 	it("names what a queued element waits on, keeping the short label on screen", () => {
 		const reason = "Waiting for the still frame";
 		const html = render(
-			<GenerationIndicator
-				status="queued"
-				startedAt={null}
-				queuedReason={reason}
-			/>,
+			<GenerationIndicator job={{ state: "queued" }} queuedReason={reason} />,
 		);
 		expect(html).toContain(`aria-label="${reason}"`);
 		expect(html).toMatch(/<span aria-hidden="true" class="[^"]*">Queued…</);
@@ -64,12 +61,7 @@ describe("GenerationIndicator", () => {
 
 	it("keeps the small indicator to its icon", () => {
 		const html = render(
-			<GenerationIndicator
-				status="generating"
-				startedAt={null}
-				queuedReason={null}
-				size="sm"
-			/>,
+			<GenerationIndicator job={generating()} queuedReason={null} size="sm" />,
 		);
 		const shown = html.match(/<span aria-hidden="true" class="([^"]*)">/);
 		expect(shown?.[1]).toMatch(/(^| )hidden( |$)/);
@@ -102,11 +94,7 @@ describe("GenerationIndicator clock", () => {
 		await act(async () =>
 			root.render(
 				<TooltipProvider>
-					<GenerationIndicator
-						status="generating"
-						startedAt={7_000}
-						queuedReason={null}
-					/>
+					<GenerationIndicator job={generating(7_000)} queuedReason={null} />
 				</TooltipProvider>,
 			),
 		);

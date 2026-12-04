@@ -34,7 +34,7 @@ import {
 	useLoadElementHistory,
 } from "../hooks/use-element-history";
 import { AudioPlayer } from "./audio-player";
-import { useElementGeneration } from "./element-generation-context";
+import { useGenerateControls } from "./generate-controls-context";
 import { HeaderIconButton } from "./header-icon-button";
 import { TilePrimaryAction, useViewLarger } from "./tile-actions";
 import { MediaWithSkeleton } from "@/lib/components/media-with-skeleton";
@@ -115,7 +115,7 @@ function ElementVersionRow({
 	onRestore: () => void;
 }) {
 	const { audioUrl, uploaded, costUsd } = version.result;
-	const volume = getVolumeGain(useElementGeneration().element);
+	const volume = getVolumeGain(useGenerateControls().element);
 	return (
 		<li
 			aria-current={active}
@@ -243,7 +243,7 @@ function ElementVersionList({
 	const queue = useGenerationQueue();
 	const editor = useSlateStatic();
 	const restore = (version: ElementVersion) => {
-		queue.restoreResult(version);
+		queue.restoreVersion(version);
 		applyElementVersion(editor, elementId, version);
 		onClose();
 	};
@@ -255,7 +255,7 @@ function ElementVersionList({
 					role="alert"
 					className="flex items-center gap-1.5 text-label-xs text-destructive"
 				>
-					<AlertCircle className="h-3.5 w-3.5" />
+					<AlertCircle size={14} />
 					Could not load history.
 				</p>
 				<Button

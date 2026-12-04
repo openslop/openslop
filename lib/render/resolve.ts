@@ -1,7 +1,7 @@
 import { CONTENT_TYPES, type Scene } from "@/lib/canvas/types";
 import { getPromptText } from "@/lib/generation/inputs";
 import { getPrimaryUrl } from "@/lib/connectors/asset-url";
-import type { ElementSnapshot } from "@/lib/generation/snapshots";
+import type { AssetResult } from "@/lib/connectors/types";
 import type { ResolvedElement } from "./types";
 import { getTrimEnd, getTrimStart } from "../canvas/element-attributes";
 import {
@@ -14,20 +14,20 @@ import { trimClip } from "./clip-trim";
 
 export function resolveElements(
 	scenes: Scene[],
-	getSnapshot: (id: string) => ElementSnapshot,
+	getResult: (id: string) => AssetResult | null,
 ): ResolvedElement[] {
 	const resolved: ResolvedElement[] = [];
 
 	for (const [sceneIndex, scene] of scenes.entries()) {
 		for (const element of scene.children) {
-			const snapshot = getSnapshot(element.id);
-			if (!snapshot.result) continue;
+			const result = getResult(element.id);
+			if (!result) continue;
 
 			const spec = CONTENT_TYPES[element.type];
-			const url = getPrimaryUrl(snapshot.result, spec.outputKind);
+			const url = getPrimaryUrl(result, spec.outputKind);
 			if (!url) continue;
 
-			const { durationSec: mediaDurationSec, textTimestamps } = snapshot.result;
+			const { durationSec: mediaDurationSec, textTimestamps } = result;
 
 			resolved.push({
 				id: element.id,

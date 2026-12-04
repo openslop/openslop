@@ -1,3 +1,4 @@
+import { fileTypeFromBlob } from "file-type";
 import partition from "lodash/partition";
 import { nanoid } from "nanoid";
 import { z } from "zod";
@@ -12,8 +13,19 @@ export const UploadKindSchema = z.enum([
 
 export type UploadKind = z.infer<typeof UploadKindSchema>;
 
-/** What a user may upload. Images are limited to what the export's `ImageDecoder` can decode. */
-export const UPLOAD_KINDS = {
+type UploadKindSpec = {
+	noun: string;
+	maxBytes: number;
+	/** As `file-type` reports them from the file's bytes. */
+	contentTypes: readonly string[];
+	/** What the file picker offers. */
+	extensions: readonly string[];
+};
+
+export type FileKind = UploadKind | "font";
+
+/** Popular formats only. Images are limited to what the export's `ImageDecoder` can decode. */
+export const UPLOAD_KINDS: Record<FileKind, UploadKindSpec> = {
 	image: {
 		noun: "an image",
 		maxBytes: 10 * 1024 * 1024,
@@ -24,24 +36,38 @@ export const UPLOAD_KINDS = {
 			"image/webp",
 			"image/avif",
 		],
+		extensions: [".jpg", ".jpeg", ".png", ".gif", ".webp", ".avif"],
 	},
 	video: {
 		noun: "a video",
 		maxBytes: 500 * 1024 * 1024,
-		contentTypes: ["video/*"],
+		contentTypes: ["video/mp4", "video/quicktime", "video/webm"],
+		extensions: [".mp4", ".mov", ".webm"],
 	},
 	audio: {
 		noun: "audio",
 		maxBytes: 20 * 1024 * 1024,
-		contentTypes: ["audio/*"],
+		contentTypes: [
+			"audio/mpeg",
+			"audio/wav",
+			"audio/x-m4a",
+			"audio/mp4",
+			"audio/aac",
+			"audio/ogg",
+			"audio/flac",
+		],
+		extensions: [".mp3", ".wav", ".m4a", ".aac", ".ogg", ".flac"],
 	},
-} as const satisfies Record<
-	UploadKind,
-	{ noun: string; maxBytes: number; contentTypes: readonly string[] }
->;
+	font: {
+		noun: "a font",
+		maxBytes: 10 * 1024 * 1024,
+		contentTypes: ["font/woff2", "font/woff", "font/ttf", "font/otf"],
+		extensions: [".woff2", ".woff", ".ttf", ".otf"],
+	},
+};
 
-export interface Upload {
-	kind: UploadKind;
+export interface Upload<K extends FileKind = UploadKind> {
+	kind: K;
 	name: string;
 	url: string;
 }
@@ -71,24 +97,15 @@ export const LocalUploadGrant = z.object({ token: z.string() });
 
 export type LocalUploadGrant = z.infer<typeof LocalUploadGrant>;
 
-const matchesContentType = (type: string, pattern: string) =>
-	pattern.endsWith("/*")
-		? type.startsWith(pattern.slice(0, -1))
-		: type === pattern;
+const kindOf = <K extends FileKind>(type: string, kinds: readonly K[]) =>
+	kinds.find((kind) => UPLOAD_KINDS[kind].contentTypes.includes(type));
 
-const kindOf = (file: File, kinds: readonly UploadKind[]) =>
-	kinds.find((kind) =>
-		UPLOAD_KINDS[kind].contentTypes.some((pattern) =>
-			matchesContentType(file.type, pattern),
-		),
-	);
+export const acceptedTypes = (kinds: readonly FileKind[]) =>
+	kinds.flatMap((kind) => UPLOAD_KINDS[kind].extensions).join(",");
 
-export const acceptedTypes = (kinds: readonly UploadKind[]) =>
-	kinds.flatMap((kind) => UPLOAD_KINDS[kind].contentTypes).join(",");
-
-export interface AcceptedFile {
+export interface AcceptedFile<K extends FileKind = UploadKind> {
 	file: File;
-	kind: UploadKind;
+	kind: K;
 }
 
 export interface RejectedFile {
@@ -96,11 +113,12 @@ export interface RejectedFile {
 	reason: string;
 }
 
-function sortFile(
+async function classifyFile<K extends FileKind>(
 	file: File,
-	kinds: readonly UploadKind[],
-): AcceptedFile | RejectedFile {
-	const kind = kindOf(file, kinds);
+	kinds: readonly K[],
+): Promise<AcceptedFile<K> | RejectedFile> {
+	const type = (await fileTypeFromBlob(file))?.mime ?? "";
+	const kind = kindOf(type, kinds);
 	if (!kind)
 		return {
 			name: file.name,
@@ -109,19 +127,16 @@ function sortFile(
 	const { maxBytes } = UPLOAD_KINDS[kind];
 	if (file.size > maxBytes)
 		return { name: file.name, reason: `is over ${maxBytes / 1024 / 1024} MB` };
-	return { file, kind };
+	return { file: new File([file], file.name, { type }), kind };
 }
 
-export function partitionFiles(
+export async function partitionFiles<K extends FileKind>(
 	files: File[],
-	kinds: readonly UploadKind[],
-): {
-	accepted: AcceptedFile[];
-	rejected: RejectedFile[];
-} {
+	kinds: readonly K[],
+) {
 	const [accepted, rejected] = partition(
-		files.map((file) => sortFile(file, kinds)),
-		(sorted): sorted is AcceptedFile => "kind" in sorted,
+		await Promise.all(files.map((file) => classifyFile(file, kinds))),
+		(file): file is AcceptedFile<K> => "kind" in file,
 	);
 	return { accepted, rejected };
 }

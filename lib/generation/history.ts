@@ -9,7 +9,6 @@ export interface ElementVersionStorage {
 	write(version: CommittedVersion): Promise<ElementVersion>;
 }
 
-/** A version list is either still arriving, readable, or unreadable. */
 export type ElementHistoryStatus = "loading" | "ready" | "failed";
 
 export class ElementHistory {

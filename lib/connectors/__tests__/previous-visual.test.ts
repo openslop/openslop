@@ -5,7 +5,7 @@ import {
 	type ParamsWithPreviousVisual,
 } from "../video/plugins/previous-visual";
 import type { AssetResult, ConnectorPlugin } from "../types";
-import { dependenciesOf, readsOf } from "./_state-ctx";
+import { dependenciesOf, readsOf } from "./_plugin-ctx";
 
 const captureFrames = vi.hoisted(() =>
 	vi.fn(async (_url: string, frames: readonly string[]) =>
@@ -106,6 +106,13 @@ describe("previous-visual plugin", () => {
 			expect(readsOf(plugin, video(), [cut, video()])).toEqual({});
 			expect(
 				readsOf(plugin, video({ startFrame: "previous" }), [image, video()]),
+			).toEqual({});
+		});
+
+		it("reads no end from a previous image, which hands on the same picture however long it holds", () => {
+			const held = { ...image, layoutAttributes: { trimEnd: "8" } };
+			expect(
+				readsOf(plugin, video({ startFrame: "previous" }), [held, video()]),
 			).toEqual({});
 		});
 	});

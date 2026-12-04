@@ -1,14 +1,21 @@
 "use client";
 
+import type { ComponentProps } from "react";
 import { Badge } from "@/components/ui/badge";
 import { CloudUploadFilled } from "@/components/ui/icon";
 import { SimpleTooltip } from "@/components/ui/tooltip";
-import { useElementGeneration } from "./element-generation-context";
+import { useGenerateControls } from "./generate-controls-context";
 
-export function UploadedLabel({ tooltip }: { tooltip: string }) {
+export function UploadedLabel({
+	tooltip,
+	size = "xs",
+}: {
+	tooltip: string;
+	size?: ComponentProps<typeof Badge>["size"];
+}) {
 	return (
 		<SimpleTooltip label={tooltip}>
-			<Badge variant="muted" size="xs">
+			<Badge variant="muted" size={size}>
 				<CloudUploadFilled />
 				<span aria-hidden="true">Uploaded</span>
 				<span className="sr-only">{tooltip}</span>
@@ -18,7 +25,7 @@ export function UploadedLabel({ tooltip }: { tooltip: string }) {
 }
 
 export function UploadedBadge() {
-	const { result } = useElementGeneration();
+	const { result } = useGenerateControls();
 	if (!result?.uploaded) return null;
 	return <UploadedLabel tooltip="Uploaded, so Generate All skips it" />;
 }

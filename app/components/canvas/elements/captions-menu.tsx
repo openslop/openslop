@@ -9,7 +9,7 @@ import {
 	Trash2,
 } from "@/components/ui/icon";
 import { Spinner } from "@/components/ui/spinner";
-import type { GenerationStatus } from "@/lib/generation/snapshots";
+import type { GenerationJob } from "@/lib/generation/element-generation";
 
 /** Captions on anything that can carry them: an element's result or a library file. */
 export interface CaptionsControl {
@@ -20,18 +20,16 @@ export interface CaptionsControl {
 	reset?: () => void;
 }
 
-interface CaptionsFace {
+export interface CaptionsFace {
 	label: string;
 	icon: ReactNode;
 }
 
 /** What shows in place of the captions' actions while they are on their way. */
-export function captionsPending(status: GenerationStatus): CaptionsFace | null {
-	if (status === "idle") return null;
-	return status === "queued"
-		? { label: "Captions queued", icon: <Hourglass /> }
-		: { label: "Generating captions…", icon: <Spinner /> };
-}
+export const CAPTIONS_PENDING: Record<GenerationJob["state"], CaptionsFace> = {
+	queued: { label: "Captions queued", icon: <Hourglass /> },
+	generating: { label: "Generating captions…", icon: <Spinner /> },
+};
 
 /** The one action before there are captions, a retry once generating them failed. */
 export function generateCaptionsItem({

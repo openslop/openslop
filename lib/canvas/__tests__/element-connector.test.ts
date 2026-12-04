@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import without from "lodash/without";
 import { imageAttributesFor } from "@/lib/connectors/image/attributes";
 import { DEFAULT_IMAGE_MODEL } from "@/lib/connectors/image/models";
 import { DEFAULT_MODELS } from "@/lib/connectors/models";
@@ -21,7 +22,6 @@ const el = (
 ) => element("n1", type, "", attributes);
 
 const registry = DEFAULT_CONNECTOR_REGISTRY;
-const imageDefaults = registry.image;
 
 describe("resolveElementConnector", () => {
 	it("maps the element type to its connector type", () => {
@@ -37,7 +37,7 @@ describe("resolveElementConnector", () => {
 		expect(resolveElementConnector(el("image"), registry, [])).toEqual({
 			type: "image",
 			model: DEFAULT_IMAGE_MODEL,
-			config: imageDefaults,
+			config: registry.image,
 		});
 	});
 
@@ -55,7 +55,7 @@ describe("resolveElementConnector", () => {
 			[],
 		);
 		expect(connector.model).toEqual(DEFAULT_IMAGE_MODEL);
-		expect(connector.config).toBe(imageDefaults);
+		expect(connector.config).toBe(registry.image);
 	});
 });
 
@@ -118,7 +118,7 @@ describe("createCanvasElement", () => {
 			DEFAULT_IMAGE_MODEL,
 		);
 		expect(resolveElementConnector(node, registry, []).config).toBe(
-			imageDefaults,
+			registry.image,
 		);
 	});
 });
@@ -148,7 +148,7 @@ describe("elementSchema", () => {
 });
 
 describe("asset schemas", () => {
-	it("give an image asset its model's image settings, all but motion", () => {
+	it("give an image asset its model's image settings, all but motion and length", () => {
 		const pinned = { provider: "runware", model: "Seedream 5 Lite" };
 		const imageKeys = attributeSchemaFor("image", pinned).keys;
 		for (const type of [
@@ -158,7 +158,7 @@ describe("asset schemas", () => {
 		] as const)
 			expect(attributeSchemaFor(type, pinned).keys).toEqual([
 				"name",
-				...imageKeys.filter((key) => key !== "motion"),
+				...without(imageKeys, "motion", "trimEnd"),
 			]);
 	});
 

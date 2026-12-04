@@ -2,7 +2,6 @@ import type { GeneratedElement } from "@/lib/canvas/types";
 import { buildNodes } from "./generation-graph";
 import { hasPrompt, type BuildContext } from "./graph";
 import type { GenerationQueue } from "./queue";
-import { isGenerationActive } from "./snapshots";
 import { needsGeneration } from "./staleness";
 
 export type GenerateReport = { queued: number; skipped: number };
@@ -20,7 +19,7 @@ export function generateElements(
 	const due = buildNodes(elements, context).filter(
 		(node) =>
 			hasPrompt(node) &&
-			!isGenerationActive(queue.getElementSnapshot(node.id).status) &&
+			queue.getJob(node.id) === null &&
 			needsGeneration(node, queue),
 	);
 	queue.enqueueGraph(due);

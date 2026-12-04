@@ -115,7 +115,7 @@ export function VoiceRow({
 							{tag}
 						</Badge>
 					))}
-					{selected && <Check className="h-3 w-3 text-accent" />}
+					{selected && <Check size={12} className="text-accent" />}
 				</span>
 				{voice.description && (
 					<span className="truncate text-label text-muted-foreground">

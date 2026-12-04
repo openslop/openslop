@@ -94,7 +94,7 @@ function UserProfile() {
 						<DropdownMenuItem onClick={() => setImpersonateOpen(true)}>
 							<User />
 							Impersonate user
-							<Badge variant="caution" className="ml-auto">
+							<Badge variant="muted" className="ml-auto">
 								Dev
 							</Badge>
 						</DropdownMenuItem>

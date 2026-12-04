@@ -48,6 +48,14 @@ Agents copy whatever they see, so give them boring, clean code to copy.
 
 Small diffs get read, big ones get skimmed. Deleting code is progress.
 
+## 10. Name the states
+
+> You are creating state machines in every bit of code that you write without even realizing it.
+
+> Implicit state machines are dangerous because, since the application logic implied by the state machine is scattered around the code base, it only exists in the developers' heads.
+
+FaceTime once let a caller hear the other person before they picked up: something ran in a state it should never have run in. Every test can pass and that bug still ships, because nobody wrote down the states.
+
 ---
 
-Quotes are from John Ousterhout's _A Philosophy of Software Design_. Read it.
+Quotes in 01 to 06 are from John Ousterhout's _A Philosophy of Software Design_. Read it. Quotes in 10 are from David Khourshid's [The FaceTime Bug and the Dangers of Implicit State Machines](https://medium.com/@DavidKPiano/the-facetime-bug-and-the-dangers-of-implicit-state-machines-a5f0f61bdaa2).

@@ -26,8 +26,7 @@ function fakeStorage() {
 	});
 	const storage: CanvasVersionStorage & { rows: typeof rows } = {
 		rows,
-		list: () =>
-			Promise.resolve([...rows.keys()].reverse().map((id) => version(id))),
+		list: () => Promise.resolve([...rows.keys()].reverse().map(version)),
 		read: (id) => {
 			const row = rows.get(id);
 			return row === undefined

@@ -165,8 +165,7 @@ describe("deserializeWithScenes", () => {
 			makeScene([makeEl("video", "", { startFrame: stored("b.png") })]),
 		];
 
-		const osml = serializeOSMLWithScenes(original);
-		const scenes = scenesOf(osml);
+		const scenes = scenesOf(serializeOSMLWithScenes(original));
 
 		expect(scenes).toHaveLength(2);
 

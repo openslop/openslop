@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { CAPTION_FONTS } from "./caption-fonts";
+import { CAPTION_FONTS, UploadedFontSchema } from "./caption-fonts";
 import { BASE_OUTPUT } from "../project/aspect-ratio";
 
 export const CAPTION_CASINGS = ["none", "upper", "lower"] as const;
@@ -46,7 +46,7 @@ const captionTextStyleSchema = z.object({
 export type CaptionTextStyle = z.infer<typeof captionTextStyleSchema>;
 
 export const CaptionStyleSchema = z.object({
-	font: z.enum(CAPTION_FONTS),
+	font: z.union([z.enum(CAPTION_FONTS), UploadedFontSchema]),
 	/**
 	 * Pixels at {@link CAPTION_BASE_HEIGHT}. Renderers scale it by the real frame
 	 * height, so one value covers every output resolution.
@@ -69,6 +69,15 @@ const BLACK = "#000000";
 /** Thickness a border starts at when switched on. */
 export const DEFAULT_BORDER_WIDTH = 25;
 
+const DEFAULT_TEXT_STYLE: CaptionTextStyle = {
+	fill: WHITE,
+	bold: true,
+	italic: false,
+	underline: false,
+	border: { width: DEFAULT_BORDER_WIDTH, color: BLACK },
+	background: null,
+};
+
 export const DEFAULT_CAPTION_STYLE: CaptionStyle = {
 	font: "inter",
 	fontSize: 40,
@@ -76,22 +85,8 @@ export const DEFAULT_CAPTION_STYLE: CaptionStyle = {
 	alignX: "center",
 	alignY: "bottom",
 	lineMs: 1200,
-	base: {
-		fill: WHITE,
-		bold: true,
-		italic: false,
-		underline: false,
-		border: { width: DEFAULT_BORDER_WIDTH, color: BLACK },
-		background: null,
-	},
-	activeWord: {
-		fill: WHITE,
-		bold: true,
-		italic: false,
-		underline: false,
-		border: { width: DEFAULT_BORDER_WIDTH, color: BLACK },
-		background: null,
-	},
+	base: DEFAULT_TEXT_STYLE,
+	activeWord: DEFAULT_TEXT_STYLE,
 };
 
 /** Swatches offered by the caption color pickers. */

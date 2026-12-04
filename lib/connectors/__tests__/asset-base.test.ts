@@ -1,6 +1,7 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { BaseAssetConnector } from "../asset-base";
 import { AssetBundle, type BundleResponse } from "@/lib/api/asset-bundle";
+import { blobStore } from "@/lib/blob";
 import type { AssetGateway, JobPoll } from "@/lib/gateway/base";
 import type { AssetConnectorType, ResolvedConnectorConfig } from "../types";
 
@@ -72,7 +73,7 @@ const config: ResolvedConnectorConfig = {
 
 describe("BaseAssetConnector", () => {
 	beforeEach(() => {
-		AssetBundle.baseUrl = "https://blob.example.com";
+		blobStore.url = "https://blob.example.com";
 	});
 
 	describe("resolveBundle", () => {
@@ -173,6 +174,18 @@ describe("BaseAssetConnector", () => {
 			await connector.generate({ prompt: "test" }, { signal });
 
 			expect(poll).toHaveBeenCalledWith("abc", signal);
+		});
+
+		it("submits no job once the caller has cancelled", async () => {
+			const generateFn = vi.fn();
+			const connector = new TestAssetConnector(config, generateFn);
+			const controller = new AbortController();
+			controller.abort();
+
+			await expect(
+				connector.generate({ prompt: "test" }, { signal: controller.signal }),
+			).rejects.toThrow();
+			expect(generateFn).not.toHaveBeenCalled();
 		});
 
 		it("handles external urls in bundle response", async () => {

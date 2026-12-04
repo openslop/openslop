@@ -14,7 +14,3 @@ export function useProviderKeyLookup(): (
 	const providerKeys = useAccount((state) => state.providerKeys);
 	return (provider) => findProviderKey(providerKeys, provider);
 }
-
-export function useProviderKey(provider: Provider): ProviderKeyRecord | null {
-	return useProviderKeyLookup()(provider);
-}

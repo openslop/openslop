@@ -16,18 +16,17 @@ import {
 	TooltipTrigger,
 } from "@/components/ui/tooltip";
 import type { ContentElement } from "@/lib/canvas/types";
-import { isGenerationActive } from "@/lib/generation/snapshots";
 import { useElementCaptions } from "../hooks/use-element-captions";
 import {
+	CAPTIONS_PENDING,
 	captionsActions,
-	captionsPending,
 	generateCaptionsItem,
 } from "./captions-menu";
-import { useElementGeneration } from "./element-generation-context";
+import type { GenerateControls } from "../hooks/use-generate";
+import { useGenerateControls } from "./generate-controls-context";
 import { HeaderIconButton } from "./header-icon-button";
 
 type Captions = ReturnType<typeof useElementCaptions>;
-type Generation = ReturnType<typeof useElementGeneration>;
 
 interface Face {
 	label: string;
@@ -48,13 +47,12 @@ const GENERATING: Face = {
 
 /** How the button looks before there are captions to act on; null once there are. */
 function faceOf(
-	{ result, status }: Generation,
+	{ result, job }: Pick<GenerateControls, "result" | "job">,
 	captions: Captions,
 ): Face | null {
 	if (!result) return NOT_GENERATED;
-	if (isGenerationActive(status)) return GENERATING;
-	const pending = captionsPending(captions.status);
-	if (pending) return pending;
+	if (job !== null) return GENERATING;
+	if (captions.job) return CAPTIONS_PENDING[captions.job.state];
 	if (captions.captioned) return null;
 	return generateCaptionsItem(captions);
 }
@@ -87,11 +85,11 @@ export function ElementCaptionsButton({
 }: {
 	element: ContentElement;
 }) {
-	const generation = useElementGeneration();
-	const captions = useElementCaptions(element, generation.result);
+	const controls = useGenerateControls();
+	const captions = useElementCaptions(element, controls.result);
 	const [removing, setRemoving] = useState(false);
 
-	const face = faceOf(generation, captions);
+	const face = faceOf(controls, captions);
 	if (face) return <FaceButton face={face} />;
 
 	const label = readyLabel(captions);

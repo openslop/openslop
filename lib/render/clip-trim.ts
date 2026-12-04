@@ -1,5 +1,6 @@
 import type { Caption } from "@remotion/captions";
 import { clamp } from "@/lib/utils";
+import { isBlankScene } from "./blank-scene";
 import {
 	MIN_DURATION_SEC,
 	type ResolvedElement,
@@ -19,20 +20,27 @@ type TrimmedCaptions = {
 export const mediaUrlAt = (url: string, sec: number): string =>
 	sec > 0 ? `${url}#t=${sec}` : url;
 
-/** A still has no media length to trim. */
-export const isTrimmable = (element: ResolvedElement): boolean =>
-	element.mediaDurationSec > 0;
+const hasNoMedia = (mediaDurationSec: number): boolean =>
+	mediaDurationSec === 0;
+
+/** The blank scene stands in for no element, so nothing can store its trim. */
+export function trimmableEdges(element: ResolvedElement): TrimEdge[] {
+	if (isBlankScene(element)) return [];
+	return hasNoMedia(element.mediaDurationSec) ? ["end"] : ["start", "end"];
+}
 
 /** The shortest a trim leaves a clip: the minimum, or the whole of media shorter than that. */
 const minTrimSec = (mediaDurationSec: number) =>
 	Math.min(MIN_DURATION_SEC, mediaDurationSec);
 
-/** A clip plays from its in-point to its out-point, or to the end of its media by default. */
+/** A clip plays from its in-point to its out-point, or to the end of its media by default; a still holds until its out-point. */
 export function trimClip(
 	mediaDurationSec: number,
 	startSec: number,
 	endSec?: number,
 ): Trim {
+	if (hasNoMedia(mediaDurationSec))
+		return { trimStartSec: 0, trimDurationSec: endSec ?? 0 };
 	const minSec = minTrimSec(mediaDurationSec);
 	const trimStartSec = clamp(startSec, 0, mediaDurationSec - minSec);
 	const trimEndSec = clamp(
@@ -70,16 +78,24 @@ export function trimCaptions(
 	};
 }
 
-/** One edge moves, inside the media and the minimum from the other, and never past where the layout cuts it. */
+/** A still holds as long as it's dragged, but never less than its scene needs. */
+const endRange = (element: ResolvedElement, minDuration: number) =>
+	hasNoMedia(element.mediaDurationSec)
+		? { minSec: minDuration, maxSec: Infinity }
+		: {
+				minSec: minTrimSec(element.mediaDurationSec),
+				maxSec: element.mediaDurationSec - element.trimStartSec,
+			};
+
+/** One edge moves, inside the media if it has any and the minimum from the other, and never past where the layout cuts it. */
 export function trimEdge(
-	{ element, duration, maxDuration = Infinity }: Sequence,
+	{ element, duration, minDuration, maxDuration = Infinity }: Sequence,
 	edge: TrimEdge,
 	deltaSec: number,
 ): Trim {
 	const { trimStartSec, trimDurationSec, mediaDurationSec } = element;
-	const minSec = minTrimSec(mediaDurationSec);
 	if (edge === "end") {
-		const maxSec = mediaDurationSec - trimStartSec;
+		const { minSec, maxSec } = endRange(element, minDuration);
 		return {
 			trimStartSec,
 			trimDurationSec: Math.min(
@@ -88,6 +104,7 @@ export function trimEdge(
 			),
 		};
 	}
+	const minSec = minTrimSec(mediaDurationSec);
 	const shift = clamp(
 		deltaSec,
 		-trimStartSec,

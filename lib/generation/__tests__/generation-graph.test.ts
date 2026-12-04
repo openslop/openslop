@@ -67,13 +67,13 @@ beforeEach(() => {
 });
 
 describe("GenerationGraph", () => {
-	it("books every job, dependencies included, to the project it is built for", () => {
+	it("books every request, dependencies included, to the project it is built for", () => {
 		const image = element("img", "image", "a sunset");
 		const video = element("vid", "video", "a pan", linked);
 		edit(image, video);
 
 		expect(
-			flattenGraph([nodeOf(video)]).map(({ job }) => job.projectId),
+			flattenGraph([nodeOf(video)]).map(({ request }) => request.projectId),
 		).toEqual([PROJECT_ID, PROJECT_ID]);
 	});
 
