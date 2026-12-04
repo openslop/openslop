@@ -15,7 +15,10 @@ import {
 	type MediaContentType,
 } from "@/lib/canvas/types";
 import { REFERENCE_IMAGES_ATTR } from "@/lib/connectors/attributes/reference-images";
-import { errorOf } from "@/lib/generation/element-generation";
+import {
+	errorOf,
+	type ElementGeneration,
+} from "@/lib/generation/element-generation";
 import {
 	useGenerationQueue,
 	useQueueSelector,
@@ -39,20 +42,23 @@ import { PanelCard } from "../panel/panel-card";
 import { AddButton } from "@/components/ui/add-button";
 import { LibraryTile } from "./library-tile";
 import { draftIdsOf } from "./media-panel-context";
-import { useGenerationJob } from "../hooks/use-generation-job";
 import { useQueuedReason } from "../hooks/use-queued-reason";
 
-/** A draft's run in the Library: queued or generating, or the error it failed with until deleted. */
+const hasDraftTile = (generation: ElementGeneration) =>
+	generation.job !== null || errorOf(generation) !== null;
+
 function DraftTile({ id, kind }: { id: string; kind: UploadKind }) {
 	const queue = useGenerationQueue();
 	const type = useSlateSelector(
 		(editor) =>
 			getAssets(editor.children).find((asset) => asset.id === id)?.type,
 	);
-	const job = useGenerationJob(id);
-	const error = useQueueSelector((q) => errorOf(q.getGeneration(id)));
+	const generation = useQueueSelector((q) => q.getGeneration(id));
 	const queuedReason = useQueuedReason(id);
-	if (!type || !isMediaDraftType(type) || !(job || error)) return null;
+	if (!type || !isMediaDraftType(type) || !hasDraftTile(generation))
+		return null;
+	const { job } = generation;
+	const error = errorOf(generation);
 	const { label, Icon } = ELEMENT_CONFIGS[draftedType(type)];
 	const failure = error && <ErrorMessage message={error} />;
 	const onDelete = error ? () => queue.discard(id) : undefined;
@@ -108,10 +114,7 @@ export function MediaLibrary({ type }: { type: MediaContentType }) {
 		shallow,
 	);
 	const hasDraftTiles = useQueueSelector((q) =>
-		draftIds.some((id) => {
-			const generation = q.getGeneration(id);
-			return generation.job !== null || errorOf(generation) !== null;
-		}),
+		draftIds.some((id) => hasDraftTile(q.getGeneration(id))),
 	);
 
 	return (
