@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { loadPeaks } from "./peaks";
+import { decodedPeaks, loadPeaks } from "./peaks";
 
 export type PeaksDecode =
 	| { status: "loading" }
@@ -10,12 +10,16 @@ export type PeaksDecode =
 
 const LOADING: PeaksDecode = { status: "loading" };
 
+const initial = (src: string): PeaksDecode => {
+	const peaks = decodedPeaks(src);
+	return peaks ? { status: "ready", peaks } : LOADING;
+};
+
 /** The decoded peaks of a source, loading again whenever the source changes. */
 export function usePeaks(src: string): PeaksDecode {
-	const [decoded, setDecoded] = useState<{ src: string; decode: PeaksDecode }>({
-		src,
-		decode: LOADING,
-	});
+	const [decoded, setDecoded] = useState<{ src: string; decode: PeaksDecode }>(
+		() => ({ src, decode: initial(src) }),
+	);
 
 	useEffect(() => {
 		let cancelled = false;
@@ -32,5 +36,5 @@ export function usePeaks(src: string): PeaksDecode {
 		};
 	}, [src]);
 
-	return decoded.src === src ? decoded.decode : LOADING;
+	return decoded.src === src ? decoded.decode : initial(src);
 }

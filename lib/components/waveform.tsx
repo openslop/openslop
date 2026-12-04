@@ -57,7 +57,7 @@ export function Waveform({
 	const [progress, setProgress] = useState(0);
 	const decode = usePeaks(src);
 	const audioSettled = useMediaSettled(audio);
-	const loading = decode.status === "loading" || !audioSettled;
+	const drawing = decode.status === "loading";
 
 	const maskStyle = useMemo(
 		() =>
@@ -133,18 +133,18 @@ export function Waveform({
 		<>
 			<div
 				role="slider"
-				tabIndex={loading ? -1 : 0}
+				tabIndex={audioSettled ? 0 : -1}
 				aria-label="Seek"
 				aria-valuemin={0}
 				aria-valuemax={100}
 				aria-valuenow={Math.round(progress * 100)}
-				aria-disabled={loading || undefined}
+				aria-disabled={!audioSettled || undefined}
 				className={cn(
 					"relative cursor-pointer rounded-md focus-ring",
 					className,
 				)}
 				onClick={handleClick}
-				onKeyDown={loading ? undefined : handleKeyDown}
+				onKeyDown={audioSettled ? handleKeyDown : undefined}
 			>
 				<div
 					className="absolute inset-0 bg-muted-foreground"
@@ -157,7 +157,7 @@ export function Waveform({
 						clipPath: `inset(0 ${(1 - progress) * 100}% 0 0)`,
 					}}
 				/>
-				{loading && <Skeleton className="absolute inset-0" />}
+				{drawing && <Skeleton className="absolute inset-0" />}
 			</div>
 			<audio
 				ref={attachAudio}

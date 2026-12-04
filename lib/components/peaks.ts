@@ -26,8 +26,21 @@ export function extractPeaks(data: Float32Array, count: number): number[] {
 	return max > 0 ? peaks.map((peak) => peak / max) : peaks;
 }
 
+const decoded = new Map<string, number[]>();
+
 /** Asset URLs are immutable, so a source is decoded once. */
-export const loadPeaks = memoAsync(decodePeaks, (src) => src);
+export const loadPeaks = memoAsync(
+	async (src: string) => {
+		const peaks = await decodePeaks(src);
+		decoded.set(src, peaks);
+		return peaks;
+	},
+	(src) => src,
+);
+
+/** A source's peaks if already decoded, so a remounted waveform starts drawn. */
+export const decodedPeaks = (src: string): number[] | undefined =>
+	decoded.get(src);
 
 async function decodePeaks(src: string): Promise<number[]> {
 	const response = await fetch(src, { mode: "cors" });
