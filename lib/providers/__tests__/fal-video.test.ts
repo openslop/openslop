@@ -6,7 +6,7 @@ vi.mock("../audio-cut", async (importOriginal) => ({
 }));
 
 import { FalVideo } from "../video/fal";
-import { spyAssetBundle } from "./_asset-bundle";
+import { spyBundleStore } from "./_bundle-store";
 
 type Call = { method: string; url: string; body?: Record<string, unknown> };
 
@@ -204,7 +204,7 @@ describe("FalVideo", () => {
 	});
 
 	describe("poll", () => {
-		const { upload } = spyAssetBundle();
+		const { upload } = spyBundleStore();
 
 		const poll = (status: Record<string, unknown>) => {
 			answer = ({ url }) =>
