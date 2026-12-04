@@ -44,7 +44,7 @@ const renderPlaceholder = ({
 );
 
 // The browser drops the caret into the nearest text from a click on any gap or padding; only a prompt takes it.
-const CARET_TARGETS =
+const PROMPT_OR_CONTROL =
 	'[data-slot="element-input"], button, a, input, textarea, select, [role="slider"], [tabindex]';
 
 export default function Canvas() {
@@ -62,7 +62,7 @@ export default function Canvas() {
 
 	const leaveOnChromeClick = (event: MouseEvent) => {
 		if (!(event.target instanceof Element)) return;
-		if (event.target.closest(CARET_TARGETS)) return;
+		if (event.target.closest(PROMPT_OR_CONTROL)) return;
 		event.preventDefault();
 		ReactEditor.blur(editor);
 	};
