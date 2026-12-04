@@ -9,12 +9,11 @@ How we write code here, for humans and agents. The codebase is deliberately rigi
 - Prefer deep modules: a simple interface over a powerful implementation (Ousterhout). Push complexity down behind the interface instead of leaking it to callers. Deep modules, shallow call paths.
 - Separate policy from mechanism. Low-level helpers stay unopinionated and reusable. High-level code that wires them together is rigid and opinionated, and owns the policy.
 - Grow out, not down. Extend the app by adding sister modules and plugins, not by nesting helpers and conditionals like a russian doll. Flat beats nested. Deep nesting hides cruft and bugs.
-- Every unit stays as dumb and simple as possible. High cyclomatic complexity is a code smell, and it creeps in one cut corner at a time, so refuse each one and sweat the details (Ousterhout). The requirements almost never justify it, so design it away. When simplicity and a nice-to-have collide, simplicity usually wins.
+- Every unit stays as dumb and simple as possible. High cyclomatic complexity is a code smell, and it creeps in one cut corner at a time, so refuse each one and sweat the details (Ousterhout). The requirements almost never justify it, so design it away.
 - Write declarative code that reads like config. Keep the unavoidable imperative bits in small, well-named, tested pure functions.
 - Define errors out of existence where you can. Design the API so the edge case can't arise in the first place, not so it gets swallowed (Ousterhout).
 - Make state machines explicit. When something moves through modes (idle, running, done, failed), name each mode in one discriminated union and give each mode only the data that exists in it. Don't spread a mode across booleans and nullables whose valid combinations live only in your head, and don't work out which mode you're in with an ordered `if` chain. Two independent machines get one union each, not one flat object (Khourshid).
-- Worse is better. Simplicity beats completeness, so build the common path and leave rare cases unsupported instead of adding code for them (e.g. pasting from MS Office). The app is deliberately minimal and rigid.
-- Don't harden core paths against inputs no real user produces. If a contrived input ever has to be handled, reject it at the boundary with validation (e.g. audio shorter than a frame on upload), never with added complexity in the core app.
+- Worse is better: simplicity beats completeness. Build the common path and leave rare cases unsupported (e.g. pasting from MS Office) instead of adding code for them. If one ever has to be handled, reject it at the boundary with validation (e.g. audio shorter than a frame on upload), never with added complexity in the core app.
 
 ## Structure and reuse
 
