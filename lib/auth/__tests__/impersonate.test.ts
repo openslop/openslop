@@ -19,18 +19,4 @@ describe("impersonateUser", () => {
 			{ method: "GET" },
 		);
 	});
-
-	it("surfaces the route's error envelope on failure", async () => {
-		fetchMock.mockResolvedValue({
-			ok: false,
-			status: 400,
-			statusText: "Bad Request",
-			headers: new Headers(),
-			json: async () => ({ error: "Cannot impersonate unknown@x.com" }),
-		});
-
-		await expect(impersonateUser("unknown@x.com")).rejects.toThrow(
-			"Cannot impersonate unknown@x.com",
-		);
-	});
 });

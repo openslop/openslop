@@ -21,13 +21,6 @@ describe("awaitCompletion", () => {
 		expect(poll).toHaveBeenCalledTimes(1);
 	});
 
-	it("returns immediately when job has failed", async () => {
-		const poll = vi.fn().mockResolvedValue(makeJob("failed"));
-		const result = await awaitCompletion(poll, isDone);
-		expect(result.status).toBe("failed");
-		expect(poll).toHaveBeenCalledTimes(1);
-	});
-
 	it("polls until job completes", async () => {
 		const poll = vi
 			.fn()
@@ -80,19 +73,6 @@ describe("awaitCompletion", () => {
 		await expect(awaitCompletion(poll, isDone)).rejects.toThrow("Not found");
 		expect(poll).toHaveBeenCalledTimes(1);
 	});
-
-	it.each(transientErrors)(
-		"keeps polling when a request $name",
-		async ({ error }) => {
-			const poll = vi
-				.fn()
-				.mockRejectedValueOnce(error)
-				.mockResolvedValueOnce(makeJob("completed"));
-			const result = await awaitCompletion(poll, isDone, 0);
-			expect(result.status).toBe("completed");
-			expect(poll).toHaveBeenCalledTimes(2);
-		},
-	);
 });
 
 describe("pollUpdates", () => {

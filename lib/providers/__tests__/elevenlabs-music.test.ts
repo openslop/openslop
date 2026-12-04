@@ -90,4 +90,16 @@ describe("ElevenLabsMusic", () => {
 			expect.objectContaining({ forceInstrumental: false }),
 		);
 	});
+
+	it("bills a track by its length", async () => {
+		const oneMinuteAt128Kbps = new Uint8Array(960_000);
+		mockCompose.mockResolvedValue(mockReadableStream(oneMinuteAt128Kbps));
+
+		const { costUsd } = await new ElevenLabsMusic("test-key").generate({
+			prompt: "jazz",
+			model: MODEL,
+		});
+
+		expect(costUsd).toBeCloseTo(0.15);
+	});
 });

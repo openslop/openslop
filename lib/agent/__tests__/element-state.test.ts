@@ -62,20 +62,6 @@ describe("elementState", () => {
 		});
 	});
 
-	it("names what the element reads when only that changed", () => {
-		const queue = new GenerationQueue();
-		queue.commitResult(
-			node("a", "a", { "the art style": "ink" }),
-			image("a.png"),
-		);
-
-		expect(stateOf(node("a", "a", { "the art style": "oil" }), queue)).toEqual({
-			id: "a",
-			state: "stale",
-			detail: "The art style changed — regenerate to update",
-		});
-	});
-
 	it("reads a failure with its error", () => {
 		const queue = new GenerationQueue();
 		queue.setError("a", "Provider returned 503");

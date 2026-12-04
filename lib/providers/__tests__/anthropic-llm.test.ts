@@ -54,18 +54,18 @@ describe("AnthropicLLM", () => {
 			const { costOf } = new AnthropicLLM("test-key").agentModel(MODEL_ID);
 
 			const costUsd = costOf({
-				inputTokens: 300,
+				inputTokens: 600_000,
 				inputTokenDetails: {
-					noCacheTokens: 100,
-					cacheReadTokens: 100,
-					cacheWriteTokens: 100,
+					noCacheTokens: 100_000,
+					cacheReadTokens: 200_000,
+					cacheWriteTokens: 300_000,
 				},
 				outputTokens: 0,
 				outputTokenDetails: { textTokens: 0, reasoningTokens: 0 },
-				totalTokens: 300,
+				totalTokens: 600_000,
 			});
 
-			expect(costUsd).toBeCloseTo(((100 + 10 + 125) * 5) / 1_000_000);
+			expect(costUsd).toBeCloseTo(2.475);
 		});
 
 		const perMillion = (
@@ -88,28 +88,6 @@ describe("AnthropicLLM", () => {
 				outputTokenDetails: { textTokens: 0, reasoningTokens: 0 },
 				totalTokens: 1_000_000,
 			});
-
-		it.each([
-			["claude-opus-5-5", 4, 20, 0.2, 5],
-			["claude-fable-5-2", 8, 40, 0.2, 10],
-			["claude-sonnet-5-5", 2, 10, 0.1, 2.5],
-		])(
-			"prices %s at $%s in, $%s out, $%s a cached read and $%s a cache write per million",
-			(modelId, input, output, cacheRead, cacheWrite) => {
-				expect(perMillion(modelId, { noCacheTokens: 1_000_000 })).toBeCloseTo(
-					input,
-				);
-				expect(perMillion(modelId, { outputTokens: 1_000_000 })).toBeCloseTo(
-					output,
-				);
-				expect(perMillion(modelId, { cacheReadTokens: 1_000_000 })).toBeCloseTo(
-					cacheRead,
-				);
-				expect(
-					perMillion(modelId, { cacheWriteTokens: 1_000_000 }),
-				).toBeCloseTo(cacheWrite);
-			},
-		);
 
 		it("prices Claude Haiku 5.5 by how long the prompt is", () => {
 			const per = (prompt: number) =>

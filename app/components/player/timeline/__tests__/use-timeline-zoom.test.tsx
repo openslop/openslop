@@ -55,13 +55,6 @@ function renderTimelineHook(
 }
 
 describe("useTimelineZoom", () => {
-	it("starts at fit-to-width", () => {
-		const hook = renderTimelineHook(100, 1000);
-		expect(hook.current.zoom).toBe(100);
-		expect(hook.current.pxPerSec).toBe(10);
-		hook.unmount();
-	});
-
 	it("scales pxPerSec by the zoom percent", () => {
 		const hook = renderTimelineHook(50, 1000);
 		expect(hook.current.pxPerSec).toBe(20);

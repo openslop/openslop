@@ -37,24 +37,7 @@ beforeEach(() => {
 afterEach(() => act(() => root.unmount()));
 
 describe("useAddDraftVersionsToMedia", () => {
-	it("adds a media draft version to the media", () => {
-		const draft = asset("asset_media_image", { text: "A wizard" });
-
-		queue.commitResult(buildNode(draft, buildCtx([draft])), {
-			imageUrl: "https://blob/wizard.png",
-			durationSec: 0,
-		});
-
-		expect(added).toEqual([
-			{
-				kind: "image",
-				name: "image",
-				url: "https://blob/wizard.png",
-			},
-		]);
-	});
-
-	it("records costUsd on the media item when the version cost money", () => {
+	it("adds a media draft version to the media with what it cost", () => {
 		const draft = asset("asset_media_image", { text: "A wizard" });
 
 		queue.commitResult(buildNode(draft, buildCtx([draft])), {

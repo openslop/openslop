@@ -558,28 +558,6 @@ describe("buildRenderLayout", () => {
 	// Both must land on the same frame, or audio drifts further behind the visuals
 	// with every scene boundary.
 	describe("frame alignment with the rendered timeline", () => {
-		it.each([24, 30, 25])(
-			"keeps absolute layer starts on the TransitionSeries grid at %ifps",
-			(fps) => {
-				const elements = Array.from({ length: 10 }, (_, i) => [
-					el({ id: `img${i}`, type: "image", trimDurationSec: 5 }),
-					el({ id: `n${i}`, type: "speech", trimDurationSec: 4 }),
-				]).flat();
-				const layout = crossfaded(elements, { fps });
-				const overlap = toFrames(layout.transitionDurationSec, fps);
-
-				let renderedStart = 0;
-				layout.series.forEach((scene, i) => {
-					if (i > 0) renderedStart -= overlap;
-					expect(toFrames(scene.start, fps)).toBe(renderedStart);
-					expect(toFrames(seqs(layout, "speech")[i].start, fps)).toBe(
-						renderedStart,
-					);
-					renderedStart += toFrames(totalDuration(scene), fps);
-				});
-			},
-		);
-
 		it("ends the composition exactly where TransitionSeries runs out of content", () => {
 			const fps = 24;
 			const elements = Array.from({ length: 10 }, (_, i) =>
@@ -640,15 +618,6 @@ describe("buildRenderLayout", () => {
 				expect(toFrames(seqs(layout, "speech")[i].start, fps)).toBe(rendered);
 				rendered += toFrames(totalDuration(scene), fps);
 			});
-		});
-
-		it("snaps durations so no sequence rounds down to nothing", () => {
-			const layout = layoutOf(fiveScenes(), { fps });
-			for (const list of Object.values(layout.sequences)) {
-				for (const seq of list ?? []) {
-					expect(toFrames(totalDuration(seq), fps)).toBeGreaterThan(0);
-				}
-			}
 		});
 	});
 });

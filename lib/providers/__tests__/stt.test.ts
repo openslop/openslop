@@ -107,4 +107,17 @@ describe("CartesiaSTT", () => {
 			toCaption("は", 0.85, 1),
 		]);
 	});
+
+	it("bills Ink by the seconds it transcribes", async () => {
+		vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("audio")));
+		mockTranscribe.mockResolvedValue({ duration: 1600, words: [] });
+
+		const { costUsd } = await new CartesiaSTT("key").generate({
+			prompt: "",
+			mediaUrl: MEDIA_URL,
+			model: "ink-whisper",
+		});
+
+		expect(costUsd).toBeCloseTo(0.0299, 4);
+	});
 });

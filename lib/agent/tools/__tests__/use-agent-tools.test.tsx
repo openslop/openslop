@@ -141,4 +141,15 @@ describe("edit_script read guard", () => {
 
 		expect((await edit("Overwritten")).ok).toBe(false);
 	});
+
+	it("refuses an edit after the user changes the canvas, even once durations were fitted", async () => {
+		await read();
+		Transforms.insertText(editor, "Hand edited. ", {
+			at: { path: [0, 1, 0], offset: 0 },
+		});
+		await runTool({ toolName: "fit_durations", input: {} });
+
+		expect((await edit("Overwritten")).ok).toBe(false);
+		expect(bodyText()).toBe("Hand edited. The cat is on the mat.");
+	});
 });

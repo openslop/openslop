@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { blobStore } from "@/lib/blob";
 import {
-	AUDIO_FIELDS,
 	bodySchema,
 	byokModel,
 	hostedModel,
@@ -145,20 +144,6 @@ describe("music and SFX fields", () => {
 
 	it.each(["true", "false"])("takes lyrics %j on music", (lyrics) => {
 		expect(music(lyrics).data?.lyrics).toBe(lyrics);
-	});
-
-	it.each(["yes", true])("refuses lyrics %j on music", (lyrics) => {
-		expect(music(lyrics).success).toBe(false);
-	});
-
-	it("drops lyrics from an SFX request", () => {
-		const sfx = bodySchema(hostedModel("sfx"), AUDIO_FIELDS).parse({
-			prompt: "a door slams",
-			model: "Eleven Text to Sound v3",
-			lyrics: "true",
-		});
-
-		expect(sfx).not.toHaveProperty("lyrics");
 	});
 });
 

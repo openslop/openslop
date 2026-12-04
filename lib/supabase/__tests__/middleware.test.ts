@@ -1,12 +1,18 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { NextRequest } from "next/server";
 
-const mockGetUser = vi.fn();
+type CookieWriter = {
+	setAll: (cookies: { name: string; value: string; options: object }[]) => void;
+};
+
+const mockGetUser = vi.fn<(cookies: CookieWriter) => Promise<unknown>>();
 
 vi.mock("@supabase/ssr", () => ({
-	createServerClient: vi.fn(() => ({
-		auth: { getUser: mockGetUser },
-	})),
+	createServerClient: vi.fn(
+		(_url: string, _key: string, { cookies }: { cookies: CookieWriter }) => ({
+			auth: { getUser: () => mockGetUser(cookies) },
+		}),
+	),
 }));
 
 import { updateSession } from "../middleware";
@@ -54,5 +60,16 @@ describe("middleware - session refresh", () => {
 
 		const res = await updateSession(makeRequest("/login"));
 		expect(res.status).toBe(200);
+	});
+
+	it("hands the browser the session cookies a refresh wrote", async () => {
+		mockGetUser.mockImplementation(async (cookies) => {
+			cookies.setAll([{ name: "sb-token", value: "fresh", options: {} }]);
+			return { data: { user: null }, error: null };
+		});
+
+		const res = await updateSession(makeRequest("/"));
+
+		expect(res.cookies.get("sb-token")?.value).toBe("fresh");
 	});
 });
