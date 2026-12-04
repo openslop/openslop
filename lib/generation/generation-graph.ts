@@ -9,6 +9,7 @@ import {
 	type GeneratedElement,
 	type CanvasElement,
 } from "@/lib/canvas/types";
+import { isLeftOff } from "@/lib/connectors/attributes/prompt-additions";
 import type { ConnectorPlugin } from "@/lib/connectors/types";
 import { getPromptText } from "./inputs";
 import type { BuildContext, GenerationNode, NodeId } from "./graph";
@@ -75,7 +76,12 @@ export class GenerationGraph {
 				inputs: {
 					prompt: getPromptText(element),
 					attributes: element.generationAttributes ?? {},
-					reads: pluginRecords(plugins, "reads", element, this.ctx),
+					reads: pluginRecords(
+						plugins.filter((plugin) => !isLeftOff(plugin, element)),
+						"reads",
+						element,
+						this.ctx,
+					),
 				},
 				dependsOn: this.dependenciesOf(element, plugins),
 				request: {

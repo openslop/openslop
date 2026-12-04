@@ -8,6 +8,7 @@ import { getElementText } from "@/lib/canvas/osml-serializer";
 import type { ContentElement } from "@/lib/canvas/types";
 import { cn } from "@/lib/utils";
 import { ELEMENT_CONFIGS } from "./element-configs";
+import { PromptAdditionChips, usePromptAdditions } from "./prompt-additions";
 import { useUploadLock } from "./upload-lock";
 
 const LOOKS = {
@@ -21,6 +22,7 @@ export function ElementInput({
 	look = "card",
 	dir,
 	lock,
+	additions,
 	children,
 }: {
 	element: ContentElement;
@@ -28,6 +30,7 @@ export function ElementInput({
 	dir?: string;
 	/** Shown over the prompt, which stays read-only while it is. */
 	lock?: ReactNode;
+	additions?: ReactNode;
 	children: ReactNode;
 }) {
 	const locked = Boolean(lock);
@@ -53,6 +56,7 @@ export function ElementInput({
 			>
 				{children}
 			</div>
+			{additions}
 			{locked && (
 				<div
 					contentEditable={false}
@@ -75,6 +79,7 @@ export function ElementPrompt({
 	children: ReactNode;
 }) {
 	const editor = useSlateStatic();
+	const additions = usePromptAdditions(element);
 	const unlockButton = useUploadLock(() => {
 		Transforms.select(
 			editor,
@@ -83,7 +88,12 @@ export function ElementPrompt({
 		ReactEditor.focus(editor);
 	});
 	return (
-		<ElementInput element={element} dir={dir} lock={unlockButton}>
+		<ElementInput
+			element={element}
+			dir={dir}
+			lock={unlockButton}
+			additions={<PromptAdditionChips {...additions} />}
+		>
 			{children}
 		</ElementInput>
 	);

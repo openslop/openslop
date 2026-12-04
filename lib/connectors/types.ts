@@ -1,7 +1,7 @@
 import type { LanguageModelV4CallOptions } from "@ai-sdk/provider";
 import type { Caption } from "@remotion/captions";
 import { z } from "zod";
-import type { CanvasElement } from "@/lib/canvas/types";
+import type { CanvasElement, ProjectAssetType } from "@/lib/canvas/types";
 import type { Dependency, Read } from "@/lib/generation/declare";
 import type { MediaResolution } from "@/lib/project/aspect-ratio";
 import type { CharacterSchema } from "@/lib/api/request-schema-fields";
@@ -129,8 +129,20 @@ export interface PluginContext {
 	signal?: AbortSignal;
 }
 
+export type PromptAdditionLabel = {
+	label: string;
+	/** The project asset whose editor changes the text. */
+	asset?: Exclude<ProjectAssetType, "asset_references">;
+};
+
+export interface PromptAddition extends PromptAdditionLabel {
+	/** What it adds given the plugin's reads, or `undefined` when it adds nothing. */
+	text(reads: Record<string, string>): string | undefined;
+}
+
 export interface ConnectorPlugin<TParams = unknown, TResult = unknown> {
 	name: string;
+	promptAddition?: PromptAddition;
 	dependencies?: readonly Dependency[];
 	/** The model the element generates on, when it is picked somewhere other than the element. */
 	model?(element: CanvasElement, canvas: CanvasElement[]): ModelPick;

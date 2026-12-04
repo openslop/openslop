@@ -3,9 +3,17 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Editable, type RenderElementProps } from "slate-react";
 import type { ContentElement } from "@/lib/canvas/types";
+import { isContentElement } from "@/lib/canvas/guards";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { content } from "@/app/components/canvas/__tests__/_fixtures";
-import { click, mountOnCanvas } from "@/app/components/canvas/__tests__/_mount";
+import {
+	click,
+	inProject,
+	mountOnCanvas,
+} from "@/app/components/canvas/__tests__/_mount";
+import { asset } from "@/lib/canvas/__tests__/_assets";
+import type { Descendant } from "slate";
+import { AssetEditProvider } from "../named-asset/asset-edit-provider";
 import type { AssetResult } from "@/lib/connectors/types";
 import { ElementPrompt } from "../element-input";
 
@@ -24,8 +32,8 @@ const UNLOCK = "button";
 
 let canvas: ReturnType<typeof mountOnCanvas>;
 
-function mount(shown: AssetResult | null = null) {
-	canvas = mountOnCanvas([content("image", "i", "a red fox")]);
+function mount(shown: AssetResult | null = null, assets: Descendant[] = []) {
+	canvas = mountOnCanvas([...assets, content("image", "i", "a red fox")]);
 	return show(shown);
 }
 
@@ -37,15 +45,21 @@ function show(shown: AssetResult | null) {
 		element,
 	}: RenderElementProps) => (
 		<div {...attributes}>
-			<ElementPrompt element={element as ContentElement}>
-				{children}
-			</ElementPrompt>
+			{isContentElement(element) ? (
+				<ElementPrompt element={element}>{children}</ElementPrompt>
+			) : (
+				children
+			)}
 		</div>
 	);
 	return canvas.render(
-		<TooltipProvider>
-			<Editable renderElement={renderElement} />
-		</TooltipProvider>,
+		inProject(
+			<TooltipProvider>
+				<AssetEditProvider>
+					<Editable renderElement={renderElement} />
+				</AssetEditProvider>
+			</TooltipProvider>,
+		),
 	);
 }
 
@@ -104,5 +118,53 @@ describe("ElementPrompt", () => {
 
 		expect(lockedPrompt()).not.toBeNull();
 		expect(unlockButton()).toBeDefined();
+	});
+});
+
+describe("ElementPrompt's prompt additions", () => {
+	const STYLE = asset("asset_style", { text: "cinematic anime" });
+	const chip = () =>
+		document.body.querySelector<HTMLElement>('button[aria-label^="Art style"]');
+	const image = () => canvas.editor.children.at(-1) as ContentElement;
+
+	it("shows nothing when no plugin adds to the prompt", async () => {
+		await mount();
+
+		expect(chip()).toBeNull();
+	});
+
+	it("marks the art style as added, by the plugin's label", async () => {
+		await mount(null, [STYLE]);
+
+		expect(chip()?.getAttribute("aria-label")).toBe(
+			"Art style, added to the prompt",
+		);
+	});
+
+	it("shows the added text and leaves it off this element alone", async () => {
+		await mount(null, [STYLE]);
+
+		await click('button[aria-label^="Art style"]');
+		expect(document.body.textContent).toContain("cinematic anime");
+		await click('[role="switch"]');
+
+		expect(image().generationAttributes).toMatchObject({
+			excludedAdditions: "art-style",
+		});
+		expect(chip()?.getAttribute("aria-label")).toBe(
+			"Art style, left out of the prompt",
+		);
+	});
+
+	it("adds it back when switched on again", async () => {
+		await mount(null, [STYLE]);
+		await click('button[aria-label^="Art style"]');
+		await click('[role="switch"]');
+
+		await click('[role="switch"]');
+
+		expect(image().generationAttributes).not.toHaveProperty(
+			"excludedAdditions",
+		);
 	});
 });
