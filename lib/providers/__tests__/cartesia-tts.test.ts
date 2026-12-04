@@ -52,7 +52,7 @@ vi.mock("@ai-sdk/openai", () => ({
 
 import type Cartesia from "@cartesia/cartesia-js";
 import { CartesiaTTS, collectVoices } from "../tts/cartesia";
-import { spyAssetBundle } from "./_asset-bundle";
+import { spyBundleStore } from "./_bundle-store";
 
 /** pcm_f32le @ 44.1kHz mono: 4 bytes per sample. */
 const PCM_BYTES_PER_SEC = 44100 * 4;
@@ -193,7 +193,7 @@ describe("collectVoices", () => {
 const MODEL = "sonic-3.6";
 
 describe("CartesiaTTS", () => {
-	const { upload } = spyAssetBundle();
+	const { upload } = spyBundleStore();
 
 	beforeEach(() => {
 		mockCacheStore.clear();

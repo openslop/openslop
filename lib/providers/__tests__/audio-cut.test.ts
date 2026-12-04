@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { cutVoice, secondsCap, trimAudio } from "../audio-cut";
 import { audioDurationSec } from "../audio-duration";
-import { spyAssetBundle } from "./_asset-bundle";
+import { spyBundleStore } from "./_bundle-store";
 import { wav } from "./_wav";
 
 describe("secondsCap", () => {
@@ -35,7 +35,7 @@ describe("trimAudio", () => {
 });
 
 describe("cutVoice", () => {
-	const { load, upload } = spyAssetBundle();
+	const { load, upload } = spyBundleStore();
 	const fetchMock = vi.fn();
 	const VOICE = {
 		url: "https://assets.test/assets/preview/voice/sol/audio",

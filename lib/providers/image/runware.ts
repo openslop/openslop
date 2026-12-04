@@ -1,5 +1,5 @@
 import type { ImageGenerateParams } from "@/lib/connectors/types";
-import type { BundleFile } from "@/lib/api/asset-bundle";
+import type { BundleFile } from "@/lib/api/bundle-store";
 import {
 	IMAGE_MIME_TYPES,
 	type ImageFormat,

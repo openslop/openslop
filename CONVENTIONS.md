@@ -42,6 +42,7 @@ How we write code here, for humans and agents. The codebase is deliberately rigi
 - Share cross-cutting concerns. Middleware, rate-limiting, caching, auth, validation, and queueing each get one implementation reused across routes, never a one-off.
 - Make variants explicit through a contract. Prefer a registry, factory, or discriminated union over scattered type-switches. Composition over inheritance. Each variant stays self-contained.
 - Parse, don't validate. Check external input once at the boundary (zod) into typed data, then trust the types inward.
+- Keep secrets out of client bundles. A module that reads a secret or builds the service client starts with `import "server-only"`, so any client import chain that reaches it fails the build.
 - Keep handlers thin. Routes and handlers stay simple. Push the complexity into small, deep modules.
 
 ## Hard rules
