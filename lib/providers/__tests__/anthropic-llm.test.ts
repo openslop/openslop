@@ -68,32 +68,67 @@ describe("AnthropicLLM", () => {
 			expect(costUsd).toBeCloseTo(((100 + 10 + 125) * 5) / 1_000_000);
 		});
 
-		it("prices Claude Opus 5.5 at its own rates, cache reads at a twentieth", () => {
-			const { costOf } = new AnthropicLLM("test-key").agentModel(
-				"claude-opus-5-5",
-			);
-			const million = (details: {
+		const perMillion = (
+			modelId: string,
+			details: {
 				noCacheTokens?: number;
 				cacheReadTokens?: number;
 				cacheWriteTokens?: number;
 				outputTokens?: number;
-			}) =>
-				costOf({
-					inputTokens: 1_000_000,
-					inputTokenDetails: {
-						noCacheTokens: details.noCacheTokens ?? 0,
-						cacheReadTokens: details.cacheReadTokens ?? 0,
-						cacheWriteTokens: details.cacheWriteTokens ?? 0,
-					},
-					outputTokens: details.outputTokens ?? 0,
-					outputTokenDetails: { textTokens: 0, reasoningTokens: 0 },
-					totalTokens: 1_000_000,
+			},
+		) =>
+			new AnthropicLLM("test-key").agentModel(modelId).costOf({
+				inputTokens: 1_000_000,
+				inputTokenDetails: {
+					noCacheTokens: details.noCacheTokens ?? 0,
+					cacheReadTokens: details.cacheReadTokens ?? 0,
+					cacheWriteTokens: details.cacheWriteTokens ?? 0,
+				},
+				outputTokens: details.outputTokens ?? 0,
+				outputTokenDetails: { textTokens: 0, reasoningTokens: 0 },
+				totalTokens: 1_000_000,
+			});
+
+		it.each([
+			["claude-opus-5-5", 4, 20, 0.2, 5],
+			["claude-fable-5-2", 8, 40, 0.2, 10],
+			["claude-sonnet-5-5", 2, 10, 0.1, 2.5],
+		])(
+			"prices %s at $%s in, $%s out, $%s a cached read and $%s a cache write per million",
+			(modelId, input, output, cacheRead, cacheWrite) => {
+				expect(perMillion(modelId, { noCacheTokens: 1_000_000 })).toBeCloseTo(
+					input,
+				);
+				expect(perMillion(modelId, { outputTokens: 1_000_000 })).toBeCloseTo(
+					output,
+				);
+				expect(perMillion(modelId, { cacheReadTokens: 1_000_000 })).toBeCloseTo(
+					cacheRead,
+				);
+				expect(
+					perMillion(modelId, { cacheWriteTokens: 1_000_000 }),
+				).toBeCloseTo(cacheWrite);
+			},
+		);
+
+		it("prices Claude Haiku 5.5 by how long the prompt is", () => {
+			const per = (prompt: number) =>
+				perMillion("claude-haiku-5-5", {
+					noCacheTokens: prompt,
+					outputTokens: 1_000_000,
 				});
 
-			expect(million({ noCacheTokens: 1_000_000 })).toBeCloseTo(4);
-			expect(million({ outputTokens: 1_000_000 })).toBeCloseTo(20);
-			expect(million({ cacheReadTokens: 1_000_000 })).toBeCloseTo(0.2);
-			expect(million({ cacheWriteTokens: 1_000_000 })).toBeCloseTo(5);
+			expect(per(100_000)).toBeCloseTo((100_000 * 0.1) / 1_000_000 + 0.5);
+			expect(per(100_001)).toBeCloseTo((100_001 * 0.5) / 1_000_000 + 2.5);
+		});
+
+		it("counts cached tokens toward Claude Haiku 5.5's long prompt", () => {
+			const cost = perMillion("claude-haiku-5-5", {
+				noCacheTokens: 1_000,
+				cacheReadTokens: 200_000,
+			});
+
+			expect(cost).toBeCloseTo((1_000 * 0.5 + 200_000 * 0.05) / 1_000_000);
 		});
 
 		it("fails loudly for a model it has no price for", () => {
@@ -131,6 +166,21 @@ describe("agentModel", () => {
 	it.each([
 		[
 			"claude-opus-5-5",
+			{ type: "adaptive", display: "summarized" },
+			{ effort: "medium" },
+		],
+		[
+			"claude-fable-5-2",
+			{ type: "adaptive", display: "summarized" },
+			{ effort: "medium" },
+		],
+		[
+			"claude-sonnet-5-5",
+			{ type: "adaptive", display: "summarized" },
+			{ effort: "medium" },
+		],
+		[
+			"claude-haiku-5-5",
 			{ type: "adaptive", display: "summarized" },
 			{ effort: "medium" },
 		],
