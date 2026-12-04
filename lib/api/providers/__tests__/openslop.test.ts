@@ -79,7 +79,7 @@ const HOSTED = [
 	},
 	{
 		type: "llm",
-		model: "Claude Opus 5 (Medium)",
+		model: "Claude Opus 5",
 		envVar: "ANTHROPIC_API_KEY",
 		real: "AnthropicLLM",
 		mock: "MockLLM",

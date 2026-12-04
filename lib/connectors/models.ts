@@ -1,6 +1,8 @@
+import isEqual from "lodash/isEqual";
 import { z } from "zod";
 import { DEFAULT_IMAGE_MODEL, IMAGE_MODELS } from "./image/models";
 import { DEFAULT_LLM_MODEL, LLM_MODELS } from "./llm/models";
+import { ReasoningLevelSchema, reasoningFor } from "./llm/reasoning";
 import { DEFAULT_MUSIC_MODEL, MUSIC_MODELS } from "./music/models";
 import { isProvider } from "./provider-catalog";
 import { DEFAULT_SFX_MODEL, SFX_MODELS } from "./sfx/models";
@@ -101,14 +103,21 @@ export function renderSize(
 export const sameModel = (a: ModelRef, b: ModelRef): boolean =>
 	a.provider === b.provider && a.model === b.model;
 
-/** The first candidate the catalog knows, as a bare pair whatever else it carried. */
+export const reasoningLevelsOf = (type: ConnectorType, ref: ModelRef) =>
+	type === "llm" ? modelEntry("llm", ref).reasoningLevels : undefined;
+
+/** The first candidate the catalog knows, as a bare pair whatever else it carried, plus its effort for a text model. */
 export function resolveModel(
 	type: ConnectorType,
 	...candidates: (ModelPick | undefined)[]
 ): ModelRef {
-	const { provider, model } =
+	const picked =
 		candidates.find((pick) => hasModel(type, pick)) ?? DEFAULT_MODELS[type];
-	return { provider, model };
+	const { provider, model } = picked;
+	const levels = reasoningLevelsOf(type, picked);
+	return levels
+		? { provider, model, reasoning: reasoningFor(levels, picked.reasoning) }
+		: { provider, model };
 }
 
 export function listModels(type: ConnectorType): (ModelRef & ModelEntry)[] {
@@ -128,6 +137,7 @@ export function modalitiesFor(provider: Provider): ConnectorType[] {
 export const modelRefSchema = z.object({
 	provider: ProviderSchema,
 	model: z.string(),
+	reasoning: ReasoningLevelSchema.optional(),
 });
 
 export const connectorModelsSchema = z.record(z.string(), modelRefSchema);
@@ -187,8 +197,7 @@ export function defaultSourceFor(
 /** Whether any pin in a scope resolves to something other than the recommended model. */
 export function differsFromRecommended(models: ConnectorModels): boolean {
 	return CONNECTOR_TYPES.some(
-		(type) =>
-			!sameModel(resolveModel(type, models[type]), DEFAULT_MODELS[type]),
+		(type) => !isEqual(resolveModel(type, models[type]), DEFAULT_MODELS[type]),
 	);
 }
 

@@ -19,6 +19,7 @@ import { repairToolCall } from "@/lib/agent/repair-tool-call";
 import { turnTimer } from "@/lib/agent/step-runs";
 import { SLOPPY_TOOLS } from "@/lib/agent/tools/registry";
 import type { SloppyMessage } from "@/lib/agent/types";
+import { ReasoningLevelSchema } from "@/lib/connectors/llm/reasoning";
 import type { ModelRef, ReasoningLevel } from "@/lib/connectors/types";
 import type { LLMProvider } from "@/lib/providers/llm/base";
 import {
@@ -38,6 +39,7 @@ export const agentTurnSchema = <TModel extends ModelRef>(
 		.object({
 			projectId: rowId,
 			message: z.unknown(),
+			reasoning: ReasoningLevelSchema.optional(),
 		})
 		.and(model);
 
@@ -47,7 +49,7 @@ export type AgentTurnRequest = {
 	recordSpend: (costUsd: number) => Promise<unknown>;
 	message: SloppyMessage;
 	model: string;
-	reasoning?: ReasoningLevel;
+	reasoning: ReasoningLevel;
 	llm: () => Promise<LLMProvider>;
 };
 

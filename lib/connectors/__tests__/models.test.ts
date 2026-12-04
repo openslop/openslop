@@ -137,8 +137,43 @@ describe("defaultModelFor", () => {
 	it("defaults new projects to Claude Opus 5.5 at medium on OpenSlop for text", () => {
 		expect(defaultModelFor("llm")).toEqual({
 			provider: "openslop",
-			model: "Claude Opus 5.5 (Medium)",
+			model: "Claude Opus 5.5",
+			reasoning: "medium",
 		});
+	});
+
+	it("keeps the effort a scope picked for its text model", () => {
+		const opus = {
+			provider: "anthropic",
+			model: "Claude Opus 5.5",
+			reasoning: "high",
+		} as const;
+
+		expect(defaultModelFor("llm", { project: { llm: opus } })).toEqual(opus);
+	});
+
+	it("falls back to medium when the text model doesn't take the effort", () => {
+		expect(
+			defaultModelFor("llm", {
+				project: {
+					llm: {
+						provider: "anthropic",
+						model: "Claude Opus 5.5",
+						reasoning: "minimal",
+					},
+				},
+			}),
+		).toMatchObject({ reasoning: "medium" });
+	});
+
+	it("drops an old pick that put the level in the name, for the recommendation", () => {
+		expect(
+			defaultModelFor("llm", {
+				project: {
+					llm: { provider: "anthropic", model: "Claude Opus 5.5 (High)" },
+				},
+			}),
+		).toEqual(DEFAULT_MODELS.llm);
 	});
 
 	it("takes the recommendation when no scope pins anything", () => {
@@ -241,6 +276,14 @@ describe("differsFromRecommended", () => {
 
 	it("is true once a pin names something else", () => {
 		expect(differsFromRecommended({ image: SEEDREAM })).toBe(true);
+	});
+
+	it("is true once a pin keeps the recommended text model at another effort", () => {
+		expect(
+			differsFromRecommended({
+				llm: { ...DEFAULT_MODELS.llm, reasoning: "high" },
+			}),
+		).toBe(true);
 	});
 
 	// A dropped pin already resolves back to the default, so nothing is pinned.

@@ -13,7 +13,11 @@ import {
 	MediaPickerPopover,
 	useMediaPicker,
 } from "@/app/components/canvas/elements/media-picker";
-import { ModelSelect, modelLabel } from "@/app/components/models/model-select";
+import {
+	ModelSelect,
+	modelLabel,
+	modelName,
+} from "@/app/components/models/model-select";
 import { ProviderIcon } from "@/app/components/models/provider-icon";
 import { ButtonMenuTrigger } from "@/components/ui/select-menu";
 import { useDefaultModels } from "@/lib/connectors/use-default-models";
@@ -46,7 +50,7 @@ function ModelPicker() {
 				icon={<ProviderIcon provider={model.provider} />}
 				aria-label={`Model: ${modelLabel(model)}`}
 			>
-				{model.model}
+				{modelName(model)}
 			</ButtonMenuTrigger>
 		</ModelSelect>
 	);

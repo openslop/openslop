@@ -60,7 +60,11 @@ import {
 } from "@/app/components/canvas/elements/asset-strip";
 import { SettingPill, type SettingPillOption } from "./setting-pill";
 import { IDEAS } from "./ideas";
-import { ModelSelect, modelLabel } from "@/app/components/models/model-select";
+import {
+	ModelSelect,
+	modelLabel,
+	modelName,
+} from "@/app/components/models/model-select";
 import { ButtonMenuTrigger } from "@/components/ui/select-menu";
 import { ProviderIcon } from "@/app/components/models/provider-icon";
 
@@ -311,7 +315,7 @@ export default function ComposerCopilot({
 								icon={<ProviderIcon provider={model.provider} />}
 								aria-label={`Model: ${modelLabel(model)}`}
 							>
-								{model.model}
+								{modelName(model)}
 							</ButtonMenuTrigger>
 						</ModelSelect>
 						<SettingPill
