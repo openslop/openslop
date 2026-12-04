@@ -10,7 +10,7 @@ import {
 	DEFAULT_MOTION,
 	MOTION_EFFECTS,
 } from "@/lib/render/motion-effect-names";
-import { loopDef } from "@/lib/connectors/attributes/common";
+import { loopDef, trimEndDef } from "@/lib/connectors/attributes/common";
 import { lyricsDef } from "@/lib/connectors/music/attributes";
 import {
 	CONTINUITY_ATTR,
@@ -29,7 +29,7 @@ export const osml = {
 		## How elements play
 		- <image>, <video>: the visuals. They play one after another.
 		- <speech>: plays one after another, over the visual before it, or a blank screen if there is none. The visual stays on screen until the <speech> over it ends.
-		- <music>: starts once the <speech> before it has ended, or once the <video> before it has ended if that is later. It plays until the next <music>.
+		- <music>: starts once the <speech> before it has ended, or once the visual before it has run its own length (a <video>'s duration, an <image>'s ${trimEndDef.key}) if that is later. It plays until the next <music>.
 		- <sound>: starts where it sits and can overlap anything.
 
 		## Models
@@ -75,7 +75,7 @@ export const osml = {
 
 		## <music>
 		- The body is a music prompt (see music-prompts).
-		- Put it right before the visual it starts with. Placed between two <speech>, it waits for the <video> before it to end.
+		- Put it right before the visual it starts with. Placed between two <speech>, it waits for the visual before it to run its own length.
 		- loops: how many times it repeats (default ${DEFAULT_LOOPS}). ${LOOPS_RULE} Music written to its runtime plays once; repeat only a short loop.
 		- ${lyricsDef.key}: "${TOGGLE_ON}" makes it a song with vocals (default "${lyricsDef.default}", instrumental). Use it only when the story needs a song, like a music video or a character singing, and never under speech.
 	`,
