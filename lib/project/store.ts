@@ -32,7 +32,6 @@ export const ProjectDataSchema = z.object({
 	/** The models this project pins per connector type, ahead of the account's. */
 	models: connectorModelsSchema.default({}),
 	media: z.array(MediaItemSchema).default([]),
-	/** Generate each element as soon as its inputs settle, from any source, instead of on request. */
 	yoloMode: z.boolean().default(false),
 });
 

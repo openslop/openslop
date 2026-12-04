@@ -8,8 +8,8 @@ import {
 	Translate,
 	type IconComponent,
 } from "@/components/ui/icon";
+import { MediaToggle } from "@/components/ui/media-toggle";
 import { SelectMenuTrigger } from "@/components/ui/select-menu";
-import { Switch } from "@/components/ui/switch";
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import { useProject } from "@/lib/project/use-project";
 import { languageLabel } from "@/lib/project/language";
@@ -49,10 +49,13 @@ function YoloField() {
 			label="YOLO mode"
 			info="Generates each element as soon as Sloppy or your agent writes or changes it, instead of when you press generate"
 		>
-			<Switch
-				aria-label="YOLO mode"
-				checked={yoloMode}
-				onCheckedChange={setYoloMode}
+			<MediaToggle
+				value={yoloMode ? "on" : "off"}
+				onChange={(value) => setYoloMode(value === "on")}
+				options={[
+					{ value: "on", label: "YOLO mode on", text: "On" },
+					{ value: "off", label: "YOLO mode off", text: "Off" },
+				]}
 			/>
 		</PanelField>
 	);

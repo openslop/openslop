@@ -45,17 +45,16 @@ const renderPanel = (store = createProjectStore()) => {
 const triggers = () =>
 	Array.from(
 		document.body.querySelectorAll<HTMLButtonElement>(
-			"button:not([role=switch])",
+			"button:not([role=radio])",
 		),
 	);
 
-const SWITCH = '[role=switch][aria-label="YOLO mode"]';
+const YOLO_ON = '[aria-label="YOLO mode on"]';
+const YOLO_OFF = '[aria-label="YOLO mode off"]';
 
-const yoloSwitch = () => {
-	const found = document.body.querySelector<HTMLButtonElement>(SWITCH);
-	if (!found) throw new Error("No YOLO mode switch");
-	return found;
-};
+const isPicked = (selector: string) =>
+	document.body.querySelector(selector)?.getAttribute("aria-checked") ===
+	"true";
 
 describe("ProjectPanel", () => {
 	it("shows the settings the project was created with, none of them changeable", async () => {
@@ -82,11 +81,11 @@ describe("ProjectPanel", () => {
 		const store = createProjectStore();
 		await renderPanel(store);
 
-		expect(yoloSwitch().getAttribute("aria-checked")).toBe("false");
-		await click(SWITCH);
+		expect(isPicked(YOLO_OFF)).toBe(true);
+		await click(YOLO_ON);
 		expect(store.getState().yoloMode).toBe(true);
-		expect(yoloSwitch().getAttribute("aria-checked")).toBe("true");
-		await click(SWITCH);
+		expect(isPicked(YOLO_ON)).toBe(true);
+		await click(YOLO_OFF);
 		expect(store.getState().yoloMode).toBe(false);
 	});
 
