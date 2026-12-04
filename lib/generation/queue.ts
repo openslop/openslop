@@ -104,14 +104,6 @@ export class GenerationQueue {
 		this.store.notify();
 	}
 
-	discard(elementId: string) {
-		const hadJob = this.getJob(elementId) !== null;
-		if (hadJob) this.abortJob(elementId);
-		this.store.remove(elementId);
-		this.store.notify();
-		if (hadJob) this.processQueue();
-	}
-
 	duplicate(fromId: string, toId: string) {
 		this.store.copy(fromId, toId);
 		this.store.notify();
