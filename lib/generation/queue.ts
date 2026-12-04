@@ -23,7 +23,6 @@ import {
 	type NodeId,
 } from "./graph";
 
-/** How many jobs of a given media type may be in flight at once. */
 type ConcurrencyLimits = Record<AssetConnectorType, number>;
 
 /** Keeps our shared provider keys under their rate limits. */

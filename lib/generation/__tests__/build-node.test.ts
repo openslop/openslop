@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import {
 	element as elementWithText,
+	references,
 	stored,
 } from "@/lib/canvas/__tests__/_assets";
-import { REFERENCE_URLS_ATTR } from "@/lib/canvas/assets";
 import { createCanvasElement } from "@/lib/canvas/create-canvas-element";
 import {
 	type ElementType,
@@ -64,7 +64,7 @@ beforeEach(() => {
 	store = createProjectStore();
 	assets = [
 		make("asset_style", "noir"),
-		make("asset_references", "", { [REFERENCE_URLS_ATTR]: stored("a.png") }),
+		references(stored("a.png")),
 		avatar("Alice", "red hair"),
 	];
 });

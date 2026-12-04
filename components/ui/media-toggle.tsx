@@ -52,7 +52,7 @@ function Segment<T extends string>({
 	);
 }
 
-/** A pill of icon or glyph segments with tooltip labels, on the `--media-toggle-*` tokens; the toggle group gives radio semantics and arrow-key roving. */
+/** Radio semantics and arrow-key roving come from the toggle group. */
 export function MediaToggle<T extends string>({
 	value,
 	options,
