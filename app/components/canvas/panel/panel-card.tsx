@@ -1,17 +1,21 @@
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { InfoTip } from "@/components/ui/info-tip";
 
 export function PanelCard({
 	title,
 	action,
 	children,
-}: {
+	...props
+}: Omit<ComponentProps<"section">, "title" | "className"> & {
 	title?: string;
 	action?: ReactNode;
 	children: ReactNode;
 }) {
 	return (
-		<section className="grain relative shrink-0 overflow-hidden rounded-xl border border-border bg-element-card shadow-elevation-3 dark:border-transparent dark:shadow-elevation-1">
+		<section
+			{...props}
+			className="grain relative shrink-0 overflow-hidden rounded-xl border border-border bg-element-card shadow-elevation-3 dark:border-transparent dark:shadow-elevation-1"
+		>
 			<div className="relative z-10 flex flex-col gap-3 p-3 text-panel-fg">
 				{title && (
 					<div className="flex items-center justify-between gap-2 text-panel-label">

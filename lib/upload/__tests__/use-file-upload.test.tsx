@@ -17,6 +17,10 @@ const { uploadFile, landings } = vi.hoisted(() => {
 });
 vi.mock("../upload-file", () => ({ uploadFile }));
 
+const PNG_HEADER = new Uint8Array([
+	0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0x0d, 0x49, 0x48,
+	0x44, 0x52,
+]);
 const onUpload = vi.fn();
 const container = document.body.appendChild(document.createElement("div"));
 let root: Root;
@@ -59,15 +63,7 @@ async function choose(...files: File[]) {
 it("names the kind of each file still uploading until it lands", async () => {
 	await choose(
 		new File([new TextEncoder().encode("RIFF\0\0\0\0WAVE")], "theme.wav"),
-		new File(
-			[
-				new Uint8Array([
-					0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0x0d, 0x49,
-					0x48, 0x44, 0x52,
-				]),
-			],
-			"pic.png",
-		),
+		new File([PNG_HEADER], "pic.png"),
 	);
 
 	expect(uploading()).toBe("audio,image");
@@ -80,3 +76,36 @@ it("names the kind of each file still uploading until it lands", async () => {
 		{ kind: "image", name: "pic.png", url: "https://blob/pic.png" },
 	]);
 });
+
+function NestedZones() {
+	const { dropZoneProps } = useFileUpload({ kinds: ["image"], onUpload });
+	return (
+		<div {...dropZoneProps}>
+			<div data-testid="inner" {...dropZoneProps} />
+		</div>
+	);
+}
+
+const transferOf = { drop: "dataTransfer", paste: "clipboardData" } as const;
+
+function fireOnInnerZone(type: keyof typeof transferOf) {
+	act(() => root.render(<NestedZones />));
+	const inner = container.querySelector('[data-testid="inner"]');
+	if (!inner) throw new Error("no inner zone rendered");
+	const event = new Event(type, { bubbles: true, cancelable: true });
+	Object.defineProperty(event, transferOf[type], {
+		value: { types: ["Files"], files: [new File([PNG_HEADER], "pic.png")] },
+	});
+	act(() => inner.dispatchEvent(event));
+}
+
+it.each(["drop", "paste"] as const)(
+	"uploads a file on %s inside nested zones once",
+	async (type) => {
+		fireOnInnerZone(type);
+		await vi.waitFor(() => expect(uploadFile).toHaveBeenCalled());
+		await new Promise((resolve) => setTimeout(resolve));
+
+		expect(uploadFile).toHaveBeenCalledTimes(1);
+	},
+);
