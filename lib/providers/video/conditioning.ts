@@ -3,12 +3,16 @@ import pickBy from "lodash/pickBy";
 import type { Character } from "@/lib/connectors/types";
 import type { Dimensions, MediaResolution } from "@/lib/project/aspect-ratio";
 
-export type Sources = {
+/** What a shot is conditioned on, whichever vendor runs it. */
+export type Direction = {
 	prompt: string;
 	startFrame?: string;
 	characters: Character[];
 	references: string[];
 	continuityFrames: string[];
+};
+
+export type Sources = Direction & {
 	size: Dimensions;
 	resolution?: MediaResolution;
 };

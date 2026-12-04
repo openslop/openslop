@@ -40,6 +40,13 @@ export const PROVIDER_CATALOG: Record<typeof MANAGED_PROVIDER, ProviderMeta> &
 		mark: { src: "/icons/openai.svg", masked: true },
 		keysUrl: "https://platform.openai.com/api-keys",
 	},
+	fal: {
+		name: "fal.ai",
+		description:
+			"One key for the newest image, video, voice, sound and music models.",
+		mark: { src: logo("fal").light, masked: true },
+		keysUrl: "https://fal.ai/dashboard/keys",
+	},
 	runware: {
 		name: "Runware",
 		description: "Image and video generation across many open model families.",

@@ -13,6 +13,7 @@ const HAS_WHITE_COPY = {
 	devin: true,
 	droid: true,
 	elevenlabs: false,
+	fal: false,
 	fx: true,
 	gemini: false,
 	grok: true,

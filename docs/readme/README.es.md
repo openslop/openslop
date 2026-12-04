@@ -130,7 +130,7 @@ Mira el montaje mientras se rellena, con subtítulos palabra por palabra. Cuatro
 
 ### Trae tus propias claves
 
-Los modelos alojados vienen con tu cuenta. Pega una clave de Anthropic, OpenAI, Runware, Cartesia o ElevenLabs y sus modelos aparecen en todos los selectores. Las claves viven en Supabase Vault y nunca llegan al navegador.
+Los modelos alojados vienen con tu cuenta. Pega una clave de Anthropic, OpenAI, fal.ai, Runware, Cartesia o ElevenLabs y sus modelos aparecen en todos los selectores. Las claves viven en Supabase Vault y nunca llegan al navegador.
 
 [Modelos y claves de proveedor →](../../ARCHITECTURE.md#models-and-keys)
 

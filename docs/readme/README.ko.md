@@ -130,7 +130,7 @@ Generate all(모두 생성)은 모든 요소를 큐에 넣고 의존하는 것�
 
 ### 자기 키 가져오기
 
-호스팅 모델은 계정에 딸려 옵니다. Anthropic, OpenAI, Runware, Cartesia, ElevenLabs 키를 붙여 넣으면 그 모델들이 모든 선택 메뉴에 나타납니다. 키는 Supabase Vault에 보관되고 브라우저에는 절대 닿지 않습니다.
+호스팅 모델은 계정에 딸려 옵니다. Anthropic, OpenAI, fal.ai, Runware, Cartesia, ElevenLabs 키를 붙여 넣으면 그 모델들이 모든 선택 메뉴에 나타납니다. 키는 Supabase Vault에 보관되고 브라우저에는 절대 닿지 않습니다.
 
 [모델과 공급자 키 →](../../ARCHITECTURE.md#models-and-keys)
 

@@ -130,7 +130,7 @@ Assista ao corte enquanto ele vai sendo preenchido, com legendas palavra por pal
 
 ### Traga suas próprias chaves
 
-Os modelos hospedados vêm com sua conta. Cole uma chave da Anthropic, OpenAI, Runware, Cartesia ou ElevenLabs e os modelos deles aparecem em todos os seletores. As chaves ficam no Supabase Vault e nunca chegam ao navegador.
+Os modelos hospedados vêm com sua conta. Cole uma chave da Anthropic, OpenAI, fal.ai, Runware, Cartesia ou ElevenLabs e os modelos deles aparecem em todos os seletores. As chaves ficam no Supabase Vault e nunca chegam ao navegador.
 
 [Modelos e chaves de provedores →](../../ARCHITECTURE.md#models-and-keys)
 
