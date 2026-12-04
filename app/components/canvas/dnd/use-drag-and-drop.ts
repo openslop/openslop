@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useState } from "react";
 import {
 	type DragEndEvent,
 	type DragOverEvent,
@@ -42,36 +42,30 @@ export function useDragAndDrop(editor: Editor) {
 
 	const sceneItems = useSlateSelector(selectSceneIds, shallow);
 
-	const handleDragStart = useCallback((event: DragStartEvent) => {
+	const handleDragStart = (event: DragStartEvent) => {
 		setActiveId(event.active.id);
-	}, []);
+	};
 
 	// Leaving every droppable arrives as `over: null`.
-	const handleDragOver = useCallback(
-		({ active, over }: DragOverEvent) => {
-			dragTransferStore.setState(
-				over && crossSceneTransfer(editor, active, over),
-			);
-		},
-		[dragTransferStore, editor],
-	);
+	const handleDragOver = ({ active, over }: DragOverEvent) => {
+		dragTransferStore.setState(
+			over && crossSceneTransfer(editor, active, over),
+		);
+	};
 
-	const handleDragEnd = useCallback(
-		({ active, over }: DragEndEvent) => {
-			setActiveId(null);
-			dragTransferStore.setState(null);
-
-			if (!over?.id || active.id === over.id) return;
-
-			moveDraggedElement(editor, String(active.id), String(over.id));
-		},
-		[dragTransferStore, editor],
-	);
-
-	const handleDragCancel = useCallback(() => {
+	const handleDragEnd = ({ active, over }: DragEndEvent) => {
 		setActiveId(null);
 		dragTransferStore.setState(null);
-	}, [dragTransferStore]);
+
+		if (!over?.id || active.id === over.id) return;
+
+		moveDraggedElement(editor, String(active.id), String(over.id));
+	};
+
+	const handleDragCancel = () => {
+		setActiveId(null);
+		dragTransferStore.setState(null);
+	};
 
 	return {
 		activeId,
