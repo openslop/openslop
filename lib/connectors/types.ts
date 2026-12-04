@@ -113,6 +113,7 @@ export type ModelRef = {
 export const MODEL_REF_KEYS = [
 	"provider",
 	"model",
+	"reasoning",
 ] as const satisfies readonly (keyof ModelRef)[];
 
 export type ModelPick = {

@@ -24,7 +24,6 @@ import {
 } from "@/components/ui/tooltip";
 import { REASONING_LABELS } from "@/lib/connectors/llm/reasoning";
 import {
-	hasModel,
 	listModels,
 	reasoningLevelsOf,
 	resolveModel,
@@ -148,9 +147,7 @@ function ModelMenuItems({ type, value, onChange }: ModelSelectProps) {
 			))
 		);
 
-	const levels = hasModel(type, value)
-		? reasoningLevelsOf(type, value)
-		: undefined;
+	const levels = reasoningLevelsOf(type, value);
 
 	return (
 		<>
