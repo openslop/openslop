@@ -231,7 +231,7 @@ Only for the online app. [Local mode](docs/local-mode.md) runs on your own Mac, 
 <summary>Which AI models can I use?</summary>
 <br />
 
-Images and video from Runware, voices from Cartesia, music and sound effects from ElevenLabs, and Claude from Anthropic for writing. You pick the model for each card.
+Images from Runware, video from Runware and fal.ai, voices from Cartesia, music and sound effects from ElevenLabs, and Claude from Anthropic or GPT from OpenAI for writing. You pick the model for each card.
 
 </details>
 
