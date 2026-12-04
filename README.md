@@ -166,7 +166,7 @@ Run OpenSlop on your own Mac, Windows or Linux computer. Your projects and video
 
 ## Supported providers
 
-Bring your own accounts. A provider whose key is unset falls back to a mock, so none of them is required to run the app.
+Bring your own accounts. Want a provider that isn't listed here? [Open an issue](https://github.com/openslop/openslop/issues/new/choose) and tell us which one.
 
 <img height="16" valign="middle" alt="" src="public/logos/claude.svg" />&nbsp;[Anthropic](https://www.anthropic.com/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="public/logos/cartesia.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="public/logos/cartesia-white.svg#gh-dark-mode-only" />&nbsp;[Cartesia](https://cartesia.ai/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="public/logos/elevenlabs.svg" />&nbsp;[ElevenLabs](https://elevenlabs.io/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="public/logos/fal.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="public/logos/fal-white.svg#gh-dark-mode-only" />&nbsp;[fal.ai](https://fal.ai/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="public/logos/openai.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="public/logos/openai-white.svg#gh-dark-mode-only" />&nbsp;[OpenAI](https://openai.com/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="public/logos/runware.svg" />&nbsp;[Runware](https://runware.ai/)
 
