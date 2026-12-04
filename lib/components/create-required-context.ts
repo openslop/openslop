@@ -9,9 +9,7 @@ export function createRequiredContext<T>(name: string) {
 
 	function useRequiredContext(): T {
 		const value = use(Context);
-		if (value === undefined) {
-			throw new Error(`${name} is missing a provider`);
-		}
+		if (value === undefined) throw new Error(`${name} is missing a provider`);
 		return value;
 	}
 
