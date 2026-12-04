@@ -1,7 +1,7 @@
 import { isToggleOn } from "@/lib/canvas/types";
 import type { VendorParams } from "@/lib/connectors/models";
 import type { MusicGenerateParams } from "@/lib/connectors/types";
-import { BaseElevenLabsAudio } from "../elevenlabs";
+import { BaseElevenLabsAudio, ELEVENLABS_OUTPUT_FORMAT } from "../elevenlabs";
 import type { MusicProvider } from "../types";
 
 type MusicRequest = VendorParams<MusicGenerateParams>;
@@ -27,7 +27,7 @@ export class ElevenLabsMusic
 					? params.durationSeconds * 1000
 					: undefined,
 			modelId: params.model as "music_v1",
-			outputFormat: this.outputFormat,
+			outputFormat: ELEVENLABS_OUTPUT_FORMAT,
 			forceInstrumental: !isToggleOn(params.lyrics),
 		});
 	}

@@ -8,7 +8,7 @@ type AudioResult = { data: ArrayBuffer } & RawResult;
 
 const BITRATE_KBPS = 128;
 
-const OUTPUT_FORMAT =
+export const ELEVENLABS_OUTPUT_FORMAT =
 	`mp3_44100_${BITRATE_KBPS}` as const satisfies AllowedOutputFormats;
 
 /** An estimate from size alone, right for the constant-bitrate MP3 ElevenLabs streams. */
@@ -35,8 +35,6 @@ export abstract class BaseElevenLabsAudio<
 	async validate() {
 		return validateElevenLabsKey(this.apiKey);
 	}
-
-	protected readonly outputFormat = OUTPUT_FORMAT;
 
 	/** ElevenLabs reports no per-request cost, so each provider prices from its published rate. */
 	protected abstract costUsd(durationSec: number): number;

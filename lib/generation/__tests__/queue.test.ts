@@ -266,6 +266,34 @@ describe("GenerationQueue", () => {
 		});
 	});
 
+	describe("discard", () => {
+		it("removes element state entirely", () => {
+			generateMock.mockReturnValue(pending());
+			generationQueue.enqueueGraph([imageNode("d1")]);
+
+			generationQueue.discard("d1");
+			expect(generationQueue.getGeneration("d1")).toEqual(EMPTY_GENERATION);
+		});
+
+		it("promotes queued jobs when discarding a generating element", () => {
+			generateMock.mockReturnValue(pending());
+			generationQueue.enqueueGraph([
+				imageNode("d2"),
+				imageNode("d3"),
+				imageNode("d4"),
+				imageNode("d5"),
+			]);
+			expect(generationQueue.getJob("d5")?.state).toBe("queued");
+
+			generationQueue.discard("d2");
+			expect(generationQueue.getJob("d5")?.state).toBe("generating");
+
+			generationQueue.discard("d3");
+			generationQueue.discard("d4");
+			generationQueue.discard("d5");
+		});
+	});
+
 	describe("duplicate", () => {
 		it("hands the copy the source's result, current against its dependencies", async () => {
 			const still = imageNode("still");
@@ -805,6 +833,20 @@ describe("GenerationQueue", () => {
 
 			expect(total()).toBe(2);
 			expect(generationQueue.getGeneratedCount()).toBe(0);
+
+			generationQueue.cancelAll();
+		});
+
+		it("drops a discarded item from the total", () => {
+			generateMock.mockReturnValue(pending());
+			generationQueue.enqueueGraph([
+				imageNode("a"),
+				imageNode("b"),
+				imageNode("c"),
+			]);
+			generationQueue.discard("b");
+
+			expect(total()).toBe(2);
 
 			generationQueue.cancelAll();
 		});
