@@ -4,20 +4,10 @@ import pickBy from "lodash/pickBy";
 import memoizeOne from "memoize-one";
 import { shallow } from "zustand/shallow";
 import { resolveElementConnector } from "@/lib/canvas/element-connector";
-import {
-	isGenerated,
-	type GeneratedElement,
-	type CanvasElement,
-} from "@/lib/canvas/types";
+import { isGenerated, type GeneratedElement } from "@/lib/canvas/types";
 import type { ConnectorPlugin } from "@/lib/connectors/types";
 import { getPromptText } from "./inputs";
 import type { BuildContext, GenerationNode, NodeId } from "./graph";
-
-export const generatedById = (canvas: CanvasElement[], id: string) =>
-	canvas.find(
-		(element): element is GeneratedElement =>
-			isGenerated(element) && element.id === id,
-	);
 
 type Declared = { reads: string; dependencies: GeneratedElement };
 
