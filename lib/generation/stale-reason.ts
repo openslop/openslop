@@ -18,7 +18,7 @@ const changedKeys = (
 
 /** Everything about `node` that no longer matches the result it produced. */
 function changedInputs(node: GenerationNode, queue: GenerationQueue): string[] {
-	const previous = queue.getElementSnapshot(node.id).resultInputs;
+	const previous = queue.getVersion(node.id)?.inputs;
 	if (!previous) return [];
 	const current = generationInputs(node, queue);
 	return uniq([
@@ -37,7 +37,7 @@ export function hasEditsSinceResult(
 	{ id, inputs }: GenerationNode,
 	queue: GenerationQueue,
 ): boolean {
-	const previous = queue.getElementSnapshot(id).resultInputs;
+	const previous = queue.getVersion(id)?.inputs;
 	if (!previous) return false;
 	return (
 		inputs.prompt !== previous.prompt ||

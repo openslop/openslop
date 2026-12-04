@@ -40,7 +40,7 @@ void main() {
 }`;
 
 type Size = { width: number; height: number };
-type Job = Size & { cell: number; seed: number };
+type Draw = Size & { cell: number; seed: number };
 export type Placement = Size & { x: number; y: number };
 
 /** Lays sizes left to right in rows of `rowWidth`, returning each one's spot and the extent they fill. */
@@ -93,7 +93,7 @@ function createProgram(gl: WebGL2RenderingContext) {
 	return program;
 }
 
-/** Draws every job into one atlas and reads it back, so any number of tiles costs one context. Null without WebGL2. */
+/** Draws every tile into one atlas and reads it back, so any number of tiles costs one context. Null without WebGL2. */
 function createAtlas() {
 	const canvas = document.createElement("canvas");
 	canvas.width = ATLAS_WIDTH;
@@ -110,16 +110,16 @@ function createAtlas() {
 	const uCell = uniform("uCell");
 	let pixels = new ImageData(1, 1);
 
-	return function render(jobs: Job[], time: number) {
-		const { placements, width, height } = packRows(jobs, ATLAS_WIDTH);
+	return function render(draws: Draw[], time: number) {
+		const { placements, width, height } = packRows(draws, ATLAS_WIDTH);
 		if (canvas.height < height) canvas.height = height;
 		gl.uniform1f(uTime, time);
 		placements.forEach(({ x, y, width, height }, i) => {
 			gl.viewport(x, y, width, height);
 			gl.uniform2f(uRes, width, height);
 			gl.uniform2f(uOrigin, x, y);
-			gl.uniform1f(uSeed, jobs[i].seed);
-			gl.uniform1f(uCell, jobs[i].cell);
+			gl.uniform1f(uSeed, draws[i].seed);
+			gl.uniform1f(uCell, draws[i].cell);
 			gl.drawArrays(gl.TRIANGLES, 0, 3);
 		});
 		if (pixels.width !== width || pixels.height !== height)
@@ -141,8 +141,8 @@ type Tile = {
 const sizeOf = (element: HTMLElement) =>
 	`${element.offsetWidth}x${element.offsetHeight}`;
 
-/** A tile's job at `scale` atlas pixels per on-screen pixel, keeping cells `CELL_PX` on screen. */
-function jobOf({ element, seed }: Tile, scale: (width: number) => number) {
+/** A tile's draw at `scale` atlas pixels per on-screen pixel, keeping cells `CELL_PX` on screen. */
+function drawOf({ element, seed }: Tile, scale: (width: number) => number) {
 	const { width, height } = element.getBoundingClientRect();
 	const s = scale(width);
 	return {
@@ -204,9 +204,9 @@ function createRenderer() {
 
 	function drawMoving(now: number) {
 		const shown = [...moving];
-		const jobs = shown.map((tile) => jobOf(tile, () => 1 / CELL_PX));
+		const draws = shown.map((tile) => drawOf(tile, () => 1 / CELL_PX));
 		const colors = shown.map(({ element }) => getComputedStyle(element).color);
-		const { pixels, placements } = render(jobs, (now / 1000) * SPEED);
+		const { pixels, placements } = render(draws, (now / 1000) * SPEED);
 		placements.forEach(({ x, y, width, height }, i) => {
 			const canvas = shown[i].element as HTMLCanvasElement;
 			if (canvas.width !== width || canvas.height !== height) {
@@ -224,11 +224,11 @@ function createRenderer() {
 
 	function drawStills() {
 		const shown = [...stills].slice(0, STILLS_PER_FRAME);
-		const jobs = shown.map((tile) =>
-			jobOf(tile, (width) => Math.min(devicePixelRatio, ATLAS_WIDTH / width)),
+		const draws = shown.map((tile) =>
+			drawOf(tile, (width) => Math.min(devicePixelRatio, ATLAS_WIDTH / width)),
 		);
 		const sizes = shown.map(({ element }) => sizeOf(element));
-		const { pixels, placements } = render(jobs, 0);
+		const { pixels, placements } = render(draws, 0);
 		const context = context2d(still);
 		placements.forEach(({ x, y, width, height }, i) => {
 			still.width = width;

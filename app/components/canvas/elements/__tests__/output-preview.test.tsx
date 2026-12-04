@@ -8,28 +8,22 @@ import {
 	mountOnCanvas,
 } from "@/app/components/canvas/__tests__/_mount";
 import type { ContentElement } from "@/lib/canvas/types";
-import type { AssetResult } from "@/lib/connectors/types";
-import type { GenerationStatus } from "@/lib/generation/snapshots";
+import type { GenerateControls } from "@/app/components/canvas/hooks/use-generate";
 import { formatDateTime } from "@/lib/format";
 import { OutputPreview } from "../output-preview";
 
 const cancel = vi.fn();
-let generation: {
-	status: GenerationStatus;
-	result: AssetResult | null;
-	error: string | null;
-};
+let controls: Pick<GenerateControls, "job" | "result" | "error">;
 const ELEMENT_ID = "image-1";
 const IMAGE: ContentElement = {
 	id: ELEMENT_ID,
 	type: "image",
 	children: [{ id: "t", text: "" }],
 };
-vi.mock("../element-generation-context", () => ({
-	useElementGeneration: () => ({
-		...generation,
+vi.mock("../generate-controls-context", () => ({
+	useGenerateControls: () => ({
+		...controls,
 		element: IMAGE,
-		startedAt: 0,
 		cancel,
 	}),
 }));
@@ -49,8 +43,13 @@ const FOX = "https://cdn.example/fox.png";
 let canvas: ReturnType<typeof mountOnCanvas>;
 afterEach(() => canvas.unmount());
 
-function show(shown: Partial<typeof generation>) {
-	generation = { status: "idle", result: null, error: null, ...shown };
+function show(shown: Partial<typeof controls>) {
+	controls = {
+		job: null,
+		result: null,
+		error: null,
+		...shown,
+	};
 	canvas = mountOnCanvas();
 	return canvas.render(
 		<TooltipProvider>
@@ -88,7 +87,7 @@ describe("OutputPreview", () => {
 
 	it("cancels a generation running over an earlier result", async () => {
 		await show({
-			status: "generating",
+			job: { state: "generating", startedAt: 0 },
 			result: { imageUrl: FOX, durationSec: 0 },
 		});
 

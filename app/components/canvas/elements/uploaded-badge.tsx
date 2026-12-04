@@ -4,7 +4,7 @@ import type { ComponentProps } from "react";
 import { Badge } from "@/components/ui/badge";
 import { CloudUploadFilled } from "@/components/ui/icon";
 import { SimpleTooltip } from "@/components/ui/tooltip";
-import { useElementGeneration } from "./element-generation-context";
+import { useGenerateControls } from "./generate-controls-context";
 
 export function UploadedLabel({
 	tooltip,
@@ -25,7 +25,7 @@ export function UploadedLabel({
 }
 
 export function UploadedBadge() {
-	const { result } = useElementGeneration();
+	const { result } = useGenerateControls();
 	if (!result?.uploaded) return null;
 	return <UploadedLabel tooltip="Uploaded, so Generate All skips it" />;
 }

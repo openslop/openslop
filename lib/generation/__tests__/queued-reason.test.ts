@@ -4,7 +4,7 @@ import type { generateForElement } from "../generate-for-element";
 import type { GenerationNode } from "../graph";
 import { GenerationQueue } from "../queue";
 import { queuedReason } from "../queued-reason";
-import { jobNode } from "./_graph";
+import { imageNode } from "./_graph";
 
 let generateMock: Mock<typeof generateForElement>;
 
@@ -20,7 +20,7 @@ const node = (
 	id: string,
 	dependsOn: Record<string, GenerationNode> = {},
 	connectorType: AssetConnectorType = "image",
-): GenerationNode => ({ ...jobNode(id, [], { connectorType }), dependsOn });
+): GenerationNode => ({ ...imageNode(id, [], { connectorType }), dependsOn });
 
 async function finish(id: string) {
 	settle.get(id)?.();
@@ -44,10 +44,10 @@ beforeEach(() => {
 describe("queuedReason", () => {
 	it("is null for an element that isn't queued", () => {
 		const queue = new GenerationQueue();
-		queue.enqueueGraph([node("running")]);
+		queue.enqueueGraph([node("generating")]);
 
 		expect(queuedReason("never-queued", queue)).toBeNull();
-		expect(queuedReason("running", queue)).toBeNull();
+		expect(queuedReason("generating", queue)).toBeNull();
 	});
 
 	it("names the dependency an element waits on by its label", () => {
@@ -87,7 +87,7 @@ describe("queuedReason", () => {
 		);
 	});
 
-	it("moves from a dependency to on hold to running as the queue drains", async () => {
+	it("moves from a dependency to on hold to generating as the queue drains", async () => {
 		const queue = new GenerationQueue({ limits: { image: 1, tts: 1 } });
 		queue.enqueueGraph([node("busy")]);
 		queue.enqueueGraph([
@@ -101,7 +101,7 @@ describe("queuedReason", () => {
 		);
 
 		await finish("busy");
-		expect(queue.getElementSnapshot("scene").status).toBe("generating");
+		expect(queue.getJob("scene")?.state).toBe("generating");
 		expect(queuedReason("scene", queue)).toBeNull();
 	});
 });

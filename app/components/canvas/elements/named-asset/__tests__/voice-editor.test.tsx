@@ -9,7 +9,7 @@ import { asset } from "@/lib/canvas/__tests__/_assets";
 import { flatAttributes } from "@/lib/canvas/element-attributes";
 import type { ModelRef, VoiceInfo } from "@/lib/connectors/types";
 import { GenerationQueue } from "@/lib/generation/queue";
-import { jobNode } from "@/lib/generation/__tests__/_graph";
+import { imageNode } from "@/lib/generation/__tests__/_graph";
 import { click, mountOnCanvas } from "@/app/components/canvas/__tests__/_mount";
 
 vi.mock("@/components/ui/dropdown-menu", () => {
@@ -71,14 +71,13 @@ let queue: GenerationQueue;
 vi.mock("@/lib/generation/generation-queue-provider", () => ({
 	useGenerationQueue: () => queue,
 }));
-vi.mock("@/app/components/canvas/elements/element-generation-context", () => ({
-	ElementGenerationProvider: ({ children }: { children: ReactNode }) =>
-		children,
-	useElementGeneration: () => {
-		const snapshot = useSyncExternalStore(queue.subscribe, () =>
-			queue.getElementSnapshot(editing),
+vi.mock("@/app/components/canvas/elements/generate-controls-context", () => ({
+	GenerateControlsProvider: ({ children }: { children: ReactNode }) => children,
+	useGenerateControls: () => {
+		const result = useSyncExternalStore(queue.subscribe, () =>
+			queue.getResult(editing),
 		);
-		return { result: snapshot.result };
+		return { result };
 	},
 }));
 
@@ -127,7 +126,7 @@ describe("VoiceEditor", () => {
 	it("shows the voice its traits found", () => {
 		const narrator = voice("Narrator");
 		editing = narrator.id;
-		queue.commitResult(jobNode(narrator.id), {
+		queue.commitResult(imageNode(narrator.id), {
 			voiceId: "v-found",
 			durationSec: 2,
 		});
@@ -140,7 +139,10 @@ describe("VoiceEditor", () => {
 	it("writes a picked voice to that speaker alone, over the one found", async () => {
 		const mia = voice("Mia");
 		editing = mia.id;
-		queue.commitResult(jobNode(mia.id), { voiceId: "v-found", durationSec: 2 });
+		queue.commitResult(imageNode(mia.id), {
+			voiceId: "v-found",
+			durationSec: 2,
+		});
 		canvas = mountOnCanvas([voice("Narrator"), mia]);
 		canvas.render(<VoiceOf name="Mia" />);
 

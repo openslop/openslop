@@ -2,6 +2,7 @@ import type { ValidationResult } from "@/lib/connectors/provider-key";
 import type { BYOKProvider } from "@/lib/connectors/provider-catalog";
 import { RunwareImage } from "@/lib/providers/image/runware";
 import { AnthropicLLM } from "@/lib/providers/llm/anthropic";
+import { OpenAILLM } from "@/lib/providers/llm/openai";
 import { ElevenLabsMusic } from "@/lib/providers/music/elevenlabs";
 import { ElevenLabsSFX } from "@/lib/providers/sfx/elevenlabs";
 import { CartesiaSTT } from "@/lib/providers/stt/cartesia";
@@ -19,6 +20,7 @@ const VENDORS: Record<
 	Partial<{ [K in ProviderType]: VendorClass<K> }>
 > = {
 	anthropic: { llm: AnthropicLLM },
+	openai: { llm: OpenAILLM },
 	runware: { image: RunwareImage, video: RunwareVideo },
 	cartesia: { tts: CartesiaTTS, stt: CartesiaSTT },
 	elevenlabs: {

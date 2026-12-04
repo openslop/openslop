@@ -21,11 +21,11 @@ export type ElementVersionHistory = {
 export function useElementHistory(elementId: string): ElementVersionHistory {
 	const versions = useElementHistorySelector((h) => h.get(elementId));
 	const status = useElementHistorySelector((h) => h.status(elementId));
-	const snapshot = useQueueSelector((q) => q.getElementSnapshot(elementId));
+	const current = useQueueSelector((q) => q.getVersion(elementId));
 	return {
 		versions,
 		status,
-		activeIndex: activeVersionIndex(versions, snapshot),
+		activeIndex: activeVersionIndex(versions, current),
 	};
 }
 

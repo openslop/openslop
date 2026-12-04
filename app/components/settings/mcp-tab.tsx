@@ -1,7 +1,6 @@
 "use client";
 
 import type { OAuthGrant } from "@supabase/supabase-js";
-import Image, { type StaticImageData } from "next/image";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { CopyButton } from "@/components/ui/copy-button";
@@ -10,12 +9,12 @@ import { Mcp } from "@/components/ui/icon";
 import { Input } from "@/components/ui/input";
 import { SectionTitle } from "@/components/ui/section-title";
 import { Separator } from "@/components/ui/separator";
-import { agentMark } from "@/lib/agent/mcp/agent-marks";
+import { agentLogo } from "@/lib/agent/mcp/agent-logos";
 import { MCP_PATH } from "@/lib/agent/mcp/bridge";
 import { useClientValue } from "@/lib/components/use-client-value";
 import { createClient } from "@/lib/supabase/client";
 import { toastError } from "@/lib/toast-error";
-import { cn } from "@/lib/utils";
+import { LogoImage } from "../logo-image";
 import { SettingsList, SettingsRow, SettingsSection } from "./settings-section";
 
 function CopyField({ label, value }: { label: string; value: string }) {
@@ -27,35 +26,10 @@ function CopyField({ label, value }: { label: string; value: string }) {
 	);
 }
 
-function LogoImage({
-	src,
-	className,
-}: {
-	src: StaticImageData;
-	className?: string;
-}) {
-	return (
-		<Image
-			src={src}
-			alt=""
-			width={16}
-			height={16}
-			unoptimized
-			className={cn("size-4 shrink-0 object-contain", className)}
-		/>
-	);
-}
-
 function AgentLogo({ name }: { name: string }) {
-	const mark = agentMark(name);
-	if (!mark) return <Mcp />;
-	if (!mark.dark) return <LogoImage src={mark.light} />;
-	return (
-		<>
-			<LogoImage src={mark.light} className="dark:hidden" />
-			<LogoImage src={mark.dark} className="hidden dark:block" />
-		</>
-	);
+	const logo = agentLogo(name);
+	if (!logo) return <Mcp />;
+	return <LogoImage logo={logo} alt="" size={16} />;
 }
 
 function ConnectedAgents() {

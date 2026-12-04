@@ -1,4 +1,3 @@
-import { ProviderSchema } from "@/lib/connectors/types";
 import { errorMessage } from "@/lib/errors";
 import { isTerminal } from "@/lib/gateway/base";
 import { chargedUsd } from "@/lib/providers/base";
@@ -33,7 +32,7 @@ export async function processQueuedJob(
 	}
 
 	const handler = getJobHandler(job.connector_type);
-	const { priceUsd } = familyFor(ProviderSchema.parse(job.request.provider));
+	const { priceUsd } = familyFor(job.request.provider);
 
 	let outcome;
 	try {

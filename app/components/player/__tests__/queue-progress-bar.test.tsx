@@ -2,17 +2,17 @@ import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { QueueProgressBar } from "../queue-progress-bar";
 
-let counts = { active: 0, done: 0 };
+let counts = { jobs: 0, generated: 0 };
 vi.mock("@/lib/generation/generation-queue-provider", () => ({
 	useQueueSelector: (select: (q: unknown) => unknown) =>
 		select({
-			getActiveCount: () => counts.active,
-			getGeneratedCount: () => counts.done,
+			getJobCount: () => counts.jobs,
+			getGeneratedCount: () => counts.generated,
 		}),
 }));
 
-const render = (active: number, done: number) => {
-	counts = { active, done };
+const render = (jobs: number, generated: number) => {
+	counts = { jobs, generated };
 	return renderToStaticMarkup(<QueueProgressBar />);
 };
 

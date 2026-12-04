@@ -8,7 +8,7 @@ import { element, makeEditor } from "@/lib/canvas/__tests__/_assets";
 import { requireElement } from "@/lib/canvas/editor-ops";
 import { getElementBodyText } from "@/lib/canvas/osml-serializer";
 import { createProjectStore } from "@/lib/project/store";
-import { EMPTY_SNAPSHOT } from "@/lib/generation/snapshots";
+import { EMPTY_GENERATION } from "@/lib/generation/element-generation";
 import { useAgentTools } from "../use-agent-tools";
 
 let editor: Editor;
@@ -25,7 +25,10 @@ vi.mock("@/lib/project/project-provider", () => ({
 	useProjectId: () => "project-1",
 }));
 vi.mock("@/lib/generation/generation-queue-provider", () => ({
-	useGenerationQueue: () => ({ getElementSnapshot: () => EMPTY_SNAPSHOT }),
+	useGenerationQueue: () => ({
+		getGeneration: () => EMPTY_GENERATION,
+		getVersion: () => null,
+	}),
 }));
 vi.mock("@/lib/generation/use-build-context", () => ({
 	useBuildContext: () => () => ({ canvas: [] }),
