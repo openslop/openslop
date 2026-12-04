@@ -22,7 +22,7 @@ function AudioFace({ children }: { children: ReactNode }) {
 }
 
 function AudioResult({ src }: { src: string }) {
-	const { element, job, queuedReason, error } = useGenerateControls();
+	const { element, job, queuedReason } = useGenerateControls();
 	return (
 		<AudioFace>
 			<div
@@ -38,7 +38,6 @@ function AudioResult({ src }: { src: string }) {
 					layout="stacked"
 				/>
 			</div>
-			{error && <ErrorMessage message={error} />}
 			<TileCorner>
 				{job && <GenerationIndicator job={job} queuedReason={queuedReason} />}
 				<UploadedBadge />

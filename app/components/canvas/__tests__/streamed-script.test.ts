@@ -6,7 +6,7 @@ import { getContentElements } from "@/lib/canvas/scenes";
 import type { CanvasEditor } from "@/lib/canvas/types";
 import { createScriptWriter } from "@/lib/script/script-writer";
 import { withAssets } from "../plugins/with-assets";
-import { withLayout } from "../plugins/with-layout";
+import { withSoftBreak } from "../plugins/with-soft-break";
 import { withNodeId } from "../plugins/with-node-id";
 import { withScenes } from "../plugins/with-scenes";
 import { shape } from "./_fixtures";
@@ -29,7 +29,7 @@ const SCENES = [
 
 function written(chunks: string[]): CanvasEditor {
 	const editor = withNodeId(
-		withScenes(withAssets(withLayout(withReact(createEditor())))),
+		withScenes(withAssets(withSoftBreak(withReact(createEditor())))),
 	);
 	editor.defaultModels = () => ({});
 	chunks.forEach(createScriptWriter(editor));

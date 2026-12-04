@@ -7,13 +7,14 @@ import type { CanvasBlock } from "./types";
 export type SortableData = { type: "scene" | "content"; sceneId: string };
 
 /** The shape dnd-kit hands back for the dragged and the hovered item. */
-type DragEntry = { id: string | number; data: { current?: unknown } };
+export type DragEntry = { id: string | number; data: { current?: unknown } };
 
 /** Where an incoming cross-scene drag would land. */
 export type DragTransfer = { sceneId: string; atIndex: number };
 
 // dnd-kit hands `data` back untyped; SortableItem is its only author.
-const sortableData = (entry: DragEntry) => entry.data.current as SortableData;
+export const sortableData = (entry: DragEntry) =>
+	entry.data.current as SortableData;
 
 /** Content dropped on a scene appends to it; dropped on content, it takes that slot. */
 function contentSlot([node, path]: NodeEntry<CanvasBlock>): Path {

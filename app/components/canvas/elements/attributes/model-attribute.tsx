@@ -40,12 +40,7 @@ export function ModelAttribute({
 			{look === "panel" ? (
 				<ModelPanelTrigger model={value} label={label} className={className} />
 			) : (
-				<ModelSelectTrigger
-					model={value}
-					label={label}
-					className={className}
-					nameClassName="@max-2xl/element:sr-only"
-				/>
+				<ModelSelectTrigger model={value} label={label} className={className} />
 			)}
 		</ModelSelect>
 	);

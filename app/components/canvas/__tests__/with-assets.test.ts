@@ -74,6 +74,15 @@ describe("withAssets", () => {
 		);
 	});
 
+	it("drops a caret left on an asset when there is no script to send it to", () => {
+		const editor = bare([STYLE, AVATAR]);
+		Transforms.select(editor, Editor.start(editor, [0]));
+
+		editor.onChange();
+
+		expect(editor.selection).toBeNull();
+	});
+
 	it("leaves the assets alone on backspace at the start of the script", () => {
 		const editor = bare([STYLE, AVATAR, script()]);
 		selectScriptStart(editor);

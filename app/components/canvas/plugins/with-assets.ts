@@ -36,7 +36,8 @@ export const withAssets = (editor: CanvasEditor): CanvasEditor => {
 	editor.onChange = (options) => {
 		if (inAsset(caret())) {
 			const script = editor.children.findIndex((node) => !isAssetElement(node));
-			Transforms.select(editor, Editor.start(editor, [script]));
+			if (script < 0) Transforms.deselect(editor);
+			else Transforms.select(editor, Editor.start(editor, [script]));
 		}
 		onChange(options);
 	};

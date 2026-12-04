@@ -1,5 +1,6 @@
 import type { Active, ClientRect, DroppableContainer } from "@dnd-kit/core";
 import { expect, it } from "vitest";
+import type { SortableData } from "@/lib/canvas/drag-ops";
 import { canvasCollisionDetection } from "../dnd/collision-detection";
 
 const rect = (top: number, height: number): ClientRect => ({
@@ -11,7 +12,7 @@ const rect = (top: number, height: number): ClientRect => ({
 	height,
 });
 
-type SortableType = "scene" | "content";
+type SortableType = SortableData["type"];
 
 const dragged = (id: string, type: SortableType): Active => ({
 	id,

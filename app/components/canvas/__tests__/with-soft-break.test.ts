@@ -2,12 +2,12 @@ import { describe, expect, it } from "vitest";
 import { createEditor, Editor, Node, Transforms } from "slate";
 import { withReact } from "slate-react";
 import { ZERO_WIDTH_SPACE } from "@/lib/canvas/constants";
-import { withLayout } from "../plugins/with-layout";
+import { withSoftBreak } from "../plugins/with-soft-break";
 import { content, scene } from "./_fixtures";
 
-describe("withLayout", () => {
+describe("withSoftBreak", () => {
 	it("keeps a soft break inside its element", () => {
-		const editor = withLayout(withReact(createEditor()));
+		const editor = withSoftBreak(withReact(createEditor()));
 		editor.children = [scene([content("speech", "n1", "hello")])];
 		Transforms.select(editor, Editor.end(editor, [0]));
 

@@ -2,11 +2,10 @@ import {
 	closestCorners,
 	pointerWithin,
 	type CollisionDetection,
-	type DroppableContainer,
 } from "@dnd-kit/core";
+import { sortableData, type DragEntry } from "@/lib/canvas/drag-ops";
 
-const isScene = ({ data }: Pick<DroppableContainer, "data">) =>
-	data.current?.type === "scene";
+const isScene = (entry: DragEntry) => sortableData(entry).type === "scene";
 
 // pointerWithin ranks the smaller card ahead of the scene around it, so a scene drag only sees scenes.
 export const canvasCollisionDetection: CollisionDetection = (args) => {
