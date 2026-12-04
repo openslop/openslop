@@ -4,6 +4,7 @@ import { getCanvasElements } from "@/lib/canvas/assets";
 import { element } from "@/lib/canvas/__tests__/_assets";
 import { createCanvasElement } from "@/lib/canvas/create-canvas-element";
 import {
+	isGenerated,
 	SCENE_TYPE,
 	type AssetElement,
 	type ContentElement,
@@ -15,11 +16,7 @@ import {
 } from "@/lib/connectors/registry";
 import type { ConnectorPlugin } from "@/lib/connectors/types";
 import { flattenGraph, type BuildContext } from "../graph";
-import {
-	generatedById,
-	GenerationGraph,
-	pluginRecords,
-} from "../generation-graph";
+import { GenerationGraph, pluginRecords } from "../generation-graph";
 import { buildCtx, EMPTY_CONTEXT, PROJECT_ID } from "./_context";
 
 const linked = { continuity: "true" };
@@ -40,7 +37,11 @@ const UNBUILDABLE: ConnectorRegistry = {
 			{
 				name: "itself",
 				dependencies: [
-					(self, { canvas }) => ({ self: generatedById(canvas, self.id) }),
+					(self, { canvas }) => ({
+						self: canvas
+							.filter(isGenerated)
+							.find((element) => element.id === self.id),
+					}),
 				],
 			},
 		],
