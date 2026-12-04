@@ -130,7 +130,7 @@ Generate all(모두 생성)은 모든 요소를 큐에 넣고 의존하는 것�
 
 ### 자기 키 가져오기
 
-호스팅 모델은 계정에 딸려 옵니다. Anthropic, OpenAI, Runware, Cartesia, ElevenLabs 키를 붙여 넣으면 그 모델들이 모든 선택 메뉴에 나타납니다. 키는 Supabase Vault에 보관되고 브라우저에는 절대 닿지 않습니다.
+호스팅 모델은 계정에 딸려 옵니다. Anthropic, OpenAI, fal.ai, Runware, Cartesia, ElevenLabs 키를 붙여 넣으면 그 모델들이 모든 선택 메뉴에 나타납니다. 키는 Supabase Vault에 보관되고 브라우저에는 절대 닿지 않습니다.
 
 [모델과 공급자 키 →](../../ARCHITECTURE.md#models-and-keys)
 
@@ -168,7 +168,7 @@ Generate all(모두 생성)은 모든 요소를 큐에 넣고 의존하는 것�
 
 자기 계정을 쓰세요. 키가 없는 공급자는 목(mock)으로 대체되므로, 앱을 실행하는 데 필수인 공급자는 없습니다.
 
-<img height="16" valign="middle" alt="" src="../../public/logos/claude.svg" />&nbsp;[Anthropic](https://www.anthropic.com/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../public/logos/cartesia.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../public/logos/cartesia-white.svg#gh-dark-mode-only" />&nbsp;[Cartesia](https://cartesia.ai/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../public/logos/elevenlabs.svg" />&nbsp;[ElevenLabs](https://elevenlabs.io/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../public/logos/openai.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../public/logos/openai-white.svg#gh-dark-mode-only" />&nbsp;[OpenAI](https://openai.com/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../public/logos/runware.svg" />&nbsp;[Runware](https://runware.ai/)
+<img height="16" valign="middle" alt="" src="../../public/logos/claude.svg" />&nbsp;[Anthropic](https://www.anthropic.com/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../public/logos/cartesia.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../public/logos/cartesia-white.svg#gh-dark-mode-only" />&nbsp;[Cartesia](https://cartesia.ai/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../public/logos/elevenlabs.svg" />&nbsp;[ElevenLabs](https://elevenlabs.io/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../public/logos/fal.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../public/logos/fal-white.svg#gh-dark-mode-only" />&nbsp;[fal.ai](https://fal.ai/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../public/logos/openai.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../public/logos/openai-white.svg#gh-dark-mode-only" />&nbsp;[OpenAI](https://openai.com/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../public/logos/runware.svg" />&nbsp;[Runware](https://runware.ai/)
 
 ## 지원 에이전트
 

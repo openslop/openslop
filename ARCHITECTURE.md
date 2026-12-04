@@ -63,7 +63,7 @@ lib/
   gateway/           HTTP clients to /api/v1 and /api/third-party
   generation/        Generation graph, staleness, element generations and queue
   project/           Project store, autosave, version history, media
-  providers/         Server-side vendor adapters (Anthropic, OpenAI, Runware, ElevenLabs, Cartesia)
+  providers/         Server-side vendor adapters (Anthropic, OpenAI, fal.ai, Runware, ElevenLabs, Cartesia)
   render/            Timeline layout, and the Lambda and local render backends
   script/            Script writing and refinement
   settings/          Settings dialog state in the URL
@@ -158,7 +158,7 @@ The harness is client-side, so Sloppy works through the same canvas, queue and s
 | Term             | Where                  | Means                                                                                                                                                              |
 | ---------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **Model**        | `MODELS`, `models.ts`  | A `{ provider, model }` pair. An element stores its own when its type `ownsModel` (speech uses its voice's); defaults resolve element, then project, then account. |
-| **Provider**     | `lib/providers/`       | A server-side vendor adapter (Anthropic, OpenAI, Runware, ElevenLabs, Cartesia), shared by both route families.                                                    |
+| **Provider**     | `lib/providers/`       | A server-side vendor adapter (Anthropic, OpenAI, fal.ai, Runware, ElevenLabs, Cartesia), shared by both route families.                                            |
 | **Hosted**       | `/api/v1`              | Models OpenSlop serves on its own keys.                                                                                                                            |
 | **BYOK**         | `/api/third-party`     | Models a user serves on their own key.                                                                                                                             |
 | **Gateway**      | `lib/gateway/`         | The HTTP client from a connector to a route family.                                                                                                                |
