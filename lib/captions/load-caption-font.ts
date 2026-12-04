@@ -18,6 +18,8 @@ function sourcesOf(
 	}));
 }
 
+const cssUrl = (url: string) => `url(${JSON.stringify(url)})`;
+
 const loaded = new Set<string>();
 
 /** Remembered only once it loads, so a failed fetch is retried by the next caller. */
@@ -29,7 +31,7 @@ export async function loadCaptionFont(
 	if (loaded.has(family)) return;
 	const faces = await Promise.all(
 		sourcesOf(font, bundledUrl).map(({ url, weight }) =>
-			new FontFace(family, `url(${url})`, { weight }).load(),
+			new FontFace(family, cssUrl(url), { weight }).load(),
 		),
 	);
 	for (const face of faces) document.fonts.add(face);

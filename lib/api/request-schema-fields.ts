@@ -56,7 +56,7 @@ export const optionalFrameImage = {
 /** Media the server fetches itself comes only from our own store. */
 export const storedUrl = (noun: string) =>
 	z
-		.url({ error: `${noun} must be an HTTP(S) URL` })
+		.url({ normalize: true, error: `${noun} must be an HTTP(S) URL` })
 		.refine((url) => blobStore.holds(url), {
 			error: `${noun} must be a file in our store`,
 		});
