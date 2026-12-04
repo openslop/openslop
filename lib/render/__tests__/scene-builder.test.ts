@@ -553,10 +553,7 @@ describe("buildRenderLayout", () => {
 		});
 	});
 
-	// <TransitionSeries> positions scenes implicitly (durations minus whole-frame
-	// overlaps) while speech/music are positioned absolutely from layout.start.
-	// Both must land on the same frame, or audio drifts further behind the visuals
-	// with every scene boundary.
+	// <TransitionSeries> positions scenes implicitly: durations minus whole-frame overlaps.
 	describe("frame alignment with the rendered timeline", () => {
 		it("ends the composition exactly where TransitionSeries runs out of content", () => {
 			const fps = 24;
@@ -598,8 +595,8 @@ describe("buildRenderLayout", () => {
 		// 60.5 frames: the worst case for round(sum) vs sum(round).
 		const OFF_GRID_SEC = 60.5 / fps;
 
-		const fiveScenes = () =>
-			Array.from({ length: 5 }, (_, i) => [
+		it("keeps every layered start on the scene the renderer draws it over", () => {
+			const elements = Array.from({ length: 5 }, (_, i) => [
 				el({ id: `img${i}`, type: "image" }),
 				el({
 					id: `nar${i}`,
@@ -607,9 +604,7 @@ describe("buildRenderLayout", () => {
 					trimDurationSec: OFF_GRID_SEC,
 				}),
 			]).flat();
-
-		it("keeps every layered start on the scene the renderer draws it over", () => {
-			const layout = crossfaded(fiveScenes(), { fps });
+			const layout = crossfaded(elements, { fps });
 			const overlapFrames = toFrames(layout.transitionDurationSec, fps);
 
 			let rendered = 0;

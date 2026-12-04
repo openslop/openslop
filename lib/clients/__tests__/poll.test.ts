@@ -8,7 +8,7 @@ function makeJob(status: string, url?: string): Job {
 	return { status, url };
 }
 
-const isDone = (j: Job) => j.status === "completed" || j.status === "failed";
+const isDone = (j: Job) => j.status === "completed";
 
 describe("awaitCompletion", () => {
 	it("returns immediately when job is already completed", async () => {
@@ -33,7 +33,7 @@ describe("awaitCompletion", () => {
 		expect(poll).toHaveBeenCalledTimes(3);
 	});
 
-	const transientErrors = [
+	it.each([
 		{
 			name: "never reaches the server",
 			error: new UnreachableError(new TypeError()),
@@ -42,16 +42,11 @@ describe("awaitCompletion", () => {
 			name: "hits a server error",
 			error: new ApiError("Bad gateway", null, 502),
 		},
-	];
-
-	it.each(transientErrors)(
-		"gives up when every request $name",
-		async ({ error }) => {
-			const poll = vi.fn().mockRejectedValue(error);
-			await expect(awaitCompletion(poll, isDone, 0)).rejects.toBe(error);
-			expect(poll).toHaveBeenCalledTimes(24);
-		},
-	);
+	])("gives up when every request $name", async ({ error }) => {
+		const poll = vi.fn().mockRejectedValue(error);
+		await expect(awaitCompletion(poll, isDone, 0)).rejects.toBe(error);
+		expect(poll).toHaveBeenCalledTimes(24);
+	});
 
 	it("resets the unreachable count once the server answers", async () => {
 		const unreachable = new UnreachableError(new TypeError());

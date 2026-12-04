@@ -1,9 +1,8 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
+import type { SetAllCookies } from "@supabase/ssr";
 import { NextRequest } from "next/server";
 
-type CookieWriter = {
-	setAll: (cookies: { name: string; value: string; options: object }[]) => void;
-};
+type CookieWriter = { setAll: SetAllCookies };
 
 const mockGetUser = vi.fn<(cookies: CookieWriter) => Promise<unknown>>();
 

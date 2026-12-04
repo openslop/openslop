@@ -134,8 +134,8 @@ describe("video fields", () => {
 	});
 });
 
-describe("music and SFX fields", () => {
-	const music = (lyrics: unknown) =>
+describe("music fields", () => {
+	const music = (lyrics: string) =>
 		bodySchema(hostedModel("music"), MUSIC_FIELDS).safeParse({
 			prompt: "a ballad about the sea",
 			model: "Eleven Music v1",

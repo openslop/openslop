@@ -10,8 +10,7 @@ vi.mock("@/lib/generation/generate-for-element", () => ({
 	generateForElement: () => new Promise(() => {}),
 }));
 
-const node = (id: string, prompt = id, reads: Record<string, string> = {}) =>
-	imageNode(id, [], { prompt, reads });
+const node = (id: string, prompt = id) => imageNode(id, [], { prompt });
 
 const image = (imageUrl: string): AssetResult => ({ imageUrl, durationSec: 0 });
 

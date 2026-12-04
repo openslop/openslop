@@ -52,6 +52,10 @@ const edit = (text: string, id = "line") =>
 		toolName: "edit_script",
 		input: { ops: [{ op: "set", id, text }] },
 	});
+const handEdit = () =>
+	Transforms.insertText(editor, "Hand edited. ", {
+		at: { path: [0, 1, 0], offset: 0 },
+	});
 const bodyText = (id = "line") =>
 	getElementBodyText(requireElement(editor, id)[0]);
 
@@ -116,9 +120,7 @@ describe("edit_script read guard", () => {
 
 	it("refuses an edit after the user changes the canvas", async () => {
 		await read();
-		Transforms.insertText(editor, "Hand edited. ", {
-			at: { path: [0, 1, 0], offset: 0 },
-		});
+		handEdit();
 
 		expect((await edit("Overwritten")).ok).toBe(false);
 		expect(bodyText()).toBe("Hand edited. The cat is on the mat.");
@@ -135,18 +137,14 @@ describe("edit_script read guard", () => {
 	it("refuses an edit after the user changes what it edited", async () => {
 		await read();
 		await edit("First");
-		Transforms.insertText(editor, "Hand edited. ", {
-			at: { path: [0, 1, 0], offset: 0 },
-		});
+		handEdit();
 
 		expect((await edit("Overwritten")).ok).toBe(false);
 	});
 
 	it("refuses an edit after the user changes the canvas, even once durations were fitted", async () => {
 		await read();
-		Transforms.insertText(editor, "Hand edited. ", {
-			at: { path: [0, 1, 0], offset: 0 },
-		});
+		handEdit();
 		await runTool({ toolName: "fit_durations", input: {} });
 
 		expect((await edit("Overwritten")).ok).toBe(false);

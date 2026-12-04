@@ -1,16 +1,10 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { impersonateUser } from "../impersonate";
 
 describe("impersonateUser", () => {
-	let fetchMock: ReturnType<typeof vi.fn>;
-
-	beforeEach(() => {
-		fetchMock = vi.fn();
-		vi.stubGlobal("fetch", fetchMock);
-	});
-
 	it("GETs the impersonate route with the email query param", async () => {
-		fetchMock.mockResolvedValue({ ok: true });
+		const fetchMock = vi.fn().mockResolvedValue({ ok: true });
+		vi.stubGlobal("fetch", fetchMock);
 
 		await impersonateUser("user@example.com");
 

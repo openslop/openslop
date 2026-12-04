@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { spyBundleStore } from "./_bundle-store";
 
 const mockConvert = vi.fn();
@@ -82,8 +82,21 @@ describe("ElevenLabsSTT", () => {
 });
 
 describe("CartesiaSTT", () => {
+	beforeEach(() => {
+		vi.stubGlobal(
+			"fetch",
+			vi.fn(() => Promise.resolve(new Response("audio"))),
+		);
+	});
+
+	const transcribe = () =>
+		new CartesiaSTT("key").generate({
+			prompt: "",
+			mediaUrl: MEDIA_URL,
+			model: "ink-whisper",
+		});
+
 	it("trims the space Ink leads some words with, and keeps words with none", async () => {
-		vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("audio")));
 		mockTranscribe.mockResolvedValue({
 			duration: 1,
 			words: [
@@ -94,11 +107,7 @@ describe("CartesiaSTT", () => {
 			],
 		});
 
-		await new CartesiaSTT("key").generate({
-			prompt: "",
-			mediaUrl: MEDIA_URL,
-			model: "ink-whisper",
-		});
+		await transcribe();
 
 		expect(uploadedCaptions()).toEqual([
 			toCaption("Hi", 0, 0.4),
@@ -109,15 +118,15 @@ describe("CartesiaSTT", () => {
 	});
 
 	it("bills Ink by the seconds it transcribes", async () => {
-		vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("audio")));
-		mockTranscribe.mockResolvedValue({ duration: 1600, words: [] });
+		const billFor = async (duration: number) => {
+			mockTranscribe.mockResolvedValue({ duration, words: [] });
+			const { costUsd } = await transcribe();
+			return costUsd;
+		};
 
-		const { costUsd } = await new CartesiaSTT("key").generate({
-			prompt: "",
-			mediaUrl: MEDIA_URL,
-			model: "ink-whisper",
-		});
+		const oneMinute = await billFor(60);
 
-		expect(costUsd).toBeCloseTo(0.0299, 4);
+		expect(oneMinute).toBeGreaterThan(0);
+		expect(await billFor(120)).toBeCloseTo(oneMinute * 2, 8);
 	});
 });

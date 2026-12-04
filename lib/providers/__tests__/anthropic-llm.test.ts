@@ -50,6 +50,26 @@ describe("AnthropicLLM", () => {
 	});
 
 	describe("cost", () => {
+		const perMillion = (
+			modelId: string,
+			details: {
+				noCacheTokens?: number;
+				cacheReadTokens?: number;
+				outputTokens?: number;
+			},
+		) =>
+			new AnthropicLLM("test-key").agentModel(modelId).costOf({
+				inputTokens: 1_000_000,
+				inputTokenDetails: {
+					noCacheTokens: details.noCacheTokens ?? 0,
+					cacheReadTokens: details.cacheReadTokens ?? 0,
+					cacheWriteTokens: 0,
+				},
+				outputTokens: details.outputTokens ?? 0,
+				outputTokenDetails: { textTokens: 0, reasoningTokens: 0 },
+				totalTokens: 1_000_000,
+			});
+
 		it("prices cache reads at a tenth and cache writes at a quarter more", () => {
 			const { costOf } = new AnthropicLLM("test-key").agentModel(MODEL_ID);
 
@@ -65,29 +85,13 @@ describe("AnthropicLLM", () => {
 				totalTokens: 600_000,
 			});
 
-			expect(costUsd).toBeCloseTo(2.475);
+			expect(costUsd).toBeCloseTo(
+				perMillion(MODEL_ID, {
+					noCacheTokens: 100_000 + 200_000 / 10 + 300_000 * 1.25,
+				}),
+				8,
+			);
 		});
-
-		const perMillion = (
-			modelId: string,
-			details: {
-				noCacheTokens?: number;
-				cacheReadTokens?: number;
-				cacheWriteTokens?: number;
-				outputTokens?: number;
-			},
-		) =>
-			new AnthropicLLM("test-key").agentModel(modelId).costOf({
-				inputTokens: 1_000_000,
-				inputTokenDetails: {
-					noCacheTokens: details.noCacheTokens ?? 0,
-					cacheReadTokens: details.cacheReadTokens ?? 0,
-					cacheWriteTokens: details.cacheWriteTokens ?? 0,
-				},
-				outputTokens: details.outputTokens ?? 0,
-				outputTokenDetails: { textTokens: 0, reasoningTokens: 0 },
-				totalTokens: 1_000_000,
-			});
 
 		it("prices Claude Haiku 5.5 by how long the prompt is", () => {
 			const per = (prompt: number) =>

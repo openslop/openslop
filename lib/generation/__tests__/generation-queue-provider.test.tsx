@@ -8,17 +8,10 @@ import {
 	useElementHistoryStore,
 	useGenerationQueue,
 } from "../generation-queue-provider";
-import type { ElementHistory, ElementVersionStorage } from "../history";
+import type { ElementHistory } from "../history";
 import type { GenerationQueue } from "../queue";
 import { imageNode } from "./_graph";
-
-const storage: ElementVersionStorage = {
-	read: async () => [],
-	write: async (version) => ({
-		...version,
-		createdAt: "2026-01-01T00:00:00.000Z",
-	}),
-};
+import { storageOf } from "./_history";
 
 let queue: GenerationQueue | undefined;
 let history: ElementHistory | undefined;
@@ -37,7 +30,7 @@ describe("GenerationQueueProvider", () => {
 		const root = createRoot(document.createElement("div"));
 		await act(async () =>
 			root.render(
-				<GenerationQueueProvider initialState={{}} storage={storage}>
+				<GenerationQueueProvider initialState={{}} storage={storageOf()}>
 					<Probe />
 				</GenerationQueueProvider>,
 			),

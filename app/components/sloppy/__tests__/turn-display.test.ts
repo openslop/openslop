@@ -27,14 +27,10 @@ describe("runLabel", () => {
 });
 
 describe("runSeconds", () => {
-	const times = {
-		startedAt: 0,
-		endedAt: 9000,
-		runs: [{ startedAt: 1500, endedAt: 4000 }, { startedAt: 6000 }],
-	};
-
 	it("ends a run cut off by the end of the turn there", () => {
-		expect(runSeconds(times, 1, false)).toBe(3);
+		expect(
+			runSeconds({ endedAt: 9000, runs: [{ startedAt: 6000 }] }, 0, false),
+		).toBe(3);
 	});
 });
 

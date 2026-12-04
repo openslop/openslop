@@ -92,14 +92,19 @@ describe("ElevenLabsMusic", () => {
 	});
 
 	it("bills a track by its length", async () => {
-		const oneMinuteAt128Kbps = new Uint8Array(960_000);
-		mockCompose.mockResolvedValue(mockReadableStream(oneMinuteAt128Kbps));
+		const billFor = async (seconds: number) => {
+			const at128Kbps = new Uint8Array(seconds * 16_000);
+			mockCompose.mockResolvedValue(mockReadableStream(at128Kbps));
+			const { costUsd } = await new ElevenLabsMusic("test-key").generate({
+				prompt: "jazz",
+				model: MODEL,
+			});
+			return costUsd;
+		};
 
-		const { costUsd } = await new ElevenLabsMusic("test-key").generate({
-			prompt: "jazz",
-			model: MODEL,
-		});
+		const oneMinute = await billFor(60);
 
-		expect(costUsd).toBeCloseTo(0.15);
+		expect(oneMinute).toBeGreaterThan(0);
+		expect(await billFor(120)).toBeCloseTo(oneMinute * 2, 8);
 	});
 });

@@ -29,7 +29,6 @@ describe("MockLLM", () => {
 
 type Step = {
 	text: string;
-	thought: string;
 	toolName?: string;
 	toolCallId?: string;
 	input?: unknown;
@@ -103,11 +102,6 @@ async function step(prompt: LanguageModelV3Prompt): Promise<Step> {
 	return {
 		text: chunks
 			.flatMap((chunk) => (chunk.type === "text-delta" ? [chunk.delta] : []))
-			.join(""),
-		thought: chunks
-			.flatMap((chunk) =>
-				chunk.type === "reasoning-delta" ? [chunk.delta] : [],
-			)
 			.join(""),
 		toolName: call?.toolName,
 		toolCallId: call?.toolCallId,

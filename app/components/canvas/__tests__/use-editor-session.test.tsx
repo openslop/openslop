@@ -12,13 +12,13 @@ import {
 } from "@/lib/generation/generation-queue-provider";
 import type { GenerationQueue } from "@/lib/generation/queue";
 import { buildCtx } from "@/lib/generation/__tests__/_context";
+import { storageOf } from "@/lib/generation/__tests__/_history";
 import type { SaveProjectInput } from "@/lib/project/api";
 import { ProjectProvider } from "@/lib/project/project-provider";
 import { ProjectStoreProvider } from "@/lib/project/project-store-provider";
 import { createProjectStore } from "@/lib/project/store";
 import { AccountStoreProvider } from "@/lib/user/account-store-provider";
 import { useEditorSession } from "../hooks/use-editor-session";
-import { noHistory } from "./_mount";
 
 const saveProject = vi.hoisted(() =>
 	vi.fn(async (_id: string, _input: SaveProjectInput) => {}),
@@ -60,7 +60,7 @@ describe("useEditorSession", () => {
 				>
 					<ProjectStoreProvider store={createProjectStore()}>
 						<AccountStoreProvider account={{ models: {}, providerKeys: [] }}>
-							<GenerationQueueProvider initialState={{}} storage={noHistory}>
+							<GenerationQueueProvider initialState={{}} storage={storageOf()}>
 								<Session />
 							</GenerationQueueProvider>
 						</AccountStoreProvider>

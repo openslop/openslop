@@ -10,18 +10,14 @@ const config = {
 	model: { provider: "openslop", model: "Eleven Text to Sound v3" },
 } as const;
 
-function mockSuccess() {
-	mockGatewaySuccess({
-		id: TEST_ID,
-		type: "sfx",
-		provider: "openslop",
-		result: { audio: "output.mp3" },
-	});
-}
-
 describe("HttpSFXConnector", () => {
 	it("generates audio via provider", async () => {
-		mockSuccess();
+		mockGatewaySuccess({
+			id: TEST_ID,
+			type: "sfx",
+			provider: "openslop",
+			result: { audio: "output.mp3" },
+		});
 		const result = await new HttpSFXConnector(config).generate({
 			prompt: "explosion",
 		});
