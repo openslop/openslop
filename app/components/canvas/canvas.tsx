@@ -7,15 +7,12 @@ import {
 	type RenderPlaceholderProps,
 } from "slate-react";
 import { DndContext, DragOverlay } from "@dnd-kit/core";
-import {
-	SortableContext,
-	verticalListSortingStrategy,
-} from "@dnd-kit/sortable";
 import { useDragAndDrop } from "./dnd/use-drag-and-drop";
 import { canvasCollisionDetection } from "./dnd/collision-detection";
 import { DragTransferContext } from "./dnd/drag-transfer-context";
 import { findBlockById } from "@/lib/canvas/editor-ops";
-import { SortableScene } from "./dnd/sortable-scene";
+import { isContentElement } from "@/lib/canvas/guards";
+import { DroppableScene } from "./dnd/droppable-scene";
 import { SortableContent } from "./dnd/sortable-content";
 import { DragOverlayPreview } from "./dnd/drag-overlay";
 import { MentionEditable } from "./elements/mention-editable";
@@ -25,7 +22,7 @@ import {
 } from "./render-canvas-element";
 
 const renderElement = renderCanvasElement({
-	Scene: SortableScene,
+	Scene: DroppableScene,
 	Content: SortableContent,
 });
 
@@ -51,7 +48,6 @@ export default function Canvas() {
 	const editor = useSlateStatic();
 	const {
 		activeId,
-		sceneItems,
 		dragTransferStore,
 		sensors,
 		handleDragStart,
@@ -67,7 +63,7 @@ export default function Canvas() {
 		ReactEditor.blur(editor);
 	};
 
-	const activeBlock = activeId
+	const dragged = activeId
 		? findBlockById(editor, String(activeId))?.[0]
 		: undefined;
 
@@ -81,20 +77,15 @@ export default function Canvas() {
 				onDragEnd={handleDragEnd}
 				onDragCancel={handleDragCancel}
 			>
-				<SortableContext
-					items={sceneItems}
-					strategy={verticalListSortingStrategy}
-				>
-					<MentionEditable
-						placeholder="Start typing your story…"
-						renderPlaceholder={renderPlaceholder}
-						renderElement={renderElement}
-						onMouseDown={leaveOnChromeClick}
-						className={`${CANVAS_TEXT_CLASS} outline-none`}
-					/>
-				</SortableContext>
+				<MentionEditable
+					placeholder="Start typing your story…"
+					renderPlaceholder={renderPlaceholder}
+					renderElement={renderElement}
+					onMouseDown={leaveOnChromeClick}
+					className={`${CANVAS_TEXT_CLASS} outline-none`}
+				/>
 				<DragOverlay>
-					{activeBlock && <DragOverlayPreview block={activeBlock} />}
+					{isContentElement(dragged) && <DragOverlayPreview block={dragged} />}
 				</DragOverlay>
 			</DndContext>
 		</DragTransferContext>

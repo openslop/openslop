@@ -8,7 +8,6 @@ import type { Scene } from "@/lib/canvas/types";
 import { useSceneSegment } from "@/app/components/player/render-layout-context";
 import { sceneLabel } from "@/lib/canvas/constants";
 import { useDropIndex } from "../dnd/drag-transfer-context";
-import { DragHandle } from "../dnd/sortable-actions";
 import { PlayFromHereButton } from "./play-from-here-button";
 import { REVEAL_ON_HOVER } from "./reveal-on-hover";
 import { SceneDeleteButton } from "./scene-delete-button";
@@ -55,7 +54,6 @@ function SceneHeader({
 			<div
 				className={`ml-auto flex items-center gap-1 p-1 ${REVEAL_ON_HOVER.scene}`}
 			>
-				<DragHandle chip />
 				<SceneDeleteButton scene={scene} />
 				<PlayFromHereButton scene={scene} />
 				<SceneGenerateButton scene={scene} />

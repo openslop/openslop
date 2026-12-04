@@ -12,8 +12,6 @@ import { SortableHandleContext } from "./sortable-actions";
 // caller: constructing it here rebuilds N card subtrees.
 interface SortableItemProps {
 	sceneId: string;
-	sortableType: SortableData["type"];
-	wrapperClassName?: string;
 	wrapperStyle?: React.CSSProperties;
 	attributes: RenderElementProps["attributes"];
 	block: CanvasBlock;
@@ -23,8 +21,6 @@ interface SortableItemProps {
 /** Makes `children` sortable; a `DragHandle` anywhere inside moves it. */
 export function SortableItem({
 	sceneId,
-	sortableType,
-	wrapperClassName,
 	wrapperStyle,
 	attributes,
 	block,
@@ -41,7 +37,7 @@ export function SortableItem({
 		attributes: sortableAttributes,
 	} = useSortable({
 		id: block.id,
-		data: { type: sortableType, sceneId } satisfies SortableData,
+		data: { sceneId } satisfies SortableData,
 	});
 
 	const { nodeAttributes } = splitTextDirection(attributes);
@@ -56,7 +52,7 @@ export function SortableItem({
 	);
 
 	return (
-		<div {...nodeAttributes} className={wrapperClassName} style={wrapperStyle}>
+		<div {...nodeAttributes} style={wrapperStyle}>
 			<div
 				className={styles.sortable}
 				ref={setNodeRef}

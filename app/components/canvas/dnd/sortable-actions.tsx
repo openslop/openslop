@@ -1,4 +1,4 @@
-import { createContext, use, type ComponentProps, type Ref } from "react";
+import { createContext, use, type Ref } from "react";
 import type {
 	DraggableAttributes,
 	DraggableSyntheticListeners,
@@ -15,9 +15,7 @@ type SortableHandle = {
 /** The sortable a drag handle moves; empty outside one, like in the drag overlay. */
 export const SortableHandleContext = createContext<SortableHandle>({});
 
-export function DragHandle(
-	props: Omit<ComponentProps<typeof TooltipIconButton>, "label">,
-) {
+export function DragHandle() {
 	const { ref, attributes, listeners } = use(SortableHandleContext);
 	return (
 		<TooltipIconButton
@@ -28,7 +26,6 @@ export function DragHandle(
 			className="cursor-grab active:cursor-grabbing"
 			{...attributes}
 			{...listeners}
-			{...props}
 		>
 			<GripVertical />
 		</TooltipIconButton>

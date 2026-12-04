@@ -21,10 +21,6 @@
 	overflow-wrap: break-word;
 }
 
-.dragOverlay:has([data-scene-id]) {
-	padding-inline: 0.75rem;
-}
-
 .dragOverlay :global(.animate-fadeInUp) {
 	animation: none;
 }

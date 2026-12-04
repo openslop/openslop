@@ -35,7 +35,6 @@ export function SortableContent({
 	return (
 		<SortableItem
 			sceneId={sceneId}
-			sortableType="content"
 			wrapperStyle={{
 				marginTop: insertGap ? "3rem" : undefined,
 				transition: "margin-top 200ms ease",

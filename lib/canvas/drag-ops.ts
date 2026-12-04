@@ -4,7 +4,7 @@ import { isScene } from "./scenes";
 import type { CanvasBlock } from "./types";
 
 /** What a sortable card tells dnd-kit about itself. */
-export type SortableData = { type: "scene" | "content"; sceneId: string };
+export type SortableData = { sceneId: string };
 
 /** The shape dnd-kit hands back for the dragged and the hovered item. */
 export type DragEntry = { id: string | number; data: { current?: unknown } };
@@ -22,9 +22,8 @@ function contentSlot([node, path]: NodeEntry<CanvasBlock>): Path {
 }
 
 /**
- * Where a dragged element lands when dropped on `overId`. Scenes reorder among
- * scenes (dropping on content targets its parent scene). No-ops when either id
- * is gone or the block is dropped where it already is.
+ * Where a dragged element lands when dropped on `overId`. No-ops when either id
+ * is gone or the element is dropped on its own scene.
  */
 export function moveDraggedElement(
 	editor: Editor,
@@ -35,15 +34,8 @@ export function moveDraggedElement(
 	const overEntry = findBlockById(editor, overId);
 	if (!activeEntry || !overEntry) return;
 
-	const [activeNode, activePath] = activeEntry;
-	const [overNode, overPath] = overEntry;
-
-	if (isScene(activeNode)) {
-		const to = isScene(overNode) ? overPath : Path.parent(overPath);
-		if (Path.equals(activePath, to)) return;
-		Transforms.moveNodes(editor, { at: activePath, to });
-		return;
-	}
+	const [, activePath] = activeEntry;
+	const [, overPath] = overEntry;
 
 	if (Path.isParent(overPath, activePath)) return;
 	Transforms.moveNodes(editor, { at: activePath, to: contentSlot(overEntry) });
@@ -51,7 +43,7 @@ export function moveDraggedElement(
 
 /**
  * The slot content would take if dropped on `over` in another scene. Null while
- * the drag is a scene, stays in its own scene, or hovers something unknown.
+ * the drag stays in its own scene or hovers something unknown.
  */
 export function crossSceneTransfer(
 	editor: Editor,
@@ -60,7 +52,7 @@ export function crossSceneTransfer(
 ): DragTransfer | null {
 	const from = sortableData(active);
 	const to = sortableData(over);
-	if (from.type === "scene" || from.sceneId === to.sceneId) return null;
+	if (from.sceneId === to.sceneId) return null;
 	const overEntry = findBlockById(editor, String(over.id));
 	if (!overEntry) return null;
 	const slot = contentSlot(overEntry);
