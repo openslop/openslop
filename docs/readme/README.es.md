@@ -157,7 +157,7 @@ Usa OpenSlop en tu propio Mac, Windows o Linux. Tus proyectos y vídeos se queda
 
 **También en la caja:**
 
-- **[Subtítulos](../../app/components/canvas/panel/captions-panel.tsx)** — Seis preajustes, doce fuentes, un largo de línea ajustable, y cada color, borde y posición es tuyo para cambiarlo.
+- **[Subtítulos](../../app/components/canvas/panel/captions-panel.tsx)** — Seis preajustes, veintiséis fuentes, un largo de línea ajustable, y cada color, borde y posición es tuyo para cambiarlo.
 - **[Exporta hasta 4K](../../app/components/player/export-button.tsx)** — Renderiza en Remotion Lambda en fragmentos paralelos y te entrega un MP4.
 - **[Historial de versiones](../../app/components/canvas/panel/canvas-history-panel.tsx)** — Guarda automáticamente mientras trabajas, agrupado en puntos de control. Mira cualquier versión y restáurala.
 - **[Personajes y estilo artístico](../../app/components/canvas/elements/asset-strip.tsx)** — Nombra un personaje una vez y cada imagen, línea de voz y avatar se mantiene coherente.

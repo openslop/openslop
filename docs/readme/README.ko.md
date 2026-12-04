@@ -157,7 +157,7 @@ Generate all(모두 생성)은 모든 요소를 큐에 넣고 의존하는 것�
 
 **함께 들어 있는 것:**
 
-- **[자막](../../app/components/canvas/panel/captions-panel.tsx)** — 프리셋 여섯 개, 글꼴 열두 개, 조절 가능한 줄 길이, 그리고 색, 테두리, 위치 전부를 마음대로 바꿀 수 있습니다.
+- **[자막](../../app/components/canvas/panel/captions-panel.tsx)** — 프리셋 여섯 개, 글꼴 스물여섯 개, 조절 가능한 줄 길이, 그리고 색, 테두리, 위치 전부를 마음대로 바꿀 수 있습니다.
 - **[최대 4K로 내보내기](../../app/components/player/export-button.tsx)** — Remotion Lambda에서 여러 조각을 동시에 렌더링해 MP4를 건네줍니다.
 - **[버전 기록](../../app/components/canvas/panel/canvas-history-panel.tsx)** — 작업하는 동안 자동 저장되고, 체크포인트로 묶입니다. 어떤 버전이든 보고 되돌릴 수 있습니다.
 - **[캐릭터와 화풍](../../app/components/canvas/elements/asset-strip.tsx)** — 캐릭터 이름을 한 번만 정하면 모든 이미지, 음성 대사, 아바타가 일관되게 유지됩니다.

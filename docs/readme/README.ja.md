@@ -157,7 +157,7 @@ Generate all（すべて生成）は、すべての要素をキューに入れ�
 
 **ほかにも入っています:**
 
-- **[字幕](../../app/components/canvas/panel/captions-panel.tsx)** — 6つのプリセット、12のフォント、調整できる行の長さ。色、縁取り、位置はすべて自由に変えられます。
+- **[字幕](../../app/components/canvas/panel/captions-panel.tsx)** — 6つのプリセット、26のフォント、調整できる行の長さ。色、縁取り、位置はすべて自由に変えられます。
 - **[最大 4K で書き出し](../../app/components/player/export-button.tsx)** — Remotion Lambda 上で並列のチャンクにしてレンダリングし、MP4 を渡します。
 - **[バージョン履歴](../../app/components/canvas/panel/canvas-history-panel.tsx)** — 作業中に自動保存され、チェックポイントにまとめられます。どのバージョンでも見て、戻せます。
 - **[キャラクターとアートスタイル](../../app/components/canvas/elements/asset-strip.tsx)** — キャラクターに一度名前をつければ、すべての画像、セリフ、アバターが一貫します。

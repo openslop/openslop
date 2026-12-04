@@ -1,3 +1,4 @@
+import { memoAsync } from "@/lib/memo-async";
 import {
 	CAPTION_FONT_SPECS,
 	captionFontFamily,
@@ -5,33 +6,54 @@ import {
 	type CaptionFontChoice,
 } from "./caption-fonts";
 
-type FontSource = { url: string; weight?: string };
+type BundledUrl = (file: string) => string;
 
-function sourcesOf(
-	font: CaptionFontChoice,
-	bundledUrl: (file: string) => string,
-): FontSource[] {
-	if (isUploadedFont(font)) return [{ url: font.url }];
-	return CAPTION_FONT_SPECS[font].files.map(({ file, weight }) => ({
-		url: bundledUrl(file),
-		weight,
-	}));
+type FontSlice = { file: string; unicodeRange: string };
+
+async function fetchSlices(url: string): Promise<FontSlice[]> {
+	const response = await fetch(url);
+	if (!response.ok)
+		throw new Error(`${response.status} ${response.statusText}: ${url}`);
+	return (await response.json()) as FontSlice[];
 }
 
-const loaded = new Set<string>();
-
-/** Remembered only once it loads, so a failed fetch is retried by the next caller. */
-export async function loadCaptionFont(
+/** A slice is fetched by the browser only once text it covers is drawn. */
+async function register(
 	font: CaptionFontChoice,
-	bundledUrl: (file: string) => string,
+	bundledUrl: BundledUrl,
 ): Promise<void> {
 	const family = captionFontFamily(font);
-	if (loaded.has(family)) return;
+	const face = (url: string, descriptors?: FontFaceDescriptors) =>
+		new FontFace(family, `url(${url})`, descriptors);
+	if (isUploadedFont(font)) {
+		document.fonts.add(await face(font.url).load());
+		return;
+	}
+	const spec = CAPTION_FONT_SPECS[font];
+	if ("slices" in spec) {
+		const slices = await fetchSlices(bundledUrl(spec.slices));
+		for (const { file, unicodeRange } of slices)
+			document.fonts.add(
+				face(bundledUrl(file), { weight: spec.weight, unicodeRange }),
+			);
+		return;
+	}
 	const faces = await Promise.all(
-		sourcesOf(font, bundledUrl).map(({ url, weight }) =>
-			new FontFace(family, `url(${url})`, { weight }).load(),
+		spec.files.map(({ file, weight }) =>
+			face(bundledUrl(file), { weight }).load(),
 		),
 	);
-	for (const face of faces) document.fonts.add(face);
-	loaded.add(family);
+	for (const loaded of faces) document.fonts.add(loaded);
+}
+
+const registerOnce = memoAsync(register, captionFontFamily);
+
+/** Callers share one load; a failed one is retried by the next caller. */
+export async function loadCaptionFont(
+	font: CaptionFontChoice,
+	bundledUrl: BundledUrl,
+	text?: string,
+): Promise<void> {
+	await registerOnce(font, bundledUrl);
+	if (text) await document.fonts.load(`1em "${captionFontFamily(font)}"`, text);
 }
