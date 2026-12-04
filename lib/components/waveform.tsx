@@ -57,7 +57,6 @@ export function Waveform({
 	const [progress, setProgress] = useState(0);
 	const decode = usePeaks(src);
 	const audioSettled = useMediaSettled(audio);
-	const drawing = decode.status === "loading";
 
 	const maskStyle = useMemo(
 		() =>
@@ -157,7 +156,9 @@ export function Waveform({
 						clipPath: `inset(0 ${(1 - progress) * 100}% 0 0)`,
 					}}
 				/>
-				{drawing && <Skeleton className="absolute inset-0" />}
+				{decode.status === "loading" && (
+					<Skeleton className="absolute inset-0" />
+				)}
 			</div>
 			<audio
 				ref={attachAudio}
