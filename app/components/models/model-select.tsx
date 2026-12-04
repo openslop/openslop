@@ -26,7 +26,7 @@ import { REASONING_LABELS } from "@/lib/connectors/llm/reasoning";
 import {
 	hasModel,
 	listModels,
-	modelEntry,
+	reasoningLevelsOf,
 	resolveModel,
 	sameModel,
 } from "@/lib/connectors/models";
@@ -148,7 +148,9 @@ function ModelMenuItems({ type, value, onChange }: ModelSelectProps) {
 			))
 		);
 
-	const levels = reasoningLevelsOf(type, value);
+	const levels = hasModel(type, value)
+		? reasoningLevelsOf(type, value)
+		: undefined;
 
 	return (
 		<>
@@ -164,12 +166,6 @@ function ModelMenuItems({ type, value, onChange }: ModelSelectProps) {
 			<ConfigureModelsItem />
 		</>
 	);
-}
-
-function reasoningLevelsOf(type: ConnectorType, value: ModelRef) {
-	if (!hasModel(type, value)) return undefined;
-	const entry = modelEntry(type, value);
-	return "reasoningLevels" in entry ? entry.reasoningLevels : undefined;
 }
 
 function EffortMenu({

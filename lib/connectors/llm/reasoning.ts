@@ -1,3 +1,5 @@
+import { z } from "zod";
+import { keysOf } from "@/lib/utils";
 import type { ReasoningLevel } from "../types";
 
 export const REASONING_LABELS: Record<ReasoningLevel, string> = {
@@ -8,9 +10,11 @@ export const REASONING_LABELS: Record<ReasoningLevel, string> = {
 	xhigh: "Extra high",
 };
 
+export const ReasoningLevelSchema = z.enum(keysOf(REASONING_LABELS));
+
 export const DEFAULT_REASONING = "medium" satisfies ReasoningLevel;
 
-/** The level asked for if the model takes it, otherwise medium, which every text model takes. */
+/** The effort asked for if the model takes it, otherwise medium, which every text model takes. */
 export const reasoningFor = (
 	levels: readonly ReasoningLevel[],
 	wanted: ReasoningLevel | undefined,

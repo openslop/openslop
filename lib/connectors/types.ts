@@ -80,15 +80,7 @@ export type ReasoningLevel = Exclude<
 	"provider-default" | "none" | undefined
 >;
 
-export const REASONING_LEVELS = [
-	"minimal",
-	"low",
-	"medium",
-	"high",
-	"xhigh",
-] as const satisfies readonly ReasoningLevel[];
-
-/** A text model and the thinking levels it takes. */
+/** A text model and the efforts it takes. */
 export type LlmModelEntry = ModelEntry & {
 	reasoningLevels: readonly [ReasoningLevel, ...ReasoningLevel[]];
 };
@@ -111,7 +103,7 @@ export type ModelsByProvider<E extends ModelEntry = ModelEntry> = Partial<
 	Record<Provider, Record<string, E>>
 >;
 
-/** Names are only unique within a provider, so the pair is the identity everywhere. A text model's pick also carries its thinking level. */
+/** Names are only unique within a provider, so the pair is the identity everywhere. */
 export type ModelRef = {
 	provider: Provider;
 	model: string;

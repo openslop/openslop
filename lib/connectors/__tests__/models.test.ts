@@ -278,6 +278,14 @@ describe("differsFromRecommended", () => {
 		expect(differsFromRecommended({ image: SEEDREAM })).toBe(true);
 	});
 
+	it("is true once a pin keeps the recommended text model at another effort", () => {
+		expect(
+			differsFromRecommended({
+				llm: { ...DEFAULT_MODELS.llm, reasoning: "high" },
+			}),
+		).toBe(true);
+	});
+
 	// A dropped pin already resolves back to the default, so nothing is pinned.
 	it("is false for a pin the tables dropped", () => {
 		expect(
