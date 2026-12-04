@@ -13,6 +13,7 @@ How we write code here, for humans and agents. The codebase is deliberately rigi
 - Write declarative code that reads like config. Keep the unavoidable imperative bits in small, well-named, tested pure functions.
 - Define errors out of existence where you can. Design the API so the edge case can't arise in the first place, not so it gets swallowed (Ousterhout).
 - Make state machines explicit. When something moves through modes (idle, running, done, failed), name each mode in one discriminated union and give each mode only the data that exists in it. Don't spread a mode across booleans and nullables whose valid combinations live only in your head, and don't work out which mode you're in with an ordered `if` chain. Two independent machines get one union each, not one flat object (Khourshid).
+- Worse is better. Simplicity beats completeness, so build the common path and leave rare cases unsupported instead of adding code for them (e.g. pasting from MS Office). The app is deliberately minimal and rigid.
 - Don't harden core paths against inputs no real user produces. If a contrived input ever has to be handled, reject it at the boundary with validation (e.g. audio shorter than a frame on upload), never with added complexity in the core app.
 
 ## Structure and reuse
