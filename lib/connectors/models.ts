@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { DEFAULT_IMAGE_MODEL, IMAGE_MODELS } from "./image/models";
 import { DEFAULT_LLM_MODEL, LLM_MODELS } from "./llm/models";
+import { reasoningFor } from "./llm/reasoning";
 import { DEFAULT_MUSIC_MODEL, MUSIC_MODELS } from "./music/models";
 import { isProvider } from "./provider-catalog";
 import { DEFAULT_SFX_MODEL, SFX_MODELS } from "./sfx/models";
@@ -16,6 +17,7 @@ import {
 	type ModelsByProvider,
 	type Provider,
 	ProviderSchema,
+	REASONING_LEVELS,
 	type VisualModelEntry,
 } from "./types";
 import { DEFAULT_VIDEO_MODEL, VIDEO_MODELS } from "./video/models";
@@ -101,14 +103,23 @@ export function renderSize(
 export const sameModel = (a: ModelRef, b: ModelRef): boolean =>
 	a.provider === b.provider && a.model === b.model;
 
-/** The first candidate the catalog knows, as a bare pair whatever else it carried. */
+/** The first candidate the catalog knows, as a bare pair whatever else it carried, plus a level the model takes if it thinks. */
 export function resolveModel(
 	type: ConnectorType,
 	...candidates: (ModelPick | undefined)[]
 ): ModelRef {
-	const { provider, model } =
-		candidates.find((pick) => hasModel(type, pick)) ?? DEFAULT_MODELS[type];
-	return { provider, model };
+	const picked =
+		candidates.find((pick): pick is ModelRef => hasModel(type, pick)) ??
+		DEFAULT_MODELS[type];
+	const { provider, model } = picked;
+	const entry = modelEntry(type, picked);
+	return "reasoningLevels" in entry
+		? {
+				provider,
+				model,
+				reasoning: reasoningFor(entry.reasoningLevels, picked.reasoning),
+			}
+		: { provider, model };
 }
 
 export function listModels(type: ConnectorType): (ModelRef & ModelEntry)[] {
@@ -128,6 +139,7 @@ export function modalitiesFor(provider: Provider): ConnectorType[] {
 export const modelRefSchema = z.object({
 	provider: ProviderSchema,
 	model: z.string(),
+	reasoning: z.enum(REASONING_LEVELS).optional(),
 });
 
 export const connectorModelsSchema = z.record(z.string(), modelRefSchema);

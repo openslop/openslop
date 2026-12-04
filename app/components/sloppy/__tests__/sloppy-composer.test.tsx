@@ -15,6 +15,7 @@ vi.mock("../sloppy-provider", () => ({
 vi.mock("@/app/components/models/model-select", () => ({
 	ModelSelect: () => null,
 	modelLabel: () => "",
+	modelName: () => "",
 }));
 vi.mock("@/app/components/canvas/elements/media-picker", () => ({
 	useMediaPicker: () => ({ upload: { uploading: [] } }),

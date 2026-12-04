@@ -102,7 +102,7 @@ async function startTurn(
 		recordSpend,
 		message: options.message ?? asked("make it shorter"),
 		model: options.model ?? "claude-opus-5",
-		reasoning: options.reasoning,
+		reasoning: options.reasoning ?? "medium",
 		llm: async () => provider as unknown as LLMProvider,
 	});
 }

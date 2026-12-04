@@ -1,6 +1,6 @@
 import { createOpenAI } from "@ai-sdk/openai";
 import type { SharedV3ProviderOptions } from "@ai-sdk/provider";
-import { OPENAI_TEXT_MODELS } from "@/lib/connectors/llm/openai/models";
+import { OPENAI_LLM_MODELS } from "@/lib/connectors/llm/openai/models";
 import { isGifUrl, isSvgUrl } from "@/lib/connectors/image/enums";
 import { validateByProbe } from "../validate";
 import type { AgentModel } from "./agent-model";
@@ -11,8 +11,7 @@ import {
 } from "./ai-sdk-llm";
 import type { LLMProvider } from "./base";
 
-type ModelId =
-	(typeof OPENAI_TEXT_MODELS)[keyof typeof OPENAI_TEXT_MODELS]["id"];
+type ModelId = (typeof OPENAI_LLM_MODELS)[keyof typeof OPENAI_LLM_MODELS]["id"];
 
 // https://developers.openai.com/api/docs/pricing, standard tier up to 272K tokens.
 const PRICES: Record<ModelId, TokenPrice> = {

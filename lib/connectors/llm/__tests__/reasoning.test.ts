@@ -1,41 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { thinkingVariants } from "../reasoning";
+import { reasoningFor } from "../reasoning";
 
-describe("thinkingVariants", () => {
-	const variants = thinkingVariants({
-		Balanced: {
-			id: "balanced-1",
-			cost: "medium",
-			speed: "medium",
-			reasoning: ["minimal", "low", "medium", "high", "xhigh"],
-		},
+describe("reasoningFor", () => {
+	const levels = ["low", "medium", "high"] as const;
+
+	it("keeps a level the model takes", () => {
+		expect(reasoningFor(levels, "high")).toBe("high");
 	});
 
-	it("makes one model per level, named for it, on the same vendor id", () => {
-		expect(Object.keys(variants)).toEqual([
-			"Balanced (Minimal)",
-			"Balanced (Low)",
-			"Balanced (Medium)",
-			"Balanced (High)",
-			"Balanced (Extra high)",
-		]);
-		expect(variants["Balanced (High)"]).toMatchObject({
-			id: "balanced-1",
-			reasoning: "high",
-		});
+	it("falls back to medium for a level the model doesn't take", () => {
+		expect(reasoningFor(levels, "minimal")).toBe("medium");
 	});
 
-	it("keeps the model's own tiers at medium, and moves them a step a level", () => {
-		const tiers = Object.values(variants).map(({ cost, speed }) => ({
-			cost,
-			speed,
-		}));
-		expect(tiers).toEqual([
-			{ cost: "low", speed: "high" },
-			{ cost: "low", speed: "high" },
-			{ cost: "medium", speed: "medium" },
-			{ cost: "high", speed: "low" },
-			{ cost: "high", speed: "low" },
-		]);
+	it("is medium when none was picked", () => {
+		expect(reasoningFor(levels, undefined)).toBe("medium");
 	});
 });

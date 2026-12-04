@@ -386,11 +386,12 @@ describe("API routes", () => {
 	});
 
 	describe("POST /api/v1/agent", () => {
-		const turn = () =>
+		const turn = (pick: object = {}) =>
 			import("@/app/api/v1/agent/route").then(({ POST }) =>
 				POST(
 					makeRequest("/api/v1/agent", {
-						model: "Claude Opus 5 (Medium)",
+						model: "Claude Opus 5",
+						...pick,
 						projectId: PROJECT_ID,
 						message: {
 							id: "m1",
@@ -467,6 +468,29 @@ describe("API routes", () => {
 				status: "completed",
 				cost_usd: 0.625,
 			});
+		});
+
+		it.each([
+			["the level picked", "high", "high"],
+			["medium for a level the model doesn't take", "minimal", "medium"],
+			["medium when none is picked", undefined, "medium"],
+		] as const)("thinks at %s", async (_, reasoning, expected) => {
+			mockStreamAgentTurn.mockResolvedValue(new Response());
+
+			await turn({ reasoning });
+
+			expect(mockStreamAgentTurn).toHaveBeenCalledWith(
+				expect.objectContaining({
+					model: "claude-opus-5",
+					reasoning: expected,
+				}),
+			);
+		});
+
+		it("refuses an old name that put the level in the model", async () => {
+			expect((await turn({ model: "Claude Opus 5 (Medium)" })).status).toBe(
+				400,
+			);
 		});
 	});
 

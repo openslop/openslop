@@ -1,7 +1,7 @@
 import { createAnthropic } from "@ai-sdk/anthropic";
 import type { SharedV3ProviderOptions } from "@ai-sdk/provider";
 import type { LanguageModelMiddleware } from "ai";
-import { ANTHROPIC_TEXT_MODELS } from "@/lib/connectors/llm/anthropic/models";
+import { ANTHROPIC_LLM_MODELS } from "@/lib/connectors/llm/anthropic/models";
 import { isSvgUrl } from "@/lib/connectors/image/enums";
 import { validateByProbe } from "../validate";
 import type { AgentModel } from "./agent-model";
@@ -14,7 +14,7 @@ import {
 import type { LLMProvider } from "./base";
 
 type ModelId =
-	(typeof ANTHROPIC_TEXT_MODELS)[keyof typeof ANTHROPIC_TEXT_MODELS]["id"];
+	(typeof ANTHROPIC_LLM_MODELS)[keyof typeof ANTHROPIC_LLM_MODELS]["id"];
 
 const PRICES: Record<ModelId, TokenPrice> = {
 	"claude-fable-5-2": { input: 8, output: 40, cacheRead: 0.2, cacheWrite: 10 },

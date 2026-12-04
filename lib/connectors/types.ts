@@ -80,8 +80,18 @@ export type ReasoningLevel = Exclude<
 	"provider-default" | "none" | undefined
 >;
 
-/** A text model at one thinking level. Left out, it doesn't think. */
-export type LlmModelEntry = ModelEntry & { reasoning?: ReasoningLevel };
+export const REASONING_LEVELS = [
+	"minimal",
+	"low",
+	"medium",
+	"high",
+	"xhigh",
+] as const satisfies readonly ReasoningLevel[];
+
+/** A text model and the thinking levels it takes. */
+export type LlmModelEntry = ModelEntry & {
+	reasoningLevels: readonly [ReasoningLevel, ...ReasoningLevel[]];
+};
 
 /** What each connector type's catalog entries carry. */
 export type ModelEntries = {
@@ -101,15 +111,23 @@ export type ModelsByProvider<E extends ModelEntry = ModelEntry> = Partial<
 	Record<Provider, Record<string, E>>
 >;
 
-/** Names are only unique within a provider, so the pair is the identity everywhere. */
-export type ModelRef = { provider: Provider; model: string };
+/** Names are only unique within a provider, so the pair is the identity everywhere. A text model's pick also carries its thinking level. */
+export type ModelRef = {
+	provider: Provider;
+	model: string;
+	reasoning?: ReasoningLevel;
+};
 
 export const MODEL_REF_KEYS = [
 	"provider",
 	"model",
 ] as const satisfies readonly (keyof ModelRef)[];
 
-export type ModelPick = { provider?: string; model?: string };
+export type ModelPick = {
+	provider?: string;
+	model?: string;
+	reasoning?: ReasoningLevel;
+};
 
 /** A voice's preview at a URL anyone can fetch, and how long it plays. */
 export const HostedVoicePreviewSchema = z.object({

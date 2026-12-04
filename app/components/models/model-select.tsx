@@ -8,7 +8,7 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Settings } from "@/components/ui/icon";
+import { Lightbulb, Settings } from "@/components/ui/icon";
 import { ICON_SIZES } from "@/components/ui/icon-button";
 import { InfoTip } from "@/components/ui/info-tip";
 import {
@@ -22,13 +22,21 @@ import {
 	TooltipContent,
 	TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { listModels, sameModel } from "@/lib/connectors/models";
+import { REASONING_LABELS } from "@/lib/connectors/llm/reasoning";
+import {
+	hasModel,
+	listModels,
+	modelEntry,
+	resolveModel,
+	sameModel,
+} from "@/lib/connectors/models";
 import { PROVIDER_CATALOG } from "@/lib/connectors/provider-catalog";
 import {
 	PROVIDERS,
 	type ConnectorType,
 	type ModelEntry,
 	type ModelRef,
+	type ReasoningLevel,
 } from "@/lib/connectors/types";
 import { useSettings } from "@/lib/settings/use-settings";
 import { cn } from "@/lib/utils";
@@ -36,9 +44,12 @@ import { ModelChips } from "./model-chips";
 import { ProviderIcon } from "./provider-icon";
 import { useProviderKeyLookup } from "./use-provider-keys";
 
+export const modelName = ({ model, reasoning }: ModelRef): string =>
+	reasoning ? `${model} · ${REASONING_LABELS[reasoning]}` : model;
+
 /** Read aloud, the icon says nothing, so the provider is spelled out. */
-export const modelLabel = ({ provider, model }: ModelRef): string =>
-	`${model} (${PROVIDER_CATALOG[provider].name})`;
+export const modelLabel = (ref: ModelRef): string =>
+	`${modelName(ref)} (${PROVIDER_CATALOG[ref.provider].name})`;
 
 type ModelSelectProps = {
 	type: ConnectorType;
@@ -105,7 +116,12 @@ function ModelMenuItems({ type, value, onChange }: ModelSelectProps) {
 	const groups = groupByProvider(models);
 	const rows =
 		groups.length === 1 ? (
-			<ModelRows models={models} value={value} onChange={onChange} />
+			<ModelRows
+				type={type}
+				models={models}
+				value={value}
+				onChange={onChange}
+			/>
 		) : (
 			groups.map((group) => (
 				<SelectMenuSub
@@ -122,25 +138,83 @@ function ModelMenuItems({ type, value, onChange }: ModelSelectProps) {
 						</>
 					}
 				>
-					<ModelRows models={group.models} value={value} onChange={onChange} />
+					<ModelRows
+						type={type}
+						models={group.models}
+						value={value}
+						onChange={onChange}
+					/>
 				</SelectMenuSub>
 			))
 		);
+
+	const levels = reasoningLevelsOf(type, value);
 
 	return (
 		<>
 			{rows}
 			{models.length > 0 && <DropdownMenuSeparator />}
+			{levels && value.reasoning && (
+				<EffortMenu
+					levels={levels}
+					value={value.reasoning}
+					onChange={(reasoning) => onChange({ ...value, reasoning })}
+				/>
+			)}
 			<ConfigureModelsItem />
 		</>
 	);
 }
 
+function reasoningLevelsOf(type: ConnectorType, value: ModelRef) {
+	if (!hasModel(type, value)) return undefined;
+	const entry = modelEntry(type, value);
+	return "reasoningLevels" in entry ? entry.reasoningLevels : undefined;
+}
+
+function EffortMenu({
+	levels,
+	value,
+	onChange,
+}: {
+	levels: readonly ReasoningLevel[];
+	value: ReasoningLevel;
+	onChange: (reasoning: ReasoningLevel) => void;
+}) {
+	return (
+		<SelectMenuSub
+			selected={false}
+			size="chip"
+			trigger={
+				<>
+					<Lightbulb />
+					<span>Effort</span>
+					<span className="ml-auto text-muted-foreground">
+						{REASONING_LABELS[value]}
+					</span>
+				</>
+			}
+		>
+			{levels.map((level) => (
+				<SelectMenuItem
+					key={level}
+					selected={level === value}
+					onSelect={() => onChange(level)}
+					size="chip"
+				>
+					{REASONING_LABELS[level]}
+				</SelectMenuItem>
+			))}
+		</SelectMenuSub>
+	);
+}
+
 function ModelRows({
+	type,
 	models,
 	value,
 	onChange,
-}: Pick<ModelSelectProps, "value" | "onChange"> & { models: ModelOption[] }) {
+}: ModelSelectProps & { models: ModelOption[] }) {
 	return models.map((entry) => {
 		const { provider, model, description } = entry;
 		return (
@@ -148,7 +222,11 @@ function ModelRows({
 				key={`${provider}/${model}`}
 				aria-label={modelLabel({ provider, model })}
 				selected={sameModel({ provider, model }, value)}
-				onSelect={() => onChange({ provider, model })}
+				onSelect={() =>
+					onChange(
+						resolveModel(type, { provider, model, reasoning: value.reasoning }),
+					)
+				}
 				size="chip"
 				className="gap-2"
 			>
@@ -197,7 +275,7 @@ export function ModelPanelTrigger({
 			<span
 				className={cn("min-w-0 truncate", inherited && "text-muted-foreground")}
 			>
-				{model.model}
+				{modelName(model)}
 			</span>
 		</SelectMenuTrigger>
 	);
@@ -214,7 +292,7 @@ export function ModelSelectTrigger({
 	return (
 		<InlineMenuTrigger aria-label={`${label}: ${modelLabel(model)}`} {...props}>
 			<ProviderIcon provider={model.provider} size={12} />
-			<span className="min-w-0 truncate">{model.model}</span>
+			<span className="min-w-0 truncate">{modelName(model)}</span>
 		</InlineMenuTrigger>
 	);
 }

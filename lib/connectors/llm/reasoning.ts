@@ -1,41 +1,18 @@
-import type { LlmModelEntry, ModelEntry, ReasoningLevel, Tier } from "../types";
-import { clamp } from "@/lib/utils";
+import type { ReasoningLevel } from "../types";
 
-type ThinkingModel = ModelEntry & {
-	reasoning: readonly [ReasoningLevel, ...ReasoningLevel[]];
+export const REASONING_LABELS: Record<ReasoningLevel, string> = {
+	minimal: "Minimal",
+	low: "Low",
+	medium: "Medium",
+	high: "High",
+	xhigh: "Extra high",
 };
 
-const LEVELS: Record<ReasoningLevel, { label: string; step: number }> = {
-	minimal: { label: "Minimal", step: -2 },
-	low: { label: "Low", step: -1 },
-	medium: { label: "Medium", step: 0 },
-	high: { label: "High", step: 1 },
-	xhigh: { label: "Extra high", step: 2 },
-};
+export const DEFAULT_REASONING = "medium" satisfies ReasoningLevel;
 
-const TIERS: readonly Tier[] = ["low", "medium", "high"];
-
-const shift = (tier: Tier, by: number): Tier =>
-	TIERS[clamp(TIERS.indexOf(tier) + by, 0, TIERS.length - 1)];
-
-/** A model's own tiers are its cost and speed at medium. */
-export function thinkingVariants(
-	models: Record<string, ThinkingModel>,
-): Record<string, LlmModelEntry> {
-	return Object.fromEntries(
-		Object.entries(models).flatMap(([name, { reasoning, ...entry }]) =>
-			reasoning.map((level) => {
-				const { label, step } = LEVELS[level];
-				return [
-					`${name} (${label})`,
-					{
-						...entry,
-						reasoning: level,
-						cost: shift(entry.cost, step),
-						speed: shift(entry.speed, -step),
-					},
-				];
-			}),
-		),
-	);
-}
+/** The level asked for if the model takes it, otherwise medium, which every text model takes. */
+export const reasoningFor = (
+	levels: readonly ReasoningLevel[],
+	wanted: ReasoningLevel | undefined,
+): ReasoningLevel =>
+	wanted && levels.includes(wanted) ? wanted : DEFAULT_REASONING;
