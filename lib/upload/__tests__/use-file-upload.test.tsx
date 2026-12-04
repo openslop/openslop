@@ -88,37 +88,24 @@ function NestedZones() {
 
 const transferOf = { drop: "dataTransfer", paste: "clipboardData" } as const;
 
-function fireOnInnerZone(type: keyof typeof transferOf, types: string[]) {
+function fireOnInnerZone(type: keyof typeof transferOf) {
 	act(() => root.render(<NestedZones />));
 	const inner = container.querySelector('[data-testid="inner"]');
 	if (!inner) throw new Error("no inner zone rendered");
 	const event = new Event(type, { bubbles: true, cancelable: true });
 	Object.defineProperty(event, transferOf[type], {
-		value: { types, files: [new File([PNG_HEADER], "pic.png")] },
+		value: { types: ["Files"], files: [new File([PNG_HEADER], "pic.png")] },
 	});
 	act(() => inner.dispatchEvent(event));
-	return event;
 }
 
 it.each(["drop", "paste"] as const)(
 	"uploads a file on %s inside nested zones once",
 	async (type) => {
-		fireOnInnerZone(type, ["Files"]);
+		fireOnInnerZone(type);
 		await vi.waitFor(() => expect(uploadFile).toHaveBeenCalled());
 		await new Promise((resolve) => setTimeout(resolve));
 
 		expect(uploadFile).toHaveBeenCalledTimes(1);
 	},
 );
-
-it("pastes text copied from Word as text, not as the picture beside it", () => {
-	const paste = fireOnInnerZone("paste", [
-		"text/plain",
-		"text/html",
-		"text/rtf",
-		"Files",
-	]);
-
-	expect(paste.defaultPrevented).toBe(false);
-	expect(uploadFile).not.toHaveBeenCalled();
-});

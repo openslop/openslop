@@ -14,10 +14,6 @@ import {
 
 const carriesFiles = (data: DataTransfer) => data.types.includes("Files");
 
-// Word and other Office apps put a picture of copied text beside the text itself.
-const carriesRichText = (data: DataTransfer) =>
-	data.types.includes("text/html") && data.types.includes("text/plain");
-
 /**
  * Without this, a file dropped anywhere but a drop zone makes the browser
  * navigate away from the app to open it.
@@ -122,11 +118,10 @@ export function useFileUpload<K extends FileKind>({
 			void upload(Array.from(e.dataTransfer.files));
 		},
 		onPaste: (e: React.ClipboardEvent) => {
-			if (!carriesFiles(e.clipboardData) || carriesRichText(e.clipboardData))
-				return;
-			if (e.isDefaultPrevented()) return;
+			const files = Array.from(e.clipboardData.files);
+			if (files.length === 0 || e.isDefaultPrevented()) return;
 			e.preventDefault();
-			void upload(Array.from(e.clipboardData.files));
+			void upload(files);
 		},
 	};
 
