@@ -6,6 +6,7 @@ import { sloppyInstructions } from "../prompt";
 import { listModels } from "@/lib/connectors/models";
 import { CONNECTOR_TYPES } from "@/lib/connectors/types";
 import { MODEL_SKILLS } from "../skills/model-skills";
+import { PROVIDER_SKILLS, providerSkillOf } from "../skills/provider-skills";
 import { SKILL_INDEX, SKILLS, type SkillName } from "../skills/registry";
 import type { AgentToolContext } from "../tools/context";
 import { executeToolCall } from "../tools/registry";
@@ -102,5 +103,23 @@ describe("read_template", () => {
 		const outcome = await read({});
 
 		expect(outcome.ok && outcome.output).toBe("This project has no template.");
+	});
+});
+
+describe("provider skills", () => {
+	const skills = [{ providers: ["runware"], content: "- A quirk." }] as const;
+
+	it("finds the skill of a provider that has one", () => {
+		expect(providerSkillOf("runware", skills)).toBe("- A quirk.");
+	});
+
+	it("finds none for a provider without one", () => {
+		expect(providerSkillOf("openslop", skills)).toBeUndefined();
+	});
+
+	it("cover each provider once", () => {
+		const providers = PROVIDER_SKILLS.flatMap(({ providers }) => providers);
+
+		expect(new Set(providers).size).toBe(providers.length);
 	});
 });
