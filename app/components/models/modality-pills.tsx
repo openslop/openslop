@@ -7,7 +7,7 @@ export function ModalityPills({ modalities }: { modalities: ConnectorType[] }) {
 	return (
 		<div className="flex flex-wrap items-center gap-1">
 			{uniqBy(modalities.map(groupFor), "key").map(({ key, label, Icon }) => (
-				<IconChip key={key} icon={Icon} label={label} iconClassName="size-3" />
+				<IconChip key={key} icon={Icon} label={label} iconSize={12} />
 			))}
 		</div>
 	);

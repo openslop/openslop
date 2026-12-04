@@ -5,16 +5,16 @@ import { SimpleTooltip } from "@/components/ui/tooltip";
 export function IconChip({
 	icon: Icon,
 	label,
-	iconClassName,
+	iconSize,
 }: {
 	icon: IconComponent;
 	label: string;
-	iconClassName?: string;
+	iconSize?: number;
 }) {
 	return (
 		<SimpleTooltip label={label}>
 			<Badge size="icon" className="text-foreground">
-				<Icon className={iconClassName} />
+				<Icon size={iconSize} />
 				<span className="sr-only">{label}</span>
 			</Badge>
 		</SimpleTooltip>
