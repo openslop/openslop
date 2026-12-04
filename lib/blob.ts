@@ -3,17 +3,24 @@
 export const BLOB_BASE_URL =
 	"https://mqzeech9ugknls54.public.blob.vercel-storage.com";
 
-/** Only the plain characters our paths use, so a stored URL can't end a CSS `url()` early. */
-const STORED_PATH = /^\/assets\/[\w./?=&%-]+$/;
+const inStore = (url: URL, base: string) => {
+	const assets = URL.parse(`${base}/assets/`);
+	return (
+		assets !== null &&
+		url.origin === assets.origin &&
+		url.pathname.startsWith(assets.pathname)
+	);
+};
 
 export const blobStore = {
 	url: process.env.NEXT_PUBLIC_BLOB_URL ?? "",
 
 	/** Whether `url` points into our own store, or the fixtures store, so it is safe to fetch server side. */
 	holds(url: string): boolean {
-		return [blobStore.url, BLOB_BASE_URL].some(
-			(base) =>
-				url.startsWith(base) && STORED_PATH.test(url.slice(base.length)),
+		const parsed = URL.parse(url);
+		return (
+			parsed !== null &&
+			[blobStore.url, BLOB_BASE_URL].some((base) => inStore(parsed, base))
 		);
 	},
 };
