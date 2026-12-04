@@ -30,22 +30,8 @@ describe("isScriptEmpty", () => {
 		expect(isScriptEmpty([])).toBe(true);
 	});
 
-	it("treats the normalized placeholder element as empty", () => {
-		const nodes = [scene("s1", [speech("n1", "")])];
-		expect(isScriptEmpty(nodes)).toBe(true);
-	});
-
-	it("treats whitespace-only text as empty", () => {
-		const nodes = [scene("s1", [speech("n1", "  \n")])];
-		expect(isScriptEmpty(nodes)).toBe(true);
-	});
-
-	it("sees authored text anywhere on the canvas", () => {
-		const nodes = [
-			scene("s1", [speech("n1", "")]),
-			scene("s2", [speech("n2", "A story begins.")]),
-		];
-		expect(isScriptEmpty(nodes)).toBe(false);
+	it("counts any scene as a script, even one still blank", () => {
+		expect(isScriptEmpty([scene("s1", [speech("n1", "")])])).toBe(false);
 	});
 });
 

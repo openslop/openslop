@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback } from "react";
-import { Check, RotateCcw, Sparkles } from "@/components/ui/icon";
+import { Check, Sparkles } from "@/components/ui/icon";
 import { Spinner } from "@/components/ui/spinner";
 import type { Scene } from "@/lib/canvas/types";
 import {
@@ -10,11 +10,9 @@ import {
 } from "../hooks/use-generate-scope";
 import { ElementActionButton } from "./element-action-button";
 
-function SceneGenerateIcon({ empty, busy, pending, stale }: GenerateCounts) {
+function SceneGenerateIcon({ empty, busy, pending }: GenerateCounts) {
 	if (busy) return <Spinner />;
-	if (empty) return <Sparkles />;
-	if (pending === 0) return <Check />;
-	if (stale === pending) return <RotateCcw />;
+	if (!empty && pending === 0) return <Check />;
 	return <Sparkles />;
 }
 

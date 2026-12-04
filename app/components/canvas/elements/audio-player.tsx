@@ -12,7 +12,7 @@ const TONES = {
 	panel: { button: "panel", time: "text-panel-label" },
 } as const;
 
-/** `row` sits in a wide strip beside its time; `stacked` fills a thumbnail, its play button under the waveform. */
+/** `row` sits in a wide strip beside its time; `stacked` fills a thumbnail. */
 type Layout = "row" | "stacked";
 
 /** `volume` is the playback gain, 0 to 1. */
@@ -38,6 +38,7 @@ export function AudioPlayer({
 			variant={TONES[tone].button}
 			onClick={() => waveformRef.current?.toggle()}
 			disabled={duration === 0}
+			className="relative"
 		>
 			{playing ? <Pause /> : <Play />}
 		</TooltipIconButton>
@@ -49,7 +50,7 @@ export function AudioPlayer({
 			volume={volume}
 			className={
 				layout === "stacked"
-					? "min-h-0 w-full flex-1"
+					? "absolute inset-x-0 bottom-1 h-1/4"
 					: "flex-1 basis-[160px] min-w-0 h-10"
 			}
 			onPlay={() => setPlaying(true)}
@@ -64,7 +65,7 @@ export function AudioPlayer({
 
 	if (layout === "stacked")
 		return (
-			<div className="flex size-full flex-col items-center gap-1">
+			<div className="relative flex size-full items-center justify-center">
 				{waveform}
 				{playButton}
 			</div>

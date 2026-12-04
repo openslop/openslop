@@ -28,12 +28,23 @@ function PopoverAnchor({
 	return <PopoverPrimitive.Anchor data-slot="popover-anchor" {...props} />;
 }
 
+const LOOKS = {
+	default:
+		"rounded-md border border-border elevated-surface p-3 text-popover-foreground shadow-elevation-3",
+	/** An error, in the destructive color, as compact as the line it reports. */
+	destructive:
+		"rounded-lg bg-destructive px-3 py-1.5 text-destructive-foreground shadow-elevation-1",
+} as const;
+
 function PopoverContent({
 	className,
+	look = "default",
 	align = "center",
 	sideOffset = 4,
 	...props
-}: React.ComponentProps<typeof PopoverPrimitive.Content>) {
+}: React.ComponentProps<typeof PopoverPrimitive.Content> & {
+	look?: keyof typeof LOOKS;
+}) {
 	return (
 		<PopoverPrimitive.Portal>
 			<PopoverPrimitive.Content
@@ -41,13 +52,20 @@ function PopoverContent({
 				align={align}
 				sideOffset={sideOffset}
 				className={cn(
-					"z-50 min-w-48 origin-(--radix-popover-content-transform-origin) rounded-md border border-border elevated-surface p-3 text-popover-foreground shadow-elevation-3 outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",
+					"z-50 min-w-48 origin-(--radix-popover-content-transform-origin) outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",
+					LOOKS[look],
 					className,
 				)}
 				{...props}
 			/>
 		</PopoverPrimitive.Portal>
 	);
+}
+
+function PopoverClose({
+	...props
+}: React.ComponentProps<typeof PopoverPrimitive.Close>) {
+	return <PopoverPrimitive.Close data-slot="popover-close" {...props} />;
 }
 
 /** A titled popover's first row: its icon and title, its action and a Close button, and a rule under them. */
@@ -69,9 +87,9 @@ function PopoverHeader({
 				</SectionTitle>
 				<div className="flex items-center gap-1">
 					{action}
-					<PopoverPrimitive.Close asChild>
+					<PopoverClose asChild>
 						<CloseButton />
-					</PopoverPrimitive.Close>
+					</PopoverClose>
 				</div>
 			</div>
 			<Separator bleed />
@@ -84,5 +102,6 @@ export {
 	PopoverTrigger,
 	PopoverContent,
 	PopoverAnchor,
+	PopoverClose,
 	PopoverHeader,
 };

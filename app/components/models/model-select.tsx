@@ -206,15 +206,19 @@ export function ModelPanelTrigger({
 export function ModelSelectTrigger({
 	model,
 	label,
+	nameClassName,
 	...props
 }: ComponentProps<"button"> & {
 	model: ModelRef;
 	label: string;
+	nameClassName?: string;
 }) {
 	return (
 		<InlineMenuTrigger aria-label={`${label}: ${modelLabel(model)}`} {...props}>
 			<ProviderIcon provider={model.provider} size={12} />
-			<span className="min-w-0 truncate">{model.model}</span>
+			<span className={cn("min-w-0 truncate", nameClassName)}>
+				{model.model}
+			</span>
 		</InlineMenuTrigger>
 	);
 }

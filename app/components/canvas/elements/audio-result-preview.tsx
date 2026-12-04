@@ -22,12 +22,12 @@ function AudioFace({ children }: { children: ReactNode }) {
 }
 
 function AudioResult({ src }: { src: string }) {
-	const { element, job, queuedReason } = useGenerateControls();
+	const { element, job, queuedReason, error } = useGenerateControls();
 	return (
 		<AudioFace>
 			<div
 				className={cn(
-					"absolute inset-0 pt-9 pr-2 pb-1 pl-9 timeline-preview-surface",
+					"absolute inset-0 px-2 timeline-preview-surface",
 					MEDIA_TINT[element.type],
 				)}
 			>
@@ -38,6 +38,7 @@ function AudioResult({ src }: { src: string }) {
 					layout="stacked"
 				/>
 			</div>
+			{error && <ErrorMessage message={error} />}
 			<TileCorner>
 				{job && <GenerationIndicator job={job} queuedReason={queuedReason} />}
 				<UploadedBadge />

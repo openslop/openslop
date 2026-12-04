@@ -29,7 +29,7 @@ const PX_PER_CHAR = 6;
 const MIN_CHARS = 4;
 
 const FRAME =
-	"relative flex h-full w-full flex-col overflow-hidden rounded-md border transition-[border-color] duration-(--duration-faster) ease-productive motion-reduce:transition-none";
+	"relative flex h-full w-full flex-col overflow-hidden rounded-sm border transition-[border-color] duration-(--duration-faster) ease-productive motion-reduce:transition-none";
 const edge = (selected: boolean) =>
 	selected
 		? "border-current/60"
@@ -55,7 +55,7 @@ function Preview({
 			)}
 			style={width === undefined ? undefined : { width }}
 		>
-			<div className="relative h-full overflow-hidden rounded-sm timeline-preview-surface">
+			<div className="relative h-full overflow-hidden rounded-xs timeline-preview-surface">
 				{children}
 				{loading ? <Skeleton className="absolute inset-0" aria-hidden /> : null}
 			</div>
@@ -126,7 +126,7 @@ function SelectedWash() {
 
 function CornerChip({ children }: { children: ReactNode }) {
 	return (
-		<span className="absolute bottom-0.5 left-0.5 flex h-3.5 max-w-full items-center rounded-tr-sm rounded-bl-sm bg-on-media/65 px-1 font-numeric text-badge-xs text-on-media-foreground">
+		<span className="absolute bottom-0.5 left-0.5 flex h-3.5 max-w-full items-center rounded-tr-xs rounded-bl-xs bg-on-media/65 px-1 font-numeric text-badge-xs text-on-media-foreground">
 			{children}
 		</span>
 	);
@@ -187,7 +187,7 @@ export function ClipOutline({
 	return (
 		<span
 			className={cn(
-				"absolute inset-0 rounded-md border",
+				"absolute inset-0 rounded-sm border",
 				ELEMENT_CONFIGS[element.type].colorClass,
 				edge(selected),
 			)}

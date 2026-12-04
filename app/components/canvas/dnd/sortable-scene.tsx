@@ -18,7 +18,7 @@ export function SortableScene({
 		<SortableItem
 			sceneId={scene.id}
 			sortableType="scene"
-			wrapperClassName="border-t border-border pt-3 mt-3 first:border-t-0 first:pt-0 first:mt-0"
+			wrapperClassName="border-b border-border pb-3 mb-3 last:border-b-0 last:pb-0 last:mb-0"
 			attributes={attributes}
 			block={scene}
 		>

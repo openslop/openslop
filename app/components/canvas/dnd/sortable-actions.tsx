@@ -3,48 +3,8 @@ import type {
 	DraggableAttributes,
 	DraggableSyntheticListeners,
 } from "@dnd-kit/core";
-import { GripVertical, Plus } from "@/components/ui/icon";
-import { ActionMenu } from "@/components/ui/action-menu";
-import { IconButton, TooltipIconButton } from "@/components/ui/icon-button";
-
-export interface InsertOption<K extends string = string> {
-	key: K;
-	label: string;
-	icon: React.ReactNode;
-}
-
-export function InsertMenu<K extends string>({
-	options,
-	onInsert,
-}: {
-	options: InsertOption<K>[];
-	onInsert: (key: K) => void;
-}) {
-	if (options.length === 0) return null;
-	return (
-		<ActionMenu
-			items={options.map(({ key, label, icon }) => ({
-				key,
-				label,
-				icon,
-				onSelect: () => onInsert(key),
-			}))}
-			align="center"
-			contentClassName="w-40"
-			itemClassName="rounded-lg py-1"
-		>
-			<IconButton
-				ariaLabel="Insert element"
-				variant="quiet"
-				size="sm"
-				shape="round"
-				chip
-			>
-				<Plus />
-			</IconButton>
-		</ActionMenu>
-	);
-}
+import { GripVertical } from "@/components/ui/icon";
+import { TooltipIconButton } from "@/components/ui/icon-button";
 
 type SortableHandle = {
 	ref?: Ref<HTMLButtonElement>;

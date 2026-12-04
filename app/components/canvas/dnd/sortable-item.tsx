@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { RenderElementProps } from "slate-react";
@@ -44,6 +45,15 @@ export function SortableItem({
 	});
 
 	const { nodeAttributes } = splitTextDirection(attributes);
+	// Every sortable re-renders on each drag move; a fresh value would re-walk every card for consumers.
+	const handle = useMemo(
+		() => ({
+			ref: setActivatorNodeRef,
+			attributes: sortableAttributes,
+			listeners,
+		}),
+		[setActivatorNodeRef, sortableAttributes, listeners],
+	);
 
 	return (
 		<div {...nodeAttributes} className={wrapperClassName} style={wrapperStyle}>
@@ -57,15 +67,7 @@ export function SortableItem({
 					opacity: isDragging ? 0 : 1,
 				}}
 			>
-				<SortableHandleContext
-					value={{
-						ref: setActivatorNodeRef,
-						attributes: sortableAttributes,
-						listeners,
-					}}
-				>
-					{children}
-				</SortableHandleContext>
+				<SortableHandleContext value={handle}>{children}</SortableHandleContext>
 			</div>
 		</div>
 	);

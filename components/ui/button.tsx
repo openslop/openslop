@@ -34,6 +34,8 @@ const buttonVariants = cva(
 				"2xs": "h-5 gap-1 px-1.5 text-label-xs",
 				xs: "h-6 gap-1 rounded-md px-2 text-label [&_.icon]:size-3",
 				sm: "h-8 rounded-md px-3 text-label",
+				/** A value among plain readouts, in their regular weight. */
+				readout: "h-8 rounded-md px-3 text-label font-normal",
 				default: "h-9 px-4",
 				/** Auth and hero call to action; pair with `w-full`. */
 				cta: "h-11 px-4",

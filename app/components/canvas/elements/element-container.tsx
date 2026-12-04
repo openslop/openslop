@@ -5,6 +5,14 @@ import {
 	type ContentType,
 } from "@/lib/canvas/types";
 import { Separator } from "@/components/ui/separator";
+import { IconButton } from "@/components/ui/icon-button";
+import { MoreVertical } from "@/components/ui/icon";
+import {
+	Popover,
+	PopoverContent,
+	PopoverTrigger,
+} from "@/components/ui/popover";
+import { SimpleTooltip } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { useIsPlayingElement } from "@/app/components/scene-selection/playing-elements-context";
 import { splitTextDirection } from "../utils/text-direction";
@@ -48,18 +56,18 @@ export function ElementContainer({
 				data-element-id={element.id}
 				{...nodeAttributes}
 				className={cn(
-					"group/card @container/element relative flex min-h-29 animate-fadeInUp gap-3 rounded-xl border border-border bg-element-card p-2 @max-md/canvas:flex-col",
-					playing && "border-foreground",
+					"group/card @container/element relative flex min-h-29 animate-fadeInUp gap-2 rounded-md border border-border bg-element-card p-2 @max-lg/canvas:flex-col",
+					playing && "composer-outline",
 				)}
 			>
 				<div
-					className="group/tile relative w-44 shrink-0 select-none @max-md/canvas:w-full"
+					className="group/tile relative w-44 shrink-0 self-start select-none @max-lg/canvas:w-full"
 					contentEditable={false}
 				>
 					<OutputPreview outputKind={config.outputKind} name={config.label} />
-					<OutputFace type={element.type} />
+					<TileOverlay type={element.type} />
 				</div>
-				<div className="flex min-w-0 flex-1 flex-col gap-2">
+				<div className="flex min-w-0 flex-1 flex-col gap-1">
 					<div
 						className="flex min-h-7 shrink-0 flex-wrap items-center gap-1.5 select-none"
 						contentEditable={false}
@@ -75,26 +83,18 @@ export function ElementContainer({
 						<ElementStaleIndicator />
 						<div
 							className={cn(
-								"ml-auto flex h-full items-center gap-0.5",
+								"ml-auto flex h-7 items-center gap-0.5",
 								REVEAL_ON_HOVER.card,
 							)}
 						>
-							<ElementSettings element={element} />
-							{config.tools?.map((Tool, index) => (
-								<Tool key={index} element={element} />
-							))}
-							<ElementHistoryPopover elementId={element.id} />
-							<DuplicateButton element={element} />
-							<DeleteButton element={element} />
-							<div className="flex self-stretch px-1 py-1.5">
-								<Separator orientation="vertical" />
-							</div>
+							<ElementTools element={element} />
+							<Separator orientation="vertical" className="mx-1 h-4" />
 							<ResetEditsButton look="icon" />
 							<AddMediaButton look="icon" />
 							{config.actions?.map((Action, index) => (
 								<Action key={index} element={element} />
 							))}
-							<ElementGenerateButton />
+							<ElementGenerateButton look="icon" />
 						</div>
 					</div>
 					<ElementPrompt element={element} dir={dir}>
@@ -106,7 +106,48 @@ export function ElementContainer({
 	);
 }
 
-function OutputFace({ type }: { type: ContentType }) {
+/** The card's tools; on a narrow card they fold behind a More button. */
+function ElementTools({ element }: { element: ContentElement }) {
+	const tools = (
+		<>
+			<ElementSettings element={element} />
+			{ELEMENT_CONFIGS[element.type].tools?.map((Tool, index) => (
+				<Tool key={index} element={element} />
+			))}
+			<ElementHistoryPopover elementId={element.id} />
+			<DuplicateButton element={element} />
+			<DeleteButton element={element} />
+		</>
+	);
+	return (
+		<>
+			<div className="flex items-center gap-0.5 @max-xs/element:hidden">
+				{tools}
+			</div>
+			<Popover>
+				<SimpleTooltip label="More actions">
+					<PopoverTrigger asChild>
+						<IconButton
+							ariaLabel="More actions"
+							size="sm"
+							className="hidden @max-xs/element:flex"
+						>
+							<MoreVertical />
+						</IconButton>
+					</PopoverTrigger>
+				</SimpleTooltip>
+				<PopoverContent
+					align="end"
+					className="flex w-auto min-w-0 items-center gap-0.5 p-1"
+				>
+					{tools}
+				</PopoverContent>
+			</Popover>
+		</>
+	);
+}
+
+function TileOverlay({ type }: { type: ContentType }) {
 	return (
 		<>
 			<div

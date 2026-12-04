@@ -5,14 +5,24 @@
 	overflow-wrap: break-word;
 }
 
+/* Lifts the gap's insert button over the next card while it is in use */
+.sortable:has(> [data-insert-gap]:is(:hover, :focus-within)),
+.sortable:has(> [data-insert-gap] [aria-expanded="true"]) {
+	z-index: 1;
+}
+
 .dragOverlay {
 	opacity: 0.95;
 	transform: scale(1.02) rotate(0.5deg);
 	box-shadow: var(--elevation-5);
-	border-radius: var(--radius-xl);
+	border-radius: var(--radius-md);
 	background: var(--element-card);
 	word-wrap: break-word;
 	overflow-wrap: break-word;
+}
+
+.dragOverlay:has([data-scene-id]) {
+	padding-inline: 0.75rem;
 }
 
 .dragOverlay :global(.animate-fadeInUp) {

@@ -8,7 +8,8 @@ import { RULER_HEIGHT, RULER_LABEL } from "../dock-layout";
 import { buildTicks, subdivision, tickInterval } from "./timeline-ticks";
 
 const dots = (spacing: number): CSSProperties => ({
-	backgroundImage: "radial-gradient(currentColor 1px, transparent 1px)",
+	backgroundImage:
+		"radial-gradient(circle, currentColor 0.75px, transparent 1.25px)",
 	backgroundSize: `${spacing}px 100%`,
 	backgroundPosition: "0 center",
 });

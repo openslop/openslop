@@ -17,7 +17,9 @@ export function StaleIndicator({ reason }: { reason: string }) {
 		<SimpleTooltip label={reason}>
 			<Badge variant="indicator" size="xs">
 				<AlertCircleFilled />
-				<span aria-hidden="true">Stale</span>
+				<span aria-hidden="true" className="@max-2xl/element:hidden">
+					Stale
+				</span>
 				<span className="sr-only">Stale: {reason}</span>
 			</Badge>
 		</SimpleTooltip>
@@ -87,7 +89,7 @@ export function GenerateButton({
 	);
 }
 
-export function ElementGenerateButton() {
+export function ElementGenerateButton({ look }: { look?: ElementActionLook }) {
 	const { hasPrompt, result, job, queuedReason, generate } =
 		useGenerateControls();
 	return (
@@ -97,7 +99,7 @@ export function ElementGenerateButton() {
 			hasResult={result !== null}
 			queuedReason={queuedReason}
 			onGenerate={generate}
-			look="icon"
+			look={look}
 		/>
 	);
 }

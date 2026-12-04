@@ -56,9 +56,9 @@ function SceneHeader({
 				className={`ml-auto flex items-center gap-1 p-1 ${REVEAL_ON_HOVER.scene}`}
 			>
 				<DragHandle chip />
-				<SceneGenerateButton scene={scene} />
-				<PlayFromHereButton scene={scene} />
 				<SceneDeleteButton scene={scene} />
+				<PlayFromHereButton scene={scene} />
+				<SceneGenerateButton scene={scene} />
 			</div>
 		</div>
 	);
@@ -80,7 +80,7 @@ export function SceneContainer({
 		<div
 			{...attributes}
 			data-scene-id={scene.id}
-			className="group/scene py-2 pr-3"
+			className="group/scene py-2"
 			style={dropPadding}
 		>
 			<SceneHeader sceneNumber={sceneNumber} scene={scene} />

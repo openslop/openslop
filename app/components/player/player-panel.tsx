@@ -10,7 +10,7 @@ import { PreviewPanel } from "./preview-panel";
 
 const TOP_DEFAULT = 300;
 /** Room the rail and the canvas keep beside the side player, so cards never squeeze. */
-const CANVAS_MIN_WIDTH = 720;
+const CANVAS_MIN_WIDTH = 480;
 
 function FitToAspectRatio({ children }: { children: ReactNode }) {
 	const ratio = getAspectRatioValue(useVideoSetting("aspectRatio"));
@@ -60,7 +60,7 @@ function SidePlayerPanelComponent() {
 		handleEdge: "start",
 		defaultSize: SIDE_PLAYER_DEFAULT_WIDTH,
 		minSize: 250,
-		maxViewportFraction: 0.65,
+		maxViewportFraction: 0.75,
 		keepFree: CANVAS_MIN_WIDTH,
 	});
 

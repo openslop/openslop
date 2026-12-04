@@ -74,7 +74,7 @@ function HistoryTotal({ elementId }: { elementId: string }) {
 function VersionThumbnail(viewed: MediaViewerProps) {
 	const largeView = useViewLarger(viewed);
 	return (
-		<div className="group/tile relative aspect-video w-16 shrink-0 overflow-hidden rounded-md border border-border bg-muted">
+		<div className="group/tile relative aspect-video w-16 shrink-0 overflow-hidden rounded-sm bg-muted outline -outline-offset-1 outline-border">
 			<MediaWithSkeleton outputKind={viewed.kind} src={viewed.src} alt="" />
 			<TilePrimaryAction {...largeView.primary} />
 			{largeView.dialog}

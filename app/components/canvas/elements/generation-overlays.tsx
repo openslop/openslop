@@ -4,8 +4,8 @@ import { Button } from "@/components/ui/button";
 import { TooltipIconButton } from "@/components/ui/icon-button";
 import {
 	Popover,
+	PopoverClose,
 	PopoverContent,
-	PopoverHeader,
 	PopoverTrigger,
 } from "@/components/ui/popover";
 import { SimpleTooltip } from "@/components/ui/tooltip";
@@ -24,42 +24,47 @@ export function CancelButton({ onClick }: { onClick: () => void }) {
 	);
 }
 
+const FAILED = "Generation failed";
+
 /** A failed output's mark, in the middle of its face; it opens the error, with a way to copy it. */
 export function ErrorMessage({ message }: { message: string }) {
 	return (
 		<div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center">
 			<span role="status" className="sr-only">
-				Generation failed
+				{FAILED}
 			</span>
 			<Popover>
-				<SimpleTooltip label="Generation failed">
+				<SimpleTooltip label={FAILED}>
 					<PopoverTrigger asChild>
 						<Button
 							variant="destructive"
 							size="icon-sm"
-							aria-label="Generation failed: show error"
+							aria-label={`${FAILED}: show error`}
 							className="pointer-events-auto shadow-elevation-1"
 						>
 							<AlertCircleFilled />
 						</Button>
 					</PopoverTrigger>
 				</SimpleTooltip>
-				<PopoverContent className="w-72">
-					<PopoverHeader
-						title="Generation failed"
-						icon={AlertCircle}
-						action={
-							<CopyButton
-								text={message}
-								label="Copy error message"
-								variant="quiet"
-								size="sm"
-							/>
-						}
-					/>
-					<p className="text-label whitespace-pre-wrap wrap-break-word text-muted-foreground">
+				<PopoverContent
+					look="destructive"
+					className="flex w-72 items-start gap-1.5"
+				>
+					<AlertCircle size={14} className="mt-px shrink-0" />
+					<p className="min-w-0 flex-1 whitespace-pre-wrap wrap-break-word text-label leading-snug">
 						{message}
 					</p>
+					<CopyButton
+						text={message}
+						label="Copy error message"
+						variant="inherit"
+						size="sm"
+					/>
+					<PopoverClose asChild>
+						<TooltipIconButton label="Close" variant="inherit" size="sm">
+							<X />
+						</TooltipIconButton>
+					</PopoverClose>
 				</PopoverContent>
 			</Popover>
 		</div>

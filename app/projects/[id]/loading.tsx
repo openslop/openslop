@@ -59,7 +59,7 @@ function TimelineSkeleton() {
 						{clips.map(([start, width]) => (
 							<Skeleton
 								key={start}
-								className="absolute inset-y-0.5 h-auto rounded-md"
+								className="absolute inset-y-0.5 h-auto rounded-sm"
 								style={{ left: `${start * 100}%`, width: `${width * 100}%` }}
 							/>
 						))}
@@ -81,9 +81,9 @@ function RailItemSkeleton() {
 
 function CardSkeleton() {
 	return (
-		<div className="flex h-29 items-center gap-3 rounded-xl border border-border p-2">
-			<Skeleton className="aspect-video w-44 shrink-0 rounded-md" />
-			<div className="flex h-full min-w-0 flex-1 flex-col gap-2">
+		<div className="flex h-29 items-center gap-2 rounded-md border border-border p-2">
+			<Skeleton className="aspect-video w-44 shrink-0 rounded-sm" />
+			<div className="flex h-full min-w-0 flex-1 flex-col gap-1">
 				<Skeleton className="h-7 w-32 rounded-md" />
 				<Skeleton className="flex-1 rounded-md" />
 			</div>

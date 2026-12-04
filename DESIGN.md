@@ -51,7 +51,7 @@ Read before UI work. Flag code that deviates.
 ## Spacing, radius, elevation
 
 - 4px spacing grid.
-- Radius from `--radius`: cards `rounded-xl`, controls and overlays `rounded-md`, pills `rounded-full`.
+- Radius from `--radius`: cards `rounded-xl`, controls, overlays and element cards `rounded-md`, media faces and timeline clips `rounded-sm`, pills `rounded-full`.
 - Depth from `shadow-elevation-1/3/5/10` only. Popovers and menus sit at 3.
 
 ## Buttons
@@ -77,3 +77,4 @@ One filled, masked SVG set (`components/ui/icons/`) that inherits color from its
 - **Grain:** `.grain` on raised surfaces, not on dense cards.
 - **Dot grid:** behind workspaces, through `<DotGrid />`.
 - **Ambient light:** the hero composer only.
+- **Composer outline:** `.composer-outline`, the composer's gradient held still, marks the element cards under the playhead. The one gradient outside the composer.
