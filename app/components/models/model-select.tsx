@@ -113,14 +113,11 @@ function ModelMenuItems({ type, value, onChange }: ModelSelectProps) {
 		({ provider }) => keyFor(provider) !== null,
 	);
 	const groups = groupByProvider(models);
+	const pick = (ref: ModelRef) =>
+		onChange(resolveModel(type, { ...ref, reasoning: value.reasoning }));
 	const rows =
 		groups.length === 1 ? (
-			<ModelRows
-				type={type}
-				models={models}
-				value={value}
-				onChange={onChange}
-			/>
+			<ModelRows models={models} value={value} onChange={pick} />
 		) : (
 			groups.map((group) => (
 				<SelectMenuSub
@@ -137,12 +134,7 @@ function ModelMenuItems({ type, value, onChange }: ModelSelectProps) {
 						</>
 					}
 				>
-					<ModelRows
-						type={type}
-						models={group.models}
-						value={value}
-						onChange={onChange}
-					/>
+					<ModelRows models={group.models} value={value} onChange={pick} />
 				</SelectMenuSub>
 			))
 		);
@@ -203,11 +195,10 @@ function EffortMenu({
 }
 
 function ModelRows({
-	type,
 	models,
 	value,
 	onChange,
-}: ModelSelectProps & { models: ModelOption[] }) {
+}: Pick<ModelSelectProps, "value" | "onChange"> & { models: ModelOption[] }) {
 	return models.map((entry) => {
 		const { provider, model, description } = entry;
 		return (
@@ -215,11 +206,7 @@ function ModelRows({
 				key={`${provider}/${model}`}
 				aria-label={modelLabel({ provider, model })}
 				selected={sameModel({ provider, model }, value)}
-				onSelect={() =>
-					onChange(
-						resolveModel(type, { provider, model, reasoning: value.reasoning }),
-					)
-				}
+				onSelect={() => onChange({ provider, model })}
 				size="chip"
 				className="gap-2"
 			>
