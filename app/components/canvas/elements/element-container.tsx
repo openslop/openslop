@@ -6,10 +6,7 @@ import {
 } from "@/lib/canvas/types";
 import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
-import {
-	PLAYING_ELEMENT_CLASS,
-	useIsPlayingElement,
-} from "@/app/components/scene-selection/playing-elements-context";
+import { useIsPlayingElement } from "@/app/components/scene-selection/playing-elements-context";
 import { splitTextDirection } from "../utils/text-direction";
 import { DragHandle } from "../dnd/sortable-actions";
 import { OutputPreview } from "./output-preview";
@@ -52,7 +49,7 @@ export function ElementContainer({
 				{...nodeAttributes}
 				className={cn(
 					"group/card @container/element relative flex min-h-29 animate-fadeInUp gap-3 rounded-xl border border-border bg-element-card p-2 @max-md/canvas:flex-col",
-					playing && PLAYING_ELEMENT_CLASS,
+					playing && "border-foreground",
 				)}
 			>
 				<div
