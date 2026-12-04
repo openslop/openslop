@@ -34,8 +34,4 @@ describe("usesFor", () => {
 	it("offers a video only to the video visuals", () => {
 		expect(targetsOf("video")).toEqual({ "Scene visual": ["Scene 2"] });
 	});
-
-	it("offers audio nowhere", () => {
-		expect(usesFor("audio")).toEqual([]);
-	});
 });

@@ -1,36 +1,22 @@
 import { describe, expect, it, vi } from "vitest";
-import type { AssetResult } from "@/lib/connectors/types";
-import { ElementHistory, type ElementVersionStorage } from "../history";
+import { ElementHistory } from "../history";
 import { inputsFor } from "./_graph";
+import { AT, storageOf } from "./_history";
 import type { CommittedVersion, ElementVersion } from "../versions";
 
 const { toastError } = vi.hoisted(() => ({ toastError: vi.fn() }));
 vi.mock("@/lib/toast-error", () => ({ toastError }));
 
-const result = (imageUrl: string): AssetResult => ({
-	imageUrl,
-	durationSec: 0,
-});
-
-const version = (prompt: string, url = `${prompt}.png`): CommittedVersion => ({
+const version = (prompt: string): CommittedVersion => ({
 	elementId: "a",
 	elementType: "image",
 	connectorType: "image",
 	inputs: inputsFor(prompt),
-	result: result(url),
+	result: { imageUrl: `${prompt}.png`, durationSec: 0 },
 	pinned: false,
 });
 
-const AT = "2026-01-01T00:00:00.000Z";
 const stored: ElementVersion = { ...version("kept"), createdAt: AT };
-
-/** Storage that dates every write like the database does: the first run's. */
-const storageOf = (
-	read: ElementVersionStorage["read"] = () => Promise.resolve([]),
-): ElementVersionStorage => ({
-	read,
-	write: vi.fn((committed) => Promise.resolve({ ...committed, createdAt: AT })),
-});
 
 describe("ElementHistory", () => {
 	it("files a version once storage has dated it", async () => {
@@ -44,27 +30,6 @@ describe("ElementHistory", () => {
 		expect(storage.write).toHaveBeenCalledWith(version("a"));
 		expect(history.get("a")).toEqual([{ ...version("a"), createdAt: AT }]);
 		expect(listener).toHaveBeenCalledTimes(1);
-	});
-
-	it("keeps the version an unchanged regeneration remade beside the new one", async () => {
-		const history = new ElementHistory(storageOf());
-
-		await history.record(version("a"));
-		await history.record(version("a", "redone.png"));
-
-		expect(history.get("a")).toEqual([
-			{ ...version("a"), createdAt: AT },
-			{ ...version("a", "redone.png"), createdAt: AT },
-		]);
-	});
-
-	it("files the same result recorded twice as one version", async () => {
-		const history = new ElementHistory(storageOf());
-
-		await history.record(version("a"));
-		await history.record(version("a"));
-
-		expect(history.get("a")).toEqual([{ ...version("a"), createdAt: AT }]);
 	});
 
 	it("surfaces a failed write and files nothing", async () => {

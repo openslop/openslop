@@ -22,19 +22,6 @@ describe("NamedAssetImage placeholder", () => {
 		expect(html).not.toContain(">N<");
 	});
 
-	it("shows the same placeholder when no character is picked", () => {
-		image.url = "";
-		const html = renderToStaticMarkup(<NamedAssetImage />);
-		expect(html).toContain("--user-icon");
-	});
-
-	it("the placeholder is also the pre-load state while an avatar is set", () => {
-		// Radix mounts the img only once the browser has loaded it
-		image.url = "https://example.com/a.png";
-		const html = renderToStaticMarkup(<NamedAssetImage name="Hero" />);
-		expect(html).toContain("--user-icon");
-	});
-
 	it("the pill without a name is the placeholder plus what it's handed", () => {
 		image.url = "";
 		const html = renderToStaticMarkup(

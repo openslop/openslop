@@ -37,7 +37,7 @@ export const PROVIDER_CATALOG: Record<typeof HOSTED_PROVIDER, ProviderMeta> &
 	openai: {
 		name: "OpenAI",
 		description: "GPT models for scripting, editing and Sloppy's reasoning.",
-		mark: { src: "/icons/openai.svg", masked: true },
+		mark: { src: logo("openai").light, masked: true },
 		keysUrl: "https://platform.openai.com/api-keys",
 	},
 	fal: {

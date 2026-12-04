@@ -81,7 +81,6 @@ export function updateElementText(
 	newText: string,
 ): void {
 	const [element, path] = requireElement(editor, id);
-	const voids = true;
 	const currentText = getElementText(element);
 	const nextText = ZERO_WIDTH_SPACE + withoutCaretMarker(newText);
 	if (currentText === nextText) return;
@@ -89,13 +88,13 @@ export function updateElementText(
 	if (nextText.startsWith(currentText)) {
 		Transforms.insertText(editor, nextText.slice(currentText.length), {
 			at: Editor.end(editor, path),
-			voids,
+			voids: true,
 		});
 		return;
 	}
 	Transforms.insertText(editor, nextText, {
 		at: Editor.range(editor, path),
-		voids,
+		voids: true,
 	});
 }
 

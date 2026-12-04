@@ -16,12 +16,12 @@ const UNESCAPES: Record<string, string> = {
 };
 
 export function escapeXml(value: string): string {
-	return value.replace(/[&<>"]/g, (char) => ESCAPES[char] ?? char);
+	return value.replace(/[&<>"]/g, (char) => ESCAPES[char]);
 }
 
 export function unescapeXml(value: string): string {
 	return value.replace(
 		/&(amp|lt|gt|quot|apos);/g,
-		(entity, name: string) => UNESCAPES[name] ?? entity,
+		(entity, name: string) => UNESCAPES[name],
 	);
 }

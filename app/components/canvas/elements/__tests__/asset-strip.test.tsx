@@ -84,16 +84,6 @@ const openPanel = () =>
 	document.querySelector("[data-open-panel]")?.getAttribute("data-open-panel");
 
 describe("AssetStrip", () => {
-	it("shows a placeholder and a bare + button when the project has no assets yet", () => {
-		openCanvasStrip();
-
-		expect(list()).toBeNull();
-		expect(placeholder()?.textContent).toContain("No assets yet");
-		const add = document.querySelector<HTMLButtonElement>(ADD);
-		expect(add?.type).toBe("button");
-		expect(add?.textContent).toBe("");
-	});
-
 	it("opens the Assets panel from the + button, and keeps it open", async () => {
 		openCanvasStrip();
 

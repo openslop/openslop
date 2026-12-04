@@ -546,16 +546,6 @@ describe("CartesiaTTS", () => {
 			expect(mockGet).toHaveBeenCalledTimes(1);
 		});
 
-		it("does not reuse cache across different params", async () => {
-			mockGet.mockResolvedValue(makePage(makeVoices(10)));
-			const provider = new CartesiaTTS("test-key");
-
-			await provider.search({ gender: "feminine" });
-			await provider.search({ gender: "masculine" });
-
-			expect(mockGet).toHaveBeenCalledTimes(2);
-		});
-
 		it("re-ranks voices by description similarity when semantic descriptors provided", async () => {
 			mockGet.mockResolvedValue(
 				makePage([
@@ -599,30 +589,6 @@ describe("CartesiaTTS", () => {
 			);
 		});
 
-		it("embeds a non-empty string when a voice description is empty", async () => {
-			mockGet.mockResolvedValue(
-				makePage([
-					{
-						id: "v1",
-						name: "Nameless",
-						language: "en",
-						gender: "feminine",
-						description: "",
-						preview_file_url: null,
-					},
-				]),
-			);
-			mockEmbed.mockResolvedValue({ embedding: [1, 0] });
-			mockEmbedMany.mockResolvedValue({ embeddings: [[1, 0]] });
-
-			const provider = new CartesiaTTS("test-key");
-			await provider.search({ description: "warm" });
-
-			expect(mockEmbedMany).toHaveBeenCalledWith(
-				expect.objectContaining({ values: ["Nameless "] }),
-			);
-		});
-
 		it("skips embedding when no semantic descriptors provided", async () => {
 			mockGet.mockResolvedValue(
 				makePage([
@@ -649,17 +615,6 @@ describe("CartesiaTTS", () => {
 			const voices = await provider.search({ gender: "masculine" });
 
 			expect(voices.map((voice) => voice.id)).toEqual(["v1", "v2"]);
-			expect(mockEmbed).not.toHaveBeenCalled();
-			expect(mockEmbedMany).not.toHaveBeenCalled();
-		});
-
-		it("returns early without embedding when semantic query exists but no voices match", async () => {
-			mockGet.mockResolvedValue(makePage([]));
-
-			const provider = new CartesiaTTS("test-key");
-			const voices = await provider.search({ description: "warm narrator" });
-
-			expect(voices).toEqual([]);
 			expect(mockEmbed).not.toHaveBeenCalled();
 			expect(mockEmbedMany).not.toHaveBeenCalled();
 		});

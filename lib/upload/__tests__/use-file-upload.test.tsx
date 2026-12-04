@@ -77,6 +77,22 @@ it("names the kind of each file still uploading until it lands", async () => {
 	]);
 });
 
+it("keeps the files that landed when another one fails", async () => {
+	uploadFile.mockImplementationOnce(() =>
+		Promise.reject(new Error("Vercel Blob: too large")),
+	);
+
+	await choose(
+		new File([PNG_HEADER], "bad.png"),
+		new File([PNG_HEADER], "good.png"),
+	);
+	await act(async () => landings.forEach((land) => land()));
+
+	expect(onUpload).toHaveBeenLastCalledWith([
+		{ kind: "image", name: "good.png", url: "https://blob/good.png" },
+	]);
+});
+
 function NestedZones() {
 	const { dropZoneProps } = useFileUpload({ kinds: ["image"], onUpload });
 	return (

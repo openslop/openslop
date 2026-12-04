@@ -1,23 +1,29 @@
 import { describe, expect, it, vi } from "vitest";
 import { DEFAULT_MODELS } from "../models";
+import { useCreateConnector } from "../use-create-connector";
+import { mockGatewaySuccess } from "./_gateway-mock";
 
 vi.mock("react", () => ({ useCallback: <T>(fn: T) => fn }));
 vi.mock("@/lib/project/project-provider", () => ({
 	useProjectId: () => "project-1",
 }));
-vi.mock("../factory", () => ({ createConnector: vi.fn() }));
-
-import { createConnector } from "../factory";
-import { useCreateConnector } from "../use-create-connector";
 
 describe("useCreateConnector", () => {
-	it("creates connectors booked to the open project", () => {
-		useCreateConnector()("image", DEFAULT_MODELS.image);
+	it("books what its connectors generate to the open project", async () => {
+		const fetch = mockGatewaySuccess({
+			id: "a",
+			type: "image",
+			provider: "openslop",
+			result: { image: "output.png" },
+		});
 
-		expect(createConnector).toHaveBeenCalledExactlyOnceWith(
-			"image",
-			DEFAULT_MODELS.image,
-			"project-1",
-		);
+		await useCreateConnector()("image", DEFAULT_MODELS.image).generate({
+			prompt: "a cat",
+		});
+
+		const [, submission] = fetch.mock.calls[0] ?? [];
+		expect(JSON.parse(String(submission?.body))).toMatchObject({
+			projectId: "project-1",
+		});
 	});
 });

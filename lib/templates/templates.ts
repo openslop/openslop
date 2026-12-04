@@ -37,7 +37,6 @@ export const TemplateSchema = z.strictObject({
 	length: z.enum(VIDEO_LENGTHS),
 	style: z.strictObject({
 		description: text,
-		thumbnail: templateAsset.optional(),
 	}),
 	referenceImages: z.array(templateAsset),
 	characters: z.record(

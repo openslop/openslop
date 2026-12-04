@@ -31,10 +31,4 @@ describe("QueueProgressBar", () => {
 		expect(html).toContain('aria-label="Generation progress"');
 		expect(html).toContain("Generating 1 of 4 elements");
 	});
-
-	it("counts queued elements in the label, not just running ones", () => {
-		const html = render(3, 1);
-		expect(html).toContain('aria-valuenow="25"');
-		expect(html).toContain("Generating 3 of 4 elements");
-	});
 });

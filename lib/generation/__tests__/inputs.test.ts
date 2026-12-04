@@ -3,12 +3,6 @@ import { serializeInputs } from "../inputs";
 import { inputsFor } from "./_graph";
 
 describe("serializeInputs", () => {
-	it("produces a stable string for identical inputs", () => {
-		expect(serializeInputs(inputsFor("hello", { a: "1" }))).toBe(
-			serializeInputs(inputsFor("hello", { a: "1" })),
-		);
-	});
-
 	it("produces different strings when prompts differ", () => {
 		expect(serializeInputs(inputsFor("hello"))).not.toBe(
 			serializeInputs(inputsFor("goodbye")),

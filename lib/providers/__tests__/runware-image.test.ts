@@ -221,4 +221,25 @@ describe("RunwareImage", () => {
 		).rejects.toThrow("API error");
 		expect(mockDisconnect).toHaveBeenCalled();
 	});
+
+	it("hands back what Runware charged for the image", async () => {
+		mockImageInference.mockResolvedValue([
+			{ imageBase64Data: "abc", cost: 0.02 },
+		]);
+
+		const { costUsd } = await new RunwareImage("test-key").generate({
+			prompt: "a cat",
+			model: MODEL,
+		});
+
+		expect(costUsd).toBe(0.02);
+	});
+
+	it("fails loudly when Runware reports no cost", async () => {
+		mockImageInference.mockResolvedValue([{ imageBase64Data: "abc" }]);
+
+		await expect(
+			new RunwareImage("test-key").generate({ prompt: "a cat", model: MODEL }),
+		).rejects.toThrow("No image cost returned");
+	});
 });
