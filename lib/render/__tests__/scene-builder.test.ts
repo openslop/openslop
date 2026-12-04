@@ -76,7 +76,7 @@ describe("buildRenderLayout", () => {
 				el({ id: "img1", type: "image", trimDurationSec: 5 }),
 			]);
 			expect(layout.series).toHaveLength(1);
-			expect(layout.series[0].element?.id).toBe("img1");
+			expect(layout.series[0].element.id).toBe("img1");
 			expect(layout.series[0].start).toBe(0);
 			expect(totalDuration(layout.series[0])).toBe(5);
 			expect(layout.totalDurationSec).toBe(5);
@@ -122,7 +122,7 @@ describe("buildRenderLayout", () => {
 				el({ id: "img1", type: "image", trimDurationSec: 0 }),
 			]);
 			expect(layout.series).toHaveLength(1);
-			expect(layout.series[0].element?.id).toBe("img1");
+			expect(layout.series[0].element.id).toBe("img1");
 			expect(totalDuration(layout.series[0])).toBe(1);
 			expect(layout.totalDurationSec).toBe(1);
 		});
@@ -239,7 +239,7 @@ describe("buildRenderLayout", () => {
 				el({ id: "video1", type: "video", trimDurationSec: 6 }),
 			]);
 			expect(layout.series).toHaveLength(2);
-			expect(layout.series[1].element?.id).toBe("video1");
+			expect(layout.series[1].element.id).toBe("video1");
 			expect(layout.series[1].start).toBeCloseTo(9 - OVERLAP, 5);
 			expect(totalDuration(layout.series[1])).toBe(6);
 		});
@@ -251,7 +251,7 @@ describe("buildRenderLayout", () => {
 				el({ id: "video1", type: "video", trimDurationSec: 6 }),
 			]);
 			expect(layout.series).toHaveLength(2);
-			expect(layout.series[1].element?.id).toBe("video1");
+			expect(layout.series[1].element.id).toBe("video1");
 			expect(layout.series[1].start).toBeCloseTo(30 - OVERLAP, 5);
 			expect(totalDuration(layout.series[1])).toBe(6);
 		});
@@ -460,7 +460,7 @@ describe("buildRenderLayout", () => {
 			expect(totalDuration(sound[1])).toBe(4);
 			expect(sound[2].start).toBeCloseTo(8 - 2 * LOOP_OVERLAP, 5);
 			expect(totalDuration(sound[2])).toBe(4);
-			expect(sound.every((s) => s.element?.id === "s1")).toBe(true);
+			expect(sound.every((s) => s.element.id === "s1")).toBe(true);
 		});
 
 		it("cuts looped effect copies at the end of the video and drops the ones past it", () => {
@@ -523,9 +523,9 @@ describe("buildRenderLayout", () => {
 			]);
 
 			expect(layout.series).toHaveLength(2);
-			expect(layout.series[0].element?.id).toBe("img1");
+			expect(layout.series[0].element.id).toBe("img1");
 			expect(totalDuration(layout.series[0])).toBe(5);
-			expect(layout.series[1].element?.id).toBe("video1");
+			expect(layout.series[1].element.id).toBe("video1");
 			expect(totalDuration(layout.series[1])).toBeCloseTo(6, 5);
 			expect(layout.totalDurationSec).toBeCloseTo(11 - OVERLAP, 5);
 

@@ -11,8 +11,8 @@ import {
 	type GenerateCounts,
 } from "../hooks/use-generate-scope";
 
-function SceneGenerateIcon({ empty, active, pending, stale }: GenerateCounts) {
-	if (active) return <Spinner />;
+function SceneGenerateIcon({ empty, busy, pending, stale }: GenerateCounts) {
+	if (busy) return <Spinner />;
 	if (empty) return <Sparkles />;
 	if (pending === 0) return <Check />;
 	if (stale === pending) return <RotateCcw />;
@@ -22,7 +22,7 @@ function SceneGenerateIcon({ empty, active, pending, stale }: GenerateCounts) {
 export function SceneGenerateButton({ scene }: { scene: Scene }) {
 	const select = useCallback(() => scene.children, [scene.children]);
 	const scope = useGenerateScope(select, "scene");
-	const unavailable = scope.active || scope.pending === 0;
+	const unavailable = scope.busy || scope.pending === 0;
 
 	return (
 		<TooltipIconButton

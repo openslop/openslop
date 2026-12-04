@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import AccessCodeInput from "../access-code-input";
+import { type } from "../canvas/__tests__/_mount";
 
 vi.mock("next/navigation", () => ({
 	useRouter: () => ({ push: vi.fn() }),
@@ -58,5 +59,33 @@ describe("AccessCodeInput", () => {
 				.querySelector('[aria-label="Code character 1"]')
 				?.getAttribute("aria-invalid"),
 		).toBe("true");
+	});
+
+	it("puts focus back in the first cell after a wrong code", async () => {
+		vi.spyOn(globalThis, "fetch").mockResolvedValue(
+			Response.json({ error: "Invalid access code" }, { status: 403 }),
+		);
+		const cells = container.querySelectorAll("input");
+
+		for (const cell of cells) await type(cell, "A");
+
+		expect(container.querySelector('[role="alert"]')).not.toBeNull();
+		expect(document.activeElement).toBe(cells[0]);
+	});
+
+	it("sends one request when a code is pasted while it validates", async () => {
+		const fetch = vi
+			.spyOn(globalThis, "fetch")
+			.mockReturnValue(new Promise(() => {}));
+		const cells = container.querySelectorAll("input");
+		for (const cell of cells) await type(cell, "A");
+
+		const paste = new Event("paste", { bubbles: true, cancelable: true });
+		Object.assign(paste, { clipboardData: { getData: () => "BBBBBB" } });
+		act(() => {
+			cells[0].dispatchEvent(paste);
+		});
+
+		expect(fetch).toHaveBeenCalledTimes(1);
 	});
 });

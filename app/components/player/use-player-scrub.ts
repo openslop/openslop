@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 import { usePlayerControl } from "./player-control-context";
-import { silenceMediaIn } from "./silence-media";
+import { resumeAfterSeek, seekAndPlay, silenceMedia } from "./player-seek";
 
 export function usePlayerScrub() {
 	const { player } = usePlayerControl();
@@ -14,17 +14,21 @@ export function usePlayerScrub() {
 			wasPlaying.current = player.isPlaying();
 			if (!wasPlaying.current) return;
 			player.pause();
-			silenceMediaIn(player.getContainerNode());
+			silenceMedia(player);
 		},
 		seekTo(frame: number) {
 			if (!player) return;
 			player.seekTo(frame);
-			if (wasPlaying.current) silenceMediaIn(player.getContainerNode());
+			if (wasPlaying.current) silenceMedia(player);
 		},
 		end() {
-			if (wasPlaying.current && player)
-				requestAnimationFrame(() => player.play());
+			if (wasPlaying.current && player) resumeAfterSeek(player);
 			wasPlaying.current = false;
+		},
+		jumpTo(frame: number) {
+			if (!player) return;
+			if (player.isPlaying()) seekAndPlay(player, frame);
+			else player.seekTo(frame);
 		},
 	};
 }

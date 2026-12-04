@@ -15,8 +15,7 @@ import type { NodeInputs } from "./inputs";
 
 export type NodeId = string;
 
-/** How a node runs: the connector and its configuration. */
-export type GenerationJob = {
+export type GenerationRequest = {
 	elementType: ElementType;
 	connectorType: AssetConnectorType;
 	model: ModelRef;
@@ -35,7 +34,7 @@ export type GenerationNode = {
 	inputs: NodeInputs;
 	/** Keyed by the label the declaring plugin gave the dependency, which is how its result reaches that plugin. */
 	dependsOn: Record<string, GenerationNode>;
-	job: GenerationJob;
+	request: GenerationRequest;
 	lands?: Landing;
 };
 

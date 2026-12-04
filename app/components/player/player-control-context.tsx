@@ -11,7 +11,7 @@ import {
 } from "react";
 import { createRequiredContext } from "@/lib/components/create-required-context";
 import { usePlayerPlacement } from "./player-placement-context";
-import { startPlaybackAt } from "./start-playback-at";
+import { seekAndPlay } from "./player-seek";
 
 type PlayerControl = {
 	player: PlayerRef | null;
@@ -40,7 +40,7 @@ export function PlayerControlProvider({ children }: { children: ReactNode }) {
 
 	const playFromFrame = useCallback(
 		(frame: number) => {
-			if (player) startPlaybackAt(player, frame);
+			if (player) seekAndPlay(player, frame);
 			else openAtFrameRef.current = frame;
 			showPlayer();
 		},

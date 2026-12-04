@@ -52,7 +52,7 @@ export function usePreviousPictures(
 		previousVisual(getContentElements(editor.children), element.id),
 	);
 	const result = useQueueSelector((q) =>
-		source ? q.getElementSnapshot(source.id).result : undefined,
+		source ? q.getResult(source.id) : undefined,
 	);
 	const decoded = useDecodedFrames(
 		result?.videoUrl,

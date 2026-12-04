@@ -8,7 +8,7 @@ import { getPrimaryUrl } from "@/lib/connectors/asset-url";
 import { useGenerationQueue } from "@/lib/generation/generation-queue-provider";
 import { useProject } from "@/lib/project/use-project";
 
-export function useAddDraftTakesToMedia(): void {
+export function useAddDraftVersionsToMedia(): void {
 	const queue = useGenerationQueue();
 	const addMedia = useProject((state) => state.addMedia);
 	useEffect(

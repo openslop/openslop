@@ -4,7 +4,7 @@ one looping animated card each.
 
 Every card is plain SVG plus CSS keyframes, so it plays on GitHub with no script and no GIF.
 Colors come from the tokens in app/globals.css, icons from components/ui/icons/*.css and
-provider marks from public/icons, so the cards stay true to the editor.
+provider marks from public/logos, so the cards stay true to the editor.
 
 Needs Pillow. Run from anywhere: python3 assets/gen-features.py
 """
@@ -335,11 +335,11 @@ class Card:
         return w
 
     def provider_mark(self, provider, x, y, size, cls="", color=None):
-        """Real marks from public/icons; OpenSlop and Cartesia are masked in the app, so they take the text color."""
+        """Real marks from public/logos; OpenSlop and Cartesia are masked in the app, so they take the text color."""
         t = self.t
         color = color or t["fg"]
-        file = {"openslop": ROOT / "public" / "openslop-mark.svg", "anthropic": ROOT / "public" / "icons" / "claude.svg"}
-        path = file.get(provider, ROOT / "public" / "icons" / f"{provider}.svg")
+        file = {"openslop": ROOT / "public" / "openslop-mark.svg", "anthropic": ROOT / "public" / "logos" / "claude.svg"}
+        path = file.get(provider, ROOT / "public" / "logos" / f"{provider}.svg")
         svg = path.read_text()
         vb = re.search(r'viewBox="([^"]+)"', svg).group(1)
         inner = re.sub(r"^\s*<svg[^>]*>|</svg>\s*$", "", svg.strip(), flags=re.S)

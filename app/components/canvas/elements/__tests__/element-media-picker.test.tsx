@@ -19,8 +19,12 @@ const element = createCanvasElement("image", { text: "a fox" });
 vi.mock("@/app/components/canvas/workspace-context", () => ({
 	useShowWorkspace: () => true,
 }));
-vi.mock("../element-generation-context", () => ({
-	useElementGeneration: () => ({ element, node: element, status: "idle" }),
+vi.mock("../generate-controls-context", () => ({
+	useGenerateControls: () => ({
+		element,
+		node: element,
+		job: null,
+	}),
 }));
 
 let canvas: ReturnType<typeof mountOnCanvas>;

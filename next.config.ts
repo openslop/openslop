@@ -3,9 +3,11 @@ import { BLOB_BASE_URL } from "./lib/blob";
 import { isLocalMode } from "./lib/local-mode";
 
 // Must list every blob host lib/blob.ts reads, or an optimized <Image> 404s.
-const blobPatterns = [process.env.NEXT_PUBLIC_BLOB_URL, BLOB_BASE_URL]
-	.filter((url): url is string => Boolean(url))
-	.map((url) => new URL(`${url}/**`));
+const blobUrls = [process.env.NEXT_PUBLIC_BLOB_URL, BLOB_BASE_URL].filter(
+	(url): url is string => Boolean(url),
+);
+const blobPatterns = blobUrls.map((url) => new URL(`${url}/**`));
+const blobOrigins = blobUrls.map((url) => new URL(url).origin);
 
 const SECURITY_HEADERS = [
 	{ key: "X-Content-Type-Options", value: "nosniff" },
@@ -15,6 +17,10 @@ const SECURITY_HEADERS = [
 		value: "max-age=63072000; includeSubDomains; preload",
 	},
 	{ key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+	{
+		key: "Content-Security-Policy",
+		value: `font-src 'self' data: ${blobOrigins.join(" ")}`,
+	},
 ];
 
 // Each API response names the deployment that served it, so a stale tab can tell.
@@ -30,8 +36,8 @@ const DEPLOYMENT_HEADERS = deploymentId
 
 const nextConfig: NextConfig = {
 	devIndicators: { position: "bottom-right" },
-	// Loads its per-platform compositor binary at runtime
-	serverExternalPackages: ["@remotion/renderer"],
+	// @remotion/renderer loads its compositor binary at runtime; mediabunny must load once per process
+	serverExternalPackages: ["@remotion/renderer", "mediabunny"],
 	images: {
 		remotePatterns: blobPatterns,
 		// Local mode serves the blob store from 127.0.0.1

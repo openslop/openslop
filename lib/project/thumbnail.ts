@@ -5,9 +5,9 @@ import type { GenerationQueue } from "@/lib/generation/queue";
 /** The first image the script generated, else its first playable video. */
 export function pickThumbnailUrl(
 	elements: ContentElement[],
-	queue: Pick<GenerationQueue, "getElementSnapshot">,
+	queue: Pick<GenerationQueue, "getResult">,
 ): string | null {
-	const results = elements.map(({ id }) => queue.getElementSnapshot(id).result);
+	const results = elements.map(({ id }) => queue.getResult(id));
 	const image = results
 		.map((result) => getPrimaryUrl(result, "image"))
 		.find(Boolean);

@@ -7,10 +7,10 @@ import { getTrimStart } from "@/lib/canvas/element-attributes";
 import { mediaUrlAt } from "@/lib/render/clip-trim";
 
 export function ForegroundPreview({ element }: { element: ContentElement }) {
-	const { result, status } = useGenerate(element);
+	const { result, job } = useGenerate(element);
 	const { outputKind } = CONTENT_TYPES[element.type];
 	const url = getPrimaryUrl(result, outputKind);
-	const generating = status === "generating";
+	const generating = job?.state === "generating";
 
 	if (!url || generating) {
 		return (

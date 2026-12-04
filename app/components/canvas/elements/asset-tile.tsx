@@ -7,10 +7,7 @@ import {
 	ThumbnailCaption,
 	ThumbnailFace,
 } from "@/components/ui/thumbnail";
-import {
-	isGenerationActive,
-	type GenerationStatus,
-} from "@/lib/generation/snapshots";
+import type { GenerationJob } from "@/lib/generation/element-generation";
 import type { VisualKind } from "@/lib/canvas/types";
 import { MediaWithSkeleton } from "@/lib/components/media-with-skeleton";
 import { GenerationIndicator } from "./generation-indicator";
@@ -78,8 +75,7 @@ export function AssetTile({
 	previewUrl,
 	previewKind = "image",
 	Icon,
-	status = "idle",
-	startedAt = null,
+	job,
 	queuedReason = null,
 	primary,
 	menu,
@@ -96,8 +92,7 @@ export function AssetTile({
 	previewUrl?: string;
 	previewKind?: VisualKind;
 	Icon: IconComponent;
-	status?: GenerationStatus;
-	startedAt?: number | null;
+	job?: GenerationJob | null;
 	queuedReason?: string | null;
 	/** What choosing the face does. */
 	primary?: TilePrimary;
@@ -125,17 +120,16 @@ export function AssetTile({
 					alt={isOutput ? name : ""}
 					objectFit={objectFit}
 					interactive={isOutput}
-					generating={status === "generating"}
+					generating={job?.state === "generating"}
 					fallback={fallback}
 				/>
 				{children}
 				{primary && <TilePrimaryAction {...primary} />}
 				<TileCorner>
-					{isGenerationActive(status) ? (
+					{job ? (
 						<>
 							<GenerationIndicator
-								status={status}
-								startedAt={startedAt}
+								job={job}
 								queuedReason={queuedReason}
 								size={indicatorSize}
 							/>

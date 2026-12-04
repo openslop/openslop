@@ -10,8 +10,8 @@ import type { AssetResult } from "@/lib/connectors/types";
 import { ElementPrompt } from "../element-input";
 
 let result: AssetResult | null = null;
-vi.mock("../element-generation-context", () => ({
-	useElementGeneration: () => ({ result }),
+vi.mock("../generate-controls-context", () => ({
+	useGenerateControls: () => ({ result }),
 }));
 
 const upload = (imageUrl: string): AssetResult => ({

@@ -19,14 +19,11 @@ import { McpTab } from "./mcp-tab";
 import { ModelsTab } from "./models-tab";
 import { SettingsNav } from "./settings-nav";
 
-function ModelsPanel({ selected }: { selected: Provider | null }) {
+function ModelsPanel() {
 	const settings = useSettings();
 	const [browsing, setBrowsing] = useState(false);
 
-	if (!browsing)
-		return (
-			<ModelsTab selected={selected} onAddProviders={() => setBrowsing(true)} />
-		);
+	if (!browsing) return <ModelsTab onAddProviders={() => setBrowsing(true)} />;
 
 	const pick = (provider: Provider) => {
 		setBrowsing(false);
@@ -54,7 +51,7 @@ export function SettingsDialog() {
 	const tab = settings.tab ?? "models";
 
 	const panels = {
-		models: <ModelsPanel selected={settings.provider} />,
+		models: <ModelsPanel />,
 		mcp: <McpTab />,
 	} satisfies Record<SettingsTab, ReactNode>;
 

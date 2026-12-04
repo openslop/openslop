@@ -176,6 +176,18 @@ describe("BaseAssetConnector", () => {
 			expect(poll).toHaveBeenCalledWith("abc", signal);
 		});
 
+		it("submits no job once the caller has cancelled", async () => {
+			const generateFn = vi.fn();
+			const connector = new TestAssetConnector(config, generateFn);
+			const controller = new AbortController();
+			controller.abort();
+
+			await expect(
+				connector.generate({ prompt: "test" }, { signal: controller.signal }),
+			).rejects.toThrow();
+			expect(generateFn).not.toHaveBeenCalled();
+		});
+
 		it("handles external urls in bundle response", async () => {
 			const response: BundleResponse = {
 				id: "xyz",
