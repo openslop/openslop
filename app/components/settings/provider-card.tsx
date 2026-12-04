@@ -26,7 +26,7 @@ import { Tile } from "@/components/ui/tile";
 import { ProviderIcon } from "@/app/components/models/provider-icon";
 import { useProviderKeyLookup } from "@/app/components/models/use-provider-keys";
 import {
-	MANAGED_PROVIDER,
+	HOSTED_PROVIDER,
 	PROVIDER_CATALOG,
 	type BYOKProvider,
 } from "@/lib/connectors/provider-catalog";
@@ -105,7 +105,7 @@ function ProviderHeading({
 export function HostedProviderCard() {
 	return (
 		<Tile>
-			<ProviderHeading provider={MANAGED_PROVIDER}>
+			<ProviderHeading provider={HOSTED_PROVIDER}>
 				<KeyStatusBadge status="valid" />
 				<BalanceBadge />
 				{!isLocalMode() && <AddFunds />}
@@ -122,13 +122,13 @@ function AddFunds() {
 			<Button
 				size="sm"
 				variant="generate"
-				onClick={() => settings.open("models", MANAGED_PROVIDER)}
+				onClick={() => settings.open("models", HOSTED_PROVIDER)}
 			>
 				<Plus />
 				Add funds
 			</Button>
 			<AddFundsDialog
-				open={settings.provider === MANAGED_PROVIDER}
+				open={settings.provider === HOSTED_PROVIDER}
 				onOpenChange={(open) => {
 					if (!open) settings.open("models");
 				}}

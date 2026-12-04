@@ -10,7 +10,7 @@ const result: AssetResult = {
 };
 
 describe("assetUrlField", () => {
-	it("maps each asset kind to its result field", () => {
+	it("maps each result kind to its url field", () => {
 		expect(assetUrlField("image")).toBe("imageUrl");
 		expect(assetUrlField("audio")).toBe("audioUrl");
 		expect(assetUrlField("video")).toBe("videoUrl");

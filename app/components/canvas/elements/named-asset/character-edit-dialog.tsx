@@ -10,7 +10,7 @@ import { DeleteNamedAssetButton } from "../delete-asset";
 import { SwitchField } from "./fields";
 import { VoiceEditor } from "./voice-editor";
 
-export function CharacterEditModal({
+export function CharacterEditDialog({
 	name,
 	onClose,
 }: {

@@ -2,6 +2,7 @@ import compact from "lodash/compact";
 import { createEditor, type Descendant, type Editor } from "slate";
 import { BLOB_BASE_URL } from "@/lib/blob";
 import type { ConnectorModels } from "@/lib/connectors/models";
+import { REFERENCE_URLS_ATTR } from "../assets";
 import { createCanvasElement } from "../create-canvas-element";
 import { isAssetElement, isContentElement } from "../guards";
 import { splitAttributes } from "../element-attributes";
@@ -26,7 +27,9 @@ export const stored = (name: string): string =>
 	`${BLOB_BASE_URL}/assets/${name}`;
 
 export const references = (...urls: string[]) =>
-	asset("asset_references", { attrs: { images: urls.join(",") } });
+	asset("asset_references", {
+		attrs: { [REFERENCE_URLS_ATTR]: urls.join(",") },
+	});
 
 /** A node as a test reads it: an asset by its type and name, anything else by its id. */
 export const label = (node: unknown): string =>

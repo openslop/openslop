@@ -7,7 +7,7 @@ import { findAsset } from "@/lib/canvas/assets";
 import { getElementBodyText } from "@/lib/canvas/osml-serializer";
 import { ART_STYLE_PRESETS } from "@/lib/project/art-styles";
 import { click, mountOnCanvas } from "@/app/components/canvas/__tests__/_mount";
-import { ArtStyleModal } from "../art-style-modal";
+import { ArtStyleDialog } from "../art-style-dialog";
 
 vi.mock("@/lib/components/image-with-shimmer", () => ({
 	ImageWithShimmer: () => null,
@@ -21,12 +21,12 @@ const styleText = () => {
 	return style && getElementBodyText(style);
 };
 
-describe("ArtStyleModal", () => {
+describe("ArtStyleDialog", () => {
 	it("holds only the description and presets, never references or avatars", async () => {
 		canvas = mountOnCanvas([references("https://img/reference.png")]);
 		await canvas.render(
 			<Dialog open>
-				<ArtStyleModal onClose={() => {}} />
+				<ArtStyleDialog onClose={() => {}} />
 			</Dialog>,
 		);
 
@@ -44,7 +44,7 @@ describe("ArtStyleModal", () => {
 		canvas = mountOnCanvas();
 		await canvas.render(
 			<Dialog open>
-				<ArtStyleModal onClose={() => {}} />
+				<ArtStyleDialog onClose={() => {}} />
 			</Dialog>,
 		);
 		const [preset] = ART_STYLE_PRESETS;

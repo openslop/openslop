@@ -52,11 +52,7 @@ function Segment<T extends string>({
 	);
 }
 
-/**
- * Segmented control: a pill of icon or glyph segments with tooltip labels,
- * driven by the `--media-toggle-*` tokens. Radio semantics and arrow-key
- * roving come from the underlying toggle group.
- */
+/** A pill of icon or glyph segments with tooltip labels, on the `--media-toggle-*` tokens; the toggle group gives radio semantics and arrow-key roving. */
 export function MediaToggle<T extends string>({
 	value,
 	options,

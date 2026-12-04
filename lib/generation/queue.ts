@@ -2,10 +2,6 @@ import type { ElementRef } from "@/lib/canvas/types";
 import type { AssetConnectorType, AssetResult } from "../connectors/types";
 import { errorMessage } from "../errors";
 import { createEmitter } from "../store/emitter";
-import {
-	DEFAULT_CONCURRENCY_LIMITS,
-	type ConcurrencyLimits,
-} from "./concurrency";
 import { generateForElement } from "./generate-for-element";
 import {
 	errorOf,
@@ -26,6 +22,20 @@ import {
 	type Landing,
 	type NodeId,
 } from "./graph";
+
+/** How many jobs of a given media type may be in flight at once. */
+type ConcurrencyLimits = Record<AssetConnectorType, number>;
+
+/** Keeps our shared provider keys under their rate limits. */
+const DEFAULT_CONCURRENCY_LIMITS: ConcurrencyLimits = {
+	video: 3,
+	image: 3,
+	tts: 1,
+	voice: 1,
+	music: 1,
+	sfx: 1,
+	stt: 1,
+};
 
 type InFlight = {
 	controller: AbortController;
