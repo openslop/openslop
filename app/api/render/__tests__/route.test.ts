@@ -69,6 +69,7 @@ describe("POST /api/render", () => {
 		["a canvas off the aspect ratio table", { width: 7680, height: 4320 }],
 		["a frame rate other than the base", { fps: 60 }],
 		["a canvas with no size", { width: undefined, height: undefined }],
+		["a video longer than the longest video length", { totalFrames: 1e7 }],
 	])("returns 400 for %s", async (_label, canvas) => {
 		const res = await POST(
 			makeRequest({

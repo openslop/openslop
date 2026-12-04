@@ -1,15 +1,26 @@
 import { z } from "zod";
 import { ASPECT_RATIO_DIMENSIONS } from "@/lib/project/aspect-ratio";
+import { VIDEO_LENGTH_SPECS } from "@/lib/project/video-length";
 import { RESOLUTIONS } from "./resolutions";
 import { DEFAULT_FPS } from "./types";
 
-// Lambda bills by the size `calculateMetadata` reads from these props, so the canvas is one of the project's own and the preset scales it.
+const LONGEST_VIDEO_SEC = Math.max(
+	...Object.values(VIDEO_LENGTH_SPECS).map(({ maxSec }) => maxSec),
+);
+
+// Lambda bills by the size and length `calculateMetadata` reads from these props, so both stay within what a project can be.
 const RenderInputProps = z.union(
 	Object.values(ASPECT_RATIO_DIMENSIONS).map(({ output }) =>
 		z.looseObject({
 			fps: z.literal(DEFAULT_FPS),
 			width: z.literal(output.width),
 			height: z.literal(output.height),
+			totalFrames: z
+				.int()
+				.positive()
+				.max(LONGEST_VIDEO_SEC * DEFAULT_FPS, {
+					error: `Videos over ${LONGEST_VIDEO_SEC / 60} minutes can't be exported`,
+				}),
 		}),
 	),
 );
