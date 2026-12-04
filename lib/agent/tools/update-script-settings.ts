@@ -40,5 +40,5 @@ export const updateScriptSettings = defineTool({
 		);
 		return `Stored ${conjunction(changed)}.`;
 	},
-	editsCanvas: true,
+	changesInputs: true,
 });

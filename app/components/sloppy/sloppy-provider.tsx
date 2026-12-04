@@ -19,8 +19,8 @@ import {
 } from "@/lib/agent/messages";
 import { sloppyMetadataSchema, type SloppyMessage } from "@/lib/agent/types";
 import {
-	CANVAS_TOOLS,
 	DRAFTING_TOOLS,
+	INPUT_CHANGING_TOOLS,
 	SCRIPT_STREAM_FIELDS,
 	type AgentToolName,
 } from "@/lib/agent/tools/registry";
@@ -96,7 +96,7 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 	const runTool = useAgentTools();
 	const autoGenerate = useAutoGenerate();
 	useRequeueStaleResults();
-	const ranCanvasTool = useRef(false);
+	const changedInputs = useRef(false);
 	const model = useDefaultModels().llm;
 	const turnModel = useRef<ModelRef>(undefined);
 	// Stopping drops the output of a tool call still in flight
@@ -130,7 +130,8 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 			// Not awaited: the SDK awaits each call in turn, so this runs a step's calls together.
 			onToolCall: ({ toolCall }) => {
 				const signal = turn.current?.signal;
-				if (CANVAS_TOOLS.has(toolCall.toolName)) ranCanvasTool.current = true;
+				if (INPUT_CHANGING_TOOLS.has(toolCall.toolName))
+					changedInputs.current = true;
 				const call = {
 					tool: toolCall.toolName as AgentToolName,
 					toolCallId: toolCall.toolCallId,
@@ -153,8 +154,8 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 				if (broken) setMessages((current) => settleUnansweredCalls(current));
 				if (broken || finishReason !== "tool-calls") {
 					setLoading(false);
-					if (!broken && ranCanvasTool.current) autoGenerate();
-					ranCanvasTool.current = false;
+					if (!broken && changedInputs.current) autoGenerate();
+					changedInputs.current = false;
 				}
 			},
 			onError: (error) => toastError(error, "Sloppy could not finish that"),
@@ -166,7 +167,7 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 		() => ({
 			send: (message) => {
 				turnModel.current = model;
-				ranCanvasTool.current = false;
+				changedInputs.current = false;
 				turn.current = new AbortController();
 				setLoading(true);
 				void sendMessage({ text: message });

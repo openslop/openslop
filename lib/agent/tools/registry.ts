@@ -118,9 +118,9 @@ export const DRAFTING_TOOLS: ReadonlySet<string> = new Set(
 );
 
 /** Tools whose call can leave elements needing generation. */
-export const CANVAS_TOOLS: ReadonlySet<string> = new Set(
+export const INPUT_CHANGING_TOOLS: ReadonlySet<string> = new Set(
 	Object.entries(TOOLS)
-		.filter(([, def]) => def.draftsScript || def.editsCanvas)
+		.filter(([, def]) => def.draftsScript || def.changesInputs)
 		.map(([name]) => name),
 );
 

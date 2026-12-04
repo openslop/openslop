@@ -3,9 +3,9 @@
 import { useCallback, useEffect } from "react";
 import { useSlateStatic } from "slate-react";
 import { getContentElements } from "@/lib/canvas/scenes";
+import { isGenerated } from "@/lib/canvas/types";
 import { useProjectStoreHandle } from "@/lib/project/project-store-provider";
 import { generateElements } from "./generate-elements";
-import { generatedById } from "./generation-graph";
 import { useGenerationQueue } from "./generation-queue-provider";
 import { useBuildContext } from "./use-build-context";
 
@@ -23,7 +23,9 @@ export function useAutoGenerate(): (ids?: string[]) => void {
 			if (!store.getState().yoloMode) return;
 			const context = buildContext();
 			const elements = ids
-				? ids.flatMap((id) => generatedById(context.canvas, id) ?? [])
+				? context.canvas
+						.filter(isGenerated)
+						.filter(({ id }) => ids.includes(id))
 				: getContentElements(editor.children);
 			generateElements(queue, elements, context);
 		},

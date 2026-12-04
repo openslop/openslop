@@ -266,7 +266,7 @@ describe("SloppyProvider auto-generation", () => {
 		act(() => current().send("make it shorter"));
 	});
 
-	it("generates what went stale once a turn that changed the canvas ends", async () => {
+	it("generates what went stale once a turn that changed inputs ends", async () => {
 		await callTool("edit_script");
 		finish({ finishReason: "tool-calls" });
 		expect(state.autoGenerate).not.toHaveBeenCalled();
