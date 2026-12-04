@@ -7,7 +7,13 @@ import { chargedUsd, type AssetProvider } from "@/lib/providers/base";
 import type { VideoRequest } from "@/lib/providers/video/base";
 import type { BundleResponse } from "./asset-bundle";
 import { failIfExpired } from "./job-deadline";
-import { claimJob, loadJobForProcessing, updateJob, type JobRow } from "./jobs";
+import {
+	claimJob,
+	loadJobForProcessing,
+	updateJob,
+	type JobConnectorType,
+	type JobRow,
+} from "./jobs";
 import { logger } from "./logger";
 import { familyFor, providerForPick } from "./route-families";
 
@@ -19,21 +25,21 @@ type ProviderReply =
 	| { kind: "completed"; result: BundleResponse; costUsd: number }
 	| { kind: "pending"; metadata: { providerJobId: string } };
 
-// The route validated each request for its type, so both vendor calls take it as their own params.
-async function callProvider(job: JobRow): Promise<ProviderReply> {
-	if (job.connector_type === "video") return callVideoProvider(job);
-	const provider: AssetProvider<VendorParams<ModelRef>> = await providerForPick(
-		job.user_id,
-		job.connector_type,
-		job.request,
-	);
-	const { output, costUsd } = await provider.generate(
-		vendorParams(job.connector_type, job.request),
-	);
-	return { kind: "completed", result: output, costUsd };
-}
+// The route validated each request for its type, so each vendor call takes it as its own params.
+type CallProvider = (job: JobRow) => Promise<ProviderReply>;
 
-async function callVideoProvider(job: JobRow): Promise<ProviderReply> {
+const generate =
+	(type: Exclude<JobConnectorType, "video">): CallProvider =>
+	async (job) => {
+		const provider: AssetProvider<VendorParams<ModelRef>> =
+			await providerForPick(job.user_id, type, job.request);
+		const { output, costUsd } = await provider.generate(
+			vendorParams(type, job.request),
+		);
+		return { kind: "completed", result: output, costUsd };
+	};
+
+const submitOrPoll: CallProvider = async (job) => {
 	const provider = await providerForPick(job.user_id, "video", job.request);
 	const params = vendorParams("video", job.request) as VideoRequest;
 	const providerJobId = z.string().optional().parse(job.metadata.providerJobId);
@@ -57,7 +63,16 @@ async function callVideoProvider(job: JobRow): Promise<ProviderReply> {
 		case "pending":
 			return { kind: "pending", metadata: { providerJobId } };
 	}
-}
+};
+
+const CALL_PROVIDER: Record<JobConnectorType, CallProvider> = {
+	image: generate("image"),
+	music: generate("music"),
+	sfx: generate("sfx"),
+	stt: generate("stt"),
+	tts: generate("tts"),
+	video: submitOrPoll,
+};
 
 /** One delivery of a queued job; a pending one asks to be redelivered until it completes or outlives the deadline. */
 export async function processQueuedJob(
@@ -79,7 +94,7 @@ export async function processQueuedJob(
 
 	let reply;
 	try {
-		reply = await callProvider(job);
+		reply = await CALL_PROVIDER[job.connector_type](job);
 	} catch (error) {
 		logger.error(error, `Job ${jobId} failed`);
 		const charged = chargedUsd(error);
