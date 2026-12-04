@@ -17,11 +17,16 @@ import {
 } from "./tool-result-images";
 
 /** USD per million tokens. */
-export type TokenPrice = {
+type TokenRates = {
 	input: number;
 	output: number;
 	cacheRead: number;
 	cacheWrite: number;
+};
+
+export type TokenPrice = TokenRates & {
+	/** Rates for the whole request once its prompt passes `overTokens`. */
+	longPrompt?: TokenRates & { overTokens: number };
 };
 
 export type ImageLimits = {
@@ -55,13 +60,21 @@ function costOf(
 		throw new Error(
 			`No price for ${PROVIDER_CATALOG[provider].name} model "${modelId}"`,
 		);
-	const { noCacheTokens, cacheReadTokens, cacheWriteTokens } =
-		usage.inputTokenDetails;
+	const {
+		noCacheTokens = 0,
+		cacheReadTokens = 0,
+		cacheWriteTokens = 0,
+	} = usage.inputTokenDetails;
+	const promptTokens = noCacheTokens + cacheReadTokens + cacheWriteTokens;
+	const rates =
+		price.longPrompt && promptTokens > price.longPrompt.overTokens
+			? price.longPrompt
+			: price;
 	return (
-		((noCacheTokens ?? 0) * price.input +
-			(cacheReadTokens ?? 0) * price.cacheRead +
-			(cacheWriteTokens ?? 0) * price.cacheWrite +
-			(usage.outputTokens ?? 0) * price.output) /
+		(noCacheTokens * rates.input +
+			cacheReadTokens * rates.cacheRead +
+			cacheWriteTokens * rates.cacheWrite +
+			(usage.outputTokens ?? 0) * rates.output) /
 		1_000_000
 	);
 }

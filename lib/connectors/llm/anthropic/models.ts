@@ -4,6 +4,14 @@ import { thinkingVariants } from "../reasoning";
 const EFFORT = ["low", "medium", "high", "xhigh"] as const;
 
 export const ANTHROPIC_TEXT_MODELS = {
+	"Claude Fable 5.2": {
+		id: "claude-fable-5-2",
+		cost: "high",
+		speed: "low",
+		description:
+			"Anthropic's most capable model, for the hardest long-form work.",
+		reasoning: EFFORT,
+	},
 	"Claude Opus 5.5": {
 		id: "claude-opus-5-5",
 		cost: "high",
@@ -18,12 +26,28 @@ export const ANTHROPIC_TEXT_MODELS = {
 		description: "Best for the strongest writing and storytelling.",
 		reasoning: EFFORT,
 	},
+	"Claude Sonnet 5.5": {
+		id: "claude-sonnet-5-5",
+		cost: "medium",
+		speed: "medium",
+		description:
+			"A balance of writing quality and speed for everyday script work.",
+		reasoning: EFFORT,
+	},
 	"Claude Sonnet 5": {
 		id: "claude-sonnet-5",
 		cost: "medium",
 		speed: "medium",
 		description:
 			"A balance of writing quality and speed for everyday script work.",
+		reasoning: EFFORT,
+	},
+	"Claude Haiku 5.5": {
+		id: "claude-haiku-5-5",
+		cost: "low",
+		speed: "high",
+		description:
+			"Best for quick, simple edits where speed matters more than polish.",
 		reasoning: EFFORT,
 	},
 	"Claude Haiku 4.5": {

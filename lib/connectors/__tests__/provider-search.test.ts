@@ -42,13 +42,20 @@ describe("searchProviders", () => {
 			...levels("Claude Opus 5.5", ...EFFORT),
 			...levels("Claude Opus 5", ...EFFORT),
 		];
-		const SONNET = levels("Claude Sonnet 5", ...EFFORT);
-		const HAIKU = levels("Claude Haiku 4.5", "Minimal", ...EFFORT);
+		const FABLE = levels("Claude Fable 5.2", ...EFFORT);
+		const SONNET = [
+			...levels("Claude Sonnet 5.5", ...EFFORT),
+			...levels("Claude Sonnet 5", ...EFFORT),
+		];
+		const HAIKU = [
+			...levels("Claude Haiku 5.5", ...EFFORT),
+			...levels("Claude Haiku 4.5", "Minimal", ...EFFORT),
+		];
 		expect(searchProviders("claude", all)).toEqual([
 			{ provider: "openslop", models: OPUS },
 			{
 				provider: "anthropic",
-				models: [...OPUS, ...SONNET, ...HAIKU],
+				models: [...FABLE, ...OPUS, ...SONNET, ...HAIKU],
 			},
 		]);
 	});
