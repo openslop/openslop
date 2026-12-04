@@ -34,7 +34,7 @@ void main() {
 	vec2 cell = floor((gl_FragCoord.xy - uOrigin) / uCell);
 	cell.y = res.y - 1. - cell.y;
 	vec2 c = cell + .5;
-	vec2 p = (c - .5 * res) / res.y * 1.1;
+	vec2 p = (c - .5 * res) / 128.;
 	float on = step(bayer8(c), field(p, uTime + uSeed * 17.));
 	o = vec4(0., 0., 0., on);
 }`;
