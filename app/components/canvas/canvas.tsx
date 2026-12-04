@@ -90,7 +90,7 @@ export default function Canvas() {
 						renderPlaceholder={renderPlaceholder}
 						renderElement={renderElement}
 						onMouseDown={leaveOnChromeClick}
-						className={`${CANVAS_TEXT_CLASS} focus-ring`}
+						className={`${CANVAS_TEXT_CLASS} outline-none`}
 					/>
 				</SortableContext>
 				<DragOverlay>
