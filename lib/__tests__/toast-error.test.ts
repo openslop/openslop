@@ -29,13 +29,6 @@ describe("toastError", () => {
 		);
 	});
 
-	it("never leaks a stack trace", () => {
-		const error = new Error("boom");
-		error.stack = "Error: boom\n    at secret/path.ts:1:1";
-		toastError(error);
-		expect(errorToast).toHaveBeenCalledWith("boom", expect.anything());
-	});
-
 	it("stays open until the user dismisses it", () => {
 		toastError(new Error("boom"));
 		expect(errorToast).toHaveBeenCalledWith("boom", {

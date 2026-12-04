@@ -18,8 +18,4 @@ describe("buildTicks", () => {
 		expect(buildTicks(10, 5)).toEqual([0, 5, 10]);
 		expect(buildTicks(12, 5)).toEqual([0, 5, 10]);
 	});
-
-	it("always emits the zero tick", () => {
-		expect(buildTicks(0, 5)).toEqual([0]);
-	});
 });

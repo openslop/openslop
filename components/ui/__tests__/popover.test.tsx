@@ -27,7 +27,7 @@ afterEach(() => {
 });
 
 describe("PopoverHeader", () => {
-	it("names the popover with a heading", () => {
+	it("heads the popover with its title", () => {
 		expect(document.body.querySelector("h3")?.textContent).toBe("Export");
 	});
 

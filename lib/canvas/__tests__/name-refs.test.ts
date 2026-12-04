@@ -121,15 +121,15 @@ describe("matchNames", () => {
 
 describe("mentionGroups", () => {
 	const names = {
-		character: ["Mia", "Bob"],
+		character: ["Mia", "Mike", "Bob"],
 		location: ["Mill"],
 		prop: [],
 	};
 
-	it("keeps each kind's matches under it, leaving out kinds with none", () => {
+	it("keeps each kind's matches under it, counting on from the kinds before, leaving out kinds with none", () => {
 		expect(mentionGroups(names, "mi")).toEqual([
-			{ kind: "character", names: ["Mia"], start: 0 },
-			{ kind: "location", names: ["Mill"], start: 1 },
+			{ kind: "character", names: ["Mia", "Mike"], start: 0 },
+			{ kind: "location", names: ["Mill"], start: 2 },
 		]);
 	});
 

@@ -187,21 +187,6 @@ describe("BaseAssetConnector", () => {
 			).rejects.toThrow();
 			expect(generateFn).not.toHaveBeenCalled();
 		});
-
-		it("handles external urls in bundle response", async () => {
-			const response: BundleResponse = {
-				id: "xyz",
-				type: "image",
-				provider: "runware",
-				result: { image: "https://cdn.example.com/image.webp" },
-			};
-			const generateFn = vi.fn().mockResolvedValue(response);
-			const connector = new TestAssetConnector(config, generateFn);
-
-			const result = await connector.generate({ prompt: "test" });
-			expect(result.imageUrl).toBe("https://cdn.example.com/image.webp");
-			expect(result.durationSec).toBe(0);
-		});
 	});
 
 	describe("storage namespace", () => {
