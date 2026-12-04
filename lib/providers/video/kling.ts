@@ -1,9 +1,7 @@
-import compact from "lodash/compact";
-import { nanoid } from "nanoid";
 import { renderPrompt, seats } from "@/lib/connectors/name-refs";
 import { type Pictured, pictured } from "@/lib/connectors/characters";
 import { cutVoice } from "../audio-cut";
-import { type Conditioner, type Direction, inputsOf } from "./conditioning";
+import type { Direction } from "./conditioning";
 
 const MAX_REFERENCES = 7;
 const MAX_ELEMENTS_WITH_FRAME = 3;
@@ -45,40 +43,3 @@ export async function castOmni(
 		].slice(0, slots - seated.length),
 	};
 }
-
-type RunwareOmni = {
-	maxDescription: number;
-	soundSetting: boolean;
-	resolutionWithFrame: boolean;
-};
-
-export const klingOmni =
-	(limits: RunwareOmni): Conditioner =>
-	async (sources) => {
-		const { startFrame, size, resolution } = sources;
-		const { prompt, elements, referenceImages } = await castOmni(
-			sources,
-			(seat) => `<<<element_${seat}>>>`,
-		);
-		return {
-			positivePrompt: prompt,
-			...inputsOf({
-				frameImages: compact([
-					startFrame && { image: startFrame, frame: "first" },
-				]),
-				elements: elements.map(({ name, avatarUrl, voice }) => ({
-					// Runware keeps elements by id across requests, so each request makes its own.
-					id: nanoid(20),
-					description: name.slice(0, limits.maxDescription),
-					frontalImage: avatarUrl,
-					images: [avatarUrl],
-					...(voice && { voices: [voice.url] }),
-				})),
-				referenceImages,
-			}),
-			...(limits.soundSetting && {
-				providerSettings: { klingai: { sound: true } },
-			}),
-			...(startFrame ? limits.resolutionWithFrame && { resolution } : size),
-		};
-	};

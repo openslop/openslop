@@ -1,13 +1,99 @@
-import type { VideoJob, VideoRequest } from "./base";
+import type { IRequestVideo } from "@runware/sdk-js";
+import compact from "lodash/compact";
+import pickBy from "lodash/pickBy";
+import { nanoid } from "nanoid";
 import { DEFAULT_DURATION_SEC } from "@/lib/canvas/types";
-import { BaseVideoProvider } from "./base";
-import { validateRunwareKey, withRunware } from "../runware";
-import type { Conditioner } from "./conditioning";
-import { klingOmni } from "./kling";
-import { SEEDANCE_2_5, seedance } from "./seedance";
-import { RUNWARE_VIDEO_MODELS } from "@/lib/connectors/video/runware/models";
 import { renderSize } from "@/lib/connectors/models";
-import { DEFAULT_ASPECT_RATIO } from "@/lib/project/aspect-ratio";
+import { RUNWARE_VIDEO_MODELS } from "@/lib/connectors/video/runware/models";
+import {
+	DEFAULT_ASPECT_RATIO,
+	type Dimensions,
+	type MediaResolution,
+} from "@/lib/project/aspect-ratio";
+import { validateRunwareKey, withRunware } from "../runware";
+import { BaseVideoProvider, type VideoJob, type VideoRequest } from "./base";
+import type { Direction } from "./conditioning";
+import { castOmni } from "./kling";
+import { castSeedance, SEEDANCE_2_5, type SeedanceLimits } from "./seedance";
+
+type Sources = Direction & {
+	size: Dimensions;
+	resolution?: MediaResolution;
+};
+
+type Conditioning = Pick<
+	IRequestVideo,
+	"positivePrompt" | "inputs" | "width" | "height"
+> & {
+	resolution?: MediaResolution;
+	providerSettings?: Record<string, Record<string, unknown>>;
+};
+
+type Conditioner = (sources: Sources) => Promise<Conditioning>;
+
+type InputLists = Partial<
+	Record<
+		"frameImages" | "referenceImages" | "referenceAudios" | "elements",
+		unknown[]
+	>
+>;
+
+const inputsOf = (lists: InputLists): Pick<Conditioning, "inputs"> => {
+	const inputs = pickBy(lists, (items) => items.length > 0);
+	return Object.keys(inputs).length > 0 ? { inputs } : {};
+};
+
+type OmniLimits = {
+	maxDescription: number;
+	soundSetting: boolean;
+	resolutionWithFrame: boolean;
+};
+
+const klingOmni =
+	(limits: OmniLimits): Conditioner =>
+	async (sources) => {
+		const { startFrame, size, resolution } = sources;
+		const { prompt, elements, referenceImages } = await castOmni(
+			sources,
+			(seat) => `<<<element_${seat}>>>`,
+		);
+		return {
+			positivePrompt: prompt,
+			...inputsOf({
+				frameImages: compact([
+					startFrame && { image: startFrame, frame: "first" },
+				]),
+				elements: elements.map(({ name, avatarUrl, voice }) => ({
+					// Runware keeps elements by id across requests, so each request makes its own.
+					id: nanoid(20),
+					description: name.slice(0, limits.maxDescription),
+					frontalImage: avatarUrl,
+					images: [avatarUrl],
+					...(voice && { voices: [voice.url] }),
+				})),
+				referenceImages,
+			}),
+			...(limits.soundSetting && {
+				providerSettings: { klingai: { sound: true } },
+			}),
+			...(startFrame ? limits.resolutionWithFrame && { resolution } : size),
+		};
+	};
+
+const seedance =
+	(limits: SeedanceLimits): Conditioner =>
+	async (sources) => {
+		const { prompt, referenceImages, referenceAudios } = await castSeedance(
+			sources,
+			limits,
+			(seat) => `@Image ${seat}`,
+		);
+		return {
+			positivePrompt: prompt,
+			...inputsOf({ referenceImages, referenceAudios }),
+			...sources.size,
+		};
+	};
 
 type RunwareVideoTask = { status: string; videoURL?: string; cost?: number };
 

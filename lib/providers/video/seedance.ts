@@ -2,9 +2,9 @@ import compact from "lodash/compact";
 import { renderPrompt, seats } from "@/lib/connectors/name-refs";
 import { pictured, type Voiced, voiced } from "@/lib/connectors/characters";
 import { cutVoice, secondsCap } from "../audio-cut";
-import { type Conditioner, type Direction, inputsOf } from "./conditioning";
+import type { Direction } from "./conditioning";
 
-type SeedanceLimits = {
+export type SeedanceLimits = {
 	maxReferences: number;
 	maxAudios: number;
 	minAudioSec: number;
@@ -80,18 +80,3 @@ export async function castSeedance(
 		referenceAudios: heard.map(({ voice }) => voice.url),
 	};
 }
-
-export const seedance =
-	(limits: SeedanceLimits): Conditioner =>
-	async (sources) => {
-		const { prompt, referenceImages, referenceAudios } = await castSeedance(
-			sources,
-			limits,
-			(seat) => `@Image ${seat}`,
-		);
-		return {
-			positivePrompt: prompt,
-			...inputsOf({ referenceImages, referenceAudios }),
-			...sources.size,
-		};
-	};
