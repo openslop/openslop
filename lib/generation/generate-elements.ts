@@ -6,11 +6,7 @@ import { needsGeneration } from "./staleness";
 
 export type GenerateReport = { queued: number; skipped: number };
 
-/**
- * Queues each element that has no result or an out-of-date one. The rest are
- * skipped: generated and current, already queued or running, or with nothing to
- * generate from. Safe to call again for the same elements.
- */
+/** Queues each element that is due and not already queued, so calling it twice queues once. */
 export function generateElements(
 	queue: GenerationQueue,
 	elements: GeneratedElement[],

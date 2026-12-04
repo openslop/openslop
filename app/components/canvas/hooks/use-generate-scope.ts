@@ -82,9 +82,7 @@ export function useGenerateScope(
 	);
 
 	// Built again at the click, for the same reason as a single element's generate.
-	const run = () => {
-		generateElements(queue, elements(), buildContext());
-	};
+	const run = () => generateElements(queue, elements(), buildContext());
 
 	const counts = { empty: nodes.length === 0, busy, pending, stale };
 

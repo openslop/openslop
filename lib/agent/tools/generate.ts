@@ -4,8 +4,9 @@ import type { Descendant } from "slate";
 import { Sparkles } from "@/components/ui/icon";
 import { getCanvasElements } from "@/lib/canvas/assets";
 import { getContentElements, isScene } from "@/lib/canvas/scenes";
-import { isGenerated, type GeneratedElement } from "@/lib/canvas/types";
+import type { GeneratedElement } from "@/lib/canvas/types";
 import { plural } from "@/lib/format";
+import { generatedById } from "@/lib/generation/generation-graph";
 import { defineTool } from "./define-tool";
 
 const GenerateTargetSchema = z.discriminatedUnion("scope", [
@@ -39,9 +40,9 @@ export function targetElements(
 			);
 		return scene.children;
 	}
-	const generated = getCanvasElements(nodes).filter(isGenerated);
+	const canvas = getCanvasElements(nodes);
 	return target.ids.map((id) => {
-		const found = generated.find((element) => element.id === id);
+		const found = generatedById(canvas, id);
 		if (!found)
 			throw new Error(
 				`${id} is not an element that generates media. Read the script for the ids there are.`,
