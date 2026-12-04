@@ -2,7 +2,7 @@ import compact from "lodash/compact";
 import { renderPrompt, seats } from "@/lib/connectors/name-refs";
 import { pictured, type Voiced, voiced } from "@/lib/connectors/characters";
 import { cutVoice, secondsCap } from "../audio-cut";
-import type { Direction } from "./conditioning";
+import type { Direction } from "./direction";
 
 export type SeedanceLimits = {
 	maxReferences: number;

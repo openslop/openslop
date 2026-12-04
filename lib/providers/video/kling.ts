@@ -1,7 +1,7 @@
 import { renderPrompt, seats } from "@/lib/connectors/name-refs";
 import { type Pictured, pictured } from "@/lib/connectors/characters";
 import { cutVoice } from "../audio-cut";
-import type { Direction } from "./conditioning";
+import type { Direction } from "./direction";
 
 const MAX_REFERENCES = 7;
 const MAX_ELEMENTS_WITH_FRAME = 3;

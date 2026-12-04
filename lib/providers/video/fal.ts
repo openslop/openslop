@@ -10,7 +10,7 @@ import {
 } from "@/lib/project/aspect-ratio";
 import { falPoll, falRun, falSubmit, validateFalKey } from "../fal";
 import { BaseVideoProvider, type VideoJob, type VideoRequest } from "./base";
-import type { Direction } from "./conditioning";
+import type { Direction } from "./direction";
 import { castOmni } from "./kling";
 import { castSeedance, SEEDANCE_2_5 } from "./seedance";
 

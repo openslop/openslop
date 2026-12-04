@@ -12,7 +12,7 @@ import {
 } from "@/lib/project/aspect-ratio";
 import { validateRunwareKey, withRunware } from "../runware";
 import { BaseVideoProvider, type VideoJob, type VideoRequest } from "./base";
-import type { Direction } from "./conditioning";
+import type { Direction } from "./direction";
 import { castOmni } from "./kling";
 import { castSeedance, SEEDANCE_2_5, type SeedanceLimits } from "./seedance";
 
@@ -43,8 +43,9 @@ const inputsOf = (lists: InputLists): Pick<Conditioning, "inputs"> => {
 	return Object.keys(inputs).length > 0 ? { inputs } : {};
 };
 
+const MAX_DESCRIPTION = 100;
+
 type OmniLimits = {
-	maxDescription: number;
 	soundSetting: boolean;
 	resolutionWithFrame: boolean;
 };
@@ -66,7 +67,7 @@ const klingOmni =
 				elements: elements.map(({ name, avatarUrl, voice }) => ({
 					// Runware keeps elements by id across requests, so each request makes its own.
 					id: nanoid(20),
-					description: name.slice(0, limits.maxDescription),
+					description: name.slice(0, MAX_DESCRIPTION),
 					frontalImage: avatarUrl,
 					images: [avatarUrl],
 					...(voice && { voices: [voice.url] }),
@@ -107,11 +108,8 @@ function toVideoJob({ status, videoURL, cost }: RunwareVideoTask): VideoJob {
 type ModelId =
 	(typeof RUNWARE_VIDEO_MODELS)[keyof typeof RUNWARE_VIDEO_MODELS]["id"];
 
-const MAX_DESCRIPTION = 100;
-
 // 3.0 rejects resolution without a video input.
 const omni = klingOmni({
-	maxDescription: MAX_DESCRIPTION,
 	soundSetting: true,
 	resolutionWithFrame: false,
 });
@@ -130,7 +128,6 @@ const CONDITIONERS: Record<ModelId, Conditioner> = {
 	"klingai:kling-video@o3-pro": omni,
 	// 4.0 always makes sound and rejects providerSettings.
 	"klingai:kling-video@4.0": klingOmni({
-		maxDescription: MAX_DESCRIPTION,
 		soundSetting: false,
 		resolutionWithFrame: true,
 	}),
