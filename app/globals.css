@@ -703,23 +703,20 @@
 	initial-value: 0deg;
 }
 
-.composer-beam,
-.composer-outline {
-	--composer-beam-dim: color-mix(
-		in oklab,
-		var(--muted-foreground) 45%,
-		transparent
-	);
-}
-
-.composer-beam::after,
-.composer-outline::after {
+.composer-beam::after {
 	content: "";
 	position: absolute;
 	inset: 0;
 	padding: 1px;
 	border-radius: inherit;
 	pointer-events: none;
+	background: conic-gradient(
+		from var(--composer-beam-angle),
+		transparent 0 62%,
+		color-mix(in oklab, var(--muted-foreground) 45%, transparent) 80%,
+		var(--foreground) 90%,
+		transparent
+	);
 	-webkit-mask:
 		linear-gradient(#000 0 0) content-box,
 		linear-gradient(#000 0 0);
@@ -728,26 +725,7 @@
 		linear-gradient(#000 0 0) content-box,
 		linear-gradient(#000 0 0);
 	mask-composite: exclude;
-}
-
-.composer-beam::after {
-	background: conic-gradient(
-		from var(--composer-beam-angle),
-		transparent 0 62%,
-		var(--composer-beam-dim) 80%,
-		var(--foreground) 90%,
-		transparent
-	);
 	animation: composer-beam 5s linear infinite;
-}
-
-.composer-outline::after {
-	background: linear-gradient(
-		135deg,
-		var(--foreground),
-		var(--composer-beam-dim) 55%,
-		var(--foreground)
-	);
 }
 
 @keyframes composer-beam {
@@ -762,13 +740,10 @@
 	}
 }
 
-/* Active (currently playing) scene. Painted on the scene's content box, not on
-   the wrapper that carries inter-scene spacing, so highlighting never moves the
-   scene. */
+/* Active (currently playing) scene */
 .scene-active {
 	position: relative;
 	isolation: isolate;
-	/* hidden is still a scroll container, so caret scroll-into-view shifts the content */
 	overflow: clip;
 	border-radius: calc(var(--radius) - 2px);
 	background-color: var(--scene-active-border);

@@ -46,6 +46,14 @@ describe("playingElementIds", () => {
 		expect(playingElementIds(layout, 20)).toEqual(["shot-2", "line", "bed"]);
 	});
 
+	it("keeps a shot playing through its slot's extension", () => {
+		const extended = {
+			...layout,
+			series: [{ ...at("shot-1", 0, 2), minDuration: 3 }],
+		};
+		expect(playingElementIds(extended, 25)).toEqual(["shot-1", "line", "bed"]);
+	});
+
 	it("lists nothing past the end", () => {
 		expect(playingElementIds(layout, 40)).toEqual([]);
 	});

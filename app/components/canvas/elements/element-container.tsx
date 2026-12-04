@@ -1,5 +1,9 @@
 import { RenderElementProps } from "slate-react";
-import { ownsModel, type ContentElement } from "@/lib/canvas/types";
+import {
+	ownsModel,
+	type ContentElement,
+	type ContentType,
+} from "@/lib/canvas/types";
 import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
 import {
@@ -7,8 +11,8 @@ import {
 	useIsPlayingElement,
 } from "@/app/components/scene-selection/playing-elements-context";
 import { splitTextDirection } from "../utils/text-direction";
+import { DragHandle } from "../dnd/sortable-actions";
 import { OutputPreview } from "./output-preview";
-import { OutputFace } from "./output-face";
 import { DeleteButton } from "./delete-button";
 import { DuplicateButton } from "./duplicate-button";
 import { ModelAttribute } from "./attributes/model-attribute";
@@ -23,6 +27,7 @@ import { ElementSettings } from "./element-settings";
 import { ElementPrompt } from "./element-input";
 import { ELEMENT_CONFIGS } from "./element-configs";
 import { AddMediaButton } from "./element-media-picker";
+import { ElementTypeIcon } from "./element-type-icon";
 import { REVEAL_ON_HOVER } from "./reveal-on-hover";
 
 interface ElementContainerProps {
@@ -101,5 +106,24 @@ export function ElementContainer({
 				</div>
 			</div>
 		</GenerateControlsProvider>
+	);
+}
+
+function OutputFace({ type }: { type: ContentType }) {
+	return (
+		<>
+			<div
+				role="img"
+				aria-label={ELEMENT_CONFIGS[type].label}
+				className="absolute top-1 left-1 z-30 rounded-md bg-element-card"
+			>
+				<ElementTypeIcon type={type} iconSize="header" />
+			</div>
+			<div
+				className={`absolute top-1/2 left-1 z-30 -translate-y-1/2 rounded-md bg-element-card ${REVEAL_ON_HOVER.tile}`}
+			>
+				<DragHandle />
+			</div>
+		</>
 	);
 }

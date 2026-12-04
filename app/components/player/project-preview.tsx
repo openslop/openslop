@@ -10,6 +10,7 @@ import { ActiveSceneSync } from "./active-scene-sync";
 import { EditableCaptionLine } from "./editable-caption-line";
 import { usePlayerControl } from "./player-control-context";
 import { PlayPauseFlash, type Flash } from "./play-pause-flash";
+import { PlayingElementsSync } from "./playing-elements-sync";
 import styles from "./project-preview.module.css";
 
 const fullSizeStyle = { width: "100%", height: "100%" };
@@ -95,6 +96,7 @@ export function ProjectPreview({ layout }: { layout: RenderLayout }) {
 			</ToastErrorBoundary>
 			<PlayPauseFlash flash={flash} />
 			<ActiveSceneSync />
+			<PlayingElementsSync />
 		</div>
 	);
 }
