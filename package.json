@@ -44,6 +44,7 @@
 		"@dnd-kit/sortable": "^10.0.0",
 		"@dnd-kit/utilities": "^3.2.2",
 		"@elevenlabs/elevenlabs-js": "^2.80.0",
+		"@fal-ai/client": "^1.11.0",
 		"@modelcontextprotocol/sdk": "^1.32.2",
 		"@number-flow/react": "^0.6.2",
 		"@remotion/captions": "4.0.547",

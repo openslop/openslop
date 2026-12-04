@@ -130,7 +130,7 @@ Mira el montaje mientras se rellena, con subtítulos palabra por palabra. Cuatro
 
 ### Trae tus propias claves
 
-Los modelos alojados vienen con tu cuenta. Pega una clave de Anthropic, OpenAI, Runware, Cartesia o ElevenLabs y sus modelos aparecen en todos los selectores. Las claves viven en Supabase Vault y nunca llegan al navegador.
+Los modelos alojados vienen con tu cuenta. Pega una clave de Anthropic, OpenAI, fal.ai, Runware, Cartesia o ElevenLabs y sus modelos aparecen en todos los selectores. Las claves viven en Supabase Vault y nunca llegan al navegador.
 
 [Modelos y claves de proveedor →](../../ARCHITECTURE.md#models-and-keys)
 
@@ -166,9 +166,9 @@ Usa OpenSlop en tu propio Mac, Windows o Linux. Tus proyectos y vídeos se queda
 
 ## Proveedores compatibles
 
-Usa tus propias cuentas. Un proveedor sin clave recurre a un mock, así que ninguno es necesario para ejecutar la app.
+Usa tus propias cuentas. ¿Quieres un proveedor que no está en la lista? [Abre un issue](https://github.com/openslop/openslop/issues/new/choose) y dinos cuál.
 
-<img height="16" valign="middle" alt="" src="../../public/logos/claude.svg" />&nbsp;[Anthropic](https://www.anthropic.com/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../public/logos/cartesia.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../public/logos/cartesia-white.svg#gh-dark-mode-only" />&nbsp;[Cartesia](https://cartesia.ai/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../public/logos/elevenlabs.svg" />&nbsp;[ElevenLabs](https://elevenlabs.io/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../public/logos/openai.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../public/logos/openai-white.svg#gh-dark-mode-only" />&nbsp;[OpenAI](https://openai.com/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../public/logos/runware.svg" />&nbsp;[Runware](https://runware.ai/)
+<img height="16" valign="middle" alt="" src="../../public/logos/claude.svg" />&nbsp;[Anthropic](https://www.anthropic.com/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../public/logos/cartesia.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../public/logos/cartesia-white.svg#gh-dark-mode-only" />&nbsp;[Cartesia](https://cartesia.ai/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../public/logos/elevenlabs.svg" />&nbsp;[ElevenLabs](https://elevenlabs.io/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../public/logos/fal.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../public/logos/fal-white.svg#gh-dark-mode-only" />&nbsp;[fal.ai](https://fal.ai/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../public/logos/openai.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../public/logos/openai-white.svg#gh-dark-mode-only" />&nbsp;[OpenAI](https://openai.com/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../public/logos/runware.svg" />&nbsp;[Runware](https://runware.ai/)
 
 ## Agentes compatibles
 

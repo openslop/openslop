@@ -37,10 +37,13 @@ export abstract class BaseVideoProvider implements VideoProvider {
 
 	abstract submit(request: VideoRequest): Promise<string>;
 
-	protected abstract _poll(jobId: string): Promise<VideoJob>;
+	protected abstract _poll(
+		jobId: string,
+		request: VideoRequest,
+	): Promise<VideoJob>;
 
 	async poll(jobId: string, request: VideoRequest): Promise<VideoPoll> {
-		const job = await this._poll(jobId);
+		const job = await this._poll(jobId, request);
 		if (job.kind !== "completed") return job;
 		if (!job.url) throw new Error("Video job completed without a video");
 		const metadata = {
