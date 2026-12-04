@@ -1,6 +1,11 @@
 "use client";
 
-import { useSlateStatic, type RenderPlaceholderProps } from "slate-react";
+import type { MouseEvent } from "react";
+import {
+	ReactEditor,
+	useSlateStatic,
+	type RenderPlaceholderProps,
+} from "slate-react";
 import { DndContext, DragOverlay } from "@dnd-kit/core";
 import {
 	SortableContext,
@@ -38,6 +43,10 @@ const renderPlaceholder = ({
 	</span>
 );
 
+// The browser drops the caret into the nearest text from a click on any gap or padding; only a prompt takes it.
+const CARET_TARGETS =
+	'[data-slot="element-input"], button, a, input, textarea, select, [role="slider"], [tabindex]';
+
 export default function Canvas() {
 	const editor = useSlateStatic();
 	const {
@@ -50,6 +59,13 @@ export default function Canvas() {
 		handleDragEnd,
 		handleDragCancel,
 	} = useDragAndDrop(editor);
+
+	const leaveOnChromeClick = (event: MouseEvent) => {
+		if (!(event.target instanceof Element)) return;
+		if (event.target.closest(CARET_TARGETS)) return;
+		event.preventDefault();
+		ReactEditor.blur(editor);
+	};
 
 	const activeBlock = activeId
 		? findBlockById(editor, String(activeId))?.[0]
@@ -73,6 +89,7 @@ export default function Canvas() {
 						placeholder="Start typing your story…"
 						renderPlaceholder={renderPlaceholder}
 						renderElement={renderElement}
+						onMouseDown={leaveOnChromeClick}
 						className={`${CANVAS_TEXT_CLASS} focus-ring`}
 					/>
 				</SortableContext>
