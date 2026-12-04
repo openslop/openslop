@@ -1,37 +1,55 @@
+import type { ReactNode } from "react";
+import { Thumbnail, ThumbnailFace } from "@/components/ui/thumbnail";
 import { getVolumeGain } from "@/lib/canvas/element-playback";
+import { cn } from "@/lib/utils";
 import { AudioPlayer } from "./audio-player";
 import { useGenerateControls } from "./generate-controls-context";
 import { GenerationIndicator } from "./generation-indicator";
 import { CancelButton, ErrorMessage } from "./generation-overlays";
 import { DitherLoader } from "./dither-loader";
+import { MEDIA_TINT } from "./media-tint";
 import { TileCorner } from "./tile-actions";
 import { UploadedBadge } from "./uploaded-badge";
+
+function AudioFace({ children }: { children: ReactNode }) {
+	return (
+		<Thumbnail fullWidth className="group/tile relative">
+			<ThumbnailFace look="muted" className="@container/tile">
+				{children}
+			</ThumbnailFace>
+		</Thumbnail>
+	);
+}
 
 function AudioResult({ src }: { src: string }) {
 	const { element, job, queuedReason } = useGenerateControls();
 	return (
-		<div className="flex w-full min-h-16 flex-col gap-1 overflow-hidden rounded-lg border border-border bg-element-card px-2 py-1.5">
-			<div className="flex flex-wrap items-center justify-end gap-1.5 empty:hidden">
-				<UploadedBadge />
-			</div>
-			<div className="flex flex-1 flex-wrap items-center gap-x-2 gap-y-1.5">
-				{job && (
-					<GenerationIndicator
-						job={job}
-						queuedReason={queuedReason}
-						className="shrink-0"
-					/>
+		<AudioFace>
+			<div
+				className={cn(
+					"absolute inset-0 pt-9 pr-2 pb-1 pl-9 timeline-preview-surface",
+					MEDIA_TINT[element.type],
 				)}
-				<AudioPlayer key={src} src={src} volume={getVolumeGain(element)} />
+			>
+				<AudioPlayer
+					key={src}
+					src={src}
+					volume={getVolumeGain(element)}
+					layout="stacked"
+				/>
 			</div>
-		</div>
+			<TileCorner>
+				{job && <GenerationIndicator job={job} queuedReason={queuedReason} />}
+				<UploadedBadge />
+			</TileCorner>
+		</AudioFace>
 	);
 }
 
 function AudioPlaceholder() {
 	const { element, job, queuedReason, error, cancel } = useGenerateControls();
 	return (
-		<div className="relative h-16 w-full overflow-hidden rounded-lg border border-border">
+		<AudioFace>
 			<DitherLoader
 				type={element.type}
 				generating={job?.state === "generating"}
@@ -43,7 +61,7 @@ function AudioPlaceholder() {
 					<CancelButton onClick={cancel} />
 				</TileCorner>
 			)}
-		</div>
+		</AudioFace>
 	);
 }
 

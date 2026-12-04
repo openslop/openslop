@@ -5,9 +5,8 @@ import { parentSceneId } from "@/lib/canvas/scenes";
 import { ELEMENT_LIST } from "../elements/element-configs";
 import { ElementTypeIcon } from "../elements/element-type-icon";
 import { insertElement } from "@/lib/canvas/insert-element";
-import { useSceneCollapsed } from "../view-mode-context";
-import { CompactElement } from "../elements/compact-element";
 import { ElementContainer } from "../elements/element-container";
+import { REVEAL_ON_HOVER } from "../elements/reveal-on-hover";
 import { SortableItem } from "./sortable-item";
 import { useDropIndex } from "./drag-transfer-context";
 import { InsertMenu, type InsertOption } from "./sortable-actions";
@@ -33,8 +32,6 @@ export function SortableContent({
 
 	const path = ReactEditor.findPath(editor, element);
 	const sceneId = parentSceneId(editor, path);
-	const collapsed = useSceneCollapsed(sceneId);
-	const Content = collapsed ? CompactElement : ElementContainer;
 
 	const insertGap = useDropIndex(sceneId) === path[path.length - 1];
 
@@ -51,17 +48,22 @@ export function SortableContent({
 				marginTop: insertGap ? "3rem" : undefined,
 				transition: "margin-top 200ms ease",
 			}}
-			insertMenu={
-				<InsertMenu options={INSERT_OPTIONS} onInsert={handleInsert} />
-			}
-			disabled={collapsed}
-			readOnly={collapsed}
 			attributes={attributes}
 			block={element}
 		>
-			<Content attributes={attributes} element={element}>
+			<ElementContainer attributes={attributes} element={element}>
 				{children}
-			</Content>
+			</ElementContainer>
+			<div
+				className="group/insert relative h-1.5 select-none"
+				contentEditable={false}
+			>
+				<div
+					className={`absolute inset-x-0 -inset-y-1 z-10 flex items-center justify-center ${REVEAL_ON_HOVER.insert}`}
+				>
+					<InsertMenu options={INSERT_OPTIONS} onInsert={handleInsert} />
+				</div>
+			</div>
 		</SortableItem>
 	);
 }

@@ -1,7 +1,14 @@
 import { RenderElementProps } from "slate-react";
 import { ownsModel, type ContentElement } from "@/lib/canvas/types";
+import { Separator } from "@/components/ui/separator";
+import { cn } from "@/lib/utils";
+import {
+	PLAYING_ELEMENT_CLASS,
+	useIsPlayingElement,
+} from "@/app/components/scene-selection/playing-elements-context";
 import { splitTextDirection } from "../utils/text-direction";
 import { OutputPreview } from "./output-preview";
+import { OutputFace } from "./output-face";
 import { DeleteButton } from "./delete-button";
 import { DuplicateButton } from "./duplicate-button";
 import { ModelAttribute } from "./attributes/model-attribute";
@@ -16,6 +23,7 @@ import { ElementSettings } from "./element-settings";
 import { ElementPrompt } from "./element-input";
 import { ELEMENT_CONFIGS } from "./element-configs";
 import { AddMediaButton } from "./element-media-picker";
+import { REVEAL_ON_HOVER } from "./reveal-on-hover";
 
 interface ElementContainerProps {
 	attributes: RenderElementProps["attributes"];
@@ -30,79 +38,66 @@ export function ElementContainer({
 }: ElementContainerProps) {
 	const config = ELEMENT_CONFIGS[element.type];
 	const { dir, nodeAttributes } = splitTextDirection(attributes);
+	const playing = useIsPlayingElement(element.id);
 
 	return (
 		<GenerateControlsProvider element={element}>
 			<div
-				className="flex items-stretch mb-1.5 animate-fadeInUp"
 				data-element-id={element.id}
 				{...nodeAttributes}
+				className={cn(
+					"group/card @container/element relative flex min-h-29 animate-fadeInUp gap-3 rounded-xl border border-border bg-element-card p-2 @max-md/canvas:flex-col",
+					playing && PLAYING_ELEMENT_CLASS,
+				)}
 			>
-				<div className="group/card @container/element relative min-w-0 flex-1 overflow-hidden rounded-2xl border border-border bg-element-card p-3">
-					<div className="relative z-10 min-w-0">
+				<div
+					className="group/tile relative w-44 shrink-0 select-none @max-md/canvas:w-full"
+					contentEditable={false}
+				>
+					<OutputPreview outputKind={config.outputKind} name={config.label} />
+					<OutputFace type={element.type} />
+				</div>
+				<div className="flex min-w-0 flex-1 flex-col gap-2">
+					<div
+						className="flex min-h-7 shrink-0 flex-wrap items-center gap-1.5 select-none"
+						contentEditable={false}
+					>
+						{config.lead && <config.lead element={element} />}
+						{ownsModel(element.type) && (
+							<ModelAttribute
+								element={element}
+								label="Model"
+								className="text-label-xs"
+							/>
+						)}
+						<ElementStaleIndicator />
 						<div
-							className="mb-2 flex items-start gap-1.5 select-none"
-							contentEditable={false}
+							className={cn(
+								"ml-auto flex h-full items-center gap-0.5",
+								REVEAL_ON_HOVER.card,
+							)}
 						>
-							<div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
-								<span
-									className={`flex h-6 w-6 @sm:w-auto shrink-0 items-center justify-center @sm:justify-start gap-1.5 rounded-md @sm:px-2 ${config.iconBgClass} ${config.colorClass}`}
-								>
-									<config.Icon size={16} />
-									<span className="hidden font-body text-label-xs @sm:inline">
-										{config.label}
-									</span>
-								</span>
-								{config.lead && <config.lead element={element} />}
-								{ownsModel(element.type) && (
-									<ModelAttribute
-										element={element}
-										label="Model"
-										className="text-label-xs"
-									/>
-								)}
-								<ElementSettings element={element} />
-								{config.tools?.map((Tool, index) => (
-									<Tool key={index} element={element} />
-								))}
-								<ElementHistoryPopover elementId={element.id} />
+							<ElementSettings element={element} />
+							{config.tools?.map((Tool, index) => (
+								<Tool key={index} element={element} />
+							))}
+							<ElementHistoryPopover elementId={element.id} />
+							<DuplicateButton element={element} />
+							<DeleteButton element={element} />
+							<div className="flex self-stretch px-1 py-1.5">
+								<Separator orientation="vertical" />
 							</div>
-							<div className="flex shrink-0 items-center gap-1 opacity-0 pointer-events-none transition-opacity duration-200 group-hover/card:opacity-100 group-hover/card:pointer-events-auto focus-within:opacity-100 focus-within:pointer-events-auto">
-								<DuplicateButton element={element} />
-								<DeleteButton element={element} />
-							</div>
-						</div>
-						<ElementPrompt element={element} dir={dir}>
-							{children}
-						</ElementPrompt>
-						<div
-							className="mt-2 flex min-w-0 flex-wrap items-center justify-end gap-2 select-none"
-							contentEditable={false}
-						>
-							<ElementStaleIndicator />
-							<ResetEditsButton />
-							<AddMediaButton />
+							<ResetEditsButton look="icon" />
+							<AddMediaButton look="icon" />
 							{config.actions?.map((Action, index) => (
 								<Action key={index} element={element} />
 							))}
 							<ElementGenerateButton />
 						</div>
 					</div>
-				</div>
-
-				<div
-					className="flex shrink-0 items-stretch px-2 select-none"
-					contentEditable={false}
-					aria-hidden="true"
-				>
-					<div className="w-px self-stretch bg-border" />
-				</div>
-
-				<div
-					className="flex-1 min-w-0 flex items-center select-none"
-					contentEditable={false}
-				>
-					<OutputPreview outputKind={config.outputKind} name={config.label} />
+					<ElementPrompt element={element} dir={dir}>
+						{children}
+					</ElementPrompt>
 				</div>
 			</div>
 		</GenerateControlsProvider>

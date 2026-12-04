@@ -8,7 +8,6 @@ import { asset } from "@/lib/canvas/__tests__/_assets";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { GenerationQueueProvider } from "@/lib/generation/generation-queue-provider";
 import { DragOverlayPreview } from "../dnd/drag-overlay";
-import { ViewModeProvider } from "../view-mode-context";
 import { mountOnCanvas, noHistory } from "./_mount";
 
 vi.mock("../elements/element-container", () => ({
@@ -38,9 +37,7 @@ const drag = (block: ContentElement) => {
 	return canvas.render(
 		<GenerationQueueProvider initialState={{}} storage={noHistory}>
 			<TooltipProvider>
-				<ViewModeProvider>
-					<DragOverlayPreview block={block} />
-				</ViewModeProvider>
+				<DragOverlayPreview block={block} />
 			</TooltipProvider>
 		</GenerationQueueProvider>,
 	);
@@ -58,13 +55,5 @@ describe("DragOverlayPreview", () => {
 
 		expect(document.body.textContent).not.toContain("Unknown asset: Mia");
 		expect(document.body.textContent).toContain("Unknown asset: Kai");
-	});
-
-	it("draws the gutter's own insert and drag buttons", async () => {
-		await drag(image());
-
-		for (const label of ["Insert item", "Drag to reorder"]) {
-			expect(document.querySelector(`[aria-label="${label}"]`)).not.toBeNull();
-		}
 	});
 });

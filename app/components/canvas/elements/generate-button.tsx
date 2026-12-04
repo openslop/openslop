@@ -6,7 +6,10 @@ import { SimpleTooltip } from "@/components/ui/tooltip";
 import { Badge } from "@/components/ui/badge";
 import { Spinner } from "@/components/ui/spinner";
 import type { GenerationJob } from "@/lib/generation/element-generation";
-import { ElementActionButton } from "./element-action-button";
+import {
+	ElementActionButton,
+	type ElementActionLook,
+} from "./element-action-button";
 import { useGenerateControls } from "./generate-controls-context";
 
 export function StaleIndicator({ reason }: { reason: string }) {
@@ -58,6 +61,7 @@ export function GenerateButton({
 	hasResult,
 	queuedReason,
 	onGenerate,
+	look,
 	className,
 }: {
 	job: GenerationJob | null;
@@ -65,6 +69,7 @@ export function GenerateButton({
 	hasResult: boolean;
 	queuedReason: string | null;
 	onGenerate: () => void;
+	look?: ElementActionLook;
 	className?: string;
 }) {
 	const { icon, label } = generateFace(job, hasResult);
@@ -73,6 +78,7 @@ export function GenerateButton({
 			icon={icon}
 			label={label}
 			variant="generate"
+			look={look}
 			className={className}
 			unavailable={!hasPrompt || job !== null}
 			onClick={onGenerate}
@@ -91,6 +97,7 @@ export function ElementGenerateButton() {
 			hasResult={result !== null}
 			queuedReason={queuedReason}
 			onGenerate={generate}
+			look="icon"
 		/>
 	);
 }

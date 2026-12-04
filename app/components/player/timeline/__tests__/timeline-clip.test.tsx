@@ -109,24 +109,25 @@ describe("TimelineClip footage", () => {
 });
 
 const SHIMMER = /data-slot="skeleton"[^>]*aria-hidden/;
+const DITHER = /<canvas /;
 
 describe("TimelineClip regeneration", () => {
 	it("shows no indicator while the element is idle", () => {
 		const html = markup(element(), 5);
 		expect(html).not.toContain('role="status"');
 		expect(html).not.toContain("regenerating");
-		expect(html).not.toMatch(SHIMMER);
+		expect(html).not.toMatch(DITHER);
 	});
 
 	it.each([
 		["queued", "Queued…", false],
 		["generating", "Generating 0s", true],
-	] as const)("marks a clip whose element is %s", (state, label, shimmers) => {
+	] as const)("marks a clip whose element is %s", (state, label, dithers) => {
 		const job = state === "generating" ? { state, startedAt: 0 } : { state };
 		const html = markup(element(), 5, { job });
 		expect(html).toContain(`role="status" aria-label="${label}"`);
 		expect(html).toContain('aria-label="Video, regenerating, 0:00–0:05"');
-		expect(SHIMMER.test(html)).toBe(shimmers);
+		expect(DITHER.test(html)).toBe(dithers);
 	});
 
 	it("shimmers an audio clip over its whole preview while the waveform decodes", () => {

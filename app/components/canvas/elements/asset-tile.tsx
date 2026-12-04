@@ -34,7 +34,6 @@ function TileFaceMedia({
 	kind,
 	alt,
 	objectFit,
-	interactive,
 	generating,
 	fallback,
 }: {
@@ -44,7 +43,6 @@ function TileFaceMedia({
 	kind: VisualKind;
 	alt: string;
 	objectFit: "cover" | "contain";
-	interactive: boolean;
 	generating: boolean;
 	fallback: "initial" | "icon" | "dither";
 }) {
@@ -57,7 +55,6 @@ function TileFaceMedia({
 				src={src}
 				alt={alt}
 				objectFit={objectFit}
-				videoInteractive={interactive}
 			/>
 		);
 	if (fallback === "dither")
@@ -119,7 +116,6 @@ export function AssetTile({
 					kind={previewKind}
 					alt={isOutput ? name : ""}
 					objectFit={objectFit}
-					interactive={isOutput}
 					generating={job?.state === "generating"}
 					fallback={fallback}
 				/>

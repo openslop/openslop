@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 
+import { act } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import {
@@ -96,8 +97,19 @@ describe("OutputPreview", () => {
 		expect(cancel).toHaveBeenCalledOnce();
 	});
 
-	it("says what went wrong", async () => {
+	it("says what went wrong when its mark is opened", async () => {
 		await show({ error: "The model refused the prompt" });
+		expect(document.body.textContent).not.toContain(
+			"The model refused the prompt",
+		);
+
+		await act(async () =>
+			document.body
+				.querySelector<HTMLButtonElement>(
+					'button[aria-label="Generation failed: show error"]',
+				)
+				?.click(),
+		);
 
 		expect(document.body.textContent).toContain("The model refused the prompt");
 	});

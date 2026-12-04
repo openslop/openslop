@@ -10,6 +10,7 @@ import type { ResultKind } from "@/lib/canvas/types";
 import { LOOP_FACES } from "@/lib/connectors/attributes/common";
 import { truncateMiddle } from "@/lib/format";
 import { lineText } from "@/lib/captions/caption-layout";
+import { DitherLoader } from "@/app/components/canvas/elements/dither-loader";
 import { GenerationIndicator } from "@/app/components/canvas/elements/generation-indicator";
 import { useGenerationJob } from "@/app/components/canvas/hooks/use-generation-job";
 import { useQueuedReason } from "@/app/components/canvas/hooks/use-queued-reason";
@@ -66,19 +67,17 @@ function FootagePreview({
 	outputKind,
 	src,
 	width,
-	pending = false,
 }: {
 	outputKind: ResultKind;
 	src: string;
 	width?: number;
-	pending?: boolean;
 }) {
 	const [media, setMedia] = useState<
 		HTMLImageElement | HTMLVideoElement | null
 	>(null);
 	const settled = useMediaSettled(media);
 	return (
-		<Preview width={width} loading={pending || !settled}>
+		<Preview width={width} loading={!settled}>
 			<div className="relative aspect-square h-full overflow-hidden">
 				{outputKind === "image" ? (
 					<Image
@@ -105,16 +104,14 @@ function WaveformPreview({
 	src,
 	width,
 	offset,
-	pending,
 }: {
 	src: string;
 	width: number;
 	offset: number;
-	pending: boolean;
 }) {
 	const decode = usePeaks(src);
 	return (
-		<Preview loading={pending || decode.status === "loading"}>
+		<Preview loading={decode.status === "loading"}>
 			<ClipWaveform decode={decode} width={width} offset={offset} />
 		</Preview>
 	);
@@ -246,18 +243,20 @@ export function TimelineClip({
 				width={width}
 			/>
 			<div className="flex min-h-0 flex-1">
-				{config.layer === "audio" ? (
+				{regenerating ? (
+					<Preview>
+						<DitherLoader type={element.type} generating />
+					</Preview>
+				) : config.layer === "audio" ? (
 					<WaveformPreview
 						src={element.url}
 						width={element.mediaDurationSec * pxPerSec}
 						offset={trim.trimStartSec * pxPerSec}
-						pending={regenerating}
 					/>
 				) : (
 					<FootagePreview
 						outputKind={config.outputKind}
 						src={mediaUrlAt(element.url, element.trimStartSec)}
-						pending={regenerating}
 					/>
 				)}
 			</div>

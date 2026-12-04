@@ -11,6 +11,8 @@ import { createEditor, type Editor } from "slate";
 import { Slate, withReact, type RenderElementProps } from "slate-react";
 import { afterEach, expect, it } from "vitest";
 import { canvasCollisionDetection } from "../dnd/collision-detection";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { DragHandle } from "../dnd/sortable-actions";
 import { SortableItem } from "../dnd/sortable-item";
 import { useDragAndDrop } from "../dnd/use-drag-and-drop";
 import { content, scene } from "./_fixtures";
@@ -30,13 +32,12 @@ function SortableScene({
 		<SortableItem
 			sceneId={id}
 			sortableType="scene"
-			wrapperClassName={`test-${id}`}
-			insertMenu={
-				includeInsertMenu ? <button type="button">+</button> : undefined
-			}
+			wrapperClassName="test-sortable"
 			attributes={{} as RenderElementProps["attributes"]}
 			block={scene([content("image", `${id}-image`)], id)}
 		>
+			{includeInsertMenu && <button type="button">+</button>}
+			<DragHandle />
 			{id}
 		</SortableItem>
 	);
@@ -92,7 +93,7 @@ async function mountCanvas(children: ReactNode) {
 					scene([content("image", "image-2")], "scene-2"),
 				]}
 			>
-				{children}
+				<TooltipProvider>{children}</TooltipProvider>
 			</Slate>,
 		),
 	);
@@ -108,7 +109,7 @@ function dragHandles() {
 
 function setSortableBounds(handles: HTMLButtonElement[]) {
 	handles.forEach((handle, index) => {
-		const sortable = handle.parentElement?.parentElement?.parentElement;
+		const sortable = handle.closest(".test-sortable")?.firstElementChild;
 		if (!sortable) throw new Error("drag handle is missing its sortable item");
 		const top = index * 100;
 		Object.defineProperty(sortable, "getBoundingClientRect", {

@@ -1,10 +1,11 @@
-import { GripVertical, Plus } from "@/components/ui/icon";
+import { createContext, use, type ComponentProps, type Ref } from "react";
 import type {
 	DraggableAttributes,
 	DraggableSyntheticListeners,
 } from "@dnd-kit/core";
+import { GripVertical, Plus } from "@/components/ui/icon";
 import { ActionMenu } from "@/components/ui/action-menu";
-import { IconButton } from "@/components/ui/icon-button";
+import { IconButton, TooltipIconButton } from "@/components/ui/icon-button";
 
 export interface InsertOption<K extends string = string> {
 	key: K;
@@ -28,48 +29,48 @@ export function InsertMenu<K extends string>({
 				icon,
 				onSelect: () => onInsert(key),
 			}))}
+			align="center"
 			contentClassName="w-40"
 			itemClassName="rounded-lg py-1"
 		>
-			<InsertButton />
+			<IconButton
+				ariaLabel="Insert element"
+				variant="quiet"
+				size="sm"
+				shape="round"
+				chip
+			>
+				<Plus />
+			</IconButton>
 		</ActionMenu>
 	);
 }
 
-export function InsertButton(
-	props: Omit<React.ComponentProps<typeof IconButton>, "ariaLabel">,
-) {
-	return (
-		<IconButton
-			ariaLabel="Insert item"
-			variant="quiet"
-			className="size-7 [&_.icon]:size-[18px]"
-			{...props}
-		>
-			<Plus />
-		</IconButton>
-	);
-}
-
-export function DragHandle({
-	attributes,
-	listeners,
-	ref,
-}: {
+type SortableHandle = {
+	ref?: Ref<HTMLButtonElement>;
 	attributes?: DraggableAttributes;
 	listeners?: DraggableSyntheticListeners;
-	ref?: React.Ref<HTMLButtonElement>;
-}) {
+};
+
+/** The sortable a drag handle moves; empty outside one, like in the drag overlay. */
+export const SortableHandleContext = createContext<SortableHandle>({});
+
+export function DragHandle(
+	props: Omit<ComponentProps<typeof TooltipIconButton>, "label">,
+) {
+	const { ref, attributes, listeners } = use(SortableHandleContext);
 	return (
-		<IconButton
+		<TooltipIconButton
 			ref={ref}
-			ariaLabel="Drag to reorder"
+			label="Drag to reorder"
 			variant="quiet"
-			className="size-7 cursor-grab active:cursor-grabbing [&_.icon]:size-[22px]"
+			size="sm"
+			className="cursor-grab active:cursor-grabbing"
 			{...attributes}
 			{...listeners}
+			{...props}
 		>
 			<GripVertical />
-		</IconButton>
+		</TooltipIconButton>
 	);
 }

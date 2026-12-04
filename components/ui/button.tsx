@@ -3,6 +3,7 @@ import { Slot } from "radix-ui";
 import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "@/lib/utils";
+import { ICON_BUTTON_SIZES } from "@/components/ui/icon-button";
 import { SimpleTooltip } from "@/components/ui/tooltip";
 
 const buttonVariants = cva(
@@ -38,6 +39,7 @@ const buttonVariants = cva(
 				cta: "h-11 px-4",
 				lg: "h-11 px-6 text-body-lg",
 				icon: "size-9",
+				"icon-sm": ICON_BUTTON_SIZES.sm,
 				inline: "text-label",
 			},
 		},

@@ -1,3 +1,4 @@
+import { frameSpan } from "./frames";
 import type { RenderLayout, Sequence } from "./types";
 
 export const allSequences = ({
@@ -20,3 +21,15 @@ export const totalDuration = ({
 	minDuration,
 }: Pick<Sequence, "duration" | "minDuration">): number =>
 	Math.max(duration, minDuration);
+
+/** The ids of the elements playing at `frame`, rounded to frames like the seek bar. */
+export const playingElementIds = (
+	layout: Pick<RenderLayout, "series" | "sequences" | "fps">,
+	frame: number,
+): string[] =>
+	allSequences(layout)
+		.filter(({ start, duration }) => {
+			const { from, durationInFrames } = frameSpan(start, duration, layout.fps);
+			return from <= frame && frame < from + durationInFrames;
+		})
+		.map(({ element }) => element.id);

@@ -12,44 +12,67 @@ const TONES = {
 	panel: { button: "panel", time: "text-panel-label" },
 } as const;
 
+/** `row` sits in a wide strip beside its time; `stacked` fills a thumbnail, its play button under the waveform. */
+type Layout = "row" | "stacked";
+
 /** `volume` is the playback gain, 0 to 1. */
 export function AudioPlayer({
 	src,
 	volume,
 	tone = "default",
+	layout = "row",
 }: {
 	src: string;
 	volume?: number;
 	tone?: keyof typeof TONES;
+	layout?: Layout;
 }) {
 	const waveformRef = useRef<WaveformHandle>(null);
 	const [playing, setPlaying] = useState(false);
 	const [currentTime, setCurrentTime] = useState(0);
 	const [duration, setDuration] = useState(0);
 
+	const playButton = (
+		<TooltipIconButton
+			label={playing ? "Pause" : "Play"}
+			variant={TONES[tone].button}
+			onClick={() => waveformRef.current?.toggle()}
+			disabled={duration === 0}
+		>
+			{playing ? <Pause /> : <Play />}
+		</TooltipIconButton>
+	);
+	const waveform = (
+		<Waveform
+			ref={waveformRef}
+			src={src}
+			volume={volume}
+			className={
+				layout === "stacked"
+					? "min-h-0 w-full flex-1"
+					: "flex-1 basis-[160px] min-w-0 h-10"
+			}
+			onPlay={() => setPlaying(true)}
+			onPause={() => setPlaying(false)}
+			onTimeUpdate={(time, total) => {
+				setCurrentTime(time);
+				setDuration(total);
+			}}
+			onFinish={() => setPlaying(false)}
+		/>
+	);
+
+	if (layout === "stacked")
+		return (
+			<div className="flex size-full flex-col items-center gap-1">
+				{waveform}
+				{playButton}
+			</div>
+		);
 	return (
 		<>
-			<TooltipIconButton
-				label={playing ? "Pause" : "Play"}
-				variant={TONES[tone].button}
-				onClick={() => waveformRef.current?.toggle()}
-				disabled={duration === 0}
-			>
-				{playing ? <Pause /> : <Play />}
-			</TooltipIconButton>
-			<Waveform
-				ref={waveformRef}
-				src={src}
-				volume={volume}
-				className="flex-1 basis-[160px] min-w-0 h-10"
-				onPlay={() => setPlaying(true)}
-				onPause={() => setPlaying(false)}
-				onTimeUpdate={(time, total) => {
-					setCurrentTime(time);
-					setDuration(total);
-				}}
-				onFinish={() => setPlaying(false)}
-			/>
+			{playButton}
+			{waveform}
 			<span
 				className={`shrink-0 ml-auto text-badge font-numeric ${TONES[tone].time}`}
 			>

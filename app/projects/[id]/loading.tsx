@@ -79,6 +79,18 @@ function RailItemSkeleton() {
 	);
 }
 
+function CardSkeleton() {
+	return (
+		<div className="flex h-29 items-center gap-3 rounded-xl border border-border p-2">
+			<Skeleton className="aspect-video w-44 shrink-0 rounded-md" />
+			<div className="flex h-full min-w-0 flex-1 flex-col gap-2">
+				<Skeleton className="h-7 w-32 rounded-md" />
+				<Skeleton className="flex-1 rounded-md" />
+			</div>
+		</div>
+	);
+}
+
 function SceneSkeleton({
 	elements,
 	first,
@@ -89,12 +101,9 @@ function SceneSkeleton({
 	return (
 		<div className={first ? "" : "mt-3 border-t border-border pt-3"}>
 			<Skeleton className="mb-2 h-3 w-16 rounded" />
-			<div className="flex flex-col gap-2">
+			<div className="flex flex-col gap-1.5">
 				{Array.from({ length: elements }).map((_, i) => (
-					<Skeleton
-						key={i}
-						className={`h-9 rounded-md ${i === elements - 1 ? "w-2/3" : "w-full"}`}
-					/>
+					<CardSkeleton key={i} />
 				))}
 			</div>
 		</div>

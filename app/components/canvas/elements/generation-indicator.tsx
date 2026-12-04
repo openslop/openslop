@@ -8,17 +8,25 @@ type Size = "sm" | "md";
 
 const JOB_FACE: Record<
 	GenerationJob["state"],
-	{ icon: IconComponent; animation: string; label: (seconds: number) => string }
+	{
+		icon: IconComponent;
+		animation: string;
+		label: (seconds: number) => string;
+		/** The text beside the icon, which the icon already explains. */
+		shown: (seconds: number) => string;
+	}
 > = {
 	queued: {
 		icon: Hourglass,
 		animation: "animate-pulse",
 		label: () => "Queued…",
+		shown: () => "Queued…",
 	},
 	generating: {
 		icon: Loader2,
 		animation: "animate-spin",
 		label: (seconds) => `Generating ${seconds}s`,
+		shown: (seconds) => `${seconds}s`,
 	},
 };
 
@@ -50,7 +58,12 @@ export function GenerationIndicator({
 	size?: Size;
 	className?: string;
 }) {
-	const { icon: Icon, animation, label: labelFor } = JOB_FACE[job.state];
+	const {
+		icon: Icon,
+		animation,
+		label: labelFor,
+		shown: shownFor,
+	} = JOB_FACE[job.state];
 	const sizes = SIZE_CLASSES[size];
 	const seconds = useElapsedSeconds(
 		job.state === "generating" ? job.startedAt : null,
@@ -74,7 +87,7 @@ export function GenerationIndicator({
 					aria-hidden
 					className={cn("shimmer text-label-xs whitespace-nowrap", sizes.label)}
 				>
-					{label}
+					{shownFor(seconds)}
 				</span>
 			</span>
 		</SimpleTooltip>
