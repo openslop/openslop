@@ -11,21 +11,21 @@ vi.mock("@vercel/blob/client", () => ({
 	handleUpload: (...args: unknown[]) => mockHandleUpload(...args),
 }));
 
-const { POST } = await import("@/app/api/upload/image/route");
-const { POST: POST_VIDEO } = await import("@/app/api/upload/video/route");
-const { POST: POST_AUDIO } = await import("@/app/api/upload/audio/route");
+const { POST } = await import("@/app/api/upload/[kind]/route");
 
 const tokenRequest = (pathname: string) => ({
 	type: "blob.generate-client-token",
 	payload: { pathname, clientPayload: null, multipart: false },
 });
 
-function makeRequest(body: unknown, kind: string) {
-	return new NextRequest(
-		new URL(`/api/upload/${kind}`, "http://localhost:3000"),
-		{ method: "POST", body: JSON.stringify(body) },
+const post = (body: unknown, kind: string) =>
+	POST(
+		new NextRequest(new URL(`/api/upload/${kind}`, "http://localhost:3000"), {
+			method: "POST",
+			body: JSON.stringify(body),
+		}),
+		{ params: Promise.resolve({ kind }) },
 	);
-}
 
 async function tokenOptions() {
 	const [{ onBeforeGenerateToken }] = mockHandleUpload.mock.calls[0];
@@ -41,11 +41,22 @@ beforeEach(() => {
 });
 
 describe("POST /api/upload/:kind", () => {
+	it("returns 404 for a kind it does not upload", async () => {
+		const res = await post(
+			tokenRequest("assets/upload/user/a1/doc.pdf"),
+			"document",
+		);
+
+		expect(res.status).toBe(404);
+		expect(mockHandleUpload).not.toHaveBeenCalled();
+	});
+
 	it("returns 401 when unauthenticated", async () => {
 		mockGetUser.mockResolvedValue(null);
 
-		const res = await POST(
-			makeRequest(tokenRequest("assets/upload/user/a1/photo.png"), "image"),
+		const res = await post(
+			tokenRequest("assets/upload/user/a1/photo.png"),
+			"image",
 		);
 
 		expect(res.status).toBe(401);
@@ -53,8 +64,9 @@ describe("POST /api/upload/:kind", () => {
 	});
 
 	it("hands back a client token for a path under the upload folder", async () => {
-		const res = await POST(
-			makeRequest(tokenRequest("assets/upload/user/a1/photo.png"), "image"),
+		const res = await post(
+			tokenRequest("assets/upload/user/a1/photo.png"),
+			"image",
 		);
 
 		expect(res.status).toBe(200);
@@ -69,24 +81,23 @@ describe("POST /api/upload/:kind", () => {
 		"assets/upload/user/a1/../photo.png",
 		"assets/upload/user/photo.png",
 	])("returns 400 for the path %s", async (pathname) => {
-		const res = await POST(makeRequest(tokenRequest(pathname), "image"));
+		const res = await post(tokenRequest(pathname), "image");
 
 		expect(res.status).toBe(400);
 		expect(mockHandleUpload).not.toHaveBeenCalled();
 	});
 
 	it("returns 400 for a completion callback", async () => {
-		const res = await POST(
-			makeRequest({ type: "blob.upload-completed", payload: {} }, "image"),
+		const res = await post(
+			{ type: "blob.upload-completed", payload: {} },
+			"image",
 		);
 
 		expect(res.status).toBe(400);
 	});
 
 	it("limits an image token to images up to 10 MB", async () => {
-		await POST(
-			makeRequest(tokenRequest("assets/upload/user/a1/photo.png"), "image"),
-		);
+		await post(tokenRequest("assets/upload/user/a1/photo.png"), "image");
 
 		expect(await tokenOptions()).toEqual({
 			allowedContentTypes: [
@@ -102,9 +113,7 @@ describe("POST /api/upload/:kind", () => {
 	});
 
 	it("limits a video token to videos up to 500 MB", async () => {
-		await POST_VIDEO(
-			makeRequest(tokenRequest("assets/upload/user/a1/clip.mp4"), "video"),
-		);
+		await post(tokenRequest("assets/upload/user/a1/clip.mp4"), "video");
 
 		expect(await tokenOptions()).toEqual({
 			allowedContentTypes: ["video/mp4", "video/quicktime", "video/webm"],
@@ -114,9 +123,7 @@ describe("POST /api/upload/:kind", () => {
 	});
 
 	it("limits an audio token to audio up to 20 MB", async () => {
-		await POST_AUDIO(
-			makeRequest(tokenRequest("assets/upload/user/a1/song.mp3"), "audio"),
-		);
+		await post(tokenRequest("assets/upload/user/a1/song.mp3"), "audio");
 
 		expect(await tokenOptions()).toEqual({
 			allowedContentTypes: [

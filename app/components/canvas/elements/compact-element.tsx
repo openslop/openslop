@@ -26,7 +26,6 @@ export function CompactElement({
 		>
 			<span
 				className={`flex items-center gap-1 rounded-md bg-muted px-1 py-0.5 ${config.colorClass}`}
-				contentEditable={false}
 			>
 				<config.Icon size={16} />
 			</span>
@@ -34,7 +33,6 @@ export function CompactElement({
 				<span
 					dir={dir}
 					className="max-w-[800px] truncate text-label text-muted-foreground"
-					contentEditable={false}
 				>
 					{text}
 				</span>

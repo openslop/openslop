@@ -72,7 +72,7 @@ export default function ProjectsList({
 							</p>
 						</div>
 						<Button type="button" onClick={handleCreate} disabled={creating}>
-							<Plus size={16} />
+							<Plus />
 							New slop
 						</Button>
 					</header>

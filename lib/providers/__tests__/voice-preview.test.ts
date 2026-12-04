@@ -3,7 +3,7 @@ import type { VoiceInfo } from "@/lib/connectors/types";
 import type { TTSProvider } from "../tts/base";
 import { PREVIEW_LINES } from "../tts/preview-lines";
 import { fetchAllowedVoicePreview, voicePreview } from "../tts/voice-preview";
-import { spyAssetBundle } from "./_asset-bundle";
+import { spyBundleStore } from "./_bundle-store";
 import { wav } from "./_wav";
 
 const ALLOWED_HOST = "files.cartesia.ai";
@@ -79,7 +79,7 @@ const upstream = (seconds: number, status = 200) =>
 	});
 
 describe("voicePreview", () => {
-	const { load, upload } = spyAssetBundle();
+	const { load, upload } = spyBundleStore();
 
 	beforeEach(() => {
 		getVoice.mockResolvedValue(VOICE);
@@ -151,7 +151,7 @@ describe("voicePreview", () => {
 });
 
 describe("voicePreview for a voice the vendor has no preview of", () => {
-	const { upload } = spyAssetBundle();
+	const { upload } = spyBundleStore();
 	const fetchMock = vi.fn();
 
 	beforeEach(() => {

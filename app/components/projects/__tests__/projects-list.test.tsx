@@ -41,10 +41,11 @@ afterEach(() => {
 	act(() => root.unmount());
 });
 
+const cardLinks = () =>
+	Array.from(container.querySelectorAll<HTMLAnchorElement>("li a"));
+
 const cardNames = () =>
-	Array.from(container.querySelectorAll("li a[aria-label^='Open ']")).map(
-		(link) => link.getAttribute("aria-label")?.replace("Open ", ""),
-	);
+	cardLinks().map((link) => link.children[1]?.textContent);
 
 const confirmDelete = async (name: string) => {
 	await click(`[aria-label="Delete ${name}"]`);
@@ -64,6 +65,13 @@ const pendingDelete = () => {
 };
 
 const settle = () => act(async () => {});
+
+it("gives each project card one tab stop", () => {
+	expect(cardLinks().map((link) => link.getAttribute("href"))).toEqual([
+		"/projects/id-A",
+		"/projects/id-B",
+	]);
+});
 
 describe("ProjectsList delete", () => {
 	it("hides the card while the delete is in flight and keeps it gone on success", async () => {

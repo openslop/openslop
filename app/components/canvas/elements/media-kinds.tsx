@@ -48,30 +48,6 @@ export function EmptyLibrary({
 	);
 }
 
-/** Searches one kind of media by name. */
-export function MediaSearch({
-	kind,
-	query,
-	onQueryChange,
-}: {
-	kind: UploadKind;
-	query: string;
-	onQueryChange: (query: string) => void;
-}) {
-	const label = MEDIA_KINDS[kind].label.toLowerCase();
-	return (
-		<SearchField
-			size="sm"
-			value={query}
-			onChange={(event) => onQueryChange(event.target.value)}
-			placeholder={`Search ${label}…`}
-			aria-label={`Search ${label} by name`}
-			autoComplete="off"
-			spellCheck={false}
-		/>
-	);
-}
-
 const KIND_OPTIONS = UploadKindSchema.options.map((kind) => ({
 	value: kind,
 	label: MEDIA_KINDS[kind].label,
@@ -94,10 +70,19 @@ export function MediaLibraryFilter({
 	onQueryChange: (query: string) => void;
 	children?: ReactNode;
 }) {
+	const label = MEDIA_KINDS[kind].label.toLowerCase();
 	return (
 		<div className="flex items-center gap-2">
 			<div className="min-w-0 flex-1">
-				<MediaSearch kind={kind} query={query} onQueryChange={onQueryChange} />
+				<SearchField
+					size="sm"
+					value={query}
+					onChange={(event) => onQueryChange(event.target.value)}
+					placeholder={`Search ${label}…`}
+					aria-label={`Search ${label} by name`}
+					autoComplete="off"
+					spellCheck={false}
+				/>
 			</div>
 			{kinds.length > 1 && (
 				<MediaToggle

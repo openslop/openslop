@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 import { BLOB_BASE_URL } from "./lib/blob";
 import { isLocalMode } from "./lib/local-mode";
 
-// Must list every blob host lib/blob.ts and lib/api/asset-bundle.ts read, or an optimized <Image> 404s.
+// Must list every blob host lib/blob.ts reads, or an optimized <Image> 404s.
 const blobUrls = [process.env.NEXT_PUBLIC_BLOB_URL, BLOB_BASE_URL].filter(
 	(url): url is string => Boolean(url),
 );

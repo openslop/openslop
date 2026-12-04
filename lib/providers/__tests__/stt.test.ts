@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { spyAssetBundle } from "./_asset-bundle";
+import { spyBundleStore } from "./_bundle-store";
 
 const mockConvert = vi.fn();
 const mockTranscribe = vi.fn();
@@ -20,7 +20,7 @@ import { toCaption } from "@/lib/captions/word-captions";
 import { CartesiaSTT } from "../stt/cartesia";
 import { ElevenLabsSTT } from "../stt/elevenlabs";
 
-const { upload } = spyAssetBundle();
+const { upload } = spyBundleStore();
 const MEDIA_URL = "https://assets.test/assets/video/clip.mp4";
 
 const uploadedCaptions = () => {

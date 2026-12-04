@@ -8,7 +8,7 @@ import {
 	TTS_GENDERS,
 	type TTSSpeed,
 } from "@/lib/connectors/tts/enums";
-import type { BundleFile } from "@/lib/api/asset-bundle";
+import type { BundleFile } from "@/lib/api/bundle-store";
 import { logger } from "@/lib/api/logger";
 import { BaseProvider, type RawResult } from "../base";
 import { timestampsFile } from "../timestamps-file";

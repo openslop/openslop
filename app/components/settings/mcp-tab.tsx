@@ -28,7 +28,7 @@ function CopyField({ label, value }: { label: string; value: string }) {
 
 function AgentLogo({ name }: { name: string }) {
 	const logo = agentLogo(name);
-	if (!logo) return <Mcp size={16} aria-hidden="true" />;
+	if (!logo) return <Mcp />;
 	return <LogoImage logo={logo} alt="" size={16} />;
 }
 

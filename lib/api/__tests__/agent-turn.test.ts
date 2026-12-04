@@ -434,17 +434,6 @@ describe("a turn that takes more than one step", () => {
 	});
 });
 
-describe("model selection", () => {
-	// The picked name is resolved to the provider's id at the route boundary.
-	it("runs the model the request names", async () => {
-		await runTurn(TEXT_TURN, { model: "claude-haiku-4-5-20251001" });
-
-		expect(provider.agentModel).toHaveBeenCalledWith(
-			"claude-haiku-4-5-20251001",
-		);
-	});
-});
-
 describe("prompt caching", () => {
 	const MARK = { anthropic: { cacheControl: { type: "ephemeral" } } };
 

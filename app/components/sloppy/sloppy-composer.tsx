@@ -135,7 +135,7 @@ export function SloppyComposer() {
 	};
 
 	return (
-		<PanelCard>
+		<PanelCard {...picker.upload.dropZoneProps}>
 			<AssetStrip label="Attached media" size="sm">
 				{attachedMedia.map((item) => (
 					<li key={item.url}>

@@ -1,8 +1,8 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 
 import { BaseProvider, chargedUsd, type WithMetadata } from "../base";
-import type { BundleFile } from "@/lib/api/asset-bundle";
-import { spyAssetBundle } from "./_asset-bundle";
+import type { BundleFile } from "@/lib/api/bundle-store";
+import { spyBundleStore } from "./_bundle-store";
 
 type TestParams = { prompt: string; size?: number };
 type TestRawResult = { data: string; costUsd: number } & WithMetadata;
@@ -32,7 +32,7 @@ class TestProvider extends BaseProvider<TestParams, TestRawResult> {
 }
 
 describe("BaseProvider", () => {
-	const { upload } = spyAssetBundle();
+	const { upload } = spyBundleStore();
 	let provider: TestProvider;
 
 	beforeEach(() => {

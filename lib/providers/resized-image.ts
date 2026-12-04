@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import PQueue from "p-queue";
 import { AssetBundle, fetchOk } from "@/lib/api/asset-bundle";
+import { BundleStore } from "@/lib/api/bundle-store";
 import { blobStore } from "@/lib/blob";
 
 const BUNDLE_TYPE = "resized-image";
@@ -40,8 +41,8 @@ export async function resizedImage(
 		.update(`${url.href} ${maxEdgePx}`)
 		.digest("hex");
 	const response =
-		(await AssetBundle.load(BUNDLE_TYPE, provider, id)) ??
-		(await AssetBundle.upload(
+		(await BundleStore.load(BUNDLE_TYPE, provider, id)) ??
+		(await BundleStore.upload(
 			BUNDLE_TYPE,
 			provider,
 			[

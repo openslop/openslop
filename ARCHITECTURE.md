@@ -38,7 +38,7 @@ app/                 Next.js routes and the editor UI
     jobs/            Reports a job's status, for both route families
     render/          Starts an export and reports its progress
     billing/         Stripe Checkout for top-ups, and the webhook that adds the funds
-    upload/          Uploads per kind (image, video, audio, font)
+    upload/          Uploads, one route for every kind (image, video, audio, font)
     providers/       Connects and removes provider keys
     validate-code/   Private beta access codes
     dev/             Dev-only sign-in as any user, used by local mode
