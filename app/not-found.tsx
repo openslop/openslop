@@ -18,15 +18,15 @@ export default function NotFound() {
 				<SlopYard />
 
 				<div className="flex flex-col items-center gap-3">
-					<p
-						aria-label="404"
-						className="font-title text-display text-foreground select-none"
-					>
-						<span className="inline-block scale-x-[-1]">4</span>
-						<span className="inline-block origin-center scale-y-90 opacity-90">
-							0
+					<p className="font-title text-display text-foreground select-none">
+						<span aria-hidden="true">
+							<span className="inline-block scale-x-[-1]">4</span>
+							<span className="inline-block origin-center scale-y-90 opacity-90">
+								0
+							</span>
+							<span>4</span>
 						</span>
-						<span>4</span>
+						<span className="sr-only">404</span>
 					</p>
 					<p className="font-numeric text-label text-muted-foreground">
 						confidence: 0.03 · this page is 12% real
