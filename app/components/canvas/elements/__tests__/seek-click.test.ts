@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
 import { describe, expect, it } from "vitest";
-import { isSeekClick } from "../elements/seek-click";
+import { isSeekClick } from "../seek-click";
 
 const mountCard = (innerHtml: string): HTMLElement => {
 	document.body.innerHTML = `<div id="card">${innerHtml}</div>`;
