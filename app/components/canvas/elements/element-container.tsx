@@ -55,23 +55,10 @@ export function ElementContainer({
 	const { layout } = useLayout();
 	const scrub = usePlayerScrub();
 
-	// Clicking the card seeks the player (and so the timeline playhead) to the
-	// element's start, the reverse of what clicking a clip does (#1693). Buttons,
-	// menus and popovers keep their own clicks, and clicking into the prompt keeps
-	// placing the caret. An element with nothing generated has no sequence, so the
-	// click does nothing extra; jumpTo keeps the player in whatever state it was.
 	const seekToElementStart = (event: React.MouseEvent<HTMLDivElement>) => {
-		if (
-			event.target instanceof Element &&
-			event.target.closest(
-				'button, a, input, textarea, select, [contenteditable="true"], [role="button"], [role="menu"], [data-radix-popper-content-wrapper]',
-			)
-		) {
-			return;
-		}
+		if (!isCardSurface(event.currentTarget, event.target)) return;
 		const frame = elementStartFrame(element.id, layout);
-		if (frame === null) return;
-		scrub.jumpTo(frame);
+		if (frame !== null) scrub.jumpTo(frame);
 	};
 
 	return (
@@ -128,6 +115,20 @@ export function ElementContainer({
 				</div>
 			</div>
 		</GenerateControlsProvider>
+	);
+}
+
+const CARD_CONTROLS =
+	'button, a, input, textarea, select, [role="button"], [role="menu"], [role="slider"]';
+
+/** Portaled content still bubbles through React, so `contains` rules it out. */
+function isCardSurface(card: HTMLElement, target: EventTarget) {
+	return (
+		target instanceof Element &&
+		card.contains(target) &&
+		!target.closest(CARD_CONTROLS) &&
+		target.closest("[contenteditable]")?.getAttribute("contenteditable") ===
+			"false"
 	);
 }
 
