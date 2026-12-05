@@ -7,7 +7,7 @@ import { AssetDialog } from "./asset-dialog";
 import { DeleteNamedAssetButton } from "../delete-asset";
 
 /** A location or prop: only its appearance and the image generated from it. */
-export function ImageAssetEditModal({
+export function ImageAssetEditDialog({
 	name,
 	onClose,
 }: {

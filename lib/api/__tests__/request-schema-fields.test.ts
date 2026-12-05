@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import {
 	optionalDurationSeconds,
+	optionalFrameImage,
 	optionalImageDimensions,
 	optionalVideoDuration,
 	rowId,
@@ -64,4 +65,28 @@ describe("rowId", () => {
 			expect(rowId.safeParse(id).success).toBe(false);
 		},
 	);
+});
+
+describe("frameImage", () => {
+	const frame = z.object(optionalFrameImage);
+
+	it.each([
+		"https://example.com/a.png",
+		"HTTP://example.com/a.png",
+		"data:image/png;base64,AAAA",
+		"data:IMAGE/SVG+XML;base64,AAAA",
+	])("takes %o", (frameImage) => {
+		expect(frame.safeParse({ frameImage }).success).toBe(true);
+	});
+
+	it.each([
+		"",
+		"ftp://example.com/a.png",
+		"/local/a.png",
+		"data:text/html;base64,AAAA",
+		"data:image/png;base64,",
+		"data:image/png,AAAA",
+	])("refuses %o", (frameImage) => {
+		expect(frame.safeParse({ frameImage }).success).toBe(false);
+	});
 });

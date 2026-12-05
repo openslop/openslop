@@ -5,12 +5,9 @@ import { Button } from "@/components/ui/button";
 import { InfoTip } from "@/components/ui/info-tip";
 import { Settings } from "@/components/ui/icon";
 import { SegmentedControl } from "@/components/ui/segmented-control";
-import {
-	ModelDefaultControl,
-	type DefaultsTier,
-} from "@/app/components/models/model-default-control";
+import { ModelDefaultControl } from "@/app/components/models/model-default-control";
 import { MODEL_GROUPS } from "@/lib/connectors/model-groups";
-import type { ConnectorModels } from "@/lib/connectors/models";
+import type { ConnectorModels, DefaultScope } from "@/lib/connectors/models";
 import { useModelChain } from "@/lib/connectors/use-default-models";
 import { useProject } from "@/lib/project/use-project";
 import { useSettings } from "@/lib/settings/use-settings";
@@ -19,7 +16,7 @@ import { useAccount } from "@/lib/user/use-account";
 import { keysOf } from "@/lib/utils";
 import { PanelCard, PanelField } from "./panel-card";
 
-const TIERS = {
+const SCOPES = {
 	project: {
 		label: "Project",
 		info: "New elements in this project use these models. Any left unset follow your account defaults.",
@@ -28,23 +25,23 @@ const TIERS = {
 		label: "Account",
 		info: "Every project falls back to these models. Changing them doesn't touch models a project sets.",
 	},
-} as const satisfies Record<DefaultsTier, { label: string; info: string }>;
+} as const satisfies Record<DefaultScope, { label: string; info: string }>;
 
-const TIER_OPTIONS = keysOf(TIERS).map((value) => ({
+const SCOPE_OPTIONS = keysOf(SCOPES).map((value) => ({
 	value,
-	label: TIERS[value].label,
+	label: SCOPES[value].label,
 }));
 
 export function ModelsPanel() {
-	const [tier, setTier] = useState<DefaultsTier>("project");
+	const [scope, setScope] = useState<DefaultScope>("project");
 	const chain = useModelChain();
 	const updateProjectModels = useProject((state) => state.updateModels);
 	const setAccountModels = useAccount((state) => state.setModels);
 	const settings = useSettings();
 
-	const { label, info } = TIERS[tier];
+	const { label, info } = SCOPES[scope];
 	const editing =
-		tier === "project"
+		scope === "project"
 			? { chain, onChange: updateProjectModels }
 			: {
 					chain: { account: chain.account },
@@ -55,9 +52,9 @@ export function ModelsPanel() {
 	return (
 		<PanelCard title="Default models" action={<InfoTip label={info} />}>
 			<SegmentedControl
-				value={tier}
-				options={TIER_OPTIONS}
-				onChange={setTier}
+				value={scope}
+				options={SCOPE_OPTIONS}
+				onChange={setScope}
 				ariaLabel="Defaults for"
 				width="fill"
 			/>
@@ -65,7 +62,7 @@ export function ModelsPanel() {
 				<PanelField key={key} label={group}>
 					<ModelDefaultControl
 						types={types}
-						tier={tier}
+						scope={scope}
 						chain={editing.chain}
 						label={`${label} ${group}`}
 						onChange={editing.onChange}

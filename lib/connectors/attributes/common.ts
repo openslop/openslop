@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { Freeze, Image, Monitor, Motion, Repeat } from "@/components/ui/icon";
+import { Freeze, Monitor, Motion, Repeat } from "@/components/ui/icon";
 import { boundsOf, parseNumber } from "@/lib/canvas/element-attributes";
 import {
 	DEFAULT_DURATION,
@@ -11,7 +11,6 @@ import {
 	TOGGLE_ON,
 	VOLUME_OPTIONS,
 } from "@/lib/canvas/types";
-import type { ImageFormat } from "../image/enums";
 import type { MediaResolution } from "@/lib/project/aspect-ratio";
 import {
 	DEFAULT_MOTION,
@@ -93,16 +92,6 @@ export const resolutionDef = (
 	key: "resolution",
 	label: "Resolution",
 	edit: { kind: "enum", value: z.enum(options), icon: Monitor },
-	default: options[0],
-	perModel: true,
-});
-
-export const formatDef = (
-	options: readonly [ImageFormat, ...ImageFormat[]],
-): AttributeDef => ({
-	key: "format",
-	label: "Image format",
-	edit: { kind: "enum", value: z.enum(options), icon: Image },
 	default: options[0],
 	perModel: true,
 });

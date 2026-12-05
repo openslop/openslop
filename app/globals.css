@@ -817,8 +817,9 @@
 	}
 }
 
+/* Chrome keeps a filled, finished animation on its own compositor layer. */
 .animate-fadeInUp {
-	animation: fadeInUp 0.3s var(--ease-casual) both;
+	animation: fadeInUp 0.3s var(--ease-casual);
 }
 
 .fold-stack {

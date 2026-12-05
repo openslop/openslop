@@ -1,14 +1,15 @@
 import "server-only";
+import memoize from "lodash/memoize";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { supabaseSecretKey, supabaseUrl } from "./env";
-
-let cached: SupabaseClient | null = null;
+import { requiredEnv } from "@/lib/env";
+import { supabaseUrl } from "./env";
 
 // Admin client for server-side writes that bypass RLS.
-export function createServiceClient(): SupabaseClient {
-	if (cached) return cached;
-	cached = createClient(supabaseUrl(), supabaseSecretKey(), {
-		auth: { autoRefreshToken: false, persistSession: false },
-	});
-	return cached;
-}
+export const createServiceClient = memoize(
+	(): SupabaseClient =>
+		createClient(
+			supabaseUrl(),
+			requiredEnv("SUPABASE_SECRET_KEY", process.env.SUPABASE_SECRET_KEY),
+			{ auth: { autoRefreshToken: false, persistSession: false } },
+		),
+);

@@ -24,13 +24,13 @@ vi.mock("../named-asset/new-named-asset-dialog", () => ({
 		<div data-dialog={`create ${preset.name}`} />
 	),
 }));
-vi.mock("../named-asset/character-edit-modal", () => ({
-	CharacterEditModal: ({ name }: { name: string }) => (
+vi.mock("../named-asset/character-edit-dialog", () => ({
+	CharacterEditDialog: ({ name }: { name: string }) => (
 		<div data-dialog={`character ${name}`} />
 	),
 }));
-vi.mock("../style/art-style-modal", () => ({
-	ArtStyleModal: () => null,
+vi.mock("../style/art-style-dialog", () => ({
+	ArtStyleDialog: () => null,
 }));
 
 const text = (id: string, value = "") => ({

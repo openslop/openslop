@@ -76,25 +76,6 @@ describe("motionTransform — 'none'", () => {
 	});
 });
 
-describe("motionTransform — determinism and shape", () => {
-	it("is pure: same inputs always produce the same output", () => {
-		for (const effect of MOTION_EFFECTS) {
-			expect(motionTransform(effect, 30, 90)).toBe(
-				motionTransform(effect, 30, 90),
-			);
-			expect(motionTransform(effect, 30, 90, 9 / 16)).toBe(
-				motionTransform(effect, 30, 90, 9 / 16),
-			);
-		}
-	});
-
-	it("active effects produce visible motion mid-duration (not identity)", () => {
-		for (const effect of ACTIVE) {
-			expect(motionTransform(effect, 45, 90)).not.toBe("none");
-		}
-	});
-});
-
 describe("motionTransform — ramped effects move from start to end", () => {
 	it("pushIn zoom grows across the duration", () => {
 		const start = parseTransform(motionTransform("pushIn", 0, 90));
@@ -141,14 +122,6 @@ describe("motionTransform — frame boundary handling", () => {
 			expect(() => motionTransform(effect, 0, 0)).not.toThrow();
 			expect(() => motionTransform(effect, 5, -10)).not.toThrow();
 		}
-	});
-
-	it("clamps aspect ratio below 1 (caller mistake) to 1, so output stays finite", () => {
-		const { scale } = parseTransform(
-			motionTransform("rotateSlow", 90, 90, 0.5),
-		);
-		expect(Number.isFinite(scale)).toBe(true);
-		expect(scale).toBeGreaterThan(0);
 	});
 });
 

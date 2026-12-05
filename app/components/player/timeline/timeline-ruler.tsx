@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, type CSSProperties } from "react";
+import type { CSSProperties } from "react";
 import { usePointerDrag } from "@/lib/components/use-pointer-drag";
 import { formatTime } from "@/lib/render/timestamps";
 import { cn } from "@/lib/utils";
@@ -31,13 +31,9 @@ export function TimelineRuler({
 	onScrubStart: () => void;
 	onScrubEnd: () => void;
 }) {
-	const { ticks, spacing } = useMemo(() => {
-		const interval = tickInterval(pxPerSec);
-		return {
-			ticks: buildTicks(totalDurationSec, interval),
-			spacing: subdivision(interval * pxPerSec),
-		};
-	}, [totalDurationSec, pxPerSec]);
+	const interval = tickInterval(pxPerSec);
+	const ticks = buildTicks(totalDurationSec, interval);
+	const spacing = subdivision(interval * pxPerSec);
 
 	const drag = usePointerDrag({
 		onStart: onScrubStart,

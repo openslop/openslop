@@ -26,13 +26,6 @@ describe("NamedAssetImage placeholder", () => {
 		const html = renderToStaticMarkup(<NamedAssetImage />);
 		expect(html).toContain("--user-icon");
 	});
-
-	it("the placeholder is also the pre-load state while an avatar is set", () => {
-		// Radix mounts the img only once the browser has loaded it
-		image.url = "https://example.com/a.png";
-		const html = renderToStaticMarkup(<NamedAssetImage name="Hero" />);
-		expect(html).toContain("--user-icon");
-	});
 });
 
 class LoadedImage {

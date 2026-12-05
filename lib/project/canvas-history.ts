@@ -107,7 +107,9 @@ export class CanvasHistory {
 
 	/** Adopts what is on screen, edits made during the preview included. */
 	restore = (): void => {
-		this.open = null;
+		void this.writes.add(() => {
+			this.open = null;
+		});
 		this.endPreview();
 		this.autosaver.schedule();
 	};

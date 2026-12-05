@@ -4,7 +4,7 @@ import { IMAGE_FORMATS } from "@/lib/connectors/image/enums";
 import { hasModel, listModels } from "@/lib/connectors/models";
 import {
 	isByokProvider,
-	MANAGED_PROVIDER,
+	HOSTED_PROVIDER,
 	type BYOKProvider,
 } from "@/lib/connectors/provider-catalog";
 import { TTS_SPEEDS } from "@/lib/connectors/tts/enums";
@@ -37,7 +37,7 @@ const byokModelNames = (type: ConnectorType) =>
 export const hostedModel = (type: ConnectorType) => {
 	const names = hostedModelNames(type);
 	return z.object({
-		provider: z.literal(MANAGED_PROVIDER).default(MANAGED_PROVIDER),
+		provider: z.literal(HOSTED_PROVIDER).default(HOSTED_PROVIDER),
 		model: z.enum(names, {
 			error: `Invalid model. Supported: ${names.join(", ")}`,
 		}),

@@ -157,7 +157,7 @@ Run OpenSlop on your own Mac, Windows or Linux computer. Your projects and video
 
 **Also in the box:**
 
-- **[Captions](app/components/canvas/panel/captions-panel.tsx)** — Six presets, twelve fonts, an adjustable line length, and every color, border, and placement is yours to change.
+- **[Captions](app/components/canvas/panel/captions-panel.tsx)** — Five presets, twelve fonts, an adjustable line length, and every color, border, and placement is yours to change.
 - **[Export up to 4K](app/components/player/export-button.tsx)** — Renders on Remotion Lambda in parallel chunks and hands you an MP4.
 - **[Version history](app/components/canvas/panel/canvas-history-panel.tsx)** — Autosaves as you work, folded into checkpoints. View any version and restore it.
 - **[Characters and art style](app/components/canvas/elements/asset-strip.tsx)** — Name a character once and every image, voice line, and avatar stays consistent.
@@ -231,7 +231,7 @@ Only for the online app. [Local mode](docs/local-mode.md) runs on your own Mac, 
 <summary>Which AI models can I use?</summary>
 <br />
 
-Images and video from Runware, voices from Cartesia, music and sound effects from ElevenLabs, and Claude from Anthropic for writing. You pick the model for each card.
+Images from Runware, video from Runware and fal.ai, voices from Cartesia, music and sound effects from ElevenLabs, and Claude from Anthropic or GPT from OpenAI for writing. You pick the model for each card.
 
 </details>
 

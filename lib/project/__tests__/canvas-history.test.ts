@@ -230,6 +230,27 @@ describe("CanvasHistory", () => {
 			expect(storage.rows.get("v2")).toEqual(content("new"));
 			expect(ids(history)).toEqual(["v3", "v2", "v1"]);
 		});
+
+		it("keeps the replaced state when its save is still being written", async () => {
+			await history.record(content("old"));
+			vi.advanceTimersByTime(FOLD_WINDOW_MS);
+			await history.record(content("new"));
+			const updated = Promise.withResolvers<CanvasVersion>();
+			vi.spyOn(storage, "update").mockImplementationOnce((id, body) => {
+				storage.rows.set(id, body);
+				return updated.promise;
+			});
+
+			const saving = history.record(content("typed since"));
+			await history.preview("v1");
+			history.restore();
+			updated.resolve({ id: "v2", updatedAt: "updated-v2" });
+			await saving;
+			await history.record(content("old"));
+
+			expect(storage.rows.get("v2")).toEqual(content("typed since"));
+			expect(ids(history)).toEqual(["v3", "v2", "v1"]);
+		});
 	});
 
 	describe("load", () => {

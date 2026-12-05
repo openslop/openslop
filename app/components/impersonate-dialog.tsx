@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { FieldError } from "@/components/ui/field-error";
 import { Input } from "@/components/ui/input";
 import { AlertCircle } from "@/components/ui/icon";
 import { impersonateUser } from "@/lib/auth/impersonate";
@@ -85,15 +86,7 @@ function ImpersonateDialogBody() {
 					aria-describedby={error ? errorId : undefined}
 				/>
 
-				{error && (
-					<span
-						id={errorId}
-						role="alert"
-						className="text-label-xs text-destructive"
-					>
-						{error}
-					</span>
-				)}
+				{error && <FieldError id={errorId}>{error}</FieldError>}
 
 				<DialogFooter>
 					<Button type="submit" variant="accent" disabled={loading || !email}>

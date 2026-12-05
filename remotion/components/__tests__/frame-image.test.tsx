@@ -24,4 +24,9 @@ describe("FrameImage", () => {
 	it("leaves an SVG to the browser, since ImageDecoder cannot read one", async () => {
 		expect(await rendered("https://store/a/output.svg?v=1")).toContain("drawn");
 	});
+
+	it("draws with the browser where it has no ImageDecoder", async () => {
+		vi.stubGlobal("ImageDecoder", undefined);
+		expect(await rendered("https://store/a/output.gif")).toContain("drawn");
+	});
 });

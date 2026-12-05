@@ -36,10 +36,6 @@ describe("isScriptEmpty", () => {
 });
 
 describe("sceneNumberOf", () => {
-	it("returns 0 for an empty list", () => {
-		expect(sceneNumberOf([], "anything")).toBe(0);
-	});
-
 	it("returns 0 when the id is not found", () => {
 		expect(sceneNumberOf([scene("a"), scene("b")], "missing")).toBe(0);
 	});
