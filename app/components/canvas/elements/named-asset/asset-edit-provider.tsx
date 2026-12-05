@@ -11,10 +11,10 @@ import {
 	type EditableAssetType,
 	type NewNamedAsset,
 } from "../asset-edit-context";
-import { ArtStyleModal } from "../style/art-style-modal";
-import { CharacterEditModal } from "./character-edit-modal";
+import { ArtStyleDialog } from "../style/art-style-dialog";
+import { CharacterEditDialog } from "./character-edit-dialog";
 import { NewNamedAssetDialog } from "./new-named-asset-dialog";
-import { ImageAssetEditModal } from "./image-asset-edit-modal";
+import { ImageAssetEditDialog } from "./image-asset-edit-dialog";
 
 /** The one asset dialog open at a time, so two can never stack. */
 type AssetEdit =
@@ -63,20 +63,20 @@ export function AssetEditProvider({ children }: { children: ReactNode }) {
 					/>
 				)}
 				{editing?.dialog === "character" && (
-					<CharacterEditModal
+					<CharacterEditDialog
 						key={editing.name}
 						name={editing.name}
 						onClose={close}
 					/>
 				)}
 				{editing?.dialog === "imageAsset" && (
-					<ImageAssetEditModal
+					<ImageAssetEditDialog
 						key={editing.name}
 						name={editing.name}
 						onClose={close}
 					/>
 				)}
-				{editing?.dialog === "artStyle" && <ArtStyleModal onClose={close} />}
+				{editing?.dialog === "artStyle" && <ArtStyleDialog onClose={close} />}
 			</Dialog>
 		</AssetEditContext>
 	);

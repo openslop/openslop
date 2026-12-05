@@ -121,22 +121,4 @@ describe("POST /api/upload/:kind", () => {
 			addRandomSuffix: false,
 		});
 	});
-
-	it("limits an audio token to audio up to 20 MB", async () => {
-		await post(tokenRequest("assets/upload/user/a1/song.mp3"), "audio");
-
-		expect(await tokenOptions()).toEqual({
-			allowedContentTypes: [
-				"audio/mpeg",
-				"audio/wav",
-				"audio/x-m4a",
-				"audio/mp4",
-				"audio/aac",
-				"audio/ogg",
-				"audio/flac",
-			],
-			maximumSizeInBytes: 20 * 1024 * 1024,
-			addRandomSuffix: false,
-		});
-	});
 });

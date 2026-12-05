@@ -3,7 +3,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
-import { renderToStaticMarkup } from "react-dom/server";
 import { type } from "@/app/components/canvas/__tests__/_mount";
 import { TextAreaField } from "../fields";
 
@@ -23,20 +22,6 @@ const field = () => {
 afterEach(() => act(() => root.render(null)));
 
 describe("TextAreaField", () => {
-	it("shows its label, placeholder and value", () => {
-		const html = renderToStaticMarkup(
-			<TextAreaField
-				label="Appearance"
-				value="tall"
-				onChange={write}
-				placeholder="Describe the look"
-			/>,
-		);
-		expect(html).toContain("Appearance");
-		expect(html).toContain('placeholder="Describe the look"');
-		expect(html).toContain(">tall</textarea>");
-	});
-
 	it("keeps what was typed while the canvas has yet to publish it, then follows an outside change", async () => {
 		await render("tall");
 

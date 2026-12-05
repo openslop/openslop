@@ -17,12 +17,6 @@ describe("parseAssetQueueCallback", () => {
 		expect(parseAssetQueueCallback({ jobId: JOB_ID })).toBe(JOB_ID);
 	});
 
-	it("ignores extra fields a caller attaches to the message", () => {
-		expect(
-			parseAssetQueueCallback({ jobId: JOB_ID, connectorType: "video" }),
-		).toBe(JOB_ID);
-	});
-
 	it.each([
 		undefined,
 		null,

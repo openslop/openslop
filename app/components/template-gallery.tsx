@@ -4,12 +4,12 @@ import Image from "next/image";
 import { ChevronRight } from "@/components/ui/icon";
 import { TEMPLATES } from "@/lib/templates/templates";
 
-function CardImage({ src, alt }: { src: string; alt: string }) {
+function CardImage({ src }: { src: string }) {
 	return (
 		<div className="relative w-20 shrink-0 sm:w-24">
 			<Image
 				src={src}
-				alt={alt}
+				alt=""
 				fill
 				sizes="(min-width: 40rem) 96px, 80px"
 				className="object-cover"
@@ -36,10 +36,7 @@ export default function TemplateGallery({
 						}
 						className="group flex w-full flex-row overflow-hidden rounded-xl border border-border bg-card text-left transition-all hover:border-accent/40 hover:shadow-elevation-5 sm:w-[calc(50%-0.375rem)]"
 					>
-						<CardImage
-							src={template.showcase.image}
-							alt={template.showcase.title}
-						/>
+						<CardImage src={template.showcase.image} />
 						<div className="flex min-w-0 flex-1 flex-col justify-center p-3">
 							<span className="flex items-center gap-1">
 								<span className="truncate text-body font-semibold text-foreground">

@@ -20,16 +20,13 @@ describe("extractPeaks", () => {
 	});
 
 	it("returns all zeros for silent audio", () => {
-		const data = new Float32Array(100);
-		const peaks = extractPeaks(data, 5);
+		const peaks = extractPeaks(new Float32Array(100), 5);
 		expect(peaks).toHaveLength(5);
 		peaks.forEach((p) => expect(p).toBe(0));
 	});
 
 	it("returns empty array when data is shorter than count", () => {
-		const data = new Float32Array(3);
-		const peaks = extractPeaks(data, 10);
-		expect(peaks).toHaveLength(0);
+		expect(extractPeaks(new Float32Array(3), 10)).toHaveLength(0);
 	});
 
 	it("handles single-sample-per-peak correctly", () => {

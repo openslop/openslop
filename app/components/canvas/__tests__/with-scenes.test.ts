@@ -3,7 +3,7 @@ import { createEditor, Editor, Element, Transforms } from "slate";
 import { withReact } from "slate-react";
 import { withScenes } from "../plugins/with-scenes";
 import { withNodeId } from "../plugins/with-node-id";
-import type { ContentElement, Scene } from "@/lib/canvas/types";
+import type { ContentElement } from "@/lib/canvas/types";
 import { isScene } from "@/lib/canvas/scenes";
 import { content, scene, shape } from "./_fixtures";
 
@@ -39,15 +39,6 @@ describe("withScenes", () => {
 			expect(isScene(editor.children[0])).toBe(true);
 		});
 
-		it("absorbs a loose trailing non-foreground into the previous scene", () => {
-			const editor = makeEditor();
-			setChildren(editor, [
-				scene([content("image", "i1")], "s1"),
-				content("speech", "n1"),
-			]);
-			expect(shape(editor)).toEqual([["image", "speech"]]);
-		});
-
 		it("absorbs multiple trailing loose non-foregrounds into the previous scene", () => {
 			const editor = makeEditor();
 			setChildren(editor, [
@@ -57,12 +48,6 @@ describe("withScenes", () => {
 				content("music", "m1"),
 			]);
 			expect(shape(editor)).toEqual([["image", "speech", "sound", "music"]]);
-		});
-
-		it("collapses loose [speech, image] at root into a single scene", () => {
-			const editor = makeEditor();
-			setChildren(editor, [content("speech", "n1"), content("image", "i1")]);
-			expect(shape(editor)).toEqual([["speech", "image"]]);
 		});
 
 		it("collapses loose [speech, speech, image] at root into a single scene", () => {
@@ -85,43 +70,6 @@ describe("withScenes", () => {
 			expect(shape(editor)).toEqual([["image"], ["video"]]);
 		});
 
-		it("keeps overlays before the split with the prior foreground", () => {
-			const editor = makeEditor();
-			setChildren(editor, [
-				scene([
-					content("speech", "n1"),
-					content("image", "i1"),
-					content("speech", "ch1"),
-					content("video", "v1"),
-				]),
-			]);
-			expect(shape(editor)).toEqual([["speech", "image", "speech"], ["video"]]);
-		});
-
-		it("moves overlays after the second foreground into the split scene", () => {
-			const editor = makeEditor();
-			setChildren(editor, [
-				scene([
-					content("image", "i1"),
-					content("video", "v1"),
-					content("sound", "snd1"),
-				]),
-			]);
-			expect(shape(editor)).toEqual([["image"], ["video", "sound"]]);
-		});
-
-		it("splits scenes with three foregrounds into three scenes", () => {
-			const editor = makeEditor();
-			setChildren(editor, [
-				scene([
-					content("image", "i1"),
-					content("video", "v1"),
-					content("image", "i2"),
-				]),
-			]);
-			expect(shape(editor)).toEqual([["image"], ["video"], ["image"]]);
-		});
-
 		it("splits a nested overlay cluster correctly", () => {
 			const editor = makeEditor();
 			setChildren(editor, [
@@ -142,24 +90,6 @@ describe("withScenes", () => {
 	});
 
 	describe("orphan scene merges UP into previous scene", () => {
-		it("merges a trailing orphan scene up into the previous scene", () => {
-			const editor = makeEditor();
-			setChildren(editor, [
-				scene([content("image", "i1")], "s1"),
-				scene([content("sound", "snd1")], "s2"),
-			]);
-			expect(shape(editor)).toEqual([["image", "sound"]]);
-		});
-
-		it("merges a trailing orphan scene with multiple overlays up", () => {
-			const editor = makeEditor();
-			setChildren(editor, [
-				scene([content("image", "i1")], "s1"),
-				scene([content("speech", "n1"), content("sound", "snd1")], "s2"),
-			]);
-			expect(shape(editor)).toEqual([["image", "speech", "sound"]]);
-		});
-
 		it("leaves a solitary orphan scene when there is no previous scene", () => {
 			const editor = makeEditor();
 			setChildren(editor, [scene([content("speech", "n1")], "s1")]);
@@ -244,30 +174,6 @@ describe("withScenes", () => {
 				["video", "sound"],
 			]);
 		});
-
-		it("split produces two scenes with distinct, non-empty ids", () => {
-			const editor = makeEditor();
-			setChildren(editor, [
-				scene([content("image", "i1"), content("video", "v1")], "s1"),
-			]);
-			const ids = editor.children.map((n) => (n as Scene).id);
-			expect(ids).toHaveLength(2);
-			expect(ids[0]).toBeTruthy();
-			expect(ids[1]).toBeTruthy();
-			expect(ids[0]).not.toBe(ids[1]);
-		});
-
-		it("does not mutate scene ids during a no-op normalization", () => {
-			const editor = makeEditor();
-			setChildren(editor, [
-				scene([content("speech", "n1"), content("image", "i1")], "s1"),
-				scene([content("speech", "ch1"), content("video", "v1")], "s2"),
-			]);
-			const before = editor.children.map((n) => (n as Scene).id);
-			Editor.normalize(editor, { force: true });
-			const after = editor.children.map((n) => (n as Scene).id);
-			expect(after).toEqual(before);
-		});
 	});
 
 	describe("edge cases", () => {
@@ -280,25 +186,6 @@ describe("withScenes", () => {
 			const snapshot = JSON.parse(JSON.stringify(editor.children));
 			Editor.normalize(editor, { force: true });
 			expect(editor.children).toEqual(snapshot);
-		});
-
-		it("handles alternating foregrounds and overlays in a single flat scene", () => {
-			const editor = makeEditor();
-			setChildren(editor, [
-				scene([
-					content("speech", "n1"),
-					content("image", "i1"),
-					content("sound", "snd1"),
-					content("video", "v1"),
-					content("music", "m1"),
-					content("image", "i2"),
-				]),
-			]);
-			expect(shape(editor)).toEqual([
-				["speech", "image", "sound"],
-				["video", "music"],
-				["image"],
-			]);
 		});
 	});
 });

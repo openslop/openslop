@@ -90,6 +90,25 @@ describe("fundsEntriesFor", () => {
 		]);
 	});
 
+	it("takes back a refund the bank has not settled yet", async () => {
+		listRefunds.mockResolvedValue({
+			data: [{ id: "re_1", amount: 4000, status: "pending" }],
+		} as never);
+
+		expect(
+			await fundsEntriesFor(
+				event("charge.refunded", { id: "ch_1", payment_intent: "pi_1" }),
+			),
+		).toEqual([
+			{
+				user_id: "user-1",
+				amount_usd: -50,
+				kind: "refund",
+				source_id: "re_1",
+			},
+		]);
+	});
+
 	it("takes back a disputed top-up", async () => {
 		expect(
 			await fundsEntriesFor(

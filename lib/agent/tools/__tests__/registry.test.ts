@@ -9,8 +9,23 @@ import type { DeepPartial, ScriptSettings } from "@/lib/project/types";
 import type { VideoSettings } from "@/lib/project/video-settings";
 import { CaptionStyleSchema } from "@/lib/captions/caption-style";
 import { listModels as catalogModels } from "@/lib/connectors/models";
+import type { Provider } from "@/lib/connectors/types";
 import type { RefineOp } from "@/lib/script/refine/types";
 import { toCaption } from "@/lib/captions/word-captions";
+
+const RUNWARE_SKILL = "- Runware's quirk.";
+
+vi.mock("@/lib/agent/skills/provider-skills", async (importOriginal) => {
+	const original =
+		await importOriginal<typeof import("@/lib/agent/skills/provider-skills")>();
+	return {
+		...original,
+		providerSkillOf: (provider: Provider) =>
+			original.providerSkillOf(provider, [
+				{ providers: ["runware"], content: RUNWARE_SKILL },
+			]),
+	};
+});
 
 const recordScriptSettings = (patches: Partial<ScriptSettings>[]) => ({
 	updateScriptSettings: (patch: Partial<ScriptSettings>) =>
@@ -751,10 +766,35 @@ describe("model tools", () => {
 		);
 	});
 
+	it("hands back the provider's skill after the model's", async () => {
+		const outcome = await run("read_model_attributes", {
+			type: "video",
+			provider: "runware",
+			model: "Seedance 2.5",
+		});
+
+		expect(outcome.ok && outcome.output).toContain(
+			`\n\n# Skill for Seedance 2.5\n\n${seedance.content}\n\n# Skill for provider runware\n\n${RUNWARE_SKILL}`,
+		);
+	});
+
+	it("adds no provider skill on a provider without one", async () => {
+		const outcome = await run("read_model_attributes", {
+			type: "video",
+			provider: "openslop",
+			model: "Seedance 2 Fast",
+		});
+
+		expect(outcome.ok && outcome.output).toContain(
+			`\n\n# Skill for Seedance 2 Fast\n\n${seedance.content}`,
+		);
+		expect(outcome.ok && outcome.output).not.toContain("# Skill for provider");
+	});
+
 	it("adds no skill section for a model without one", async () => {
 		const outcome = await run("read_model_attributes", {
 			type: "image",
-			provider: "runware",
+			provider: "openslop",
 			model: "Muse Image",
 		});
 

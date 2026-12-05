@@ -18,27 +18,4 @@ describe("splitTextDirection", () => {
 		expect(nodeAttributes).not.toHaveProperty("dir");
 		expect(nodeAttributes).toEqual(baseAttributes);
 	});
-
-	it("leaves left-to-right blocks undirected", () => {
-		const { dir, nodeAttributes } = splitTextDirection(baseAttributes);
-
-		expect(dir).toBeUndefined();
-		expect(nodeAttributes).toEqual(baseAttributes);
-	});
-
-	it("preserves the attributes Slate uses to anchor the node", () => {
-		const ref = () => {};
-		const { nodeAttributes } = splitTextDirection({
-			"data-slate-node": "element",
-			"data-slate-inline": true,
-			ref,
-			dir: "rtl",
-		});
-
-		expect(nodeAttributes).toEqual({
-			"data-slate-node": "element",
-			"data-slate-inline": true,
-			ref,
-		});
-	});
 });

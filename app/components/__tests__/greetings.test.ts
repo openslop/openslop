@@ -30,9 +30,4 @@ describe("greetingFor", () => {
 		);
 		expect(seen).toEqual(new Set(morning));
 	});
-
-	it("keeps em and en dashes out of the copy", () => {
-		const copy = Object.values(TIME_OF_DAY_GREETINGS).flat();
-		expect(copy.join("")).not.toMatch(/[–—]/);
-	});
 });

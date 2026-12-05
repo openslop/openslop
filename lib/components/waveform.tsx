@@ -166,9 +166,9 @@ export function Waveform({
 				preload="metadata"
 				hidden
 				onTimeUpdate={(event) => {
-					const audio = event.currentTarget;
-					setProgress(audio.duration ? audio.currentTime / audio.duration : 0);
-					onTimeUpdate?.(audio.currentTime, audio.duration || 0);
+					const { currentTime, duration } = event.currentTarget;
+					setProgress(duration ? currentTime / duration : 0);
+					onTimeUpdate?.(currentTime, duration || 0);
 				}}
 				onPlay={onPlay}
 				onPause={onPause}

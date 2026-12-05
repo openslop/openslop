@@ -43,7 +43,6 @@ const PRESETS = {
 		casing: "upper",
 		activeWord: textStyle({ background: "#FE2953" }),
 	}),
-	spotlight: preset("Spotlight", {}),
 	neon: preset("Neon", {
 		font: "bebasNeue",
 		fontSize: 80,

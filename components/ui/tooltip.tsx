@@ -52,11 +52,7 @@ function TooltipContent({
 	);
 }
 
-/**
- * Convenience wrapper for the common case: a single trigger element with a
- * plain text label. Use the primitives directly when the content or trigger
- * needs customization.
- */
+/** A plain-text tooltip on one trigger; compose the primitives for anything richer. */
 function SimpleTooltip({
 	label,
 	side,

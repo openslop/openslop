@@ -53,7 +53,7 @@ describe("OpenSlop connectors (via gateways)", () => {
 		expect(result.originalTextTimestamps).toEqual(result.textTimestamps);
 	});
 
-	it("TTS: searchVoices calls /api/v1/tts/voices", async () => {
+	it("TTS: searchVoices returns the voices the API found", async () => {
 		vi.spyOn(globalThis, "fetch").mockResolvedValue(
 			Response.json({
 				voices: [

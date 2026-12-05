@@ -12,7 +12,7 @@ import { ProviderIcon } from "@/app/components/models/provider-icon";
 import { useProviderKeyLookup } from "@/app/components/models/use-provider-keys";
 import { MODEL_GROUPS } from "@/lib/connectors/model-groups";
 import {
-	MANAGED_PROVIDER,
+	HOSTED_PROVIDER,
 	PROVIDER_CATALOG,
 	type BYOKProvider,
 } from "@/lib/connectors/provider-catalog";
@@ -84,7 +84,7 @@ export function AddProvidersView({
 											</p>
 										)}
 									</div>
-									{provider === MANAGED_PROVIDER ? (
+									{provider === HOSTED_PROVIDER ? (
 										// Everyone generates on the hosted provider, so there is no key to bring.
 										<Badge variant="muted" size="lg">
 											<Check />

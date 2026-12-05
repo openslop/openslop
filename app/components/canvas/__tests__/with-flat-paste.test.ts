@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createEditor, Editor, Element } from "slate";
+import { createEditor } from "slate";
 import { withReact } from "slate-react";
 import { withScenes } from "../plugins/with-scenes";
 import { withFlatPaste } from "../plugins/with-flat-paste";
@@ -7,40 +7,29 @@ import { withNodeId } from "../plugins/with-node-id";
 import { withAssets } from "../plugins/with-assets";
 import { asset } from "@/lib/canvas/__tests__/_assets";
 import { CanvasEditor } from "@/lib/canvas/types";
-import { isScene } from "@/lib/canvas/scenes";
 import { content, scene, seedScene, shape } from "./_fixtures";
 
 function makeEditor(): CanvasEditor {
 	return withNodeId(withFlatPaste(withScenes(withReact(createEditor()))));
 }
 
-function hasNestedScene(editor: Editor): boolean {
-	return editor.children.some(
-		(n) => isScene(n) && n.children.some((c) => isScene(c as Element)),
-	);
-}
-
 describe("withFlatPaste", () => {
-	it("flattens scene wrappers in pasted fragments", () => {
+	it("pastes every element of a copied scene into the canvas's scenes", () => {
 		const editor = makeEditor();
 		seedScene(editor, scene([content("speech", "n0")]));
 
 		editor.insertFragment([
-			scene([content("image", "i1"), content("speech", "n1")], "ps1"),
+			scene(
+				[
+					content("image", "i1"),
+					content("speech", "n1"),
+					content("sound", "s1"),
+				],
+				"ps1",
+			),
 		]);
 
-		expect(hasNestedScene(editor)).toBe(false);
-	});
-
-	it("passes through bare content elements unchanged", () => {
-		const editor = makeEditor();
-		seedScene(editor, scene([content("speech", "n0")]));
-
-		editor.insertFragment([content("sound", "snd1")]);
-
-		const types = shape(editor).flat();
-		expect(types).toContain("sound");
-		expect(hasNestedScene(editor)).toBe(false);
+		expect(shape(editor)).toEqual([["image", "speech", "sound"]]);
 	});
 
 	it("handles a mixed fragment of scenes and bare content", () => {
@@ -53,11 +42,7 @@ describe("withFlatPaste", () => {
 			scene([content("video", "v1")], "ps2"),
 		]);
 
-		const types = shape(editor).flat();
-		expect(types).toContain("image");
-		expect(types).toContain("music");
-		expect(types).toContain("video");
-		expect(hasNestedScene(editor)).toBe(false);
+		expect(shape(editor)).toEqual([["image", "music"], ["video"]]);
 	});
 
 	it("lifts the tiles of a pasted fragment out of the scenes", () => {
