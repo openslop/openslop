@@ -16,7 +16,7 @@ const renderElement = renderCanvasElement({
 	Content: ElementContainer,
 });
 
-/** Previews the dragged card in a scratch canvas holding it and the assets its chips resolve against. */
+/** Draws the dragged card in a throwaway editor, with the assets so its name chips still resolve. */
 export function DragOverlayPreview({ block }: { block: ContentElement }) {
 	const assets = useAssets();
 	const editor = useMemo(() => withCanvas(createEditor()), []);

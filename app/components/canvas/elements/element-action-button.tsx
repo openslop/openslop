@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { keepFocus } from "@/components/ui/keep-focus";
 import { cn } from "@/lib/utils";
 
-/** `labelled` collapses to icon-only on a narrow card; `icon` always is, its label in the tooltip. */
+/** `labelled` shows the icon and text, and hides the text on a narrow card. `icon` shows only the icon, with the label in a tooltip. */
 export type ElementActionLook = "labelled" | "icon";
 
 export function ElementActionButton({

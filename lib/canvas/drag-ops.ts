@@ -11,7 +11,7 @@ type DragEntry = { id: string | number; data: { current?: unknown } };
 /** Where an incoming cross-scene drag would land. */
 export type DragTransfer = { sceneId: string; atIndex: number };
 
-// dnd-kit hands `data` back untyped; SortableItem and SceneContainer are its only authors.
+// dnd-kit returns `data` untyped. Only SortableItem and SceneContainer set it.
 const sortableData = (entry: DragEntry) => entry.data.current as SortableData;
 
 /** Content dropped on a scene appends to it; dropped on content, it takes that slot. */
@@ -19,7 +19,7 @@ function contentSlot([node, path]: NodeEntry<CanvasBlock>): Path {
 	return isScene(node) ? [...path, node.children.length] : path;
 }
 
-/** Where a dragged element lands when dropped on `overId`; dropped on its own scene, it stays put. */
+/** Moves the dragged element to where it was dropped. Dropped on its own scene, it stays where it is. */
 export function moveDraggedElement(
 	editor: Editor,
 	activeId: string,
@@ -36,7 +36,7 @@ export function moveDraggedElement(
 	Transforms.moveNodes(editor, { at: activePath, to: contentSlot(overEntry) });
 }
 
-/** The slot content would take if dropped on `over` in another scene; null within its own scene. */
+/** Where the dragged element would land in another scene. Null when `over` is in its own scene. */
 export function crossSceneTransfer(
 	editor: Editor,
 	active: DragEntry,

@@ -12,7 +12,7 @@ type SortableHandle = {
 	listeners?: DraggableSyntheticListeners;
 };
 
-/** The sortable a drag handle moves; empty outside one, like in the drag overlay. */
+/** What a drag handle needs to drag its card. Empty where nothing can be dragged, like the drag overlay. */
 export const SortableHandleContext = createContext<SortableHandle>({});
 
 export function DragHandle() {

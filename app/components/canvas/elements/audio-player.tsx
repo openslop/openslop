@@ -12,7 +12,7 @@ const TONES = {
 	panel: { button: "panel", time: "text-panel-label" },
 } as const;
 
-/** `row` sits in a wide strip beside its time; `stacked` fills a thumbnail. */
+/** `row` puts the button next to the time in a wide strip. `stacked` fills a thumbnail. */
 type Layout = "row" | "stacked";
 
 /** `volume` is the playback gain, 0 to 1. */

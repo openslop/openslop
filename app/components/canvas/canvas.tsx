@@ -22,7 +22,7 @@ const renderElement = renderCanvasElement({
 	Content: SortableContent,
 });
 
-// The browser drops the caret into the nearest text from a click on any gap or padding; only a prompt takes it.
+// A click on a gap or padding would put the caret in the nearest text, so only a prompt or a control takes clicks.
 const PROMPT_OR_CONTROL =
 	'[data-slot="element-input"], button, a, input, textarea, select, [role="slider"], [tabindex]';
 

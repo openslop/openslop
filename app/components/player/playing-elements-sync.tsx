@@ -6,7 +6,7 @@ import { playingElementIds } from "@/lib/render/sequences";
 import { FRAME_EVENTS, usePlayerValue } from "./use-player-state";
 import { useLayout } from "./render-layout-context";
 
-/** Keys the playing set as a space-joined string, so a frame that changes nothing re-renders nothing. */
+/** Joins the playing ids into one string, so a new frame with the same ids causes no re-render. */
 export function PlayingElementsSync() {
 	const { layout } = useLayout();
 	const store = usePlayingElementsStore();

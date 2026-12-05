@@ -86,7 +86,7 @@ interface SortableItemProps {
 	children: React.ReactNode;
 }
 
-/** Makes `children` sortable; takes them prebuilt, as every sortable re-renders on each drag move. */
+/** Lets a card be dragged. The caller builds `children`, so they don't re-render on every drag move. */
 export function SortableItem({
 	id,
 	sceneId,

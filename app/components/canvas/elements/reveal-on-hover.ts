@@ -1,4 +1,4 @@
-// Touch has no hover, so there the controls always show; focus or an open menu keeps them up too.
+// Touch screens have no hover, so the controls always show there. Focus or an open menu keeps them showing too.
 const REVEAL =
 	"opacity-0 transition-opacity duration-200 focus-within:opacity-100 has-aria-expanded:opacity-100 pointer-coarse:opacity-100";
 

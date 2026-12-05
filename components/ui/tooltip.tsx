@@ -26,7 +26,7 @@ function Tooltip({
 	return <TooltipPrimitive.Root data-slot="tooltip" {...props} />;
 }
 
-/** Focus a popover, dialog or menu moves in on opening isn't a keyboard user arriving, so only visible focus opens the tooltip. */
+/** Only keyboard focus opens the tooltip, not the focus a popover, dialog or menu sets when it opens. */
 function TooltipTrigger({
 	onFocus,
 	...props

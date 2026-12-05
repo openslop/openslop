@@ -9,7 +9,7 @@ import { useResize } from "@/app/components/resize/use-resize";
 import { PreviewPanel } from "./preview-panel";
 
 const TOP_DEFAULT = 300;
-/** Room the rail and the canvas keep beside the side player, so cards never squeeze. */
+/** Width always left for the rail and the canvas next to the side player, so cards don't get squeezed. */
 const CANVAS_MIN_WIDTH = 480;
 
 function FitToAspectRatio({ children }: { children: ReactNode }) {

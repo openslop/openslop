@@ -4,7 +4,7 @@ import { useState, type ReactNode } from "react";
 import { createStore, type StoreApi } from "zustand/vanilla";
 import { createStoreContext } from "@/lib/store/create-store-context";
 
-// A store, not a context value, so the playhead moving re-renders only the cards it starts or stops.
+// A store instead of a context value, so only the cards that start or stop playing re-render.
 const [
 	PlayingElementsContext,
 	usePlayingElementsStore,

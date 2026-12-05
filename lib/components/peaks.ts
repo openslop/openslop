@@ -38,7 +38,7 @@ export const loadPeaks = memoAsync(
 	(src) => src,
 );
 
-/** A source's peaks if already decoded, so a remounted waveform starts drawn. */
+/** Peaks already decoded for `src`, so a waveform that mounts again draws right away. */
 export const decodedPeaks = (src: string): number[] | undefined =>
 	decoded.get(src);
 

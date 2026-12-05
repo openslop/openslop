@@ -5,7 +5,7 @@
 	overflow-wrap: break-word;
 }
 
-/* Lifts the gap's insert button over the next card while it is in use */
+/* Puts the insert button above the next card while it is hovered, focused or open */
 .sortable:has(> [data-insert-gap]:is(:hover, :focus-within)),
 .sortable:has(> [data-insert-gap] [aria-expanded="true"]) {
 	z-index: 1;
