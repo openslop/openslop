@@ -315,11 +315,11 @@ describe("buildRenderLayout", () => {
 			});
 		});
 
-		it("cuts and starts backgrounds when speech ends before a video", () => {
+		it("leaves an earlier background untouched when it ends before its replacement", () => {
 			const layout = crossfaded([
 				el({ id: "m1", type: "music", trimDurationSec: 10 }),
 				el({ id: "video1", type: "video", trimDurationSec: 10 }),
-				el({ id: "c1", type: "speech", trimDurationSec: 3 }),
+				el({ id: "c1", type: "speech", trimDurationSec: 5 }),
 				el({ id: "m2", type: "music", trimDurationSec: 20 }),
 				el({ id: "c2", type: "speech", trimDurationSec: 5 }),
 				el({ id: "img1", type: "image", trimDurationSec: 6 }),
@@ -327,11 +327,11 @@ describe("buildRenderLayout", () => {
 			expect(layout.totalDurationSec).toBeCloseTo(16 - OVERLAP, 5);
 			expect(seqs(layout, "music")).toHaveLength(2);
 			expect(seqs(layout, "music")[0].start).toBe(0);
-			expect(totalDuration(seqs(layout, "music")[0])).toBe(3);
-			expect(seqs(layout, "music")[1].start).toBe(3);
+			expect(totalDuration(seqs(layout, "music")[0])).toBe(10);
+			expect(seqs(layout, "music")[1].start).toBe(10);
 			// m2 trimmed to the rendered total since img1 is overlapped by one transition.
 			expect(totalDuration(seqs(layout, "music")[1])).toBeCloseTo(
-				13 - OVERLAP,
+				6 - OVERLAP,
 				5,
 			);
 		});
@@ -347,15 +347,6 @@ describe("buildRenderLayout", () => {
 			const [m1, m2] = seqs(layout, "music");
 			expect(m1.duration).toBe(3);
 			expect(m2.start).toBe(3);
-		});
-
-		it("starts every copy of looped music relative to the preceding overlay", () => {
-			const layout = layoutOf([
-				el({ id: "video", type: "video", trimDurationSec: 10 }),
-				el({ id: "speech", type: "speech", trimDurationSec: 3 }),
-				el({ id: "music", type: "music", trimDurationSec: 2, loops: 2 }),
-			]);
-			expect(seqs(layout, "music").map(({ start }) => start)).toEqual([3, 5]);
 		});
 
 		it("collapses consecutive backgrounds at the same offset to the latest", () => {

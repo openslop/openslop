@@ -70,7 +70,7 @@ const isStill = ({ element }: Sequence) =>
  *
  *  1. Foreground → starts a new scene.
  *  2. Overlay    → extends the current scene's duration; opens a blank scene if none exists.
- *  3. Background → updates its exclusive layer at the overlay cursor, or at the scene end if no overlay has played.
+ *  3. Background → updates the active background layer for that element type. Exclusive (one at a time per type).
  *  4. Effect     → starts with its visual, or where the speech before it ends; overlaps freely.
  *
  * A scene is a consecutive, blocking sequence containing an element within a series.
@@ -89,7 +89,7 @@ export function buildRenderLayout(
 	);
 	const series: Sequence[] = [];
 	const sequences: SequenceMap = {};
-	let cursor = 0;
+	let overlayCursor = 0;
 	let overlaySec = 0;
 
 	for (const raw of elements) {
@@ -100,33 +100,35 @@ export function buildRenderLayout(
 		};
 		const stride = onGrid(loopStrideSec(element));
 		let current = series.at(-1);
-		const sceneEnd = current ? current.start + totalDuration(current) : cursor;
+		const cursor = current ? current.start + totalDuration(current) : 0;
 
 		switch (element.role) {
 			case "effect":
+				pushCopies(sequences, element, overlayCursor, stride);
+				break;
+			case "background":
+				cutAt(sequences[element.type], cursor);
 				pushCopies(sequences, element, cursor, stride);
 				break;
-			case "background": {
-				const start = overlaySec > 0 ? cursor : sceneEnd;
-				cutAt(sequences[element.type], start);
-				pushCopies(sequences, element, start, stride);
-				break;
-			}
 			case "foreground":
 				// TransitionSeries overlaps each sequence with the one before it by the transition.
-				cursor = current ? sceneEnd - transitionDurationSec : sceneEnd;
-				series.push(sequenceAt(element, cursor, MIN_DURATION_SEC));
+				overlayCursor = current ? cursor - transitionDurationSec : cursor;
+				series.push(sequenceAt(element, overlayCursor, MIN_DURATION_SEC));
 				overlaySec = 0;
 				break;
 			case "overlay":
 				if (!current) {
-					current = sequenceAt(blankScene(element), cursor, MIN_DURATION_SEC);
+					current = sequenceAt(
+						blankScene(element),
+						overlayCursor,
+						MIN_DURATION_SEC,
+					);
 					series.push(current);
 				}
 				overlaySec += element.trimDurationSec;
 				current.minDuration = Math.max(current.minDuration, overlaySec);
-				pushCopies(sequences, element, cursor, stride);
-				cursor += element.trimDurationSec;
+				pushCopies(sequences, element, overlayCursor, stride);
+				overlayCursor += element.trimDurationSec;
 				break;
 		}
 	}
