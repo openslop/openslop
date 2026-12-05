@@ -22,6 +22,12 @@ export const totalDuration = ({
 }: Pick<Sequence, "duration" | "minDuration">): number =>
 	Math.max(duration, minDuration);
 
+export const findSequence = (
+	layout: Pick<RenderLayout, "series" | "sequences">,
+	elementId: string,
+): Sequence | undefined =>
+	allSequences(layout).find(({ element }) => element.id === elementId);
+
 /** Rounds each slot to frames like the seek bar, so both agree on what is playing. */
 export const playingElementIds = (
 	layout: Pick<RenderLayout, "series" | "sequences" | "fps">,
