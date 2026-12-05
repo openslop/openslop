@@ -39,7 +39,7 @@ const generate =
 		return { kind: "completed", result: output, costUsd };
 	};
 
-const submitOrPoll: CallProvider = async (job) => {
+const submitOrPollVideo: CallProvider = async (job) => {
 	const provider = await providerForPick(job.user_id, "video", job.request);
 	const params = vendorParams("video", job.request) as VideoRequest;
 	const providerJobId = z.string().optional().parse(job.metadata.providerJobId);
@@ -71,7 +71,7 @@ const CALL_PROVIDER: Record<JobConnectorType, CallProvider> = {
 	sfx: generate("sfx"),
 	stt: generate("stt"),
 	tts: generate("tts"),
-	video: submitOrPoll,
+	video: submitOrPollVideo,
 };
 
 /** One delivery of a queued job; a pending one asks to be redelivered until it completes or outlives the deadline. */
