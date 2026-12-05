@@ -86,7 +86,7 @@ export function CaptionsPanel() {
 						>
 							<ModelDefaultControl
 								types={CAPTIONS.types}
-								tier="project"
+								scope="project"
 								chain={chain}
 								label={CAPTIONS.label}
 								onChange={updateModels}

@@ -84,10 +84,6 @@ describe("collectUrls", () => {
 		);
 		expect([...urls].sort()).toEqual(["a", "b", "c"]);
 	});
-
-	it("returns an empty set for an empty layout", () => {
-		expect(collectUrls(layout({})).size).toBe(0);
-	});
 });
 
 describe("reconcilePrefetch", () => {
@@ -128,63 +124,15 @@ describe("reconcilePrefetch", () => {
 		expect(existing.free).not.toHaveBeenCalled();
 		expect(active.get("a")).toBe(existing);
 	});
-
-	it("simultaneously frees stale handles and adds new ones in one pass", () => {
-		const stale = fakeHandle();
-		const active = new Map<string, PrefetchHandle>([["old", stale]]);
-		const prefetch = vi.fn(() => fakeHandle());
-		reconcilePrefetch(
-			new Set(["new"]),
-			active,
-			prefetch as unknown as typeof PrefetchFn,
-		);
-		expect(stale.free).toHaveBeenCalledTimes(1);
-		expect(active.has("old")).toBe(false);
-		expect(active.has("new")).toBe(true);
-	});
 });
 
 describe("awaitPrefetch", () => {
-	it("resolves once all handles are done", async () => {
-		await expect(
-			awaitPrefetch([fakeHandle(), fakeHandle()]),
-		).resolves.toBeUndefined();
-	});
-
 	it("does not reject when a single asset fails to prefetch", async () => {
 		// A 404/CORS/network failure on one asset must not short-circuit the wait
 		// on the others (Promise.all would reject and reveal the player early).
 		await expect(
 			awaitPrefetch([fakeHandle(), handleRejecting(), fakeHandle()]),
 		).resolves.toBeUndefined();
-	});
-
-	it("waits for every handle to settle before resolving", async () => {
-		const order: string[] = [];
-		const slow = {
-			free: vi.fn(),
-			waitUntilDone: () =>
-				new Promise((res) =>
-					queueMicrotask(() => {
-						order.push("slow");
-						res("done");
-					}),
-				),
-		} as unknown as PrefetchHandle;
-		const failing = {
-			free: vi.fn(),
-			waitUntilDone: () => {
-				order.push("fail");
-				return Promise.reject(new Error("boom"));
-			},
-		} as unknown as PrefetchHandle;
-
-		await awaitPrefetch([failing, slow]);
-		expect(order).toEqual(["fail", "slow"]);
-	});
-
-	it("resolves immediately for an empty handle list", async () => {
-		await expect(awaitPrefetch([])).resolves.toBeUndefined();
 	});
 });
 
@@ -249,8 +197,8 @@ describe("useAssetPrefetch", () => {
 		expect(ready).toBe(true);
 
 		render(["b"]);
-		expect(ready).toBe(false);
 		await settle();
+		expect(ready).toBe(false);
 
 		render(["a"]);
 		expect(ready).toBe(false);

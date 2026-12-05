@@ -5,7 +5,8 @@ import type { ModelSkill } from "./model-skills";
 export const gptImage = {
 	models: ["GPT Image 2.6 Sunburst"],
 	content: dedent`
-		- If the image shows text, put the exact words in quotes and end the prompt with "No other text."
+		- If the image shows text, put the exact words in quotes, say where they go and how many times they appear, and end the prompt with "No other text."
 		- Spell unusual words and brand names out letter by letter, like "Zyqo (Z-Y-Q-O)".
+		- With format="gif", give the subject a starting pose to come back to, say whether the camera moves, and end with "Make the motion loop smoothly."
 	`,
 } as const satisfies ModelSkill;

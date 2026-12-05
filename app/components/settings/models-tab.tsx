@@ -12,7 +12,7 @@ import {
 	differsFromRecommended,
 	modelEntry,
 } from "@/lib/connectors/models";
-import { MANAGED_PROVIDER } from "@/lib/connectors/provider-catalog";
+import { HOSTED_PROVIDER } from "@/lib/connectors/provider-catalog";
 import { toastError } from "@/lib/toast-error";
 import { useSettings } from "@/lib/settings/use-settings";
 import { useAccount } from "@/lib/user/use-account";
@@ -48,7 +48,7 @@ export function ModelsTab({ onAddProviders }: { onAddProviders: () => void }) {
 			>
 				<div className="flex flex-col gap-2">
 					{shown.map((provider) =>
-						provider === MANAGED_PROVIDER ? (
+						provider === HOSTED_PROVIDER ? (
 							<HostedProviderCard key={provider} />
 						) : (
 							<ProviderCard
@@ -98,7 +98,7 @@ export function ModelsTab({ onAddProviders }: { onAddProviders: () => void }) {
 								<ModelChips meta={modelEntry(type, model)} />
 								<ModelDefaultControl
 									types={types}
-									tier="account"
+									scope="account"
 									chain={{ account: models }}
 									label={label}
 									onChange={(next) => void setModels(next).catch(toastError)}

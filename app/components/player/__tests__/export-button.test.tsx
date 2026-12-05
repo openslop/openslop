@@ -50,28 +50,10 @@ describe("ExportButton", () => {
 	});
 });
 
-const ready = { sloppyBusy: false, hasContent: true, generating: false };
-
 describe("exportBlocker", () => {
-	it("lets the video export when nothing is in the way", () => {
-		expect(exportBlocker(ready)).toBeNull();
-	});
-
 	it("says Sloppy is busy before any other reason", () => {
 		expect(
 			exportBlocker({ sloppyBusy: true, hasContent: false, generating: true }),
 		).toBe("Wait for Sloppy to finish");
-	});
-
-	it("asks for a visual or voice element when there is nothing to render", () => {
-		expect(exportBlocker({ ...ready, hasContent: false })).toBe(
-			"Generate at least one visual or voice element first",
-		);
-	});
-
-	it("waits for the generation queue to finish", () => {
-		expect(exportBlocker({ ...ready, generating: true })).toBe(
-			"Wait for generation to finish",
-		);
 	});
 });

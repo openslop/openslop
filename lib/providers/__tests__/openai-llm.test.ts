@@ -135,6 +135,7 @@ describe("OpenAILLM", () => {
 
 		expect(agent.costOf(result.usage)).toBeCloseTo(
 			(600 * 2 + 400 * 0.1 + 200 * 10) / 1_000_000,
+			8,
 		);
 	});
 

@@ -60,9 +60,6 @@ describe("GenerationQueue", () => {
 			unsubscribe();
 			generationQueue.enqueueGraph([imageNode("sub-2")]);
 			expect(listener).toHaveBeenCalledTimes(callCount);
-
-			generationQueue.discard("sub-1");
-			generationQueue.discard("sub-2");
 		});
 	});
 
@@ -73,8 +70,6 @@ describe("GenerationQueue", () => {
 
 			const generation = generationQueue.getGeneration("e1");
 			expect(generation.job?.state).toBe("generating");
-
-			generationQueue.discard("e1");
 		});
 
 		it("queues an element at the concurrency limit", () => {
@@ -91,11 +86,6 @@ describe("GenerationQueue", () => {
 			expect(generationQueue.getJob("b2")?.state).toBe("generating");
 			expect(generationQueue.getJob("b3")?.state).toBe("generating");
 			expect(generationQueue.getJob("b4")?.state).toBe("queued");
-
-			generationQueue.discard("b1");
-			generationQueue.discard("b2");
-			generationQueue.discard("b3");
-			generationQueue.discard("b4");
 		});
 
 		it("limits each connector type independently", () => {
@@ -127,8 +117,6 @@ describe("GenerationQueue", () => {
 
 			generationQueue.enqueueGraph([imageNode("dup1")]);
 			expect(listener).toHaveBeenCalledTimes(firstCount);
-
-			generationQueue.discard("dup1");
 		});
 	});
 
@@ -245,11 +233,6 @@ describe("GenerationQueue", () => {
 
 			generationQueue.cancel("p1");
 			expect(generationQueue.getJob("p4")?.state).toBe("generating");
-
-			generationQueue.discard("p1");
-			generationQueue.discard("p2");
-			generationQueue.discard("p3");
-			generationQueue.discard("p4");
 		});
 	});
 
@@ -353,7 +336,6 @@ describe("GenerationQueue", () => {
 
 			expect(generationQueue.getJob("d6")).toBeNull();
 			expect(generationQueue.getJobCount()).toBe(1);
-			generationQueue.discard("d5");
 		});
 	});
 
@@ -363,8 +345,6 @@ describe("GenerationQueue", () => {
 			expect(generationQueue.getGeneration("se1").outcome).toEqual(
 				failedOutcome("something went wrong"),
 			);
-
-			generationQueue.discard("se1");
 		});
 	});
 
@@ -380,8 +360,6 @@ describe("GenerationQueue", () => {
 			expect(generationQueue.getGeneration("sm1")).toEqual(
 				readyGeneration(result),
 			);
-
-			generationQueue.discard("sm1");
 		});
 
 		it("makes an uploaded-only image project's thumbnail resolve via pickThumbnailUrl", () => {
@@ -401,8 +379,6 @@ describe("GenerationQueue", () => {
 				generationQueue,
 			);
 			expect(thumbnail).toBe("https://example.com/upload.png");
-
-			generationQueue.discard("scene-1");
 		});
 
 		it("overwrites an existing generated result", async () => {
@@ -422,8 +398,6 @@ describe("GenerationQueue", () => {
 			};
 			generationQueue.commitResult(imageNode("sm2"), uploaded);
 			expect(generationQueue.getResult("sm2")).toEqual(uploaded);
-
-			generationQueue.discard("sm2");
 		});
 
 		it("overwrites an existing error", () => {
@@ -439,8 +413,6 @@ describe("GenerationQueue", () => {
 			generationQueue.commitResult(imageNode("sm3"), uploaded);
 			expect(errorOf(generationQueue.getGeneration("sm3"))).toBeNull();
 			expect(generationQueue.getResult("sm3")).toEqual(uploaded);
-
-			generationQueue.discard("sm3");
 		});
 
 		it("notifies subscribers", () => {
@@ -451,8 +423,6 @@ describe("GenerationQueue", () => {
 				durationSec: 0,
 			});
 			expect(listener).toHaveBeenCalled();
-
-			generationQueue.discard("sm5");
 		});
 
 		it("does not let a cancelled in-flight job clobber a result committed after it", async () => {
@@ -475,8 +445,6 @@ describe("GenerationQueue", () => {
 			});
 			await vi.runAllTimersAsync();
 			expect(generationQueue.getResult("sm6")).toEqual(uploaded);
-
-			generationQueue.discard("sm6");
 		});
 	});
 
@@ -514,7 +482,6 @@ describe("GenerationQueue", () => {
 					inputs: made,
 				}),
 			);
-			generationQueue.discard("rv1");
 		});
 
 		it("refuses an element while a job would land over the edit", async () => {
@@ -530,7 +497,6 @@ describe("GenerationQueue", () => {
 					() => edited,
 				),
 			).toThrow(/generating/);
-			generationQueue.discard("rv3");
 		});
 
 		it("refuses an element with no result to edit", () => {
@@ -645,7 +611,6 @@ describe("GenerationQueue", () => {
 				job: { state: "generating" },
 				outcome: { state: "ready", result: first },
 			});
-			generationQueue.discard("rr2");
 		});
 
 		it("carries the version's provenance, so a restored upload stays pinned", async () => {
@@ -730,11 +695,6 @@ describe("GenerationQueue", () => {
 
 			expect(generationQueue.getJob("q1")).toBeNull();
 			expect(generationQueue.getJob("q4")?.state).toBe("generating");
-
-			generationQueue.discard("q1");
-			generationQueue.discard("q2");
-			generationQueue.discard("q3");
-			generationQueue.discard("q4");
 		});
 	});
 
@@ -748,8 +708,6 @@ describe("GenerationQueue", () => {
 				state: "generating",
 				startedAt: 1_000,
 			});
-
-			generationQueue.discard("t1");
 		});
 	});
 

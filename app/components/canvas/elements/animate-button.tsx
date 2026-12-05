@@ -29,6 +29,7 @@ export function AnimateButton({ element }: { element: ContentElement }) {
 		<ElementActionButton
 			icon={<MagicVideo />}
 			label="Animate"
+			look="icon"
 			tooltip={
 				blocker ??
 				`Turn this into a video element${result?.imageUrl ? " that starts from this image" : ""}`

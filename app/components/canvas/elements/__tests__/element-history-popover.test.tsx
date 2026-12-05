@@ -21,8 +21,8 @@ vi.mock("@/app/components/canvas/hooks/use-element-history", () => ({
 	useElementHistoryCostUsd: () => totalCostUsd(history.versions),
 	useLoadElementHistory: () => loadHistory,
 }));
-vi.mock("@/lib/components/use-peaks", () => ({
-	usePeaks: () => ({ status: "ready", peaks: [] }),
+vi.mock("@/lib/components/waveform-bars", () => ({
+	WaveformBars: () => null,
 }));
 let element: ContentElement;
 vi.mock("../generate-controls-context", () => ({

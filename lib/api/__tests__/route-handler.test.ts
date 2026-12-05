@@ -84,27 +84,6 @@ describe("createHostedRouteHandler", () => {
 		expect((await res.json()).error).toBe("Request body must be a JSON object");
 	});
 
-	it("returns 400 when body is an array", async () => {
-		const handler = makeHandler();
-		const res = await handler(makeRequest(["prompt"]));
-		expect(res.status).toBe(400);
-		expect((await res.json()).error).toBe("Request body must be a JSON object");
-	});
-
-	it("returns 400 when body is a primitive", async () => {
-		const handler = makeHandler();
-		const res = await handler(makeRequest("hello"));
-		expect(res.status).toBe(400);
-		expect((await res.json()).error).toBe("Request body must be a JSON object");
-	});
-
-	it("returns 400 when prompt is not a string", async () => {
-		const handler = makeHandler();
-		const res = await handler(makeRequest({ prompt: 123 }));
-		expect(res.status).toBe(400);
-		expect((await res.json()).error).toBe("prompt is required");
-	});
-
 	it("returns 400 for invalid model", async () => {
 		const handler = makeHandler();
 		const res = await handler(

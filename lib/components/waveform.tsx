@@ -12,17 +12,13 @@ import {
 	useRef,
 	useState,
 } from "react";
+import dynamic from "next/dynamic";
+import { catchError } from "next/error";
 import { Skeleton } from "@/components/ui/skeleton";
 import { clamp, cn } from "@/lib/utils";
 import { seekKeyStep, sliderKeyTarget } from "./slider-keys";
-import {
-	AUDIO_SAMPLE_COUNT,
-	soundwaveMaskStyle,
-	toBarHeights,
-} from "./soundwave";
 import { startPlayback, stopFailedPlayback } from "./start-playback";
 import { useMediaSettled } from "./use-media-settled";
-import { usePeaks } from "./use-peaks";
 
 export interface WaveformProps {
 	src: string;
@@ -34,6 +30,14 @@ export interface WaveformProps {
 	onTimeUpdate?: (time: number, duration: number) => void;
 	onFinish?: () => void;
 }
+
+// Audio decodes in the browser only.
+const WaveformBars = dynamic(
+	() => import("./waveform-bars").then((module) => module.WaveformBars),
+	{ ssr: false, loading: () => <Skeleton className="absolute inset-0" /> },
+);
+
+const NoBarsOnFailedDecode = catchError(() => null);
 
 export interface WaveformHandle {
 	play(): void;
@@ -55,20 +59,7 @@ export function Waveform({
 	const audioRef = useRef<HTMLAudioElement>(null);
 	const [audio, setAudio] = useState<HTMLAudioElement | null>(null);
 	const [progress, setProgress] = useState(0);
-	const decode = usePeaks(src);
 	const audioSettled = useMediaSettled(audio);
-	const loading = decode.status === "loading" || !audioSettled;
-
-	const maskStyle = useMemo(
-		() =>
-			soundwaveMaskStyle(
-				toBarHeights(
-					decode.status === "ready" ? decode.peaks : [],
-					AUDIO_SAMPLE_COUNT,
-				),
-			),
-		[decode],
-	);
 
 	const handle = useMemo<WaveformHandle>(
 		() => ({
@@ -133,31 +124,22 @@ export function Waveform({
 		<>
 			<div
 				role="slider"
-				tabIndex={loading ? -1 : 0}
+				tabIndex={audioSettled ? 0 : -1}
 				aria-label="Seek"
 				aria-valuemin={0}
 				aria-valuemax={100}
 				aria-valuenow={Math.round(progress * 100)}
-				aria-disabled={loading || undefined}
+				aria-disabled={!audioSettled || undefined}
 				className={cn(
 					"relative cursor-pointer rounded-md focus-ring",
 					className,
 				)}
 				onClick={handleClick}
-				onKeyDown={loading ? undefined : handleKeyDown}
+				onKeyDown={audioSettled ? handleKeyDown : undefined}
 			>
-				<div
-					className="absolute inset-0 bg-muted-foreground"
-					style={maskStyle}
-				/>
-				<div
-					className="absolute inset-0 bg-foreground"
-					style={{
-						...maskStyle,
-						clipPath: `inset(0 ${(1 - progress) * 100}% 0 0)`,
-					}}
-				/>
-				{loading && <Skeleton className="absolute inset-0" />}
+				<NoBarsOnFailedDecode key={src}>
+					<WaveformBars src={src} progress={progress} />
+				</NoBarsOnFailedDecode>
 			</div>
 			<audio
 				ref={attachAudio}
@@ -166,9 +148,9 @@ export function Waveform({
 				preload="metadata"
 				hidden
 				onTimeUpdate={(event) => {
-					const audio = event.currentTarget;
-					setProgress(audio.duration ? audio.currentTime / audio.duration : 0);
-					onTimeUpdate?.(audio.currentTime, audio.duration || 0);
+					const { currentTime, duration } = event.currentTarget;
+					setProgress(duration ? currentTime / duration : 0);
+					onTimeUpdate?.(currentTime, duration || 0);
 				}}
 				onPlay={onPlay}
 				onPause={onPause}

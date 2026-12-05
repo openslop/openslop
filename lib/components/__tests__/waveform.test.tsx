@@ -11,9 +11,7 @@ Object.assign(HTMLMediaElement, { HAVE_NOTHING: 0, HAVE_METADATA: 1 });
 const toastError = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/toast-error", () => ({ toastError }));
 
-vi.mock("../use-peaks", () => ({
-	usePeaks: () => ({ status: "ready", peaks: [] }),
-}));
+vi.mock("../waveform-bars", () => ({ WaveformBars: () => null }));
 
 const container = document.body.appendChild(document.createElement("div"));
 let root: Root;
@@ -114,8 +112,7 @@ describe("Waveform", () => {
 	});
 
 	it("follows a gain change while it plays", () => {
-		const { audio } = render({ volume: 0.3 });
-		const playing = audio;
+		const { audio: playing } = render({ volume: 0.3 });
 
 		render({ volume: 0.7 });
 

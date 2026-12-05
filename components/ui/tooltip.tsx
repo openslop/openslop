@@ -26,10 +26,22 @@ function Tooltip({
 	return <TooltipPrimitive.Root data-slot="tooltip" {...props} />;
 }
 
+/** Only keyboard focus opens the tooltip, not the focus a popover, dialog or menu sets when it opens. */
 function TooltipTrigger({
+	onFocus,
 	...props
 }: React.ComponentProps<typeof TooltipPrimitive.Trigger>) {
-	return <TooltipPrimitive.Trigger data-slot="tooltip-trigger" {...props} />;
+	return (
+		<TooltipPrimitive.Trigger
+			data-slot="tooltip-trigger"
+			onFocus={(event) => {
+				onFocus?.(event);
+				if (!event.currentTarget.matches(":focus-visible"))
+					event.preventDefault();
+			}}
+			{...props}
+		/>
+	);
 }
 
 function TooltipContent({
@@ -52,11 +64,7 @@ function TooltipContent({
 	);
 }
 
-/**
- * Convenience wrapper for the common case: a single trigger element with a
- * plain text label. Use the primitives directly when the content or trigger
- * needs customization.
- */
+/** A plain-text tooltip on one trigger; compose the primitives for anything richer. */
 function SimpleTooltip({
 	label,
 	side,

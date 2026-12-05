@@ -7,8 +7,8 @@ import { volumeToGain } from "@/lib/canvas/element-attributes";
 import type { GenerationJob } from "@/lib/generation/element-generation";
 import { AudioResultPreview } from "../audio-result-preview";
 
-vi.mock("@/lib/components/use-peaks", () => ({
-	usePeaks: () => ({ status: "ready", peaks: [] }),
+vi.mock("@/lib/components/waveform-bars", () => ({
+	WaveformBars: () => null,
 }));
 let element: { type: string; layoutAttributes: { volume: string } };
 let job: GenerationJob | null = null;

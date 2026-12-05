@@ -21,18 +21,16 @@ vi.mock("@/lib/api/auth", () => ({ getUser: () => mockGetUser() }));
 
 vi.mock("@/lib/api/providers/byok", () => ({ byokProviderFor: vi.fn() }));
 
-const postTo = async (route: string, body: Record<string, unknown>) => {
+const post = async (body: Record<string, unknown>) => {
 	const { POST } = await import("@/app/api/third-party/[type]/route");
 	return POST(
-		new NextRequest(new URL(`http://localhost:3000/api/third-party/${route}`), {
+		new NextRequest(new URL("http://localhost:3000/api/third-party/image"), {
 			method: "POST",
 			body: JSON.stringify(body),
 		}),
-		{ params: Promise.resolve({ type: route }) },
+		{ params: Promise.resolve({ type: "image" }) },
 	);
 };
-
-const post = (body: Record<string, unknown>) => postTo("image", body);
 
 describe("POST /api/third-party/image", () => {
 	beforeEach(() => {

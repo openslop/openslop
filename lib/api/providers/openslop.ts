@@ -4,7 +4,7 @@ import { MODELS, modelEntry } from "@/lib/connectors/models";
 import {
 	BYOK_PROVIDERS,
 	type BYOKProvider,
-	MANAGED_PROVIDER,
+	HOSTED_PROVIDER,
 } from "@/lib/connectors/provider-catalog";
 import { MockImage } from "@/lib/providers/image/mock";
 import { MockLLM } from "@/lib/providers/llm/mock";
@@ -37,7 +37,7 @@ const MOCKS: { [K in ProviderType]: new () => Providers[K] } = {
 
 /** A hosted model is picked from its vendor's table, so the vendor serves the same id under the same name. */
 function hostedVendor(type: ProviderType, model: string): BYOKProvider {
-	const entry = modelEntry(type, { provider: MANAGED_PROVIDER, model });
+	const entry = modelEntry(type, { provider: HOSTED_PROVIDER, model });
 	const vendor = BYOK_PROVIDERS.find(
 		(p) => MODELS[type][p]?.[model]?.id === entry.id,
 	);

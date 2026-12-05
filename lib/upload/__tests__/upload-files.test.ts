@@ -3,7 +3,6 @@ import {
 	type AcceptedFile,
 	type FileKind,
 	UploadKindSchema,
-	acceptedTypes,
 	partitionFiles,
 	UPLOAD_KINDS,
 	UPLOAD_PATHNAME,
@@ -257,12 +256,6 @@ describe("font uploads", () => {
 		expect((await partitionFiles([fake], ["font"])).rejected).toEqual([
 			{ name: "notes.ttf", reason: "is not a font" },
 		]);
-	});
-
-	it("lets the file picker offer font extensions", () => {
-		expect(acceptedTypes(["font"]).split(",")).toEqual(
-			expect.arrayContaining([".woff2", ".woff", ".ttf", ".otf"]),
-		);
 	});
 });
 

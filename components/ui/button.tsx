@@ -3,6 +3,7 @@ import { Slot } from "radix-ui";
 import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "@/lib/utils";
+import { ICON_BUTTON_SIZES } from "@/components/ui/icon-button";
 import { SimpleTooltip } from "@/components/ui/tooltip";
 
 const buttonVariants = cva(
@@ -25,6 +26,9 @@ const buttonVariants = cva(
 					"text-muted-foreground hover:bg-secondary/60 hover:text-foreground",
 				destructive:
 					"bg-destructive text-destructive-foreground hover:brightness-110 active:brightness-95",
+				/** A status on content that opens its details. */
+				indicator:
+					"bg-indicator text-indicator-foreground shadow-elevation-1 hover:brightness-110 active:brightness-95",
 				generate:
 					"bg-generate text-generate-foreground hover:bg-generate-hover unavailable:bg-generate-disabled unavailable:text-generate-disabled-foreground unavailable:opacity-100",
 				link: "text-accent underline-offset-4 hover:underline",
@@ -33,11 +37,14 @@ const buttonVariants = cva(
 				"2xs": "h-5 gap-1 px-1.5 text-label-xs",
 				xs: "h-6 gap-1 rounded-md px-2 text-label [&_.icon]:size-3",
 				sm: "h-8 rounded-md px-3 text-label",
+				/** A value among plain readouts, in their regular weight. */
+				readout: "h-8 rounded-md px-3 text-label font-normal",
 				default: "h-9 px-4",
 				/** Auth and hero call to action; pair with `w-full`. */
 				cta: "h-11 px-4",
 				lg: "h-11 px-6 text-body-lg",
 				icon: "size-9",
+				"icon-sm": ICON_BUTTON_SIZES.sm,
 				inline: "text-label",
 			},
 		},

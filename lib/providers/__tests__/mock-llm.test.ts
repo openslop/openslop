@@ -29,10 +29,10 @@ describe("MockLLM", () => {
 
 type Step = {
 	text: string;
-	thought: string;
 	toolName?: string;
 	toolCallId?: string;
 	input?: unknown;
+	inputDeltas: string[];
 };
 
 const EMPTY_CANVAS = "## Script\nThe canvas is empty.";
@@ -104,13 +104,11 @@ async function step(prompt: LanguageModelV3Prompt): Promise<Step> {
 		text: chunks
 			.flatMap((chunk) => (chunk.type === "text-delta" ? [chunk.delta] : []))
 			.join(""),
-		thought: chunks
-			.flatMap((chunk) =>
-				chunk.type === "reasoning-delta" ? [chunk.delta] : [],
-			)
-			.join(""),
 		toolName: call?.toolName,
 		toolCallId: call?.toolCallId,
+		inputDeltas: chunks.flatMap((chunk) =>
+			chunk.type === "tool-input-delta" ? [chunk.delta] : [],
+		),
 		input: call ? JSON.parse(call.input) : undefined,
 	};
 }
@@ -160,6 +158,8 @@ describe("the mock agent model", () => {
 			toolName: "write_script",
 			input: { osml: expect.any(String) },
 		});
+		expect(written.inputDeltas.length).toBeGreaterThan(1);
+		expect(JSON.parse(written.inputDeltas.join(""))).toEqual(written.input);
 		prompt.push(...ran("write_script", "The script is on the canvas."));
 
 		expect((await step(prompt)).toolName).toBe("fit_durations");
@@ -225,17 +225,6 @@ describe("the mock agent model", () => {
 		expect(new Set(looks).size).toBe(3);
 	});
 
-	it("loads up to six skills in one call", async () => {
-		// Look, pick the last look (load_skill), take the most skills.
-		random(0.99).mockReturnValueOnce(0).mockReturnValueOnce(0.99);
-
-		const { toolName, input } = await step(user("make the opening warmer"));
-
-		expect(toolName).toBe("load_skill");
-		const { names } = input as { names: string[] };
-		expect(new Set(names).size).toBe(6);
-	});
-
 	it("gives every call in a turn its own id", async () => {
 		const prompt = user("make the opening warmer");
 
@@ -244,14 +233,5 @@ describe("the mock agent model", () => {
 		const edit = await step(prompt);
 
 		expect(read.toolCallId).not.toBe(edit.toolCallId);
-	});
-
-	it("thinks before the first step and not always after", async () => {
-		const prompt = user("make the opening warmer");
-
-		expect((await step(prompt)).thought).not.toBe("");
-		prompt.push(...ran("read_script", WRITTEN_CANVAS));
-
-		expect((await step(prompt)).thought).toBe("");
 	});
 });

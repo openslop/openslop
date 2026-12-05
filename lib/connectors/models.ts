@@ -151,7 +151,7 @@ export type ConnectorModels = z.infer<typeof connectorModelsSchema>;
  */
 const DEFAULT_SCOPES = ["project", "account"] as const;
 
-type DefaultScope = (typeof DEFAULT_SCOPES)[number];
+export type DefaultScope = (typeof DEFAULT_SCOPES)[number];
 
 export type ModelDefaults = Partial<Record<DefaultScope, ConnectorModels>>;
 

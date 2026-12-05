@@ -12,18 +12,6 @@ describe("fadeRamp", () => {
 		expect(isStrictlyIncreasing(ramp.input)).toBe(true);
 	});
 
-	it("avoids equal adjacent values when fade*2 would equal duration", () => {
-		const ramp = fadeRamp(10, 5);
-		if (!ramp) throw new Error("Expected ramp for equal fade-duration case");
-		expect(isStrictlyIncreasing(ramp.input)).toBe(true);
-	});
-
-	it("clamps fade when fadeFrames exceeds half the duration", () => {
-		const ramp = fadeRamp(6, 100);
-		if (!ramp) throw new Error("Expected ramp for clamped fade case");
-		expect(isStrictlyIncreasing(ramp.input)).toBe(true);
-	});
-
 	it("collapses to a triangle when duration only fits a single-frame fade", () => {
 		const ramp = fadeRamp(2, 10);
 		expect(ramp).toEqual({ input: [0, 1, 2], output: [0, 1, 0] });

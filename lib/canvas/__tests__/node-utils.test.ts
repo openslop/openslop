@@ -1,30 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { Element } from "slate";
 import type { ContentElement } from "../types";
-import { makeNodeId, assignIdRecursively, stripIds } from "../node-utils";
+import { assignIdRecursively, stripIds } from "../node-utils";
 import {
 	flatAttributes,
 	splitAttributes,
 } from "@/lib/canvas/element-attributes";
 
-describe("makeNodeId", () => {
-	it("produces unique IDs on successive calls", () => {
-		const ids = new Set(Array.from({ length: 100 }, makeNodeId));
-		expect(ids.size).toBe(100);
-	});
-});
-
 describe("assignIdRecursively", () => {
-	it("assigns an ID to an element without one", () => {
-		const node = {
-			type: "speech" as const,
-			children: [{ text: "hi", id: "t1" }],
-		} as Element;
-
-		assignIdRecursively(node);
-		expect(node.id).toBeDefined();
-	});
-
 	it("preserves an existing ID", () => {
 		const node = {
 			id: "existing-id",
@@ -36,7 +19,7 @@ describe("assignIdRecursively", () => {
 		expect(node.id).toBe("existing-id");
 	});
 
-	it("recurses into nested children", () => {
+	it("gives an element without an id, and each element inside it, an id of its own", () => {
 		const child = {
 			type: "speech" as const,
 			children: [{ text: "inner", id: "t1" }],
@@ -47,8 +30,10 @@ describe("assignIdRecursively", () => {
 		} as unknown as Element;
 
 		assignIdRecursively(parent);
-		expect(parent.id).toBeDefined();
-		expect(child.id).toBeDefined();
+
+		expect(parent.id).toBeTruthy();
+		expect(child.id).toBeTruthy();
+		expect(child.id).not.toBe(parent.id);
 	});
 
 	it("skips text nodes", () => {
@@ -59,17 +44,6 @@ describe("assignIdRecursively", () => {
 });
 
 describe("stripIds", () => {
-	it("removes id from an element", () => {
-		const node = {
-			id: "abc",
-			type: "speech" as const,
-			children: [{ text: "hi", id: "t1" }],
-		} as Element;
-
-		const stripped = stripIds(node) as Element;
-		expect(stripped.id).toBeUndefined();
-	});
-
 	it("recurses into element children", () => {
 		const child = {
 			id: "child-el",

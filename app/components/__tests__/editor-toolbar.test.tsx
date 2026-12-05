@@ -55,9 +55,6 @@ const container = document.body.appendChild(document.createElement("div"));
 let root: Root;
 
 beforeEach(() => {
-	state.generating = false;
-	state.loading = false;
-	state.writingScript = false;
 	root = createRoot(container);
 });
 

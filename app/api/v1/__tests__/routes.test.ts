@@ -125,7 +125,6 @@ describe("API routes", () => {
 		mockGetUser.mockResolvedValue({ id: "user-1" });
 		mockCreateJob.mockResolvedValue({ id: "job-abc" });
 		mockReadBalance.mockResolvedValue(5);
-		mockEnqueueJob.mockResolvedValue(undefined);
 		mockOwnsProject.mockResolvedValue(true);
 	});
 
