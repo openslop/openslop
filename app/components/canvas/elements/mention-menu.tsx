@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/popover";
 import { keepFocus } from "@/components/ui/keep-focus";
 import { SectionTitle } from "@/components/ui/section-title";
-import { Separator } from "@/components/ui/separator";
+import { MenuSeparator } from "@/components/ui/separator";
 import { ASSET_KIND_SPECS } from "@/lib/canvas/assets";
 import type { Mention, MentionGroup } from "@/lib/canvas/name-refs";
 import { cn } from "@/lib/utils";
@@ -95,7 +95,7 @@ export function MentionMenu({
 						const KindIcon = ASSET_KIND_ICONS[kind];
 						return (
 							<Fragment key={kind}>
-								{start > 0 && <Separator fade className="my-1" />}
+								{start > 0 && <MenuSeparator />}
 								<div role="group" aria-labelledby={headingId}>
 									<SectionTitle
 										id={headingId}

@@ -2,10 +2,13 @@
 
 import { useSlateStatic } from "slate-react";
 import { Badge } from "@/components/ui/badge";
-import { DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
+import {
+	DropdownMenuItem,
+	DropdownMenuSeparator,
+} from "@/components/ui/dropdown-menu";
 import { AlertCircleFilled, Plus } from "@/components/ui/icon";
 import { keepFocus } from "@/components/ui/keep-focus";
-import { SelectMenu, SelectMenuAction } from "@/components/ui/select-menu";
+import { SelectMenu } from "@/components/ui/select-menu";
 import { mergeAttrs } from "@/lib/canvas/editor-ops";
 import type { ContentElement } from "@/lib/canvas/types";
 import { useNamesOfKind } from "@/lib/canvas/use-assets";
@@ -56,12 +59,13 @@ export function CharacterSwitcher({ element }: { element: ContentElement }) {
 			footer={
 				<>
 					{names.length > 0 && <DropdownMenuSeparator />}
-					<SelectMenuAction
+					<DropdownMenuItem
 						onSelect={() => openCreateNamedAsset({ kind: "character" })}
+						className="py-1"
 					>
 						<Plus />
 						New character
-					</SelectMenuAction>
+					</DropdownMenuItem>
 				</>
 			}
 		>

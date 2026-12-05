@@ -4,7 +4,7 @@ import * as React from "react";
 import { Check, ChevronRight, Circle } from "@/components/ui/icon";
 import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui";
 
-import { Separator } from "@/components/ui/separator";
+import { MenuSeparator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
 
 function DropdownMenu({
@@ -164,18 +164,10 @@ function DropdownMenuLabel({
 	);
 }
 
-function DropdownMenuSeparator({
-	className,
-	...props
-}: React.ComponentProps<typeof Separator>) {
-	return (
-		<Separator
-			fade
-			decorative={false}
-			className={cn("my-1", className)}
-			{...props}
-		/>
-	);
+function DropdownMenuSeparator(
+	props: React.ComponentProps<typeof MenuSeparator>,
+) {
+	return <MenuSeparator decorative={false} {...props} />;
 }
 
 function DropdownMenuShortcut({
