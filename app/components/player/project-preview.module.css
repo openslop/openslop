@@ -1,9 +1,0 @@
-.player {
-	border-radius: var(--radius-md);
-	overflow: hidden;
-}
-
-.player :global(.__remotion-player) {
-	border-radius: var(--radius-md);
-	overflow: hidden;
-}

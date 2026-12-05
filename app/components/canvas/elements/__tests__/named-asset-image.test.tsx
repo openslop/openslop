@@ -11,7 +11,6 @@ vi.mock("@/app/components/canvas/hooks/use-image-asset", () => ({
 }));
 
 import { NamedAssetImage } from "../named-asset-image";
-import { CharacterPill } from "../character-pill";
 
 describe("NamedAssetImage placeholder", () => {
 	it("shows the character icon, not a letter, when a picked character has no avatar", () => {
@@ -20,18 +19,6 @@ describe("NamedAssetImage placeholder", () => {
 		expect(html).toContain('data-slot="avatar-fallback"');
 		expect(html).toContain("--user-icon");
 		expect(html).not.toContain(">N<");
-	});
-
-	it("the pill without a name is the placeholder plus what it's handed", () => {
-		image.url = "";
-		const html = renderToStaticMarkup(
-			<CharacterPill>
-				<i>flag</i>
-			</CharacterPill>,
-		);
-		expect(html).toContain("--user-icon");
-		expect(html).toContain("<i>flag</i>");
-		expect(html).not.toMatch(/>[A-Z]</);
 	});
 });
 

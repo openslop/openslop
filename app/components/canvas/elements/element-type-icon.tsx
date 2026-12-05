@@ -4,7 +4,13 @@ import { cn } from "@/lib/utils";
 import { ELEMENT_CONFIGS } from "./element-configs";
 
 /** A content type's icon on its media tint. */
-export function ElementTypeIcon({ type }: { type: ContentType }) {
+export function ElementTypeIcon({
+	type,
+	iconSize = "default",
+}: {
+	type: ContentType;
+	iconSize?: keyof typeof ICON_SIZES;
+}) {
 	const { Icon, iconBgClass, colorClass } = ELEMENT_CONFIGS[type];
 	return (
 		<span
@@ -14,7 +20,7 @@ export function ElementTypeIcon({ type }: { type: ContentType }) {
 				colorClass,
 			)}
 		>
-			<Icon size={ICON_SIZES.default} />
+			<Icon size={ICON_SIZES[iconSize]} />
 		</span>
 	);
 }

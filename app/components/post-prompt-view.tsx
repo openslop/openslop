@@ -10,6 +10,7 @@ import { EditorToolbar } from "./editor-toolbar";
 import Canvas from "./canvas/canvas";
 import { CanvasVersionBanner } from "./canvas/canvas-version-banner";
 import { AssetCanvasStrip } from "./canvas/elements/asset-strip";
+import { CanvasEmptyState } from "./canvas/canvas-empty-state";
 import { EditorSidebar } from "./canvas/panel/editor-sidebar";
 import { TopPlayerPanel, SidePlayerPanel } from "./player/player-panel";
 import { BottomDock } from "./player/bottom-dock";
@@ -60,6 +61,7 @@ export default function PostPromptView() {
 								>
 									<ProjectTitle />
 									<AssetCanvasStrip />
+									<CanvasEmptyState />
 									<Canvas />
 								</div>
 							</div>

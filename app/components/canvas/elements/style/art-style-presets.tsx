@@ -36,7 +36,7 @@ function PresetTile({
 					selected={selected}
 					className={cn(
 						"transition-colors",
-						!selected && "hover:border-accent/40",
+						!selected && "hover:outline-accent/40",
 					)}
 				>
 					{thumbnail && !broken ? (

@@ -28,11 +28,11 @@ describe("GenerationIndicator", () => {
 	});
 
 	it.each([
-		["queued", "Queued…"],
-		["generating", "Generating 0s"],
+		["queued", "Queued…", "Queued…"],
+		["generating", "0s", "Generating 0s"],
 	] as const)(
-		"shows the %s label beside the icon on wide screens, hidden from screen readers",
-		(state, label) => {
+		"shows the %s time beside the icon on wide screens, hidden from screen readers",
+		(state, text, label) => {
 			const html = render(
 				<GenerationIndicator
 					job={state === "queued" ? { state } : generating()}
@@ -42,7 +42,7 @@ describe("GenerationIndicator", () => {
 			const shown = html.match(
 				/<span aria-hidden="true" class="([^"]*)">([^<]*)<\/span>/,
 			);
-			expect(shown?.[2]).toBe(label);
+			expect(shown?.[2]).toBe(text);
 			expect(shown?.[1]).toContain("shimmer");
 			expect(shown?.[1]).toMatch(/(^| )hidden( |$)/);
 			expect(shown?.[1]).toContain("md:inline");
@@ -99,10 +99,10 @@ describe("GenerationIndicator clock", () => {
 			),
 		);
 		expect(label()).toBe("Generating 3s");
-		expect(shown()).toBe("Generating 3s");
+		expect(shown()).toBe("3s");
 
 		await act(() => vi.advanceTimersByTimeAsync(1_000));
 		expect(label()).toBe("Generating 4s");
-		expect(shown()).toBe("Generating 4s");
+		expect(shown()).toBe("4s");
 	});
 });

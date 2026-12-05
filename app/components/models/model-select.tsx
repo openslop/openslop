@@ -214,7 +214,9 @@ export function ModelSelectTrigger({
 	return (
 		<InlineMenuTrigger aria-label={`${label}: ${modelLabel(model)}`} {...props}>
 			<ProviderIcon provider={model.provider} size={12} />
-			<span className="min-w-0 truncate">{model.model}</span>
+			<span className="min-w-0 truncate @max-2xl/element:sr-only">
+				{model.model}
+			</span>
 		</InlineMenuTrigger>
 	);
 }

@@ -84,4 +84,14 @@ describe("TooltipProvider", () => {
 		act(() => trigger().focus());
 		expect(onOpenChange).toHaveBeenCalledWith(true);
 	});
+
+	it("stays closed when focus arrives without a visible focus ring, as when a popover opened by a click focuses its first button", () => {
+		render();
+		const button = trigger();
+		vi.spyOn(button, "matches").mockImplementation(
+			(selector) => selector !== ":focus-visible",
+		);
+		act(() => button.focus());
+		expect(onOpenChange).not.toHaveBeenCalledWith(true);
+	});
 });

@@ -21,8 +21,8 @@ import {
 } from "./tile-actions";
 
 const VARIANTS = {
-	tile: { objectFit: "cover", indicatorSize: "sm" },
-	output: { objectFit: "contain", indicatorSize: "md" },
+	tile: { objectFit: "cover", indicatorSize: "sm", videoControls: "none" },
+	output: { objectFit: "contain", indicatorSize: "md", videoControls: "play" },
 } as const;
 
 const initialOf = (name: string) => name.trim().charAt(0).toUpperCase();
@@ -34,7 +34,7 @@ function TileFaceMedia({
 	kind,
 	alt,
 	objectFit,
-	interactive,
+	videoControls,
 	generating,
 	fallback,
 }: {
@@ -44,7 +44,7 @@ function TileFaceMedia({
 	kind: VisualKind;
 	alt: string;
 	objectFit: "cover" | "contain";
-	interactive: boolean;
+	videoControls: "none" | "play";
 	generating: boolean;
 	fallback: "initial" | "icon" | "dither";
 }) {
@@ -57,7 +57,7 @@ function TileFaceMedia({
 				src={src}
 				alt={alt}
 				objectFit={objectFit}
-				videoInteractive={interactive}
+				videoControls={videoControls}
 			/>
 		);
 	if (fallback === "dither")
@@ -107,7 +107,7 @@ export function AssetTile({
 	children?: ReactNode;
 	fallback?: "initial" | "icon" | "dither";
 }) {
-	const { objectFit, indicatorSize } = VARIANTS[variant];
+	const { objectFit, indicatorSize, videoControls } = VARIANTS[variant];
 	const isOutput = variant === "output";
 	return (
 		<Thumbnail fullWidth={isOutput} className="group/tile relative">
@@ -119,7 +119,7 @@ export function AssetTile({
 					kind={previewKind}
 					alt={isOutput ? name : ""}
 					objectFit={objectFit}
-					interactive={isOutput}
+					videoControls={videoControls}
 					generating={job?.state === "generating"}
 					fallback={fallback}
 				/>

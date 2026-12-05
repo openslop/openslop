@@ -95,12 +95,13 @@ const isFirstTurn = (prompt: LanguageModelV3Prompt): boolean =>
 	prompt.filter((message) => message.role === "user").length === 1;
 
 function streamParts(
-	kind: "text" | "reasoning",
+	kind: "text" | "reasoning" | "tool-input",
 	id: string,
 	text: string,
+	start: { toolName?: string } = {},
 ): LanguageModelV3StreamPart[] {
 	return [
-		{ type: `${kind}-start`, id },
+		{ type: `${kind}-start`, id, ...start },
 		...text
 			.split(/(?<= )/)
 			.map((delta) => ({ type: `${kind}-delta` as const, id, delta })),
@@ -237,18 +238,16 @@ function mockAgentModel() {
 			const results = turnToolResults(prompt);
 			const { say, toolName, input } = mockCall(prompt, results);
 			const reasoning = mockThought(results);
+			const toolCallId = `mock-${toolName}-${results.length}`;
+			const toolInput = JSON.stringify(input);
 			const chunks: LanguageModelV3StreamPart[] = [
 				{ type: "stream-start", warnings: [] },
 				...(reasoning ? streamParts("reasoning", "r0", reasoning) : []),
 				...(say ? streamParts("text", "t0", say) : []),
 				...(toolName
 					? ([
-							{
-								type: "tool-call",
-								toolCallId: `mock-${toolName}-${results.length}`,
-								toolName,
-								input: JSON.stringify(input),
-							},
+							...streamParts("tool-input", toolCallId, toolInput, { toolName }),
+							{ type: "tool-call", toolCallId, toolName, input: toolInput },
 						] as LanguageModelV3StreamPart[])
 					: []),
 				{
@@ -265,7 +264,7 @@ function mockAgentModel() {
 			return {
 				stream: simulateReadableStream({
 					chunks,
-					chunkDelayInMs: 20,
+					chunkDelayInMs: 50,
 					initialDelayInMs: 200,
 				}),
 			};

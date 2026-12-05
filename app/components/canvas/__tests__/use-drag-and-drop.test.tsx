@@ -11,7 +11,9 @@ import { createEditor, type Editor } from "slate";
 import { Slate, withReact, type RenderElementProps } from "slate-react";
 import { afterEach, expect, it } from "vitest";
 import { canvasCollisionDetection } from "../dnd/collision-detection";
-import { SortableItem } from "../dnd/sortable-item";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { DragHandle } from "../dnd/sortable-actions";
+import { SortableItem } from "../dnd/sortable-content";
 import { useDragAndDrop } from "../dnd/use-drag-and-drop";
 import { content, scene } from "./_fixtures";
 
@@ -19,36 +21,34 @@ let root: Root;
 let editor: Editor;
 const container = document.body.appendChild(document.createElement("div"));
 
-function SortableScene({
+const CARDS = ["image-1", "image-2"];
+
+function SortableCard({
 	id,
-	includeInsertMenu = false,
+	leadingControl = false,
 }: {
 	id: string;
-	includeInsertMenu?: boolean;
+	leadingControl?: boolean;
 }) {
 	return (
 		<SortableItem
-			sceneId={id}
-			sortableType="scene"
-			wrapperClassName={`test-${id}`}
-			insertMenu={
-				includeInsertMenu ? <button type="button">+</button> : undefined
-			}
+			id={id}
+			sceneId="scene-1"
 			attributes={{} as RenderElementProps["attributes"]}
-			block={scene([content("image", `${id}-image`)], id)}
 		>
+			{leadingControl && <button type="button">+</button>}
+			<DragHandle />
 			{id}
 		</SortableItem>
 	);
 }
 
 function KeyboardSortingProbe({
-	includeInsertMenu = false,
+	leadingControl = false,
 }: {
-	includeInsertMenu?: boolean;
+	leadingControl?: boolean;
 }) {
 	const {
-		sceneItems,
 		sensors,
 		handleDragStart,
 		handleDragOver,
@@ -64,16 +64,9 @@ function KeyboardSortingProbe({
 			onDragEnd={handleDragEnd}
 			onDragCancel={handleDragCancel}
 		>
-			<SortableContext
-				items={sceneItems}
-				strategy={verticalListSortingStrategy}
-			>
-				{sceneItems.map((id) => (
-					<SortableScene
-						key={id}
-						id={id}
-						includeInsertMenu={includeInsertMenu}
-					/>
+			<SortableContext items={CARDS} strategy={verticalListSortingStrategy}>
+				{CARDS.map((id) => (
+					<SortableCard key={id} id={id} leadingControl={leadingControl} />
 				))}
 			</SortableContext>
 		</DndContext>
@@ -88,11 +81,13 @@ async function mountCanvas(children: ReactNode) {
 			<Slate
 				editor={editor}
 				initialValue={[
-					scene([content("image", "image-1")], "scene-1"),
-					scene([content("image", "image-2")], "scene-2"),
+					scene(
+						CARDS.map((id) => content("image", id)),
+						"scene-1",
+					),
 				]}
 			>
-				{children}
+				<TooltipProvider>{children}</TooltipProvider>
 			</Slate>,
 		),
 	);
@@ -108,7 +103,7 @@ function dragHandles() {
 
 function setSortableBounds(handles: HTMLButtonElement[]) {
 	handles.forEach((handle, index) => {
-		const sortable = handle.parentElement?.parentElement?.parentElement;
+		const sortable = handle.parentElement;
 		if (!sortable) throw new Error("drag handle is missing its sortable item");
 		const top = index * 100;
 		Object.defineProperty(sortable, "getBoundingClientRect", {
@@ -143,7 +138,7 @@ async function pressKey(target: EventTarget, code: string, key: string) {
 
 afterEach(() => act(() => root.unmount()));
 
-it("reorders scenes with the keyboard", async () => {
+it("reorders cards with the keyboard", async () => {
 	await mountCanvas(<KeyboardSortingProbe />);
 	const handles = dragHandles();
 	setSortableBounds(handles);
@@ -157,19 +152,19 @@ it("reorders scenes with the keyboard", async () => {
 	firstHandle.focus();
 	await pressKey(firstHandle, "Space", " ");
 	expect(document.body.textContent).toContain(
-		"Draggable item scene-1 was moved over droppable area scene-1.",
+		"Draggable item image-1 was moved over droppable area image-1.",
 	);
 	await pressKey(document, "ArrowDown", "ArrowDown");
 	await pressKey(document, "Space", " ");
 
-	expect(editor.children.map((node) => node.id)).toEqual([
-		"scene-2",
-		"scene-1",
-	]);
+	const [onlyScene] = editor.children;
+	expect(
+		"children" in onlyScene && onlyScene.children.map((node) => node.id),
+	).toEqual(["image-2", "image-1"]);
 });
 
 it("preserves drag-handle focus when another control precedes it", async () => {
-	await mountCanvas(<KeyboardSortingProbe includeInsertMenu />);
+	await mountCanvas(<KeyboardSortingProbe leadingControl />);
 	const handles = dragHandles();
 	setSortableBounds(handles);
 
