@@ -25,11 +25,6 @@ vi.mock("@/app/components/canvas/elements/dither-loader", () => ({
 vi.mock("../project-preview", () => ({
 	ProjectPreview: () => <div data-testid="preview" />,
 }));
-vi.mock("../player-shimmer", () => ({
-	PlayerShimmer: ({ children }: { children: React.ReactNode }) => (
-		<>{children}</>
-	),
-}));
 
 import { PreviewPanel } from "../preview-panel";
 
@@ -57,10 +52,10 @@ describe("PreviewPanel", () => {
 		expect(html).toContain("preview");
 	});
 
-	it("keeps the writing-script shim ahead of the loader", () => {
+	it("shows a moving dither while the script is written, ahead of the loader", () => {
 		const html = render({ writingScript: true, ready: false, seriesLength: 0 });
 		expect(html).toContain("Writing script");
+		expect(html).toContain('data-testid="dither" data-generating="true"');
 		expect(html).not.toContain("progressbar");
-		expect(html).not.toContain("dither");
 	});
 });

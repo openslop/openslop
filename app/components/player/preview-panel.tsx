@@ -1,11 +1,11 @@
 "use client";
 
+import { Card } from "@/components/ui/card";
 import { DitherLoader } from "@/app/components/canvas/elements/dither-loader";
 import { useSloppy } from "../sloppy/sloppy-provider";
 import { useLayout } from "./render-layout-context";
 import { ProjectPreview } from "./project-preview";
 import { QueueProgressBar } from "./queue-progress-bar";
-import { PlayerShimmer } from "./player-shimmer";
 
 function PreviewPanelBody() {
 	const { layout, ready } = useLayout();
@@ -13,9 +13,12 @@ function PreviewPanelBody() {
 
 	if (writingScript) {
 		return (
-			<PlayerShimmer>
-				<div className="text-label text-muted-foreground">Writing script…</div>
-			</PlayerShimmer>
+			<div className="relative flex h-full w-full items-center justify-center">
+				<DitherLoader type="video" generating />
+				<Card className="text-label text-muted-foreground">
+					Writing script…
+				</Card>
+			</div>
 		);
 	}
 	if (!ready) return <QueueProgressBar />;
