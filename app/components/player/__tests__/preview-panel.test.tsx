@@ -17,6 +17,11 @@ vi.mock("@/app/components/sloppy/sloppy-provider", () => ({
 vi.mock("../queue-progress-bar", () => ({
 	QueueProgressBar: () => <div data-testid="loader" role="progressbar" />,
 }));
+vi.mock("@/app/components/canvas/elements/dither-loader", () => ({
+	DitherLoader: ({ generating }: { generating: boolean }) => (
+		<div data-testid="dither" data-generating={generating} />
+	),
+}));
 vi.mock("../project-preview", () => ({
 	ProjectPreview: () => <div data-testid="preview" />,
 }));
@@ -38,12 +43,12 @@ describe("PreviewPanel", () => {
 		// ready folds in queue.isBusy(); a fresh project has an empty series.
 		const html = render({ ready: false, seriesLength: 0 });
 		expect(html).toContain("progressbar");
-		expect(html).not.toContain("Generate elements to playback");
+		expect(html).not.toContain("dither");
 	});
 
-	it("shows the empty state only when idle and there is no series", () => {
+	it("shows a still dither only when idle and there is no series", () => {
 		const html = render({ ready: true, seriesLength: 0 });
-		expect(html).toContain("Generate elements to playback");
+		expect(html).toContain('data-testid="dither" data-generating="false"');
 		expect(html).not.toContain("progressbar");
 	});
 
@@ -56,6 +61,6 @@ describe("PreviewPanel", () => {
 		const html = render({ writingScript: true, ready: false, seriesLength: 0 });
 		expect(html).toContain("Writing script");
 		expect(html).not.toContain("progressbar");
-		expect(html).not.toContain("Generate elements to playback");
+		expect(html).not.toContain("dither");
 	});
 });

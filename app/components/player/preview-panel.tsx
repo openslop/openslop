@@ -1,5 +1,6 @@
 "use client";
 
+import { DitherLoader } from "@/app/components/canvas/elements/dither-loader";
 import { useSloppy } from "../sloppy/sloppy-provider";
 import { useLayout } from "./render-layout-context";
 import { ProjectPreview } from "./project-preview";
@@ -18,13 +19,8 @@ function PreviewPanelBody() {
 		);
 	}
 	if (!ready) return <QueueProgressBar />;
-	if (!layout.series.length) {
-		return (
-			<div className="flex h-full w-full items-center justify-center px-4 text-center text-body text-muted-foreground">
-				Generate elements to playback
-			</div>
-		);
-	}
+	if (!layout.series.length)
+		return <DitherLoader type="video" generating={false} />;
 	return <ProjectPreview layout={layout} />;
 }
 
