@@ -11,7 +11,6 @@ import {
 } from "../render-canvas-element";
 import styles from "../styles/sortable.module.css";
 
-// Only cards are dragged, so the scratch canvas never holds a scene.
 const renderElement = renderCanvasElement({
 	Scene: ({ children }) => children,
 	Content: ElementContainer,
