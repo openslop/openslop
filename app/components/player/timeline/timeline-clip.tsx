@@ -211,6 +211,40 @@ export function ClipOutline({
 	);
 }
 
+function ClipPreview({
+	element,
+	regenerating,
+	pxPerSec,
+	trim,
+}: {
+	element: ResolvedElement;
+	regenerating: boolean;
+	pxPerSec: number;
+	trim: Trim;
+}) {
+	const { layer, outputKind } = ELEMENT_CONFIGS[element.type];
+	if (regenerating)
+		return (
+			<Preview>
+				<DitherLoader type={element.type} generating />
+			</Preview>
+		);
+	if (layer === "audio")
+		return (
+			<WaveformPreview
+				src={element.url}
+				width={element.mediaDurationSec * pxPerSec}
+				offset={trim.trimStartSec * pxPerSec}
+			/>
+		);
+	return (
+		<FootagePreview
+			outputKind={outputKind}
+			src={mediaUrlAt(element.url, element.trimStartSec)}
+		/>
+	);
+}
+
 export function TimelineClip({
 	clip,
 	width,
@@ -259,22 +293,12 @@ export function TimelineClip({
 				width={width}
 			/>
 			<div className="flex min-h-0 flex-1">
-				{regenerating ? (
-					<Preview>
-						<DitherLoader type={element.type} generating />
-					</Preview>
-				) : config.layer === "audio" ? (
-					<WaveformPreview
-						src={element.url}
-						width={element.mediaDurationSec * pxPerSec}
-						offset={trim.trimStartSec * pxPerSec}
-					/>
-				) : (
-					<FootagePreview
-						outputKind={config.outputKind}
-						src={mediaUrlAt(element.url, element.trimStartSec)}
-					/>
-				)}
+				<ClipPreview
+					element={element}
+					regenerating={regenerating}
+					pxPerSec={pxPerSec}
+					trim={trim}
+				/>
 			</div>
 			{job ? (
 				<GenerationIndicator
