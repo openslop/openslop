@@ -28,7 +28,7 @@ export function SeekTooltip({
 			className="pointer-events-none absolute bottom-full z-50 mb-2 -translate-x-1/2"
 			style={{ left, width: TOOLTIP_WIDTH }}
 		>
-			<div className="relative aspect-video w-full overflow-hidden rounded-md bg-on-media/80 ring-1 ring-border">
+			<div className="relative aspect-video w-full overflow-hidden rounded-sm bg-on-media/80 ring-1 ring-border">
 				{thumbnail ? (
 					thumbnail.kind === "image" ? (
 						<Image

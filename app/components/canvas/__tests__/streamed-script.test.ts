@@ -2,12 +2,11 @@ import { describe, expect, it } from "vitest";
 import { createEditor } from "slate";
 import { withReact } from "slate-react";
 import { asset } from "@/lib/canvas/__tests__/_assets";
-import { getElementBodyText } from "@/lib/canvas/osml-serializer";
 import { getContentElements } from "@/lib/canvas/scenes";
 import type { CanvasEditor } from "@/lib/canvas/types";
 import { createScriptWriter } from "@/lib/script/script-writer";
 import { withAssets } from "../plugins/with-assets";
-import { withLayout } from "../plugins/with-layout";
+import { withSoftBreak } from "../plugins/with-soft-break";
 import { withNodeId } from "../plugins/with-node-id";
 import { withScenes } from "../plugins/with-scenes";
 import { shape } from "./_fixtures";
@@ -30,7 +29,7 @@ const SCENES = [
 
 function written(chunks: string[]): CanvasEditor {
 	const editor = withNodeId(
-		withScenes(withAssets(withLayout(withReact(createEditor())))),
+		withScenes(withAssets(withSoftBreak(withReact(createEditor())))),
 	);
 	editor.defaultModels = () => ({});
 	chunks.forEach(createScriptWriter(editor));
@@ -52,19 +51,17 @@ describe("a script streamed onto the canvas", () => {
 	it("clears the script already on the canvas as soon as it starts", () => {
 		const editor = written(["<speech>An old draft.</speech>"]);
 		const write = createScriptWriter(editor);
-		expect(getContentElements(editor.children).map(getElementBodyText)).toEqual(
-			[""],
-		);
+		expect(getContentElements(editor.children)).toEqual([]);
 
 		write(SCRIPT);
 		expect(scenes(editor)).toEqual(SCENES);
 	});
 
-	it("replaces the empty speech a canvas of only assets is seeded with", () => {
+	it("writes under the assets of a canvas with no script", () => {
 		const editor = written([]);
 		editor.children = [asset("asset_style")];
 		editor.normalize({ force: true });
-		expect(scenes(editor)).toEqual([["speech"]]);
+		expect(scenes(editor)).toEqual([]);
 
 		createScriptWriter(editor)(SCRIPT);
 

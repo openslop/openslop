@@ -32,6 +32,7 @@ type Step = {
 	toolName?: string;
 	toolCallId?: string;
 	input?: unknown;
+	inputDeltas: string[];
 };
 
 const EMPTY_CANVAS = "## Script\nThe canvas is empty.";
@@ -105,6 +106,9 @@ async function step(prompt: LanguageModelV3Prompt): Promise<Step> {
 			.join(""),
 		toolName: call?.toolName,
 		toolCallId: call?.toolCallId,
+		inputDeltas: chunks.flatMap((chunk) =>
+			chunk.type === "tool-input-delta" ? [chunk.delta] : [],
+		),
 		input: call ? JSON.parse(call.input) : undefined,
 	};
 }
@@ -154,6 +158,8 @@ describe("the mock agent model", () => {
 			toolName: "write_script",
 			input: { osml: expect.any(String) },
 		});
+		expect(written.inputDeltas.length).toBeGreaterThan(1);
+		expect(JSON.parse(written.inputDeltas.join(""))).toEqual(written.input);
 		prompt.push(...ran("write_script", "The script is on the canvas."));
 
 		expect((await step(prompt)).toolName).toBe("fit_durations");

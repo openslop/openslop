@@ -1,0 +1,72 @@
+// @vitest-environment happy-dom
+
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { act } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { Waveform } from "../waveform";
+
+const loadPeaks = vi.hoisted(() => vi.fn());
+vi.mock("../peaks", async (original) => ({
+	...(await original<typeof import("../peaks")>()),
+	loadPeaks,
+}));
+vi.mock("@/lib/toast-error", () => ({ toastError: vi.fn() }));
+
+const container = document.body.appendChild(document.createElement("div"));
+let root: Root;
+
+const mount = () => {
+	root = createRoot(container);
+	return root;
+};
+const bars = () =>
+	container.querySelectorAll('[role="slider"] [style*="mask"]');
+const skeleton = () => container.querySelector('[data-slot="skeleton"]');
+
+const render = (src: string) =>
+	act(async () => {
+		root.render(<Waveform src={src} />);
+		await vi.dynamicImportSettled();
+	});
+
+beforeEach(mount);
+afterEach(() => act(() => root.unmount()));
+
+describe("Waveform bars", () => {
+	it("show a skeleton while the audio decodes, then the bars", async () => {
+		const decode = Promise.withResolvers<number[]>();
+		loadPeaks.mockReturnValue(decode.promise);
+
+		await render("https://audio/a.mp3");
+		expect(skeleton()).not.toBeNull();
+		expect(bars()).toHaveLength(0);
+
+		await act(async () => decode.resolve([0.5, 1]));
+		await vi.waitFor(() => expect(bars()).toHaveLength(2));
+		expect(skeleton()).toBeNull();
+	});
+
+	it("draw on the first render of a source that is already decoded", async () => {
+		loadPeaks.mockReturnValue(Promise.resolve([0.5, 1]));
+		await render("https://audio/a.mp3");
+		act(() => root.unmount());
+
+		act(() => mount().render(<Waveform src="https://audio/a.mp3" />));
+
+		expect(skeleton()).toBeNull();
+		expect(bars()).toHaveLength(2);
+	});
+
+	it("leave the player usable when the audio fails to decode", async () => {
+		vi.spyOn(console, "error").mockImplementation(() => {});
+		const failed = Promise.reject(new Error("no audio"));
+		failed.catch(() => {});
+		loadPeaks.mockReturnValue(failed);
+
+		await render("https://audio/a.mp3");
+
+		expect(skeleton()).toBeNull();
+		expect(bars()).toHaveLength(0);
+		expect(container.querySelector("audio")).not.toBeNull();
+	});
+});

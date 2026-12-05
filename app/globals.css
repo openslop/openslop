@@ -221,7 +221,7 @@
 	--on-media: #000; /* chrome floating over media */
 	--on-media-foreground: #fff;
 
-	/* Indicator badges: a passive status, never a control */
+	/* Indicator: caution and failure on content; its one control opens that status's details */
 	--indicator: #f1e0e9;
 	--indicator-foreground: #762e4e;
 
@@ -244,7 +244,7 @@
 	/* Elevations */
 	--elevation-1: 0px 2px 4px 0px #26171d1f;
 	--elevation-3: 0px 2px 6px 0px #26171d0a, 0px 0px 1px 0px #26171d0a;
-	--elevation-5: 0px 8px 16px 0px #26171d1f, 0px 8px 8px 0px #26171d14;
+	--elevation-5: 0px 6px 28px 0px #26171d12, 0px 1px 4px 0px #26171d0a;
 	--elevation-10: 0px 120px 136px 0px #26171d1f, 0px 16px 38px 0px #26171d1a;
 
 	/* Motion */
@@ -482,7 +482,7 @@
 	--ease-productive: var(--ease-productive);
 	--ease-expressive: var(--ease-expressive);
 
-	--radius-sm: calc(var(--radius) - 4px);
+	--radius-sm: calc(var(--radius) - 6px);
 	--radius-md: calc(var(--radius) - 2px);
 	--radius-lg: var(--radius);
 	--radius-xl: calc(var(--radius) + 4px);
@@ -703,20 +703,19 @@
 	initial-value: 0deg;
 }
 
-.composer-beam::after {
+.composer-beam,
+.composer-outline {
+	--composer-dim: color-mix(in oklab, var(--muted-foreground) 45%, transparent);
+}
+
+.composer-beam::after,
+.composer-outline::after {
 	content: "";
 	position: absolute;
 	inset: 0;
 	padding: 1px;
 	border-radius: inherit;
 	pointer-events: none;
-	background: conic-gradient(
-		from var(--composer-beam-angle),
-		transparent 0 62%,
-		color-mix(in oklab, var(--muted-foreground) 45%, transparent) 80%,
-		var(--foreground) 90%,
-		transparent
-	);
 	-webkit-mask:
 		linear-gradient(#000 0 0) content-box,
 		linear-gradient(#000 0 0);
@@ -725,7 +724,26 @@
 		linear-gradient(#000 0 0) content-box,
 		linear-gradient(#000 0 0);
 	mask-composite: exclude;
+}
+
+.composer-beam::after {
+	background: conic-gradient(
+		from var(--composer-beam-angle),
+		transparent 0 62%,
+		var(--composer-dim) 80%,
+		var(--foreground) 90%,
+		transparent
+	);
 	animation: composer-beam 5s linear infinite;
+}
+
+.composer-outline::after {
+	background: linear-gradient(
+		135deg,
+		var(--foreground),
+		var(--composer-dim) 55%,
+		var(--foreground)
+	);
 }
 
 @keyframes composer-beam {
@@ -740,13 +758,9 @@
 	}
 }
 
-/* Active (currently playing) scene. Painted on the scene's content box, not on
-   the wrapper that carries inter-scene spacing, so highlighting never moves the
-   scene. */
 .scene-active {
 	position: relative;
 	isolation: isolate;
-	/* hidden is still a scroll container, so caret scroll-into-view shifts the content */
 	overflow: clip;
 	border-radius: calc(var(--radius) - 2px);
 	background-color: var(--scene-active-border);

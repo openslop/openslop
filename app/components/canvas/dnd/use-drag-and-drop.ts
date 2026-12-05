@@ -11,20 +11,13 @@ import {
 	useSensors,
 } from "@dnd-kit/core";
 import { sortableKeyboardCoordinates } from "@dnd-kit/sortable";
-import { Editor } from "slate";
-import { useSlateSelector } from "slate-react";
-import { shallow } from "zustand/shallow";
+import type { Editor } from "slate";
 import { createStore } from "zustand/vanilla";
 import {
 	crossSceneTransfer,
 	moveDraggedElement,
 	type DragTransfer,
 } from "@/lib/canvas/drag-ops";
-import { isScene } from "@/lib/canvas/scenes";
-
-// Ids, not the document, so the canvas re-renders only when the scene order changes.
-const selectSceneIds = (editor: Editor) =>
-	editor.children.filter(isScene).map((scene) => scene.id);
 
 export function useDragAndDrop(editor: Editor) {
 	const [activeId, setActiveId] = useState<UniqueIdentifier | null>(null);
@@ -39,8 +32,6 @@ export function useDragAndDrop(editor: Editor) {
 			coordinateGetter: sortableKeyboardCoordinates,
 		}),
 	);
-
-	const sceneItems = useSlateSelector(selectSceneIds, shallow);
 
 	const handleDragStart = (event: DragStartEvent) => {
 		setActiveId(event.active.id);
@@ -69,7 +60,6 @@ export function useDragAndDrop(editor: Editor) {
 
 	return {
 		activeId,
-		sceneItems,
 		dragTransferStore,
 		sensors,
 		handleDragStart,

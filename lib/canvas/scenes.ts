@@ -1,6 +1,5 @@
 import memoizeOne from "memoize-one";
 import { Element, Node, type Descendant, type Editor, type Path } from "slate";
-import { withoutCaretMarker } from "./constants";
 import { isForeground } from "./guards";
 import {
 	type ContentElement,
@@ -23,14 +22,8 @@ export function parentSceneId(editor: Editor, path: Path): string {
 export const getContentElements = (nodes: Descendant[]): ContentElement[] =>
 	nodes.flatMap((node) => (isScene(node) ? node.children : []));
 
-/**
- * Empty means nothing authored, not zero elements: normalization keeps one
- * placeholder element on an otherwise blank canvas.
- */
 export const isScriptEmpty = (nodes: Descendant[]): boolean =>
-	getContentElements(nodes).every(
-		(element) => withoutCaretMarker(Node.string(element)).trim() === "",
-	);
+	!nodes.some(isScene);
 
 export function previousVisual(
 	elements: CanvasElement[],

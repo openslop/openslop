@@ -1,19 +1,22 @@
 import { toastError } from "@/lib/toast-error";
 
+const failureTitle = (media: HTMLMediaElement) =>
+	`Could not play ${media instanceof HTMLVideoElement ? "video" : "audio"}`;
+
 /** A play cut short by a pause is normal use, not a failure worth surfacing. */
-export function startPlayback(audio: HTMLAudioElement): void {
-	audio.play().catch((error: unknown) => {
+export function startPlayback(media: HTMLMediaElement): void {
+	media.play().catch((error: unknown) => {
 		if (error instanceof DOMException && error.name === "AbortError") return;
-		toastError(error, "Could not play audio");
+		toastError(error, failureTitle(media));
 	});
 }
 
 /** A source that fails mid-play leaves the element unpaused. */
-export function stopFailedPlayback(audio: HTMLAudioElement): void {
-	if (audio.paused) return;
-	audio.pause();
+export function stopFailedPlayback(media: HTMLMediaElement): void {
+	if (media.paused) return;
+	media.pause();
 	toastError(
-		audio.error?.message || "the file stopped loading",
-		"Could not play audio",
+		media.error?.message || "the file stopped loading",
+		failureTitle(media),
 	);
 }

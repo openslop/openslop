@@ -1,5 +1,5 @@
+import memoize from "lodash/memoize";
 import once from "lodash/once";
-import { memoAsync } from "@/lib/memo-async";
 
 export const PEAK_COUNT = 200;
 
@@ -27,7 +27,7 @@ export function extractPeaks(data: Float32Array, count: number): number[] {
 }
 
 /** Asset URLs are immutable, so a source is decoded once. */
-export const loadPeaks = memoAsync(decodePeaks, (src) => src);
+export const loadPeaks = memoize(decodePeaks);
 
 async function decodePeaks(src: string): Promise<number[]> {
 	const response = await fetch(src, { mode: "cors" });
