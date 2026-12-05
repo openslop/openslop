@@ -5,7 +5,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ProjectStoreProvider } from "@/lib/project/project-store-provider";
 import { createProjectStore, type ProjectStore } from "@/lib/project/store";
-import type { SavedOutcomes } from "@/lib/generation/element-generation";
 import { GenerationQueueProvider } from "@/lib/generation/generation-queue-provider";
 import { EditorPanelProvider } from "@/app/components/canvas/panel/editor-panel-context";
 import {
@@ -36,15 +35,12 @@ let canvas: ReturnType<typeof mountOnCanvas>;
 let store: ProjectStore;
 afterEach(() => canvas.unmount());
 
-const open = (
-	draft = asset("asset_media_image"),
-	outcomes: SavedOutcomes = {},
-) => {
-	canvas = mountOnCanvas([draft]);
+const open = () => {
+	canvas = mountOnCanvas([asset("asset_media_image")]);
 	store = createProjectStore();
 	canvas.render(
 		<ProjectStoreProvider store={store}>
-			<GenerationQueueProvider initialState={outcomes} storage={noHistory}>
+			<GenerationQueueProvider initialState={{}} storage={noHistory}>
 				<TooltipProvider>
 					<EditorPanelProvider>
 						<MediaPanelProvider>
@@ -68,16 +64,26 @@ const chooseCaptions = (action: string) =>
 	chooseTileMenuItem("song", "Captions", action);
 
 describe("MediaLibrary", () => {
-	it("lists a draft's failed generation with its error until it is deleted", async () => {
-		const draft = asset("asset_media_image");
-		open(draft, { [draft.id]: { state: "failed", error: "Out of credits" } });
-		await act(async () => {});
+	it("lists a failed generation with its error until it is deleted", async () => {
+		open();
+		await act(async () =>
+			store.getState().addMedia([
+				{
+					state: "failed",
+					kind: "image",
+					name: "image",
+					error: "No credits",
+				},
+			]),
+		);
 
-		expect(document.body.textContent).toContain("Out of credits");
+		await click('button[aria-label="Generation failed: show error"]');
+
+		expect(document.body.textContent).toContain("No credits");
 
 		await click('button[aria-label="Delete image"]');
 
-		expect(document.body.textContent).not.toContain("Out of credits");
+		expect(document.body.textContent).not.toContain("No credits");
 		expect(document.body.textContent).toContain("No images yet");
 	});
 

@@ -1,5 +1,6 @@
--- One row per set of inputs an element has been run with. The project row keeps
--- only the active result; nothing here is ever pruned.
+-- One row per generation an element has attempted, holding its result or the
+-- error it failed with. The project row keeps only the active one; nothing here
+-- is ever pruned.
 create table if not exists element_history (
   id uuid primary key,
   project_id uuid not null references projects(id) on delete cascade,
@@ -7,9 +8,11 @@ create table if not exists element_history (
   connector_type text not null,
   element_type text,
   inputs jsonb not null,
-  result jsonb not null,
+  result jsonb,
+  error text,
   pinned boolean not null default false,
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  constraint element_history_result_or_error check ((result is null) <> (error is null))
 );
 
 create index if not exists element_history_element_idx
@@ -31,8 +34,8 @@ create policy "element_history_insert_own" on element_history
       where p.id = element_history.project_id and p.user_id = auth.uid()
     )
   );
--- Regenerating an element with unchanged inputs overwrites its version in place,
--- so the client upserts and needs update alongside insert.
+-- Editing a version's captions overwrites it in place, so the client upserts
+-- and needs update alongside insert.
 create policy "element_history_update_own" on element_history
   for update using (
     exists (

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Descendant } from "slate";
 import { VideoSettingsSchema } from "@/lib/project/video-settings";
 import { estimateSpeechSec } from "@/lib/project/video-length";
-import type { Version } from "@/lib/generation/element-generation";
+import type { ReadyVersion } from "@/lib/generation/element-generation";
 import { versionWith } from "@/lib/generation/__tests__/_generations";
 import type { TransitionType } from "../transitions";
 import { estimateRuntime } from "../estimate-runtime";
@@ -12,7 +12,7 @@ import { element, scene, words } from "./_script";
 const runtime = (
 	script: Descendant[],
 	transitionType: TransitionType = "none",
-	versions: Record<string, Version> = {},
+	versions: Record<string, ReadyVersion> = {},
 ) =>
 	estimateRuntime(
 		script,
@@ -20,7 +20,7 @@ const runtime = (
 		(id) => versions[id] ?? null,
 	);
 
-const video = (durationSec: number, pinned: boolean): Version =>
+const video = (durationSec: number, pinned: boolean): ReadyVersion =>
 	versionWith(
 		{ videoUrl: "https://example.com/clip.mp4", durationSec },
 		{ pinned, connectorType: "video" },

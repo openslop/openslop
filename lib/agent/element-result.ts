@@ -7,7 +7,7 @@ import { type AssetResult, CaptionSchema } from "@/lib/connectors/types";
 import { captureFrames } from "@/lib/connectors/video/capture-frames";
 import { FRAME_KEYS, FRAMES } from "@/lib/connectors/video/start-frame";
 import {
-	versionOf,
+	readyVersionOf,
 	type ElementGeneration,
 } from "@/lib/generation/element-generation";
 import { elementState, type ElementState } from "./element-state";
@@ -82,7 +82,7 @@ export async function elementResult(
 			ok: false,
 			reason: `is of type ${element.type}, which generates nothing`,
 		};
-	const result = versionOf(generation)?.result;
+	const result = readyVersionOf(generation)?.result;
 	if (!result || !holdsMedia(result)) {
 		const { state, detail } = elementState(element.id, generation, null);
 		return {

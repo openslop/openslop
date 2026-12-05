@@ -2,17 +2,24 @@ import type { AssetResult } from "@/lib/connectors/types";
 import {
 	EMPTY_GENERATION,
 	type ElementGeneration,
-	type Version,
+	type FailedVersion,
 	type GenerationJob,
 	type Outcome,
+	type ReadyVersion,
 } from "../element-generation";
 import { inputsFor } from "./_graph";
+
+type ReadyFields = Partial<Omit<ReadyVersion, "state" | "result">>;
+
+const ID = "version";
 
 /** An image result made from the default inputs, unless told otherwise. */
 export const versionWith = (
 	result: AssetResult,
-	fields: Partial<Omit<Version, "result">> = {},
-): Version => ({
+	fields: ReadyFields = {},
+): ReadyVersion => ({
+	state: "ready",
+	id: ID,
 	result,
 	inputs: inputsFor(),
 	connectorType: "image",
@@ -20,10 +27,17 @@ export const versionWith = (
 	...fields,
 });
 
-export const readyOutcome = (
-	result: AssetResult,
-	fields: Partial<Omit<Version, "result">> = {},
-): Outcome => ({ state: "ready", ...versionWith(result, fields) });
+export const failedVersion = (
+	error: string,
+	fields: Partial<Omit<FailedVersion, "state" | "error">> = {},
+): FailedVersion => ({
+	state: "failed",
+	id: ID,
+	error,
+	inputs: inputsFor(),
+	connectorType: "image",
+	...fields,
+});
 
 export const generationOf = (
 	outcome: Outcome = EMPTY_GENERATION.outcome,
@@ -32,6 +46,6 @@ export const generationOf = (
 
 export const readyGeneration = (
 	result: AssetResult,
-	fields: Partial<Omit<Version, "result">> = {},
+	fields: ReadyFields = {},
 	job?: GenerationJob | null,
-): ElementGeneration => generationOf(readyOutcome(result, fields), job);
+): ElementGeneration => generationOf(versionWith(result, fields), job);

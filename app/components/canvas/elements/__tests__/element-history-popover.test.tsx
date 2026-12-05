@@ -53,7 +53,11 @@ function renderPopover() {
 	);
 }
 
-const audioVersion = (prompt: string): ElementVersion => ({
+type ReadyElementVersion = Extract<ElementVersion, { state: "ready" }>;
+
+const audioVersion = (prompt: string): ReadyElementVersion => ({
+	state: "ready",
+	id: prompt,
 	elementId: "el-1",
 	createdAt: "2026-01-01T00:00:00.000Z",
 	connectorType: "sfx",
@@ -63,7 +67,7 @@ const audioVersion = (prompt: string): ElementVersion => ({
 	pinned: false,
 });
 
-const videoVersion = (prompt: string): ElementVersion => ({
+const videoVersion = (prompt: string): ReadyElementVersion => ({
 	...audioVersion(prompt),
 	connectorType: "video",
 	elementType: "video",
@@ -91,6 +95,22 @@ describe("ElementHistoryPopover", () => {
 			(badge) => badge.textContent,
 		);
 		expect(badges).toEqual(["Total$0.37", "Cost$0.12", "Cost$0.25"]);
+	});
+
+	it("lists a failed version with its error and nothing to play", async () => {
+		const { result: _result, pinned: _pinned, ...attempt } = audioVersion("a");
+		history = {
+			versions: [{ ...attempt, state: "failed", error: "Out of credits" }],
+			status: "ready",
+			activeIndex: 0,
+		};
+		renderPopover();
+		await click('button[aria-label="Generation history"]');
+
+		const row = document.body.querySelector("li");
+		expect(row?.textContent).toContain("Failed");
+		expect(row?.textContent).toContain("Out of credits");
+		expect(row?.querySelector("audio")).toBeNull();
 	});
 
 	it("announces a failed read and offers to try again without closing", async () => {

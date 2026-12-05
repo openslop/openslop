@@ -1,15 +1,19 @@
 // @vitest-environment happy-dom
 
-import { createElement } from "react";
+import { act, createElement } from "react";
+import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { mountOnCanvas } from "@/app/components/canvas/__tests__/_mount";
 import { asset } from "@/lib/canvas/__tests__/_assets";
-import { EMPTY_GENERATION } from "@/lib/generation/element-generation";
 import { buildNode } from "@/lib/generation/generation-graph";
 import { GenerationQueue } from "@/lib/generation/queue";
 import { buildCtx } from "@/lib/generation/__tests__/_context";
 import type { NewMedia } from "@/lib/project/media";
-import { useAddDraftOutcomesToMedia } from "../use-add-draft-outcomes-to-media";
+import { useAddDraftVersionsToMedia } from "../use-add-draft-versions-to-media";
+
+const { generate } = vi.hoisted(() => ({ generate: vi.fn() }));
+vi.mock("@/lib/generation/generate-for-element", () => ({
+	generateForElement: generate,
+}));
 
 const queue = new GenerationQueue();
 vi.mock("@/lib/generation/generation-queue-provider", () => ({
@@ -17,30 +21,30 @@ vi.mock("@/lib/generation/generation-queue-provider", () => ({
 }));
 
 const added: NewMedia[] = [];
-const project = { addMedia: (media: NewMedia[]) => added.push(...media) };
+const addMedia = (media: NewMedia[]) => added.push(...media);
 vi.mock("@/lib/project/use-project", () => ({
-	useProject: <T>(select: (state: typeof project) => T) => select(project),
+	useProject: () => addMedia,
 }));
 
 function Probe() {
-	useAddDraftOutcomesToMedia();
+	useAddDraftVersionsToMedia();
 	return null;
 }
 
-const draft = asset("asset_media_image", { text: "A wizard" });
-let canvas: ReturnType<typeof mountOnCanvas>;
+let root: Root;
 
 beforeEach(() => {
 	added.length = 0;
-	queue.discard(draft.id);
-	canvas = mountOnCanvas([draft]);
-	canvas.render(createElement(Probe));
+	root = createRoot(document.createElement("div"));
+	act(() => root.render(createElement(Probe)));
 });
 
-afterEach(() => canvas.unmount());
+afterEach(() => act(() => root.unmount()));
 
-describe("useAddDraftOutcomesToMedia", () => {
+describe("useAddDraftVersionsToMedia", () => {
 	it("adds a media draft version to the media with what it cost", () => {
+		const draft = asset("asset_media_image", { text: "A wizard" });
+
 		queue.commitResult(buildNode(draft, buildCtx([draft])), {
 			imageUrl: "https://blob/wizard.png",
 			durationSec: 0,
@@ -57,8 +61,12 @@ describe("useAddDraftOutcomesToMedia", () => {
 		]);
 	});
 
-	it("moves a media draft's failure out of the queue into the media", () => {
-		queue.setError(draft.id, "Out of credits");
+	it("adds a media draft's failed version to the media with its error", async () => {
+		const draft = asset("asset_media_image", { text: "A wizard" });
+		generate.mockRejectedValue(new Error("Out of credits"));
+
+		queue.enqueueGraph([buildNode(draft, buildCtx([draft]))]);
+		await vi.waitFor(() => expect(added).toHaveLength(1));
 
 		expect(added).toEqual([
 			{
@@ -68,13 +76,6 @@ describe("useAddDraftOutcomesToMedia", () => {
 				error: "Out of credits",
 			},
 		]);
-		expect(queue.getGeneration(draft.id)).toEqual(EMPTY_GENERATION);
-	});
-
-	it("leaves the failure of anything but a draft in the queue", () => {
-		queue.setError("avatar-1", "Out of credits");
-
-		expect(added).toEqual([]);
 	});
 
 	it("leaves results of anything but a draft out of the media", () => {
@@ -89,8 +90,8 @@ describe("useAddDraftOutcomesToMedia", () => {
 	});
 
 	it("stops adding versions once unmounted", () => {
-		canvas.unmount();
-		canvas = mountOnCanvas();
+		act(() => root.unmount());
+		const draft = asset("asset_media_image", { text: "A wizard" });
 
 		queue.commitResult(buildNode(draft, buildCtx([draft])), {
 			imageUrl: "https://blob/wizard.png",

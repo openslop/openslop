@@ -1,11 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 import type { AssetResult } from "@/lib/connectors/types";
 import { inputsFor } from "./_graph";
-import { readyOutcome, generationOf } from "./_generations";
+import { failedVersion, versionWith, generationOf } from "./_generations";
 import {
-	failedOutcome,
 	EMPTY_GENERATION,
-	versionOf,
+	readyVersionOf,
 	GenerationStore,
 	type ElementGeneration,
 } from "../element-generation";
@@ -17,6 +16,8 @@ const result = (imageUrl: string): AssetResult => ({
 
 const commit = (store: GenerationStore, id: string, url: string) =>
 	store.commit({
+		state: "ready",
+		id: `version-${url}`,
 		elementId: id,
 		elementType: "image",
 		connectorType: "image",
@@ -36,7 +37,7 @@ describe("GenerationStore", () => {
 	});
 
 	it("restores saved outcomes as idle", () => {
-		const ready = readyOutcome(result("a.png"), { pinned: true });
+		const ready = versionWith(result("a.png"), { pinned: true });
 		const store = new GenerationStore({ a: ready });
 		expect(store.get("a")).toEqual(generationOf(ready));
 	});
@@ -66,10 +67,10 @@ describe("GenerationStore", () => {
 		store.start("a");
 		expect(store.getResultRevision()).toBe(1);
 
-		store.setOutcome("a", failedOutcome("boom"));
+		store.setOutcome("a", failedVersion("boom"));
 		expect(store.getResultRevision()).toBe(2);
 
-		store.setOutcome("a", failedOutcome("again"));
+		store.setOutcome("a", failedVersion("again"));
 		expect(store.getResultRevision()).toBe(2);
 
 		commit(store, "a", "b.png");
@@ -82,7 +83,7 @@ describe("GenerationStore", () => {
 		commit(store, "a", "a.png");
 
 		store.enqueue("a");
-		expect(versionOf(store.get("a"))?.result).toEqual(result("a.png"));
+		expect(readyVersionOf(store.get("a"))?.result).toEqual(result("a.png"));
 
 		store.start("a");
 		expect(store.get("a")).toMatchObject({
@@ -93,7 +94,7 @@ describe("GenerationStore", () => {
 
 	it("drops a prior failure once its retry is queued", () => {
 		const store = new GenerationStore();
-		store.settle("a", failedOutcome("boom"));
+		store.settle("a", failedVersion("boom"));
 
 		store.enqueue("a");
 
@@ -108,10 +109,10 @@ describe("GenerationStore", () => {
 		commit(store, "a", "a.png");
 		store.start("a");
 
-		store.settle("a", failedOutcome("boom"));
+		store.settle("a", failedVersion("boom"));
 
-		expect(store.get("a")).toEqual(generationOf(failedOutcome("boom")));
-		expect(versionOf(store.get("a"))).toBeNull();
+		expect(store.get("a")).toEqual(generationOf(failedVersion("boom")));
+		expect(readyVersionOf(store.get("a"))).toBeNull();
 	});
 
 	it("keeps a settled outcome on reset but forgets an untouched element", () => {

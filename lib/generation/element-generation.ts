@@ -5,20 +5,34 @@ import { ASSET_CONNECTOR_TYPES, AssetResultSchema } from "../connectors/types";
 import { GenerationInputsSchema } from "./inputs";
 import type { CommittedVersion } from "./versions";
 
-const VersionSchema = z.object({
-	result: AssetResultSchema,
+const AttemptSchema = z.object({
+	id: z.string().default(() => crypto.randomUUID()),
 	inputs: GenerationInputsSchema,
 	connectorType: z.enum(ASSET_CONNECTOR_TYPES),
+});
+
+const ReadyVersionSchema = AttemptSchema.extend({
+	state: z.literal("ready"),
+	result: AssetResultSchema,
 	/** The result is never regenerated, so Generate All and staleness leave it be. */
 	pinned: z.boolean(),
 });
 
-export type Version = z.infer<typeof VersionSchema>;
+const FailedVersionSchema = AttemptSchema.extend({
+	state: z.literal("failed"),
+	error: z.string(),
+});
+
+export type ReadyVersion = z.infer<typeof ReadyVersionSchema>;
+
+export type FailedVersion = z.infer<typeof FailedVersionSchema>;
+
+export type Version = ReadyVersion | FailedVersion;
 
 const OutcomeSchema = z.discriminatedUnion("state", [
 	z.object({ state: z.literal("empty") }),
-	VersionSchema.extend({ state: z.literal("ready") }),
-	z.object({ state: z.literal("failed"), error: z.string() }),
+	ReadyVersionSchema,
+	FailedVersionSchema,
 ]);
 
 export type Outcome = z.infer<typeof OutcomeSchema>;
@@ -41,28 +55,26 @@ export const EMPTY_GENERATION: ElementGeneration = {
 	outcome: EMPTY,
 };
 
-const versionIn = (outcome: Outcome): Version | null =>
+const readyIn = (outcome: Outcome): ReadyVersion | null =>
 	outcome.state === "ready" ? outcome : null;
 
-export const versionOf = ({ outcome }: ElementGeneration): Version | null =>
-	versionIn(outcome);
+export const readyVersionOf = ({
+	outcome,
+}: ElementGeneration): ReadyVersion | null => readyIn(outcome);
 
 export const errorOf = ({ outcome }: ElementGeneration): string | null =>
 	outcome.state === "failed" ? outcome.error : null;
 
-export const failedOutcome = (error: string): Outcome => ({
-	state: "failed",
-	error,
-});
+const VERSION_FIELDS = {
+	ready: ReadyVersionSchema.keyof().options,
+	failed: FailedVersionSchema.keyof().options,
+};
 
-/** Strips what a version travels with, such as an outcome's state or its element. */
-export const versionFields = (version: Version): Version =>
-	pick(version, VersionSchema.keyof().options);
-
-const readyOutcome = (version: CommittedVersion): Outcome => ({
-	state: "ready",
-	...versionFields(version),
-});
+/** Strips what a version travels with, such as its element or its date. */
+const versionFields = (version: Version): Version =>
+	version.state === "ready"
+		? pick(version, VERSION_FIELDS.ready)
+		: pick(version, VERSION_FIELDS.failed);
 
 const idleGenerations = (outcomes: SavedOutcomes) =>
 	new Map(
@@ -135,7 +147,7 @@ export class GenerationStore {
 	/** Replaces the outcome, leaving any job in flight. */
 	setOutcome(id: string, outcome: Outcome) {
 		const current = this.get(id);
-		if (versionOf(current) !== versionIn(outcome)) this.resultRevision++;
+		if (readyVersionOf(current) !== readyIn(outcome)) this.resultRevision++;
 		this.generations.set(id, { ...current, outcome });
 	}
 
@@ -145,7 +157,7 @@ export class GenerationStore {
 	}
 
 	remove(id: string) {
-		if (versionOf(this.get(id))) this.resultRevision++;
+		if (readyVersionOf(this.get(id))) this.resultRevision++;
 		this.generations.delete(id);
 	}
 
@@ -154,17 +166,23 @@ export class GenerationStore {
 		else this.setJob(id, null);
 	}
 
+	/** The copy is its own version, so editing it leaves the original's history alone. */
 	copy(fromId: string, toId: string) {
 		const { outcome } = this.get(fromId);
-		this.setOutcome(toId, outcome.state === "ready" ? outcome : EMPTY);
+		this.setOutcome(
+			toId,
+			outcome.state === "ready"
+				? { ...outcome, id: crypto.randomUUID() }
+				: EMPTY,
+		);
 	}
 
 	commit(version: CommittedVersion) {
-		this.settle(version.elementId, readyOutcome(version));
+		this.settle(version.elementId, versionFields(version));
 	}
 
 	/** Makes `version` current again, leaving any job in flight. */
 	restore(version: CommittedVersion) {
-		this.setOutcome(version.elementId, readyOutcome(version));
+		this.setOutcome(version.elementId, versionFields(version));
 	}
 }

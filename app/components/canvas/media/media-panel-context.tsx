@@ -17,7 +17,7 @@ import { useLoadElementHistory } from "../hooks/use-element-history";
 import { createRequiredContext } from "@/lib/components/create-required-context";
 import type { ElementVersion } from "@/lib/generation/versions";
 import { useEditorPanel } from "../panel/editor-panel-context";
-import { useAddDraftOutcomesToMedia } from "./use-add-draft-outcomes-to-media";
+import { useAddDraftVersionsToMedia } from "./use-add-draft-versions-to-media";
 
 export const draftIdsOf = (editor: Editor, kind?: UploadKind) =>
 	getAssets(editor.children)
@@ -48,7 +48,7 @@ export function MediaPanelProvider({ children }: { children: ReactNode }) {
 	const draftIds = useSlateSelector(draftIdsOf, shallow);
 	const load = useLoadElementHistory();
 	useEffect(() => draftIds.forEach(load), [draftIds, load]);
-	useAddDraftOutcomesToMedia();
+	useAddDraftVersionsToMedia();
 	const reuse = (version: ElementVersion) => {
 		if (!isMediaDraftType(version.elementType))
 			throw new Error(`"${version.elementType}" is not a media draft`);

@@ -23,7 +23,7 @@ export function generationInputs(
 }
 
 function judge(node: GenerationNode, queue: GenerationQueue): boolean {
-	const version = queue.getVersion(node.id);
+	const version = queue.getReadyVersion(node.id);
 	if (!version) return true;
 	if (version.pinned) return false;
 	return (

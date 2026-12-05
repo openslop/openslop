@@ -13,7 +13,11 @@ export function useLoadRequest(item: ReadyMedia): TilePrimary | undefined {
 	const version = useElementHistorySelector((history) =>
 		draftIds
 			.flatMap((id) => history.get(id))
-			.find(({ result }) => getPrimaryUrl(result, item.kind) === item.url),
+			.find(
+				(version) =>
+					version.state === "ready" &&
+					getPrimaryUrl(version.result, item.kind) === item.url,
+			),
 	);
 	return (
 		version && {

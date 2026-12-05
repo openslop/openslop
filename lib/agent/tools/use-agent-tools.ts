@@ -61,12 +61,12 @@ export function useAgentTools() {
 				isScriptReadCurrent,
 				estimateSpeechLengths: () => estimateSpeechLengths(editor.children),
 				estimateVisualSpans: () =>
-					estimateVisualSpans(editor.children, queue.getVersion),
+					estimateVisualSpans(editor.children, queue.getReadyVersion),
 				estimateRuntime: () =>
 					estimateRuntime(
 						editor.children,
 						store.getState().videoSettings,
-						queue.getVersion,
+						queue.getReadyVersion,
 					),
 				elementResult: async (id) => {
 					const element = findElementById(editor, id)?.[0];

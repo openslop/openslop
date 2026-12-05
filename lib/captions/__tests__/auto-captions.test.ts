@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { ContentType } from "@/lib/canvas/types";
 import {
-	versionOf,
+	readyVersionOf,
 	type ElementGeneration,
 } from "@/lib/generation/element-generation";
 import {
@@ -78,7 +78,7 @@ describe("withoutCaptions", () => {
 		expect(
 			withoutCaptions(
 				[element("fresh"), element("captioned"), element("edited")],
-				(id) => versionOf(getGeneration(id))?.result ?? null,
+				(id) => readyVersionOf(getGeneration(id))?.result ?? null,
 			).map(({ id }) => id),
 		).toEqual(["fresh"]);
 	});
