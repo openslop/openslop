@@ -4,7 +4,7 @@ import { Progress } from "@/components/ui/progress";
 import { useQueueSelector } from "@/lib/generation/generation-queue-provider";
 import { Card } from "@/components/ui/card";
 import { DitherLoader } from "@/app/components/canvas/elements/dither-loader";
-import { PlayerShimmer } from "./player-shimmer";
+import { Skeleton } from "@/components/ui/skeleton";
 
 function ProgressContent({
 	value,
@@ -39,10 +39,10 @@ export function QueueProgressBar() {
 			</Card>
 		</div>
 	) : (
-		<PlayerShimmer>
+		<Skeleton className="flex h-full w-full items-center justify-center">
 			<div className="flex w-2/3 max-w-md flex-col items-center gap-2">
 				<ProgressContent value={null} label="Preparing…" />
 			</div>
-		</PlayerShimmer>
+		</Skeleton>
 	);
 }
