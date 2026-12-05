@@ -1,4 +1,4 @@
-const CONTROLS = 'button, a, input, [role="slider"]';
+const CONTROLS = 'button, [role="slider"]';
 
 /** A portal's clicks bubble to the surface through React from outside its DOM. */
 export const isSurfaceClick = (surface: Element, target: EventTarget) =>
