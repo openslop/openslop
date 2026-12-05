@@ -12,7 +12,7 @@ import { Slate, withReact, type RenderElementProps } from "slate-react";
 import { afterEach, expect, it } from "vitest";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { DragHandle } from "../dnd/sortable-actions";
-import { SortableItem } from "../dnd/sortable-item";
+import { SortableItem } from "../dnd/sortable-content";
 import { useDragAndDrop } from "../dnd/use-drag-and-drop";
 import { content, scene } from "./_fixtures";
 
