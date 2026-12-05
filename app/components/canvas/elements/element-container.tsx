@@ -17,7 +17,8 @@ import { cn } from "@/lib/utils";
 import { useIsPlayingElement } from "@/app/components/scene-selection/playing-elements-context";
 import { useLayout } from "@/app/components/player/render-layout-context";
 import { usePlayerScrub } from "@/app/components/player/use-player-scrub";
-import { elementStartFrame } from "./seek-to-element";
+import { toFrames } from "@/lib/render/frames";
+import { findSequence } from "@/lib/render/sequences";
 import { splitTextDirection } from "../utils/text-direction";
 import { DragHandle } from "../dnd/sortable-actions";
 import { OutputPreview } from "./output-preview";
@@ -55,17 +56,21 @@ export function ElementContainer({
 	const { layout } = useLayout();
 	const scrub = usePlayerScrub();
 
-	const seekToElementStart = (event: React.MouseEvent<HTMLDivElement>) => {
-		if (!isCardSurface(event.currentTarget, event.target)) return;
-		const frame = elementStartFrame(element.id, layout);
-		if (frame !== null) scrub.jumpTo(frame);
+	const seekToElement = ({
+		currentTarget,
+		target,
+	}: React.MouseEvent<HTMLDivElement>) => {
+		// A portal's clicks bubble here through React from outside this DOM.
+		if (!(target instanceof Element) || !currentTarget.contains(target)) return;
+		if (target.closest(CONTROLS)) return;
+		const sequence = findSequence(layout, element.id);
+		if (sequence) scrub.jumpTo(toFrames(sequence.start, layout.fps));
 	};
 
 	return (
 		<GenerateControlsProvider element={element}>
 			<div
 				data-element-id={element.id}
-				onClick={seekToElementStart}
 				{...nodeAttributes}
 				className={cn(
 					"group/card @container/element relative flex min-h-29 animate-fadeInUp gap-2 rounded-md border border-border bg-element-card p-2 @max-lg/canvas:flex-col",
@@ -75,6 +80,7 @@ export function ElementContainer({
 				<div
 					className="group/tile relative w-44 shrink-0 self-start select-none @max-lg/canvas:w-full"
 					contentEditable={false}
+					onClick={seekToElement}
 				>
 					<OutputPreview outputKind={config.outputKind} name={config.label} />
 					<TileOverlay type={element.type} />
@@ -83,6 +89,7 @@ export function ElementContainer({
 					<div
 						className="flex min-h-7 shrink-0 flex-wrap items-center gap-1.5 select-none"
 						contentEditable={false}
+						onClick={seekToElement}
 					>
 						{config.lead && <config.lead element={element} />}
 						{ownsModel(element.type) && (
@@ -118,19 +125,7 @@ export function ElementContainer({
 	);
 }
 
-const CARD_CONTROLS =
-	'button, a, input, textarea, select, [role="button"], [role="menu"], [role="slider"]';
-
-/** Portaled content still bubbles through React, so `contains` rules it out. */
-function isCardSurface(card: HTMLElement, target: EventTarget) {
-	return (
-		target instanceof Element &&
-		card.contains(target) &&
-		!target.closest(CARD_CONTROLS) &&
-		target.closest("[contenteditable]")?.getAttribute("contenteditable") ===
-			"false"
-	);
-}
+const CONTROLS = 'button, a, input, [role="slider"]';
 
 function ElementTools({ element }: { element: ContentElement }) {
 	const tools = (

@@ -1,10 +1,18 @@
 import { describe, expect, it } from "vitest";
 import {
 	extensionDuration,
+	findSequence,
 	playingElementIds,
 	totalDuration,
 } from "../sequences";
 import type { ResolvedElement, Sequence } from "../types";
+
+const at = (id: string, start: number, duration: number): Sequence => ({
+	element: { id } as ResolvedElement,
+	start,
+	duration,
+	minDuration: 0,
+});
 
 describe("extensionDuration", () => {
 	const scene = { minDuration: 8 };
@@ -25,13 +33,26 @@ describe("totalDuration", () => {
 	});
 });
 
-describe("playingElementIds", () => {
-	const at = (id: string, start: number, duration: number): Sequence => ({
-		element: { id } as ResolvedElement,
-		start,
-		duration,
-		minDuration: 0,
+describe("findSequence", () => {
+	const layout = {
+		series: [at("shot-1", 0, 2), at("shot-2", 2.5, 2)],
+		sequences: { music: [at("bed", 1, 2), at("bed", 5, 2)] },
+	};
+
+	it("finds a visual in the series", () => {
+		expect(findSequence(layout, "shot-2")?.start).toBe(2.5);
 	});
+
+	it("finds audio laid outside the series, at its first copy", () => {
+		expect(findSequence(layout, "bed")?.start).toBe(1);
+	});
+
+	it("has none for an element with nothing generated", () => {
+		expect(findSequence(layout, "missing")).toBeUndefined();
+	});
+});
+
+describe("playingElementIds", () => {
 	const layout = {
 		fps: 10,
 		series: [at("shot-1", 0, 2), at("shot-2", 2, 2)],
