@@ -9,7 +9,6 @@ const toolbarVariants = cva("group/toolbar inline-flex items-center", {
 		variant: {
 			default:
 				"gap-0.5 rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-elevation-5",
-			/** The panel's toggle pill, over a tile's picture, as tall as its 24px buttons like the tile's other controls. */
 			tile: "rounded-md bg-media-toggle-bg",
 		},
 	},

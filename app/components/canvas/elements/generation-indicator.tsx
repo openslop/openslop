@@ -12,7 +12,6 @@ const JOB_FACE: Record<
 		icon: IconComponent;
 		animation: string;
 		label: (seconds: number) => string;
-		/** The text beside the icon, which the icon already explains. */
 		shown: (seconds: number) => string;
 	}
 > = {

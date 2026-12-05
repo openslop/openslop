@@ -4,7 +4,6 @@ import type { ContentType } from "@/lib/canvas/types";
 import { ELEMENT_LIST } from "./element-configs";
 import { ElementTypeIcon } from "./element-type-icon";
 
-/** A menu of the element types, opened by `children`. */
 export function AddElementMenu({
 	onAdd,
 	align = "center",

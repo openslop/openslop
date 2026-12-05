@@ -1,11 +1,8 @@
 import type { KeyboardEvent } from "react";
-import {
-	ACTIVE_SCENE_CLASS,
-	useIsActiveScene,
-} from "@/app/components/scene-selection/active-scene-context";
-import { ForegroundPreview } from "@/app/components/canvas/elements/foreground-preview";
+import { useIsActiveScene } from "@/app/components/scene-selection/active-scene-context";
 import { sceneLabel } from "@/lib/canvas/constants";
 import { cn } from "@/lib/utils";
+import { ForegroundPreview } from "./foreground-preview";
 import type { StoryboardItem } from "./storyboard-scenes";
 
 export function StoryboardScene({
@@ -37,7 +34,7 @@ export function StoryboardScene({
 				onKeyDown={handleKeyDown}
 				className={cn(
 					"rounded-sm p-0.5 transition-colors focus-ring",
-					isActive ? ACTIVE_SCENE_CLASS : "hover:bg-surface-hover",
+					isActive ? "scene-active bg-element-card" : "hover:bg-surface-hover",
 				)}
 			>
 				<div className="h-14" style={{ aspectRatio }}>

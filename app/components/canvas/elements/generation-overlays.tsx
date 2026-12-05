@@ -26,7 +26,6 @@ export function CancelButton({ onClick }: { onClick: () => void }) {
 
 const FAILED = "Generation failed";
 
-/** A failed output's mark, in the middle of its face; it opens the error, with a way to copy it. */
 export function ErrorMessage({ message }: { message: string }) {
 	return (
 		<div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center">

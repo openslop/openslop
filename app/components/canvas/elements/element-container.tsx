@@ -106,7 +106,6 @@ export function ElementContainer({
 	);
 }
 
-/** The card's tools; on a narrow card they fold behind a More button. */
 function ElementTools({ element }: { element: ContentElement }) {
 	const tools = (
 		<>

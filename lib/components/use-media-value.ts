@@ -2,7 +2,6 @@
 
 import { useCallback, useSyncExternalStore } from "react";
 
-/** A value read from a media element, re-read whenever one of `events` fires. */
 export function useMediaValue<M extends EventTarget, T>(
 	media: M | null,
 	events: readonly string[],

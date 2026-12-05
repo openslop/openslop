@@ -1,46 +1,16 @@
-import { useMemo } from "react";
 import { RenderElementProps } from "slate-react";
-import {
-	SortableContext,
-	verticalListSortingStrategy,
-} from "@dnd-kit/sortable";
 import type { Scene } from "@/lib/canvas/types";
 import { useSceneSegment } from "@/app/components/player/render-layout-context";
 import { sceneLabel } from "@/lib/canvas/constants";
-import { useDropIndex } from "../dnd/drag-transfer-context";
+import { useSceneNumber } from "../hooks/use-scene-number";
 import { PlayFromHereButton } from "./play-from-here-button";
 import { REVEAL_ON_HOVER } from "./reveal-on-hover";
 import { SceneDeleteButton } from "./scene-delete-button";
 import { SceneGenerateButton } from "./scene-generate-button";
 import { SceneTimestamp } from "./scene-timestamp";
 
-interface SceneProps {
-	attributes: RenderElementProps["attributes"];
-	scene: Scene;
-	/** Resolved by whoever mounts the scene. */
-	sceneNumber: number;
-	children: React.ReactNode;
-}
-
-/** Opens a gap at the end of the scene while a cross-scene drag would land there. */
-function useDropPadding(scene: Scene): React.CSSProperties {
-	const dropIndex = useDropIndex(scene.id);
-	return {
-		paddingBottom:
-			dropIndex !== null && dropIndex >= scene.children.length
-				? "3rem"
-				: undefined,
-		transition: "padding-bottom 200ms ease",
-	};
-}
-
-function SceneHeader({
-	sceneNumber,
-	scene,
-}: {
-	sceneNumber: number;
-	scene: Scene;
-}) {
+function SceneHeader({ scene }: { scene: Scene }) {
+	const sceneNumber = useSceneNumber(scene.id);
 	const segment = useSceneSegment(scene);
 	return (
 		<div
@@ -65,26 +35,20 @@ function SceneHeader({
 export function SceneContainer({
 	attributes,
 	scene,
-	sceneNumber,
 	children,
-}: SceneProps) {
-	const dropPadding = useDropPadding(scene);
-	const childIds = useMemo(
-		() => scene.children.map((child) => child.id),
-		[scene.children],
-	);
-
+}: {
+	attributes: RenderElementProps["attributes"];
+	scene: Scene;
+	children: React.ReactNode;
+}) {
 	return (
 		<div
 			{...attributes}
 			data-scene-id={scene.id}
-			className="group/scene py-2"
-			style={dropPadding}
+			className="group/scene mb-3 border-b border-border py-2 pb-5 last:mb-0 last:border-b-0 last:pb-2"
 		>
-			<SceneHeader sceneNumber={sceneNumber} scene={scene} />
-			<SortableContext items={childIds} strategy={verticalListSortingStrategy}>
-				{children}
-			</SortableContext>
+			<SceneHeader scene={scene} />
+			{children}
 		</div>
 	);
 }

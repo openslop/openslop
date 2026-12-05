@@ -2,7 +2,7 @@
 
 import { act, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { DndContext } from "@dnd-kit/core";
+import { closestCenter, DndContext } from "@dnd-kit/core";
 import {
 	SortableContext,
 	verticalListSortingStrategy,
@@ -10,7 +10,6 @@ import {
 import { createEditor, type Editor } from "slate";
 import { Slate, withReact, type RenderElementProps } from "slate-react";
 import { afterEach, expect, it } from "vitest";
-import { canvasCollisionDetection } from "../dnd/collision-detection";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { DragHandle } from "../dnd/sortable-actions";
 import { SortableItem } from "../dnd/sortable-item";
@@ -25,18 +24,14 @@ const CARDS = ["image-1", "image-2"];
 
 function SortableCard({
 	id,
-	includeInsertMenu = false,
+	leadingControl = false,
 }: {
 	id: string;
-	includeInsertMenu?: boolean;
+	leadingControl?: boolean;
 }) {
 	return (
-		<SortableItem
-			sceneId="scene-1"
-			attributes={{} as RenderElementProps["attributes"]}
-			block={content("image", id)}
-		>
-			{includeInsertMenu && <button type="button">+</button>}
+		<SortableItem id={id} attributes={{} as RenderElementProps["attributes"]}>
+			{leadingControl && <button type="button">+</button>}
 			<DragHandle />
 			{id}
 		</SortableItem>
@@ -44,33 +39,23 @@ function SortableCard({
 }
 
 function KeyboardSortingProbe({
-	includeInsertMenu = false,
+	leadingControl = false,
 }: {
-	includeInsertMenu?: boolean;
+	leadingControl?: boolean;
 }) {
-	const {
-		sensors,
-		handleDragStart,
-		handleDragOver,
-		handleDragEnd,
-		handleDragCancel,
-	} = useDragAndDrop(editor);
+	const { sensors, handleDragStart, handleDragEnd, handleDragCancel } =
+		useDragAndDrop(editor);
 	return (
 		<DndContext
 			sensors={sensors}
-			collisionDetection={canvasCollisionDetection}
+			collisionDetection={closestCenter}
 			onDragStart={handleDragStart}
-			onDragOver={handleDragOver}
 			onDragEnd={handleDragEnd}
 			onDragCancel={handleDragCancel}
 		>
 			<SortableContext items={CARDS} strategy={verticalListSortingStrategy}>
 				{CARDS.map((id) => (
-					<SortableCard
-						key={id}
-						id={id}
-						includeInsertMenu={includeInsertMenu}
-					/>
+					<SortableCard key={id} id={id} leadingControl={leadingControl} />
 				))}
 			</SortableContext>
 		</DndContext>
@@ -168,7 +153,7 @@ it("reorders cards with the keyboard", async () => {
 });
 
 it("preserves drag-handle focus when another control precedes it", async () => {
-	await mountCanvas(<KeyboardSortingProbe includeInsertMenu />);
+	await mountCanvas(<KeyboardSortingProbe leadingControl />);
 	const handles = dragHandles();
 	setSortableBounds(handles);
 

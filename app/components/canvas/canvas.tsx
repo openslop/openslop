@@ -1,44 +1,34 @@
 "use client";
 
 import type { MouseEvent } from "react";
+import type { Editor } from "slate";
+import { ReactEditor, useSlateSelector, useSlateStatic } from "slate-react";
+import { closestCenter, DndContext, DragOverlay } from "@dnd-kit/core";
 import {
-	ReactEditor,
-	useSlateStatic,
-	type RenderPlaceholderProps,
-} from "slate-react";
-import { DndContext, DragOverlay } from "@dnd-kit/core";
+	SortableContext,
+	verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import { shallow } from "zustand/shallow";
 import { useDragAndDrop } from "./dnd/use-drag-and-drop";
-import { canvasCollisionDetection } from "./dnd/collision-detection";
-import { DragTransferContext } from "./dnd/drag-transfer-context";
 import { findBlockById } from "@/lib/canvas/editor-ops";
 import { isContentElement } from "@/lib/canvas/guards";
-import { DroppableScene } from "./dnd/droppable-scene";
+import { getContentElements } from "@/lib/canvas/scenes";
 import { SortableContent } from "./dnd/sortable-content";
 import { DragOverlayPreview } from "./dnd/drag-overlay";
 import { MentionEditable } from "./elements/mention-editable";
+import { SceneContainer } from "./elements/scene-container";
 import {
 	CANVAS_TEXT_CLASS,
 	renderCanvasElement,
 } from "./render-canvas-element";
 
 const renderElement = renderCanvasElement({
-	Scene: DroppableScene,
+	Scene: SceneContainer,
 	Content: SortableContent,
 });
 
-// Slate pins its placeholder to `top: 0`, above the input box's padding.
-const renderPlaceholder = ({
-	attributes,
-	children,
-}: RenderPlaceholderProps) => (
-	<span
-		{...attributes}
-		style={{ ...attributes.style, top: undefined, opacity: undefined }}
-		className="top-2.5 text-muted-foreground"
-	>
-		{children}
-	</span>
-);
+const selectCardIds = (editor: Editor) =>
+	getContentElements(editor.children).map((card) => card.id);
 
 // The browser drops the caret into the nearest text from a click on any gap or padding; only a prompt takes it.
 const PROMPT_OR_CONTROL =
@@ -48,13 +38,12 @@ export default function Canvas() {
 	const editor = useSlateStatic();
 	const {
 		activeId,
-		dragTransferStore,
 		sensors,
 		handleDragStart,
-		handleDragOver,
 		handleDragEnd,
 		handleDragCancel,
 	} = useDragAndDrop(editor);
+	const cardIds = useSlateSelector(selectCardIds, shallow);
 
 	const leaveOnChromeClick = (event: MouseEvent) => {
 		if (!(event.target instanceof Element)) return;
@@ -68,26 +57,23 @@ export default function Canvas() {
 		: undefined;
 
 	return (
-		<DragTransferContext value={dragTransferStore}>
-			<DndContext
-				sensors={sensors}
-				collisionDetection={canvasCollisionDetection}
-				onDragStart={handleDragStart}
-				onDragOver={handleDragOver}
-				onDragEnd={handleDragEnd}
-				onDragCancel={handleDragCancel}
-			>
+		<DndContext
+			sensors={sensors}
+			collisionDetection={closestCenter}
+			onDragStart={handleDragStart}
+			onDragEnd={handleDragEnd}
+			onDragCancel={handleDragCancel}
+		>
+			<SortableContext items={cardIds} strategy={verticalListSortingStrategy}>
 				<MentionEditable
-					placeholder="Start typing your story…"
-					renderPlaceholder={renderPlaceholder}
 					renderElement={renderElement}
 					onMouseDown={leaveOnChromeClick}
 					className={`${CANVAS_TEXT_CLASS} outline-none`}
 				/>
-				<DragOverlay>
-					{isContentElement(dragged) && <DragOverlayPreview block={dragged} />}
-				</DragOverlay>
-			</DndContext>
-		</DragTransferContext>
+			</SortableContext>
+			<DragOverlay>
+				{isContentElement(dragged) && <DragOverlayPreview block={dragged} />}
+			</DragOverlay>
+		</DndContext>
 	);
 }

@@ -22,7 +22,7 @@ export const totalDuration = ({
 }: Pick<Sequence, "duration" | "minDuration">): number =>
 	Math.max(duration, minDuration);
 
-/** The ids of the elements whose slot covers `frame`, rounded to frames like the seek bar. */
+/** Rounds `frame` like the seek bar does. */
 export const playingElementIds = (
 	layout: Pick<RenderLayout, "series" | "sequences" | "fps">,
 	frame: number,

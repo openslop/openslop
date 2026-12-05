@@ -2,30 +2,18 @@ import { useMemo } from "react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { RenderElementProps } from "slate-react";
-import type { SortableData } from "@/lib/canvas/drag-ops";
-import type { CanvasBlock } from "@/lib/canvas/types";
 import styles from "../styles/sortable.module.css";
 import { splitTextDirection } from "../utils/text-direction";
 import { SortableHandleContext } from "./sortable-actions";
 
-// Drag start re-renders every sortable, so `children` is built by the
-// caller: constructing it here rebuilds N card subtrees.
 interface SortableItemProps {
-	sceneId: string;
-	wrapperStyle?: React.CSSProperties;
+	id: string;
 	attributes: RenderElementProps["attributes"];
-	block: CanvasBlock;
 	children: React.ReactNode;
 }
 
-/** Makes `children` sortable; a `DragHandle` anywhere inside moves it. */
-export function SortableItem({
-	sceneId,
-	wrapperStyle,
-	attributes,
-	block,
-	children,
-}: SortableItemProps) {
+/** Makes `children` sortable; takes them prebuilt, as every sortable re-renders on each drag move. */
+export function SortableItem({ id, attributes, children }: SortableItemProps) {
 	const {
 		listeners,
 		setNodeRef,
@@ -35,10 +23,7 @@ export function SortableItem({
 		isDragging,
 		isSorting,
 		attributes: sortableAttributes,
-	} = useSortable({
-		id: block.id,
-		data: { sceneId } satisfies SortableData,
-	});
+	} = useSortable({ id });
 
 	const { nodeAttributes } = splitTextDirection(attributes);
 	// Every sortable re-renders on each drag move; a fresh value would re-walk every card for consumers.
@@ -52,7 +37,7 @@ export function SortableItem({
 	);
 
 	return (
-		<div {...nodeAttributes} style={wrapperStyle}>
+		<div {...nodeAttributes}>
 			<div
 				className={styles.sortable}
 				ref={setNodeRef}
