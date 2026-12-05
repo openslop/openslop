@@ -40,7 +40,7 @@ export default function NotFound() {
 					</p>
 				</div>
 
-				<Button variant="accent" size="default" asChild>
+				<Button variant="accent" asChild>
 					<Link href="/">Back to My Slop</Link>
 				</Button>
 			</main>

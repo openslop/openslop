@@ -24,18 +24,18 @@ vi.mock("../elements/named-asset/new-named-asset-dialog", () => ({
 		/>
 	),
 }));
-vi.mock("../elements/named-asset/image-asset-edit-modal", () => ({
-	ImageAssetEditModal: (props: { name: string; onClose: () => void }) => (
+vi.mock("../elements/named-asset/image-asset-edit-dialog", () => ({
+	ImageAssetEditDialog: (props: { name: string; onClose: () => void }) => (
 		<button data-dialog={`image asset ${props.name}`} onClick={props.onClose} />
 	),
 }));
-vi.mock("../elements/named-asset/character-edit-modal", () => ({
-	CharacterEditModal: (props: { name: string; onClose: () => void }) => (
+vi.mock("../elements/named-asset/character-edit-dialog", () => ({
+	CharacterEditDialog: (props: { name: string; onClose: () => void }) => (
 		<button data-dialog={`character ${props.name}`} onClick={props.onClose} />
 	),
 }));
-vi.mock("../elements/style/art-style-modal", () => ({
-	ArtStyleModal: ({ onClose }: { onClose: () => void }) => (
+vi.mock("../elements/style/art-style-dialog", () => ({
+	ArtStyleDialog: ({ onClose }: { onClose: () => void }) => (
 		<button data-dialog="asset_style" onClick={onClose} />
 	),
 }));

@@ -9,7 +9,7 @@ import {
 import { useChat } from "@ai-sdk/react";
 import type { Editor } from "slate";
 import { useSlateStatic } from "slate-react";
-import { agentPathFor } from "@/lib/agent/client";
+import { apiPrefixFor } from "@/lib/gateway/prefix";
 import { tapToolInputText } from "@/lib/agent/tap-tool-input";
 import type { ModelRef } from "@/lib/connectors/types";
 import { useDefaultModels } from "@/lib/connectors/use-default-models";
@@ -100,7 +100,7 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 				prepareSendMessagesRequest: ({ messages, body }) => {
 					const picked = turnModel.current ?? model;
 					return {
-						api: agentPathFor(picked),
+						api: `${apiPrefixFor(picked.provider)}/agent`,
 						body: {
 							...body,
 							projectId,

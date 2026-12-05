@@ -1,3 +1,4 @@
+import "server-only";
 import { z } from "zod";
 import {
 	KEY_STATUSES,
@@ -8,7 +9,7 @@ import {
 	type ValidationResult,
 } from "@/lib/connectors/provider-key";
 import {
-	MANAGED_PROVIDER,
+	HOSTED_PROVIDER,
 	PROVIDER_CATALOG,
 	type BYOKProvider,
 } from "@/lib/connectors/provider-catalog";
@@ -47,7 +48,7 @@ const toRecord = (
 
 /** The balance gates each hosted call, not the key. */
 const HOSTED_KEY: ProviderKeyRecord = {
-	provider: MANAGED_PROVIDER,
+	provider: HOSTED_PROVIDER,
 	last4: "",
 	status: "valid",
 	verifiedAt: null,

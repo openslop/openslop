@@ -8,7 +8,7 @@ import { AssetDialog } from "../named-asset/asset-dialog";
 import { TextAreaField } from "../named-asset/fields";
 import { ArtStylePresets } from "./art-style-presets";
 
-export function ArtStyleModal({ onClose }: { onClose: () => void }) {
+export function ArtStyleDialog({ onClose }: { onClose: () => void }) {
 	const editor = useSlateStatic();
 	const element = useAsset("asset_style");
 	const style = element ? getElementBodyText(element) : "";

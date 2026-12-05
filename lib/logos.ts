@@ -16,6 +16,7 @@ const HAS_WHITE_COPY = {
 	fal: true,
 	fx: true,
 	gemini: false,
+	google: false,
 	grok: true,
 	hermes: true,
 	kimi: true,

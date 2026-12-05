@@ -1,5 +1,6 @@
-import GoogleIcon from "./google-icon";
 import { Button } from "@/components/ui/button";
+import { logo } from "@/lib/logos";
+import { LogoImage } from "./logo-image";
 
 interface GoogleOAuthButtonProps {
 	onClick: () => void;
@@ -18,7 +19,7 @@ export default function GoogleOAuthButton({
 			onClick={onClick}
 			className="w-full gap-2.5"
 		>
-			<GoogleIcon />
+			<LogoImage logo={logo("google")} alt="" size={16} />
 			{children ?? "Continue with Google"}
 		</Button>
 	);

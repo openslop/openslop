@@ -21,7 +21,7 @@ export type BYOKProviderMeta = ProviderMeta & { keysUrl: string };
  * one and needs no key; the rest are the user's own, reached with the key they
  * store on their account.
  */
-export const PROVIDER_CATALOG: Record<typeof MANAGED_PROVIDER, ProviderMeta> &
+export const PROVIDER_CATALOG: Record<typeof HOSTED_PROVIDER, ProviderMeta> &
 	Record<BYOKProvider, BYOKProviderMeta> = {
 	openslop: {
 		name: "OpenSlop",
@@ -67,14 +67,14 @@ export const PROVIDER_CATALOG: Record<typeof MANAGED_PROVIDER, ProviderMeta> &
 	},
 };
 
-export const MANAGED_PROVIDER = "openslop" as const;
+export const HOSTED_PROVIDER = "openslop" as const;
 
-export type BYOKProvider = Exclude<Provider, typeof MANAGED_PROVIDER>;
+export type BYOKProvider = Exclude<Provider, typeof HOSTED_PROVIDER>;
 
 export const isProvider = (value: string | undefined): value is Provider =>
 	PROVIDERS.some((provider) => provider === value);
 
 export const isByokProvider = (provider: Provider): provider is BYOKProvider =>
-	provider !== MANAGED_PROVIDER;
+	provider !== HOSTED_PROVIDER;
 
 export const BYOK_PROVIDERS = PROVIDERS.filter(isByokProvider);
