@@ -86,7 +86,34 @@ describe("store snapshot", () => {
 			scriptSettings: ScriptSettingsSchema.parse({}),
 			models: {},
 			media: [],
+			failedMedia: [],
 		});
+	});
+
+	it("keeps a failed generation apart from the media, named apart from it", () => {
+		const store = createProjectStore();
+		store
+			.getState()
+			.addMedia([{ kind: "image", name: "image", url: "https://blob/a" }]);
+
+		store
+			.getState()
+			.addFailedMedia({ kind: "image", name: "image", error: "No credits" });
+
+		expect(store.getState().media).toHaveLength(1);
+		expect(store.getState().failedMedia).toEqual([
+			{
+				name: "image-2",
+				kind: "image",
+				error: "No credits",
+				createdAt: expect.any(String),
+			},
+		]);
+
+		store.getState().removeMedia("image-2");
+
+		expect(store.getState().media).toHaveLength(1);
+		expect(store.getState().failedMedia).toEqual([]);
 	});
 
 	it("addMedia keeps an upload and removeMedia drops it", () => {

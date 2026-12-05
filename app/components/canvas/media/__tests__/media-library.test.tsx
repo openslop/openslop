@@ -6,7 +6,6 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { ProjectStoreProvider } from "@/lib/project/project-store-provider";
 import { createProjectStore, type ProjectStore } from "@/lib/project/store";
 import { GenerationQueueProvider } from "@/lib/generation/generation-queue-provider";
-import type { SavedOutcomes } from "@/lib/generation/element-generation";
 import { EditorPanelProvider } from "@/app/components/canvas/panel/editor-panel-context";
 import {
 	chooseTileMenuItem,
@@ -35,15 +34,12 @@ let canvas: ReturnType<typeof mountOnCanvas>;
 let store: ProjectStore;
 afterEach(() => canvas.unmount());
 
-const open = (
-	draft = asset("asset_media_image"),
-	outcomes: SavedOutcomes = {},
-) => {
-	canvas = mountOnCanvas([draft]);
+const open = () => {
+	canvas = mountOnCanvas([asset("asset_media_image")]);
 	store = createProjectStore();
 	canvas.render(
 		<ProjectStoreProvider store={store}>
-			<GenerationQueueProvider initialState={outcomes} storage={noHistory}>
+			<GenerationQueueProvider initialState={{}} storage={noHistory}>
 				<TooltipProvider>
 					<EditorPanelProvider>
 						<MediaPanelProvider>
@@ -67,17 +63,21 @@ const chooseCaptions = (action: string) =>
 	chooseTileMenuItem("song", "Captions", action);
 
 describe("MediaLibrary", () => {
-	it("keeps a failed draft's error in the library until it is deleted", async () => {
-		const draft = asset("asset_media_image");
-		open(draft, {
-			[draft.id]: { state: "failed", error: "The provider is out of credits" },
-		});
+	it("lists a failed generation with its error until it is deleted", async () => {
+		open();
+		await act(async () =>
+			store.getState().addFailedMedia({
+				kind: "image",
+				name: "image",
+				error: "The provider is out of credits",
+			}),
+		);
 
 		expect(document.body.textContent).toContain(
 			"The provider is out of credits",
 		);
 
-		await click('button[aria-label="Delete Image"]');
+		await click('button[aria-label="Delete image"]');
 
 		expect(document.body.textContent).not.toContain("out of credits");
 		expect(document.body.textContent).toContain("No images yet");

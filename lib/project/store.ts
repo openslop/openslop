@@ -8,9 +8,12 @@ import {
 } from "@/lib/connectors/models";
 import type { Caption } from "@remotion/captions";
 import {
+	FailedMediaSchema,
+	libraryEntries,
 	MediaItemSchema,
 	requireMedia,
-	toMediaItems,
+	toLibraryEntries,
+	type NewFailedMedia,
 	type NewMedia,
 } from "./media";
 import {
@@ -32,6 +35,7 @@ export const ProjectDataSchema = z.object({
 	/** The models this project pins per connector type, ahead of the account's. */
 	models: connectorModelsSchema.default({}),
 	media: z.array(MediaItemSchema).default([]),
+	failedMedia: z.array(FailedMediaSchema).default([]),
 });
 
 export type ProjectData = z.infer<typeof ProjectDataSchema>;
@@ -42,6 +46,7 @@ export type ProjectContext = ProjectData & {
 	updateScriptSettings: (settings: Partial<ScriptSettings>) => void;
 	updateModels: (models: ConnectorModels) => void;
 	addMedia: (uploads: NewMedia[]) => void;
+	addFailedMedia: (failure: NewFailedMedia) => void;
 	setMediaCaptions: (url: string, captions: Caption[] | undefined) => void;
 	removeMedia: (name: string) => void;
 	reset: () => void;
@@ -75,7 +80,21 @@ export function createProjectStore(
 				}),
 			addMedia: (uploads) =>
 				set((state) => {
-					state.media.push(...toMediaItems(state.media, uploads));
+					state.media.push(
+						...toLibraryEntries(
+							libraryEntries(state.media, state.failedMedia),
+							uploads,
+						),
+					);
+				}),
+			addFailedMedia: (failure) =>
+				set((state) => {
+					state.failedMedia.push(
+						...toLibraryEntries(
+							libraryEntries(state.media, state.failedMedia),
+							[failure],
+						),
+					);
 				}),
 			setMediaCaptions: (url, captions) =>
 				set((state) => {
@@ -84,6 +103,9 @@ export function createProjectStore(
 			removeMedia: (name) =>
 				set((state) => {
 					state.media = state.media.filter((item) => item.name !== name);
+					state.failedMedia = state.failedMedia.filter(
+						(failure) => failure.name !== name,
+					);
 				}),
 			reset: () => set(freshProject()),
 		})),

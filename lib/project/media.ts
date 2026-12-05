@@ -1,4 +1,5 @@
 import kebabCase from "lodash/kebabCase";
+import sortBy from "lodash/sortBy";
 import { matchSorter } from "match-sorter";
 import { z } from "zod";
 import { CaptionSchema } from "@/lib/connectors/types";
@@ -25,6 +26,29 @@ export type UploadedMedia = Pick<MediaItem, "kind" | "url" | "captions">;
 
 export type NewMedia = Omit<MediaItem, "createdAt">;
 
+export const FailedMediaSchema = z.object({
+	name: z.string(),
+	kind: UploadKindSchema,
+	error: z.string(),
+	createdAt: z.string(),
+});
+
+export type FailedMedia = z.infer<typeof FailedMediaSchema>;
+
+export type NewFailedMedia = Omit<FailedMedia, "createdAt">;
+
+export type LibraryEntry = MediaItem | FailedMedia;
+
+export const isFailedMedia = (entry: LibraryEntry): entry is FailedMedia =>
+	"error" in entry;
+
+/** Everything the Library lists, oldest first. */
+export const libraryEntries = (
+	media: MediaItem[],
+	failedMedia: FailedMedia[],
+): LibraryEntry[] =>
+	sortBy([...media, ...failedMedia], (entry) => entry.createdAt ?? "");
+
 const stem = (fileName: string) => fileName.replace(/\.[^.]*$/, "");
 
 function uniqueName(base: string, taken: Set<string>): string {
@@ -34,15 +58,16 @@ function uniqueName(base: string, taken: Set<string>): string {
 	return name;
 }
 
-export function toMediaItems(
-	media: MediaItem[],
-	uploads: NewMedia[],
-): MediaItem[] {
-	const taken = new Set(media.map((item) => item.name));
+/** Names each new entry apart from the library's and stamps when it arrived. */
+export function toLibraryEntries<T extends Pick<LibraryEntry, "name" | "kind">>(
+	library: Pick<LibraryEntry, "name">[],
+	added: T[],
+): (T & { createdAt: string })[] {
+	const taken = new Set(library.map((entry) => entry.name));
 	const createdAt = new Date().toISOString();
-	return uploads.map(({ name, ...upload }) => ({
-		...upload,
-		name: uniqueName(kebabCase(stem(name)) || upload.kind, taken),
+	return added.map((entry) => ({
+		...entry,
+		name: uniqueName(kebabCase(stem(entry.name)) || entry.kind, taken),
 		createdAt,
 	}));
 }
@@ -69,11 +94,11 @@ export function uploadedMedia(
 }
 
 /** The media of one kind whose name matches the query, best match first; ties newest first. */
-export const findMedia = (
-	media: MediaItem[],
+export const findMedia = <T extends Pick<LibraryEntry, "name" | "kind">>(
+	media: T[],
 	kind: UploadKind,
 	query: string,
-): MediaItem[] =>
+): T[] =>
 	matchSorter(
 		media.filter((item) => item.kind === kind).toReversed(),
 		query.trim(),

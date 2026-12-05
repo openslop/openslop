@@ -8,9 +8,10 @@ import { getPrimaryUrl } from "@/lib/connectors/asset-url";
 import { useGenerationQueue } from "@/lib/generation/generation-queue-provider";
 import { useProject } from "@/lib/project/use-project";
 
-export function useAddDraftVersionsToMedia(): void {
+export function useAddDraftOutcomesToMedia(): void {
 	const queue = useGenerationQueue();
 	const addMedia = useProject((state) => state.addMedia);
+	const addFailedMedia = useProject((state) => state.addFailedMedia);
 	useEffect(
 		() =>
 			queue.onCommitted(({ elementType, result }) => {
@@ -30,5 +31,14 @@ export function useAddDraftVersionsToMedia(): void {
 				]);
 			}),
 		[queue, addMedia],
+	);
+	useEffect(
+		() =>
+			queue.onFailed(({ elementType, error }) => {
+				if (!isMediaDraftType(elementType)) return;
+				const name = draftedType(elementType);
+				addFailedMedia({ kind: CONTENT_TYPES[name].outputKind, name, error });
+			}),
+		[queue, addFailedMedia],
 	);
 }

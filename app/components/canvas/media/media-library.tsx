@@ -15,15 +15,13 @@ import {
 	type MediaContentType,
 } from "@/lib/canvas/types";
 import { REFERENCE_IMAGES_ATTR } from "@/lib/connectors/attributes/reference-images";
+import { useQueueSelector } from "@/lib/generation/generation-queue-provider";
 import {
-	errorOf,
-	type ElementGeneration,
-} from "@/lib/generation/element-generation";
-import {
-	useGenerationQueue,
-	useQueueSelector,
-} from "@/lib/generation/generation-queue-provider";
-import { findMedia } from "@/lib/project/media";
+	findMedia,
+	isFailedMedia,
+	libraryEntries,
+	type FailedMedia,
+} from "@/lib/project/media";
 import { useMediaUpload } from "@/lib/project/use-media-upload";
 import { useProject } from "@/lib/project/use-project";
 import { UploadKindSchema, type UploadKind } from "@/lib/upload/upload-files";
@@ -42,37 +40,23 @@ import { PanelCard } from "../panel/panel-card";
 import { AddButton } from "@/components/ui/add-button";
 import { LibraryTile } from "./library-tile";
 import { draftIdsOf } from "./media-panel-context";
+import { useGenerationJob } from "../hooks/use-generation-job";
 import { useQueuedReason } from "../hooks/use-queued-reason";
 
-const hasDraftTile = (generation: ElementGeneration) =>
-	generation.job !== null || errorOf(generation) !== null;
-
-function DraftTile({ id, kind }: { id: string; kind: UploadKind }) {
-	const queue = useGenerationQueue();
+function PendingTile({ id, kind }: { id: string; kind: UploadKind }) {
 	const type = useSlateSelector(
 		(editor) =>
 			getAssets(editor.children).find((asset) => asset.id === id)?.type,
 	);
-	const generation = useQueueSelector((q) => q.getGeneration(id));
+	const job = useGenerationJob(id);
 	const queuedReason = useQueuedReason(id);
-	if (!type || !isMediaDraftType(type) || !hasDraftTile(generation))
-		return null;
-	const { job } = generation;
-	const error = errorOf(generation);
+	if (!type || !isMediaDraftType(type) || !job) return null;
 	const { label, Icon } = ELEMENT_CONFIGS[draftedType(type)];
-	const failure = error && <ErrorMessage message={error} />;
-	const onDelete = error ? () => queue.discard(id) : undefined;
 	if (kind === "audio")
 		return (
-			<AudioCard name={label} onDelete={onDelete}>
-				{job ? (
-					<>
-						<GenerationIndicator job={job} queuedReason={queuedReason} />
-						<Skeleton className="h-5 flex-1 rounded-md" />
-					</>
-				) : (
-					failure
-				)}
+			<AudioCard name={label}>
+				<GenerationIndicator job={job} queuedReason={queuedReason} />
+				<Skeleton className="h-5 flex-1 rounded-md" />
 			</AudioCard>
 		);
 	return (
@@ -82,9 +66,28 @@ function DraftTile({ id, kind }: { id: string; kind: UploadKind }) {
 			fallback="icon"
 			job={job}
 			queuedReason={queuedReason}
+		/>
+	);
+}
+
+function FailedTile({ entry }: { entry: FailedMedia }) {
+	const removeMedia = useProject((state) => state.removeMedia);
+	const onDelete = () => removeMedia(entry.name);
+	const error = <ErrorMessage message={entry.error} />;
+	if (entry.kind === "audio")
+		return (
+			<AudioCard name={entry.name} onDelete={onDelete}>
+				{error}
+			</AudioCard>
+		);
+	return (
+		<AssetTile
+			name={entry.name}
+			Icon={MEDIA_KINDS[entry.kind].Icon}
+			fallback="icon"
 			onDelete={onDelete}
 		>
-			{failure}
+			{error}
 		</AssetTile>
 	);
 }
@@ -99,7 +102,8 @@ export function MediaLibrary({ type }: { type: MediaContentType }) {
 	}
 	const [query, setQuery] = useState("");
 	const media = useProject((state) => state.media);
-	const items = findMedia(media, kind, query);
+	const failedMedia = useProject((state) => state.failedMedia);
+	const entries = findMedia(libraryEntries(media, failedMedia), kind, query);
 	const { openPicker, uploading, inputElement } = useMediaUpload({
 		kinds: UploadKindSchema.options,
 		multiple: true,
@@ -113,8 +117,8 @@ export function MediaLibrary({ type }: { type: MediaContentType }) {
 		(editor) => draftIdsOf(editor, kind),
 		shallow,
 	);
-	const hasDraftTiles = useQueueSelector((q) =>
-		draftIds.some((id) => hasDraftTile(q.getGeneration(id))),
+	const pending = useQueueSelector((q) =>
+		draftIds.some((id) => q.getJob(id) !== null),
 	);
 
 	return (
@@ -130,21 +134,25 @@ export function MediaLibrary({ type }: { type: MediaContentType }) {
 					query={query}
 					onQueryChange={setQuery}
 				/>
-				{items.length === 0 && !hasDraftTiles && uploadingHere.length === 0 ? (
+				{entries.length === 0 && !pending && uploadingHere.length === 0 ? (
 					<EmptyLibrary kind={kind} query={query} />
 				) : (
 					<ThumbnailGrid columns={MEDIA_KINDS[kind].columns}>
 						{uploadingTiles(uploadingHere)}
 						{draftIds.map((id) => (
-							<DraftTile key={id} id={id} kind={kind} />
+							<PendingTile key={id} id={id} kind={kind} />
 						))}
-						{items.map((item) => (
-							<LibraryTile
-								key={item.name}
-								item={item}
-								referencesOf={referencesOf}
-							/>
-						))}
+						{entries.map((entry) =>
+							isFailedMedia(entry) ? (
+								<FailedTile key={entry.name} entry={entry} />
+							) : (
+								<LibraryTile
+									key={entry.name}
+									item={entry}
+									referencesOf={referencesOf}
+								/>
+							),
+						)}
 					</ThumbnailGrid>
 				)}
 			</PanelCard>

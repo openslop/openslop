@@ -139,6 +139,21 @@ describe("GenerationQueue", () => {
 	});
 
 	describe("failed generation", () => {
+		it("tells onFailed which element failed and why", async () => {
+			const failed = vi.fn();
+			generationQueue.onFailed(failed);
+			generateMock.mockRejectedValue(new Error("out of credits"));
+
+			generationQueue.enqueueGraph([imageNode("err0")]);
+			await vi.runAllTimersAsync();
+
+			expect(failed).toHaveBeenCalledExactlyOnceWith({
+				elementId: "err0",
+				elementType: imageNode("err0").request.elementType,
+				error: "out of credits",
+			});
+		});
+
 		it("stores error message on failure", async () => {
 			generateMock.mockRejectedValue(new Error("generation failed"));
 
