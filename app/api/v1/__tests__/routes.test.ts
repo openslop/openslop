@@ -390,6 +390,7 @@ describe("API routes", () => {
 				POST(
 					makeRequest("/api/v1/agent", {
 						model: "Claude Opus 5",
+						effort: "medium",
 						...pick,
 						projectId: PROJECT_ID,
 						message: {
@@ -472,16 +473,15 @@ describe("API routes", () => {
 		it.each([
 			["the level picked", "high", "high"],
 			["medium for a level the model doesn't take", "minimal", "medium"],
-			["medium when none is picked", undefined, "medium"],
-		] as const)("thinks at %s", async (_, reasoning, expected) => {
+		] as const)("thinks at %s", async (_, effort, expected) => {
 			mockStreamAgentTurn.mockResolvedValue(new Response());
 
-			await turn({ reasoning });
+			await turn({ effort });
 
 			expect(mockStreamAgentTurn).toHaveBeenCalledWith(
 				expect.objectContaining({
 					model: "claude-opus-5",
-					reasoning: expected,
+					effort: expected,
 				}),
 			);
 		});

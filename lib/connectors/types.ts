@@ -75,14 +75,14 @@ export type VideoModelEntry = VisualModelEntry & {
 	maxDurationSec: number;
 };
 
-export type ReasoningLevel = Exclude<
+export type Effort = Exclude<
 	LanguageModelV4CallOptions["reasoning"],
 	"provider-default" | "none" | undefined
 >;
 
 /** A text model and the efforts it takes. */
 export type LlmModelEntry = ModelEntry & {
-	reasoningLevels: readonly [ReasoningLevel, ...ReasoningLevel[]];
+	efforts: readonly [Effort, ...Effort[]];
 };
 
 /** What each connector type's catalog entries carry. */

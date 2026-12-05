@@ -4,11 +4,11 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import type { ModelRef, ReasoningLevel } from "@/lib/connectors/types";
+import type { ModelRef, Effort } from "@/lib/connectors/types";
 
 const project = {
-	reasoning: "high" as ReasoningLevel,
-	setReasoning: vi.fn(),
+	effort: "high" as Effort,
+	setEffort: vi.fn(),
 	updateModels: vi.fn(),
 };
 let model: ModelRef;
@@ -36,7 +36,7 @@ let root: Root | undefined;
 afterEach(() => {
 	act(() => root?.unmount());
 	document.body.innerHTML = "";
-	project.reasoning = "high";
+	project.effort = "high";
 	vi.clearAllMocks();
 });
 
@@ -91,7 +91,7 @@ describe("TextModelSelect", () => {
 	});
 
 	it("shows medium when the model doesn't take the project's effort", () => {
-		project.reasoning = "minimal";
+		project.effort = "minimal";
 
 		expect(render(OPUS).textContent).toBe("Claude Opus 5.5 · Medium");
 	});
@@ -127,7 +127,7 @@ describe("TextModelSelect", () => {
 		);
 		act(() => low?.click());
 
-		expect(project.setReasoning).toHaveBeenCalledWith("low");
+		expect(project.setEffort).toHaveBeenCalledWith("low");
 		expect(project.updateModels).not.toHaveBeenCalled();
 	});
 });

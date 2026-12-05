@@ -36,10 +36,10 @@ describe("project store", () => {
 
 	it("starts Sloppy at medium effort and keeps the effort it is set to", () => {
 		const store = createProjectStore();
-		expect(store.getState().reasoning).toBe("medium");
+		expect(store.getState().effort).toBe("medium");
 
-		store.getState().setReasoning("high");
-		expect(store.getState().reasoning).toBe("high");
+		store.getState().setEffort("high");
+		expect(store.getState().effort).toBe("high");
 	});
 
 	it("updateScriptSettings changes the settings it names and keeps the others", () => {
@@ -93,7 +93,7 @@ describe("store snapshot", () => {
 			videoSettings: VideoSettingsSchema.parse({}),
 			scriptSettings: ScriptSettingsSchema.parse({}),
 			models: {},
-			reasoning: "medium",
+			effort: "medium",
 			media: [],
 		});
 	});

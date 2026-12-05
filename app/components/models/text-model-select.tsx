@@ -7,9 +7,9 @@ import {
 	SelectMenuItem,
 	SelectMenuSub,
 } from "@/components/ui/select-menu";
-import { REASONING_LABELS, reasoningFor } from "@/lib/connectors/llm/reasoning";
+import { EFFORT_LABELS, effortFor } from "@/lib/connectors/llm/effort";
 import { modelEntry } from "@/lib/connectors/models";
-import type { ReasoningLevel } from "@/lib/connectors/types";
+import type { Effort } from "@/lib/connectors/types";
 import { useDefaultModels } from "@/lib/connectors/use-default-models";
 import { useProject } from "@/lib/project/use-project";
 import { ModelSelect, modelLabel } from "./model-select";
@@ -21,11 +21,13 @@ export function TextModelSelect(
 ) {
 	const model = useDefaultModels().llm;
 	const updateModels = useProject((state) => state.updateModels);
-	const reasoning = useProject((state) => state.reasoning);
-	const setReasoning = useProject((state) => state.setReasoning);
-	const levels = modelEntry("llm", model).reasoningLevels;
-	const effort = reasoningFor(levels, reasoning);
-	const effortLabel = REASONING_LABELS[effort];
+	const setEffort = useProject((state) => state.setEffort);
+	const levels = modelEntry("llm", model).efforts;
+	const effort = effortFor(
+		levels,
+		useProject((state) => state.effort),
+	);
+	const effortLabel = EFFORT_LABELS[effort];
 
 	return (
 		<ModelSelect
@@ -33,7 +35,7 @@ export function TextModelSelect(
 			value={model}
 			onChange={(llm) => updateModels({ llm })}
 			footer={
-				<EffortMenu levels={levels} value={effort} onChange={setReasoning} />
+				<EffortMenu levels={levels} value={effort} onChange={setEffort} />
 			}
 			{...props}
 		>
@@ -52,9 +54,9 @@ function EffortMenu({
 	value,
 	onChange,
 }: {
-	levels: readonly ReasoningLevel[];
-	value: ReasoningLevel;
-	onChange: (reasoning: ReasoningLevel) => void;
+	levels: readonly Effort[];
+	value: Effort;
+	onChange: (effort: Effort) => void;
 }) {
 	return (
 		<SelectMenuSub
@@ -65,7 +67,7 @@ function EffortMenu({
 					<PlaybackSpeed />
 					<span>Effort</span>
 					<span className="ml-auto text-muted-foreground">
-						{REASONING_LABELS[value]}
+						{EFFORT_LABELS[value]}
 					</span>
 				</>
 			}
@@ -77,7 +79,7 @@ function EffortMenu({
 					onSelect={() => onChange(level)}
 					size="chip"
 				>
-					{REASONING_LABELS[level]}
+					{EFFORT_LABELS[level]}
 				</SelectMenuItem>
 			))}
 		</SelectMenuSub>

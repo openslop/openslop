@@ -6,11 +6,8 @@ import {
 	connectorModelsSchema,
 	type ConnectorModels,
 } from "@/lib/connectors/models";
-import {
-	DEFAULT_REASONING,
-	ReasoningLevelSchema,
-} from "@/lib/connectors/llm/reasoning";
-import type { ReasoningLevel } from "@/lib/connectors/types";
+import { DEFAULT_EFFORT, EffortSchema } from "@/lib/connectors/llm/effort";
+import type { Effort } from "@/lib/connectors/types";
 import type { Caption } from "@remotion/captions";
 import {
 	MediaItemSchema,
@@ -37,7 +34,7 @@ export const ProjectDataSchema = z.object({
 	/** The models this project pins per connector type, ahead of the account's. */
 	models: connectorModelsSchema.default({}),
 	/** The effort Sloppy thinks at, for a text model that takes it. */
-	reasoning: ReasoningLevelSchema.default(DEFAULT_REASONING),
+	effort: EffortSchema.default(DEFAULT_EFFORT),
 	media: z.array(MediaItemSchema).default([]),
 });
 
@@ -48,7 +45,7 @@ export type ProjectContext = ProjectData & {
 	updateVideoSettings: (partial: DeepPartial<VideoSettings>) => void;
 	updateScriptSettings: (settings: Partial<ScriptSettings>) => void;
 	updateModels: (models: ConnectorModels) => void;
-	setReasoning: (reasoning: ReasoningLevel) => void;
+	setEffort: (effort: Effort) => void;
 	addMedia: (uploads: NewMedia[]) => void;
 	setMediaCaptions: (url: string, captions: Caption[] | undefined) => void;
 	removeMedia: (name: string) => void;
@@ -81,7 +78,7 @@ export function createProjectStore(
 				set((state) => {
 					Object.assign(state.models, models);
 				}),
-			setReasoning: (reasoning) => set({ reasoning }),
+			setEffort: (effort) => set({ effort }),
 			addMedia: (uploads) =>
 				set((state) => {
 					state.media.push(...toMediaItems(state.media, uploads));
