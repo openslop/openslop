@@ -55,6 +55,7 @@ export function ElementContainer({
 	const playing = useIsPlayingElement(element.id);
 	const { layout } = useLayout();
 	const scrub = usePlayerScrub();
+	const sequence = findSequence(layout, element.id);
 
 	const seekToElement = ({
 		currentTarget,
@@ -63,7 +64,6 @@ export function ElementContainer({
 		// A portal's clicks bubble here through React from outside this DOM.
 		if (!(target instanceof Element) || !currentTarget.contains(target)) return;
 		if (target.closest(CONTROLS)) return;
-		const sequence = findSequence(layout, element.id);
 		if (sequence) scrub.jumpTo(toFrames(sequence.start, layout.fps));
 	};
 
@@ -78,7 +78,10 @@ export function ElementContainer({
 				)}
 			>
 				<div
-					className="group/tile relative w-44 shrink-0 self-start select-none @max-lg/canvas:w-full"
+					className={cn(
+						"group/tile relative w-44 shrink-0 self-start select-none @max-lg/canvas:w-full",
+						sequence && "cursor-pointer",
+					)}
 					contentEditable={false}
 					onClick={seekToElement}
 				>
@@ -87,7 +90,10 @@ export function ElementContainer({
 				</div>
 				<div className="flex min-w-0 flex-1 flex-col gap-1">
 					<div
-						className="flex min-h-7 shrink-0 flex-wrap items-center gap-1.5 select-none"
+						className={cn(
+							"flex min-h-7 shrink-0 flex-wrap items-center gap-1.5 select-none",
+							sequence && "cursor-pointer",
+						)}
 						contentEditable={false}
 						onClick={seekToElement}
 					>
