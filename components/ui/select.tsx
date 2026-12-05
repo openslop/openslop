@@ -5,6 +5,7 @@ import { Select as SelectPrimitive } from "radix-ui";
 import { Check, ChevronDown, ChevronUp } from "@/components/ui/icon";
 import { fieldClassName } from "@/components/ui/input";
 
+import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
 
 function Select(props: React.ComponentProps<typeof SelectPrimitive.Root>) {
@@ -123,14 +124,8 @@ function SelectItem({
 function SelectSeparator({
 	className,
 	...props
-}: React.ComponentProps<typeof SelectPrimitive.Separator>) {
-	return (
-		<SelectPrimitive.Separator
-			data-slot="select-separator"
-			className={cn("-mx-1 my-1 h-px bg-border", className)}
-			{...props}
-		/>
-	);
+}: React.ComponentProps<typeof Separator>) {
+	return <Separator fade className={cn("my-1", className)} {...props} />;
 }
 
 function SelectScrollUpButton({

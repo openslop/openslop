@@ -4,15 +4,15 @@ import type { ComponentProps, ReactNode } from "react";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
-	DropdownMenuItem,
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Lightbulb, Settings } from "@/components/ui/icon";
+import { PlaybackSpeed, Settings } from "@/components/ui/icon";
 import { ICON_SIZES } from "@/components/ui/icon-button";
 import { InfoTip } from "@/components/ui/info-tip";
 import {
 	InlineMenuTrigger,
+	SelectMenuAction,
 	SelectMenuItem,
 	SelectMenuSub,
 	SelectMenuTrigger,
@@ -146,11 +146,14 @@ function ModelMenuItems({ type, value, onChange }: ModelSelectProps) {
 			{rows}
 			{models.length > 0 && <DropdownMenuSeparator />}
 			{levels && value.reasoning && (
-				<EffortMenu
-					levels={levels}
-					value={value.reasoning}
-					onChange={(reasoning) => onChange({ ...value, reasoning })}
-				/>
+				<>
+					<EffortMenu
+						levels={levels}
+						value={value.reasoning}
+						onChange={(reasoning) => onChange({ ...value, reasoning })}
+					/>
+					<DropdownMenuSeparator />
+				</>
 			)}
 			<ConfigureModelsItem />
 		</>
@@ -172,7 +175,7 @@ function EffortMenu({
 			size="chip"
 			trigger={
 				<>
-					<Lightbulb />
+					<PlaybackSpeed />
 					<span>Effort</span>
 					<span className="ml-auto text-muted-foreground">
 						{REASONING_LABELS[value]}
@@ -222,10 +225,10 @@ function ModelRows({
 function ConfigureModelsItem() {
 	const settings = useSettings();
 	return (
-		<DropdownMenuItem onSelect={() => settings.open("models")} className="py-1">
+		<SelectMenuAction onSelect={() => settings.open("models")} size="chip">
 			<Settings />
 			Configure models
-		</DropdownMenuItem>
+		</SelectMenuAction>
 	);
 }
 

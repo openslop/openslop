@@ -95,7 +95,7 @@ export function MentionMenu({
 						const KindIcon = ASSET_KIND_ICONS[kind];
 						return (
 							<Fragment key={kind}>
-								{start > 0 && <Separator className="my-1" />}
+								{start > 0 && <Separator fade className="my-1" />}
 								<div role="group" aria-labelledby={headingId}>
 									<SectionTitle
 										id={headingId}
