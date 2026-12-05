@@ -16,12 +16,7 @@ import {
 } from "@/lib/canvas/types";
 import { REFERENCE_IMAGES_ATTR } from "@/lib/connectors/attributes/reference-images";
 import { useQueueSelector } from "@/lib/generation/generation-queue-provider";
-import {
-	findMedia,
-	isFailedMedia,
-	libraryEntries,
-	type FailedMedia,
-} from "@/lib/project/media";
+import { findMedia, type FailedMedia } from "@/lib/project/media";
 import { useMediaUpload } from "@/lib/project/use-media-upload";
 import { useProject } from "@/lib/project/use-project";
 import { UploadKindSchema, type UploadKind } from "@/lib/upload/upload-files";
@@ -70,20 +65,20 @@ function PendingTile({ id, kind }: { id: string; kind: UploadKind }) {
 	);
 }
 
-function FailedTile({ entry }: { entry: FailedMedia }) {
+function FailedTile({ item }: { item: FailedMedia }) {
 	const removeMedia = useProject((state) => state.removeMedia);
-	const onDelete = () => removeMedia(entry.name);
-	const error = <ErrorMessage message={entry.error} />;
-	if (entry.kind === "audio")
+	const onDelete = () => removeMedia(item.name);
+	const error = <ErrorMessage message={item.error} />;
+	if (item.kind === "audio")
 		return (
-			<AudioCard name={entry.name} onDelete={onDelete}>
+			<AudioCard name={item.name} onDelete={onDelete}>
 				{error}
 			</AudioCard>
 		);
 	return (
 		<AssetTile
-			name={entry.name}
-			Icon={MEDIA_KINDS[entry.kind].Icon}
+			name={item.name}
+			Icon={MEDIA_KINDS[item.kind].Icon}
 			fallback="icon"
 			onDelete={onDelete}
 		>
@@ -102,8 +97,7 @@ export function MediaLibrary({ type }: { type: MediaContentType }) {
 	}
 	const [query, setQuery] = useState("");
 	const media = useProject((state) => state.media);
-	const failedMedia = useProject((state) => state.failedMedia);
-	const entries = findMedia(libraryEntries(media, failedMedia), kind, query);
+	const items = findMedia(media, kind, query);
 	const { openPicker, uploading, inputElement } = useMediaUpload({
 		kinds: UploadKindSchema.options,
 		multiple: true,
@@ -134,7 +128,7 @@ export function MediaLibrary({ type }: { type: MediaContentType }) {
 					query={query}
 					onQueryChange={setQuery}
 				/>
-				{entries.length === 0 && !pending && uploadingHere.length === 0 ? (
+				{items.length === 0 && !pending && uploadingHere.length === 0 ? (
 					<EmptyLibrary kind={kind} query={query} />
 				) : (
 					<ThumbnailGrid columns={MEDIA_KINDS[kind].columns}>
@@ -142,13 +136,13 @@ export function MediaLibrary({ type }: { type: MediaContentType }) {
 						{draftIds.map((id) => (
 							<PendingTile key={id} id={id} kind={kind} />
 						))}
-						{entries.map((entry) =>
-							isFailedMedia(entry) ? (
-								<FailedTile key={entry.name} entry={entry} />
+						{items.map((item) =>
+							item.state === "failed" ? (
+								<FailedTile key={item.name} item={item} />
 							) : (
 								<LibraryTile
-									key={entry.name}
-									item={entry}
+									key={item.name}
+									item={item}
 									referencesOf={referencesOf}
 								/>
 							),

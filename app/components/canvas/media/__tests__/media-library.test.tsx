@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ProjectStoreProvider } from "@/lib/project/project-store-provider";
 import { createProjectStore, type ProjectStore } from "@/lib/project/store";
+import type { SavedOutcomes } from "@/lib/generation/element-generation";
 import { GenerationQueueProvider } from "@/lib/generation/generation-queue-provider";
 import { EditorPanelProvider } from "@/app/components/canvas/panel/editor-panel-context";
 import {
@@ -15,6 +16,7 @@ import {
 } from "@/app/components/canvas/__tests__/_mount";
 import { asset } from "@/lib/canvas/__tests__/_assets";
 import { toCaption } from "@/lib/captions/word-captions";
+import { readyMedia } from "@/lib/project/media";
 import { MediaPanelProvider } from "../media-panel-context";
 import { MediaLibrary } from "../media-library";
 
@@ -34,12 +36,15 @@ let canvas: ReturnType<typeof mountOnCanvas>;
 let store: ProjectStore;
 afterEach(() => canvas.unmount());
 
-const open = () => {
-	canvas = mountOnCanvas([asset("asset_media_image")]);
+const open = (
+	draft = asset("asset_media_image"),
+	outcomes: SavedOutcomes = {},
+) => {
+	canvas = mountOnCanvas([draft]);
 	store = createProjectStore();
 	canvas.render(
 		<ProjectStoreProvider store={store}>
-			<GenerationQueueProvider initialState={{}} storage={noHistory}>
+			<GenerationQueueProvider initialState={outcomes} storage={noHistory}>
 				<TooltipProvider>
 					<EditorPanelProvider>
 						<MediaPanelProvider>
@@ -63,23 +68,16 @@ const chooseCaptions = (action: string) =>
 	chooseTileMenuItem("song", "Captions", action);
 
 describe("MediaLibrary", () => {
-	it("lists a failed generation with its error until it is deleted", async () => {
-		open();
-		await act(async () =>
-			store.getState().addFailedMedia({
-				kind: "image",
-				name: "image",
-				error: "The provider is out of credits",
-			}),
-		);
+	it("lists a draft's failed generation with its error until it is deleted", async () => {
+		const draft = asset("asset_media_image");
+		open(draft, { [draft.id]: { state: "failed", error: "Out of credits" } });
+		await act(async () => {});
 
-		expect(document.body.textContent).toContain(
-			"The provider is out of credits",
-		);
+		expect(document.body.textContent).toContain("Out of credits");
 
 		await click('button[aria-label="Delete image"]');
 
-		expect(document.body.textContent).not.toContain("out of credits");
+		expect(document.body.textContent).not.toContain("Out of credits");
 		expect(document.body.textContent).toContain("No images yet");
 	});
 
@@ -146,7 +144,7 @@ describe("MediaLibrary", () => {
 			prompt: "",
 			mediaUrl: "https://blob/song.mp3",
 		});
-		expect(store.getState().media[0]?.captions).toEqual(words);
+		expect(readyMedia(store.getState().media)[0]?.captions).toEqual(words);
 
 		await chooseCaptions("Regenerate captions");
 
@@ -155,7 +153,7 @@ describe("MediaLibrary", () => {
 		await chooseCaptions("Remove captions");
 		await confirm("Remove captions");
 
-		expect(store.getState().media[0]?.captions).toBeUndefined();
+		expect(readyMedia(store.getState().media)[0]?.captions).toBeUndefined();
 	});
 
 	it("shows what a generated version cost in its larger view, not on the tile", async () => {

@@ -1,5 +1,4 @@
 import kebabCase from "lodash/kebabCase";
-import sortBy from "lodash/sortBy";
 import { matchSorter } from "match-sorter";
 import { z } from "zod";
 import { CaptionSchema } from "@/lib/connectors/types";
@@ -9,7 +8,8 @@ import {
 	type UploadKind,
 } from "@/lib/upload/upload-files";
 
-export const MediaItemSchema = z.object({
+export const ReadyMediaSchema = z.object({
+	state: z.literal("ready").default("ready"),
 	name: z.string(),
 	kind: UploadKindSchema,
 	url: z.string(),
@@ -20,34 +20,30 @@ export const MediaItemSchema = z.object({
 	costUsd: z.number().optional(),
 });
 
-export type MediaItem = z.infer<typeof MediaItemSchema>;
-
-export type UploadedMedia = Pick<MediaItem, "kind" | "url" | "captions">;
-
-export type NewMedia = Omit<MediaItem, "createdAt">;
-
-export const FailedMediaSchema = z.object({
+const FailedMediaSchema = z.object({
+	state: z.literal("failed"),
 	name: z.string(),
 	kind: UploadKindSchema,
 	error: z.string(),
 	createdAt: z.string(),
 });
 
+export const MediaItemSchema = z.union([FailedMediaSchema, ReadyMediaSchema]);
+
+export type ReadyMedia = z.infer<typeof ReadyMediaSchema>;
+
 export type FailedMedia = z.infer<typeof FailedMediaSchema>;
 
-export type NewFailedMedia = Omit<FailedMedia, "createdAt">;
+export type MediaItem = ReadyMedia | FailedMedia;
 
-export type LibraryEntry = MediaItem | FailedMedia;
+export type UploadedMedia = Pick<ReadyMedia, "kind" | "url" | "captions">;
 
-export const isFailedMedia = (entry: LibraryEntry): entry is FailedMedia =>
-	"error" in entry;
+export type NewMedia =
+	| Omit<z.input<typeof ReadyMediaSchema>, "createdAt">
+	| Omit<FailedMedia, "createdAt">;
 
-/** Everything the Library lists, oldest first. */
-export const libraryEntries = (
-	media: MediaItem[],
-	failedMedia: FailedMedia[],
-): LibraryEntry[] =>
-	sortBy([...media, ...failedMedia], (entry) => entry.createdAt ?? "");
+export const readyMedia = (media: readonly MediaItem[]): ReadyMedia[] =>
+	media.filter((item) => item.state === "ready");
 
 const stem = (fileName: string) => fileName.replace(/\.[^.]*$/, "");
 
@@ -58,22 +54,22 @@ function uniqueName(base: string, taken: Set<string>): string {
 	return name;
 }
 
-/** Names each new entry apart from the library's and stamps when it arrived. */
-export function toLibraryEntries<T extends Pick<LibraryEntry, "name" | "kind">>(
-	library: Pick<LibraryEntry, "name">[],
-	added: T[],
-): (T & { createdAt: string })[] {
-	const taken = new Set(library.map((entry) => entry.name));
+export function toMediaItems(
+	media: MediaItem[],
+	added: NewMedia[],
+): MediaItem[] {
+	const taken = new Set(media.map((item) => item.name));
 	const createdAt = new Date().toISOString();
-	return added.map((entry) => ({
-		...entry,
-		name: uniqueName(kebabCase(stem(entry.name)) || entry.kind, taken),
+	return added.map((item) => ({
+		state: "ready",
+		...item,
+		name: uniqueName(kebabCase(stem(item.name)) || item.kind, taken),
 		createdAt,
 	}));
 }
 
-export function requireMedia(media: MediaItem[], url: string): MediaItem {
-	const item = media.find((candidate) => candidate.url === url);
+export function requireMedia(media: MediaItem[], url: string): ReadyMedia {
+	const item = readyMedia(media).find((candidate) => candidate.url === url);
 	if (!item) throw new Error(`${url} is not in the media library.`);
 	return item;
 }
@@ -84,7 +80,7 @@ export function uploadedMedia(
 	url: string,
 	kind: UploadKind,
 ): UploadedMedia {
-	const item = media.find((candidate) => candidate.url === url);
+	const item = readyMedia(media).find((candidate) => candidate.url === url);
 	if (!item) return { kind, url };
 	if (item.kind !== kind)
 		throw new Error(
@@ -94,7 +90,7 @@ export function uploadedMedia(
 }
 
 /** The media of one kind whose name matches the query, best match first; ties newest first. */
-export const findMedia = <T extends Pick<LibraryEntry, "name" | "kind">>(
+export const findMedia = <T extends MediaItem>(
 	media: T[],
 	kind: UploadKind,
 	query: string,

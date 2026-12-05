@@ -20,7 +20,7 @@ import { isKindCaptionable, type GeneratedElement } from "@/lib/canvas/types";
 import { useGenerationQueue } from "@/lib/generation/generation-queue-provider";
 import { useBuildContext } from "@/lib/generation/use-build-context";
 import { useCaptionMedia } from "@/lib/captions/use-caption-media";
-import type { MediaItem } from "@/lib/project/media";
+import type { ReadyMedia } from "@/lib/project/media";
 import { useProject } from "@/lib/project/use-project";
 import { toastError } from "@/lib/toast-error";
 import { MediaLibraryItem } from "../elements/asset-tiles";
@@ -34,7 +34,7 @@ import { TileMenuItem } from "../elements/tile-actions";
 import { usesFor, type MediaUse } from "./media-uses";
 
 /** Mounted as the menu opens, so the targets are read from the canvas as it is then. */
-function UseAsItems({ item, uses }: { item: MediaItem; uses: MediaUse[] }) {
+function UseAsItems({ item, uses }: { item: ReadyMedia; uses: MediaUse[] }) {
 	const editor = useSlateStatic();
 	const queue = useGenerationQueue();
 	const buildContext = useBuildContext();
@@ -71,7 +71,7 @@ function UseAsItems({ item, uses }: { item: MediaItem; uses: MediaUse[] }) {
 }
 
 /** Where the media can go on the canvas, each use a submenu of its targets. */
-function UseAsItem({ item }: { item: MediaItem }) {
+function UseAsItem({ item }: { item: ReadyMedia }) {
 	const uses = usesFor(item.kind);
 	if (uses.length === 0) return null;
 	return (
@@ -91,7 +91,7 @@ function AddReferenceItem({
 	item,
 	elementId,
 }: {
-	item: MediaItem;
+	item: ReadyMedia;
 	elementId: string;
 }) {
 	const editor = useSlateStatic();
@@ -111,7 +111,7 @@ function AddReferenceItem({
 }
 
 /** A library file's captions: generated from its menu, kept on the file. */
-function useMediaCaptions(item: MediaItem) {
+function useMediaCaptions(item: ReadyMedia) {
 	const captionMedia = useCaptionMedia();
 	const setMediaCaptions = useProject((state) => state.setMediaCaptions);
 	const [generating, startGenerating] = useTransition();
@@ -188,7 +188,7 @@ export function LibraryTile({
 	item,
 	referencesOf,
 }: {
-	item: MediaItem;
+	item: ReadyMedia;
 	/** The element the tile adds itself to the references of, when it takes any. */
 	referencesOf?: string;
 }) {

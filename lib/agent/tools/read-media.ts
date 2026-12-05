@@ -1,7 +1,7 @@
 import { dedent } from "@/lib/dedent";
 import { z } from "zod";
 import { FolderOpen } from "@/components/ui/icon";
-import { MediaItemSchema } from "@/lib/project/media";
+import { readyMedia, ReadyMediaSchema } from "@/lib/project/media";
 import { defineTool } from "./define-tool";
 
 export const readMedia = defineTool({
@@ -10,10 +10,12 @@ export const readMedia = defineTool({
 	  kind and URL.
 	`,
 	input: z.object({}),
-	output: z.array(MediaItemSchema.omit({ captions: true })),
+	output: z.array(ReadyMediaSchema.omit({ state: true, captions: true })),
 	icon: FolderOpen,
 	label: "Reading media",
 	execute: async (_input, ctx) =>
-		ctx.readProject().media.map(({ captions: _, ...item }) => item),
+		readyMedia(ctx.readProject().media).map(
+			({ state: _state, captions: _captions, ...item }) => item,
+		),
 	retention: "turn",
 });

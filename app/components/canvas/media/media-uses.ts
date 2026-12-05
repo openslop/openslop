@@ -22,7 +22,7 @@ import {
 import { buildNode } from "@/lib/generation/generation-graph";
 import type { BuildContext } from "@/lib/generation/graph";
 import type { GenerationQueue } from "@/lib/generation/queue";
-import type { MediaItem } from "@/lib/project/media";
+import type { ReadyMedia } from "@/lib/project/media";
 import type { UploadKind } from "@/lib/upload/upload-files";
 import { commitUploaded } from "@/lib/upload/uploaded-result";
 
@@ -41,7 +41,7 @@ export type MediaUse = {
 	apply: (
 		canvas: Canvas,
 		element: GeneratedElement,
-		item: MediaItem,
+		item: ReadyMedia,
 	) => void | Promise<void>;
 };
 

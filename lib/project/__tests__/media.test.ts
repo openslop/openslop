@@ -1,24 +1,23 @@
 import { describe, expect, it } from "vitest";
 import {
 	findMedia,
-	libraryEntries,
-	toLibraryEntries,
+	readyMedia,
+	toMediaItems,
 	uploadedMedia,
-	type FailedMedia,
 	type MediaItem,
-	type NewMedia,
 } from "../media";
 
-const upload = (name: string, kind: MediaItem["kind"] = "image"): NewMedia => ({
+const upload = (name: string, kind: MediaItem["kind"] = "image") => ({
 	kind,
 	name,
 	url: `https://blob/${name}`,
 });
 
-describe("toLibraryEntries", () => {
+describe("toMediaItems", () => {
 	it("names each item after its file, without the extension", () => {
-		expect(toLibraryEntries([], [upload("Beach Sunset.png")])).toEqual([
+		expect(toMediaItems([], [upload("Beach Sunset.png")])).toEqual([
 			{
+				state: "ready",
 				name: "beach-sunset",
 				kind: "image",
 				url: "https://blob/Beach Sunset.png",
@@ -28,72 +27,61 @@ describe("toLibraryEntries", () => {
 	});
 
 	it("numbers a name already in the media", () => {
-		const media = toLibraryEntries([], [upload("cat.png")]);
+		const media = toMediaItems([], [upload("cat.png")]);
 
 		expect(
-			toLibraryEntries(media, [upload("cat.jpg"), upload("cat.webp")]).map(
+			toMediaItems(media, [upload("cat.jpg"), upload("cat.webp")]).map(
 				({ name }) => name,
 			),
 		).toEqual(["cat-2", "cat-3"]);
 	});
 
 	it("falls back to the kind when the file name has no words", () => {
-		expect(toLibraryEntries([], [upload(".mp3", "audio")])[0]?.name).toBe(
-			"audio",
-		);
+		expect(toMediaItems([], [upload(".mp3", "audio")])[0]?.name).toBe("audio");
 	});
 
 	it("preserves costUsd when provided and leaves it unset for uploads", () => {
+		expect(toMediaItems([], [{ ...upload("gen.png"), costUsd: 0.05 }])).toEqual(
+			[
+				{
+					state: "ready",
+					name: "gen",
+					kind: "image",
+					url: "https://blob/gen.png",
+					createdAt: expect.any(String),
+					costUsd: 0.05,
+				},
+			],
+		);
 		expect(
-			toLibraryEntries([], [{ ...upload("gen.png"), costUsd: 0.05 }]),
-		).toEqual([
-			{
-				name: "gen",
-				kind: "image",
-				url: "https://blob/gen.png",
-				createdAt: expect.any(String),
-				costUsd: 0.05,
-			},
-		]);
-		expect(
-			toLibraryEntries([], [upload("upload.png")])[0].costUsd,
+			readyMedia(toMediaItems([], [upload("upload.png")]))[0].costUsd,
 		).toBeUndefined();
 	});
 });
 
-describe("libraryEntries", () => {
-	it("lists failed media among the media in the order they arrived", () => {
-		const image = (name: string, createdAt?: string): MediaItem => ({
-			name,
+describe("readyMedia", () => {
+	it("leaves failed generations out", () => {
+		const shot: MediaItem = {
+			state: "ready",
+			name: "shot",
 			kind: "image",
-			url: `https://blob/${name}`,
-			createdAt,
-		});
-		const media = [
-			image("legacy"),
-			image("first", "2026-12-01"),
-			image("third", "2026-12-03"),
-		];
-		const failed: FailedMedia[] = [
-			{
-				name: "second",
-				kind: "image",
-				error: "No credits",
-				createdAt: "2026-12-02",
-			},
-		];
+			url: "https://blob/shot",
+		};
+		const failed: MediaItem = {
+			state: "failed",
+			name: "image",
+			kind: "image",
+			error: "No credits",
+			createdAt: "2026-12-04",
+		};
 
-		expect(libraryEntries(media, failed).map(({ name }) => name)).toEqual([
-			"legacy",
-			"first",
-			"second",
-			"third",
-		]);
+		expect(readyMedia([shot, failed])).toEqual([shot]);
 	});
 });
 
 describe("findMedia", () => {
 	const item = (name: string, kind: MediaItem["kind"] = "image") => ({
+		state: "ready" as const,
 		name,
 		kind,
 		url: `https://blob/${name}`,
@@ -121,9 +109,8 @@ describe("findMedia", () => {
 });
 
 describe("uploadedMedia", () => {
-	const media = toLibraryEntries(
-		[],
-		[upload("theme.mp3", "audio"), upload("cover.png")],
+	const media = readyMedia(
+		toMediaItems([], [upload("theme.mp3", "audio"), upload("cover.png")]),
 	);
 
 	it("refuses a library file of another kind, naming both", () => {

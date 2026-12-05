@@ -1,4 +1,4 @@
-import type { ElementRef, ElementType } from "@/lib/canvas/types";
+import type { ElementRef } from "@/lib/canvas/types";
 import type { AssetConnectorType, AssetResult } from "../connectors/types";
 import { errorMessage } from "../errors";
 import { createEmitter } from "../store/emitter";
@@ -41,19 +41,12 @@ type InFlight = {
 	connectorType: AssetConnectorType;
 };
 
-type FailedGeneration = {
-	elementId: string;
-	elementType: ElementType;
-	error: string;
-};
-
 export class GenerationQueue {
 	private readonly store: GenerationStore;
 	private queued: GenerationNode[] = [];
 	private inFlight = new Map<string, InFlight>();
 	private readonly limits: ConcurrencyLimits;
 	private readonly committed = createEmitter<CommittedVersion>();
-	private readonly failed = createEmitter<FailedGeneration>();
 
 	constructor({
 		limits,
@@ -67,7 +60,6 @@ export class GenerationQueue {
 	}
 
 	onCommitted = this.committed.subscribe;
-	onFailed = this.failed.subscribe;
 
 	subscribe = (listener: () => void) => this.store.subscribe(listener);
 	getGeneration = (id: string): ElementGeneration => this.store.get(id);
@@ -240,18 +232,10 @@ export class GenerationQueue {
 		[label, dep]: [string, GenerationNode],
 	) {
 		const cause = errorOf(this.store.get(dep.id));
-		if (cause) return this.fail(node, `${label} failed: ${cause}`);
-		this.store.dropJob(node.id);
+		if (cause)
+			this.store.settle(node.id, failedOutcome(`${label} failed: ${cause}`));
+		else this.store.dropJob(node.id);
 		this.store.notify();
-	}
-
-	private fail(
-		{ id, request: { elementType } }: GenerationNode,
-		error: string,
-	) {
-		this.store.settle(id, failedOutcome(error));
-		this.store.notify();
-		this.failed.notify({ elementId: id, elementType, error });
 	}
 
 	private dependencyResults(node: GenerationNode): Record<string, AssetResult> {
@@ -295,7 +279,8 @@ export class GenerationQueue {
 		} catch (error) {
 			if (signal.aborted) return;
 			console.error(`Generation failed for element ${elementId}:`, error);
-			this.fail(node, errorMessage(error));
+			this.store.settle(elementId, failedOutcome(errorMessage(error)));
+			this.store.notify();
 		} finally {
 			if (!signal.aborted) {
 				this.inFlight.delete(elementId);

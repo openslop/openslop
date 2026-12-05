@@ -7,6 +7,7 @@ import {
 } from "../store";
 import { ScriptSettingsSchema } from "../types";
 import { VideoSettingsSchema } from "../video-settings";
+import { readyMedia } from "../media";
 import { toCaption } from "@/lib/captions/word-captions";
 
 const RUNWARE = { provider: "runware", model: "Seedream 5 Lite" } as const;
@@ -86,11 +87,10 @@ describe("store snapshot", () => {
 			scriptSettings: ScriptSettingsSchema.parse({}),
 			models: {},
 			media: [],
-			failedMedia: [],
 		});
 	});
 
-	it("keeps a failed generation apart from the media, named apart from it", () => {
+	it("keeps a failed generation among the media, named apart, until removed", () => {
 		const store = createProjectStore();
 		store
 			.getState()
@@ -98,22 +98,30 @@ describe("store snapshot", () => {
 
 		store
 			.getState()
-			.addFailedMedia({ kind: "image", name: "image", error: "No credits" });
+			.addMedia([
+				{ state: "failed", kind: "image", name: "image", error: "No credits" },
+			]);
 
-		expect(store.getState().media).toHaveLength(1);
-		expect(store.getState().failedMedia).toEqual([
-			{
-				name: "image-2",
-				kind: "image",
-				error: "No credits",
-				createdAt: expect.any(String),
-			},
-		]);
+		expect(store.getState().media[1]).toEqual({
+			state: "failed",
+			name: "image-2",
+			kind: "image",
+			error: "No credits",
+			createdAt: expect.any(String),
+		});
+		expect(readyMedia(store.getState().media)).toHaveLength(1);
 
 		store.getState().removeMedia("image-2");
 
 		expect(store.getState().media).toHaveLength(1);
-		expect(store.getState().failedMedia).toEqual([]);
+	});
+
+	it("reads media saved before it had a state as ready", () => {
+		const saved = { name: "cat", kind: "image", url: "https://blob/a" };
+
+		expect(ProjectDataSchema.parse({ media: [saved] }).media).toEqual([
+			{ ...saved, state: "ready" },
+		]);
 	});
 
 	it("addMedia keeps an upload and removeMedia drops it", () => {
@@ -124,6 +132,7 @@ describe("store snapshot", () => {
 
 		expect(store.getState().media).toEqual([
 			{
+				state: "ready",
 				name: "cat",
 				kind: "image",
 				url: "https://blob/a",
@@ -144,11 +153,11 @@ describe("store snapshot", () => {
 
 		store.getState().setMediaCaptions(url, captions);
 
-		expect(store.getState().media[0]?.captions).toEqual(captions);
+		expect(readyMedia(store.getState().media)[0]?.captions).toEqual(captions);
 
 		store.getState().setMediaCaptions(url, undefined);
 
-		expect(store.getState().media[0]?.captions).toBeUndefined();
+		expect(readyMedia(store.getState().media)[0]?.captions).toBeUndefined();
 	});
 
 	it("round-trips through createProjectStore", () => {

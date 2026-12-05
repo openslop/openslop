@@ -8,12 +8,9 @@ import {
 } from "@/lib/connectors/models";
 import type { Caption } from "@remotion/captions";
 import {
-	FailedMediaSchema,
-	libraryEntries,
 	MediaItemSchema,
 	requireMedia,
-	toLibraryEntries,
-	type NewFailedMedia,
+	toMediaItems,
 	type NewMedia,
 } from "./media";
 import {
@@ -35,7 +32,6 @@ export const ProjectDataSchema = z.object({
 	/** The models this project pins per connector type, ahead of the account's. */
 	models: connectorModelsSchema.default({}),
 	media: z.array(MediaItemSchema).default([]),
-	failedMedia: z.array(FailedMediaSchema).default([]),
 });
 
 export type ProjectData = z.infer<typeof ProjectDataSchema>;
@@ -45,8 +41,7 @@ export type ProjectContext = ProjectData & {
 	updateVideoSettings: (partial: DeepPartial<VideoSettings>) => void;
 	updateScriptSettings: (settings: Partial<ScriptSettings>) => void;
 	updateModels: (models: ConnectorModels) => void;
-	addMedia: (uploads: NewMedia[]) => void;
-	addFailedMedia: (failure: NewFailedMedia) => void;
+	addMedia: (added: NewMedia[]) => void;
 	setMediaCaptions: (url: string, captions: Caption[] | undefined) => void;
 	removeMedia: (name: string) => void;
 	reset: () => void;
@@ -78,23 +73,9 @@ export function createProjectStore(
 				set((state) => {
 					Object.assign(state.models, models);
 				}),
-			addMedia: (uploads) =>
+			addMedia: (added) =>
 				set((state) => {
-					state.media.push(
-						...toLibraryEntries(
-							libraryEntries(state.media, state.failedMedia),
-							uploads,
-						),
-					);
-				}),
-			addFailedMedia: (failure) =>
-				set((state) => {
-					state.failedMedia.push(
-						...toLibraryEntries(
-							libraryEntries(state.media, state.failedMedia),
-							[failure],
-						),
-					);
+					state.media.push(...toMediaItems(state.media, added));
 				}),
 			setMediaCaptions: (url, captions) =>
 				set((state) => {
@@ -103,9 +84,6 @@ export function createProjectStore(
 			removeMedia: (name) =>
 				set((state) => {
 					state.media = state.media.filter((item) => item.name !== name);
-					state.failedMedia = state.failedMedia.filter(
-						(failure) => failure.name !== name,
-					);
 				}),
 			reset: () => set(freshProject()),
 		})),

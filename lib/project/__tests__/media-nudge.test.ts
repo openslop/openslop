@@ -1,14 +1,16 @@
 import { describe, expect, it } from "vitest";
 
-import type { MediaItem } from "../media";
+import type { ReadyMedia } from "../media";
 import { withMediaNudge } from "../media-nudge";
 
-const theme: MediaItem = {
+const theme: ReadyMedia = {
+	state: "ready",
 	name: "theme",
 	kind: "audio",
 	url: "https://example.com/theme.mp3",
 };
-const intro: MediaItem = {
+const intro: ReadyMedia = {
+	state: "ready",
 	name: "intro",
 	kind: "image",
 	url: "https://example.com/intro.png",

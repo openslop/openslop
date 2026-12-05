@@ -5,7 +5,7 @@ import { useSlateStatic } from "slate-react";
 import { Image, Mic, Palette, Pencil, Play, Stop } from "@/components/ui/icon";
 import { toastError } from "@/lib/toast-error";
 import type { VisualKind } from "@/lib/canvas/types";
-import type { MediaItem } from "@/lib/project/media";
+import type { ReadyMedia } from "@/lib/project/media";
 import { useImageAsset } from "../hooks/use-image-asset";
 import { ASSET_KIND_ICONS } from "./asset-kinds";
 import { AssetTile, type AssetTileProps } from "./asset-tile";
@@ -109,7 +109,7 @@ export function ReferenceTile({ url, index, onRemove }: ReferenceTileProps) {
 
 type MediaTileProps = TileProps &
 	Pick<AssetTileProps, "onRemove" | "removeFrom"> & {
-		item: MediaItem;
+		item: ReadyMedia;
 		menu?: ReactNode;
 		onDelete?: () => void;
 	};
