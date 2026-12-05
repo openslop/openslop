@@ -6,7 +6,7 @@ import {
 } from "@/lib/canvas/types";
 import { Separator } from "@/components/ui/separator";
 import { IconButton } from "@/components/ui/icon-button";
-import { Crosshair, MoreVertical } from "@/components/ui/icon";
+import { MoreVertical } from "@/components/ui/icon";
 import {
 	Popover,
 	PopoverContent,
@@ -14,16 +14,16 @@ import {
 } from "@/components/ui/popover";
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
-import { elementStartFrame } from "@/lib/render/sequences";
+import { useIsPlayingElement } from "@/app/components/scene-selection/playing-elements-context";
 import { useLayout } from "@/app/components/player/render-layout-context";
 import { usePlayerScrub } from "@/app/components/player/use-player-scrub";
-import { useIsPlayingElement } from "@/app/components/scene-selection/playing-elements-context";
+import { toFrames } from "@/lib/render/frames";
+import { findSequence } from "@/lib/render/sequences";
 import { splitTextDirection } from "../utils/text-direction";
 import { DragHandle } from "../dnd/sortable-actions";
 import { OutputPreview } from "./output-preview";
 import { DeleteButton } from "./delete-button";
 import { DuplicateButton } from "./duplicate-button";
-import { ElementActionButton } from "./element-action-button";
 import { ModelAttribute } from "./attributes/model-attribute";
 import {
 	ElementGenerateButton,
@@ -38,7 +38,7 @@ import { ELEMENT_CONFIGS } from "./element-configs";
 import { AddMediaButton } from "./element-media-picker";
 import { ElementTypeIcon } from "./element-type-icon";
 import { REVEAL_ON_HOVER } from "./reveal-on-hover";
-import { isSeekClick } from "./seek-click";
+import { isSurfaceClick } from "./surface-click";
 
 interface ElementContainerProps {
 	attributes: RenderElementProps["attributes"];
@@ -56,16 +56,14 @@ export function ElementContainer({
 	const playing = useIsPlayingElement(element.id);
 	const { layout } = useLayout();
 	const scrub = usePlayerScrub();
-	const startFrame = elementStartFrame(layout, element.id);
 
-	const handleSeekToStart = () => {
-		if (startFrame === undefined) return;
-		scrub.jumpTo(startFrame);
-	};
-
-	const handleCardClick = (event: React.MouseEvent<HTMLDivElement>) => {
-		if (!isSeekClick(event.target, event.currentTarget)) return;
-		handleSeekToStart();
+	const seekToElement = ({
+		currentTarget,
+		target,
+	}: React.MouseEvent<HTMLDivElement>) => {
+		if (!isSurfaceClick(currentTarget, target)) return;
+		const sequence = findSequence(layout, element.id);
+		if (sequence) scrub.jumpTo(toFrames(sequence.start, layout.fps));
 	};
 
 	return (
@@ -73,7 +71,6 @@ export function ElementContainer({
 			<div
 				data-element-id={element.id}
 				{...nodeAttributes}
-				onClick={handleCardClick}
 				className={cn(
 					"group/card @container/element relative flex min-h-29 animate-fadeInUp gap-2 rounded-md border border-border bg-element-card p-2 @max-lg/canvas:flex-col",
 					playing && "composer-outline",
@@ -82,6 +79,7 @@ export function ElementContainer({
 				<div
 					className="group/tile relative w-44 shrink-0 self-start select-none @max-lg/canvas:w-full"
 					contentEditable={false}
+					onClick={seekToElement}
 				>
 					<OutputPreview outputKind={config.outputKind} name={config.label} />
 					<TileOverlay type={element.type} />
@@ -90,6 +88,7 @@ export function ElementContainer({
 					<div
 						className="flex min-h-7 shrink-0 flex-wrap items-center gap-1.5 select-none"
 						contentEditable={false}
+						onClick={seekToElement}
 					>
 						{config.lead && <config.lead element={element} />}
 						{ownsModel(element.type) && (
@@ -106,14 +105,6 @@ export function ElementContainer({
 								REVEAL_ON_HOVER.card,
 							)}
 						>
-							{startFrame !== undefined && (
-								<ElementActionButton
-									icon={<Crosshair />}
-									label="Seek to start"
-									look="icon"
-									onClick={handleSeekToStart}
-								/>
-							)}
 							<ElementTools element={element} />
 							<Separator orientation="vertical" className="mx-1 h-4" />
 							<ResetEditsButton look="icon" />

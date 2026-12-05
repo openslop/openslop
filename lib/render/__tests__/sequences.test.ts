@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
-	elementStartFrame,
 	extensionDuration,
+	findSequence,
 	playingElementIds,
 	totalDuration,
 } from "../sequences";
@@ -33,23 +33,22 @@ describe("totalDuration", () => {
 	});
 });
 
-describe("elementStartFrame", () => {
+describe("findSequence", () => {
 	const layout = {
-		fps: 10,
 		series: [at("shot-1", 0, 2), at("shot-2", 2.5, 2)],
-		sequences: { speech: [at("line", 1, 2)] },
+		sequences: { music: [at("bed", 1, 2), at("bed", 5, 2)] },
 	};
 
-	it("gives the frame where an element's slot opens", () => {
-		expect(elementStartFrame(layout, "shot-2")).toBe(25);
+	it("finds a visual in the series", () => {
+		expect(findSequence(layout, "shot-2")?.start).toBe(2.5);
 	});
 
-	it("finds an element on any track", () => {
-		expect(elementStartFrame(layout, "line")).toBe(10);
+	it("finds audio laid outside the series, at its first copy", () => {
+		expect(findSequence(layout, "bed")?.start).toBe(1);
 	});
 
-	it("has no frame for an element the layout does not hold", () => {
-		expect(elementStartFrame(layout, "missing")).toBeUndefined();
+	it("has none for an element with nothing generated", () => {
+		expect(findSequence(layout, "missing")).toBeUndefined();
 	});
 });
 
