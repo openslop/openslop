@@ -1,9 +1,10 @@
 import { useState, type ReactNode } from "react";
+import dynamic from "next/dynamic";
+import { catchError } from "next/error";
 import Image from "next/image";
 import { Captions, type IconComponent } from "@/components/ui/icon";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useMediaSettled } from "@/lib/components/use-media-settled";
-import { usePeaks } from "@/lib/components/use-peaks";
 import { ELEMENT_CONFIGS } from "@/app/components/canvas/elements/element-configs";
 import { sceneLabel } from "@/lib/canvas/constants";
 import type { ResultKind } from "@/lib/canvas/types";
@@ -18,7 +19,6 @@ import { mediaUrlAt } from "@/lib/render/clip-trim";
 import { formatTimeRange } from "@/lib/render/timestamps";
 import type { ResolvedElement, Trim } from "@/lib/render/types";
 import { cn } from "@/lib/utils";
-import { ClipWaveform } from "./clip-waveform";
 import type {
 	CaptionClip,
 	TimelineClip as TimelineClipData,
@@ -100,6 +100,21 @@ function FootagePreview({
 	);
 }
 
+// Audio decodes in the browser only.
+const ClipWaveform = dynamic(
+	() => import("./clip-waveform").then((module) => module.ClipWaveform),
+	{
+		ssr: false,
+		loading: () => <Skeleton className="absolute inset-0" aria-hidden />,
+	},
+);
+
+const FlatLineOnFailedDecode = catchError(() => (
+	<div className="flex h-full items-center">
+		<div className="h-px w-full bg-current opacity-40" />
+	</div>
+));
+
 function WaveformPreview({
 	src,
 	width,
@@ -109,10 +124,11 @@ function WaveformPreview({
 	width: number;
 	offset: number;
 }) {
-	const decode = usePeaks(src);
 	return (
-		<Preview loading={decode.status === "loading"}>
-			<ClipWaveform decode={decode} width={width} offset={offset} />
+		<Preview>
+			<FlatLineOnFailedDecode key={src}>
+				<ClipWaveform src={src} width={width} offset={offset} />
+			</FlatLineOnFailedDecode>
 		</Preview>
 	);
 }

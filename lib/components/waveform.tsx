@@ -12,17 +12,13 @@ import {
 	useRef,
 	useState,
 } from "react";
+import dynamic from "next/dynamic";
+import { catchError } from "next/error";
 import { Skeleton } from "@/components/ui/skeleton";
 import { clamp, cn } from "@/lib/utils";
 import { seekKeyStep, sliderKeyTarget } from "./slider-keys";
-import {
-	AUDIO_SAMPLE_COUNT,
-	soundwaveMaskStyle,
-	toBarHeights,
-} from "./soundwave";
 import { startPlayback, stopFailedPlayback } from "./start-playback";
 import { useMediaSettled } from "./use-media-settled";
-import { usePeaks } from "./use-peaks";
 
 export interface WaveformProps {
 	src: string;
@@ -34,6 +30,14 @@ export interface WaveformProps {
 	onTimeUpdate?: (time: number, duration: number) => void;
 	onFinish?: () => void;
 }
+
+// Audio decodes in the browser only.
+const WaveformBars = dynamic(
+	() => import("./waveform-bars").then((module) => module.WaveformBars),
+	{ ssr: false, loading: () => <Skeleton className="absolute inset-0" /> },
+);
+
+const NoBarsOnFailedDecode = catchError(() => null);
 
 export interface WaveformHandle {
 	play(): void;
@@ -55,19 +59,7 @@ export function Waveform({
 	const audioRef = useRef<HTMLAudioElement>(null);
 	const [audio, setAudio] = useState<HTMLAudioElement | null>(null);
 	const [progress, setProgress] = useState(0);
-	const decode = usePeaks(src);
 	const audioSettled = useMediaSettled(audio);
-
-	const maskStyle = useMemo(
-		() =>
-			soundwaveMaskStyle(
-				toBarHeights(
-					decode.status === "ready" ? decode.peaks : [],
-					AUDIO_SAMPLE_COUNT,
-				),
-			),
-		[decode],
-	);
 
 	const handle = useMemo<WaveformHandle>(
 		() => ({
@@ -145,20 +137,9 @@ export function Waveform({
 				onClick={handleClick}
 				onKeyDown={audioSettled ? handleKeyDown : undefined}
 			>
-				<div
-					className="absolute inset-0 bg-muted-foreground"
-					style={maskStyle}
-				/>
-				<div
-					className="absolute inset-0 bg-foreground"
-					style={{
-						...maskStyle,
-						clipPath: `inset(0 ${(1 - progress) * 100}% 0 0)`,
-					}}
-				/>
-				{decode.status === "loading" && (
-					<Skeleton className="absolute inset-0" />
-				)}
+				<NoBarsOnFailedDecode key={src}>
+					<WaveformBars src={src} progress={progress} />
+				</NoBarsOnFailedDecode>
 			</div>
 			<audio
 				ref={attachAudio}

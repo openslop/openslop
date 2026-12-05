@@ -1,5 +1,5 @@
+import memoize from "lodash/memoize";
 import once from "lodash/once";
-import { memoAsync } from "@/lib/memo-async";
 
 export const PEAK_COUNT = 200;
 
@@ -26,21 +26,8 @@ export function extractPeaks(data: Float32Array, count: number): number[] {
 	return max > 0 ? peaks.map((peak) => peak / max) : peaks;
 }
 
-const decoded = new Map<string, number[]>();
-
 /** Asset URLs are immutable, so a source is decoded once. */
-export const loadPeaks = memoAsync(
-	async (src: string) => {
-		const peaks = await decodePeaks(src);
-		decoded.set(src, peaks);
-		return peaks;
-	},
-	(src) => src,
-);
-
-/** Peaks already decoded for `src`, so a waveform that mounts again draws right away. */
-export const decodedPeaks = (src: string): number[] | undefined =>
-	decoded.get(src);
+export const loadPeaks = memoize(decodePeaks);
 
 async function decodePeaks(src: string): Promise<number[]> {
 	const response = await fetch(src, { mode: "cors" });
