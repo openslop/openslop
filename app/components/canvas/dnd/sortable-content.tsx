@@ -10,7 +10,7 @@ import { insertElement } from "@/lib/canvas/insert-element";
 import { ElementContainer } from "../elements/element-container";
 import { REVEAL_ON_HOVER } from "../elements/reveal-on-hover";
 import { Plus } from "@/components/ui/icon";
-import { IconButton } from "@/components/ui/icon-button";
+import { TooltipIconButton } from "@/components/ui/icon-button";
 import { AddElementMenu } from "../elements/add-element-menu";
 import styles from "../styles/sortable.module.css";
 import { splitTextDirection } from "../utils/text-direction";
@@ -62,15 +62,15 @@ export function SortableContent({
 					className={`absolute inset-x-0 -inset-y-1 z-10 flex items-center justify-center ${REVEAL_ON_HOVER.insert}`}
 				>
 					<AddElementMenu onAdd={handleInsert}>
-						<IconButton
-							ariaLabel="Insert element"
+						<TooltipIconButton
+							label="Insert element"
 							variant="quiet"
 							size="sm"
 							shape="round"
 							chip
 						>
 							<Plus />
-						</IconButton>
+						</TooltipIconButton>
 					</AddElementMenu>
 				</div>
 			</div>
