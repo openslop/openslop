@@ -18,7 +18,6 @@ import { ProviderIcon } from "@/app/components/models/provider-icon";
 import { ButtonMenuTrigger } from "@/components/ui/select-menu";
 import { useDefaultModels } from "@/lib/connectors/use-default-models";
 import { withMediaNudge } from "@/lib/project/media-nudge";
-import { useMedia } from "@/lib/project/use-media";
 import { useProject } from "@/lib/project/use-project";
 import { UploadKindSchema } from "@/lib/upload/upload-files";
 import { pickOther } from "@/lib/utils";
@@ -88,7 +87,7 @@ function SuggestionButton({
 export function SloppyComposer() {
 	const { send, stop, loading } = useSloppy();
 	const [attached, setAttached] = useState<string[]>([]);
-	const attachedMedia = useMedia().filter((item) =>
+	const attachedMedia = useProject((state) => state.media).filter((item) =>
 		attached.includes(item.url),
 	);
 	const [value, setValue] = useState("");

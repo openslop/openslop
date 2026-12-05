@@ -15,8 +15,12 @@ import {
 	type MediaContentType,
 } from "@/lib/canvas/types";
 import { REFERENCE_IMAGES_ATTR } from "@/lib/connectors/attributes/reference-images";
+import {
+	errorOf,
+	type ElementGeneration,
+} from "@/lib/generation/element-generation";
 import { useQueueSelector } from "@/lib/generation/generation-queue-provider";
-import { findMedia, type FailedMedia } from "@/lib/project/media";
+import { findMedia } from "@/lib/project/media";
 import { useMediaUpload } from "@/lib/project/use-media-upload";
 import { useProject } from "@/lib/project/use-project";
 import { UploadKindSchema, type UploadKind } from "@/lib/upload/upload-files";
@@ -35,23 +39,33 @@ import { PanelCard } from "../panel/panel-card";
 import { AddButton } from "@/components/ui/add-button";
 import { LibraryTile } from "./library-tile";
 import { draftIdsOf } from "./media-panel-context";
-import { useGenerationJob } from "../hooks/use-generation-job";
 import { useQueuedReason } from "../hooks/use-queued-reason";
 
-function PendingTile({ id, kind }: { id: string; kind: UploadKind }) {
+const showsDraft = (generation: ElementGeneration) =>
+	generation.job !== null || errorOf(generation) !== null;
+
+function DraftTile({ id, kind }: { id: string; kind: UploadKind }) {
 	const type = useSlateSelector(
 		(editor) =>
 			getAssets(editor.children).find((asset) => asset.id === id)?.type,
 	);
-	const job = useGenerationJob(id);
+	const generation = useQueueSelector((q) => q.getGeneration(id));
 	const queuedReason = useQueuedReason(id);
-	if (!type || !isMediaDraftType(type) || !job) return null;
+	if (!type || !isMediaDraftType(type) || !showsDraft(generation)) return null;
+	const { job } = generation;
+	const error = errorOf(generation);
+	const failure = error && <ErrorMessage message={error} />;
 	const { label, Icon } = ELEMENT_CONFIGS[draftedType(type)];
 	if (kind === "audio")
 		return (
 			<AudioCard name={label}>
-				<GenerationIndicator job={job} queuedReason={queuedReason} />
-				<Skeleton className="h-5 flex-1 rounded-md" />
+				{job && (
+					<>
+						<GenerationIndicator job={job} queuedReason={queuedReason} />
+						<Skeleton className="h-5 flex-1 rounded-md" />
+					</>
+				)}
+				{failure}
 			</AudioCard>
 		);
 	return (
@@ -61,28 +75,8 @@ function PendingTile({ id, kind }: { id: string; kind: UploadKind }) {
 			fallback="icon"
 			job={job}
 			queuedReason={queuedReason}
-		/>
-	);
-}
-
-function FailedTile({ item }: { item: FailedMedia }) {
-	const removeMedia = useProject((state) => state.removeMedia);
-	const onDelete = () => removeMedia(item.name);
-	const error = <ErrorMessage message={item.error} />;
-	if (item.kind === "audio")
-		return (
-			<AudioCard name={item.name} onDelete={onDelete}>
-				{error}
-			</AudioCard>
-		);
-	return (
-		<AssetTile
-			name={item.name}
-			Icon={MEDIA_KINDS[item.kind].Icon}
-			fallback="icon"
-			onDelete={onDelete}
 		>
-			{error}
+			{failure}
 		</AssetTile>
 	);
 }
@@ -111,8 +105,8 @@ export function MediaLibrary({ type }: { type: MediaContentType }) {
 		(editor) => draftIdsOf(editor, kind),
 		shallow,
 	);
-	const pending = useQueueSelector((q) =>
-		draftIds.some((id) => q.getJob(id) !== null),
+	const showsDrafts = useQueueSelector((q) =>
+		draftIds.some((id) => showsDraft(q.getGeneration(id))),
 	);
 
 	return (
@@ -128,25 +122,21 @@ export function MediaLibrary({ type }: { type: MediaContentType }) {
 					query={query}
 					onQueryChange={setQuery}
 				/>
-				{items.length === 0 && !pending && uploadingHere.length === 0 ? (
+				{items.length === 0 && !showsDrafts && uploadingHere.length === 0 ? (
 					<EmptyLibrary kind={kind} query={query} />
 				) : (
 					<ThumbnailGrid columns={MEDIA_KINDS[kind].columns}>
 						{uploadingTiles(uploadingHere)}
 						{draftIds.map((id) => (
-							<PendingTile key={id} id={id} kind={kind} />
+							<DraftTile key={id} id={id} kind={kind} />
 						))}
-						{items.map((item) =>
-							item.state === "failed" ? (
-								<FailedTile key={item.name} item={item} />
-							) : (
-								<LibraryTile
-									key={item.name}
-									item={item}
-									referencesOf={referencesOf}
-								/>
-							),
-						)}
+						{items.map((item) => (
+							<LibraryTile
+								key={item.name}
+								item={item}
+								referencesOf={referencesOf}
+							/>
+						))}
 					</ThumbnailGrid>
 				)}
 			</PanelCard>

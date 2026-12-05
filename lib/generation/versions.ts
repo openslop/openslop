@@ -2,6 +2,8 @@ import keyBy from "lodash/keyBy";
 import sortBy from "lodash/sortBy";
 import sum from "lodash/sum";
 import type { ElementType } from "@/lib/canvas/types";
+import { resultIdentity } from "../connectors/asset-url";
+import { serializeInputs } from "./inputs";
 import type { Version } from "./element-generation";
 
 export type CommittedVersion = Version & {
@@ -13,12 +15,26 @@ export type ElementVersion = CommittedVersion & { createdAt: string };
 
 const NO_VERSIONS: readonly ElementVersion[] = [];
 
+/** One version is these inputs and this result: a regeneration from unchanged inputs is its own version. */
+export const versionKey = ({
+	inputs,
+	result,
+}: Pick<CommittedVersion, "inputs" | "result">): string =>
+	`${result.uploaded ? "uploaded" : "generated"}:${resultIdentity(result)}:${serializeInputs(inputs)}`;
+
+export const activeVersionIndex = (
+	versions: readonly ElementVersion[],
+	current: Version | null,
+): number => {
+	if (!current) return -1;
+	const key = versionKey(current);
+	return versions.findIndex((version) => versionKey(version) === key);
+};
+
 export const totalCostUsd = (
 	versions: readonly ElementVersion[],
 ): number | undefined => {
-	const costs = versions.flatMap((version) =>
-		version.state === "ready" ? (version.result.costUsd ?? []) : [],
-	);
+	const costs = versions.flatMap(({ result }) => result.costUsd ?? []);
 	return costs.length > 0 ? sum(costs) : undefined;
 };
 
@@ -33,18 +49,18 @@ export class VersionLog {
 
 	hydrate(elementId: string, stored: ElementVersion[]) {
 		const merged = {
-			...keyBy(stored, "id"),
-			...keyBy(this.get(elementId), "id"),
+			...keyBy(stored, versionKey),
+			...keyBy(this.get(elementId), versionKey),
 		};
 		this.byElement.set(elementId, sortBy(merged, "createdAt"));
 		this.hydrated.add(elementId);
 	}
 
 	record(version: ElementVersion) {
-		const byId = keyBy(this.get(version.elementId), "id");
+		const byKey = keyBy(this.get(version.elementId), versionKey);
 		this.byElement.set(
 			version.elementId,
-			Object.values({ ...byId, [version.id]: version }),
+			Object.values({ ...byKey, [versionKey(version)]: version }),
 		);
 	}
 }

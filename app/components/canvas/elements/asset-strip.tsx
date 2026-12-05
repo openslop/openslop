@@ -11,8 +11,8 @@ import { getImageAssets } from "@/lib/canvas/assets";
 import { useNamedAssetNames, useHasAsset } from "@/lib/canvas/use-assets";
 import { getPrimaryUrl } from "@/lib/connectors/asset-url";
 import { useQueueSelector } from "@/lib/generation/generation-queue-provider";
-import type { ReadyMedia } from "@/lib/project/media";
-import { useMedia } from "@/lib/project/use-media";
+import type { MediaItem } from "@/lib/project/media";
+import { useProject } from "@/lib/project/use-project";
 import { cn } from "@/lib/utils";
 import { useReferenceImages } from "../hooks/use-reference-images";
 import { useEditorPanel } from "../panel/editor-panel-context";
@@ -128,7 +128,7 @@ function useShownAsAsset(url: string): boolean {
 	return urls.includes(url) || shownByImageAsset;
 }
 
-function AssetStripMediaItem({ item }: { item: ReadyMedia }) {
+function AssetStripMediaItem({ item }: { item: MediaItem }) {
 	if (useShownAsAsset(item.url)) return null;
 	return (
 		<li>
@@ -139,7 +139,7 @@ function AssetStripMediaItem({ item }: { item: ReadyMedia }) {
 
 /** The project's media, each file once: what a reference or image asset's tile shows isn't listed again. */
 export function AssetStripMedia() {
-	const media = useMedia();
+	const media = useProject((state) => state.media);
 	return media.map((item) => (
 		<AssetStripMediaItem key={item.name} item={item} />
 	));

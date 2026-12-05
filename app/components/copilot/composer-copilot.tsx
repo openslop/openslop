@@ -47,7 +47,6 @@ import {
 	type VideoFormat,
 } from "@/lib/project/video-format";
 import { useMediaUpload } from "@/lib/project/use-media-upload";
-import { readyMedia } from "@/lib/project/media";
 import { withMediaNudge } from "@/lib/project/media-nudge";
 import { UploadKindSchema } from "@/lib/upload/upload-files";
 import { pickOther } from "@/lib/utils";
@@ -165,7 +164,7 @@ function ResetButton({
 	const hasAssets = useSlateSelector(({ children }) =>
 		hasResettableAssets(children),
 	);
-	const hasMedia = useProject((state) => readyMedia(state.media).length > 0);
+	const hasMedia = useProject((state) => state.media.length > 0);
 	if (!prompt.trim() && !hasAssets && !hasMedia) return null;
 	const reset = () => {
 		const restore = resetProject(editor, store);
@@ -235,10 +234,7 @@ export default function ComposerCopilot({
 	const handleSubmit = () => {
 		if (blocker) return;
 		onSubmit(
-			withMediaNudge(
-				templateBrief(template, value),
-				readyMedia(store.getState().media),
-			),
+			withMediaNudge(templateBrief(template, value), store.getState().media),
 		);
 	};
 

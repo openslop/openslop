@@ -5,7 +5,7 @@ import type { VisualSpan } from "@/lib/render/visual-spans";
 import type { RefineReport } from "@/lib/script/refine/apply-ops";
 import type { RefineOp } from "@/lib/script/refine/types";
 import type { ProjectContext, ProjectData } from "@/lib/project/store";
-import type { ReadyMedia } from "@/lib/project/media";
+import type { MediaItem } from "@/lib/project/media";
 import type { Provider } from "@/lib/connectors/types";
 import type { ModelDefaults } from "@/lib/connectors/models";
 import type { CaptionsReport } from "@/lib/captions/auto-captions";
@@ -35,7 +35,7 @@ export type AgentToolContext = Pick<
 	editScript: (ops: RefineOp[]) => RefineReport;
 	isConnected: (provider: Provider) => boolean;
 	generateCaptions: (ids?: string[]) => CaptionsReport;
-	captionMedia: (item: ReadyMedia) => Promise<void>;
+	captionMedia: (item: MediaItem) => Promise<void>;
 	setElementResult: (id: string, url: string) => Promise<void>;
-	viewMedia: (item: ReadyMedia) => Promise<ResultView>;
+	viewMedia: (item: MediaItem) => Promise<ResultView>;
 };

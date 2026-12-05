@@ -16,6 +16,20 @@ export const GenerationInputsSchema = NodeInputsSchema.extend({
 
 export type GenerationInputs = z.infer<typeof GenerationInputsSchema>;
 
+const sortedEntries = (record: Record<string, string | number>) =>
+	Object.fromEntries(
+		Object.entries(record).sort(([a], [b]) => a.localeCompare(b)),
+	);
+
+export function serializeInputs(inputs: GenerationInputs): string {
+	return JSON.stringify({
+		prompt: inputs.prompt,
+		attributes: sortedEntries(inputs.attributes),
+		reads: sortedEntries(inputs.reads),
+		dependencies: sortedEntries(inputs.dependencies),
+	});
+}
+
 export function getPromptText(element: CanvasElement): string {
 	return getElementBodyText(element).trim();
 }

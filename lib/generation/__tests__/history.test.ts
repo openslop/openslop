@@ -8,8 +8,6 @@ const { toastError } = vi.hoisted(() => ({ toastError: vi.fn() }));
 vi.mock("@/lib/toast-error", () => ({ toastError }));
 
 const version = (prompt: string): CommittedVersion => ({
-	state: "ready",
-	id: prompt,
 	elementId: "a",
 	elementType: "image",
 	connectorType: "image",

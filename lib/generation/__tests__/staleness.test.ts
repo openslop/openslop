@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { GenerationNode } from "../graph";
 import { GenerationQueue } from "../queue";
-import { failedVersion } from "./_generations";
+import { failedOutcome } from "../element-generation";
 import { generationInputs, isNodeStale, needsGeneration } from "../staleness";
 import { imageNode as node } from "./_graph";
 
@@ -94,7 +94,7 @@ describe("isNodeStale", () => {
 
 	it("generates a node whose last generation failed", () => {
 		const queue = new GenerationQueue({
-			initialState: { el: failedVersion("The provider refused") },
+			initialState: { el: failedOutcome("The provider refused") },
 		});
 		expect(needsGeneration(node("el"), queue)).toBe(true);
 	});
@@ -114,7 +114,7 @@ describe("isNodeStale", () => {
 		const chain: GenerationNode[] = [];
 		for (let i = 0; i < 50; i++) chain.push(node(`shot-${i}`, chain.slice(-1)));
 		for (const shot of chain) commit(queue, shot, `${shot.id}.png`);
-		const read = vi.spyOn(queue, "getReadyVersion");
+		const read = vi.spyOn(queue, "getVersion");
 
 		expect(chain.some((shot) => needsGeneration(shot, queue))).toBe(false);
 		expect(read.mock.calls.length).toBeLessThanOrEqual(2 * chain.length);

@@ -41,6 +41,10 @@ export function useGenerate(element: GeneratedElement): GenerateControls {
 	// Built again at the click: a live node's request may lag, see useLiveNode.
 	const generate = () => {
 		const current = buildNode(element, buildContext());
+		if (!hasPrompt(current)) {
+			queue.setError(current.id, "Enter a prompt first");
+			return;
+		}
 		queue.enqueueGraph([current]);
 	};
 

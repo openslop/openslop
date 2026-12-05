@@ -7,21 +7,16 @@ import { asset } from "@/lib/canvas/__tests__/_assets";
 import { buildNode } from "@/lib/generation/generation-graph";
 import { GenerationQueue } from "@/lib/generation/queue";
 import { buildCtx } from "@/lib/generation/__tests__/_context";
-import type { NewMedia } from "@/lib/project/media";
+import type { Upload } from "@/lib/upload/upload-files";
 import { useAddDraftVersionsToMedia } from "../use-add-draft-versions-to-media";
-
-const { generate } = vi.hoisted(() => ({ generate: vi.fn() }));
-vi.mock("@/lib/generation/generate-for-element", () => ({
-	generateForElement: generate,
-}));
 
 const queue = new GenerationQueue();
 vi.mock("@/lib/generation/generation-queue-provider", () => ({
 	useGenerationQueue: () => queue,
 }));
 
-const added: NewMedia[] = [];
-const addMedia = (media: NewMedia[]) => added.push(...media);
+const added: Upload[] = [];
+const addMedia = (media: Upload[]) => added.push(...media);
 vi.mock("@/lib/project/use-project", () => ({
 	useProject: () => addMedia,
 }));
@@ -57,23 +52,6 @@ describe("useAddDraftVersionsToMedia", () => {
 				name: "image",
 				url: "https://blob/wizard.png",
 				costUsd: 0.05,
-			},
-		]);
-	});
-
-	it("adds a media draft's failed version to the media with its error", async () => {
-		const draft = asset("asset_media_image", { text: "A wizard" });
-		generate.mockRejectedValue(new Error("Out of credits"));
-
-		queue.enqueueGraph([buildNode(draft, buildCtx([draft]))]);
-		await vi.waitFor(() => expect(added).toHaveLength(1));
-
-		expect(added).toEqual([
-			{
-				state: "failed",
-				kind: "image",
-				name: "image",
-				error: "Out of credits",
 			},
 		]);
 	});

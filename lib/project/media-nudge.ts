@@ -1,9 +1,9 @@
-import type { ReadyMedia } from "./media";
+import type { MediaItem } from "./media";
 
 /** Names the given media under the message, so Sloppy knows what it has to work with. */
 export function withMediaNudge(
 	text: string,
-	media: readonly ReadyMedia[],
+	media: readonly MediaItem[],
 ): string {
 	if (media.length === 0) return text;
 	const names = media.map((item) => item.name).join(", ");

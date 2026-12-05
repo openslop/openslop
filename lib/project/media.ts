@@ -8,8 +8,7 @@ import {
 	type UploadKind,
 } from "@/lib/upload/upload-files";
 
-export const ReadyMediaSchema = z.object({
-	state: z.literal("ready").default("ready"),
+export const MediaItemSchema = z.object({
 	name: z.string(),
 	kind: UploadKindSchema,
 	url: z.string(),
@@ -20,30 +19,11 @@ export const ReadyMediaSchema = z.object({
 	costUsd: z.number().optional(),
 });
 
-const FailedMediaSchema = z.object({
-	state: z.literal("failed"),
-	name: z.string(),
-	kind: UploadKindSchema,
-	error: z.string(),
-	createdAt: z.string(),
-});
+export type MediaItem = z.infer<typeof MediaItemSchema>;
 
-export const MediaItemSchema = z.union([FailedMediaSchema, ReadyMediaSchema]);
+export type UploadedMedia = Pick<MediaItem, "kind" | "url" | "captions">;
 
-export type ReadyMedia = z.infer<typeof ReadyMediaSchema>;
-
-export type FailedMedia = z.infer<typeof FailedMediaSchema>;
-
-export type MediaItem = ReadyMedia | FailedMedia;
-
-export type UploadedMedia = Pick<ReadyMedia, "kind" | "url" | "captions">;
-
-export type NewMedia =
-	| Omit<z.input<typeof ReadyMediaSchema>, "createdAt">
-	| Omit<FailedMedia, "createdAt">;
-
-export const readyMedia = (media: readonly MediaItem[]): ReadyMedia[] =>
-	media.filter((item) => item.state === "ready");
+export type NewMedia = Omit<MediaItem, "createdAt">;
 
 const stem = (fileName: string) => fileName.replace(/\.[^.]*$/, "");
 
@@ -56,20 +36,19 @@ function uniqueName(base: string, taken: Set<string>): string {
 
 export function toMediaItems(
 	media: MediaItem[],
-	added: NewMedia[],
+	uploads: NewMedia[],
 ): MediaItem[] {
 	const taken = new Set(media.map((item) => item.name));
 	const createdAt = new Date().toISOString();
-	return added.map((item) => ({
-		state: "ready",
-		...item,
-		name: uniqueName(kebabCase(stem(item.name)) || item.kind, taken),
+	return uploads.map(({ name, ...upload }) => ({
+		...upload,
+		name: uniqueName(kebabCase(stem(name)) || upload.kind, taken),
 		createdAt,
 	}));
 }
 
-export function requireMedia(media: MediaItem[], url: string): ReadyMedia {
-	const item = readyMedia(media).find((candidate) => candidate.url === url);
+export function requireMedia(media: MediaItem[], url: string): MediaItem {
+	const item = media.find((candidate) => candidate.url === url);
 	if (!item) throw new Error(`${url} is not in the media library.`);
 	return item;
 }
@@ -80,7 +59,7 @@ export function uploadedMedia(
 	url: string,
 	kind: UploadKind,
 ): UploadedMedia {
-	const item = readyMedia(media).find((candidate) => candidate.url === url);
+	const item = media.find((candidate) => candidate.url === url);
 	if (!item) return { kind, url };
 	if (item.kind !== kind)
 		throw new Error(
@@ -90,11 +69,11 @@ export function uploadedMedia(
 }
 
 /** The media of one kind whose name matches the query, best match first; ties newest first. */
-export const findMedia = <T extends MediaItem>(
-	media: T[],
+export const findMedia = (
+	media: MediaItem[],
 	kind: UploadKind,
 	query: string,
-): T[] =>
+): MediaItem[] =>
 	matchSorter(
 		media.filter((item) => item.kind === kind).toReversed(),
 		query.trim(),

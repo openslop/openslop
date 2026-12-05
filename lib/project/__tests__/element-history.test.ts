@@ -25,7 +25,6 @@ const row = (overrides: Record<string, unknown> = {}) => ({
 		dependencies: {},
 	},
 	result: { durationSec: 0, imageUrl: "https://cdn/a.png" },
-	error: null,
 	pinned: false,
 	...overrides,
 });
@@ -34,8 +33,6 @@ describe("parseElementVersions", () => {
 	it("reads rows into versions the queue can hydrate from", () => {
 		expect(parseElementVersions([row()])).toEqual([
 			{
-				state: "ready",
-				id: "11111111-1111-1111-1111-111111111111",
 				elementId: "el-1",
 				createdAt: "2026-01-01T00:00:00.000Z",
 				connectorType: "image",
@@ -58,17 +55,8 @@ describe("parseElementVersions", () => {
 			imageUrl: "https://cdn/a.png",
 			costUsd: 0.04,
 		};
-		expect(parseElementVersions([row({ result })])).toEqual([
-			expect.objectContaining({ result }),
-		]);
-	});
-
-	it("reads a row with an error as a failed version", () => {
-		const failed = row({ result: null, error: "Out of credits" });
-
-		expect(parseElementVersions([failed])).toEqual([
-			expect.objectContaining({ state: "failed", error: "Out of credits" }),
-		]);
+		const [version] = parseElementVersions([row({ result })]);
+		expect(version?.result).toEqual(result);
 	});
 
 	it("throws on a row it cannot trust", () => {
@@ -80,13 +68,9 @@ describe("parseElementVersions", () => {
 	});
 });
 
-type ReadyCommittedVersion = Extract<CommittedVersion, { state: "ready" }>;
-
 const makeVersion = (
-	overrides: Partial<ReadyCommittedVersion> = {},
-): ReadyCommittedVersion => ({
-	state: "ready",
-	id: "22222222-2222-2222-2222-222222222222",
+	overrides: Partial<CommittedVersion> = {},
+): CommittedVersion => ({
 	elementId: "el-1",
 	elementType: "image",
 	connectorType: "image",
@@ -111,32 +95,26 @@ describe("saveElementVersion", () => {
 		single.mockResolvedValue({ data: row(), error: null });
 	});
 
-	it("saves a version on the row its id names", async () => {
-		const version = makeVersion();
+	it("gives a version the same row whatever the client has read back", async () => {
+		const first = await savedRow("p1", makeVersion());
+		const again = await savedRow("p1", makeVersion());
 
-		expect(await savedRow("p1", version)).toMatchObject({
-			id: version.id,
-			result: version.result,
-			error: null,
-		});
+		expect(again.id).toBe(first.id);
+		expect(String(first.id)).toMatch(
+			/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/,
+		);
 	});
 
-	it("saves a failed version with its error and no result", async () => {
-		const failed: CommittedVersion = {
-			state: "failed",
-			id: "33333333-3333-3333-3333-333333333333",
-			elementId: "el-1",
-			elementType: "image",
-			connectorType: "image",
-			inputs: { prompt: "a fox", attributes: {}, reads: {}, dependencies: {} },
-			error: "Out of credits",
-		};
+	it("gives a regeneration from unchanged inputs a row of its own", async () => {
+		const first = await savedRow("p1", makeVersion());
+		const regenerated = await savedRow(
+			"p1",
+			makeVersion({
+				result: { durationSec: 0, imageUrl: "https://cdn/redone.png" },
+			}),
+		);
 
-		expect(await savedRow("p1", failed)).toMatchObject({
-			result: null,
-			error: "Out of credits",
-			pinned: false,
-		});
+		expect(regenerated.id).not.toBe(first.id);
 	});
 
 	it("leaves the date to the row and hands back the row's", async () => {
@@ -146,6 +124,37 @@ describe("saveElementVersion", () => {
 		expect(await saveElementVersion("p1", makeVersion())).toMatchObject({
 			createdAt: "2026-01-01T00:00:00.000Z",
 		});
+	});
+
+	it("gives an upload a row of its own", async () => {
+		const generated = await savedRow("p1", makeVersion());
+		const uploaded = await savedRow(
+			"p1",
+			makeVersion({
+				result: {
+					durationSec: 0,
+					imageUrl: "https://cdn/a.png",
+					uploaded: true,
+				},
+				pinned: true,
+			}),
+		);
+
+		expect(uploaded.id).not.toBe(generated.id);
+	});
+
+	it("keeps a version on its row whether or not it is pinned", async () => {
+		const generated = await savedRow("p1", makeVersion());
+		const pinned = await savedRow("p1", makeVersion({ pinned: true }));
+
+		expect(pinned.id).toBe(generated.id);
+	});
+
+	it("keeps projects apart when they share an element id", async () => {
+		const mine = await savedRow("p1", makeVersion());
+		const theirs = await savedRow("p2", makeVersion());
+
+		expect(theirs.id).not.toBe(mine.id);
 	});
 
 	it("writes the element type the version was generated as", async () => {

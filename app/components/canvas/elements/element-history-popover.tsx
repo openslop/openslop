@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import { TooltipIconButton } from "@/components/ui/icon-button";
 import {
 	AlertCircle,
-	AlertCircleFilled,
 	CloudUploadFilled,
 	History,
 	Tag,
@@ -23,11 +22,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import { useSlateStatic } from "slate-react";
 import { applyElementVersion } from "@/lib/canvas/editor-ops";
-import type { AssetResult } from "@/lib/connectors/types";
 import { getVolumeGain } from "@/lib/canvas/element-playback";
 import { formatCost, truncateMiddle } from "@/lib/format";
 import { useGenerationQueue } from "@/lib/generation/generation-queue-provider";
-import type { ElementVersion } from "@/lib/generation/versions";
+import { versionKey, type ElementVersion } from "@/lib/generation/versions";
 import { relativeTime } from "@/lib/project/relative-time";
 import { cn } from "@/lib/utils";
 import {
@@ -86,12 +84,10 @@ function VersionThumbnail(viewed: MediaViewerProps) {
 }
 
 function ElementVersionThumbnail({
-	result,
-	createdAt,
+	version: { result, createdAt },
 	name,
 }: {
-	result: AssetResult;
-	createdAt: string;
+	version: ElementVersion;
 	name: string;
 }) {
 	const src = result.videoUrl ?? result.imageUrl;
@@ -119,7 +115,7 @@ function ElementVersionRow({
 	active: boolean;
 	onRestore: () => void;
 }) {
-	const result = version.state === "ready" ? version.result : undefined;
+	const { audioUrl, uploaded, costUsd } = version.result;
 	const volume = getVolumeGain(useGenerateControls().element);
 	return (
 		<li
@@ -130,32 +126,20 @@ function ElementVersionRow({
 			)}
 		>
 			<div className="flex items-center gap-2.5">
-				{result && (
-					<ElementVersionThumbnail
-						result={result}
-						createdAt={version.createdAt}
-						name={`version ${label}`}
-					/>
-				)}
+				<ElementVersionThumbnail version={version} name={`version ${label}`} />
 				<div className="flex min-w-0 flex-1 flex-col gap-0.5">
 					<span className="flex items-center gap-1.5 text-label-xs text-foreground">
 						<span className="font-numeric">v{label}</span>
 						<span aria-hidden="true" className="text-muted-foreground">
 							·
 						</span>
-						{version.state === "failed" && (
-							<Badge variant="indicator" size="inlineXs">
-								<AlertCircleFilled />
-								Failed
-							</Badge>
-						)}
-						{result?.uploaded && (
+						{uploaded && (
 							<Badge variant="subtle" size="inlineXs">
 								<CloudUploadFilled />
 								Uploaded
 							</Badge>
 						)}
-						<CostBadge costUsd={result?.costUsd} size="inlineXs">
+						<CostBadge costUsd={costUsd} size="inlineXs">
 							<span className="sr-only">Cost</span>
 						</CostBadge>
 						{relativeTime(version.createdAt)}
@@ -171,7 +155,7 @@ function ElementVersionRow({
 				</div>
 				{!active && (
 					<TooltipIconButton
-						label={result ? "Use this version" : "Use this prompt"}
+						label="Use this version"
 						className="opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100"
 						onClick={onRestore}
 					>
@@ -179,14 +163,9 @@ function ElementVersionRow({
 					</TooltipIconButton>
 				)}
 			</div>
-			{version.state === "failed" && (
-				<p className="whitespace-pre-wrap wrap-break-word text-label-xs text-muted-foreground">
-					{version.error}
-				</p>
-			)}
-			{result?.audioUrl && (
+			{audioUrl && (
 				<div className="flex min-h-7 flex-wrap items-center gap-x-2 gap-y-1">
-					<AudioPlayer src={result.audioUrl} volume={volume} />
+					<AudioPlayer src={audioUrl} volume={volume} />
 				</div>
 			)}
 		</li>
@@ -265,7 +244,7 @@ function ElementVersionList({
 	const queue = useGenerationQueue();
 	const editor = useSlateStatic();
 	const restore = (version: ElementVersion) => {
-		if (version.state === "ready") queue.restoreVersion(version);
+		queue.restoreVersion(version);
 		applyElementVersion(editor, elementId, version);
 		onClose();
 	};
@@ -305,7 +284,7 @@ function ElementVersionList({
 			{versions
 				.map((version, index) => (
 					<ElementVersionRow
-						key={version.id}
+						key={versionKey(version)}
 						version={version}
 						label={String(index + 1)}
 						active={index === activeIndex}

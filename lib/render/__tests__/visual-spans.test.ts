@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { Descendant } from "slate";
-import type { ReadyVersion } from "@/lib/generation/element-generation";
+import type { Version } from "@/lib/generation/element-generation";
 import { versionWith } from "@/lib/generation/__tests__/_generations";
 import { estimateVisualSpans } from "../visual-spans";
 import { element, scene, words } from "./_script";
 
 const spansOf = (
 	script: Descendant[],
-	versions: Record<string, ReadyVersion> = {},
+	versions: Record<string, Version> = {},
 ) => estimateVisualSpans(script, (id) => versions[id] ?? null);
 
 describe("estimateVisualSpans", () => {

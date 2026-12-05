@@ -6,7 +6,11 @@ import {
 	useQueueSelector,
 } from "@/lib/generation/generation-queue-provider";
 import type { ElementHistoryStatus } from "@/lib/generation/history";
-import { totalCostUsd, type ElementVersion } from "@/lib/generation/versions";
+import {
+	activeVersionIndex,
+	totalCostUsd,
+	type ElementVersion,
+} from "@/lib/generation/versions";
 
 export type ElementVersionHistory = {
 	versions: readonly ElementVersion[];
@@ -17,14 +21,11 @@ export type ElementVersionHistory = {
 export function useElementHistory(elementId: string): ElementVersionHistory {
 	const versions = useElementHistorySelector((h) => h.get(elementId));
 	const status = useElementHistorySelector((h) => h.status(elementId));
-	const currentId = useQueueSelector((q) => {
-		const { outcome } = q.getGeneration(elementId);
-		return outcome.state === "empty" ? undefined : outcome.id;
-	});
+	const current = useQueueSelector((q) => q.getVersion(elementId));
 	return {
 		versions,
 		status,
-		activeIndex: versions.findIndex((version) => version.id === currentId),
+		activeIndex: activeVersionIndex(versions, current),
 	};
 }
 

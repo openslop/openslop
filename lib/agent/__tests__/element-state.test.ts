@@ -4,7 +4,6 @@ import type { GenerationNode } from "@/lib/generation/graph";
 import { GenerationQueue } from "@/lib/generation/queue";
 import { staleReason } from "@/lib/generation/stale-reason";
 import { elementState } from "../element-state";
-import { failedVersion } from "@/lib/generation/__tests__/_generations";
 import { imageNode } from "@/lib/generation/__tests__/_graph";
 
 vi.mock("@/lib/generation/generate-for-element", () => ({
@@ -63,9 +62,8 @@ describe("elementState", () => {
 	});
 
 	it("reads a failure with its error", () => {
-		const queue = new GenerationQueue({
-			initialState: { a: failedVersion("Provider returned 503") },
-		});
+		const queue = new GenerationQueue();
+		queue.setError("a", "Provider returned 503");
 
 		expect(stateOf(node("a"), queue)).toEqual({
 			id: "a",

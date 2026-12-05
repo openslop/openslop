@@ -4,9 +4,9 @@ import { references, stored } from "@/lib/canvas/__tests__/_assets";
 import { toCaption } from "@/lib/captions/word-captions";
 import {
 	readyGeneration,
-	failedVersion,
 	generationOf,
 } from "@/lib/generation/__tests__/_generations";
+import { failedOutcome } from "@/lib/generation/element-generation";
 import { elementResult } from "../element-result";
 
 const captureFrames = vi.hoisted(() =>
@@ -120,7 +120,7 @@ describe("elementResult", () => {
 		[
 			"an image whose generation failed, with the failure's words",
 			image,
-			generationOf(failedVersion("The provider rejected this key.")),
+			generationOf(failedOutcome("The provider rejected this key.")),
 			"failed to generate: The provider rejected this key.",
 		],
 		[

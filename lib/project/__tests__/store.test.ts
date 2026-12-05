@@ -7,7 +7,6 @@ import {
 } from "../store";
 import { ScriptSettingsSchema } from "../types";
 import { VideoSettingsSchema } from "../video-settings";
-import { readyMedia } from "../media";
 import { toCaption } from "@/lib/captions/word-captions";
 
 const RUNWARE = { provider: "runware", model: "Seedream 5 Lite" } as const;
@@ -90,40 +89,6 @@ describe("store snapshot", () => {
 		});
 	});
 
-	it("keeps a failed generation among the media, named apart, until removed", () => {
-		const store = createProjectStore();
-		store
-			.getState()
-			.addMedia([{ kind: "image", name: "image", url: "https://blob/a" }]);
-
-		store
-			.getState()
-			.addMedia([
-				{ state: "failed", kind: "image", name: "image", error: "No credits" },
-			]);
-
-		expect(store.getState().media[1]).toEqual({
-			state: "failed",
-			name: "image-2",
-			kind: "image",
-			error: "No credits",
-			createdAt: expect.any(String),
-		});
-		expect(readyMedia(store.getState().media)).toHaveLength(1);
-
-		store.getState().removeMedia("image-2");
-
-		expect(store.getState().media).toHaveLength(1);
-	});
-
-	it("reads media saved before it had a state as ready", () => {
-		const saved = { name: "cat", kind: "image", url: "https://blob/a" };
-
-		expect(ProjectDataSchema.parse({ media: [saved] }).media).toEqual([
-			{ ...saved, state: "ready" },
-		]);
-	});
-
 	it("addMedia keeps an upload and removeMedia drops it", () => {
 		const store = createProjectStore();
 		store
@@ -132,7 +97,6 @@ describe("store snapshot", () => {
 
 		expect(store.getState().media).toEqual([
 			{
-				state: "ready",
 				name: "cat",
 				kind: "image",
 				url: "https://blob/a",
@@ -153,11 +117,11 @@ describe("store snapshot", () => {
 
 		store.getState().setMediaCaptions(url, captions);
 
-		expect(readyMedia(store.getState().media)[0]?.captions).toEqual(captions);
+		expect(store.getState().media[0]?.captions).toEqual(captions);
 
 		store.getState().setMediaCaptions(url, undefined);
 
-		expect(readyMedia(store.getState().media)[0]?.captions).toBeUndefined();
+		expect(store.getState().media[0]?.captions).toBeUndefined();
 	});
 
 	it("round-trips through createProjectStore", () => {

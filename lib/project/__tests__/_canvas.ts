@@ -8,8 +8,6 @@ export function resultQueue(
 	const queue = new GenerationQueue();
 	for (const [elementId, result] of Object.entries(results))
 		queue.restoreVersion({
-			state: "ready",
-			id: elementId,
 			elementId,
 			inputs: inputsFor(""),
 			result: { durationSec: 0, ...result },

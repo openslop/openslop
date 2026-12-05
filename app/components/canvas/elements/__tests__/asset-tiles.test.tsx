@@ -8,7 +8,7 @@ import { asset } from "@/lib/canvas/__tests__/_assets";
 import { inputsFor } from "@/lib/generation/__tests__/_graph";
 import { GenerationQueueProvider } from "@/lib/generation/generation-queue-provider";
 import type { ElementVersionStorage } from "@/lib/generation/history";
-import type { ReadyMedia } from "@/lib/project/media";
+import type { MediaItem } from "@/lib/project/media";
 import { ProjectStoreProvider } from "@/lib/project/project-store-provider";
 import { createProjectStore } from "@/lib/project/store";
 import { EditorPanelProvider } from "@/app/components/canvas/panel/editor-panel-context";
@@ -26,8 +26,7 @@ vi.mock("@/app/components/canvas/workspace-context", () => ({
 	useShowWorkspace: () => true,
 }));
 
-const SHOT: ReadyMedia = {
-	state: "ready",
+const SHOT: MediaItem = {
 	name: "shot",
 	kind: "image",
 	url: "https://cdn.example/shot.png",
@@ -44,8 +43,6 @@ const madeTheShot: ElementVersionStorage = {
 	...noHistory,
 	read: async () => [
 		{
-			state: "ready",
-			id: "made-the-shot",
 			elementId: draft.id,
 			createdAt: "2026-01-01T00:00:00.000Z",
 			connectorType: "image",

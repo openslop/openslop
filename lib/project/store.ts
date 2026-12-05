@@ -41,7 +41,7 @@ export type ProjectContext = ProjectData & {
 	updateVideoSettings: (partial: DeepPartial<VideoSettings>) => void;
 	updateScriptSettings: (settings: Partial<ScriptSettings>) => void;
 	updateModels: (models: ConnectorModels) => void;
-	addMedia: (added: NewMedia[]) => void;
+	addMedia: (uploads: NewMedia[]) => void;
 	setMediaCaptions: (url: string, captions: Caption[] | undefined) => void;
 	removeMedia: (name: string) => void;
 	reset: () => void;
@@ -73,9 +73,9 @@ export function createProjectStore(
 				set((state) => {
 					Object.assign(state.models, models);
 				}),
-			addMedia: (added) =>
+			addMedia: (uploads) =>
 				set((state) => {
-					state.media.push(...toMediaItems(state.media, added));
+					state.media.push(...toMediaItems(state.media, uploads));
 				}),
 			setMediaCaptions: (url, captions) =>
 				set((state) => {

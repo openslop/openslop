@@ -5,11 +5,13 @@ import { createEmitter } from "../store/emitter";
 import { generateForElement } from "./generate-for-element";
 import {
 	errorOf,
-	readyVersionOf,
+	failedOutcome,
+	versionOf,
 	GenerationStore,
 	type ElementGeneration,
 	type GenerationJob,
-	type ReadyVersion,
+	type Version,
+	versionFields,
 	type SavedOutcomes,
 } from "./element-generation";
 import { generationInputs, needsGeneration } from "./staleness";
@@ -62,10 +64,9 @@ export class GenerationQueue {
 	subscribe = (listener: () => void) => this.store.subscribe(listener);
 	getGeneration = (id: string): ElementGeneration => this.store.get(id);
 	getJob = (id: string): GenerationJob | null => this.store.get(id).job;
-	getReadyVersion = (id: string): ReadyVersion | null =>
-		readyVersionOf(this.store.get(id));
+	getVersion = (id: string): Version | null => versionOf(this.store.get(id));
 	getResult = (id: string): AssetResult | null =>
-		this.getReadyVersion(id)?.result ?? null;
+		this.getVersion(id)?.result ?? null;
 	getResultRevision = () => this.store.getResultRevision();
 	getJobCount = () => this.store.getJobCount();
 	getGeneratedCount = () => this.store.getGeneratedCount();
@@ -125,6 +126,11 @@ export class GenerationQueue {
 		this.store.notify();
 	}
 
+	setError(elementId: string, message: string) {
+		this.store.setOutcome(elementId, failedOutcome(message));
+		this.store.notify();
+	}
+
 	/**
 	 * Aborts any in-flight job first, which would otherwise land later and clobber
 	 * this. Pass `pinned` for a result the user supplied rather than asked us to
@@ -136,7 +142,14 @@ export class GenerationQueue {
 		{ pinned = false }: { pinned?: boolean } = {},
 	): void {
 		this.abortJob(node.id);
-		this.commit({ ...this.attempt(node), state: "ready", result, pinned });
+		this.commit({
+			elementId: node.id,
+			elementType: node.request.elementType,
+			connectorType: node.request.connectorType,
+			inputs: generationInputs(node, this),
+			result,
+			pinned,
+		});
 		this.processQueue();
 	}
 
@@ -145,12 +158,12 @@ export class GenerationQueue {
 		{ id: elementId, type: elementType }: ElementRef,
 		revise: (result: AssetResult) => AssetResult,
 	): void {
-		const version = this.getReadyVersion(elementId);
+		const version = this.getVersion(elementId);
 		if (!version) throw new Error("There is nothing here to edit yet");
 		if (this.getJob(elementId) !== null)
 			throw new Error("This is still generating");
 		this.commit({
-			...version,
+			...versionFields(version),
 			elementId,
 			elementType,
 			result: revise(version.result),
@@ -162,23 +175,9 @@ export class GenerationQueue {
 		this.store.notify();
 	}
 
-	private attempt(node: GenerationNode) {
-		return {
-			id: crypto.randomUUID(),
-			elementId: node.id,
-			elementType: node.request.elementType,
-			connectorType: node.request.connectorType,
-			inputs: generationInputs(node, this),
-		};
-	}
-
-	private settle(version: CommittedVersion): void {
+	private commit(version: CommittedVersion): void {
 		this.store.commit(version);
 		this.store.notify();
-	}
-
-	private commit(version: CommittedVersion): void {
-		this.settle(version);
 		this.committed.notify(version);
 	}
 
@@ -234,13 +233,8 @@ export class GenerationQueue {
 	) {
 		const cause = errorOf(this.store.get(dep.id));
 		if (cause)
-			// It never ran, so there is no version to record.
-			return this.settle({
-				...this.attempt(node),
-				state: "failed",
-				error: `${label} failed: ${cause}`,
-			});
-		this.store.dropJob(node.id);
+			this.store.settle(node.id, failedOutcome(`${label} failed: ${cause}`));
+		else this.store.dropJob(node.id);
 		this.store.notify();
 	}
 
@@ -254,19 +248,19 @@ export class GenerationQueue {
 
 	/** A cancelled job settles into nothing: whoever aborted it already cleaned up. */
 	private async runJob(node: GenerationNode) {
-		const { id: elementId, request } = node;
+		const {
+			id: elementId,
+			request: { elementType, connectorType },
+		} = node;
 		const controller = new AbortController();
 		const { signal } = controller;
-		this.inFlight.set(elementId, {
-			controller,
-			connectorType: request.connectorType,
-		});
+		this.inFlight.set(elementId, { controller, connectorType });
 
 		this.store.start(elementId);
 		this.store.notify();
 
-		const attempt = this.attempt(node);
 		try {
+			const inputs = generationInputs(node, this);
 			const result = await generateForElement(
 				node,
 				this.dependencyResults(node),
@@ -274,18 +268,19 @@ export class GenerationQueue {
 			);
 			if (signal.aborted) return;
 			if (node.lands) return this.land(elementId, node.lands, result);
-			this.commit({ ...attempt, state: "ready", result, pinned: false });
+			this.commit({
+				elementId,
+				elementType,
+				connectorType,
+				inputs,
+				result,
+				pinned: false,
+			});
 		} catch (error) {
 			if (signal.aborted) return;
 			console.error(`Generation failed for element ${elementId}:`, error);
-			const failed = {
-				...attempt,
-				state: "failed" as const,
-				error: errorMessage(error),
-			};
-			// A landing node is no element, so its failure is no version to record.
-			if (node.lands) this.settle(failed);
-			else this.commit(failed);
+			this.store.settle(elementId, failedOutcome(errorMessage(error)));
+			this.store.notify();
 		} finally {
 			if (!signal.aborted) {
 				this.inFlight.delete(elementId);
