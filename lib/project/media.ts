@@ -34,7 +34,7 @@ export type ReadyMedia = z.infer<typeof ReadyMediaSchema>;
 
 export type FailedMedia = z.infer<typeof FailedMediaSchema>;
 
-export type MediaItem = ReadyMedia | FailedMedia;
+export type MediaItem = z.infer<typeof MediaItemSchema>;
 
 export type UploadedMedia = Pick<ReadyMedia, "kind" | "url" | "captions">;
 

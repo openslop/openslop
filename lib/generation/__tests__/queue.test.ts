@@ -1192,6 +1192,23 @@ describe("GenerationQueue", () => {
 			);
 		});
 
+		it("announces a dependent's failure as a version, like its own", async () => {
+			generateMock.mockRejectedValue(new Error("avatar boom"));
+			vi.spyOn(console, "error").mockImplementation(() => {});
+			generationQueue.onCommitted(committed);
+
+			generationQueue.enqueueGraph([imageNode("image", [imageNode("alice")])]);
+			await vi.runAllTimersAsync();
+
+			expect(committed).toHaveBeenCalledWith(
+				expect.objectContaining({
+					elementId: "image",
+					state: "failed",
+					error: "alice failed: avatar boom",
+				}),
+			);
+		});
+
 		it("names each dependency a failure passes through, outermost first", async () => {
 			generateMock.mockImplementation(({ id }) =>
 				id === "c"

@@ -12,7 +12,7 @@ import { useNamedAssetNames, useHasAsset } from "@/lib/canvas/use-assets";
 import { getPrimaryUrl } from "@/lib/connectors/asset-url";
 import { useQueueSelector } from "@/lib/generation/generation-queue-provider";
 import type { ReadyMedia } from "@/lib/project/media";
-import { useMedia } from "@/lib/project/use-media";
+import { useReadyMedia } from "@/lib/project/use-ready-media";
 import { cn } from "@/lib/utils";
 import { useReferenceImages } from "../hooks/use-reference-images";
 import { useEditorPanel } from "../panel/editor-panel-context";
@@ -139,7 +139,7 @@ function AssetStripMediaItem({ item }: { item: ReadyMedia }) {
 
 /** The project's media, each file once: what a reference or image asset's tile shows isn't listed again. */
 export function AssetStripMedia() {
-	const media = useMedia();
+	const media = useReadyMedia();
 	return media.map((item) => (
 		<AssetStripMediaItem key={item.name} item={item} />
 	));

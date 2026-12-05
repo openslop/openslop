@@ -234,8 +234,7 @@ export class GenerationQueue {
 	) {
 		const cause = errorOf(this.store.get(dep.id));
 		if (cause)
-			// It never ran, so there is no version to record.
-			return this.settle({
+			return this.commit({
 				...this.attempt(node),
 				state: "failed",
 				error: `${label} failed: ${cause}`,
