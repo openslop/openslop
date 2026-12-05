@@ -15,6 +15,10 @@ import {
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { useIsPlayingElement } from "@/app/components/scene-selection/playing-elements-context";
+import { useLayout } from "@/app/components/player/render-layout-context";
+import { usePlayerScrub } from "@/app/components/player/use-player-scrub";
+import { toFrames } from "@/lib/render/frames";
+import { findSequence } from "@/lib/render/sequences";
 import { splitTextDirection } from "../utils/text-direction";
 import { DragHandle } from "../dnd/sortable-actions";
 import { OutputPreview } from "./output-preview";
@@ -60,17 +64,17 @@ export function ElementContainer({
 					playing && "composer-outline",
 				)}
 			>
-				<div
+				<SeekSurface
+					elementId={element.id}
 					className="group/tile relative w-44 shrink-0 self-start select-none @max-lg/canvas:w-full"
-					contentEditable={false}
 				>
 					<OutputPreview outputKind={config.outputKind} name={config.label} />
 					<TileOverlay type={element.type} />
-				</div>
+				</SeekSurface>
 				<div className="flex min-w-0 flex-1 flex-col gap-1">
-					<div
+					<SeekSurface
+						elementId={element.id}
 						className="flex min-h-7 shrink-0 flex-wrap items-center gap-1.5 select-none"
-						contentEditable={false}
 					>
 						{config.lead && <config.lead element={element} />}
 						{ownsModel(element.type) && (
@@ -96,13 +100,53 @@ export function ElementContainer({
 							))}
 							<ElementGenerateButton look="icon" />
 						</div>
-					</div>
+					</SeekSurface>
 					<ElementPrompt element={element} dir={dir}>
 						{children}
 					</ElementPrompt>
 				</div>
 			</div>
 		</GenerateControlsProvider>
+	);
+}
+
+const CONTROLS = 'button, [role="slider"]';
+
+/** Reads the layout here, so a new layout re-renders this div and not the card. */
+function SeekSurface({
+	elementId,
+	className,
+	children,
+}: {
+	elementId: string;
+	className: string;
+	children: React.ReactNode;
+}) {
+	const { layout } = useLayout();
+	const scrub = usePlayerScrub();
+	const sequence = findSequence(layout, elementId);
+
+	const seekToElement = ({
+		currentTarget,
+		target,
+	}: React.MouseEvent<HTMLDivElement>) => {
+		// A portal's clicks bubble here through React from outside this DOM.
+		const onSurface =
+			target instanceof Element &&
+			currentTarget.contains(target) &&
+			!target.closest(CONTROLS);
+		if (sequence && onSurface)
+			scrub.jumpTo(toFrames(sequence.start, layout.fps));
+	};
+
+	return (
+		<div
+			contentEditable={false}
+			className={cn(className, sequence && "cursor-pointer")}
+			onClick={seekToElement}
+		>
+			{children}
+		</div>
 	);
 }
 
