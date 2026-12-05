@@ -26,10 +26,8 @@ vi.mock("@/app/components/canvas/elements/asset-strip", () => ({
 	AssetStripMedia: () => null,
 	AssetStripUploading: () => null,
 }));
-vi.mock("@/app/components/models/model-select", () => ({
-	ModelSelect: () => null,
-	modelLabel: () => "",
-	modelName: () => "",
+vi.mock("@/app/components/models/text-model-select", () => ({
+	TextModelSelect: () => null,
 }));
 vi.mock("../setting-pill", () => ({ SettingPill: () => null }));
 

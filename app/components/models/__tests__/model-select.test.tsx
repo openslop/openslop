@@ -1,10 +1,10 @@
 // @vitest-environment happy-dom
 
-import { act } from "react";
+import { act, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import type { ConnectorType, ModelRef, Provider } from "@/lib/connectors/types";
+import type { ModelRef, Provider } from "@/lib/connectors/types";
 
 const keyed = new Set<Provider>();
 const openSettings = vi.fn();
@@ -19,7 +19,7 @@ vi.mock("@/lib/settings/use-settings", () => ({
 	useSettings: () => ({ open: openSettings }),
 }));
 
-import { ModelSelect, modelName } from "../model-select";
+import { ModelSelect } from "../model-select";
 
 let root: Root | undefined;
 
@@ -30,14 +30,19 @@ afterEach(() => {
 });
 
 /** Opens a speech-to-text picker by default, served today by OpenSlop, Cartesia and ElevenLabs. */
-function openPicker(value: ModelRef, type: ConnectorType = "stt") {
+function openPicker(value: ModelRef, footer?: ReactNode) {
 	const onChange = vi.fn();
 	const container = document.body.appendChild(document.createElement("div"));
 	root = createRoot(container);
 	act(() =>
 		root?.render(
 			<TooltipProvider>
-				<ModelSelect type={type} value={value} onChange={onChange}>
+				<ModelSelect
+					type="stt"
+					value={value}
+					onChange={onChange}
+					footer={footer}
+				>
 					<button type="button">Pick</button>
 				</ModelSelect>
 			</TooltipProvider>,
@@ -166,103 +171,18 @@ describe("ModelSelect", () => {
 		]);
 		expect(rows.map(isChecked)).toEqual([true, false]);
 	});
-});
 
-describe("ModelSelect for text models", () => {
-	const OPUS = {
-		provider: "anthropic",
-		model: "Claude Opus 5.5",
-		reasoning: "high",
-	} as const;
-	const HAIKU = {
-		provider: "anthropic",
-		model: "Claude Haiku 4.5",
-		reasoning: "minimal",
-	} as const;
-
-	const modelRow = (label: string) => {
-		const row = menuRows().find(
-			(item) => item.getAttribute("aria-label") === label,
-		);
-		if (!row) throw new Error(`no model row ${label}`);
-		return row;
-	};
-
-	it("lists each model once, with Effort set apart above Configure models", () => {
-		keyed.add("anthropic");
-		openPicker(OPUS, "llm");
-
-		const labels = menuRows().map((row) => row.textContent);
-		expect(labels.filter((label) => label?.includes("Opus 5.5"))).toHaveLength(
-			1,
-		);
-		expect(labels.slice(-2)).toEqual(["EffortHigh", "Configure models"]);
-	});
-
-	it("offers only the levels the picked model takes", () => {
-		keyed.add("anthropic");
-		openPicker(OPUS, "llm");
-		expect(openProvider("Effort").map((row) => row.textContent)).toEqual([
-			"Low",
-			"Medium",
-			"High",
-			"Extra high",
-		]);
-	});
-
-	it("offers Minimal for a model that takes it", () => {
-		keyed.add("anthropic");
-		openPicker(HAIKU, "llm");
-
-		expect(openProvider("Effort").map((row) => row.textContent)).toContain(
-			"Minimal",
-		);
-	});
-
-	it("changes the effort and keeps the model", () => {
-		keyed.add("anthropic");
-		const onChange = openPicker(OPUS, "llm");
-
-		const low = openProvider("Effort").find((row) => row.textContent === "Low");
-		act(() => low?.click());
-		expect(onChange).toHaveBeenCalledWith({ ...OPUS, reasoning: "low" });
-	});
-
-	it("keeps the effort on a model that takes it", () => {
-		keyed.add("anthropic");
-		const onChange = openPicker(OPUS, "llm");
-
-		act(() => modelRow("Claude Sonnet 5.5 (Anthropic)").click());
-		expect(onChange).toHaveBeenCalledWith({
-			provider: "anthropic",
-			model: "Claude Sonnet 5.5",
-			reasoning: "high",
-		});
-	});
-
-	it("falls back to medium on a model that doesn't take the effort", () => {
-		keyed.add("anthropic");
-		const onChange = openPicker(HAIKU, "llm");
-
-		act(() => modelRow("Claude Opus 5.5 (Anthropic)").click());
-		expect(onChange).toHaveBeenCalledWith({
-			provider: "anthropic",
-			model: "Claude Opus 5.5",
-			reasoning: "medium",
-		});
-	});
-
-	it("names the model with its effort", () => {
-		expect(modelName(OPUS)).toBe("Claude Opus 5.5 · High");
-		expect(modelName({ provider: "openslop", model: "Scribe v3" })).toBe(
-			"Scribe v3",
-		);
-	});
-
-	it("shows no Effort for a model that doesn't think", () => {
+	it("puts the caller's rows between the models and Configure models", () => {
 		keyed.add("openslop");
-		openPicker({ provider: "openslop", model: "Scribe v3" });
+		openPicker(
+			{ provider: "openslop", model: "Scribe v3" },
+			<div role="menuitem">Effort</div>,
+		);
 
-		expect(document.body.textContent).not.toContain("Effort");
+		expect(menuRows().map((row) => row.textContent)).toEqual([
+			expect.stringContaining("Scribe v3"),
+			"Effort",
+			"Configure models",
+		]);
 	});
 });

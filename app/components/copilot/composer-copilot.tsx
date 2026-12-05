@@ -32,7 +32,6 @@ import {
 	languageLabel,
 	type LanguageChoice,
 } from "@/lib/project/language";
-import { useDefaultModels } from "@/lib/connectors/use-default-models";
 import { ASPECT_RATIOS, type AspectRatio } from "@/lib/project/aspect-ratio";
 import { useVideoSetting } from "@/lib/project/use-video-setting";
 import {
@@ -60,13 +59,7 @@ import {
 } from "@/app/components/canvas/elements/asset-strip";
 import { SettingPill, type SettingPillOption } from "./setting-pill";
 import { IDEAS } from "./ideas";
-import {
-	ModelSelect,
-	modelLabel,
-	modelName,
-} from "@/app/components/models/model-select";
-import { ButtonMenuTrigger } from "@/components/ui/select-menu";
-import { ProviderIcon } from "@/app/components/models/provider-icon";
+import { TextModelSelect } from "@/app/components/models/text-model-select";
 
 const ASPECT_RATIO_OPTIONS: SettingPillOption<AspectRatio>[] =
 	ASPECT_RATIOS.map((value) => ({ value, label: value }));
@@ -209,7 +202,6 @@ export default function ComposerCopilot({
 	const { template, applyTemplate, clearTemplate } = useTemplate();
 	const aspectRatio = useVideoSetting("aspectRatio");
 	const updateVideoSettings = useProject((state) => state.updateVideoSettings);
-	const updateModels = useProject((state) => state.updateModels);
 	const updateScriptSettings = useProject(
 		(state) => state.updateScriptSettings,
 	);
@@ -218,7 +210,6 @@ export default function ComposerCopilot({
 		format: videoFormat,
 		language,
 	} = useProject((state) => state.scriptSettings);
-	const model = useDefaultModels().llm;
 
 	const store = useProjectStoreHandle();
 	const media = useMediaUpload({
@@ -305,19 +296,7 @@ export default function ComposerCopilot({
 							options={LANGUAGE_OPTIONS}
 							onChange={(next) => updateScriptSettings({ language: next })}
 						/>
-						<ModelSelect
-							type="llm"
-							tooltip="Model"
-							value={model}
-							onChange={(llm) => updateModels({ llm })}
-						>
-							<ButtonMenuTrigger
-								icon={<ProviderIcon provider={model.provider} />}
-								aria-label={`Model: ${modelLabel(model)}`}
-							>
-								{modelName(model)}
-							</ButtonMenuTrigger>
-						</ModelSelect>
+						<TextModelSelect tooltip="Model" />
 						<SettingPill
 							name="Length"
 							icon={<Hourglass />}
