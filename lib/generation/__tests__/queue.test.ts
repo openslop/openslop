@@ -14,13 +14,17 @@ import { GenerationQueue } from "../queue";
 import {
 	EMPTY_GENERATION,
 	errorOf,
-	failedOutcome,
-	versionOf,
+	readyVersionOf,
 } from "../element-generation";
 import { isNodeStale } from "../staleness";
 import type { CommittedVersion } from "../versions";
 import { inputsFor, imageNode } from "./_graph";
-import { readyOutcome, readyGeneration, generationOf } from "./_generations";
+import {
+	failedVersion,
+	versionWith,
+	readyGeneration,
+	generationOf,
+} from "./_generations";
 import { toCaption } from "@/lib/captions/word-captions";
 
 let generateMock: Mock<typeof generateForElement>;
@@ -33,6 +37,15 @@ vi.mock("../generate-for-element", () => ({
 
 let generationQueue: GenerationQueue;
 let committed: Mock<(version: CommittedVersion) => void> = vi.fn();
+
+/** The id of a version the queue made, which the test cannot know ahead. */
+const MINTED = { id: expect.any(String) };
+
+const fail = async (id: string, message: string) => {
+	generateMock.mockRejectedValueOnce(new Error(message));
+	generationQueue.enqueueGraph([imageNode(id)]);
+	await vi.runAllTimersAsync();
+};
 
 describe("GenerationQueue", () => {
 	beforeEach(() => {
@@ -146,7 +159,12 @@ describe("GenerationQueue", () => {
 			await vi.runAllTimersAsync();
 
 			expect(generationQueue.getGeneration("err1")).toEqual(
-				generationOf(failedOutcome("generation failed")),
+				generationOf(
+					failedVersion("generation failed", {
+						...MINTED,
+						inputs: inputsFor("err1"),
+					}),
+				),
 			);
 		});
 
@@ -200,7 +218,7 @@ describe("GenerationQueue", () => {
 
 			const generation = generationQueue.getGeneration("c2");
 			expect(generation.job).toBeNull();
-			expect(versionOf(generation)?.result).toEqual(result);
+			expect(readyVersionOf(generation)?.result).toEqual(result);
 		});
 
 		it("is a no-op for elements not in the queue", () => {
@@ -305,9 +323,12 @@ describe("GenerationQueue", () => {
 
 			generationQueue.duplicate("d1", "d2");
 
-			expect(generationQueue.getGeneration("d2")).toEqual(
-				generationQueue.getGeneration("d1"),
-			);
+			const { outcome } = generationQueue.getGeneration("d1");
+			expect(generationQueue.getGeneration("d2").outcome).toEqual({
+				...outcome,
+				id: expect.any(String),
+			});
+			expect(generationQueue.getGeneration("d2").outcome).not.toEqual(outcome);
 			expect(
 				isNodeStale(
 					imageNode("d2", [still], { prompt: "d1" }),
@@ -325,7 +346,9 @@ describe("GenerationQueue", () => {
 
 			generationQueue.duplicate("d3", "d4");
 
-			expect(versionOf(generationQueue.getGeneration("d4"))?.pinned).toBe(true);
+			expect(readyVersionOf(generationQueue.getGeneration("d4"))?.pinned).toBe(
+				true,
+			);
 		});
 
 		it("lands the copy of an in-flight element idle", () => {
@@ -339,15 +362,6 @@ describe("GenerationQueue", () => {
 		});
 	});
 
-	describe("setError", () => {
-		it("sets an error on an element", () => {
-			generationQueue.setError("se1", "something went wrong");
-			expect(generationQueue.getGeneration("se1").outcome).toEqual(
-				failedOutcome("something went wrong"),
-			);
-		});
-	});
-
 	describe("commitResult", () => {
 		it("keeps the result with its inputs and connector type, idle", () => {
 			const result = {
@@ -358,7 +372,7 @@ describe("GenerationQueue", () => {
 			generationQueue.commitResult(node, result);
 
 			expect(generationQueue.getGeneration("sm1")).toEqual(
-				readyGeneration(result),
+				readyGeneration(result, MINTED),
 			);
 		});
 
@@ -400,8 +414,8 @@ describe("GenerationQueue", () => {
 			expect(generationQueue.getResult("sm2")).toEqual(uploaded);
 		});
 
-		it("overwrites an existing error", () => {
-			generationQueue.setError("sm3", "something went wrong");
+		it("overwrites an existing error", async () => {
+			await fail("sm3", "something went wrong");
 			expect(errorOf(generationQueue.getGeneration("sm3"))).toBe(
 				"something went wrong",
 			);
@@ -467,7 +481,9 @@ describe("GenerationQueue", () => {
 
 			generationQueue.reviseResult({ id: "rv1", type: "speech" }, () => edited);
 
-			expect(versionOf(generationQueue.getGeneration("rv1"))).toMatchObject({
+			expect(
+				readyVersionOf(generationQueue.getGeneration("rv1")),
+			).toMatchObject({
 				result: edited,
 				inputs: made,
 				pinned: false,
@@ -523,14 +539,16 @@ describe("GenerationQueue", () => {
 		});
 
 		it("revises its target under the target's inputs and keeps nothing of its own", async () => {
-			const made = versionOf(generationQueue.getGeneration("lr1"))?.inputs;
+			const made = readyVersionOf(generationQueue.getGeneration("lr1"))?.inputs;
 			generateMock.mockResolvedValue({ imageUrl: "b.png", durationSec: 0 });
 			generationQueue.enqueueGraph([
 				landing((current) => ({ ...current, imageUrl: "c.png" })),
 			]);
 			await vi.runAllTimersAsync();
 
-			expect(versionOf(generationQueue.getGeneration("lr1"))).toMatchObject({
+			expect(
+				readyVersionOf(generationQueue.getGeneration("lr1")),
+			).toMatchObject({
 				result: { imageUrl: "c.png" },
 				inputs: made,
 			});
@@ -564,10 +582,12 @@ describe("GenerationQueue", () => {
 			const inputs = inputsFor("p", { a: "1", b: "2" });
 			generationQueue.enqueueGraph([imageNode("rr1", [], inputs)]);
 			await vi.runAllTimersAsync();
-			generationQueue.setError("rr1", "stale");
+			await fail("rr1", "stale");
 			expect(generationQueue.getResult("rr1")).toBeNull();
 
 			generationQueue.restoreVersion({
+				state: "ready",
+				id: "restored",
 				elementId: "rr1",
 				elementType: "image",
 				connectorType: "image",
@@ -599,6 +619,8 @@ describe("GenerationQueue", () => {
 			await vi.advanceTimersByTimeAsync(0);
 
 			generationQueue.restoreVersion({
+				state: "ready",
+				id: "restored",
 				elementId: "rr2",
 				elementType: "image",
 				connectorType: "image",
@@ -622,11 +644,13 @@ describe("GenerationQueue", () => {
 			generateMock.mockResolvedValue({ imageUrl: "gen.png", durationSec: 0 });
 			generationQueue.enqueueGraph([imageNode("rr3", [], shared)]);
 			await vi.runAllTimersAsync();
-			expect(versionOf(generationQueue.getGeneration("rr3"))?.pinned).toBe(
+			expect(readyVersionOf(generationQueue.getGeneration("rr3"))?.pinned).toBe(
 				false,
 			);
 
 			generationQueue.restoreVersion({
+				state: "ready",
+				id: "restored",
 				elementId: "rr3",
 				elementType: "image",
 				connectorType: "image",
@@ -635,7 +659,9 @@ describe("GenerationQueue", () => {
 				pinned: true,
 			});
 
-			expect(versionOf(generationQueue.getGeneration("rr3"))).toMatchObject({
+			expect(
+				readyVersionOf(generationQueue.getGeneration("rr3")),
+			).toMatchObject({
 				result: uploaded,
 				pinned: true,
 			});
@@ -652,11 +678,13 @@ describe("GenerationQueue", () => {
 				{ imageUrl: "https://example.com/up.png", durationSec: 0 },
 				{ pinned: true },
 			);
-			expect(versionOf(generationQueue.getGeneration("rr4"))?.pinned).toBe(
+			expect(readyVersionOf(generationQueue.getGeneration("rr4"))?.pinned).toBe(
 				true,
 			);
 
 			generationQueue.restoreVersion({
+				state: "ready",
+				id: "restored",
 				elementId: "rr4",
 				elementType: "image",
 				connectorType: "image",
@@ -665,7 +693,9 @@ describe("GenerationQueue", () => {
 				pinned: false,
 			});
 
-			expect(versionOf(generationQueue.getGeneration("rr4"))).toMatchObject({
+			expect(
+				readyVersionOf(generationQueue.getGeneration("rr4")),
+			).toMatchObject({
 				result: generated,
 				pinned: false,
 			});
@@ -741,6 +771,29 @@ describe("GenerationQueue", () => {
 			);
 		});
 
+		it("announces a failure as a version holding its error", async () => {
+			await fail("v4", "Out of credits");
+
+			expect(committed).toHaveBeenCalledWith(
+				expect.objectContaining({
+					elementId: "v4",
+					state: "failed",
+					error: "Out of credits",
+					inputs: inputsFor("v4"),
+				}),
+			);
+		});
+
+		it("gives every attempt a version of its own", async () => {
+			await fail("v5", "Out of credits");
+			await fail("v5", "Out of credits");
+
+			const [first, second] = committed.mock.calls.map(
+				([version]) => version.id,
+			);
+			expect(second).not.toBe(first);
+		});
+
 		it("announces an upload as a version of its own", () => {
 			const node = imageNode("v2");
 			generationQueue.commitResult(
@@ -756,26 +809,28 @@ describe("GenerationQueue", () => {
 	});
 
 	describe("outcomes", () => {
-		const ready = readyOutcome({ imageUrl: "u", durationSec: 2 });
+		const ready = versionWith({ imageUrl: "u", durationSec: 2 });
 
 		it("dumps every outcome verbatim", async () => {
 			generateMock.mockResolvedValue({ imageUrl: "u", durationSec: 2 });
 			generationQueue.enqueueGraph([imageNode("s1", [], inputsFor())]);
 			await vi.advanceTimersByTimeAsync(0);
 
-			expect(generationQueue.outcomes()).toEqual({ s1: ready });
+			expect(generationQueue.outcomes()).toEqual({
+				s1: { ...ready, ...MINTED },
+			});
 		});
 
-		it("includes failed outcomes", () => {
-			generationQueue.setError("s2", "boom");
+		it("includes failed outcomes", async () => {
+			await fail("s2", "boom");
 			expect(generationQueue.outcomes()).toEqual({
-				s2: failedOutcome("boom"),
+				s2: failedVersion("boom", { ...MINTED, inputs: inputsFor("s2") }),
 			});
 		});
 	});
 
 	describe("initialState", () => {
-		const ready = readyOutcome({ imageUrl: "u", durationSec: 2 });
+		const ready = versionWith({ imageUrl: "u", durationSec: 2 });
 
 		it("populates each element, idle, from its saved outcome", () => {
 			const queue = new GenerationQueue({ initialState: { h1: ready } });
@@ -1081,7 +1136,7 @@ describe("GenerationQueue", () => {
 
 			const generation = generationQueue.getGeneration("image");
 			expect(generation.job).toBeNull();
-			expect(versionOf(generation)).toBeNull();
+			expect(readyVersionOf(generation)).toBeNull();
 			expect(errorOf(generation)).toMatch(/boom/);
 		});
 
@@ -1172,7 +1227,12 @@ describe("GenerationQueue", () => {
 
 			expect(generationQueue.getJob("bob")?.state).toBe("generating");
 			expect(generationQueue.getGeneration("image")).toEqual(
-				generationOf(failedOutcome("alice failed: avatar boom")),
+				generationOf(
+					failedVersion("alice failed: avatar boom", {
+						...MINTED,
+						inputs: inputsFor("image", {}, { alice: "" }),
+					}),
+				),
 			);
 
 			bob.resolve({ imageUrl: "bob.png", durationSec: 0 });
@@ -1221,7 +1281,7 @@ describe("GenerationQueue", () => {
 
 			const generation = generationQueue.getGeneration("image");
 			expect(generation.job).toBeNull();
-			expect(versionOf(generation)?.result).toEqual(result);
+			expect(readyVersionOf(generation)?.result).toEqual(result);
 		});
 	});
 });

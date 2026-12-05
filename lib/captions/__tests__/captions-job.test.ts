@@ -14,7 +14,7 @@ import { GenerationQueue } from "@/lib/generation/queue";
 import {
 	EMPTY_GENERATION,
 	errorOf,
-	versionOf,
+	readyVersionOf,
 } from "@/lib/generation/element-generation";
 import { imageNode } from "@/lib/generation/__tests__/_graph";
 import type { CommittedVersion } from "@/lib/generation/versions";
@@ -56,12 +56,12 @@ describe("captions jobs", () => {
 	});
 
 	it("lands the words on the element, under its inputs, and records no version of their own", async () => {
-		const made = versionOf(queue.getGeneration("speech"))?.inputs;
+		const made = readyVersionOf(queue.getGeneration("speech"))?.inputs;
 		generateMock.mockResolvedValue({ durationSec: 2, textTimestamps: heard });
 		queue.enqueueGraph([stt()]);
 		await vi.runAllTimersAsync();
 
-		expect(versionOf(queue.getGeneration("speech"))).toMatchObject({
+		expect(readyVersionOf(queue.getGeneration("speech"))).toMatchObject({
 			result: { ...spoken, textTimestamps: heard },
 			inputs: made,
 		});

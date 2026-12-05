@@ -3,7 +3,7 @@ import { isSpeech } from "@/lib/canvas/guards";
 import { isScene } from "@/lib/canvas/scenes";
 import { spokenWords } from "@/lib/canvas/spoken-words";
 import { CONTENT_TYPES, type ContentType } from "@/lib/canvas/types";
-import type { Version } from "@/lib/generation/element-generation";
+import type { ReadyVersion } from "@/lib/generation/element-generation";
 import { getMaxDuration } from "../canvas/element-attributes";
 import { getDuration } from "../canvas/element-playback";
 
@@ -23,7 +23,7 @@ export type VisualSpan = {
 /** Speech before the first visual belongs to no visual. */
 export const estimateVisualSpans = (
 	descendants: Descendant[],
-	getVersion: (id: string) => Version | null,
+	getReadyVersion: (id: string) => ReadyVersion | null,
 ): VisualSpan[] => {
 	const spans: VisualSpan[] = [];
 
@@ -37,7 +37,7 @@ export const estimateVisualSpans = (
 					sceneNumber: sceneIndex + 1,
 					words: 0,
 					...(outputKind === "video" &&
-						!getVersion(element.id)?.pinned && {
+						!getReadyVersion(element.id)?.pinned && {
 							duration: {
 								sec: getDuration(element),
 								maxSec: getMaxDuration(element),

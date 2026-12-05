@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
 	findMedia,
+	readyMedia,
 	toMediaItems,
 	uploadedMedia,
 	type MediaItem,
@@ -16,6 +17,7 @@ describe("toMediaItems", () => {
 	it("names each item after its file, without the extension", () => {
 		expect(toMediaItems([], [upload("Beach Sunset.png")])).toEqual([
 			{
+				state: "ready",
 				name: "beach-sunset",
 				kind: "image",
 				url: "https://blob/Beach Sunset.png",
@@ -42,6 +44,7 @@ describe("toMediaItems", () => {
 		expect(toMediaItems([], [{ ...upload("gen.png"), costUsd: 0.05 }])).toEqual(
 			[
 				{
+					state: "ready",
 					name: "gen",
 					kind: "image",
 					url: "https://blob/gen.png",
@@ -50,12 +53,35 @@ describe("toMediaItems", () => {
 				},
 			],
 		);
-		expect(toMediaItems([], [upload("upload.png")])[0].costUsd).toBeUndefined();
+		expect(
+			readyMedia(toMediaItems([], [upload("upload.png")]))[0].costUsd,
+		).toBeUndefined();
+	});
+});
+
+describe("readyMedia", () => {
+	it("leaves failed generations out", () => {
+		const shot: MediaItem = {
+			state: "ready",
+			name: "shot",
+			kind: "image",
+			url: "https://blob/shot",
+		};
+		const failed: MediaItem = {
+			state: "failed",
+			name: "image",
+			kind: "image",
+			error: "No credits",
+			createdAt: "2026-12-04",
+		};
+
+		expect(readyMedia([shot, failed])).toEqual([shot]);
 	});
 });
 
 describe("findMedia", () => {
 	const item = (name: string, kind: MediaItem["kind"] = "image") => ({
+		state: "ready" as const,
 		name,
 		kind,
 		url: `https://blob/${name}`,
@@ -83,9 +109,8 @@ describe("findMedia", () => {
 });
 
 describe("uploadedMedia", () => {
-	const media = toMediaItems(
-		[],
-		[upload("theme.mp3", "audio"), upload("cover.png")],
+	const media = readyMedia(
+		toMediaItems([], [upload("theme.mp3", "audio"), upload("cover.png")]),
 	);
 
 	it("refuses a library file of another kind, naming both", () => {

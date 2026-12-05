@@ -15,6 +15,7 @@ import {
 } from "@/app/components/canvas/__tests__/_mount";
 import { asset } from "@/lib/canvas/__tests__/_assets";
 import { toCaption } from "@/lib/captions/word-captions";
+import { readyMedia } from "@/lib/project/media";
 import { MediaPanelProvider } from "../media-panel-context";
 import { MediaLibrary } from "../media-library";
 
@@ -63,6 +64,29 @@ const chooseCaptions = (action: string) =>
 	chooseTileMenuItem("song", "Captions", action);
 
 describe("MediaLibrary", () => {
+	it("lists a failed generation with its error until it is deleted", async () => {
+		open();
+		await act(async () =>
+			store.getState().addMedia([
+				{
+					state: "failed",
+					kind: "image",
+					name: "image",
+					error: "No credits",
+				},
+			]),
+		);
+
+		await click('button[aria-label="Generation failed: show error"]');
+
+		expect(document.body.textContent).toContain("No credits");
+
+		await click('button[aria-label="Delete image"]');
+
+		expect(document.body.textContent).not.toContain("No credits");
+		expect(document.body.textContent).toContain("No images yet");
+	});
+
 	it("lists the media of the kind shown and deletes an item once confirmed", async () => {
 		open();
 		await act(async () =>
@@ -126,7 +150,7 @@ describe("MediaLibrary", () => {
 			prompt: "",
 			mediaUrl: "https://blob/song.mp3",
 		});
-		expect(store.getState().media[0]?.captions).toEqual(words);
+		expect(readyMedia(store.getState().media)[0]?.captions).toEqual(words);
 
 		await chooseCaptions("Regenerate captions");
 
@@ -135,7 +159,7 @@ describe("MediaLibrary", () => {
 		await chooseCaptions("Remove captions");
 		await confirm("Remove captions");
 
-		expect(store.getState().media[0]?.captions).toBeUndefined();
+		expect(readyMedia(store.getState().media)[0]?.captions).toBeUndefined();
 	});
 
 	it("shows what a generated version cost in its larger view, not on the tile", async () => {

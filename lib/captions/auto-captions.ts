@@ -8,7 +8,7 @@ import {
 import type { AssetResult, ModelRef } from "@/lib/connectors/types";
 import type { GenerationQueue } from "@/lib/generation/queue";
 import {
-	versionOf,
+	readyVersionOf,
 	type ElementGeneration,
 } from "@/lib/generation/element-generation";
 import { captionsEdited } from "./caption-edits";
@@ -41,7 +41,7 @@ function skipReason(
 ): string | undefined {
 	if (!isCaptionable(type)) return "never shows captions";
 	const generation = getGeneration(id);
-	const version = versionOf(generation);
+	const version = readyVersionOf(generation);
 	if (!version) return "isn't generated yet";
 	if (generation.job !== null) return "is still generating";
 	if (isCaptioning(getGeneration, id)) return "is already being captioned";

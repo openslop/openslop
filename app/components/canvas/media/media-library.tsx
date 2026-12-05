@@ -16,7 +16,7 @@ import {
 } from "@/lib/canvas/types";
 import { REFERENCE_IMAGES_ATTR } from "@/lib/connectors/attributes/reference-images";
 import { useQueueSelector } from "@/lib/generation/generation-queue-provider";
-import { findMedia } from "@/lib/project/media";
+import { findMedia, type FailedMedia } from "@/lib/project/media";
 import { useMediaUpload } from "@/lib/project/use-media-upload";
 import { useProject } from "@/lib/project/use-project";
 import { UploadKindSchema, type UploadKind } from "@/lib/upload/upload-files";
@@ -24,6 +24,7 @@ import { AssetTile } from "../elements/asset-tile";
 import { AudioCard } from "../elements/audio-card";
 import { ELEMENT_CONFIGS } from "../elements/element-configs";
 import { GenerationIndicator } from "../elements/generation-indicator";
+import { ErrorMessage } from "../elements/generation-overlays";
 import {
 	EmptyLibrary,
 	MEDIA_KINDS,
@@ -61,6 +62,28 @@ function PendingTile({ id, kind }: { id: string; kind: UploadKind }) {
 			job={job}
 			queuedReason={queuedReason}
 		/>
+	);
+}
+
+function FailedTile({ item }: { item: FailedMedia }) {
+	const removeMedia = useProject((state) => state.removeMedia);
+	const onDelete = () => removeMedia(item.name);
+	const error = <ErrorMessage message={item.error} />;
+	if (item.kind === "audio")
+		return (
+			<AudioCard name={item.name} onDelete={onDelete}>
+				{error}
+			</AudioCard>
+		);
+	return (
+		<AssetTile
+			name={item.name}
+			Icon={MEDIA_KINDS[item.kind].Icon}
+			fallback="icon"
+			onDelete={onDelete}
+		>
+			{error}
+		</AssetTile>
 	);
 }
 
@@ -113,13 +136,17 @@ export function MediaLibrary({ type }: { type: MediaContentType }) {
 						{draftIds.map((id) => (
 							<PendingTile key={id} id={id} kind={kind} />
 						))}
-						{items.map((item) => (
-							<LibraryTile
-								key={item.name}
-								item={item}
-								referencesOf={referencesOf}
-							/>
-						))}
+						{items.map((item) =>
+							item.state === "failed" ? (
+								<FailedTile key={item.name} item={item} />
+							) : (
+								<LibraryTile
+									key={item.name}
+									item={item}
+									referencesOf={referencesOf}
+								/>
+							),
+						)}
 					</ThumbnailGrid>
 				)}
 			</PanelCard>

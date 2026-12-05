@@ -13,10 +13,15 @@ export function useAddDraftVersionsToMedia(): void {
 	const addMedia = useProject((state) => state.addMedia);
 	useEffect(
 		() =>
-			queue.onCommitted(({ elementType, result }) => {
-				if (!isMediaDraftType(elementType)) return;
-				const name = draftedType(elementType);
+			queue.onCommitted((version) => {
+				if (!isMediaDraftType(version.elementType)) return;
+				const name = draftedType(version.elementType);
 				const kind = CONTENT_TYPES[name].outputKind;
+				if (version.state === "failed")
+					return addMedia([
+						{ state: "failed", kind, name, error: version.error },
+					]);
+				const { result } = version;
 				const url = getPrimaryUrl(result, kind);
 				if (!url) throw new Error(`The ${name} came back without its ${kind}`);
 				addMedia([

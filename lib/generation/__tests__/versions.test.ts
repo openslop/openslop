@@ -1,17 +1,14 @@
 import { describe, expect, it } from "vitest";
 import type { AssetResult } from "@/lib/connectors/types";
 import { inputsFor } from "./_graph";
-import {
-	activeVersionIndex,
-	totalCostUsd,
-	VersionLog,
-	type ElementVersion,
-} from "../versions";
+import { totalCostUsd, VersionLog, type ElementVersion } from "../versions";
 
 const result = (imageUrl: string): AssetResult => ({
 	imageUrl,
 	durationSec: 0,
 });
+
+type ReadyElementVersion = Extract<ElementVersion, { state: "ready" }>;
 
 const AT = "2026-01-01T00:00:00.000Z";
 const LATER = "2026-02-02T00:00:00.000Z";
@@ -20,7 +17,9 @@ const version = (
 	prompt: string,
 	createdAt = AT,
 	url = `${prompt}.png`,
-): ElementVersion => ({
+): ReadyElementVersion => ({
+	state: "ready",
+	id: url,
 	elementId: "a",
 	createdAt,
 	connectorType: "image",
@@ -92,25 +91,6 @@ describe("VersionLog", () => {
 			version("same"),
 			version("new", LATER),
 		]);
-	});
-});
-
-describe("activeVersionIndex", () => {
-	const versions = [version("a"), version("b")];
-
-	it("finds the version whose inputs made the result on screen", () => {
-		expect(activeVersionIndex(versions, version("b"))).toBe(1);
-	});
-
-	it("tells versions from the same inputs apart by their result", () => {
-		const regenerated = [version("a"), version("a", LATER, "redone.png")];
-		expect(
-			activeVersionIndex(regenerated, version("a", LATER, "redone.png")),
-		).toBe(1);
-	});
-
-	it("highlights nothing when the element has no result", () => {
-		expect(activeVersionIndex(versions, null)).toBe(-1);
 	});
 });
 

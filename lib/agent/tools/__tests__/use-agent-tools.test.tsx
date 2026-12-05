@@ -27,7 +27,7 @@ vi.mock("@/lib/project/project-provider", () => ({
 vi.mock("@/lib/generation/generation-queue-provider", () => ({
 	useGenerationQueue: () => ({
 		getGeneration: () => EMPTY_GENERATION,
-		getVersion: () => null,
+		getReadyVersion: () => null,
 	}),
 }));
 vi.mock("@/lib/generation/use-build-context", () => ({

@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/thumbnail";
 import { findMedia } from "@/lib/project/media";
 import { useMediaUpload } from "@/lib/project/use-media-upload";
-import { useProject } from "@/lib/project/use-project";
+import { useMedia } from "@/lib/project/use-media";
 import { createRequiredContext } from "@/lib/components/create-required-context";
 import type { UploadKind } from "@/lib/upload/upload-files";
 import { useEditorPanel } from "../panel/editor-panel-context";
@@ -39,7 +39,7 @@ function MediaChoices({
 	const [selectedKind, setSelectedKind] = useState<UploadKind>(
 		kinds[0] ?? "image",
 	);
-	const media = useProject((state) => state.media);
+	const media = useMedia();
 	const items = findMedia(media, selectedKind, query);
 	return (
 		<>

@@ -92,7 +92,12 @@ describe("executeToolCall", () => {
 
 	it("captions library files that have no captions yet", async () => {
 		const url = `${BLOB_BASE_URL}/assets/upload/user/song.mp3`;
-		const song = { name: "song", kind: "audio" as const, url };
+		const song = {
+			state: "ready" as const,
+			name: "song",
+			kind: "audio" as const,
+			url,
+		};
 		const done = {
 			name: "done",
 			kind: "audio" as const,
@@ -252,6 +257,7 @@ describe("executeToolCall", () => {
 
 	it("view_media shows each library file under its name", async () => {
 		const cat = {
+			state: "ready",
 			name: "cat",
 			kind: "image",
 			url: "https://blob/cat.png",

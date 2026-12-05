@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { parseSavedProject } from "../saved-project";
 
-const failed = { state: "failed", error: "The provider refused" };
+const failed = {
+	state: "failed",
+	id: "v1",
+	connectorType: "image",
+	inputs: { prompt: "a fox", attributes: {}, reads: {}, dependencies: {} },
+	error: "The provider refused",
+};
 
 describe("parseSavedProject", () => {
 	it("types the JSON columns of a saved row", () => {
