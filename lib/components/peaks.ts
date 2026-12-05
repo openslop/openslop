@@ -31,9 +31,8 @@ export const loadPeaks = memoAsync(decodePeaks, (src) => src);
 
 async function decodePeaks(src: string): Promise<number[]> {
 	const response = await fetch(src, { mode: "cors" });
-	if (!response.ok) {
+	if (!response.ok)
 		throw new Error(`Failed to fetch audio: ${response.status}`);
-	}
 	const audio = await getAudioContext().decodeAudioData(
 		await response.arrayBuffer(),
 	);

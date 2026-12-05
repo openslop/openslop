@@ -114,8 +114,7 @@ describe("Waveform", () => {
 	});
 
 	it("follows a gain change while it plays", () => {
-		const { audio } = render({ volume: 0.3 });
-		const playing = audio;
+		const { audio: playing } = render({ volume: 0.3 });
 
 		render({ volume: 0.7 });
 
