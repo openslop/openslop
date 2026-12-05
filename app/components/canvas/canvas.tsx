@@ -1,7 +1,6 @@
 "use client";
 
-import type { MouseEvent } from "react";
-import { ReactEditor, useSlateStatic } from "slate-react";
+import { useSlateStatic } from "slate-react";
 import { DndContext, DragOverlay } from "@dnd-kit/core";
 import { useDragAndDrop } from "./dnd/use-drag-and-drop";
 import { canvasCollisionDetection } from "./dnd/collision-detection";
@@ -22,10 +21,6 @@ const renderElement = renderCanvasElement({
 	Content: SortableContent,
 });
 
-// A click on a gap or padding would put the caret in the nearest text, so only a prompt or a control takes clicks.
-const PROMPT_OR_CONTROL =
-	'[data-slot="element-input"], button, a, input, textarea, select, [role="slider"], [tabindex]';
-
 export default function Canvas() {
 	const editor = useSlateStatic();
 	const {
@@ -37,13 +32,6 @@ export default function Canvas() {
 		handleDragEnd,
 		handleDragCancel,
 	} = useDragAndDrop(editor);
-
-	const leaveOnChromeClick = (event: MouseEvent) => {
-		if (!(event.target instanceof Element)) return;
-		if (event.target.closest(PROMPT_OR_CONTROL)) return;
-		event.preventDefault();
-		ReactEditor.blur(editor);
-	};
 
 	const dragged = activeId
 		? findBlockById(editor, String(activeId))?.[0]
@@ -61,7 +49,6 @@ export default function Canvas() {
 			>
 				<MentionEditable
 					renderElement={renderElement}
-					onMouseDown={leaveOnChromeClick}
 					className={`${CANVAS_TEXT_CLASS} outline-none`}
 				/>
 				<DragOverlay>
