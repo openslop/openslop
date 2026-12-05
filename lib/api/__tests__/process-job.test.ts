@@ -11,9 +11,9 @@ vi.mock("@/lib/api/jobs", () => ({
 	updateJob: (...args: unknown[]) => mockUpdateJob(...args),
 }));
 
-const generate = vi.fn();
-const submit = vi.fn();
-const poll = vi.fn();
+const mockGenerate = vi.fn();
+const mockSubmit = vi.fn();
+const mockPoll = vi.fn();
 const mockProviderForPick = vi.fn();
 vi.mock("@/lib/api/route-families", async (importOriginal) => ({
 	...(await importOriginal<typeof import("@/lib/api/route-families")>()),
@@ -61,9 +61,13 @@ describe("processQueuedJob", () => {
 	beforeEach(() => {
 		mockClaimJob.mockResolvedValue(true);
 		mockUpdateJob.mockResolvedValue(undefined);
-		mockProviderForPick.mockResolvedValue({ generate, submit, poll });
-		generate.mockResolvedValue({ output: {}, costUsd: 0 });
-		poll.mockResolvedValue({ kind: "pending" });
+		mockProviderForPick.mockResolvedValue({
+			generate: mockGenerate,
+			submit: mockSubmit,
+			poll: mockPoll,
+		});
+		mockGenerate.mockResolvedValue({ output: {}, costUsd: 0 });
+		mockPoll.mockResolvedValue({ kind: "pending" });
 	});
 
 	it.each(["completed", "failed"])(
@@ -98,7 +102,7 @@ describe("processQueuedJob", () => {
 
 			await expect(processQueuedJob(JOB_ID)).resolves.toBeNull();
 
-			expect(generate).not.toHaveBeenCalled();
+			expect(mockGenerate).not.toHaveBeenCalled();
 			expect(mockUpdateJob).toHaveBeenCalledExactlyOnceWith(JOB_ID, {
 				status: "failed",
 				error: expect.stringContaining("timed out"),
@@ -109,12 +113,12 @@ describe("processQueuedJob", () => {
 	describe("claiming", () => {
 		it("claims the job, runs it on the vendor's model id and stores the result with its cost", async () => {
 			mockLoadJobForProcessing.mockResolvedValue(pendingJob());
-			generate.mockResolvedValue({ output: { url: "u" }, costUsd: 0.18 });
+			mockGenerate.mockResolvedValue({ output: { url: "u" }, costUsd: 0.18 });
 
 			await expect(processQueuedJob(JOB_ID)).resolves.toBeNull();
 
 			expect(mockClaimJob).toHaveBeenCalledExactlyOnceWith(JOB_ID);
-			expect(generate).toHaveBeenCalledExactlyOnceWith({
+			expect(mockGenerate).toHaveBeenCalledExactlyOnceWith({
 				prompt: "a cat",
 				model: "bytedance:seedream@5.0-lite",
 			});
@@ -134,7 +138,7 @@ describe("processQueuedJob", () => {
 				processQueuedJob(JOB_ID),
 			]);
 
-			expect(generate).toHaveBeenCalledTimes(1);
+			expect(mockGenerate).toHaveBeenCalledTimes(1);
 			expect(outcomes.map((o) => o.status).sort()).toEqual([
 				"fulfilled",
 				"rejected",
@@ -152,7 +156,7 @@ describe("processQueuedJob", () => {
 			);
 
 			expect(mockClaimJob).not.toHaveBeenCalled();
-			expect(generate).not.toHaveBeenCalled();
+			expect(mockGenerate).not.toHaveBeenCalled();
 			expect(mockUpdateJob).not.toHaveBeenCalled();
 		});
 
@@ -164,7 +168,7 @@ describe("processQueuedJob", () => {
 				"held by another delivery",
 			);
 
-			expect(generate).not.toHaveBeenCalled();
+			expect(mockGenerate).not.toHaveBeenCalled();
 			expect(mockUpdateJob).not.toHaveBeenCalled();
 		});
 	});
@@ -172,14 +176,14 @@ describe("processQueuedJob", () => {
 	describe("video", () => {
 		it("submits upstream without polling a job it just created, and checkpoints the upstream id", async () => {
 			mockLoadJobForProcessing.mockResolvedValue(videoJob());
-			submit.mockResolvedValue("upstream-9");
+			mockSubmit.mockResolvedValue("upstream-9");
 
 			await expect(processQueuedJob(JOB_ID)).resolves.toEqual({
 				delaySeconds: expect.any(Number),
 			});
 
-			expect(submit).toHaveBeenCalledExactlyOnceWith(VIDEO_VENDOR_PARAMS);
-			expect(poll).not.toHaveBeenCalled();
+			expect(mockSubmit).toHaveBeenCalledExactlyOnceWith(VIDEO_VENDOR_PARAMS);
+			expect(mockPoll).not.toHaveBeenCalled();
 			expect(mockUpdateJob).toHaveBeenCalledExactlyOnceWith(JOB_ID, {
 				status: "pending",
 				metadata: { providerJobId: "upstream-9" },
@@ -195,8 +199,8 @@ describe("processQueuedJob", () => {
 				delaySeconds: expect.any(Number),
 			});
 
-			expect(submit).not.toHaveBeenCalled();
-			expect(poll).toHaveBeenCalledExactlyOnceWith(
+			expect(mockSubmit).not.toHaveBeenCalled();
+			expect(mockPoll).toHaveBeenCalledExactlyOnceWith(
 				"upstream-1",
 				VIDEO_VENDOR_PARAMS,
 			);
@@ -211,7 +215,7 @@ describe("processQueuedJob", () => {
 				videoJob({ providerJobId: "upstream-1" }),
 			);
 			const asset = { result: { video: "output.mp4" } };
-			poll.mockResolvedValue({ kind: "ready", asset, costUsd: 0.2 });
+			mockPoll.mockResolvedValue({ kind: "ready", asset, costUsd: 0.2 });
 
 			await expect(processQueuedJob(JOB_ID)).resolves.toBeNull();
 
@@ -226,7 +230,7 @@ describe("processQueuedJob", () => {
 			mockLoadJobForProcessing.mockResolvedValue(
 				videoJob({ providerJobId: "upstream-1" }),
 			);
-			poll.mockResolvedValue({ kind: "failed" });
+			mockPoll.mockResolvedValue({ kind: "failed" });
 
 			await expect(processQueuedJob(JOB_ID)).rejects.toThrow(
 				"Video generation failed",
@@ -237,12 +241,26 @@ describe("processQueuedJob", () => {
 				error: "Video generation failed",
 			});
 		});
+		it("fails the job when its recorded upstream id is corrupt", async () => {
+			mockLoadJobForProcessing.mockResolvedValue(
+				videoJob({ providerJobId: 42 }),
+			);
+
+			await expect(processQueuedJob(JOB_ID)).rejects.toThrow();
+
+			expect(mockSubmit).not.toHaveBeenCalled();
+			expect(mockPoll).not.toHaveBeenCalled();
+			expect(mockUpdateJob).toHaveBeenCalledExactlyOnceWith(JOB_ID, {
+				status: "failed",
+				error: expect.any(String),
+			});
+		});
 	});
 
 	it("fails the job with the provider's reason on the first error, and logs the whole error", async () => {
 		mockLoadJobForProcessing.mockResolvedValue(pendingJob());
 		const failure = new Error("provider down");
-		generate.mockRejectedValue(failure);
+		mockGenerate.mockRejectedValue(failure);
 
 		await expect(processQueuedJob(JOB_ID)).rejects.toBe(failure);
 
@@ -268,7 +286,7 @@ describe("processQueuedJob", () => {
 	it("books the vendor's charge on a job that failed after the vendor was paid", async () => {
 		mockLoadJobForProcessing.mockResolvedValue(pendingJob());
 		const failure = new ChargedError(0.18, new Error("blob unavailable"));
-		generate.mockRejectedValue(failure);
+		mockGenerate.mockRejectedValue(failure);
 
 		await expect(processQueuedJob(JOB_ID)).rejects.toBe(failure);
 
@@ -282,7 +300,7 @@ describe("processQueuedJob", () => {
 	describe("pricing", () => {
 		it("charges a hosted job the vendor's cost plus the platform fee", async () => {
 			mockLoadJobForProcessing.mockResolvedValue(pendingJob(0, "openslop"));
-			generate.mockResolvedValue({ output: {}, costUsd: 0.2 });
+			mockGenerate.mockResolvedValue({ output: {}, costUsd: 0.2 });
 
 			await processQueuedJob(JOB_ID);
 
@@ -295,7 +313,7 @@ describe("processQueuedJob", () => {
 		it("charges a hosted job's paid-for failure the platform fee too", async () => {
 			mockLoadJobForProcessing.mockResolvedValue(pendingJob(0, "openslop"));
 			const failure = new ChargedError(0.2, new Error("blob unavailable"));
-			generate.mockRejectedValue(failure);
+			mockGenerate.mockRejectedValue(failure);
 
 			await expect(processQueuedJob(JOB_ID)).rejects.toBe(failure);
 

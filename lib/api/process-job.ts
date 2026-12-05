@@ -21,6 +21,10 @@ const PENDING_RETRY_SECONDS = 5;
 
 export type Redelivery = { delaySeconds: number };
 
+const VideoJobMetadataSchema = z.object({
+	providerJobId: z.string().optional(),
+});
+
 type ProviderReply =
 	| { kind: "completed"; result: BundleResponse; costUsd: number }
 	| { kind: "pending"; metadata: { providerJobId: string } };
@@ -42,7 +46,7 @@ const generate =
 const submitOrPollVideo: CallProvider = async (job) => {
 	const provider = await providerForPick(job.user_id, "video", job.request);
 	const params = vendorParams("video", job.request) as VideoRequest;
-	const providerJobId = z.string().optional().parse(job.metadata.providerJobId);
+	const { providerJobId } = VideoJobMetadataSchema.parse(job.metadata);
 	if (!providerJobId) {
 		return {
 			kind: "pending",
@@ -74,6 +78,38 @@ const CALL_PROVIDER: Record<JobConnectorType, CallProvider> = {
 	video: submitOrPollVideo,
 };
 
+async function failJob(job: JobRow, error: unknown): Promise<never> {
+	logger.error(error, `Job ${job.id} failed`);
+	const charged = chargedUsd(error);
+	await updateJob(job.id, {
+		status: "failed",
+		error: errorMessage(error),
+		cost_usd:
+			charged === undefined
+				? undefined
+				: familyFor(job.request.provider).priceUsd(charged),
+	});
+	throw error;
+}
+
+async function recordReply(
+	job: JobRow,
+	reply: ProviderReply,
+): Promise<Redelivery | null> {
+	switch (reply.kind) {
+		case "completed":
+			await updateJob(job.id, {
+				status: "completed",
+				result: reply.result,
+				cost_usd: familyFor(job.request.provider).priceUsd(reply.costUsd),
+			});
+			return null;
+		case "pending":
+			await updateJob(job.id, { status: "pending", metadata: reply.metadata });
+			return { delaySeconds: PENDING_RETRY_SECONDS };
+	}
+}
+
 /** One delivery of a queued job; a pending one asks to be redelivered until it completes or outlives the deadline. */
 export async function processQueuedJob(
 	jobId: string,
@@ -90,31 +126,8 @@ export async function processQueuedJob(
 		throw new Error(`Job ${jobId} is held by another delivery`);
 	}
 
-	const { priceUsd } = familyFor(job.request.provider);
-
-	let reply;
-	try {
-		reply = await CALL_PROVIDER[job.connector_type](job);
-	} catch (error) {
-		logger.error(error, `Job ${jobId} failed`);
-		const charged = chargedUsd(error);
-		await updateJob(jobId, {
-			status: "failed",
-			error: errorMessage(error),
-			cost_usd: charged === undefined ? undefined : priceUsd(charged),
-		});
-		throw error;
-	}
-
-	if (reply.kind === "completed") {
-		await updateJob(jobId, {
-			status: "completed",
-			result: reply.result,
-			cost_usd: priceUsd(reply.costUsd),
-		});
-		return null;
-	}
-
-	await updateJob(jobId, { status: "pending", metadata: reply.metadata });
-	return { delaySeconds: PENDING_RETRY_SECONDS };
+	const reply = await CALL_PROVIDER[job.connector_type](job).catch(
+		(error: unknown) => failJob(job, error),
+	);
+	return recordReply(job, reply);
 }
