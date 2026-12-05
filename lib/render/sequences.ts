@@ -22,7 +22,6 @@ export const totalDuration = ({
 }: Pick<Sequence, "duration" | "minDuration">): number =>
 	Math.max(duration, minDuration);
 
-/** The frame where an element's slot opens, or undefined if the layout has no slot for it. */
 export const elementStartFrame = (
 	layout: Pick<RenderLayout, "series" | "sequences" | "fps">,
 	elementId: string,

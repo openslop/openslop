@@ -1,19 +1,16 @@
-/** Controls and the prompt keep their own clicks; the rest of a card seeks to its element. */
 const KEEPS_CLICK = [
 	"button",
 	"a[href]",
 	"input",
 	"select",
 	"textarea",
+	"[role='slider']",
 	"[role='menu']",
 	"[role='menuitem']",
 	"[data-element-input]",
 ].join(", ");
 
-/**
- * Whether a click on a card should seek to its element. A click that reaches the card
- * only through a portal, such as a popover's, is not on the card and does not count.
- */
+// Portal content bubbles to the card in React but sits outside its DOM.
 export const isSeekClick = (
 	target: EventTarget | null,
 	card: HTMLElement,

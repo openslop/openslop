@@ -21,6 +21,14 @@ describe("isSeekClick", () => {
 		expect(isSeekClick(card.querySelector("#more"), card)).toBe(false);
 	});
 
+	it("leaves a slider on the card, like the audio waveform, alone", () => {
+		const card = mountCard(
+			`<div role="slider"><span id="bar">Bar</span></div>`,
+		);
+
+		expect(isSeekClick(card.querySelector("#bar"), card)).toBe(false);
+	});
+
 	it("leaves the prompt alone so its caret stays put", () => {
 		const card = mountCard(
 			`<div data-element-input><span id="text">A cat</span></div>`,

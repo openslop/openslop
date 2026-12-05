@@ -6,7 +6,7 @@ import {
 } from "@/lib/canvas/types";
 import { Separator } from "@/components/ui/separator";
 import { IconButton } from "@/components/ui/icon-button";
-import { MoreVertical } from "@/components/ui/icon";
+import { Crosshair, MoreVertical } from "@/components/ui/icon";
 import {
 	Popover,
 	PopoverContent,
@@ -23,6 +23,7 @@ import { DragHandle } from "../dnd/sortable-actions";
 import { OutputPreview } from "./output-preview";
 import { DeleteButton } from "./delete-button";
 import { DuplicateButton } from "./duplicate-button";
+import { ElementActionButton } from "./element-action-button";
 import { ModelAttribute } from "./attributes/model-attribute";
 import {
 	ElementGenerateButton,
@@ -55,12 +56,16 @@ export function ElementContainer({
 	const playing = useIsPlayingElement(element.id);
 	const { layout } = useLayout();
 	const scrub = usePlayerScrub();
+	const startFrame = elementStartFrame(layout, element.id);
+
+	const handleSeekToStart = () => {
+		if (startFrame === undefined) return;
+		scrub.jumpTo(startFrame);
+	};
 
 	const handleCardClick = (event: React.MouseEvent<HTMLDivElement>) => {
 		if (!isSeekClick(event.target, event.currentTarget)) return;
-		const startFrame = elementStartFrame(layout, element.id);
-		if (startFrame === undefined) return;
-		scrub.jumpTo(startFrame);
+		handleSeekToStart();
 	};
 
 	return (
@@ -101,6 +106,14 @@ export function ElementContainer({
 								REVEAL_ON_HOVER.card,
 							)}
 						>
+							{startFrame !== undefined && (
+								<ElementActionButton
+									icon={<Crosshair />}
+									label="Seek to start"
+									look="icon"
+									onClick={handleSeekToStart}
+								/>
+							)}
 							<ElementTools element={element} />
 							<Separator orientation="vertical" className="mx-1 h-4" />
 							<ResetEditsButton look="icon" />
