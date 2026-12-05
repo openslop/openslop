@@ -6,7 +6,7 @@ import { ImageWithShimmer } from "./image-with-shimmer";
 import { useMediaSettled } from "./use-media-settled";
 import { Pause, Play } from "@/components/ui/icon";
 import { TooltipIconButton } from "@/components/ui/icon-button";
-import { startPlayback } from "./start-playback";
+import { startPlayback, stopFailedPlayback } from "./start-playback";
 import { useMediaValue } from "./use-media-value";
 
 import type { ResultKind } from "@/lib/canvas/types";
@@ -49,6 +49,7 @@ export function MediaWithSkeleton({
 				src={src}
 				aria-label={alt}
 				playsInline
+				onError={(event) => stopFailedPlayback(event.currentTarget)}
 				controls={videoControls === "native"}
 				className={`w-full h-full ${fitClass} ${videoControls === "native" ? "" : "pointer-events-none"}`}
 			/>

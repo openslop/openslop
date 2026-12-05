@@ -26,6 +26,9 @@ const buttonVariants = cva(
 					"text-muted-foreground hover:bg-secondary/60 hover:text-foreground",
 				destructive:
 					"bg-destructive text-destructive-foreground hover:brightness-110 active:brightness-95",
+				/** A status on content that opens its details. */
+				indicator:
+					"bg-indicator text-indicator-foreground shadow-elevation-1 hover:brightness-110 active:brightness-95",
 				generate:
 					"bg-generate text-generate-foreground hover:bg-generate-hover unavailable:bg-generate-disabled unavailable:text-generate-disabled-foreground unavailable:opacity-100",
 				link: "text-accent underline-offset-4 hover:underline",

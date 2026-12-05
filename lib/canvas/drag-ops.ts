@@ -3,7 +3,7 @@ import { findBlockById } from "./editor-ops";
 import { isScene } from "./scenes";
 import type { CanvasBlock } from "./types";
 
-export type SortableData = { sceneId: string };
+export type DragData = { sceneId: string };
 
 /** The shape dnd-kit hands back for the dragged and the hovered item. */
 type DragEntry = { id: string | number; data: { current?: unknown } };
@@ -12,7 +12,7 @@ type DragEntry = { id: string | number; data: { current?: unknown } };
 export type DragTransfer = { sceneId: string; atIndex: number };
 
 // dnd-kit returns `data` untyped. Only SortableItem and SceneContainer set it.
-const sortableData = (entry: DragEntry) => entry.data.current as SortableData;
+const dragData = (entry: DragEntry) => entry.data.current as DragData;
 
 /** Content dropped on a scene appends to it; dropped on content, it takes that slot. */
 function contentSlot([node, path]: NodeEntry<CanvasBlock>): Path {
@@ -42,8 +42,8 @@ export function crossSceneTransfer(
 	active: DragEntry,
 	over: DragEntry,
 ): DragTransfer | null {
-	const from = sortableData(active);
-	const to = sortableData(over);
+	const from = dragData(active);
+	const to = dragData(over);
 	if (from.sceneId === to.sceneId) return null;
 	const overEntry = findBlockById(editor, String(over.id));
 	if (!overEntry) return null;

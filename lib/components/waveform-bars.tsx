@@ -8,7 +8,7 @@ import {
 	toBarHeights,
 } from "./soundwave";
 
-/** The bars of `src`, filled up to `progress`. Suspends until the audio is decoded. */
+/** Suspends until the audio is decoded. */
 export function WaveformBars({
 	src,
 	progress,

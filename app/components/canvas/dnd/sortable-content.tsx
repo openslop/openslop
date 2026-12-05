@@ -3,7 +3,7 @@ import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { Path } from "slate";
 import { RenderElementProps, ReactEditor, useSlateStatic } from "slate-react";
-import type { SortableData } from "@/lib/canvas/drag-ops";
+import type { DragData } from "@/lib/canvas/drag-ops";
 import type { ContentElement, ContentType } from "@/lib/canvas/types";
 import { parentSceneId } from "@/lib/canvas/scenes";
 import { insertElement } from "@/lib/canvas/insert-element";
@@ -105,7 +105,7 @@ export function SortableItem({
 		attributes: sortableAttributes,
 	} = useSortable({
 		id,
-		data: { sceneId } satisfies SortableData,
+		data: { sceneId } satisfies DragData,
 	});
 
 	const { nodeAttributes } = splitTextDirection(attributes);

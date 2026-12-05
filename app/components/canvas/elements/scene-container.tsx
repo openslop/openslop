@@ -5,7 +5,7 @@ import {
 	verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { RenderElementProps } from "slate-react";
-import type { SortableData } from "@/lib/canvas/drag-ops";
+import type { DragData } from "@/lib/canvas/drag-ops";
 import type { Scene } from "@/lib/canvas/types";
 import { useSceneSegment } from "@/app/components/player/render-layout-context";
 import { sceneLabel } from "@/lib/canvas/constants";
@@ -68,7 +68,7 @@ export function SceneContainer({
 	);
 	const { setNodeRef } = useDroppable({
 		id: scene.id,
-		data: { sceneId: scene.id } satisfies SortableData,
+		data: { sceneId: scene.id } satisfies DragData,
 	});
 	return (
 		<div

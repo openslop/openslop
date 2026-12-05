@@ -36,17 +36,17 @@ export function ErrorMessage({ message }: { message: string }) {
 				<SimpleTooltip label={FAILED}>
 					<PopoverTrigger asChild>
 						<Button
-							variant="destructive"
+							variant="indicator"
 							size="icon-sm"
 							aria-label={`${FAILED}: show error`}
-							className="pointer-events-auto shadow-elevation-1"
+							className="pointer-events-auto"
 						>
 							<AlertCircleFilled />
 						</Button>
 					</PopoverTrigger>
 				</SimpleTooltip>
 				<PopoverContent
-					look="destructive"
+					look="indicator"
 					className="flex w-72 items-start gap-1.5"
 				>
 					<AlertCircle size={14} className="mt-px shrink-0" />

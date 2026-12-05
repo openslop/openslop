@@ -34,7 +34,7 @@ Read before UI work. Flag code that deviates.
 - **Primary:** `generate`, for the main action.
 - **Accent:** blurple `accent` / `ring`, for focus, selection, links, and entry-page calls to action only.
 - **State:** `destructive`, `success`, `caution`, `tertiary`, each with a `-foreground` for solid fills. `caution` also has a soft form for banners.
-- **Indicator:** berry, for caution on content only. Reads as status, never as a button.
+- **Indicator:** berry, for caution and failure on content. Reads as status. Its one button opens that status's details.
 - **Media tints:** one per media type, only to tell types apart.
 - **Scrims:** `overlay` and `on-media` are theme-independent dark washes. Opacity sets the strength.
 
@@ -57,7 +57,7 @@ Read before UI work. Flag code that deviates.
 ## Buttons
 
 - `variant` sets color, `size` sets dimensions. Never hand-size with `h-*`, `px-*`, or `text-*`; add a named size.
-- Loudest to quietest: `generate` (primary, one per context), `accent` (entry-page calls to action), `secondary`, `outline`, `panel` / `ghost` (quiet chrome), `link` (in running text). `destructive` removes things.
+- Loudest to quietest: `generate` (primary, one per context), `accent` (entry-page calls to action), `secondary`, `outline`, `panel` / `ghost` (quiet chrome), `link` (in running text). `destructive` removes things. `indicator` opens a status's details.
 - `toggle` is one choice among a few separate buttons: a `secondary` button that inverts to `foreground` on `background` while `aria-pressed`.
 - Icon buttons follow the same ladder and name their action in a tooltip and an accessible label.
 - Unavailable controls style through the `unavailable:` variant (`:disabled` or `aria-disabled`). `hover:` and `active:` skip those states.
@@ -65,7 +65,7 @@ Read before UI work. Flag code that deviates.
 ## Badges
 
 - Status, never actions.
-- Neutral facts: `muted`, or `subtle` inside a line of text. Caution on content: `indicator` with a filled icon. Other states use their own ramp.
+- Neutral facts: `muted`, or `subtle` inside a line of text. Caution and failure on content: `indicator` with a filled icon. Other states use their own ramp.
 
 ## Icons
 

@@ -31,9 +31,9 @@ function PopoverAnchor({
 const LOOKS = {
 	default:
 		"rounded-md border border-border elevated-surface p-3 text-popover-foreground shadow-elevation-3",
-	/** An error, in the destructive color, as compact as the line it reports. */
-	destructive:
-		"rounded-lg bg-destructive px-3 py-1.5 text-destructive-foreground shadow-elevation-1",
+	/** A status's details, in its color, as compact as the line it reports. */
+	indicator:
+		"rounded-md bg-indicator px-3 py-1.5 text-indicator-foreground shadow-elevation-3",
 } as const;
 
 function PopoverContent({
