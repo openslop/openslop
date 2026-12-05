@@ -10,6 +10,7 @@ import {
 } from "@/lib/connectors/attributes/schema";
 import { disjunction } from "@/lib/format";
 import { modelSkillOf } from "../skills/model-skills";
+import { providerSkillOf } from "../skills/provider-skills";
 import { defineTool } from "./define-tool";
 
 const allowedValues = (def: AttributeDef): string =>
@@ -19,7 +20,7 @@ const allowedValues = (def: AttributeDef): string =>
 
 export const readModelAttributes = defineTool({
 	description: dedent`
-	  Read the values a model allows for the attributes that depend on it, like duration, and its skill for prompting it, if it has one.
+	  Read the values a model allows for the attributes that depend on it, like duration, and the skills for prompting it on its provider, if there are any.
 	  Read it before setting one of those attributes, switching an element's model, or writing for the model.
 	`,
 	input: modelRefSchema
@@ -37,9 +38,15 @@ export const readModelAttributes = defineTool({
 			defs.length === 0
 				? "This model has no attributes of its own."
 				: `- <${type}> with model="${model.model}": ${values.join(", ")}.`;
-		const skill = modelSkillOf(model.model);
-		return skill
-			? `${attributes}\n\n# Skill for ${model.model}\n\n${skill}`
-			: attributes;
+		const modelSkill = modelSkillOf(model.model);
+		const providerSkill = providerSkillOf(model.provider);
+		return [
+			attributes,
+			modelSkill && `# Skill for ${model.model}\n\n${modelSkill}`,
+			providerSkill &&
+				`# Skill for provider ${model.provider}\n\n${providerSkill}`,
+		]
+			.filter(Boolean)
+			.join("\n\n");
 	},
 });
