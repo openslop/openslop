@@ -53,19 +53,6 @@ export function ElementContainer({
 	const config = ELEMENT_CONFIGS[element.type];
 	const { dir, nodeAttributes } = splitTextDirection(attributes);
 	const playing = useIsPlayingElement(element.id);
-	const { layout } = useLayout();
-	const scrub = usePlayerScrub();
-	const sequence = findSequence(layout, element.id);
-
-	const seekToElement = ({
-		currentTarget,
-		target,
-	}: React.MouseEvent<HTMLDivElement>) => {
-		// A portal's clicks bubble here through React from outside this DOM.
-		if (!(target instanceof Element) || !currentTarget.contains(target)) return;
-		if (target.closest(CONTROLS)) return;
-		if (sequence) scrub.jumpTo(toFrames(sequence.start, layout.fps));
-	};
 
 	return (
 		<GenerateControlsProvider element={element}>
@@ -77,25 +64,17 @@ export function ElementContainer({
 					playing && "composer-outline",
 				)}
 			>
-				<div
-					className={cn(
-						"group/tile relative w-44 shrink-0 self-start select-none @max-lg/canvas:w-full",
-						sequence && "cursor-pointer",
-					)}
-					contentEditable={false}
-					onClick={seekToElement}
+				<SeekSurface
+					elementId={element.id}
+					className="group/tile relative w-44 shrink-0 self-start select-none @max-lg/canvas:w-full"
 				>
 					<OutputPreview outputKind={config.outputKind} name={config.label} />
 					<TileOverlay type={element.type} />
-				</div>
+				</SeekSurface>
 				<div className="flex min-w-0 flex-1 flex-col gap-1">
-					<div
-						className={cn(
-							"flex min-h-7 shrink-0 flex-wrap items-center gap-1.5 select-none",
-							sequence && "cursor-pointer",
-						)}
-						contentEditable={false}
-						onClick={seekToElement}
+					<SeekSurface
+						elementId={element.id}
+						className="flex min-h-7 shrink-0 flex-wrap items-center gap-1.5 select-none"
 					>
 						{config.lead && <config.lead element={element} />}
 						{ownsModel(element.type) && (
@@ -121,7 +100,7 @@ export function ElementContainer({
 							))}
 							<ElementGenerateButton look="icon" />
 						</div>
-					</div>
+					</SeekSurface>
 					<ElementPrompt element={element} dir={dir}>
 						{children}
 					</ElementPrompt>
@@ -131,7 +110,45 @@ export function ElementContainer({
 	);
 }
 
-const CONTROLS = 'button, a, input, [role="slider"]';
+const CONTROLS = 'button, [role="slider"]';
+
+/** Reads the layout here, so a new layout re-renders this div and not the card. */
+function SeekSurface({
+	elementId,
+	className,
+	children,
+}: {
+	elementId: string;
+	className: string;
+	children: React.ReactNode;
+}) {
+	const { layout } = useLayout();
+	const scrub = usePlayerScrub();
+	const sequence = findSequence(layout, elementId);
+
+	const seekToElement = ({
+		currentTarget,
+		target,
+	}: React.MouseEvent<HTMLDivElement>) => {
+		// A portal's clicks bubble here through React from outside this DOM.
+		const onSurface =
+			target instanceof Element &&
+			currentTarget.contains(target) &&
+			!target.closest(CONTROLS);
+		if (sequence && onSurface)
+			scrub.jumpTo(toFrames(sequence.start, layout.fps));
+	};
+
+	return (
+		<div
+			contentEditable={false}
+			className={cn(className, sequence && "cursor-pointer")}
+			onClick={seekToElement}
+		>
+			{children}
+		</div>
+	);
+}
 
 function ElementTools({ element }: { element: ContentElement }) {
 	const tools = (
