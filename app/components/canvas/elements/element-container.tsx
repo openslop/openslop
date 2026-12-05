@@ -6,7 +6,7 @@ import {
 } from "@/lib/canvas/types";
 import { Separator } from "@/components/ui/separator";
 import { IconButton } from "@/components/ui/icon-button";
-import { MoreVertical } from "@/components/ui/icon";
+import { Crosshair, MoreVertical } from "@/components/ui/icon";
 import {
 	Popover,
 	PopoverContent,
@@ -14,12 +14,16 @@ import {
 } from "@/components/ui/popover";
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
+import { elementStartFrame } from "@/lib/render/sequences";
+import { useLayout } from "@/app/components/player/render-layout-context";
+import { usePlayerScrub } from "@/app/components/player/use-player-scrub";
 import { useIsPlayingElement } from "@/app/components/scene-selection/playing-elements-context";
 import { splitTextDirection } from "../utils/text-direction";
 import { DragHandle } from "../dnd/sortable-actions";
 import { OutputPreview } from "./output-preview";
 import { DeleteButton } from "./delete-button";
 import { DuplicateButton } from "./duplicate-button";
+import { ElementActionButton } from "./element-action-button";
 import { ModelAttribute } from "./attributes/model-attribute";
 import {
 	ElementGenerateButton,
@@ -34,6 +38,7 @@ import { ELEMENT_CONFIGS } from "./element-configs";
 import { AddMediaButton } from "./element-media-picker";
 import { ElementTypeIcon } from "./element-type-icon";
 import { REVEAL_ON_HOVER } from "./reveal-on-hover";
+import { isSeekClick } from "./seek-click";
 
 interface ElementContainerProps {
 	attributes: RenderElementProps["attributes"];
@@ -49,12 +54,26 @@ export function ElementContainer({
 	const config = ELEMENT_CONFIGS[element.type];
 	const { dir, nodeAttributes } = splitTextDirection(attributes);
 	const playing = useIsPlayingElement(element.id);
+	const { layout } = useLayout();
+	const scrub = usePlayerScrub();
+	const startFrame = elementStartFrame(layout, element.id);
+
+	const handleSeekToStart = () => {
+		if (startFrame === undefined) return;
+		scrub.jumpTo(startFrame);
+	};
+
+	const handleCardClick = (event: React.MouseEvent<HTMLDivElement>) => {
+		if (!isSeekClick(event.target, event.currentTarget)) return;
+		handleSeekToStart();
+	};
 
 	return (
 		<GenerateControlsProvider element={element}>
 			<div
 				data-element-id={element.id}
 				{...nodeAttributes}
+				onClick={handleCardClick}
 				className={cn(
 					"group/card @container/element relative flex min-h-29 animate-fadeInUp gap-2 rounded-md border border-border bg-element-card p-2 @max-lg/canvas:flex-col",
 					playing && "composer-outline",
@@ -87,6 +106,14 @@ export function ElementContainer({
 								REVEAL_ON_HOVER.card,
 							)}
 						>
+							{startFrame !== undefined && (
+								<ElementActionButton
+									icon={<Crosshair />}
+									label="Seek to start"
+									look="icon"
+									onClick={handleSeekToStart}
+								/>
+							)}
 							<ElementTools element={element} />
 							<Separator orientation="vertical" className="mx-1 h-4" />
 							<ResetEditsButton look="icon" />
