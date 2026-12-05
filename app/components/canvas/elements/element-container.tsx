@@ -15,6 +15,9 @@ import {
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { useIsPlayingElement } from "@/app/components/scene-selection/playing-elements-context";
+import { useLayout } from "@/app/components/player/render-layout-context";
+import { usePlayerScrub } from "@/app/components/player/use-player-scrub";
+import { elementStartFrame } from "./seek-to-element";
 import { splitTextDirection } from "../utils/text-direction";
 import { DragHandle } from "../dnd/sortable-actions";
 import { OutputPreview } from "./output-preview";
@@ -49,11 +52,33 @@ export function ElementContainer({
 	const config = ELEMENT_CONFIGS[element.type];
 	const { dir, nodeAttributes } = splitTextDirection(attributes);
 	const playing = useIsPlayingElement(element.id);
+	const { layout } = useLayout();
+	const scrub = usePlayerScrub();
+
+	// Clicking the card seeks the player (and so the timeline playhead) to the
+	// element's start, the reverse of what clicking a clip does (#1693). Buttons,
+	// menus and popovers keep their own clicks, and clicking into the prompt keeps
+	// placing the caret. An element with nothing generated has no sequence, so the
+	// click does nothing extra; jumpTo keeps the player in whatever state it was.
+	const seekToElementStart = (event: React.MouseEvent<HTMLDivElement>) => {
+		if (
+			event.target instanceof Element &&
+			event.target.closest(
+				'button, a, input, textarea, select, [contenteditable="true"], [role="button"], [role="menu"], [data-radix-popper-content-wrapper]',
+			)
+		) {
+			return;
+		}
+		const frame = elementStartFrame(element.id, layout);
+		if (frame === null) return;
+		scrub.jumpTo(frame);
+	};
 
 	return (
 		<GenerateControlsProvider element={element}>
 			<div
 				data-element-id={element.id}
+				onClick={seekToElementStart}
 				{...nodeAttributes}
 				className={cn(
 					"group/card @container/element relative flex min-h-29 animate-fadeInUp gap-2 rounded-md border border-border bg-element-card p-2 @max-lg/canvas:flex-col",
