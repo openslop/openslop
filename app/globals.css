@@ -758,7 +758,6 @@
 	}
 }
 
-/* Active (currently playing) scene */
 .scene-active {
 	position: relative;
 	isolation: isolate;

@@ -3,7 +3,6 @@ import { findBlockById } from "./editor-ops";
 import { isScene } from "./scenes";
 import type { CanvasBlock } from "./types";
 
-/** What a card or a scene tells dnd-kit about itself. */
 export type SortableData = { sceneId: string };
 
 /** The shape dnd-kit hands back for the dragged and the hovered item. */
