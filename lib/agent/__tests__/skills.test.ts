@@ -39,6 +39,12 @@ describe("skills", () => {
 	it("carries the app's own values into a skill", () => {
 		expect(skill("osml").content).toContain(MOTION_EFFECTS.join(", "));
 	});
+
+	it("puts <music> before the visual it plays under", () => {
+		const [, music] = skill("osml").content.split("## <music>");
+
+		expect(music).toMatch(/right before the visual/);
+	});
 });
 
 describe("model skills", () => {
