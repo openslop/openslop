@@ -15,8 +15,14 @@ const isContent = (element: OSMLElement): element is OSMLElement<ContentType> =>
 const clearScript = (editor: Editor) =>
 	Transforms.removeNodes(editor, { at: [], match: isScene });
 
+/** Called with an element's id once its close tag lands, with the element already on the canvas. */
+export type OnElementComplete = (id: string) => void;
+
 /** Clears the canvas's script, then writes OSML onto it as it arrives, each element growing as its text streams in. */
-export function createScriptWriter(editor: Editor): (chunk: string) => void {
+export function createScriptWriter(
+	editor: Editor,
+	onComplete?: OnElementComplete,
+): (chunk: string) => void {
 	clearScript(editor);
 	const parser = new OSMLStreamParser();
 
@@ -40,7 +46,18 @@ export function createScriptWriter(editor: Editor): (chunk: string) => void {
 		});
 	};
 
-	return (chunk) => parser.appendChunk(chunk).filter(isContent).forEach(write);
+	const settle = ({ id, status, text }: OSMLElement) => {
+		if (status === "complete" && text) onComplete?.(id);
+	};
+
+	return (chunk) =>
+		parser
+			.appendChunk(chunk)
+			.filter(isContent)
+			.forEach((element) => {
+				write(element);
+				settle(element);
+			});
 }
 
 export type ScriptSink = { write: (chunk: string) => void; flush: () => void };
@@ -74,5 +91,7 @@ function batchWrites(write: (chunk: string) => void): ScriptSink {
 }
 
 /** A script writer whose chunks land once per turn of the event loop, flushed when the stream ends. */
-export const createScriptSink = (editor: Editor): ScriptSink =>
-	batchWrites(createScriptWriter(editor));
+export const createScriptSink = (
+	editor: Editor,
+	onComplete?: OnElementComplete,
+): ScriptSink => batchWrites(createScriptWriter(editor, onComplete));

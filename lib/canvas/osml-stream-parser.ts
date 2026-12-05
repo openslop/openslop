@@ -12,17 +12,18 @@ const TAG_PATTERN = /<(\/?)([^<>/][^<>]*?)>/g;
 // separately and lose the character.
 const PARTIAL_ENTITY = /&[a-z]*$/i;
 
-/** An element as its OSML states it. While the stream is open, `text` keeps growing. */
+/** An element as its OSML states it. While it is `streaming`, `text` keeps growing; its close tag makes it `complete`. */
 export type OSMLElement<T extends ElementType = ElementType> = {
 	id: string;
 	type: T;
 	attrs: Record<string, string>;
 	text: string;
+	status: "streaming" | "complete";
 };
 
 /**
  * Incrementally reads a stream of OSML text. Each `appendChunk` returns the
- * elements that chunk opened or added text to, in document order. A tag the
+ * elements that chunk opened, added text to or closed, in document order. A tag the
  * canvas does not know is dropped along with its text, and so is any text
  * outside a tag (a scene marker, or a model's chatter around the XML).
  */
@@ -46,11 +47,11 @@ export class OSMLStreamParser {
 	private parseTags(): void {
 		let lastIndex = 0;
 		for (const match of this.buffer.matchAll(TAG_PATTERN)) {
-			const [matched, closing, openTag] = match;
+			const [matched, closing, tag] = match;
 			const text = this.buffer.slice(lastIndex, match.index);
 			if (text.trim()) this.grow(text);
-			if (closing) this.current = undefined;
-			else this.open(openTag);
+			if (closing) this.close(tag);
+			else this.open(tag);
 			lastIndex = match.index + matched.length;
 		}
 		this.buffer = this.buffer.slice(lastIndex);
@@ -62,6 +63,14 @@ export class OSMLStreamParser {
 		this.changed.add(this.current);
 	}
 
+	private close(tag: string): void {
+		if (this.current?.type === tag.trim()) {
+			this.current.status = "complete";
+			this.changed.add(this.current);
+		}
+		this.current = undefined;
+	}
+
 	private open(openTag: string): void {
 		const { tag, attributes } = parseXmlTag(openTag);
 		if (!isElementType(tag)) {
@@ -69,7 +78,7 @@ export class OSMLStreamParser {
 			return;
 		}
 		const { id = makeNodeId(), ...attrs } = attributes;
-		this.current = { id, type: tag, attrs, text: "" };
+		this.current = { id, type: tag, attrs, text: "", status: "streaming" };
 		this.changed.add(this.current);
 	}
 

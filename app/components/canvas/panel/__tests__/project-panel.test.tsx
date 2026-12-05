@@ -11,7 +11,7 @@ vi.mock("@/lib/project/project-cost", () => ({
 }));
 
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { mountOnCanvas } from "@/app/components/canvas/__tests__/_mount";
+import { click, mountOnCanvas } from "@/app/components/canvas/__tests__/_mount";
 import { languageLabel } from "@/lib/project/language";
 import { ProjectProvider } from "@/lib/project/project-provider";
 import { ProjectStoreProvider } from "@/lib/project/project-store-provider";
@@ -43,7 +43,18 @@ const renderPanel = (store = createProjectStore()) => {
 };
 
 const triggers = () =>
-	Array.from(document.body.querySelectorAll<HTMLButtonElement>("button"));
+	Array.from(
+		document.body.querySelectorAll<HTMLButtonElement>(
+			"button:not([role=radio])",
+		),
+	);
+
+const YOLO_ON = '[aria-label="YOLO mode on"]';
+const YOLO_OFF = '[aria-label="YOLO mode off"]';
+
+const isPicked = (selector: string) =>
+	document.body.querySelector(selector)?.getAttribute("aria-checked") ===
+	"true";
 
 describe("ProjectPanel", () => {
 	it("shows the settings the project was created with, none of them changeable", async () => {
@@ -64,6 +75,18 @@ describe("ProjectPanel", () => {
 				(trigger) => trigger.getAttribute("aria-disabled") === "true",
 			),
 		).toBe(true);
+	});
+
+	it("turns YOLO mode on and off for the project, starting off", async () => {
+		const store = createProjectStore();
+		await renderPanel(store);
+
+		expect(isPicked(YOLO_OFF)).toBe(true);
+		await click(YOLO_ON);
+		expect(store.getState().yoloMode).toBe(true);
+		expect(isPicked(YOLO_ON)).toBe(true);
+		await click(YOLO_OFF);
+		expect(store.getState().yoloMode).toBe(false);
 	});
 
 	it("reads an unset template as none", async () => {

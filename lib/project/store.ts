@@ -32,6 +32,7 @@ export const ProjectDataSchema = z.object({
 	/** The models this project pins per connector type, ahead of the account's. */
 	models: connectorModelsSchema.default({}),
 	media: z.array(MediaItemSchema).default([]),
+	yoloMode: z.boolean().default(false),
 });
 
 export type ProjectData = z.infer<typeof ProjectDataSchema>;
@@ -41,6 +42,7 @@ export type ProjectContext = ProjectData & {
 	updateVideoSettings: (partial: DeepPartial<VideoSettings>) => void;
 	updateScriptSettings: (settings: Partial<ScriptSettings>) => void;
 	updateModels: (models: ConnectorModels) => void;
+	setYoloMode: (on: boolean) => void;
 	addMedia: (uploads: NewMedia[]) => void;
 	setMediaCaptions: (url: string, captions: Caption[] | undefined) => void;
 	removeMedia: (name: string) => void;
@@ -73,6 +75,7 @@ export function createProjectStore(
 				set((state) => {
 					Object.assign(state.models, models);
 				}),
+			setYoloMode: (yoloMode) => set({ yoloMode }),
 			addMedia: (uploads) =>
 				set((state) => {
 					state.media.push(...toMediaItems(state.media, uploads));

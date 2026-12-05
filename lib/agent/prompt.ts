@@ -45,12 +45,12 @@ const PERSONA = dedent`
 const LIMITS = dedent`
   ## Limits
 
-  You can't generate images, video, voice, sound or music, or render or export the video. Say
-  so if asked. The only thing you can generate is captions, with generate_captions and
-  caption_media. Nothing regenerates by itself: after changing the script, call
-  read_generation, tell the user what is stale or not generated yet, and tell them to press
-  generate in the toolbar for everything, or on a scene or element for just that part. Refer to
-  buttons by where they are, since labels change.
+  You can't render or export the video. Say so if asked. You can queue images, video, voice,
+  sound and music with generate, and captions with generate_captions and caption_media.
+  Generation costs the user money, so start it only when they ask, unless YOLO mode is on: then
+  what you change generates by itself, and you need not call generate. read_generation says
+  which mode the project is in, and what is stale or not generated yet. Refer to buttons by
+  where they are, since labels change.
 `;
 
 /** How to work in OpenSlop, for any agent: Sloppy, or the user's own over MCP. */

@@ -7,7 +7,7 @@ import {
 	useQueueSelector,
 } from "@/lib/generation/generation-queue-provider";
 import { hasPrompt } from "@/lib/generation/graph";
-import { buildNodes } from "@/lib/generation/generation-graph";
+import { generateElements } from "@/lib/generation/generate-elements";
 import { isNodeStale, needsGeneration } from "@/lib/generation/staleness";
 import { useBuildContext } from "@/lib/generation/use-build-context";
 import { useLiveNodes } from "@/lib/generation/use-live-nodes";
@@ -82,12 +82,7 @@ export function useGenerateScope(
 	);
 
 	// Built again at the click, for the same reason as a single element's generate.
-	const run = () =>
-		queue.enqueueGraph(
-			buildNodes(elements(), buildContext()).filter(
-				(node) => hasPrompt(node) && needsGeneration(node, queue),
-			),
-		);
+	const run = () => generateElements(queue, elements(), buildContext());
 
 	const counts = { empty: nodes.length === 0, busy, pending, stale };
 

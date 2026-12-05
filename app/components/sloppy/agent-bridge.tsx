@@ -12,8 +12,12 @@ import {
 	type TabPresence,
 } from "@/lib/agent/mcp/bridge";
 import { writeToolInputText } from "@/lib/agent/tap-tool-input";
-import { SCRIPT_STREAM_FIELDS } from "@/lib/agent/tools/registry";
+import {
+	INPUT_CHANGING_TOOLS,
+	SCRIPT_STREAM_FIELDS,
+} from "@/lib/agent/tools/registry";
 import { useAgentTools } from "@/lib/agent/tools/use-agent-tools";
+import { useAutoGenerate } from "@/lib/generation/use-auto-generate";
 import { errorMessage } from "@/lib/errors";
 import { createScriptSink } from "@/lib/script/script-writer";
 import { createClient } from "@/lib/supabase/client";
@@ -24,6 +28,7 @@ import { useOpenWorkspace } from "../canvas/workspace-context";
 export function AgentBridge() {
 	const editor = useSlateStatic();
 	const runTool = useAgentTools();
+	const autoGenerate = useAutoGenerate();
 	const openWorkspace = useOpenWorkspace();
 	const { id: userId } = useUser();
 
@@ -35,7 +40,9 @@ export function AgentBridge() {
 			() => createScriptSink(editor),
 			call,
 		);
-		return runTool(call);
+		const outcome = await runTool(call);
+		if (INPUT_CHANGING_TOOLS.has(call.toolName)) autoGenerate();
+		return outcome;
 	});
 
 	useEffect(() => {

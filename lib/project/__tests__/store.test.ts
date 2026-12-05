@@ -86,6 +86,7 @@ describe("store snapshot", () => {
 			scriptSettings: ScriptSettingsSchema.parse({}),
 			models: {},
 			media: [],
+			yoloMode: false,
 		});
 	});
 

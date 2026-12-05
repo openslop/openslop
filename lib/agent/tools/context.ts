@@ -9,6 +9,8 @@ import type { MediaItem } from "@/lib/project/media";
 import type { Provider } from "@/lib/connectors/types";
 import type { ModelDefaults } from "@/lib/connectors/models";
 import type { CaptionsReport } from "@/lib/captions/auto-captions";
+import type { GenerateReport } from "@/lib/generation/generate-elements";
+import type { GenerateTarget } from "./generate";
 
 export const PROJECT_SETTERS = [
 	"setTitle",
@@ -35,6 +37,7 @@ export type AgentToolContext = Pick<
 	editScript: (ops: RefineOp[]) => RefineReport;
 	isConnected: (provider: Provider) => boolean;
 	generateCaptions: (ids?: string[]) => CaptionsReport;
+	generate: (target: GenerateTarget) => GenerateReport;
 	captionMedia: (item: MediaItem) => Promise<void>;
 	setElementResult: (id: string, url: string) => Promise<void>;
 	viewMedia: (item: MediaItem) => Promise<ResultView>;

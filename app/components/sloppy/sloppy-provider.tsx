@@ -20,12 +20,20 @@ import {
 import { sloppyMetadataSchema, type SloppyMessage } from "@/lib/agent/types";
 import {
 	DRAFTING_TOOLS,
+	INPUT_CHANGING_TOOLS,
 	SCRIPT_STREAM_FIELDS,
 	type AgentToolName,
 } from "@/lib/agent/tools/registry";
 import { useAgentTools } from "@/lib/agent/tools/use-agent-tools";
+import {
+	useAutoGenerate,
+	useRequeueStaleResults,
+} from "@/lib/generation/use-auto-generate";
 import { createRequiredContext } from "@/lib/components/create-required-context";
-import { createScriptSink } from "@/lib/script/script-writer";
+import {
+	createScriptSink,
+	type OnElementComplete,
+} from "@/lib/script/script-writer";
 import {
 	useProjectId,
 	useInitialTranscript,
@@ -50,16 +58,19 @@ const [SloppyControlContext, useSloppy] =
 
 export { useSloppyMessages, useSloppy };
 
-/** Writes each script-streaming call onto the canvas while its OSML is still streaming in. */
+/** Writes each script-streaming call onto the canvas while its OSML is still streaming in, handing on each element it finishes. */
 class SloppyTransport extends DefaultChatTransport<SloppyMessage> {
 	private readonly editor: Editor;
+	private readonly onComplete: OnElementComplete;
 
 	constructor(
 		editor: Editor,
+		onComplete: OnElementComplete,
 		options: HttpChatTransportInitOptions<SloppyMessage>,
 	) {
 		super(options);
 		this.editor = editor;
+		this.onComplete = onComplete;
 	}
 
 	protected processResponseStream(stream: ReadableStream<Uint8Array>) {
@@ -67,7 +78,7 @@ class SloppyTransport extends DefaultChatTransport<SloppyMessage> {
 			.processResponseStream(stream)
 			.pipeThrough(
 				tapToolInputText(SCRIPT_STREAM_FIELDS, () =>
-					createScriptSink(this.editor),
+					createScriptSink(this.editor, this.onComplete),
 				),
 			);
 	}
@@ -83,6 +94,9 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 	const initialTranscript = useInitialTranscript();
 	const editor = useSlateStatic();
 	const runTool = useAgentTools();
+	const autoGenerate = useAutoGenerate();
+	useRequeueStaleResults();
+	const changedInputs = useRef(false);
 	const model = useDefaultModels().llm;
 	const turnModel = useRef<ModelRef>(undefined);
 	// Stopping drops the output of a tool call still in flight
@@ -95,7 +109,7 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 			messages: initialTranscript,
 			messageMetadataSchema: sloppyMetadataSchema,
 			// eslint-disable-next-line react-hooks/refs -- the SDK calls this per request, not per render
-			transport: new SloppyTransport(editor, {
+			transport: new SloppyTransport(editor, (id) => autoGenerate([id]), {
 				fetch: fetchOrThrow,
 				prepareSendMessagesRequest: ({ messages, body }) => {
 					const picked = turnModel.current ?? model;
@@ -116,6 +130,8 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 			// Not awaited: the SDK awaits each call in turn, so this runs a step's calls together.
 			onToolCall: ({ toolCall }) => {
 				const signal = turn.current?.signal;
+				if (INPUT_CHANGING_TOOLS.has(toolCall.toolName))
+					changedInputs.current = true;
 				const call = {
 					tool: toolCall.toolName as AgentToolName,
 					toolCallId: toolCall.toolCallId,
@@ -136,7 +152,11 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 			onFinish: ({ isAbort, isDisconnect, isError, finishReason }) => {
 				const broken = isAbort || isDisconnect || isError;
 				if (broken) setMessages((current) => settleUnansweredCalls(current));
-				if (broken || finishReason !== "tool-calls") setLoading(false);
+				if (broken || finishReason !== "tool-calls") {
+					setLoading(false);
+					if (!broken && changedInputs.current) autoGenerate();
+					changedInputs.current = false;
+				}
 			},
 			onError: (error) => toastError(error, "Sloppy could not finish that"),
 			throttle: 50,
@@ -147,6 +167,7 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 		() => ({
 			send: (message) => {
 				turnModel.current = model;
+				changedInputs.current = false;
 				turn.current = new AbortController();
 				setLoading(true);
 				void sendMessage({ text: message });

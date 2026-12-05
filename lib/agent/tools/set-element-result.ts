@@ -32,6 +32,7 @@ export const setElementResult = defineTool({
 		results?.length
 			? `Attaching ${results.length} ${plural(results.length, "file")}`
 			: "Attaching files",
+	changesInputs: true,
 	execute: async ({ results }, ctx) => {
 		const outcomes = await Promise.allSettled(
 			results.map(async ({ id, url }) => ctx.setElementResult(id, url)),
