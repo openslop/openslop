@@ -1,18 +1,13 @@
 "use client";
 
 import type { MouseEvent } from "react";
-import type { Editor } from "slate";
-import { ReactEditor, useSlateSelector, useSlateStatic } from "slate-react";
-import { closestCenter, DndContext, DragOverlay } from "@dnd-kit/core";
-import {
-	SortableContext,
-	verticalListSortingStrategy,
-} from "@dnd-kit/sortable";
-import { shallow } from "zustand/shallow";
+import { ReactEditor, useSlateStatic } from "slate-react";
+import { DndContext, DragOverlay } from "@dnd-kit/core";
 import { useDragAndDrop } from "./dnd/use-drag-and-drop";
+import { canvasCollisionDetection } from "./dnd/collision-detection";
+import { DragTransferContext } from "./dnd/drag-transfer-context";
 import { findBlockById } from "@/lib/canvas/editor-ops";
 import { isContentElement } from "@/lib/canvas/guards";
-import { getContentElements } from "@/lib/canvas/scenes";
 import { SortableContent } from "./dnd/sortable-content";
 import { DragOverlayPreview } from "./dnd/drag-overlay";
 import { MentionEditable } from "./elements/mention-editable";
@@ -27,9 +22,6 @@ const renderElement = renderCanvasElement({
 	Content: SortableContent,
 });
 
-const selectCardIds = (editor: Editor) =>
-	getContentElements(editor.children).map((card) => card.id);
-
 // The browser drops the caret into the nearest text from a click on any gap or padding; only a prompt takes it.
 const PROMPT_OR_CONTROL =
 	'[data-slot="element-input"], button, a, input, textarea, select, [role="slider"], [tabindex]';
@@ -38,12 +30,13 @@ export default function Canvas() {
 	const editor = useSlateStatic();
 	const {
 		activeId,
+		dragTransferStore,
 		sensors,
 		handleDragStart,
+		handleDragOver,
 		handleDragEnd,
 		handleDragCancel,
 	} = useDragAndDrop(editor);
-	const cardIds = useSlateSelector(selectCardIds, shallow);
 
 	const leaveOnChromeClick = (event: MouseEvent) => {
 		if (!(event.target instanceof Element)) return;
@@ -57,23 +50,24 @@ export default function Canvas() {
 		: undefined;
 
 	return (
-		<DndContext
-			sensors={sensors}
-			collisionDetection={closestCenter}
-			onDragStart={handleDragStart}
-			onDragEnd={handleDragEnd}
-			onDragCancel={handleDragCancel}
-		>
-			<SortableContext items={cardIds} strategy={verticalListSortingStrategy}>
+		<DragTransferContext value={dragTransferStore}>
+			<DndContext
+				sensors={sensors}
+				collisionDetection={canvasCollisionDetection}
+				onDragStart={handleDragStart}
+				onDragOver={handleDragOver}
+				onDragEnd={handleDragEnd}
+				onDragCancel={handleDragCancel}
+			>
 				<MentionEditable
 					renderElement={renderElement}
 					onMouseDown={leaveOnChromeClick}
 					className={`${CANVAS_TEXT_CLASS} outline-none`}
 				/>
-			</SortableContext>
-			<DragOverlay>
-				{isContentElement(dragged) && <DragOverlayPreview block={dragged} />}
-			</DragOverlay>
-		</DndContext>
+				<DragOverlay>
+					{isContentElement(dragged) && <DragOverlayPreview block={dragged} />}
+				</DragOverlay>
+			</DndContext>
+		</DragTransferContext>
 	);
 }

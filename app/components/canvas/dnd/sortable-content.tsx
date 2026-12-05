@@ -3,7 +3,9 @@ import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { Path } from "slate";
 import { RenderElementProps, ReactEditor, useSlateStatic } from "slate-react";
+import type { SortableData } from "@/lib/canvas/drag-ops";
 import type { ContentElement, ContentType } from "@/lib/canvas/types";
+import { parentSceneId } from "@/lib/canvas/scenes";
 import { insertElement } from "@/lib/canvas/insert-element";
 import { ElementContainer } from "../elements/element-container";
 import { REVEAL_ON_HOVER } from "../elements/reveal-on-hover";
@@ -13,6 +15,7 @@ import { AddElementMenu } from "../elements/add-element-menu";
 import styles from "../styles/sortable.module.css";
 import { splitTextDirection } from "../utils/text-direction";
 import { SortableHandleContext } from "./sortable-actions";
+import { useDropIndex } from "./drag-transfer-context";
 
 export function SortableContent({
 	attributes,
@@ -25,6 +28,10 @@ export function SortableContent({
 }) {
 	const editor = useSlateStatic();
 
+	const path = ReactEditor.findPath(editor, element);
+	const sceneId = parentSceneId(editor, path);
+	const insertGap = useDropIndex(sceneId) === path[path.length - 1];
+
 	const handleInsert = (type: ContentType) => {
 		insertElement(
 			editor,
@@ -34,7 +41,15 @@ export function SortableContent({
 	};
 
 	return (
-		<SortableItem id={element.id} attributes={attributes}>
+		<SortableItem
+			id={element.id}
+			sceneId={sceneId}
+			wrapperStyle={{
+				marginTop: insertGap ? "3rem" : undefined,
+				transition: "margin-top 200ms ease",
+			}}
+			attributes={attributes}
+		>
 			<ElementContainer attributes={attributes} element={element}>
 				{children}
 			</ElementContainer>
@@ -65,12 +80,20 @@ export function SortableContent({
 
 interface SortableItemProps {
 	id: string;
+	sceneId: string;
+	wrapperStyle?: React.CSSProperties;
 	attributes: RenderElementProps["attributes"];
 	children: React.ReactNode;
 }
 
 /** Makes `children` sortable; takes them prebuilt, as every sortable re-renders on each drag move. */
-export function SortableItem({ id, attributes, children }: SortableItemProps) {
+export function SortableItem({
+	id,
+	sceneId,
+	wrapperStyle,
+	attributes,
+	children,
+}: SortableItemProps) {
 	const {
 		listeners,
 		setNodeRef,
@@ -80,7 +103,10 @@ export function SortableItem({ id, attributes, children }: SortableItemProps) {
 		isDragging,
 		isSorting,
 		attributes: sortableAttributes,
-	} = useSortable({ id });
+	} = useSortable({
+		id,
+		data: { sceneId } satisfies SortableData,
+	});
 
 	const { nodeAttributes } = splitTextDirection(attributes);
 	// Every sortable re-renders on each drag move; a fresh value would re-walk every card for consumers.
@@ -94,7 +120,7 @@ export function SortableItem({ id, attributes, children }: SortableItemProps) {
 	);
 
 	return (
-		<div {...nodeAttributes}>
+		<div {...nodeAttributes} style={wrapperStyle}>
 			<div
 				className={styles.sortable}
 				ref={setNodeRef}

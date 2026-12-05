@@ -2,7 +2,7 @@
 
 import { act, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { closestCenter, DndContext } from "@dnd-kit/core";
+import { DndContext } from "@dnd-kit/core";
 import {
 	SortableContext,
 	verticalListSortingStrategy,
@@ -10,6 +10,7 @@ import {
 import { createEditor, type Editor } from "slate";
 import { Slate, withReact, type RenderElementProps } from "slate-react";
 import { afterEach, expect, it } from "vitest";
+import { canvasCollisionDetection } from "../dnd/collision-detection";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { DragHandle } from "../dnd/sortable-actions";
 import { SortableItem } from "../dnd/sortable-content";
@@ -30,7 +31,11 @@ function SortableCard({
 	leadingControl?: boolean;
 }) {
 	return (
-		<SortableItem id={id} attributes={{} as RenderElementProps["attributes"]}>
+		<SortableItem
+			id={id}
+			sceneId="scene-1"
+			attributes={{} as RenderElementProps["attributes"]}
+		>
 			{leadingControl && <button type="button">+</button>}
 			<DragHandle />
 			{id}
@@ -43,13 +48,19 @@ function KeyboardSortingProbe({
 }: {
 	leadingControl?: boolean;
 }) {
-	const { sensors, handleDragStart, handleDragEnd, handleDragCancel } =
-		useDragAndDrop(editor);
+	const {
+		sensors,
+		handleDragStart,
+		handleDragOver,
+		handleDragEnd,
+		handleDragCancel,
+	} = useDragAndDrop(editor);
 	return (
 		<DndContext
 			sensors={sensors}
-			collisionDetection={closestCenter}
+			collisionDetection={canvasCollisionDetection}
 			onDragStart={handleDragStart}
+			onDragOver={handleDragOver}
 			onDragEnd={handleDragEnd}
 			onDragCancel={handleDragCancel}
 		>

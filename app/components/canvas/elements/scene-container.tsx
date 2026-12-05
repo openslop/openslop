@@ -1,13 +1,33 @@
+import { useMemo } from "react";
+import { useDroppable } from "@dnd-kit/core";
+import {
+	SortableContext,
+	verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
 import { RenderElementProps } from "slate-react";
+import type { SortableData } from "@/lib/canvas/drag-ops";
 import type { Scene } from "@/lib/canvas/types";
 import { useSceneSegment } from "@/app/components/player/render-layout-context";
 import { sceneLabel } from "@/lib/canvas/constants";
+import { useDropIndex } from "../dnd/drag-transfer-context";
 import { useSceneNumber } from "../hooks/use-scene-number";
 import { PlayFromHereButton } from "./play-from-here-button";
 import { REVEAL_ON_HOVER } from "./reveal-on-hover";
 import { SceneDeleteButton } from "./scene-delete-button";
 import { SceneGenerateButton } from "./scene-generate-button";
 import { SceneTimestamp } from "./scene-timestamp";
+
+/** Opens a gap at the end of the scene while a cross-scene drag would land there. */
+function useDropPadding(scene: Scene): React.CSSProperties {
+	const dropIndex = useDropIndex(scene.id);
+	return {
+		paddingBottom:
+			dropIndex !== null && dropIndex >= scene.children.length
+				? "3rem"
+				: undefined,
+		transition: "padding-bottom 200ms ease",
+	};
+}
 
 function SceneHeader({ scene }: { scene: Scene }) {
 	const sceneNumber = useSceneNumber(scene.id);
@@ -41,14 +61,31 @@ export function SceneContainer({
 	scene: Scene;
 	children: React.ReactNode;
 }) {
+	// dnd-kit compares items by reference and skips the shift animation when they change.
+	const cardIds = useMemo(
+		() => scene.children.map((card) => card.id),
+		[scene.children],
+	);
+	const { setNodeRef } = useDroppable({
+		id: scene.id,
+		data: { sceneId: scene.id } satisfies SortableData,
+	});
 	return (
 		<div
 			{...attributes}
 			data-scene-id={scene.id}
-			className="group/scene mb-3 border-b border-border py-2 pb-5 last:mb-0 last:border-b-0 last:pb-2"
+			className="group/scene mb-3 border-b border-border last:mb-0 last:border-b-0"
 		>
-			<SceneHeader scene={scene} />
-			{children}
+			<div
+				ref={setNodeRef}
+				style={useDropPadding(scene)}
+				className="py-2 pb-5 group-last/scene:pb-2"
+			>
+				<SceneHeader scene={scene} />
+				<SortableContext items={cardIds} strategy={verticalListSortingStrategy}>
+					{children}
+				</SortableContext>
+			</div>
 		</div>
 	);
 }
