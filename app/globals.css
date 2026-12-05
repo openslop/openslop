@@ -221,7 +221,7 @@
 	--on-media: #000; /* chrome floating over media */
 	--on-media-foreground: #fff;
 
-	/* Indicator badges: a passive status, never a control */
+	/* Indicator: caution and failure on content; its one control opens that status's details */
 	--indicator: #f1e0e9;
 	--indicator-foreground: #762e4e;
 

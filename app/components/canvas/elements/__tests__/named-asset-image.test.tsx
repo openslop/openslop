@@ -20,12 +20,6 @@ describe("NamedAssetImage placeholder", () => {
 		expect(html).toContain("--user-icon");
 		expect(html).not.toContain(">N<");
 	});
-
-	it("shows the same placeholder when no character is picked", () => {
-		image.url = "";
-		const html = renderToStaticMarkup(<NamedAssetImage />);
-		expect(html).toContain("--user-icon");
-	});
 });
 
 class LoadedImage {

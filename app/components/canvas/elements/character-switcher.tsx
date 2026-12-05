@@ -13,12 +13,23 @@ import { mergeAttrs } from "@/lib/canvas/editor-ops";
 import type { ContentElement } from "@/lib/canvas/types";
 import { useNamesOfKind } from "@/lib/canvas/use-assets";
 import { useAssetEditors } from "./asset-edit-context";
-import { CharacterPill } from "./character-pill";
+import { NamedAssetImage } from "./named-asset-image";
 
 const LABEL = "Select which character speaks";
 
 const missingReason = (name: string | undefined) =>
 	name ? `No character named ${name}` : "No character picked for this line";
+
+function CharacterPill({ name }: { name: string }) {
+	return (
+		<div className="inline-flex h-6 max-w-[140px] shrink-0 items-center gap-1.5 rounded-md pl-1 pr-2 text-muted-foreground transition-colors hover:bg-button-hover hover:text-foreground">
+			<NamedAssetImage name={name} className="rounded-md" />
+			<span className="truncate text-label-xs font-medium text-foreground">
+				{name}
+			</span>
+		</div>
+	);
+}
 
 function MissingCharacter({ name }: { name: string | undefined }) {
 	return (
