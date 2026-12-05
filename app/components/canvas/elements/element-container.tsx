@@ -38,6 +38,7 @@ import { ELEMENT_CONFIGS } from "./element-configs";
 import { AddMediaButton } from "./element-media-picker";
 import { ElementTypeIcon } from "./element-type-icon";
 import { REVEAL_ON_HOVER } from "./reveal-on-hover";
+import { isSurfaceClick } from "./surface-click";
 
 interface ElementContainerProps {
 	attributes: RenderElementProps["attributes"];
@@ -110,8 +111,6 @@ export function ElementContainer({
 	);
 }
 
-const CONTROLS = 'button, [role="slider"]';
-
 /** Reads the layout here, so a new layout re-renders this div and not the card. */
 function SeekSurface({
 	elementId,
@@ -130,12 +129,7 @@ function SeekSurface({
 		currentTarget,
 		target,
 	}: React.MouseEvent<HTMLDivElement>) => {
-		// A portal's clicks bubble here through React from outside this DOM.
-		const onSurface =
-			target instanceof Element &&
-			currentTarget.contains(target) &&
-			!target.closest(CONTROLS);
-		if (sequence && onSurface)
+		if (sequence && isSurfaceClick(currentTarget, target))
 			scrub.jumpTo(toFrames(sequence.start, layout.fps));
 	};
 
