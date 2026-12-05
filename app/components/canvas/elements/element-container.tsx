@@ -14,6 +14,9 @@ import {
 } from "@/components/ui/popover";
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
+import { elementStartFrame } from "@/lib/render/sequences";
+import { useLayout } from "@/app/components/player/render-layout-context";
+import { usePlayerScrub } from "@/app/components/player/use-player-scrub";
 import { useIsPlayingElement } from "@/app/components/scene-selection/playing-elements-context";
 import { splitTextDirection } from "../utils/text-direction";
 import { DragHandle } from "../dnd/sortable-actions";
@@ -34,6 +37,7 @@ import { ELEMENT_CONFIGS } from "./element-configs";
 import { AddMediaButton } from "./element-media-picker";
 import { ElementTypeIcon } from "./element-type-icon";
 import { REVEAL_ON_HOVER } from "./reveal-on-hover";
+import { isSeekClick } from "./seek-click";
 
 interface ElementContainerProps {
 	attributes: RenderElementProps["attributes"];
@@ -49,12 +53,22 @@ export function ElementContainer({
 	const config = ELEMENT_CONFIGS[element.type];
 	const { dir, nodeAttributes } = splitTextDirection(attributes);
 	const playing = useIsPlayingElement(element.id);
+	const { layout } = useLayout();
+	const scrub = usePlayerScrub();
+
+	const handleCardClick = (event: React.MouseEvent<HTMLDivElement>) => {
+		if (!isSeekClick(event.target, event.currentTarget)) return;
+		const startFrame = elementStartFrame(layout, element.id);
+		if (startFrame === undefined) return;
+		scrub.jumpTo(startFrame);
+	};
 
 	return (
 		<GenerateControlsProvider element={element}>
 			<div
 				data-element-id={element.id}
 				{...nodeAttributes}
+				onClick={handleCardClick}
 				className={cn(
 					"group/card @container/element relative flex min-h-29 animate-fadeInUp gap-2 rounded-md border border-border bg-element-card p-2 @max-lg/canvas:flex-col",
 					playing && "composer-outline",

@@ -1,4 +1,4 @@
-import { frameSpan } from "./frames";
+import { frameSpan, toFrames } from "./frames";
 import type { RenderLayout, Sequence } from "./types";
 
 export const allSequences = ({
@@ -21,6 +21,18 @@ export const totalDuration = ({
 	minDuration,
 }: Pick<Sequence, "duration" | "minDuration">): number =>
 	Math.max(duration, minDuration);
+
+/** The frame where an element's slot opens, or undefined if the layout has no slot for it. */
+export const elementStartFrame = (
+	layout: Pick<RenderLayout, "series" | "sequences" | "fps">,
+	elementId: string,
+): number | undefined => {
+	const sequence = allSequences(layout).find(
+		({ element }) => element.id === elementId,
+	);
+	if (!sequence) return undefined;
+	return toFrames(sequence.start, layout.fps);
+};
 
 /** Rounds each slot to frames like the seek bar, so both agree on what is playing. */
 export const playingElementIds = (

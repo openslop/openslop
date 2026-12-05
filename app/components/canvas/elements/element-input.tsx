@@ -49,6 +49,7 @@ export function ElementInput({
 	return (
 		<div
 			dir={dir}
+			data-element-input
 			className={cn(
 				"relative min-w-0 border border-transparent px-3 py-2 transition-colors hover:border-element-input-border-hover focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/30",
 				LOOKS[look],
