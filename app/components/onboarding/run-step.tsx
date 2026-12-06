@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
+import { InfoTip } from "@/components/ui/info-tip";
 import {
 	CheckCircle,
 	Coin2,
@@ -79,6 +80,7 @@ export function RunStep({
 					badge="Free forever"
 					icon={<Key />}
 					title="Your own keys"
+					info="Use your own AI model provider accounts and get billed directly by them, with zero markup from us."
 					setup={<Fact icon={<Timer />}>A few minutes</Fact>}
 					cost={<Fact icon={<Coin2 />}>At provider cost</Fact>}
 					accounts={<Fact icon={<LayersPlus />}>One per provider</Fact>}
@@ -91,6 +93,7 @@ export function RunStep({
 					badge="No setup"
 					icon={<OpenSlopLogo className="size-4 shrink-0" />}
 					title="Use our keys"
+					info="Use our provider keys and pay as you go for a fraction of the usual cost, with no extra accounts to set up."
 					setup={<Fact icon={<LightningFilled />}>Ready to go</Fact>}
 					cost={<Fact icon={<Tag />}>Below provider cost</Fact>}
 					accounts={<Fact icon={<CheckCircle />}>Just this one</Fact>}
@@ -114,6 +117,7 @@ function RunCard({
 	badge,
 	icon,
 	title,
+	info,
 	setup,
 	cost,
 	accounts,
@@ -124,6 +128,7 @@ function RunCard({
 	badge: string;
 	icon: ReactNode;
 	title: string;
+	info: string;
 	setup: ReactNode;
 	cost: ReactNode;
 	accounts: ReactNode;
@@ -134,9 +139,10 @@ function RunCard({
 		<RadioCard value={value} className="gap-4">
 			<span className="flex flex-col items-start gap-1.5 pr-6">
 				<Badge variant="subtle">{badge}</Badge>
-				<span className="flex items-center gap-2 text-foreground">
+				<span className="flex items-center gap-1.5 text-foreground">
 					{icon}
 					<span className="text-body font-medium">{title}</span>
+					<InfoTip label={info} />
 				</span>
 			</span>
 			<dl className="grid grid-cols-[3.5rem_minmax(0,1fr)] items-center gap-x-2 gap-y-2.5 text-label">
