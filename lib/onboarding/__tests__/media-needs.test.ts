@@ -7,7 +7,7 @@ const needsOf = (...ids: string[]) =>
 
 describe("mergeNeeds", () => {
 	it("lists every media, optional where no pick asks for it", () => {
-		expect(needsOf("faceless")).toEqual({
+		expect(needsOf("stickman-explainers")).toEqual({
 			text: "required",
 			images: "required",
 			videos: "optional",
@@ -18,7 +18,7 @@ describe("mergeNeeds", () => {
 	});
 
 	it("keeps the strongest level any pick asks for", () => {
-		const needs = needsOf("short-films", "ugc-ads");
+		const needs = needsOf("micro-dramas", "ugc-ads");
 		expect(needs.speech).toBe("required");
 		expect(needs.music).toBe("required");
 		expect(needs.images).toBe("optional");
@@ -45,8 +45,9 @@ describe("isMediaOn", () => {
 
 describe("activeMedia", () => {
 	it("lists the media that are on, in setup order", () => {
-		expect(activeMedia(needsOf("audiobooks"), { sound: false })).toEqual([
+		expect(activeMedia(needsOf("bedtime-stories"), { sound: false })).toEqual([
 			"text",
+			"images",
 			"speech",
 			"music",
 		]);

@@ -26,7 +26,7 @@ describe("mediaSetup", () => {
 	it("asks for a key only for providers the active media use", () => {
 		const { providers } = mediaSetup({
 			...base,
-			videoTypes: ["faceless"],
+			videoTypes: ["stickman-explainers"],
 		});
 		expect(providers).toEqual(["anthropic", "runware", "cartesia"]);
 	});

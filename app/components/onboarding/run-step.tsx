@@ -133,7 +133,7 @@ function RunCard({
 	return (
 		<RadioCard value={value} className="gap-4">
 			<span className="flex flex-col items-start gap-1.5 pr-6">
-				<Badge variant="muted">{badge}</Badge>
+				<Badge variant="subtle">{badge}</Badge>
 				<span className="flex items-center gap-2 text-foreground">
 					{icon}
 					<span className="text-body font-medium">{title}</span>
@@ -161,7 +161,7 @@ function RunCard({
 function Fact({ icon, children }: { icon: ReactNode; children: ReactNode }) {
 	return (
 		<span className="flex items-center gap-1.5 font-medium text-foreground">
-			<span className="inline-flex shrink-0 items-center justify-center text-muted-foreground">
+			<span className="inline-flex shrink-0 items-center justify-center">
 				{icon}
 			</span>
 			<span>{children}</span>
@@ -554,7 +554,7 @@ function CopilotGraphic() {
 			</div>
 			<div className="flex flex-col gap-1.5 rounded-md bg-element-card p-2">
 				<div className="flex items-center gap-1.5 text-foreground">
-					<RobotFill size={12} className="shrink-0 text-muted-foreground" />
+					<RobotFill size={12} className="shrink-0" />
 					<span className="font-medium">Sloppy</span>
 					<span className="text-muted-foreground">updated Scene 2</span>
 				</div>

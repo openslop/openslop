@@ -1,5 +1,10 @@
-import Image from "next/image";
+"use client";
+
+import { useState } from "react";
 import { Check } from "@/components/ui/icon";
+import { Skeleton } from "@/components/ui/skeleton";
+import { ImageWithShimmer } from "@/lib/components/image-with-shimmer";
+import { useMediaSettled } from "@/lib/components/use-media-settled";
 import { SETUP_MEDIA } from "@/lib/onboarding/media-needs";
 import {
 	VIDEO_TYPES,
@@ -58,6 +63,9 @@ type TileState = "idle" | "selected" | "dimmed";
 const OVERLAY_MOTION =
 	"duration-(--duration-faster) ease-(--ease-productive) motion-reduce:transition-none";
 
+const REVEAL_MOTION =
+	"duration-(--duration-fast) ease-(--ease-productive) motion-reduce:transition-none";
+
 function VideoTypeTile({
 	type: { label, example, Icon, media, orientation },
 	state,
@@ -84,30 +92,39 @@ function VideoTypeTile({
 			)}
 		>
 			<TileMedia src={media} />
-			<span
-				className={cn(
-					"pointer-events-none absolute inset-0 flex flex-col justify-end gap-2 bg-linear-to-t from-on-media/80 via-on-media/20 to-transparent p-2 transition-colors group-hover:from-on-media/90 sm:p-2.5",
-					OVERLAY_MOTION,
-				)}
-			>
-				<span className="flex min-w-0 flex-col gap-0.5">
+			<span className="pointer-events-none absolute inset-0 flex flex-col justify-end">
+				<span className="flex flex-col bg-linear-to-t from-on-media/80 to-transparent p-2.5 pt-6 sm:p-3 sm:pt-7">
 					<span className="flex items-center gap-1.5 text-label leading-4 font-medium text-on-media-foreground sm:text-body">
 						<Icon size={14} className="shrink-0" />
 						<span className="truncate">{label}</span>
 					</span>
-					<span className="line-clamp-2 font-body text-label-xs leading-4 text-on-media-foreground/80">
-						{example}
-					</span>
-				</span>
-				{selected && (
 					<span
-						aria-hidden
-						className="flex h-7 w-full items-center justify-center gap-1 rounded-lg bg-generate text-label font-medium text-generate-foreground"
+						className={cn(
+							"grid grid-rows-[0fr] transition-[grid-template-rows] group-hover:grid-rows-[1fr] group-focus-visible:grid-rows-[1fr]",
+							REVEAL_MOTION,
+						)}
 					>
-						<Check size={12} />
-						Selected
+						<span className="min-h-0">
+							<span
+								className={cn(
+									"line-clamp-2 pt-1 font-body text-label-xs leading-4 text-on-media-foreground/80 opacity-0 blur-xs transition-[opacity,filter] group-hover:opacity-100 group-hover:blur-none group-hover:delay-100 group-focus-visible:opacity-100 group-focus-visible:blur-none group-focus-visible:delay-100 motion-reduce:blur-none",
+									REVEAL_MOTION,
+								)}
+							>
+								{example}
+							</span>
+						</span>
 					</span>
-				)}
+					{selected && (
+						<span
+							aria-hidden
+							className="mt-2 flex h-7 w-full items-center justify-center gap-1 rounded-lg bg-generate text-label font-medium text-generate-foreground"
+						>
+							<Check size={12} />
+							Selected
+						</span>
+					)}
+				</span>
 			</span>
 			{selected && (
 				<span
@@ -122,28 +139,44 @@ function VideoTypeTile({
 }
 
 const TILE_MEDIA_CLASS =
-	"absolute inset-0 size-full object-cover transition-transform duration-(--duration-fast) group-hover:scale-105 motion-reduce:transition-none";
+	"absolute inset-0 size-full object-cover transition-transform duration-(--duration-fast) ease-(--ease-productive) group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100";
 
 /** A clip loops muted; a still stands in until the clip exists. */
-function TileMedia({ src }: { src: string }) {
+function TileMedia({
+	src,
+	className = TILE_MEDIA_CLASS,
+	sizes = "(min-width: 640px) 216px, (min-width: 360px) 50vw, 100vw",
+}: {
+	src: string;
+	className?: string;
+	sizes?: string;
+}) {
+	const [video, setVideo] = useState<HTMLVideoElement | null>(null);
+	const settled = useMediaSettled(video);
 	if (isVideoThumbnailUrl(src))
 		return (
-			<video
-				src={src}
-				autoPlay
-				muted
-				loop
-				playsInline
-				className={TILE_MEDIA_CLASS}
-			/>
+			<>
+				<video
+					ref={setVideo}
+					src={src}
+					autoPlay
+					muted
+					loop
+					playsInline
+					className={className}
+				/>
+				{!settled && (
+					<Skeleton className="absolute inset-0 rounded-none" aria-hidden />
+				)}
+			</>
 		);
 	return (
-		<Image
+		<ImageWithShimmer
 			src={src}
 			alt=""
 			fill
-			sizes="(min-width: 640px) 216px, (min-width: 360px) 50vw, 100vw"
-			className={TILE_MEDIA_CLASS}
+			sizes={sizes}
+			className={className}
 		/>
 	);
 }
@@ -156,13 +189,11 @@ function PickedTypes({ picked }: { picked: string[] }) {
 			<AnswerStack>
 				{types.map(({ id, label, example, Icon, media, needs }) => (
 					<FloatingCard key={id} className="items-stretch gap-2">
-						<div className="relative w-22 shrink-0 overflow-hidden rounded-sm bg-surface-recessed">
-							<Image
+						<div className="relative min-h-14 w-22 shrink-0 overflow-hidden rounded-sm bg-surface-recessed">
+							<TileMedia
 								src={media}
-								alt=""
-								fill
 								sizes="88px"
-								className="object-cover"
+								className="absolute inset-0 size-full object-cover"
 							/>
 							<span className="absolute top-1 left-1 flex size-5 items-center justify-center rounded-md bg-element-card text-foreground shadow-elevation-1">
 								<Icon size={12} />
