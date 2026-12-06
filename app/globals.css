@@ -712,12 +712,14 @@
 }
 
 .composer-beam,
-.composer-outline {
+.composer-outline,
+.composer-outline-checked:has([data-state="checked"]) {
 	--composer-dim: color-mix(in oklab, var(--muted-foreground) 45%, transparent);
 }
 
 .composer-beam::after,
-.composer-outline::after {
+.composer-outline::after,
+.composer-outline-checked:has([data-state="checked"])::after {
 	content: "";
 	position: absolute;
 	inset: 0;
@@ -745,13 +747,18 @@
 	animation: composer-beam 5s linear infinite;
 }
 
-.composer-outline::after {
+.composer-outline::after,
+.composer-outline-checked:has([data-state="checked"])::after {
 	background: linear-gradient(
 		135deg,
 		var(--foreground),
 		var(--composer-dim) 55%,
 		var(--foreground)
 	);
+}
+
+.composer-outline-checked:has([data-state="checked"])::after {
+	inset: -1px;
 }
 
 @keyframes composer-beam {

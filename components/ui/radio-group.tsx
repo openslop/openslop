@@ -26,12 +26,12 @@ function RadioGroupItem({
 		<RadioGroupPrimitive.Item
 			data-slot="radio-group-item"
 			className={cn(
-				"peer flex size-4 shrink-0 items-center justify-center rounded-full border border-muted-foreground transition-colors focus-ring data-[state=checked]:border-accent unavailable:cursor-not-allowed unavailable:opacity-50",
+				"peer flex size-4 shrink-0 items-center justify-center rounded-full border border-muted-foreground transition-colors focus-ring data-[state=checked]:border-foreground unavailable:cursor-not-allowed unavailable:opacity-50",
 				className,
 			)}
 			{...props}
 		>
-			<RadioGroupPrimitive.Indicator className="size-2 rounded-full bg-accent" />
+			<RadioGroupPrimitive.Indicator className="size-2 rounded-full bg-foreground" />
 		</RadioGroupPrimitive.Item>
 	);
 }
@@ -47,7 +47,7 @@ function RadioCard({
 		<label
 			data-slot="radio-card"
 			className={cn(
-				"relative flex cursor-pointer flex-col gap-3 rounded-md border border-border bg-element-card p-3 transition-colors hover:bg-button-hover has-data-[state=checked]:border-foreground",
+				"composer-outline-checked relative flex cursor-pointer flex-col gap-3 rounded-md border border-border bg-element-card p-3 transition-colors hover:bg-button-hover has-data-[state=checked]:border-transparent",
 				className,
 			)}
 			{...props}
@@ -58,7 +58,7 @@ function RadioCard({
 	);
 }
 
-/** A choice drawn as a row: radio first, then whatever names it. Selection takes the accent. */
+/** A choice drawn as a row: radio first, then whatever names it. Selection takes `.composer-outline`. */
 function RadioRow({
 	value,
 	className,
@@ -69,7 +69,7 @@ function RadioRow({
 		<label
 			data-slot="radio-row"
 			className={cn(
-				"flex cursor-pointer items-center gap-3 rounded-md border border-border bg-element-card p-2 transition-colors hover:bg-button-hover has-data-[state=checked]:border-accent",
+				"composer-outline-checked relative flex cursor-pointer items-center gap-3 rounded-md border border-border bg-element-card p-2 transition-colors hover:bg-button-hover has-data-[state=checked]:border-transparent",
 				className,
 			)}
 			{...props}
