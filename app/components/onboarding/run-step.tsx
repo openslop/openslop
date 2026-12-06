@@ -1,12 +1,14 @@
 import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import {
+	CheckCircle,
 	Coin2,
 	FilmSlate,
 	Globe,
 	Heart,
 	History,
 	Key,
+	LayersPlus,
 	LightningFilled,
 	Mic,
 	Music,
@@ -84,6 +86,7 @@ export function RunStep({
 					title="Your own keys"
 					setup={<Fact icon={<Timer />}>A few minutes</Fact>}
 					cost={<Fact icon={<Coin2 />}>At provider cost</Fact>}
+					plans={<Fact icon={<LayersPlus />}>One per provider</Fact>}
 					models={PROVIDERS.map((provider) => (
 						<ProviderIcon key={provider} provider={provider} />
 					))}
@@ -95,6 +98,7 @@ export function RunStep({
 					title="Use our keys"
 					setup={<Fact icon={<LightningFilled />}>Ready to go</Fact>}
 					cost={<Fact icon={<Tag />}>Heavily discounted</Fact>}
+					plans={<Fact icon={<CheckCircle />}>None needed</Fact>}
 					models={MAKERS.map(({ brand, logo }) => (
 						<LogoImage key={brand} logo={logo} alt={brand} size={16} />
 					))}
@@ -117,6 +121,7 @@ function RunCard({
 	title,
 	setup,
 	cost,
+	plans,
 	models,
 	note,
 }: {
@@ -126,6 +131,7 @@ function RunCard({
 	title: string;
 	setup: ReactNode;
 	cost: ReactNode;
+	plans: ReactNode;
 	models: ReactNode;
 	note?: ReactNode;
 }) {
@@ -143,6 +149,8 @@ function RunCard({
 				<dd>{setup}</dd>
 				<dt className="text-muted-foreground">Pricing</dt>
 				<dd>{cost}</dd>
+				<dt className="text-muted-foreground">Plans</dt>
+				<dd>{plans}</dd>
 				<dt className="text-muted-foreground">Models</dt>
 				<dd className="flex flex-wrap items-center gap-1">{models}</dd>
 			</dl>
