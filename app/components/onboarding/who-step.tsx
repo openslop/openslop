@@ -58,12 +58,10 @@ export function WhoStep({
 	);
 }
 
-function Placeholder({ square, icon }: { square?: boolean; icon: ReactNode }) {
+function Placeholder({ icon }: { icon: ReactNode }) {
 	return (
-		<Avatar className={square ? "rounded-md" : undefined}>
-			<AvatarFallback className={square ? "rounded-md" : undefined}>
-				{icon}
-			</AvatarFallback>
+		<Avatar>
+			<AvatarFallback className="border border-border">{icon}</AvatarFallback>
 		</Avatar>
 	);
 }
@@ -81,8 +79,8 @@ function KindAvatars({ kind }: { kind: Kind }) {
 			)}
 			{kind === "clients" && (
 				<>
-					<Placeholder square icon={<Package />} />
-					<Placeholder square icon={<Package />} />
+					<Placeholder icon={<Package />} />
+					<Placeholder icon={<Package />} />
 				</>
 			)}
 		</AvatarGroup>
