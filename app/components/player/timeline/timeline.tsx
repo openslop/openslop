@@ -7,13 +7,13 @@ import {
 	type ComponentProps,
 	type ReactNode,
 } from "react";
+import { scrollToElement } from "@/app/components/canvas/utils/scroll-to";
 import { Timeline as TimelineIcon } from "@/components/ui/icon";
 import { renderPrompt } from "@/lib/connectors/name-refs";
 import { toFrames } from "@/lib/render/frames";
 import { clamp, cn } from "@/lib/utils";
 import { usePlayerControl } from "../player-control-context";
 import { usePlayerScrub } from "../use-player-scrub";
-import { useSelectScene } from "../use-select-scene";
 import { useLayout } from "../render-layout-context";
 import {
 	ClipOutline,
@@ -201,7 +201,6 @@ function TimelineEmpty() {
 export function Timeline() {
 	const { layout } = useLayout();
 	const { player } = usePlayerControl();
-	const selectScene = useSelectScene();
 	const [selectedKey, setSelectedKey] = useState<string | null>(null);
 	const hoverHead = useRef<HoverHeadHandle>(null);
 	const rows = useMemo(() => buildTimelineRows(layout), [layout]);
@@ -217,7 +216,10 @@ export function Timeline() {
 
 	const select = (clip: TimelineClipData) => {
 		setSelectedKey(clip.key);
-		selectScene(clip.element.sceneId, clip.start);
+		scrollToElement(clip.element.id);
+		scrub.jumpTo(
+			toFrames(clamp(clip.start, 0, layout.totalDurationSec), layout.fps),
+		);
 	};
 
 	return (
