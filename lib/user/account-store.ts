@@ -10,6 +10,7 @@ import {
 } from "@/lib/connectors/provider-key";
 import type { ConnectorModels } from "@/lib/connectors/models";
 import type { BYOKProvider } from "@/lib/connectors/provider-catalog";
+import type { Onboarding } from "@/lib/onboarding/onboarding";
 import { createClient } from "@/lib/supabase/client";
 
 export type AccountData = {
@@ -28,16 +29,17 @@ export type AccountContext = AccountData & {
 	/** Several types at once, since one pick can cover more than one. */
 	setModels: (patch: ConnectorModels) => Promise<void>;
 	resetModels: () => Promise<void>;
+	saveOnboarding: (onboarding: Onboarding) => Promise<void>;
 };
 
 export type AccountStore = StoreApi<AccountContext>;
 
-/** The account's defaults live on the user record, so they follow the login. */
-async function persistModels(models: ConnectorModels): Promise<void> {
-	const { error } = await createClient().auth.updateUser({
-		data: { models },
-	});
-	if (error) throw new Error(`Failed to save defaults: ${error.message}`);
+/** The account's settings live on the user record, so they follow the login. */
+async function persistMetadata(
+	data: { models: ConnectorModels } | { onboarding: Onboarding },
+): Promise<void> {
+	const { error } = await createClient().auth.updateUser({ data });
+	if (error) throw new Error(`Failed to save your account: ${error.message}`);
 }
 
 export function createAccountStore(initial: AccountData): AccountStore {
@@ -48,7 +50,7 @@ export function createAccountStore(initial: AccountData): AccountStore {
 		const applyModels = (makeNext: () => ConnectorModels) =>
 			queue.add(async () => {
 				const next = makeNext();
-				await persistModels(next);
+				await persistMetadata({ models: next });
 				set({ models: next });
 			});
 		const applyView = <T extends ProviderKeysView>(view: T): T => {
@@ -85,6 +87,8 @@ export function createAccountStore(initial: AccountData): AccountStore {
 			setModels: (patch) => applyModels(() => ({ ...get().models, ...patch })),
 
 			resetModels: () => applyModels(() => ({})),
+
+			saveOnboarding: (onboarding) => persistMetadata({ onboarding }),
 		};
 	});
 }

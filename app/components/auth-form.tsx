@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { sendMagicLink, signInWithGoogle } from "@/lib/auth/session";
 import { errorMessage } from "@/lib/errors";
-import OnboardingCard from "./onboarding-card";
+import AuthCard from "./auth-card";
 import EmailSentCard from "./email-sent-card";
 import GoogleOAuthButton from "./google-oauth-button";
 import { Button } from "@/components/ui/button";
@@ -84,7 +84,7 @@ export default function AuthForm({
 	}
 
 	return (
-		<OnboardingCard heading={heading} subtitle={subtitle} footer={footer}>
+		<AuthCard heading={heading} subtitle={subtitle} footer={footer}>
 			<form onSubmit={handleMagicLink} className="flex w-full flex-col gap-3">
 				{children}
 				<Input
@@ -117,6 +117,6 @@ export default function AuthForm({
 
 			<OrDivider />
 			<GoogleOAuthButton onClick={handleGoogle} />
-		</OnboardingCard>
+		</AuthCard>
 	);
 }

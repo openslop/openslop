@@ -12,9 +12,18 @@ import type { ConnectorModels } from "./models";
 import type { ConnectorType, ModelRef } from "./types";
 import { fromKeys } from "@/lib/utils";
 
+export type ModelGroupKey =
+	| "images"
+	| "videos"
+	| "speech"
+	| "captions"
+	| "sound"
+	| "music"
+	| "text";
+
 /** What a person picks a model for. */
 export interface ModelGroup {
-	key: string;
+	key: ModelGroupKey;
 	label: string;
 	Icon: IconComponent;
 	/** The connector types this group sets, first one deciding what it shows. */
@@ -65,6 +74,12 @@ export const MODEL_GROUPS: ModelGroup[] = [
 		types: ["llm"],
 	},
 ];
+
+export function modelGroup(key: ModelGroupKey): ModelGroup {
+	const group = MODEL_GROUPS.find((entry) => entry.key === key);
+	if (!group) throw new Error(`No model group "${key}"`);
+	return group;
+}
 
 /** The group a connector type belongs to. Every type is in exactly one. */
 export function groupFor(type: ConnectorType): ModelGroup {

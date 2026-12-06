@@ -140,12 +140,15 @@ function AddFunds() {
 export function ProviderCard({
 	provider,
 	selected = false,
+	required = false,
 	onDismissed,
 }: {
 	provider: BYOKProvider;
 	selected?: boolean;
+	/** Asked for, so it stays until a key is saved rather than being cancelled away. */
+	required?: boolean;
 	/** The link that opened this row is spent: saved, cancelled, or key removed. */
-	onDismissed: () => void;
+	onDismissed?: () => void;
 }) {
 	const meta = PROVIDER_CATALOG[provider];
 	const key = useProviderKeyLookup()(provider);
@@ -159,7 +162,7 @@ export function ProviderCard({
 
 	const done = () => {
 		setEditing(false);
-		onDismissed();
+		onDismissed?.();
 	};
 
 	const test = () =>
@@ -189,7 +192,11 @@ export function ProviderCard({
 			</ProviderHeading>
 
 			{editing ? (
-				<ProviderKeyForm provider={provider} onSaved={done} onCancel={done} />
+				<ProviderKeyForm
+					provider={provider}
+					onSaved={done}
+					onCancel={required && !key ? undefined : done}
+				/>
 			) : (
 				<div className="flex flex-wrap items-center gap-2">
 					<Button
@@ -224,7 +231,9 @@ export function ProviderCard({
 				description={`Models served by ${meta.name} stop being available until you add a new key.`}
 				actionLabel="Delete key"
 				onConfirm={(target) =>
-					void removeKey(target).then(onDismissed).catch(toastError)
+					void removeKey(target)
+						.then(() => onDismissed?.())
+						.catch(toastError)
 				}
 			/>
 		</Tile>

@@ -21,7 +21,8 @@ export function ProviderKeyForm({
 }: {
 	provider: BYOKProvider;
 	onSaved: () => void;
-	onCancel: () => void;
+	/** Absent where the key is asked for and there is nothing to go back to. */
+	onCancel?: () => void;
 }) {
 	const meta = PROVIDER_CATALOG[provider];
 	const saveKey = useAccount((state) => state.saveKey);
@@ -80,9 +81,11 @@ export function ProviderKeyForm({
 					<Key />
 					Save and validate
 				</Button>
-				<Button type="button" size="sm" variant="ghost" onClick={onCancel}>
-					Cancel
-				</Button>
+				{onCancel && (
+					<Button type="button" size="sm" variant="ghost" onClick={onCancel}>
+						Cancel
+					</Button>
+				)}
 				<Button
 					asChild
 					size="sm"
