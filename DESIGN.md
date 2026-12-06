@@ -54,6 +54,12 @@ Read before UI work. Flag code that deviates.
 - Radius from `--radius`: cards `rounded-xl`, controls, overlays and element cards `rounded-md`, media faces and timeline clips `rounded-sm`, pills `rounded-full`.
 - Depth from `shadow-elevation-1/3/5/10` only. Popovers and menus sit at 3.
 
+## Responsiveness
+
+- Wrap first: `flex-wrap` wherever content can drop below its label, with no breakpoint.
+- Then named container queries with default Tailwind sizes (`@container/dialog`, `@max-2xl/dialog:`), the same idiom as `@container/element` and `@container/canvas`.
+- Viewport breakpoints only for page-level layout.
+
 ## Buttons
 
 - `variant` sets color, `size` sets dimensions. Never hand-size with `h-*`, `px-*`, or `text-*`; add a named size.
