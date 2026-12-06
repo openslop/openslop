@@ -85,7 +85,7 @@ export function SceneContainer({
 			<div
 				ref={setNodeRef}
 				style={useDropPadding(scene)}
-				className={`${sceneNumber === 1 ? "pt-2" : "pt-2.5"} pb-5 group-last/scene:pb-2`}
+				className={`${sceneNumber === 1 ? "pt-2" : "pt-3"} pb-5 group-last/scene:pb-2`}
 			>
 				<SceneHeader scene={scene} sceneNumber={sceneNumber} />
 				<SortableContext items={cardIds} strategy={verticalListSortingStrategy}>
