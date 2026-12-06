@@ -25,10 +25,18 @@ export function SettingsNav({
 	onSelect: (tab: SettingsTab) => void;
 }) {
 	return (
-		<nav aria-label="Settings" className="flex w-44 shrink-0 flex-col gap-3">
+		<nav
+			aria-label="Settings"
+			className="flex w-44 shrink-0 flex-col gap-3 @max-2xl/dialog:w-full @max-2xl/dialog:flex-row @max-2xl/dialog:items-center"
+		>
 			{GROUPS.map((group) => (
-				<div key={group.heading} className="flex flex-col gap-1">
-					<SectionTitle className="px-2 py-1">{group.heading}</SectionTitle>
+				<div
+					key={group.heading}
+					className="flex flex-col gap-1 @max-2xl/dialog:flex-row @max-2xl/dialog:items-center"
+				>
+					<SectionTitle className="px-2 py-1 @max-2xl/dialog:hidden">
+						{group.heading}
+					</SectionTitle>
 					{group.items.map(({ tab, label, icon: Icon }) => (
 						<button
 							key={tab}
