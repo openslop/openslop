@@ -1,14 +1,18 @@
 import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import {
+	Coin2,
 	FilmSlate,
 	Globe,
 	Heart,
 	History,
+	Key,
 	LightningFilled,
 	Mic,
 	Music,
 	RobotFill,
+	Shield,
+	Timer,
 	Volume2,
 	Wand2,
 	type IconComponent,
@@ -20,6 +24,7 @@ import { openslopMakers, ownKeyProviders } from "@/lib/onboarding/run-offers";
 import type { RunChoice } from "@/lib/onboarding/steps";
 import { LogoImage } from "../logo-image";
 import { ProviderIcon } from "../models/provider-icon";
+import OpenSlopLogo from "../open-slop-logo";
 import { FloatingCard } from "./answer-card";
 import { StepFrame, type StepNav } from "./step-frame";
 
@@ -74,9 +79,10 @@ export function RunStep({
 				<RunCard
 					value="own-keys"
 					badge="Free forever"
+					icon={<Key />}
 					title="Your own keys"
-					setup="Connect your providers"
-					cost="Free forever"
+					setup={<Fact icon={<Timer />}>A few minutes</Fact>}
+					cost={<Fact icon={<Heart />}>Free forever</Fact>}
 					models={PROVIDERS.map((provider) => (
 						<ProviderIcon key={provider} provider={provider} />
 					))}
@@ -84,12 +90,19 @@ export function RunStep({
 				<RunCard
 					value="openslop"
 					badge="No setup"
-					title="OpenSlop keys"
-					setup="Nothing to connect"
-					cost="No subscription"
+					icon={<OpenSlopLogo className="size-4 shrink-0" />}
+					title="Use our keys"
+					setup={<Fact icon={<LightningFilled />}>Ready to go</Fact>}
+					cost={<Fact icon={<Coin2 />}>Pay as you go</Fact>}
 					models={MAKERS.map(({ brand, logo }) => (
 						<LogoImage key={brand} logo={logo} alt={brand} size={16} />
 					))}
+					note={
+						<>
+							<Shield />
+							Transparent pricing. No hidden fees or markups
+						</>
+					}
 				/>
 			</RadioGroup>
 		</StepFrame>
@@ -99,41 +112,54 @@ export function RunStep({
 function RunCard({
 	value,
 	badge,
+	icon,
 	title,
 	setup,
 	cost,
 	models,
+	note,
 }: {
 	value: RunChoice;
 	badge: string;
+	icon: ReactNode;
 	title: string;
-	setup: string;
-	cost: string;
+	setup: ReactNode;
+	cost: ReactNode;
 	models: ReactNode;
+	note?: ReactNode;
 }) {
 	return (
 		<RadioCard value={value} className="gap-4">
 			<span className="flex flex-col items-start gap-1.5 pr-6">
 				<Badge variant="subtle">{badge}</Badge>
-				<span className="text-body font-medium text-foreground">{title}</span>
+				<span className="flex items-center gap-2 text-foreground">
+					{icon}
+					<span className="text-body font-medium">{title}</span>
+				</span>
 			</span>
 			<dl className="grid grid-cols-[3.5rem_minmax(0,1fr)] items-center gap-x-2 gap-y-2.5 text-label">
-				<Fact term="Setup">{setup}</Fact>
-				<Fact term="Cost">{cost}</Fact>
-				<Fact term="Models">
-					<span className="flex flex-wrap items-center gap-1">{models}</span>
-				</Fact>
+				<dt className="text-muted-foreground">Setup</dt>
+				<dd>{setup}</dd>
+				<dt className="text-muted-foreground">Pricing</dt>
+				<dd>{cost}</dd>
+				<dt className="text-muted-foreground">Models</dt>
+				<dd className="flex flex-wrap items-center gap-1">{models}</dd>
 			</dl>
+			{note && (
+				<span className="mt-auto flex items-center gap-1.5 text-label text-muted-foreground">
+					{note}
+				</span>
+			)}
 		</RadioCard>
 	);
 }
 
-function Fact({ term, children }: { term: string; children: ReactNode }) {
+function Fact({ icon, children }: { icon: ReactNode; children: ReactNode }) {
 	return (
-		<>
-			<dt className="text-muted-foreground">{term}</dt>
-			<dd className="font-medium text-foreground">{children}</dd>
-		</>
+		<span className="flex items-center gap-1.5 font-medium text-foreground">
+			<span className="text-muted-foreground">{icon}</span>
+			{children}
+		</span>
 	);
 }
 
