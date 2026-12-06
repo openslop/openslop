@@ -31,11 +31,9 @@ describe("mergeNeeds", () => {
 });
 
 describe("isMediaOn", () => {
-	it("keeps required on whatever the switch says", () => {
-		expect(isMediaOn("required", false)).toBe(true);
-	});
-
-	it("starts recommended on and optional off, until switched", () => {
+	it("starts required and recommended on and optional off, until switched", () => {
+		expect(isMediaOn("required", undefined)).toBe(true);
+		expect(isMediaOn("required", false)).toBe(false);
 		expect(isMediaOn("recommended", undefined)).toBe(true);
 		expect(isMediaOn("optional", undefined)).toBe(false);
 		expect(isMediaOn("recommended", false)).toBe(false);

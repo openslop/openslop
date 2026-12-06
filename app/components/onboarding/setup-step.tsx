@@ -1,6 +1,6 @@
 import type { ComponentProps } from "react";
 import { Badge } from "@/components/ui/badge";
-import { Key } from "@/components/ui/icon";
+import { AlertCircle, Key } from "@/components/ui/icon";
 import { Switch } from "@/components/ui/switch";
 import { modelEntry } from "@/lib/connectors/models";
 import { isByokProvider } from "@/lib/connectors/provider-catalog";
@@ -47,6 +47,9 @@ export function SetupStep({
 	onChange: (media: SetupMedia, model: OwnKeyModel) => void;
 }) {
 	const { needs, choices, providers, active } = setup;
+	const disabledRequired = SETUP_MEDIA.filter(
+		(media) => needs[media] === "required" && !active.includes(media),
+	);
 	return (
 		<StepFrame
 			nav={nav}
@@ -95,13 +98,30 @@ export function SetupStep({
 							<Switch
 								aria-label={mediaLabel(media)}
 								checked={on}
-								disabled={level === "required"}
 								onCheckedChange={(next) => onSwitch(media, next)}
 							/>
 						</li>
 					);
 				})}
 			</ul>
+			{disabledRequired.length > 0 && (
+				<p
+					role="status"
+					className="flex gap-2 rounded-md bg-caution-soft p-3 text-label-xs text-caution-soft-foreground"
+				>
+					<AlertCircle className="mt-0.5 shrink-0" />
+					<span>
+						You turned off{" "}
+						{disabledRequired
+							.map((media) => mediaLabel(media).toLowerCase())
+							.join(", ")}{" "}
+						— your chosen formats need{" "}
+						{disabledRequired.length === 1 ? "it" : "them"} to generate. You can
+						add {disabledRequired.length === 1 ? "a model" : "models"} anytime
+						in Settings.
+					</span>
+				</p>
+			)}
 			{active.length > 0 && (
 				<p className="flex items-center gap-2 text-label text-muted-foreground">
 					<Key />

@@ -13,7 +13,7 @@ export const SETUP_MEDIA = [
 
 export type SetupMedia = (typeof SETUP_MEDIA)[number];
 
-/** Required is always on, recommended starts on, optional starts off. */
+/** Required and recommended start on; optional starts off. Any item can be switched. */
 export const NEED_LEVELS = ["optional", "recommended", "required"] as const;
 
 export type NeedLevel = (typeof NEED_LEVELS)[number];
@@ -47,8 +47,7 @@ export function isMediaOn(
 	level: NeedLevel,
 	switched: boolean | undefined,
 ): boolean {
-	if (level === "required") return true;
-	return switched ?? level === "recommended";
+	return switched ?? level !== "optional";
 }
 
 export const activeMedia = (
