@@ -78,3 +78,9 @@ One filled, masked SVG set (`components/ui/icons/`) that inherits color from its
 - **Dot grid:** behind workspaces, through `<DotGrid />`.
 - **Ambient light:** the hero composer only.
 - **Composer outline:** `.composer-outline`, the composer's gradient held still, marks the element cards under the playhead. The one gradient outside the composer.
+
+## Responsiveness
+
+- **Wrap first:** use `flex-wrap` so tight rows drop controls below labels without breakpoints.
+- **Containers before viewports:** expose a named container (`@container/element`, `@container/dialog`) and respond with default Tailwind container sizes (`@max-*/...`). Never arbitrary `@[Npx]` values.
+- **Viewport breakpoints:** only for page-level layout.
