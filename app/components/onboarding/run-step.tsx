@@ -133,7 +133,7 @@ function RunCard({
 	return (
 		<RadioCard value={value} className="gap-4">
 			<span className="flex flex-col items-start gap-1.5 pr-6">
-				<Badge variant="subtle">{badge}</Badge>
+				<Badge variant="muted">{badge}</Badge>
 				<span className="flex items-center gap-2 text-foreground">
 					{icon}
 					<span className="text-body font-medium">{title}</span>

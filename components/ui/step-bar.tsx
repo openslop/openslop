@@ -1,6 +1,5 @@
 import { cn } from "@/lib/utils";
 
-/** How far along a run of steps is: one segment per step, filled up to the current one. */
 function StepBar({
 	count,
 	current,

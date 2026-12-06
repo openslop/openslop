@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, RobotFill } from "@/components/ui/icon";
 import { Button } from "@/components/ui/button";
@@ -42,6 +42,7 @@ export default function ComposerHero() {
 	const hour = useClientValue<number | undefined>(localHour, undefined);
 	const projectId = useProjectId();
 	const [addingFunds, setAddingFunds] = useState(false);
+	const submittingRef = useRef(false);
 	const textModel = useDefaultModels().llm;
 
 	// Sloppy writes on the hosted text model, which an empty balance cannot pay for.
@@ -66,7 +67,9 @@ export default function ComposerHero() {
 			<ComposerCopilot
 				value={value}
 				onValueChange={setValue}
-				onSubmit={(brief) =>
+				onSubmit={(brief) => {
+					if (submittingRef.current) return;
+					submittingRef.current = true;
 					void outOfHostedFunds()
 						.then((empty) => {
 							if (empty) return setAddingFunds(true);
@@ -75,7 +78,10 @@ export default function ComposerHero() {
 							setValue("");
 						})
 						.catch(toastError)
-				}
+						.finally(() => {
+							submittingRef.current = false;
+						});
+				}}
 			/>
 
 			<Button

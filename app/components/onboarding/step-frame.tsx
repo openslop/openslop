@@ -19,10 +19,6 @@ export type StepNav = {
 /** Enter moves on from anywhere that does not take Enter itself. */
 const TAKES_ENTER = "button, a, textarea, form, [role=radio], [role=switch]";
 
-/**
- * One step of getting set up: progress, the question, its answer on the left,
- * and the showcase on the right with whatever the answer looks like.
- */
 export function StepFrame({
 	nav,
 	title,
@@ -87,7 +83,7 @@ export function StepFrame({
 						>
 							{title}
 						</h1>
-						<p className="font-body text-body text-muted-foreground">
+						<p className="font-body text-body leading-5 text-muted-foreground">
 							{subtitle}
 						</p>
 					</div>

@@ -1,11 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import xor from "lodash/xor";
 import { useRouter } from "next/navigation";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { groupModels, modelGroup } from "@/lib/connectors/model-groups";
-import type { ConnectorModels } from "@/lib/connectors/models";
+import { listModels, type ConnectorModels } from "@/lib/connectors/models";
 import { isByokProvider } from "@/lib/connectors/provider-catalog";
 import type { MediaSwitches, SetupMedia } from "@/lib/onboarding/media-needs";
 import { mediaSetup } from "@/lib/onboarding/media-setup";
@@ -69,6 +69,7 @@ export function Onboarding({ mode }: { mode: OnboardingMode }) {
 		picks: {},
 	});
 	const [flow, setFlow] = useState<Flow>({ at: "step", step: "look" });
+	const completionRef = useRef<Promise<string> | null>(null);
 	const providerKeys = useAccount((state) => state.providerKeys);
 	const setup = mediaSetup({
 		...answers,
@@ -82,15 +83,14 @@ export function Onboarding({ mode }: { mode: OnboardingMode }) {
 	const answer = (patch: Partial<Answers>) =>
 		setAnswers((current) => ({ ...current, ...patch }));
 
-	// Both write the user record, so they go one after the other.
+	// Persist models before stamping completedAt so a partial failure never skips own-key setup on reload.
 	const saveAnswers = async () => {
-		await saveOnboarding({
-			completedAt: new Date().toISOString(),
-			videoTypes: answers.videoTypes,
-			kind: answers.kind,
-			studio: hasStudio(answers.kind) ? answers.studio : undefined,
-		});
-		if (ownKeys)
+		if (ownKeys) {
+			const sttMatch = listModels("stt").find(
+				(option) =>
+					isByokProvider(option.provider) &&
+					setup.providers.includes(option.provider),
+			);
 			await setModels(
 				Object.assign(
 					{},
@@ -98,13 +98,30 @@ export function Onboarding({ mode }: { mode: OnboardingMode }) {
 						(media): ConnectorModels =>
 							groupModels(modelGroup(media).types, setup.choices[media]),
 					),
+					sttMatch
+						? { stt: { provider: sttMatch.provider, model: sttMatch.model } }
+						: {},
 				),
 			);
+		}
+		await saveOnboarding({
+			completedAt: new Date().toISOString(),
+			videoTypes: answers.videoTypes,
+			kind: answers.kind,
+			studio: hasStudio(answers.kind) ? answers.studio : undefined,
+		});
 	};
 
-	const complete = async (): Promise<string> => {
-		const [, project] = await Promise.all([saveAnswers(), createProject()]);
-		return `/projects/${project.id}`;
+	const complete = (): Promise<string> => {
+		if (!completionRef.current) {
+			completionRef.current = Promise.all([saveAnswers(), createProject()])
+				.then(([, project]) => `/projects/${project.id}`)
+				.catch((cause) => {
+					completionRef.current = null;
+					throw cause;
+				});
+		}
+		return completionRef.current;
 	};
 
 	const finish = async (from: Step) => {

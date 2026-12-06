@@ -21,7 +21,6 @@ export function FloatingCard({
 	);
 }
 
-/** One answer floated over the showcase: a thumbnail or type icon, a title, a muted line. */
 export function AnswerCard({
 	lead,
 	title,

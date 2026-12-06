@@ -55,19 +55,17 @@ export function MediaTypeIcon({ media }: { media: SetupMedia }) {
 	);
 }
 
-/** A media's type pill: its icon and name in the media's tint. */
 export function MediaPill({ media }: { media: SetupMedia }) {
 	const { Icon, label } = modelGroup(media);
 	const { colorClass, iconBgClass } = lookOf(media);
 	return (
 		<span
 			className={cn(
-				"inline-flex h-6 shrink-0 items-center gap-1 rounded-md px-1.5 text-label-xs font-medium",
+				"inline-flex h-6 shrink-0 items-center gap-1 rounded-md px-1.5 text-label-xs font-medium text-foreground",
 				iconBgClass,
-				colorClass,
 			)}
 		>
-			<Icon size={ICON_SIZES.sm} />
+			<Icon size={ICON_SIZES.sm} className={colorClass} />
 			{label}
 		</span>
 	);
