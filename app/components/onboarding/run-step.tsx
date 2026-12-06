@@ -83,9 +83,7 @@ export function RunStep({
 					icon={<Key />}
 					title="Your own keys"
 					setup={<Fact icon={<Timer />}>A few minutes</Fact>}
-					cost={
-						<Fact icon={<Coin2 />}>Whatever your providers charge you</Fact>
-					}
+					cost={<Fact icon={<Coin2 />}>At provider cost</Fact>}
 					models={PROVIDERS.map((provider) => (
 						<ProviderIcon key={provider} provider={provider} />
 					))}
