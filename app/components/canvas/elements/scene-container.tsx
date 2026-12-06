@@ -74,12 +74,12 @@ export function SceneContainer({
 		<div
 			{...attributes}
 			data-scene-id={scene.id}
-			className="group/scene mb-3 border-b border-border last:mb-0 last:border-b-0"
+			className="group/scene border-b border-border last:mb-0 last:border-b-0"
 		>
 			<div
 				ref={setNodeRef}
 				style={useDropPadding(scene)}
-				className="py-2 pb-5 group-last/scene:pb-2"
+				className="pt-2.5 pb-5 group-first/scene:pt-2 group-last/scene:pb-2"
 			>
 				<SceneHeader scene={scene} />
 				<SortableContext items={cardIds} strategy={verticalListSortingStrategy}>
