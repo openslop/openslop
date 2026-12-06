@@ -78,7 +78,7 @@ export function SetupStep({
 							) : (
 								<span className="text-label-xs text-muted-foreground">Off</span>
 							)}
-							<Badge variant="muted" size="inlineXs" className="ml-auto">
+							<Badge variant="subtle" size="inlineXs" className="ml-auto">
 								{NEED_LABELS[level]}
 							</Badge>
 							<Switch
