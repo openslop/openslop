@@ -97,7 +97,7 @@ export function RunStep({
 					icon={<OpenSlopLogo className="size-4 shrink-0" />}
 					title="Use our keys"
 					setup={<Fact icon={<LightningFilled />}>Ready to go</Fact>}
-					cost={<Fact icon={<Tag />}>Heavily discounted</Fact>}
+					cost={<Fact icon={<Tag />}>Below provider cost</Fact>}
 					plans={<Fact icon={<CheckCircle />}>None needed</Fact>}
 					models={MAKERS.map(({ brand, logo }) => (
 						<LogoImage key={brand} logo={logo} alt={brand} size={16} />
