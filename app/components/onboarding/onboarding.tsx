@@ -8,7 +8,7 @@ import { groupModels, modelGroup } from "@/lib/connectors/model-groups";
 import { listModels, type ConnectorModels } from "@/lib/connectors/models";
 import { isByokProvider } from "@/lib/connectors/provider-catalog";
 import type { MediaSwitches, SetupMedia } from "@/lib/onboarding/media-needs";
-import { mediaSetup } from "@/lib/onboarding/media-setup";
+import { mediaSetup, UNDECIDED } from "@/lib/onboarding/media-setup";
 import type { OwnKeyModel } from "@/lib/onboarding/model-choice";
 import type { Studio } from "@/lib/onboarding/onboarding";
 import {
@@ -69,7 +69,7 @@ export function Onboarding({ mode }: { mode: OnboardingMode }) {
 		picks: {},
 	});
 	const [flow, setFlow] = useState<Flow>({ at: "step", step: "look" });
-	const completionRef = useRef<Promise<string> | null>(null);
+	const projectRef = useRef<Promise<string> | null>(null);
 	const providerKeys = useAccount((state) => state.providerKeys);
 	const setup = mediaSetup({
 		...answers,
@@ -112,16 +112,21 @@ export function Onboarding({ mode }: { mode: OnboardingMode }) {
 		});
 	};
 
-	const complete = (): Promise<string> => {
-		if (!completionRef.current) {
-			completionRef.current = Promise.all([saveAnswers(), createProject()])
-				.then(([, project]) => `/projects/${project.id}`)
+	const projectPath = (): Promise<string> => {
+		if (!projectRef.current) {
+			projectRef.current = createProject()
+				.then((project) => `/projects/${project.id}`)
 				.catch((cause) => {
-					completionRef.current = null;
+					projectRef.current = null;
 					throw cause;
 				});
 		}
-		return completionRef.current;
+		return projectRef.current;
+	};
+
+	const complete = async (): Promise<string> => {
+		const [, path] = await Promise.all([saveAnswers(), projectPath()]);
+		return path;
 	};
 
 	const finish = async (from: Step) => {
@@ -191,7 +196,7 @@ export function Onboarding({ mode }: { mode: OnboardingMode }) {
 					<SetupStep
 						nav={nav}
 						setup={setup}
-						forWhat={forWhat(answers.videoTypes)}
+						subtitle={setupSubtitle(answers.videoTypes)}
 						onSwitch={(media, on) =>
 							answer({ switches: { ...answers.switches, [media]: on } })
 						}
@@ -230,11 +235,22 @@ export function Onboarding({ mode }: { mode: OnboardingMode }) {
 	);
 }
 
-function forWhat(videoTypes: string[]): string {
-	const types = videoTypesFor(videoTypes);
-	if (types.length === 1) return types[0].label.toLowerCase();
-	if (types.length === 0) return "any video";
-	return `${types.length} video types`;
+const lowercaseLabel = (label: string) =>
+	/^[A-Z]{2,}/.test(label) ? label : label[0].toLowerCase() + label.slice(1);
+
+function setupSubtitle(videoTypes: string[]): string {
+	const labels = videoTypesFor(videoTypes)
+		.filter(({ id }) => id !== UNDECIDED)
+		.map(({ label }) => lowercaseLabel(label));
+	if (labels.length === 0)
+		return "Because you're exploring what OpenSlop can make.";
+	if (labels.length === 1)
+		return `Because you said you wanted to make ${labels[0]}.`;
+	if (labels.length === 2)
+		return `Because you said you wanted to make ${labels[0]} and ${labels[1]}.`;
+	if (labels.length === 3)
+		return `Because you said you wanted to make ${labels[0]}, ${labels[1]}, and ${labels[2]}.`;
+	return `Because you said you wanted to make ${labels.slice(0, 3).join(", ")}, and more.`;
 }
 
 function Finishing() {

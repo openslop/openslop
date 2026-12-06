@@ -85,7 +85,7 @@ function VideoTypeTile({
 				"group relative mb-1.5 block w-full break-inside-avoid overflow-hidden rounded-xl bg-surface-recessed text-left transition-opacity focus-ring",
 				OVERLAY_MOTION,
 				selected &&
-					"composer-outline shadow-elevation-1 ring-2 ring-on-media-foreground/85 ring-inset",
+					"shadow-elevation-1 ring-2 ring-on-media-foreground/85 ring-inset",
 				state === "dimmed" &&
 					"opacity-75 hover:opacity-100 focus-visible:opacity-100",
 				orientation === "portrait" ? "aspect-2/3" : "aspect-4/3",

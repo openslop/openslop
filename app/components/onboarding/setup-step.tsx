@@ -1,3 +1,4 @@
+import type { ComponentProps } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Key } from "@/components/ui/icon";
 import { Switch } from "@/components/ui/switch";
@@ -8,6 +9,7 @@ import { plural } from "@/lib/format";
 import {
 	NEED_LABELS,
 	SETUP_MEDIA,
+	type NeedLevel,
 	type SetupMedia,
 } from "@/lib/onboarding/media-needs";
 import type { MediaSetup } from "@/lib/onboarding/media-setup";
@@ -22,20 +24,25 @@ import { AnswerCard, AnswerStack } from "./answer-card";
 import { MediaPill, MediaTypeIcon, mediaLabel } from "./media-icon";
 import { StepFrame, type StepNav } from "./step-frame";
 
+const NEED_BADGE: Record<NeedLevel, ComponentProps<typeof Badge>["variant"]> = {
+	required: "caution",
+	recommended: "success",
+	optional: "subtle",
+};
+
 const describeModel = (media: SetupMedia, model: ModelRef) =>
 	modelEntry(primaryType(media), model).description;
 
 export function SetupStep({
 	nav,
 	setup,
-	forWhat,
+	subtitle,
 	onSwitch,
 	onChange,
 }: {
 	nav: StepNav;
 	setup: MediaSetup;
-	/** What the setup is for, in the subtitle. */
-	forWhat: string;
+	subtitle: string;
 	onSwitch: (media: SetupMedia, on: boolean) => void;
 	onChange: (media: SetupMedia, model: OwnKeyModel) => void;
 }) {
@@ -44,7 +51,7 @@ export function SetupStep({
 		<StepFrame
 			nav={nav}
 			title="Here's your setup"
-			subtitle={`Matched to ${forWhat} so you're ready to generate right away.`}
+			subtitle={subtitle}
 			panel={<ChosenModels setup={setup} />}
 		>
 			<ul className="flex flex-col gap-1.5">
@@ -78,7 +85,11 @@ export function SetupStep({
 							) : (
 								<span className="text-label-xs text-muted-foreground">Off</span>
 							)}
-							<Badge variant="subtle" size="inlineXs" className="ml-auto">
+							<Badge
+								variant={NEED_BADGE[level]}
+								size="inlineXs"
+								className="ml-auto"
+							>
 								{NEED_LABELS[level]}
 							</Badge>
 							<Switch

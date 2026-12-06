@@ -13,7 +13,7 @@ import { defaultModel, type OwnKeyModel } from "./model-choice";
 import { videoTypesFor } from "./video-types";
 
 /** Someone who skips picking is set up as if just exploring. */
-const UNDECIDED = "exploring";
+export const UNDECIDED = "exploring";
 
 export type MediaSetup = {
 	needs: Record<SetupMedia, NeedLevel>;
