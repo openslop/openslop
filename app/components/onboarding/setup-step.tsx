@@ -44,7 +44,7 @@ export function SetupStep({
 		<StepFrame
 			nav={nav}
 			title="Here's your setup"
-			subtitle={`Set up for ${forWhat}.`}
+			subtitle={`Matched to ${forWhat} so you're ready to generate right away.`}
 			panel={<ChosenModels setup={setup} />}
 		>
 			<ul className="flex flex-col gap-1.5">

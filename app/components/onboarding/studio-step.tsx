@@ -45,7 +45,7 @@ export function StudioStep({
 		<StepFrame
 			nav={nav}
 			title="Your studio"
-			subtitle="Optional. Helps us set up for teams."
+			subtitle="So we can configure your workspace for your team."
 		>
 			<div className="flex flex-col gap-4">
 				<div className="flex flex-col gap-2">

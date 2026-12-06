@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Avatar, AvatarFallback, AvatarGroup } from "@/components/ui/avatar";
-import { Package, User } from "@/components/ui/icon";
+import { Globe, Tag, User } from "@/components/ui/icon";
 import { onOptionChange } from "@/components/ui/option-change";
 import { RadioCard, RadioGroup } from "@/components/ui/radio-group";
 import type { Kind } from "@/lib/onboarding/steps";
@@ -31,7 +31,7 @@ export function WhoStep({
 		<StepFrame
 			nav={nav}
 			title="Who are you making with?"
-			subtitle="Just you? We'll keep setup short."
+			subtitle="So we can tailor your workspace for solo or team use."
 			canContinue={kind !== undefined}
 		>
 			<RadioGroup
@@ -79,8 +79,8 @@ function KindAvatars({ kind }: { kind: Kind }) {
 			)}
 			{kind === "clients" && (
 				<>
-					<Placeholder icon={<Package />} />
-					<Placeholder icon={<Package />} />
+					<Placeholder icon={<Tag />} />
+					<Placeholder icon={<Globe />} />
 				</>
 			)}
 		</AvatarGroup>

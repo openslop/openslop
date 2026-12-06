@@ -25,7 +25,7 @@ export function KeysStep({
 		<StepFrame
 			nav={nav}
 			title="Connect providers"
-			subtitle={`${connected} of ${providers.length} connected`}
+			subtitle={`So OpenSlop can run your chosen models (${connected} of ${providers.length} connected).`}
 			panel={
 				<AnswerStack>
 					{providers.map((provider) => (

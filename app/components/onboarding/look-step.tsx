@@ -14,7 +14,7 @@ export function LookStep({ nav }: { nav: StepNav }) {
 		<StepFrame
 			nav={nav}
 			title="Pick your look"
-			subtitle="Easy on the eyes. Change it anytime."
+			subtitle="Change it anytime by clicking your profile icon."
 		>
 			<RadioGroup
 				aria-label="Pick your look"

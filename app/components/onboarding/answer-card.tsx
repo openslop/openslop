@@ -12,7 +12,7 @@ export function FloatingCard({
 	return (
 		<div
 			className={cn(
-				"animate-fadeInUp flex rounded-md border border-border bg-element-card p-2 shadow-elevation-5",
+				"animate-fadeInUp flex rounded-md bg-element-card p-2 shadow-elevation-1",
 				className,
 			)}
 		>
@@ -48,7 +48,5 @@ export function AnswerCard({
 }
 
 export function AnswerStack({ children }: { children: ReactNode }) {
-	return (
-		<div className="flex w-full max-w-80 flex-col gap-1.5">{children}</div>
-	);
+	return <div className="flex w-full max-w-92 flex-col gap-2">{children}</div>;
 }

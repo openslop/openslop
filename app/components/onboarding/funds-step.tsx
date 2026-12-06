@@ -48,7 +48,7 @@ function BalanceCard() {
 			<dl className="grid grid-cols-[4rem_minmax(0,1fr)] gap-y-2 text-label">
 				<dt className="text-muted-foreground">Expires</dt>
 				<dd className="font-medium text-foreground">Never</dd>
-				<dt className="text-muted-foreground">Plan</dt>
+				<dt className="text-muted-foreground">Billing</dt>
 				<dd className="font-medium text-foreground">No subscription</dd>
 			</dl>
 		</FloatingCard>
