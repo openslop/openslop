@@ -115,6 +115,7 @@ const server = await createViteServer({
 	logLevel: "error",
 	server: { port: 0, strictPort: false },
 	define: {
+		"process.env.NEXT_PUBLIC_OPENSLOP_LOCAL": JSON.stringify("0"),
 		"process.env.NEXT_PUBLIC_SUPABASE_URL": JSON.stringify(
 			"https://placeholder.supabase.co",
 		),
