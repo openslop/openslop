@@ -12,6 +12,7 @@ import {
 	Music,
 	RobotFill,
 	Shield,
+	Tag,
 	Timer,
 	Volume2,
 	Wand2,
@@ -82,7 +83,9 @@ export function RunStep({
 					icon={<Key />}
 					title="Your own keys"
 					setup={<Fact icon={<Timer />}>A few minutes</Fact>}
-					cost={<Fact icon={<Heart />}>Free forever</Fact>}
+					cost={
+						<Fact icon={<Coin2 />}>Whatever your providers charge you</Fact>
+					}
 					models={PROVIDERS.map((provider) => (
 						<ProviderIcon key={provider} provider={provider} />
 					))}
@@ -93,7 +96,7 @@ export function RunStep({
 					icon={<OpenSlopLogo className="size-4 shrink-0" />}
 					title="Use our keys"
 					setup={<Fact icon={<LightningFilled />}>Ready to go</Fact>}
-					cost={<Fact icon={<Coin2 />}>Pay as you go</Fact>}
+					cost={<Fact icon={<Tag />}>Heavily discounted</Fact>}
 					models={MAKERS.map(({ brand, logo }) => (
 						<LogoImage key={brand} logo={logo} alt={brand} size={16} />
 					))}
