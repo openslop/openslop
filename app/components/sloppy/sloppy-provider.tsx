@@ -11,7 +11,8 @@ import type { Editor } from "slate";
 import { useSlateStatic } from "slate-react";
 import { apiPrefixFor } from "@/lib/gateway/prefix";
 import { tapToolInputText } from "@/lib/agent/tap-tool-input";
-import type { ModelRef } from "@/lib/connectors/types";
+import type { Effort, ModelRef } from "@/lib/connectors/types";
+import { useProject } from "@/lib/project/use-project";
 import { useDefaultModels } from "@/lib/connectors/use-default-models";
 import {
 	hasPendingToolCall,
@@ -84,7 +85,8 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 	const editor = useSlateStatic();
 	const runTool = useAgentTools();
 	const model = useDefaultModels().llm;
-	const turnModel = useRef<ModelRef>(undefined);
+	const effort = useProject((state) => state.effort);
+	const turnPick = useRef<ModelRef & { effort: Effort }>(undefined);
 	// Stopping drops the output of a tool call still in flight
 	const turn = useRef<AbortController>(undefined);
 	// Between steps the SDK reads as ready, with every call answered, until it sends the next one.
@@ -98,7 +100,7 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 			transport: new SloppyTransport(editor, {
 				fetch: fetchOrThrow,
 				prepareSendMessagesRequest: ({ messages, body }) => {
-					const picked = turnModel.current ?? model;
+					const picked = turnPick.current ?? { ...model, effort };
 					return {
 						api: `${apiPrefixFor(picked.provider)}/agent`,
 						body: {
@@ -146,7 +148,7 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 	const control = useMemo<SloppyControl>(
 		() => ({
 			send: (message) => {
-				turnModel.current = model;
+				turnPick.current = { ...model, effort };
 				turn.current = new AbortController();
 				setLoading(true);
 				void sendMessage({ text: message });
@@ -160,7 +162,7 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 			loading,
 			writingScript,
 		}),
-		[sendMessage, setMessages, stop, loading, writingScript, model],
+		[sendMessage, setMessages, stop, loading, writingScript, model, effort],
 	);
 
 	return (

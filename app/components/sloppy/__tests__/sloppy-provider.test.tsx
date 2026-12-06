@@ -47,6 +47,10 @@ vi.mock("@/lib/agent/tools/use-agent-tools", () => ({
 
 vi.mock("slate-react", () => ({ useSlateStatic: () => ({}) }));
 
+vi.mock("@/lib/project/use-project", () => ({
+	useProject: () => "medium",
+}));
+
 vi.mock("@/lib/connectors/use-default-models", () => ({
 	useDefaultModels: () => ({ llm: { provider: "openai", model: "test" } }),
 }));

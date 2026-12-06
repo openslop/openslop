@@ -32,4 +32,14 @@ function Separator({
 	);
 }
 
-export { Separator };
+/** Between groups of rows in a menu: the hairline fades out near its ends. */
+function MenuSeparator({
+	className,
+	...props
+}: React.ComponentProps<typeof Separator>) {
+	return (
+		<Separator className={cn("my-1 mask-x-from-70%", className)} {...props} />
+	);
+}
+
+export { MenuSeparator, Separator };

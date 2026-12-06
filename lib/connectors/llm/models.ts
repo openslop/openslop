@@ -11,5 +11,5 @@ export const LLM_MODELS = {
 
 export const DEFAULT_LLM_MODEL: ModelRef = {
 	provider: "openslop",
-	model: "Claude Opus 5.5 (Medium)",
+	model: "Claude Opus 5.5",
 };

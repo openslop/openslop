@@ -25,7 +25,7 @@ const { conversations, provider, recordSpend } = vi.hoisted(() => ({
 
 vi.mock("../conversations", () => conversations);
 
-import type { ReasoningLevel } from "@/lib/connectors/types";
+import type { Effort } from "@/lib/connectors/types";
 import type { LLMProvider } from "@/lib/providers/llm/base";
 import { streamAgentTurn } from "../agent-turn";
 import { logger } from "../logger";
@@ -74,7 +74,7 @@ async function startTurn(
 	options: {
 		message?: SloppyMessage;
 		model?: string;
-		reasoning?: ReasoningLevel;
+		effort?: Effort;
 		history?: SloppyMessage[];
 		cachedPrefix?: SharedV3ProviderOptions;
 	} = {},
@@ -102,7 +102,7 @@ async function startTurn(
 		recordSpend,
 		message: options.message ?? asked("make it shorter"),
 		model: options.model ?? "claude-opus-5",
-		reasoning: options.reasoning,
+		effort: options.effort ?? "medium",
 		llm: async () => provider as unknown as LLMProvider,
 	});
 }
@@ -129,7 +129,7 @@ beforeEach(() => {
 
 describe("streamAgentTurn", () => {
 	it("asks the model to think at the level its pick names", async () => {
-		await runTurn(TEXT_TURN, { reasoning: "xhigh" });
+		await runTurn(TEXT_TURN, { effort: "xhigh" });
 
 		expect(calls[0]).toMatchObject({ reasoning: "xhigh" });
 	});

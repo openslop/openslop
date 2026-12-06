@@ -13,10 +13,7 @@ import {
 	MediaPickerPopover,
 	useMediaPicker,
 } from "@/app/components/canvas/elements/media-picker";
-import { ModelSelect, modelLabel } from "@/app/components/models/model-select";
-import { ProviderIcon } from "@/app/components/models/provider-icon";
-import { ButtonMenuTrigger } from "@/components/ui/select-menu";
-import { useDefaultModels } from "@/lib/connectors/use-default-models";
+import { TextModelSelect } from "@/app/components/models/text-model-select";
 import { withMediaNudge } from "@/lib/project/media-nudge";
 import { useProject } from "@/lib/project/use-project";
 import { UploadKindSchema } from "@/lib/upload/upload-files";
@@ -31,26 +28,6 @@ import { TooltipIconButton } from "@/components/ui/icon-button";
 import { useSloppy } from "./sloppy-provider";
 import { WAIT_FOR_SLOPPY } from "./turn-display";
 import { SUGGESTIONS } from "./suggestions";
-
-function ModelPicker() {
-	const model = useDefaultModels().llm;
-	const updateModels = useProject((state) => state.updateModels);
-	return (
-		<ModelSelect
-			type="llm"
-			value={model}
-			onChange={(llm) => updateModels({ llm })}
-			side="top"
-		>
-			<ButtonMenuTrigger
-				icon={<ProviderIcon provider={model.provider} />}
-				aria-label={`Model: ${modelLabel(model)}`}
-			>
-				{model.model}
-			</ButtonMenuTrigger>
-		</ModelSelect>
-	);
-}
 
 function suggestionBlocker(sloppyBusy: boolean, hasOwnText: boolean) {
 	if (sloppyBusy) return WAIT_FOR_SLOPPY;
@@ -157,7 +134,7 @@ export function SloppyComposer() {
 							<Plus />
 						</TooltipIconButton>
 					</MediaPickerPopover>
-					<ModelPicker />
+					<TextModelSelect side="top" />
 					<SuggestionButton
 						onPick={suggest}
 						blocker={suggestionBlocker(loading, hasText && !showsSuggestion)}

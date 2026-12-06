@@ -134,11 +134,21 @@ describe("modalitiesFor", () => {
 });
 
 describe("defaultModelFor", () => {
-	it("defaults new projects to Claude Opus 5.5 at medium on OpenSlop for text", () => {
+	it("defaults new projects to Claude Opus 5.5 on OpenSlop for text", () => {
 		expect(defaultModelFor("llm")).toEqual({
 			provider: "openslop",
-			model: "Claude Opus 5.5 (Medium)",
+			model: "Claude Opus 5.5",
 		});
+	});
+
+	it("drops an old pick that put the level in the name, for the recommendation", () => {
+		expect(
+			defaultModelFor("llm", {
+				project: {
+					llm: { provider: "anthropic", model: "Claude Opus 5.5 (High)" },
+				},
+			}),
+		).toEqual(DEFAULT_MODELS.llm);
 	});
 
 	it("takes the recommendation when no scope pins anything", () => {

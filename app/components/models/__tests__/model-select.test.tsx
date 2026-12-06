@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 
-import { act } from "react";
+import { act, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -29,15 +29,20 @@ afterEach(() => {
 	keyed.clear();
 });
 
-/** Opens a speech-to-text picker, served today by OpenSlop, Cartesia and ElevenLabs. */
-function openPicker(value: ModelRef) {
+/** Opens a speech-to-text picker by default, served today by OpenSlop, Cartesia and ElevenLabs. */
+function openPicker(value: ModelRef, footer?: ReactNode) {
 	const onChange = vi.fn();
 	const container = document.body.appendChild(document.createElement("div"));
 	root = createRoot(container);
 	act(() =>
 		root?.render(
 			<TooltipProvider>
-				<ModelSelect type="stt" value={value} onChange={onChange}>
+				<ModelSelect
+					type="stt"
+					value={value}
+					onChange={onChange}
+					footer={footer}
+				>
 					<button type="button">Pick</button>
 				</ModelSelect>
 			</TooltipProvider>,
@@ -165,5 +170,19 @@ describe("ModelSelect", () => {
 			"Configure models",
 		]);
 		expect(rows.map(isChecked)).toEqual([true, false]);
+	});
+
+	it("puts the caller's rows between the models and Configure models", () => {
+		keyed.add("openslop");
+		openPicker(
+			{ provider: "openslop", model: "Scribe v3" },
+			<div role="menuitem">Effort</div>,
+		);
+
+		expect(menuRows().map((row) => row.textContent)).toEqual([
+			expect.stringContaining("Scribe v3"),
+			"Effort",
+			"Configure models",
+		]);
 	});
 });

@@ -62,6 +62,24 @@ export function SelectMenuItem({
 	);
 }
 
+/** A row that acts instead of choosing, in the same check gutter so it lines up with the choices. */
+export function SelectMenuAction({
+	onSelect,
+	size = "default",
+	children,
+}: {
+	onSelect: () => void;
+	size?: RowSize;
+	children: ReactNode;
+}) {
+	return (
+		<DropdownMenuItem onSelect={onSelect} className={ROW_SIZES[size]}>
+			<CheckGutter selected={false} />
+			{children}
+		</DropdownMenuItem>
+	);
+}
+
 /** A picker row that opens a submenu of `SelectMenuItem`s, in the same check gutter. Its content fills the row, so an `ml-auto` item sits by the chevron. */
 export function SelectMenuSub({
 	selected,
