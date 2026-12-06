@@ -16,16 +16,15 @@ import {
 import { onOptionChange } from "@/components/ui/option-change";
 import { RadioCard, RadioGroup } from "@/components/ui/radio-group";
 import { KNOWN_AGENT_COUNT } from "@/lib/agent/mcp/agent-logos";
-import { openslopOffer, ownKeysOffer } from "@/lib/onboarding/run-offers";
+import { openslopMakers, ownKeyProviders } from "@/lib/onboarding/run-offers";
 import type { RunChoice } from "@/lib/onboarding/steps";
 import { LogoImage } from "../logo-image";
-import { ModalityPills } from "../models/modality-pills";
 import { ProviderIcon } from "../models/provider-icon";
 import { FloatingCard } from "./answer-card";
 import { StepFrame, type StepNav } from "./step-frame";
 
-const OWN_KEYS = ownKeysOffer();
-const OPENSLOP = openslopOffer();
+const PROVIDERS = ownKeyProviders();
+const MAKERS = openslopMakers();
 
 const FEATURES: [IconComponent, string, string][] = [
 	[Heart, "Free to use", "The whole workflow, open source"],
@@ -74,27 +73,23 @@ export function RunStep({
 			>
 				<RunCard
 					value="own-keys"
-					kicker="Free forever"
+					badge="Free forever"
 					title="Your own keys"
-					setup="Connect providers"
+					setup="Connect your providers"
 					cost="Free forever"
-					models={`${OWN_KEYS.modelCount} models`}
-					from={OWN_KEYS.providers.map((provider) => (
+					models={PROVIDERS.map((provider) => (
 						<ProviderIcon key={provider} provider={provider} />
 					))}
-					makes={<ModalityPills modalities={OWN_KEYS.types} />}
 				/>
 				<RunCard
 					value="openslop"
-					kicker="No setup"
+					badge="No setup"
 					title="OpenSlop keys"
 					setup="Nothing to connect"
 					cost="No subscription"
-					models={`${OPENSLOP.modelCount} hand-picked`}
-					from={OPENSLOP.makers.map(({ brand, logo }) => (
+					models={MAKERS.map(({ brand, logo }) => (
 						<LogoImage key={brand} logo={logo} alt={brand} size={16} />
 					))}
-					makes={<ModalityPills modalities={OPENSLOP.types} />}
 				/>
 			</RadioGroup>
 		</StepFrame>
@@ -103,37 +98,31 @@ export function RunStep({
 
 function RunCard({
 	value,
-	kicker,
+	badge,
 	title,
 	setup,
 	cost,
 	models,
-	from,
-	makes,
 }: {
 	value: RunChoice;
-	kicker: string;
+	badge: string;
 	title: string;
 	setup: string;
 	cost: string;
-	models: string;
-	from: ReactNode;
-	makes: ReactNode;
+	models: ReactNode;
 }) {
 	return (
 		<RadioCard value={value} className="gap-4">
-			<span className="flex flex-col items-start gap-1.5">
-				<Badge variant="muted">{kicker}</Badge>
+			<span className="flex flex-col items-start gap-1.5 pr-6">
+				<Badge variant="subtle">{badge}</Badge>
 				<span className="text-body font-medium text-foreground">{title}</span>
 			</span>
-			<dl className="grid grid-cols-[4rem_minmax(0,1fr)] items-center gap-x-2 gap-y-2.5 text-label">
+			<dl className="grid grid-cols-[3.5rem_minmax(0,1fr)] items-center gap-x-2 gap-y-2.5 text-label">
 				<Fact term="Setup">{setup}</Fact>
 				<Fact term="Cost">{cost}</Fact>
-				<Fact term="Models">{models}</Fact>
-				<Fact term="From">
-					<span className="flex flex-wrap items-center gap-1.5">{from}</span>
+				<Fact term="Models">
+					<span className="flex flex-wrap items-center gap-1">{models}</span>
 				</Fact>
-				<Fact term="Makes">{makes}</Fact>
 			</dl>
 		</RadioCard>
 	);

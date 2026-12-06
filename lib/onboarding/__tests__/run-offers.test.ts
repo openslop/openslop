@@ -1,25 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { listModels } from "@/lib/connectors/models";
-import { openslopOffer, ownKeysOffer } from "../run-offers";
+import { openslopMakers, ownKeyProviders } from "../run-offers";
 
-describe("ownKeysOffer", () => {
-	it("counts the models your own keys run, once each", () => {
-		const { modelCount, providers } = ownKeysOffer();
-		expect(modelCount).toBeGreaterThan(openslopOffer().modelCount);
+describe("ownKeyProviders", () => {
+	it("lists only providers you bring a key for", () => {
+		const providers = ownKeyProviders();
+		expect(providers.length).toBeGreaterThan(0);
 		expect(providers).not.toContain("openslop");
+		expect(new Set(providers).size).toBe(providers.length);
 	});
 });
 
-describe("openslopOffer", () => {
-	it("counts only hosted models", () => {
-		const hostedText = listModels("llm").filter(
-			({ provider }) => provider === "openslop",
-		).length;
-		expect(openslopOffer().modelCount).toBeGreaterThanOrEqual(hostedText);
-	});
-
-	it("names each maker once", () => {
-		const brands = openslopOffer().makers.map(({ brand }) => brand);
+describe("openslopMakers", () => {
+	it("names each maker of a hosted model once", () => {
+		const brands = openslopMakers().map(({ brand }) => brand);
 		expect(new Set(brands).size).toBe(brands.length);
 		expect(brands).toContain("claude");
 	});
