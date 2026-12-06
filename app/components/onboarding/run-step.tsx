@@ -98,7 +98,7 @@ export function RunStep({
 					title="Use our keys"
 					setup={<Fact icon={<LightningFilled />}>Ready to go</Fact>}
 					cost={<Fact icon={<Tag />}>Below provider cost</Fact>}
-					plans={<Fact icon={<CheckCircle />}>None needed</Fact>}
+					plans={<Fact icon={<CheckCircle />}>Just this one</Fact>}
 					models={MAKERS.map(({ brand, logo }) => (
 						<LogoImage key={brand} logo={logo} alt={brand} size={16} />
 					))}
@@ -149,7 +149,7 @@ function RunCard({
 				<dd>{setup}</dd>
 				<dt className="text-muted-foreground">Pricing</dt>
 				<dd>{cost}</dd>
-				<dt className="text-muted-foreground">Plans</dt>
+				<dt className="text-muted-foreground">Accounts</dt>
 				<dd>{plans}</dd>
 				<dt className="text-muted-foreground">Models</dt>
 				<dd className="flex flex-wrap items-center gap-1">{models}</dd>
