@@ -11,6 +11,7 @@ import { GenerationQueueProvider } from "@/lib/generation/generation-queue-provi
 import { elementHistoryStorage } from "@/lib/project/element-history";
 import { CanvasProviders } from "@/app/components/canvas/canvas-providers";
 import PrePromptView from "@/app/components/pre-prompt-view";
+import UserProfile from "@/app/components/user-profile";
 import PostPromptView from "@/app/components/post-prompt-view";
 import { useShowWorkspace } from "@/app/components/canvas/workspace-context";
 
@@ -18,12 +19,19 @@ function Editor() {
 	const showWorkspace = useShowWorkspace();
 
 	return (
-		<div
-			className={`flex min-h-screen flex-col items-center transition-[padding] duration-700 ease-out motion-reduce:transition-none ${
-				showWorkspace ? "" : "pt-[22vh]"
-			}`}
-		>
-			{showWorkspace ? <PostPromptView /> : <PrePromptView />}
+		<div className="flex min-h-screen flex-col items-center">
+			{!showWorkspace && (
+				<div className="flex w-full shrink-0 items-center px-4 py-1.5">
+					<UserProfile />
+				</div>
+			)}
+			<div
+				className={`flex w-full flex-1 flex-col items-center transition-[padding] duration-700 ease-out motion-reduce:transition-none ${
+					showWorkspace ? "" : "pt-[22vh]"
+				}`}
+			>
+				{showWorkspace ? <PostPromptView /> : <PrePromptView />}
+			</div>
 		</div>
 	);
 }
