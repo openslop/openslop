@@ -77,7 +77,10 @@ export function Onboarding({ mode }: { mode: OnboardingMode }) {
 			.map(({ provider }) => provider)
 			.filter(isByokProvider),
 	});
-	const steps = stepsFor(mode, answers);
+	const steps = stepsFor(mode, {
+		...answers,
+		hasKeys: setup.providers.length > 0,
+	});
 	const ownKeys = mode === "local" || answers.run === "own-keys";
 
 	const answer = (patch: Partial<Answers>) =>

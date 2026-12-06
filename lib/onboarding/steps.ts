@@ -23,16 +23,21 @@ export type Step =
 /** Local mode has no hosted models, so it goes straight to keys. */
 export function stepsFor(
 	mode: OnboardingMode,
-	{ kind, run }: { kind?: Kind; run?: RunChoice },
+	{
+		kind,
+		run,
+		hasKeys = true,
+	}: { kind?: Kind; run?: RunChoice; hasKeys?: boolean },
 ): Step[] {
-	if (mode === "local") return ["look", "make", "setup", "keys"];
+	const ownKeySteps: Step[] = hasKeys ? ["setup", "keys"] : ["setup"];
+	if (mode === "local") return ["look", "make", ...ownKeySteps];
 	return [
 		"look",
 		"make",
 		"who",
 		...(hasStudio(kind) ? (["studio"] as const) : []),
 		"run",
-		...(run === "own-keys" ? (["setup", "keys"] as const) : []),
+		...(run === "own-keys" ? ownKeySteps : []),
 		...(run === "openslop" ? (["funds"] as const) : []),
 	];
 }

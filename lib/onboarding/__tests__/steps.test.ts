@@ -45,6 +45,21 @@ describe("stepsFor", () => {
 			"funds",
 		]);
 	});
+
+	it("skips keys when no providers need connecting", () => {
+		expect(stepsFor("local", { hasKeys: false })).toEqual([
+			"look",
+			"make",
+			"setup",
+		]);
+		expect(stepsFor("hosted", { run: "own-keys", hasKeys: false })).toEqual([
+			"look",
+			"make",
+			"who",
+			"run",
+			"setup",
+		]);
+	});
 });
 
 describe("stepAfter and stepBefore", () => {
