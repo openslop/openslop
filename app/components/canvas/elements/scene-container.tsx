@@ -29,8 +29,13 @@ function useDropPadding(scene: Scene): React.CSSProperties {
 	};
 }
 
-function SceneHeader({ scene }: { scene: Scene }) {
-	const sceneNumber = useSceneNumber(scene.id);
+function SceneHeader({
+	scene,
+	sceneNumber,
+}: {
+	scene: Scene;
+	sceneNumber: number;
+}) {
 	const segment = useSceneSegment(scene);
 	return (
 		<div
@@ -61,6 +66,7 @@ export function SceneContainer({
 	scene: Scene;
 	children: React.ReactNode;
 }) {
+	const sceneNumber = useSceneNumber(scene.id);
 	// dnd-kit compares items by reference and skips the shift animation when they change.
 	const cardIds = useMemo(
 		() => scene.children.map((card) => card.id),
@@ -79,9 +85,9 @@ export function SceneContainer({
 			<div
 				ref={setNodeRef}
 				style={useDropPadding(scene)}
-				className="pt-2.5 pb-5 group-first/scene:pt-2 group-last/scene:pb-2"
+				className={`${sceneNumber === 1 ? "pt-2" : "pt-2.5"} pb-5 group-last/scene:pb-2`}
 			>
-				<SceneHeader scene={scene} />
+				<SceneHeader scene={scene} sceneNumber={sceneNumber} />
 				<SortableContext items={cardIds} strategy={verticalListSortingStrategy}>
 					{children}
 				</SortableContext>
