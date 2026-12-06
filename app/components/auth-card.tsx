@@ -1,7 +1,7 @@
 import OpenSlopLogo from "./open-slop-logo";
 import { Card } from "@/components/ui/card";
 
-interface OnboardingCardProps {
+interface AuthCardProps {
 	heading: string;
 	subtitle: string;
 	children: React.ReactNode;
@@ -10,14 +10,14 @@ interface OnboardingCardProps {
 	extra?: React.ReactNode;
 }
 
-export default function OnboardingCard({
+export default function AuthCard({
 	heading,
 	subtitle,
 	children,
 	footer,
 	icon,
 	extra,
-}: OnboardingCardProps) {
+}: AuthCardProps) {
 	return (
 		<div className="grain relative flex min-h-screen items-center justify-center px-3 py-8 sm:px-4">
 			<span className="font-sentient absolute top-6 left-6 text-heading tracking-tight text-foreground">

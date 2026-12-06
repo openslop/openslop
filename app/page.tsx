@@ -1,9 +1,12 @@
 import { createClient } from "@/lib/supabase/server";
-import OnboardingCard from "./components/onboarding-card";
+import AuthCard from "./components/auth-card";
 import { AuthFooterLink } from "./components/auth-footer-link";
 import { LogoImage } from "./components/logo-image";
 import AccessCodeInput from "./components/access-code-input";
 import ProjectsList from "./components/projects/projects-list";
+import { Onboarding } from "./components/onboarding/onboarding";
+import { isLocalMode } from "@/lib/local-mode";
+import { needsOnboarding } from "@/lib/onboarding/onboarding";
 import { listProviderKeys } from "@/lib/api/provider-keys";
 import { PROJECT_ROW_COLUMNS, ProjectRowSchema } from "@/lib/project/api";
 import { type Brand, logo } from "@/lib/logos";
@@ -35,20 +38,22 @@ export default async function Home() {
 			listProviderKeys(user.id),
 		]);
 		if (error) throw error;
+		const account = AccountSchema.parse(user);
 		return (
-			<UserProvider
-				account={AccountSchema.parse(user)}
-				providerKeys={providerKeys}
-			>
-				<ProjectsList
-					initialProjects={ProjectRowSchema.array().parse(projects)}
-				/>
+			<UserProvider account={account} providerKeys={providerKeys}>
+				{needsOnboarding(account.onboarding, projects.length) ? (
+					<Onboarding mode={isLocalMode() ? "local" : "hosted"} />
+				) : (
+					<ProjectsList
+						initialProjects={ProjectRowSchema.array().parse(projects)}
+					/>
+				)}
 			</UserProvider>
 		);
 	}
 
 	return (
-		<OnboardingCard
+		<AuthCard
 			heading="Welcome to the OpenSlop Beta"
 			subtitle="OpenSlop is the open-source AI production studio. Chat your way to finished films, shows, audiobooks, YouTube videos, documentaries, dramas, and more."
 			extra={
@@ -77,6 +82,6 @@ export default async function Home() {
 			</p>
 
 			<AccessCodeInput />
-		</OnboardingCard>
+		</AuthCard>
 	);
 }

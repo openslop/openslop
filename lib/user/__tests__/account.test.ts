@@ -19,6 +19,7 @@ describe("AccountSchema", () => {
 			name: "Ada Lovelace",
 			avatarUrl: "https://lh3.example.com/ada.png",
 			models: { llm: { provider: "anthropic", model: "claude" } },
+			onboarding: {},
 		});
 	});
 
@@ -35,6 +36,7 @@ describe("AccountSchema", () => {
 			name: "ada",
 			avatarUrl: undefined,
 			models: {},
+			onboarding: {},
 		});
 	});
 
@@ -49,6 +51,38 @@ describe("AccountSchema", () => {
 				email: "ada@example.com",
 				user_metadata: { models: "stale" },
 			}).models,
+		).toEqual({});
+	});
+
+	it("reads where getting set up left off", () => {
+		expect(
+			AccountSchema.parse({
+				id: "ada",
+				email: "ada@example.com",
+				user_metadata: {
+					onboarding: {
+						completedAt: "2026-12-05T10:00:00.000Z",
+						videoTypes: ["anime"],
+						kind: "team",
+						studio: { teamSize: "11–50", foundUsOn: ["GitHub"] },
+					},
+				},
+			}).onboarding,
+		).toEqual({
+			completedAt: "2026-12-05T10:00:00.000Z",
+			videoTypes: ["anime"],
+			kind: "team",
+			studio: { teamSize: "11–50", foundUsOn: ["GitHub"] },
+		});
+	});
+
+	it("ignores saved onboarding that is not the expected shape", () => {
+		expect(
+			AccountSchema.parse({
+				id: "ada",
+				email: "ada@example.com",
+				user_metadata: { onboarding: { kind: "agency" } },
+			}).onboarding,
 		).toEqual({});
 	});
 });

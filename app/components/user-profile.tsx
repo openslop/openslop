@@ -22,16 +22,11 @@ import {
 import { Contrast, LogOut, Settings, User } from "@/components/ui/icon";
 import { SelectMenuItem } from "@/components/ui/select-menu";
 import ImpersonateDialog from "./impersonate-dialog";
+import { THEME_MODES } from "./theme-modes";
 import { SettingsDialog } from "./settings/settings-dialog";
 import { useSettings } from "@/lib/settings/use-settings";
 
 const IS_DEV = process.env.NODE_ENV !== "production";
-
-const THEME_MODES = [
-	{ value: "light", label: "Light" },
-	{ value: "dark", label: "Dark" },
-	{ value: "system", label: "System" },
-];
 
 function UserProfile() {
 	const router = useRouter();

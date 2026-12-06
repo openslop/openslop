@@ -27,6 +27,9 @@ const AGENT_BRANDS: [RegExp, Brand][] = [
 	[/\bpi\b/i, "pi"],
 ];
 
+/** How many agents we know by name, each of which can run OpenSlop over MCP. */
+export const KNOWN_AGENT_COUNT = AGENT_BRANDS.length;
+
 /** The logo for an agent from the name it signed in with, if we know it. */
 export const agentLogo = (name: string): Logo | undefined => {
 	const brand = AGENT_BRANDS.find(([pattern]) => pattern.test(name))?.[1];

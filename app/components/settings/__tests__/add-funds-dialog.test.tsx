@@ -31,7 +31,7 @@ describe("AddFundsDialog", () => {
 		act(() => root.render(<AddFundsDialog open onOpenChange={() => {}} />));
 
 		act(() => button(`$${PICKED_USD}`)?.click());
-		await act(async () => button("Continue to payment")?.click());
+		await act(async () => button(`Top up $${PICKED_USD}`)?.click());
 
 		const [, init] = fetch.mock.calls[0] ?? [];
 		expect(JSON.parse(String(init?.body))).toMatchObject({
