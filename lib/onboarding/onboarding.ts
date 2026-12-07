@@ -24,7 +24,7 @@ export type Studio = z.infer<typeof StudioSchema>;
 /** What getting set up asked, kept on the account. Finishing or skipping both set `completedAt`. */
 export const OnboardingSchema = z.object({
 	completedAt: z.iso.datetime().optional(),
-	videoTypes: z.array(z.string()).optional(),
+	formatTypes: z.array(z.string()).optional(),
 	kind: z.enum(KINDS).optional(),
 	studio: StudioSchema.optional(),
 });

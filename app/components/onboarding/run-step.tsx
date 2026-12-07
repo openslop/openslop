@@ -26,7 +26,7 @@ import {
 	KNOWN_AGENT_COUNT,
 	KNOWN_AGENT_LOGOS,
 } from "@/lib/agent/mcp/agent-logos";
-import { openslopMakers, ownKeyProviders } from "@/lib/onboarding/run-offers";
+import { byokProviders, hostedMakers } from "@/lib/onboarding/run-offers";
 import type { RunChoice } from "@/lib/onboarding/steps";
 import { LogoImage } from "../logo-image";
 import { ProviderIcon } from "../models/provider-icon";
@@ -34,8 +34,8 @@ import OpenSlopLogo from "../open-slop-logo";
 import { FloatingCard } from "./answer-card";
 import { StepFrame, type StepNav } from "./step-frame";
 
-const PROVIDERS = ownKeyProviders();
-const MAKERS = openslopMakers();
+const PROVIDERS = byokProviders();
+const MAKERS = hostedMakers();
 
 const FEATURES: [IconComponent, string, string][] = [
 	[Heart, "Free to use forever", "The whole workflow, open source"],
@@ -47,8 +47,8 @@ const FEATURES: [IconComponent, string, string][] = [
 ];
 
 const RUN_CHOICES: { value: RunChoice }[] = [
-	{ value: "own-keys" },
-	{ value: "openslop" },
+	{ value: "byok" },
+	{ value: "hosted" },
 ];
 
 export function RunStep({
@@ -76,7 +76,7 @@ export function RunStep({
 				className="grid-cols-1 sm:grid-cols-2"
 			>
 				<RunCard
-					value="own-keys"
+					value="byok"
 					badge="Free forever"
 					icon={<Key />}
 					title="Your own keys"
@@ -96,7 +96,7 @@ export function RunStep({
 					))}
 				/>
 				<RunCard
-					value="openslop"
+					value="hosted"
 					badge="No setup"
 					icon={<OpenSlopLogo className="size-4 shrink-0" />}
 					title="Use our keys"

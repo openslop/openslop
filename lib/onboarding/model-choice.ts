@@ -22,30 +22,30 @@ export type ModelOption = ModelRef &
 /** The connector type a media's models are listed under. */
 export const primaryType = (media: SetupMedia) => modelGroup(media).types[0];
 
-/** Every model the person's own keys can run for a media. */
-export const ownKeyModels = (media: SetupMedia): ModelOption[] =>
+/** Every BYOK model that can run for a media. */
+export const byokModels = (media: SetupMedia): ModelOption[] =>
 	listModels(primaryType(media)).filter((option): option is ModelOption =>
 		isByokProvider(option.provider),
 	);
 
-export const ownKeyProviders = (media: SetupMedia): BYOKProvider[] =>
-	uniq(ownKeyModels(media).map(({ provider }) => provider));
+export const byokProviders = (media: SetupMedia): BYOKProvider[] =>
+	uniq(byokModels(media).map(({ provider }) => provider));
 
 /** The model OpenSlop recommends for a media, on whichever provider serves it. */
 export const isRecommended = (media: SetupMedia, { model }: ModelRef) =>
 	DEFAULT_MODELS[primaryType(media)].model === model;
 
-/** A model run on one of the person's own keys. */
-export type OwnKeyModel = ModelRef & { provider: BYOKProvider };
+/** A model run on a BYOK provider key. */
+export type ByokModel = ModelRef & { provider: BYOKProvider };
 
 /** Fewest keys: a provider already connected, then one serving more of the media in play, then more models. */
 export function defaultProvider(
 	media: SetupMedia,
 	{ active, connected }: { active: SetupMedia[]; connected: BYOKProvider[] },
 ): BYOKProvider {
-	const options = ownKeyModels(media);
-	const servedBy = active.map(ownKeyProviders);
-	const ranked = ownKeyProviders(media).map((provider) => ({
+	const options = byokModels(media);
+	const servedBy = active.map(byokProviders);
+	const ranked = byokProviders(media).map((provider) => ({
 		provider,
 		connected: Number(connected.includes(provider)),
 		serves: servedBy.filter((providers) => providers.includes(provider)).length,
@@ -55,16 +55,16 @@ export function defaultProvider(
 		(a, b) =>
 			b.connected - a.connected || b.serves - a.serves || b.models - a.models,
 	);
-	if (!best) throw new Error(`No provider of your own serves ${media}`);
+	if (!best) throw new Error(`No BYOK provider serves ${media}`);
 	return best.provider;
 }
 
 export function defaultModel(
 	media: SetupMedia,
 	context: { active: SetupMedia[]; connected: BYOKProvider[] },
-): OwnKeyModel {
+): ByokModel {
 	const provider = defaultProvider(media, context);
-	const options = ownKeyModels(media).filter(
+	const options = byokModels(media).filter(
 		(option) => option.provider === provider,
 	);
 	const { model } =

@@ -7,8 +7,8 @@ export type Kind = (typeof KINDS)[number];
 export const hasStudio = (kind: Kind | undefined) =>
 	kind === "team" || kind === "clients";
 
-/** Whose keys run the models: the person's own, or OpenSlop's. */
-export type RunChoice = "own-keys" | "openslop";
+/** Whose keys run the models: the person's own (BYOK), or hosted. */
+export type RunChoice = "byok" | "hosted";
 
 export type Step =
 	| "look"
@@ -29,16 +29,16 @@ export function stepsFor(
 		hasKeys = true,
 	}: { kind?: Kind; run?: RunChoice; hasKeys?: boolean },
 ): Step[] {
-	const ownKeySteps: Step[] = hasKeys ? ["setup", "keys"] : ["setup"];
-	if (mode === "local") return ["look", "make", ...ownKeySteps];
+	const byokSteps: Step[] = hasKeys ? ["setup", "keys"] : ["setup"];
+	if (mode === "local") return ["look", "make", ...byokSteps];
 	return [
 		"look",
 		"make",
 		"who",
 		...(hasStudio(kind) ? (["studio"] as const) : []),
 		"run",
-		...(run === "own-keys" ? ownKeySteps : []),
-		...(run === "openslop" ? (["funds"] as const) : []),
+		...(run === "byok" ? byokSteps : []),
+		...(run === "hosted" ? (["funds"] as const) : []),
 	];
 }
 

@@ -24,7 +24,7 @@ import { blobAsset } from "@/lib/blob";
 import type { MediaNeeds } from "./media-needs";
 
 /** What someone says they will make, and the media it takes. */
-export type VideoType = {
+export type FormatType = {
 	id: string;
 	label: string;
 	Icon: IconComponent;
@@ -45,7 +45,7 @@ const FILM: MediaNeeds = {
 };
 
 /** Ordered for 3-column CSS masonry so top rows feature core formats with mixed orientations. */
-export const VIDEO_TYPES = [
+export const FORMAT_TYPES = [
 	{
 		id: "micro-dramas",
 		label: "Micro-dramas",
@@ -306,7 +306,7 @@ export const VIDEO_TYPES = [
 			sound: "recommended",
 		},
 	},
-] as const satisfies readonly VideoType[];
+] as const satisfies readonly FormatType[];
 
-export const videoTypesFor = (ids: readonly string[]): VideoType[] =>
-	VIDEO_TYPES.filter(({ id }) => ids.includes(id));
+export const formatTypesFor = (ids: readonly string[]): FormatType[] =>
+	FORMAT_TYPES.filter(({ id }) => ids.includes(id));

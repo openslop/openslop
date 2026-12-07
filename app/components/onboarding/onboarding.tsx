@@ -9,7 +9,7 @@ import { listModels, type ConnectorModels } from "@/lib/connectors/models";
 import { isByokProvider } from "@/lib/connectors/provider-catalog";
 import type { MediaSwitches, SetupMedia } from "@/lib/onboarding/media-needs";
 import { mediaSetup, UNDECIDED } from "@/lib/onboarding/media-setup";
-import type { OwnKeyModel } from "@/lib/onboarding/model-choice";
+import type { ByokModel } from "@/lib/onboarding/model-choice";
 import type { Studio } from "@/lib/onboarding/onboarding";
 import {
 	stepAfter,
@@ -21,7 +21,7 @@ import {
 	type RunChoice,
 	type Step,
 } from "@/lib/onboarding/steps";
-import { videoTypesFor } from "@/lib/onboarding/video-types";
+import { formatTypesFor } from "@/lib/onboarding/format-types";
 import { sleep } from "@/lib/utils";
 import { createProject } from "@/lib/project/api";
 import { toastError } from "@/lib/toast-error";
@@ -40,12 +40,12 @@ import { WelcomeIntro } from "./welcome-intro";
 import { WhoStep } from "./who-step";
 
 type Answers = {
-	videoTypes: string[];
+	formatTypes: string[];
 	kind?: Kind;
 	studio: Studio;
 	run?: RunChoice;
 	switches: MediaSwitches;
-	picks: Partial<Record<SetupMedia, OwnKeyModel>>;
+	picks: Partial<Record<SetupMedia, ByokModel>>;
 };
 
 type Flow = { at: "step"; step: Step } | { at: "finishing" };
@@ -63,7 +63,7 @@ export function Onboarding({ mode }: { mode: OnboardingMode }) {
 	const saveOnboarding = useAccount((state) => state.saveOnboarding);
 	const setModels = useAccount((state) => state.setModels);
 	const [answers, setAnswers] = useState<Answers>({
-		videoTypes: [],
+		formatTypes: [],
 		studio: {},
 		switches: {},
 		picks: {},
@@ -81,14 +81,14 @@ export function Onboarding({ mode }: { mode: OnboardingMode }) {
 		...answers,
 		hasKeys: setup.providers.length > 0,
 	});
-	const ownKeys = mode === "local" || answers.run === "own-keys";
+	const byok = mode === "local" || answers.run === "byok";
 
 	const answer = (patch: Partial<Answers>) =>
 		setAnswers((current) => ({ ...current, ...patch }));
 
-	// Persist models before stamping completedAt so a partial failure never skips own-key setup on reload.
+	// Persist models before stamping completedAt so a partial failure never skips BYOK setup on reload.
 	const saveAnswers = async () => {
-		if (ownKeys) {
+		if (byok) {
 			const sttMatch = listModels("stt").find(
 				(option) =>
 					isByokProvider(option.provider) &&
@@ -109,7 +109,7 @@ export function Onboarding({ mode }: { mode: OnboardingMode }) {
 		}
 		await saveOnboarding({
 			completedAt: new Date().toISOString(),
-			videoTypes: answers.videoTypes,
+			formatTypes: answers.formatTypes,
 			kind: answers.kind,
 			studio: hasStudio(answers.kind) ? answers.studio : undefined,
 		});
@@ -164,9 +164,9 @@ export function Onboarding({ mode }: { mode: OnboardingMode }) {
 				return (
 					<MakeStep
 						nav={nav}
-						picked={answers.videoTypes}
+						picked={answers.formatTypes}
 						onToggle={(id) =>
-							answer({ videoTypes: xor(answers.videoTypes, [id]) })
+							answer({ formatTypes: xor(answers.formatTypes, [id]) })
 						}
 					/>
 				);
@@ -199,7 +199,7 @@ export function Onboarding({ mode }: { mode: OnboardingMode }) {
 					<SetupStep
 						nav={nav}
 						setup={setup}
-						subtitle={setupSubtitle(answers.videoTypes)}
+						subtitle={setupSubtitle(answers.formatTypes)}
 						onSwitch={(media, on) =>
 							answer({ switches: { ...answers.switches, [media]: on } })
 						}
@@ -241,8 +241,8 @@ export function Onboarding({ mode }: { mode: OnboardingMode }) {
 const lowercaseLabel = (label: string) =>
 	/^[A-Z]{2,}/.test(label) ? label : label[0].toLowerCase() + label.slice(1);
 
-function setupSubtitle(videoTypes: string[]): string {
-	const labels = videoTypesFor(videoTypes)
+function setupSubtitle(formatTypes: string[]): string {
+	const labels = formatTypesFor(formatTypes)
 		.filter(({ id }) => id !== UNDECIDED)
 		.map(({ label }) => lowercaseLabel(label));
 	if (labels.length === 0)

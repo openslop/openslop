@@ -7,10 +7,10 @@ import { ImageWithShimmer } from "@/lib/components/image-with-shimmer";
 import { useMediaSettled } from "@/lib/components/use-media-settled";
 import { SETUP_MEDIA } from "@/lib/onboarding/media-needs";
 import {
-	VIDEO_TYPES,
-	videoTypesFor,
-	type VideoType,
-} from "@/lib/onboarding/video-types";
+	FORMAT_TYPES,
+	formatTypesFor,
+	type FormatType,
+} from "@/lib/onboarding/format-types";
 import { isVideoThumbnailUrl } from "@/lib/project/thumbnail";
 import { cn } from "@/lib/utils";
 import { AnswerStack, FloatingCard } from "./answer-card";
@@ -37,8 +37,8 @@ export function MakeStep({
 		>
 			<div className="scrollbar-hidden max-h-[55dvh] overflow-y-auto overscroll-contain pb-16 mask-b-from-75% sm:max-h-108">
 				<div className="columns-1 gap-1.5 min-[360px]:columns-2 sm:columns-3">
-					{VIDEO_TYPES.map((type) => (
-						<VideoTypeTile
+					{FORMAT_TYPES.map((type) => (
+						<FormatTypeTile
 							key={type.id}
 							type={type}
 							selected={picked.includes(type.id)}
@@ -54,12 +54,12 @@ export function MakeStep({
 const REVEAL_MOTION =
 	"duration-(--duration-fast) ease-(--ease-productive) motion-reduce:transition-none";
 
-function VideoTypeTile({
+function FormatTypeTile({
 	type: { label, example, Icon, media, orientation },
 	selected,
 	onToggle,
 }: {
-	type: VideoType;
+	type: FormatType;
 	selected: boolean;
 	onToggle: () => void;
 }) {
@@ -165,7 +165,7 @@ function TileMedia({
 }
 
 function PickedTypes({ picked }: { picked: string[] }) {
-	const types = videoTypesFor(picked);
+	const types = formatTypesFor(picked);
 	if (types.length === 0) return null;
 	return (
 		<div className="max-h-[calc(100dvh-4rem)] w-full max-w-92 overflow-y-auto overscroll-contain p-1">

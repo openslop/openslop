@@ -14,9 +14,9 @@ import {
 } from "@/lib/onboarding/media-needs";
 import type { MediaSetup } from "@/lib/onboarding/media-setup";
 import {
-	ownKeyModels,
+	byokModels,
 	primaryType,
-	type OwnKeyModel,
+	type ByokModel,
 } from "@/lib/onboarding/model-choice";
 import { ModelSelect, ModelSelectTrigger } from "../models/model-select";
 import { ProviderIcon } from "../models/provider-icon";
@@ -44,7 +44,7 @@ export function SetupStep({
 	setup: MediaSetup;
 	subtitle: string;
 	onSwitch: (media: SetupMedia, on: boolean) => void;
-	onChange: (media: SetupMedia, model: OwnKeyModel) => void;
+	onChange: (media: SetupMedia, model: ByokModel) => void;
 }) {
 	const { needs, choices, providers, active } = setup;
 	const disabledRequired = SETUP_MEDIA.filter(
@@ -72,7 +72,7 @@ export function SetupStep({
 								<ModelSelect
 									type={primaryType(media)}
 									value={choice}
-									models={ownKeyModels(media)}
+									models={byokModels(media)}
 									tooltip={describeModel(media, choice)}
 									onChange={({ provider, model }) => {
 										if (isByokProvider(provider))

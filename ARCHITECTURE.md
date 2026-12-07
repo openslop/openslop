@@ -57,7 +57,7 @@ lib/
   connectors/        Editor-facing client API per media type, models and plugins
   gateway/           HTTP clients to /api/v1 and /api/third-party
   generation/        Generation graph, staleness, element generations and queue
-  onboarding/        Getting a new account set up: video types, media needs, model picks
+  onboarding/        Getting a new account set up: format types, media needs, model picks
   project/           Project store, autosave, version history, media
   providers/         Server-side vendor adapters (Anthropic, OpenAI, fal.ai, Runware, ElevenLabs, Cartesia)
   render/            Timeline layout, and the Lambda and local render backends
@@ -167,12 +167,12 @@ The harness is client-side, so Sloppy works through the same canvas, queue and s
 
 ## Onboarding
 
-| Term           | Where                           | Means                                                                                                                                                                                                                                                            |
-| -------------- | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Onboarding** | `app/components/onboarding/`    | Getting a new account set up, shown on the home page until it is finished or skipped. Its answers and `completedAt` live in the account's `user_metadata.onboarding`.                                                                                            |
-| **Video type** | `lib/onboarding/video-types.ts` | What someone says they will make (short films, audiobooks...): a tile, an example prompt, and the media it needs.                                                                                                                                                |
-| **Media need** | `lib/onboarding/media-needs.ts` | How much a video type needs a media type (one of the model groups: text, images, videos, speech, music, sound): required (on, warns if switched off), recommended (on, can be switched off) or optional (off, can be switched on). Picks merge at the strongest. |
-| **Setup**      | `SetupStep`                     | The model each needed media runs on with the person's own keys, saved as account defaults when onboarding finishes.                                                                                                                                              |
+| Term            | Where                            | Means                                                                                                                                                                                                                                                             |
+| --------------- | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Onboarding**  | `app/components/onboarding/`     | Getting a new account set up, shown on the home page until it is finished or skipped. Its answers and `completedAt` live in the account's `user_metadata.onboarding`.                                                                                             |
+| **Format type** | `lib/onboarding/format-types.ts` | What someone says they will make (micro-dramas, audiobooks...): a tile, a short description, and the media it needs.                                                                                                                                              |
+| **Media need**  | `lib/onboarding/media-needs.ts`  | How much a format type needs a media type (one of the model groups: text, images, videos, speech, music, sound): required (on, warns if switched off), recommended (on, can be switched off) or optional (off, can be switched on). Picks merge at the strongest. |
+| **Setup**       | `SetupStep`                      | The model each needed media runs on with BYOK keys, saved as account defaults when onboarding finishes.                                                                                                                                                           |
 
 ## Data
 

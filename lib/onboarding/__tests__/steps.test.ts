@@ -3,7 +3,7 @@ import { stepAfter, stepBefore, stepsFor } from "../steps";
 
 describe("stepsFor", () => {
 	it("goes straight to keys in local mode, whatever was answered", () => {
-		expect(stepsFor("local", { kind: "team", run: "openslop" })).toEqual([
+		expect(stepsFor("local", { kind: "team", run: "hosted" })).toEqual([
 			"look",
 			"make",
 			"setup",
@@ -28,7 +28,7 @@ describe("stepsFor", () => {
 	});
 
 	it("follows the run choice to keys or funds", () => {
-		expect(stepsFor("hosted", { run: "own-keys" })).toEqual([
+		expect(stepsFor("hosted", { run: "byok" })).toEqual([
 			"look",
 			"make",
 			"who",
@@ -36,7 +36,7 @@ describe("stepsFor", () => {
 			"setup",
 			"keys",
 		]);
-		expect(stepsFor("hosted", { kind: "team", run: "openslop" })).toEqual([
+		expect(stepsFor("hosted", { kind: "team", run: "hosted" })).toEqual([
 			"look",
 			"make",
 			"who",
@@ -52,7 +52,7 @@ describe("stepsFor", () => {
 			"make",
 			"setup",
 		]);
-		expect(stepsFor("hosted", { run: "own-keys", hasKeys: false })).toEqual([
+		expect(stepsFor("hosted", { run: "byok", hasKeys: false })).toEqual([
 			"look",
 			"make",
 			"who",

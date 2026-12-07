@@ -61,7 +61,7 @@ export function WhoStep({
 function Placeholder({ icon }: { icon: ReactNode }) {
 	return (
 		<Avatar>
-			<AvatarFallback className="bg-surface-hover">{icon}</AvatarFallback>
+			<AvatarFallback className="text-muted-foreground">{icon}</AvatarFallback>
 		</Avatar>
 	);
 }

@@ -9,8 +9,8 @@ import {
 	type NeedLevel,
 	type SetupMedia,
 } from "./media-needs";
-import { defaultModel, type OwnKeyModel } from "./model-choice";
-import { videoTypesFor } from "./video-types";
+import { defaultModel, type ByokModel } from "./model-choice";
+import { formatTypesFor } from "./format-types";
 
 /** Someone who skips picking is set up as if just exploring. */
 export const UNDECIDED = "exploring";
@@ -18,26 +18,26 @@ export const UNDECIDED = "exploring";
 export type MediaSetup = {
 	needs: Record<SetupMedia, NeedLevel>;
 	active: SetupMedia[];
-	choices: Record<SetupMedia, OwnKeyModel>;
+	choices: Record<SetupMedia, ByokModel>;
 	/** The providers the active media need keys for. */
 	providers: BYOKProvider[];
 };
 
 /** The setup a person's picks ask for, their own switches and models over the defaults. */
 export function mediaSetup({
-	videoTypes,
+	formatTypes,
 	switches,
 	picks,
 	connected,
 }: {
-	videoTypes: string[];
+	formatTypes: string[];
 	switches: MediaSwitches;
-	picks: Partial<Record<SetupMedia, OwnKeyModel>>;
+	picks: Partial<Record<SetupMedia, ByokModel>>;
 	connected: BYOKProvider[];
 }): MediaSetup {
-	const picked = videoTypesFor(videoTypes);
+	const picked = formatTypesFor(formatTypes);
 	const needs = mergeNeeds(
-		(picked.length > 0 ? picked : videoTypesFor([UNDECIDED])).map(
+		(picked.length > 0 ? picked : formatTypesFor([UNDECIDED])).map(
 			(type) => type.needs,
 		),
 	);

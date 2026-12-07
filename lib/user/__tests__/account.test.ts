@@ -62,7 +62,7 @@ describe("AccountSchema", () => {
 				user_metadata: {
 					onboarding: {
 						completedAt: "2026-12-05T10:00:00.000Z",
-						videoTypes: ["anime"],
+						formatTypes: ["anime"],
 						kind: "team",
 						studio: { teamSize: "11–50", foundUsOn: ["GitHub"] },
 					},
@@ -70,7 +70,7 @@ describe("AccountSchema", () => {
 			}).onboarding,
 		).toEqual({
 			completedAt: "2026-12-05T10:00:00.000Z",
-			videoTypes: ["anime"],
+			formatTypes: ["anime"],
 			kind: "team",
 			studio: { teamSize: "11–50", foundUsOn: ["GitHub"] },
 		});

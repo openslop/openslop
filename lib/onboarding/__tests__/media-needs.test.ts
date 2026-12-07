@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { activeMedia, isMediaOn, mergeNeeds } from "../media-needs";
-import { VIDEO_TYPES, videoTypesFor } from "../video-types";
+import { FORMAT_TYPES, formatTypesFor } from "../format-types";
 
 const needsOf = (...ids: string[]) =>
-	mergeNeeds(videoTypesFor(ids).map(({ needs }) => needs));
+	mergeNeeds(formatTypesFor(ids).map(({ needs }) => needs));
 
 describe("mergeNeeds", () => {
 	it("lists every media, optional where no pick asks for it", () => {
@@ -24,8 +24,8 @@ describe("mergeNeeds", () => {
 		expect(needs.images).toBe("optional");
 	});
 
-	it("asks for the script on every video type", () => {
-		for (const { id } of VIDEO_TYPES)
+	it("asks for the script on every format type", () => {
+		for (const { id } of FORMAT_TYPES)
 			expect(needsOf(id).text, id).toBe("required");
 	});
 });

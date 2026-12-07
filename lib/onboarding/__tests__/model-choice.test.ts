@@ -1,22 +1,22 @@
 import { describe, expect, it } from "vitest";
 import { SETUP_MEDIA } from "../media-needs";
 import {
+	byokModels,
+	byokProviders,
 	defaultModel,
 	defaultProvider,
 	isRecommended,
-	ownKeyModels,
-	ownKeyProviders,
 } from "../model-choice";
 
-describe("ownKeyModels", () => {
+describe("byokModels", () => {
 	it("never offers the hosted provider", () => {
 		for (const media of SETUP_MEDIA)
-			expect(ownKeyProviders(media)).not.toContain("openslop");
+			expect(byokProviders(media)).not.toContain("openslop");
 	});
 
 	it("offers at least one model for every media", () => {
 		for (const media of SETUP_MEDIA)
-			expect(ownKeyModels(media).length, media).toBeGreaterThan(0);
+			expect(byokModels(media).length, media).toBeGreaterThan(0);
 	});
 });
 
@@ -58,7 +58,7 @@ describe("defaultModel", () => {
 		});
 		expect(model).toEqual({
 			provider: "openai",
-			model: ownKeyModels("text").find(({ provider }) => provider === "openai")
+			model: byokModels("text").find(({ provider }) => provider === "openai")
 				?.model,
 		});
 	});
