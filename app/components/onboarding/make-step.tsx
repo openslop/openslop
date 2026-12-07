@@ -37,57 +37,40 @@ export function MakeStep({
 		>
 			<div className="scrollbar-hidden max-h-[55dvh] overflow-y-auto overscroll-contain pb-16 mask-b-from-75% sm:max-h-108">
 				<div className="columns-1 gap-1.5 min-[360px]:columns-2 sm:columns-3">
-					{VIDEO_TYPES.map((type) => {
-						const state: TileState = picked.includes(type.id)
-							? "selected"
-							: picked.length > 0
-								? "dimmed"
-								: "idle";
-						return (
-							<VideoTypeTile
-								key={type.id}
-								type={type}
-								state={state}
-								onToggle={() => onToggle(type.id)}
-							/>
-						);
-					})}
+					{VIDEO_TYPES.map((type) => (
+						<VideoTypeTile
+							key={type.id}
+							type={type}
+							selected={picked.includes(type.id)}
+							onToggle={() => onToggle(type.id)}
+						/>
+					))}
 				</div>
 			</div>
 		</StepFrame>
 	);
 }
 
-type TileState = "idle" | "selected" | "dimmed";
-
-const OVERLAY_MOTION =
-	"duration-(--duration-faster) ease-(--ease-productive) motion-reduce:transition-none";
-
 const REVEAL_MOTION =
 	"duration-(--duration-fast) ease-(--ease-productive) motion-reduce:transition-none";
 
 function VideoTypeTile({
 	type: { label, example, Icon, media, orientation },
-	state,
+	selected,
 	onToggle,
 }: {
 	type: VideoType;
-	state: TileState;
+	selected: boolean;
 	onToggle: () => void;
 }) {
-	const selected = state === "selected";
 	return (
 		<button
 			type="button"
 			aria-pressed={selected}
 			onClick={onToggle}
 			className={cn(
-				"group relative mb-1.5 block w-full break-inside-avoid overflow-hidden rounded-xl bg-surface-recessed text-left transition-opacity focus-ring",
-				OVERLAY_MOTION,
-				selected &&
-					"composer-outline shadow-elevation-1 ring-2 ring-on-media-foreground/85 ring-inset",
-				state === "dimmed" &&
-					"opacity-75 hover:opacity-100 focus-visible:opacity-100",
+				"group relative mb-1.5 block w-full break-inside-avoid overflow-hidden rounded-xl bg-surface-recessed text-left focus-ring",
+				selected && "composer-outline shadow-elevation-1",
 				orientation === "portrait" ? "aspect-2/3" : "aspect-4/3",
 			)}
 		>
@@ -104,7 +87,7 @@ function VideoTypeTile({
 							REVEAL_MOTION,
 						)}
 					>
-						<span className="min-h-0">
+						<span className="min-h-0 overflow-hidden">
 							<span
 								className={cn(
 									"line-clamp-2 pt-1 font-body text-label-xs leading-4 text-on-media-foreground/80 opacity-0 blur-xs transition-[opacity,filter] group-hover:opacity-100 group-hover:blur-none group-hover:delay-100 group-focus-visible:opacity-100 group-focus-visible:blur-none group-focus-visible:delay-100 motion-reduce:blur-none",

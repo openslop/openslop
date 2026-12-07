@@ -82,7 +82,7 @@ export function SetupStep({
 									<ModelSelectTrigger
 										model={choice}
 										label={`${mediaLabel(media)} model`}
-										className="text-label-xs"
+										className="min-w-0 max-w-none text-label-xs"
 									/>
 								</ModelSelect>
 							) : (
