@@ -78,7 +78,7 @@ export function SettingsDialog() {
 					agents that can work in OpenSlop.
 				</DialogDescription>
 
-				<div className="flex min-h-0 flex-1 gap-3">
+				<div className="flex min-h-0 flex-1 flex-col gap-3 @min-2xl/dialog:flex-row">
 					<SettingsNav active={tab} onSelect={(next) => settings.open(next)} />
 					<div className="min-h-0 flex-1 overflow-y-auto rounded-xl bg-card p-4">
 						{panels[tab]}
