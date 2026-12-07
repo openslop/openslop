@@ -94,7 +94,7 @@ function ProviderHeading({
 	return (
 		<div className="flex flex-wrap items-center gap-2.5">
 			<ProviderIcon provider={provider} size={20} />
-			<p className="truncate text-label font-medium text-foreground">
+			<p className="min-w-0 truncate text-label font-medium text-foreground">
 				{PROVIDER_CATALOG[provider].name}
 			</p>
 			{children}
