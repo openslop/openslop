@@ -58,8 +58,6 @@ export type ModelEntry = ModelMeta & {
 	/** The id the provider's own API takes. */
 	id: string;
 	description?: string;
-	/** A replaced model: accepted, not listed, resolved to this name on the same provider. */
-	replacedBy?: string;
 };
 
 /** A visual model also says which resolutions the vendor renders it at, its default first. */

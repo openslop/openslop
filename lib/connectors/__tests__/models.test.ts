@@ -79,14 +79,6 @@ describe("modelEntry", () => {
 			}),
 		).toThrow('"anthropic" has no image model "Seedream 5 Lite"');
 	});
-
-	it("resolves the replaced v1 name on OpenSlop and on ElevenLabs", () => {
-		for (const provider of ["openslop", "elevenlabs"] as const) {
-			const ref = { provider, model: "Eleven Music v1" };
-			expect(hasModel("music", ref), provider).toBe(true);
-			expect(modelEntry("music", ref).id, provider).toBe("music_v2_5");
-		}
-	});
 });
 
 describe("resolveModel", () => {
@@ -121,12 +113,10 @@ describe("resolveModel", () => {
 		).toEqual({ provider: "openslop", model: "Scribe v3" });
 	});
 
-	it("shows a saved v1 pick as v2.5 on the same provider", () => {
-		for (const provider of ["openslop", "elevenlabs"] as const) {
-			expect(
-				resolveModel("music", { provider, model: "Eleven Music v1" }),
-			).toEqual({ provider, model: "Eleven Music v2.5" });
-		}
+	it("falls back from retired Eleven Music v1 to Eleven Music v2.5", () => {
+		expect(
+			resolveModel("music", { provider: "openslop", model: "Eleven Music v1" }),
+		).toEqual({ provider: "openslop", model: "Eleven Music v2.5" });
 	});
 });
 
@@ -146,18 +136,6 @@ describe("listModels", () => {
 			row({ provider: "runware", model: "Grok Imagine 2.0" }),
 			row({ provider: "runware", model: "GPT Image 2.6 Sunburst" }),
 		]);
-	});
-
-	it("keeps the replaced v1 name out of listings", () => {
-		expect(listModels("music").map(({ model }) => model)).not.toContain(
-			"Eleven Music v1",
-		);
-	});
-
-	it("keeps the replaced v1 name for the API schema", () => {
-		expect(
-			listModels("music", { includeReplaced: true }).map(({ model }) => model),
-		).toContain("Eleven Music v1");
 	});
 });
 

@@ -138,43 +138,12 @@ describe("music fields", () => {
 	const music = (lyrics: string) =>
 		bodySchema(hostedModel("music"), MUSIC_FIELDS).safeParse({
 			prompt: "a ballad about the sea",
-			model: "Eleven Music v1",
+			model: "Eleven Music v2.5",
 			lyrics,
 		});
 
 	it.each(["true", "false"])("takes lyrics %j on music", (lyrics) => {
 		expect(music(lyrics).data?.lyrics).toBe(lyrics);
-	});
-});
-
-describe("music models", () => {
-	const body = { prompt: "a ballad about the sea" };
-
-	it("takes the replaced v1 name", () => {
-		expect(
-			bodySchema(hostedModel("music"), {}).parse({
-				...body,
-				model: "Eleven Music v1",
-			}),
-		).toMatchObject({ provider: "openslop", model: "Eleven Music v1" });
-	});
-
-	it("names only the listed models when it refuses one", () => {
-		const hosted = bodySchema(hostedModel("music"), {}).safeParse({
-			...body,
-			model: "Suno v5",
-		});
-		const byok = bodySchema(byokModel("music"), {}).safeParse({
-			...body,
-			provider: "elevenlabs",
-			model: "Suno v5",
-		});
-		expect(hosted.error?.issues[0]?.message).toBe(
-			"Invalid model. Supported: Eleven Music v2.5",
-		);
-		expect(byok.error?.issues[0]?.message).toBe(
-			"Invalid model. Supported: elevenlabs/Eleven Music v2.5",
-		);
 	});
 });
 

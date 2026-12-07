@@ -49,7 +49,7 @@ describe("skills", () => {
 });
 
 describe("model skills", () => {
-	const catalogNames = CONNECTOR_TYPES.flatMap((type) => listModels(type)).map(
+	const catalogNames = CONNECTOR_TYPES.flatMap(listModels).map(
 		({ model }) => model,
 	);
 	const skillModels = MODEL_SKILLS.flatMap(({ models }) => models);

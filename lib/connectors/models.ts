@@ -101,32 +101,23 @@ export function renderSize(
 export const sameModel = (a: ModelRef, b: ModelRef): boolean =>
 	a.provider === b.provider && a.model === b.model;
 
-/** The first candidate the catalog knows, as a bare pair; a replaced model gives its replacement. */
+/** The first candidate the catalog knows, as a bare pair whatever else it carried. */
 export function resolveModel(
 	type: ConnectorType,
 	...candidates: (ModelPick | undefined)[]
 ): ModelRef {
 	const { provider, model } =
 		candidates.find((pick) => hasModel(type, pick)) ?? DEFAULT_MODELS[type];
-	return {
-		provider,
-		model: modelEntry(type, { provider, model }).replacedBy ?? model,
-	};
+	return { provider, model };
 }
 
-/** Models offered in listings. Replaced models are left out unless asked for. */
-export function listModels(
-	type: ConnectorType,
-	{ includeReplaced = false }: { includeReplaced?: boolean } = {},
-): (ModelRef & ModelEntry)[] {
+export function listModels(type: ConnectorType): (ModelRef & ModelEntry)[] {
 	return Object.entries(MODELS[type]).flatMap(([provider, table]) =>
-		Object.entries(table)
-			.filter(([, entry]) => includeReplaced || !entry.replacedBy)
-			.map(([model, entry]) => ({
-				provider: provider as Provider,
-				model,
-				...entry,
-			})),
+		Object.entries(table).map(([model, entry]) => ({
+			provider: provider as Provider,
+			model,
+			...entry,
+		})),
 	);
 }
 
