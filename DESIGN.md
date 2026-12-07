@@ -57,7 +57,7 @@ Read before UI work. Flag code that deviates.
 ## Responsiveness
 
 - Wrap first: `flex-wrap` wherever content can drop below its label, with no breakpoint.
-- Then named container queries with default Tailwind sizes (`@container/dialog`, `@max-2xl/dialog:`), the same idiom as `@container/element` and `@container/canvas`.
+- Then named container queries with default Tailwind sizes (`@container/dialog`, `@max-2xl/dialog:`), the same idiom as `@container/element` and `@container/canvas`. Never arbitrary `@[Npx]` values.
 - Viewport breakpoints only for page-level layout.
 
 ## Buttons

@@ -11,7 +11,7 @@ export function SettingsSection({
 }) {
 	return (
 		<section className="flex flex-col gap-3">
-			<div className="flex flex-wrap items-center justify-between gap-3">
+			<div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
 				<h4 className="text-label font-semibold text-muted-foreground">
 					{title}
 				</h4>
@@ -38,7 +38,7 @@ export function SettingsRow({
 	children: ReactNode;
 }) {
 	return (
-		<div className="flex min-h-11 flex-wrap items-center justify-between gap-4 px-3 py-2">
+		<div className="flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-2 px-3 py-2">
 			<div className="flex min-w-0 items-center gap-2 text-label font-book text-foreground">
 				{label}
 			</div>
