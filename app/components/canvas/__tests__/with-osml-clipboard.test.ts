@@ -157,15 +157,15 @@ describe("withOSMLClipboard paste", () => {
 		expect(image?.id).not.toBe("i1");
 	});
 
-	it("defers text that parses to no elements", () => {
-		const { editor, insertTextData } = makeEditor(
-			scene([content("speech", "n0", "start")]),
-		);
+	it("keeps multi-line plain text inside the current element", () => {
+		const { editor } = makeEditor(scene([content("speech", "n0", "start")]));
 
-		paste(editor, "just some prose, no tags here");
-		paste(editor, "<div>hello</div>");
+		paste(editor, "line one\r\nline two\n<div>hello</div>");
 
-		expect(insertTextData).toHaveBeenCalledTimes(2);
 		expect(getContentElements(editor.children).length).toBe(1);
+		const speech = elementOfType(editor, "speech");
+		expect(speech && getElementBodyText(speech)).toBe(
+			"startline one\nline two\n<div>hello</div>",
+		);
 	});
 });
