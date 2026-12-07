@@ -79,6 +79,10 @@ describe("searchProviders", () => {
 		expect(searchProviders("scribe", groupTypes("speech"))).toEqual([]);
 	});
 
+	it("does not match a replaced model name", () => {
+		expect(searchProviders("music v1", ["music"])).toEqual([]);
+	});
+
 	it("finds nothing for a query no one matches", () => {
 		expect(names("midjourney")).toEqual([]);
 	});

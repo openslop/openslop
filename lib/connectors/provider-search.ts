@@ -1,4 +1,4 @@
-import { MODELS, modalitiesFor } from "./models";
+import { listModels, modalitiesFor } from "./models";
 import uniq from "lodash/uniq";
 import { PROVIDER_CATALOG } from "./provider-catalog";
 import { PROVIDERS, type ConnectorType, type Provider } from "./types";
@@ -26,7 +26,11 @@ export function searchProviders(
 		if (!needle) return [{ provider, models: [] }];
 
 		const models = uniq(
-			types.flatMap((type) => Object.keys(MODELS[type][provider] ?? {})),
+			types.flatMap((type) =>
+				listModels(type)
+					.filter((entry) => entry.provider === provider)
+					.map(({ model }) => model),
+			),
 		).filter((name) => name.toLowerCase().includes(needle));
 		const nameMatches = PROVIDER_CATALOG[provider].name
 			.toLowerCase()

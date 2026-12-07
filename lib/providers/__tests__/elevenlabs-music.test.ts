@@ -21,7 +21,7 @@ function mockReadableStream(data: Uint8Array) {
 	});
 }
 
-const MODEL = "music_v1";
+const MODEL = "music_v2_5";
 
 describe("ElevenLabsMusic", () => {
 	spyBundleStore();

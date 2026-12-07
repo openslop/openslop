@@ -24,8 +24,11 @@ import {
 	storedUrl,
 } from "./request-schema-fields";
 
-const hostedModelNames = (type: ConnectorType) =>
-	listModels(type)
+const hostedModelNames = (
+	type: ConnectorType,
+	options?: { includeReplaced?: boolean },
+) =>
+	listModels(type, options)
 		.filter(({ provider }) => !isByokProvider(provider))
 		.map(({ model }) => model);
 
@@ -34,15 +37,13 @@ const byokModelNames = (type: ConnectorType) =>
 		.filter(({ provider }) => isByokProvider(provider))
 		.map(({ provider, model }) => `${provider}/${model}`);
 
-export const hostedModel = (type: ConnectorType) => {
-	const names = hostedModelNames(type);
-	return z.object({
+export const hostedModel = (type: ConnectorType) =>
+	z.object({
 		provider: z.literal(HOSTED_PROVIDER).default(HOSTED_PROVIDER),
-		model: z.enum(names, {
-			error: `Invalid model. Supported: ${names.join(", ")}`,
+		model: z.enum(hostedModelNames(type, { includeReplaced: true }), {
+			error: `Invalid model. Supported: ${hostedModelNames(type).join(", ")}`,
 		}),
 	});
-};
 
 export type BYOKModelRef = ModelRef & { provider: BYOKProvider };
 
