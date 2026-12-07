@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import xor from "lodash/xor";
 import { useRouter } from "next/navigation";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -143,7 +143,12 @@ export function Onboarding({ mode }: { mode: OnboardingMode }) {
 		}
 	};
 
-	if (flow.at === "finishing") return <Finishing />;
+	if (flow.at === "finishing")
+		return (
+			<OnboardingShell>
+				<Finishing />
+			</OnboardingShell>
+		);
 
 	const { step } = flow;
 	const go = (next: Step | undefined) =>
@@ -227,15 +232,7 @@ export function Onboarding({ mode }: { mode: OnboardingMode }) {
 		}
 	})();
 
-	return (
-		<TooltipProvider>
-			<div className="relative min-h-dvh bg-background text-foreground">
-				<UserProfile />
-				{view}
-				<WelcomeIntro />
-			</div>
-		</TooltipProvider>
-	);
+	return <OnboardingShell>{view}</OnboardingShell>;
 }
 
 const lowercaseLabel = (label: string) =>
@@ -254,6 +251,20 @@ function setupSubtitle(formatTypes: string[]): string {
 	if (labels.length === 3)
 		return `Because you said you wanted to make ${labels[0]}, ${labels[1]}, and ${labels[2]}.`;
 	return `Because you said you wanted to make ${labels.slice(0, 3).join(", ")}, and more.`;
+}
+
+function OnboardingShell({ children }: { children: ReactNode }) {
+	return (
+		<TooltipProvider>
+			<div className="relative min-h-dvh bg-background text-foreground">
+				<div className="absolute top-4 left-5 z-10">
+					<UserProfile />
+				</div>
+				{children}
+				<WelcomeIntro />
+			</div>
+		</TooltipProvider>
+	);
 }
 
 function Finishing() {
