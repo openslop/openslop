@@ -46,6 +46,8 @@ type ModelSelectProps = {
 	onChange: (model: ModelRef) => void;
 	/** Rows of the caller's own, between the models and Configure models. */
 	footer?: ReactNode;
+	/** What to offer; the models the account holds keys for by default. */
+	models?: ModelOption[];
 };
 
 export function ModelSelect({
@@ -99,11 +101,17 @@ function groupByProvider(models: ModelOption[]) {
 }
 
 /** Mounted only while the menu is open, so a closed picker subscribes to nothing. */
-function ModelMenuItems({ type, value, onChange, footer }: ModelSelectProps) {
+function ModelMenuItems({
+	type,
+	value,
+	onChange,
+	footer,
+	models: offered,
+}: ModelSelectProps) {
 	const keyFor = useProviderKeyLookup();
-	const models = listModels(type).filter(
-		({ provider }) => keyFor(provider) !== null,
-	);
+	const models =
+		offered ??
+		listModels(type).filter(({ provider }) => keyFor(provider) !== null);
 	const groups = groupByProvider(models);
 	const rows =
 		groups.length === 1 ? (

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, RobotFill } from "@/components/ui/icon";
 import { Button } from "@/components/ui/button";
@@ -12,7 +12,14 @@ import TemplateGallery from "./template-gallery";
 import { greetingFor } from "./greetings";
 import { useProjectId } from "@/lib/project/project-provider";
 import { useClientValue } from "@/lib/components/use-client-value";
+import { useDefaultModels } from "@/lib/connectors/use-default-models";
+import { HOSTED_PROVIDER } from "@/lib/connectors/provider-catalog";
+import { isLocalMode } from "@/lib/local-mode";
+import { createClient } from "@/lib/supabase/client";
+import { toastError } from "@/lib/toast-error";
+import { balanceLevel, readBalanceUsd } from "@/lib/user/balance";
 import { cn } from "@/lib/utils";
+import { AddFundsDialog } from "./settings/add-funds-dialog";
 
 const localHour = () => new Date().getHours();
 
@@ -34,6 +41,15 @@ export default function ComposerHero() {
 	const [value, setValue] = useState("");
 	const hour = useClientValue<number | undefined>(localHour, undefined);
 	const projectId = useProjectId();
+	const [addingFunds, setAddingFunds] = useState(false);
+	const submittingRef = useRef(false);
+	const textModel = useDefaultModels().llm;
+
+	// Sloppy writes on the hosted text model, which an empty balance cannot pay for.
+	const outOfHostedFunds = async () =>
+		!isLocalMode() &&
+		textModel.provider === HOSTED_PROVIDER &&
+		balanceLevel(await readBalanceUsd(createClient())) === "empty";
 
 	return (
 		<div className="flex w-full max-w-4xl flex-col items-center px-4">
@@ -52,9 +68,19 @@ export default function ComposerHero() {
 				value={value}
 				onValueChange={setValue}
 				onSubmit={(brief) => {
-					openWorkspace();
-					send(brief);
-					setValue("");
+					if (submittingRef.current) return;
+					submittingRef.current = true;
+					void outOfHostedFunds()
+						.then((empty) => {
+							if (empty) return setAddingFunds(true);
+							openWorkspace();
+							send(brief);
+							setValue("");
+						})
+						.catch(toastError)
+						.finally(() => {
+							submittingRef.current = false;
+						});
 				}}
 			/>
 
@@ -66,6 +92,12 @@ export default function ComposerHero() {
 			>
 				Skip to a blank canvas
 			</Button>
+
+			<AddFundsDialog
+				open={addingFunds}
+				onOpenChange={setAddingFunds}
+				returnPath={() => window.location.pathname}
+			/>
 
 			<TemplateGallery
 				onSelect={(templateId, examplePrompt) => {

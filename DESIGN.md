@@ -77,4 +77,4 @@ One filled, masked SVG set (`components/ui/icons/`) that inherits color from its
 - **Grain:** `.grain` on raised surfaces, not on dense cards.
 - **Dot grid:** behind workspaces, through `<DotGrid />`.
 - **Ambient light:** the hero composer only.
-- **Composer outline:** `.composer-outline`, the composer's gradient held still, marks the element cards under the playhead. The one gradient outside the composer.
+- **Composer outline:** `.composer-outline`, the composer's gradient held still, marks the element cards under the playhead and selected choices in onboarding (onboarding bans purple `accent`). The one gradient outside the composer.

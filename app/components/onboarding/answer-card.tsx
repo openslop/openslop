@@ -1,0 +1,51 @@
+import type { ReactNode } from "react";
+import { cn } from "@/lib/utils";
+
+/** An element card lifted over the showcase. */
+export function FloatingCard({
+	className,
+	children,
+}: {
+	className?: string;
+	children: ReactNode;
+}) {
+	return (
+		<div
+			className={cn(
+				"animate-fadeInUp flex rounded-md bg-element-card p-2 shadow-elevation-1",
+				className,
+			)}
+		>
+			{children}
+		</div>
+	);
+}
+
+export function AnswerCard({
+	lead,
+	title,
+	trail,
+	children,
+}: {
+	lead: ReactNode;
+	title: string;
+	trail?: ReactNode;
+	children: ReactNode;
+}) {
+	return (
+		<FloatingCard className="items-center gap-2.5">
+			{lead}
+			<div className="flex min-w-0 flex-1 flex-col">
+				<p className="truncate text-label font-medium text-foreground">
+					{title}
+				</p>
+				<div className="text-label-xs text-muted-foreground">{children}</div>
+			</div>
+			{trail}
+		</FloatingCard>
+	);
+}
+
+export function AnswerStack({ children }: { children: ReactNode }) {
+	return <div className="flex w-full max-w-92 flex-col gap-2">{children}</div>;
+}

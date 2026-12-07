@@ -1,4 +1,4 @@
-import { BLOB_BASE_URL } from "@/lib/blob";
+import { blobAsset } from "@/lib/blob";
 
 export type ArtStyle = {
 	description: string;
@@ -6,8 +6,7 @@ export type ArtStyle = {
 	thumbnail?: string;
 };
 
-const styleAsset = (name: string) =>
-	`${BLOB_BASE_URL}/assets/upload/style/${name}`;
+const styleAsset = (name: string) => blobAsset("style", name);
 
 export const ART_STYLE_PRESETS: ArtStyle[] = [
 	{

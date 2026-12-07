@@ -3,6 +3,11 @@
 export const BLOB_BASE_URL =
 	"https://mqzeech9ugknls54.public.blob.vercel-storage.com";
 
+export const blobAsset = (
+	folder: "template" | "style" | "onboarding",
+	name: string,
+) => `${BLOB_BASE_URL}/assets/upload/${folder}/${name}`;
+
 const inStore = (url: URL, base: string) => {
 	const assets = URL.parse(`${base}/assets/`);
 	return (

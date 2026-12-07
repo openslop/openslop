@@ -29,7 +29,8 @@
 </p>
 
 <p align="center">
-  <img src="../../assets/openslop-hero-dark.svg" alt="OpenSlop - 오픈 소스 AI 프로덕션 스튜디오" width="100%">
+  <img src="../../assets/openslop-hero-light.svg#gh-light-mode-only" alt="OpenSlop - 오픈 소스 AI 프로덕션 스튜디오" width="100%">
+  <img src="../../assets/openslop-hero-dark.svg#gh-dark-mode-only" alt="OpenSlop - 오픈 소스 AI 프로덕션 스튜디오" width="100%">
 </p>
 
 ---
