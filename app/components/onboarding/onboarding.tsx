@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import xor from "lodash/xor";
 import { useRouter } from "next/navigation";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -143,7 +143,12 @@ export function Onboarding({ mode }: { mode: OnboardingMode }) {
 		}
 	};
 
-	if (flow.at === "finishing") return <Finishing />;
+	if (flow.at === "finishing")
+		return (
+			<OnboardingShell>
+				<Finishing />
+			</OnboardingShell>
+		);
 
 	const { step } = flow;
 	const go = (next: Step | undefined) =>
@@ -227,17 +232,7 @@ export function Onboarding({ mode }: { mode: OnboardingMode }) {
 		}
 	})();
 
-	return (
-		<TooltipProvider>
-			<div className="relative flex min-h-dvh flex-col bg-background text-foreground">
-				<div className="relative z-10 flex h-11 shrink-0 items-center px-4">
-					<UserProfile />
-				</div>
-				<div className="flex flex-1 flex-col">{view}</div>
-				<WelcomeIntro />
-			</div>
-		</TooltipProvider>
-	);
+	return <OnboardingShell>{view}</OnboardingShell>;
 }
 
 const lowercaseLabel = (label: string) =>
@@ -256,6 +251,21 @@ function setupSubtitle(formatTypes: string[]): string {
 	if (labels.length === 3)
 		return `Because you said you wanted to make ${labels[0]}, ${labels[1]}, and ${labels[2]}.`;
 	return `Because you said you wanted to make ${labels.slice(0, 3).join(", ")}, and more.`;
+}
+
+/** The avatar row and the page frame every onboarding state sits in. */
+function OnboardingShell({ children }: { children: ReactNode }) {
+	return (
+		<TooltipProvider>
+			<div className="relative flex min-h-dvh flex-col bg-background text-foreground">
+				<div className="relative z-10 flex h-11 shrink-0 items-center px-4">
+					<UserProfile />
+				</div>
+				<div className="flex flex-1 flex-col">{children}</div>
+				<WelcomeIntro />
+			</div>
+		</TooltipProvider>
+	);
 }
 
 function Finishing() {

@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import Loading from "../loading";
 
 const TOOLBAR_COLUMNS =
-	"grid-cols-[minmax(0,1fr)_minmax(0,auto)_minmax(0,1fr)]";
+	"grid-cols-[minmax(0,1fr)_minmax(0,auto)_minmax(max-content,1fr)]";
 
 const container = document.body.appendChild(document.createElement("div"));
 let root: Root;

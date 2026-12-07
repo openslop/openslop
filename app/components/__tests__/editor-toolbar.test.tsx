@@ -142,7 +142,7 @@ describe("EditorToolbar cancellation", () => {
 });
 
 const TOOLBAR_COLUMNS =
-	"grid-cols-[minmax(0,1fr)_minmax(0,auto)_minmax(0,1fr)]";
+	"grid-cols-[minmax(0,1fr)_minmax(0,auto)_minmax(max-content,1fr)]";
 
 describe("EditorToolbar account avatar", () => {
 	it("renders the avatar as the first item of the toolbar row", () => {
