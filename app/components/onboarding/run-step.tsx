@@ -14,7 +14,6 @@ import {
 	Mic,
 	Music,
 	RobotFill,
-	Shield,
 	Tag,
 	Timer,
 	Volume2,
@@ -64,6 +63,7 @@ export function RunStep({
 	return (
 		<StepFrame
 			nav={nav}
+			wide
 			title="How do you want to run it?"
 			subtitle="Choose whose keys to use. Switch anytime."
 			canContinue={run !== undefined}
@@ -80,9 +80,16 @@ export function RunStep({
 					badge="Free forever"
 					icon={<Key />}
 					title="Your own keys"
-					info="Use your own AI model provider accounts and get billed directly by them, with zero markup from us."
+					info="Use your own AI provider accounts. OpenSlop is free and open source."
 					setup={<Fact icon={<Timer />}>A few minutes</Fact>}
-					cost={<Fact icon={<Coin2 />}>At provider cost</Fact>}
+					billing={
+						<Fact
+							icon={<Coin2 />}
+							info="OpenSlop is free. We never charge you; you just pay your providers directly."
+						>
+							Pay providers directly
+						</Fact>
+					}
 					accounts={<Fact icon={<LayersPlus />}>One per provider</Fact>}
 					models={PROVIDERS.map((provider) => (
 						<ProviderIcon key={provider} provider={provider} />
@@ -93,19 +100,20 @@ export function RunStep({
 					badge="No setup"
 					icon={<OpenSlopLogo className="size-4 shrink-0" />}
 					title="Use our keys"
-					info="Use our provider keys and pay as you go for a fraction of the usual cost, with no extra accounts to set up."
+					info="Start generating right away with our provider keys. No extra accounts needed."
 					setup={<Fact icon={<LightningFilled />}>Ready to go</Fact>}
-					cost={<Fact icon={<Tag />}>Below provider cost</Fact>}
+					billing={
+						<Fact
+							icon={<Tag />}
+							info="A fraction of the usual cost. Clear pricing with no hidden fees or markups."
+						>
+							Pay as you go
+						</Fact>
+					}
 					accounts={<Fact icon={<CheckCircle />}>Just this one</Fact>}
 					models={MAKERS.map(({ brand, logo }) => (
 						<LogoImage key={brand} logo={logo} alt={brand} size={16} />
 					))}
-					note={
-						<>
-							<Shield />
-							Transparent pricing. No hidden fees or markups
-						</>
-					}
 				/>
 			</RadioGroup>
 		</StepFrame>
@@ -119,10 +127,9 @@ function RunCard({
 	title,
 	info,
 	setup,
-	cost,
+	billing,
 	accounts,
 	models,
-	note,
 }: {
 	value: RunChoice;
 	badge: string;
@@ -130,10 +137,9 @@ function RunCard({
 	title: string;
 	info: string;
 	setup: ReactNode;
-	cost: ReactNode;
+	billing: ReactNode;
 	accounts: ReactNode;
 	models: ReactNode;
-	note?: ReactNode;
 }) {
 	return (
 		<RadioCard value={value} className="gap-4">
@@ -148,29 +154,33 @@ function RunCard({
 			<dl className="grid grid-cols-[3.5rem_minmax(0,1fr)] items-center gap-x-2 gap-y-2.5 text-label">
 				<dt className="text-muted-foreground">Setup</dt>
 				<dd>{setup}</dd>
-				<dt className="text-muted-foreground">Pricing</dt>
-				<dd>{cost}</dd>
+				<dt className="text-muted-foreground">Billing</dt>
+				<dd>{billing}</dd>
 				<dt className="text-muted-foreground">Accounts</dt>
 				<dd>{accounts}</dd>
 				<dt className="text-muted-foreground">Models</dt>
 				<dd className="flex flex-wrap items-center gap-1">{models}</dd>
 			</dl>
-			{note && (
-				<span className="mt-auto flex items-center gap-1.5 text-label text-muted-foreground">
-					{note}
-				</span>
-			)}
 		</RadioCard>
 	);
 }
 
-function Fact({ icon, children }: { icon: ReactNode; children: ReactNode }) {
+function Fact({
+	icon,
+	info,
+	children,
+}: {
+	icon: ReactNode;
+	info?: string;
+	children: ReactNode;
+}) {
 	return (
 		<span className="flex items-center gap-1.5 font-medium text-foreground">
 			<span className="inline-flex shrink-0 items-center justify-center">
 				{icon}
 			</span>
 			<span>{children}</span>
+			{info && <InfoTip label={info} />}
 		</span>
 	);
 }

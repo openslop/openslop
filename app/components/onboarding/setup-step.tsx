@@ -114,8 +114,8 @@ export function SetupStep({
 						You turned off{" "}
 						{disabledRequired
 							.map((media) => mediaLabel(media).toLowerCase())
-							.join(", ")}{" "}
-						— your chosen formats need{" "}
+							.join(", ")}
+						. Your chosen formats need{" "}
 						{disabledRequired.length === 1 ? "it" : "them"} to generate. You can
 						add {disabledRequired.length === 1 ? "a model" : "models"} anytime
 						in Settings.

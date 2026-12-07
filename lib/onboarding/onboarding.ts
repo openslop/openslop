@@ -31,8 +31,5 @@ export const OnboardingSchema = z.object({
 
 export type Onboarding = z.infer<typeof OnboardingSchema>;
 
-/** Accounts made before onboarding existed already have projects, so they never see it. */
-export const needsOnboarding = (
-	onboarding: Onboarding,
-	projectCount: number,
-): boolean => onboarding.completedAt === undefined && projectCount === 0;
+export const needsOnboarding = (onboarding: Onboarding): boolean =>
+	onboarding.completedAt === undefined;

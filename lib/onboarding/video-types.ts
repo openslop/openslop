@@ -136,7 +136,7 @@ export const VIDEO_TYPES = [
 		Icon: Compass,
 		orientation: "landscape",
 		media: onboardingAsset("exploring.mp4"),
-		example: "A little of everything — try it all",
+		example: "A little of everything, try it all",
 		needs: {
 			text: "required",
 			images: "recommended",

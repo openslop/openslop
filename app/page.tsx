@@ -30,6 +30,15 @@ export default async function Home() {
 	} = await supabase.auth.getUser();
 
 	if (user) {
+		const account = AccountSchema.parse(user);
+		if (needsOnboarding(account.onboarding)) {
+			const providerKeys = await listProviderKeys(user.id);
+			return (
+				<UserProvider account={account} providerKeys={providerKeys}>
+					<Onboarding mode={isLocalMode() ? "local" : "hosted"} />
+				</UserProvider>
+			);
+		}
 		const [{ data: projects, error }, providerKeys] = await Promise.all([
 			supabase
 				.from("projects")
@@ -38,16 +47,11 @@ export default async function Home() {
 			listProviderKeys(user.id),
 		]);
 		if (error) throw error;
-		const account = AccountSchema.parse(user);
 		return (
 			<UserProvider account={account} providerKeys={providerKeys}>
-				{needsOnboarding(account.onboarding, projects.length) ? (
-					<Onboarding mode={isLocalMode() ? "local" : "hosted"} />
-				) : (
-					<ProjectsList
-						initialProjects={ProjectRowSchema.array().parse(projects)}
-					/>
-				)}
+				<ProjectsList
+					initialProjects={ProjectRowSchema.array().parse(projects)}
+				/>
 			</UserProvider>
 		);
 	}
