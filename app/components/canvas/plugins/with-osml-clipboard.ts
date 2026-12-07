@@ -17,7 +17,7 @@ const coversWholeElement = (editor: CanvasEditor, at: Range) =>
  * `withNodeId`.
  */
 export const withOSMLClipboard = (editor: CanvasEditor): CanvasEditor => {
-	const { setFragmentData } = editor;
+	const { setFragmentData, insertTextData } = editor;
 
 	editor.setFragmentData = (data, originEvent) => {
 		setFragmentData(data, originEvent);
@@ -29,13 +29,11 @@ export const withOSMLClipboard = (editor: CanvasEditor): CanvasEditor => {
 
 	editor.insertTextData = (data) => {
 		const text = data.getData("text/plain");
+		if (!text) return false;
 		const elements = splitScenes(text)
 			.flatMap((sceneOsml) => parseOSML(sceneOsml, editor.defaultModels()))
 			.filter(isCanvasElement);
-		if (elements.length === 0) {
-			editor.insertText(text.replace(/\r\n?/g, "\n"));
-			return true;
-		}
+		if (elements.length === 0) return insertTextData(data);
 		editor.insertFragment(elements);
 		return true;
 	};

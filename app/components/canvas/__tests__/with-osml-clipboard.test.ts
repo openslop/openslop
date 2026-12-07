@@ -6,6 +6,7 @@ import { withScenes } from "../plugins/with-scenes";
 import { withFlatPaste } from "../plugins/with-flat-paste";
 import { withNodeId } from "../plugins/with-node-id";
 import { withOSMLClipboard } from "../plugins/with-osml-clipboard";
+import { withSoftBreak } from "../plugins/with-soft-break";
 import { findAsset } from "@/lib/canvas/assets";
 import { getContentElements } from "@/lib/canvas/scenes";
 import { content, scene, seedScene } from "./_fixtures";
@@ -34,7 +35,7 @@ function makeEditor(seed: Scene) {
 	base.setFragmentData = vi.fn();
 	base.insertTextData = insertTextData;
 
-	const editor = withOSMLClipboard(base);
+	const editor = withOSMLClipboard(withSoftBreak(base));
 	editor.defaultModels = () => ({});
 	seedScene(editor, seed);
 
@@ -155,6 +156,24 @@ describe("withOSMLClipboard paste", () => {
 		const image = elementOfType(editor, "image");
 		expect(image).toBeDefined();
 		expect(image?.id).not.toBe("i1");
+	});
+
+	it("leaves an empty clipboard unhandled and the selection untouched", () => {
+		const { editor } = makeEditor(scene([content("speech", "n0", "start")]));
+		const path = [0, 0, 0];
+		Transforms.select(editor, {
+			anchor: { path, offset: 0 },
+			focus: { path, offset: 5 },
+		});
+
+		expect(paste(editor, "")).toBe(false);
+
+		const speech = elementOfType(editor, "speech");
+		expect(speech && getElementBodyText(speech)).toBe("start");
+		expect(editor.selection).toEqual({
+			anchor: { path, offset: 0 },
+			focus: { path, offset: 5 },
+		});
 	});
 
 	it("keeps multi-line plain text inside the current element", () => {
