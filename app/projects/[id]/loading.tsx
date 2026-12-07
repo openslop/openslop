@@ -116,11 +116,10 @@ export default function Loading() {
 			<DotGrid />
 
 			{/* Toolbar */}
-			<div className="z-40 flex w-full shrink-0 items-center gap-3 px-4 py-1.5">
+			<div className="z-40 grid w-full shrink-0 grid-cols-[minmax(0,1fr)_minmax(0,auto)_minmax(0,1fr)] items-center justify-items-start gap-3 px-4 py-1.5">
 				<Skeleton className="size-8 shrink-0 rounded-full" />
-				<div className="hidden flex-1 sm:block" aria-hidden />
-				<Skeleton className="h-8 min-w-0 max-w-2xl flex-1 rounded-xl" />
-				<div className="flex flex-1 items-center justify-end gap-2">
+				<Skeleton className="h-6 w-56 min-w-0 rounded-md" />
+				<div className="flex items-center justify-end gap-2 justify-self-end">
 					<Skeleton className="h-8 w-20 rounded-lg" />
 					<Skeleton className="h-8 w-28 rounded-md" />
 					<Skeleton className="h-8 w-20 rounded-md" />

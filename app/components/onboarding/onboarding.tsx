@@ -229,9 +229,11 @@ export function Onboarding({ mode }: { mode: OnboardingMode }) {
 
 	return (
 		<TooltipProvider>
-			<div className="relative min-h-dvh bg-background text-foreground">
-				<UserProfile />
-				{view}
+			<div className="relative flex min-h-dvh flex-col bg-background text-foreground">
+				<div className="relative z-10 flex h-11 shrink-0 items-center px-4">
+					<UserProfile />
+				</div>
+				<div className="flex flex-1 flex-col">{view}</div>
 				<WelcomeIntro />
 			</div>
 		</TooltipProvider>
@@ -260,7 +262,7 @@ function Finishing() {
 	return (
 		<div
 			role="status"
-			className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-background text-body text-muted-foreground"
+			className="flex flex-1 flex-col items-center justify-center gap-4 bg-background text-body text-muted-foreground"
 		>
 			<AnimatedMark />
 			Setting up your first slop…

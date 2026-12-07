@@ -87,11 +87,11 @@ function EditorToolbarComponent() {
 
 	return (
 		<div
-			className={`relative z-40 grid w-full shrink-0 grid-cols-[auto_minmax(0,1fr)_minmax(0,auto)] items-center gap-3 px-4 py-1.5 ${editorStyles.toolbarEnter}`}
+			className={`relative z-40 grid w-full shrink-0 grid-cols-[minmax(0,1fr)_minmax(0,auto)_minmax(0,1fr)] items-center justify-items-start gap-3 px-4 py-1.5 ${editorStyles.toolbarEnter}`}
 		>
 			<UserProfile />
 			<Breadcrumbs />
-			<div className="flex items-center justify-end gap-2">
+			<div className="flex items-center justify-end gap-2 justify-self-end">
 				<ToolbarProjectCost />
 				{cancelActions.map(({ label, onClick }) => (
 					<TooltipIconButton

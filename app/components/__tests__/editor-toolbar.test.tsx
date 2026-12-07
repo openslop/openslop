@@ -141,6 +141,9 @@ describe("EditorToolbar cancellation", () => {
 	});
 });
 
+const TOOLBAR_COLUMNS =
+	"grid-cols-[minmax(0,1fr)_minmax(0,auto)_minmax(0,1fr)]";
+
 describe("EditorToolbar account avatar", () => {
 	it("renders the avatar as the first item of the toolbar row", () => {
 		renderToolbar();
@@ -150,6 +153,18 @@ describe("EditorToolbar account avatar", () => {
 		expect(row?.className).toContain("grid");
 		expect(row?.firstElementChild).toBe(avatar);
 		expect(row?.querySelector('nav[aria-label="Breadcrumb"]')).not.toBeNull();
+	});
+
+	it("keeps the breadcrumbs centered between the avatar and the actions", () => {
+		renderToolbar();
+		const row = container.querySelector(
+			'[data-testid="account-avatar"]',
+		)?.parentElement;
+		expect(row?.className).toContain(TOOLBAR_COLUMNS);
+		expect(
+			row?.querySelector('nav[aria-label="Breadcrumb"]')?.className,
+		).toContain("col-start-2");
+		expect(row?.lastElementChild?.className).toContain("justify-self-end");
 	});
 });
 

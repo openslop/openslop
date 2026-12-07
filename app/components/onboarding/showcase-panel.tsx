@@ -31,7 +31,7 @@ export function ShowcasePanel({ children }: { children?: ReactNode }) {
 	return (
 		<aside
 			aria-hidden
-			className="grain relative row-start-1 overflow-hidden bg-background lg:sticky lg:top-0 lg:h-dvh"
+			className="grain relative row-start-1 overflow-hidden bg-background lg:sticky lg:top-11 lg:h-[calc(100dvh-2.75rem)]"
 		>
 			<Shot src={heroDark} className="hidden dark:block" />
 			<Shot src={heroLight} className="dark:hidden" />
