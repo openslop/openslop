@@ -21,7 +21,7 @@ function Editor() {
 	return (
 		<div className="flex min-h-screen flex-col items-center">
 			{!showWorkspace && (
-				<div className="flex w-full shrink-0 items-center px-4 py-1.5">
+				<div className="flex w-full shrink-0 items-center px-5 py-4">
 					<UserProfile />
 				</div>
 			)}

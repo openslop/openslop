@@ -149,17 +149,17 @@ describe("EditorToolbar account avatar", () => {
 		renderToolbar();
 		const avatar = container.querySelector('[data-testid="account-avatar"]');
 		expect(avatar).not.toBeNull();
-		const row = avatar?.parentElement;
+		const slot = avatar?.parentElement;
+		const row = slot?.parentElement;
 		expect(row?.className).toContain("grid");
-		expect(row?.firstElementChild).toBe(avatar);
+		expect(row?.firstElementChild).toBe(slot);
 		expect(row?.querySelector('nav[aria-label="Breadcrumb"]')).not.toBeNull();
 	});
 
 	it("keeps the breadcrumbs centered between the avatar and the actions", () => {
 		renderToolbar();
-		const row = container.querySelector(
-			'[data-testid="account-avatar"]',
-		)?.parentElement;
+		const row = container.querySelector('[data-testid="account-avatar"]')
+			?.parentElement?.parentElement;
 		expect(row?.className).toContain(TOOLBAR_COLUMNS);
 		expect(
 			row?.querySelector('nav[aria-label="Breadcrumb"]')?.className,

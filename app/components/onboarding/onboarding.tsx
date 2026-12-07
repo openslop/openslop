@@ -253,15 +253,14 @@ function setupSubtitle(formatTypes: string[]): string {
 	return `Because you said you wanted to make ${labels.slice(0, 3).join(", ")}, and more.`;
 }
 
-/** The avatar row and the page frame every onboarding state sits in. */
 function OnboardingShell({ children }: { children: ReactNode }) {
 	return (
 		<TooltipProvider>
-			<div className="relative flex min-h-dvh flex-col bg-background text-foreground">
-				<div className="relative z-10 flex h-11 shrink-0 items-center px-4">
+			<div className="relative min-h-dvh bg-background text-foreground">
+				<div className="absolute top-4 left-5 z-10">
 					<UserProfile />
 				</div>
-				<div className="flex flex-1 flex-col">{children}</div>
+				{children}
 				<WelcomeIntro />
 			</div>
 		</TooltipProvider>
@@ -272,7 +271,7 @@ function Finishing() {
 	return (
 		<div
 			role="status"
-			className="flex flex-1 flex-col items-center justify-center gap-4 bg-background text-body text-muted-foreground"
+			className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-background text-body text-muted-foreground"
 		>
 			<AnimatedMark />
 			Setting up your first slop…

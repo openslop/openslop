@@ -24,16 +24,16 @@ afterEach(() => {
 describe("editor loading skeleton toolbar", () => {
 	it("uses the toolbar row of the editor, so nothing shifts on load", () => {
 		const avatar = container.querySelector("div.size-8.rounded-full");
-		const row = avatar?.parentElement;
+		const slot = avatar?.parentElement;
+		const row = slot?.parentElement;
 		expect(row?.className).toContain(TOOLBAR_COLUMNS);
-		expect(row?.firstElementChild).toBe(avatar);
+		expect(row?.firstElementChild).toBe(slot);
 		expect(row?.lastElementChild?.className).toContain("justify-self-end");
 	});
 
 	it("keeps no leftover spacer that would push the breadcrumb off center", () => {
-		const row = container.querySelector(
-			"div.size-8.rounded-full",
-		)?.parentElement;
+		const row = container.querySelector("div.size-8.rounded-full")
+			?.parentElement?.parentElement;
 		expect(row?.querySelector('[aria-hidden="true"]')).toBeNull();
 		expect(row?.children).toHaveLength(3);
 	});

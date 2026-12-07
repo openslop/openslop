@@ -53,7 +53,7 @@ export function StepFrame({
 	};
 
 	return (
-		<div className="grid flex-1 grid-cols-1 grid-rows-[12rem_1fr] lg:grid-cols-[minmax(0,5fr)_minmax(0,4fr)] lg:grid-rows-1">
+		<div className="grid min-h-dvh grid-cols-1 grid-rows-[12rem_1fr] lg:grid-cols-[minmax(0,5fr)_minmax(0,4fr)] lg:grid-rows-1">
 			<main
 				onKeyDown={onKeyDown}
 				className="row-start-2 flex min-w-0 flex-col px-6 py-8 lg:row-start-1 lg:justify-center lg:px-12 lg:py-16"
