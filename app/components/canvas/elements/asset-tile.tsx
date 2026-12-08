@@ -144,11 +144,11 @@ export function AssetTile({
 							menu={menu}
 						/>
 					)}
-					{badge}
-				</TileCorner>
+		</TileCorner>
+		<TileCorner position="bottom-right">{badge}</TileCorner>
 			</ThumbnailFace>
 			{!isOutput && (
-				<ThumbnailCaption title={name} icon={<Icon size={10} />}>
+
 					{name}
 				</ThumbnailCaption>
 			)}
