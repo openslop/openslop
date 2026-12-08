@@ -31,15 +31,14 @@ function makeEditor(seed: Scene) {
 	const base = withNodeId(
 		withFlatPaste(withScenes(withAssets(withReact(createEditor())))),
 	);
-	const insertTextData = vi.fn(() => true);
 	base.setFragmentData = vi.fn();
-	base.insertTextData = insertTextData;
+	base.insertTextData = vi.fn(() => true);
 
 	const editor = withOSMLClipboard(withSoftBreak(base));
 	editor.defaultModels = () => ({});
 	seedScene(editor, seed);
 
-	return { editor, insertTextData };
+	return { editor };
 }
 
 const copy = (editor: CanvasEditor) => {
