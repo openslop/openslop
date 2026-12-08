@@ -92,6 +92,16 @@ describe("OSMLStreamParser", () => {
 		expect(grown?.text).toBe("Rock & Roll forever");
 	});
 
+	it("keeps text that contains angle brackets", () => {
+		const [elements] = read(
+			'<speech name="Narrator">Press <Enter> to save your file.</speech>',
+		);
+
+		expect(elements).toMatchObject([
+			{ type: "speech", text: "Press <Enter> to save your file." },
+		]);
+	});
+
 	it("drops an unknown tag along with its text", () => {
 		const [elements] = read(
 			"<speech>Once</speech><unknowntag>stray words</unknowntag>",

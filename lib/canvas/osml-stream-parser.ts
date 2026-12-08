@@ -22,9 +22,10 @@ export type OSMLElement<T extends ElementType = ElementType> = {
 
 /**
  * Incrementally reads a stream of OSML text. Each `appendChunk` returns the
- * elements that chunk opened or added text to, in document order. A tag the
- * canvas does not know is dropped along with its text, and so is any text
- * outside a tag (a scene marker, or a model's chatter around the XML).
+ * elements that chunk opened or added text to, in document order. Outside an
+ * element, a tag the canvas does not know is dropped along with its text, and
+ * so is any text outside a tag (a scene marker, or a model's chatter around the
+ * XML). Inside an element, an unknown tag is part of its text.
  */
 export class OSMLStreamParser {
 	private buffer = "";
@@ -50,7 +51,7 @@ export class OSMLStreamParser {
 			const text = this.buffer.slice(lastIndex, match.index);
 			if (text.trim()) this.grow(text);
 			if (closing) this.current = undefined;
-			else this.open(openTag);
+			else this.open(openTag, matched);
 			lastIndex = match.index + matched.length;
 		}
 		this.buffer = this.buffer.slice(lastIndex);
@@ -62,10 +63,10 @@ export class OSMLStreamParser {
 		this.changed.add(this.current);
 	}
 
-	private open(openTag: string): void {
+	private open(openTag: string, matched: string): void {
 		const { tag, attributes } = parseXmlTag(openTag);
 		if (!isElementType(tag)) {
-			this.current = undefined;
+			this.grow(matched);
 			return;
 		}
 		const { id = makeNodeId(), ...attrs } = attributes;
