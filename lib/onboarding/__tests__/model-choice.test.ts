@@ -46,7 +46,10 @@ describe("defaultProvider", () => {
 
 describe("defaultModel", () => {
 	it("picks the recommended model when the provider serves it", () => {
-		const model = defaultModel("music", { active: ["music"], connected: [] });
+		const model = defaultModel("music", {
+			active: ["music"],
+			connected: ["elevenlabs"],
+		});
 		expect(model.provider).toBe("elevenlabs");
 		expect(isRecommended("music", model)).toBe(true);
 	});
