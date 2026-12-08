@@ -25,14 +25,13 @@ function fakeDataTransfer(initial: Record<string, string> = {}): DataTransfer {
 
 /**
  * The real base handlers need a mounted DOM, so they are stubbed: the assertions
- * here are about what the plugin does versus what it hands back to the default.
+ * here are about what the plugin does.
  */
 function makeEditor(seed: Scene) {
 	const base = withNodeId(
 		withFlatPaste(withScenes(withAssets(withReact(createEditor())))),
 	);
 	base.setFragmentData = vi.fn();
-	base.insertTextData = vi.fn(() => true);
 
 	const editor = withOSMLClipboard(withSoftBreak(base));
 	editor.defaultModels = () => ({});
