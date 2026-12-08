@@ -40,8 +40,10 @@ function AudioResult({ src }: { src: string }) {
 			</div>
 			<TileCorner>
 				{job && <GenerationIndicator job={job} queuedReason={queuedReason} />}
-				<UploadedBadge />
 			</TileCorner>
+		<TileCorner position="bottom-right">
+			<UploadedBadge />
+		</TileCorner>
 		</AudioFace>
 	);
 }
