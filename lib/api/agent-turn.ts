@@ -62,9 +62,9 @@ export async function streamAgentTurn(
 	request: AgentTurnRequest,
 ): Promise<Response> {
 	const receivedAt = Date.now();
+	const { conversationId } = request;
 	// Reading the key this turn runs on depends on nothing else here, and would
 	// otherwise sit in front of the first token.
-	const { conversationId } = request;
 	const [llm, history] = await Promise.all([
 		request.llm(),
 		listConversationMessages(conversationId),
