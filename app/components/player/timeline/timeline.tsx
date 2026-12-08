@@ -209,17 +209,14 @@ export function Timeline() {
 	const { viewportRef, pxPerSec } = useTimelineZoomContext();
 
 	const scrub = usePlayerScrub();
-	const seek = (seconds: number) =>
-		scrub.seekTo(
-			toFrames(clamp(seconds, 0, layout.totalDurationSec), layout.fps),
-		);
+	const frameAt = (seconds: number) =>
+		toFrames(clamp(seconds, 0, layout.totalDurationSec), layout.fps);
+	const seek = (seconds: number) => scrub.seekTo(frameAt(seconds));
 
 	const select = (clip: TimelineClipData) => {
 		setSelectedKey(clip.key);
 		scrollToElement(clip.element.id);
-		scrub.jumpTo(
-			toFrames(clamp(clip.start, 0, layout.totalDurationSec), layout.fps),
-		);
+		scrub.jumpTo(frameAt(clip.start));
 	};
 
 	return (
