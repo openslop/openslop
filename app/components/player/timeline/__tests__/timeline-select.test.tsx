@@ -119,79 +119,59 @@ afterEach(() => {
 	container.replaceChildren();
 });
 
-/** Two scenes, each one four-second visual, so the second clip starts at 4 s. */
 function renderTimeline(elements: ResolvedElement[]) {
 	mocks.layout = layoutOf(elements);
 	act(() => root.render(<Timeline />));
 }
 
-const clipButtons = () =>
-	Array.from(container.querySelectorAll<HTMLButtonElement>("button"));
+function clickClip(label: string) {
+	const clip = Array.from(container.querySelectorAll("button")).find((button) =>
+		button.textContent?.includes(label),
+	);
+	expect(clip).not.toBeUndefined();
+	act(() => clip?.click());
+}
+
+const twoScenes = [
+	element({ id: "first", sceneId: "s1", sceneNumber: 1 }),
+	element({
+		id: "second",
+		sceneId: "s2",
+		sceneNumber: 2,
+		prompt: "second shot",
+	}),
+];
 
 describe("Timeline clip clicks", () => {
 	it("scrolls the canvas to the clip's own element, not its scene", () => {
-		renderTimeline([
-			element({ id: "first", sceneId: "s1", sceneNumber: 1 }),
-			element({
-				id: "second",
-				sceneId: "s2",
-				sceneNumber: 2,
-				prompt: "second shot",
-			}),
-		]);
-
-		const second = clipButtons().find((button) =>
-			button.textContent?.includes("second shot"),
-		);
-		expect(second).not.toBeUndefined();
-		act(() => second?.click());
+		renderTimeline(twoScenes);
+		clickClip("second shot");
 
 		expect(mocks.scrollToElement).toHaveBeenCalledWith("second");
 		expect(mocks.scrollToScene).not.toHaveBeenCalled();
 	});
 
-	it("seeks to the clip's start and leaves the playing state alone", () => {
-		renderTimeline([
-			element({ id: "first", sceneId: "s1", sceneNumber: 1 }),
-			element({
-				id: "second",
-				sceneId: "s2",
-				sceneNumber: 2,
-				prompt: "second shot",
-			}),
-		]);
+	it("jumps to the clip's start frame without the scrub seek", () => {
+		renderTimeline(twoScenes);
+		clickClip("second shot");
 
-		const second = clipButtons().find((button) =>
-			button.textContent?.includes("second shot"),
-		);
-		act(() => second?.click());
-
-		// The second clip starts 4 s in, which is frame 96 at the layout's 24 fps,
-		// and it goes through `jumpTo` so a playing player keeps playing.
 		expect(mocks.jumpTo).toHaveBeenCalledWith(96);
 		expect(mocks.seekTo).not.toHaveBeenCalled();
 	});
 
-	it("scrolls to a sound clip's element too", () => {
+	it("scrolls to a speech clip's element too", () => {
 		renderTimeline([
-			element({ id: "first", sceneId: "s1", sceneNumber: 1 }),
+			element({ id: "first" }),
 			element({
 				id: "line",
 				type: "speech",
 				role: "overlay",
 				layer: "audio",
-				sceneId: "s1",
-				sceneNumber: 1,
 				prompt: "Mia line",
 				url: "https://aud/a.mp3",
 			}),
 		]);
-
-		const line = clipButtons().find((button) =>
-			button.textContent?.includes("Mia line"),
-		);
-		expect(line).not.toBeUndefined();
-		act(() => line?.click());
+		clickClip("Mia line");
 
 		expect(mocks.scrollToElement).toHaveBeenCalledWith("line");
 		expect(mocks.scrollToScene).not.toHaveBeenCalled();
