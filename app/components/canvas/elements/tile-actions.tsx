@@ -19,6 +19,7 @@ import { ICON_SIZES } from "@/components/ui/icon-button";
 import { keepFocus } from "@/components/ui/keep-focus";
 import { Toolbar, ToolbarButton } from "@/components/ui/toolbar";
 import { SimpleTooltip } from "@/components/ui/tooltip";
+import { cn } from "@/lib/utils";
 import { MediaViewerDialog, type MediaViewerProps } from "./media-viewer";
 import { REVEAL_ON_HOVER } from "./reveal-on-hover";
 
@@ -50,20 +51,24 @@ export function TilePrimaryAction({
 	);
 }
 
+const CORNERS = {
+	"top-right": "top-1 @max-[6rem]/tile:top-0.5",
+	"bottom-right": "bottom-1 @max-[6rem]/tile:bottom-0.5",
+} as const;
+
 export function TileCorner({
 	children,
 	position = "top-right",
 }: {
 	children: ReactNode;
-	position?: "top-right" | "bottom-right";
+	position?: keyof typeof CORNERS;
 }) {
 	return (
 		<div
-			className={
-				position === "bottom-right"
-					? "absolute right-1 bottom-1 z-30 flex items-center gap-1 empty:hidden @max-[6rem]/tile:right-0.5 @max-[6rem]/tile:bottom-0.5"
-					: "absolute top-1 right-1 z-30 flex items-center gap-1 empty:hidden @max-[6rem]/tile:top-0.5 @max-[6rem]/tile:right-0.5"
-			}
+			className={cn(
+				"absolute right-1 z-30 flex items-center gap-1 empty:hidden @max-[6rem]/tile:right-0.5",
+				CORNERS[position],
+			)}
 		>
 			{children}
 		</div>
