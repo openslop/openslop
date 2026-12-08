@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Emits assets/openslop-hero-dark.svg, the README hero: four ideas, each typed into the composer,
+"""Emits assets/openslop-hero-{dark,light}.svg, the README & onboarding hero: four ideas, each typed into the composer,
 worked through by Sloppy, built on the canvas and played on the timeline. Plain SVG and CSS keyframes,
 so it plays on GitHub. Helpers come from gen-features.py; assets/hero-src holds real generations.
 
@@ -101,8 +101,8 @@ def wrap(s, width, size, family=INTER, weight=400):
 
 
 class Hero(F.Card):
-    def __init__(self, loop):
-        super().__init__("hero", "OpenSlop", "", loop, "dark")
+    def __init__(self, loop, theme="dark"):
+        super().__init__("hero", "OpenSlop", "", loop, theme)
         self.sizes = {}
         self.title = "OpenSlop, the free open-source AI video creator"
         self.desc = (
@@ -174,9 +174,10 @@ class Hero(F.Card):
         self.raw(f'<g class="{vis}"><g class="{kid}"><rect class="{bl}" x="{x + 0.6}" y="{y - size * 0.86}" width="1.1" height="{size * 1.08}" rx="0.5" fill="{self.t["fg"]}"/></g></g>')
 
     # ---- surfaces
-    def grain(self, x, y, w, h, rx=12, cls="", opacity=0.26):
+    def grain(self, x, y, w, h, rx=12, cls="", opacity=None):
         """The app's .grain over a raised surface."""
-        self.raw(self.wrap(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" fill="url(#{self.grain_texture()})" opacity="{opacity}"/>', cls))
+        op = (0.26 if self.theme == "dark" else 0.16) if opacity is None else opacity
+        self.raw(self.wrap(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" fill="url(#{self.grain_texture()})" opacity="{op}"/>', cls))
 
     def photo(self, key, x, y, w, h, rx=6, cls="", width=400):
         uid = "ph-" + key.replace("/", "-")
@@ -191,22 +192,72 @@ class Hero(F.Card):
         self.defs.append(f'<clipPath id="{cid}"><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}"/></clipPath>')
         self.raw(self.wrap(f'<g clip-path="url(#{cid})"><use href="#{uid}" transform="translate({ox:.2f},{oy:.2f}) scale({sc:.5f})"/></g>', cls))
 
-    def shimmer(self, x, y, w, h, rx=6, cls=""):
-        """A skeleton with the app's shimmer sweeping across it."""
+    def dither(self, kind, x, y, w, h, rx=4, cls="", seed=0):
+        """Exact Bayer-8 domain-warped dither loader from dither-renderer.ts, rendered as 4 tiny pixelated PNG frames."""
+        import math
+        from PIL import Image
+
         t = self.t
-        if "shim" not in self._images:
-            self._images.add("shim")
-            self.defs.append(
-                f'<linearGradient id="shimg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="{t["fg"]}" stop-opacity="0"/>'
-                f'<stop offset=".5" stop-color="{t["fg"]}" stop-opacity=".07"/><stop offset="1" stop-color="{t["fg"]}" stop-opacity="0"/></linearGradient>'
-            )
-            self.css.append(".shim{animation:kf-shim 1.1s linear infinite}@keyframes kf-shim{from{transform:translate(-100%,0)}to{transform:translate(100%,0)}}")
-        cid = self.cls("sc")
+        bg_hex = t["secondary"]
+        fg_hex = t["m_" + kind]
+        bg_rgb = tuple(int(bg_hex[i : i + 2], 16) for i in (1, 3, 5))
+        fg_rgb = tuple(int(fg_hex[i : i + 2], 16) for i in (1, 3, 5))
+        key = f"dth-{kind}"
+        n_frames = 4
+        gw, gh = 52, 27  # 2px cells across 104x54 preview
+        if key not in self._images:
+            self._images.add(key)
+            if "dth-kf" not in self._images:
+                self._images.add("dth-kf")
+                for k in range(n_frames):
+                    a, b = k * 100 / n_frames, (k + 1) * 100 / n_frames
+                    self.css.append(
+                        f".dthf{k}{{animation:kf-dthf{k} 0.9s step-end infinite}}"
+                        f"@keyframes kf-dthf{k}{{0%,{a:.1f}%{{opacity:{1 if k == 0 else 0}}}"
+                        + (f"{a:.1f}%,{b:.1f}%{{opacity:1}}{b:.1f}%,100%{{opacity:0}}}}" if k > 0 else f"{b:.1f}%,100%{{opacity:0}}}}")
+                    )
+
+            def bayer2(ax, ay):
+                ax, ay = math.floor(ax), math.floor(ay)
+                return (ax * 0.5 + ay * ay * 0.75) % 1.0
+
+            def bayer4(ax, ay):
+                return bayer2(0.5 * ax, 0.5 * ay) * 0.25 + bayer2(ax, ay)
+
+            def bayer8(ax, ay):
+                return bayer4(0.5 * ax, 0.5 * ay) * 0.25 + bayer2(ax, ay)
+
+            for k in range(n_frames):
+                tt = k * 1.4 + seed * 3.1
+                img = Image.new("P", (gw, gh))
+                img.putpalette([*bg_rgb, *fg_rgb] + [0] * (768 - 6))
+                px = img.load()
+                for cy in range(gh):
+                    for cx in range(gw):
+                        px_c = (cx + 0.5 - 0.5 * gw) / 64.0
+                        py_c = (cy + 0.5 - 0.5 * gh) / 64.0
+                        qx, qy = px_c * 1.6, py_c * 1.6
+                        for i in range(4):
+                            nx = qx + 0.35 * math.sin(qy * 1.7 + tt * 0.4 + i)
+                            ny = qy + 0.35 * math.cos(qx * 1.5 - tt * 0.35 + i * 1.3)
+                            qx, qy = nx, ny
+                        val = 0.5 + 0.5 * math.sin(qx * 1.3 + qy * 0.9)
+                        px[cx, cy] = 1 if val >= bayer8(cx + 0.5, cy + 0.5) else 0
+                buf = io.BytesIO()
+                img.save(buf, "PNG", optimize=True)
+                href = "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
+                self.defs.append(f'<image id="{key}-{k}" width="{gw}" height="{gh}" preserveAspectRatio="none" style="image-rendering:pixelated" href="{href}"/>')
+
+        cid = self.cls("dc")
         self.defs.append(f'<clipPath id="{cid}"><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}"/></clipPath>')
+        sx, sy = w / gw, h / gh
+        frames = "".join(
+            f'<use href="#{key}-{k}" transform="translate({x:.2f},{y:.2f}) scale({sx:.5f},{sy:.5f})" class="dthf{k}"/>'
+            for k in range(n_frames)
+        )
         self.raw(
             self.wrap(
-                f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" fill="{t["secondary"]}"/>'
-                f'<g clip-path="url(#{cid})"><g class="shim" style="transform-box:fill-box"><rect x="{x}" y="{y}" width="{w}" height="{h}" fill="url(#shimg)"/></g></g>'
+                f'<g clip-path="url(#{cid})">{frames}</g>'
                 f'<rect x="{x + 0.5}" y="{y + 0.5}" width="{w - 1}" height="{h - 1}" rx="{rx}" fill="none" stroke="{t["border"]}"/>',
                 cls,
             )
@@ -220,7 +271,7 @@ class Hero(F.Card):
             "<style>\n" + faces + "\ntext{font-kerning:normal;text-rendering:geometricPrecision}\n" + "\n".join(self.css) + "\n</style>\n<defs>\n" + "\n".join(self.defs) + "\n</defs>\n"
             + body_open + "\n" + "\n".join(self.body) + "\n" + body_close + "\n</svg>\n"
         )
-        p = ROOT / "assets" / "openslop-hero-dark.svg"
+        p = ROOT / "assets" / f"openslop-hero-{self.theme}.svg"
         p.write_text(svg)
         print(f"{p.name}  {len(svg):,} bytes")
 
@@ -313,13 +364,13 @@ IDEAS = [
 ]
 
 # ---- world layout (world units; the camera scales them by BASE * zoom)
-CB = dict(x=120, y=100, w=400, h=112)  # composer box
+CB = dict(x=94, y=100, w=452, h=112)  # composer box
 EX = 760  # editor origin
 STAGE = dict(x=EX + 222, y=34, w=410, h=524)
 TLY = STAGE["y"] + STAGE["h"] + 10  # the transport and timeline under the canvas
 PX, PW = EX + 50, 162  # the Sloppy panel
-CARD_X, CARD_W = STAGE["x"] + 16, 238
-COL_X, COL_W = CARD_X + CARD_W + 12, STAGE["x"] + STAGE["w"] - 16 - (CARD_X + CARD_W + 12)
+CARD_X, CARD_W = STAGE["x"] + 16, STAGE["w"] - 32
+OUT_W = 104
 CARD_Y0, CARD_H, CARD_GAP = STAGE["y"] + 122, 66, 8
 
 # ---- timing (seconds, relative to each idea)
@@ -358,7 +409,11 @@ GREETINGS = ["What slop today, boss?", "Evening slop session, boss?", "3am slop 
 
 def composer(c, timeline):
     t = c.t
+    x, y, w, h = CB["x"], CB["y"], CB["w"], CB["h"]
     c.light_rays()
+    # Back to My Slop link above greeting
+    c.icon("arrow-left", x, 25, 9, t["muted"])
+    c.text(x + 13, 32.5, "Back to My Slop", 8.5, t["muted"], weight=475)
     # headline: <RobotFill /> + greeting in the serif hero size
     for k, greet in enumerate(GREETINGS[: len(timeline)]):
         t0 = timeline[k]["t"] if k else 0
@@ -370,51 +425,56 @@ def composer(c, timeline):
         c.text(gx + 40, 72, greet, 34, t["fg"], family=SERIF, extra='letter-spacing="-0.4"')
         c.raw("</g>")
 
-    x, y, w, h = CB["x"], CB["y"], CB["w"], CB["h"]
-    # .light-rays: berry light around the composer, breathing
-    c.defs.append('<filter id="glow" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="9"/></filter>')
-    c.css.append(".breathe{animation:kf-breathe 4s ease-in-out infinite alternate}@keyframes kf-breathe{from{opacity:.55}to{opacity:1}}")
-    c.raw(f'<g class="breathe"><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="14" fill="none" stroke="#e4b5d4" stroke-opacity=".5" stroke-width="5" filter="url(#glow)"/></g>')
-    c.shadow(x, y, w, h, 14, 0.8)
-    c.rect(x, y, w, h, t["card"], rx=14, stroke=t["border2"])
-    c.grain(x, y, w, h, 14)
+    # .composer-beam: warm grey highlight rim circling the composer card (no pink glow)
+    c.defs.append(
+        f'<linearGradient id="cbeam" x1="0" y1="0" x2="1" y2="1">'
+        f'<stop offset="0%" stop-color="{t["fg"]}" stop-opacity=".65"/>'
+        f'<stop offset="50%" stop-color="{t["muted"]}" stop-opacity=".28"/>'
+        f'<stop offset="100%" stop-color="{t["fg"]}" stop-opacity=".65"/>'
+        f"</linearGradient>"
+    )
+    c.shadow(x, y, w, h, 12, 0.5)
+    c.rect(x, y, w, h, t["card"], rx=12, stroke="url(#cbeam)", sw=1.1)
 
-    # control row
+    # control row: +, 16:9, Format, Language, Text model, Length | Lightbulb, Submit
     ry = y + h - 30
     c.rect(x + 14, ry, 20, 20, "none", rx=10, stroke=t["border2"])
     c.icon("plus", x + 18, ry + 4, 12, t["muted"])
-    px = x + 42
-    for label, icon in (("16:9", "aspect-ratio"), ("Auto", "hour-glass")):
-        px += c.pill(px, ry + 1, label, 9, t["secondary"], t["fg"], icon=icon, chevron=True, h=18, weight=450) + 5
-    mw = 7 + 10 + 5 + tw("Claude Opus 5.5", 9, 450) + 6 + 8 + 6
-    mx = px + 1
+    px = x + 40
+    for label, icon in (("16:9", "aspect-ratio"), ("Auto", "film-slate"), ("EN", "translate")):
+        px += c.pill(px, ry + 1, label, 8.5, t["secondary"], t["fg"], icon=icon, chevron=True, h=18, pad=5, weight=450) + 4
+    mw = 6 + 10 + 4 + tw("Claude Opus 5.5", 8.5, 450) + 5 + 8 + 5
+    mx = px
     c.rect(mx, ry + 1, mw, 18, t["secondary"], rx=5)
-    c.provider_mark("anthropic", mx + 7, ry + 5, 10)
-    c.text(mx + 22, ry + 13.3, "Claude Opus 5.5", 9, t["fg"], weight=450)
-    c.icon("chevron-down", mx + mw - 14, ry + 6, 8, t["muted"])
-    c.icon("lightbulb", mx + mw + 7, ry + 3, 14, t["muted"])
-    sbx = x + w - 38
+    c.provider_mark("anthropic", mx + 6, ry + 5, 10)
+    c.text(mx + 20, ry + 13.2, "Claude Opus 5.5", 8.5, t["fg"], weight=450)
+    c.icon("chevron-down", mx + mw - 13, ry + 6, 8, t["muted"])
+    lx = mx + mw + 4
+    c.pill(lx, ry + 1, "Auto", 8.5, t["secondary"], t["fg"], icon="hour-glass", chevron=True, h=18, pad=5, weight=450)
+    sbx = x + w - 34
+    c.icon("lightbulb", sbx - 22, ry + 3, 14, t["muted"])
     c.rect(sbx, ry - 1, 22, 22, t["secondary"], rx=6)
-    c.icon("corner-down-left", sbx + 4, ry + 3, 14, t["accent"], opacity=0.35)
+    c.icon("corner-down-left", sbx + 4, ry + 3, 14, t["muted"], opacity=0.45)
 
     c.button(320 - c.button_w("Skip to a blank canvas", size=9, pad=10) / 2, y + h + 12, "Skip to a blank canvas", variant="panel", size=9, h=22)
 
     # "Need inspiration?" with two real templates
     gy = 268
     c.text(x, gy, "Need inspiration?", 9.5, t["muted"], weight=450)
+    tw_card = (w - 12) / 2
     for i, (title, desc, name, col, img) in enumerate(
         [
             ("POV Your Life as A...", "Second-person POV voiceover with…", "POV Life", "#F59E0B", "template-pov-life.jpg"),
             ("Get Sleepy with...", "Slow, soothing narration to lull…", "Sleep Story", "#6366F1", "template-sleep-story.jpg"),
         ]
     ):
-        tx, ty = x + i * 206, gy + 8
-        c.rect(tx, ty, 194, 56, t["card"], rx=10, stroke=t["border"])
+        tx, ty = x + i * (tw_card + 12), gy + 8
+        c.rect(tx, ty, tw_card, 56, t["card"], rx=10, stroke=t["border"])
         c.defs.append(f'<clipPath id="tplc{i}"><path d="M{tx + 10} {ty}h34v56h-34a10 10 0 0 1 -10 -10v-36a10 10 0 0 1 10 -10z"/></clipPath>')
         c.file_image(img, tx, ty, 44, 56, clip=f"tplc{i}")
         c.text(tx + 54, ty + 17, title, 10, t["fg"], weight=600)
         c.text(tx + 54, ty + 31, desc, 8, t["muted"], family=INTER)
-        c.icon("chevron-right", tx + 178, ty + 8, 10, t["muted"])
+        c.icon("chevron-right", tx + tw_card - 16, ty + 8, 10, t["muted"])
         c.pill(tx + 54, ty + 38, name, 7.5, col, "#ffffff", h=12, pad=5, weight=500)
 
     # each idea: placeholder until typing, the typed prompt, the send press
@@ -451,14 +511,14 @@ def composer(c, timeline):
             c.type_line(tx0, ty0 + i * 20, line, tt, t1, 13, t["fg"], caret_until=(p["send"] + 0.1) if last else t1 - 0.01)
             tt = t1
         c.raw("</g>")
-        # send: the icon lights up with text, then the button fills accent on Enter
+        # send: the icon lights up with text, then the button fills generate on Enter
         c.raw(f'<g class="{c.window(type0 + 0.05, p["send"], fade=0.05)}">')
-        c.icon("corner-down-left", sbx + 4, ry + 3, 14, t["accent"])
+        c.icon("corner-down-left", sbx + 4, ry + 3, 14, t["fg"])
         c.raw("</g>")
         press = c.window(p["send"], p["land"], fade=0.04)
         pop = c.keys([(p["send"], "transform:scale(.86)"), (p["send"] + 0.18, "transform:scale(1)")], ease="cubic-bezier(.3,1.6,.5,1)", origin="center")
-        c.raw(f'<g class="{press}"><g class="{pop}"><rect x="{sbx}" y="{ry - 1}" width="22" height="22" rx="6" fill="{t["accent"]}"/>')
-        c.icon("corner-down-left", sbx + 4, ry + 3, 14, t["accentfg"])
+        c.raw(f'<g class="{press}"><g class="{pop}"><rect x="{sbx}" y="{ry - 1}" width="22" height="22" rx="6" fill="{t["generate"]}"/>')
+        c.icon("corner-down-left", sbx + 4, ry + 3, 14, t["generatefg"])
         c.raw("</g></g>")
         c.click(p["send"], sbx + 11, ry + 10)
 
@@ -505,15 +565,16 @@ def editor_chrome(c):
     c.rect(PX, cy, PW, 42, t["elcard"], rx=10, stroke=t["border"])
     c.grain(PX, cy, PW, 42, 10)
     c.text(PX + 9, cy + 14, "Write or change the script…", 8, t["muted"], family=INTER)
-    c.provider_mark("anthropic", PX + 9, cy + 23, 9)
-    c.text(PX + 22, cy + 30.5, "Claude Opus 5.5", 7.5, t["muted"], weight=450)
+    c.icon("plus", PX + 9, cy + 23.5, 9, t["muted"])
+    c.provider_mark("anthropic", PX + 23, cy + 23.5, 9)
+    c.text(PX + 35, cy + 30.5, "Claude Opus 5.5", 7.2, t["muted"], weight=450)
+    c.icon("lightbulb", PX + 124, cy + 23.5, 9, t["muted"])
     c.rect(PX + 140, cy + 21, 16, 16, t["secondary"], rx=5)
-    c.icon("corner-down-left", PX + 142.5, cy + 23.5, 11, t["accent"], opacity=0.4)
+    c.icon("corner-down-left", PX + 142.5, cy + 23.5, 11, t["muted"], opacity=0.55)
     # the canvas card
     s = STAGE
-    c.shadow(s["x"], s["y"], s["w"], s["h"], 14, 1.0)
+    c.shadow(s["x"], s["y"], s["w"], s["h"], 14, 0.7)
     c.rect(s["x"], s["y"], s["w"], s["h"], t["elcard"], rx=14, stroke=t["border"])
-    c.grain(s["x"], s["y"], s["w"], s["h"], 14)
     # the timeline's fixed chrome under the canvas
     c.raw(f'<line x1="{s["x"] - 8}" y1="{TLY - 4.5}" x2="{EX + 640}" y2="{TLY - 4.5}" stroke="{t["border"]}"/>')
 
@@ -536,8 +597,10 @@ def shimmer_text_def(c):
 
 
 def sloppy_turn(c, p):
-    """One turn in the Sloppy panel as the app renders it: the user's message, reasoning that streams
-    open then shuts, tool calls with their one-line outcomes, the orb status, the reply card, Worked for."""
+    """One turn in the Sloppy panel using the new StepRun UI, expanded as soon as Sloppy starts:
+    live orb + folding shimmering status header on top (becoming the disclosure summary when done),
+    with the indented StepList below (Lightbulb Reasoning streaming open then shutting, plus Tool rows),
+    followed by the reply PanelCard and WorkedStatus."""
     t, idea, land = c.t, p["idea"], p["land"]
     shimmer_text_def(c)
     scroll = []
@@ -550,41 +613,10 @@ def sloppy_turn(c, p):
     c.raw(f'<path d="M{bx + 9} {by}h{bw - 18}a9 9 0 0 1 9 9v{bh - 11}a2 2 0 0 1 -2 2h{-(bw - 11)}a9 9 0 0 1 -9 -9v{-(bh - 9 - 9)}a9 9 0 0 1 9 -9z" fill="{t["primary"]}"/>')
     for i, s in enumerate(lines):
         c.text(bx + 10, by + 14 + i * 12, s, 8.5, t["primaryfg"], family=INTER)
-    y = by + bh + 16
 
-    # Reasoning: open while it streams, then "Done thinking" and shut
-    r0, r1 = land + 0.25, land + 1.9
-    c.raw(f'<g class="{c.window(land - 0.4, r1, fade=0.02)}">')
-    c.icon("chevron-down", PX + 1, y - 7, 8, t["muted"])
-    c.raw("</g>")
-    c.raw(f'<g class="{c.window(r1 + 0.02, land + EDIT + 1, fade=0.02)}">')
-    c.icon("chevron-right", PX + 1, y - 7, 8, t["muted"])
-    c.raw("</g>")
-    c.icon("magic", PX + 11, y - 7.5, 8, t["muted"])
-    c.raw(f'<g class="{c.window(land - 0.4, r1, fade=0.03)}">')
-    c.text(PX + 23, y, "Thinking…", 7.5, t["muted"], weight=475, extra=SHIM)
-    c.raw("</g>")
-    c.raw(f'<g class="{c.window(r1 + 0.03, land + EDIT + 1, fade=0.03)}">')
-    c.text(PX + 23, y, "Done thinking", 7.5, t["muted"], weight=475)
-    c.raw("</g>")
-    box = c.keys(
-        [(r0 - 0.001, "opacity:0;transform:scaleY(.6)"), (r0 + 0.2, "opacity:1;transform:scaleY(1)"), (r1, "opacity:1;transform:scaleY(1)"), (r1 + 0.18, "opacity:0;transform:scaleY(.2)")],
-        ease="cubic-bezier(.3,.7,.2,1)",
-        origin="top",
-    )
-    thought = wrap(idea["thought"], PW - 32, 7, SLOP)[:4]
-    hgt = 10 + 10 * len(thought)
-    c.raw(f'<g class="{box}">')
-    c.rect(PX + 12, y + 6, PW - 12, hgt, t["recessed"], rx=5)
-    for i, line in enumerate(thought):
-        t0 = r0 + 0.15 + i * 0.36
-        c.type_line(PX + 19, y + 18 + i * 10, line, t0, t0 + 0.34, 7, t["muted"], family=SLOP)
-    c.raw("</g>")
-    first_status = y + 6 + hgt + 16
-    scroll.append((r0 + 0.6, 118))
-
-    # tool calls, landing where the shut reasoning leaves room
-    y += 20
+    # Expanded StepRun disclosure header
+    hy = by + bh + 18
+    r0, r1 = land + 0.25, land + 1.85
     n = idea["elements"]
     rows = [
         ("book-open", f"Reading up on {idea['skill']}", f"# Skill: {idea['skill']}", False),
@@ -593,34 +625,110 @@ def sloppy_turn(c, p):
         ("pencil", f"Editing the script ({n} changes)", f"Applied {n} operations. Inserted s1, s2, s3, s4.", True),
         ("hour-glass", "Fitting video elements to the speech", "Trimmed 2 visuals to their speech.", False),
     ]
-    t_row = r1 + 0.2
-    statuses = []
+    t_row = r1 + 0.18
+    rt = t_row + len(rows) * 0.72 + 0.1
+
+    live_steps = [
+        ("lightbulb", "Thinking…", land - 0.4, r1),
+        ("book-open", f"Reading {idea['skill']}…", r1, t_row + 0.72),
+        ("eye", "Reading the script…", t_row + 0.72, t_row + 1.44),
+        ("sliders", f"Naming {idea['title']}…", t_row + 1.44, t_row + 2.16),
+        ("pencil", f"Editing script ({n})…", t_row + 2.16, t_row + 2.88),
+        ("hour-glass", "Fitting video to speech…", t_row + 2.88, rt),
+    ]
+
+    # Live StepRun header: OrbLoader + folding shimmering step label + elapsed seconds
+    c.raw(f'<g class="{c.window(land - 0.4, rt - 0.02, fade=0.02)}">')
+    c.orb(PX + 1, hy - 9, 10)
+    for icon, label, a, b in live_steps:
+        sg = c.window(a, b - 0.01, fade=0.04)
+        c.raw(f'<g class="{sg}">')
+        c.icon(icon, PX + 15, hy - 7.5, 8, t["muted"])
+        c.text(PX + 26, hy, label, 7.5, t["muted"], weight=475, extra=SHIM)
+        lw = tw(label, 7.5, 475)
+        tt = max(a, land - 0.4)
+        while tt < b - 0.02:
+            sec = int(tt - land) + 1 if tt >= land else 0
+            nxt = min(b, land + sec) if tt >= land else min(b, land)
+            nxt = nxt if nxt > tt + 0.02 else min(b, tt + 1)
+            c.raw(f'<g class="{c.window(tt, nxt - 0.01, fade=0.005)}">')
+            c.text(PX + 29 + lw, hy, f"· {sec}s", 7.5, t["muted"], weight=475, extra=SHIM)
+            c.raw("</g>")
+            tt = nxt
+        c.raw("</g>")
+    c.raw("</g>")
+
+    # Completed StepRun header (expanded chevron-down + summary)
+    done_sec = round(rt - land)
+    summary = f"Edited script · {len(rows) + 1} steps · {done_sec}s"
+    c.raw(f'<g class="{c.window(rt, land + EDIT + 1, fade=0.04)}">')
+    c.icon("chevron-down", PX + 1, hy - 7, 8, t["muted"])
+    c.icon("pencil", PX + 11, hy - 7.5, 8, t["muted"])
+    c.text(PX + 23, hy, summary, 7.5, t["muted"], weight=475)
+    c.raw("</g>")
+
+    # Indented StepList inside the expanded StepRun disclosure
+    ix = PX + 10
+    y = hy + 18
+
+    # Reasoning (Lightbulb icon, streams open then shuts once tools start)
+    c.raw(f'<g class="{c.window(land - 0.4, r1, fade=0.02)}">')
+    c.icon("chevron-down", ix, y - 7, 7.5, t["muted"])
+    c.raw("</g>")
+    c.raw(f'<g class="{c.window(r1 + 0.02, land + EDIT + 1, fade=0.02)}">')
+    c.icon("chevron-right", ix, y - 7, 7.5, t["muted"])
+    c.raw("</g>")
+    c.icon("lightbulb", ix + 9, y - 7.5, 8, t["muted"])
+    c.raw(f'<g class="{c.window(land - 0.4, r1, fade=0.03)}">')
+    c.text(ix + 20, y, "Thinking…", 7.2, t["muted"], weight=475, extra=SHIM)
+    c.raw("</g>")
+    c.raw(f'<g class="{c.window(r1 + 0.03, land + EDIT + 1, fade=0.03)}">')
+    c.text(ix + 20, y, "Done thinking", 7.2, t["muted"], weight=475)
+    c.raw("</g>")
+    box = c.keys(
+        [(r0 - 0.001, "opacity:0;transform:scaleY(.6)"), (r0 + 0.2, "opacity:1;transform:scaleY(1)"), (r1, "opacity:1;transform:scaleY(1)"), (r1 + 0.18, "opacity:0;transform:scaleY(.2)")],
+        ease="cubic-bezier(.3,.7,.2,1)",
+        origin="top",
+    )
+    thought = wrap(idea["thought"], PW - 34, 7, SLOP)[:4]
+    hgt = 10 + 10 * len(thought)
+    c.raw(f'<g class="{box}">')
+    c.rect(ix + 9, y + 6, PW - 19, hgt, t["recessed"], rx=5)
+    for i, line in enumerate(thought):
+        t0 = r0 + 0.15 + i * 0.34
+        c.type_line(ix + 16, y + 18 + i * 10, line, t0, t0 + 0.32, 7, t["muted"], family=SLOP)
+    c.raw("</g>")
+    scroll.append((r0 + 0.6, 124))
+
+    # Tool rows inside the expanded StepList
+    y += 18
     for i, (icon, label, outcome, pending) in enumerate(rows):
         at = t_row + i * 0.72
         done = at + (0.62 if pending else 0.42)
         a = c.rise(at, dy=3, dur=0.22, blur=2)
         c.raw(f'<g class="{a}">')
-        c.icon("chevron-right", PX + 1, y - 7, 8, t["muted"])
-        c.icon(icon, PX + 11, y - 7.5, 8, t["muted"])
+        c.icon("chevron-right", ix, y - 7, 7.5, t["muted"])
+        c.icon(icon, ix + 9, y - 7.5, 8, t["muted"])
         c.raw(f'<g class="{c.window(at, done, fade=0.02)}">')
-        c.text(PX + 23, y, label, 7.5, t["muted"], weight=475, extra=SHIM)
+        c.text(ix + 20, y, label, 7.2, t["muted"], weight=475, extra=SHIM)
         c.raw(f'</g><g class="{c.window(done + 0.02, land + EDIT + 1, fade=0.02)}">')
-        c.text(PX + 23, y, label, 7.5, t["muted"], weight=475)
+        c.text(ix + 20, y, label, 7.2, t["muted"], weight=475)
         c.raw("</g>")
         c.raw("</g>")
         o = c.rise(done, dy=2, dur=0.2, blur=1.5)
-        c.raw(f'<g class="{o}"><line x1="{PX + 5.5}" y1="{y + 4}" x2="{PX + 5.5}" y2="{y + 15}" stroke="{t["border"]}"/>')
-        c.text(PX + 13, y + 12.5, outcome, 7, t["muted"], weight=475, extra='opacity=".7"')
+        c.raw(f'<g class="{o}"><line x1="{ix + 4}" y1="{y + 4}" x2="{ix + 4}" y2="{y + 14}" stroke="{t["border"]}"/>')
+        c.text(ix + 11, y + 12, outcome, 6.8, t["muted"], weight=475, extra='opacity=".7"')
         c.raw("</g>")
-        statuses.append((at, "Applying changes" if pending else "Slopping…", y + 30))
-        y += 27
-        scroll.append((done, max(118, y - 40)))
+        y += 25
+        scroll.append((done, max(124, y - 36)))
 
-    # the reply, on a grained PanelCard
-    rt = t_row + len(rows) * 0.72 + 0.1
+    # Left disclosure rail connecting the expanded StepList under the header
+    c.raw(f'<line x1="{PX + 5}" y1="{hy + 6}" x2="{PX + 5}" y2="{y - 10}" stroke="{t["border"]}" stroke-opacity=".8"/>')
+
+    # ReplyText on a grained PanelCard below the expanded StepRun
     rl = wrap(idea["reply"], PW - 24, 8.5)
     rh = 16 + 12 * len(rl)
-    ry = y - 4
+    ry = y - 2
     rp = c.rise(rt, dy=6, dur=0.3, blur=3)
     c.raw(f'<g class="{rp}">')
     c.rect(PX, ry, PW, rh, t["elcard"], rx=10)
@@ -630,32 +738,13 @@ def sloppy_turn(c, p):
         t0 = rt + 0.1 + i * 0.22
         c.type_line(PX + 12, ry + 17 + i * 12, line, t0, t0 + 0.22, 8.5, t["fg"])
     end = rt + 0.1 + len(rl) * 0.22
-    statuses.append((rt, "Responding", ry + rh + 16))
-    worked = round(end - land + 6)
-    wa = c.rise(end + 0.15, dy=2, dur=0.2, blur=1)
+    worked = round(end - land)
+    wa = c.rise(end + 0.12, dy=2, dur=0.2, blur=1)
     c.raw(f'<g class="{wa}">')
     c.icon("magic", PX + 4, ry + rh + 8.5, 8, t["muted"])
     c.text(PX + 16, ry + rh + 16, f"Worked for {worked}s", 7.5, t["muted"], weight=475)
     c.raw("</g>")
-    scroll.append((rt + 0.4, max(118, ry + rh - 30)))
-
-    # StepRun: the orb and a shimmering "<status> · Ns" under the newest step, ticking each second
-    statuses = [(land - 0.4, "Slopping…", first_status)] + statuses
-    for k, (at, label, sy) in enumerate(statuses):
-        until = statuses[k + 1][0] if k + 1 < len(statuses) else end
-        g = c.window(max(at, land - 0.4), until - 0.01, fade=0.02)
-        c.raw(f'<g class="{g}">')
-        c.orb(PX + 2, sy - 9.5, 11)
-        tt = max(at, land - 0.4)
-        while tt < until - 0.02:
-            sec = int(tt - land) + 1 if tt >= land else 0
-            nxt = min(until, land + sec) if tt >= land else min(until, land)
-            nxt = nxt if nxt > tt + 0.02 else min(until, tt + 1)
-            c.raw(f'<g class="{c.window(tt, nxt - 0.01, fade=0.005)}">')
-            c.text(PX + 17, sy, f"{label} · {sec}s", 7.5, t["muted"], weight=475, extra=SHIM)
-            c.raw("</g>")
-            tt = nxt
-        c.raw("</g>")
+    scroll.append((rt + 0.35, max(124, ry + rh - 28)))
     p["scroll"] = scroll
 
 
@@ -745,60 +834,71 @@ def media_frame(c, media, x, y, w, h, rx, width=360):
         c.raw("</g>")
 
 
+def tile_type_badge(c, kind, x, y):
+    """ElementTypeIcon floating at top-1 left-1 of an element's output preview."""
+    t = c.t
+    tint = t["m_" + kind]
+    c.rect(x, y, 15, 15, t["elcard"], rx=4)
+    c.rect(x, y, 15, 15, F.mix(t["elcard"], tint, 0.18), rx=4)
+    c.icon(F.KIND_ICON[kind], x + 3, y + 3, 9, tint)
+
+
 def element(c, i, kind, text, media, t0, seed):
+    """Compact output-first ElementContainer: output preview on the left with floating ElementTypeIcon,
+    model badge + tools + ElementInput prompt box on the right."""
     t = c.t
     x, y, w, h = CARD_X, CARD_Y0 + i * (CARD_H + CARD_GAP), CARD_W, CARD_H
     a = c.rise(t0, dy=10, dur=0.4, blur=5)
     c.raw(f'<g class="{a}">')
-    c.rect(x, y, w, h, t["elcard"], rx=10, stroke=t["border"])
-    pw = c.type_pill(x + 8, y + 6, kind, KIND_LABEL[kind])
+    c.rect(x, y, w, h, t["elcard"], rx=8, stroke=t["border"])
+
+    # Output preview on the left inside the card
+    mx, my = x + 6, y + 6
+    mw, mh = OUT_W, h - 12
+    gen = t0 + 0.75
+    if media:
+        c.dither(kind, mx, my, mw, mh, rx=4, cls=c.window(t0, gen + 0.25, fade=0.1), seed=seed)
+        r = c.reveal(gen)
+        c.raw(f'<g class="{r}">')
+        media_frame(c, media, mx, my, mw, mh, 4)
+        c.rect(mx + 0.5, my + 0.5, mw - 1, mh - 1, "none", rx=4, stroke=t["border"], extra='stroke-opacity=".5"')
+        if kind == "video":
+            c.rect(mx + mw - 25, my + mh - 13, 22, 10, t["onmedia"], rx=3, opacity=0.65)
+            c.text(mx + mw - 14, my + mh - 5.6, "0:05", 6.2, t["onmediafg"], anchor="middle", weight=500)
+            c.raw(f'<circle cx="{mx + 11}" cy="{my + mh - 8}" r="5.5" fill="{t["onmedia"]}" fill-opacity=".55"/>')
+            c.icon("pause", mx + 8, my + mh - 11, 6, t["onmediafg"])
+        c.raw("</g>")
+    else:
+        ap = c.window(t0, gen + 0.15, fade=0.12)
+        c.dither(kind, mx, my, mw, mh, rx=4, cls=ap, seed=seed + 2)
+        r = c.rise(gen, dy=0, dur=0.3, blur=0)
+        dur = {"speech": "0:04", "music": "0:30", "sound": "0:06"}[kind]
+        c.raw(f'<g class="{r}">')
+        c.rect(mx, my, mw, mh, t["elinput"], rx=4, stroke=t["border"])
+        c.rect(mx + 5, my + mh - 19, 14, 14, t["primary"], rx=4)
+        c.icon("play", mx + 8, my + mh - 16, 8, t["primaryfg"])
+        envelope(c, mx + 23, my + mh - 21, mw - 28, 18, t["m_" + kind], kind, seed, gen + 0.05)
+        c.text(mx + mw - 5, my + 12, dur, 6.2, t["muted"], anchor="end", weight=450, extra='font-variant-numeric="tabular-nums"')
+        c.raw("</g>")
+    tile_type_badge(c, kind, mx + 3, my + 3)
+
+    # Right column: model badge + tools header over ElementInput prompt box
+    rx0 = mx + mw + 7
+    rw = x + w - 6 - rx0
     model, provider = KIND_MODEL[kind]
-    c.model_badge(x + 14 + pw, y + 6, model, provider=provider)
-    c.icon("sliders", x + w - 22, y + 9, 11, t["muted"], opacity=0.8)
+    c.model_badge(rx0, y + 6, model, provider=provider)
+    c.icon("magic", x + w - 18, y + 8.5, 10, t["muted"], opacity=0.8)
+    c.icon("sliders", x + w - 32, y + 8.5, 10, t["muted"], opacity=0.7)
     if kind == "speech":
-        c.icon("voice", x + w - 38, y + 9, 11, t["muted"], opacity=0.8)
-    ih = h - 34
-    c.rect(x + 8, y + 28, w - 16, ih, t["elinput"], rx=7)
-    lines = wrap(text, w - 34, 8.5)[:2]
+        c.icon("voice", x + w - 46, y + 8.5, 10, t["muted"], opacity=0.7)
+    ih = h - 30
+    c.rect(rx0, y + 24, rw, ih, t["elinput"], rx=5)
+    lines = wrap(text, rw - 14, 8.2)[:2]
     tt = t0 + 0.12
     for j, line in enumerate(lines):
         t1 = tt + len(line) * 0.006
-        c.type_line(x + 15, y + 41 + j * 12, line, tt, t1, 8.5, t["fg"])
+        c.type_line(rx0 + 7, y + 36 + j * 11.5, line, tt, t1, 8.2, t["fg"])
         tt = t1
-    gen = t0 + 0.75
-    if media:
-        ihh = h - 2
-        iw = ihh * 16 / 9
-        mx = COL_X + (COL_W - iw) / 2
-        my = y + 1
-        c.shimmer(mx, my, iw, ihh, rx=6, cls=c.window(t0, gen + 0.25, fade=0.1))
-        r = c.reveal(gen)
-        c.raw(f'<g class="{r}">')
-        media_frame(c, media, mx, my, iw, ihh, 6)
-        c.rect(mx + 0.5, my + 0.5, iw - 1, ihh - 1, "none", rx=6, stroke=t["border"], extra='stroke-opacity=".6"')
-        if kind == "video":
-            c.rect(mx + iw - 27, my + ihh - 14, 23, 10, t["onmedia"], rx=3, opacity=0.6)
-            c.text(mx + iw - 15.5, my + ihh - 6.6, "0:05", 6.5, t["onmediafg"], anchor="middle", weight=500)
-            c.raw(f'<circle cx="{mx + 12}" cy="{my + ihh - 9}" r="6" fill="{t["onmedia"]}" fill-opacity=".55"/>')
-            c.icon("pause", mx + 8.5, my + ihh - 12.5, 7, t["onmediafg"])
-        c.raw("</g>")
-    else:
-        ph, aw = 34, (h - 2) * 16 / 9
-        mx = COL_X + (COL_W - aw) / 2
-        my = y + (h - ph) / 2
-        ap = c.window(t0, gen + 0.2, fade=0.12)
-        c.audio_placeholder(mx, my, aw, ph, cls=ap, animate=False, seed=seed + 2)
-        r = c.rise(gen, dy=0, dur=0.3, blur=3)
-        # AudioResult: a bordered card holding the play button, the soundwave and the time
-        c.raw(f'<g class="{r}">')
-        c.rect(mx, my, aw, ph, t["elcard"], rx=6, stroke=t["border"])
-        c.rect(mx + 5, my + ph / 2 - 8, 16, 16, t["primary"], rx=4)
-        c.icon("play", mx + 8, my + ph / 2 - 5, 10, t["primaryfg"])
-        c.raw("</g>")
-        dur = {"speech": "0:04", "music": "0:30", "sound": "0:06"}[kind]
-        tdw = tw(f"0:00/{dur}", 6.5, 450) + 2
-        envelope(c, mx + 25, my + ph / 2 - 10, aw - 25 - tdw - 9, 20, t["muted"], kind, seed, gen + 0.05)
-        c.text(mx + aw - 5, my + ph / 2 + 2.3, f"0:00/{dur}", 6.5, t["muted"], anchor="end", weight=450, cls=c.rise(gen + 0.1, dy=0, dur=0.2, blur=0), extra='font-variant-numeric="tabular-nums"')
     c.raw("</g>")
 
 
@@ -987,9 +1087,9 @@ def camera(c, keys):
     )
 
 
-def main():
+def build(theme):
     timeline, total = plan()
-    c = Hero(round(total, 3))
+    c = Hero(round(total, 3), theme=theme)
     t = c.t
     # world backdrop: the editor's "+" dot grid everywhere
     c.defs.append(f'<pattern id="plus" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M12 9v6M9 12h6" stroke="{t["dot"]}" stroke-opacity="{t["dotop"]}" stroke-width="1"/></pattern>')
@@ -1031,6 +1131,11 @@ def main():
     keys.append((c.loop, 320, 160, 1.08, 16, out))
     camera(c, keys)
     c.write('<g class="camf"><g class="cam">', "</g></g>")
+
+
+def main():
+    for theme in ("dark", "light"):
+        build(theme)
 
 
 if __name__ == "__main__":

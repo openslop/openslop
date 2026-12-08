@@ -54,6 +54,12 @@ Read before UI work. Flag code that deviates.
 - Radius from `--radius`: cards `rounded-xl`, controls, overlays and element cards `rounded-md`, media faces and timeline clips `rounded-sm`, pills `rounded-full`.
 - Depth from `shadow-elevation-1/3/5/10` only. Popovers and menus sit at 3.
 
+## Responsiveness
+
+- Wrap first: `flex-wrap` wherever content can drop below its label, with no breakpoint.
+- Then named container queries with default Tailwind sizes (`@container/dialog`, `@max-2xl/dialog:`), the same idiom as `@container/element` and `@container/canvas`. Never arbitrary `@[Npx]` values.
+- Viewport breakpoints only for page-level layout.
+
 ## Buttons
 
 - `variant` sets color, `size` sets dimensions. Never hand-size with `h-*`, `px-*`, or `text-*`; add a named size.
@@ -77,4 +83,4 @@ One filled, masked SVG set (`components/ui/icons/`) that inherits color from its
 - **Grain:** `.grain` on raised surfaces, not on dense cards.
 - **Dot grid:** behind workspaces, through `<DotGrid />`.
 - **Ambient light:** the hero composer only.
-- **Composer outline:** `.composer-outline`, the composer's gradient held still, marks the element cards under the playhead. The one gradient outside the composer.
+- **Composer outline:** `.composer-outline`, the composer's gradient held still, marks the element cards under the playhead and selected choices in onboarding (onboarding bans purple `accent`). The one gradient outside the composer.

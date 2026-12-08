@@ -51,6 +51,10 @@ vi.mock("../sloppy/sloppy-provider", () => ({
 
 vi.mock("../player/export-button", () => ({ ExportButton: () => null }));
 
+vi.mock("../user-profile", () => ({
+	default: () => <div data-testid="account-avatar" />,
+}));
+
 const container = document.body.appendChild(document.createElement("div"));
 let root: Root;
 
@@ -134,6 +138,33 @@ describe("EditorToolbar cancellation", () => {
 	it("shows no cancel action when neither operation is active", () => {
 		renderToolbar();
 		expect(container.querySelector('button[aria-label^="Cancel "]')).toBeNull();
+	});
+});
+
+const TOOLBAR_COLUMNS =
+	"grid-cols-[minmax(max-content,1fr)_minmax(0,auto)_minmax(max-content,1fr)]";
+
+describe("EditorToolbar account avatar", () => {
+	it("renders the avatar as the first item of the toolbar row", () => {
+		renderToolbar();
+		const avatar = container.querySelector('[data-testid="account-avatar"]');
+		expect(avatar).not.toBeNull();
+		const slot = avatar?.parentElement;
+		const row = slot?.parentElement;
+		expect(row?.className).toContain("grid");
+		expect(row?.firstElementChild).toBe(slot);
+		expect(row?.querySelector('nav[aria-label="Breadcrumb"]')).not.toBeNull();
+	});
+
+	it("keeps the breadcrumbs centered between the avatar and the actions", () => {
+		renderToolbar();
+		const row = container.querySelector('[data-testid="account-avatar"]')
+			?.parentElement?.parentElement;
+		expect(row?.className).toContain(TOOLBAR_COLUMNS);
+		expect(
+			row?.querySelector('nav[aria-label="Breadcrumb"]')?.className,
+		).toContain("col-start-2");
+		expect(row?.lastElementChild?.className).toContain("justify-self-end");
 	});
 });
 

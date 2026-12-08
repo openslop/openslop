@@ -29,7 +29,8 @@
 </p>
 
 <p align="center">
-  <img src="../../assets/openslop-hero-dark.svg" alt="OpenSlop - el estudio de producción con IA de código abierto" width="100%">
+  <img src="../../assets/openslop-hero-light.svg#gh-light-mode-only" alt="OpenSlop - el estudio de producción con IA de código abierto" width="100%">
+  <img src="../../assets/openslop-hero-dark.svg#gh-dark-mode-only" alt="OpenSlop - el estudio de producción con IA de código abierto" width="100%">
 </p>
 
 ---

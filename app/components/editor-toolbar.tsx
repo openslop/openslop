@@ -20,13 +20,14 @@ import { useSloppy } from "./sloppy/sloppy-provider";
 import { WAIT_FOR_SLOPPY } from "./sloppy/turn-display";
 import { ExportButton } from "./player/export-button";
 import { ToolbarProjectCost } from "./project-cost-badge";
+import UserProfile from "./user-profile";
 import editorStyles from "./editor.module.css";
 
 function Breadcrumbs() {
 	const title = useProject((state) => state.title);
 
 	return (
-		<nav aria-label="Breadcrumb" className="col-start-2 overflow-hidden">
+		<nav aria-label="Breadcrumb" className="col-start-2 w-full overflow-hidden">
 			<ol className="flex min-w-0 items-center gap-1.5 text-label font-book text-foreground">
 				<li className="shrink-0">
 					<Button variant="ghost" size="xs" asChild className="font-book">
@@ -85,12 +86,14 @@ function EditorToolbarComponent() {
 	];
 
 	return (
-		// The first column clears the fixed account avatar.
 		<div
-			className={`relative z-40 grid w-full shrink-0 grid-cols-[minmax(--spacing(10),1fr)_minmax(0,auto)_1fr] items-center gap-3 px-4 py-1.5 ${editorStyles.toolbarEnter}`}
+			className={`relative z-40 grid w-full shrink-0 grid-cols-[minmax(max-content,1fr)_minmax(0,auto)_minmax(max-content,1fr)] items-center justify-items-start gap-3 py-3 pr-4 pl-0 ${editorStyles.toolbarEnter}`}
 		>
+			<div className="flex w-14 shrink-0 justify-center pl-1 lg:w-[72px]">
+				<UserProfile />
+			</div>
 			<Breadcrumbs />
-			<div className="flex items-center justify-end gap-2">
+			<div className="flex items-center justify-end gap-2 justify-self-end">
 				<ToolbarProjectCost />
 				{cancelActions.map(({ label, onClick }) => (
 					<TooltipIconButton
