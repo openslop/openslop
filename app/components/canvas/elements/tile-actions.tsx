@@ -50,9 +50,21 @@ export function TilePrimaryAction({
 	);
 }
 
-export function TileCorner({ children }: { children: ReactNode }) {
+export function TileCorner({
+	children,
+	position = "top-right",
+}: {
+	children: ReactNode;
+	position?: "top-right" | "bottom-right";
+}) {
 	return (
-		<div className="absolute top-1 right-1 z-30 flex items-center gap-1 empty:hidden @max-[6rem]/tile:top-0.5 @max-[6rem]/tile:right-0.5">
+		<div
+			className={
+				position === "bottom-right"
+					? "absolute right-1 bottom-1 z-30 flex items-center gap-1 empty:hidden @max-[6rem]/tile:right-0.5 @max-[6rem]/tile:bottom-0.5"
+					: "absolute top-1 right-1 z-30 flex items-center gap-1 empty:hidden @max-[6rem]/tile:top-0.5 @max-[6rem]/tile:right-0.5"
+			}
+		>
 			{children}
 		</div>
 	);
