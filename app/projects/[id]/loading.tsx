@@ -115,16 +115,13 @@ export default function Loading() {
 		<div className="relative flex h-screen w-full flex-col overflow-hidden text-foreground">
 			<DotGrid />
 
-			{/* Profile avatar */}
-			<div className="fixed top-4 left-5 z-50">
-				<Skeleton className="size-8 rounded-full" />
-			</div>
-
 			{/* Toolbar */}
-			<div className="z-40 flex w-full shrink-0 items-center gap-3 px-4 py-1.5">
-				<div className="hidden flex-1 sm:block" aria-hidden />
-				<Skeleton className="h-8 min-w-0 max-w-2xl flex-1 rounded-xl" />
-				<div className="flex flex-1 items-center justify-end gap-2">
+			<div className="z-40 grid w-full shrink-0 grid-cols-[minmax(max-content,1fr)_minmax(0,auto)_minmax(max-content,1fr)] items-center justify-items-start gap-3 py-3 pr-4 pl-0">
+				<div className="flex w-14 shrink-0 justify-center pl-1 lg:w-[72px]">
+					<Skeleton className="size-8 shrink-0 rounded-full" />
+				</div>
+				<Skeleton className="h-6 w-56 max-w-full min-w-0 rounded-md" />
+				<div className="flex items-center justify-end gap-2 justify-self-end">
 					<Skeleton className="h-8 w-20 rounded-lg" />
 					<Skeleton className="h-8 w-28 rounded-md" />
 					<Skeleton className="h-8 w-20 rounded-md" />

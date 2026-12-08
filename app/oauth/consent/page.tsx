@@ -1,6 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
-import OnboardingCard from "@/app/components/onboarding-card";
+import AuthCard from "@/app/components/auth-card";
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/server";
 
@@ -42,7 +42,7 @@ export default async function ConsentPage({
 	const agent = data.client.name;
 	const returnsTo = new URL(data.redirect_uri).host;
 	return (
-		<OnboardingCard
+		<AuthCard
 			heading={`Connect ${agent}`}
 			subtitle={`${agent} will work in OpenSlop as ${user.email}, on the project you have open. Allowing it sends you back to ${returnsTo}.`}
 		>
@@ -64,6 +64,6 @@ export default async function ConsentPage({
 					Deny
 				</Button>
 			</form>
-		</OnboardingCard>
+		</AuthCard>
 	);
 }

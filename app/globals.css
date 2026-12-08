@@ -29,6 +29,14 @@
 }
 @custom-variant active (&:active:where(:not(:disabled, [aria-disabled="true"])));
 
+@utility scrollbar-hidden {
+	scrollbar-width: none;
+
+	&::-webkit-scrollbar {
+		display: none;
+	}
+}
+
 /* The negative margin gives back the room the padding makes for the bar. */
 @utility scrollbar-overlay {
 	padding-bottom: 8px;
@@ -704,12 +712,14 @@
 }
 
 .composer-beam,
-.composer-outline {
+.composer-outline,
+.composer-outline-checked:has([data-state="checked"]) {
 	--composer-dim: color-mix(in oklab, var(--muted-foreground) 45%, transparent);
 }
 
 .composer-beam::after,
-.composer-outline::after {
+.composer-outline::after,
+.composer-outline-checked:has([data-state="checked"])::after {
 	content: "";
 	position: absolute;
 	inset: 0;
@@ -737,13 +747,18 @@
 	animation: composer-beam 5s linear infinite;
 }
 
-.composer-outline::after {
+.composer-outline::after,
+.composer-outline-checked:has([data-state="checked"])::after {
 	background: linear-gradient(
 		135deg,
 		var(--foreground),
 		var(--composer-dim) 55%,
 		var(--foreground)
 	);
+}
+
+.composer-outline-checked:has([data-state="checked"])::after {
+	inset: -1px;
 }
 
 @keyframes composer-beam {
@@ -820,6 +835,41 @@
 /* Chrome keeps a filled, finished animation on its own compositor layer. */
 .animate-fadeInUp {
 	animation: fadeInUp 0.3s var(--ease-casual);
+}
+
+/* Onboarding welcome: the mark rises out of a blur to the centre, holds, then dims (Linear's welcome). */
+@keyframes mark-welcome {
+	0% {
+		opacity: 0.25;
+		filter: blur(40px);
+		transform: translateY(180px) scale(5);
+	}
+	37%,
+	85% {
+		opacity: 1;
+		filter: blur(0);
+		transform: none;
+	}
+	100% {
+		opacity: 0;
+		filter: blur(4px);
+		transform: none;
+	}
+}
+
+.animate-mark-welcome {
+	animation: mark-welcome 3.5s var(--ease-productive) both;
+}
+
+@keyframes welcome-out {
+	to {
+		opacity: 0;
+		visibility: hidden;
+	}
+}
+
+.animate-welcome-out {
+	animation: welcome-out 0.5s 3.2s var(--ease-casual) both;
 }
 
 .fold-stack {
@@ -908,6 +958,8 @@
 	}
 
 	.animate-fadeInUp,
+	.animate-mark-welcome,
+	.animate-welcome-out,
 	.fold-in,
 	[data-sd-animate],
 	[data-sd-animate-marker]::marker,
