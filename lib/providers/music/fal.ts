@@ -18,7 +18,8 @@ type ModelId = (typeof FAL_MUSIC_MODELS)[keyof typeof FAL_MUSIC_MODELS]["id"];
 /** A song's prompt keeps its lyrics after `Lyrics:`; `style` is what comes before. */
 type Cue = { prompt: string; durationSec?: number } & (
 	| { kind: "instrumental" }
-	| { kind: "song"; style: string; lyrics?: string }
+	| { kind: "lyrics"; style: string; lyrics: string }
+	| { kind: "description" }
 );
 
 type FalRequest = {
@@ -39,13 +40,8 @@ function cueOf(params: MusicRequest): Cue {
 		return { kind: "instrumental", prompt, durationSec };
 	const [style, ...sung] = prompt.split(LYRICS);
 	const lyrics = sung.join("Lyrics: ").trim();
-	return {
-		kind: "song",
-		prompt,
-		durationSec,
-		style: style.trim(),
-		lyrics: lyrics || undefined,
-	};
+	if (!lyrics) return { kind: "description", prompt, durationSec };
+	return { kind: "lyrics", prompt, durationSec, style: style.trim(), lyrics };
 }
 
 const perTrack = (usd: number) => () => usd;
@@ -76,14 +72,14 @@ const REQUESTS: Record<ModelId, (cue: Cue) => FalRequest> = {
 		costUsd: perTrack(0.1),
 	}),
 	"minimax/music-3": (cue) => {
-		if (cue.kind === "song" && !cue.lyrics)
+		if (cue.kind === "description")
 			throw new Error(
 				"MiniMax Music 3 sings only written lyrics: end the prompt with Lyrics: and every line to sing",
 			);
 		return {
 			endpoint: "minimax/music-3",
 			input: {
-				...(cue.kind === "song"
+				...(cue.kind === "lyrics"
 					? { prompt: cue.style, lyrics: cue.lyrics }
 					: { prompt: cue.prompt, lyrics: "[instrumental]" }),
 				// fal reads duration as a ceiling that defaults to 60s, which would cut long cues short.
@@ -93,23 +89,26 @@ const REQUESTS: Record<ModelId, (cue: Cue) => FalRequest> = {
 		};
 	},
 	"mureka/v9.5": (cue) => {
-		if (cue.kind === "instrumental")
-			return {
-				endpoint: "mureka/v9.5/generate/instrumental",
-				input: { prompt: cue.prompt },
-				costUsd: perTrack(0.15),
-			};
-		if (cue.lyrics)
-			return {
-				endpoint: "mureka/v9.5/generate/song",
-				input: { prompt: cue.style, lyrics: cue.lyrics },
-				costUsd: perTrack(0.15),
-			};
-		return {
-			endpoint: "mureka/v9.5/generate/song",
-			input: { prompt: cue.prompt },
-			costUsd: perTrack(0.5),
-		};
+		switch (cue.kind) {
+			case "instrumental":
+				return {
+					endpoint: "mureka/v9.5/generate/instrumental",
+					input: { prompt: cue.prompt },
+					costUsd: perTrack(0.15),
+				};
+			case "lyrics":
+				return {
+					endpoint: "mureka/v9.5/generate/song",
+					input: { prompt: cue.style, lyrics: cue.lyrics },
+					costUsd: perTrack(0.15),
+				};
+			case "description":
+				return {
+					endpoint: "mureka/v9.5/generate/song",
+					input: { prompt: cue.prompt },
+					costUsd: perTrack(0.5),
+				};
+		}
 	},
 };
 
