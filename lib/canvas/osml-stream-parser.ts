@@ -22,10 +22,9 @@ export type OSMLElement<T extends ElementType = ElementType> = {
 
 /**
  * Incrementally reads a stream of OSML text. Each `appendChunk` returns the
- * elements that chunk opened or added text to, in document order. Outside an
- * element, a tag the canvas does not know is dropped along with its text, and
- * so is any text outside a tag (a scene marker, or a model's chatter around the
- * XML). Inside an element, an unknown tag is part of its text.
+ * elements that chunk opened or added text to, in document order. An unknown
+ * tag inside an element stays in its text; outside one, it is dropped along
+ * with any loose text (a scene marker, or a model's chatter around the XML).
  */
 export class OSMLStreamParser {
 	private buffer = "";
@@ -47,11 +46,13 @@ export class OSMLStreamParser {
 	private parseTags(): void {
 		let lastIndex = 0;
 		for (const match of this.buffer.matchAll(TAG_PATTERN)) {
-			const [matched, closing, openTag] = match;
+			const [matched, closing, body] = match;
+			const { tag, attributes } = parseXmlTag(body);
 			const text = this.buffer.slice(lastIndex, match.index);
-			if (text.trim()) this.grow(text);
-			if (closing) this.current = undefined;
-			else this.open(openTag, matched);
+			if (text) this.grow(text);
+			if (!isElementType(tag)) this.grow(matched);
+			else if (closing) this.current = undefined;
+			else this.open(tag, attributes);
 			lastIndex = match.index + matched.length;
 		}
 		this.buffer = this.buffer.slice(lastIndex);
@@ -63,14 +64,9 @@ export class OSMLStreamParser {
 		this.changed.add(this.current);
 	}
 
-	private open(openTag: string, matched: string): void {
-		const { tag, attributes } = parseXmlTag(openTag);
-		if (!isElementType(tag)) {
-			this.grow(matched);
-			return;
-		}
+	private open(type: ElementType, attributes: Record<string, string>): void {
 		const { id = makeNodeId(), ...attrs } = attributes;
-		this.current = { id, type: tag, attrs, text: "" };
+		this.current = { id, type, attrs, text: "" };
 		this.changed.add(this.current);
 	}
 
