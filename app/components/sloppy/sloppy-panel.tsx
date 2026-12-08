@@ -91,7 +91,6 @@ function newChatBlocker(loading: boolean, empty: boolean) {
 	return null;
 }
 
-/** Starts an empty conversation; the old one stays saved, and the model no longer sees it. */
 export function NewChatButton() {
 	const empty = useSloppyMessages().length === 0;
 	const { loading, newConversation } = useSloppy();

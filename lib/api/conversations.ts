@@ -63,11 +63,7 @@ export async function saveConversationMessage(
 	if (error) throw error;
 }
 
-/**
- * The newest conversation as the panel opens it, or a fresh id when there is
- * none yet. A call the editor never answered is settled, since nothing will
- * answer it now.
- */
+/** The newest conversation as the panel opens it, with unanswered calls settled, or a fresh id when there is none. */
 export async function loadConversation(
 	projectId: string,
 	userId: string,

@@ -104,14 +104,14 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 			// eslint-disable-next-line react-hooks/refs -- the SDK calls this per request, not per render
 			transport: new SloppyTransport(editor, {
 				fetch: fetchOrThrow,
-				prepareSendMessagesRequest: ({ messages, body }) => {
+				prepareSendMessagesRequest: ({ id, messages, body }) => {
 					const picked = turnPick.current ?? { ...model, effort };
 					return {
 						api: `${apiPrefixFor(picked.provider)}/agent`,
 						body: {
 							...body,
 							projectId,
-							conversationId: conversation.id,
+							conversationId: id,
 							message: messages.at(-1),
 							...picked,
 						},

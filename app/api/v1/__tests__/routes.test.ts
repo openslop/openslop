@@ -35,6 +35,12 @@ vi.mock("@/lib/api/logger", () => ({
 	logger: { error: vi.fn(), warn: vi.fn() },
 }));
 
+const mockOpenConversation = vi.fn();
+vi.mock("@/lib/api/conversations", async (importOriginal) => ({
+	...(await importOriginal()),
+	openConversation: (...args: unknown[]) => mockOpenConversation(...args),
+}));
+
 const mockOwnsProject = vi.fn();
 vi.mock("@/lib/api/projects", () => ({
 	ownsProject: (...args: unknown[]) => mockOwnsProject(...args),
@@ -127,6 +133,7 @@ describe("API routes", () => {
 		mockCreateJob.mockResolvedValue({ id: "job-abc" });
 		mockReadBalance.mockResolvedValue(5);
 		mockOwnsProject.mockResolvedValue(true);
+		mockOpenConversation.mockResolvedValue(true);
 	});
 
 	describe("POST /api/v1/image", () => {
@@ -457,6 +464,19 @@ describe("API routes", () => {
 
 			expect((await turn()).status).toBe(404);
 			expect(mockOwnsProject).toHaveBeenCalledExactlyOnceWith(PROJECT_ID);
+			expect(mockStreamAgentTurn).not.toHaveBeenCalled();
+		});
+
+		it("returns 404, opening no job, for a conversation the caller cannot see", async () => {
+			mockOpenConversation.mockResolvedValue(false);
+
+			expect((await turn()).status).toBe(404);
+			expect(mockOpenConversation).toHaveBeenCalledExactlyOnceWith(
+				CONVERSATION_ID,
+				PROJECT_ID,
+				"user-1",
+			);
+			expect(mockCreateJob).not.toHaveBeenCalled();
 			expect(mockStreamAgentTurn).not.toHaveBeenCalled();
 		});
 

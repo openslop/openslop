@@ -178,16 +178,16 @@ The harness is client-side, so Sloppy works through the same canvas, queue and s
 
 Supabase Postgres with row-level security. Generated files live in Vercel Blob.
 
-| Table                          | Holds                                              |
-| ------------------------------ | -------------------------------------------------- |
-| `projects`                     | The canvas (as OSML), project store and outcomes   |
-| `canvas_versions`              | Autosaved history of those columns                 |
-| `jobs`                         | Jobs, their status and what they cost              |
-| `funds`                        | Money added to a balance that hosted jobs spend    |
-| `provider_keys`                | One row per user and provider: vault id, last four |
-| `conversations` and `messages` | One Sloppy conversation per project, and its turns |
-| `element_history`              | Every version of an element: its inputs and result |
-| `access_codes`                 | Private beta access codes                          |
+| Table                          | Holds                                                                         |
+| ------------------------------ | ----------------------------------------------------------------------------- |
+| `projects`                     | The canvas (as OSML), project store and outcomes                              |
+| `canvas_versions`              | Autosaved history of those columns                                            |
+| `jobs`                         | Jobs, their status and what they cost                                         |
+| `funds`                        | Money added to a balance that hosted jobs spend                               |
+| `provider_keys`                | One row per user and provider: vault id, last four                            |
+| `conversations` and `messages` | A user's Sloppy conversations per project (the newest opens), and their turns |
+| `element_history`              | Every version of an element: its inputs and result                            |
+| `access_codes`                 | Private beta access codes                                                     |
 
 ## Adding things
 

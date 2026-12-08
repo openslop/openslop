@@ -53,7 +53,6 @@ type PanelEntry = {
 	iconActive: IconComponent;
 	Panel: () => React.ReactNode;
 	Footer?: () => React.ReactNode;
-	/** Buttons in the panel's header, before Close. */
 	Actions?: () => React.ReactNode;
 };
 
