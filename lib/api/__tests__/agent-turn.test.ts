@@ -9,8 +9,8 @@ import type { SloppyMessage, SloppyMetadata } from "@/lib/agent/types";
 
 const { conversations, provider, recordSpend } = vi.hoisted(() => ({
 	conversations: {
-		findOrCreateConversation: vi.fn(
-			async (_projectId: string, _userId: string) => "conv-1",
+		openConversation: vi.fn(
+			async (_id: string, _projectId: string, _userId: string) => true,
 		),
 		listConversationMessages: vi.fn(
 			async (_id: string): Promise<unknown[]> => [],
@@ -98,6 +98,7 @@ async function startTurn(
 
 	return streamAgentTurn({
 		projectId: "p1",
+		conversationId: "conv-1",
 		userId: "u1",
 		recordSpend,
 		message: options.message ?? asked("make it shorter"),
@@ -125,9 +126,38 @@ const saved = (call: number) =>
 beforeEach(() => {
 	calls = [];
 	conversations.listConversationMessages.mockResolvedValue([]);
+	conversations.openConversation.mockResolvedValue(true);
 });
 
 describe("streamAgentTurn", () => {
+	it("reads and writes only the conversation the turn names", async () => {
+		await runTurn(TEXT_TURN);
+
+		expect(conversations.openConversation).toHaveBeenCalledWith(
+			"conv-1",
+			"p1",
+			"u1",
+		);
+		expect(conversations.listConversationMessages).toHaveBeenCalledWith(
+			"conv-1",
+		);
+		expect(saved(0)).toBeDefined();
+		expect(
+			conversations.saveConversationMessage.mock.calls.every(
+				([id]) => id === "conv-1",
+			),
+		).toBe(true);
+	});
+
+	it("answers 404, saving nothing, for a conversation that isn't the caller's in this project", async () => {
+		conversations.openConversation.mockResolvedValue(false);
+
+		const response = await startTurn(TEXT_TURN);
+
+		expect(response.status).toBe(404);
+		expect(conversations.saveConversationMessage).not.toHaveBeenCalled();
+	});
+
 	it("asks the model to think at the level its pick names", async () => {
 		await runTurn(TEXT_TURN, { effort: "xhigh" });
 

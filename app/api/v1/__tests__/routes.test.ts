@@ -119,6 +119,7 @@ function referenceImagesSuite(
 }
 
 const PROJECT_ID = "00000000-0000-4000-8000-000000000000";
+const CONVERSATION_ID = "00000000-0000-4000-8000-000000000001";
 
 describe("API routes", () => {
 	beforeEach(() => {
@@ -391,8 +392,9 @@ describe("API routes", () => {
 					makeRequest("/api/v1/agent", {
 						model: "Claude Opus 5",
 						effort: "medium",
-						...pick,
 						projectId: PROJECT_ID,
+						conversationId: CONVERSATION_ID,
+						...pick,
 						message: {
 							id: "m1",
 							role: "user",
@@ -401,6 +403,21 @@ describe("API routes", () => {
 					}),
 				),
 			);
+
+		it("refuses a turn that names no conversation", async () => {
+			expect((await turn({ conversationId: undefined })).status).toBe(400);
+			expect(mockStreamAgentTurn).not.toHaveBeenCalled();
+		});
+
+		it("hands the turn the conversation it names", async () => {
+			mockStreamAgentTurn.mockResolvedValue(new Response());
+
+			await turn();
+
+			expect(mockStreamAgentTurn).toHaveBeenCalledWith(
+				expect.objectContaining({ conversationId: CONVERSATION_ID }),
+			);
+		});
 
 		it("returns 402 before the turn starts once the balance is spent", async () => {
 			mockReadBalance.mockResolvedValue(-0.5);

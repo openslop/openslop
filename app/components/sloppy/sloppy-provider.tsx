@@ -29,7 +29,7 @@ import { createRequiredContext } from "@/lib/components/create-required-context"
 import { createScriptSink } from "@/lib/script/script-writer";
 import {
 	useProjectId,
-	useInitialTranscript,
+	useInitialConversation,
 } from "@/lib/project/project-provider";
 import { fetchOrThrow } from "@/lib/clients/http";
 import { toastError } from "@/lib/toast-error";
@@ -39,6 +39,9 @@ const STOPPED_TEXT = "Stopped by you before the editor finished it";
 type SloppyControl = {
 	send: (message: string) => void;
 	stop: () => void;
+	/** Starts over in an empty conversation; the old one stays saved. */
+	newConversation: () => void;
+	conversationId: string;
 	loading: boolean;
 	writingScript: boolean;
 };
@@ -81,7 +84,8 @@ class SloppyTransport extends DefaultChatTransport<SloppyMessage> {
  */
 export function SloppyProvider({ children }: { children: ReactNode }) {
 	const projectId = useProjectId();
-	const initialTranscript = useInitialTranscript();
+	const initialConversation = useInitialConversation();
+	const [conversation, setConversation] = useState(initialConversation);
 	const editor = useSlateStatic();
 	const runTool = useAgentTools();
 	const model = useDefaultModels().llm;
@@ -94,7 +98,8 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 
 	const { messages, sendMessage, setMessages, stop, addToolOutput } =
 		useChat<SloppyMessage>({
-			messages: initialTranscript,
+			id: conversation.id,
+			messages: conversation.messages,
 			messageMetadataSchema: sloppyMetadataSchema,
 			// eslint-disable-next-line react-hooks/refs -- the SDK calls this per request, not per render
 			transport: new SloppyTransport(editor, {
@@ -106,6 +111,7 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 						body: {
 							...body,
 							projectId,
+							conversationId: conversation.id,
 							message: messages.at(-1),
 							...picked,
 						},
@@ -159,10 +165,24 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 				void stop();
 				setMessages((current) => settleUnansweredCalls(current, STOPPED_TEXT));
 			},
+			newConversation: () => {
+				if (loading) return;
+				setConversation({ id: crypto.randomUUID(), messages: [] });
+			},
+			conversationId: conversation.id,
 			loading,
 			writingScript,
 		}),
-		[sendMessage, setMessages, stop, loading, writingScript, model, effort],
+		[
+			sendMessage,
+			setMessages,
+			stop,
+			loading,
+			writingScript,
+			model,
+			effort,
+			conversation.id,
+		],
 	);
 
 	return (

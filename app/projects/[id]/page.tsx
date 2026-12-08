@@ -1,5 +1,5 @@
 import { notFound, redirect } from "next/navigation";
-import { loadTranscript } from "@/lib/api/conversations";
+import { loadConversation } from "@/lib/api/conversations";
 import { listProviderKeys } from "@/lib/api/provider-keys";
 import { rowId } from "@/lib/api/request-schema-fields";
 import {
@@ -39,9 +39,9 @@ export default async function ProjectPage({
 	if (error) throw error;
 	if (!project) notFound();
 
-	const [providerKeys, transcript] = await Promise.all([
+	const [providerKeys, conversation] = await Promise.all([
 		listProviderKeys(user.id),
-		loadTranscript(id, user.id),
+		loadConversation(id, user.id),
 	]);
 
 	return (
@@ -53,7 +53,7 @@ export default async function ProjectPage({
 			<ProjectEditor
 				projectId={id}
 				initial={parseSavedProject(project)}
-				initialTranscript={transcript}
+				initialConversation={conversation}
 			/>
 		</UserProvider>
 	);

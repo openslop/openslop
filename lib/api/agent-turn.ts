@@ -23,11 +23,12 @@ import { EffortSchema } from "@/lib/connectors/llm/effort";
 import type { Effort, ModelRef } from "@/lib/connectors/types";
 import type { LLMProvider } from "@/lib/providers/llm/base";
 import {
-	findOrCreateConversation,
 	listConversationMessages,
+	openConversation,
 	saveConversationMessage,
 } from "./conversations";
 import { logger } from "./logger";
+import { notFound } from "./response";
 import { rowId } from "./request-schema-fields";
 
 const MAX_TOOL_CALLS = 60;
@@ -38,6 +39,7 @@ export const agentTurnSchema = <TModel extends ModelRef>(
 	z
 		.object({
 			projectId: rowId,
+			conversationId: z.uuid(),
 			message: z.unknown(),
 			effort: EffortSchema,
 		})
@@ -45,6 +47,7 @@ export const agentTurnSchema = <TModel extends ModelRef>(
 
 export type AgentTurnRequest = {
 	projectId: string;
+	conversationId: string;
 	userId: string;
 	recordSpend: (costUsd: number) => Promise<unknown>;
 	message: SloppyMessage;
@@ -63,10 +66,12 @@ export async function streamAgentTurn(
 	const receivedAt = Date.now();
 	// Reading the key this turn runs on depends on nothing else here, and would
 	// otherwise sit in front of the first token.
-	const [llm, conversationId] = await Promise.all([
+	const { conversationId } = request;
+	const [llm, opened] = await Promise.all([
 		request.llm(),
-		findOrCreateConversation(request.projectId, request.userId),
+		openConversation(conversationId, request.projectId, request.userId),
 	]);
+	if (!opened) return notFound();
 	const history = await listConversationMessages(conversationId);
 	const stored = history.find((row) => row.id === request.message.id);
 	const incoming: SloppyMessage = {

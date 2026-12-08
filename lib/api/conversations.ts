@@ -4,46 +4,34 @@ import {
 	parseSloppyMessages,
 	settleUnansweredCalls,
 } from "@/lib/agent/messages";
-import type { SloppyMessage } from "@/lib/agent/types";
+import type { SloppyConversation, SloppyMessage } from "@/lib/agent/types";
 
 /** One client per request: `createClient` re-reads cookies and rebuilds an adapter each call. */
 const client = cache(createClient);
 
-async function findConversation(
+/** Makes the conversation on its first turn, and says whether it is this user's, in this project. */
+export async function openConversation(
+	conversationId: string,
 	projectId: string,
 	userId: string,
-): Promise<string | null> {
+): Promise<boolean> {
 	const supabase = await client();
+	const created = await supabase
+		.from("conversations")
+		.upsert(
+			{ id: conversationId, project_id: projectId, user_id: userId },
+			{ onConflict: "id", ignoreDuplicates: true },
+		);
+	if (created.error) throw created.error;
 	const { data, error } = await supabase
 		.from("conversations")
 		.select("id")
+		.eq("id", conversationId)
 		.eq("project_id", projectId)
 		.eq("user_id", userId)
 		.maybeSingle();
 	if (error) throw error;
-	return data?.id ?? null;
-}
-
-export async function findOrCreateConversation(
-	projectId: string,
-	userId: string,
-): Promise<string> {
-	const existing = await findConversation(projectId, userId);
-	if (existing) return existing;
-
-	const supabase = await client();
-	const created = await supabase
-		.from("conversations")
-		.insert({ project_id: projectId, user_id: userId })
-		.select("id")
-		.single();
-	// Another request may have created it between the read and the write.
-	if (created.error) {
-		const retry = await findConversation(projectId, userId);
-		if (retry) return retry;
-		throw created.error;
-	}
-	return created.data.id;
+	return data !== null;
 }
 
 export async function listConversationMessages(
@@ -75,21 +63,28 @@ export async function saveConversationMessage(
 	if (error) throw error;
 }
 
-/** The transcript as the panel opens it: a call the editor never answered is settled, since nothing will answer it now. */
-export async function loadTranscript(
+/**
+ * The newest conversation as the panel opens it, or a fresh id when there is
+ * none yet. A call the editor never answered is settled, since nothing will
+ * answer it now.
+ */
+export async function loadConversation(
 	projectId: string,
 	userId: string,
-): Promise<SloppyMessage[]> {
+): Promise<SloppyConversation> {
 	const supabase = await client();
 	const { data, error } = await supabase
-		.from("messages")
-		.select("message, conversations!inner()")
-		.eq("conversations.project_id", projectId)
-		.eq("conversations.user_id", userId)
-		.order("seq", { ascending: true });
+		.from("conversations")
+		.select("id")
+		.eq("project_id", projectId)
+		.eq("user_id", userId)
+		.order("created_at", { ascending: false })
+		.limit(1)
+		.maybeSingle();
 	if (error) throw error;
-
-	return settleUnansweredCalls(
-		await parseSloppyMessages(data.map((row) => row.message)),
-	);
+	if (!data) return { id: crypto.randomUUID(), messages: [] };
+	return {
+		id: data.id,
+		messages: settleUnansweredCalls(await listConversationMessages(data.id)),
+	};
 }
