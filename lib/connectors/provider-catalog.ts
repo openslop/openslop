@@ -47,6 +47,12 @@ export const PROVIDER_CATALOG: Record<typeof HOSTED_PROVIDER, ProviderMeta> &
 		mark: { src: logo("fal").light, masked: true },
 		keysUrl: "https://fal.ai/dashboard/keys",
 	},
+	byteplus: {
+		name: "BytePlus ModelArk",
+		description: "Seedance video and Seedream images from ByteDance.",
+		mark: { src: logo("bytedance").light, masked: false },
+		keysUrl: "https://console.byteplus.com/ark",
+	},
 	runware: {
 		name: "Runware",
 		description: "Image and video generation across many open model families.",

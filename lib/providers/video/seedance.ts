@@ -20,6 +20,12 @@ export const SEEDANCE_2_5: SeedanceLimits = {
 	voicesNeedPictures: false,
 };
 
+export const SEEDANCE_2_5_FLASH: SeedanceLimits = {
+	...SEEDANCE_2_5,
+	maxReferences: 10,
+	maxAudios: 5,
+};
+
 const audibleSpeakers = async (
 	speakers: Voiced[],
 	{ maxAudios, minAudioSec, totalAudioSec }: SeedanceLimits,
