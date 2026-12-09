@@ -114,7 +114,10 @@ describe("validateKey", () => {
 		);
 
 		for (const provider of BYOK_PROVIDERS) {
-			expect(await validateKey(provider, "key")).toEqual({ ok: true });
+			// Shaped as Kling's access:secret pair, which every other vendor takes as is.
+			expect(await validateKey(provider, "access:secret")).toEqual({
+				ok: true,
+			});
 		}
 	});
 });
