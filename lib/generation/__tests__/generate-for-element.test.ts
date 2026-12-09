@@ -28,7 +28,7 @@ describe("generateForElement", () => {
 		};
 		const { signal } = new AbortController();
 
-		const result = await generateForElement(node, dependencies, signal);
+		const result = await generateForElement(node, dependencies, { signal });
 
 		expect(createConnector).toHaveBeenCalledWith(
 			"image",

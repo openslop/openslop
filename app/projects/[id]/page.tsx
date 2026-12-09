@@ -1,5 +1,7 @@
 import { notFound, redirect } from "next/navigation";
+import { z } from "zod";
 import { loadTranscript } from "@/lib/api/conversations";
+import { loadElementJobs } from "@/lib/api/jobs";
 import { listProviderKeys } from "@/lib/api/provider-keys";
 import { rowId } from "@/lib/api/request-schema-fields";
 import {
@@ -10,6 +12,8 @@ import { createClient } from "@/lib/supabase/server";
 import { AccountSchema } from "@/lib/user/account";
 import { UserProvider } from "@/lib/user/user-provider";
 import ProjectEditor from "./project-editor";
+
+const SavedAtSchema = z.object({ updated_at: z.string() });
 
 export default async function ProjectPage({
 	params,
@@ -30,7 +34,7 @@ export default async function ProjectPage({
 		supabase.auth.getUser(),
 		supabase
 			.from("projects")
-			.select(SAVED_PROJECT_COLUMNS)
+			.select(`${SAVED_PROJECT_COLUMNS},updated_at`)
 			.eq("id", id)
 			.maybeSingle(),
 	]);
@@ -39,9 +43,11 @@ export default async function ProjectPage({
 	if (error) throw error;
 	if (!project) notFound();
 
-	const [providerKeys, transcript] = await Promise.all([
+	const { updated_at: savedAt } = SavedAtSchema.parse(project);
+	const [providerKeys, transcript, elementJobs] = await Promise.all([
 		listProviderKeys(user.id),
 		loadTranscript(id, user.id),
+		loadElementJobs(id, savedAt),
 	]);
 
 	return (
@@ -54,6 +60,7 @@ export default async function ProjectPage({
 				projectId={id}
 				initial={parseSavedProject(project)}
 				initialTranscript={transcript}
+				elementJobs={elementJobs}
 			/>
 		</UserProvider>
 	);

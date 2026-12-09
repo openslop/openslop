@@ -4,7 +4,24 @@ import { z } from "zod";
 import { BundleResponseSchema, type BundleResponse } from "./asset-bundle";
 import type { ConnectorType } from "@/lib/connectors/types";
 import { modelRefSchema } from "@/lib/connectors/models";
-import { JOB_STATUSES, type JobStatus } from "@/lib/gateway/base";
+import { ElementTypeSchema } from "@/lib/canvas/types";
+import {
+	JOB_STATUSES,
+	type JobElement,
+	type JobStatus,
+} from "@/lib/gateway/base";
+import { GenerationInputsSchema } from "@/lib/generation/inputs";
+import {
+	isServerLanded,
+	landedResult,
+	SERVER_LANDED_TYPES,
+	type ElementJob,
+} from "@/lib/generation/job-landing";
+import type { CommittedVersion } from "@/lib/generation/versions";
+import {
+	ELEMENT_HISTORY_TABLE,
+	toRow,
+} from "@/lib/project/element-history-row";
 import { selectColumns } from "@/lib/supabase/select-columns";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
@@ -32,11 +49,32 @@ const JobRowSchema = z.object({
 	metadata: z.record(z.string(), z.unknown()),
 	error: z.string().nullable(),
 	cost_usd: z.number().nullable(),
+	element_id: z.string().nullable(),
+	element_type: ElementTypeSchema.nullable(),
+	inputs: GenerationInputsSchema.nullable(),
 	created_at: z.string(),
 	updated_at: z.string(),
 });
 
 export type JobRow = z.infer<typeof JobRowSchema>;
+
+type ElementColumns = Pick<JobRow, "element_id" | "element_type" | "inputs">;
+
+/** The migration keeps the three columns set together. */
+export const jobElement = ({
+	element_id,
+	element_type,
+	inputs,
+}: ElementColumns): JobElement | null =>
+	element_id && element_type && inputs
+		? { id: element_id, type: element_type, inputs }
+		: null;
+
+const elementColumns = (element?: JobElement): ElementColumns => ({
+	element_id: element?.id ?? null,
+	element_type: element?.type ?? null,
+	inputs: element?.inputs ?? null,
+});
 
 /** What the poll answers with, plus what the deadline reads. */
 const JobPollRowSchema = JobRowSchema.pick({
@@ -59,6 +97,7 @@ export async function createJob(input: {
 	connectorType: ConnectorType;
 	request: JobRow["request"];
 	status?: JobStatus;
+	element?: JobElement;
 }): Promise<{ id: string }> {
 	const supabase = createServiceClient();
 	const { data, error } = await supabase
@@ -69,6 +108,7 @@ export async function createJob(input: {
 			connector_type: input.connectorType,
 			request: input.request,
 			status: input.status,
+			...elementColumns(input.element),
 		})
 		.select("id")
 		.single();
@@ -132,4 +172,104 @@ export async function updateJob(
 	const supabase = createServiceClient();
 	const { error } = await supabase.from("jobs").update(update).eq("id", jobId);
 	if (error) throw new Error(`Failed to update job: ${error.message}`);
+}
+
+const LIVE_STATUSES = ["pending", "processing"] as const satisfies JobStatus[];
+
+/** A job still making this element from these inputs on this model, which a second Generate joins. */
+export async function findLiveElementJob(input: {
+	userId: string;
+	projectId: string;
+	connectorType: JobConnectorType;
+	request: JobRow["request"];
+	element: JobElement;
+}): Promise<{ id: string } | null> {
+	const supabase = createServiceClient();
+	const { data, error } = await supabase
+		.from("jobs")
+		.select("id")
+		.eq("user_id", input.userId)
+		.eq("project_id", input.projectId)
+		.eq("connector_type", input.connectorType)
+		.eq("element_id", input.element.id)
+		.eq("inputs", JSON.stringify(input.element.inputs))
+		.eq("request->>provider", input.request.provider)
+		.eq("request->>model", input.request.model)
+		.in("status", LIVE_STATUSES)
+		.order("created_at", { ascending: false })
+		.limit(1)
+		.maybeSingle();
+	if (error) throw new Error(`Failed to find a live job: ${error.message}`);
+	return data;
+}
+
+const ElementJobRowSchema = JobRowSchema.pick({
+	id: true,
+	connector_type: true,
+	status: true,
+	result: true,
+	error: true,
+	cost_usd: true,
+	element_id: true,
+	element_type: true,
+	inputs: true,
+});
+
+type ElementJobRow = z.infer<typeof ElementJobRowSchema>;
+
+function toElementJob(row: ElementJobRow): ElementJob[] {
+	const element = jobElement(row);
+	const { connector_type: connectorType } = row;
+	if (!element || !isServerLanded(connectorType)) return [];
+	const job = { jobId: row.id, connectorType, element };
+	switch (row.status) {
+		case "pending":
+		case "processing":
+			return [{ ...job, state: "running" }];
+		case "failed":
+			return [
+				{ ...job, state: "failed", error: row.error ?? "Generation failed" },
+			];
+		case "completed":
+			if (!row.result)
+				throw new Error(`Job ${row.id} completed without a result`);
+			return [
+				{
+					...job,
+					state: "landed",
+					result: landedResult(connectorType, row.result, row.cost_usd),
+				},
+			];
+	}
+}
+
+/**
+ * Each element's newest job that is still running or settled after the
+ * project was last saved, which is what the saved project cannot know about.
+ */
+export async function loadElementJobs(
+	projectId: string,
+	savedAt: string,
+): Promise<ElementJob[]> {
+	const supabase = await createClient();
+	const { data, error } = await supabase
+		.from("latest_element_jobs")
+		.select(selectColumns(ElementJobRowSchema))
+		.eq("project_id", projectId)
+		.in("connector_type", SERVER_LANDED_TYPES)
+		.or(`status.in.(${LIVE_STATUSES.join(",")}),updated_at.gt."${savedAt}"`);
+	if (error) throw new Error(`Failed to load element jobs: ${error.message}`);
+	return z.array(ElementJobRowSchema).parse(data).flatMap(toElementJob);
+}
+
+/** Lands on the same row the browser would write for this version. */
+export async function recordElementVersion(
+	projectId: string,
+	version: CommittedVersion,
+): Promise<void> {
+	const supabase = createServiceClient();
+	const { error } = await supabase
+		.from(ELEMENT_HISTORY_TABLE)
+		.upsert(toRow(projectId, version), { onConflict: "id" });
+	if (error) throw new Error(`Failed to record the version: ${error.message}`);
 }

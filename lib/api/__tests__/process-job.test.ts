@@ -1,14 +1,20 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { AssetBundle } from "@/lib/api/asset-bundle";
 import { ChargedError } from "@/lib/providers/base";
 
 const mockLoadJobForProcessing = vi.fn();
 const mockClaimJob = vi.fn();
 const mockUpdateJob = vi.fn();
-vi.mock("@/lib/api/jobs", () => ({
+const mockRecordElementVersion = vi.fn();
+vi.mock("@/lib/api/jobs", async (importOriginal) => ({
+	jobElement: (await importOriginal<typeof import("@/lib/api/jobs")>())
+		.jobElement,
 	loadJobForProcessing: (...args: unknown[]) =>
 		mockLoadJobForProcessing(...args),
 	claimJob: (...args: unknown[]) => mockClaimJob(...args),
 	updateJob: (...args: unknown[]) => mockUpdateJob(...args),
+	recordElementVersion: (...args: unknown[]) =>
+		mockRecordElementVersion(...args),
 }));
 
 const mockGenerate = vi.fn();
@@ -223,6 +229,76 @@ describe("processQueuedJob", () => {
 				status: "completed",
 				result: asset,
 				cost_usd: 0.25,
+			});
+			expect(mockRecordElementVersion).not.toHaveBeenCalled();
+		});
+
+		describe("tied to an element", () => {
+			const INPUTS = {
+				prompt: "a cat",
+				attributes: { duration: 5 },
+				reads: {},
+				dependencies: { startFrame: "https://img/frame.png" },
+			};
+			const ELEMENT = {
+				project_id: "project-1",
+				element_id: "shot-1",
+				element_type: "video",
+				inputs: INPUTS,
+			};
+			const bundle = {
+				id: "bundle-1",
+				type: "video",
+				provider: "openslop",
+				result: { video: "output.mp4" },
+				metadata: { durationSec: 5 },
+			};
+
+			it("records the version on its element when the video lands", async () => {
+				mockLoadJobForProcessing.mockResolvedValue({
+					...videoJob({ providerJobId: "upstream-1" }),
+					...ELEMENT,
+				});
+				mockPoll.mockResolvedValue({
+					kind: "ready",
+					asset: bundle,
+					costUsd: 0.2,
+				});
+
+				await processQueuedJob(JOB_ID);
+
+				expect(mockRecordElementVersion).toHaveBeenCalledExactlyOnceWith(
+					"project-1",
+					{
+						elementId: "shot-1",
+						elementType: "video",
+						connectorType: "video",
+						inputs: INPUTS,
+						result: {
+							videoUrl: `${AssetBundle.buildUrl("video", "openslop", "bundle-1")}/output.mp4`,
+							durationSec: 5,
+							costUsd: 0.25,
+						},
+						pinned: false,
+					},
+				);
+			});
+
+			it("leaves an image's version to the browser", async () => {
+				mockLoadJobForProcessing.mockResolvedValue({
+					...pendingJob(),
+					...ELEMENT,
+					element_type: "image",
+				});
+				mockGenerate.mockResolvedValue({ output: bundle, costUsd: 0 });
+
+				await processQueuedJob(JOB_ID);
+
+				expect(mockUpdateJob).toHaveBeenCalledWith(
+					JOB_ID,
+					expect.objectContaining({ status: "completed" }),
+				);
+				expect(mockRecordElementVersion).not.toHaveBeenCalled();
 			});
 		});
 

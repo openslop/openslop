@@ -47,7 +47,7 @@ export abstract class BaseConnector<
 		try {
 			const prepared = await this.prepareParams(params, ctx);
 			ctx.signal?.throwIfAborted();
-			const result = await this._generate(prepared, ctx.signal);
+			const result = await this._generate(prepared, ctx);
 			return await runAfterGenerate(this.plugins, result, ctx);
 		} catch (error) {
 			await runOnError(this.plugins, error, ctx);
@@ -57,6 +57,6 @@ export abstract class BaseConnector<
 
 	protected abstract _generate(
 		params: TParams,
-		signal?: AbortSignal,
+		ctx: PluginContext,
 	): Promise<TResult>;
 }

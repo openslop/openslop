@@ -1,4 +1,3 @@
-import { v5 as uuidv5 } from "uuid";
 import { z } from "zod";
 import { ElementTypeSchema } from "@/lib/canvas/types";
 import {
@@ -7,15 +6,13 @@ import {
 } from "@/lib/connectors/types";
 import type { ElementVersionStorage } from "@/lib/generation/history";
 import { GenerationInputsSchema } from "@/lib/generation/inputs";
-import {
-	versionKey,
-	type CommittedVersion,
-	type ElementVersion,
+import type {
+	CommittedVersion,
+	ElementVersion,
 } from "@/lib/generation/versions";
 import { createClient } from "@/lib/supabase/client";
 import { selectColumns } from "@/lib/supabase/select-columns";
-
-const TABLE = "element_history";
+import { ELEMENT_HISTORY_TABLE as TABLE, toRow } from "./element-history-row";
 
 const RowSchema = z.object({
 	element_id: z.string(),
@@ -37,31 +34,7 @@ const toVersion = (row: z.infer<typeof RowSchema>): ElementVersion => ({
 	pinned: row.pinned,
 });
 
-const toRow = (projectId: string, version: CommittedVersion) => ({
-	id: versionRowId(projectId, version),
-	project_id: projectId,
-	element_id: version.elementId,
-	connector_type: version.connectorType,
-	element_type: version.elementType,
-	inputs: version.inputs,
-	result: version.result,
-	pinned: version.pinned,
-});
-
 const COLUMNS = selectColumns(RowSchema);
-
-/** Changing this re-keys every row, so it is fixed for the table's lifetime. */
-const ROW_ID_NAMESPACE = "5673ca03-e04d-4279-b92d-df493e2b9150";
-
-/**
- * A version's row is identified by what made it and what it made, so the same
- * version always lands on the same row however little the client has read back.
- */
-const versionRowId = (projectId: string, version: CommittedVersion): string =>
-	uuidv5(
-		[projectId, version.elementId, versionKey(version)].join("\u0000"),
-		ROW_ID_NAMESPACE,
-	);
 
 export function parseElementVersions(rows: unknown): ElementVersion[] {
 	return z.array(RowSchema).parse(rows).map(toVersion);

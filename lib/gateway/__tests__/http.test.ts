@@ -59,6 +59,31 @@ describe("HTTP gateways", () => {
 			});
 		});
 
+		it("ties the job to the element its result lands on", async () => {
+			fetchMock.mockResolvedValue(
+				Response.json({ jobId: "job-1", status: "pending" }),
+			);
+			const element = {
+				id: "shot-1",
+				type: "video" as const,
+				inputs: {
+					prompt: "a cat",
+					attributes: {},
+					reads: {},
+					dependencies: {},
+				},
+			};
+
+			await new HttpAssetGateway(config(HOSTED_IMAGE), "video").generate(
+				{ prompt: "a cat" },
+				element,
+			);
+
+			expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toMatchObject({
+				element,
+			});
+		});
+
 		it("polls the job it submitted", async () => {
 			const poll = {
 				jobId: "job-1",

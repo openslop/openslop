@@ -8,7 +8,9 @@ import {
 	type Mock,
 } from "vitest";
 import { pickThumbnailUrl } from "@/lib/project/thumbnail";
+import { AssetBundle, type BundleResponse } from "@/lib/api/asset-bundle";
 import type { AssetResult } from "@/lib/connectors/types";
+import type { ElementJob } from "../job-landing";
 import type { generateForElement } from "../generate-for-element";
 import { GenerationQueue } from "../queue";
 import {
@@ -29,6 +31,18 @@ const pending = () => new Promise<AssetResult>(() => {});
 vi.mock("../generate-for-element", () => ({
 	generateForElement: (...args: Parameters<typeof generateForElement>) =>
 		generateMock(...args),
+}));
+
+const pollJobMock = vi.fn();
+let settleJob: (output: { bundle: BundleResponse; costUsd: number }) => void;
+vi.mock("@/lib/gateway/http", () => ({
+	pollJob: (...args: unknown[]) => pollJobMock(...args),
+	awaitOutput: async (poll: () => Promise<unknown>) => {
+		await poll();
+		return new Promise((resolve) => {
+			settleJob = resolve;
+		});
+	},
 }));
 
 let generationQueue: GenerationQueue;
@@ -136,6 +150,19 @@ describe("GenerationQueue", () => {
 				outcome: { state: "ready", result },
 			});
 		});
+
+		it("ties the job to its element and the inputs it is made from", async () => {
+			generateMock.mockReturnValue(pending());
+
+			generationQueue.enqueueGraph([imageNode("ok2")]);
+			await vi.advanceTimersByTimeAsync(0);
+
+			expect(generateMock.mock.calls[0]?.[2]?.element).toEqual({
+				id: "ok2",
+				type: "image",
+				inputs: inputsFor("ok2"),
+			});
+		});
 	});
 
 	describe("failed generation", () => {
@@ -214,7 +241,7 @@ describe("GenerationQueue", () => {
 			generateMock.mockReturnValue(pending());
 			generationQueue.enqueueGraph([imageNode("c3")]);
 			await vi.advanceTimersByTimeAsync(0);
-			const signal = generateMock.mock.calls[0]?.[2];
+			const signal = generateMock.mock.calls[0]?.[2]?.signal;
 			expect(signal?.aborted).toBe(false);
 
 			generationQueue.cancel("c3");
@@ -258,7 +285,7 @@ describe("GenerationQueue", () => {
 			generateMock.mockReturnValue(pending());
 			generationQueue.enqueueGraph([imageNode("a5"), imageNode("a6")]);
 			await vi.advanceTimersByTimeAsync(0);
-			const signals = generateMock.mock.calls.map((call) => call[2]);
+			const signals = generateMock.mock.calls.map((call) => call[2]?.signal);
 			expect(signals).toHaveLength(2);
 
 			generationQueue.cancelAll();
@@ -536,6 +563,16 @@ describe("GenerationQueue", () => {
 			});
 			expect(generationQueue.getJob("pass")).toBeNull();
 			expect(committed.mock.calls.map(([v]) => v.elementId)).toEqual(["lr1"]);
+		});
+
+		it("ties its job to no element, having no result of its own", async () => {
+			generateMock.mockReturnValue(pending());
+			generationQueue.enqueueGraph([landing((current) => current)]);
+			await vi.advanceTimersByTimeAsync(0);
+
+			expect(generateMock.mock.calls.at(-1)?.[2]).toMatchObject({
+				element: undefined,
+			});
 		});
 
 		it("puts a revise that throws on itself, leaving the target alone", async () => {
@@ -1222,6 +1259,85 @@ describe("GenerationQueue", () => {
 			const generation = generationQueue.getGeneration("image");
 			expect(generation.job).toBeNull();
 			expect(versionOf(generation)?.result).toEqual(result);
+		});
+	});
+
+	describe("resume", () => {
+		const element = {
+			id: "shot-1",
+			type: "video" as const,
+			inputs: inputsFor("a cat"),
+		};
+		const job = { jobId: "job-1", connectorType: "video" as const, element };
+		const video = { videoUrl: "https://v/out.mp4", durationSec: 5 };
+		const bundle = {
+			id: "b1",
+			type: "video",
+			provider: "fal",
+			result: { video: "out.mp4" },
+			metadata: { durationSec: 5 },
+		};
+		const resume = (state: ElementJob) => generationQueue.resume([state]);
+
+		it("commits a job that landed while no tab was open", () => {
+			resume({ ...job, state: "landed", result: video });
+
+			expect(generationQueue.getResult("shot-1")).toEqual(video);
+			expect(committed).toHaveBeenCalledExactlyOnceWith({
+				elementId: "shot-1",
+				elementType: "video",
+				connectorType: "video",
+				inputs: element.inputs,
+				result: video,
+				pinned: false,
+			});
+		});
+
+		it("shows a job that failed while no tab was open", () => {
+			resume({ ...job, state: "failed", error: "flagged" });
+
+			expect(errorOf(generationQueue.getGeneration("shot-1"))).toBe("flagged");
+			expect(generationQueue.getJob("shot-1")).toBeNull();
+		});
+
+		it("shows a running job as generating and lands what it makes, submitting nothing", async () => {
+			resume({ ...job, state: "running" });
+			expect(generationQueue.getJob("shot-1")?.state).toBe("generating");
+			await vi.advanceTimersByTimeAsync(0);
+			expect(pollJobMock).toHaveBeenCalledWith(
+				"job-1",
+				expect.any(AbortSignal),
+			);
+
+			settleJob({ bundle, costUsd: 0.5 });
+			await vi.advanceTimersByTimeAsync(0);
+
+			expect(generationQueue.getGeneration("shot-1")).toMatchObject({
+				job: null,
+				outcome: {
+					state: "ready",
+					result: {
+						videoUrl: `${AssetBundle.buildUrl("video", "fal", "b1")}/out.mp4`,
+						durationSec: 5,
+						costUsd: 0.5,
+					},
+				},
+			});
+			expect(generateMock).not.toHaveBeenCalled();
+		});
+
+		it("stops watching a running job the user cancels", async () => {
+			resume({ ...job, state: "running" });
+			await vi.advanceTimersByTimeAsync(0);
+			const signal: AbortSignal = pollJobMock.mock.calls[0]?.[1];
+
+			generationQueue.cancel("shot-1");
+			settleJob({ bundle, costUsd: 0.5 });
+			await vi.advanceTimersByTimeAsync(0);
+
+			expect(signal.aborted).toBe(true);
+			expect(generationQueue.getResult("shot-1")).toBeNull();
+			expect(committed).not.toHaveBeenCalled();
 		});
 	});
 });
