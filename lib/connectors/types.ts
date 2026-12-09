@@ -35,6 +35,7 @@ export const PROVIDERS = [
 	"anthropic",
 	"openai",
 	"fal",
+	"alibaba",
 	"runware",
 	"cartesia",
 	"elevenlabs",

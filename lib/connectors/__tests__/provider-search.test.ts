@@ -18,6 +18,7 @@ describe("searchProviders", () => {
 			"anthropic",
 			"openai",
 			"fal",
+			"alibaba",
 			"runware",
 			"cartesia",
 			"elevenlabs",
@@ -63,6 +64,7 @@ describe("searchProviders", () => {
 		expect(names("", groupTypes("videos"))).toEqual([
 			"openslop",
 			"fal",
+			"alibaba",
 			"runware",
 		]);
 		expect(names("", groupTypes("speech"))).toEqual(["openslop", "cartesia"]);
