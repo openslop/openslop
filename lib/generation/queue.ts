@@ -14,14 +14,10 @@ import {
 	versionFields,
 	type SavedOutcomes,
 } from "./element-generation";
-import { generationInputs, needsGeneration } from "./staleness";
+import { planRun } from "./plan-run";
+import { generationInputs } from "./staleness";
 import type { CommittedVersion } from "./versions";
-import {
-	flattenGraph,
-	type GenerationNode,
-	type Landing,
-	type NodeId,
-} from "./graph";
+import { type GenerationNode, type Landing, type NodeId } from "./graph";
 
 type ConcurrencyLimits = Record<AssetConnectorType, number>;
 
@@ -73,21 +69,28 @@ export class GenerationQueue {
 	isBusy = () => this.store.isBusy();
 	outcomes = () => this.store.outcomes();
 
-	/** Roots are always queued: asking to generate something means regenerating it. */
+	/** Queues exactly what {@link planRun} plans, so a confirmation can never disagree with the run. */
 	enqueueGraph(roots: GenerationNode[]) {
-		const rootIds = new Set(roots.map((root) => root.id));
-		let added = false;
-		for (const node of flattenGraph(roots)) {
-			if (this.getJob(node.id) !== null) continue;
-			if (!rootIds.has(node.id) && !needsGeneration(node, this)) continue;
+		const { nodes } = planRun(roots, this);
+		if (nodes.length === 0) return;
+		for (const node of nodes) {
 			this.store.enqueue(node.id);
 			this.queued.push(node);
-			added = true;
 		}
-		if (added) {
-			this.store.notify();
-			this.processQueue();
-		}
+		this.store.notify();
+		this.processQueue();
+	}
+
+	/** Keeps the current result as it is, so no run regenerates it until it is asked for by name. */
+	pin({ id, request }: GenerationNode): void {
+		const version = this.getVersion(id);
+		if (!version) throw new Error("There is no result here to keep");
+		this.restoreVersion({
+			...versionFields(version),
+			elementId: id,
+			elementType: request.elementType,
+			pinned: true,
+		});
 	}
 
 	cancel(elementId: string) {

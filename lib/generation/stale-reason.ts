@@ -45,6 +45,16 @@ export function hasEditsSinceResult(
 	);
 }
 
+/** What changed since the result was made, as a sentence: "The prompt changed". */
+export function staleCause(
+	node: GenerationNode,
+	queue: GenerationQueue,
+): string {
+	const changes = changedInputs(node, queue);
+	const what = changes.length > 0 ? namedList(changes) : "its inputs";
+	return `${upperFirst(what)} changed`;
+}
+
 /**
  * Why the badge is lit, in the user's terms. A dependency has no visible locus
  * on the canvas, so naming it is the whole point. `null` means not stale.
@@ -54,7 +64,5 @@ export function staleReason(
 	queue: GenerationQueue,
 ): string | null {
 	if (!isNodeStale(node, queue)) return null;
-	const changes = changedInputs(node, queue);
-	const what = changes.length > 0 ? namedList(changes) : "its inputs";
-	return `${upperFirst(what)} changed — regenerate to update`;
+	return `${staleCause(node, queue)} — regenerate to update`;
 }
