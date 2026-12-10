@@ -102,6 +102,17 @@ describe("OSMLStreamParser", () => {
 		]);
 	});
 
+	it("keeps text that contains angle brackets when it streams in one character at a time", () => {
+		const [speech] = read(
+			...'<speech name="Narrator">Press <Enter> to save your file.</speech>',
+		).flat();
+
+		expect(speech).toMatchObject({
+			type: "speech",
+			text: "Press <Enter> to save your file.",
+		});
+	});
+
 	it("keeps a paired unknown tag and the spaces around it as text", () => {
 		const [elements] = read(
 			"<speech>Use <kbd>Ctrl</kbd> <kbd>Enter</kbd> to save.</speech>",
