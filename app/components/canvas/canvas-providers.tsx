@@ -37,8 +37,8 @@ const CanvasScopedProviders = composeProviders(
 	SloppyProvider,
 	EditorPanelProvider,
 	MediaPanelProvider,
-	AssetEditProvider,
 	RunConfirmProvider,
+	AssetEditProvider,
 );
 
 /** The document lives in `<Slate>`: consumers subscribe to the slices they need and reach the editor with `useSlateStatic()`. */

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { Descendant } from "slate";
+import type { Editor } from "slate";
 import { useSlateStatic } from "slate-react";
 import {
 	AlertDialog,
@@ -13,9 +13,10 @@ import {
 	AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { getAssets } from "@/lib/canvas/assets";
-import { isScene } from "@/lib/canvas/scenes";
-import { CONTENT_TYPES, type ElementType } from "@/lib/canvas/types";
+import { sceneLabel } from "@/lib/canvas/constants";
+import { requireElement } from "@/lib/canvas/editor-ops";
+import { isContentElement, isContentType } from "@/lib/canvas/guards";
+import { parentSceneId, sceneNumberOf } from "@/lib/canvas/scenes";
 import { plural } from "@/lib/format";
 import {
 	useGenerationQueue,
@@ -27,22 +28,15 @@ import { staleCause } from "@/lib/generation/stale-reason";
 import { ELEMENT_CONFIGS } from "../elements/element-configs";
 import { scrollToElement } from "../utils/scroll-to";
 
-const isContentType = (type: ElementType): type is keyof typeof CONTENT_TYPES =>
-	Object.hasOwn(CONTENT_TYPES, type);
-
 /** "Scene 3 · Image", or whose asset it is when it sits ahead of the scenes. */
-function placeOf(nodes: Descendant[], { id, request }: GenerationNode): string {
-	const { elementType } = request;
-	if (isContentType(elementType)) {
-		const scene = nodes
-			.filter(isScene)
-			.findIndex(({ children }) => children.some((child) => child.id === id));
-		const what = ELEMENT_CONFIGS[elementType].label;
-		return scene < 0 ? what : `Scene ${scene + 1} · ${what}`;
+function placeOf(editor: Editor, { id }: GenerationNode): string {
+	const [element, path] = requireElement(editor, id);
+	if (isContentElement(element)) {
+		const scene = sceneNumberOf(editor.children, parentSceneId(editor, path));
+		return `${sceneLabel(scene)} · ${ELEMENT_CONFIGS[element.type].label}`;
 	}
-	const name = getAssets(nodes).find((asset) => asset.id === id)
-		?.generationAttributes?.name;
-	const what = elementType === "asset_voice" ? "voice" : "picture";
+	const what = element.type === "asset_voice" ? "voice" : "picture";
+	const name = element.generationAttributes?.name;
 	return name ? `${name}'s ${what}` : `A ${what}`;
 }
 
@@ -60,7 +54,7 @@ function PulledInRow({
 }) {
 	const queue = useGenerationQueue();
 	const editor = useSlateStatic();
-	const place = placeOf(editor.children, node);
+	const place = placeOf(editor, node);
 
 	return (
 		<li className="flex flex-col gap-1 border-t border-border py-2 first:border-t-0">
@@ -91,10 +85,7 @@ function PulledInRow({
 	);
 }
 
-/**
- * Lists the stale results a run would replace outside the ones asked for. It
- * is open while there are roots, and recomputes as rows are kept.
- */
+/** Lists the stale results a run would replace outside the ones asked for, recounting as rows are kept. */
 export function PulledInDialog({
 	roots,
 	onClose,
@@ -105,15 +96,28 @@ export function PulledInDialog({
 	onConfirm: (roots: GenerationNode[]) => void;
 }) {
 	const queue = useGenerationQueue();
-	// Keeping a row changes a result, which is what this rereads on.
-	useQueueSelector((q) => q.getResultRevision());
-	// Radix keeps the dialog mounted through its exit animation; keep the last
-	// roots so the content doesn't flash empty after the caller clears them.
+	// Keeping a row changes a result; only an open dialog rereads on it.
+	useQueueSelector((q) => (roots ? q.getResultRevision() : 0));
+	// Radix keeps the content mounted through its exit animation.
 	const [latched, setLatched] = useState(roots);
 	if (roots !== undefined && roots !== latched) setLatched(roots);
 
 	const pulledIn = latched ? planRun(latched, queue).pulledIn : [];
 	const count = pulledIn.length;
+	const copy =
+		count > 0
+			? {
+					title: `This will also regenerate ${count} ${plural(count, "result")}`,
+					description:
+						"What you asked for uses these, and they are out of date. Keep the ones you want, or change what uses them so it no longer depends on them.",
+					action: `Regenerate all ${count}`,
+				}
+			: {
+					title: "Nothing else will regenerate",
+					description:
+						"Everything outside what you asked for is kept as it is.",
+					action: "Generate",
+				};
 
 	const show = (id: string) => {
 		onClose();
@@ -128,17 +132,9 @@ export function PulledInDialog({
 			}}
 		>
 			{latched !== undefined && (
-				<AlertDialogContent className="max-w-md">
-					<AlertDialogTitle>
-						{count > 0
-							? `This will also regenerate ${count} ${plural(count, "result")}`
-							: "Nothing else will regenerate"}
-					</AlertDialogTitle>
-					<AlertDialogDescription>
-						{count > 0
-							? "What you asked for uses these, and they are out of date. Keep the ones you want, or change what uses them so it no longer depends on them."
-							: "Everything outside what you asked for is kept as it is."}
-					</AlertDialogDescription>
+				<AlertDialogContent>
+					<AlertDialogTitle>{copy.title}</AlertDialogTitle>
+					<AlertDialogDescription>{copy.description}</AlertDialogDescription>
 					{count > 0 && (
 						<ul
 							aria-label="Results that will regenerate"
@@ -159,7 +155,7 @@ export function PulledInDialog({
 							variant="generate"
 							onClick={() => onConfirm(latched)}
 						>
-							{count > 0 ? `Regenerate all ${count}` : "Generate"}
+							{copy.action}
 						</AlertDialogAction>
 					</AlertDialogFooter>
 				</AlertDialogContent>

@@ -90,6 +90,16 @@ describe("planRun", () => {
 		expect(plan.pulledIn).toEqual([]);
 	});
 
+	it("leaves what is behind a kept dependency alone", () => {
+		const { queue, visual, video } = generatedChain();
+
+		queue.pin(visual);
+		const plan = planRun([video], queue);
+
+		expect(ids(plan.nodes)).toEqual(["scene-2"]);
+		expect(plan.pulledIn).toEqual([]);
+	});
+
 	it("skips a dependency that is already generating", () => {
 		const { queue, opening, video } = generatedChain();
 		queue.enqueueGraph([opening]);

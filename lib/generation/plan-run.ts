@@ -1,4 +1,4 @@
-import { flattenGraph, type GenerationNode } from "./graph";
+import { flattenGraph, type GenerationNode, type NodeId } from "./graph";
 import type { GenerationQueue } from "./queue";
 import { isNodeStale, needsGeneration } from "./staleness";
 
@@ -11,23 +11,27 @@ export type RunPlan = {
 	pulledIn: PulledIn[];
 };
 
-/** What generating `roots` would queue. Roots always run: asking to generate something means regenerating it. */
+/** What generating `roots` queues: the roots, and each dependency that needs generating and is used by something queued. */
 export function planRun(
 	roots: GenerationNode[],
 	queue: GenerationQueue,
 ): RunPlan {
 	const rootIds = new Set(roots.map(({ id }) => id));
-	const nodes = flattenGraph(roots).filter(
-		(node) =>
+	const dependentOf = new Map<NodeId, GenerationNode>();
+	const nodes: GenerationNode[] = [];
+	const pulledIn: PulledIn[] = [];
+	for (const node of flattenGraph(roots).toReversed()) {
+		const dependent = dependentOf.get(node.id);
+		const runs =
 			queue.getJob(node.id) === null &&
-			(rootIds.has(node.id) || needsGeneration(node, queue)),
-	);
-	const pulledIn = nodes.flatMap((node) => {
-		if (rootIds.has(node.id) || !isNodeStale(node, queue)) return [];
-		const dependent = nodes.find((candidate) =>
-			Object.values(candidate.dependsOn).some(({ id }) => id === node.id),
-		);
-		return dependent ? [{ node, dependent }] : [];
-	});
+			(rootIds.has(node.id) ||
+				(dependent !== undefined && needsGeneration(node, queue)));
+		if (!runs) continue;
+		nodes.unshift(node);
+		if (dependent && !rootIds.has(node.id) && isNodeStale(node, queue))
+			pulledIn.unshift({ node, dependent });
+		for (const dep of Object.values(node.dependsOn))
+			if (!dependentOf.has(dep.id)) dependentOf.set(dep.id, node);
+	}
 	return { nodes, pulledIn };
 }
