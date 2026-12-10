@@ -1,7 +1,6 @@
 import { createHmac } from "node:crypto";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { klingToken } from "../kling";
-import { KlingVideo } from "../video/kling-api";
+import { KlingVideo, klingToken } from "../video/kling-api";
 import { spyBundleStore } from "./_bundle-store";
 
 const HOST = "https://api-singapore.klingai.com";
@@ -163,7 +162,7 @@ describe("KlingVideo", () => {
 
 	describe("poll", () => {
 		const upload = spyBundleStore().upload;
-		const poll = () => new KlingVideo(KEY).poll("task-1", { ...REQUEST });
+		const poll = () => new KlingVideo(KEY).poll("task-1", REQUEST);
 		const task = (status: string, outputs?: unknown[]) => () =>
 			Response.json({ code: 0, data: [{ id: "task-1", status, outputs }] });
 

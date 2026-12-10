@@ -1,15 +1,73 @@
+import { createHmac } from "node:crypto";
 import { z } from "zod";
 import { DEFAULT_DURATION_SEC } from "@/lib/canvas/types";
 import { renderSize } from "@/lib/connectors/models";
+import { PROVIDER_CATALOG } from "@/lib/connectors/provider-catalog";
 import { KLING_VIDEO_MODELS } from "@/lib/connectors/video/kling/models";
 import {
 	type AspectRatio,
 	DEFAULT_ASPECT_RATIO,
 	type MediaResolution,
 } from "@/lib/project/aspect-ratio";
-import { klingFetch, validateKlingKey } from "../kling";
+import { validateByProbe } from "../validate";
 import { BaseVideoProvider, type VideoJob, type VideoRequest } from "./base";
 import { castOmni } from "./kling";
+
+const BASE_URL = "https://api-singapore.klingai.com";
+
+const TOKEN_TTL_SEC = 1800;
+
+/** Kling issues an access key and a secret key; the account stores them as one `access:secret` key. */
+const KeyPair = z
+	.string()
+	.transform((key) => key.split(":"))
+	.pipe(z.tuple([z.string().min(1), z.string().min(1)]));
+
+const unpaired = {
+	ok: false,
+	error: `Paste your Kling access key and secret key as ${PROVIDER_CATALOG.kling.keyFormat}.`,
+} as const;
+
+const ErrorBody = z.object({ code: z.number(), message: z.string() });
+
+const base64url = (value: string) => Buffer.from(value).toString("base64url");
+
+export function klingToken(apiKey: string, nowSec = Date.now() / 1000) {
+	const [accessKey, secretKey] = KeyPair.parse(apiKey);
+	const now = Math.floor(nowSec);
+	const header = base64url(JSON.stringify({ alg: "HS256", typ: "JWT" }));
+	const claims = base64url(
+		JSON.stringify({ iss: accessKey, exp: now + TOKEN_TTL_SEC, nbf: now - 5 }),
+	);
+	const signature = createHmac("sha256", secretKey)
+		.update(`${header}.${claims}`)
+		.digest("base64url");
+	return `${header}.${claims}.${signature}`;
+}
+
+const authorized = (apiKey: string) => ({
+	Authorization: `Bearer ${klingToken(apiKey)}`,
+});
+
+async function klingFetch<T>(
+	apiKey: string,
+	path: string,
+	schema: z.ZodType<T>,
+	body?: unknown,
+): Promise<T> {
+	const response = await fetch(`${BASE_URL}${path}`, {
+		method: body === undefined ? "GET" : "POST",
+		headers: { ...authorized(apiKey), "content-type": "application/json" },
+		body: body === undefined ? undefined : JSON.stringify(body),
+	});
+	const answer: unknown = await response.json().catch(() => undefined);
+	const refused = ErrorBody.safeParse(answer);
+	// Kling can answer 200 with a nonzero code when it refuses a task.
+	if (refused.success && refused.data.code !== 0)
+		throw new Error(`Kling: ${refused.data.message}`);
+	if (!response.ok) throw new Error(`Kling answered ${response.status}`);
+	return z.object({ data: schema }).parse(answer).data;
+}
 
 type KlingModel = (typeof KLING_VIDEO_MODELS)[keyof typeof KLING_VIDEO_MODELS];
 
@@ -71,10 +129,11 @@ function settingsOf(params: VideoRequest): Settings & { model: ModelId } {
 	);
 	const width = params.width ?? size.width;
 	const height = params.height ?? size.height;
+	const frame = height > width ? "9:16" : "16:9";
 	return {
 		model: entry.id,
 		resolution,
-		aspect_ratio: height > width ? "9:16" : "16:9",
+		aspect_ratio: params.frameImage ? "adaptive" : frame,
 		duration: params.duration ?? DEFAULT_DURATION_SEC,
 	};
 }
@@ -119,10 +178,7 @@ async function klingTask(params: VideoRequest): Promise<KlingTask> {
 				? [{ type: "first_frame" as const, url: startFrame, id: "first_frame" }]
 				: []),
 		],
-		settings: {
-			...settings,
-			aspect_ratio: startFrame ? "adaptive" : settings.aspect_ratio,
-		},
+		settings,
 	};
 }
 
@@ -162,8 +218,16 @@ export class KlingVideo extends BaseVideoProvider {
 		super();
 	}
 
+	/** Listing one video task is free and needs a key that can run models. */
 	async validate() {
-		return validateKlingKey(this.apiKey);
+		return KeyPair.safeParse(this.apiKey).success
+			? validateByProbe(
+					`${BASE_URL}/v1/videos/text2video?pageNum=1&pageSize=1`,
+					{
+						headers: authorized(this.apiKey),
+					},
+				)
+			: unpaired;
 	}
 
 	async submit(params: VideoRequest): Promise<string> {
