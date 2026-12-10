@@ -1,7 +1,6 @@
 const ANY_STYLE =
 	"Works for live action and animation. Characters speak many languages.";
 
-// Model ids as Kling's own API names them in each request's path.
 export const KLING_VIDEO_MODELS = {
 	"Kling 4.0": {
 		id: "kling-4.0",

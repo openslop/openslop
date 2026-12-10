@@ -20,10 +20,8 @@ const unpaired: ValidationResult = {
 
 const ErrorBody = z.object({ code: z.number(), message: z.string() });
 
-const base64url = (value: string | Buffer) =>
-	Buffer.from(value).toString("base64url");
+const base64url = (value: string) => Buffer.from(value).toString("base64url");
 
-/** The short-lived HS256 token Kling takes, signed with the secret key. */
 export function klingToken(apiKey: string, nowSec = Date.now() / 1000) {
 	const [accessKey, secretKey] = KeyPair.parse(apiKey);
 	const now = Math.floor(nowSec);
@@ -31,9 +29,9 @@ export function klingToken(apiKey: string, nowSec = Date.now() / 1000) {
 	const claims = base64url(
 		JSON.stringify({ iss: accessKey, exp: now + TOKEN_TTL_SEC, nbf: now - 5 }),
 	);
-	const signature = base64url(
-		createHmac("sha256", secretKey).update(`${header}.${claims}`).digest(),
-	);
+	const signature = createHmac("sha256", secretKey)
+		.update(`${header}.${claims}`)
+		.digest("base64url");
 	return `${header}.${claims}.${signature}`;
 }
 
@@ -41,29 +39,25 @@ const authorized = (apiKey: string) => ({
 	Authorization: `Bearer ${klingToken(apiKey)}`,
 });
 
-/** Calls Kling and parses the `data` of its answer, surfacing Kling's own reason when it refuses. */
 export async function klingFetch<T>(
 	apiKey: string,
 	path: string,
 	schema: z.ZodType<T>,
-	init: { method?: "GET" | "POST"; body?: unknown } = {},
+	body?: unknown,
 ): Promise<T> {
 	const response = await fetch(`${BASE_URL}${path}`, {
-		method: init.method ?? "GET",
-		headers: {
-			...authorized(apiKey),
-			...(init.body !== undefined && { "content-type": "application/json" }),
-		},
-		body: init.body === undefined ? undefined : JSON.stringify(init.body),
+		method: body === undefined ? "GET" : "POST",
+		headers: { ...authorized(apiKey), "content-type": "application/json" },
+		body: body === undefined ? undefined : JSON.stringify(body),
 	});
-	const body: unknown = await response.json().catch(() => undefined);
-	const refused = ErrorBody.safeParse(body);
+	const answer: unknown = await response.json().catch(() => undefined);
+	const refused = ErrorBody.safeParse(answer);
 	// Kling can answer 200 with a nonzero code when it refuses a task.
 	if (!response.ok || (refused.success && refused.data.code !== 0))
 		throw new Error(
 			`Kling: ${refused.success ? refused.data.message : `answered ${response.status}`}`,
 		);
-	return z.object({ data: schema }).parse(body).data;
+	return z.object({ data: schema }).parse(answer).data;
 }
 
 /** Listing one video task is free and needs a key that can run models. */

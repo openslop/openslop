@@ -21,7 +21,9 @@ type Settings = {
 	duration: number;
 };
 
-type Content = { type: string; text?: string; url?: string; id?: string };
+type Content =
+	| { type: "prompt"; text: string }
+	| { type: "refer_image" | "first_frame"; url: string; id: string };
 
 type KlingTask =
 	| { path: `/text-to-video/${ModelId}`; prompt: string; settings: Settings }
@@ -77,10 +79,6 @@ function settingsOf(params: VideoRequest): Settings & { model: ModelId } {
 	};
 }
 
-/**
- * Text-to-video when nothing conditions the shot; otherwise omni-video, with
- * each pictured character and reference as an image the prompt names.
- */
 async function klingTask(params: VideoRequest): Promise<KlingTask> {
 	const { model, ...settings } = settingsOf(params);
 	const startFrame = params.frameImage;
@@ -113,12 +111,12 @@ async function klingTask(params: VideoRequest): Promise<KlingTask> {
 					: prompt,
 			},
 			...images.map((url, i) => ({
-				type: "refer_image",
+				type: "refer_image" as const,
 				url,
 				id: `image_${i + 1}`,
 			})),
 			...(startFrame
-				? [{ type: "first_frame", url: startFrame, id: "first_frame" }]
+				? [{ type: "first_frame" as const, url: startFrame, id: "first_frame" }]
 				: []),
 		],
 		settings: {
@@ -128,8 +126,11 @@ async function klingTask(params: VideoRequest): Promise<KlingTask> {
 	};
 }
 
-function costOf(params: VideoRequest, durationSec: number): number {
-	const { model, resolution } = settingsOf(params);
+function costOf(
+	model: ModelId,
+	resolution: MediaResolution,
+	durationSec: number,
+): number {
 	const perSec: Partial<Record<MediaResolution, number>> = USD_PER_SEC[model];
 	const price = perSec[resolution];
 	if (price === undefined)
@@ -143,14 +144,14 @@ function toVideoJob(
 ): VideoJob {
 	if (task?.status === "failed") return { kind: "failed" };
 	if (task?.status !== "succeeded") return { kind: "pending" };
+	const { model, resolution, duration } = settingsOf(request);
 	const video = task.outputs?.find(({ type }) => type === "video");
-	const durationSec =
-		video?.duration ?? request.duration ?? DEFAULT_DURATION_SEC;
+	const durationSec = video?.duration ?? duration;
 	return {
 		kind: "completed",
 		url: video?.url ?? undefined,
 		durationSec,
-		costUsd: costOf(request, durationSec),
+		costUsd: costOf(model, resolution, durationSec),
 	};
 }
 
@@ -167,10 +168,7 @@ export class KlingVideo extends BaseVideoProvider {
 
 	async submit(params: VideoRequest): Promise<string> {
 		const { path, ...body } = await klingTask(params);
-		const { id } = await klingFetch(this.apiKey, path, Created, {
-			method: "POST",
-			body,
-		});
+		const { id } = await klingFetch(this.apiKey, path, Created, body);
 		return id;
 	}
 
