@@ -13,25 +13,23 @@ import type { ImageProvider } from "../types";
 type RawImageResult = { url: string } & RawResult;
 
 const Generated = z.object({
-	data: z.array(
-		z.union([
-			z.object({ url: z.string() }),
-			z.object({ error: z.object({ message: z.string() }) }),
-		]),
-	),
+	data: z
+		.array(
+			z.union([
+				z.object({ url: z.string() }),
+				z.object({ error: z.object({ message: z.string() }) }),
+			]),
+		)
+		.nonempty(),
 });
 
 // BytePlus's published Seedream 5.5 rates: by output pixels, plus each input image.
 const USD_PER_INPUT_IMAGE = 0.008;
-const USD_BY_MAX_PIXELS: [number, number][] = [
-	[2_601_123, 0.02],
-	[4_624_220, 0.035],
-	[Infinity, 0.079],
-];
+const usdPerOutput = (pixels: number) =>
+	pixels <= 2_601_123 ? 0.02 : pixels <= 4_624_220 ? 0.035 : 0.079;
 
 const seedreamCostUsd = (pixels: number, inputImages: number) =>
-	(USD_BY_MAX_PIXELS.find(([max]) => pixels <= max)?.[1] ?? 0) +
-	inputImages * USD_PER_INPUT_IMAGE;
+	usdPerOutput(pixels) + inputImages * USD_PER_INPUT_IMAGE;
 
 const imageRef = (seat: number) => `Image ${seat}`;
 
@@ -91,7 +89,6 @@ export class BytePlusImage
 			},
 		);
 		const [first] = data;
-		if (!first) throw new Error("BytePlus: no image returned");
 		if ("error" in first) throw new Error(`BytePlus: ${first.error.message}`);
 		return {
 			url: first.url,
