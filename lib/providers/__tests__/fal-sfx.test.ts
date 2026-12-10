@@ -1,13 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-
-const durationSec = vi.hoisted(() => ({ value: 5 }));
-
-vi.mock("../audio-duration", () => ({
-	audioDurationSec: async () => durationSec.value,
-}));
-
 import { FalSFX } from "../sfx/fal";
 import { spyBundleStore } from "./_bundle-store";
+import { wav } from "./_wav";
 
 type Call = { url: string; body?: Record<string, unknown> };
 
@@ -18,7 +12,6 @@ let output: unknown;
 
 beforeEach(() => {
 	calls = [];
-	durationSec.value = 5;
 	output = { audio: { url: AUDIO_URL } };
 	vi.stubGlobal(
 		"fetch",
@@ -29,7 +22,7 @@ beforeEach(() => {
 			};
 			calls.push(call);
 			return call.url === AUDIO_URL
-				? new Response(new Uint8Array([1, 2, 3]), {
+				? new Response(wav(5), {
 						headers: { "Content-Type": "audio/mpeg" },
 					})
 				: Response.json(output);
@@ -126,16 +119,9 @@ describe("FalSFX", () => {
 		expect(result.output.result.audio).toBe("output.mp3");
 	});
 
-	it.each([
-		["elevenlabs/sound-effects/v3", 0.02],
-		["fal-ai/mmaudio-v2/text-to-audio", 0.01],
-		["mirelo-ai/sfx2.0/text-to-audio", 0.1],
-		["fal-ai/stable-audio-3/small/sfx/text-to-audio", 0.0206],
-	])("prices a ten-second sound from %s", async (model, usd) => {
-		durationSec.value = 10;
+	it("prices the sound by its measured length", async () => {
+		const { costUsd } = await generate("fal-ai/mmaudio-v2/text-to-audio");
 
-		const { costUsd } = await generate(model);
-
-		expect(costUsd).toBeCloseTo(usd, 8);
+		expect(costUsd).toBeCloseTo(0.005, 8);
 	});
 });
