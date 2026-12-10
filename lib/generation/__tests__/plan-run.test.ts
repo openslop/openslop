@@ -90,6 +90,16 @@ describe("planRun", () => {
 		expect(plan.pulledIn).toEqual([]);
 	});
 
+	it("plans as if the results kept for this run were pinned, without pinning them", () => {
+		const { queue, opening, video } = generatedChain();
+
+		const plan = planRun([video], queue, new Set([opening.id]));
+
+		expect(ids(plan.nodes)).toEqual(["scene-2"]);
+		expect(plan.pulledIn).toEqual([]);
+		expect(queue.getVersion("opening")?.pinned).toBe(false);
+	});
+
 	it("leaves what is behind a kept dependency alone", () => {
 		const { queue, visual, video } = generatedChain();
 

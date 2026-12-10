@@ -1,12 +1,14 @@
 // @vitest-environment happy-dom
 
+import { act, useEffect } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { GenerationNode } from "@/lib/generation/graph";
 import { GenerationQueue } from "@/lib/generation/queue";
 import { imageNode as node } from "@/lib/generation/__tests__/_graph";
 import { content, scene } from "@/app/components/canvas/__tests__/_fixtures";
 import { click, mountOnCanvas } from "@/app/components/canvas/__tests__/_mount";
-import { PulledInDialog } from "../pulled-in-dialog";
+import { useConfirmRun } from "../confirm-run-context";
+import { RunConfirmProvider } from "../run-confirm-provider";
 
 let queue: GenerationQueue;
 
@@ -45,9 +47,16 @@ const canvas = [
 
 const text = () => document.body.textContent ?? "";
 
+const queued = () =>
+	["first", "second", "third"].filter((id) => queue.getJob(id) !== null);
+
+function Run({ roots }: { roots: GenerationNode[] }) {
+	const confirmRun = useConfirmRun();
+	useEffect(() => confirmRun(roots), [confirmRun, roots]);
+	return null;
+}
+
 let mounted: ReturnType<typeof mountOnCanvas>;
-const onConfirm = vi.fn();
-const onClose = vi.fn();
 
 beforeEach(() => {
 	queue = new GenerationQueue();
@@ -55,23 +64,30 @@ beforeEach(() => {
 	commit(before.first);
 	commit(before.second);
 	commit(before.third);
-	onConfirm.mockReset();
-	onClose.mockReset();
 	mounted = mountOnCanvas(canvas);
 });
 
-const open = (roots: GenerationNode[] | undefined) =>
+const open = (roots: GenerationNode[]) =>
 	mounted.render(
-		<PulledInDialog roots={roots} onClose={onClose} onConfirm={onConfirm} />,
+		<RunConfirmProvider>
+			<Run roots={roots} />
+		</RunConfirmProvider>,
 	);
 
-// Radix holds focus and pointer events on the page while a dialog is open, so close it as the caller would.
-afterEach(() => {
-	open(undefined);
-	mounted.unmount();
-});
+const confirm = () =>
+	click('[role="alertdialog"] button[class*="bg-generate"]');
+const cancel = () =>
+	act(async () => {
+		const button = Array.from(document.body.querySelectorAll("button")).find(
+			({ textContent }) => textContent === "Cancel",
+		);
+		if (!button) throw new Error("no Cancel button");
+		button.click();
+	});
 
-describe("PulledInDialog", () => {
+afterEach(() => mounted.unmount());
+
+describe("RunConfirmProvider", () => {
 	it("lists each result outside the run it would replace, where it is and why", () => {
 		open([chain("watercolor").third]);
 
@@ -88,24 +104,33 @@ describe("PulledInDialog", () => {
 		]);
 	});
 
-	it("drops a kept row and what it alone made stale, and recounts", async () => {
-		const roots = [chain("watercolor").third];
-		open(roots);
+	it("drops a kept row and what it alone made stale, and keeps it once confirmed", async () => {
+		open([chain("watercolor").third]);
 
-		await click('button[aria-label="Keep Scene 1 · Image as it is"]');
+		await click('button[aria-label="Keep this one: Scene 1 · Image"]');
 
-		expect(queue.getVersion("first")?.pinned).toBe(true);
 		expect(text()).toContain("Nothing else will regenerate");
-		await click('[role="alertdialog"] button[class*="bg-generate"]');
-		expect(onConfirm).toHaveBeenCalledWith(roots);
+		expect(queue.getVersion("first")?.pinned).toBe(false);
+		await confirm();
+		expect(queue.getVersion("first")?.pinned).toBe(true);
+		expect(queued()).toEqual(["third"]);
 	});
 
-	it("hands the run back as asked when confirmed", async () => {
-		const roots = [chain("watercolor").third];
-		open(roots);
+	it("keeps nothing when cancelled after keeping a row", async () => {
+		open([chain("watercolor").third]);
 
-		await click('[role="alertdialog"] button[class*="bg-generate"]');
+		await click('button[aria-label="Keep this one: Scene 1 · Image"]');
+		await cancel();
 
-		expect(onConfirm).toHaveBeenCalledWith(roots);
+		expect(queue.getVersion("first")?.pinned).toBe(false);
+		expect(queued()).toEqual([]);
+	});
+
+	it("runs everything it listed when confirmed", async () => {
+		open([chain("watercolor").third]);
+
+		await confirm();
+
+		expect(queued()).toEqual(["first", "second", "third"]);
 	});
 });

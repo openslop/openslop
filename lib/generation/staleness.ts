@@ -2,7 +2,7 @@ import isEqual from "lodash/isEqual";
 import mapValues from "lodash/mapValues";
 import memoizeOne from "memoize-one";
 import { resultIdentity } from "../connectors/asset-url";
-import type { GenerationNode } from "./graph";
+import type { GenerationNode, NodeId } from "./graph";
 import type { GenerationInputs } from "./inputs";
 import type { GenerationQueue } from "./queue";
 
@@ -22,12 +22,18 @@ export function generationInputs(
 	};
 }
 
-function judge(node: GenerationNode, queue: GenerationQueue): boolean {
+type NeedsGeneration = (node: GenerationNode) => boolean;
+
+function judge(
+	node: GenerationNode,
+	queue: GenerationQueue,
+	needs: NeedsGeneration,
+): boolean {
 	const version = queue.getVersion(node.id);
 	if (!version) return true;
 	if (version.pinned) return false;
 	return (
-		Object.values(node.dependsOn).some((dep) => needsGeneration(dep, queue)) ||
+		Object.values(node.dependsOn).some(needs) ||
 		!isEqual(generationInputs(node, queue), version.inputs)
 	);
 }
@@ -45,9 +51,25 @@ export function needsGeneration(
 	const verdicts = verdictsFor(queue, queue.getResultRevision());
 	const known = verdicts.get(node);
 	if (known !== undefined) return known;
-	const verdict = judge(node, queue);
+	const verdict = judge(node, queue, (dep) => needsGeneration(dep, queue));
 	verdicts.set(node, verdict);
 	return verdict;
+}
+
+/** {@link needsGeneration} as it will be once the `kept` results are pinned. */
+export function needsGenerationKeeping(
+	queue: GenerationQueue,
+	kept: ReadonlySet<NodeId>,
+): NeedsGeneration {
+	const verdicts = new Map<NodeId, boolean>();
+	const needs: NeedsGeneration = (node) => {
+		const known = verdicts.get(node.id);
+		if (known !== undefined) return known;
+		const verdict = !kept.has(node.id) && judge(node, queue, needs);
+		verdicts.set(node.id, verdict);
+		return verdict;
+	};
+	return needs;
 }
 
 export const isNodeStale = (
