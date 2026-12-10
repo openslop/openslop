@@ -94,9 +94,7 @@ async function startTurn(
 	});
 
 	return streamAgentTurn({
-		projectId: "p1",
 		conversationId: "conv-1",
-		userId: "u1",
 		recordSpend,
 		message: options.message ?? asked("make it shorter"),
 		model: options.model ?? "claude-opus-5",

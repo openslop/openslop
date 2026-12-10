@@ -44,9 +44,7 @@ export const agentTurnSchema = <TModel extends ModelRef>(
 		.and(model);
 
 export type AgentTurnRequest = {
-	projectId: string;
 	conversationId: string;
-	userId: string;
 	recordSpend: (costUsd: number) => Promise<unknown>;
 	message: SloppyMessage;
 	model: string;

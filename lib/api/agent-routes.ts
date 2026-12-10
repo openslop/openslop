@@ -28,7 +28,6 @@ export const createAgentRouteHandler = <TPicked extends ModelRef>(
 			return streamAgentTurn({
 				...input,
 				message,
-				userId: user.id,
 				recordSpend,
 				llm: () => family.providerFor(user.id, "llm", input),
 				model: id,
