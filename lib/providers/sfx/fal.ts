@@ -15,7 +15,7 @@ type SFXRequest = VendorParams<SFXGenerateParams>;
 type ModelId = (typeof FAL_SFX_MODELS)[keyof typeof FAL_SFX_MODELS]["id"];
 
 type FalSound = {
-	input: Record<string, unknown>;
+	input: (params: SFXRequest) => Record<string, unknown>;
 	costUsd: (durationSec: number) => number;
 };
 
@@ -24,48 +24,53 @@ type AudioResult = AudioBytes & { filename: string } & RawResult;
 const perSecond = (usd: number) => (durationSec: number) => durationSec * usd;
 
 // Prices from fal.ai's pricing API. Mirelo bills each sample, so it is asked for one.
-const SOUNDS: Record<ModelId, (params: SFXRequest) => FalSound> = {
-	"elevenlabs/sound-effects/v3": ({ prompt, durationSeconds }) => ({
-		input: {
+const SOUNDS: Record<ModelId, FalSound> = {
+	"elevenlabs/sound-effects/v3": {
+		input: ({ prompt, durationSeconds }) => ({
 			text: prompt,
 			duration_seconds: durationSeconds,
 			output_format: "mp3_44100_128",
-		},
+		}),
 		costUsd: perSecond(0.002),
-	}),
-	"fal-ai/mmaudio-v2/text-to-audio": ({ prompt, durationSeconds }) => ({
-		input: { prompt, duration: durationSeconds },
+	},
+	"fal-ai/mmaudio-v2/text-to-audio": {
+		input: ({ prompt, durationSeconds }) => ({
+			prompt,
+			duration: durationSeconds,
+		}),
 		costUsd: perSecond(0.001),
-	}),
-	"mirelo-ai/sfx2.0/text-to-audio": ({ prompt, durationSeconds }) => ({
-		input: {
+	},
+	"mirelo-ai/sfx2.0/text-to-audio": {
+		input: ({ prompt, durationSeconds }) => ({
 			prompt,
 			duration: durationSeconds,
 			num_samples: 1,
 			upload_audio_format: "mp3",
-		},
+		}),
 		costUsd: perSecond(0.01),
-	}),
-	"fal-ai/stable-audio-3/small/sfx/text-to-audio": ({
-		prompt,
-		durationSeconds,
-	}) => ({
-		input: { prompt, duration: durationSeconds, output_format: "mp3" },
+	},
+	"fal-ai/stable-audio-3/small/sfx/text-to-audio": {
+		input: ({ prompt, durationSeconds }) => ({
+			prompt,
+			duration: durationSeconds,
+			output_format: "mp3",
+		}),
 		costUsd: () => 0.0206,
-	}),
+	},
 };
 
 const File = z.object({ url: z.string() });
 
 /** Mirelo returns a list of samples; every other model returns the one file. */
 const Output = z.object({
-	audio: z.union([File, z.tuple([File]).rest(File)]),
+	audio: z.union([
+		File,
+		z
+			.array(File)
+			.nonempty()
+			.transform(([first]) => first),
+	]),
 });
-
-const urlOf = (data: unknown): string => {
-	const { audio } = Output.parse(data);
-	return Array.isArray(audio) ? audio[0].url : audio.url;
-};
 
 function soundOf(params: SFXRequest): FalSound {
 	const entry = Object.values(FAL_SFX_MODELS).find(
@@ -73,7 +78,7 @@ function soundOf(params: SFXRequest): FalSound {
 	);
 	if (!entry)
 		throw new Error(`fal.ai has no sound effects model "${params.model}"`);
-	return SOUNDS[entry.id](params);
+	return SOUNDS[entry.id];
 }
 
 export class FalSFX
@@ -100,7 +105,9 @@ export class FalSFX
 
 	protected async _generate(params: SFXRequest): Promise<AudioResult> {
 		const { input, costUsd } = soundOf(params);
-		const url = urlOf(await falRun(this.apiKey, params.model, input));
+		const { url } = Output.parse(
+			await falRun(this.apiKey, params.model, input(params)),
+		).audio;
 		const audio = await audioOf(
 			await fetch(url),
 			"fal.ai sound effect download",

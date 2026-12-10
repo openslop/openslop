@@ -44,8 +44,6 @@ const generate = (model: string, params: Record<string, unknown> = {}) =>
 		...params,
 	});
 
-const request = () => calls[0];
-
 describe("FalSFX", () => {
 	const { upload } = spyBundleStore();
 
@@ -110,17 +108,17 @@ describe("FalSFX", () => {
 	])("asks %s for the requested duration", async (model, body) => {
 		await generate(model, { durationSeconds: 4 });
 
-		expect(request()).toEqual({ url: `https://fal.run/${model}`, body });
+		expect(calls[0]).toEqual({ url: `https://fal.run/${model}`, body });
 	});
 
 	it("leaves the length to the model when none is asked for", async () => {
 		await generate("elevenlabs/sound-effects/v3");
 
-		expect(request()?.body).not.toHaveProperty("duration_seconds");
+		expect(calls[0]?.body).not.toHaveProperty("duration_seconds");
 	});
 
 	it("keeps Mirelo's one sample from the list it returns", async () => {
-		output = { audio: [{ url: AUDIO_URL }], seeds: [7], model: "sfx2.0" };
+		output = { audio: [{ url: AUDIO_URL }] };
 
 		const result = await generate("mirelo-ai/sfx2.0/text-to-audio");
 
@@ -135,10 +133,6 @@ describe("FalSFX", () => {
 		["fal-ai/stable-audio-3/small/sfx/text-to-audio", 0.0206],
 	])("prices a ten-second sound from %s", async (model, usd) => {
 		durationSec.value = 10;
-		output =
-			model === "mirelo-ai/sfx2.0/text-to-audio"
-				? { audio: [{ url: AUDIO_URL }] }
-				: { audio: { url: AUDIO_URL } };
 
 		const { costUsd } = await generate(model);
 
