@@ -8,10 +8,12 @@ import {
 	type Mock,
 } from "vitest";
 import { pickThumbnailUrl } from "@/lib/project/thumbnail";
-import { AssetBundle, type BundleResponse } from "@/lib/api/asset-bundle";
 import type { AssetResult } from "@/lib/connectors/types";
 import type { ElementJob } from "../job-landing";
-import type { generateForElement } from "../generate-for-element";
+import type {
+	awaitElementJob,
+	generateForElement,
+} from "../generate-for-element";
 import { GenerationQueue } from "../queue";
 import {
 	EMPTY_GENERATION,
@@ -28,21 +30,19 @@ import { toCaption } from "@/lib/captions/word-captions";
 let generateMock: Mock<typeof generateForElement>;
 const pending = () => new Promise<AssetResult>(() => {});
 
+let settleJob: (result: AssetResult) => void;
+const awaitJobMock = vi.fn<typeof awaitElementJob>(
+	() =>
+		new Promise((resolve) => {
+			settleJob = resolve;
+		}),
+);
+
 vi.mock("../generate-for-element", () => ({
 	generateForElement: (...args: Parameters<typeof generateForElement>) =>
 		generateMock(...args),
-}));
-
-const pollJobMock = vi.fn();
-let settleJob: (output: { bundle: BundleResponse; costUsd: number }) => void;
-vi.mock("@/lib/gateway/http", () => ({
-	pollJob: (...args: unknown[]) => pollJobMock(...args),
-	awaitOutput: async (poll: () => Promise<unknown>) => {
-		await poll();
-		return new Promise((resolve) => {
-			settleJob = resolve;
-		});
-	},
+	awaitElementJob: (...args: Parameters<typeof awaitElementJob>) =>
+		awaitJobMock(...args),
 }));
 
 let generationQueue: GenerationQueue;
@@ -1270,13 +1270,6 @@ describe("GenerationQueue", () => {
 		};
 		const job = { jobId: "job-1", connectorType: "video" as const, element };
 		const video = { videoUrl: "https://v/out.mp4", durationSec: 5 };
-		const bundle = {
-			id: "b1",
-			type: "video",
-			provider: "fal",
-			result: { video: "out.mp4" },
-			metadata: { durationSec: 5 },
-		};
 		const resume = (state: ElementJob) => generationQueue.resume([state]);
 
 		it("commits a job that landed while no tab was open", () => {
@@ -1303,39 +1296,30 @@ describe("GenerationQueue", () => {
 		it("shows a running job as generating and lands what it makes, submitting nothing", async () => {
 			resume({ ...job, state: "running" });
 			expect(generationQueue.getJob("shot-1")?.state).toBe("generating");
-			await vi.advanceTimersByTimeAsync(0);
-			expect(pollJobMock).toHaveBeenCalledWith(
-				"job-1",
+			expect(awaitJobMock).toHaveBeenCalledWith(
+				expect.objectContaining({ jobId: "job-1" }),
 				expect.any(AbortSignal),
 			);
 
-			settleJob({ bundle, costUsd: 0.5 });
+			settleJob(video);
 			await vi.advanceTimersByTimeAsync(0);
 
 			expect(generationQueue.getGeneration("shot-1")).toMatchObject({
 				job: null,
-				outcome: {
-					state: "ready",
-					result: {
-						videoUrl: `${AssetBundle.buildUrl("video", "fal", "b1")}/out.mp4`,
-						durationSec: 5,
-						costUsd: 0.5,
-					},
-				},
+				outcome: { state: "ready", result: video },
 			});
 			expect(generateMock).not.toHaveBeenCalled();
 		});
 
 		it("stops watching a running job the user cancels", async () => {
 			resume({ ...job, state: "running" });
-			await vi.advanceTimersByTimeAsync(0);
-			const signal: AbortSignal = pollJobMock.mock.calls[0]?.[1];
+			const signal = awaitJobMock.mock.calls[0]?.[1];
 
 			generationQueue.cancel("shot-1");
-			settleJob({ bundle, costUsd: 0.5 });
+			settleJob(video);
 			await vi.advanceTimersByTimeAsync(0);
 
-			expect(signal.aborted).toBe(true);
+			expect(signal?.aborted).toBe(true);
 			expect(generationQueue.getResult("shot-1")).toBeNull();
 			expect(committed).not.toHaveBeenCalled();
 		});

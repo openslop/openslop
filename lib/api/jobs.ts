@@ -12,7 +12,6 @@ import {
 } from "@/lib/gateway/base";
 import { GenerationInputsSchema } from "@/lib/generation/inputs";
 import {
-	isServerLanded,
 	landedResult,
 	SERVER_LANDED_TYPES,
 	type ElementJob,
@@ -205,41 +204,44 @@ export async function findLiveElementJob(input: {
 
 const ElementJobRowSchema = JobRowSchema.pick({
 	id: true,
-	connector_type: true,
 	status: true,
 	result: true,
 	error: true,
 	cost_usd: true,
-	element_id: true,
-	element_type: true,
-	inputs: true,
+}).extend({
+	connector_type: z.enum(SERVER_LANDED_TYPES),
+	element_id: z.string(),
+	element_type: ElementTypeSchema,
+	inputs: GenerationInputsSchema,
 });
 
 type ElementJobRow = z.infer<typeof ElementJobRowSchema>;
 
-function toElementJob(row: ElementJobRow): ElementJob[] {
-	const element = jobElement(row);
+function toElementJob(row: ElementJobRow): ElementJob {
 	const { connector_type: connectorType } = row;
-	if (!element || !isServerLanded(connectorType)) return [];
-	const job = { jobId: row.id, connectorType, element };
+	const job = {
+		jobId: row.id,
+		connectorType,
+		element: { id: row.element_id, type: row.element_type, inputs: row.inputs },
+	};
 	switch (row.status) {
 		case "pending":
 		case "processing":
-			return [{ ...job, state: "running" }];
+			return { ...job, state: "running" };
 		case "failed":
-			return [
-				{ ...job, state: "failed", error: row.error ?? "Generation failed" },
-			];
+			return {
+				...job,
+				state: "failed",
+				error: row.error ?? "Generation failed",
+			};
 		case "completed":
 			if (!row.result)
 				throw new Error(`Job ${row.id} completed without a result`);
-			return [
-				{
-					...job,
-					state: "landed",
-					result: landedResult(connectorType, row.result, row.cost_usd),
-				},
-			];
+			return {
+				...job,
+				state: "landed",
+				result: landedResult(connectorType, row.result, row.cost_usd),
+			};
 	}
 }
 
@@ -259,7 +261,7 @@ export async function loadElementJobs(
 		.in("connector_type", SERVER_LANDED_TYPES)
 		.or(`status.in.(${LIVE_STATUSES.join(",")}),updated_at.gt."${savedAt}"`);
 	if (error) throw new Error(`Failed to load element jobs: ${error.message}`);
-	return z.array(ElementJobRowSchema).parse(data).flatMap(toElementJob);
+	return z.array(ElementJobRowSchema).parse(data).map(toElementJob);
 }
 
 /** Lands on the same row the browser would write for this version. */

@@ -230,7 +230,7 @@ describe("recordElementVersion", () => {
 			elementId: "shot-1",
 			elementType: "video",
 			connectorType: "video",
-			inputs: { ...INPUTS, dependencies: {} },
+			inputs: INPUTS,
 			result: { videoUrl: "https://v/out.mp4", durationSec: 5 },
 			pinned: false,
 		});

@@ -3,6 +3,7 @@ import type { ResultKind } from "@/lib/canvas/types";
 import { bundledResult } from "@/lib/connectors/asset-url";
 import type { AssetResult } from "@/lib/connectors/types";
 import type { JobElement } from "@/lib/gateway/base";
+import { keysOf } from "@/lib/utils";
 import type { CommittedVersion } from "./versions";
 
 /** Job types whose result is their bundle's one file, so it lands with no tab open. */
@@ -13,9 +14,7 @@ const SERVER_LANDED = { video: "video" } as const satisfies Record<
 
 export type ServerLandedType = keyof typeof SERVER_LANDED;
 
-export const SERVER_LANDED_TYPES = Object.keys(
-	SERVER_LANDED,
-) as ServerLandedType[];
+export const SERVER_LANDED_TYPES = keysOf(SERVER_LANDED);
 
 export const isServerLanded = (type: string): type is ServerLandedType =>
 	Object.hasOwn(SERVER_LANDED, type);

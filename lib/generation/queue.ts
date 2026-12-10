@@ -2,9 +2,8 @@ import type { ElementRef } from "@/lib/canvas/types";
 import type { AssetConnectorType, AssetResult } from "../connectors/types";
 import { errorMessage } from "../errors";
 import { createEmitter } from "../store/emitter";
-import { awaitOutput, pollJob } from "../gateway/http";
-import { generateForElement } from "./generate-for-element";
-import { landedResult, landedVersion, type ElementJob } from "./job-landing";
+import { awaitElementJob, generateForElement } from "./generate-for-element";
+import { landedVersion, type ElementJob } from "./job-landing";
 import {
 	errorOf,
 	failedOutcome,
@@ -320,11 +319,8 @@ export class GenerationQueue {
 					break;
 				case "running":
 					void this.track(element.id, connectorType, async (signal) => {
-						const { bundle, costUsd } = await awaitOutput(() =>
-							pollJob(job.jobId, signal),
-						);
+						const result = await awaitElementJob(job, signal);
 						if (signal.aborted) return;
-						const result = landedResult(connectorType, bundle, costUsd);
 						this.commit(landedVersion(element, connectorType, result));
 					});
 			}
