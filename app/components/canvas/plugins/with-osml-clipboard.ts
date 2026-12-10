@@ -28,9 +28,7 @@ export const withOSMLClipboard = (editor: CanvasEditor): CanvasEditor => {
 	};
 
 	editor.insertTextData = (data) => {
-		const text = data.getData("text/plain");
-		if (!text) return false;
-		const elements = splitScenes(text)
+		const elements = splitScenes(data.getData("text/plain"))
 			.flatMap((sceneOsml) => parseOSML(sceneOsml, editor.defaultModels()))
 			.filter(isCanvasElement);
 		if (elements.length === 0) return insertTextData(data);
