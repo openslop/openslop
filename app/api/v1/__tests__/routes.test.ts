@@ -35,6 +35,12 @@ vi.mock("@/lib/api/logger", () => ({
 	logger: { error: vi.fn(), warn: vi.fn() },
 }));
 
+const mockOpenConversation = vi.fn();
+vi.mock("@/lib/api/conversations", async (importOriginal) => ({
+	...(await importOriginal()),
+	openConversation: (...args: unknown[]) => mockOpenConversation(...args),
+}));
+
 const mockOwnsProject = vi.fn();
 vi.mock("@/lib/api/projects", () => ({
 	ownsProject: (...args: unknown[]) => mockOwnsProject(...args),
@@ -119,6 +125,7 @@ function referenceImagesSuite(
 }
 
 const PROJECT_ID = "00000000-0000-4000-8000-000000000000";
+const CONVERSATION_ID = "00000000-0000-4000-8000-000000000001";
 
 describe("API routes", () => {
 	beforeEach(() => {
@@ -126,6 +133,7 @@ describe("API routes", () => {
 		mockCreateJob.mockResolvedValue({ id: "job-abc" });
 		mockReadBalance.mockResolvedValue(5);
 		mockOwnsProject.mockResolvedValue(true);
+		mockOpenConversation.mockResolvedValue(true);
 	});
 
 	describe("POST /api/v1/image", () => {
@@ -391,8 +399,9 @@ describe("API routes", () => {
 					makeRequest("/api/v1/agent", {
 						model: "Claude Opus 5",
 						effort: "medium",
-						...pick,
 						projectId: PROJECT_ID,
+						conversationId: CONVERSATION_ID,
+						...pick,
 						message: {
 							id: "m1",
 							role: "user",
@@ -401,6 +410,21 @@ describe("API routes", () => {
 					}),
 				),
 			);
+
+		it("refuses a turn that names no conversation", async () => {
+			expect((await turn({ conversationId: undefined })).status).toBe(400);
+			expect(mockStreamAgentTurn).not.toHaveBeenCalled();
+		});
+
+		it("hands the turn the conversation it names", async () => {
+			mockStreamAgentTurn.mockResolvedValue(new Response());
+
+			await turn();
+
+			expect(mockStreamAgentTurn).toHaveBeenCalledWith(
+				expect.objectContaining({ conversationId: CONVERSATION_ID }),
+			);
+		});
 
 		it("returns 402 before the turn starts once the balance is spent", async () => {
 			mockReadBalance.mockResolvedValue(-0.5);
@@ -440,6 +464,19 @@ describe("API routes", () => {
 
 			expect((await turn()).status).toBe(404);
 			expect(mockOwnsProject).toHaveBeenCalledExactlyOnceWith(PROJECT_ID);
+			expect(mockStreamAgentTurn).not.toHaveBeenCalled();
+		});
+
+		it("returns 404, opening no job, for a conversation the caller cannot see", async () => {
+			mockOpenConversation.mockResolvedValue(false);
+
+			expect((await turn()).status).toBe(404);
+			expect(mockOpenConversation).toHaveBeenCalledExactlyOnceWith(
+				CONVERSATION_ID,
+				PROJECT_ID,
+				"user-1",
+			);
+			expect(mockCreateJob).not.toHaveBeenCalled();
 			expect(mockStreamAgentTurn).not.toHaveBeenCalled();
 		});
 

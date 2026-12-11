@@ -3,12 +3,14 @@
 import { memo, useCallback, useEffect, useState } from "react";
 import { useStickToBottom } from "use-stick-to-bottom";
 import { Button } from "@/components/ui/button";
-import { ChevronDown } from "@/components/ui/icon";
+import { ChevronDown, Plus } from "@/components/ui/icon";
+import { TooltipIconButton } from "@/components/ui/icon-button";
 import { scrollableAncestor } from "@/lib/components/scroll-into-container";
 import { cn } from "@/lib/utils";
 import type { SloppyMessage } from "@/lib/agent/types";
 import { AgentTurn, UserMessage } from "./sloppy-message";
 import { useSloppy, useSloppyMessages } from "./sloppy-provider";
+import { WAIT_FOR_SLOPPY } from "./turn-display";
 
 const EMPTY_HINT = "Ask Sloppy to change the script however you want.";
 
@@ -83,9 +85,32 @@ function Transcript({
 	);
 }
 
+function newChatBlocker(loading: boolean, empty: boolean) {
+	if (loading) return WAIT_FOR_SLOPPY;
+	if (empty) return "This chat is already empty";
+	return null;
+}
+
+export function NewChatButton() {
+	const empty = useSloppyMessages().length === 0;
+	const { loading, newConversation } = useSloppy();
+	const blocker = newChatBlocker(loading, empty);
+	return (
+		<TooltipIconButton
+			label={blocker ?? "New chat"}
+			ariaLabel="New chat"
+			variant="quiet"
+			unavailable={blocker !== null}
+			onClick={newConversation}
+		>
+			<Plus />
+		</TooltipIconButton>
+	);
+}
+
 export function SloppyPanel() {
 	const messages = useSloppyMessages();
-	const { loading } = useSloppy();
+	const { loading, conversationId } = useSloppy();
 	const { scrollRef, contentRef, isAtBottom, scrollToBottom } =
 		useStickToBottom({ initial: "instant" });
 	const ref = useCallback(
@@ -104,6 +129,7 @@ export function SloppyPanel() {
 			className="flex flex-col gap-3"
 		>
 			<Transcript
+				key={conversationId}
 				messages={messages}
 				loading={loading}
 				follow={scrollToBottom}
