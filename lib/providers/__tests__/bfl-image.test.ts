@@ -22,11 +22,10 @@ let calls: Call[] = [];
 let submission: () => Response;
 let polls: (() => Response)[];
 
-const task = (status: string, httpStatus = 200) =>
-	Response.json({ id: "task-1", status, result: null }, { status: httpStatus });
+const task = (status: string, httpStatus = 200, result: unknown = null) =>
+	Response.json({ id: "task-1", status, result }, { status: httpStatus });
 
-const ready = () =>
-	Response.json({ id: "task-1", status: "Ready", result: { sample: SAMPLE } });
+const ready = () => task("Ready", 200, { sample: SAMPLE });
 
 beforeEach(() => {
 	calls = [];
@@ -61,10 +60,6 @@ const sent = () => calls[0]?.body;
 
 const urls = (count: number) =>
 	Array.from({ length: count }, (_, i) => `https://img/${i + 1}.png`);
-
-const RED = { name: "Red", avatarUrl: "https://img/red.png" };
-const WOLF = { name: "Wolf", avatarUrl: "https://img/wolf.png" };
-const GRANNY = { name: "Granny" };
 
 describe("BflImage", () => {
 	const { upload } = spyBundleStore();
@@ -102,6 +97,9 @@ describe("BflImage", () => {
 	});
 
 	it("points each character at its avatar by position, ahead of the other references", async () => {
+		const RED = { name: "Red", avatarUrl: "https://img/red.png" };
+		const WOLF = { name: "Wolf", avatarUrl: "https://img/wolf.png" };
+		const GRANNY = { name: "Granny" };
 		await generate({
 			prompt: "{{Red}} hands {{Wolf}} a cup and {{Granny}} smiles",
 			characterAssets: [RED, GRANNY, WOLF],
