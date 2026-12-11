@@ -17,7 +17,7 @@ import {
 import { planRun } from "./plan-run";
 import { generationInputs } from "./staleness";
 import type { CommittedVersion } from "./versions";
-import { type GenerationNode, type Landing, type NodeId } from "./graph";
+import type { GenerationNode, Landing, NodeId } from "./graph";
 
 type ConcurrencyLimits = Record<AssetConnectorType, number>;
 
