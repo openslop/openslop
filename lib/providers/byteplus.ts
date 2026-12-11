@@ -10,21 +10,26 @@ const ErrorBody = z.object({
 
 const authorized = (apiKey: string) => ({ Authorization: `Bearer ${apiKey}` });
 
-/** Calls ModelArk and parses its answer, surfacing ModelArk's own reason when it refuses. */
+/** Calls ModelArk, POSTing the payload when there is one, and surfaces ModelArk's own reason when it refuses. */
 export async function byteplusFetch<T>(
 	apiKey: string,
 	path: string,
 	schema: z.ZodType<T>,
-	init: { method?: "GET" | "POST"; body?: unknown } = {},
+	payload?: unknown,
 ): Promise<T> {
-	const response = await fetch(`${BASE_URL}${path}`, {
-		method: init.method ?? "GET",
-		headers: {
-			...authorized(apiKey),
-			...(init.body !== undefined && { "content-type": "application/json" }),
-		},
-		body: init.body === undefined ? undefined : JSON.stringify(init.body),
-	});
+	const response = await fetch(
+		`${BASE_URL}${path}`,
+		payload === undefined
+			? { headers: authorized(apiKey) }
+			: {
+					method: "POST",
+					headers: {
+						...authorized(apiKey),
+						"content-type": "application/json",
+					},
+					body: JSON.stringify(payload),
+				},
+	);
 	const body: unknown = await response.json().catch(() => undefined);
 	if (!response.ok) {
 		const refused = ErrorBody.safeParse(body);

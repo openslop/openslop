@@ -3,11 +3,13 @@ import { DEFAULT_DURATION_SEC } from "@/lib/canvas/types";
 import { renderSize } from "@/lib/connectors/models";
 import { BYTEPLUS_VIDEO_MODELS } from "@/lib/connectors/video/byteplus/models";
 import {
+	type AspectRatio,
 	DEFAULT_ASPECT_RATIO,
 	type MediaResolution,
 } from "@/lib/project/aspect-ratio";
 import { byteplusFetch, validateBytePlusKey } from "../byteplus";
 import { BaseVideoProvider, type VideoJob, type VideoRequest } from "./base";
+import type { Direction } from "./direction";
 import {
 	castSeedance,
 	SEEDANCE_2_5,
@@ -17,6 +19,13 @@ import {
 
 type BytePlusModel =
 	(typeof BYTEPLUS_VIDEO_MODELS)[keyof typeof BYTEPLUS_VIDEO_MODELS];
+
+type Shot = Direction & {
+	model: BytePlusModel["id"];
+	duration: number;
+	resolution: MediaResolution;
+	aspectRatio: AspectRatio;
+};
 
 const LIMITS: Record<BytePlusModel["id"], SeedanceLimits> = {
 	"dreamina-seedance-2-5-260628": SEEDANCE_2_5,
@@ -53,8 +62,7 @@ function byteplusModel(model: string): BytePlusModel {
 	return entry;
 }
 
-// Seedance refuses a first frame alongside references, so it goes in last as a reference.
-async function byteplusTask(params: VideoRequest) {
+function shotOf(params: VideoRequest): Shot {
 	const entry = byteplusModel(params.model);
 	const { resolution, ...size } = renderSize(
 		entry,
@@ -63,19 +71,28 @@ async function byteplusTask(params: VideoRequest) {
 	);
 	const width = params.width ?? size.width;
 	const height = params.height ?? size.height;
+	return {
+		model: entry.id,
+		prompt: params.prompt,
+		startFrame: params.frameImage,
+		characters: params.characterAssets ?? [],
+		references: params.referenceImages ?? [],
+		continuityFrames: params.continuityFrames ?? [],
+		duration: params.duration ?? DEFAULT_DURATION_SEC,
+		resolution,
+		aspectRatio: height > width ? "9:16" : "16:9",
+	};
+}
+
+// Seedance refuses a first frame alongside references, so it goes in last as a reference.
+async function byteplusTask(shot: Shot) {
 	const { prompt, referenceImages, referenceAudios } = await castSeedance(
-		{
-			prompt: params.prompt,
-			startFrame: params.frameImage,
-			characters: params.characterAssets ?? [],
-			references: params.referenceImages ?? [],
-			continuityFrames: params.continuityFrames ?? [],
-		},
-		LIMITS[entry.id],
+		shot,
+		LIMITS[shot.model],
 		(seat) => `@Image ${seat}`,
 	);
 	return {
-		model: entry.id,
+		model: shot.model,
 		content: [
 			{ type: "text", text: prompt },
 			...referenceImages.map((url) => ({
@@ -89,26 +106,20 @@ async function byteplusTask(params: VideoRequest) {
 				role: "reference_audio",
 			})),
 		],
-		resolution,
-		ratio: height > width ? "9:16" : "16:9",
-		duration: params.duration ?? DEFAULT_DURATION_SEC,
+		resolution: shot.resolution,
+		ratio: shot.aspectRatio,
+		duration: shot.duration,
 		generate_audio: true,
 		watermark: false,
 	};
 }
 
-function costOf(request: VideoRequest, tokens: number): number {
-	const entry = byteplusModel(request.model);
-	const { resolution } = renderSize(
-		entry,
-		DEFAULT_ASPECT_RATIO,
-		request.resolution,
-	);
+function costOf({ model, resolution }: Shot, tokens: number): number {
 	const perMillion: Partial<Record<MediaResolution, number>> =
-		USD_PER_MILLION_TOKENS[entry.id];
+		USD_PER_MILLION_TOKENS[model];
 	const price = perMillion[resolution];
 	if (price === undefined)
-		throw new Error(`No price for BytePlus's ${entry.id} at ${resolution}`);
+		throw new Error(`No price for BytePlus's ${model} at ${resolution}`);
 	return (price * tokens) / 1_000_000;
 }
 
@@ -121,7 +132,7 @@ function toVideoJob(
 			kind: "completed",
 			url: task.content.video_url,
 			durationSec: task.duration ?? undefined,
-			costUsd: costOf(request, task.usage.completion_tokens),
+			costUsd: costOf(shotOf(request), task.usage.completion_tokens),
 		};
 	if (task.status === "failed" || task.status === "cancelled")
 		return { kind: "failed" };
@@ -140,10 +151,12 @@ export class BytePlusVideo extends BaseVideoProvider {
 	}
 
 	async submit(params: VideoRequest): Promise<string> {
-		const { id } = await byteplusFetch(this.apiKey, TASKS, Created, {
-			method: "POST",
-			body: await byteplusTask(params),
-		});
+		const { id } = await byteplusFetch(
+			this.apiKey,
+			TASKS,
+			Created,
+			await byteplusTask(shotOf(params)),
+		);
 		return id;
 	}
 

@@ -49,7 +49,7 @@ export const PROVIDER_CATALOG: Record<typeof HOSTED_PROVIDER, ProviderMeta> &
 	},
 	byteplus: {
 		name: "BytePlus ModelArk",
-		description: "Seedance video and Seedream images from ByteDance.",
+		description: "Seedance video generation from ByteDance.",
 		mark: { src: logo("bytedance").light, masked: false },
 		keysUrl: "https://console.byteplus.com/ark",
 	},
