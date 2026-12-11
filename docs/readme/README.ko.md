@@ -232,7 +232,7 @@ OpenSlop은 에이전트 없이도 쓸 수 있습니다. 원한다면 내 에이
 <summary>어떤 AI 모델을 쓸 수 있나요?</summary>
 <br />
 
-이미지와 동영상은 Runware, 음성은 Cartesia, 음악과 효과음은 ElevenLabs, 글쓰기는 Anthropic의 Claude입니다. 카드마다 모델을 고를 수 있습니다.
+이미지는 Runware, 동영상은 Runware와 fal.ai, 음성은 Cartesia, 음악과 효과음은 ElevenLabs, 글쓰기는 Anthropic의 Claude 또는 OpenAI의 GPT입니다. 카드마다 모델을 고를 수 있습니다.
 
 </details>
 

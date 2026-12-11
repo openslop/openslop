@@ -28,7 +28,7 @@ import { commitUploaded } from "@/lib/upload/uploaded-result";
 
 type UseTarget = { label: string; element: GeneratedElement };
 
-type Canvas = {
+type ApplyDeps = {
 	editor: Editor;
 	queue: GenerationQueue;
 	buildContext: () => BuildContext;
@@ -39,7 +39,7 @@ export type MediaUse = {
 	kinds: readonly UploadKind[];
 	targets: (nodes: Descendant[], kind: UploadKind) => UseTarget[];
 	apply: (
-		canvas: Canvas,
+		deps: ApplyDeps,
 		element: GeneratedElement,
 		item: MediaItem,
 	) => void | Promise<void>;

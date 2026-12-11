@@ -15,14 +15,14 @@ export function useAddDraftVersionsToMedia(): void {
 		() =>
 			queue.onCommitted(({ elementType, result }) => {
 				if (!isMediaDraftType(elementType)) return;
-				const name = draftedType(elementType);
-				const kind = CONTENT_TYPES[name].outputKind;
+				const type = draftedType(elementType);
+				const kind = CONTENT_TYPES[type].outputKind;
 				const url = getPrimaryUrl(result, kind);
-				if (!url) throw new Error(`The ${name} came back without its ${kind}`);
+				if (!url) throw new Error(`The ${type} came back without its ${kind}`);
 				addMedia([
 					{
 						kind,
-						name,
+						name: type,
 						url,
 						captions: result.textTimestamps,
 						costUsd: result.costUsd,

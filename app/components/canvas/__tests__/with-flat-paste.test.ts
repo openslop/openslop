@@ -45,7 +45,7 @@ describe("withFlatPaste", () => {
 		expect(shape(editor)).toEqual([["image", "music"], ["video"]]);
 	});
 
-	it("lifts the tiles of a pasted fragment out of the scenes", () => {
+	it("lifts the assets of a pasted fragment out of the scenes", () => {
 		const editor = withAssets(makeEditor());
 		seedScene(editor, scene([content("speech", "n0")]));
 

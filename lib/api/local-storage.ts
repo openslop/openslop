@@ -1,3 +1,4 @@
+import "server-only";
 import { localBucket, localObjectUrl } from "@/lib/local-mode";
 import { createServiceClient } from "@/lib/supabase/service";
 

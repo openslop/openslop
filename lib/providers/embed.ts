@@ -1,3 +1,4 @@
+import "server-only";
 import { openai } from "@ai-sdk/openai";
 import { embed, embedMany } from "ai";
 

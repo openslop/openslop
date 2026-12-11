@@ -16,10 +16,6 @@ export function collectUrls(layout: RenderLayout): Set<string> {
 	return new Set(allSequences(layout).map(({ element }) => element.url));
 }
 
-/**
- * Frees handles for URLs no longer needed and prefetches newly required ones,
- * mutating `active` in place.
- */
 export function reconcilePrefetch(
 	desired: Set<string>,
 	active: Map<string, PrefetchHandle>,

@@ -1,4 +1,4 @@
--- One row per project: the canvas as OSML, the project store and the generation snapshots.
+-- One row per project: the canvas as OSML, the project store and the outcomes.
 create table if not exists projects (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
