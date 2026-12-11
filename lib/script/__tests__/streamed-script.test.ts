@@ -5,11 +5,11 @@ import { asset } from "@/lib/canvas/__tests__/_assets";
 import { getContentElements } from "@/lib/canvas/scenes";
 import type { CanvasEditor } from "@/lib/canvas/types";
 import { createScriptWriter } from "@/lib/script/script-writer";
-import { withAssets } from "../plugins/with-assets";
-import { withSoftBreak } from "../plugins/with-soft-break";
-import { withNodeId } from "../plugins/with-node-id";
-import { withScenes } from "../plugins/with-scenes";
-import { shape } from "./_fixtures";
+import { withAssets } from "@/lib/canvas/plugins/with-assets";
+import { withSoftBreak } from "@/lib/canvas/plugins/with-soft-break";
+import { withNodeId } from "@/lib/canvas/plugins/with-node-id";
+import { withScenes } from "@/lib/canvas/plugins/with-scenes";
+import { shape } from "@/lib/canvas/__tests__/_fixtures";
 
 const SCRIPT = `<image>A lighthouse at dusk, waves crashing</image>
 <speech>The light had burned for a hundred years.</speech>

@@ -15,7 +15,7 @@ import {
 	mountOnCanvas,
 	noHistory,
 } from "@/app/components/canvas/__tests__/_mount";
-import { withNameRefs } from "@/app/components/canvas/plugins/with-name-refs";
+import { withNameRefs } from "@/lib/canvas/plugins/with-name-refs";
 import { AssetEditProvider } from "../named-asset/asset-edit-provider";
 import { NameRef } from "../name-ref";
 
