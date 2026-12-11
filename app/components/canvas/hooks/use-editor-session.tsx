@@ -15,8 +15,8 @@ import { useInitialScript, useProjectId } from "@/lib/project/project-provider";
 import { useProjectStoreHandle } from "@/lib/project/project-store-provider";
 import { toastError } from "@/lib/toast-error";
 import { useAccountStoreHandle } from "@/lib/user/account-store-provider";
-import { withCanvas } from "@/lib/canvas/plugins/with-canvas";
-import { withMediaDrafts } from "@/lib/canvas/plugins/with-media-drafts";
+import { withCanvas } from "@/lib/canvas/editor/with-canvas";
+import { withMediaDrafts } from "@/lib/canvas/editor/with-media-drafts";
 
 const AUTOSAVE_TOAST = { id: "autosave", position: "bottom-right" as const };
 

@@ -4,7 +4,7 @@ import { Editable, Slate } from "slate-react";
 import type { ContentElement } from "@/lib/canvas/types";
 import { useAssets } from "@/lib/canvas/use-assets";
 import { ElementContainer } from "../elements/element-container";
-import { withCanvas } from "@/lib/canvas/plugins/with-canvas";
+import { withCanvas } from "@/lib/canvas/editor/with-canvas";
 import {
 	CANVAS_TEXT_CLASS,
 	renderCanvasElement,

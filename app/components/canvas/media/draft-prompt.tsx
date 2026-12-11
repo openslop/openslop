@@ -20,7 +20,7 @@ import { useNamedAssetNames } from "@/lib/canvas/use-assets";
 import { useWriteThrough } from "../hooks/use-write-through";
 import { ElementInput } from "../elements/element-input";
 import { MentionEditable } from "../elements/mention-editable";
-import { withCanvas } from "@/lib/canvas/plugins/with-canvas";
+import { withCanvas } from "@/lib/canvas/editor/with-canvas";
 import {
 	CANVAS_TEXT_CLASS,
 	renderCanvasElement,
