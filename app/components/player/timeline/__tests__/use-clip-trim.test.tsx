@@ -88,5 +88,5 @@ it("stores the dragged end as the element's out-point, leaving its in-point", ()
 it("stores nothing for a press that never moves the edge", () => {
 	dragEndHandle(100, 100);
 
-	expect(stored().layoutAttributes).toBeUndefined();
+	expect(getTrimEnd(stored())).toBeUndefined();
 });

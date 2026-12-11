@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { expect, it } from "vitest";
-import type { BridgeCall } from "../bridge";
+import { ANSWER, type BridgeCall, CALL } from "../bridge";
 import { runInOpenProject } from "../run-in-open-project";
 
 type Handler = (message: { payload: unknown }) => void;
@@ -15,8 +15,8 @@ const openTabs = (tabs: Record<string, { openedAt: number }[]>) => {
 		},
 		subscribe: () => channel,
 		presenceState: () => tabs,
-		send: async ({ payload }: { payload: BridgeCall }) =>
-			void sent.push(payload),
+		send: async ({ event, payload }: { event: string; payload: BridgeCall }) =>
+			void (event === CALL && sent.push(payload)),
 	};
 	const supabase = {
 		channel: () => channel,
@@ -26,7 +26,8 @@ const openTabs = (tabs: Record<string, { openedAt: number }[]>) => {
 		supabase,
 		sent,
 		sync: () => handlers["presence:sync"]?.({ payload: {} }),
-		answer: (payload: unknown) => handlers["broadcast:answer"]?.({ payload }),
+		answer: (payload: unknown) =>
+			handlers[`broadcast:${ANSWER}`]?.({ payload }),
 	};
 };
 
