@@ -9,6 +9,8 @@ import { CartesiaSTT } from "@/lib/providers/stt/cartesia";
 import { ElevenLabsSTT } from "@/lib/providers/stt/elevenlabs";
 import { CartesiaTTS } from "@/lib/providers/tts/cartesia";
 import type { ProviderType, Providers } from "@/lib/providers/types";
+import { BytePlusImage } from "@/lib/providers/image/byteplus";
+import { BytePlusVideo } from "@/lib/providers/video/byteplus";
 import { FalVideo } from "@/lib/providers/video/fal";
 import { RunwareVideo } from "@/lib/providers/video/runware";
 import { readProviderKey, setKeyStatus } from "../provider-keys";
@@ -23,6 +25,7 @@ const VENDORS: Record<
 	anthropic: { llm: AnthropicLLM },
 	openai: { llm: OpenAILLM },
 	fal: { video: FalVideo },
+	byteplus: { image: BytePlusImage, video: BytePlusVideo },
 	runware: { image: RunwareImage, video: RunwareVideo },
 	cartesia: { tts: CartesiaTTS, stt: CartesiaSTT },
 	elevenlabs: {
