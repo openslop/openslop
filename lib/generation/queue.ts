@@ -3,7 +3,7 @@ import type { AssetConnectorType, AssetResult } from "../connectors/types";
 import { errorMessage } from "../errors";
 import { createEmitter } from "../store/emitter";
 import { awaitElementJob, generateForElement } from "./generate-for-element";
-import { landedVersion, type ElementJob } from "./job-landing";
+import { recordedVersion, type ElementJob } from "./recorded-job";
 import {
 	errorOf,
 	failedOutcome,
@@ -310,8 +310,8 @@ export class GenerationQueue {
 		for (const job of jobs) {
 			const { element, connectorType } = job;
 			switch (job.state) {
-				case "landed":
-					this.commit(landedVersion(element, connectorType, job.result));
+				case "recorded":
+					this.commit(recordedVersion(element, connectorType, job.result));
 					break;
 				case "failed":
 					this.store.settle(element.id, failedOutcome(job.error));
@@ -321,7 +321,7 @@ export class GenerationQueue {
 					void this.track(element.id, connectorType, async (signal) => {
 						const result = await awaitElementJob(job, signal);
 						if (signal.aborted) return;
-						this.commit(landedVersion(element, connectorType, result));
+						this.commit(recordedVersion(element, connectorType, result));
 					});
 			}
 		}

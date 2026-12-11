@@ -6,31 +6,31 @@ import type { JobElement } from "@/lib/gateway/base";
 import { keysOf } from "@/lib/utils";
 import type { CommittedVersion } from "./versions";
 
-/** Job types whose result is their bundle's one file, so it lands with no tab open. */
-const SERVER_LANDED = { video: "video" } as const satisfies Record<
+/** Job types whose result is their bundle's one file, so the worker records it with no tab open. */
+const SERVER_RECORDED = { video: "video" } as const satisfies Record<
 	string,
 	ResultKind
 >;
 
-export type ServerLandedType = keyof typeof SERVER_LANDED;
+export type ServerRecordedType = keyof typeof SERVER_RECORDED;
 
-export const SERVER_LANDED_TYPES = keysOf(SERVER_LANDED);
+export const SERVER_RECORDED_TYPES = keysOf(SERVER_RECORDED);
 
-export const isServerLanded = (type: string): type is ServerLandedType =>
-	Object.hasOwn(SERVER_LANDED, type);
+export const isServerRecorded = (type: string): type is ServerRecordedType =>
+	Object.hasOwn(SERVER_RECORDED, type);
 
-export const landedResult = (
-	type: ServerLandedType,
+export const recordedResult = (
+	type: ServerRecordedType,
 	bundle: BundleResponse,
 	costUsd: number | null,
 ): AssetResult => ({
-	...bundledResult(SERVER_LANDED[type], AssetBundle.fromResponse(bundle)),
+	...bundledResult(SERVER_RECORDED[type], AssetBundle.fromResponse(bundle)),
 	...(costUsd !== null && { costUsd }),
 });
 
-export const landedVersion = (
+export const recordedVersion = (
 	element: JobElement,
-	connectorType: ServerLandedType,
+	connectorType: ServerRecordedType,
 	result: AssetResult,
 ): CommittedVersion => ({
 	elementId: element.id,
@@ -44,10 +44,10 @@ export const landedVersion = (
 /** An element's latest job, as an editor opening the project finds it. */
 export type ElementJob = {
 	jobId: string;
-	connectorType: ServerLandedType;
+	connectorType: ServerRecordedType;
 	element: JobElement;
 } & (
 	| { state: "running" }
-	| { state: "landed"; result: AssetResult }
+	| { state: "recorded"; result: AssetResult }
 	| { state: "failed"; error: string }
 );

@@ -1,4 +1,4 @@
--- The element a job's result lands on, and the inputs it was made from, so a
+-- The element a job generates for, and the inputs it was made from, so a
 -- job outlives the tab that started it.
 alter table jobs
   add column if not exists element_id text,
@@ -15,7 +15,7 @@ create index if not exists jobs_project_element_idx
   on jobs (project_id, element_id, created_at desc)
   where element_id is not null;
 
--- Each element's newest job, which is the one an opening editor lands or resumes.
+-- Each element's newest job, which is the one an opening editor commits or resumes.
 create or replace view latest_element_jobs
   with (security_invoker = on)
 as

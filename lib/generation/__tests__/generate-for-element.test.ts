@@ -60,7 +60,7 @@ describe("generateForElement", () => {
 });
 
 describe("awaitElementJob", () => {
-	it("polls the job with the signal and lands its bundle as the element's result", async () => {
+	it("polls the job with the signal and returns its bundle as the element's result", async () => {
 		pollJob.mockResolvedValue({
 			jobId: "job-1",
 			status: "completed",

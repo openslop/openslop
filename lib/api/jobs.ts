@@ -12,10 +12,10 @@ import {
 } from "@/lib/gateway/base";
 import { GenerationInputsSchema } from "@/lib/generation/inputs";
 import {
-	landedResult,
-	SERVER_LANDED_TYPES,
+	recordedResult,
+	SERVER_RECORDED_TYPES,
 	type ElementJob,
-} from "@/lib/generation/job-landing";
+} from "@/lib/generation/recorded-job";
 import type { CommittedVersion } from "@/lib/generation/versions";
 import {
 	ELEMENT_HISTORY_TABLE,
@@ -209,7 +209,7 @@ const ElementJobRowSchema = JobRowSchema.pick({
 	error: true,
 	cost_usd: true,
 }).extend({
-	connector_type: z.enum(SERVER_LANDED_TYPES),
+	connector_type: z.enum(SERVER_RECORDED_TYPES),
 	element_id: z.string(),
 	element_type: ElementTypeSchema,
 	inputs: GenerationInputsSchema,
@@ -239,8 +239,8 @@ function toElementJob(row: ElementJobRow): ElementJob {
 				throw new Error(`Job ${row.id} completed without a result`);
 			return {
 				...job,
-				state: "landed",
-				result: landedResult(connectorType, row.result, row.cost_usd),
+				state: "recorded",
+				result: recordedResult(connectorType, row.result, row.cost_usd),
 			};
 	}
 }
@@ -258,13 +258,13 @@ export async function loadElementJobs(
 		.from("latest_element_jobs")
 		.select(selectColumns(ElementJobRowSchema))
 		.eq("project_id", projectId)
-		.in("connector_type", SERVER_LANDED_TYPES)
+		.in("connector_type", SERVER_RECORDED_TYPES)
 		.or(`status.in.(${LIVE_STATUSES.join(",")}),updated_at.gt."${savedAt}"`);
 	if (error) throw new Error(`Failed to load element jobs: ${error.message}`);
 	return z.array(ElementJobRowSchema).parse(data).map(toElementJob);
 }
 
-/** Lands on the same row the browser would write for this version. */
+/** Writes the same row the browser would write for this version. */
 export async function recordElementVersion(
 	projectId: string,
 	version: CommittedVersion,

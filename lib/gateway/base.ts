@@ -32,7 +32,7 @@ export const JobPollSchema = JobSubmissionSchema.extend({
 
 export type JobPoll = z.infer<typeof JobPollSchema>;
 
-/** The element a job's result lands on, and the inputs it was made from. */
+/** The element a job generates for, and the inputs it was made from. */
 export const JobElementSchema = z.object({
 	id: z.string().min(1),
 	type: ElementTypeSchema,

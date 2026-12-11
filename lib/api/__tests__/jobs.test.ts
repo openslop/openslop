@@ -195,7 +195,7 @@ describe("loadElementJobs", () => {
 		);
 	});
 
-	it("resumes a running job, lands a finished one and fails a failed one", async () => {
+	it("resumes a running job, records a finished one and fails a failed one", async () => {
 		answerWith({
 			data: [
 				row({ status: "processing" }),
@@ -210,7 +210,7 @@ describe("loadElementJobs", () => {
 			{ ...job, state: "running" },
 			{
 				...job,
-				state: "landed",
+				state: "recorded",
 				result: {
 					videoUrl: `${AssetBundle.buildUrl("video", "fal", "b1")}/output.mp4`,
 					durationSec: 5,

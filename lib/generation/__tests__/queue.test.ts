@@ -9,7 +9,7 @@ import {
 } from "vitest";
 import { pickThumbnailUrl } from "@/lib/project/thumbnail";
 import type { AssetResult } from "@/lib/connectors/types";
-import type { ElementJob } from "../job-landing";
+import type { ElementJob } from "../recorded-job";
 import type {
 	awaitElementJob,
 	generateForElement,
@@ -1272,8 +1272,8 @@ describe("GenerationQueue", () => {
 		const video = { videoUrl: "https://v/out.mp4", durationSec: 5 };
 		const resume = (state: ElementJob) => generationQueue.resume([state]);
 
-		it("commits a job that landed while no tab was open", () => {
-			resume({ ...job, state: "landed", result: video });
+		it("commits a job that completed while no tab was open", () => {
+			resume({ ...job, state: "recorded", result: video });
 
 			expect(generationQueue.getResult("shot-1")).toEqual(video);
 			expect(committed).toHaveBeenCalledExactlyOnceWith({
@@ -1293,7 +1293,7 @@ describe("GenerationQueue", () => {
 			expect(generationQueue.getJob("shot-1")).toBeNull();
 		});
 
-		it("shows a running job as generating and lands what it makes, submitting nothing", async () => {
+		it("shows a running job as generating and commits what it makes, submitting nothing", async () => {
 			resume({ ...job, state: "running" });
 			expect(generationQueue.getJob("shot-1")?.state).toBe("generating");
 			expect(awaitJobMock).toHaveBeenCalledWith(

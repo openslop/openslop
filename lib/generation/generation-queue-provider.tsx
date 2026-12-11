@@ -6,7 +6,7 @@ import { createStoreContext } from "@/lib/store/create-store-context";
 import { ElementHistory, type ElementVersionStorage } from "./history";
 import { GenerationQueue } from "./queue";
 import type { SavedOutcomes } from "./element-generation";
-import type { ElementJob } from "./job-landing";
+import type { ElementJob } from "./recorded-job";
 
 const [GenerationQueueContext, useGenerationQueue, useQueueSelector] =
 	createStoreContext<GenerationQueue>("GenerationQueueContext");
@@ -32,7 +32,7 @@ export function GenerationQueueProvider({
 	children,
 }: {
 	initialState: SavedOutcomes;
-	/** What ran on without a tab, landed or resumed once the editor mounts. */
+	/** What ran on without a tab, committed or resumed once the editor mounts. */
 	elementJobs?: ElementJob[];
 	storage: ElementVersionStorage;
 	children: ReactNode;

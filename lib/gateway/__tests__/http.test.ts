@@ -59,7 +59,7 @@ describe("HTTP gateways", () => {
 			});
 		});
 
-		it("ties the job to the element its result lands on", async () => {
+		it("ties the job to the element it generates for", async () => {
 			fetchMock.mockResolvedValue(
 				Response.json({ jobId: "job-1", status: "pending" }),
 			);

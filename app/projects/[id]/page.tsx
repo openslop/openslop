@@ -9,6 +9,7 @@ import {
 	parseSavedProject,
 } from "@/lib/project/saved-project";
 import { createClient } from "@/lib/supabase/server";
+import { selectColumns } from "@/lib/supabase/select-columns";
 import { AccountSchema } from "@/lib/user/account";
 import { UserProvider } from "@/lib/user/user-provider";
 import ProjectEditor from "./project-editor";
@@ -34,7 +35,7 @@ export default async function ProjectPage({
 		supabase.auth.getUser(),
 		supabase
 			.from("projects")
-			.select(`${SAVED_PROJECT_COLUMNS},updated_at`)
+			.select(`${SAVED_PROJECT_COLUMNS}, ${selectColumns(SavedAtSchema)}`)
 			.eq("id", id)
 			.maybeSingle(),
 	]);

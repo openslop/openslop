@@ -8,10 +8,10 @@ import type { VideoRequest } from "@/lib/providers/video/base";
 import type { BundleResponse } from "./asset-bundle";
 import { failIfExpired } from "./job-deadline";
 import {
-	isServerLanded,
-	landedResult,
-	landedVersion,
-} from "@/lib/generation/job-landing";
+	isServerRecorded,
+	recordedResult,
+	recordedVersion,
+} from "@/lib/generation/recorded-job";
 import {
 	claimJob,
 	jobElement,
@@ -100,17 +100,17 @@ async function failJob(job: JobRow, error: unknown): Promise<never> {
 }
 
 /** Records the version on the job's element, so it is in history whether or not a tab is watching. */
-async function landOnElement(
+async function recordOnElement(
 	job: JobRow,
 	result: BundleResponse,
 	costUsd: number,
 ): Promise<void> {
 	const element = jobElement(job);
 	const type = job.connector_type;
-	if (!element || !job.project_id || !isServerLanded(type)) return;
+	if (!element || !job.project_id || !isServerRecorded(type)) return;
 	await recordElementVersion(
 		job.project_id,
-		landedVersion(element, type, landedResult(type, result, costUsd)),
+		recordedVersion(element, type, recordedResult(type, result, costUsd)),
 	);
 }
 
@@ -126,7 +126,7 @@ async function recordReply(
 				result: reply.result,
 				cost_usd: costUsd,
 			});
-			await landOnElement(job, reply.result, costUsd);
+			await recordOnElement(job, reply.result, costUsd);
 			return null;
 		}
 		case "pending":

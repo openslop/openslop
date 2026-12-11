@@ -2,7 +2,7 @@ import { createConnector } from "@/lib/connectors/factory";
 import type { AssetResult, PluginContext } from "@/lib/connectors/types";
 import { awaitOutput, pollJob } from "@/lib/gateway/http";
 import type { GenerationNode } from "./graph";
-import { landedResult, type ElementJob } from "./job-landing";
+import { recordedResult, type ElementJob } from "./recorded-job";
 
 export function generateForElement(
 	{ request, inputs }: GenerationNode,
@@ -20,11 +20,11 @@ export function generateForElement(
 	);
 }
 
-/** Waits out a job an earlier tab submitted, as the result it lands on its element. */
+/** Waits out a job an earlier tab submitted, as its element's result. */
 export async function awaitElementJob(
 	{ jobId, connectorType }: Pick<ElementJob, "jobId" | "connectorType">,
 	signal: AbortSignal,
 ): Promise<AssetResult> {
 	const { bundle, costUsd } = await awaitOutput(() => pollJob(jobId, signal));
-	return landedResult(connectorType, bundle, costUsd);
+	return recordedResult(connectorType, bundle, costUsd);
 }

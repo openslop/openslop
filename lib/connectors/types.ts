@@ -131,7 +131,7 @@ export interface PluginContext {
 	reads?: Record<string, string>;
 	/** Aborts when the caller cancels the generation. */
 	signal?: AbortSignal;
-	/** Where the result lands, so the job outlives the tab that started it. */
+	/** The element the job generates for, so the job outlives the tab that started it. */
 	element?: JobElement;
 }
 

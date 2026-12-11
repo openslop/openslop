@@ -254,7 +254,7 @@ describe("processQueuedJob", () => {
 				metadata: { durationSec: 5 },
 			};
 
-			it("records the version on its element when the video lands", async () => {
+			it("records the version on its element when the video completes", async () => {
 				mockLoadJobForProcessing.mockResolvedValue({
 					...videoJob({ providerJobId: "upstream-1" }),
 					...ELEMENT,
