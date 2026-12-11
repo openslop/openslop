@@ -17,6 +17,7 @@ import { relativeTime } from "@/lib/project/relative-time";
 import { toastError } from "@/lib/toast-error";
 import { useUser } from "@/lib/user/user-provider";
 import { cn } from "@/lib/utils";
+import { REVEAL_ON_HOVER } from "../elements/reveal-on-hover";
 
 const SKELETON_ROWS = [0, 1, 2];
 
@@ -40,7 +41,7 @@ function CanvasVersionRow({
 		<li
 			aria-current={previewing ? "true" : undefined}
 			className={cn(
-				"group grain relative shrink-0 overflow-hidden rounded-xl bg-element-card shadow-elevation-1",
+				"group/version grain relative shrink-0 overflow-hidden rounded-xl bg-element-card shadow-elevation-1",
 				previewing && "ring-2 ring-accent",
 			)}
 		>
@@ -81,7 +82,7 @@ function CanvasVersionRow({
 						}
 						unavailable={generating}
 						onClick={onView}
-						className="opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100"
+						className={REVEAL_ON_HOVER.version}
 					>
 						<Eye />
 						View
