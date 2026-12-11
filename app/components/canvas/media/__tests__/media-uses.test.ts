@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createCanvasElement } from "@/lib/canvas/create-canvas-element";
 import { asset } from "@/lib/canvas/__tests__/_assets";
-import { scene } from "@/app/components/canvas/__tests__/_fixtures";
+import { scene } from "@/lib/canvas/__tests__/_fixtures";
 import { usesFor } from "../media-uses";
 
 const nodes = [

@@ -11,7 +11,7 @@ import { isNameRef } from "@/lib/canvas/guards";
 import { getElementBodyText } from "@/lib/canvas/osml-serializer";
 import { getContentElements } from "@/lib/canvas/scenes";
 import type { CanvasEditor, ContentElement } from "@/lib/canvas/types";
-import { withNameRefs } from "../plugins/with-name-refs";
+import { withNameRefs } from "../editor/with-name-refs";
 import { content, scene, seedScene } from "./_fixtures";
 
 const editorWith = (element: ContentElement): CanvasEditor => {

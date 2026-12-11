@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createEditor, Editor, Node, Transforms } from "slate";
 import { withReact } from "slate-react";
 import { ZERO_WIDTH_SPACE } from "@/lib/canvas/constants";
-import { withSoftBreak } from "../plugins/with-soft-break";
+import { withSoftBreak } from "../editor/with-soft-break";
 import { content, scene } from "./_fixtures";
 
 describe("withSoftBreak", () => {

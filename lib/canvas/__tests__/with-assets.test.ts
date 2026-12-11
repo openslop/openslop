@@ -11,8 +11,8 @@ import { setAsset } from "@/lib/canvas/asset-ops";
 import { findAsset } from "@/lib/canvas/assets";
 import { getElementBodyText } from "@/lib/canvas/osml-serializer";
 import { asset, labels } from "@/lib/canvas/__tests__/_assets";
-import { withAssets } from "../plugins/with-assets";
-import { withNodeId } from "../plugins/with-node-id";
+import { withAssets } from "../editor/with-assets";
+import { withNodeId } from "../editor/with-node-id";
 import { content, scene } from "./_fixtures";
 
 const STYLE = asset("asset_style", { text: "noir" });

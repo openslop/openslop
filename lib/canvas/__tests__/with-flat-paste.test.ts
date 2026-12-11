@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { createEditor } from "slate";
 import { withReact } from "slate-react";
-import { withScenes } from "../plugins/with-scenes";
-import { withFlatPaste } from "../plugins/with-flat-paste";
-import { withNodeId } from "../plugins/with-node-id";
-import { withAssets } from "../plugins/with-assets";
+import { withScenes } from "../editor/with-scenes";
+import { withFlatPaste } from "../editor/with-flat-paste";
+import { withNodeId } from "../editor/with-node-id";
+import { withAssets } from "../editor/with-assets";
 import { asset } from "@/lib/canvas/__tests__/_assets";
 import { CanvasEditor } from "@/lib/canvas/types";
 import { content, scene, seedScene, shape } from "./_fixtures";
