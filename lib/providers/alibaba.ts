@@ -29,14 +29,15 @@ export async function alibabaFetch<T>(
 	init: { body?: unknown; headers?: Record<string, string> } = {},
 ): Promise<T> {
 	const { workspaceId, apiKey } = Credentials.parse(key);
+	const json = init.body === undefined ? undefined : JSON.stringify(init.body);
 	const response = await fetch(`${hostOf(workspaceId)}/api/v1${path}`, {
-		method: init.body === undefined ? "GET" : "POST",
+		method: json ? "POST" : "GET",
 		headers: {
 			Authorization: `Bearer ${apiKey}`,
-			...(init.body !== undefined && { "content-type": "application/json" }),
+			...(json && { "content-type": "application/json" }),
 			...init.headers,
 		},
-		body: init.body === undefined ? undefined : JSON.stringify(init.body),
+		body: json,
 	});
 	const body: unknown = await response.json().catch(() => undefined);
 	if (!response.ok) {
