@@ -12,7 +12,7 @@ import {
 } from "@/lib/project/aspect-ratio";
 import { validateRunwareKey, withRunware } from "../runware";
 import { BaseVideoProvider, type VideoJob, type VideoRequest } from "./base";
-import type { Direction } from "./direction";
+import { directionOf, type Direction } from "./direction";
 import { castOmni } from "./kling";
 import { castSeedance, SEEDANCE_2_5, type SeedanceLimits } from "./seedance";
 
@@ -156,11 +156,7 @@ export class RunwareVideo extends BaseVideoProvider {
 			params.resolution,
 		);
 		const conditioning = await CONDITIONERS[entry.id]({
-			prompt: params.prompt,
-			startFrame: params.frameImage,
-			characters: params.characterAssets ?? [],
-			references: params.referenceImages ?? [],
-			continuityFrames: params.continuityFrames ?? [],
+			...directionOf(params),
 			size: {
 				width: params.width ?? size.width,
 				height: params.height ?? size.height,

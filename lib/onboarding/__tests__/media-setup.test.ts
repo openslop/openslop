@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mediaSetup } from "../media-setup";
+import { mediaSetup, setupModels } from "../media-setup";
 
 const base = { formatTypes: [], switches: {}, picks: {}, connected: [] };
 
@@ -32,5 +32,26 @@ describe("mediaSetup", () => {
 			formatTypes: ["stickman-explainers"],
 		});
 		expect(providers).toEqual(["anthropic", "runware", "cartesia"]);
+	});
+});
+
+describe("setupModels", () => {
+	const setup = mediaSetup({ ...base, formatTypes: ["stickman-explainers"] });
+
+	it("saves each active media's choice for every type in its group", () => {
+		const models = setupModels(setup);
+		expect(models.voice).toEqual(setup.choices.speech);
+		expect(models.tts).toEqual(setup.choices.speech);
+		expect(models.image).toEqual(setup.choices.images);
+	});
+
+	it("runs STT on a provider the setup already connects", () => {
+		expect(setupModels(setup).stt?.provider).toBe("cartesia");
+	});
+
+	it("leaves STT alone when no connected provider offers it", () => {
+		expect(setupModels({ ...setup, providers: ["anthropic"] }).stt).toBe(
+			undefined,
+		);
 	});
 });
