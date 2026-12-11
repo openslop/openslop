@@ -366,7 +366,6 @@ class Card:
         if provider in ("openslop", "cartesia"):
             inner = re.sub(r'fill="(?!none)[^"]*"', f'fill="{color}"', inner)
             inner = re.sub(r"<path (?![^>]*fill=)", f'<path fill="{color}" ', inner)
-        rx = ' rx="3"' if provider not in ("openslop", "cartesia") else ""
         self.raw(self.wrap(f'<svg x="{x}" y="{y}" width="{size}" height="{size}" viewBox="{vb}" overflow="visible" color="{color}">{inner}</svg>', cls))
 
     def orb(self, x, y, size=20, cls=""):

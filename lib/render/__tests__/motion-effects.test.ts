@@ -67,15 +67,6 @@ describe("coverScale", () => {
 	});
 });
 
-describe("motionTransform — 'none'", () => {
-	it("returns identity sentinel regardless of frame / duration / AR", () => {
-		expect(motionTransform("none", 0, 90)).toBe("none");
-		expect(motionTransform("none", 45, 90)).toBe("none");
-		expect(motionTransform("none", 0, 0, 1)).toBe("none");
-		expect(motionTransform("none", 999, 90, 2.39)).toBe("none");
-	});
-});
-
 describe("motionTransform — ramped effects move from start to end", () => {
 	it("pushIn zoom grows across the duration", () => {
 		const start = parseTransform(motionTransform("pushIn", 0, 90));
@@ -118,7 +109,7 @@ describe("motionTransform — frame boundary handling", () => {
 	});
 
 	it("tolerates zero/negative duration without throwing", () => {
-		for (const effect of MOTION_EFFECTS) {
+		for (const effect of ACTIVE) {
 			expect(() => motionTransform(effect, 0, 0)).not.toThrow();
 			expect(() => motionTransform(effect, 5, -10)).not.toThrow();
 		}

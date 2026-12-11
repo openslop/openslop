@@ -1,7 +1,6 @@
 .sortable {
 	position: relative;
 	z-index: 0;
-	word-wrap: break-word;
 	overflow-wrap: break-word;
 }
 
@@ -17,7 +16,6 @@
 	box-shadow: var(--elevation-5);
 	border-radius: var(--radius-md);
 	background: var(--element-card);
-	word-wrap: break-word;
 	overflow-wrap: break-word;
 }
 
