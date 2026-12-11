@@ -70,11 +70,7 @@ export function duplicateElement(editor: Editor, id: string): string {
 	return copyId;
 }
 
-/**
- * Takes body text: the deletion-guard marker is owned here, not by callers. The
- * full-range replace below spans the marker leaf, so writing raw text would drop
- * the guard and leave a cleared element looking non-empty.
- */
+/** Takes body text and adds the deletion-guard marker, which the full-range replace below drops. */
 export function updateElementText(
 	editor: Editor,
 	id: string,

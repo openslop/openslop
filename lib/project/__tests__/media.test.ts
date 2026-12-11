@@ -55,16 +55,11 @@ describe("toMediaItems", () => {
 });
 
 describe("findMedia", () => {
-	const item = (name: string, kind: MediaItem["kind"] = "image") => ({
-		name,
-		kind,
-		url: `https://blob/${name}`,
-	});
 	const media = [
-		item("old-sky"),
-		item("sky-blue"),
-		item("sky-song", "audio"),
-		item("blue-sky"),
+		upload("old-sky"),
+		upload("sky-blue"),
+		upload("sky-song", "audio"),
+		upload("blue-sky"),
 	];
 	const names = (query: string) =>
 		findMedia(media, "image", query).map(({ name }) => name);

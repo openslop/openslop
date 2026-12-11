@@ -4,11 +4,7 @@ import { useState, type SyntheticEvent } from "react";
 import Image, { type ImageProps } from "next/image";
 import { Skeleton } from "@/components/ui/skeleton";
 
-/**
- * `next/image` with a shimmer overlay that hides once the image resolves.
- * Clears on error too, so a broken/expired URL falls back to the image's
- * own error state instead of shimmering forever.
- */
+/** `next/image` with a shimmer overlay that hides once the image loads or fails. */
 export function ImageWithShimmer({
 	alt,
 	onLoad,

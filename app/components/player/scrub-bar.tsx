@@ -35,7 +35,7 @@ interface ScrubBarProps {
 	keyStep: number;
 	onScrubStart?: () => void;
 	onScrubEnd?: () => void;
-	/** Reports hover position (or null on leave) — e.g. to drive a tooltip. */
+	/** Null when the pointer leaves. */
 	onHoverChange?: (hover: ScrubHover | null) => void;
 	/** Fractions (0–1) where the track breaks, such as scene boundaries. */
 	breaks?: readonly number[];

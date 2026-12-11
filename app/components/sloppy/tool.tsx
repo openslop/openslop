@@ -7,7 +7,13 @@ import { Disclosure, DisclosureJson } from "@/components/ui/disclosure";
 import type { SloppyTools } from "@/lib/agent/types";
 import { toolPresentation } from "./tool-presentation";
 
-function Outcome({ failed = false, text }: { failed?: boolean; text: string }) {
+function ToolOutput({
+	failed = false,
+	text,
+}: {
+	failed?: boolean;
+	text: string;
+}) {
 	const [expanded, setExpanded] = useState(false);
 	const [clipped, setClipped] = useState(false);
 	const bodyId = useId();
@@ -62,10 +68,10 @@ export function Tool({ part }: { part: ToolUIPart<SloppyTools> }) {
 				<DisclosureJson value={part.input} />
 			</Disclosure>
 			{part.state === "output-available" && (
-				<Outcome text={outputText(part.output)} />
+				<ToolOutput text={outputText(part.output)} />
 			)}
 			{part.state === "output-error" && (
-				<Outcome failed text={part.errorText} />
+				<ToolOutput failed text={part.errorText} />
 			)}
 		</>
 	);

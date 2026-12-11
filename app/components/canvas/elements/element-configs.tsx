@@ -26,12 +26,9 @@ type ElementControl = ComponentType<{ element: ContentElement }>;
 type ElementPresentation = {
 	label: string;
 	Icon: IconComponent;
-	/** Tint for the square type-icon container, keyed to the media-type color. */
 	iconBgClass: string;
-	/** Text color for the type pill's icon + label, keyed to the media-type color. */
-	colorClass: string;
 	placeholder: string;
-	/** Beside the type pill. */
+	/** First in the header. */
 	lead?: ElementControl;
 	/** Beside the history button. */
 	tools?: ElementControl[];
@@ -39,14 +36,14 @@ type ElementPresentation = {
 	actions?: ElementControl[];
 };
 
-type ElementConfig = ContentSpec & ElementPresentation & { type: ContentType };
+type ElementConfig = ContentSpec &
+	ElementPresentation & { type: ContentType; colorClass: string };
 
 const PRESENTATION: Record<ContentType, ElementPresentation> = {
 	speech: {
 		label: "Speech",
 		Icon: Voice,
 		iconBgClass: "bg-media-speech/15",
-		colorClass: MEDIA_TINT.speech,
 		placeholder: "What is said...",
 		lead: CharacterSwitcher,
 		tools: [ElementVoiceButton, ElementCaptionsButton],
@@ -55,7 +52,6 @@ const PRESENTATION: Record<ContentType, ElementPresentation> = {
 		label: "Image",
 		Icon: ImageIcon,
 		iconBgClass: "bg-media-image/15",
-		colorClass: MEDIA_TINT.image,
 		placeholder: "Describe the image...",
 		actions: [AnimateButton],
 	},
@@ -63,7 +59,6 @@ const PRESENTATION: Record<ContentType, ElementPresentation> = {
 		label: "Video",
 		Icon: Video,
 		iconBgClass: "bg-media-video/15",
-		colorClass: MEDIA_TINT.video,
 		placeholder: "Describe the video...",
 		tools: [ElementCaptionsButton],
 	},
@@ -71,14 +66,12 @@ const PRESENTATION: Record<ContentType, ElementPresentation> = {
 		label: "Sound",
 		Icon: Waveform,
 		iconBgClass: "bg-media-sound/15",
-		colorClass: MEDIA_TINT.sound,
 		placeholder: "Describe the sound effect...",
 	},
 	music: {
 		label: "Music",
 		Icon: Music,
 		iconBgClass: "bg-media-music/15",
-		colorClass: MEDIA_TINT.music,
 		placeholder: "Describe the music...",
 		tools: [ElementCaptionsButton],
 	},
@@ -86,7 +79,12 @@ const PRESENTATION: Record<ContentType, ElementPresentation> = {
 
 export const ELEMENT_CONFIGS: Record<ContentType, ElementConfig> = fromKeys(
 	keysOf(CONTENT_TYPES),
-	(type) => ({ type, ...CONTENT_TYPES[type], ...PRESENTATION[type] }),
+	(type) => ({
+		type,
+		...CONTENT_TYPES[type],
+		...PRESENTATION[type],
+		colorClass: MEDIA_TINT[type],
+	}),
 );
 
 export const ELEMENT_LIST = Object.values(ELEMENT_CONFIGS);
