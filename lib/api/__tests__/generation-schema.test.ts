@@ -138,7 +138,7 @@ describe("music fields", () => {
 	const music = (lyrics: string) =>
 		bodySchema(hostedModel("music"), MUSIC_FIELDS).safeParse({
 			prompt: "a ballad about the sea",
-			model: "Eleven Music v1",
+			model: "Eleven Music v2.5",
 			lyrics,
 		});
 

@@ -22,6 +22,14 @@ describe("DEFAULT_MODELS", () => {
 			expect(hasModel(type, DEFAULT_MODELS[type]), type).toBe(true);
 		}
 	});
+
+	it("offers music_v2_5 and makes it the OpenSlop default", () => {
+		expect(listModels("music").map(({ id }) => id)).toContain("music_v2_5");
+		expect(DEFAULT_MODELS.music).toEqual({
+			provider: "openslop",
+			model: "Eleven Music v2.5",
+		});
+	});
 });
 
 describe("hasModel", () => {
@@ -103,6 +111,12 @@ describe("resolveModel", () => {
 		expect(
 			resolveModel("stt", { provider: "openslop", model: "Scribe v2" }),
 		).toEqual({ provider: "openslop", model: "Scribe v3" });
+	});
+
+	it("falls back from retired Eleven Music v1 to Eleven Music v2.5", () => {
+		expect(
+			resolveModel("music", { provider: "openslop", model: "Eleven Music v1" }),
+		).toEqual({ provider: "openslop", model: "Eleven Music v2.5" });
 	});
 });
 

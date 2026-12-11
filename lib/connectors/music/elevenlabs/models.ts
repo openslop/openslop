@@ -1,6 +1,6 @@
 export const ELEVENLABS_MUSIC_MODELS = {
-	"Eleven Music v1": {
-		id: "music_v1",
+	"Eleven Music v2.5": {
+		id: "music_v2_5",
 		cost: "medium",
 		speed: "medium",
 		description:
