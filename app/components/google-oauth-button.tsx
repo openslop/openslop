@@ -4,13 +4,9 @@ import { LogoImage } from "./logo-image";
 
 interface GoogleOAuthButtonProps {
 	onClick: () => void;
-	children?: React.ReactNode;
 }
 
-export default function GoogleOAuthButton({
-	onClick,
-	children,
-}: GoogleOAuthButtonProps) {
+export default function GoogleOAuthButton({ onClick }: GoogleOAuthButtonProps) {
 	return (
 		<Button
 			type="button"
@@ -20,7 +16,7 @@ export default function GoogleOAuthButton({
 			className="w-full gap-2.5"
 		>
 			<LogoImage logo={logo("google")} alt="" size={16} />
-			{children ?? "Continue with Google"}
+			Continue with Google
 		</Button>
 	);
 }

@@ -27,9 +27,6 @@ const AGENT_BRANDS: [RegExp, Brand][] = [
 	[/\bpi\b/i, "pi"],
 ];
 
-/** How many agents we know by name, each of which can run OpenSlop over MCP. */
-export const KNOWN_AGENT_COUNT = AGENT_BRANDS.length;
-
 /** Every known agent's logo, for showcasing MCP compatibility. */
 export const KNOWN_AGENT_LOGOS: { brand: Brand; logo: Logo }[] =
 	AGENT_BRANDS.map(([, brand]) => ({ brand, logo: logo(brand) }));

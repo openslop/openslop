@@ -14,7 +14,9 @@ export type GatewayStep = {
 	payload?: unknown;
 };
 
-function stepToResponse(step: GatewayStep, jobId: string): Response {
+const jobId = "job-1";
+
+function stepToResponse(step: GatewayStep): Response {
 	if (step.submitStatus !== undefined) {
 		return Response.json({ jobId, status: step.submitStatus });
 	}
@@ -30,26 +32,17 @@ function stepToResponse(step: GatewayStep, jobId: string): Response {
 	return Response.json(step.payload);
 }
 
-export function mockGatewaySequence(
-	steps: GatewayStep[],
-	jobId = "job-1",
-): MockInstance {
+export function mockGatewaySequence(steps: GatewayStep[]): MockInstance {
 	const fetch = vi.spyOn(globalThis, "fetch");
 	for (const step of steps) {
-		fetch.mockResolvedValueOnce(stepToResponse(step, jobId));
+		fetch.mockResolvedValueOnce(stepToResponse(step));
 	}
 	return fetch;
 }
 
-export function mockGatewaySuccess(
-	response: BundleResponse,
-	jobId = "job-1",
-): MockInstance {
-	return mockGatewaySequence(
-		[
-			{ submitStatus: "pending" },
-			{ pollStatus: "completed", result: response },
-		],
-		jobId,
-	);
+export function mockGatewaySuccess(response: BundleResponse): MockInstance {
+	return mockGatewaySequence([
+		{ submitStatus: "pending" },
+		{ pollStatus: "completed", result: response },
+	]);
 }
