@@ -17,7 +17,7 @@ import type {
 	VoiceSearchParams,
 } from "@/lib/connectors/types";
 import { useVoiceSearch } from "@/lib/connectors/tts/use-voice-search";
-import { voicePreview } from "@/lib/gateway/http";
+import { voicePreview } from "@/lib/gateway/voices";
 import {
 	startPlayback,
 	stopFailedPlayback,

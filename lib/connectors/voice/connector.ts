@@ -1,5 +1,5 @@
 import pick from "lodash/pick";
-import { searchVoices, voicePreview } from "@/lib/gateway/http";
+import { searchVoices, voicePreview } from "@/lib/gateway/voices";
 import { VOICE_TRAITS, type Voice } from "@/lib/project/types";
 import { BaseConnector } from "../base";
 import type { AssetResult, ConnectorGenerateParams } from "../types";

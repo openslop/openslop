@@ -7,7 +7,7 @@ import type {
 	VoiceSearchParams,
 } from "@/lib/connectors/types";
 import { errorMessage } from "@/lib/errors";
-import { searchVoices } from "@/lib/gateway/http";
+import { searchVoices } from "@/lib/gateway/voices";
 
 export type VoiceSearch =
 	| { status: "loading" }
