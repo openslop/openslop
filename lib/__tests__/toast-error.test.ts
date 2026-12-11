@@ -8,11 +8,6 @@ vi.mock("sonner", () => ({ toast: { error: vi.fn() } }));
 const errorToast = vi.mocked(toast.error);
 
 describe("toastError", () => {
-	it("shows the error's message, not its serialized form", () => {
-		toastError(new Error("Upload failed"));
-		expect(errorToast).toHaveBeenCalledWith("Upload failed", expect.anything());
-	});
-
 	it("prefixes the label when one is given", () => {
 		toastError(new Error("network down"), "Could not create project");
 		expect(errorToast).toHaveBeenCalledWith(

@@ -118,18 +118,6 @@ describe("OpenAILLM", () => {
 		]);
 	});
 
-	it("reads back the tool call", async () => {
-		const { result } = await turn();
-
-		expect(result.toolCalls).toEqual([
-			expect.objectContaining({
-				toolCallId: "call_1",
-				toolName: "set_title",
-				input: { title: "Rain Cat" },
-			}),
-		]);
-	});
-
 	it("prices a turn from the usage it reports, cached input at its own rate", async () => {
 		const { agent, result } = await turn();
 

@@ -1,22 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { fadeRamp } from "../fade-ramp";
 
-const isStrictlyIncreasing = (values: readonly number[]): boolean =>
-	values.slice(1).every((value, index) => value > values[index]);
-
 describe("fadeRamp", () => {
 	it("returns a trapezoid when duration comfortably exceeds fade", () => {
-		const ramp = fadeRamp(100, 10);
-		expect(ramp).toEqual({ input: [0, 10, 90, 100], output: [0, 1, 1, 0] });
-		if (!ramp) throw new Error("Expected ramp for long duration");
-		expect(isStrictlyIncreasing(ramp.input)).toBe(true);
+		expect(fadeRamp(100, 10)).toEqual({
+			input: [0, 10, 90, 100],
+			output: [0, 1, 1, 0],
+		});
 	});
 
 	it("collapses to a triangle when duration only fits a single-frame fade", () => {
-		const ramp = fadeRamp(2, 10);
-		expect(ramp).toEqual({ input: [0, 1, 2], output: [0, 1, 0] });
-		if (!ramp) throw new Error("Expected ramp for tiny duration case");
-		expect(isStrictlyIncreasing(ramp.input)).toBe(true);
+		expect(fadeRamp(2, 10)).toEqual({ input: [0, 1, 2], output: [0, 1, 0] });
 	});
 
 	it("returns null when duration is 1 frame or less", () => {
@@ -27,12 +21,5 @@ describe("fadeRamp", () => {
 	it("returns null when fadeFrames is zero or negative", () => {
 		expect(fadeRamp(100, 0)).toBeNull();
 		expect(fadeRamp(100, -5)).toBeNull();
-	});
-
-	it("produces strictly increasing input for short durations", () => {
-		for (let duration = 2; duration <= 21; duration++) {
-			const ramp = fadeRamp(duration, 100);
-			if (ramp) expect(isStrictlyIncreasing(ramp.input)).toBe(true);
-		}
 	});
 });

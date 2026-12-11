@@ -153,14 +153,18 @@ describe("CanvasHistory", () => {
 	});
 
 	describe("preview", () => {
-		it("shows the version and holds saving until it is left", async () => {
+		it("holds saving on what was on screen, then shows the version", async () => {
 			await history.record(content("saved"));
 			document.write(content("typed since"));
+			const heldOn: SavedProject[] = [];
+			vi.mocked(autosaver.suspend).mockImplementation(() => {
+				heldOn.push(document.current());
+			});
 
 			await history.preview("v1");
 
+			expect(heldOn).toEqual([content("typed since")]);
 			expect(document.current()).toEqual(content("saved"));
-			expect(autosaver.suspend).toHaveBeenCalledTimes(1);
 			expect(history.getState().previewId).toBe("v1");
 		});
 

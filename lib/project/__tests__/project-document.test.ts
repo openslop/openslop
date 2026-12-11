@@ -3,6 +3,7 @@ import { withHistory } from "slate-history";
 import { describe, expect, it } from "vitest";
 import { isScene } from "@/lib/canvas/scenes";
 import { GenerationQueue } from "@/lib/generation/queue";
+import { readyOutcome } from "@/lib/generation/__tests__/_generations";
 import {
 	resolveDefaultModels,
 	type ConnectorModels,
@@ -71,6 +72,21 @@ describe("createProjectDocument.write", () => {
 
 		expect(imageAttrs(editor, 0)).toMatchObject(BYOK);
 		expect(store.getState().models).toEqual({ image: BYOK });
+	});
+
+	it("swaps in the results the version holds, dropping the live ones", () => {
+		const { document } = setup();
+		const live = {
+			shot: readyOutcome({ durationSec: 0, imageUrl: "https://cdn/live.png" }),
+		};
+		const saved = {
+			line: readyOutcome({ durationSec: 2, audioUrl: "https://cdn/saved.mp3" }),
+		};
+		document.write({ ...contentWith(UNPINNED), generation: live });
+
+		document.write({ ...contentWith(UNPINNED), generation: saved });
+
+		expect(document.read().generation).toEqual(saved);
 	});
 });
 

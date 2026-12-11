@@ -4,6 +4,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { click } from "../canvas/__tests__/_mount";
 import { EditorToolbar } from "../editor-toolbar";
 
 const state = vi.hoisted(() => ({
@@ -51,9 +52,7 @@ vi.mock("../sloppy/sloppy-provider", () => ({
 
 vi.mock("../player/export-button", () => ({ ExportButton: () => null }));
 
-vi.mock("../user-profile", () => ({
-	default: () => <div data-testid="account-avatar" />,
-}));
+vi.mock("../user-profile", () => ({ default: () => null }));
 
 const container = document.body.appendChild(document.createElement("div"));
 let root: Root;
@@ -141,40 +140,12 @@ describe("EditorToolbar cancellation", () => {
 	});
 });
 
-const TOOLBAR_COLUMNS =
-	"grid-cols-[minmax(max-content,1fr)_minmax(0,auto)_minmax(max-content,1fr)]";
-
-describe("EditorToolbar account avatar", () => {
-	it("renders the avatar as the first item of the toolbar row", () => {
-		renderToolbar();
-		const avatar = container.querySelector('[data-testid="account-avatar"]');
-		expect(avatar).not.toBeNull();
-		const slot = avatar?.parentElement;
-		const row = slot?.parentElement;
-		expect(row?.className).toContain("grid");
-		expect(row?.firstElementChild).toBe(slot);
-		expect(row?.querySelector('nav[aria-label="Breadcrumb"]')).not.toBeNull();
-	});
-
-	it("keeps the breadcrumbs centered between the avatar and the actions", () => {
-		renderToolbar();
-		const row = container.querySelector('[data-testid="account-avatar"]')
-			?.parentElement?.parentElement;
-		expect(row?.className).toContain(TOOLBAR_COLUMNS);
-		expect(
-			row?.querySelector('nav[aria-label="Breadcrumb"]')?.className,
-		).toContain("col-start-2");
-		expect(row?.lastElementChild?.className).toContain("justify-self-end");
-	});
-});
-
 describe("EditorToolbar generate all", () => {
-	it("asks to wait for Sloppy while Sloppy works", () => {
+	it("generates nothing while Sloppy writes", async () => {
 		renderToolbar({ loading: true });
-		const button = container.querySelector<HTMLButtonElement>(
-			'button[aria-label="Writing…"]',
-		);
-		act(() => button?.focus());
-		expect(document.body.textContent).toContain("Wait for Sloppy to finish");
+
+		await click('button[aria-label="Writing…"]');
+
+		expect(state.run).not.toHaveBeenCalled();
 	});
 });

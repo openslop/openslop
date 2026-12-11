@@ -1,6 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import { toCaption } from "@/lib/captions/word-captions";
-import { uploadedResult } from "../uploaded-result";
+import { imageNode } from "@/lib/generation/__tests__/_graph";
+import { GenerationQueue } from "@/lib/generation/queue";
+import { needsGeneration } from "@/lib/generation/staleness";
+import { commitUploaded, uploadedResult } from "../uploaded-result";
 
 vi.mock("mediabunny", () => ({
 	ALL_FORMATS: [],
@@ -55,5 +58,20 @@ describe("uploadedResult", () => {
 			textTimestamps: captions,
 			originalTextTimestamps: captions,
 		});
+	});
+});
+
+describe("commitUploaded", () => {
+	it("keeps the upload through Generate All after the project changes", async () => {
+		const queue = new GenerationQueue();
+		const shot = (style: string) =>
+			imageNode("shot", [], { reads: { "the art style": style } });
+
+		await commitUploaded(queue, shot("noir"), {
+			kind: "image",
+			url: "https://blob/a.png",
+		});
+
+		expect(needsGeneration(shot("watercolor"), queue)).toBe(false);
 	});
 });

@@ -1,4 +1,5 @@
 import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
+import { CAPTION_FONT_SPECS, captionFontFamily } from "../caption-fonts";
 import { loadCaptionFont } from "../load-caption-font";
 
 const uploaded = (url: string) => ({ url, name: "Kalam Bold" });
@@ -35,6 +36,19 @@ describe("loadCaptionFont", () => {
 
 		expect(added).toEqual([
 			expect.objectContaining({ family: url, source: `url("${url}")` }),
+		]);
+	});
+
+	it("loads a bundled face from where the bundle serves its file", async () => {
+		const [{ file }] = CAPTION_FONT_SPECS.inter.files;
+
+		await loadCaptionFont("inter", (path) => `/fonts/${path}`);
+
+		expect(added).toEqual([
+			expect.objectContaining({
+				family: captionFontFamily("inter"),
+				source: `url("/fonts/${file}")`,
+			}),
 		]);
 	});
 

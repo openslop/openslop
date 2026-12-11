@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { assetUrlField, getPrimaryUrl, resultIdentity } from "../asset-url";
+import { getPrimaryUrl, resultIdentity } from "../asset-url";
 import type { AssetResult } from "../types";
 
 const result: AssetResult = {
@@ -8,14 +8,6 @@ const result: AssetResult = {
 	audioUrl: "https://blob.example.com/a.mp3",
 	videoUrl: "https://blob.example.com/a.mp4",
 };
-
-describe("assetUrlField", () => {
-	it("maps each result kind to its url field", () => {
-		expect(assetUrlField("image")).toBe("imageUrl");
-		expect(assetUrlField("audio")).toBe("audioUrl");
-		expect(assetUrlField("video")).toBe("videoUrl");
-	});
-});
 
 describe("getPrimaryUrl", () => {
 	it("reads the url for the requested kind", () => {

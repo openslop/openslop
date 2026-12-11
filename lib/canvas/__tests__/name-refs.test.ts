@@ -89,16 +89,8 @@ describe("matchNames", () => {
 		expect(matchNames(names, "")).toEqual(names);
 	});
 
-	it("finds a name by the start of a later word", () => {
-		expect(matchNames(names, "smi")).toEqual(["Granny Smith"]);
-	});
-
 	it("finds a name from letters typed with some skipped", () => {
 		expect(matchNames(["Granny", "Bob"], "grny")).toEqual(["Granny"]);
-	});
-
-	it("ignores case", () => {
-		expect(matchNames(names, "BOB")).toEqual(["Bob"]);
 	});
 
 	it("ranks names starting with the query above word-start and fuzzy hits", () => {

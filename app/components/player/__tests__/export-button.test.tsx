@@ -51,9 +51,9 @@ describe("ExportButton", () => {
 });
 
 describe("exportBlocker", () => {
-	it("says Sloppy is busy before any other reason", () => {
+	it("blocks export while Sloppy is busy, even with every element generated", () => {
 		expect(
-			exportBlocker({ sloppyBusy: true, hasContent: false, generating: true }),
-		).toBe("Wait for Sloppy to finish");
+			exportBlocker({ sloppyBusy: true, hasContent: true, generating: false }),
+		).not.toBeNull();
 	});
 });

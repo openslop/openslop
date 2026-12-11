@@ -3,32 +3,7 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { breakMask, ScrubBar } from "../scrub-bar";
-
-describe("breakMask", () => {
-	it("cuts a 2px notch centred on each break", () => {
-		expect(breakMask([0.25, 0.75])).toBe(
-			"linear-gradient(to right, #000, " +
-				"#000 calc(25% - 1px), transparent calc(25% - 1px), " +
-				"transparent calc(25% + 1px), #000 calc(25% + 1px), " +
-				"#000 calc(75% - 1px), transparent calc(75% - 1px), " +
-				"transparent calc(75% + 1px), #000 calc(75% + 1px), #000)",
-		);
-	});
-
-	it("leaves a track without breaks unmasked", () => {
-		expect(breakMask([])).toBe("none");
-	});
-
-	it("splits many breaks across layers Chrome can draw exactly", () => {
-		const breaks = Array.from({ length: 94 }, (_, i) => (i + 1) / 95);
-		const layers = breakMask(breaks).split("linear-gradient").slice(1);
-
-		expect(
-			layers.map((layer) => layer.split("transparent").length - 1),
-		).toEqual([60, 60, 60, 8]);
-	});
-});
+import { ScrubBar } from "../scrub-bar";
 
 describe("ScrubBar", () => {
 	const container = document.body.appendChild(document.createElement("div"));
