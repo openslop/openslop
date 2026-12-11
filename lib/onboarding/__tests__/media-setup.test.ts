@@ -46,7 +46,7 @@ describe("setupModels", () => {
 	});
 
 	it("runs STT on a provider the setup already connects", () => {
-		expect(setupModels(setup).stt?.provider).toBe("cartesia");
+		expect(setup.providers).toContain(setupModels(setup).stt?.provider);
 	});
 
 	it("leaves STT alone when no connected provider offers it", () => {

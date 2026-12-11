@@ -24,7 +24,7 @@ import {
 	type Step,
 } from "@/lib/onboarding/steps";
 import { formatTypesFor } from "@/lib/onboarding/format-types";
-import { conjunction } from "@/lib/format";
+import { namedList } from "@/lib/format";
 import { sleep } from "@/lib/utils";
 import { createProject } from "@/lib/project/api";
 import { toastError } from "@/lib/toast-error";
@@ -229,8 +229,7 @@ function setupSubtitle(formatTypes: string[]): string {
 		.map(({ label }) => lowercaseLabel(label));
 	if (labels.length === 0)
 		return "Because you're exploring what OpenSlop can make.";
-	const named = labels.length > 3 ? [...labels.slice(0, 3), "more"] : labels;
-	return `Because you said you wanted to make ${conjunction(named)}.`;
+	return `Because you said you wanted to make ${namedList(labels)}.`;
 }
 
 function OnboardingShell({ children }: { children: ReactNode }) {

@@ -10,7 +10,7 @@ import {
 } from "@/lib/project/aspect-ratio";
 import { falPoll, falRun, falSubmit, validateFalKey } from "../fal";
 import { BaseVideoProvider, type VideoJob, type VideoRequest } from "./base";
-import { directionOf, type Direction } from "./direction";
+import type { Direction } from "./direction";
 import { castOmni } from "./kling";
 import { castSeedance, SEEDANCE_2_5 } from "./seedance";
 
@@ -139,7 +139,11 @@ function shotOf(params: VideoRequest): Shot {
 	const width = params.width ?? size.width;
 	const height = params.height ?? size.height;
 	return {
-		...directionOf(params),
+		prompt: params.prompt,
+		startFrame: params.frameImage,
+		characters: params.characterAssets ?? [],
+		references: params.referenceImages ?? [],
+		continuityFrames: params.continuityFrames ?? [],
 		duration: params.duration ?? DEFAULT_DURATION_SEC,
 		resolution,
 		aspectRatio: height > width ? "9:16" : "16:9",
