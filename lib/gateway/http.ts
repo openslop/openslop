@@ -3,8 +3,8 @@ import {
 	VoicePreviewResponseSchema,
 	VoiceSearchResponseSchema,
 	type HostedVoicePreview,
+	type ModelRef,
 	type ResolvedConnectorConfig,
-	type TTSGenerateParams,
 	type VoiceInfo,
 	type VoiceSearchParams,
 } from "@/lib/connectors/types";
@@ -24,10 +24,10 @@ import { apiPrefixFor } from "./prefix";
  * which one to post to is the model's provider's decision, not a subclass's.
  */
 export class HttpAssetGateway<TParams> implements AssetGateway<TParams> {
-	protected readonly route: string;
+	private readonly route: string;
 
 	constructor(
-		protected readonly config: ResolvedConnectorConfig,
+		private readonly config: ResolvedConnectorConfig,
 		path: string,
 	) {
 		this.route = `${apiPrefixFor(config.model.provider)}/${path}`;
@@ -45,27 +45,27 @@ export class HttpAssetGateway<TParams> implements AssetGateway<TParams> {
 	}
 }
 
-export class HttpTTSGateway extends HttpAssetGateway<TTSGenerateParams> {
-	constructor(config: ResolvedConnectorConfig) {
-		super(config, "tts");
-	}
+/** A voice search names its model like a generation does, so the route knows whose key to read. */
+export async function searchVoices(
+	{ provider, model }: ModelRef,
+	params: VoiceSearchParams,
+): Promise<VoiceInfo[]> {
+	const { voices } = await apiJson(
+		`${apiPrefixFor(provider)}/tts/voices`,
+		VoiceSearchResponseSchema,
+		{ params: { ...params, provider, model } },
+	);
+	return voices;
+}
 
-	/** A voice search names its model like a generation does, so the route knows whose key to read. */
-	async searchVoices(params: VoiceSearchParams): Promise<VoiceInfo[]> {
-		const { voices } = await apiJson(
-			`${this.route}/voices`,
-			VoiceSearchResponseSchema,
-			{ params: { ...params, ...this.config.model } },
-		);
-		return voices;
-	}
-
-	async voicePreview(voiceId: string): Promise<HostedVoicePreview> {
-		const { preview } = await apiJson(
-			`${this.route}/voices/preview`,
-			VoicePreviewResponseSchema,
-			{ params: { voiceId, ...this.config.model } },
-		);
-		return preview;
-	}
+export async function voicePreview(
+	{ provider, model }: ModelRef,
+	voiceId: string,
+): Promise<HostedVoicePreview> {
+	const { preview } = await apiJson(
+		`${apiPrefixFor(provider)}/tts/voices/preview`,
+		VoicePreviewResponseSchema,
+		{ params: { voiceId, provider, model } },
+	);
+	return preview;
 }

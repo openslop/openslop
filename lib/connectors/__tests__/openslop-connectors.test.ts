@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { HttpMusicConnector } from "../music/connector";
 import { HttpTTSConnector } from "../tts/connector";
 import { mockGatewaySequence, mockGatewaySuccess } from "./_gateway-mock";
@@ -51,21 +51,5 @@ describe("OpenSlop connectors (via gateways)", () => {
 		expect(result.textTimestamps).toHaveLength(1);
 		expect(result.textTimestamps[0].text).toBe("hello");
 		expect(result.originalTextTimestamps).toEqual(result.textTimestamps);
-	});
-
-	it("TTS: searchVoices returns the voices the API found", async () => {
-		vi.spyOn(globalThis, "fetch").mockResolvedValue(
-			Response.json({
-				voices: [
-					{ id: "v1", name: "Voice 1", language: "en", description: "" },
-				],
-			}),
-		);
-
-		const c = new HttpTTSConnector(config("Sonic 3.6"));
-		const voices = await c.searchVoices({ query: "test" });
-
-		expect(voices).toHaveLength(1);
-		expect(voices[0].id).toBe("v1");
 	});
 });

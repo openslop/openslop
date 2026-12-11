@@ -1,7 +1,7 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { ZodError } from "zod";
 import type { ModelRef } from "@/lib/connectors/types";
-import { HttpAssetGateway, HttpTTSGateway } from "../http";
+import { HttpAssetGateway, searchVoices, voicePreview } from "../http";
 
 /** Routes are app-relative, so they parse against any origin. */
 const parseUrl = (url: string) => new URL(url, "http://localhost");
@@ -110,17 +110,15 @@ describe("HTTP gateways", () => {
 		});
 	});
 
-	describe("HttpTTSGateway", () => {
+	describe("voices", () => {
 		it("searches voices with the query it was given", async () => {
 			const voices = [
 				{ id: "v1", name: "Alice", gender: "feminine", description: "Warm" },
 			];
 			fetchMock.mockResolvedValue(Response.json({ voices }));
 
-			const gateway = new HttpTTSGateway(config(HOSTED_TTS));
-
 			expect(
-				await gateway.searchVoices({ gender: "feminine", limit: 5 }),
+				await searchVoices(HOSTED_TTS, { gender: "feminine", limit: 5 }),
 			).toEqual(voices);
 			const url = parseUrl(fetchMock.mock.calls[0][0] as string);
 			expect(url.pathname).toBe("/api/v1/tts/voices");
@@ -141,18 +139,14 @@ describe("HTTP gateways", () => {
 			];
 			fetchMock.mockResolvedValue(Response.json({ voices }));
 
-			await expect(
-				new HttpTTSGateway(config(BYOK_TTS)).searchVoices({}),
-			).resolves.toEqual(voices);
+			await expect(searchVoices(BYOK_TTS, {})).resolves.toEqual(voices);
 		});
 
 		it("asks its own family for a voice's preview, naming the model", async () => {
 			const preview = { url: "https://assets/preview.mp3", durationSec: 6 };
 			fetchMock.mockResolvedValue(Response.json({ preview }));
 
-			await expect(
-				new HttpTTSGateway(config(BYOK_TTS)).voicePreview("v-sol"),
-			).resolves.toEqual(preview);
+			await expect(voicePreview(BYOK_TTS, "v-sol")).resolves.toEqual(preview);
 
 			const url = parseUrl(fetchMock.mock.calls[0][0] as string);
 			expect(url.pathname).toBe("/api/third-party/tts/voices/preview");
@@ -164,9 +158,7 @@ describe("HTTP gateways", () => {
 		it("names its model when the key is the user's own", async () => {
 			fetchMock.mockResolvedValue(Response.json({ voices: [] }));
 
-			await new HttpTTSGateway(config(BYOK_TTS)).searchVoices({
-				query: undefined,
-			});
+			await searchVoices(BYOK_TTS, { query: undefined });
 
 			const url = parseUrl(fetchMock.mock.calls[0][0] as string);
 			expect(url.pathname).toBe("/api/third-party/tts/voices");

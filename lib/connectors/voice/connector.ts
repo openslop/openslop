@@ -1,12 +1,8 @@
 import pick from "lodash/pick";
-import { HttpTTSGateway } from "@/lib/gateway/http";
+import { searchVoices, voicePreview } from "@/lib/gateway/http";
 import { VOICE_TRAITS, type Voice } from "@/lib/project/types";
 import { BaseConnector } from "../base";
-import type {
-	AssetResult,
-	ConnectorGenerateParams,
-	ResolvedConnectorConfig,
-} from "../types";
+import type { AssetResult, ConnectorGenerateParams } from "../types";
 
 export type VoiceGenerateParams = ConnectorGenerateParams &
 	Omit<Voice, "provider" | "model">;
@@ -17,21 +13,15 @@ export class HttpVoiceConnector extends BaseConnector<
 	AssetResult
 > {
 	readonly type = "voice" as const;
-	private readonly tts: HttpTTSGateway;
-
-	constructor(config: ResolvedConnectorConfig) {
-		super(config);
-		this.tts = new HttpTTSGateway(config);
-	}
 
 	protected async _generate(params: VoiceGenerateParams): Promise<AssetResult> {
 		const voiceId = params.pickedVoiceId ?? (await this.search(params));
-		const { url, durationSec } = await this.tts.voicePreview(voiceId);
+		const { url, durationSec } = await voicePreview(this.model, voiceId);
 		return { voiceId, audioUrl: url, durationSec };
 	}
 
 	private async search(params: VoiceGenerateParams): Promise<string> {
-		const [found] = await this.tts.searchVoices({
+		const [found] = await searchVoices(this.model, {
 			...pick(params, VOICE_TRAITS),
 			limit: 1,
 		});
