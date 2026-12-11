@@ -1,13 +1,5 @@
 import { apiJson } from "@/lib/clients/http";
-import {
-	VoicePreviewResponseSchema,
-	VoiceSearchResponseSchema,
-	type HostedVoicePreview,
-	type ResolvedConnectorConfig,
-	type TTSGenerateParams,
-	type VoiceInfo,
-	type VoiceSearchParams,
-} from "@/lib/connectors/types";
+import type { ResolvedConnectorConfig } from "@/lib/connectors/types";
 import {
 	AssetGateway,
 	JobPollSchema,
@@ -24,10 +16,10 @@ import { apiPrefixFor } from "./prefix";
  * which one to post to is the model's provider's decision, not a subclass's.
  */
 export class HttpAssetGateway<TParams> implements AssetGateway<TParams> {
-	protected readonly route: string;
+	private readonly route: string;
 
 	constructor(
-		protected readonly config: ResolvedConnectorConfig,
+		private readonly config: ResolvedConnectorConfig,
 		path: string,
 	) {
 		this.route = `${apiPrefixFor(config.model.provider)}/${path}`;
@@ -42,30 +34,5 @@ export class HttpAssetGateway<TParams> implements AssetGateway<TParams> {
 
 	async poll(jobId: string, signal?: AbortSignal): Promise<JobPoll> {
 		return apiJson(`/api/jobs/${jobId}`, JobPollSchema, { signal });
-	}
-}
-
-export class HttpTTSGateway extends HttpAssetGateway<TTSGenerateParams> {
-	constructor(config: ResolvedConnectorConfig) {
-		super(config, "tts");
-	}
-
-	/** A voice search names its model like a generation does, so the route knows whose key to read. */
-	async searchVoices(params: VoiceSearchParams): Promise<VoiceInfo[]> {
-		const { voices } = await apiJson(
-			`${this.route}/voices`,
-			VoiceSearchResponseSchema,
-			{ params: { ...params, ...this.config.model } },
-		);
-		return voices;
-	}
-
-	async voicePreview(voiceId: string): Promise<HostedVoicePreview> {
-		const { preview } = await apiJson(
-			`${this.route}/voices/preview`,
-			VoicePreviewResponseSchema,
-			{ params: { voiceId, ...this.config.model } },
-		);
-		return preview;
 	}
 }

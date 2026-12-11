@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { Badge } from "@/components/ui/badge";
 import { FieldError } from "@/components/ui/field-error";
 import { Check, Pause, Play } from "@/components/ui/icon";
@@ -16,8 +16,8 @@ import type {
 	VoiceInfo,
 	VoiceSearchParams,
 } from "@/lib/connectors/types";
-import { useCreateConnector } from "@/lib/connectors/use-create-connector";
 import { useVoiceSearch } from "@/lib/connectors/tts/use-voice-search";
+import { voicePreview } from "@/lib/gateway/voices";
 import {
 	startPlayback,
 	stopFailedPlayback,
@@ -142,13 +142,7 @@ export function VoicePicker({
 	onSelect: (voice: VoiceInfo) => void;
 	onModelChange: (model: ModelRef) => void;
 }) {
-	const { provider, model: modelName } = model;
-	const createConnector = useCreateConnector();
-	const connector = useMemo(
-		() => createConnector("tts", { provider, model: modelName }),
-		[createConnector, provider, modelName],
-	);
-	const search = useVoiceSearch(filters, connector);
+	const search = useVoiceSearch(filters, model);
 
 	return (
 		<div className="flex min-w-0 flex-col gap-1.5">
@@ -180,7 +174,7 @@ export function VoicePicker({
 							selected={voice.id === selectedVoiceId}
 							onSelect={() => onSelect(voice)}
 							loadPreview={async () =>
-								(await connector.voicePreview(voice.id)).url
+								(await voicePreview(model, voice.id)).url
 							}
 						/>
 					))}
