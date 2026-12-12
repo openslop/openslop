@@ -61,7 +61,7 @@ export class ApiError extends Error {
 
 // fetch rejects with a TypeError only when no response came back at all;
 // an abort is a DOMException and stays as-is.
-function asUnreachable(error: unknown): never {
+export function asUnreachable(error: unknown): never {
 	if (error instanceof TypeError) throw new UnreachableError(error);
 	throw error;
 }

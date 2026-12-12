@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { BundleFile } from "@/lib/api/bundle-store";
-import { ApiError, UnreachableError } from "@/lib/clients/http";
+import { ApiError, asUnreachable } from "@/lib/clients/http";
 import { awaitCompletion } from "@/lib/clients/poll";
 import { pictured } from "@/lib/connectors/characters";
 import { BFL_IMAGE_MODELS } from "@/lib/connectors/image/bfl/models";
@@ -19,7 +19,6 @@ import { fromStatus, probe, rejected } from "../validate";
 
 const BASE_URL = "https://api.bfl.ai/v1";
 const USD_PER_CREDIT = 0.01;
-const POLL_INTERVAL_MS = 1500;
 const TIMEOUT_MS = 600_000;
 
 const WORKING = ["Pending", "Reasoning", "Generating"];
@@ -59,9 +58,7 @@ async function pollTask(apiKey: string, url: string, signal: AbortSignal) {
 	const response = await fetch(url, {
 		headers: headersOf(apiKey),
 		signal,
-	}).catch((error: unknown) => {
-		throw error instanceof TypeError ? new UnreachableError(error) : error;
-	});
+	}).catch(asUnreachable);
 	const body = await bodyOf(response);
 	// A failed task can answer 503 and still say so in its body.
 	const task = Task.safeParse(body);
@@ -80,7 +77,6 @@ async function runBfl(
 	const { status, result } = await awaitCompletion(
 		() => pollTask(apiKey, polling_url, deadline),
 		(task) => !WORKING.includes(task.status),
-		POLL_INTERVAL_MS,
 	);
 	if (status !== "Ready") throw new Error(`Black Forest Labs: ${status}`);
 	return { url: Output.parse(result).sample, costUsd: cost * USD_PER_CREDIT };
