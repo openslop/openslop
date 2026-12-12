@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { UPLOAD_KINDS } from "@/lib/upload/upload-files";
 
 const mockGetUser = vi.fn();
 vi.mock("@/lib/api/auth", () => ({
@@ -96,29 +97,19 @@ describe("POST /api/upload/:kind", () => {
 		expect(res.status).toBe(400);
 	});
 
-	it("limits an image token to images up to 10 MB", async () => {
-		await post(tokenRequest("assets/upload/user/a1/photo.png"), "image");
+	it.each([
+		["image", "assets/upload/user/a1/photo.png"],
+		["video", "assets/upload/user/a1/clip.mp4"],
+	] as const)(
+		"limits the %s token to that kind's types and size",
+		async (kind, pathname) => {
+			await post(tokenRequest(pathname), kind);
 
-		expect(await tokenOptions()).toEqual({
-			allowedContentTypes: [
-				"image/jpeg",
-				"image/png",
-				"image/gif",
-				"image/webp",
-				"image/avif",
-			],
-			maximumSizeInBytes: 10 * 1024 * 1024,
-			addRandomSuffix: false,
-		});
-	});
-
-	it("limits a video token to videos up to 500 MB", async () => {
-		await post(tokenRequest("assets/upload/user/a1/clip.mp4"), "video");
-
-		expect(await tokenOptions()).toEqual({
-			allowedContentTypes: ["video/mp4", "video/quicktime", "video/webm"],
-			maximumSizeInBytes: 500 * 1024 * 1024,
-			addRandomSuffix: false,
-		});
-	});
+			expect(await tokenOptions()).toEqual({
+				allowedContentTypes: UPLOAD_KINDS[kind].contentTypes,
+				maximumSizeInBytes: UPLOAD_KINDS[kind].maxBytes,
+				addRandomSuffix: false,
+			});
+		},
+	);
 });

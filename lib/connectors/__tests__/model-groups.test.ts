@@ -27,5 +27,6 @@ describe("MODEL_GROUPS", () => {
 		expect(groupFor("image").key).toBe("images");
 		expect(groupFor("video").key).toBe("videos");
 		expect(groupFor("llm").key).toBe("text");
+		expect(groupFor("tts").key).toBe("speech");
 	});
 });

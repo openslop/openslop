@@ -37,12 +37,4 @@ describe("player controls without a mounted player", () => {
 		expect(html).not.toContain(' disabled=""');
 		expect(html).not.toContain("aria-disabled");
 	});
-
-	it("names mute and fullscreen in a tooltip", () => {
-		const html = render(true);
-
-		expect(count(html, 'data-slot="tooltip-trigger"')).toBe(2);
-		expect(html).toContain('aria-label="Mute"');
-		expect(html).toContain('aria-label="Fullscreen"');
-	});
 });

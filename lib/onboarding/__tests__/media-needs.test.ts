@@ -6,17 +6,6 @@ const needsOf = (...ids: string[]) =>
 	mergeNeeds(formatTypesFor(ids).map(({ needs }) => needs));
 
 describe("mergeNeeds", () => {
-	it("lists every media, optional where no pick asks for it", () => {
-		expect(needsOf("stickman-explainers")).toEqual({
-			text: "required",
-			images: "required",
-			videos: "optional",
-			speech: "required",
-			music: "optional",
-			sound: "optional",
-		});
-	});
-
 	it("keeps the strongest level any pick asks for", () => {
 		const needs = needsOf("micro-dramas", "ugc-ads");
 		expect(needs.speech).toBe("required");

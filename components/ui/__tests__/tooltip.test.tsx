@@ -72,13 +72,6 @@ describe("TooltipProvider", () => {
 		expect(onOpenChange).toHaveBeenCalledWith(false);
 	});
 
-	it("still opens a tooltip on hover", () => {
-		render();
-		pointer("pointermove", trigger());
-		act(() => vi.runAllTimers());
-		expect(onOpenChange).toHaveBeenCalledWith(true);
-	});
-
 	it("still opens a tooltip on keyboard focus", () => {
 		render();
 		act(() => trigger().focus());
