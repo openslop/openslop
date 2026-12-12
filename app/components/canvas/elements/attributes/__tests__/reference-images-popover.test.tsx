@@ -15,6 +15,7 @@ import {
 import { GenerationQueueProvider } from "@/lib/generation/generation-queue-provider";
 import { resultQueue } from "@/lib/project/__tests__/_canvas";
 import {
+	click,
 	mountOnCanvas,
 	noHistory,
 } from "@/app/components/canvas/__tests__/_mount";
@@ -164,7 +165,7 @@ describe("ReferenceImagesPopover", () => {
 		expect(document.body.textContent).not.toContain("Using project references");
 	});
 
-	it("takes only the removed reference off the element's own", () => {
+	it("takes only the removed reference off the element's own", async () => {
 		const element = {
 			...tagging("image"),
 			generationAttributes: {
@@ -183,13 +184,7 @@ describe("ReferenceImagesPopover", () => {
 			/>,
 		);
 
-		act(() =>
-			document.body
-				.querySelector<HTMLButtonElement>(
-					'button[aria-label="Remove Reference 1 from references"]',
-				)
-				?.click(),
-		);
+		await click('button[aria-label="Remove Reference 1 from references"]');
 
 		const [image] = findElementById(canvas.editor, "el") ?? [];
 		expect(

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createConnector, resolveAttributeSchema } from "../factory";
 import { DEFAULT_MODELS } from "../models";
 import { CONTENT_TYPES, ownsModel } from "@/lib/canvas/types";
+import { OPENSLOP_API_PREFIX } from "@/lib/gateway/prefix";
 import { keysOf } from "@/lib/utils";
 import { ASSET_CONNECTOR_TYPES } from "../types";
 import { mockGatewaySequence } from "./_gateway-mock";
@@ -18,26 +19,22 @@ describe("createConnector", () => {
 		}
 	});
 
-	it.each([
-		["image", "/api/v1/image"],
-		["video", "/api/v1/video"],
-		["music", "/api/v1/music"],
-		["sfx", "/api/v1/sfx"],
-		["tts", "/api/v1/tts"],
-		["stt", "/api/v1/stt"],
-	] as const)("sends a %s generation to its own route", async (type, route) => {
-		const fetch = mockGatewaySequence([
-			{ submitStatus: "pending" },
-			{ pollStatus: "failed", error: "stopped after the submission" },
-		]);
+	it.each(["image", "video", "music", "sfx", "tts", "stt"] as const)(
+		"sends a %s generation to its own route",
+		async (type) => {
+			const fetch = mockGatewaySequence([
+				{ submitStatus: "pending" },
+				{ pollStatus: "failed", error: "stopped after the submission" },
+			]);
 
-		await expect(
-			createConnector(type, DEFAULT_MODELS[type], "project-1").generate({
-				prompt: "a cat",
-			}),
-		).rejects.toThrow("stopped after the submission");
-		expect(fetch.mock.calls[0]?.[0]).toBe(route);
-	});
+			await expect(
+				createConnector(type, DEFAULT_MODELS[type], "project-1").generate({
+					prompt: "a cat",
+				}),
+			).rejects.toThrow("stopped after the submission");
+			expect(fetch.mock.calls[0]?.[0]).toBe(`${OPENSLOP_API_PREFIX}/${type}`);
+		},
+	);
 });
 
 describe("resolveAttributeSchema", () => {

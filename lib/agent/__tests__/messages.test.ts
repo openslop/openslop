@@ -57,13 +57,11 @@ describe("toolCallsMade", () => {
 	});
 
 	it("counts only the calls of the turn in flight, not earlier turns' or its replies", () => {
+		const reply = turn("output-available", 2);
 		const inFlight: SloppyMessage = {
-			...turn("output-available", 2),
+			...reply,
 			id: "m4",
-			parts: [
-				{ type: "text", text: "on it boss" },
-				...turn("output-available", 2).parts,
-			],
+			parts: [{ type: "text", text: "on it boss" }, ...reply.parts],
 		};
 
 		expect(

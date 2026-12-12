@@ -11,8 +11,6 @@ import type { ResolvedElement } from "@/lib/render/types";
 import { layoutOf } from "@/lib/render/__tests__/_layout";
 import { Captions } from "../captions";
 
-const FPS = 24;
-
 const speech: ResolvedElement = {
 	id: "nar",
 	type: "speech",
@@ -58,12 +56,13 @@ function shownAt(seconds: number, Line?: typeof MarkedLine) {
 			compositionWidth={layout.width}
 			compositionHeight={layout.height}
 			durationInFrames={layout.totalFrames}
-			fps={FPS}
-			frameToDisplay={Math.round(seconds * FPS)}
+			fps={layout.fps}
+			frameToDisplay={Math.round(seconds * layout.fps)}
 		/>
 	);
+	const root = createRoot(container);
 	act(() =>
-		createRoot(container).render(
+		root.render(
 			Line ? (
 				<CaptionLineContext value={Line}>{thumbnail}</CaptionLineContext>
 			) : (
@@ -71,7 +70,9 @@ function shownAt(seconds: number, Line?: typeof MarkedLine) {
 			),
 		),
 	);
-	return container.textContent;
+	const shown = container.textContent;
+	act(() => root.unmount());
+	return shown;
 }
 
 describe("Captions", () => {

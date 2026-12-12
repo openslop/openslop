@@ -23,9 +23,7 @@ afterEach(() => {
 describe("error pages", () => {
 	it("error.tsx shows what went wrong and retries on Try again", () => {
 		const retry = vi.fn();
-		act(() =>
-			root.render(<ErrorPage error={new Error("boom")} retry={retry} />),
-		);
+		act(() => root.render(<ErrorPage {...props} retry={retry} />));
 
 		act(() => container.querySelector("button")?.click());
 
