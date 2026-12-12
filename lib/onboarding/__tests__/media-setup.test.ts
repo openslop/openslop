@@ -50,8 +50,8 @@ describe("setupModels", () => {
 	});
 
 	it("leaves STT alone when no connected provider offers it", () => {
-		expect(setupModels({ ...setup, providers: ["anthropic"] }).stt).toBe(
-			undefined,
-		);
+		expect(
+			setupModels({ ...setup, providers: ["anthropic"] }).stt,
+		).toBeUndefined();
 	});
 });
