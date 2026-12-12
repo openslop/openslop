@@ -1,6 +1,5 @@
 // @vitest-environment happy-dom
 
-import { act, useEffect } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { GenerationNode } from "@/lib/generation/graph";
 import { GenerationQueue } from "@/lib/generation/queue";
@@ -52,8 +51,11 @@ const queued = () =>
 
 function Run({ roots }: { roots: GenerationNode[] }) {
 	const confirmRun = useConfirmRun();
-	useEffect(() => confirmRun(roots), [confirmRun, roots]);
-	return null;
+	return (
+		<button type="button" id="run" onClick={() => confirmRun(roots)}>
+			Run
+		</button>
+	);
 }
 
 let mounted: ReturnType<typeof mountOnCanvas>;
@@ -67,29 +69,23 @@ beforeEach(() => {
 	mounted = mountOnCanvas(canvas);
 });
 
-const open = (roots: GenerationNode[]) =>
+const open = (roots: GenerationNode[]) => {
 	mounted.render(
 		<RunConfirmProvider>
 			<Run roots={roots} />
 		</RunConfirmProvider>,
 	);
+	return click("#run");
+};
 
-const confirm = () =>
-	click('[role="alertdialog"] button[class*="bg-generate"]');
-const cancel = () =>
-	act(async () => {
-		const button = Array.from(document.body.querySelectorAll("button")).find(
-			({ textContent }) => textContent === "Cancel",
-		);
-		if (!button) throw new Error("no Cancel button");
-		button.click();
-	});
+const confirm = () => click('[data-slot="alert-dialog-action"]');
+const cancel = () => click('[data-slot="alert-dialog-cancel"]');
 
 afterEach(() => mounted.unmount());
 
 describe("RunConfirmProvider", () => {
-	it("lists each result outside the run it would replace, where it is and why", () => {
-		open([chain("watercolor").third]);
+	it("lists each result outside the run it would replace, where it is and why", async () => {
+		await open([chain("watercolor").third]);
 
 		expect(document.body.querySelector('[role="alertdialog"]')).not.toBeNull();
 		expect(text()).toContain("This will also regenerate 2 results");
@@ -105,7 +101,7 @@ describe("RunConfirmProvider", () => {
 	});
 
 	it("drops a kept row and what it alone made stale, and keeps it once confirmed", async () => {
-		open([chain("watercolor").third]);
+		await open([chain("watercolor").third]);
 
 		await click('button[aria-label="Keep this one: Scene 1 · Image"]');
 
@@ -117,7 +113,7 @@ describe("RunConfirmProvider", () => {
 	});
 
 	it("keeps nothing when cancelled after keeping a row", async () => {
-		open([chain("watercolor").third]);
+		await open([chain("watercolor").third]);
 
 		await click('button[aria-label="Keep this one: Scene 1 · Image"]');
 		await cancel();
@@ -127,7 +123,7 @@ describe("RunConfirmProvider", () => {
 	});
 
 	it("runs everything it listed when confirmed", async () => {
-		open([chain("watercolor").third]);
+		await open([chain("watercolor").third]);
 
 		await confirm();
 

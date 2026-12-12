@@ -80,28 +80,21 @@ function PulledInRow({
 	);
 }
 
+// Radix keeps the content mounted through its exit animation, so a closed run stays held until the next.
+type Held = { roots: GenerationNode[]; kept: GenerationNode[]; open: boolean };
+
 /** Lists the stale results a run would replace outside the ones asked for, recounting as rows are kept. */
 function PulledInDialog({
-	roots,
+	held: { roots, kept },
+	onKeep,
 	onClose,
-	onConfirm,
 }: {
-	roots: GenerationNode[] | undefined;
+	held: Held;
+	onKeep: (node: GenerationNode) => void;
 	onClose: () => void;
-	onConfirm: (roots: GenerationNode[]) => void;
 }) {
 	const queue = useGenerationQueue();
-	// Radix keeps the content mounted through its exit animation.
-	const [latched, setLatched] = useState(roots);
-	const [kept, setKept] = useState<GenerationNode[]>([]);
-	if (roots !== undefined && roots !== latched) {
-		setLatched(roots);
-		setKept([]);
-	}
-
-	const pulledIn = latched
-		? planRun(latched, queue, new Set(kept.map(({ id }) => id))).pulledIn
-		: [];
+	const { pulledIn } = planRun(roots, queue, new Set(kept.map(({ id }) => id)));
 	const count = pulledIn.length;
 	const copy =
 		count > 0
@@ -118,75 +111,73 @@ function PulledInDialog({
 					action: "Generate",
 				};
 
-	const show = (id: string) => {
-		onClose();
-		scrollToElement(id);
-	};
-
-	const confirm = (run: GenerationNode[]) => {
+	const confirm = () => {
 		for (const node of kept) queue.pin(node);
-		onConfirm(run);
+		queue.enqueueGraph(roots);
 	};
 
 	return (
-		<AlertDialog
-			open={roots !== undefined}
-			onOpenChange={(open) => {
-				if (!open) onClose();
-			}}
-		>
-			{latched !== undefined && (
-				<AlertDialogContent>
-					<AlertDialogTitle>{copy.title}</AlertDialogTitle>
-					<AlertDialogDescription>{copy.description}</AlertDialogDescription>
-					{count > 0 && (
-						<ul
-							aria-label="Results that will regenerate"
-							className="mt-2 max-h-72 overflow-y-auto"
-						>
-							{pulledIn.map((entry) => (
-								<PulledInRow
-									key={entry.node.id}
-									pulledIn={entry}
-									onKeep={() => setKept([...kept, entry.node])}
-									onShow={() => show(entry.dependent.id)}
-								/>
-							))}
-						</ul>
-					)}
-					<AlertDialogFooter>
-						<AlertDialogCancel>Cancel</AlertDialogCancel>
-						<AlertDialogAction
-							variant="generate"
-							onClick={() => confirm(latched)}
-						>
-							{copy.action}
-						</AlertDialogAction>
-					</AlertDialogFooter>
-				</AlertDialogContent>
+		<AlertDialogContent>
+			<AlertDialogTitle>{copy.title}</AlertDialogTitle>
+			<AlertDialogDescription>{copy.description}</AlertDialogDescription>
+			{count > 0 && (
+				<ul
+					aria-label="Results that will regenerate"
+					className="mt-2 max-h-72 overflow-y-auto"
+				>
+					{pulledIn.map((entry) => (
+						<PulledInRow
+							key={entry.node.id}
+							pulledIn={entry}
+							onKeep={() => onKeep(entry.node)}
+							onShow={() => {
+								onClose();
+								scrollToElement(entry.dependent.id);
+							}}
+						/>
+					))}
+				</ul>
 			)}
-		</AlertDialog>
+			<AlertDialogFooter>
+				<AlertDialogCancel>Cancel</AlertDialogCancel>
+				<AlertDialogAction variant="generate" onClick={confirm}>
+					{copy.action}
+				</AlertDialogAction>
+			</AlertDialogFooter>
+		</AlertDialogContent>
 	);
 }
 
 /** Every generate control queues through here, so none replaces results outside what it asked for without saying so. */
 export function RunConfirmProvider({ children }: { children: ReactNode }) {
 	const queue = useGenerationQueue();
-	const [held, setHeld] = useState<GenerationNode[] | undefined>();
+	const [held, setHeld] = useState<Held>();
 
 	const confirmRun: ConfirmRun = (roots) => {
 		if (planRun(roots, queue).pulledIn.length === 0) queue.enqueueGraph(roots);
-		else setHeld(roots);
+		else setHeld({ roots, kept: [], open: true });
 	};
+
+	const close = () =>
+		setHeld((current) => current && { ...current, open: false });
 
 	return (
 		<ConfirmRunContext value={confirmRun}>
 			{children}
-			<PulledInDialog
-				roots={held}
-				onClose={() => setHeld(undefined)}
-				onConfirm={(roots) => queue.enqueueGraph(roots)}
-			/>
+			<AlertDialog
+				open={held?.open ?? false}
+				onOpenChange={(open) => {
+					if (!open) close();
+				}}
+			>
+				{held && (
+					<PulledInDialog
+						held={held}
+						onKeep={(node) => setHeld({ ...held, kept: [...held.kept, node] })}
+						onClose={close}
+					/>
+				)}
+			</AlertDialog>
 		</ConfirmRunContext>
 	);
 }

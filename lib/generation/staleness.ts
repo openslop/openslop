@@ -38,39 +38,32 @@ function judge(
 	);
 }
 
-// Every card asks on every queue update; judge a node once per set of results, not once per dependent.
-const verdictsFor = memoizeOne(
-	(_queue: GenerationQueue, _resultRevision: number) =>
-		new WeakMap<GenerationNode, boolean>(),
-);
-
-export function needsGeneration(
-	node: GenerationNode,
-	queue: GenerationQueue,
-): boolean {
-	const verdicts = verdictsFor(queue, queue.getResultRevision());
-	const known = verdicts.get(node);
-	if (known !== undefined) return known;
-	const verdict = judge(node, queue, (dep) => needsGeneration(dep, queue));
-	verdicts.set(node, verdict);
-	return verdict;
-}
-
 /** {@link needsGeneration} as it will be once the `kept` results are pinned. */
 export function needsGenerationKeeping(
 	queue: GenerationQueue,
 	kept: ReadonlySet<NodeId>,
 ): NeedsGeneration {
-	const verdicts = new Map<NodeId, boolean>();
+	const verdicts = new WeakMap<GenerationNode, boolean>();
 	const needs: NeedsGeneration = (node) => {
-		const known = verdicts.get(node.id);
+		const known = verdicts.get(node);
 		if (known !== undefined) return known;
 		const verdict = !kept.has(node.id) && judge(node, queue, needs);
-		verdicts.set(node.id, verdict);
+		verdicts.set(node, verdict);
 		return verdict;
 	};
 	return needs;
 }
+
+// Every card asks on every queue update; judge a node once per set of results, not once per dependent.
+const currentVerdicts = memoizeOne(
+	(queue: GenerationQueue, _resultRevision: number) =>
+		needsGenerationKeeping(queue, new Set()),
+);
+
+export const needsGeneration = (
+	node: GenerationNode,
+	queue: GenerationQueue,
+): boolean => currentVerdicts(queue, queue.getResultRevision())(node);
 
 export const isNodeStale = (
 	node: GenerationNode,
