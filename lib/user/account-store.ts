@@ -14,7 +14,7 @@ import type { Onboarding } from "@/lib/onboarding/onboarding";
 import { createClient } from "@/lib/supabase/client";
 import type { Account } from "./account";
 
-export type AccountData = Account & {
+export type AccountData = Omit<Account, "onboarding"> & {
 	/** Read on the server beside the user, so the pickers never open on a guess. */
 	providerKeys: ProviderKeyRecord[];
 };
@@ -88,10 +88,7 @@ export function createAccountStore(initial: AccountData): AccountStore {
 
 			resetModels: () => applyModels(() => ({})),
 
-			saveOnboarding: async (onboarding) => {
-				await persistMetadata({ onboarding });
-				set({ onboarding });
-			},
+			saveOnboarding: (onboarding) => persistMetadata({ onboarding }),
 		};
 	});
 }
