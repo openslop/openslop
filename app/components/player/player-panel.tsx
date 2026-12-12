@@ -8,7 +8,7 @@ import { ResizeHandle } from "@/app/components/resize/resize-handle";
 import { useResize } from "@/app/components/resize/use-resize";
 import { PreviewPanel } from "./preview-panel";
 
-const TOP_DEFAULT = 300;
+const TOP_PLAYER_DEFAULT_HEIGHT = 300;
 /** Width always left for the rail and the canvas next to the side player, so cards don't get squeezed. */
 const CANVAS_MIN_WIDTH = 480;
 
@@ -32,7 +32,7 @@ function TopPlayerPanelComponent() {
 	const { size, handleProps, resizing } = useResize({
 		axis: "vertical",
 		handleEdge: "end",
-		defaultSize: TOP_DEFAULT,
+		defaultSize: TOP_PLAYER_DEFAULT_HEIGHT,
 		minSize: 150,
 		maxViewportFraction: 0.6,
 	});

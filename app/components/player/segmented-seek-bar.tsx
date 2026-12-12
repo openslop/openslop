@@ -30,14 +30,14 @@ export function SegmentedSeekBar() {
 	const [hover, setHover] = useState<ScrubHover | null>(null);
 	// Pulling a frame per segment the pointer sweeps across is wasted work, so
 	// the thumbnail follows only once the pointer holds still.
-	const [settled, setSettled] = useState<ScrubHover | null>(null);
+	const [settledHover, setSettledHover] = useState<ScrubHover | null>(null);
 	const scrub = usePlayerScrub();
 
-	if (!hover && settled) setSettled(null);
+	if (!hover && settledHover) setSettledHover(null);
 
 	useEffect(() => {
 		if (!hover) return;
-		const timer = setTimeout(() => setSettled(hover), HOVER_SETTLE_MS);
+		const timer = setTimeout(() => setSettledHover(hover), HOVER_SETTLE_MS);
 		return () => clearTimeout(timer);
 	}, [hover]);
 
@@ -54,7 +54,7 @@ export function SegmentedSeekBar() {
 			: null;
 
 	const hoverSegment = segmentAt(hover);
-	const thumbnailSegment = segmentAt(settled);
+	const thumbnailSegment = segmentAt(settledHover);
 
 	return (
 		<ScrubBar

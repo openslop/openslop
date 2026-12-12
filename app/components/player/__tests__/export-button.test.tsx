@@ -26,9 +26,9 @@ vi.mock("../use-export", () => ({
 	}),
 }));
 
-const render = (over: { generating?: boolean; empty?: boolean } = {}) => {
-	generating = over.generating ?? false;
-	series = over.empty ? [] : [{}];
+const render = (overrides: { generating?: boolean; empty?: boolean } = {}) => {
+	generating = overrides.generating ?? false;
+	series = overrides.empty ? [] : [{}];
 	return renderToStaticMarkup(
 		<TooltipProvider>
 			<ExportButton />
