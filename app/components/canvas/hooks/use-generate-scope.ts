@@ -12,6 +12,7 @@ import { isNodeStale, needsGeneration } from "@/lib/generation/staleness";
 import { useBuildContext } from "@/lib/generation/use-build-context";
 import { useLiveNodes } from "@/lib/generation/use-live-nodes";
 import type { ContentElement } from "@/lib/canvas/types";
+import { useConfirmRun } from "../run-confirm/confirm-run-context";
 
 export type GenerateCounts = {
 	/** Nothing in scope carries a prompt, so there is nothing to generate. */
@@ -65,6 +66,7 @@ export function useGenerateScope(
 	const queue = useGenerationQueue();
 	const editor = useSlateStatic();
 	const buildContext = useBuildContext();
+	const confirmRun = useConfirmRun();
 
 	const elements = useCallback(() => select(editor), [select, editor]);
 	const live = useLiveNodes(elements);
@@ -83,7 +85,7 @@ export function useGenerateScope(
 
 	// Built again at the click, for the same reason as a single element's generate.
 	const run = () =>
-		queue.enqueueGraph(
+		confirmRun(
 			buildNodes(elements(), buildContext()).filter(
 				(node) => hasPrompt(node) && needsGeneration(node, queue),
 			),

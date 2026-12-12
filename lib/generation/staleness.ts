@@ -2,7 +2,7 @@ import isEqual from "lodash/isEqual";
 import mapValues from "lodash/mapValues";
 import memoizeOne from "memoize-one";
 import { resultIdentity } from "../connectors/asset-url";
-import type { GenerationNode } from "./graph";
+import type { GenerationNode, NodeId } from "./graph";
 import type { GenerationInputs } from "./inputs";
 import type { GenerationQueue } from "./queue";
 
@@ -22,33 +22,48 @@ export function generationInputs(
 	};
 }
 
-function judge(node: GenerationNode, queue: GenerationQueue): boolean {
+type NeedsGeneration = (node: GenerationNode) => boolean;
+
+function judge(
+	node: GenerationNode,
+	queue: GenerationQueue,
+	needs: NeedsGeneration,
+): boolean {
 	const version = queue.getVersion(node.id);
 	if (!version) return true;
 	if (version.pinned) return false;
 	return (
-		Object.values(node.dependsOn).some((dep) => needsGeneration(dep, queue)) ||
+		Object.values(node.dependsOn).some(needs) ||
 		!isEqual(generationInputs(node, queue), version.inputs)
 	);
 }
 
+/** {@link needsGeneration} as it will be once the `kept` results are pinned. */
+export function needsGenerationKeeping(
+	queue: GenerationQueue,
+	kept: ReadonlySet<NodeId>,
+): NeedsGeneration {
+	const verdicts = new WeakMap<GenerationNode, boolean>();
+	const needs: NeedsGeneration = (node) => {
+		const known = verdicts.get(node);
+		if (known !== undefined) return known;
+		const verdict = !kept.has(node.id) && judge(node, queue, needs);
+		verdicts.set(node, verdict);
+		return verdict;
+	};
+	return needs;
+}
+
 // Every card asks on every queue update; judge a node once per set of results, not once per dependent.
-const verdictsFor = memoizeOne(
-	(_queue: GenerationQueue, _resultRevision: number) =>
-		new WeakMap<GenerationNode, boolean>(),
+const currentVerdicts = memoizeOne(
+	(queue: GenerationQueue, _resultRevision: number) =>
+		needsGenerationKeeping(queue, new Set()),
 );
 
-export function needsGeneration(
+export const needsGeneration = (
 	node: GenerationNode,
 	queue: GenerationQueue,
-): boolean {
-	const verdicts = verdictsFor(queue, queue.getResultRevision());
-	const known = verdicts.get(node);
-	if (known !== undefined) return known;
-	const verdict = judge(node, queue);
-	verdicts.set(node, verdict);
-	return verdict;
-}
+): boolean => currentVerdicts(queue, queue.getResultRevision())(node);
 
 export const isNodeStale = (
 	node: GenerationNode,
