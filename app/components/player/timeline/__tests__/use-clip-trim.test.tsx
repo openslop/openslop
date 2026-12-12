@@ -54,9 +54,9 @@ beforeEach(() => {
 afterEach(() => canvas.unmount());
 
 const stored = () => {
-	const [video] = findElementById(canvas.editor, "video") ?? [];
-	if (!isContentElement(video)) throw new Error("the video left the canvas");
-	return video;
+	const [element] = findElementById(canvas.editor, "video") ?? [];
+	if (!isContentElement(element)) throw new Error("the video left the canvas");
+	return element;
 };
 
 function dragEndHandle(fromX: number, toX: number) {
