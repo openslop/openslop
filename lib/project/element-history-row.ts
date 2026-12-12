@@ -8,7 +8,7 @@ const ROW_ID_NAMESPACE = "5673ca03-e04d-4279-b92d-df493e2b9150";
 
 /**
  * A version's row is identified by what made it and what it made, so the
- * browser and the job worker recording the same version land on the same row.
+ * browser and the job worker recording the same version write the same row.
  */
 const versionRowId = (projectId: string, version: CommittedVersion): string =>
 	uuidv5(
