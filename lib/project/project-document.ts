@@ -14,7 +14,7 @@ export type ProjectMeta = { name: string; thumbnail_url: string | null };
 
 export interface ProjectDocument {
 	read(): SavedProject;
-	write(content: SavedProject): void;
+	write(saved: SavedProject): void;
 	meta(): ProjectMeta;
 }
 
@@ -35,11 +35,11 @@ export function createProjectDocument({
 			generation: queue.outcomes(),
 		}),
 
-		write: (content) => {
+		write: (saved) => {
 			// The script is read on the project's pinned models, so they land first.
-			store.setState(content.store);
-			applyScriptToEditor(editor, content.script);
-			queue.replaceOutcomes(content.generation);
+			store.setState(saved.store);
+			applyScriptToEditor(editor, saved.script);
+			queue.replaceOutcomes(saved.generation);
 		},
 
 		meta: () => ({

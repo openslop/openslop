@@ -25,10 +25,7 @@ const actionFor = (error: unknown) =>
 		? addFunds
 		: undefined;
 
-/**
- * The one way an error reaches the user. Callers hand over the raw cause; this
- * decides what a human sees. `options` only styles the toast.
- */
+/** The one way an error reaches the user: callers pass the raw cause, and this decides what a human sees. */
 export function toastError(
 	error: unknown,
 	label?: string,

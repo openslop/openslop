@@ -148,7 +148,7 @@ const MEDIA_DRAFT_SPECS = Object.fromEntries(
 	]),
 ) as MediaDraftSpecs;
 
-/** Tiles ahead of the scenes; one with a connector generates like content does. */
+/** Elements ahead of the scenes; one with a connector generates like content does. */
 export const ASSET_TYPES = {
 	asset_avatar: { connector: "image", outputKind: "image" },
 	asset_location: { connector: "image", outputKind: "image" },

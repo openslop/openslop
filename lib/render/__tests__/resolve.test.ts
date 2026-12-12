@@ -28,7 +28,7 @@ const sceneOf = (children: ContentElement[]): Scene => ({
 	children,
 });
 
-const ASSET: AssetResult = {
+const RESULT: AssetResult = {
 	imageUrl: "https://example.com/asset.png",
 	audioUrl: "https://example.com/asset.mp3",
 	videoUrl: "https://example.com/asset.mp4",
@@ -107,7 +107,7 @@ describe("resolveElements", () => {
 	});
 
 	it("returns empty for no elements", () => {
-		expect(resolveElements([], () => ASSET)).toEqual([]);
+		expect(resolveElements([], () => RESULT)).toEqual([]);
 	});
 
 	it("reads loops from the attributes (default 1)", () => {
@@ -115,7 +115,7 @@ describe("resolveElements", () => {
 			makeElement("s1", "sound", { loops: "4" }),
 			makeElement("s2", "sound"),
 		];
-		const resolved = resolveElements([sceneOf(elements)], () => ASSET);
+		const resolved = resolveElements([sceneOf(elements)], () => RESULT);
 		expect(resolved[0].loops).toBe(4);
 		expect(resolved[1].loops).toBe(1);
 	});
@@ -126,7 +126,7 @@ describe("resolveElements", () => {
 			makeElement("s2", "music", { volume: "0" }),
 			makeElement("s3", "music"),
 		];
-		const resolved = resolveElements([sceneOf(elements)], () => ASSET);
+		const resolved = resolveElements([sceneOf(elements)], () => RESULT);
 		expect(resolved[0].volume).toBe(3);
 		expect(resolved[1].volume).toBe(0);
 		expect(resolved[2].volume).toBe(10);
@@ -142,7 +142,7 @@ describe("resolveElements", () => {
 			},
 			img: { imageUrl: "https://example.com/i.png", durationSec: 0 },
 		};
-		const getResult = (id: string) => results[id] ?? ASSET;
+		const getResult = (id: string) => results[id] ?? RESULT;
 		const resolveOne = (element: ContentElement) =>
 			resolveElements([sceneOf([element])], getResult)[0];
 
@@ -166,7 +166,7 @@ describe("resolveElements", () => {
 						}),
 					]),
 				],
-				() => ASSET,
+				() => RESULT,
 			);
 			expect(video).toMatchObject({ trimStartSec: 1, trimDurationSec: 3 });
 		});

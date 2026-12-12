@@ -40,8 +40,8 @@ const before = (
 describe("character asset dependencies", () => {
 	const red = asset("asset_avatar", { name: "Red" });
 	const wolf = asset("asset_avatar", { name: "Wolf" });
-	const redVoiceTile = asset("asset_voice", { name: "Red" });
-	const canvas: CanvasElement[] = [red, wolf, redVoiceTile];
+	const redVoiceAsset = asset("asset_voice", { name: "Red" });
+	const canvas: CanvasElement[] = [red, wolf, redVoiceAsset];
 
 	it("depends on each named character's avatar and voice, and on nothing for a name with neither", () => {
 		expect(
@@ -53,7 +53,7 @@ describe("character asset dependencies", () => {
 		).toEqual({
 			"Wolf's image": wolf.id,
 			"Red's image": red.id,
-			"Red's voice": redVoiceTile.id,
+			"Red's voice": redVoiceAsset.id,
 		});
 	});
 

@@ -8,10 +8,7 @@ import { COMPOSITION_ID, type RenderLayout } from "@/lib/render/types";
 
 const defaultProps = buildRenderLayout([], VideoSettingsSchema.parse({}));
 
-/**
- * Only the renderer registers the font here: the Player imports
- * `VideoComposition` directly and the editor has already registered the face.
- */
+/** Only the render registers the font: in the editor it is already registered. */
 const RenderedVideo: React.FC<RenderLayout> = (props) => (
 	<>
 		<ActiveCaptionFont font={props.captionStyle.font} />
