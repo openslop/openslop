@@ -33,9 +33,9 @@ function placeOf(editor: Editor, { id }: GenerationNode): string {
 		const scene = sceneNumberOf(editor.children, parentSceneId(editor, path));
 		return `${sceneLabel(scene)} · ${ELEMENT_CONFIGS[element.type].label}`;
 	}
-	const what = element.type === "asset_voice" ? "voice" : "picture";
+	const what = element.type === "asset_voice" ? "voice" : "image";
 	const name = element.generationAttributes?.name;
-	return name ? `${name}'s ${what}` : `A ${what}`;
+	return name ? `${name}'s ${what}` : `An unnamed ${what}`;
 }
 
 const typeLabel = ({ request: { elementType } }: GenerationNode): string =>
@@ -185,10 +185,7 @@ export function RunConfirmProvider({ children }: { children: ReactNode }) {
 			<PulledInDialog
 				roots={held}
 				onClose={() => setHeld(undefined)}
-				onConfirm={(roots) => {
-					setHeld(undefined);
-					queue.enqueueGraph(roots);
-				}}
+				onConfirm={(roots) => queue.enqueueGraph(roots)}
 			/>
 		</ConfirmRunContext>
 	);
