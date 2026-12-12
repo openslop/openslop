@@ -4,11 +4,13 @@ import { useRef, useState, type ReactNode } from "react";
 import xor from "lodash/xor";
 import { useRouter } from "next/navigation";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { groupModels, modelGroup } from "@/lib/connectors/model-groups";
-import { listModels, type ConnectorModels } from "@/lib/connectors/models";
 import { isByokProvider } from "@/lib/connectors/provider-catalog";
 import type { MediaSwitches, SetupMedia } from "@/lib/onboarding/media-needs";
-import { mediaSetup, UNDECIDED } from "@/lib/onboarding/media-setup";
+import {
+	mediaSetup,
+	setupModels,
+	UNDECIDED,
+} from "@/lib/onboarding/media-setup";
 import type { ByokModel } from "@/lib/onboarding/model-choice";
 import type { Studio } from "@/lib/onboarding/onboarding";
 import {
@@ -22,6 +24,7 @@ import {
 	type Step,
 } from "@/lib/onboarding/steps";
 import { formatTypesFor } from "@/lib/onboarding/format-types";
+import { namedList } from "@/lib/format";
 import { sleep } from "@/lib/utils";
 import { createProject } from "@/lib/project/api";
 import { toastError } from "@/lib/toast-error";
@@ -88,25 +91,7 @@ export function Onboarding({ mode }: { mode: OnboardingMode }) {
 
 	// Persist models before stamping completedAt so a partial failure never skips BYOK setup on reload.
 	const saveAnswers = async () => {
-		if (byok) {
-			const sttMatch = listModels("stt").find(
-				(option) =>
-					isByokProvider(option.provider) &&
-					setup.providers.includes(option.provider),
-			);
-			await setModels(
-				Object.assign(
-					{},
-					...setup.active.map(
-						(media): ConnectorModels =>
-							groupModels(modelGroup(media).types, setup.choices[media]),
-					),
-					sttMatch
-						? { stt: { provider: sttMatch.provider, model: sttMatch.model } }
-						: {},
-				),
-			);
-		}
+		if (byok) await setModels(setupModels(setup));
 		await saveOnboarding({
 			completedAt: new Date().toISOString(),
 			formatTypes: answers.formatTypes,
@@ -244,13 +229,7 @@ function setupSubtitle(formatTypes: string[]): string {
 		.map(({ label }) => lowercaseLabel(label));
 	if (labels.length === 0)
 		return "Because you're exploring what OpenSlop can make.";
-	if (labels.length === 1)
-		return `Because you said you wanted to make ${labels[0]}.`;
-	if (labels.length === 2)
-		return `Because you said you wanted to make ${labels[0]} and ${labels[1]}.`;
-	if (labels.length === 3)
-		return `Because you said you wanted to make ${labels[0]}, ${labels[1]}, and ${labels[2]}.`;
-	return `Because you said you wanted to make ${labels.slice(0, 3).join(", ")}, and more.`;
+	return `Because you said you wanted to make ${namedList(labels)}.`;
 }
 
 function OnboardingShell({ children }: { children: ReactNode }) {
