@@ -1,7 +1,7 @@
 "use client";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import type { User } from "@/lib/user/user-provider";
+import type { User } from "@/lib/user/account";
 
 export function UserAvatar({
 	user,

@@ -14,10 +14,12 @@ describe("AccountSchema", () => {
 				},
 			}),
 		).toEqual({
-			id: "ada",
-			email: "ada@example.com",
-			name: "Ada Lovelace",
-			avatarUrl: "https://lh3.example.com/ada.png",
+			user: {
+				id: "ada",
+				email: "ada@example.com",
+				name: "Ada Lovelace",
+				avatarUrl: "https://lh3.example.com/ada.png",
+			},
 			models: { llm: { provider: "anthropic", model: "claude" } },
 			onboarding: {},
 		});
@@ -31,10 +33,12 @@ describe("AccountSchema", () => {
 				user_metadata: { email_verified: true },
 			}),
 		).toEqual({
-			id: "ada",
-			email: "ada@example.com",
-			name: "ada",
-			avatarUrl: undefined,
+			user: {
+				id: "ada",
+				email: "ada@example.com",
+				name: "ada",
+				avatarUrl: undefined,
+			},
 			models: {},
 			onboarding: {},
 		});

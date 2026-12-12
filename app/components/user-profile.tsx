@@ -4,7 +4,7 @@ import { memo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { signOut } from "@/lib/auth/session";
 import { toastError } from "@/lib/toast-error";
-import { useUser } from "@/lib/user/user-provider";
+import { useAccount } from "@/lib/user/use-account";
 import { useTheme } from "next-themes";
 import { UserAvatar } from "./user-avatar";
 import { Badge } from "@/components/ui/badge";
@@ -32,7 +32,7 @@ function UserProfile() {
 	const router = useRouter();
 	const { theme, setTheme } = useTheme();
 	const [impersonateOpen, setImpersonateOpen] = useState(false);
-	const user = useUser();
+	const user = useAccount((state) => state.user);
 	const settings = useSettings();
 
 	const handleLogout = async () => {

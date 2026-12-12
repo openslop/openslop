@@ -16,7 +16,7 @@ import { ProjectDataSchema } from "@/lib/project/store";
 import { CanvasHistoryPanel } from "../canvas-history-panel";
 
 vi.mock("@/app/components/user-avatar", () => ({ UserAvatar: () => null }));
-vi.mock("@/lib/user/user-provider", () => ({ useUser: () => null }));
+vi.mock("@/lib/user/use-account", () => ({ useAccount: () => null }));
 
 let generating = false;
 vi.mock("@/lib/generation/generation-queue-provider", () => ({
