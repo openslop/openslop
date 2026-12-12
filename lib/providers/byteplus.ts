@@ -10,7 +10,7 @@ const ErrorBody = z.object({
 
 const authorized = (apiKey: string) => ({ Authorization: `Bearer ${apiKey}` });
 
-/** Calls ModelArk, POSTing the payload when there is one, and surfaces ModelArk's own reason when it refuses. */
+/** Surfaces ModelArk's own reason when it refuses. */
 export async function byteplusFetch<T>(
 	apiKey: string,
 	path: string,
