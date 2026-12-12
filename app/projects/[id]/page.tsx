@@ -1,9 +1,9 @@
 import { notFound, redirect } from "next/navigation";
-import { z } from "zod";
 import { loadTranscript } from "@/lib/api/conversations";
 import { loadElementJobs } from "@/lib/api/jobs";
 import { listProviderKeys } from "@/lib/api/provider-keys";
 import { rowId } from "@/lib/api/request-schema-fields";
+import { ProjectRowSchema } from "@/lib/project/api";
 import {
 	SAVED_PROJECT_COLUMNS,
 	parseSavedProject,
@@ -14,7 +14,7 @@ import { AccountSchema } from "@/lib/user/account";
 import { UserProvider } from "@/lib/user/user-provider";
 import ProjectEditor from "./project-editor";
 
-const SavedAtSchema = z.object({ updated_at: z.string() });
+const SavedAtSchema = ProjectRowSchema.pick({ updated_at: true });
 
 export default async function ProjectPage({
 	params,
