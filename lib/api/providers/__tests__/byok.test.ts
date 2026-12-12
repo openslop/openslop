@@ -1,5 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { BYOK_PROVIDERS } from "@/lib/connectors/provider-catalog";
+import {
+	BYOK_PROVIDERS,
+	PROVIDER_CATALOG,
+} from "@/lib/connectors/provider-catalog";
 import { AnthropicLLM } from "@/lib/providers/llm/anthropic";
 import { ElevenLabsSTT } from "@/lib/providers/stt/elevenlabs";
 import { CartesiaTTS } from "@/lib/providers/tts/cartesia";
@@ -114,7 +117,8 @@ describe("validateKey", () => {
 		);
 
 		for (const provider of BYOK_PROVIDERS) {
-			expect(await validateKey(provider, "key")).toEqual({ ok: true });
+			const key = PROVIDER_CATALOG[provider].keyFormat ?? "key";
+			expect(await validateKey(provider, key)).toEqual({ ok: true });
 		}
 	});
 });

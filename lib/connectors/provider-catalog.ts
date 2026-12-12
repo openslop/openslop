@@ -14,7 +14,11 @@ export type ProviderMeta = {
 	mark: BrandMark;
 };
 
-export type BYOKProviderMeta = ProviderMeta & { keysUrl: string };
+export type BYOKProviderMeta = ProviderMeta & {
+	keysUrl: string;
+	/** How to paste a key that isn't one plain token. */
+	keyFormat?: string;
+};
 
 /**
  * Every provider a generation can be routed through. `openslop` is the hosted
@@ -46,6 +50,14 @@ export const PROVIDER_CATALOG: Record<typeof HOSTED_PROVIDER, ProviderMeta> &
 			"One key for the newest image, video, voice, sound and music models.",
 		mark: { src: logo("fal").light, masked: true },
 		keysUrl: "https://fal.ai/dashboard/keys",
+	},
+	alibaba: {
+		name: "Alibaba Cloud Model Studio",
+		description: "Wan video generation, with sound and voices.",
+		mark: { src: logo("alibaba").light, masked: false },
+		keysUrl:
+			"https://modelstudio.console.alibabacloud.com/ap-southeast-1/settings/api-key",
+		keyFormat: "workspaceId:apiKey",
 	},
 	runware: {
 		name: "Runware",
