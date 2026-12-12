@@ -17,8 +17,10 @@ vi.mock("@/lib/user/balance", async (importOriginal) => ({
 }));
 vi.mock("@/lib/supabase/server", () => ({ createClient: async () => ({}) }));
 
+const mockFindLiveElementJob = vi.fn();
 vi.mock("@/lib/api/jobs", () => ({
 	createJob: (...args: unknown[]) => mockCreateJob(...args),
+	findLiveElementJob: (...args: unknown[]) => mockFindLiveElementJob(...args),
 	updateJob: (...args: unknown[]) => mockUpdateJob(...args),
 }));
 vi.mock("@/lib/api/job-queue", () => ({
@@ -124,6 +126,7 @@ describe("API routes", () => {
 	beforeEach(() => {
 		mockGetUser.mockResolvedValue({ id: "user-1" });
 		mockCreateJob.mockResolvedValue({ id: "job-abc" });
+		mockFindLiveElementJob.mockResolvedValue(null);
 		mockReadBalance.mockResolvedValue(5);
 		mockOwnsProject.mockResolvedValue(true);
 	});
@@ -272,6 +275,63 @@ describe("API routes", () => {
 				expect.objectContaining({ connectorType: "video" }),
 			);
 			expect(mockEnqueueJob).toHaveBeenCalledWith("job-abc");
+		});
+
+		describe("tied to an element", () => {
+			const element = {
+				id: "shot-1",
+				type: "video",
+				inputs: {
+					prompt: "sunset",
+					attributes: {},
+					reads: {},
+					dependencies: {},
+				},
+			};
+			const post = async (body: Record<string, unknown>) => {
+				const { POST } = await assetRoute("video");
+				return POST(
+					makeRequest("/api/v1/video", { prompt: "sunset", ...body }),
+				);
+			};
+
+			it("records the element on the job, apart from the request", async () => {
+				const res = await post({ projectId: PROJECT_ID, element });
+
+				expect(res.status).toBe(200);
+				const [[args]] = mockCreateJob.mock.calls;
+				expect(args).toMatchObject({ projectId: PROJECT_ID, element });
+				expect(args.request).not.toHaveProperty("element");
+			});
+
+			it("joins the job already making the element from these inputs", async () => {
+				mockFindLiveElementJob.mockResolvedValue({ id: "job-live" });
+
+				const res = await post({ projectId: PROJECT_ID, element });
+
+				expect(await res.json()).toEqual({
+					jobId: "job-live",
+					status: "pending",
+				});
+				expect(mockFindLiveElementJob).toHaveBeenCalledWith(
+					expect.objectContaining({
+						userId: "user-1",
+						projectId: PROJECT_ID,
+						connectorType: "video",
+						element,
+					}),
+				);
+				expect(mockCreateJob).not.toHaveBeenCalled();
+				expect(mockEnqueueJob).not.toHaveBeenCalled();
+			});
+
+			it("refuses an element outside a project", async () => {
+				const res = await post({ element });
+
+				expect(res.status).toBe(400);
+				expect((await res.json()).error).toContain("element needs a projectId");
+				expect(mockCreateJob).not.toHaveBeenCalled();
+			});
 		});
 
 		referenceImagesSuite("/api/v1/video", () => assetRoute("video"));

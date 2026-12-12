@@ -1,10 +1,10 @@
 import { AssetBundle } from "@/lib/api/asset-bundle";
 import type { ResultKind } from "@/lib/canvas/types";
-import { awaitCompletion } from "@/lib/clients/poll";
-import { type AssetGateway, isTerminal } from "@/lib/gateway/base";
-import { assetUrlField } from "./asset-url";
+import type { AssetGateway } from "@/lib/gateway/base";
+import { awaitOutput } from "@/lib/gateway/http";
+import { bundledResult } from "./asset-url";
 import { BaseConnector } from "./base";
-import type { ResolvedConnectorConfig } from "./types";
+import type { PluginContext, ResolvedConnectorConfig } from "./types";
 
 /** A generation queued as a job on our API, polled until it settles, and read from the bundle it stored. */
 export abstract class BaseJobConnector<
@@ -23,22 +23,15 @@ export abstract class BaseJobConnector<
 
 	protected async _generate(
 		params: TParams,
-		signal?: AbortSignal,
+		{ signal, element }: PluginContext,
 	): Promise<TResult> {
-		const { jobId } = await this.gateway.generate(params);
-		const settled = await awaitCompletion(
-			() => this.gateway.poll(jobId, signal),
-			(job) => isTerminal(job.status),
+		const { jobId } = await this.gateway.generate(params, element);
+		const { bundle, costUsd } = await awaitOutput(() =>
+			this.gateway.poll(jobId, signal),
 		);
-		if (settled.status === "failed") {
-			throw new Error(settled.error ?? "Generation failed");
-		}
-		if (!settled.result) {
-			throw new Error("Generation completed without a result");
-		}
 		return {
-			...(await this.resolveBundle(AssetBundle.fromResponse(settled.result))),
-			costUsd: settled.costUsd ?? undefined,
+			...(await this.resolveBundle(AssetBundle.fromResponse(bundle))),
+			costUsd: costUsd ?? undefined,
 		};
 	}
 }
@@ -52,9 +45,6 @@ export abstract class BaseAssetConnector<
 	abstract readonly assetKey: ResultKind;
 
 	async resolveBundle(bundle: AssetBundle): Promise<TResult> {
-		return {
-			[assetUrlField(this.assetKey)]: bundle.resolve(this.assetKey),
-			durationSec: bundle.durationSec,
-		} as TResult;
+		return bundledResult(this.assetKey, bundle) as TResult;
 	}
 }

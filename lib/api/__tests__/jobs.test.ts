@@ -1,14 +1,27 @@
 import pick from "lodash/pick";
 import { describe, expect, it, vi } from "vitest";
-import { getJob, JOB_CONNECTOR_TYPES, loadJobForProcessing } from "../jobs";
+import { AssetBundle } from "@/lib/api/asset-bundle";
+import {
+	findLiveElementJob,
+	getJob,
+	JOB_CONNECTOR_TYPES,
+	loadElementJobs,
+	loadJobForProcessing,
+	recordElementVersion,
+} from "../jobs";
 
 type Answer = { data: unknown; error: { message: string } | null };
 
 const table = {
 	answer: { data: null, error: null } as Answer,
+	from: "",
 	select: vi.fn(() => table),
 	eq: vi.fn(() => table),
 	in: vi.fn(() => table),
+	or: vi.fn(() => table),
+	order: vi.fn(() => table),
+	limit: vi.fn(() => table),
+	upsert: vi.fn(() => table),
 	maybeSingle: vi.fn(() => table),
 	then: (resolve: (answer: Answer) => void) => resolve(table.answer),
 };
@@ -19,11 +32,19 @@ function answerWith(answer: Answer) {
 
 vi.mock("@/lib/supabase/service", () => ({
 	createServiceClient: () => ({
-		from: () => table,
+		from: (name: string) => {
+			table.from = name;
+			return table;
+		},
 	}),
 }));
 vi.mock("@/lib/supabase/server", () => ({
-	createClient: async () => ({ from: () => table }),
+	createClient: async () => ({
+		from: (name: string) => {
+			table.from = name;
+			return table;
+		},
+	}),
 }));
 
 const JOB_ID = "00000000-0000-0000-0000-000000000001";
@@ -39,6 +60,9 @@ const STORED_JOB = {
 	metadata: {},
 	error: null,
 	cost_usd: 0.04,
+	element_id: null,
+	element_type: null,
+	inputs: null,
 	created_at: "2026-10-01T00:00:00.000Z",
 	updated_at: "2026-10-01T00:00:01.000Z",
 };
@@ -96,5 +120,144 @@ describe("loadJobForProcessing", () => {
 		});
 
 		await expect(loadJobForProcessing(JOB_ID)).rejects.toThrow();
+	});
+});
+
+const INPUTS = {
+	prompt: "a cat",
+	attributes: { duration: 5 },
+	reads: {},
+	dependencies: {},
+};
+const ELEMENT = { id: "shot-1", type: "video" as const, inputs: INPUTS };
+
+describe("findLiveElementJob", () => {
+	it("looks for a running job making this element from these inputs on this model", async () => {
+		answerWith({ data: { id: JOB_ID }, error: null });
+
+		await expect(
+			findLiveElementJob({
+				userId: "u1",
+				projectId: "p1",
+				connectorType: "video",
+				request: { provider: "fal", model: "Seedance 2.5", prompt: "a cat" },
+				element: ELEMENT,
+			}),
+		).resolves.toEqual({ id: JOB_ID });
+		expect(table.eq.mock.calls).toEqual([
+			["user_id", "u1"],
+			["project_id", "p1"],
+			["connector_type", "video"],
+			["element_id", "shot-1"],
+			["inputs", JSON.stringify(INPUTS)],
+			["request->>provider", "fal"],
+			["request->>model", "Seedance 2.5"],
+		]);
+		expect(table.in).toHaveBeenCalledExactlyOnceWith("status", [
+			"pending",
+			"processing",
+		]);
+	});
+});
+
+describe("loadElementJobs", () => {
+	const row = (fields: Record<string, unknown>) => ({
+		id: JOB_ID,
+		connector_type: "video",
+		result: null,
+		error: null,
+		cost_usd: null,
+		element_id: "shot-1",
+		element_type: "video",
+		inputs: INPUTS,
+		...fields,
+	});
+	const bundle = {
+		id: "b1",
+		type: "video",
+		provider: "fal",
+		result: { video: "output.mp4" },
+		metadata: { durationSec: 5 },
+	};
+
+	it("reads each element's newest video job still running or settled since the save", async () => {
+		answerWith({ data: [], error: null });
+
+		await loadElementJobs("p1", "2026-12-01T00:00:00+00:00");
+
+		expect(table.from).toBe("latest_element_jobs");
+		expect(table.eq).toHaveBeenCalledExactlyOnceWith("project_id", "p1");
+		expect(table.in).toHaveBeenCalledExactlyOnceWith("connector_type", [
+			"video",
+		]);
+		expect(table.or).toHaveBeenCalledExactlyOnceWith(
+			'status.in.(pending,processing),updated_at.gt."2026-12-01T00:00:00+00:00"',
+		);
+	});
+
+	it("resumes a running job, records a finished one and fails a failed one", async () => {
+		answerWith({
+			data: [
+				row({ status: "processing" }),
+				row({ status: "completed", result: bundle, cost_usd: 0.5 }),
+				row({ status: "failed", error: "flagged" }),
+			],
+			error: null,
+		});
+
+		const job = { jobId: JOB_ID, connectorType: "video", element: ELEMENT };
+		await expect(loadElementJobs("p1", "2026-12-01")).resolves.toEqual([
+			{ ...job, state: "running" },
+			{
+				...job,
+				state: "recorded",
+				result: {
+					videoUrl: `${AssetBundle.buildUrl("video", "fal", "b1")}/output.mp4`,
+					durationSec: 5,
+					costUsd: 0.5,
+				},
+			},
+			{ ...job, state: "failed", error: "flagged" },
+		]);
+	});
+});
+
+describe("recordElementVersion", () => {
+	it("upserts the row the browser would write for the version", async () => {
+		answerWith({ data: null, error: null });
+
+		await recordElementVersion("p1", {
+			elementId: "shot-1",
+			elementType: "video",
+			connectorType: "video",
+			inputs: INPUTS,
+			result: { videoUrl: "https://v/out.mp4", durationSec: 5 },
+			pinned: false,
+		});
+
+		expect(table.from).toBe("element_history");
+		expect(table.upsert).toHaveBeenCalledExactlyOnceWith(
+			expect.objectContaining({
+				project_id: "p1",
+				element_id: "shot-1",
+				result: { videoUrl: "https://v/out.mp4", durationSec: 5 },
+			}),
+			{ onConflict: "id" },
+		);
+	});
+
+	it("throws when the write fails", async () => {
+		answerWith({ data: null, error: { message: "rls" } });
+
+		await expect(
+			recordElementVersion("p1", {
+				elementId: "shot-1",
+				elementType: "video",
+				connectorType: "video",
+				inputs: INPUTS,
+				result: { videoUrl: "https://v/out.mp4", durationSec: 5 },
+				pinned: false,
+			}),
+		).rejects.toThrow("Failed to record the version: rls");
 	});
 });

@@ -2,14 +2,20 @@ import { z } from "zod";
 import { vendorParams, type VendorParams } from "@/lib/connectors/models";
 import type { ModelRef } from "@/lib/connectors/types";
 import { errorMessage } from "@/lib/errors";
-import { isTerminal } from "@/lib/gateway/base";
+import { isTerminal, type JobElement } from "@/lib/gateway/base";
 import { chargedUsd, type AssetProvider } from "@/lib/providers/base";
 import type { VideoRequest } from "@/lib/providers/video/base";
 import type { BundleResponse } from "./asset-bundle";
 import { failIfExpired } from "./job-deadline";
 import {
+	isServerRecorded,
+	recordedResult,
+	recordedVersion,
+} from "@/lib/generation/recorded-job";
+import {
 	claimJob,
 	loadJobForProcessing,
+	recordElementVersion,
 	updateJob,
 	type JobConnectorType,
 	type JobRow,
@@ -92,18 +98,49 @@ async function failJob(job: JobRow, error: unknown): Promise<never> {
 	throw error;
 }
 
+/** The migration keeps the three columns set together. */
+const jobElement = ({
+	element_id,
+	element_type,
+	inputs,
+}: Pick<
+	JobRow,
+	"element_id" | "element_type" | "inputs"
+>): JobElement | null =>
+	element_id && element_type && inputs
+		? { id: element_id, type: element_type, inputs }
+		: null;
+
+/** Records the version on the job's element, so it is in history whether or not a tab is watching. */
+async function recordOnElement(
+	job: JobRow,
+	result: BundleResponse,
+	costUsd: number,
+): Promise<void> {
+	const element = jobElement(job);
+	const type = job.connector_type;
+	if (!element || !job.project_id || !isServerRecorded(type)) return;
+	await recordElementVersion(
+		job.project_id,
+		recordedVersion(element, type, recordedResult(type, result, costUsd)),
+	);
+}
+
 async function recordReply(
 	job: JobRow,
 	reply: ProviderReply,
 ): Promise<Redelivery | null> {
 	switch (reply.kind) {
-		case "completed":
+		case "completed": {
+			const costUsd = familyFor(job.request.provider).priceUsd(reply.costUsd);
 			await updateJob(job.id, {
 				status: "completed",
 				result: reply.result,
-				cost_usd: familyFor(job.request.provider).priceUsd(reply.costUsd),
+				cost_usd: costUsd,
 			});
+			await recordOnElement(job, reply.result, costUsd);
 			return null;
+		}
 		case "pending":
 			await updateJob(job.id, { status: "pending", metadata: reply.metadata });
 			return { delaySeconds: PENDING_RETRY_SECONDS };

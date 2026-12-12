@@ -1,4 +1,6 @@
+import type { BundleResponse } from "@/lib/api/asset-bundle";
 import { apiJson } from "@/lib/clients/http";
+import { awaitCompletion } from "@/lib/clients/poll";
 import {
 	VoicePreviewResponseSchema,
 	VoiceSearchResponseSchema,
@@ -10,12 +12,30 @@ import {
 } from "@/lib/connectors/types";
 import {
 	AssetGateway,
+	isTerminal,
 	JobPollSchema,
 	JobSubmissionSchema,
+	type JobElement,
 	type JobPoll,
 	type JobSubmission,
 } from "./base";
 import { apiPrefixFor } from "./prefix";
+
+export const pollJob = (
+	jobId: string,
+	signal?: AbortSignal,
+): Promise<JobPoll> => apiJson(`/api/jobs/${jobId}`, JobPollSchema, { signal });
+
+/** Polls until the job settles: what it made, or its failure thrown. */
+export async function awaitOutput(
+	poll: () => Promise<JobPoll>,
+): Promise<{ bundle: BundleResponse; costUsd: number | null }> {
+	const settled = await awaitCompletion(poll, (job) => isTerminal(job.status));
+	if (settled.status === "failed")
+		throw new Error(settled.error ?? "Generation failed");
+	if (!settled.result) throw new Error("Generation completed without a result");
+	return { bundle: settled.result, costUsd: settled.costUsd };
+}
 
 /**
  * A generation reached through one of our own API prefixes: `/api/v1` serves
@@ -33,15 +53,18 @@ export class HttpAssetGateway<TParams> implements AssetGateway<TParams> {
 		this.route = `${apiPrefixFor(config.model.provider)}/${path}`;
 	}
 
-	async generate(params: TParams): Promise<JobSubmission> {
+	async generate(
+		params: TParams,
+		element?: JobElement,
+	): Promise<JobSubmission> {
 		return apiJson(this.route, JobSubmissionSchema, {
 			method: "POST",
-			body: { ...params, projectId: this.config.projectId },
+			body: { ...params, projectId: this.config.projectId, element },
 		});
 	}
 
 	async poll(jobId: string, signal?: AbortSignal): Promise<JobPoll> {
-		return apiJson(`/api/jobs/${jobId}`, JobPollSchema, { signal });
+		return pollJob(jobId, signal);
 	}
 }
 
