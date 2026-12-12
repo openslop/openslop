@@ -1,11 +1,7 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { asset } from "@/lib/canvas/__tests__/_assets";
 import { createCanvasElement } from "@/lib/canvas/create-canvas-element";
 import { isGenerated, type CanvasElement } from "@/lib/canvas/types";
-import {
-	DEFAULT_CONNECTOR_REGISTRY,
-	type ConnectorRegistry,
-} from "@/lib/connectors/registry";
 import type { AssetResult, PluginContext } from "@/lib/connectors/types";
 import type { BuildContext } from "../graph";
 import { buildNode } from "../generation-graph";
@@ -21,9 +17,8 @@ vi.mock("@/lib/connectors/factory", async (importOriginal) => ({
 }));
 
 let canvas: CanvasElement[];
-let registry: ConnectorRegistry;
 
-const context = (): BuildContext => buildCtx(canvas, { registry });
+const context = (): BuildContext => buildCtx(canvas);
 
 const byId = (id: string) => {
 	const found = canvas.filter(isGenerated).find((element) => element.id === id);
@@ -32,10 +27,6 @@ const byId = (id: string) => {
 };
 
 const nodeOf = (id: string) => buildNode(byId(id), context());
-
-beforeEach(() => {
-	registry = DEFAULT_CONNECTOR_REGISTRY;
-});
 
 describe("running a graph", () => {
 	it("runs the avatar an image shows first, and hands the image what it read off the canvas", async () => {

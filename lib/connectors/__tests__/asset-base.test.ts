@@ -2,7 +2,7 @@ import { describe, expect, it, vi, beforeEach } from "vitest";
 import { BaseAssetConnector } from "../asset-base";
 import { AssetBundle, type BundleResponse } from "@/lib/api/asset-bundle";
 import { blobStore } from "@/lib/blob";
-import type { AssetGateway, JobPoll } from "@/lib/gateway/base";
+import type { AssetGateway } from "@/lib/gateway/base";
 import type { AssetConnectorType, ResolvedConnectorConfig } from "../types";
 
 type TestParams = { prompt: string };
@@ -12,31 +12,15 @@ function makeGateway(
 	generateImpl: (params: TestParams) => Promise<BundleResponse>,
 	costUsd: number | null = null,
 ): AssetGateway<TestParams> {
-	const generate = vi.fn(async (params: TestParams) => {
-		// Eagerly run the underlying op so errors surface and results cache.
-		const result = await generateImpl(params);
-		return {
-			jobId: result.id || "job",
-			status: "pending" as const,
-			_result: result,
-		};
-	});
+	let result: BundleResponse | undefined;
 	return {
 		generate: async (params) => {
-			const r = await generate(params);
-			return { jobId: r.jobId, status: r.status };
+			result = await generateImpl(params);
+			return { jobId: result.id || "job", status: "pending" };
 		},
-		poll: async (): Promise<JobPoll> => {
-			const firstCall = generate.mock.results[0];
-			if (!firstCall) throw new Error("generate was not called");
-			const r = await firstCall.value;
-			return {
-				jobId: r.jobId,
-				status: "completed",
-				result: r._result as BundleResponse,
-				error: null,
-				costUsd,
-			};
+		poll: async (jobId) => {
+			if (!result) throw new Error("generate was not called");
+			return { jobId, status: "completed", result, error: null, costUsd };
 		},
 	};
 }
