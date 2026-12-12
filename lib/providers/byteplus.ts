@@ -4,8 +4,10 @@ import { validateByProbe } from "./validate";
 // From BytePlus's own SDK (byteplus-python-sdk-v2, byteplussdkarkruntime).
 const BASE_URL = "https://ark.ap-southeast.bytepluses.com/api/v3";
 
+export const TASKS = "/contents/generations/tasks";
+
 const ErrorBody = z.object({
-	error: z.object({ code: z.string().optional(), message: z.string() }),
+	error: z.object({ message: z.string() }),
 });
 
 const authorized = (apiKey: string) => ({ Authorization: `Bearer ${apiKey}` });
@@ -42,6 +44,6 @@ export async function byteplusFetch<T>(
 
 /** Listing one video task is free and needs a key that can run models. */
 export const validateBytePlusKey = (apiKey: string) =>
-	validateByProbe(`${BASE_URL}/contents/generations/tasks?page_size=1`, {
+	validateByProbe(`${BASE_URL}${TASKS}?page_size=1`, {
 		headers: authorized(apiKey),
 	});

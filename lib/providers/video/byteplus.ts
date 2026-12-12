@@ -7,7 +7,7 @@ import {
 	DEFAULT_ASPECT_RATIO,
 	type MediaResolution,
 } from "@/lib/project/aspect-ratio";
-import { byteplusFetch, validateBytePlusKey } from "../byteplus";
+import { byteplusFetch, TASKS, validateBytePlusKey } from "../byteplus";
 import { BaseVideoProvider, type VideoJob, type VideoRequest } from "./base";
 import type { Direction } from "./direction";
 import {
@@ -39,8 +39,6 @@ const USD_PER_MILLION_TOKENS: {
 	"dreamina-seedance-2-5-260628": { "720p": 10.7, "1080p": 11.7 },
 	"dreamina-seedance-2-5-flash-261115": { "720p": 7 },
 };
-
-const TASKS = "/contents/generations/tasks";
 
 const Created = z.object({ id: z.string() });
 
