@@ -2,7 +2,8 @@ import type { ElementRef } from "@/lib/canvas/types";
 import type { AssetConnectorType, AssetResult } from "../connectors/types";
 import { errorMessage } from "../errors";
 import { createEmitter } from "../store/emitter";
-import { generateForElement } from "./generate-for-element";
+import { awaitElementJob, generateForElement } from "./generate-for-element";
+import { recordedVersion, type ElementJob } from "./recorded-job";
 import {
 	errorOf,
 	failedOutcome,
@@ -247,11 +248,11 @@ export class GenerationQueue {
 	}
 
 	/** A cancelled job settles into nothing: whoever aborted it already cleaned up. */
-	private async runJob(node: GenerationNode) {
-		const {
-			id: elementId,
-			request: { elementType, connectorType },
-		} = node;
+	private async track(
+		elementId: string,
+		connectorType: AssetConnectorType,
+		work: (signal: AbortSignal) => Promise<void>,
+	) {
 		const controller = new AbortController();
 		const { signal } = controller;
 		this.inFlight.set(elementId, { controller, connectorType });
@@ -260,22 +261,7 @@ export class GenerationQueue {
 		this.store.notify();
 
 		try {
-			const inputs = generationInputs(node, this);
-			const result = await generateForElement(
-				node,
-				this.dependencyResults(node),
-				signal,
-			);
-			if (signal.aborted) return;
-			if (node.lands) return this.land(elementId, node.lands, result);
-			this.commit({
-				elementId,
-				elementType,
-				connectorType,
-				inputs,
-				result,
-				pinned: false,
-			});
+			await work(signal);
 		} catch (error) {
 			if (signal.aborted) return;
 			console.error(`Generation failed for element ${elementId}:`, error);
@@ -285,6 +271,57 @@ export class GenerationQueue {
 			if (!signal.aborted) {
 				this.inFlight.delete(elementId);
 				this.processQueue();
+			}
+		}
+	}
+
+	/** A node that lands on another element has no result of its own for a job to outlive the tab with. */
+	private runJob(node: GenerationNode) {
+		const {
+			id: elementId,
+			request: { elementType, connectorType },
+			lands,
+		} = node;
+		return this.track(elementId, connectorType, async (signal) => {
+			const inputs = generationInputs(node, this);
+			const element = lands
+				? undefined
+				: { id: elementId, type: elementType, inputs };
+			const result = await generateForElement(
+				node,
+				this.dependencyResults(node),
+				{ signal, element },
+			);
+			if (signal.aborted) return;
+			if (lands) return this.land(elementId, lands, result);
+			this.commit({
+				elementId,
+				elementType,
+				connectorType,
+				inputs,
+				result,
+				pinned: false,
+			});
+		});
+	}
+
+	/** Picks up the jobs that settled or kept running while no tab was open. */
+	resume(jobs: ElementJob[]) {
+		for (const job of jobs) {
+			const { element, connectorType } = job;
+			switch (job.state) {
+				case "recorded":
+					this.commit(recordedVersion(element, connectorType, job.result));
+					break;
+				case "failed":
+					this.setError(element.id, job.error);
+					break;
+				case "running":
+					void this.track(element.id, connectorType, async (signal) => {
+						const result = await awaitElementJob(job, signal);
+						if (signal.aborted) return;
+						this.commit(recordedVersion(element, connectorType, result));
+					});
 			}
 		}
 	}

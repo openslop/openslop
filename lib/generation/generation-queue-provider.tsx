@@ -6,6 +6,7 @@ import { createStoreContext } from "@/lib/store/create-store-context";
 import { ElementHistory, type ElementVersionStorage } from "./history";
 import { GenerationQueue } from "./queue";
 import type { SavedOutcomes } from "./element-generation";
+import type { ElementJob } from "./recorded-job";
 
 const [GenerationQueueContext, useGenerationQueue, useQueueSelector] =
 	createStoreContext<GenerationQueue>("GenerationQueueContext");
@@ -23,20 +24,26 @@ export {
 
 export function GenerationQueueProvider({
 	initialState,
+	elementJobs = [],
 	storage,
 	children,
 }: {
 	initialState: SavedOutcomes;
+	/** What ran on without a tab, committed or resumed once the editor mounts. */
+	elementJobs?: ElementJob[];
 	storage: ElementVersionStorage;
 	children: ReactNode;
 }) {
-	const [{ queue, history }] = useState(() => {
+	const [{ queue, history, jobs }] = useState(() => {
 		const history = new ElementHistory(storage);
 		const queue = new GenerationQueue({ initialState });
 		queue.onCommitted(history.record);
-		return { queue, history };
+		return { queue, history, jobs: elementJobs };
 	});
-	useEffect(() => () => queue.cancelAll(), [queue]);
+	useEffect(() => {
+		queue.resume(jobs);
+		return () => queue.cancelAll();
+	}, [queue, jobs]);
 	useEffect(() => warnBeforeUnload(queue.isBusy), [queue]);
 	return (
 		<GenerationQueueContext value={queue}>

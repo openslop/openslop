@@ -8,8 +8,15 @@ import type { VideoRequest } from "@/lib/providers/video/base";
 import type { BundleResponse } from "./asset-bundle";
 import { failIfExpired } from "./job-deadline";
 import {
+	isServerRecorded,
+	recordedResult,
+	recordedVersion,
+} from "@/lib/generation/recorded-job";
+import {
 	claimJob,
+	jobElement,
 	loadJobForProcessing,
+	recordElementVersion,
 	updateJob,
 	type JobConnectorType,
 	type JobRow,
@@ -92,18 +99,36 @@ async function failJob(job: JobRow, error: unknown): Promise<never> {
 	throw error;
 }
 
+/** Records the version on the job's element, so it is in history whether or not a tab is watching. */
+async function recordOnElement(
+	job: JobRow,
+	result: BundleResponse,
+	costUsd: number,
+): Promise<void> {
+	const element = jobElement(job);
+	const type = job.connector_type;
+	if (!element || !job.project_id || !isServerRecorded(type)) return;
+	await recordElementVersion(
+		job.project_id,
+		recordedVersion(element, type, recordedResult(type, result, costUsd)),
+	);
+}
+
 async function recordReply(
 	job: JobRow,
 	reply: ProviderReply,
 ): Promise<Redelivery | null> {
 	switch (reply.kind) {
-		case "completed":
+		case "completed": {
+			const costUsd = familyFor(job.request.provider).priceUsd(reply.costUsd);
 			await updateJob(job.id, {
 				status: "completed",
 				result: reply.result,
-				cost_usd: familyFor(job.request.provider).priceUsd(reply.costUsd),
+				cost_usd: costUsd,
 			});
+			await recordOnElement(job, reply.result, costUsd);
 			return null;
+		}
 		case "pending":
 			await updateJob(job.id, { status: "pending", metadata: reply.metadata });
 			return { delaySeconds: PENDING_RETRY_SECONDS };

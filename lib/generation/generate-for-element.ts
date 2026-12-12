@@ -1,11 +1,13 @@
 import { createConnector } from "@/lib/connectors/factory";
-import type { AssetResult } from "@/lib/connectors/types";
+import type { AssetResult, PluginContext } from "@/lib/connectors/types";
+import { awaitOutput, pollJob } from "@/lib/gateway/http";
 import type { GenerationNode } from "./graph";
+import { recordedResult, type ElementJob } from "./recorded-job";
 
 export function generateForElement(
 	{ request, inputs }: GenerationNode,
 	dependencies: Record<string, AssetResult>,
-	signal?: AbortSignal,
+	{ signal, element }: Pick<PluginContext, "signal" | "element"> = {},
 ): Promise<AssetResult> {
 	return createConnector(
 		request.connectorType,
@@ -14,6 +16,15 @@ export function generateForElement(
 		request.config,
 	).generate(
 		{ prompt: inputs.prompt, ...inputs.attributes },
-		{ dependencies, reads: inputs.reads, signal },
+		{ dependencies, reads: inputs.reads, signal, element },
 	);
+}
+
+/** Waits out a job an earlier tab submitted, as its element's result. */
+export async function awaitElementJob(
+	{ jobId, connectorType }: Pick<ElementJob, "jobId" | "connectorType">,
+	signal: AbortSignal,
+): Promise<AssetResult> {
+	const { bundle, costUsd } = await awaitOutput(() => pollJob(jobId, signal));
+	return recordedResult(connectorType, bundle, costUsd);
 }
