@@ -21,7 +21,7 @@ export function ExportProgressToast({
 			<Spinner className="text-muted-foreground" />
 			<div className="flex min-w-0 flex-1 flex-col gap-1.5">
 				<span className="text-label font-medium">Exporting video…</span>
-				<Progress value={progress * 100} />
+				<Progress value={progress * 100} aria-label="Export progress" />
 			</div>
 			<Button
 				type="button"
