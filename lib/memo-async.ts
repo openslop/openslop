@@ -1,7 +1,4 @@
-/**
- * Memoizes by key. Rejections are discarded to enable retries. With `max`, only
- * the most recently used keys are kept; without it every key is kept.
- */
+/** Rejections are dropped so the next call retries; `max` keeps only the most recently used keys. */
 export function memoAsync<A extends unknown[], T>(
 	make: (...args: A) => Promise<T>,
 	keyOf: (...args: A) => string,

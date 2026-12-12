@@ -10,11 +10,7 @@ export type HoverHeadHandle = {
 	hide(): void;
 };
 
-/**
- * The ghost playhead that tracks the pointer, with the hovered time beside it
- * in the ruler. Driven through a handle rather than state: a pointer move must
- * not re-render every clip.
- */
+/** Driven through a handle rather than state, so a pointer move never re-renders every clip. */
 export function TimelineHoverHead({
 	pxPerSec,
 	ref,

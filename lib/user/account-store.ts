@@ -44,8 +44,7 @@ async function persistMetadata(
 
 export function createAccountStore(initial: AccountData): AccountStore {
 	return createStore<AccountContext>()((set, get) => {
-		// Serialized so a pick made mid-flight builds on the previous one, not on
-		// a shared stale snapshot.
+		// Serialized so a pick made mid-flight builds on the previous one, not a stale snapshot.
 		const queue = new PQueue({ concurrency: 1 });
 		const applyModels = (makeNext: () => ConnectorModels) =>
 			queue.add(async () => {

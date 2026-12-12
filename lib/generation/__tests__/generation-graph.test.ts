@@ -103,7 +103,7 @@ describe("GenerationGraph", () => {
 		);
 	});
 
-	it("keeps a node that reads as it did a revision ago", () => {
+	it("keeps a node that reads as it did an edit ago", () => {
 		const image = element("img", "image", "a sunset");
 		edit(image, element("nar", "speech", "hello"));
 		const before = nodeOf(image);

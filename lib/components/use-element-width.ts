@@ -2,12 +2,7 @@
 
 import { useCallback, useRef, useState, type RefObject } from "react";
 
-/**
- * Tracks an element's content-box width in whole px (0 until measured).
- *
- * A callback ref rather than an effect, so a node that mounts later is still
- * measured, and measured on attach: the observer only reports later resizes.
- */
+/** A callback ref measures a late-mounting node too, on attach: the observer only reports resizes. */
 export function useElementWidth<T extends HTMLElement>(): {
 	ref: (element: T | null) => void;
 	node: RefObject<T | null>;

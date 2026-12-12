@@ -14,10 +14,7 @@ const dots = (spacing: number): CSSProperties => ({
 	backgroundPosition: "0 center",
 });
 
-/**
- * Timecode ruler doubling as a scrub surface. Pointer-only by design: the
- * transport bar's seek slider above is the keyboard-accessible equivalent.
- */
+/** Pointer-only: the transport bar's seek slider is its keyboard equivalent. */
 export function TimelineRuler({
 	totalDurationSec,
 	pxPerSec,
