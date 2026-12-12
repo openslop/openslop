@@ -9,17 +9,11 @@ const Credentials = z
 	.pipe(z.tuple([z.string().regex(/^[\w-]+$/), z.string().min(1)]))
 	.transform(([workspaceId, apiKey]) => ({ workspaceId, apiKey }));
 
-const unpaired: ValidationResult = {
-	ok: false,
-	error:
-		"Paste your Model Studio workspace ID and API key as workspaceId:apiKey.",
-};
-
 // Model Studio's international region, in Singapore.
 const hostOf = (workspaceId: string) =>
 	`https://${workspaceId}.ap-southeast-1.maas.aliyuncs.com`;
 
-const ErrorBody = z.object({ code: z.string(), message: z.string() });
+const ErrorBody = z.object({ message: z.string() });
 
 export async function alibabaFetch<T>(
 	key: string,
@@ -53,7 +47,12 @@ export const validateAlibabaKey = async (
 	key: string,
 ): Promise<ValidationResult> => {
 	const credentials = Credentials.safeParse(key);
-	if (!credentials.success) return unpaired;
+	if (!credentials.success)
+		return {
+			ok: false,
+			error:
+				"Paste your Model Studio workspace ID and API key as workspaceId:apiKey.",
+		};
 	const { workspaceId, apiKey } = credentials.data;
 	return validateByProbe(`${hostOf(workspaceId)}/compatible-mode/v1/models`, {
 		headers: { Authorization: `Bearer ${apiKey}` },
