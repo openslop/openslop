@@ -314,8 +314,7 @@ export class GenerationQueue {
 					this.commit(recordedVersion(element, connectorType, job.result));
 					break;
 				case "failed":
-					this.store.settle(element.id, failedOutcome(job.error));
-					this.store.notify();
+					this.setError(element.id, job.error);
 					break;
 				case "running":
 					void this.track(element.id, connectorType, async (signal) => {
