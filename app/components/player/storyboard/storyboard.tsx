@@ -41,7 +41,7 @@ export function Storyboard() {
 	const aspectRatio = `${layout.width} / ${layout.height}`;
 
 	const addSceneBefore = (sceneId: string) => {
-		const [, path] = findBlockById(editor, sceneId) ?? [];
+		const path = findBlockById(editor, sceneId)?.[1];
 		if (!path) throw new Error(`Scene "${sceneId}" is not on the canvas`);
 		insertScene(editor, path);
 	};
