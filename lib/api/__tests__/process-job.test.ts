@@ -6,9 +6,7 @@ const mockLoadJobForProcessing = vi.fn();
 const mockClaimJob = vi.fn();
 const mockUpdateJob = vi.fn();
 const mockRecordElementVersion = vi.fn();
-vi.mock("@/lib/api/jobs", async (importOriginal) => ({
-	jobElement: (await importOriginal<typeof import("@/lib/api/jobs")>())
-		.jobElement,
+vi.mock("@/lib/api/jobs", () => ({
 	loadJobForProcessing: (...args: unknown[]) =>
 		mockLoadJobForProcessing(...args),
 	claimJob: (...args: unknown[]) => mockClaimJob(...args),

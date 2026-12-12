@@ -58,18 +58,6 @@ const JobRowSchema = z.object({
 
 export type JobRow = z.infer<typeof JobRowSchema>;
 
-type ElementColumns = Pick<JobRow, "element_id" | "element_type" | "inputs">;
-
-/** The migration keeps the three columns set together. */
-export const jobElement = ({
-	element_id,
-	element_type,
-	inputs,
-}: ElementColumns): JobElement | null =>
-	element_id && element_type && inputs
-		? { id: element_id, type: element_type, inputs }
-		: null;
-
 /** What the poll answers with, plus what the deadline reads. */
 const JobPollRowSchema = JobRowSchema.pick({
 	id: true,

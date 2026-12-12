@@ -2,7 +2,7 @@ import { z } from "zod";
 import { vendorParams, type VendorParams } from "@/lib/connectors/models";
 import type { ModelRef } from "@/lib/connectors/types";
 import { errorMessage } from "@/lib/errors";
-import { isTerminal } from "@/lib/gateway/base";
+import { isTerminal, type JobElement } from "@/lib/gateway/base";
 import { chargedUsd, type AssetProvider } from "@/lib/providers/base";
 import type { VideoRequest } from "@/lib/providers/video/base";
 import type { BundleResponse } from "./asset-bundle";
@@ -14,7 +14,6 @@ import {
 } from "@/lib/generation/recorded-job";
 import {
 	claimJob,
-	jobElement,
 	loadJobForProcessing,
 	recordElementVersion,
 	updateJob,
@@ -98,6 +97,19 @@ async function failJob(job: JobRow, error: unknown): Promise<never> {
 	});
 	throw error;
 }
+
+/** The migration keeps the three columns set together. */
+const jobElement = ({
+	element_id,
+	element_type,
+	inputs,
+}: Pick<
+	JobRow,
+	"element_id" | "element_type" | "inputs"
+>): JobElement | null =>
+	element_id && element_type && inputs
+		? { id: element_id, type: element_type, inputs }
+		: null;
 
 /** Records the version on the job's element, so it is in history whether or not a tab is watching. */
 async function recordOnElement(
