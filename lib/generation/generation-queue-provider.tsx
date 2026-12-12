@@ -22,12 +22,9 @@ export {
 	useElementHistorySelector,
 };
 
-/** One array for every render, so resuming runs once per queue. */
-const NO_JOBS: ElementJob[] = [];
-
 export function GenerationQueueProvider({
 	initialState,
-	elementJobs = NO_JOBS,
+	elementJobs = [],
 	storage,
 	children,
 }: {
@@ -37,16 +34,16 @@ export function GenerationQueueProvider({
 	storage: ElementVersionStorage;
 	children: ReactNode;
 }) {
-	const [{ queue, history }] = useState(() => {
+	const [{ queue, history, jobs }] = useState(() => {
 		const history = new ElementHistory(storage);
 		const queue = new GenerationQueue({ initialState });
 		queue.onCommitted(history.record);
-		return { queue, history };
+		return { queue, history, jobs: elementJobs };
 	});
 	useEffect(() => {
-		queue.resume(elementJobs);
+		queue.resume(jobs);
 		return () => queue.cancelAll();
-	}, [queue, elementJobs]);
+	}, [queue, jobs]);
 	useEffect(() => warnBeforeUnload(queue.isBusy), [queue]);
 	return (
 		<GenerationQueueContext value={queue}>

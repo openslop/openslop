@@ -6,6 +6,7 @@ import type { ConnectorType } from "@/lib/connectors/types";
 import { modelRefSchema } from "@/lib/connectors/models";
 import { ElementTypeSchema } from "@/lib/canvas/types";
 import {
+	isTerminal,
 	JOB_STATUSES,
 	type JobElement,
 	type JobStatus,
@@ -173,7 +174,7 @@ export async function updateJob(
 	if (error) throw new Error(`Failed to update job: ${error.message}`);
 }
 
-const LIVE_STATUSES = ["pending", "processing"] as const satisfies JobStatus[];
+const LIVE_STATUSES = JOB_STATUSES.filter((status) => !isTerminal(status));
 
 /** A job still making this element from these inputs on this model, which a second Generate joins. */
 export async function findLiveElementJob(input: {
