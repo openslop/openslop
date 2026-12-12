@@ -4,7 +4,7 @@ import type { ModelSkill } from "./model-skills";
 
 // Based on https://docs.volcengine.com/docs/ark/seedance-2-0-prompt-guide and https://docs.volcengine.com/docs/ark/seedance-2-5-prompt-guide
 export const seedance = {
-	models: ["Seedance 2 Fast", "Seedance 2.5"],
+	models: ["Seedance 2 Fast", "Seedance 2.5", "Seedance 2.5 Flash"],
 	content: dedent`
 		- Never give a shot a time range like "0-3s". Seedance doesn't keep exact timings and forcing them can break the clip.
 		- One camera move per shot. Two make the picture unstable.
