@@ -1,5 +1,6 @@
 import type { ValidationResult } from "@/lib/connectors/provider-key";
 import type { BYOKProvider } from "@/lib/connectors/provider-catalog";
+import { BflImage } from "@/lib/providers/image/bfl";
 import { RunwareImage } from "@/lib/providers/image/runware";
 import { AnthropicLLM } from "@/lib/providers/llm/anthropic";
 import { OpenAILLM } from "@/lib/providers/llm/openai";
@@ -23,6 +24,7 @@ const VENDORS: Record<
 	anthropic: { llm: AnthropicLLM },
 	openai: { llm: OpenAILLM },
 	fal: { video: FalVideo },
+	bfl: { image: BflImage },
 	runware: { image: RunwareImage, video: RunwareVideo },
 	cartesia: { tts: CartesiaTTS, stt: CartesiaSTT },
 	elevenlabs: {

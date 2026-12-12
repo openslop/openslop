@@ -18,6 +18,7 @@ describe("searchProviders", () => {
 			"anthropic",
 			"openai",
 			"fal",
+			"bfl",
 			"runware",
 			"cartesia",
 			"elevenlabs",
