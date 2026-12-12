@@ -1,4 +1,3 @@
-import { z } from "zod";
 import type { IconComponent } from "@/components/ui/icon";
 import { errorMessage } from "@/lib/errors";
 import type { AgentToolContext } from "./context";
@@ -63,36 +62,8 @@ export const SLOPPY_TOOLS = Object.fromEntries(
 	Object.entries(TOOLS).map(([name, def]) => [name, def.spec]),
 ) as { [TName in AgentToolName]: (typeof TOOLS)[TName]["spec"] };
 
-export type ToolInput<TName extends AgentToolName> = z.output<
-	(typeof TOOLS)[TName]["input"]
->;
-
-export type ToolOutput<TName extends AgentToolName> = Awaited<
-	ReturnType<(typeof TOOLS)[TName]["execute"]>
->;
-
 /** How a call reads in the transcript. */
 export type ToolPresentation = { icon: IconComponent; label: string };
-
-// The record's inferred type does not correlate a name with its schema and
-// executor, so calls go through this mapped view of the same object. The
-// input is read as the SDK streams it, so each label reads its own fields
-// optionally.
-const BY_NAME = TOOLS as unknown as {
-	[TName in AgentToolName]: {
-		input: z.ZodType<ToolInput<TName>>;
-		execute: (
-			input: ToolInput<TName>,
-			ctx: AgentToolContext,
-		) => Promise<ToolOutput<TName>>;
-		present: { icon: IconComponent; label: (input: unknown) => string };
-	};
-};
-
-/** Any tool's output: what an executor hands back for the model to read. */
-export type AgentToolOutput = {
-	[TName in AgentToolName]: ToolOutput<TName>;
-}[AgentToolName];
 
 const isToolName = (name: string): name is AgentToolName => name in TOOLS;
 
@@ -102,7 +73,7 @@ export function presentToolCall(
 	input: unknown,
 ): ToolPresentation | null {
 	if (!isToolName(toolName)) return null;
-	const { icon, label } = BY_NAME[toolName].present;
+	const { icon, label } = TOOLS[toolName].present;
 	return { icon, label: label(input ?? {}) };
 }
 
@@ -124,41 +95,32 @@ export const SCRIPT_STREAM_FIELDS: ReadonlyMap<string, string> = new Map(
 
 /** A failure is reported, not thrown: the model reads it as the next observation. */
 export type ToolOutcome =
-	| { ok: true; output: AgentToolOutput }
+	| Extract<
+			Awaited<ReturnType<(typeof TOOLS)[AgentToolName]["run"]>>,
+			{ ok: true }
+	  >
 	| { ok: false; errorText: string };
-
-const run = async <TName extends AgentToolName>(
-	toolName: TName,
-	input: unknown,
-	ctx: AgentToolContext,
-): Promise<ToolOutcome> => {
-	const parsed = BY_NAME[toolName].input.safeParse(input);
-	if (!parsed.success) {
-		return {
-			ok: false,
-			errorText: `${toolName} cannot take that input: ${parsed.error.message}`,
-		};
-	}
-	return {
-		ok: true,
-		output: await BY_NAME[toolName].execute(parsed.data, ctx),
-	};
-};
 
 /**
  * The SDK widens a tool call's name back to `string` on the way to the editor,
  * so the name is read back against the registry and its own tool parses the input.
  */
 export async function executeToolCall(
-	call: { toolName: string; input: unknown },
+	{ toolName, input }: { toolName: string; input: unknown },
 	ctx: AgentToolContext,
 ): Promise<ToolOutcome> {
-	if (!isToolName(call.toolName)) {
-		return { ok: false, errorText: `${call.toolName} is not a tool.` };
+	if (!isToolName(toolName)) {
+		return { ok: false, errorText: `${toolName} is not a tool.` };
 	}
 
 	try {
-		return await run(call.toolName, call.input, ctx);
+		const ran = await TOOLS[toolName].run(input, ctx);
+		return ran.ok
+			? ran
+			: {
+					ok: false,
+					errorText: `${toolName} cannot take that input: ${ran.error.message}`,
+				};
 	} catch (error) {
 		return { ok: false, errorText: errorMessage(error) };
 	}
