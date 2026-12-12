@@ -30,7 +30,7 @@ const MIN_CHARS = 4;
 
 const FRAME =
 	"relative flex h-full w-full flex-col overflow-hidden rounded-sm border transition-[border-color] duration-(--duration-faster) ease-productive motion-reduce:transition-none";
-const edge = (selected: boolean) =>
+const borderClass = (selected: boolean) =>
 	selected
 		? "border-current/60"
 		: "border-border group-hover/clip:border-current/40";
@@ -184,7 +184,7 @@ function ClipFrame({
 		<div
 			role="img"
 			aria-label={label}
-			className={cn(FRAME, className, colorClass, edge(selected))}
+			className={cn(FRAME, className, colorClass, borderClass(selected))}
 		>
 			{children}
 			{selected ? <SelectedWash /> : null}
@@ -205,7 +205,7 @@ export function ClipOutline({
 			className={cn(
 				"absolute inset-0 rounded-sm border",
 				ELEMENT_CONFIGS[element.type].colorClass,
-				edge(selected),
+				borderClass(selected),
 			)}
 		/>
 	);
