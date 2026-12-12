@@ -1,26 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
 import { HOSTED } from "../route-families";
 
-const rows: Record<string, unknown>[] = [];
-vi.mock("@/lib/supabase/service", () => ({
-	createServiceClient: () => ({
-		from: () => ({
-			insert: (row: Record<string, unknown>) => {
-				rows.push(row);
-				return {
-					select: () => ({
-						single: async () => ({ data: { id: "job-1" }, error: null }),
-					}),
-				};
-			},
-			update: (patch: Record<string, unknown>) => ({
-				eq: async () => {
-					Object.assign(rows[0] ?? {}, patch);
-					return { error: null };
-				},
-			}),
-		}),
-	}),
+const jobs = vi.hoisted(() => ({
+	createJob: vi.fn(async () => ({ id: "job-1" })),
+	updateJob: vi.fn(async () => {}),
+}));
+vi.mock("../jobs", async (importOriginal) => ({
+	...(await importOriginal<typeof import("../jobs")>()),
+	...jobs,
 }));
 
 const PROJECT_ID = "00000000-0000-4000-8000-000000000000";
@@ -34,13 +21,16 @@ describe("HOSTED.openSpend", () => {
 		});
 		await recordSpend(0.5);
 
-		expect(rows).toEqual([
+		expect(jobs.createJob).toHaveBeenCalledWith(
 			expect.objectContaining({
-				user_id: "user-1",
-				project_id: PROJECT_ID,
+				userId: "user-1",
+				projectId: PROJECT_ID,
 				request: { provider: "openslop", model: "Claude Opus 5" },
-				cost_usd: HOSTED.priceUsd(0.5),
 			}),
-		]);
+		);
+		expect(jobs.updateJob).toHaveBeenCalledWith("job-1", {
+			status: "completed",
+			cost_usd: HOSTED.priceUsd(0.5),
+		});
 	});
 });
