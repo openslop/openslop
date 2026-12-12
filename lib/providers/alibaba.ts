@@ -21,7 +21,6 @@ const hostOf = (workspaceId: string) =>
 
 const ErrorBody = z.object({ code: z.string(), message: z.string() });
 
-/** Calls Model Studio's native API, surfacing its own reason when it refuses. */
 export async function alibabaFetch<T>(
 	key: string,
 	path: string,

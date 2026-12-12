@@ -74,10 +74,7 @@ const audible = async (characters: Voiced[]): Promise<Voiced[]> => {
 	);
 };
 
-/**
- * What Wan sees and hears. It takes a first frame or references, never both,
- * and the prompt names each reference by its place among its type.
- */
+/** Wan takes a first frame or references, never both, and its prompt names each reference by its place among its type. */
 async function castWan({
 	prompt,
 	startFrame,
