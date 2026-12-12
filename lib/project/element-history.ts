@@ -12,7 +12,7 @@ import type {
 } from "@/lib/generation/versions";
 import { createClient } from "@/lib/supabase/client";
 import { selectColumns } from "@/lib/supabase/select-columns";
-import { ELEMENT_HISTORY_TABLE as TABLE, toRow } from "./element-history-row";
+import { ELEMENT_HISTORY_TABLE, toRow } from "./element-history-row";
 
 const RowSchema = z.object({
 	element_id: z.string(),
@@ -45,7 +45,7 @@ async function fetchElementVersions(
 	elementId: string,
 ): Promise<ElementVersion[]> {
 	const { data, error } = await createClient()
-		.from(TABLE)
+		.from(ELEMENT_HISTORY_TABLE)
 		.select(COLUMNS)
 		.eq("project_id", projectId)
 		.eq("element_id", elementId)
@@ -65,7 +65,7 @@ export async function saveElementVersion(
 	version: CommittedVersion,
 ): Promise<ElementVersion> {
 	const { data, error } = await createClient()
-		.from(TABLE)
+		.from(ELEMENT_HISTORY_TABLE)
 		.upsert(toRow(projectId, version), { onConflict: "id" })
 		.select(COLUMNS)
 		.single();

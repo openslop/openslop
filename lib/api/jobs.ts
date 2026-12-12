@@ -70,12 +70,6 @@ export const jobElement = ({
 		? { id: element_id, type: element_type, inputs }
 		: null;
 
-const elementColumns = (element?: JobElement): ElementColumns => ({
-	element_id: element?.id ?? null,
-	element_type: element?.type ?? null,
-	inputs: element?.inputs ?? null,
-});
-
 /** What the poll answers with, plus what the deadline reads. */
 const JobPollRowSchema = JobRowSchema.pick({
 	id: true,
@@ -108,7 +102,9 @@ export async function createJob(input: {
 			connector_type: input.connectorType,
 			request: input.request,
 			status: input.status,
-			...elementColumns(input.element),
+			element_id: input.element?.id,
+			element_type: input.element?.type,
+			inputs: input.element?.inputs,
 		})
 		.select("id")
 		.single();
