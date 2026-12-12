@@ -1,9 +1,10 @@
 // @vitest-environment happy-dom
 
+import { act } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import type { Descendant } from "slate";
-import { findAsset } from "@/lib/canvas/assets";
+import { findAsset, referenceUrls } from "@/lib/canvas/assets";
 import { references, stored } from "@/lib/canvas/__tests__/_assets";
 import { ProjectStoreProvider } from "@/lib/project/project-store-provider";
 import { createProjectStore } from "@/lib/project/store";
@@ -20,6 +21,15 @@ import { AssetsPanel } from "../assets-panel";
 
 vi.mock("@/app/components/canvas/workspace-context", () => ({
 	useShowWorkspace: () => true,
+}));
+
+const UPLOADED = stored("new.png");
+vi.mock("@/lib/project/use-media-upload", () => ({
+	useMediaUpload: ({ onUpload }: { onUpload?: (urls: string[]) => void }) => ({
+		openPicker: () => onUpload?.([UPLOADED]),
+		uploading: [],
+		inputElement: null,
+	}),
 }));
 
 vi.mock("@/app/components/canvas/elements/style/art-style-dialog", () => ({
@@ -103,5 +113,29 @@ describe("AssetsPanel", () => {
 				`[role="dialog"] img[src="${stored("a.png")}"]`,
 			),
 		).not.toBeNull();
+	});
+
+	it("adds an uploaded project reference after the ones already there", async () => {
+		open([references(stored("a.png"))]);
+
+		await act(async () =>
+			document.body
+				.querySelector('button[aria-label="Add project reference"]')
+				?.dispatchEvent(
+					new PointerEvent("pointerdown", { bubbles: true, button: 0 }),
+				),
+		);
+		await act(async () =>
+			Array.from(
+				document.body.querySelectorAll<HTMLElement>('[role="menuitem"]'),
+			)
+				.find((item) => item.textContent === "Upload")
+				?.click(),
+		);
+
+		expect(referenceUrls(canvas.editor.children)).toEqual([
+			stored("a.png"),
+			UPLOADED,
+		]);
 	});
 });

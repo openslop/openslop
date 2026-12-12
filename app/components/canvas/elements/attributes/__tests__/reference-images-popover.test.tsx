@@ -5,7 +5,13 @@ import { act } from "react";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { createNameRef } from "@/lib/canvas/name-refs";
 import type { ContentElement, GeneratedElement } from "@/lib/canvas/types";
-import { asset } from "@/lib/canvas/__tests__/_assets";
+import { asset, stored } from "@/lib/canvas/__tests__/_assets";
+import { findElementById } from "@/lib/canvas/editor-ops";
+import {
+	parseReferenceImages,
+	REFERENCE_IMAGES_ATTR,
+	serializeReferenceImages,
+} from "@/lib/connectors/attributes/reference-images";
 import { GenerationQueueProvider } from "@/lib/generation/generation-queue-provider";
 import { resultQueue } from "@/lib/project/__tests__/_canvas";
 import {
@@ -156,6 +162,41 @@ describe("ReferenceImagesPopover", () => {
 
 		expect(document.body.textContent).toContain("Custom references");
 		expect(document.body.textContent).not.toContain("Using project references");
+	});
+
+	it("takes only the removed reference off the element's own", () => {
+		const element = {
+			...tagging("image"),
+			generationAttributes: {
+				[REFERENCE_IMAGES_ATTR]: serializeReferenceImages([
+					stored("first.png"),
+					stored("second.png"),
+				]),
+			},
+		} as ContentElement;
+		mount(
+			element,
+			<ReferenceImagesEditor
+				{...target(element)}
+				attrKey={REFERENCE_IMAGES_ATTR}
+				Section={PanelSection}
+			/>,
+		);
+
+		act(() =>
+			document.body
+				.querySelector<HTMLButtonElement>(
+					'button[aria-label="Remove Reference 1 from references"]',
+				)
+				?.click(),
+		);
+
+		const [image] = findElementById(canvas.editor, "el") ?? [];
+		expect(
+			parseReferenceImages(
+				image?.generationAttributes?.[REFERENCE_IMAGES_ATTR],
+			),
+		).toEqual([stored("second.png")]);
 	});
 
 	it("says the references are the project's, even with none yet", () => {

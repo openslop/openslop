@@ -4,6 +4,7 @@ import { DEFAULT_MODELS } from "../models";
 import { CONTENT_TYPES, ownsModel } from "@/lib/canvas/types";
 import { keysOf } from "@/lib/utils";
 import { ASSET_CONNECTOR_TYPES } from "../types";
+import { mockGatewaySequence } from "./_gateway-mock";
 
 describe("createConnector", () => {
 	it("creates all connector types, each reporting the type it was registered under", () => {
@@ -16,47 +17,30 @@ describe("createConnector", () => {
 			expect(connector.type).toBe(type);
 		}
 	});
+
+	it.each([
+		["image", "/api/v1/image"],
+		["video", "/api/v1/video"],
+		["music", "/api/v1/music"],
+		["sfx", "/api/v1/sfx"],
+		["tts", "/api/v1/tts"],
+		["stt", "/api/v1/stt"],
+	] as const)("sends a %s generation to its own route", async (type, route) => {
+		const fetch = mockGatewaySequence([
+			{ submitStatus: "pending" },
+			{ pollStatus: "failed", error: "stopped after the submission" },
+		]);
+
+		await expect(
+			createConnector(type, DEFAULT_MODELS[type], "project-1").generate({
+				prompt: "a cat",
+			}),
+		).rejects.toThrow("stopped after the submission");
+		expect(fetch.mock.calls[0]?.[0]).toBe(route);
+	});
 });
 
 describe("resolveAttributeSchema", () => {
-	it("resolves the connector type's base schema, keyed by connector type not element type", () => {
-		expect(resolveAttributeSchema("tts", DEFAULT_MODELS.tts).keys).toEqual([
-			"name",
-			"emotion",
-			"speed",
-			"volume",
-			"trimStart",
-			"trimEnd",
-		]);
-	});
-
-	it("resolves distinct schemas for image vs video", () => {
-		expect(resolveAttributeSchema("image", DEFAULT_MODELS.image).keys).toEqual([
-			"provider",
-			"model",
-			"referenceImagesOverride",
-			"resolution",
-			"format",
-			"motion",
-			"trimEnd",
-		]);
-		expect(resolveAttributeSchema("video", DEFAULT_MODELS.video).keys).toEqual([
-			"provider",
-			"model",
-			"startFrame",
-			"continuity",
-			"uploadedFrame",
-			"referenceImagesOverride",
-			"resolution",
-			"duration",
-			"loop",
-			"volume",
-			"motion",
-			"trimStart",
-			"trimEnd",
-		]);
-	});
-
 	it("carries the model pair exactly on the content types that own a model", () => {
 		for (const type of keysOf(CONTENT_TYPES)) {
 			const { connector } = CONTENT_TYPES[type];

@@ -56,8 +56,19 @@ describe("toolCallsMade", () => {
 		expect(toolCallsMade([asked, turn("output-available", 3)])).toBe(3);
 	});
 
-	it("is nothing when the turn has only just been asked for", () => {
-		expect(toolCallsMade([asked])).toBe(0);
+	it("counts only the calls of the turn in flight, not earlier turns' or its replies", () => {
+		const inFlight: SloppyMessage = {
+			...turn("output-available", 2),
+			id: "m4",
+			parts: [
+				{ type: "text", text: "on it boss" },
+				...turn("output-available", 2).parts,
+			],
+		};
+
+		expect(
+			toolCallsMade([asked, turn("output-available", 3), asked, inFlight]),
+		).toBe(2);
 	});
 });
 
