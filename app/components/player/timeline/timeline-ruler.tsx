@@ -14,7 +14,7 @@ const dots = (spacing: number): CSSProperties => ({
 	backgroundPosition: "0 center",
 });
 
-/** Pointer-only: the transport bar's seek slider is its keyboard equivalent. */
+/** A pointer-only scrub surface: the transport bar's seek slider is its keyboard equivalent. */
 export function TimelineRuler({
 	totalDurationSec,
 	pxPerSec,

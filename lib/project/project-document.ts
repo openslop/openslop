@@ -9,7 +9,7 @@ import { pickThumbnailUrl } from "./thumbnail";
 
 export const UNTITLED_PROJECT = "Untitled";
 
-/** What the project row stores beside the content, derived from it. */
+/** What the project row stores beside the saved project, derived from it. */
 export type ProjectMeta = { name: string; thumbnail_url: string | null };
 
 export interface ProjectDocument {
