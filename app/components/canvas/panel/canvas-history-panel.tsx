@@ -15,7 +15,7 @@ import {
 import type { CanvasVersion } from "@/lib/project/canvas-history";
 import { relativeTime } from "@/lib/project/relative-time";
 import { toastError } from "@/lib/toast-error";
-import { useUser } from "@/lib/user/user-provider";
+import { useAccount } from "@/lib/user/use-account";
 import { cn } from "@/lib/utils";
 
 const SKELETON_ROWS = [0, 1, 2];
@@ -33,7 +33,7 @@ function CanvasVersionRow({
 	onView: () => void;
 	onRestore: () => void;
 }) {
-	const user = useUser();
+	const user = useAccount((state) => state.user);
 	const generating = useQueueSelector((q) => q.isBusy());
 
 	return (

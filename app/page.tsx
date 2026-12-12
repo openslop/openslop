@@ -11,7 +11,7 @@ import { listProviderKeys } from "@/lib/api/provider-keys";
 import { PROJECT_ROW_COLUMNS, ProjectRowSchema } from "@/lib/project/api";
 import { type Brand, logo } from "@/lib/logos";
 import { AccountSchema } from "@/lib/user/account";
-import { UserProvider } from "@/lib/user/user-provider";
+import { AccountStoreProvider } from "@/lib/user/account-store-provider";
 
 const MODEL_BRANDS: [string, Brand][] = [
 	["Cartesia", "cartesia"],
@@ -34,9 +34,9 @@ export default async function Home() {
 		if (needsOnboarding(account.onboarding)) {
 			const providerKeys = await listProviderKeys(user.id);
 			return (
-				<UserProvider account={account} providerKeys={providerKeys}>
+				<AccountStoreProvider account={{ ...account, providerKeys }}>
 					<Onboarding mode={isLocalMode() ? "local" : "hosted"} />
-				</UserProvider>
+				</AccountStoreProvider>
 			);
 		}
 		const [{ data: projects, error }, providerKeys] = await Promise.all([
@@ -48,11 +48,11 @@ export default async function Home() {
 		]);
 		if (error) throw error;
 		return (
-			<UserProvider account={account} providerKeys={providerKeys}>
+			<AccountStoreProvider account={{ ...account, providerKeys }}>
 				<ProjectsList
 					initialProjects={ProjectRowSchema.array().parse(projects)}
 				/>
-			</UserProvider>
+			</AccountStoreProvider>
 		);
 	}
 
