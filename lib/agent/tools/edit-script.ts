@@ -47,7 +47,7 @@ export const editScript = defineTool({
 	execute: async ({ ops }, ctx) => {
 		if (!ctx.isScriptReadCurrent())
 			throw new Error(
-				"The script has been modified since read, either by the user or by a tool. Read it again before attempting to edit it.",
+				"Read the script before editing it: you haven't read it yet, or the user or a tool changed it since.",
 			);
 		const { applied, failures, inserted } = ctx.editScript(ops);
 		return compact([
