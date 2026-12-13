@@ -266,6 +266,21 @@ describe("GenerationQueue", () => {
 		});
 	});
 
+	describe("replaceOutcomes", () => {
+		it("keeps a job that was running from landing over the results swapped in", async () => {
+			const job = Promise.withResolvers<AssetResult>();
+			generateMock.mockReturnValue(job.promise);
+			generationQueue.enqueueGraph([imageNode("r1")]);
+			const saved = readyOutcome({ imageUrl: "saved.png", durationSec: 0 });
+
+			generationQueue.replaceOutcomes({ r1: saved });
+			job.resolve({ imageUrl: "late.png", durationSec: 0 });
+			await vi.runAllTimersAsync();
+
+			expect(generationQueue.getGeneration("r1")).toEqual(generationOf(saved));
+		});
+	});
+
 	describe("discard", () => {
 		it("removes element state entirely", () => {
 			generateMock.mockReturnValue(pending());
