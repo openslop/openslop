@@ -124,8 +124,8 @@ describe("withAssets", () => {
 		["character", AVATAR],
 		["art style", STYLE],
 	])("keeps the %s it holds when a copy of it is pasted", (_, held) => {
-		const editor = bare([held, script()], (editor) =>
-			withNodeId(withAssets(editor)),
+		const editor = bare([held, script()], (base) =>
+			withNodeId(withAssets(base)),
 		);
 		Transforms.select(editor, Editor.end(editor, [1]));
 

@@ -73,12 +73,11 @@ vi.mock("@/lib/generation/generation-queue-provider", () => ({
 }));
 vi.mock("@/app/components/canvas/elements/generate-controls-context", () => ({
 	GenerateControlsProvider: ({ children }: { children: ReactNode }) => children,
-	useGenerateControls: () => {
-		const result = useSyncExternalStore(queue.subscribe, () =>
+	useGenerateControls: () => ({
+		result: useSyncExternalStore(queue.subscribe, () =>
 			queue.getResult(editing),
-		);
-		return { result };
-	},
+		),
+	}),
 }));
 
 let editing: string;
@@ -109,7 +108,7 @@ describe("VoiceEditor", () => {
 		const narrator = voice("Narrator", { age: "child" });
 		editing = narrator.id;
 		canvas = mountOnCanvas([narrator]);
-		canvas.render(<VoiceOf name={"Narrator"} />);
+		canvas.render(<VoiceOf name="Narrator" />);
 
 		await pick("feminine");
 
@@ -131,7 +130,7 @@ describe("VoiceEditor", () => {
 			durationSec: 2,
 		});
 		canvas = mountOnCanvas([narrator]);
-		canvas.render(<VoiceOf name={"Narrator"} />);
+		canvas.render(<VoiceOf name="Narrator" />);
 
 		expect(picker.selectedVoiceId).toBe("v-found");
 	});
@@ -164,7 +163,7 @@ describe("VoiceEditor", () => {
 		const narrator = voice("Narrator");
 		editing = narrator.id;
 		canvas = mountOnCanvas([narrator]);
-		canvas.render(<VoiceOf name={"Narrator"} />);
+		canvas.render(<VoiceOf name="Narrator" />);
 		await click('[data-pick="voice"]');
 
 		await click('[data-pick="model"]');

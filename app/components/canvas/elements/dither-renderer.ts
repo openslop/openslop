@@ -144,11 +144,11 @@ const sizeOf = (element: HTMLElement) =>
 /** A tile's draw at `scale` atlas pixels per on-screen pixel, keeping cells `CELL_PX` on screen. */
 function drawOf({ element, seed }: Tile, scale: (width: number) => number) {
 	const { width, height } = element.getBoundingClientRect();
-	const s = scale(width);
+	const ratio = scale(width);
 	return {
-		width: Math.max(1, Math.round(width * s)),
-		height: Math.max(1, Math.round(height * s)),
-		cell: CELL_PX * s,
+		width: Math.max(1, Math.round(width * ratio)),
+		height: Math.max(1, Math.round(height * ratio)),
+		cell: CELL_PX * ratio,
 		seed,
 	};
 }
