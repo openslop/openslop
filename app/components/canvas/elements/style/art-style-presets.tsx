@@ -39,7 +39,7 @@ function PresetTile({
 						!selected && "hover:outline-accent/40",
 					)}
 				>
-					{thumbnail && !broken ? (
+					{!broken ? (
 						<ImageWithShimmer
 							src={thumbnail}
 							alt=""
