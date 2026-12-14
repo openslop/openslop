@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+	AUDIO_FADE_SEC,
 	audioFadeSec,
 	LOOP_CROSSFADE_SEC,
 	loopCrossfadeSec,
@@ -7,7 +8,6 @@ import {
 } from "../audio-fade";
 import { audioVolume } from "../audio-volume";
 import { toFrames } from "../frames";
-import { AUDIO_FADE_SEC } from "../transitions";
 import type { ResolvedElement } from "../types";
 
 function el(overrides: Partial<ResolvedElement>): ResolvedElement {
