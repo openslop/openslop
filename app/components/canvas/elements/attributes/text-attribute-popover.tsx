@@ -5,6 +5,7 @@ import { useSlateStatic } from "slate-react";
 import { Popover, PopoverContent } from "@/components/ui/popover";
 import { Textarea } from "@/components/ui/textarea";
 import { mergeAttrs } from "@/lib/canvas/editor-ops";
+import { useIsMac } from "@/lib/components/use-is-mac";
 import type { AttributeTarget } from "./attribute-target";
 import { AttributeTrigger } from "./attribute-trigger";
 
@@ -28,6 +29,7 @@ export function TextAttributePopover({
 	const [open, setOpen] = useState(false);
 	const [draft, setDraft] = useState(value);
 	const cancelRef = useRef(false);
+	const saveKeys = useIsMac() ? "⌘↵" : "Ctrl+Enter";
 
 	const commit = (next: string) => {
 		if (next === value) return;
@@ -71,7 +73,7 @@ export function TextAttributePopover({
 					className="resize-none"
 				/>
 				<div className="mt-1 px-1 text-badge text-muted-foreground">
-					⌘↵ to save · esc to cancel
+					{saveKeys} to save · esc to cancel
 				</div>
 			</PopoverContent>
 		</Popover>
