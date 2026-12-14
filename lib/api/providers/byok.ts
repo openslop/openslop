@@ -7,6 +7,7 @@ import { ElevenLabsMusic } from "@/lib/providers/music/elevenlabs";
 import { ElevenLabsSFX } from "@/lib/providers/sfx/elevenlabs";
 import { CartesiaSTT } from "@/lib/providers/stt/cartesia";
 import { ElevenLabsSTT } from "@/lib/providers/stt/elevenlabs";
+import { FalSTT } from "@/lib/providers/stt/fal";
 import { CartesiaTTS } from "@/lib/providers/tts/cartesia";
 import type { ProviderType, Providers } from "@/lib/providers/types";
 import { FalVideo } from "@/lib/providers/video/fal";
@@ -22,7 +23,7 @@ const VENDORS: Record<
 > = {
 	anthropic: { llm: AnthropicLLM },
 	openai: { llm: OpenAILLM },
-	fal: { video: FalVideo },
+	fal: { video: FalVideo, stt: FalSTT },
 	runware: { image: RunwareImage, video: RunwareVideo },
 	cartesia: { tts: CartesiaTTS, stt: CartesiaSTT },
 	elevenlabs: {
