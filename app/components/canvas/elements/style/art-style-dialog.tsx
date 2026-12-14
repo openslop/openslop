@@ -18,7 +18,7 @@ export function ArtStyleDialog({ onClose }: { onClose: () => void }) {
 	return (
 		<AssetDialog
 			title="Art style"
-			description="This text is added to every image, including character avatars."
+			description="This text is added to every image and video prompt, including avatars, locations and props."
 			className="max-w-3xl"
 			onClose={onClose}
 		>
@@ -28,7 +28,7 @@ export function ArtStyleDialog({ onClose }: { onClose: () => void }) {
 				rows={5}
 				value={style}
 				onChange={setStyle}
-				placeholder="Describe the look of every image, or paste a full image prompt"
+				placeholder="Describe the look of every image and video, or paste a full image prompt"
 			/>
 
 			<ArtStylePresets value={style} onSelect={setStyle} />
