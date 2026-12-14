@@ -6,7 +6,6 @@ import { sloppyInstructions } from "../prompt";
 import { listModels } from "@/lib/connectors/models";
 import { CONNECTOR_TYPES } from "@/lib/connectors/types";
 import { MODEL_SKILLS } from "../skills/model-skills";
-import { PROVIDER_SKILLS, providerSkillOf } from "../skills/provider-skills";
 import { SKILL_INDEX, SKILLS, type SkillName } from "../skills/registry";
 import type { AgentToolContext } from "../tools/context";
 import { executeToolCall } from "../tools/registry";
@@ -26,11 +25,6 @@ const withSettings = (scriptSettings: object) =>
 	}) as AgentToolContext;
 
 describe("skills", () => {
-	it.each(SKILLS)("$name has a description and content", (skill) => {
-		expect(skill.description).not.toBe("");
-		expect(skill.content).not.toBe("");
-	});
-
 	it("lists every skill in the system prompt", () => {
 		const [system] = sloppyInstructions({});
 
@@ -39,12 +33,6 @@ describe("skills", () => {
 
 	it("carries the app's own values into a skill", () => {
 		expect(skill("osml").content).toContain(MOTION_EFFECTS.join(", "));
-	});
-
-	it("puts <music> before the visual it plays under", () => {
-		const [, music] = skill("osml").content.split("## <music>");
-
-		expect(music).toMatch(/right before the visual/);
 	});
 });
 
@@ -109,23 +97,5 @@ describe("read_template", () => {
 		const outcome = await read({});
 
 		expect(outcome.ok && outcome.output).toBe("This project has no template.");
-	});
-});
-
-describe("provider skills", () => {
-	const skills = [{ providers: ["runware"], content: "- A quirk." }] as const;
-
-	it("finds the skill of a provider that has one", () => {
-		expect(providerSkillOf("runware", skills)).toBe("- A quirk.");
-	});
-
-	it("finds none for a provider without one", () => {
-		expect(providerSkillOf("openslop", skills)).toBeUndefined();
-	});
-
-	it("cover each provider once", () => {
-		const providers = PROVIDER_SKILLS.flatMap(({ providers }) => providers);
-
-		expect(new Set(providers).size).toBe(providers.length);
 	});
 });

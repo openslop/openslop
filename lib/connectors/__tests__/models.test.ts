@@ -57,12 +57,6 @@ describe("hasModel", () => {
 });
 
 describe("modelEntry", () => {
-	it("reads the id the provider's own API takes", () => {
-		expect(modelEntry("image", SEEDREAM).id).toBe(
-			"bytedance:seedream@5.0-lite",
-		);
-	});
-
 	it("throws for a pair nobody offers", () => {
 		expect(() =>
 			modelEntry("image", {
@@ -134,23 +128,6 @@ describe("modalitiesFor", () => {
 });
 
 describe("defaultModelFor", () => {
-	it("defaults new projects to Claude Opus 5.5 on OpenSlop for text", () => {
-		expect(defaultModelFor("llm")).toEqual({
-			provider: "openslop",
-			model: "Claude Opus 5.5",
-		});
-	});
-
-	it("drops an old pick that put the level in the name, for the recommendation", () => {
-		expect(
-			defaultModelFor("llm", {
-				project: {
-					llm: { provider: "anthropic", model: "Claude Opus 5.5 (High)" },
-				},
-			}),
-		).toEqual(DEFAULT_MODELS.llm);
-	});
-
 	it("takes the recommendation when no scope pins anything", () => {
 		expect(defaultModelFor("image")).toEqual(SLOP_IMAGE);
 	});

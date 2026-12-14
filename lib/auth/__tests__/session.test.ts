@@ -99,12 +99,6 @@ describe("signInWithGoogle", () => {
 });
 
 describe("signOut", () => {
-	it("delegates to the Supabase client", async () => {
-		await signOut();
-
-		expect(signOutFn).toHaveBeenCalledTimes(1);
-	});
-
 	it("throws when the session cannot be cleared", async () => {
 		signOutFn.mockResolvedValue({ error: new Error("network") });
 

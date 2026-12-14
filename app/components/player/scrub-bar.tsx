@@ -80,7 +80,7 @@ function notchLayer(breaks: readonly number[]): string {
  * Cuts a transparent notch at each break without taking width from the track,
  * as layers the track intersects.
  */
-export function breakMask(breaks: readonly number[]): string {
+function breakMask(breaks: readonly number[]): string {
 	return (
 		chunk(breaks, BREAKS_PER_MASK_LAYER).map(notchLayer).join(", ") || "none"
 	);
