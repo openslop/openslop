@@ -16,7 +16,7 @@ export function EditorToolbarRow({
 	return (
 		<div
 			className={cn(
-				"z-40 grid w-full shrink-0 grid-cols-[minmax(max-content,1fr)_minmax(0,auto)_minmax(max-content,1fr)] items-center justify-items-start gap-3 py-3 pr-4 pl-0",
+				"relative z-40 grid w-full shrink-0 grid-cols-[minmax(max-content,1fr)_minmax(0,auto)_minmax(max-content,1fr)] items-center justify-items-start gap-3 py-3 pr-4 pl-0",
 				className,
 			)}
 		>

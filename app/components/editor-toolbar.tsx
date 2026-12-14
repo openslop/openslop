@@ -88,7 +88,7 @@ function EditorToolbarComponent() {
 
 	return (
 		<EditorToolbarRow
-			className={`relative ${editorStyles.toolbarEnter}`}
+			className={editorStyles.toolbarEnter}
 			avatar={<UserProfile />}
 			title={<Breadcrumbs />}
 			actions={
