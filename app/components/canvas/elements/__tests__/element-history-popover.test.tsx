@@ -10,7 +10,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { inputsFor } from "@/lib/generation/__tests__/_graph";
 import { totalCostUsd, type ElementVersion } from "@/lib/generation/versions";
 import type { ElementVersionHistory } from "@/app/components/canvas/hooks/use-element-history";
-import { content, scene } from "@/app/components/canvas/__tests__/_fixtures";
+import { content, scene } from "@/lib/canvas/__tests__/_fixtures";
 import { click, mountOnCanvas } from "@/app/components/canvas/__tests__/_mount";
 import { ElementHistoryPopover } from "../element-history-popover";
 
