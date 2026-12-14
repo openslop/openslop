@@ -107,9 +107,7 @@ export class GenerationQueue {
 		for (const { controller } of this.inFlight.values()) controller.abort();
 		this.inFlight.clear();
 		this.queued = [];
-		for (const id of this.store.ids()) {
-			this.store.dropJob(id);
-		}
+		for (const id of this.store.ids()) this.store.dropJob(id);
 		this.store.notify();
 	}
 
@@ -203,10 +201,10 @@ export class GenerationQueue {
 	}
 
 	hasCapacity(connectorType: AssetConnectorType) {
-		const generating = [...this.inFlight.values()].filter(
+		const generatingCount = [...this.inFlight.values()].filter(
 			(job) => job.connectorType === connectorType,
 		).length;
-		return generating < this.limits[connectorType];
+		return generatingCount < this.limits[connectorType];
 	}
 
 	private nextReady() {

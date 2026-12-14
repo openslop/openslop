@@ -16,13 +16,13 @@ const MODEL_VALUE =
 	"Depends on the element's model: read_model_attributes lists its values.";
 
 /** A model's own values are checked on apply, against the element's model. */
-function valueOf({ edit, perModel }: AttributeDef): z.ZodType<string> {
+function valueSchemaOf({ edit, perModel }: AttributeDef): z.ZodType<string> {
 	if (perModel) return z.string();
 	return edit?.value ?? z.string();
 }
 
 function attributeValue(def: AttributeDef) {
-	const value = valueOf(def);
+	const value = valueSchemaOf(def);
 	const notes = compact([
 		value.description,
 		def.unit && `Unit: ${def.unit}.`,

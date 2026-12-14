@@ -46,8 +46,6 @@ describe("applyScriptToEditor", () => {
 		applyScriptToEditor(editor, serializeOSMLWithScenes([sceneWithId("a")]));
 
 		expect(editor.history.undos).toEqual([]);
-		expect(() => {
-			editor.undo();
-		}).not.toThrow();
+		expect(() => editor.undo()).not.toThrow();
 	});
 });
