@@ -3,6 +3,10 @@ import { spyBundleStore } from "./_bundle-store";
 
 const mockConvert = vi.fn();
 const mockTranscribe = vi.fn();
+const { mockFalRun, mockDuration } = vi.hoisted(() => ({
+	mockFalRun: vi.fn(),
+	mockDuration: vi.fn(),
+}));
 
 vi.mock("@elevenlabs/elevenlabs-js", () => ({
 	ElevenLabsClient: class {
@@ -16,9 +20,17 @@ vi.mock("@cartesia/cartesia-js", () => ({
 	},
 }));
 
+vi.mock("../fal", () => ({
+	falRun: mockFalRun,
+	validateFalKey: vi.fn(),
+}));
+
+vi.mock("../audio-duration", () => ({ audioDurationSec: mockDuration }));
+
 import { toCaption } from "@/lib/captions/word-captions";
 import { CartesiaSTT } from "../stt/cartesia";
 import { ElevenLabsSTT } from "../stt/elevenlabs";
+import { FalSTT } from "../stt/fal";
 
 const { upload } = spyBundleStore();
 const MEDIA_URL = "https://assets.test/assets/video/clip.mp4";
@@ -128,5 +140,78 @@ describe("CartesiaSTT", () => {
 
 		expect(oneMinute).toBeGreaterThan(0);
 		expect(await billFor(120)).toBeCloseTo(oneMinute * 2, 8);
+	});
+});
+
+describe("FalSTT", () => {
+	const SCRIBE = "fal-ai/elevenlabs/speech-to-text/scribe-v2";
+
+	beforeEach(() => {
+		vi.stubGlobal(
+			"fetch",
+			vi.fn(() => Promise.resolve(new Response("audio"))),
+		);
+		mockDuration.mockResolvedValue(90);
+	});
+
+	const transcribe = () =>
+		new FalSTT("fal-key").generate({
+			prompt: "",
+			mediaUrl: MEDIA_URL,
+			model: SCRIBE,
+		});
+
+	it("asks fal's Scribe for the stored clip without sound tags or speakers", async () => {
+		mockFalRun.mockResolvedValue({ text: "", words: [] });
+
+		await transcribe();
+
+		expect(mockFalRun).toHaveBeenCalledWith("fal-key", SCRIBE, {
+			audio_url: MEDIA_URL,
+			tag_audio_events: false,
+			diarize: false,
+		});
+	});
+
+	it("keeps only timed spoken words, as ElevenLabs's Scribe does", async () => {
+		mockFalRun.mockResolvedValue({
+			text: "Hi there, pal",
+			words: [
+				{ text: "Hi", type: "word", start: 0, end: 0.4 },
+				{ text: " ", type: "spacing", start: 0.4, end: 0.5 },
+				{ text: "there,", type: "word", start: 0.5, end: 1 },
+				{ text: "(laughs)", type: "audio_event", start: 1, end: 1.5 },
+				{ text: "um", type: "word", start: null, end: null },
+				{ text: "pal", type: "word", start: 1.5, end: 2 },
+			],
+		});
+
+		await transcribe();
+
+		expect(uploadedCaptions()).toEqual([
+			toCaption("Hi", 0, 0.4),
+			toCaption("there,", 0.5, 1),
+			toCaption("pal", 1.5, 2),
+		]);
+	});
+
+	it("bills fal's per-minute rate for the clip's length", async () => {
+		mockFalRun.mockResolvedValue({ text: "", words: [] });
+
+		const { costUsd } = await transcribe();
+
+		expect(costUsd).toBeCloseTo(0.012);
+	});
+
+	it("fails when the clip can't be loaded to measure", async () => {
+		mockFalRun.mockResolvedValue({ text: "", words: [] });
+		vi.stubGlobal(
+			"fetch",
+			vi.fn(() => Promise.resolve(new Response("gone", { status: 404 }))),
+		);
+
+		await expect(transcribe()).rejects.toThrow(
+			"Media to transcribe failed to load (404)",
+		);
 	});
 });

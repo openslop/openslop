@@ -1,21 +1,14 @@
 import { ElevenLabsClient } from "@elevenlabs/elevenlabs-js";
-import type { SpeechToTextWordResponseModel } from "@elevenlabs/elevenlabs-js/api";
 import type { BundleFile } from "@/lib/api/bundle-store";
 import { BaseProvider } from "../base";
 import { timestampsFile } from "../timestamps-file";
-import { trimmedWords, type TimedToken } from "@/lib/captions/word-captions";
 import type { RawSTT, STTRequest } from "./base";
+import { scribeWords } from "./scribe";
 import { validateElevenLabsKey } from "../elevenlabs";
 import type { STTProvider } from "../types";
 
 /** ElevenLabs reports no per-request cost, so we bill batch Scribe's hourly rate. */
 const USD_PER_HOUR = 0.2;
-
-/** Sounds like laughter are not captions, and Scribe times the spacing between words as tokens of its own. */
-const isTimedWord = (
-	word: SpeechToTextWordResponseModel,
-): word is SpeechToTextWordResponseModel & TimedToken =>
-	word.type === "word" && word.start !== undefined && word.end !== undefined;
 
 export class ElevenLabsSTT
 	extends BaseProvider<STTRequest, RawSTT>
@@ -49,7 +42,7 @@ export class ElevenLabsSTT
 				tagAudioEvents: false,
 			},
 		);
-		const textTimestamps = trimmedWords(words.filter(isTimedWord));
+		const textTimestamps = scribeWords(words);
 		if (audioDurationSecs === undefined)
 			throw new Error("ElevenLabs reported no audio duration");
 		return {

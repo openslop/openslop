@@ -66,6 +66,12 @@ describe("searchProviders", () => {
 			"runware",
 		]);
 		expect(names("", groupTypes("speech"))).toEqual(["openslop", "cartesia"]);
+		expect(names("", groupTypes("captions"))).toEqual([
+			"openslop",
+			"fal",
+			"cartesia",
+			"elevenlabs",
+		]);
 	});
 
 	// A model can only be reached through a provider the filter still allows.
