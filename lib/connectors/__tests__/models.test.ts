@@ -54,6 +54,14 @@ describe("hasModel", () => {
 			hasModel("image", { provider: "openslop", model: "Retired v0" }),
 		).toBe(false);
 	});
+
+	it("is false for a name every object inherits", () => {
+		for (const model of ["__proto__", "constructor", "toString"]) {
+			expect(hasModel("llm", { provider: "openslop", model }), model).toBe(
+				false,
+			);
+		}
+	});
 });
 
 describe("modelEntry", () => {
