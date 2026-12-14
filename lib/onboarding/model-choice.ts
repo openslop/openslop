@@ -28,7 +28,7 @@ export const byokModels = (media: SetupMedia): ModelOption[] =>
 		isByokProvider(option.provider),
 	);
 
-export const byokProviders = (media: SetupMedia): BYOKProvider[] =>
+export const byokProvidersFor = (media: SetupMedia): BYOKProvider[] =>
 	uniq(byokModels(media).map(({ provider }) => provider));
 
 /** The model OpenSlop recommends for a media, on whichever provider serves it. */
@@ -44,8 +44,8 @@ export function defaultProvider(
 	{ active, connected }: { active: SetupMedia[]; connected: BYOKProvider[] },
 ): BYOKProvider {
 	const options = byokModels(media);
-	const servedBy = active.map(byokProviders);
-	const ranked = byokProviders(media).map((provider) => ({
+	const servedBy = active.map(byokProvidersFor);
+	const ranked = byokProvidersFor(media).map((provider) => ({
 		provider,
 		connected: Number(connected.includes(provider)),
 		serves: servedBy.filter((providers) => providers.includes(provider)).length,
