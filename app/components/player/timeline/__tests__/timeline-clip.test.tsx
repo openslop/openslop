@@ -77,8 +77,8 @@ const markup = (
 		</TooltipProvider>,
 	);
 
-const sources = (markup: string) =>
-	[...markup.matchAll(/<video src="([^"]*)"/g)].map(([, src]) => src);
+const sources = (html: string) =>
+	[...html.matchAll(/<video src="([^"]*)"/g)].map(([, src]) => src);
 
 describe("TimelineClip footage", () => {
 	it("draws the footage once, from its in-point", () => {
