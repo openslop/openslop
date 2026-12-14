@@ -3,9 +3,7 @@ import { z } from "zod";
 import { logger } from "./logger";
 import { rowId } from "./request-schema-fields";
 
-// `handleCallback` does not authenticate the delivery, so treat the message as
-// untrusted input: keep only the server-issued job id and read the rest of the
-// job from its row.
+// `handleCallback` does not authenticate the delivery, so keep only the job id.
 const AssetQueueCallback = z.object({ jobId: rowId });
 
 export function parseAssetQueueCallback(message: unknown): string {

@@ -20,7 +20,7 @@ const targetsOf = (kind: "image" | "video" | "audio") =>
 	);
 
 describe("usesFor", () => {
-	it("offers a picture to avatars, matching visuals, start frames and references", () => {
+	it("offers an image to image assets, matching visuals, start frames and references", () => {
 		expect(targetsOf("image")).toEqual({
 			Character: ["Mia"],
 			Location: [],
