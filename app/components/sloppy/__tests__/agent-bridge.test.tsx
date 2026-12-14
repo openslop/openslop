@@ -22,8 +22,9 @@ vi.mock("@/lib/agent/tools/use-agent-tools", () => ({
 	useAgentTools: () => state.runTool,
 }));
 
-vi.mock("@/lib/user/user-provider", () => ({
-	useUser: () => ({ id: "user-1" }),
+vi.mock("@/lib/user/use-account", () => ({
+	useAccount: (select: (state: { user: { id: string } }) => unknown) =>
+		select({ user: { id: "user-1" } }),
 }));
 
 vi.mock("../../canvas/workspace-context", () => ({

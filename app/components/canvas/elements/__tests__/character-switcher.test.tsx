@@ -8,7 +8,7 @@ import { Slate, withReact } from "slate-react";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { asset, element } from "@/lib/canvas/__tests__/_assets";
 import { findElementById } from "@/lib/canvas/editor-ops";
-import { scene } from "@/app/components/canvas/__tests__/_fixtures";
+import { scene } from "@/lib/canvas/__tests__/_fixtures";
 import { mountOnCanvas } from "@/app/components/canvas/__tests__/_mount";
 
 vi.mock("@/app/components/canvas/hooks/use-image-asset", () => ({

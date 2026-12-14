@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createConnector, resolveAttributeSchema } from "../factory";
 import { DEFAULT_MODELS } from "../models";
 import { CONTENT_TYPES, ownsModel } from "@/lib/canvas/types";
-import { OPENSLOP_API_PREFIX } from "@/lib/gateway/prefix";
+import { apiPrefixFor } from "@/lib/gateway/prefix";
 import { keysOf } from "@/lib/utils";
 import { ASSET_CONNECTOR_TYPES } from "../types";
 import { mockGatewaySequence } from "./_gateway-mock";
@@ -32,7 +32,9 @@ describe("createConnector", () => {
 					prompt: "a cat",
 				}),
 			).rejects.toThrow("stopped after the submission");
-			expect(fetch.mock.calls[0]?.[0]).toBe(`${OPENSLOP_API_PREFIX}/${type}`);
+			expect(fetch.mock.calls[0]?.[0]).toBe(
+				`${apiPrefixFor("openslop")}/${type}`,
+			);
 		},
 	);
 });
