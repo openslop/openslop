@@ -75,7 +75,7 @@ export function buildRenderLayout(
 	const transitionDurationSec = onGrid(
 		transitionOverlapSec(settings.transitionType),
 	);
-	const longestVideoSec = sumBy(
+	const maxTotalDurationSec = sumBy(
 		elements,
 		({ trimDurationSec }) => trimDurationSec + MIN_DURATION_SEC,
 	);
@@ -96,11 +96,17 @@ export function buildRenderLayout(
 
 		switch (element.role) {
 			case "effect":
-				pushCopies(sequences, element, overlayCursor, stride, longestVideoSec);
+				pushCopies(
+					sequences,
+					element,
+					overlayCursor,
+					stride,
+					maxTotalDurationSec,
+				);
 				break;
 			case "background":
 				cutAt(sequences[element.type], cursor);
-				pushCopies(sequences, element, cursor, stride, longestVideoSec);
+				pushCopies(sequences, element, cursor, stride, maxTotalDurationSec);
 				break;
 			case "foreground":
 				// TransitionSeries overlaps each sequence with the one before it by the transition.
@@ -119,7 +125,13 @@ export function buildRenderLayout(
 				}
 				overlaySec += element.trimDurationSec;
 				current.minDuration = Math.max(current.minDuration, overlaySec);
-				pushCopies(sequences, element, overlayCursor, stride, longestVideoSec);
+				pushCopies(
+					sequences,
+					element,
+					overlayCursor,
+					stride,
+					maxTotalDurationSec,
+				);
 				overlayCursor += element.trimDurationSec;
 				break;
 		}
