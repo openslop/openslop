@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Outcome } from "@/lib/generation/element-generation";
 import { readyOutcome } from "@/lib/generation/__tests__/_generations";
+import type { SaveProjectInput } from "../api";
 import { AUTOSAVE_DEBOUNCE_MS, createAutosaver } from "../autosave";
 import type { SavedProject } from "../saved-project";
 import {
@@ -222,6 +223,32 @@ describe("createAutosaver", () => {
 			projectId,
 			expect.objectContaining({ script: "live" }),
 		);
+	});
+
+	it("lands a later edit after a slow save, never under it", async () => {
+		let stored: string | undefined;
+		const slowSave = Promise.withResolvers<void>();
+		saveProject
+			.mockImplementationOnce(async (_id, input: SaveProjectInput) => {
+				await slowSave.promise;
+				stored = input.script;
+			})
+			.mockImplementationOnce(async (_id, input: SaveProjectInput) => {
+				stored = input.script;
+			});
+		let script = "first";
+		const autosaver = build(() => content(extractStoreSnapshot(store), script));
+
+		edit();
+		autosaver.schedule();
+		await vi.advanceTimersByTimeAsync(AUTOSAVE_DEBOUNCE_MS);
+		script = "second";
+		autosaver.schedule();
+		await vi.advanceTimersByTimeAsync(AUTOSAVE_DEBOUNCE_MS);
+		slowSave.resolve();
+		await vi.advanceTimersByTimeAsync(0);
+
+		expect(stored).toBe("second");
 	});
 
 	it("reports every save to its subscribers until they unsubscribe", async () => {

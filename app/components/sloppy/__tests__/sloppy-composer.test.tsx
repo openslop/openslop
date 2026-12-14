@@ -8,9 +8,10 @@ import { type } from "@/app/components/canvas/__tests__/_mount";
 import { SloppyComposer } from "../sloppy-composer";
 
 const send = vi.fn();
+let loading = false;
 
 vi.mock("../sloppy-provider", () => ({
-	useSloppy: () => ({ send, stop: vi.fn(), loading: false }),
+	useSloppy: () => ({ send, stop: vi.fn(), loading }),
 }));
 vi.mock("@/app/components/models/text-model-select", () => ({
 	TextModelSelect: () => null,
@@ -50,9 +51,7 @@ async function typeAndPressEnter(text: string, isComposing: boolean) {
 	});
 }
 
-beforeEach(() => {
-	send.mockReset();
-	root = createRoot(container);
+function render() {
 	act(() =>
 		root.render(
 			<TooltipProvider>
@@ -60,6 +59,13 @@ beforeEach(() => {
 			</TooltipProvider>,
 		),
 	);
+}
+
+beforeEach(() => {
+	send.mockReset();
+	loading = false;
+	root = createRoot(container);
+	render();
 });
 
 afterEach(() => act(() => root.unmount()));
@@ -76,5 +82,15 @@ describe("SloppyComposer", () => {
 
 		expect(send).not.toHaveBeenCalled();
 		expect(textarea()?.value).toBe("短く");
+	});
+
+	it("holds a message sent while Sloppy is still on the last one", async () => {
+		loading = true;
+		render();
+
+		await typeAndPressEnter("make it shorter", false);
+
+		expect(send).not.toHaveBeenCalled();
+		expect(textarea()?.value).toBe("make it shorter");
 	});
 });

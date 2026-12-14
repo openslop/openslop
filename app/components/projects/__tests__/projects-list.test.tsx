@@ -74,6 +74,12 @@ it("links each project card to its editor", () => {
 });
 
 describe("ProjectsList delete", () => {
+	it("deletes the project the user confirmed, and no other", async () => {
+		await confirmDelete("B");
+
+		expect(deleteProject).toHaveBeenCalledExactlyOnceWith("id-B");
+	});
+
 	it("hides the card while the delete is in flight and keeps it gone on success", async () => {
 		const request = pendingDelete();
 
