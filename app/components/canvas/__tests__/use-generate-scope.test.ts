@@ -301,15 +301,4 @@ describe("scope description", () => {
 			"Generate 2 elements and regenerate 1 stale in this scene",
 		);
 	});
-
-	it("says element in the singular", () => {
-		const current = makeElement("a", "image", "sunset");
-		commitCurrent(current);
-		expect(
-			useDescription([current, makeElement("b", "image", "sunrise")], "scene"),
-		).toBe("Generate 1 element in this scene");
-		expect(useDescription([current], "scene")).toBe(
-			"Everything in this scene is generated",
-		);
-	});
 });

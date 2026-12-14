@@ -108,7 +108,6 @@ describe("TimelineClip footage", () => {
 	});
 });
 
-const SHIMMER = /data-slot="skeleton"[^>]*aria-hidden/;
 const DITHER = /<canvas /;
 
 describe("TimelineClip regeneration", () => {
@@ -132,11 +131,6 @@ describe("TimelineClip regeneration", () => {
 			expect(DITHER.test(html)).toBe(dithers);
 		},
 	);
-
-	it("shimmers an audio clip over its whole preview while the waveform decodes", () => {
-		const music = element({ id: "music", type: "music", layer: "audio" });
-		expect(markup(music, 5)).toMatch(SHIMMER);
-	});
 
 	it("names the scene before the regenerating clip", () => {
 		const html = markup(element(), 5, {

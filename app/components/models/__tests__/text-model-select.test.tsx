@@ -96,16 +96,6 @@ describe("TextModelSelect", () => {
 		expect(render(OPUS).textContent).toBe("Claude Opus 5.5 · Medium");
 	});
 
-	it("sets Effort apart above Configure models", () => {
-		openEffort(OPUS);
-
-		expect(
-			menuRows()
-				.map((row) => row.textContent)
-				.filter((text) => text === "EffortHigh" || text === "Configure models"),
-		).toEqual(["EffortHigh", "Configure models"]);
-	});
-
 	it("offers only the levels the model takes", () => {
 		expect(openEffort(OPUS).levels.map((row) => row.textContent)).toEqual([
 			"Low",

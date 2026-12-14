@@ -43,6 +43,24 @@ describe("ElevenLabsSFX", () => {
 		});
 	});
 
+	it("bills each sound the same, however long it runs", async () => {
+		const billFor = async (seconds: number) => {
+			const at128Kbps = new Uint8Array(seconds * 16_000);
+			mockConvert.mockResolvedValue(mockReadableStream(at128Kbps));
+			const { costUsd } = await new ElevenLabsSFX("test-key").generate({
+				prompt: "boom",
+				model: MODEL,
+				durationSeconds: seconds,
+			});
+			return costUsd;
+		};
+
+		const oneSecond = await billFor(1);
+
+		expect(oneSecond).toBeGreaterThan(0);
+		expect(await billFor(10)).toBe(oneSecond);
+	});
+
 	it("passes custom duration", async () => {
 		mockConvert.mockResolvedValue(mockReadableStream(new Uint8Array([0])));
 
