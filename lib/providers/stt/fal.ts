@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { BundleFile } from "@/lib/api/bundle-store";
 import { BaseProvider } from "../base";
-import { audioDurationSec } from "../audio-duration";
+import { mediaDurationSec } from "../audio-duration";
 import { falRun, validateFalKey } from "../fal";
 import { timestampsFile } from "../timestamps-file";
 import type { STTProvider } from "../types";
@@ -22,14 +22,6 @@ const Transcript = z.object({
 	),
 });
 
-/** fal's Scribe answers without the audio's length, so it is read from the media. */
-async function mediaDurationSec(mediaUrl: string): Promise<number> {
-	const media = await fetch(mediaUrl);
-	if (!media.ok)
-		throw new Error(`Media to transcribe failed to load (${media.status})`);
-	return audioDurationSec(await media.arrayBuffer());
-}
-
 export class FalSTT
 	extends BaseProvider<STTRequest, RawSTT>
 	implements STTProvider
@@ -49,14 +41,13 @@ export class FalSTT
 	}
 
 	protected async _generate({ mediaUrl, model }: STTRequest) {
-		const [output, durationSec] = await Promise.all([
-			falRun(this.apiKey, model, {
-				audio_url: mediaUrl,
-				tag_audio_events: false,
-				diarize: false,
-			}),
-			mediaDurationSec(mediaUrl),
-		]);
+		// fal's Scribe answers without the audio's length; measuring first fails a bad clip before fal bills
+		const durationSec = await mediaDurationSec(mediaUrl);
+		const output = await falRun(this.apiKey, model, {
+			audio_url: mediaUrl,
+			tag_audio_events: false,
+			diarize: false,
+		});
 		return {
 			textTimestamps: scribeWords(Transcript.parse(output).words),
 			costUsd: (durationSec / 60) * USD_PER_MINUTE,

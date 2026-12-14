@@ -1,6 +1,5 @@
 import { trimmedWords, type TimedToken } from "@/lib/captions/word-captions";
 
-/** A token as Scribe reports it, whichever service runs Scribe. */
 type ScribeToken = {
 	text: string;
 	type: string;

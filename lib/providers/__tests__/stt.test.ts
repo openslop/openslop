@@ -25,7 +25,7 @@ vi.mock("../fal", () => ({
 	validateFalKey: vi.fn(),
 }));
 
-vi.mock("../audio-duration", () => ({ audioDurationSec: mockDuration }));
+vi.mock("../audio-duration", () => ({ mediaDurationSec: mockDuration }));
 
 import { toCaption } from "@/lib/captions/word-captions";
 import { CartesiaSTT } from "../stt/cartesia";
@@ -147,10 +147,6 @@ describe("FalSTT", () => {
 	const SCRIBE = "fal-ai/elevenlabs/speech-to-text/scribe-v2";
 
 	beforeEach(() => {
-		vi.stubGlobal(
-			"fetch",
-			vi.fn(() => Promise.resolve(new Response("audio"))),
-		);
 		mockDuration.mockResolvedValue(90);
 	});
 
@@ -162,7 +158,7 @@ describe("FalSTT", () => {
 		});
 
 	it("asks fal's Scribe for the stored clip without sound tags or speakers", async () => {
-		mockFalRun.mockResolvedValue({ text: "", words: [] });
+		mockFalRun.mockResolvedValue({ words: [] });
 
 		await transcribe();
 
@@ -175,7 +171,6 @@ describe("FalSTT", () => {
 
 	it("keeps only timed spoken words, as ElevenLabs's Scribe does", async () => {
 		mockFalRun.mockResolvedValue({
-			text: "Hi there, pal",
 			words: [
 				{ text: "Hi", type: "word", start: 0, end: 0.4 },
 				{ text: " ", type: "spacing", start: 0.4, end: 0.5 },
@@ -196,22 +191,23 @@ describe("FalSTT", () => {
 	});
 
 	it("bills fal's per-minute rate for the clip's length", async () => {
-		mockFalRun.mockResolvedValue({ text: "", words: [] });
+		mockFalRun.mockResolvedValue({ words: [] });
+		const billFor = async (durationSec: number) => {
+			mockDuration.mockResolvedValue(durationSec);
+			const { costUsd } = await transcribe();
+			return costUsd;
+		};
 
-		const { costUsd } = await transcribe();
+		const oneMinute = await billFor(60);
 
-		expect(costUsd).toBeCloseTo(0.012);
+		expect(oneMinute).toBeGreaterThan(0);
+		expect(await billFor(120)).toBeCloseTo(oneMinute * 2, 8);
 	});
 
-	it("fails when the clip can't be loaded to measure", async () => {
-		mockFalRun.mockResolvedValue({ text: "", words: [] });
-		vi.stubGlobal(
-			"fetch",
-			vi.fn(() => Promise.resolve(new Response("gone", { status: 404 }))),
-		);
+	it("fails before asking fal when the clip can't be measured", async () => {
+		mockDuration.mockRejectedValue(new Error("Error fetching clip: 404"));
 
-		await expect(transcribe()).rejects.toThrow(
-			"Media to transcribe failed to load (404)",
-		);
+		await expect(transcribe()).rejects.toThrow("Error fetching clip: 404");
+		expect(mockFalRun).not.toHaveBeenCalled();
 	});
 });
