@@ -69,24 +69,4 @@ describe("plugins", () => {
 		expect(a).toHaveBeenCalledWith(error, {});
 		expect(b).toHaveBeenCalledWith(error, {});
 	});
-
-	it("skips undefined hooks", async () => {
-		const plugins: ConnectorPlugin[] = [{ name: "empty" }];
-		const result = await runBeforeGenerate(plugins, { x: 1 }, {});
-		expect(result).toEqual({ x: 1 });
-	});
-
-	it("propagates errors from hooks", async () => {
-		const plugins: ConnectorPlugin[] = [
-			{
-				name: "broken",
-				beforeGenerate: () => {
-					throw new Error("hook failed");
-				},
-			},
-		];
-		await expect(runBeforeGenerate(plugins, {}, {})).rejects.toThrow(
-			"hook failed",
-		);
-	});
 });

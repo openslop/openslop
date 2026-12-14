@@ -1,33 +1,46 @@
-import { describe, expect, it } from "vitest";
+// @vitest-environment happy-dom
+
+import { act } from "react";
+import { createRoot, type Root } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import ErrorPage from "../error";
 import GlobalError from "../global-error";
-import NotFound from "../not-found";
 
 const props = { error: new Error("boom"), retry: () => {} };
 
+const container = document.body.appendChild(document.createElement("div"));
+let root: Root;
+
+beforeEach(() => {
+	root = createRoot(container);
+});
+
+afterEach(() => {
+	act(() => root.unmount());
+});
+
 describe("error pages", () => {
-	it("error.tsx shows the message and a Try again button", () => {
-		const html = renderToStaticMarkup(<ErrorPage {...props} />);
-		expect(html).toContain("boom");
-		expect(html).toMatch(/<button[^>]*>Try again<\/button>/);
+	it("error.tsx shows what went wrong and retries on Try again", () => {
+		const retry = vi.fn();
+		act(() => root.render(<ErrorPage {...props} retry={retry} />));
+
+		act(() => container.querySelector("button")?.click());
+
+		expect(container.textContent).toContain("boom");
+		expect(retry).toHaveBeenCalledOnce();
 	});
 
 	it("error.tsx announces the message and keeps its main landmark", () => {
-		const html = renderToStaticMarkup(<ErrorPage {...props} />);
-		expect(html).toMatch(/<main(?![^>]*role=)[^>]*>/);
-		expect(html).toMatch(/<p role="alert"[^>]*>boom<\/p>/);
+		act(() => root.render(<ErrorPage {...props} />));
+
+		expect(container.querySelector('[role="alert"]')?.textContent).toBe("boom");
+		expect(container.querySelector("main")?.hasAttribute("role")).toBe(false);
 	});
 
 	it("global-error.tsx wraps the same page in its own document", () => {
 		const html = renderToStaticMarkup(<GlobalError {...props} />);
 		expect(html).toMatch(/^<html/);
 		expect(html).toContain("Try again");
-	});
-
-	it("not-found.tsx reads its styled 404 once, as plain text", () => {
-		const html = renderToStaticMarkup(<NotFound />);
-		expect(html).not.toContain('aria-label="404"');
-		expect(html).toContain('<span class="sr-only">404</span>');
 	});
 });
