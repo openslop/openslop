@@ -36,11 +36,7 @@ const sequenceAt = (
 
 type SequenceMap = RenderLayout["sequences"];
 
-/**
- * Lays down `element.loops` copies, each `stride` after the last.
- * A stride shorter than the copy overlaps them, which is how a looping effect
- * crossfades across its seam rather than cutting.
- */
+/** A stride shorter than a copy overlaps them, so a looping effect crossfades across its seam. */
 function pushCopies(
 	sequences: SequenceMap,
 	element: ResolvedElement,
