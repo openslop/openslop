@@ -1,3 +1,7 @@
+// @vitest-environment happy-dom
+
+import { act } from "react";
+import { createRoot } from "react-dom/client";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { ProviderKeyRecord } from "@/lib/connectors/provider-key";
@@ -54,4 +58,18 @@ describe("ProviderCard", () => {
 			expect(onDismissed).toHaveBeenCalledTimes(1);
 		},
 	);
+
+	it("keeps a required card's key form open once its key is deleted", () => {
+		const container = document.createElement("div");
+		const root = createRoot(container);
+		const renderRequired = () =>
+			act(() => root.render(<ProviderCard provider="anthropic" required />));
+		renderRequired();
+
+		key.current = null;
+		renderRequired();
+
+		expect(container.querySelector("[data-provider-key-form]")).not.toBeNull();
+		act(() => root.unmount());
+	});
 });

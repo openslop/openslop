@@ -73,6 +73,19 @@ describe("AccessCodeInput", () => {
 		expect(document.activeElement).toBe(cells[0]);
 	});
 
+	it("fills every cell from a code pasted into a later cell", () => {
+		vi.spyOn(globalThis, "fetch").mockReturnValue(new Promise(() => {}));
+		const cells = container.querySelectorAll("input");
+
+		const paste = new Event("paste", { bubbles: true, cancelable: true });
+		Object.assign(paste, { clipboardData: { getData: () => "abc123" } });
+		act(() => {
+			cells[3].dispatchEvent(paste);
+		});
+
+		expect(Array.from(cells, (cell) => cell.value).join("")).toBe("ABC123");
+	});
+
 	it("sends one request when a code is pasted while it validates", async () => {
 		const fetch = vi
 			.spyOn(globalThis, "fetch")
