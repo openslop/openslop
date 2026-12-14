@@ -13,10 +13,7 @@ import { CaptionStage, useCaptionCycle } from "./caption-stage";
 
 const MAX_HEIGHT = 168;
 
-/**
- * The caption at true scale inside a frame of the project's aspect ratio. It
- * plays on hover like the preset thumbnails, so an idle panel holds still.
- */
+/** The caption at true scale in the project's frame; plays on hover like the presets. */
 export function CaptionPreview({ style }: { style: CaptionStyle }) {
 	const aspectRatio = useVideoSetting("aspectRatio");
 	const { ref, width: available } = useElementWidth<HTMLDivElement>();

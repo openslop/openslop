@@ -64,7 +64,7 @@ function TileFaceMedia({
 		return <DitherLoader type={kind} generating={false} />;
 	return (
 		<span className="flex items-center justify-center text-body-lg">
-			{fallback === "icon" ? <Icon className="h-5 w-5" /> : initialOf(name)}
+			{fallback === "icon" ? <Icon size={20} /> : initialOf(name)}
 		</span>
 	);
 }
