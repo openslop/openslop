@@ -20,6 +20,7 @@ import { useSloppy } from "./sloppy/sloppy-provider";
 import { WAIT_FOR_SLOPPY } from "./sloppy/turn-display";
 import { ExportButton } from "./player/export-button";
 import { ToolbarProjectCost } from "./project-cost-badge";
+import { EditorToolbarRow } from "./editor-toolbar-row";
 import UserProfile from "./user-profile";
 import editorStyles from "./editor.module.css";
 
@@ -86,45 +87,44 @@ function EditorToolbarComponent() {
 	];
 
 	return (
-		<div
-			className={`relative z-40 grid w-full shrink-0 grid-cols-[minmax(max-content,1fr)_minmax(0,auto)_minmax(max-content,1fr)] items-center justify-items-start gap-3 py-3 pr-4 pl-0 ${editorStyles.toolbarEnter}`}
-		>
-			<div className="flex w-14 shrink-0 justify-center pl-1 lg:w-[72px]">
-				<UserProfile />
-			</div>
-			<Breadcrumbs />
-			<div className="flex items-center justify-end gap-2 justify-self-end">
-				<ToolbarProjectCost />
-				{cancelActions.map(({ label, onClick }) => (
-					<TooltipIconButton
-						key={label}
-						label={label}
-						variant="quiet"
+		<EditorToolbarRow
+			className={`relative ${editorStyles.toolbarEnter}`}
+			avatar={<UserProfile />}
+			title={<Breadcrumbs />}
+			actions={
+				<>
+					<ToolbarProjectCost />
+					{cancelActions.map(({ label, onClick }) => (
+						<TooltipIconButton
+							key={label}
+							label={label}
+							variant="quiet"
+							size="sm"
+							chip
+							className="self-center"
+							onClick={onClick}
+						>
+							<X />
+						</TooltipIconButton>
+					))}
+					<Button
+						type="button"
+						variant="generate"
 						size="sm"
-						chip
-						className="self-center"
-						onClick={onClick}
+						className="shrink-0"
+						aria-label={generateLabel}
+						tooltip={loading ? WAIT_FOR_SLOPPY : scope.description}
+						tooltipSide="bottom"
+						unavailable={unavailable}
+						onClick={scope.run}
 					>
-						<X />
-					</TooltipIconButton>
-				))}
-				<Button
-					type="button"
-					variant="generate"
-					size="sm"
-					className="shrink-0"
-					aria-label={generateLabel}
-					tooltip={loading ? WAIT_FOR_SLOPPY : scope.description}
-					tooltipSide="bottom"
-					unavailable={unavailable}
-					onClick={scope.run}
-				>
-					{busy ? <Spinner /> : allGenerated ? <Check /> : <Sparkles />}
-					<span className="hidden sm:inline">{generateLabel}</span>
-				</Button>
-				<ExportButton />
-			</div>
-		</div>
+						{busy ? <Spinner /> : allGenerated ? <Check /> : <Sparkles />}
+						<span className="hidden sm:inline">{generateLabel}</span>
+					</Button>
+					<ExportButton />
+				</>
+			}
+		/>
 	);
 }
 
