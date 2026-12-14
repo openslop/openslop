@@ -86,7 +86,7 @@ export const withScenes = (editor: CanvasEditor): CanvasEditor => {
 		const [, path] = entry;
 		if (path.length === 1 && SCENE_RULES.some((rule) => rule(editor, entry)))
 			return;
-		return normalizeNode(entry);
+		normalizeNode(entry);
 	};
 
 	return editor;

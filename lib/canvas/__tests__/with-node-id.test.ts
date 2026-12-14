@@ -111,10 +111,7 @@ describe("withNodeId", () => {
 
 			editor.insertFragment(fragment);
 
-			const hasOriginalId = editor.children.some(
-				(n) => (n as Element).id === originalId,
-			);
-			expect(hasOriginalId).toBe(false);
+			expect(editor.children.some(({ id }) => id === originalId)).toBe(false);
 		});
 	});
 });
