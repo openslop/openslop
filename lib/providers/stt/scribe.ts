@@ -1,11 +1,14 @@
+import { z } from "zod";
 import { trimmedWords, type TimedToken } from "@/lib/captions/word-captions";
 
-type ScribeToken = {
-	text: string;
-	type: string;
-	start?: number | null;
-	end?: number | null;
-};
+export const ScribeToken = z.object({
+	text: z.string(),
+	type: z.string(),
+	start: z.number().nullish(),
+	end: z.number().nullish(),
+});
+
+type ScribeToken = z.infer<typeof ScribeToken>;
 
 /** Sounds like laughter are not captions, and Scribe times the spacing between words as tokens of its own. */
 const isTimedWord = (token: ScribeToken): token is ScribeToken & TimedToken =>

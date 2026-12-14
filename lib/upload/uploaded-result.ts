@@ -10,22 +10,8 @@ import type { AssetResult } from "@/lib/connectors/types";
 import type { GenerationNode } from "@/lib/generation/graph";
 import type { GenerationQueue } from "@/lib/generation/queue";
 import type { UploadedMedia } from "@/lib/project/media";
+import { mediaDurationSec } from "@/lib/providers/audio-duration";
 import type { UploadKind } from "./upload-files";
-
-async function mediaDurationSec(url: string): Promise<number> {
-	const { ALL_FORMATS, Input, UrlSource } = await import("mediabunny");
-	const input = new Input({
-		source: new UrlSource(url),
-		formats: ALL_FORMATS,
-	});
-	try {
-		return (
-			(await input.getDurationFromMetadata()) ?? (await input.computeDuration())
-		);
-	} finally {
-		input.dispose();
-	}
-}
 
 const READ_DURATION: Record<UploadKind, (url: string) => Promise<number>> = {
 	image: async () => 0,

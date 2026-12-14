@@ -148,6 +148,7 @@ describe("FalSTT", () => {
 
 	beforeEach(() => {
 		mockDuration.mockResolvedValue(90);
+		mockFalRun.mockResolvedValue({ words: [] });
 	});
 
 	const transcribe = () =>
@@ -158,8 +159,6 @@ describe("FalSTT", () => {
 		});
 
 	it("asks fal's Scribe for the stored clip without sound tags or speakers", async () => {
-		mockFalRun.mockResolvedValue({ words: [] });
-
 		await transcribe();
 
 		expect(mockFalRun).toHaveBeenCalledWith("fal-key", SCRIBE, {
@@ -191,7 +190,6 @@ describe("FalSTT", () => {
 	});
 
 	it("bills fal's per-minute rate for the clip's length", async () => {
-		mockFalRun.mockResolvedValue({ words: [] });
 		const billFor = async (durationSec: number) => {
 			mockDuration.mockResolvedValue(durationSec);
 			const { costUsd } = await transcribe();

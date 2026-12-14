@@ -6,21 +6,12 @@ import { falRun, validateFalKey } from "../fal";
 import { timestampsFile } from "../timestamps-file";
 import type { STTProvider } from "../types";
 import type { RawSTT, STTRequest } from "./base";
-import { scribeWords } from "./scribe";
+import { ScribeToken, scribeWords } from "./scribe";
 
 /** fal reports no per-request cost and bills Scribe v2 by the minute of audio. */
 const USD_PER_MINUTE = 0.008;
 
-const Transcript = z.object({
-	words: z.array(
-		z.object({
-			text: z.string(),
-			type: z.string(),
-			start: z.number().nullish(),
-			end: z.number().nullish(),
-		}),
-	),
-});
+const Transcript = z.object({ words: z.array(ScribeToken) });
 
 export class FalSTT
 	extends BaseProvider<STTRequest, RawSTT>
