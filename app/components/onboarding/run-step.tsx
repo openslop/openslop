@@ -22,10 +22,7 @@ import {
 } from "@/components/ui/icon";
 import { onOptionChange } from "@/components/ui/option-change";
 import { RadioCard, RadioGroup } from "@/components/ui/radio-group";
-import {
-	KNOWN_AGENT_COUNT,
-	KNOWN_AGENT_LOGOS,
-} from "@/lib/agent/mcp/agent-logos";
+import { KNOWN_AGENT_LOGOS } from "@/lib/agent/mcp/agent-logos";
 import { byokProviders, hostedMakers } from "@/lib/onboarding/run-offers";
 import type { RunChoice } from "@/lib/onboarding/steps";
 import { LogoImage } from "../logo-image";
@@ -228,7 +225,7 @@ function EitherWay() {
 							<Mcp size={14} />
 						</span>
 						<span className="text-label font-medium text-foreground">
-							Works with {KNOWN_AGENT_COUNT} AI agents (via MCP)
+							Works with {KNOWN_AGENT_LOGOS.length} AI agents (via MCP)
 						</span>
 					</div>
 					<div className="flex flex-wrap items-center gap-1.5">
