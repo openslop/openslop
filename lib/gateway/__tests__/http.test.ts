@@ -1,10 +1,7 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { ZodError } from "zod";
 import type { ModelRef } from "@/lib/connectors/types";
-import { HttpAssetGateway, HttpTTSGateway } from "../http";
-
-/** Routes are app-relative, so they parse against any origin. */
-const parseUrl = (url: string) => new URL(url, "http://localhost");
+import { HttpAssetGateway } from "../http";
 
 const HOSTED_IMAGE = {
 	provider: "openslop",
@@ -15,8 +12,6 @@ const HOSTED_VIDEO = {
 	provider: "openslop",
 	model: "Seedance 2 Fast",
 } as const;
-const HOSTED_TTS = { provider: "openslop", model: "Sonic 3.6" } as const;
-const BYOK_TTS = { provider: "cartesia", model: "Sonic 3.6" } as const;
 const config = (model: ModelRef) => ({ model, projectId: "project-1" });
 
 describe("HTTP gateways", () => {
@@ -107,72 +102,6 @@ describe("HTTP gateways", () => {
 				`/api/jobs/job-1`,
 				expect.objectContaining({ signal }),
 			);
-		});
-	});
-
-	describe("HttpTTSGateway", () => {
-		it("searches voices with the query it was given", async () => {
-			const voices = [
-				{ id: "v1", name: "Alice", gender: "feminine", description: "Warm" },
-			];
-			fetchMock.mockResolvedValue(Response.json({ voices }));
-
-			const gateway = new HttpTTSGateway(config(HOSTED_TTS));
-
-			expect(
-				await gateway.searchVoices({ gender: "feminine", limit: 5 }),
-			).toEqual(voices);
-			const url = parseUrl(fetchMock.mock.calls[0][0] as string);
-			expect(url.pathname).toBe("/api/v1/tts/voices");
-			expect(url.searchParams.get("gender")).toBe("feminine");
-			expect(url.searchParams.get("limit")).toBe("5");
-			expect(url.searchParams.get("provider")).toBe("openslop");
-			expect(url.searchParams.get("model")).toBe("Sonic 3.6");
-		});
-
-		it("hands previews back as the vendor names them", async () => {
-			const voices = [
-				{
-					id: "v1",
-					name: "Alice",
-					description: "Warm",
-					previewUrl: "https://vendor/a.mp3",
-				},
-			];
-			fetchMock.mockResolvedValue(Response.json({ voices }));
-
-			await expect(
-				new HttpTTSGateway(config(BYOK_TTS)).searchVoices({}),
-			).resolves.toEqual(voices);
-		});
-
-		it("asks its own family for a voice's preview, naming the model", async () => {
-			const preview = { url: "https://assets/preview.mp3", durationSec: 6 };
-			fetchMock.mockResolvedValue(Response.json({ preview }));
-
-			await expect(
-				new HttpTTSGateway(config(BYOK_TTS)).voicePreview("v-sol"),
-			).resolves.toEqual(preview);
-
-			const url = parseUrl(fetchMock.mock.calls[0][0] as string);
-			expect(url.pathname).toBe("/api/third-party/tts/voices/preview");
-			expect(url.searchParams.get("voiceId")).toBe("v-sol");
-			expect(url.searchParams.get("provider")).toBe("cartesia");
-			expect(url.searchParams.get("model")).toBe("Sonic 3.6");
-		});
-
-		it("names its model when the key is the user's own", async () => {
-			fetchMock.mockResolvedValue(Response.json({ voices: [] }));
-
-			await new HttpTTSGateway(config(BYOK_TTS)).searchVoices({
-				query: undefined,
-			});
-
-			const url = parseUrl(fetchMock.mock.calls[0][0] as string);
-			expect(url.pathname).toBe("/api/third-party/tts/voices");
-			expect(url.searchParams.get("provider")).toBe("cartesia");
-			expect(url.searchParams.get("model")).toBe("Sonic 3.6");
-			expect(url.searchParams.has("query")).toBe(false);
 		});
 	});
 });

@@ -11,14 +11,13 @@ import type {
 	AssetConnectorType,
 	ModelRef,
 	ConnectorConstructor,
-	TTSConnector,
 } from "./types";
 
 type ConnectorTypeMap = {
 	music: HttpMusicConnector;
 	sfx: HttpSFXConnector;
 	image: HttpImageConnector;
-	tts: TTSConnector;
+	tts: HttpTTSConnector;
 	video: HttpVideoConnector;
 	voice: HttpVoiceConnector;
 	stt: HttpSTTConnector;
