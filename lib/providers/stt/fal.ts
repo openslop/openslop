@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { BundleFile } from "@/lib/api/bundle-store";
 import { BaseProvider } from "../base";
-import { mediaDurationSec } from "../audio-duration";
+import { mediaDurationSec } from "../media-duration";
 import { falRun, validateFalKey } from "../fal";
 import { timestampsFile } from "../timestamps-file";
 import type { STTProvider } from "../types";

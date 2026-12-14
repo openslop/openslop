@@ -25,7 +25,7 @@ vi.mock("../fal", () => ({
 	validateFalKey: vi.fn(),
 }));
 
-vi.mock("../audio-duration", () => ({ mediaDurationSec: mockDuration }));
+vi.mock("../media-duration", () => ({ mediaDurationSec: mockDuration }));
 
 import { toCaption } from "@/lib/captions/word-captions";
 import { CartesiaSTT } from "../stt/cartesia";

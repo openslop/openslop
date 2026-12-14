@@ -10,7 +10,7 @@ import type { AssetResult } from "@/lib/connectors/types";
 import type { GenerationNode } from "@/lib/generation/graph";
 import type { GenerationQueue } from "@/lib/generation/queue";
 import type { UploadedMedia } from "@/lib/project/media";
-import { mediaDurationSec } from "@/lib/providers/audio-duration";
+import { mediaDurationSec } from "@/lib/providers/media-duration";
 import type { UploadKind } from "./upload-files";
 
 const READ_DURATION: Record<UploadKind, (url: string) => Promise<number>> = {
