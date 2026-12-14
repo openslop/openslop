@@ -671,6 +671,48 @@ describe("applyRefineOp — assets", () => {
 		expect(describeAssets(editor)).toEqual([]);
 	});
 
+	const SVG_MODEL = {
+		provider: "runware",
+		model: "GPT Image 2.6 Sunburst",
+	} as const;
+
+	it("checks a new asset's values against the project's default model", () => {
+		const editor = makeEditor([scene([content("speech", "n1", "hello")])], {
+			image: SVG_MODEL,
+		});
+
+		const result = apply(editor, {
+			op: "asset",
+			type: "asset_prop",
+			attrs: { name: "Sign", format: "svg" },
+			text: "a neon sign",
+		});
+
+		expect(result).toEqual({ applied: 1, failures: [], inserted: [] });
+		expect(describeAssets(editor)[0]?.[1]).toMatchObject({
+			...SVG_MODEL,
+			format: "svg",
+		});
+	});
+
+	it("checks an asset's values against the model it already sits on", () => {
+		const editor = makeCanvas([
+			asset("asset_prop", { name: "Sign", attrs: SVG_MODEL, text: "a sign" }),
+		]);
+
+		const result = apply(editor, {
+			op: "asset",
+			type: "asset_prop",
+			attrs: { name: "Sign", format: "svg" },
+		});
+
+		expect(result).toEqual({ applied: 1, failures: [], inserted: [] });
+		expect(describeAssets(editor)[0]?.[1]).toMatchObject({
+			...SVG_MODEL,
+			format: "svg",
+		});
+	});
+
 	it("keeps an asset's description when an asset op rewrites it with no text", () => {
 		const editor = makeCanvas([
 			asset("asset_avatar", { name: "Mia", text: "a girl" }),
