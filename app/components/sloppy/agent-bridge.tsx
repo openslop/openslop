@@ -29,13 +29,15 @@ export function AgentBridge() {
 
 	const run = useEffectEvent(async (call: BridgeCall) => {
 		openWorkspace();
-		// write_script puts its text on the canvas as the input streams in; MCP calls arrive whole, so write it here.
-		writeToolInputText(
-			SCRIPT_STREAM_FIELDS,
-			() => createScriptSink(editor),
-			call,
-		);
-		return runTool(call);
+		const outcome = await runTool(call);
+		// write_script puts its text on the canvas as the input streams in; MCP calls arrive whole, so write it once its input parses.
+		if (outcome.ok)
+			writeToolInputText(
+				SCRIPT_STREAM_FIELDS,
+				() => createScriptSink(editor),
+				call,
+			);
+		return outcome;
 	});
 
 	useEffect(() => {

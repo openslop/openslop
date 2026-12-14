@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { toFrames } from "../frames";
 import { isBlankScene } from "../blank-scene";
-import { totalDuration } from "../sequences";
+import { allSequences, totalDuration } from "../sequences";
 import type { BuildLayoutOptions } from "../scene-builder";
 import type { ResolvedElement, Sequence, RenderLayout } from "../types";
 import { CONTENT_TYPES, type ContentType } from "@/lib/canvas/types";
@@ -474,6 +474,20 @@ describe("buildRenderLayout", () => {
 			expect(totalDuration(sound[0])).toBe(4);
 			expect(sound[1].start).toBeCloseTo(4 - LOOP_OVERLAP, 5);
 			expect(totalDuration(sound[1])).toBeCloseTo(1 + LOOP_OVERLAP, 5);
+		});
+
+		it("lays down only the copies that can play, however many loops are asked", () => {
+			const slots = (loops: number) =>
+				allSequences(
+					crossfaded([
+						el({ id: "speech1", type: "speech", trimDurationSec: 7 }),
+						el({ id: "m1", type: "music", trimDurationSec: 10, loops }),
+						el({ id: "s1", type: "sound", trimDurationSec: 0.5, loops }),
+						el({ id: "video1", type: "video", trimDurationSec: 3 }),
+						el({ id: "img1", type: "image", trimDurationSec: 0.2 }),
+					]),
+				).map(({ element, start, duration }) => [element.id, start, duration]);
+			expect(slots(1e9)).toEqual(slots(1000));
 		});
 
 		it("drops effects when no scene exists", () => {

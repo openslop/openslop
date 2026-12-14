@@ -176,7 +176,7 @@ export function ProviderCard({
 		if (selected && card.current) scrollIntoContainer(card.current, "center");
 	}, [selected]);
 
-	if (!key && !editing) return null;
+	if (!key && !editing && !required) return null;
 
 	return (
 		<Tile ref={card} className={cn("gap-2", selected && "ring-1 ring-accent")}>
@@ -191,7 +191,7 @@ export function ProviderCard({
 				)}
 			</ProviderHeading>
 
-			{editing ? (
+			{editing || !key ? (
 				<ProviderKeyForm
 					provider={provider}
 					onSaved={done}

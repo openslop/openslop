@@ -15,6 +15,7 @@ import { DitherLoader } from "@/app/components/canvas/elements/dither-loader";
 import { GenerationIndicator } from "@/app/components/canvas/elements/generation-indicator";
 import { useGenerationJob } from "@/app/components/canvas/hooks/use-generation-job";
 import { useQueuedReason } from "@/app/components/canvas/hooks/use-queued-reason";
+import type { GenerationJob } from "@/lib/generation/element-generation";
 import { mediaUrlAt } from "@/lib/render/clip-trim";
 import { formatTimeRange } from "@/lib/render/timestamps";
 import type { ResolvedElement, Trim } from "@/lib/render/types";
@@ -245,6 +246,11 @@ function ClipPreview({
 	);
 }
 
+const JOB_LABELS: Record<GenerationJob["state"], string> = {
+	queued: "queued",
+	generating: "regenerating",
+};
+
 export function TimelineClip({
 	clip,
 	width,
@@ -274,7 +280,7 @@ export function TimelineClip({
 		sceneNumber && sceneLabel(sceneNumber),
 		config.label,
 		element.captions && "captioned",
-		job !== null && "regenerating",
+		job && JOB_LABELS[job.state],
 		range,
 	]
 		.filter(Boolean)
