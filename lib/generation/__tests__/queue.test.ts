@@ -43,9 +43,7 @@ describe("GenerationQueue", () => {
 		generationQueue.onCommitted(committed);
 	});
 
-	afterEach(() => {
-		vi.useRealTimers();
-	});
+	afterEach(() => vi.useRealTimers());
 
 	describe("subscribe", () => {
 		it("calls listener on enqueue and returns unsubscribe fn", () => {
@@ -68,8 +66,7 @@ describe("GenerationQueue", () => {
 			generateMock.mockReturnValue(pending());
 			generationQueue.enqueueGraph([imageNode("e1")]);
 
-			const generation = generationQueue.getGeneration("e1");
-			expect(generation.job?.state).toBe("generating");
+			expect(generationQueue.getJob("e1")?.state).toBe("generating");
 		});
 
 		it("queues an element at the concurrency limit", () => {

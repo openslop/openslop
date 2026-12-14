@@ -85,9 +85,7 @@ describe("CanvasHistory", () => {
 		history = new CanvasHistory(storage, document, autosaver);
 	});
 
-	afterEach(() => {
-		vi.useRealTimers();
-	});
+	afterEach(() => vi.useRealTimers());
 
 	describe("record", () => {
 		it("folds saves that land inside the window into one version", async () => {

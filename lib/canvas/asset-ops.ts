@@ -136,8 +136,8 @@ export function removeProjectAssets(editor: Editor): () => void {
 
 /** Removes everything named `name`, returning what puts it back. */
 export function removeNamedAsset(editor: Editor, name: string): () => void {
-	const theirs = (node: unknown) => isNamedAsset(node, name);
-	const removed = editor.children.filter(theirs);
-	Transforms.removeNodes(editor, { at: [], match: theirs });
+	const isNamed = (node: unknown) => isNamedAsset(node, name);
+	const removed = editor.children.filter(isNamed);
+	Transforms.removeNodes(editor, { at: [], match: isNamed });
 	return () => Transforms.insertNodes(editor, removed, { at: [0] });
 }
