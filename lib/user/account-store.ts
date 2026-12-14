@@ -12,10 +12,10 @@ import type { ConnectorModels } from "@/lib/connectors/models";
 import type { BYOKProvider } from "@/lib/connectors/provider-catalog";
 import type { Onboarding } from "@/lib/onboarding/onboarding";
 import { createClient } from "@/lib/supabase/client";
+import type { Account } from "./account";
 
-export type AccountData = {
-	/** The model each connector type falls back to across every project. */
-	models: ConnectorModels;
+export type AccountData = Omit<Account, "onboarding"> & {
+	/** Read on the server beside the user, so the pickers never open on a guess. */
 	providerKeys: ProviderKeyRecord[];
 };
 

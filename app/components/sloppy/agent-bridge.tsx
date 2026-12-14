@@ -17,7 +17,7 @@ import { useAgentTools } from "@/lib/agent/tools/use-agent-tools";
 import { errorMessage } from "@/lib/errors";
 import { createScriptSink } from "@/lib/script/script-writer";
 import { createClient } from "@/lib/supabase/client";
-import { useUser } from "@/lib/user/user-provider";
+import { useAccount } from "@/lib/user/use-account";
 import { useOpenWorkspace } from "../canvas/workspace-context";
 
 /** Runs the tool calls the user's own agent makes over MCP on this project, as Sloppy's own calls run. */
@@ -25,7 +25,7 @@ export function AgentBridge() {
 	const editor = useSlateStatic();
 	const runTool = useAgentTools();
 	const openWorkspace = useOpenWorkspace();
-	const { id: userId } = useUser();
+	const userId = useAccount((state) => state.user.id);
 
 	const run = useEffectEvent(async (call: BridgeCall) => {
 		openWorkspace();
