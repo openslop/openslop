@@ -14,11 +14,7 @@ type PointerDragCallbacks = {
 	onEnd?: () => void;
 };
 
-/**
- * The one drag protocol: the primary button captures the pointer on the surface
- * it went down on, so the drag keeps reporting after it leaves that surface and
- * ends exactly once. Capture *is* the drag's state, so no caller keeps a flag.
- */
+/** Pointer capture is the drag's state: it reports past the surface's edge and ends exactly once. */
 export function usePointerDrag({
 	onStart,
 	onMove,

@@ -71,7 +71,7 @@ beforeEach(() => {
 afterEach(() => act(() => root.unmount()));
 
 describe("LiveGraphProvider", () => {
-	it("builds a revision once, however many read it", () => {
+	it("builds the graph once, however many read it", () => {
 		const image = element("img", "a sunset");
 		const other = element("other", "a sunrise");
 		edit(image, other);
@@ -84,7 +84,7 @@ describe("LiveGraphProvider", () => {
 		expect(buildContext).toHaveBeenCalledTimes(1);
 	});
 
-	it("builds a new revision when the document changes", () => {
+	it("rebuilds the graph when the document changes", () => {
 		const image = element("img", "a sunset");
 		edit(image);
 		render();
@@ -96,7 +96,7 @@ describe("LiveGraphProvider", () => {
 		expect(buildContext).toHaveBeenCalledTimes(2);
 	});
 
-	it("builds a new revision when an asset joins the document", () => {
+	it("rebuilds the graph when an asset joins the document", () => {
 		const image = element("img", "a sunset");
 		edit(image);
 		render();
@@ -110,7 +110,7 @@ describe("LiveGraphProvider", () => {
 		expect(resolve(image).inputs.reads["the art style"]).toBe("noir");
 	});
 
-	it("builds a new revision when the settings change", () => {
+	it("rebuilds the graph when the settings change", () => {
 		const image = element("img", "a sunset");
 		edit(image);
 		render();
