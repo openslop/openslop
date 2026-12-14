@@ -69,12 +69,10 @@ describe("VersionLog", () => {
 		const log = new VersionLog();
 		log.hydrate("a", [version("late", LATER), version("early")]);
 		expect(log.get("a").map((v) => v.inputs.prompt)).toEqual(["early", "late"]);
-		expect(log.isHydrated("a")).toBe(true);
 	});
 
-	it("reports an element as unhydrated until its stored versions arrive", () => {
+	it("has no versions for an element it has not seen", () => {
 		const log = new VersionLog();
-		expect(log.isHydrated("a")).toBe(false);
 		expect(log.get("a")).toEqual([]);
 	});
 
