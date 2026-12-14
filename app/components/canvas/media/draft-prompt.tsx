@@ -3,7 +3,7 @@
 import { useState, type KeyboardEvent } from "react";
 import { createEditor, Editor, type Descendant } from "slate";
 import { HistoryEditor, withHistory } from "slate-history";
-import { Slate, useSlateStatic, type RenderElementProps } from "slate-react";
+import { Slate, useSlateStatic } from "slate-react";
 import { getAssets } from "@/lib/canvas/assets";
 import { isProjectAsset } from "@/lib/canvas/guards";
 import { createCanvasElement } from "@/lib/canvas/create-canvas-element";
@@ -13,7 +13,6 @@ import { getContentElements } from "@/lib/canvas/scenes";
 import {
 	draftedType,
 	type AssetElement,
-	type ContentElement,
 	type MediaDraftType,
 } from "@/lib/canvas/types";
 import { useNamedAssetNames } from "@/lib/canvas/use-assets";
@@ -30,15 +29,7 @@ type Draft = AssetElement<MediaDraftType>;
 
 const renderElement = renderCanvasElement({
 	Scene: ({ attributes, children }) => <div {...attributes}>{children}</div>,
-	Content: ({
-		attributes,
-		element,
-		children,
-	}: {
-		attributes: RenderElementProps["attributes"];
-		element: ContentElement;
-		children: React.ReactNode;
-	}) => (
+	Content: ({ attributes, element, children }) => (
 		<div {...attributes}>
 			<ElementInput element={element} look="panel">
 				{children}
