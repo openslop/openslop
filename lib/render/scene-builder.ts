@@ -1,4 +1,5 @@
 import remove from "lodash/remove";
+import sumBy from "lodash/sumBy";
 import { CONTENT_TYPES } from "@/lib/canvas/types";
 import {
 	DEFAULT_FPS,
@@ -36,18 +37,19 @@ const sequenceAt = (
 type SequenceMap = RenderLayout["sequences"];
 
 /**
- * Lays down `element.loops` copies, each `stride` after the last. A stride
- * shorter than the copy overlaps them, which is how a looping effect crossfades
- * across its seam rather than cutting.
+ * Lays down `element.loops` copies, each `stride` after the last, up to `until`.
+ * A stride shorter than the copy overlaps them, which is how a looping effect
+ * crossfades across its seam rather than cutting.
  */
 function pushCopies(
 	sequences: SequenceMap,
 	element: ResolvedElement,
 	start: number,
 	stride: number,
+	until: number,
 ) {
 	const list = (sequences[element.type] ??= []);
-	for (let i = 0; i < element.loops; i++)
+	for (let i = 0; i < element.loops && start + i * stride < until; i++)
 		list.push(sequenceAt(element, start + i * stride, 0));
 }
 
@@ -87,6 +89,10 @@ export function buildRenderLayout(
 	const transitionDurationSec = onGrid(
 		transitionOverlapSec(settings.transitionType),
 	);
+	const longestVideoSec = sumBy(
+		elements,
+		({ trimDurationSec }) => trimDurationSec + MIN_DURATION_SEC,
+	);
 	const series: Sequence[] = [];
 	const sequences: SequenceMap = {};
 	let overlayCursor = 0;
@@ -104,11 +110,11 @@ export function buildRenderLayout(
 
 		switch (element.role) {
 			case "effect":
-				pushCopies(sequences, element, overlayCursor, stride);
+				pushCopies(sequences, element, overlayCursor, stride, longestVideoSec);
 				break;
 			case "background":
 				cutAt(sequences[element.type], cursor);
-				pushCopies(sequences, element, cursor, stride);
+				pushCopies(sequences, element, cursor, stride, longestVideoSec);
 				break;
 			case "foreground":
 				// TransitionSeries overlaps each sequence with the one before it by the transition.
@@ -127,7 +133,7 @@ export function buildRenderLayout(
 				}
 				overlaySec += element.trimDurationSec;
 				current.minDuration = Math.max(current.minDuration, overlaySec);
-				pushCopies(sequences, element, overlayCursor, stride);
+				pushCopies(sequences, element, overlayCursor, stride, longestVideoSec);
 				overlayCursor += element.trimDurationSec;
 				break;
 		}
