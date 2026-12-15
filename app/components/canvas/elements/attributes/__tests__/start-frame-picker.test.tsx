@@ -1,11 +1,13 @@
 // @vitest-environment happy-dom
 
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act } from "react";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { element, stored } from "@/lib/canvas/__tests__/_assets";
 import { flatAttributes } from "@/lib/canvas/element-attributes";
 import { findElementById } from "@/lib/canvas/editor-ops";
+import { ProjectStoreProvider } from "@/lib/project/project-store-provider";
+import { createProjectStore } from "@/lib/project/store";
 import {
 	chooseTileMenuItem,
 	mountOnCanvas,
@@ -31,6 +33,11 @@ vi.mock("@/lib/project/use-media-upload", () => ({
 const PICTURE = stored("frame.png");
 
 let canvas: ReturnType<typeof mountOnCanvas>;
+let store: ReturnType<typeof createProjectStore>;
+
+beforeEach(() => {
+	store = createProjectStore();
+});
 
 afterEach(() => canvas.unmount());
 
@@ -41,15 +48,17 @@ function openPicker(startFrame: string, uploadedFrame?: string) {
 	});
 	canvas = mountOnCanvas([video]);
 	canvas.render(
-		<TooltipProvider>
-			<EditorPanelProvider>
-				<StartFramePicker
-					element={video}
-					attrKey="startFrame"
-					label="Start frame"
-				/>
-			</EditorPanelProvider>
-		</TooltipProvider>,
+		<ProjectStoreProvider store={store}>
+			<TooltipProvider>
+				<EditorPanelProvider>
+					<StartFramePicker
+						element={video}
+						attrKey="startFrame"
+						label="Start frame"
+					/>
+				</EditorPanelProvider>
+			</TooltipProvider>
+		</ProjectStoreProvider>,
 	);
 	const trigger = document.body.querySelector<HTMLButtonElement>(
 		'[aria-label^="Start frame:"]',
@@ -73,6 +82,21 @@ describe("StartFramePicker", () => {
 
 		expect(tile("Uploaded picture")?.getAttribute("aria-checked")).toBe("true");
 		expect(tile("Uploaded picture")?.querySelector("img")?.src).toBe(PICTURE);
+	});
+
+	it("marks the picture as Uploaded only when the user uploaded it", () => {
+		openPicker(PICTURE);
+		const face = () => tile("Uploaded picture")?.textContent;
+		expect(face()).not.toContain("Uploaded, not generated");
+
+		act(() =>
+			store
+				.getState()
+				.addMedia([
+					{ kind: "image", name: "frame.png", url: PICTURE, uploaded: true },
+				]),
+		);
+		expect(face()).toContain("Uploaded, not generated");
 	});
 
 	it("keeps that picture when another start frame is picked", () => {
