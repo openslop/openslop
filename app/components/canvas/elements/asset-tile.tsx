@@ -19,6 +19,7 @@ import {
 	TilePrimaryAction,
 	type TilePrimary,
 } from "./tile-actions";
+import { UploadedTileBadge } from "./uploaded-badge";
 
 const VARIANTS = {
 	tile: { objectFit: "cover", indicatorSize: "sm", videoControls: "none" },
@@ -109,6 +110,7 @@ export function AssetTile({
 }) {
 	const { objectFit, indicatorSize, videoControls } = VARIANTS[variant];
 	const isOutput = variant === "output";
+	const generating = job?.state === "generating";
 	return (
 		<Thumbnail fullWidth={isOutput} className="group/tile relative">
 			<ThumbnailFace className="@container/tile">
@@ -120,10 +122,13 @@ export function AssetTile({
 					alt={isOutput ? name : ""}
 					objectFit={objectFit}
 					videoControls={videoControls}
-					generating={job?.state === "generating"}
+					generating={generating}
 					fallback={fallback}
 				/>
 				{children}
+				{previewUrl && !isOutput && !generating && (
+					<UploadedTileBadge url={previewUrl} />
+				)}
 				{primary && <TilePrimaryAction {...primary} />}
 				<TileCorner>
 					{job ? (

@@ -7,6 +7,8 @@ import { createNameRef } from "@/lib/canvas/name-refs";
 import type { ContentElement, GeneratedElement } from "@/lib/canvas/types";
 import { asset } from "@/lib/canvas/__tests__/_assets";
 import { GenerationQueueProvider } from "@/lib/generation/generation-queue-provider";
+import { ProjectStoreProvider } from "@/lib/project/project-store-provider";
+import { createProjectStore } from "@/lib/project/store";
 import { resultQueue } from "@/lib/project/__tests__/_canvas";
 import {
 	mountOnCanvas,
@@ -74,14 +76,16 @@ const target = (element: ContentElement) => ({
 function mount(element: ContentElement, children: React.ReactNode) {
 	canvas = mountOnCanvas([mia, ned, vox, element]);
 	canvas.render(
-		<TooltipProvider>
-			<GenerationQueueProvider
-				initialState={resultQueue({ [mia.id]: { imageUrl: MIA } }).outcomes()}
-				storage={noHistory}
-			>
-				<EditorPanelProvider>{children}</EditorPanelProvider>
-			</GenerationQueueProvider>
-		</TooltipProvider>,
+		<ProjectStoreProvider store={createProjectStore()}>
+			<TooltipProvider>
+				<GenerationQueueProvider
+					initialState={resultQueue({ [mia.id]: { imageUrl: MIA } }).outcomes()}
+					storage={noHistory}
+				>
+					<EditorPanelProvider>{children}</EditorPanelProvider>
+				</GenerationQueueProvider>
+			</TooltipProvider>
+		</ProjectStoreProvider>,
 	);
 }
 
