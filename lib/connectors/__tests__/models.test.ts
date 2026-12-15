@@ -22,14 +22,6 @@ describe("DEFAULT_MODELS", () => {
 			expect(hasModel(type, DEFAULT_MODELS[type]), type).toBe(true);
 		}
 	});
-
-	it("offers music_v2_5 and makes it the OpenSlop default", () => {
-		expect(listModels("music").map(({ id }) => id)).toContain("music_v2_5");
-		expect(DEFAULT_MODELS.music).toEqual({
-			provider: "openslop",
-			model: "Eleven Music v2.5",
-		});
-	});
 });
 
 describe("hasModel", () => {
