@@ -104,6 +104,12 @@ describe("resolveModel", () => {
 			resolveModel("stt", { provider: "openslop", model: "Scribe v2" }),
 		).toEqual({ provider: "openslop", model: "Scribe v3" });
 	});
+
+	it("falls back from retired Eleven Music v1 to Eleven Music v2.5", () => {
+		expect(
+			resolveModel("music", { provider: "openslop", model: "Eleven Music v1" }),
+		).toEqual({ provider: "openslop", model: "Eleven Music v2.5" });
+	});
 });
 
 describe("listModels", () => {
