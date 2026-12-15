@@ -1,4 +1,5 @@
 import remove from "lodash/remove";
+import sumBy from "lodash/sumBy";
 import { CONTENT_TYPES } from "@/lib/canvas/types";
 import {
 	DEFAULT_FPS,
@@ -35,19 +36,16 @@ const sequenceAt = (
 
 type SequenceMap = RenderLayout["sequences"];
 
-/**
- * Lays down `element.loops` copies, each `stride` after the last. A stride
- * shorter than the copy overlaps them, which is how a looping effect crossfades
- * across its seam rather than cutting.
- */
+/** A stride shorter than a copy overlaps them, so a looping effect crossfades across its seam. */
 function pushCopies(
 	sequences: SequenceMap,
 	element: ResolvedElement,
 	start: number,
 	stride: number,
+	until: number,
 ) {
 	const list = (sequences[element.type] ??= []);
-	for (let i = 0; i < element.loops; i++)
+	for (let i = 0; i < element.loops && start + i * stride < until; i++)
 		list.push(sequenceAt(element, start + i * stride, 0));
 }
 
@@ -65,16 +63,6 @@ function cutAt(list: Sequence[] = [], cutoff: number) {
 const isStill = ({ element }: Sequence) =>
 	CONTENT_TYPES[element.type].outputKind === "image";
 
-/**
- * Walks the element list and assembles scenes with these rules:
- *
- *  1. Foreground → starts a new scene.
- *  2. Overlay    → extends the current scene's duration; opens a blank scene if none exists.
- *  3. Background → updates the active background layer for that element type. Exclusive (one at a time per type).
- *  4. Effect     → starts with its visual, or where the speech before it ends; overlaps freely.
- *
- * A scene is a consecutive, blocking sequence containing an element within a series.
- */
 export function buildRenderLayout(
 	elements: ResolvedElement[],
 	{ aspectRatio, fps = DEFAULT_FPS, ...settings }: BuildLayoutOptions,
@@ -86,6 +74,10 @@ export function buildRenderLayout(
 		toSeconds(toFrames(sec, config.fps), config.fps);
 	const transitionDurationSec = onGrid(
 		transitionOverlapSec(settings.transitionType),
+	);
+	const maxTotalDurationSec = sumBy(
+		elements,
+		({ trimDurationSec }) => trimDurationSec + MIN_DURATION_SEC,
 	);
 	const series: Sequence[] = [];
 	const sequences: SequenceMap = {};
@@ -104,11 +96,17 @@ export function buildRenderLayout(
 
 		switch (element.role) {
 			case "effect":
-				pushCopies(sequences, element, overlayCursor, stride);
+				pushCopies(
+					sequences,
+					element,
+					overlayCursor,
+					stride,
+					maxTotalDurationSec,
+				);
 				break;
 			case "background":
 				cutAt(sequences[element.type], cursor);
-				pushCopies(sequences, element, cursor, stride);
+				pushCopies(sequences, element, cursor, stride, maxTotalDurationSec);
 				break;
 			case "foreground":
 				// TransitionSeries overlaps each sequence with the one before it by the transition.
@@ -127,7 +125,13 @@ export function buildRenderLayout(
 				}
 				overlaySec += element.trimDurationSec;
 				current.minDuration = Math.max(current.minDuration, overlaySec);
-				pushCopies(sequences, element, overlayCursor, stride);
+				pushCopies(
+					sequences,
+					element,
+					overlayCursor,
+					stride,
+					maxTotalDurationSec,
+				);
 				overlayCursor += element.trimDurationSec;
 				break;
 		}

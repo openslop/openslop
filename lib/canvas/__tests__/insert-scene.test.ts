@@ -33,8 +33,7 @@ describe("insertScene", () => {
 		});
 
 		const inserted = editor.children[0];
-		expect(isScene(inserted)).toBe(true);
-		if (!isScene(inserted)) return;
+		if (!isScene(inserted)) throw new Error("expected a scene");
 		expect(inserted.children).toHaveLength(1);
 		expect(inserted.children[0].type).toBe("image");
 	});

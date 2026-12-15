@@ -38,7 +38,7 @@ export function Disclosure({
 				type="button"
 				onClick={() => setOpen((prev) => !prev)}
 				aria-expanded={open}
-				aria-controls={bodyId}
+				aria-controls={open ? bodyId : undefined}
 				disabled={disabled}
 				className="flex items-center gap-1.5 self-start rounded-md px-1 py-0.5 text-left text-label-xs text-muted-foreground transition-colors hover:text-foreground focus-ring"
 			>

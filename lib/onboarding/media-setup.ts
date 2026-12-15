@@ -1,5 +1,10 @@
 import uniq from "lodash/uniq";
-import type { BYOKProvider } from "@/lib/connectors/provider-catalog";
+import { groupModels, modelGroup } from "@/lib/connectors/model-groups";
+import { listModels, type ConnectorModels } from "@/lib/connectors/models";
+import {
+	isByokProvider,
+	type BYOKProvider,
+} from "@/lib/connectors/provider-catalog";
 import { fromKeys } from "@/lib/utils";
 import {
 	activeMedia,
@@ -52,4 +57,22 @@ export function mediaSetup({
 		choices,
 		providers: uniq(active.map((media) => choices[media].provider)),
 	};
+}
+
+/** The account defaults a setup saves: each active media's choice, and STT from a provider it connects. */
+export function setupModels({
+	active,
+	choices,
+	providers,
+}: MediaSetup): ConnectorModels {
+	const stt = listModels("stt").find(
+		({ provider }) => isByokProvider(provider) && providers.includes(provider),
+	);
+	return Object.assign(
+		{},
+		...active.map((media) =>
+			groupModels(modelGroup(media).types, choices[media]),
+		),
+		stt ? { stt: { provider: stt.provider, model: stt.model } } : {},
+	);
 }

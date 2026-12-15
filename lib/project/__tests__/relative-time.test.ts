@@ -6,9 +6,7 @@ describe("relativeTime", () => {
 		vi.useFakeTimers();
 		vi.setSystemTime(new Date("2026-06-12T12:00:00Z"));
 	});
-	afterEach(() => {
-		vi.useRealTimers();
-	});
+	afterEach(() => vi.useRealTimers());
 
 	const ago = (ms: number) => new Date(Date.now() - ms).toISOString();
 

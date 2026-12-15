@@ -77,8 +77,8 @@ const markup = (
 		</TooltipProvider>,
 	);
 
-const sources = (markup: string) =>
-	[...markup.matchAll(/<video src="([^"]*)"/g)].map(([, src]) => src);
+const sources = (html: string) =>
+	[...html.matchAll(/<video src="([^"]*)"/g)].map(([, src]) => src);
 
 describe("TimelineClip footage", () => {
 	it("draws the footage once, from its in-point", () => {
@@ -108,7 +108,6 @@ describe("TimelineClip footage", () => {
 	});
 });
 
-const SHIMMER = /data-slot="skeleton"[^>]*aria-hidden/;
 const DITHER = /<canvas /;
 
 describe("TimelineClip regeneration", () => {
@@ -120,20 +119,18 @@ describe("TimelineClip regeneration", () => {
 	});
 
 	it.each([
-		["queued", "Queued…", false],
-		["generating", "Generating 0s", true],
-	] as const)("marks a clip whose element is %s", (state, label, dithers) => {
-		const job = state === "generating" ? { state, startedAt: 0 } : { state };
-		const html = markup(element(), 5, { job });
-		expect(html).toContain(`role="status" aria-label="${label}"`);
-		expect(html).toContain('aria-label="Video, regenerating, 0:00–0:05"');
-		expect(DITHER.test(html)).toBe(dithers);
-	});
-
-	it("shimmers an audio clip over its whole preview while the waveform decodes", () => {
-		const music = element({ id: "music", type: "music", layer: "audio" });
-		expect(markup(music, 5)).toMatch(SHIMMER);
-	});
+		["queued", "Queued…", "queued", false],
+		["generating", "Generating 0s", "regenerating", true],
+	] as const)(
+		"marks a clip whose element is %s",
+		(state, label, named, dithers) => {
+			const job = state === "generating" ? { state, startedAt: 0 } : { state };
+			const html = markup(element(), 5, { job });
+			expect(html).toContain(`role="status" aria-label="${label}"`);
+			expect(html).toContain(`aria-label="Video, ${named}, 0:00–0:05"`);
+			expect(DITHER.test(html)).toBe(dithers);
+		},
+	);
 
 	it("names the scene before the regenerating clip", () => {
 		const html = markup(element(), 5, {

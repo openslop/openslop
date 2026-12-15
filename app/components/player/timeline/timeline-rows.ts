@@ -11,7 +11,7 @@ export type TimelineClip = Sequence & { key: string };
 
 export type TimelineRow = {
 	key: string;
-	id: ElementRole;
+	role: ElementRole;
 	label: string;
 	kind: LayerType;
 	/** Only the scene lane carries scene numbers; the rest sit under it unlabelled. */
@@ -75,7 +75,7 @@ export function buildTimelineRows(layout: RenderLayout): TimelineRow[] {
 		);
 		return lanes.map((lane, index) => ({
 			key: `${role}-${index}`,
-			id: role,
+			role,
 			...ROWS[role],
 			clips: lane.map((sequence) => ({
 				...sequence,
@@ -97,7 +97,7 @@ export type CaptionRow = {
 export function buildCaptionRows(layout: RenderLayout): CaptionRow[] {
 	const clips = layoutCaptions(layout).map((caption) => ({
 		...caption,
-		key: `${caption.element.id}-${caption.start}`,
+		key: `caption-${caption.element.id}-${caption.start}`,
 	}));
 	return packLanes(clips).map((lane, index) => ({
 		key: `captions-${index}`,

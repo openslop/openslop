@@ -12,7 +12,7 @@ export function useReferenceImages(): {
 	// Read when called: an upload finishes long after the render that started it.
 	const current = () => referenceUrls(editor.children);
 	return {
-		urls: useSlateSelector((editor) => referenceUrls(editor.children), shallow),
+		urls: useSlateSelector(current, shallow),
 		add: (added) => setReferenceImages(editor, [...current(), ...added]),
 		remove: (index) =>
 			setReferenceImages(editor, current().toSpliced(index, 1)),

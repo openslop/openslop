@@ -288,13 +288,6 @@ export type VoiceSearchParams = {
 	limit?: number;
 };
 
-export interface TTSConnector extends Connector {
-	readonly type: "tts";
-	generate(params: TTSGenerateParams): Promise<TTSResult>;
-	searchVoices(params: VoiceSearchParams): Promise<VoiceInfo[]>;
-	voicePreview(voiceId: string): Promise<HostedVoicePreview>;
-}
-
 export type VideoGenerateParams = ConnectorGenerateParams & {
 	characterAssets?: Character[];
 	referenceImages?: string[];

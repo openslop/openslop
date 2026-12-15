@@ -17,12 +17,7 @@ import {
 	createSessionRouteHandler,
 } from "./route-handler";
 
-/**
- * Everything that differs between the two route families, in one place: who
- * a generation route lets in, how it names its models, whose key a picked
- * model runs on, and whether its streamed LLM spend is booked. A route picks a
- * family and a connector type; nothing else about it varies.
- */
+/** All that differs between the hosted and BYOK route families; a route picks one and a connector type. */
 export type RouteFamily<TPicked extends ModelRef> = {
 	createHandler: typeof createHostedRouteHandler;
 	model: (type: ConnectorType) => z.ZodType<TPicked>;

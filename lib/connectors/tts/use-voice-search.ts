@@ -2,11 +2,12 @@
 
 import { useEffect, useState } from "react";
 import type {
-	TTSConnector,
+	ModelRef,
 	VoiceInfo,
 	VoiceSearchParams,
 } from "@/lib/connectors/types";
 import { errorMessage } from "@/lib/errors";
+import { searchVoices } from "@/lib/gateway/voices";
 
 export type VoiceSearch =
 	| { status: "loading" }
@@ -19,7 +20,7 @@ const LOADING: VoiceSearch = { status: "loading" };
 
 export function useVoiceSearch(
 	filters: VoiceSearchParams,
-	connector: TTSConnector,
+	{ provider, model }: ModelRef,
 ): VoiceSearch {
 	const [search, setSearch] = useState<VoiceSearch>(LOADING);
 
@@ -28,10 +29,10 @@ export function useVoiceSearch(
 		const handle = setTimeout(async () => {
 			setSearch(LOADING);
 			try {
-				const voices = await connector.searchVoices({
-					...filters,
-					limit: VOICE_LIMIT,
-				});
+				const voices = await searchVoices(
+					{ provider, model },
+					{ ...filters, limit: VOICE_LIMIT },
+				);
 				if (!cancelled) setSearch({ status: "ready", voices });
 			} catch (error) {
 				if (!cancelled)
@@ -43,7 +44,7 @@ export function useVoiceSearch(
 			cancelled = true;
 			clearTimeout(handle);
 		};
-	}, [filters, connector]);
+	}, [filters, provider, model]);
 
 	return search;
 }

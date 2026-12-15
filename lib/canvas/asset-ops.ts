@@ -1,3 +1,4 @@
+import isEqual from "lodash/isEqual";
 import uniq from "lodash/uniq";
 import { Editor, Transforms } from "slate";
 import { HistoryEditor } from "slate-history";
@@ -21,10 +22,17 @@ import {
 	withAttrs,
 	type AttributeChanges,
 } from "./editor-ops";
+import { createCanvasElement } from "./create-canvas-element";
 import { isAssetElement, isProjectAsset } from "./guards";
 import { insertElement } from "./insert-element";
+import { getElementBodyText } from "./osml-serializer";
 import type { ElementVersion } from "@/lib/generation/versions";
-import type { AssetType, MediaDraftType } from "./types";
+import type {
+	AssetElement,
+	AssetType,
+	ElementType,
+	MediaDraftType,
+} from "./types";
 
 type AssetPatch = { attrs?: AttributeChanges; text?: string };
 
@@ -89,12 +97,22 @@ export function restoreDraft(
 	);
 }
 
-const EMPTY_INPUTS = { prompt: "", attributes: {} };
+const newDraftAttributes = (editor: Editor, type: ElementType) =>
+	createCanvasElement(type, { defaultModels: editor.defaultModels() })
+		.generationAttributes ?? {};
 
-/** Back to a blank prompt with no settings, as the draft first was. */
-export function clearDraft(editor: Editor, id: string): void {
+export const isBlankDraft = (editor: Editor, draft: AssetElement): boolean =>
+	!getElementBodyText(draft) &&
+	isEqual(draft.generationAttributes, newDraftAttributes(editor, draft.type));
+
+/** Back to a blank prompt on the settings a new draft starts with. */
+export function clearDraft(editor: Editor, draft: AssetElement): void {
+	const inputs = {
+		prompt: "",
+		attributes: newDraftAttributes(editor, draft.type),
+	};
 	HistoryEditor.withoutSaving(editor, () =>
-		applyElementVersion(editor, id, { inputs: EMPTY_INPUTS }),
+		applyElementVersion(editor, draft.id, { inputs }),
 	);
 }
 
@@ -136,8 +154,8 @@ export function removeProjectAssets(editor: Editor): () => void {
 
 /** Removes everything named `name`, returning what puts it back. */
 export function removeNamedAsset(editor: Editor, name: string): () => void {
-	const theirs = (node: unknown) => isNamedAsset(node, name);
-	const removed = editor.children.filter(theirs);
-	Transforms.removeNodes(editor, { at: [], match: theirs });
+	const isNamed = (node: unknown) => isNamedAsset(node, name);
+	const removed = editor.children.filter(isNamed);
+	Transforms.removeNodes(editor, { at: [], match: isNamed });
 	return () => Transforms.insertNodes(editor, removed, { at: [0] });
 }

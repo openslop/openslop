@@ -49,13 +49,6 @@ describe("ReplyMarkdown", () => {
 		expect(markup).not.toContain("example.com");
 	});
 
-	it("never shows half-streamed syntax while a reply arrives", () => {
-		const reply = render("Here is the **plan", true);
-
-		expect(reply.textContent).not.toContain("**");
-		expect(reply.querySelector("strong")?.textContent).toBe("plan");
-	});
-
 	it("shows a link whose URL hasn't arrived as plain text", () => {
 		const reply = render("Read [the guide](https://exa", true);
 

@@ -22,7 +22,7 @@ export const withNodeId = (editor: CanvasEditor): CanvasEditor => {
 		) {
 			operation.properties.id = makeNodeId();
 		}
-		return apply(operation);
+		apply(operation);
 	};
 
 	return editor;

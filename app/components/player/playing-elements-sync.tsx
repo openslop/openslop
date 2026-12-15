@@ -10,15 +10,15 @@ import { useLayout } from "./render-layout-context";
 export function PlayingElementsSync() {
 	const { layout } = useLayout();
 	const store = usePlayingElementsStore();
-	const playing = usePlayerValue(
+	const playingIds = usePlayerValue(
 		FRAME_EVENTS,
 		(p) => playingElementIds(layout, p.getCurrentFrame()).join(" "),
 		"",
 	);
 
 	useEffect(() => {
-		store.setState(new Set(playing.split(" ").filter(Boolean)), true);
-	}, [playing, store]);
+		store.setState(new Set(playingIds.split(" ").filter(Boolean)), true);
+	}, [playingIds, store]);
 
 	useEffect(() => () => store.setState(new Set(), true), [store]);
 

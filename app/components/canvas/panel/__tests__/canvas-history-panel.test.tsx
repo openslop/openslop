@@ -16,7 +16,7 @@ import { ProjectDataSchema } from "@/lib/project/store";
 import { CanvasHistoryPanel } from "../canvas-history-panel";
 
 vi.mock("@/app/components/user-avatar", () => ({ UserAvatar: () => null }));
-vi.mock("@/lib/user/user-provider", () => ({ useUser: () => null }));
+vi.mock("@/lib/user/use-account", () => ({ useAccount: () => null }));
 
 let generating = false;
 vi.mock("@/lib/generation/generation-queue-provider", () => ({
@@ -24,7 +24,7 @@ vi.mock("@/lib/generation/generation-queue-provider", () => ({
 		select({ isBusy: () => generating }),
 }));
 
-const content = (script: string): SavedProject => ({
+const savedProject = (script: string): SavedProject => ({
 	script,
 	store: ProjectDataSchema.parse({}),
 	generation: {},
@@ -37,11 +37,11 @@ function setUp() {
 			Promise.resolve(
 				["v3", "v2", "v1"].map((id) => ({ id, updatedAt: "2026-11-01" })),
 			),
-		read: (id) => Promise.resolve(content(id)),
+		read: (id) => Promise.resolve(savedProject(id)),
 		create: () => Promise.reject(new Error("not saved in this test")),
 		update: () => Promise.reject(new Error("not saved in this test")),
 	};
-	let live = content("unsaved edits");
+	let live = savedProject("unsaved edits");
 	const document: ProjectDocument = {
 		read: () => live,
 		write: (next) => {

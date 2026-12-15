@@ -11,8 +11,8 @@ import { setAsset } from "@/lib/canvas/asset-ops";
 import { findAsset } from "@/lib/canvas/assets";
 import { getElementBodyText } from "@/lib/canvas/osml-serializer";
 import { asset, labels } from "@/lib/canvas/__tests__/_assets";
-import { withAssets } from "../plugins/with-assets";
-import { withNodeId } from "../plugins/with-node-id";
+import { withAssets } from "../editor/with-assets";
+import { withNodeId } from "../editor/with-node-id";
 import { content, scene } from "./_fixtures";
 
 const STYLE = asset("asset_style", { text: "noir" });
@@ -124,8 +124,8 @@ describe("withAssets", () => {
 		["character", AVATAR],
 		["art style", STYLE],
 	])("keeps the %s it holds when a copy of it is pasted", (_, held) => {
-		const editor = bare([held, script()], (editor) =>
-			withNodeId(withAssets(editor)),
+		const editor = bare([held, script()], (base) =>
+			withNodeId(withAssets(base)),
 		);
 		Transforms.select(editor, Editor.end(editor, [1]));
 

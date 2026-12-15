@@ -4,7 +4,7 @@ import { act } from "react";
 import { Transforms } from "slate";
 import { Editable } from "slate-react";
 import { expect, it, vi } from "vitest";
-import { content, scene } from "@/app/components/canvas/__tests__/_fixtures";
+import { content, scene } from "@/lib/canvas/__tests__/_fixtures";
 import { mountOnCanvas } from "@/app/components/canvas/__tests__/_mount";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { setAsset } from "@/lib/canvas/asset-ops";

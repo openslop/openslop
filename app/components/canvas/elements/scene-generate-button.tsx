@@ -19,7 +19,6 @@ function SceneGenerateIcon({ empty, busy, pending }: GenerateCounts) {
 export function SceneGenerateButton({ scene }: { scene: Scene }) {
 	const select = useCallback(() => scene.children, [scene.children]);
 	const scope = useGenerateScope(select, "scene");
-	const unavailable = scope.busy || scope.pending === 0;
 
 	return (
 		<ElementActionButton
@@ -27,7 +26,7 @@ export function SceneGenerateButton({ scene }: { scene: Scene }) {
 			label={scope.description}
 			look="icon"
 			variant="generate"
-			unavailable={unavailable}
+			unavailable={scope.busy || scope.pending === 0}
 			onClick={scope.run}
 		/>
 	);

@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { createEditor, Editor, Element, Transforms } from "slate";
 import { withReact } from "slate-react";
-import { withScenes } from "../plugins/with-scenes";
-import { withNodeId } from "../plugins/with-node-id";
+import { withScenes } from "../editor/with-scenes";
+import { withNodeId } from "../editor/with-node-id";
 import type { ContentElement } from "@/lib/canvas/types";
 import { isScene } from "@/lib/canvas/scenes";
 import { content, scene, shape } from "./_fixtures";
@@ -13,12 +13,10 @@ function makeEditor() {
 
 function setChildren(editor: Editor, children: Element[]) {
 	Editor.withoutNormalizing(editor, () => {
-		while (editor.children.length) {
-			Transforms.removeNodes(editor, { at: [0] });
-		}
-		for (let i = 0; i < children.length; i++) {
-			Transforms.insertNodes(editor, children[i], { at: [i] });
-		}
+		while (editor.children.length) Transforms.removeNodes(editor, { at: [0] });
+		children.forEach((child, i) =>
+			Transforms.insertNodes(editor, child, { at: [i] }),
+		);
 	});
 	Editor.normalize(editor, { force: true });
 }

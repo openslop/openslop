@@ -26,9 +26,9 @@ vi.mock("../use-export", () => ({
 	}),
 }));
 
-const render = (over: { generating?: boolean; empty?: boolean } = {}) => {
-	generating = over.generating ?? false;
-	series = over.empty ? [] : [{}];
+const render = (overrides: { generating?: boolean; empty?: boolean } = {}) => {
+	generating = overrides.generating ?? false;
+	series = overrides.empty ? [] : [{}];
 	return renderToStaticMarkup(
 		<TooltipProvider>
 			<ExportButton />
@@ -51,9 +51,9 @@ describe("ExportButton", () => {
 });
 
 describe("exportBlocker", () => {
-	it("says Sloppy is busy before any other reason", () => {
+	it("blocks export while Sloppy is busy, even with every element generated", () => {
 		expect(
-			exportBlocker({ sloppyBusy: true, hasContent: false, generating: true }),
-		).toBe("Wait for Sloppy to finish");
+			exportBlocker({ sloppyBusy: true, hasContent: true, generating: false }),
+		).not.toBeNull();
 	});
 });

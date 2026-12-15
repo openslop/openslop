@@ -232,7 +232,7 @@ Seulement pour l'application en ligne. Le [mode local](local-mode.fr.md) fonctio
 <summary>Quels modèles d'IA puis-je utiliser ?</summary>
 <br />
 
-Images et vidéo de Runware, voix de Cartesia, musique et effets sonores d'ElevenLabs, et Claude d'Anthropic pour l'écriture. Vous choisissez le modèle de chaque carte.
+Images de Runware, vidéo de Runware et fal.ai, voix de Cartesia, musique et effets sonores d'ElevenLabs, et Claude d'Anthropic ou GPT d'OpenAI pour l'écriture. Vous choisissez le modèle de chaque carte.
 
 </details>
 

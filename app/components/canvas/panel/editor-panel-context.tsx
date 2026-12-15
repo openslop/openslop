@@ -33,11 +33,11 @@ export function EditorPanelProvider({ children }: { children: ReactNode }) {
 			active,
 			setActive: (key) => {
 				setActive(key);
-				if (key) setNotices((seen) => (key in seen ? omit(seen, key) : seen));
+				if (key) setNotices((prev) => (key in prev ? omit(prev, key) : prev));
 			},
 			notices,
 			notify: (key, notice) => {
-				if (key !== active) setNotices((seen) => ({ ...seen, [key]: notice }));
+				if (key !== active) setNotices((prev) => ({ ...prev, [key]: notice }));
 			},
 		}),
 		[active, notices],

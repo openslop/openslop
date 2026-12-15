@@ -284,7 +284,6 @@ VIDEO = ("Kling 3 Omni", "kling")
 SPEECH = ("Sonic 3.6", "cartesia")
 MUSIC = ("Eleven Music v1", "elevenlabs")
 SOUND = ("Eleven Text to Sound v3", "elevenlabs")
-KIND_LABEL = {"image": "Image", "video": "Video", "speech": "Speech", "music": "Music", "sound": "Sound"}
 KIND_MODEL = {"image": IMAGE, "video": VIDEO, "speech": SPEECH, "music": MUSIC, "sound": SOUND}
 
 IDEAS = [
@@ -425,7 +424,7 @@ def composer(c, timeline):
         c.text(gx + 40, 72, greet, 34, t["fg"], family=SERIF, extra='letter-spacing="-0.4"')
         c.raw("</g>")
 
-    # .composer-beam: warm grey highlight rim circling the composer card (no pink glow)
+    # .composer-beam: warm grey highlight rim circling the composer card
     c.defs.append(
         f'<linearGradient id="cbeam" x1="0" y1="0" x2="1" y2="1">'
         f'<stop offset="0%" stop-color="{t["fg"]}" stop-opacity=".65"/>'
@@ -597,7 +596,7 @@ def shimmer_text_def(c):
 
 
 def sloppy_turn(c, p):
-    """One turn in the Sloppy panel using the new StepRun UI, expanded as soon as Sloppy starts:
+    """One turn in the Sloppy panel using the StepRun UI, expanded as soon as Sloppy starts:
     live orb + folding shimmering status header on top (becoming the disclosure summary when done),
     with the indented StepList below (Lightbulb Reasoning streaming open then shutting, plus Tool rows),
     followed by the reply PanelCard and WorkedStatus."""

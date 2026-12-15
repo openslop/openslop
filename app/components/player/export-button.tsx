@@ -97,6 +97,7 @@ export function ExportButton() {
 						</div>
 						<Progress
 							value={isRendering ? state.progress * 100 : 0}
+							aria-label="Export progress"
 							className="h-2.5"
 						/>
 					</div>

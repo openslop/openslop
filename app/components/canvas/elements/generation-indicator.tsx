@@ -57,18 +57,12 @@ export function GenerationIndicator({
 	size?: Size;
 	className?: string;
 }) {
-	const {
-		icon: Icon,
-		animation,
-		label: labelFor,
-		shown: shownFor,
-	} = JOB_FACE[job.state];
+	const { icon: Icon, animation, label, shown } = JOB_FACE[job.state];
 	const sizes = SIZE_CLASSES[size];
 	const seconds = useElapsedSeconds(
 		job.state === "generating" ? job.startedAt : null,
 	);
-	const label = labelFor(seconds);
-	const description = queuedReason ?? label;
+	const description = queuedReason ?? label(seconds);
 
 	return (
 		<SimpleTooltip label={description}>
@@ -86,7 +80,7 @@ export function GenerationIndicator({
 					aria-hidden
 					className={cn("shimmer text-label-xs whitespace-nowrap", sizes.label)}
 				>
-					{shownFor(seconds)}
+					{shown(seconds)}
 				</span>
 			</span>
 		</SimpleTooltip>

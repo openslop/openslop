@@ -3,7 +3,7 @@ import { blobAsset } from "@/lib/blob";
 export type ArtStyle = {
 	description: string;
 	/** Sample render, shown in the presets showcase. */
-	thumbnail?: string;
+	thumbnail: string;
 };
 
 const styleAsset = (name: string) => blobAsset("style", name);

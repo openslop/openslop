@@ -1,18 +1,23 @@
 import { describe, expect, it } from "vitest";
-import { toFrames } from "../frames";
+import { LOOP_CROSSFADE_SEC } from "../audio-fade";
+import { toFrames, toSeconds } from "../frames";
+import { transitionOverlapSec } from "../transitions";
 import { isBlankScene } from "../blank-scene";
-import { totalDuration } from "../sequences";
+import { allSequences, totalDuration } from "../sequences";
 import type { BuildLayoutOptions } from "../scene-builder";
-import type { ResolvedElement, Sequence, RenderLayout } from "../types";
+import {
+	DEFAULT_FPS,
+	type ResolvedElement,
+	type Sequence,
+	type RenderLayout,
+} from "../types";
 import { CONTENT_TYPES, type ContentType } from "@/lib/canvas/types";
 import { layoutOf } from "./_layout";
 
-// The rendered transition overlap: TRANSITION_DURATION_SEC (0.4s) snapped to the
-// 24fps frame grid, which is what <TransitionSeries> actually lays down.
-const OVERLAP = 10 / 24;
-// LOOP_CROSSFADE_SEC (0.15s) on the same grid: how far each copy of a looping
-// effect slides back so it overlaps the tail of the one before it.
-const LOOP_OVERLAP = 4 / 24;
+const onGrid = (sec: number) =>
+	toSeconds(toFrames(sec, DEFAULT_FPS), DEFAULT_FPS);
+const OVERLAP = onGrid(transitionOverlapSec("fade"));
+const LOOP_OVERLAP = onGrid(LOOP_CROSSFADE_SEC);
 
 function seqs(layout: RenderLayout, type: ContentType): Sequence[] {
 	const list = layout.sequences[type];
@@ -474,6 +479,20 @@ describe("buildRenderLayout", () => {
 			expect(totalDuration(sound[0])).toBe(4);
 			expect(sound[1].start).toBeCloseTo(4 - LOOP_OVERLAP, 5);
 			expect(totalDuration(sound[1])).toBeCloseTo(1 + LOOP_OVERLAP, 5);
+		});
+
+		it("lays down only the copies that can play, however many loops are asked", () => {
+			const slots = (loops: number) =>
+				allSequences(
+					crossfaded([
+						el({ id: "speech1", type: "speech", trimDurationSec: 7 }),
+						el({ id: "m1", type: "music", trimDurationSec: 10, loops }),
+						el({ id: "s1", type: "sound", trimDurationSec: 0.5, loops }),
+						el({ id: "video1", type: "video", trimDurationSec: 3 }),
+						el({ id: "img1", type: "image", trimDurationSec: 0.2 }),
+					]),
+				).map(({ element, start, duration }) => [element.id, start, duration]);
+			expect(slots(1e9)).toEqual(slots(1000));
 		});
 
 		it("drops effects when no scene exists", () => {
