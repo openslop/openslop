@@ -5,10 +5,8 @@ import { afterEach, expect, it, vi } from "vitest";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { captionsNodeId } from "@/lib/captions/captions-job";
 import { toCaption } from "@/lib/captions/word-captions";
-import {
-	GenerationQueueProvider,
-	useGenerationQueue,
-} from "@/lib/generation/generation-queue-provider";
+import { GenerationQueueProvider } from "@/lib/generation/generation-queue-provider";
+import { QueueReader } from "@/lib/generation/__tests__/_queue-reader";
 import type { GenerationQueue } from "@/lib/generation/queue";
 import { resultQueue } from "@/lib/project/__tests__/_canvas";
 import { ProjectProvider } from "@/lib/project/project-provider";
@@ -27,10 +25,6 @@ const SPOKEN = { audioUrl: "https://audio/line.mp3", durationSec: 2 };
 const WORDS = [toCaption("hello", 0, 0.4)];
 
 let queue: GenerationQueue;
-function Queue({ onRead }: { onRead: (queue: GenerationQueue) => void }) {
-	onRead(useGenerationQueue());
-	return null;
-}
 
 let canvas: ReturnType<typeof mountOnCanvas>;
 afterEach(() => canvas.unmount());
@@ -59,7 +53,7 @@ it("captions only the lines that have no captions yet", async () => {
 			<GenerationQueueProvider initialState={outcomes} storage={noHistory}>
 				<TooltipProvider>
 					<AutoCaptionsButton />
-					<Queue onRead={(read) => (queue = read)} />
+					<QueueReader onRead={(read) => (queue = read)} />
 				</TooltipProvider>
 			</GenerationQueueProvider>
 		</ProjectProvider>,

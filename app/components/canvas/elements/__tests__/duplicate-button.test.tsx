@@ -3,10 +3,8 @@
 import { afterEach, expect, it } from "vitest";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { getContentElements } from "@/lib/canvas/scenes";
-import {
-	GenerationQueueProvider,
-	useGenerationQueue,
-} from "@/lib/generation/generation-queue-provider";
+import { GenerationQueueProvider } from "@/lib/generation/generation-queue-provider";
+import { QueueReader } from "@/lib/generation/__tests__/_queue-reader";
 import type { GenerationQueue } from "@/lib/generation/queue";
 import { resultQueue } from "@/lib/project/__tests__/_canvas";
 import { content, scene } from "@/lib/canvas/__tests__/_fixtures";
@@ -20,10 +18,6 @@ import { DuplicateButton } from "../duplicate-button";
 const FOX = "https://cdn.example/fox.png";
 
 let queue: GenerationQueue;
-function Queue({ onRead }: { onRead: (queue: GenerationQueue) => void }) {
-	onRead(useGenerationQueue());
-	return null;
-}
 
 let canvas: ReturnType<typeof mountOnCanvas>;
 afterEach(() => canvas.unmount());
@@ -38,7 +32,7 @@ it("gives the copy the original's result, so it needs no new generation", async 
 		>
 			<TooltipProvider>
 				<DuplicateButton element={fox} />
-				<Queue onRead={(read) => (queue = read)} />
+				<QueueReader onRead={(read) => (queue = read)} />
 			</TooltipProvider>
 		</GenerationQueueProvider>,
 	);

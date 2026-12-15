@@ -9,10 +9,8 @@ import {
 	type,
 } from "@/app/components/canvas/__tests__/_mount";
 import { toCaption } from "@/lib/captions/word-captions";
-import {
-	GenerationQueueProvider,
-	useGenerationQueue,
-} from "@/lib/generation/generation-queue-provider";
+import { GenerationQueueProvider } from "@/lib/generation/generation-queue-provider";
+import { QueueReader } from "@/lib/generation/__tests__/_queue-reader";
 import { readyOutcome } from "@/lib/generation/__tests__/_generations";
 import type { GenerationQueue } from "@/lib/generation/queue";
 import { VideoSettingsSchema } from "@/lib/project/video-settings";
@@ -28,10 +26,6 @@ const words = ["one", "two", "three", "four"].map((text, at) =>
 );
 
 let queue: GenerationQueue;
-function Reader({ onRead }: { onRead: (read: GenerationQueue) => void }) {
-	onRead(useGenerationQueue());
-	return null;
-}
 
 const container = document.body.appendChild(document.createElement("div"));
 let root: Root;
@@ -51,7 +45,7 @@ beforeEach(() => {
 				}}
 				storage={noHistory}
 			>
-				<Reader onRead={(read) => (queue = read)} />
+				<QueueReader onRead={(read) => (queue = read)} />
 				<EditableCaptionLine
 					style={VideoSettingsSchema.parse({}).captionStyle}
 					words={[
