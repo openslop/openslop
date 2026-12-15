@@ -2,6 +2,7 @@ import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
 import AuthCard from "@/app/components/auth-card";
 import { Button } from "@/components/ui/button";
+import { userOf } from "@/lib/api/auth";
 import { createClient } from "@/lib/supabase/server";
 
 const SearchSchema = z.object({ authorization_id: z.string() });
@@ -27,11 +28,10 @@ export default async function ConsentPage({
 	const authorizationId = search.data.authorization_id;
 
 	const supabase = await createClient();
-	const [{ data: auth }, { data, error }] = await Promise.all([
-		supabase.auth.getUser(),
+	const [user, { data, error }] = await Promise.all([
+		userOf(supabase),
 		supabase.auth.oauth.getAuthorizationDetails(authorizationId),
 	]);
-	const { user } = auth;
 	if (!user) {
 		const consent = `/oauth/consent?authorization_id=${encodeURIComponent(authorizationId)}`;
 		redirect(`/login?next=${encodeURIComponent(consent)}`);
