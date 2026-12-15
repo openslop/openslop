@@ -206,7 +206,9 @@ describe("AssetTile", () => {
 						{ kind: "image", name: "mia.png", url: AVATAR, uploaded },
 					]),
 			);
-		const show = (props: Partial<React.ComponentProps<typeof AssetTile>>) =>
+		const show = (
+			props: Partial<React.ComponentProps<typeof AssetTile>> = {},
+		) =>
 			canvas.render(
 				<Providers>
 					<AssetTile {...EDITABLE} previewUrl={AVATAR} {...props} />
@@ -214,7 +216,7 @@ describe("AssetTile", () => {
 			);
 
 		it("shows once the picture is an upload in the project's media", () => {
-			show({});
+			show();
 			expect(badged()).toBe(false);
 
 			addAvatar(true);
@@ -222,7 +224,7 @@ describe("AssetTile", () => {
 		});
 
 		it("stays off a generated picture", () => {
-			show({});
+			show();
 			addAvatar();
 
 			expect(badged()).toBe(false);
