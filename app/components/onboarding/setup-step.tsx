@@ -65,41 +65,43 @@ export function SetupStep({
 					return (
 						<li
 							key={media}
-							className="flex min-h-11 items-center gap-1.5 rounded-md border border-border bg-element-card p-2"
+							className="flex min-h-11 flex-wrap items-center gap-1.5 rounded-md border border-border bg-element-card p-2"
 						>
-							<MediaPill media={media} />
-							{on ? (
-								<ModelSelect
-									type={primaryType(media)}
-									value={choice}
-									models={byokModels(media)}
-									tooltip={describeModel(media, choice)}
-									onChange={({ provider, model }) => {
-										if (isByokProvider(provider))
-											onChange(media, { provider, model });
-									}}
-								>
-									<ModelSelectTrigger
-										model={choice}
-										label={`${mediaLabel(media)} model`}
-										className="min-w-0 max-w-none text-label-xs"
-									/>
-								</ModelSelect>
-							) : (
-								<span className="text-label-xs text-muted-foreground">Off</span>
-							)}
-							<Badge
-								variant={NEED_BADGE[level]}
-								size="inlineXs"
-								className="ml-auto"
-							>
-								{NEED_LABELS[level]}
-							</Badge>
-							<Switch
-								aria-label={mediaLabel(media)}
-								checked={on}
-								onCheckedChange={(next) => onSwitch(media, next)}
-							/>
+							<div className="flex min-w-0 items-center gap-1.5">
+								<MediaPill media={media} />
+								{on ? (
+									<ModelSelect
+										type={primaryType(media)}
+										value={choice}
+										models={byokModels(media)}
+										tooltip={describeModel(media, choice)}
+										onChange={({ provider, model }) => {
+											if (isByokProvider(provider))
+												onChange(media, { provider, model });
+										}}
+									>
+										<ModelSelectTrigger
+											model={choice}
+											label={`${mediaLabel(media)} model`}
+											className="min-w-0 max-w-full text-label-xs"
+										/>
+									</ModelSelect>
+								) : (
+									<span className="text-label-xs text-muted-foreground">
+										Off
+									</span>
+								)}
+							</div>
+							<div className="ml-auto flex shrink-0 items-center gap-1.5">
+								<Badge variant={NEED_BADGE[level]} size="inlineXs">
+									{NEED_LABELS[level]}
+								</Badge>
+								<Switch
+									aria-label={mediaLabel(media)}
+									checked={on}
+									onCheckedChange={(next) => onSwitch(media, next)}
+								/>
+							</div>
 						</li>
 					);
 				})}
@@ -123,7 +125,7 @@ export function SetupStep({
 				</p>
 			)}
 			{active.length > 0 && (
-				<p className="flex items-center gap-2 text-label text-muted-foreground">
+				<p className="flex flex-wrap items-center gap-2 text-label text-muted-foreground">
 					<Key />
 					Next: connect {providers.length}{" "}
 					{plural(providers.length, "provider")}

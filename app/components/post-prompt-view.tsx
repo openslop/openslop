@@ -5,7 +5,6 @@ import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { UNTITLED_PROJECT } from "@/lib/project/project-document";
 import { useProject } from "@/lib/project/use-project";
-import UserProfile from "./user-profile";
 import { EditorToolbar } from "./editor-toolbar";
 import Canvas from "./canvas/canvas";
 import { CanvasVersionBanner } from "./canvas/canvas-version-banner";
@@ -41,7 +40,6 @@ export default function PostPromptView() {
 	return (
 		<div className="relative flex h-screen w-full flex-col overflow-hidden">
 			<DotGrid />
-			<UserProfile />
 
 			<EditorToolbar />
 			<CanvasVersionBanner />

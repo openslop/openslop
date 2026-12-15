@@ -67,10 +67,14 @@ export function AddProvidersView({
 						const meta = PROVIDER_CATALOG[provider];
 						const connected = keyFor(provider) !== null;
 						return (
-							<Tile key={provider} asChild className="flex-row items-center">
+							<Tile
+								key={provider}
+								asChild
+								className="flex-row flex-wrap items-center"
+							>
 								<li>
 									<ProviderIcon provider={provider} size={28} />
-									<div className="flex min-w-0 flex-1 flex-col gap-1">
+									<div className="flex min-w-0 flex-1 basis-40 flex-col gap-1">
 										<p className="truncate text-label font-medium text-foreground">
 											{meta.name}
 										</p>
