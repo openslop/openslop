@@ -2,10 +2,7 @@ import { ApiError, createFalClient } from "@fal-ai/client";
 import { z } from "zod";
 import { validateByProbe } from "./validate";
 
-type FalJob =
-	| { kind: "pending" }
-	| { kind: "failed" }
-	| { kind: "completed"; data: unknown };
+type FalJob = { kind: "pending" } | { kind: "completed"; data: unknown };
 
 const clientOf = (apiKey: string) => createFalClient({ credentials: apiKey });
 
@@ -55,7 +52,8 @@ export const falPoll = (
 		const client = clientOf(apiKey);
 		const status = await client.queue.status(endpoint, { requestId });
 		if (status.status !== "COMPLETED") return { kind: "pending" };
-		if (FailedStatus.safeParse(status).success) return { kind: "failed" };
+		const failed = FailedStatus.safeParse(status);
+		if (failed.success) throw new Error(`fal.ai: ${failed.data.error}`);
 		const { data } = await client.queue.result(endpoint, { requestId });
 		return { kind: "completed", data };
 	});
