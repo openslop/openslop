@@ -1,42 +1,68 @@
 import { Transforms, type Editor } from "slate";
+import {
+	findAsset,
+	getAssets,
+	kindOfType,
+	nameProblem,
+} from "@/lib/canvas/assets";
 import { createCanvasElement } from "@/lib/canvas/create-canvas-element";
 import { findElementById, updateElementText } from "@/lib/canvas/editor-ops";
-import { isContentType } from "@/lib/canvas/guards";
+import { isAssetType, isContentType } from "@/lib/canvas/guards";
 import {
 	OSMLStreamParser,
 	type OSMLElement,
 } from "@/lib/canvas/osml-stream-parser";
 import { isScene } from "@/lib/canvas/scenes";
-import type { ContentType } from "@/lib/canvas/types";
-
-const isContent = (element: OSMLElement): element is OSMLElement<ContentType> =>
-	isContentType(element.type);
+import { isMediaDraftType, type AssetType } from "@/lib/canvas/types";
 
 const clearScript = (editor: Editor) =>
 	Transforms.removeNodes(editor, { at: [], match: isScene });
 
-/** Clears the canvas's script, then writes OSML onto it as it arrives, each element growing as its text streams in. */
+const isNewAsset = (editor: Editor, type: AssetType, name?: string): boolean =>
+	!isMediaDraftType(type) &&
+	!nameProblem(editor.children, type, name) &&
+	!findAsset(editor.children, type, kindOfType(type) && name);
+
+/** Where an element goes, or nowhere: content waits for its text, and an asset already on the canvas wins. */
+function placeFor(
+	editor: Editor,
+	{ type, attrs, text }: OSMLElement,
+): number | undefined {
+	if (isContentType(type)) return text ? editor.children.length : undefined;
+	return isAssetType(type) && isNewAsset(editor, type, attrs.name)
+		? getAssets(editor.children).length
+		: undefined;
+}
+
+/**
+ * Clears the canvas's script, then writes OSML onto it as it arrives, each element growing as its
+ * text streams in. The assets on the canvas stay as they are, and the OSML adds the ones it lacks.
+ */
 export function createScriptWriter(editor: Editor): (chunk: string) => void {
 	clearScript(editor);
 	const parser = new OSMLStreamParser();
+	const written = new Map<OSMLElement, string>();
 
-	const write = ({ id, type, attrs, text }: OSMLElement<ContentType>) => {
-		if (!text) return;
-		if (findElementById(editor, id)) return updateElementText(editor, id, text);
+	const write = (element: OSMLElement) => {
+		const { type, attrs, text } = element;
+		const id = written.get(element);
+		if (id) {
+			if (findElementById(editor, id)) updateElementText(editor, id, text);
+			return;
+		}
 
-		Transforms.insertNodes(
-			editor,
-			createCanvasElement(type, {
-				id,
-				attrs,
-				text,
-				defaultModels: editor.defaultModels(),
-			}),
-			{ at: [editor.children.length] },
-		);
+		const at = placeFor(editor, element);
+		if (at === undefined) return;
+		const node = createCanvasElement(type, {
+			attrs,
+			text,
+			defaultModels: editor.defaultModels(),
+		});
+		written.set(element, node.id);
+		Transforms.insertNodes(editor, node, { at: [at] });
 	};
 
-	return (chunk) => parser.appendChunk(chunk).filter(isContent).forEach(write);
+	return (chunk) => parser.appendChunk(chunk).forEach(write);
 }
 
 export type ScriptSink = { write: (chunk: string) => void; flush: () => void };

@@ -1,6 +1,6 @@
 import { Editor, Path, Transforms } from "slate";
 import { setAsset } from "@/lib/canvas/asset-ops";
-import { kindOfName, kindOfType } from "@/lib/canvas/assets";
+import { nameProblem } from "@/lib/canvas/assets";
 import { flatAttributes } from "@/lib/canvas/element-attributes";
 import { attributeSchemaFor } from "@/lib/canvas/element-connector";
 import {
@@ -13,7 +13,7 @@ import { isAssetElement, isContentElement } from "@/lib/canvas/guards";
 import { newElementModel } from "@/lib/canvas/create-canvas-element";
 import { insertElement } from "@/lib/canvas/insert-element";
 import { isScene } from "@/lib/canvas/scenes";
-import type { AssetType, ElementType } from "@/lib/canvas/types";
+import type { ElementType } from "@/lib/canvas/types";
 import type { NewElement, RefineOp } from "./types";
 
 export type RefineOpResult =
@@ -41,19 +41,6 @@ function unofferedAttributes(
 	return misses.length > 0
 		? `${type} offers no ${misses.join(", ")}`
 		: undefined;
-}
-
-/** A named asset needs a name no other kind already holds. */
-function nameProblem(
-	editor: Editor,
-	type: AssetType,
-	name: string | undefined,
-): string | undefined {
-	const kind = kindOfType(type);
-	if (!kind) return undefined;
-	if (!name) return `${type} needs a name`;
-	const taken = kindOfName(editor.children, name);
-	return taken && taken !== kind ? `${name} is already a ${taken}` : undefined;
 }
 
 function applyOp(editor: Editor, op: RefineOp): RefineOpResult {
@@ -148,7 +135,7 @@ function applyAsset(
 ): RefineOpResult {
 	const problems = [
 		unofferedAttributes(type, attrs ?? {}),
-		nameProblem(editor, type, attrs?.name),
+		nameProblem(editor.children, type, attrs?.name),
 	].filter((problem) => problem !== undefined);
 	if (problems.length > 0)
 		return { ok: false, reason: `asset: ${problems.join("; ")}` };

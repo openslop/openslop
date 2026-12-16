@@ -4,14 +4,14 @@ import type { Skill } from "./registry";
 export const writeScript = {
 	name: "write-script",
 	description:
-		"Putting a new script on the canvas with write_script, written from an idea or converted from a script the user wrote (a screenplay, draft, prose, transcript or lyrics): settings, models, title, assets, then the script. Load it with osml, video-formats, video-prompts, music-prompts and assets to start a project, a fresh idea, or whenever the user's message carries a script of their own.",
+		"Putting a new script on the canvas with write_script, written from an idea or converted from a script the user wrote (a screenplay, draft, prose, transcript or lyrics): settings, models, title, then the assets and the script together. Load it with osml, video-formats, video-prompts, music-prompts and assets to start a project, a fresh idea, or whenever the user's message carries a script of their own.",
 	content: dedent`
 		## Before writing
 		1. read_script_settings, then set the format (and, for an idea, the target length) with update_script_settings. Keep anything the user set.
 		2. list_models, then set_default_model for each element type the script uses. Keep any default the user set.
 		3. Name the project with set_title, unless read_title already has a name.
 		4. read_media. If the user uploaded anything, load media-library and use it.
-		5. Add the assets the script needs with edit_script (see assets).
+		5. read_script to see which assets the canvas already has.
 
 		## From an idea
 		- If there's a template, copy its style (tone, pacing, imagery, structure, story beats) for the user's topic.
@@ -23,9 +23,9 @@ export const writeScript = {
 		- Keep their words EXACTLY, however long. Never summarize, rewrite or shorten, and never change, add or cut dialogue or prose. If you can't tell where the script starts, keep the text.
 		- Drop screenplay formatting (scene headings, stage directions, character cues, CONT'D), but use those details in the visuals, sound and music.
 		- Notes on look, mood, pacing or delivery shape the visuals, sound, music and delivery. They are never spoken.
-		- Apply any setting they state with its tool: set_title, update_script_settings, update_video_settings, or edit_script for a character, voice or art style. Do requests about the text ("make this shorter") with edit_script after write_script.
+		- Apply any setting they state with its tool: set_title, update_script_settings, update_video_settings, or the assets for a character, voice or art style. Do requests about the text ("make this shorter") with edit_script after write_script.
 
 		## Writing
-		Call write_script once with the whole script. When you're done, offer a review.
+		Call write_script once, with the assets the canvas lacks first (see assets) and then the whole script. When you're done, offer a review.
 	`,
 } as const satisfies Skill;

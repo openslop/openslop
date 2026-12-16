@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { createEditor } from "slate";
 import { withReact } from "slate-react";
-import { asset } from "@/lib/canvas/__tests__/_assets";
+import { asset, labels } from "@/lib/canvas/__tests__/_assets";
+import { assetText, getAssets } from "@/lib/canvas/assets";
 import { getContentElements } from "@/lib/canvas/scenes";
 import type { CanvasEditor } from "@/lib/canvas/types";
 import { createScriptWriter } from "@/lib/script/script-writer";
@@ -19,6 +20,12 @@ const SCRIPT = `<image>A lighthouse at dusk, waves crashing</image>
 <music>slow melancholic piano</music>
 <image>A boy at the door, rain behind him</image>
 <speech>And so the keeping passed on.</speech>
+`;
+
+const ASSETS = `<asset_style>Moody watercolor</asset_style>
+<asset_voice name="Narrator" pitch="low"></asset_voice>
+<asset_avatar name="Ayla">A lighthouse keeper in a wool coat</asset_avatar>
+<asset_voice name="Ayla" pitch="high"></asset_voice>
 `;
 
 const SCENES = [
@@ -54,6 +61,34 @@ describe("a script streamed onto the canvas", () => {
 		expect(getContentElements(editor.children)).toEqual([]);
 
 		write(SCRIPT);
+		expect(scenes(editor)).toEqual(SCENES);
+	});
+
+	it("puts the assets it brings ahead of the scenes, in the order written", () => {
+		const editor = written((ASSETS + SCRIPT).match(/[^]{1,7}/g) ?? []);
+
+		expect(labels(getAssets(editor.children))).toEqual([
+			"asset_style",
+			"asset_voice:Narrator",
+			"asset_avatar:Ayla",
+			"asset_voice:Ayla",
+		]);
+		expect(editor.children.slice(0, 4)).toEqual(getAssets(editor.children));
+		expect(assetText(editor.children, "asset_avatar", "Ayla")).toBe(
+			"A lighthouse keeper in a wool coat",
+		);
+		expect(scenes(editor)).toEqual(SCENES);
+	});
+
+	it("keeps the assets of the script it replaces, adding the ones it lacks", () => {
+		const editor = written([
+			"<asset_style>noir</asset_style><speech>An old draft.</speech>",
+		]);
+
+		createScriptWriter(editor)(ASSETS + SCRIPT);
+
+		expect(assetText(editor.children, "asset_style")).toBe("noir");
+		expect(getAssets(editor.children)).toHaveLength(4);
 		expect(scenes(editor)).toEqual(SCENES);
 	});
 
