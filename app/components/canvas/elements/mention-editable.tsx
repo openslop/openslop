@@ -16,6 +16,7 @@ export function MentionEditable({
 			<Editable
 				{...props}
 				onKeyDown={(event) => {
+					if (event.nativeEvent.isComposing) return;
 					menu.onKeyDown(event);
 					if (!event.defaultPrevented) onKeyDown?.(event);
 				}}
