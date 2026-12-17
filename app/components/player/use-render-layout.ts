@@ -23,7 +23,7 @@ export function useRenderLayout(editor: Editor): {
 } {
 	const queue = useGenerationQueue();
 	const resultRevision = useQueueSelector((q) => q.getResultRevision());
-	const videoSettings = useProject((s) => s.videoSettings);
+	const videoSettings = useProject((state) => state.videoSettings);
 	const layoutKey = useSlateSelector(selectLayoutKey);
 
 	return useMemo(() => {
