@@ -56,22 +56,6 @@ function scratchValue(canvas: Descendant[], draft: Draft): Descendant[] {
 	return structuredClone([...assets, prompt]);
 }
 
-function useScratchEditor(draft: Draft, onWrite: (text: string) => void) {
-	const canvas = useSlateStatic();
-	const [scratch] = useState(() => {
-		const editor = withCanvas(withHistory(createEditor()));
-		editor.defaultModels = canvas.defaultModels;
-		editor.children = scratchValue(canvas.children, draft);
-		Editor.normalize(editor, { force: true });
-		return editor;
-	});
-	const onValueChange = () => {
-		const [prompt] = getContentElements(scratch.children);
-		onWrite(prompt ? getElementBodyText(prompt) : "");
-	};
-	return { scratch, onValueChange };
-}
-
 /** Enter starts a new line: the prompt is one element, never split in two. */
 function PromptEditable() {
 	const editor = useSlateStatic();
@@ -97,7 +81,18 @@ function ScratchPrompt({
 	draft: Draft;
 	onWrite: (text: string) => void;
 }) {
-	const { scratch, onValueChange } = useScratchEditor(draft, onWrite);
+	const canvas = useSlateStatic();
+	const [scratch] = useState(() => {
+		const editor = withCanvas(withHistory(createEditor()));
+		editor.defaultModels = canvas.defaultModels;
+		editor.children = scratchValue(canvas.children, draft);
+		Editor.normalize(editor, { force: true });
+		return editor;
+	});
+	const onValueChange = () => {
+		const [prompt] = getContentElements(scratch.children);
+		onWrite(prompt ? getElementBodyText(prompt) : "");
+	};
 	return (
 		<Slate
 			editor={scratch}
