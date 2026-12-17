@@ -147,4 +147,26 @@ describe("useNumberScrub", () => {
 		expect(container.querySelector("input")).toBeNull();
 		expect(document.activeElement).toBe(next);
 	});
+
+	it("raises a typed value below its range to the minimum", () => {
+		const onChange = vi.fn();
+		const input = openInput(mount(onChange));
+
+		type(input, "-50");
+		press(input, "Enter");
+
+		expect(onChange).toHaveBeenCalledWith(100);
+	});
+
+	it("keeps the value when the field is cleared and committed", () => {
+		const onChange = vi.fn();
+		const container = mount(onChange);
+		const input = openInput(container);
+
+		type(input, "");
+		press(input, "Enter");
+
+		expect(onChange).not.toHaveBeenCalled();
+		expect(container.querySelector("input")).toBeNull();
+	});
 });

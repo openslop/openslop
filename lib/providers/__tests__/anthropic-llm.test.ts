@@ -55,6 +55,7 @@ describe("AnthropicLLM", () => {
 			details: {
 				noCacheTokens?: number;
 				cacheReadTokens?: number;
+				cacheWriteTokens?: number;
 				outputTokens?: number;
 			},
 		) =>
@@ -63,7 +64,7 @@ describe("AnthropicLLM", () => {
 				inputTokenDetails: {
 					noCacheTokens: details.noCacheTokens ?? 0,
 					cacheReadTokens: details.cacheReadTokens ?? 0,
-					cacheWriteTokens: 0,
+					cacheWriteTokens: details.cacheWriteTokens ?? 0,
 				},
 				outputTokens: details.outputTokens ?? 0,
 				outputTokenDetails: { textTokens: 0, reasoningTokens: 0 },
@@ -107,10 +108,13 @@ describe("AnthropicLLM", () => {
 		it("counts cached tokens toward Claude Haiku 5.5's long prompt", () => {
 			const cost = perMillion("claude-haiku-5-5", {
 				noCacheTokens: 1_000,
-				cacheReadTokens: 200_000,
+				cacheReadTokens: 50_000,
+				cacheWriteTokens: 50_000,
 			});
 
-			expect(cost).toBeCloseTo((1_000 * 0.5 + 200_000 * 0.05) / 1_000_000);
+			expect(cost).toBeCloseTo(
+				(1_000 * 0.5 + 50_000 * 0.05 + 50_000 * 0.625) / 1_000_000,
+			);
 		});
 
 		it("fails loudly for a model it has no price for", () => {
