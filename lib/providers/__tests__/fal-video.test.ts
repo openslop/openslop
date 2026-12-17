@@ -5,6 +5,7 @@ vi.mock("../audio-cut", async (importOriginal) => ({
 	cutVoice: async (voice: { url: string; durationSec: number }) => voice,
 }));
 
+import { rejected } from "../validate";
 import { FalVideo } from "../video/fal";
 import { spyBundleStore } from "./_bundle-store";
 
@@ -253,7 +254,7 @@ describe("FalVideo", () => {
 
 	it.each([
 		[200, { ok: true }],
-		[401, { ok: false, error: "The provider rejected this key." }],
+		[401, rejected],
 	])("reads a %i from fal as the key's status", async (status, result) => {
 		answer = () => new Response("{}", { status });
 

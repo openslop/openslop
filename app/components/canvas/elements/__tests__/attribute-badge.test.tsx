@@ -6,7 +6,7 @@ import { createEditor } from "slate";
 import { Editable, Slate, withReact } from "slate-react";
 import { loopsDef, trimEndDef } from "@/lib/connectors/attributes/common";
 import type { AttributeDef } from "@/lib/connectors/attributes/schema";
-import type { ContentElement } from "@/lib/canvas/types";
+import { LOOPS_MIN, type ContentElement } from "@/lib/canvas/types";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AttributeBadge } from "../attribute-badge";
 import { element } from "@/lib/canvas/__tests__/_assets";
@@ -92,7 +92,7 @@ describe("AttributeBadge", () => {
 			const html = spinbutton(render(elementWith({ loops: "12" }), loopsDef));
 			expect(html).toContain('aria-label="Loops"');
 			expect(html).toContain('aria-valuenow="12"');
-			expect(html).toContain('aria-valuemin="1"');
+			expect(html).toContain(`aria-valuemin="${LOOPS_MIN}"`);
 			expect(html).not.toContain("aria-valuemax");
 		});
 	});
