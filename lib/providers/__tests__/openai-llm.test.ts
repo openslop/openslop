@@ -8,6 +8,7 @@ vi.mock("../resized-image", () => ({
 }));
 
 import { OpenAILLM } from "../llm/openai";
+import { rejected } from "../validate";
 
 const MODEL_ID = "gpt-6.2-sol";
 
@@ -178,7 +179,7 @@ describe("OpenAILLM", () => {
 
 	it.each([
 		[200, { ok: true }],
-		[401, { ok: false, error: "The provider rejected this key." }],
+		[401, rejected],
 	])(
 		"reads a %i from the models list as the key's status",
 		async (status, result) => {

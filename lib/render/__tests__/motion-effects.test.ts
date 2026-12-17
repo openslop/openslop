@@ -55,7 +55,6 @@ describe("coverScale", () => {
 		const cinemascope = coverScale(0, 0, 5, 2.39);
 		expect(wide).toBeGreaterThan(square);
 		expect(cinemascope).toBeGreaterThan(wide);
-		// Exact formula: cos(θ) + AR·sin(θ)
 		expect(wide).toBeCloseTo(
 			Math.cos((5 * Math.PI) / 180) + (16 / 9) * Math.sin((5 * Math.PI) / 180),
 			10,
