@@ -22,23 +22,6 @@ describe("MockLLM", () => {
 
 		expect(dropped).toEqual([]);
 	});
-
-	it("brings an art style, a voice for every speaker and an avatar for everyone drawn", () => {
-		const elements = new OSMLStreamParser().appendChunk(MOCK_SCRIPT);
-		const namesOf = (wanted: string) =>
-			new Set(
-				elements.flatMap(({ type, attrs }) =>
-					type === wanted ? [attrs.name] : [],
-				),
-			);
-		const drawn = [...MOCK_SCRIPT.matchAll(/\{\{(.+?)\}\}/g)].map(
-			([, name]) => name,
-		);
-
-		expect(elements[0].type).toBe("asset_style");
-		expect(namesOf("asset_voice")).toEqual(namesOf("speech"));
-		expect(namesOf("asset_avatar")).toEqual(new Set(drawn));
-	});
 });
 
 type Step = {

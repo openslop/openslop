@@ -23,7 +23,6 @@ const isNewAsset = (editor: Editor, type: AssetType, name?: string): boolean =>
 	!nameProblem(editor.children, type, name) &&
 	!findAsset(editor.children, type, kindOfType(type) && name);
 
-/** Where an element goes, or nowhere: content waits for its text, and an asset already on the canvas wins. */
 function placeFor(
 	editor: Editor,
 	{ type, attrs, text }: OSMLElement,
@@ -34,10 +33,7 @@ function placeFor(
 		: undefined;
 }
 
-/**
- * Clears the canvas's script, then writes OSML onto it as it arrives, each element growing as its
- * text streams in. The assets on the canvas stay as they are, and the OSML adds the ones it lacks.
- */
+/** Clears the canvas's script, keeping its assets, then writes OSML onto it as it arrives, each element growing as its text streams in. */
 export function createScriptWriter(editor: Editor): (chunk: string) => void {
 	clearScript(editor);
 	const parser = new OSMLStreamParser();
