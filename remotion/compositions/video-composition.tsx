@@ -116,34 +116,26 @@ export const VideoComposition: React.FC<RenderLayout> = ({
 	rgbSplit,
 }) => {
 	const transitionFrames = toFrames(transitionDurationSec, fps);
-	const transitionTiming = useMemo(
-		() => linearTiming({ durationInFrames: transitionFrames }),
-		[transitionFrames],
-	);
-	const presentation = useMemo(
-		() => getPresentation(transitionType, { width, height }),
-		[transitionType, width, height],
-	);
-	const transitionSeriesNodes = useMemo(
-		() =>
-			series.map(({ element, ...slot }, index) => (
-				<Fragment key={element.id}>
-					{index > 0 && transitionFrames > 0 && (
-						<TransitionSeries.Transition
-							presentation={presentation}
-							timing={transitionTiming}
-						/>
-					)}
-					<TransitionSeries.Sequence
-						durationInFrames={toFrames(totalDuration(slot), fps)}
-						premountFor={toFrames(FOREGROUND_PREMOUNT_SEC, fps)}
-					>
-						<SequenceContent element={element} />
-					</TransitionSeries.Sequence>
-				</Fragment>
-			)),
-		[fps, presentation, series, transitionFrames, transitionTiming],
-	);
+	const transitionSeriesNodes = useMemo(() => {
+		const timing = linearTiming({ durationInFrames: transitionFrames });
+		const presentation = getPresentation(transitionType, { width, height });
+		return series.map(({ element, ...slot }, index) => (
+			<Fragment key={element.id}>
+				{index > 0 && transitionFrames > 0 && (
+					<TransitionSeries.Transition
+						presentation={presentation}
+						timing={timing}
+					/>
+				)}
+				<TransitionSeries.Sequence
+					durationInFrames={toFrames(totalDuration(slot), fps)}
+					premountFor={toFrames(FOREGROUND_PREMOUNT_SEC, fps)}
+				>
+					<SequenceContent element={element} />
+				</TransitionSeries.Sequence>
+			</Fragment>
+		));
+	}, [fps, series, transitionFrames, transitionType, width, height]);
 	const layeredSequenceNodes = useMemo(
 		() =>
 			Object.entries(sequences).flatMap(([type, sequencesOfType]) =>
