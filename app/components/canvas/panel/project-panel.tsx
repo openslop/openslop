@@ -18,19 +18,23 @@ import { getTemplateById } from "@/lib/templates/templates";
 import { ProjectCostBadge } from "@/app/components/project-cost-badge";
 import { PanelCard, PanelField } from "./panel-card";
 
-/** A setting the project was created with, shown as the dropdown it was picked from. */
+const ASK_SLOPPY = "Ask Sloppy to change this";
+
+/** A script setting, shown read-only as the dropdown it was picked from. */
 function FixedSetting({
 	label,
 	Icon,
 	value,
+	hint,
 }: {
 	label: string;
 	Icon: IconComponent;
 	value: ReactNode;
+	hint: string;
 }) {
 	return (
 		<PanelField label={label}>
-			<SimpleTooltip label="Set when the project was created">
+			<SimpleTooltip label={hint}>
 				<SelectMenuTrigger aria-label={label} aria-disabled>
 					<Icon size={12} />
 					{value}
@@ -51,21 +55,25 @@ export function ProjectPanel() {
 				label="Language"
 				Icon={Translate}
 				value={languageLabel(language)}
+				hint={ASK_SLOPPY}
 			/>
 			<FixedSetting
 				label="Length"
 				Icon={Hourglass}
 				value={videoLengthLabel(length)}
+				hint={ASK_SLOPPY}
 			/>
 			<FixedSetting
 				label="Format"
 				Icon={FilmSlate}
 				value={videoFormatLabel(format)}
+				hint={ASK_SLOPPY}
 			/>
 			<FixedSetting
 				label="Template"
 				Icon={Template}
 				value={getTemplateById(template)?.name ?? "None"}
+				hint="Set when the project was created"
 			/>
 			<PanelField label="Cost">
 				<ProjectCostBadge size="xsLabel" />
