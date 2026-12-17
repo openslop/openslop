@@ -24,16 +24,16 @@ function ReadOnlySetting({
 	label,
 	Icon,
 	value,
-	hint,
+	tooltip,
 }: {
 	label: string;
 	Icon: IconComponent;
 	value: ReactNode;
-	hint: string;
+	tooltip: string;
 }) {
 	return (
 		<PanelField label={label}>
-			<SimpleTooltip label={hint}>
+			<SimpleTooltip label={tooltip}>
 				<SelectMenuTrigger aria-label={label} aria-disabled>
 					<Icon size={12} />
 					{value}
@@ -54,25 +54,25 @@ export function ProjectPanel() {
 				label="Language"
 				Icon={Translate}
 				value={languageLabel(language)}
-				hint={ASK_SLOPPY}
+				tooltip={ASK_SLOPPY}
 			/>
 			<ReadOnlySetting
 				label="Length"
 				Icon={Hourglass}
 				value={videoLengthLabel(length)}
-				hint={ASK_SLOPPY}
+				tooltip={ASK_SLOPPY}
 			/>
 			<ReadOnlySetting
 				label="Format"
 				Icon={FilmSlate}
 				value={videoFormatLabel(format)}
-				hint={ASK_SLOPPY}
+				tooltip={ASK_SLOPPY}
 			/>
 			<ReadOnlySetting
 				label="Template"
 				Icon={Template}
 				value={getTemplateById(template)?.name ?? "None"}
-				hint="Set when the project was created"
+				tooltip="Set when the project was created"
 			/>
 			<PanelField label="Cost">
 				<ProjectCostBadge size="xsLabel" />
