@@ -20,7 +20,6 @@ import { PanelCard, PanelField } from "./panel-card";
 
 const ASK_SLOPPY = "Ask Sloppy to change this";
 
-/** A script setting, shown read-only as the dropdown it was picked from. */
 function ReadOnlySetting({
 	label,
 	Icon,
