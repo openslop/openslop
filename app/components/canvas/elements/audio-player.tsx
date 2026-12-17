@@ -37,7 +37,7 @@ export function AudioPlayer({
 			label={playing ? "Pause" : "Play"}
 			variant={TONES[tone].button}
 			onClick={() => waveformRef.current?.toggle()}
-			disabled={duration === 0}
+			unavailable={duration === 0}
 			className="relative"
 		>
 			{playing ? <Pause /> : <Play />}
