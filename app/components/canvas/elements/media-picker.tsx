@@ -53,7 +53,7 @@ function MediaChoices({
 				<TooltipIconButton
 					label={`Upload ${selectedKind}`}
 					variant="inherit"
-					disabled={upload.uploading.length > 0}
+					unavailable={upload.uploading.length > 0}
 					onClick={upload.openPicker}
 				>
 					<Upload />
