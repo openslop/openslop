@@ -21,7 +21,7 @@ import { PanelCard, PanelField } from "./panel-card";
 const ASK_SLOPPY = "Ask Sloppy to change this";
 
 /** A script setting, shown read-only as the dropdown it was picked from. */
-function FixedSetting({
+function ReadOnlySetting({
 	label,
 	Icon,
 	value,
@@ -51,25 +51,25 @@ export function ProjectPanel() {
 
 	return (
 		<PanelCard title="Project">
-			<FixedSetting
+			<ReadOnlySetting
 				label="Language"
 				Icon={Translate}
 				value={languageLabel(language)}
 				hint={ASK_SLOPPY}
 			/>
-			<FixedSetting
+			<ReadOnlySetting
 				label="Length"
 				Icon={Hourglass}
 				value={videoLengthLabel(length)}
 				hint={ASK_SLOPPY}
 			/>
-			<FixedSetting
+			<ReadOnlySetting
 				label="Format"
 				Icon={FilmSlate}
 				value={videoFormatLabel(format)}
 				hint={ASK_SLOPPY}
 			/>
-			<FixedSetting
+			<ReadOnlySetting
 				label="Template"
 				Icon={Template}
 				value={getTemplateById(template)?.name ?? "None"}
