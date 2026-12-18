@@ -94,4 +94,28 @@ describe("loadPeaks", () => {
 			"Failed to fetch audio: 404",
 		);
 	});
+
+	it("fetches again after a failed load", async () => {
+		vi.stubGlobal(
+			"AudioContext",
+			class {
+				async decodeAudioData() {
+					return { getChannelData: () => new Float32Array(400).fill(0.5) };
+				}
+			},
+		);
+		const fetch = vi
+			.fn()
+			.mockResolvedValueOnce({ ok: false, status: 503 })
+			.mockResolvedValueOnce({
+				ok: true,
+				arrayBuffer: async () => new ArrayBuffer(8),
+			});
+		vi.stubGlobal("fetch", fetch);
+		const src = "https://example.com/flaky.mp3";
+
+		await expect(loadPeaks(src)).rejects.toThrow();
+		await expect(loadPeaks(src)).resolves.not.toHaveLength(0);
+		expect(fetch).toHaveBeenCalledTimes(2);
+	});
 });
