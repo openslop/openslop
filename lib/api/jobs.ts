@@ -130,6 +130,10 @@ export async function updateJob(
 	const update = omitBy(patch, isUndefined);
 	if (Object.keys(update).length === 0) return;
 	const supabase = createServiceClient();
-	const { error } = await supabase.from("jobs").update(update).eq("id", jobId);
+	const { error } = await supabase
+		.from("jobs")
+		.update(update)
+		.eq("id", jobId)
+		.in("status", ["pending", "processing"] satisfies JobStatus[]);
 	if (error) throw new Error(`Failed to update job: ${error.message}`);
 }
