@@ -724,7 +724,7 @@ describe("model tools", () => {
 
 	it("reads the values a model allows for its own attributes", async () => {
 		const outcome = await run("read_model_attributes", {
-			type: "video",
+			element_type: "video",
 			...KLING,
 		});
 
@@ -740,7 +740,7 @@ describe("model tools", () => {
 		"hands back a model's skill with its values (%s, %s)",
 		async (provider, model) => {
 			const outcome = await run("read_model_attributes", {
-				type: "video",
+				element_type: "video",
 				provider,
 				model,
 			});
@@ -756,7 +756,7 @@ describe("model tools", () => {
 
 	it("hands back the skill of a model with no attributes of its own", async () => {
 		const outcome = await run("read_model_attributes", {
-			type: "speech",
+			element_type: "speech",
 			provider: "openslop",
 			model: "Sonic 3.6",
 		});
@@ -768,7 +768,7 @@ describe("model tools", () => {
 
 	it("hands back the provider's skill after the model's", async () => {
 		const outcome = await run("read_model_attributes", {
-			type: "video",
+			element_type: "video",
 			provider: "runware",
 			model: "Seedance 2.5",
 		});
@@ -780,7 +780,7 @@ describe("model tools", () => {
 
 	it("adds no provider skill on a provider without one", async () => {
 		const outcome = await run("read_model_attributes", {
-			type: "video",
+			element_type: "video",
 			provider: "openslop",
 			model: "Seedance 2 Fast",
 		});
@@ -793,7 +793,7 @@ describe("model tools", () => {
 
 	it("adds no skill section for a model without one", async () => {
 		const outcome = await run("read_model_attributes", {
-			type: "image",
+			element_type: "image",
 			provider: "openslop",
 			model: "Muse Image",
 		});
@@ -803,14 +803,14 @@ describe("model tools", () => {
 		);
 	});
 
-	it("refuses to read a model the type does not have", async () => {
+	it("refuses to read a model the element type does not have", async () => {
 		const outcome = await run("read_model_attributes", {
-			type: "music",
+			element_type: "music",
 			...KLING,
 		});
 
 		expect(!outcome.ok && outcome.errorText).toMatch(
-			/Not a model of that type/,
+			/Not a model for that element type/,
 		);
 	});
 

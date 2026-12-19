@@ -24,20 +24,25 @@ export const readModelAttributes = defineTool({
 	  Read it before setting one of those attributes, switching an element's model, or writing for the model.
 	`,
 	input: modelRefSchema
-		.extend({ type: ContentTypeSchema })
-		.refine(({ type, ...model }) => hasModel(connectorOf(type), model), {
-			error: "Not a model of that type. Pick a pair from list_models.",
-		}),
+		.extend({ element_type: ContentTypeSchema })
+		.refine(
+			({ element_type, ...model }) =>
+				hasModel(connectorOf(element_type), model),
+			{
+				error:
+					"Not a model for that element type. Pick a pair from list_models.",
+			},
+		),
 	output: z.string(),
 	icon: Eye,
 	label: ({ model }) => `Reading ${model ?? "model"} options`,
-	execute: async ({ type, ...model }) => {
-		const defs = attributeSchemaFor(type, model).modelDefs;
+	execute: async ({ element_type, ...model }) => {
+		const defs = attributeSchemaFor(element_type, model).modelDefs;
 		const values = defs.map((def) => `${def.key} ${allowedValues(def)}`);
 		const attributes =
 			defs.length === 0
 				? "This model has no attributes of its own."
-				: `- <${type}> with model="${model.model}": ${values.join(", ")}.`;
+				: `- <${element_type}> with model="${model.model}": ${values.join(", ")}.`;
 		const modelSkill = modelSkillOf(model.model);
 		const providerSkill = providerSkillOf(model.provider);
 		return [
