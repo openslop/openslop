@@ -32,7 +32,7 @@ const OK: RefineOpResult = { ok: true, inserted: [] };
 function unofferedAttributes(
 	type: ElementType,
 	edits: Record<string, string>,
-	current: Record<string, string> = {},
+	current: Record<string, string> | undefined,
 ): string | undefined {
 	const schema = attributeSchemaFor(type, { ...current, ...edits });
 	const misses = Object.entries(edits)
