@@ -65,6 +65,7 @@ function cutAt(list: Sequence[] = [], cutoff: number) {
 const isStill = ({ element }: Sequence) =>
 	CONTENT_TYPES[element.type].outputKind === "image";
 
+/** A foreground starts a scene, an overlay extends it, a background replaces its type's layer, and an effect starts with its visual or where the speech before it ends. */
 export function buildRenderLayout(
 	elements: ResolvedElement[],
 	{ aspectRatio, fps = DEFAULT_FPS, ...settings }: BuildLayoutOptions,
