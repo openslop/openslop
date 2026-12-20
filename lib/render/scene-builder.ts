@@ -36,11 +36,7 @@ const sequenceAt = (
 
 type SequenceMap = RenderLayout["sequences"];
 
-/**
- * Lays down `element.loops` copies, each `stride` after the last, up to `until`.
- * A stride shorter than the copy overlaps them, which is how a looping effect
- * crossfades across its seam rather than cutting.
- */
+/** A stride shorter than a copy overlaps them, so a looping effect crossfades across its seam. */
 function pushCopies(
 	sequences: SequenceMap,
 	element: ResolvedElement,
@@ -89,7 +85,7 @@ export function buildRenderLayout(
 	const transitionDurationSec = onGrid(
 		transitionOverlapSec(settings.transitionType),
 	);
-	const longestVideoSec = sumBy(
+	const maxTotalDurationSec = sumBy(
 		elements,
 		({ trimDurationSec }) => trimDurationSec + MIN_DURATION_SEC,
 	);
@@ -110,11 +106,17 @@ export function buildRenderLayout(
 
 		switch (element.role) {
 			case "effect":
-				pushCopies(sequences, element, overlayCursor, stride, longestVideoSec);
+				pushCopies(
+					sequences,
+					element,
+					overlayCursor,
+					stride,
+					maxTotalDurationSec,
+				);
 				break;
 			case "background":
 				cutAt(sequences[element.type], cursor);
-				pushCopies(sequences, element, cursor, stride, longestVideoSec);
+				pushCopies(sequences, element, cursor, stride, maxTotalDurationSec);
 				break;
 			case "foreground":
 				// TransitionSeries overlaps each sequence with the one before it by the transition.
@@ -133,7 +135,13 @@ export function buildRenderLayout(
 				}
 				overlaySec += element.trimDurationSec;
 				current.minDuration = Math.max(current.minDuration, overlaySec);
-				pushCopies(sequences, element, overlayCursor, stride, longestVideoSec);
+				pushCopies(
+					sequences,
+					element,
+					overlayCursor,
+					stride,
+					maxTotalDurationSec,
+				);
 				overlayCursor += element.trimDurationSec;
 				break;
 		}
