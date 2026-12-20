@@ -72,7 +72,7 @@ describe("packLanes", () => {
 describe("buildTimelineRows", () => {
 	it("drops lanes that hold nothing", () => {
 		const rows = buildTimelineRows(layoutOf([el("a", "image")]));
-		expect(rows.map((row) => row.role)).toEqual(["foreground"]);
+		expect(rows.map((row) => row.id)).toEqual(["foreground"]);
 	});
 
 	it("puts each role in its own lane, in stacking order", () => {
@@ -83,7 +83,7 @@ describe("buildTimelineRows", () => {
 			el("voice", "speech"),
 		]);
 		const rows = buildTimelineRows(layout);
-		expect(rows.map((row) => row.role)).toEqual([
+		expect(rows.map((row) => row.id)).toEqual([
 			"foreground",
 			"overlay",
 			"effect",
@@ -103,9 +103,7 @@ describe("buildTimelineRows", () => {
 			el("c1", "speech", { trimDurationSec: 3 }),
 			el("n2", "speech", { trimDurationSec: 1 }),
 		]);
-		const voice = buildTimelineRows(layout).find(
-			(row) => row.role === "overlay",
-		);
+		const voice = buildTimelineRows(layout).find((row) => row.id === "overlay");
 		expect(voice?.clips.map((clip) => clip.element?.id)).toEqual([
 			"n1",
 			"c1",
@@ -120,7 +118,7 @@ describe("buildTimelineRows", () => {
 			el("img", "image", { trimDurationSec: 9 }),
 		]);
 		const music = buildTimelineRows(layout).find(
-			(row) => row.role === "background",
+			(row) => row.id === "background",
 		);
 		expect(music?.clips).toHaveLength(3);
 		expect(music?.clips.map((clip) => clip.key)).toEqual([
@@ -140,7 +138,7 @@ describe("buildTimelineRows", () => {
 			{ transitionType: "fade" },
 		);
 		const rows = buildTimelineRows(layout);
-		expect(rows.filter((row) => row.role === "foreground")).toHaveLength(1);
+		expect(rows.filter((row) => row.id === "foreground")).toHaveLength(1);
 		const [a, b] = rows[0].clips;
 		expect(a.start + a.duration - b.start).toBeCloseTo(
 			layout.transitionDurationSec,
@@ -155,7 +153,7 @@ describe("buildTimelineRows", () => {
 			el("b", "image", { trimDurationSec: 3 }),
 		]);
 		const voice = buildTimelineRows(layout).filter(
-			(row) => row.role === "overlay",
+			(row) => row.id === "overlay",
 		);
 		expect(voice).toHaveLength(1);
 		expect(voice[0].clips).toHaveLength(2);
@@ -167,7 +165,7 @@ describe("buildTimelineRows", () => {
 			el("sfx", "sound", { trimDurationSec: 4, loops: 3 }),
 		]);
 		const effects = buildTimelineRows(layout).filter(
-			(row) => row.role === "effect",
+			(row) => row.id === "effect",
 		);
 		// Two copies fall inside a 5s video; the third starts past the end. The
 		// second starts a crossfade early, so it lands short of the 4s clip length.
@@ -185,7 +183,7 @@ describe("buildTimelineRows", () => {
 			el("sfx", "sound", { trimDurationSec: 4, loops: 2 }),
 		]);
 		const clips = buildTimelineRows(layout)
-			.filter((row) => row.role === "effect")
+			.filter((row) => row.id === "effect")
 			.flatMap((row) => row.clips);
 		expect(clips.map((clip) => clip.start + clip.duration)).toEqual([4, 5]);
 	});
@@ -197,7 +195,7 @@ describe("buildTimelineRows", () => {
 			el("s2", "sound", { trimDurationSec: 6 }),
 		]);
 		const effects = buildTimelineRows(layout).filter(
-			(row) => row.role === "effect",
+			(row) => row.id === "effect",
 		);
 		expect(effects).toHaveLength(2);
 		expect(effects.map((row) => row.key)).toEqual(["effect-0", "effect-1"]);
@@ -205,7 +203,7 @@ describe("buildTimelineRows", () => {
 
 	it("opens a blank scene when an overlay leads the video", () => {
 		const rows = buildTimelineRows(layoutOf([el("voice", "speech")]));
-		const visual = rows.find((row) => row.role === "foreground");
+		const visual = rows.find((row) => row.id === "foreground");
 		expect(visual?.clips).toHaveLength(1);
 		expect(isBlankScene(visual?.clips[0].element as ResolvedElement)).toBe(
 			true,
