@@ -18,8 +18,8 @@ export type CanvasHistoryState = {
 export interface CanvasVersionStorage {
 	list(): Promise<CanvasVersion[]>;
 	read(id: string): Promise<SavedProject>;
-	create(saved: SavedProject): Promise<CanvasVersion>;
-	update(id: string, saved: SavedProject): Promise<CanvasVersion>;
+	create(content: SavedProject): Promise<CanvasVersion>;
+	update(id: string, content: SavedProject): Promise<CanvasVersion>;
 }
 
 /**
@@ -74,14 +74,14 @@ export class CanvasHistory {
 		}
 	};
 
-	record = (saved: SavedProject): Promise<void> =>
-		this.writes.add(() => this.write(saved));
+	record = (content: SavedProject): Promise<void> =>
+		this.writes.add(() => this.write(content));
 
-	private async write(saved: SavedProject) {
+	private async write(content: SavedProject) {
 		const version =
 			this.open && Date.now() < this.open.until
-				? await this.storage.update(this.open.id, saved)
-				: await this.storage.create(saved);
+				? await this.storage.update(this.open.id, content)
+				: await this.storage.create(content);
 		this.open = { id: version.id, until: Date.now() + FOLD_WINDOW_MS };
 		this.setState({
 			versions: [
@@ -93,10 +93,10 @@ export class CanvasHistory {
 
 	preview = async (id: string): Promise<void> => {
 		if (this.state.previewId === id) return;
-		const saved = await this.storage.read(id);
+		const content = await this.storage.read(id);
 		if (!this.stash) this.stash = this.document.read();
 		this.autosaver.suspend();
-		this.document.write(saved);
+		this.document.write(content);
 		this.setState({ previewId: id });
 	};
 

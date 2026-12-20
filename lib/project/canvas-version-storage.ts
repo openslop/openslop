@@ -40,20 +40,20 @@ export function canvasVersionStorage(projectId: string): CanvasVersionStorage {
 			return parseSavedProject(data);
 		},
 
-		async create(saved) {
+		async create(content) {
 			const { data, error } = await createClient()
 				.from(TABLE)
-				.insert({ project_id: projectId, ...saved })
+				.insert({ project_id: projectId, ...content })
 				.select(META_COLUMNS)
 				.single();
 			if (error) throw error;
 			return toCanvasVersion(MetaSchema.parse(data));
 		},
 
-		async update(id, saved) {
+		async update(id, content) {
 			const { data, error } = await createClient()
 				.from(TABLE)
-				.update(saved)
+				.update(content)
 				.eq("id", id)
 				.select(META_COLUMNS)
 				.single();

@@ -24,7 +24,7 @@ vi.mock("@/lib/generation/generation-queue-provider", () => ({
 		select({ isBusy: () => generating }),
 }));
 
-const savedProject = (script: string): SavedProject => ({
+const content = (script: string): SavedProject => ({
 	script,
 	store: ProjectDataSchema.parse({}),
 	generation: {},
@@ -37,11 +37,11 @@ function setUp() {
 			Promise.resolve(
 				["v3", "v2", "v1"].map((id) => ({ id, updatedAt: "2026-11-01" })),
 			),
-		read: (id) => Promise.resolve(savedProject(id)),
+		read: (id) => Promise.resolve(content(id)),
 		create: () => Promise.reject(new Error("not saved in this test")),
 		update: () => Promise.reject(new Error("not saved in this test")),
 	};
-	let live = savedProject("unsaved edits");
+	let live = content("unsaved edits");
 	const document: ProjectDocument = {
 		read: () => live,
 		write: (next) => {

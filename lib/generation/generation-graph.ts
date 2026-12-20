@@ -105,7 +105,7 @@ export class GenerationGraph {
 export const createGraphFor = () => {
 	let graph: GenerationGraph | undefined;
 	return memoizeOne(
-		(buildContext: () => BuildContext, ..._memoKeys: unknown[]) => {
+		(buildContext: () => BuildContext, ..._revision: unknown[]) => {
 			graph = new GenerationGraph(buildContext(), graph);
 			return graph;
 		},
