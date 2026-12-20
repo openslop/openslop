@@ -5,10 +5,8 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { createCanvasElement } from "@/lib/canvas/create-canvas-element";
 import { buildNode } from "@/lib/generation/generation-graph";
 import { buildCtx } from "@/lib/generation/__tests__/_context";
-import {
-	GenerationQueueProvider,
-	useGenerationQueue,
-} from "@/lib/generation/generation-queue-provider";
+import { GenerationQueueProvider } from "@/lib/generation/generation-queue-provider";
+import { QueueReader } from "@/lib/generation/__tests__/_queue-reader";
 import type { GenerationQueue } from "@/lib/generation/queue";
 import { ProjectStoreProvider } from "@/lib/project/project-store-provider";
 import { createProjectStore } from "@/lib/project/store";
@@ -36,10 +34,6 @@ vi.mock("../generate-controls-context", () => ({
 }));
 
 let queue: GenerationQueue;
-function Reader({ onRead }: { onRead: (read: GenerationQueue) => void }) {
-	onRead(useGenerationQueue());
-	return null;
-}
 
 let canvas: ReturnType<typeof mountOnCanvas>;
 afterEach(() => canvas.unmount());
@@ -52,7 +46,7 @@ describe("AddMediaButton", () => {
 		canvas.render(
 			<ProjectStoreProvider store={store}>
 				<GenerationQueueProvider initialState={{}} storage={noHistory}>
-					<Reader onRead={(read) => (queue = read)} />
+					<QueueReader onRead={(read) => (queue = read)} />
 					<TooltipProvider>
 						<EditorPanelProvider>
 							<MediaPanelProvider>
