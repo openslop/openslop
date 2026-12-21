@@ -403,7 +403,7 @@ describe("executeToolCall", () => {
 
 		const style = patches[0]?.captionStyle;
 		expect(style).toMatchObject({
-			font: "bangers",
+			font: "Bangers",
 			alignY: "top",
 			activeWord: { fill: "#ffe14d", bold: false },
 		});

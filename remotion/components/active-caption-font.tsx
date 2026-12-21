@@ -1,10 +1,5 @@
 import { useEffect, useState } from "react";
-import {
-	cancelRender,
-	continueRender,
-	delayRender,
-	staticFile,
-} from "remotion";
+import { cancelRender, continueRender, delayRender } from "remotion";
 import {
 	captionFontLabel,
 	type CaptionFontChoice,
@@ -12,7 +7,7 @@ import {
 import { loadCaptionFont } from "@/lib/captions/load-caption-font";
 
 /**
- * The one face this composition captions with. Rendering is held until it is
+ * The one font this composition captions with. Rendering is held until it is
  * ready, so a frame cannot be captured mid-load and bake in a fallback.
  */
 export function ActiveCaptionFont({ font }: { font: CaptionFontChoice }) {
@@ -21,10 +16,7 @@ export function ActiveCaptionFont({ font }: { font: CaptionFontChoice }) {
 	);
 
 	useEffect(() => {
-		loadCaptionFont(font, (file) => staticFile(`fonts/${file}`)).then(
-			() => continueRender(handle),
-			cancelRender,
-		);
+		loadCaptionFont(font).then(() => continueRender(handle), cancelRender);
 	}, [font, handle]);
 
 	return null;

@@ -16,7 +16,7 @@ const SECURITY_HEADERS = [
 	{ key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
 	{
 		key: "Content-Security-Policy",
-		value: `font-src 'self' data: ${blobOrigins.join(" ")}`,
+		value: `font-src 'self' data: https://fonts.gstatic.com ${blobOrigins.join(" ")}`,
 	},
 ];
 
