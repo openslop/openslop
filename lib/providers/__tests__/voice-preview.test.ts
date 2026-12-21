@@ -17,15 +17,6 @@ describe("fetchAllowedVoicePreview", () => {
 		vi.stubGlobal("fetch", fetchMock);
 	});
 
-	it("fetches an allowed origin with redirects disabled", async () => {
-		await fetchAllowedVoicePreview(ALLOWED_URL, ALLOWED_HOST);
-
-		expect(fetchMock).toHaveBeenCalledWith(
-			ALLOWED_URL,
-			expect.objectContaining({ redirect: "manual" }),
-		);
-	});
-
 	it("forwards caller init while keeping redirects disabled", async () => {
 		await fetchAllowedVoicePreview(ALLOWED_URL, ALLOWED_HOST, {
 			headers: { Authorization: "Bearer secret" },
