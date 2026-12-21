@@ -1,10 +1,7 @@
 import { clsx, type ClassValue } from "clsx";
 import { extendTailwindMerge } from "tailwind-merge";
 
-// Register the custom @theme font-size and font-weight tokens so tailwind-merge
-// resolves conflicts on them. Otherwise it strips e.g. `text-label-xs` when a
-// class string also sets a text color (`text-muted-foreground`), and keeps both
-// `font-medium` and `font-book`, leaving the winner to stylesheet order.
+// Without our @theme font tokens, tailwind-merge drops `text-label-xs` beside a text color.
 const twMerge = extendTailwindMerge({
 	extend: {
 		classGroups: {

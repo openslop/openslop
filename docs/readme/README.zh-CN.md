@@ -232,7 +232,7 @@ Generate all（全部生成）会把每个元素排进队列，并先处理依�
 <summary>能用哪些 AI 模型？</summary>
 <br />
 
-图片和视频来自 Runware，语音来自 Cartesia，音乐和音效来自 ElevenLabs，写作用 Anthropic 的 Claude。每张卡片都能选模型。
+图片来自 Runware，视频来自 Runware 和 fal.ai，语音来自 Cartesia，音乐和音效来自 ElevenLabs，写作用 Anthropic 的 Claude 或 OpenAI 的 GPT。每张卡片都能选模型。
 
 </details>
 

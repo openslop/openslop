@@ -6,9 +6,6 @@ import type { ResizeAxis, useResize } from "./use-resize";
 const fade = (direction: "to right" | "to bottom") =>
 	`linear-gradient(${direction}, transparent, black 20%, black 80%, transparent)`;
 
-// A "vertical" axis resizes top/bottom panels, so the handle itself is a
-// horizontal line (shadow on its bottom); "horizontal" is a vertical line
-// (shadow on its right).
 const LINES: Record<
 	ResizeAxis,
 	{
