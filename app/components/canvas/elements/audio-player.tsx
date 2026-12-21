@@ -63,9 +63,18 @@ export function AudioPlayer({
 		/>
 	);
 
+	const time = (className: string) => (
+		<span
+			className={`text-badge font-numeric ${TONES[tone].time} ${className}`}
+		>
+			{formatTime(currentTime)}/{formatTime(duration)}
+		</span>
+	);
+
 	if (layout === "stacked")
 		return (
 			<div className="relative flex size-full items-center justify-center">
+				{time("absolute left-0 top-1 @max-[6rem]/tile:top-0.5")}
 				{waveform}
 				{playButton}
 			</div>
@@ -74,11 +83,7 @@ export function AudioPlayer({
 		<>
 			{playButton}
 			{waveform}
-			<span
-				className={`shrink-0 ml-auto text-badge font-numeric ${TONES[tone].time}`}
-			>
-				{formatTime(currentTime)}/{formatTime(duration)}
-			</span>
+			{time("shrink-0 ml-auto")}
 		</>
 	);
 }
