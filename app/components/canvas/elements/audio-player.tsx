@@ -59,7 +59,11 @@ export function AudioPlayer({
 				setCurrentTime(time);
 				setDuration(total);
 			}}
-			onFinish={() => setPlaying(false)}
+			onFinish={() => {
+				setPlaying(false);
+				setCurrentTime(0);
+				waveformRef.current?.seek(0);
+			}}
 		/>
 	);
 

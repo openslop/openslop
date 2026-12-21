@@ -72,6 +72,17 @@ describe("AudioResultPreview", () => {
 		expect(document.body.textContent).toContain("0:03/0:12");
 	});
 
+	it("resets the playback time when the clip finishes", () => {
+		const playing = audio();
+		Object.defineProperty(playing, "duration", { value: 12 });
+		playing.currentTime = 12;
+		act(() => playing.dispatchEvent(new Event("timeupdate")));
+		act(() => playing.dispatchEvent(new Event("ended")));
+
+		expect(document.body.textContent).toContain("0:00/0:12");
+		expect(playing.currentTime).toBe(0);
+	});
+
 	it("swaps the result for the generating animation while it regenerates", () => {
 		job = { state: "generating", startedAt: 0 };
 		renderPreview();
