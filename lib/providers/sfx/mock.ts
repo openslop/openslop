@@ -5,25 +5,21 @@ import type { SFXProvider } from "../types";
 
 const BLOB_BASE = `${BLOB_BASE_URL}/assets/sfx/mock`;
 
+const VARIANTS = [
+	["mp3", 22],
+	["wav", 19],
+	["m4a", 2],
+] as const;
+
 export class MockSFX
 	extends MockProvider<SFXGenerateParams>
 	implements SFXProvider
 {
-	protected readonly variants = [
-		{
-			id: "1",
-			result: { audio: `${BLOB_BASE}/1/output.mp3` },
-			metadata: { durationSec: 22 },
-		},
-		{
-			id: "2",
-			result: { audio: `${BLOB_BASE}/2/output.wav` },
-			metadata: { durationSec: 19 },
-		},
-		{
-			id: "3",
-			result: { audio: `${BLOB_BASE}/3/output.m4a` },
-			metadata: { durationSec: 2 },
-		},
-	];
+	protected readonly variants = VARIANTS.map(
+		([format, durationSec], index) => ({
+			id: `${index + 1}`,
+			result: { audio: `${BLOB_BASE}/${index + 1}/output.${format}` },
+			metadata: { durationSec },
+		}),
+	);
 }
