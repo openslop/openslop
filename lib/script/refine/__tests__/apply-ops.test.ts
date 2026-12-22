@@ -111,13 +111,13 @@ describe("applyRefineOp — insert", () => {
 			anchor_id: "n1",
 			elements: [
 				{ type: "sound", text: "rain" },
-				{ type: "speech", text: " " },
+				{ type: "speech", text: "hi", attrs: { emotion: "unoffered" } },
 			],
 		});
 
 		expect(result).toEqual({
 			ok: false,
-			reason: "insert: speech needs text",
+			reason: 'insert: speech offers no emotion "unoffered"',
 		});
 		expect(getContentTexts(editor)).toEqual(["hello"]);
 	});
@@ -155,14 +155,14 @@ describe("applyRefineOp — insert", () => {
 					text: "rain",
 					attrs: { loops: "unoffered", trimStart: "unoffered" },
 				},
-				{ type: "speech", text: "", attrs: { emotion: "unoffered" } },
+				{ type: "speech", text: "hi", attrs: { emotion: "unoffered" } },
 			],
 		});
 
 		expect(result).toEqual({
 			ok: false,
 			reason:
-				'insert: sound offers no loops "unoffered", trimStart "unoffered"; speech offers no emotion "unoffered"; speech needs text',
+				'insert: sound offers no loops "unoffered", trimStart "unoffered"; speech offers no emotion "unoffered"',
 		});
 		expect(getContentTexts(editor)).toEqual(["hello"]);
 	});
@@ -184,7 +184,7 @@ describe("applyRefineOp — insert", () => {
 	});
 
 	it.each([undefined, "", "   "])(
-		"refuses a script element with no text: %j",
+		"inserts a script element with no text: %j",
 		(text) => {
 			const editor = makeEditor([scene([content("speech", "n1", "hello")])]);
 
@@ -194,11 +194,8 @@ describe("applyRefineOp — insert", () => {
 				elements: [{ type: "speech", text }],
 			});
 
-			expect(result).toEqual({
-				ok: false,
-				reason: "insert: speech needs text",
-			});
-			expect(getContentTexts(editor)).toEqual(["hello"]);
+			expect(result.ok).toBe(true);
+			expect(contentElements(editor)).toHaveLength(2);
 		},
 	);
 });
