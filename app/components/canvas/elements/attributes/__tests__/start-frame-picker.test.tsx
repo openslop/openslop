@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { act } from "react";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { element, stored } from "@/lib/canvas/__tests__/_assets";
@@ -35,10 +35,6 @@ const PICTURE = stored("frame.png");
 let canvas: ReturnType<typeof mountOnCanvas>;
 let store: ReturnType<typeof createProjectStore>;
 
-beforeEach(() => {
-	store = createProjectStore();
-});
-
 afterEach(() => canvas.unmount());
 
 function openPicker(startFrame: string, uploadedFrame?: string) {
@@ -47,6 +43,7 @@ function openPicker(startFrame: string, uploadedFrame?: string) {
 		...(uploadedFrame && { uploadedFrame }),
 	});
 	canvas = mountOnCanvas([video]);
+	store = createProjectStore();
 	canvas.render(
 		<ProjectStoreProvider store={store}>
 			<TooltipProvider>
