@@ -92,7 +92,7 @@ function FrameTile({
 				onClick={onSelect}
 				className="focus-ring"
 			>
-				<ThumbnailFace>
+				<ThumbnailFace className="@container/tile">
 					{picture ? (
 						<>
 							<MediaWithSkeleton outputKind="image" src={picture} alt="" />

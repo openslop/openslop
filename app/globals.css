@@ -458,6 +458,7 @@
 	--font-weight-book: 475;
 
 	--container-tile-sm: 6rem;
+	--container-tile-md: 12rem;
 
 	/* Semantic type scale (DESIGN.md typography) */
 	--text-badge-xs: 0.5625rem; /* 9px — micro tags */

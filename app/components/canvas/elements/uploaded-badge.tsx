@@ -18,7 +18,7 @@ export function UploadedLabel({
 		<SimpleTooltip label={tooltip}>
 			<Badge variant="muted" size={size}>
 				<CloudUploadFilled />
-				<span aria-hidden="true" className="@max-tile-sm/tile:hidden">
+				<span aria-hidden="true" className="@max-tile-md/tile:hidden">
 					Uploaded
 				</span>
 				<span className="sr-only">{tooltip}</span>
