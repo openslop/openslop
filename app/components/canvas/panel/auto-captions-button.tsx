@@ -18,8 +18,8 @@ import {
 import type { GenerationQueue } from "@/lib/generation/queue";
 import { useGenerateSTT } from "../hooks/use-element-captions";
 
-function describe(active: boolean, pending: number) {
-	if (active) return "Captioning…";
+function describe(captioning: boolean, pending: number) {
+	if (captioning) return "Captioning…";
 	if (pending === 0) return "No elements to caption";
 	return `Caption ${pending} ${plural(pending, "element")}`;
 }
@@ -37,7 +37,7 @@ export function AutoCaptionsButton() {
 		planCaptions(withoutCaptions(captionable, q.getResult), q.getGeneration)
 			.ready;
 	const pending = useQueueSelector((q) => uncaptioned(q).length);
-	const active = useQueueSelector((q) =>
+	const captioning = useQueueSelector((q) =>
 		captionable.some(({ id }) => isCaptioning(q.getGeneration, id)),
 	);
 
@@ -46,8 +46,8 @@ export function AutoCaptionsButton() {
 			size="sm"
 			variant="generate"
 			className="w-full"
-			tooltip={describe(active, pending)}
-			unavailable={active || pending === 0}
+			tooltip={describe(captioning, pending)}
+			unavailable={captioning || pending === 0}
 			onClick={() => generateSTT(uncaptioned(queue))}
 		>
 			<MagicCaptions />
