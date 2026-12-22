@@ -2,7 +2,7 @@
 
 import { act } from "react";
 import { afterEach, beforeEach, expect, it } from "vitest";
-import { content, scene } from "@/app/components/canvas/__tests__/_fixtures";
+import { content, scene } from "@/lib/canvas/__tests__/_fixtures";
 import { mountOnCanvas } from "@/app/components/canvas/__tests__/_mount";
 import { findElementById } from "@/lib/canvas/editor-ops";
 import { getTrimEnd, getTrimStart } from "@/lib/canvas/element-attributes";
