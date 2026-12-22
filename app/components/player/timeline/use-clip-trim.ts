@@ -2,12 +2,13 @@
 
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import isMatch from "lodash/isMatch";
+import pick from "lodash/pick";
 import { useSlateStatic } from "slate-react";
 import { resetTrim, setTrimPoint } from "@/lib/canvas/editor-ops";
 import { usePointerDrag } from "@/lib/components/use-pointer-drag";
 import {
-	isTrimmable,
 	playedTrim,
+	trimmableEdges,
 	trimPointSec,
 	type TrimEdge,
 } from "@/lib/render/clip-trim";
@@ -86,6 +87,6 @@ export function useClipTrim(
 		trim,
 		trimming: preview !== null,
 		extensionSec: extensionDuration(clip, trim.trimDurationSec),
-		handleProps: isTrimmable(element) ? handles : null,
+		handleProps: pick(handles, trimmableEdges(element)),
 	};
 }

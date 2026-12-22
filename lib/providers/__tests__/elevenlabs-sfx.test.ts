@@ -9,7 +9,7 @@ vi.mock("@elevenlabs/elevenlabs-js", () => ({
 }));
 
 import { ElevenLabsSFX } from "../sfx/elevenlabs";
-import { spyAssetBundle } from "./_asset-bundle";
+import { spyBundleStore } from "./_bundle-store";
 
 function mockReadableStream(data: Uint8Array) {
 	return new ReadableStream<Uint8Array>({
@@ -23,7 +23,7 @@ function mockReadableStream(data: Uint8Array) {
 const MODEL = "eleven_text_to_sound_v3";
 
 describe("ElevenLabsSFX", () => {
-	spyAssetBundle();
+	spyBundleStore();
 
 	it("omits durationSeconds and computes duration from buffer when no duration provided", async () => {
 		// 32000 bytes at 128 kbps CBR mp3 = 2 seconds

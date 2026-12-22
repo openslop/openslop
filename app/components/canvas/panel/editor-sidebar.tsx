@@ -232,7 +232,7 @@ function EditorSidebarComponent() {
 			{current && (
 				<ResizablePanel>
 					<div className="flex shrink-0 items-center gap-2 px-1">
-						<current.iconActive className="h-5 w-5 text-panel-label" />
+						<current.iconActive size={20} className="text-panel-label" />
 						<h2 className="text-body font-semibold text-panel-label">
 							{current.label}
 						</h2>

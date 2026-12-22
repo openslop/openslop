@@ -2,26 +2,47 @@
 
 import { Progress } from "@/components/ui/progress";
 import { useQueueSelector } from "@/lib/generation/generation-queue-provider";
-import { PlayerShimmer } from "./player-shimmer";
+import { Card } from "@/components/ui/card";
+import { DitherLoader } from "@/app/components/canvas/elements/dither-loader";
+import { Skeleton } from "@/components/ui/skeleton";
+
+function ProgressContent({
+	value,
+	label,
+}: {
+	value: number | null;
+	label: string;
+}) {
+	return (
+		<>
+			<Progress value={value} aria-label="Generation progress" />
+			<div className="text-label text-muted-foreground">{label}</div>
+		</>
+	);
+}
 
 export function QueueProgressBar() {
-	const active = useQueueSelector((q) => q.getActiveCount());
-	const done = useQueueSelector((q) => q.getGeneratedCount());
-	const total = active + done;
-	// `done` includes results reseeded on reload, so only an active job means progress.
-	const busy = active > 0;
+	const jobs = useQueueSelector((q) => q.getJobCount());
+	const generated = useQueueSelector((q) => q.getGeneratedCount());
+	const total = jobs + generated;
+	// `generated` includes results reseeded on reload, so only a job under way means progress.
+	const busy = jobs > 0;
 
-	return (
-		<PlayerShimmer>
-			<div className="flex w-2/3 max-w-md flex-col items-center gap-2">
-				<Progress
-					value={busy ? (done / total) * 100 : null}
-					aria-label="Generation progress"
+	return busy ? (
+		<div className="relative flex h-full w-full items-center justify-center">
+			<DitherLoader type="video" generating />
+			<Card className="w-2/3 max-w-md items-center gap-2">
+				<ProgressContent
+					value={(generated / total) * 100}
+					label={`Generating ${jobs} of ${total} elements`}
 				/>
-				<div className="text-label text-muted-foreground">
-					{busy ? `Generating ${active} of ${total} elements` : "Preparing…"}
-				</div>
+			</Card>
+		</div>
+	) : (
+		<Skeleton className="flex h-full w-full items-center justify-center">
+			<div className="flex w-2/3 max-w-md flex-col items-center gap-2">
+				<ProgressContent value={null} label="Preparing…" />
 			</div>
-		</PlayerShimmer>
+		</Skeleton>
 	);
 }

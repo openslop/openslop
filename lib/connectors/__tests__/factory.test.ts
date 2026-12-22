@@ -39,6 +39,7 @@ describe("resolveAttributeSchema", () => {
 			"resolution",
 			"format",
 			"motion",
+			"trimEnd",
 		]);
 		expect(resolveAttributeSchema("video", DEFAULT_MODELS.video).keys).toEqual([
 			"provider",

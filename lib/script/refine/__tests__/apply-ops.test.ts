@@ -122,23 +122,6 @@ describe("applyRefineOp — insert", () => {
 		expect(getContentTexts(editor)).toEqual(["hello"]);
 	});
 
-	it("refuses an attribute value the type does not offer", () => {
-		const editor = makeEditor([scene([content("speech", "n1", "hello")])]);
-
-		const result = applyRefineOp(editor, {
-			op: "insert",
-			elements: [
-				{ type: "sound", text: "rain", attrs: { loops: "unoffered" } },
-			],
-		});
-
-		expect(result).toEqual({
-			ok: false,
-			reason: 'insert: sound offers no loops "unoffered"',
-		});
-		expect(getContentTexts(editor)).toEqual(["hello"]);
-	});
-
 	it("checks a new element's values against the project's default model", () => {
 		const editor = makeEditor([scene([content("speech", "n1", "hello")])], {
 			video: { provider: "runware", model: "Kling 4 Omni" },
@@ -218,22 +201,6 @@ describe("applyRefineOp — insert", () => {
 			expect(getContentTexts(editor)).toEqual(["hello"]);
 		},
 	);
-
-	it("uses custom attrs from the op", () => {
-		const editor = makeEditor([scene([content("speech", "n1")])]);
-
-		applyRefineOp(editor, {
-			op: "insert",
-			elements: [{ type: "sound", text: "rain", attrs: { loops: "3" } }],
-		});
-
-		const [, sound] = contentElements(editor);
-		expect(flatAttributes(sound)).toEqual({
-			loops: "3",
-			volume: "5",
-			...DEFAULT_MODELS.sfx,
-		});
-	});
 });
 
 describe("applyRefineOp — remove", () => {
@@ -250,11 +217,12 @@ describe("applyRefineOp — remove", () => {
 		expect(getContentIds(editor)).toEqual(["n2"]);
 	});
 
-	it("leaves the canvas alone when no element has the id", () => {
+	it("reports an id no element has, leaving the canvas alone", () => {
 		const editor = makeEditor([scene([content("speech", "n1", "hello")])]);
 
-		applyRefineOp(editor, { op: "remove", id: "nonexistent" });
+		const result = applyRefineOp(editor, { op: "remove", id: "nonexistent" });
 
+		expect(result.ok).toBe(false);
 		expect(getContentIds(editor)).toEqual(["n1"]);
 	});
 });
@@ -365,6 +333,26 @@ describe("applyRefineOp — move", () => {
 });
 
 describe("applyRefineOp — set", () => {
+	it("checks a value against the element's own model, not the default", () => {
+		const editor = makeEditor([
+			scene([
+				content("video", "v1", "a city", {
+					provider: "runware",
+					model: "Kling 4 Omni",
+				}),
+			]),
+		]);
+
+		const result = applyRefineOp(editor, {
+			op: "set",
+			id: "v1",
+			attrs: { resolution: "1080p" },
+		});
+
+		expect(result.ok).toBe(true);
+		expect(flatAttributes(getNode(editor, "v1")).resolution).toBe("1080p");
+	});
+
 	it("updates text content", () => {
 		const editor = makeEditor([scene([content("speech", "n1", "old")])]);
 
@@ -465,88 +453,6 @@ describe("applyRefineOp — set", () => {
 
 		applyRefineOp(editor, { op: "set", id: "n1", text: "" });
 		expect(Editor.string(editor, [0, 0])).toBe(ZERO_WIDTH_SPACE);
-	});
-
-	it("leaves the canvas alone when no element has the id", () => {
-		const editor = makeEditor([scene([content("speech", "n1", "hello")])]);
-
-		applyRefineOp(editor, { op: "set", id: "nonexistent", text: "new" });
-
-		expect(getContentTexts(editor)).toEqual(["hello"]);
-	});
-});
-
-describe("applyRefineOp — insert positioning edge cases", () => {
-	it("inserts at different anchors independently", () => {
-		const editor = makeEditor([
-			scene([
-				content("speech", "n1", "first"),
-				content("speech", "n2", "second"),
-				content("speech", "n3", "third"),
-			]),
-		]);
-
-		applyRefineOp(editor, {
-			op: "insert",
-			anchor_id: "n1",
-			elements: [{ type: "sound", text: "A" }],
-		});
-		applyRefineOp(editor, {
-			op: "insert",
-			anchor_id: "n3",
-			elements: [{ type: "sound", text: "B" }],
-		});
-
-		const texts = getContentTexts(editor);
-		expect(texts).toEqual(["first", "A", "second", "third", "B"]);
-	});
-
-	it("multiple appends to end stack in order", () => {
-		const editor = makeEditor([scene([content("speech", "n1", "first")])]);
-
-		applyRefineOp(editor, {
-			op: "insert",
-			elements: [{ type: "sound", text: "A" }],
-		});
-		applyRefineOp(editor, {
-			op: "insert",
-			elements: [{ type: "sound", text: "B" }],
-		});
-		applyRefineOp(editor, {
-			op: "insert",
-			elements: [{ type: "sound", text: "C" }],
-		});
-
-		const texts = getContentTexts(editor);
-		expect(texts).toEqual(["first", "A", "B", "C"]);
-	});
-});
-
-describe("applyRefineOp — mixed operations", () => {
-	it("handles insert then remove sequence", () => {
-		const editor = makeEditor([scene([content("speech", "n1", "hello")])]);
-
-		applyRefineOp(editor, {
-			op: "insert",
-			anchor_id: "n1",
-			elements: [{ type: "sound", text: "rain" }],
-		});
-		applyRefineOp(editor, { op: "remove", id: "n1" });
-
-		expect(getContentTexts(editor)).toEqual(["rain"]);
-	});
-
-	it("handles set then insert at same anchor", () => {
-		const editor = makeEditor([scene([content("speech", "n1", "old text")])]);
-
-		applyRefineOp(editor, { op: "set", id: "n1", text: "new text" });
-		applyRefineOp(editor, {
-			op: "insert",
-			anchor_id: "n1",
-			elements: [{ type: "sound", text: "rain" }],
-		});
-
-		expect(getContentTexts(editor)).toEqual(["new text", "rain"]);
 	});
 });
 

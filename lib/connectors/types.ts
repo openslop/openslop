@@ -33,6 +33,8 @@ export type ConnectorType = (typeof CONNECTOR_TYPES)[number];
 export const PROVIDERS = [
 	"openslop",
 	"anthropic",
+	"openai",
+	"fal",
 	"runware",
 	"cartesia",
 	"elevenlabs",
@@ -73,13 +75,15 @@ export type VideoModelEntry = VisualModelEntry & {
 	maxDurationSec: number;
 };
 
-export type ReasoningLevel = Exclude<
+export type Effort = Exclude<
 	LanguageModelV4CallOptions["reasoning"],
 	"provider-default" | "none" | undefined
 >;
 
-/** A text model at one thinking level. Left out, it doesn't think. */
-export type LlmModelEntry = ModelEntry & { reasoning?: ReasoningLevel };
+/** A text model and the efforts it takes. */
+export type LlmModelEntry = ModelEntry & {
+	efforts: readonly [Effort, ...Effort[]];
+};
 
 /** What each connector type's catalog entries carry. */
 export type ModelEntries = {
@@ -315,7 +319,7 @@ export type VideoGenerateParams = ConnectorGenerateParams & {
 	height?: number;
 };
 
-export interface ProviderConstructor<T extends Connector = Connector> {
+export interface ConnectorConstructor<T extends Connector = Connector> {
 	new (config: ResolvedConnectorConfig): T;
 	attributesFor(model: ModelRef): AttributeSchema;
 }

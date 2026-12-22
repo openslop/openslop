@@ -5,10 +5,10 @@ import { resultIdentity } from "@/lib/connectors/asset-url";
 import { Lock } from "@/components/ui/icon";
 import { Button } from "@/components/ui/button";
 import { SimpleTooltip } from "@/components/ui/tooltip";
-import { useElementGeneration } from "./element-generation-context";
+import { useGenerateControls } from "./generate-controls-context";
 
 export function useUploadLock(onUnlock: () => void): ReactNode {
-	const { result } = useElementGeneration();
+	const { result } = useGenerateControls();
 	const [unlockedFor, setUnlockedFor] = useState<string>();
 	const uploadId = result?.uploaded ? resultIdentity(result) : undefined;
 	if (uploadId === undefined || uploadId === unlockedFor) return undefined;

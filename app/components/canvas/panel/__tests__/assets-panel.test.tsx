@@ -22,8 +22,8 @@ vi.mock("@/app/components/canvas/workspace-context", () => ({
 	useShowWorkspace: () => true,
 }));
 
-vi.mock("@/app/components/canvas/elements/style/art-style-modal", () => ({
-	ArtStyleModal: () => <span data-dialog="asset_style" />,
+vi.mock("@/app/components/canvas/elements/style/art-style-dialog", () => ({
+	ArtStyleDialog: () => <span data-dialog="asset_style" />,
 }));
 
 let canvas: ReturnType<typeof mountOnCanvas>;

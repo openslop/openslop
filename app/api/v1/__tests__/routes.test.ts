@@ -49,7 +49,7 @@ vi.mock("@/lib/api/auth", () => ({
 const HOSTED_MODELS: Record<string, string> = {
 	image: "Seedream 5 Lite",
 	video: "Seedance 2 Fast",
-	music: "Eleven Music v1",
+	music: "Eleven Music v2.5",
 	sfx: "Eleven Text to Sound v3",
 	tts: "Sonic 3.6",
 };
@@ -125,7 +125,6 @@ describe("API routes", () => {
 		mockGetUser.mockResolvedValue({ id: "user-1" });
 		mockCreateJob.mockResolvedValue({ id: "job-abc" });
 		mockReadBalance.mockResolvedValue(5);
-		mockEnqueueJob.mockResolvedValue(undefined);
 		mockOwnsProject.mockResolvedValue(true);
 	});
 
@@ -386,11 +385,13 @@ describe("API routes", () => {
 	});
 
 	describe("POST /api/v1/agent", () => {
-		const turn = () =>
+		const turn = (pick: object = {}) =>
 			import("@/app/api/v1/agent/route").then(({ POST }) =>
 				POST(
 					makeRequest("/api/v1/agent", {
-						model: "Claude Opus 5 (Medium)",
+						model: "Claude Opus 5",
+						effort: "medium",
+						...pick,
 						projectId: PROJECT_ID,
 						message: {
 							id: "m1",
@@ -467,6 +468,28 @@ describe("API routes", () => {
 				status: "completed",
 				cost_usd: 0.625,
 			});
+		});
+
+		it.each([
+			["the level picked", "high", "high"],
+			["medium for a level the model doesn't take", "minimal", "medium"],
+		] as const)("thinks at %s", async (_, effort, expected) => {
+			mockStreamAgentTurn.mockResolvedValue(new Response());
+
+			await turn({ effort });
+
+			expect(mockStreamAgentTurn).toHaveBeenCalledWith(
+				expect.objectContaining({
+					model: "claude-opus-5",
+					effort: expected,
+				}),
+			);
+		});
+
+		it("refuses an old name that put the level in the model", async () => {
+			expect((await turn({ model: "Claude Opus 5 (Medium)" })).status).toBe(
+				400,
+			);
 		});
 	});
 

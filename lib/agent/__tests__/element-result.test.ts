@@ -2,7 +2,11 @@ import { describe, expect, it, vi } from "vitest";
 import { createCanvasElement } from "@/lib/canvas/create-canvas-element";
 import { references, stored } from "@/lib/canvas/__tests__/_assets";
 import { toCaption } from "@/lib/captions/word-captions";
-import type { ElementSnapshot } from "@/lib/generation/snapshots";
+import {
+	readyGeneration,
+	generationOf,
+} from "@/lib/generation/__tests__/_generations";
+import { failedOutcome } from "@/lib/generation/element-generation";
 import { elementResult } from "../element-result";
 
 const captureFrames = vi.hoisted(() =>
@@ -12,17 +16,6 @@ const captureFrames = vi.hoisted(() =>
 );
 vi.mock("@/lib/connectors/video/capture-frames", () => ({ captureFrames }));
 
-const snapshot = (fields: Partial<ElementSnapshot> = {}): ElementSnapshot => ({
-	status: "idle",
-	startedAt: null,
-	result: null,
-	error: null,
-	resultInputs: null,
-	connectorType: null,
-	pinned: false,
-	...fields,
-});
-
 const image = createCanvasElement("image");
 const wolf = "https://example.com/wolf.jpg";
 
@@ -31,15 +24,15 @@ describe("elementResult", () => {
 		[
 			"a generated image",
 			image,
-			snapshot({ result: { imageUrl: wolf, durationSec: 0 } }),
+			readyGeneration({ imageUrl: wolf, durationSec: 0 }),
 		],
 		[
 			"an uploaded avatar",
 			createCanvasElement("asset_avatar"),
-			snapshot({
-				result: { imageUrl: wolf, durationSec: 0, uploaded: true },
-				pinned: true,
-			}),
+			readyGeneration(
+				{ imageUrl: wolf, durationSec: 0, uploaded: true },
+				{ pinned: true },
+			),
 		],
 	] as const)("hands over %s", async (_, element, state) => {
 		await expect(elementResult(element, state)).resolves.toEqual({
@@ -56,7 +49,7 @@ describe("elementResult", () => {
 		const urls = [stored("wolf.jpg"), stored("fox.jpg")];
 
 		await expect(
-			elementResult(references(...urls), snapshot()),
+			elementResult(references(...urls), generationOf()),
 		).resolves.toMatchObject({
 			ok: true,
 			view: { images: urls.map((url) => ({ url })) },
@@ -68,7 +61,7 @@ describe("elementResult", () => {
 		const videoUrl = "https://example.com/wolf.mp4";
 
 		await expect(
-			elementResult(video, snapshot({ result: { videoUrl, durationSec: 6 } })),
+			elementResult(video, readyGeneration({ videoUrl, durationSec: 6 })),
 		).resolves.toEqual({
 			ok: true,
 			view: {
@@ -95,12 +88,10 @@ describe("elementResult", () => {
 		await expect(
 			elementResult(
 				element,
-				snapshot({
-					result: {
-						audioUrl: "https://example.com/sound.mp3",
-						durationSec: 1.2,
-						textTimestamps: words && [...words],
-					},
+				readyGeneration({
+					audioUrl: "https://example.com/sound.mp3",
+					durationSec: 1.2,
+					textTimestamps: words && [...words],
 				}),
 			),
 		).resolves.toEqual({
@@ -114,35 +105,40 @@ describe("elementResult", () => {
 	});
 
 	it.each([
-		["an image not drawn yet", image, snapshot(), "has not been generated yet"],
+		[
+			"an image not drawn yet",
+			image,
+			generationOf(),
+			"has not been generated yet",
+		],
 		[
 			"an image still generating",
 			image,
-			snapshot({ status: "generating" }),
+			generationOf(undefined, { state: "generating", startedAt: 1 }),
 			"is still generating",
 		],
 		[
 			"an image whose generation failed, with the failure's words",
 			image,
-			snapshot({ error: "The provider rejected this key." }),
+			generationOf(failedOutcome("The provider rejected this key.")),
 			"failed to generate: The provider rejected this key.",
 		],
 		[
 			"an upload holding nothing",
 			image,
-			snapshot({ result: { durationSec: 0, uploaded: true }, pinned: true }),
+			readyGeneration({ durationSec: 0, uploaded: true }, { pinned: true }),
 			"has an empty upload",
 		],
 		[
 			"reference images never uploaded",
 			references(),
-			snapshot(),
+			generationOf(),
 			"has no reference images uploaded",
 		],
 		[
 			"an asset that generates nothing",
 			createCanvasElement("asset_style"),
-			snapshot(),
+			generationOf(),
 			"is of type asset_style, which generates nothing",
 		],
 	] as const)("explains %s", async (_, element, state, reason) => {

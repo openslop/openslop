@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { CaptionOverlay } from "@/components/captions/caption-overlay";
 import { groupIntoLines, wordsAt } from "@/lib/captions/caption-layout";
 import type { Caption } from "@remotion/captions";
@@ -55,10 +55,7 @@ export function CaptionStage({
 	fontSizePx: number;
 	lineMs?: number;
 }) {
-	const lines = useMemo(
-		() => groupIntoLines(captions, lineMs),
-		[captions, lineMs],
-	);
+	const lines = groupIntoLines(captions, lineMs);
 	const seconds = captions[activeIndex].startMs / 1000;
 	const line = lines.find(
 		({ firstWordIndex, tokens }) =>

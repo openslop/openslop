@@ -15,8 +15,8 @@ import { useInitialScript, useProjectId } from "@/lib/project/project-provider";
 import { useProjectStoreHandle } from "@/lib/project/project-store-provider";
 import { toastError } from "@/lib/toast-error";
 import { useAccountStoreHandle } from "@/lib/user/account-store-provider";
-import { withCanvas } from "../plugins/with-canvas";
-import { withMediaDrafts } from "../plugins/with-media-drafts";
+import { withCanvas } from "@/lib/canvas/editor/with-canvas";
+import { withMediaDrafts } from "@/lib/canvas/editor/with-media-drafts";
 
 const AUTOSAVE_TOAST = { id: "autosave", position: "bottom-right" as const };
 
@@ -75,11 +75,11 @@ export function useEditorSession() {
 	useEffect(() => store.subscribe(autosaver.schedule), [store, autosaver]);
 
 	useEffect(() => {
-		let lastVersion = queue.getResultVersion();
+		let lastRevision = queue.getResultRevision();
 		return queue.subscribe(() => {
-			const version = queue.getResultVersion();
-			if (version === lastVersion) return;
-			lastVersion = version;
+			const revision = queue.getResultRevision();
+			if (revision === lastRevision) return;
+			lastRevision = revision;
 			autosaver.schedule();
 		});
 	}, [queue, autosaver]);

@@ -212,9 +212,14 @@ export function RegeneratedTwin() {
 				stroke="none"
 				className="fill-muted-foreground/25"
 			/>
-			<g className="fill-surface-recessed">
-				<rect x="6" y="292" width="160" height="36" rx="16" />
-			</g>
+			<rect
+				x="6"
+				y="292"
+				width="160"
+				height="36"
+				rx="16"
+				className="fill-surface-recessed"
+			/>
 			<g className="fill-element-card">
 				<circle cx="44" cy="310" r="10" />
 				<circle cx="128" cy="310" r="10" />

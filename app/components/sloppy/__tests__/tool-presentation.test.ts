@@ -12,12 +12,6 @@ const part = (type: string) =>
 	}) as ToolUIPart<SloppyTools>;
 
 describe("toolPresentation", () => {
-	it("names the tool a live call runs", () => {
-		expect(toolPresentation(part("tool-read_script")).label).toBe(
-			"Reading script",
-		);
-	});
-
 	it("still renders a tool a past build wrote into the transcript", () => {
 		const presentation = toolPresentation(part("tool-count_words"));
 

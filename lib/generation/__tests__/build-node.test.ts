@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import {
 	element as elementWithText,
+	references,
 	stored,
 } from "@/lib/canvas/__tests__/_assets";
 import { createCanvasElement } from "@/lib/canvas/create-canvas-element";
@@ -63,7 +64,7 @@ beforeEach(() => {
 	store = createProjectStore();
 	assets = [
 		make("asset_style", "noir"),
-		make("asset_references", "", { images: stored("a.png") }),
+		references(stored("a.png")),
 		avatar("Alice", "red hair"),
 	];
 });
@@ -97,7 +98,7 @@ describe("buildNode", () => {
 
 		expect(node.id).toBe(target.id);
 		expect(node.inputs.prompt).toBe("said");
-		expect(node.job).toMatchObject({
+		expect(node.request).toMatchObject({
 			elementType: type,
 			connectorType,
 		});

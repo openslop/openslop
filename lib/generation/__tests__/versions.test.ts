@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { AssetResult } from "@/lib/connectors/types";
 import { inputsFor } from "./_graph";
+import { AT } from "./_history";
 import {
 	activeVersionIndex,
 	totalCostUsd,
@@ -13,7 +14,6 @@ const result = (imageUrl: string): AssetResult => ({
 	durationSec: 0,
 });
 
-const AT = "2026-01-01T00:00:00.000Z";
 const LATER = "2026-02-02T00:00:00.000Z";
 
 const version = (
@@ -31,7 +31,7 @@ const version = (
 });
 
 describe("VersionLog", () => {
-	it("keeps each take the same inputs made, newest last", () => {
+	it("keeps each version the same inputs made, newest last", () => {
 		const log = new VersionLog();
 		log.record(version("a"));
 		const again = version("a", LATER, "redone.png");
@@ -99,31 +99,18 @@ describe("activeVersionIndex", () => {
 	const versions = [version("a"), version("b")];
 
 	it("finds the version whose inputs made the result on screen", () => {
-		const snapshot = {
-			result: result("b.png"),
-			resultInputs: inputsFor("b"),
-			pinned: false,
-		};
-		expect(activeVersionIndex(versions, snapshot)).toBe(1);
+		expect(activeVersionIndex(versions, version("b"))).toBe(1);
 	});
 
-	it("tells takes from the same inputs apart by their result", () => {
-		const retaken = [version("a"), version("a", LATER, "redone.png")];
-		const snapshot = {
-			result: result("redone.png"),
-			resultInputs: inputsFor("a"),
-			pinned: false,
-		};
-		expect(activeVersionIndex(retaken, snapshot)).toBe(1);
+	it("tells versions from the same inputs apart by their result", () => {
+		const regenerated = [version("a"), version("a", LATER, "redone.png")];
+		expect(
+			activeVersionIndex(regenerated, version("a", LATER, "redone.png")),
+		).toBe(1);
 	});
 
-	it("highlights nothing when a failed regeneration left stale inputs behind", () => {
-		const snapshot = {
-			result: null,
-			resultInputs: inputsFor("b"),
-			pinned: false,
-		};
-		expect(activeVersionIndex(versions, snapshot)).toBe(-1);
+	it("highlights nothing when the element has no result", () => {
+		expect(activeVersionIndex(versions, null)).toBe(-1);
 	});
 });
 

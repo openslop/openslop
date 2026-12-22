@@ -1,4 +1,4 @@
-import { Editor, Transforms } from "slate";
+import { Transforms, type Editor } from "slate";
 import { createCanvasElement } from "@/lib/canvas/create-canvas-element";
 import { findElementById, updateElementText } from "@/lib/canvas/editor-ops";
 import { isContentType } from "@/lib/canvas/guards";
@@ -6,7 +6,7 @@ import {
 	OSMLStreamParser,
 	type OSMLElement,
 } from "@/lib/canvas/osml-stream-parser";
-import { isScene, isScriptEmpty } from "@/lib/canvas/scenes";
+import { isScene } from "@/lib/canvas/scenes";
 import type { ContentType } from "@/lib/canvas/types";
 
 const isContent = (element: OSMLElement): element is OSMLElement<ContentType> =>
@@ -24,20 +24,16 @@ export function createScriptWriter(editor: Editor): (chunk: string) => void {
 		if (!text) return;
 		if (findElementById(editor, id)) return updateElementText(editor, id, text);
 
-		// One normalization, so withLayout seeds no speech back over the empty script it replaces.
-		Editor.withoutNormalizing(editor, () => {
-			if (isScriptEmpty(editor.children)) clearScript(editor);
-			Transforms.insertNodes(
-				editor,
-				createCanvasElement(type, {
-					id,
-					attrs,
-					text,
-					defaultModels: editor.defaultModels(),
-				}),
-				{ at: [editor.children.length] },
-			);
-		});
+		Transforms.insertNodes(
+			editor,
+			createCanvasElement(type, {
+				id,
+				attrs,
+				text,
+				defaultModels: editor.defaultModels(),
+			}),
+			{ at: [editor.children.length] },
+		);
 	};
 
 	return (chunk) => parser.appendChunk(chunk).filter(isContent).forEach(write);

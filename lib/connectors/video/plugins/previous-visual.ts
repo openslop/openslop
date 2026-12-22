@@ -1,5 +1,9 @@
 import { previousVisual } from "@/lib/canvas/scenes";
-import { type CanvasElement, isToggleOn } from "@/lib/canvas/types";
+import {
+	type CanvasElement,
+	isToggleOn,
+	outputKindOf,
+} from "@/lib/canvas/types";
 import type { AssetResult, ConnectorPlugin } from "@/lib/connectors/types";
 import { getTrimEnd, parseNumber } from "@/lib/canvas/element-attributes";
 import type { Dependency, Read } from "@/lib/generation/declare";
@@ -67,7 +71,10 @@ const previousWhenLinked: Dependency = (element, { canvas }) => ({
 const previousEndWhenLinked: Read = (element, { canvas }) => {
 	const previous = linkedPrevious(element, canvas);
 	return {
-		[PREVIOUS_LAST_FRAME_LABEL]: previous && getTrimEnd(previous)?.toString(),
+		[PREVIOUS_LAST_FRAME_LABEL]:
+			previous && outputKindOf(previous.type) === "video"
+				? getTrimEnd(previous)?.toString()
+				: undefined,
 	};
 };
 

@@ -76,7 +76,7 @@ function mount(element: ContentElement, children: React.ReactNode) {
 	canvas.render(
 		<TooltipProvider>
 			<GenerationQueueProvider
-				initialState={resultQueue({ [mia.id]: { imageUrl: MIA } }).snapshot()}
+				initialState={resultQueue({ [mia.id]: { imageUrl: MIA } }).outcomes()}
 				storage={noHistory}
 			>
 				<EditorPanelProvider>{children}</EditorPanelProvider>
@@ -139,17 +139,6 @@ describe("ReferenceImagesPopover", () => {
 		);
 		expect(document.body.textContent).toContain("+1 from tagged assets");
 		expect(document.body.textContent).toContain("+1 from the previous scene");
-	});
-
-	it("shows them in the media panel too", () => {
-		const element = tagging("image", "Mia", "Ned");
-		mount(
-			element,
-			<ReferenceImagesEditor {...target(element)} Section={PanelSection} />,
-		);
-		expect(document.body.textContent).toContain("+1 from tagged assets");
-		expect(tile("Mia")).not.toBeNull();
-		expect(tile("Ned")).toBeNull();
 	});
 
 	it.each([

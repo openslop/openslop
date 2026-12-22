@@ -4,21 +4,20 @@ import type { GenerationNode } from "@/lib/generation/graph";
 import { GenerationQueue } from "@/lib/generation/queue";
 import { staleReason } from "@/lib/generation/stale-reason";
 import { elementState } from "../element-state";
-import { jobNode } from "@/lib/generation/__tests__/_graph";
+import { imageNode } from "@/lib/generation/__tests__/_graph";
 
 vi.mock("@/lib/generation/generate-for-element", () => ({
 	generateForElement: () => new Promise(() => {}),
 }));
 
-const node = (id: string, prompt = id, reads: Record<string, string> = {}) =>
-	jobNode(id, [], { prompt, reads });
+const node = (id: string, prompt = id) => imageNode(id, [], { prompt });
 
 const image = (imageUrl: string): AssetResult => ({ imageUrl, durationSec: 0 });
 
 const stateOf = (target: GenerationNode, queue: GenerationQueue) =>
 	elementState(
 		target.id,
-		queue.getElementSnapshot(target.id),
+		queue.getGeneration(target.id),
 		staleReason(target, queue),
 	);
 
@@ -62,20 +61,6 @@ describe("elementState", () => {
 		});
 	});
 
-	it("names what the element reads when only that changed", () => {
-		const queue = new GenerationQueue();
-		queue.commitResult(
-			node("a", "a", { "the art style": "ink" }),
-			image("a.png"),
-		);
-
-		expect(stateOf(node("a", "a", { "the art style": "oil" }), queue)).toEqual({
-			id: "a",
-			state: "stale",
-			detail: "The art style changed — regenerate to update",
-		});
-	});
-
 	it("reads a failure with its error", () => {
 		const queue = new GenerationQueue();
 		queue.setError("a", "Provider returned 503");
@@ -87,7 +72,7 @@ describe("elementState", () => {
 		});
 	});
 
-	it("reads what the queue is working on by its status", () => {
+	it("reads what the queue is working on by its job", () => {
 		const queue = new GenerationQueue({ limits: { image: 1 } });
 		queue.enqueueGraph([node("a"), node("b")]);
 

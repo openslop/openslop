@@ -11,7 +11,12 @@ import { DEFAULT_MODELS } from "@/lib/connectors/models";
 import type { AssetResult } from "@/lib/connectors/types";
 import type { generateForElement } from "@/lib/generation/generate-for-element";
 import { GenerationQueue } from "@/lib/generation/queue";
-import { jobNode } from "@/lib/generation/__tests__/_graph";
+import {
+	EMPTY_GENERATION,
+	errorOf,
+	versionOf,
+} from "@/lib/generation/element-generation";
+import { imageNode } from "@/lib/generation/__tests__/_graph";
 import type { CommittedVersion } from "@/lib/generation/versions";
 import { captionsNode, captionsNodeId } from "../captions-job";
 import { toCaption } from "../word-captions";
@@ -41,7 +46,7 @@ describe("captions jobs", () => {
 		record = vi.fn();
 		stopRecording = queue.onCommitted(record);
 		generateMock.mockResolvedValue(spoken);
-		queue.enqueueGraph([jobNode("speech")]);
+		queue.enqueueGraph([imageNode("speech")]);
 		await vi.runAllTimersAsync();
 	});
 
@@ -51,19 +56,18 @@ describe("captions jobs", () => {
 	});
 
 	it("lands the words on the element, under its inputs, and records no version of their own", async () => {
-		const made = queue.getElementSnapshot("speech").resultInputs;
+		const made = versionOf(queue.getGeneration("speech"))?.inputs;
 		generateMock.mockResolvedValue({ durationSec: 2, textTimestamps: heard });
 		queue.enqueueGraph([stt()]);
 		await vi.runAllTimersAsync();
 
-		expect(queue.getElementSnapshot("speech")).toMatchObject({
+		expect(versionOf(queue.getGeneration("speech"))).toMatchObject({
 			result: { ...spoken, textTimestamps: heard },
-			resultInputs: made,
+			inputs: made,
 		});
-		expect(queue.getElementSnapshot(captionsNodeId("speech"))).toMatchObject({
-			result: null,
-			error: null,
-		});
+		expect(queue.getGeneration(captionsNodeId("speech"))).toEqual(
+			EMPTY_GENERATION,
+		);
 		expect(record.mock.calls.map(([version]) => version.elementId)).toEqual([
 			"speech",
 			"speech",
@@ -76,18 +80,18 @@ describe("captions jobs", () => {
 		queue.enqueueGraph([stt()]);
 		await vi.advanceTimersByTimeAsync(0);
 		const remade = { ...spoken, audioUrl: "https://example.com/b.wav" };
-		queue.commitResult(jobNode("speech"), remade);
+		queue.commitResult(imageNode("speech"), remade);
 
 		landing.resolve({ durationSec: 2, textTimestamps: heard });
 		await vi.runAllTimersAsync();
 
-		expect(queue.getElementSnapshot("speech").result).toEqual(remade);
-		expect(queue.getElementSnapshot(captionsNodeId("speech")).error).toMatch(
+		expect(queue.getResult("speech")).toEqual(remade);
+		expect(errorOf(queue.getGeneration(captionsNodeId("speech")))).toMatch(
 			/changed/,
 		);
 	});
 
-	it("runs speech to text on the result the element holds, and never regenerates it", async () => {
+	it("runs speech to text on the current result, and never regenerates it", async () => {
 		generateMock.mockClear();
 		generateMock.mockResolvedValue({ durationSec: 2, textTimestamps: heard });
 		queue.enqueueGraph([stt()]);

@@ -8,9 +8,9 @@ import type { AssetElement } from "@/lib/canvas/types";
 import { resolveModel } from "@/lib/connectors/models";
 import { mergeAttrs } from "@/lib/canvas/editor-ops";
 import {
-	ElementGenerationProvider,
-	useElementGeneration,
-} from "../element-generation-context";
+	GenerateControlsProvider,
+	useGenerateControls,
+} from "../generate-controls-context";
 import { AttributeFields } from "./fields";
 import { VoicePicker } from "./voice-picker";
 
@@ -19,15 +19,15 @@ type VoiceProps = { element: AssetElement<"asset_voice"> };
 /** A voice: the traits that describe it, and the voice they find or the user picks. */
 export function VoiceEditor({ element }: VoiceProps) {
 	return (
-		<ElementGenerationProvider element={element}>
+		<GenerateControlsProvider element={element}>
 			<VoiceFields element={element} />
-		</ElementGenerationProvider>
+		</GenerateControlsProvider>
 	);
 }
 
 function VoiceFields({ element }: VoiceProps) {
 	const editor = useSlateStatic();
-	const { result } = useElementGeneration();
+	const { result } = useGenerateControls();
 	const voice = useMemo(() => voiceFrom(element), [element]);
 	const { gender, age, pitch, accent, language, description } = voice;
 	const filters = useMemo(

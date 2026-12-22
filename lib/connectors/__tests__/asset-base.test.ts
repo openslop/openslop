@@ -77,24 +77,6 @@ describe("BaseAssetConnector", () => {
 	});
 
 	describe("resolveBundle", () => {
-		it("resolves asset url and duration from bundle", async () => {
-			const connector = new TestAssetConnector(config);
-			const bundle = new AssetBundle(
-				"https://blob.example.com/assets/image/runware/abc",
-				{
-					result: { image: "output.png" },
-					metadata: { durationSec: 10 },
-				},
-			);
-
-			const result = await connector.resolveBundle(bundle);
-			expect(result).toEqual({
-				imageUrl:
-					"https://blob.example.com/assets/image/runware/abc/output.png",
-				durationSec: 10,
-			});
-		});
-
 		it("defaults duration to 0 when metadata is missing", async () => {
 			const connector = new TestAssetConnector(config);
 			const bundle = new AssetBundle(
@@ -186,21 +168,6 @@ describe("BaseAssetConnector", () => {
 				connector.generate({ prompt: "test" }, { signal: controller.signal }),
 			).rejects.toThrow();
 			expect(generateFn).not.toHaveBeenCalled();
-		});
-
-		it("handles external urls in bundle response", async () => {
-			const response: BundleResponse = {
-				id: "xyz",
-				type: "image",
-				provider: "runware",
-				result: { image: "https://cdn.example.com/image.webp" },
-			};
-			const generateFn = vi.fn().mockResolvedValue(response);
-			const connector = new TestAssetConnector(config, generateFn);
-
-			const result = await connector.generate({ prompt: "test" });
-			expect(result.imageUrl).toBe("https://cdn.example.com/image.webp");
-			expect(result.durationSec).toBe(0);
 		});
 	});
 

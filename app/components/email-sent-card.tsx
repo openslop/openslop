@@ -1,6 +1,6 @@
 "use client";
 
-import OnboardingCard from "./onboarding-card";
+import AuthCard from "./auth-card";
 import { Button } from "@/components/ui/button";
 import { Mail } from "@/components/ui/icon";
 
@@ -22,7 +22,7 @@ export default function EmailSentCard({
 	onEditEmail,
 }: EmailSentCardProps) {
 	return (
-		<OnboardingCard
+		<AuthCard
 			heading="Email sent!"
 			subtitle={subtitle}
 			icon={<Mail size={56} className="text-foreground" />}
@@ -51,6 +51,6 @@ export default function EmailSentCard({
 					{error}
 				</p>
 			)}
-		</OnboardingCard>
+		</AuthCard>
 	);
 }

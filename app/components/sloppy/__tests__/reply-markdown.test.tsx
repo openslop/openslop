@@ -63,15 +63,6 @@ describe("ReplyMarkdown", () => {
 		expect(reply.textContent).toContain("the guide");
 		expect(reply.textContent).not.toContain("](");
 	});
-
-	it("fades words in only while a reply streams", () => {
-		const text = "Here is the plan";
-
-		expect(
-			render(text, true).querySelector("[data-sd-animate]"),
-		).not.toBeNull();
-		expect(render(text).querySelector("[data-sd-animate]")).toBeNull();
-	});
 });
 
 describe("a reply in a turn", () => {

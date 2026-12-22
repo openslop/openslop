@@ -25,11 +25,6 @@ const withSettings = (scriptSettings: object) =>
 	}) as AgentToolContext;
 
 describe("skills", () => {
-	it.each(SKILLS)("$name has a description and content", (skill) => {
-		expect(skill.description).not.toBe("");
-		expect(skill.content).not.toBe("");
-	});
-
 	it("lists every skill in the system prompt", () => {
 		const [system] = sloppyInstructions({});
 

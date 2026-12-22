@@ -16,6 +16,8 @@ describe("searchProviders", () => {
 		expect(names("")).toEqual([
 			"openslop",
 			"anthropic",
+			"openai",
+			"fal",
 			"runware",
 			"cartesia",
 			"elevenlabs",
@@ -34,20 +36,19 @@ describe("searchProviders", () => {
 	});
 
 	it("says which models matched, so a row can explain itself", () => {
-		const levels = (model: string, ...names: string[]) =>
-			names.map((level) => `${model} (${level})`);
-		const EFFORT = ["Low", "Medium", "High", "Extra high"];
-		const OPUS = [
-			...levels("Claude Opus 5.5", ...EFFORT),
-			...levels("Claude Opus 5", ...EFFORT),
-		];
-		const SONNET = levels("Claude Sonnet 5", ...EFFORT);
-		const HAIKU = levels("Claude Haiku 4.5", "Minimal", ...EFFORT);
+		const OPUS = ["Claude Opus 5.5", "Claude Opus 5"];
 		expect(searchProviders("claude", all)).toEqual([
 			{ provider: "openslop", models: OPUS },
 			{
 				provider: "anthropic",
-				models: [...OPUS, ...SONNET, ...HAIKU],
+				models: [
+					"Claude Fable 5.2",
+					...OPUS,
+					"Claude Sonnet 5.5",
+					"Claude Sonnet 5",
+					"Claude Haiku 5.5",
+					"Claude Haiku 4.5",
+				],
 			},
 		]);
 	});
@@ -59,7 +60,11 @@ describe("searchProviders", () => {
 	});
 
 	it("narrows to the capability being browsed", () => {
-		expect(names("", groupTypes("videos"))).toEqual(["openslop", "runware"]);
+		expect(names("", groupTypes("videos"))).toEqual([
+			"openslop",
+			"fal",
+			"runware",
+		]);
 		expect(names("", groupTypes("speech"))).toEqual(["openslop", "cartesia"]);
 	});
 

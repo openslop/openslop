@@ -17,7 +17,7 @@ import {
 	X,
 } from "@/components/ui/icon";
 import { ActionMenu, type ActionMenuItem } from "@/components/ui/action-menu";
-import { IconButton, TooltipIconButton } from "@/components/ui/icon-button";
+import { TooltipIconButton } from "@/components/ui/icon-button";
 import { AddButton } from "@/components/ui/add-button";
 import { useAssetEditors } from "@/app/components/canvas/elements/asset-edit-context";
 import { useProjectStoreHandle } from "@/lib/project/project-store-provider";
@@ -32,7 +32,6 @@ import {
 	languageLabel,
 	type LanguageChoice,
 } from "@/lib/project/language";
-import { useDefaultModels } from "@/lib/connectors/use-default-models";
 import { ASPECT_RATIOS, type AspectRatio } from "@/lib/project/aspect-ratio";
 import { useVideoSetting } from "@/lib/project/use-video-setting";
 import {
@@ -60,9 +59,7 @@ import {
 } from "@/app/components/canvas/elements/asset-strip";
 import { SettingPill, type SettingPillOption } from "./setting-pill";
 import { IDEAS } from "./ideas";
-import { ModelSelect, modelLabel } from "@/app/components/models/model-select";
-import { ButtonMenuTrigger } from "@/components/ui/select-menu";
-import { ProviderIcon } from "@/app/components/models/provider-icon";
+import { TextModelSelect } from "@/app/components/models/text-model-select";
 
 const ASPECT_RATIO_OPTIONS: SettingPillOption<AspectRatio>[] =
 	ASPECT_RATIOS.map((value) => ({ value, label: value }));
@@ -139,14 +136,14 @@ function TemplatePill({
 			className="relative inline-flex self-start shrink-0 items-center gap-1 overflow-hidden rounded-full py-0.5 pl-1 pr-2 font-body text-body text-foreground whitespace-nowrap sm:mt-px sm:self-auto"
 			style={{ backgroundColor: template.color }}
 		>
-			<IconButton
-				ariaLabel="Remove template"
+			<TooltipIconButton
+				label="Remove template"
 				shape="round"
 				size="sm"
 				onClick={onRemove}
 			>
 				<X />
-			</IconButton>
+			</TooltipIconButton>
 			{template.promptPrefix}
 		</span>
 	);
@@ -185,6 +182,12 @@ function ResetButton({
 	);
 }
 
+function submitBlocker(hasText: boolean, uploading: boolean) {
+	if (uploading) return "Wait for the upload to finish";
+	if (!hasText) return "Describe your slop first";
+	return null;
+}
+
 interface ComposerCopilotProps {
 	value: string;
 	onValueChange: (value: string) => void;
@@ -199,7 +202,6 @@ export default function ComposerCopilot({
 	const { template, applyTemplate, clearTemplate } = useTemplate();
 	const aspectRatio = useVideoSetting("aspectRatio");
 	const updateVideoSettings = useProject((state) => state.updateVideoSettings);
-	const updateModels = useProject((state) => state.updateModels);
 	const updateScriptSettings = useProject(
 		(state) => state.updateScriptSettings,
 	);
@@ -208,7 +210,6 @@ export default function ComposerCopilot({
 		format: videoFormat,
 		language,
 	} = useProject((state) => state.scriptSettings);
-	const model = useDefaultModels().llm;
 
 	const store = useProjectStoreHandle();
 	const media = useMediaUpload({
@@ -216,12 +217,17 @@ export default function ComposerCopilot({
 		multiple: true,
 	});
 	const uploadingCount = media.uploading.length;
+	const uploading = uploadingCount > 0;
 	const hasText = value.trim().length > 0;
-	const canSubmit = hasText && uploadingCount === 0;
+	const ideaBlocker =
+		hasText && !IDEAS.includes(value)
+			? "Clear your prompt to get an idea"
+			: null;
+	const blocker = submitBlocker(hasText, uploading);
 	const textareaRef = useRef<HTMLTextAreaElement>(null);
 
 	const handleSubmit = () => {
-		if (!canSubmit) return;
+		if (blocker) return;
 		onSubmit(
 			withMediaNudge(templateBrief(template, value), store.getState().media),
 		);
@@ -268,10 +274,7 @@ export default function ComposerCopilot({
 				<div className="flex items-center justify-between gap-2 pt-2">
 					<div className="scrollbar-overlay flex min-w-0 items-center gap-1 overflow-x-auto mask-r-from-85% *:shrink-0 sm:flex-wrap sm:gap-2 sm:overflow-visible sm:mask-none">
 						{media.inputElement}
-						<AttachMenu
-							uploadMedia={media.openPicker}
-							uploading={uploadingCount > 0}
-						/>
+						<AttachMenu uploadMedia={media.openPicker} uploading={uploading} />
 						<SettingPill
 							name="Aspect ratio"
 							icon={<Proportions />}
@@ -293,19 +296,7 @@ export default function ComposerCopilot({
 							options={LANGUAGE_OPTIONS}
 							onChange={(next) => updateScriptSettings({ language: next })}
 						/>
-						<ModelSelect
-							type="llm"
-							tooltip="Model"
-							value={model}
-							onChange={(llm) => updateModels({ llm })}
-						>
-							<ButtonMenuTrigger
-								icon={<ProviderIcon provider={model.provider} />}
-								aria-label={`Model: ${modelLabel(model)}`}
-							>
-								{model.model}
-							</ButtonMenuTrigger>
-						</ModelSelect>
+						<TextModelSelect tooltip="Model" />
 						<SettingPill
 							name="Length"
 							icon={<Hourglass />}
@@ -326,16 +317,18 @@ export default function ComposerCopilot({
 					</div>
 					<div className="flex shrink-0 items-center gap-1">
 						<TooltipIconButton
-							label="Suggest an idea"
+							label={ideaBlocker ?? "Suggest an idea"}
+							ariaLabel="Suggest an idea"
+							unavailable={ideaBlocker !== null}
 							onClick={suggestIdea}
-							disabled={hasText && !IDEAS.includes(value)}
 						>
 							<Lightbulb />
 						</TooltipIconButton>
 						<TooltipIconButton
-							label="Submit"
+							label={blocker ?? "Submit"}
+							ariaLabel="Submit"
+							unavailable={blocker !== null}
 							onClick={handleSubmit}
-							disabled={!canSubmit}
 						>
 							<CornerDownLeft />
 						</TooltipIconButton>

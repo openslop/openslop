@@ -76,7 +76,7 @@ function SelectButton({
 			aria-current={selected ? "true" : undefined}
 			// Inline buttons sit on the list item's text baseline, which
 			// drops the clip past its lane.
-			className="block h-full w-full rounded-md focus-ring"
+			className="block h-full w-full rounded-sm focus-ring"
 		/>
 	);
 }

@@ -11,13 +11,13 @@ import {
 
 const spies = vi.hoisted(() => ({
 	showPlayer: vi.fn(),
-	startPlaybackAt: vi.fn(),
+	seekAndPlay: vi.fn(),
 }));
 vi.mock("../player-placement-context", () => ({
 	usePlayerPlacement: () => ({ showPlayer: spies.showPlayer }),
 }));
-vi.mock("../start-playback-at", () => ({
-	startPlaybackAt: spies.startPlaybackAt,
+vi.mock("../player-seek", () => ({
+	seekAndPlay: spies.seekAndPlay,
 }));
 
 const fakePlayer = (frame: number) =>
@@ -57,7 +57,7 @@ it("starts the first player where it is", async () => {
 it("play from here with no player mounted shows the panel at that frame", async () => {
 	await act(() => control.playFromFrame(7));
 	expect(spies.showPlayer).toHaveBeenCalled();
-	expect(spies.startPlaybackAt).not.toHaveBeenCalled();
+	expect(spies.seekAndPlay).not.toHaveBeenCalled();
 
 	const next = fakePlayer(0);
 	await register(next);
@@ -77,5 +77,5 @@ it("play from here with a mounted player plays at once", async () => {
 	const player = fakePlayer(0);
 	await register(player);
 	await act(() => control.playFromFrame(7));
-	expect(spies.startPlaybackAt).toHaveBeenCalledWith(player, 7);
+	expect(spies.seekAndPlay).toHaveBeenCalledWith(player, 7);
 });

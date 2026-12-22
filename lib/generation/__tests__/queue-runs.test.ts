@@ -1,14 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { asset } from "@/lib/canvas/__tests__/_assets";
 import { createCanvasElement } from "@/lib/canvas/create-canvas-element";
-import type { CanvasElement } from "@/lib/canvas/types";
+import { isGenerated, type CanvasElement } from "@/lib/canvas/types";
 import {
 	DEFAULT_CONNECTOR_REGISTRY,
 	type ConnectorRegistry,
 } from "@/lib/connectors/registry";
 import type { AssetResult, PluginContext } from "@/lib/connectors/types";
 import type { BuildContext } from "../graph";
-import { buildNode, generatedById } from "../generation-graph";
+import { buildNode } from "../generation-graph";
 import { GenerationQueue } from "../queue";
 import { isNodeStale } from "../staleness";
 import { buildCtx } from "./_context";
@@ -26,7 +26,7 @@ let registry: ConnectorRegistry;
 const context = (): BuildContext => buildCtx(canvas, { registry });
 
 const byId = (id: string) => {
-	const found = generatedById(canvas, id);
+	const found = canvas.filter(isGenerated).find((element) => element.id === id);
 	if (!found) throw new Error(`no element ${id}`);
 	return found;
 };
@@ -59,9 +59,7 @@ describe("running a graph", () => {
 
 		queue.enqueueGraph([nodeOf("img")]);
 
-		await vi.waitFor(() =>
-			expect(queue.getElementSnapshot("img").result).toBeTruthy(),
-		);
+		await vi.waitFor(() => expect(queue.getResult("img")).toBeTruthy());
 		expect(mediaGenerate).toHaveBeenCalledTimes(2);
 		const [, imageContext] = mediaGenerate.mock.calls[1] ?? [];
 		expect(imageContext?.dependencies?.["Red's image"]?.imageUrl).toBe(
@@ -90,9 +88,7 @@ describe("running a graph", () => {
 		queue.commitResult(avatar, { imageUrl: "red-2.png", durationSec: 0 });
 		image.resolve({ imageUrl: "img.png", durationSec: 0 });
 
-		await vi.waitFor(() =>
-			expect(queue.getElementSnapshot("img").result).toBeTruthy(),
-		);
+		await vi.waitFor(() => expect(queue.getResult("img")).toBeTruthy());
 		expect(isNodeStale(nodeOf("img"), queue)).toBe(true);
 	});
 

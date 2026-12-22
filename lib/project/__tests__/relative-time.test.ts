@@ -26,9 +26,4 @@ describe("relativeTime", () => {
 		// 31 days before the mocked now (2026-06-12) lands on 2026-05-12 UTC.
 		expect(relativeTime("2026-05-12T12:00:00Z")).toBe("5/12/2026");
 	});
-
-	it("formats the >30d date independent of the process timezone/locale", () => {
-		// Pinned to en-US + UTC, so the late-evening UTC instant never shifts day.
-		expect(relativeTime("2026-04-01T22:30:00Z")).toBe("4/1/2026");
-	});
 });

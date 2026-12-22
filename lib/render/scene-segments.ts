@@ -69,9 +69,8 @@ export function buildSceneSegments(layout: RenderLayout): SceneSegment[] {
 			last.duration = start + duration - last.start;
 			continue;
 		}
-		if (last) {
+		if (last)
 			last.duration = Math.max(0, last.duration - layout.transitionDurationSec);
-		}
 		segments.push({
 			sceneId: element.sceneId,
 			label: sceneLabel(element.sceneNumber),

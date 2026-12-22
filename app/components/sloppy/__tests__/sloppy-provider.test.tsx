@@ -47,6 +47,10 @@ vi.mock("@/lib/agent/tools/use-agent-tools", () => ({
 
 vi.mock("slate-react", () => ({ useSlateStatic: () => ({}) }));
 
+vi.mock("@/lib/project/use-project", () => ({
+	useProject: () => "medium",
+}));
+
 vi.mock("@/lib/connectors/use-default-models", () => ({
 	useDefaultModels: () => ({ llm: { provider: "openai", model: "test" } }),
 }));
@@ -218,6 +222,24 @@ describe("SloppyProvider loading", () => {
 	it("stops working once a step ends without asking for more calls", () => {
 		finish("stop");
 
+		expect(current().loading).toBe(false);
+	});
+
+	it("settles the calls a dropped connection left unanswered, and stops working", () => {
+		act(() =>
+			state.onFinish?.({
+				message: pending,
+				messages: [asked, pending],
+				isAbort: false,
+				isDisconnect: true,
+				isError: false,
+				finishReason: "tool-calls",
+			}),
+		);
+
+		const update = state.setMessages.mock.lastCall?.[0];
+		const settled: SloppyMessage[] = update([asked, pending]);
+		expect(settled.at(-1)?.parts[0]).toMatchObject({ state: "output-error" });
 		expect(current().loading).toBe(false);
 	});
 

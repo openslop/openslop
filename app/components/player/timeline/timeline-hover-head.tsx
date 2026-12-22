@@ -51,7 +51,7 @@ export function TimelineHoverHead({
 			<span
 				ref={labelRef}
 				className={cn(
-					"absolute left-1 rounded-xs bg-element-card px-1",
+					"absolute left-1 rounded-xs px-1 font-numeric",
 					RULER_LABEL,
 					RULER_LABEL_OFFSET,
 				)}

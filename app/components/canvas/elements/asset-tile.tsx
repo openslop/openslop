@@ -7,10 +7,7 @@ import {
 	ThumbnailCaption,
 	ThumbnailFace,
 } from "@/components/ui/thumbnail";
-import {
-	isGenerationActive,
-	type GenerationStatus,
-} from "@/lib/generation/snapshots";
+import type { GenerationJob } from "@/lib/generation/element-generation";
 import type { VisualKind } from "@/lib/canvas/types";
 import { MediaWithSkeleton } from "@/lib/components/media-with-skeleton";
 import { GenerationIndicator } from "./generation-indicator";
@@ -24,8 +21,8 @@ import {
 } from "./tile-actions";
 
 const VARIANTS = {
-	tile: { objectFit: "cover", indicatorSize: "sm" },
-	output: { objectFit: "contain", indicatorSize: "md" },
+	tile: { objectFit: "cover", indicatorSize: "sm", videoControls: "none" },
+	output: { objectFit: "contain", indicatorSize: "md", videoControls: "play" },
 } as const;
 
 const initialOf = (name: string) => name.trim().charAt(0).toUpperCase();
@@ -37,7 +34,7 @@ function TileFaceMedia({
 	kind,
 	alt,
 	objectFit,
-	interactive,
+	videoControls,
 	generating,
 	fallback,
 }: {
@@ -47,7 +44,7 @@ function TileFaceMedia({
 	kind: VisualKind;
 	alt: string;
 	objectFit: "cover" | "contain";
-	interactive: boolean;
+	videoControls: "none" | "play";
 	generating: boolean;
 	fallback: "initial" | "icon" | "dither";
 }) {
@@ -60,7 +57,7 @@ function TileFaceMedia({
 				src={src}
 				alt={alt}
 				objectFit={objectFit}
-				videoInteractive={interactive}
+				videoControls={videoControls}
 			/>
 		);
 	if (fallback === "dither")
@@ -78,8 +75,7 @@ export function AssetTile({
 	previewUrl,
 	previewKind = "image",
 	Icon,
-	status = "idle",
-	startedAt = null,
+	job,
 	queuedReason = null,
 	primary,
 	menu,
@@ -96,8 +92,7 @@ export function AssetTile({
 	previewUrl?: string;
 	previewKind?: VisualKind;
 	Icon: IconComponent;
-	status?: GenerationStatus;
-	startedAt?: number | null;
+	job?: GenerationJob | null;
 	queuedReason?: string | null;
 	/** What choosing the face does. */
 	primary?: TilePrimary;
@@ -112,7 +107,7 @@ export function AssetTile({
 	children?: ReactNode;
 	fallback?: "initial" | "icon" | "dither";
 }) {
-	const { objectFit, indicatorSize } = VARIANTS[variant];
+	const { objectFit, indicatorSize, videoControls } = VARIANTS[variant];
 	const isOutput = variant === "output";
 	return (
 		<Thumbnail fullWidth={isOutput} className="group/tile relative">
@@ -124,18 +119,17 @@ export function AssetTile({
 					kind={previewKind}
 					alt={isOutput ? name : ""}
 					objectFit={objectFit}
-					interactive={isOutput}
-					generating={status === "generating"}
+					videoControls={videoControls}
+					generating={job?.state === "generating"}
 					fallback={fallback}
 				/>
 				{children}
 				{primary && <TilePrimaryAction {...primary} />}
 				<TileCorner>
-					{isGenerationActive(status) ? (
+					{job ? (
 						<>
 							<GenerationIndicator
-								status={status}
-								startedAt={startedAt}
+								job={job}
 								queuedReason={queuedReason}
 								size={indicatorSize}
 							/>
@@ -150,8 +144,8 @@ export function AssetTile({
 							menu={menu}
 						/>
 					)}
-					{badge}
 				</TileCorner>
+				<TileCorner position="bottom-right">{badge}</TileCorner>
 			</ThumbnailFace>
 			{!isOutput && (
 				<ThumbnailCaption title={name} icon={<Icon size={10} />}>

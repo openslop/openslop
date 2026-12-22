@@ -70,18 +70,13 @@ export function duplicateElement(editor: Editor, id: string): string {
 	return copyId;
 }
 
-/**
- * Takes body text: the deletion-guard marker is owned here, not by callers. The
- * full-range replace below spans the marker leaf, so writing raw text would drop
- * the guard and leave a cleared element looking non-empty.
- */
+/** Takes body text and adds the deletion-guard marker, which the full-range replace below drops. */
 export function updateElementText(
 	editor: Editor,
 	id: string,
 	newText: string,
 ): void {
 	const [element, path] = requireElement(editor, id);
-	const voids = true;
 	const currentText = getElementText(element);
 	const nextText = ZERO_WIDTH_SPACE + withoutCaretMarker(newText);
 	if (currentText === nextText) return;
@@ -89,13 +84,13 @@ export function updateElementText(
 	if (nextText.startsWith(currentText)) {
 		Transforms.insertText(editor, nextText.slice(currentText.length), {
 			at: Editor.end(editor, path),
-			voids,
+			voids: true,
 		});
 		return;
 	}
 	Transforms.insertText(editor, nextText, {
 		at: Editor.range(editor, path),
-		voids,
+		voids: true,
 	});
 }
 

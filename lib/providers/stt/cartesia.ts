@@ -1,5 +1,5 @@
 import Cartesia from "@cartesia/cartesia-js";
-import type { BundleFile } from "@/lib/api/asset-bundle";
+import type { BundleFile } from "@/lib/api/bundle-store";
 import { BaseProvider } from "../base";
 import { timestampsFile } from "../timestamps-file";
 import { trimmedWords } from "@/lib/captions/word-captions";

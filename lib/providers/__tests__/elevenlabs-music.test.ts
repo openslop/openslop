@@ -10,7 +10,7 @@ vi.mock("@elevenlabs/elevenlabs-js", () => ({
 }));
 
 import { ElevenLabsMusic } from "../music/elevenlabs";
-import { spyAssetBundle } from "./_asset-bundle";
+import { spyBundleStore } from "./_bundle-store";
 
 function mockReadableStream(data: Uint8Array) {
 	return new ReadableStream<Uint8Array>({
@@ -21,10 +21,10 @@ function mockReadableStream(data: Uint8Array) {
 	});
 }
 
-const MODEL = "music_v1";
+const MODEL = "music_v2_5";
 
 describe("ElevenLabsMusic", () => {
-	spyAssetBundle();
+	spyBundleStore();
 
 	it("omits musicLengthMs and computes duration from buffer when no duration provided", async () => {
 		// 16000 bytes at 128 kbps CBR mp3 = 1 second
@@ -89,5 +89,22 @@ describe("ElevenLabsMusic", () => {
 		expect(mockCompose).toHaveBeenCalledWith(
 			expect.objectContaining({ forceInstrumental: false }),
 		);
+	});
+
+	it("bills a track by its length", async () => {
+		const billFor = async (seconds: number) => {
+			const at128Kbps = new Uint8Array(seconds * 16_000);
+			mockCompose.mockResolvedValue(mockReadableStream(at128Kbps));
+			const { costUsd } = await new ElevenLabsMusic("test-key").generate({
+				prompt: "jazz",
+				model: MODEL,
+			});
+			return costUsd;
+		};
+
+		const oneMinute = await billFor(60);
+
+		expect(oneMinute).toBeGreaterThan(0);
+		expect(await billFor(120)).toBeCloseTo(oneMinute * 2, 8);
 	});
 });

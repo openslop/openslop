@@ -8,10 +8,7 @@ export type RenderUpdate =
 	| { status: "rendering"; progress: number }
 	| { status: "done"; url: string; size: number };
 
-/**
- * Starts a render and yields progress until the output is ready.
- * A render that fails upstream throws, so callers handle one error path.
- */
+/** A render that fails upstream throws, so callers handle one error path. */
 export async function* runRender(
 	layout: RenderLayout,
 	resolution: Resolution,

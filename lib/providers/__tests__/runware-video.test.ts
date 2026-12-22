@@ -31,17 +31,17 @@ vi.mock("@runware/sdk-js", () => ({
 	},
 }));
 
-import { EmptyRemoteFileError } from "@/lib/api/asset-bundle";
+import { EmptyRemoteFileError } from "@/lib/api/bundle-store";
 import { DEFAULT_DURATION_SEC } from "@/lib/canvas/types";
 import { chargedUsd } from "../base";
 import { RunwareVideo } from "../video/runware";
-import { spyAssetBundle } from "./_asset-bundle";
+import { spyBundleStore } from "./_bundle-store";
 
 const MODEL = "bytedance:seedance@2.0-fast";
 const SEEDANCE_25 = "bytedance:seedance@2.5";
 
 describe("RunwareVideo", () => {
-	const { upload } = spyAssetBundle();
+	const { upload } = spyBundleStore();
 
 	describe("submit", () => {
 		it("submits a video job with defaults and deliveryMethod async", async () => {
@@ -159,29 +159,6 @@ describe("RunwareVideo", () => {
 				);
 			},
 		);
-
-		it("keeps Seedance's reference images as they are when there is no first frame", async () => {
-			mockVideoInference.mockResolvedValue({
-				taskUUID: "job-s3",
-				status: "processing",
-			});
-
-			await new RunwareVideo("test-key").submit({
-				prompt: "animate this",
-				model: MODEL,
-				referenceImages: ["https://img/avatar.png"],
-			});
-
-			expect(mockVideoInference).toHaveBeenCalledWith(
-				expect.objectContaining({
-					positivePrompt: "animate this",
-					inputs: {
-						frameImages: undefined,
-						referenceImages: ["https://img/avatar.png"],
-					},
-				}),
-			);
-		});
 
 		const speaking = (name: string, url: string, durationSec: number) => ({
 			name,

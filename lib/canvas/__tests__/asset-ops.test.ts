@@ -285,6 +285,15 @@ describe("removeAsset and removeNamedAsset", () => {
 			"{{Bob}}",
 		]);
 	});
+
+	it("puts back the one asset it removed", () => {
+		const editor = makeCharacters();
+		const before = getAssets(editor.children).map(flatAttributes);
+
+		removeAsset(editor, "asset_style")();
+
+		expect(getAssets(editor.children).map(flatAttributes)).toEqual(before);
+	});
 });
 
 describe("addNamedAsset", () => {
@@ -372,7 +381,7 @@ describe("restoreDraft", () => {
 		dependencies: {},
 	};
 
-	it("puts the draft on the take's inputs", () => {
+	it("puts the draft on the version's inputs", () => {
 		const editor = makeEditor([
 			asset("asset_media_image"),
 			scene("s1", speech("n1")),

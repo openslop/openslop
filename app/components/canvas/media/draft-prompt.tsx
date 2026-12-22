@@ -30,7 +30,7 @@ import {
 	usePromptAdditions,
 } from "../elements/prompt-additions";
 import { MentionEditable } from "../elements/mention-editable";
-import { withCanvas } from "../plugins/with-canvas";
+import { withCanvas } from "@/lib/canvas/editor/with-canvas";
 import {
 	CANVAS_TEXT_CLASS,
 	renderCanvasElement,

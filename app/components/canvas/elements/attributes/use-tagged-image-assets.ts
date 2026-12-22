@@ -18,10 +18,7 @@ export function useTaggedImageAssets(element: GeneratedElement) {
 		shallow,
 	);
 	const count = useQueueSelector(
-		(q) =>
-			ids.filter((id) =>
-				getPrimaryUrl(q.getElementSnapshot(id).result, "image"),
-			).length,
+		(q) => ids.filter((id) => getPrimaryUrl(q.getResult(id), "image")).length,
 	);
 	return { names, count };
 }

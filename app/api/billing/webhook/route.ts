@@ -7,7 +7,7 @@ import {
 	recordFundsEntries,
 } from "@/lib/billing/webhook";
 
-/** Any failure answers 500, so Stripe retries the event. */
+/** Any unexpected failure answers 500, so Stripe retries the event. */
 export const POST = (request: NextRequest) =>
 	withErrorEnvelope("Stripe webhook", async () => {
 		const event = constructWebhookEvent(

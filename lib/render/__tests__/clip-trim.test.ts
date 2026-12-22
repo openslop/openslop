@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-	isTrimmable,
+	trimmableEdges,
 	trimClip,
 	playedTrim,
 	trimEdge,
@@ -8,31 +8,28 @@ import {
 	trimCaptions,
 } from "../clip-trim";
 import { toCaption } from "@/lib/captions/word-captions";
+import { blankScene } from "../blank-scene";
 import { MIN_DURATION_SEC, type ResolvedElement } from "../types";
+import { resolvedElement } from "./_resolved-element";
 
-const el = (over: Partial<ResolvedElement>): ResolvedElement => ({
-	id: "v1",
-	type: "video",
-	role: "foreground",
-	layer: "visual",
-	sceneId: "s1",
-	sceneNumber: 1,
-	prompt: "",
-	url: "https://example.com/v1.mp4",
-	trimDurationSec: 10,
-	mediaDurationSec: 10,
-	trimStartSec: 0,
-	loops: 1,
-	loop: false,
-	volume: 10,
-	motion: "none",
-	...over,
-});
+const el = (over: Partial<ResolvedElement>) =>
+	resolvedElement({
+		id: "v1",
+		type: "video",
+		trimDurationSec: 10,
+		mediaDurationSec: 10,
+		...over,
+	});
 
-describe("isTrimmable", () => {
-	it("trims only what has a media length", () => {
-		expect(isTrimmable(el({ mediaDurationSec: 5 }))).toBe(true);
-		expect(isTrimmable(el({ mediaDurationSec: 0 }))).toBe(false);
+describe("trimmableEdges", () => {
+	it("trims both edges of media, only the end of a still, and nothing of the blank scene", () => {
+		expect(trimmableEdges(el({ mediaDurationSec: 5 }))).toEqual([
+			"start",
+			"end",
+		]);
+		const still = el({ type: "image", mediaDurationSec: 0 });
+		expect(trimmableEdges(still)).toEqual(["end"]);
+		expect(trimmableEdges(blankScene(still))).toEqual([]);
 	});
 });
 
@@ -62,6 +59,11 @@ describe("trimClip", () => {
 
 	it("keeps a trim start inside the media, at least the minimum from its end", () => {
 		expect(trimClip(10, 50).trimStartSec).toBe(9);
+	});
+
+	it("holds a still until its trim end, and for no time of its own without one", () => {
+		expect(trimClip(0, 0, 6)).toEqual({ trimStartSec: 0, trimDurationSec: 6 });
+		expect(trimClip(0, 0)).toEqual({ trimStartSec: 0, trimDurationSec: 0 });
 	});
 });
 
@@ -134,6 +136,26 @@ describe("trimEdge", () => {
 			trimStartSec: 6,
 			trimDurationSec: 1,
 		});
+	});
+});
+
+describe("trimEdge on a still", () => {
+	const still = {
+		start: 0,
+		element: el({ type: "image", mediaDurationSec: 0, trimDurationSec: 0 }),
+		duration: 4,
+		minDuration: 4,
+	};
+
+	it("holds the end as long as it's dragged", () => {
+		expect(trimEdge(still, "end", 20)).toEqual({
+			trimStartSec: 0,
+			trimDurationSec: 24,
+		});
+	});
+
+	it("never holds it shorter than its scene needs", () => {
+		expect(trimEdge(still, "end", -3).trimDurationSec).toBe(4);
 	});
 });
 

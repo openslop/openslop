@@ -123,9 +123,7 @@ function useShownAsAsset(url: string): boolean {
 	const { urls } = useReferenceImages();
 	const imageAssetIds = useSlateSelector(imageAssetIdsOf, shallow);
 	const shownByImageAsset = useQueueSelector((q) =>
-		imageAssetIds.some(
-			(id) => getPrimaryUrl(q.getElementSnapshot(id).result, "image") === url,
-		),
+		imageAssetIds.some((id) => getPrimaryUrl(q.getResult(id), "image") === url),
 	);
 	return urls.includes(url) || shownByImageAsset;
 }

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { Editor } from "slate";
 
 import { insertElement } from "../insert-element";
-import { DEFAULT_MODELS, type ConnectorModels } from "@/lib/connectors/models";
+import type { ConnectorModels } from "@/lib/connectors/models";
 import { flatAttributes } from "@/lib/canvas/element-attributes";
 import { ZERO_WIDTH_SPACE } from "../constants";
 import { getContentElements } from "../scenes";
@@ -30,17 +30,6 @@ describe("insertElement", () => {
 		});
 
 		expect(inserted(editor).type).toBe("speech");
-	});
-
-	it("hydrates the model a new element generates with", () => {
-		const editor = seededEditor();
-		Editor.withoutNormalizing(editor, () => {
-			insertElement(editor, "image", [0, 1]);
-		});
-
-		expect(flatAttributes(inserted(editor))).toMatchObject(
-			DEFAULT_MODELS.image,
-		);
 	});
 
 	it("gives the new element the editor's default model", () => {

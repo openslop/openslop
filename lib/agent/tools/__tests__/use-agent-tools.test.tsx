@@ -8,7 +8,7 @@ import { element, makeEditor } from "@/lib/canvas/__tests__/_assets";
 import { requireElement } from "@/lib/canvas/editor-ops";
 import { getElementBodyText } from "@/lib/canvas/osml-serializer";
 import { createProjectStore } from "@/lib/project/store";
-import { EMPTY_SNAPSHOT } from "@/lib/generation/snapshots";
+import { EMPTY_GENERATION } from "@/lib/generation/element-generation";
 import { useAgentTools } from "../use-agent-tools";
 
 let editor: Editor;
@@ -25,7 +25,10 @@ vi.mock("@/lib/project/project-provider", () => ({
 	useProjectId: () => "project-1",
 }));
 vi.mock("@/lib/generation/generation-queue-provider", () => ({
-	useGenerationQueue: () => ({ getElementSnapshot: () => EMPTY_SNAPSHOT }),
+	useGenerationQueue: () => ({
+		getGeneration: () => EMPTY_GENERATION,
+		getVersion: () => null,
+	}),
 }));
 vi.mock("@/lib/generation/use-build-context", () => ({
 	useBuildContext: () => () => ({ canvas: [] }),
@@ -48,6 +51,10 @@ const edit = (text: string, id = "line") =>
 	runTool({
 		toolName: "edit_script",
 		input: { ops: [{ op: "set", id, text }] },
+	});
+const handEdit = () =>
+	Transforms.insertText(editor, "Hand edited. ", {
+		at: { path: [0, 1, 0], offset: 0 },
 	});
 const bodyText = (id = "line") =>
 	getElementBodyText(requireElement(editor, id)[0]);
@@ -113,9 +120,7 @@ describe("edit_script read guard", () => {
 
 	it("refuses an edit after the user changes the canvas", async () => {
 		await read();
-		Transforms.insertText(editor, "Hand edited. ", {
-			at: { path: [0, 1, 0], offset: 0 },
-		});
+		handEdit();
 
 		expect((await edit("Overwritten")).ok).toBe(false);
 		expect(bodyText()).toBe("Hand edited. The cat is on the mat.");
@@ -132,10 +137,17 @@ describe("edit_script read guard", () => {
 	it("refuses an edit after the user changes what it edited", async () => {
 		await read();
 		await edit("First");
-		Transforms.insertText(editor, "Hand edited. ", {
-			at: { path: [0, 1, 0], offset: 0 },
-		});
+		handEdit();
 
 		expect((await edit("Overwritten")).ok).toBe(false);
+	});
+
+	it("refuses an edit after the user changes the canvas, even once durations were fitted", async () => {
+		await read();
+		handEdit();
+		await runTool({ toolName: "fit_durations", input: {} });
+
+		expect((await edit("Overwritten")).ok).toBe(false);
+		expect(bodyText()).toBe("Hand edited. The cat is on the mat.");
 	});
 });

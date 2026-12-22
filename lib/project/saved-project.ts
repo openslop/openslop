@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { GenerationSnapshotSchema } from "@/lib/generation/snapshots";
+import { SavedOutcomesSchema } from "@/lib/generation/element-generation";
 import { selectColumns } from "@/lib/supabase/select-columns";
 import { ProjectDataSchema } from "./store";
 
@@ -7,7 +7,7 @@ import { ProjectDataSchema } from "./store";
 const SavedProjectSchema = z.object({
 	script: z.string(),
 	store: ProjectDataSchema,
-	generation: GenerationSnapshotSchema,
+	generation: SavedOutcomesSchema,
 });
 
 export type SavedProject = z.infer<typeof SavedProjectSchema>;

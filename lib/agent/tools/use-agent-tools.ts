@@ -61,18 +61,16 @@ export function useAgentTools() {
 				isScriptReadCurrent,
 				estimateSpeechLengths: () => estimateSpeechLengths(editor.children),
 				estimateVisualSpans: () =>
-					estimateVisualSpans(editor.children, queue.getElementSnapshot),
+					estimateVisualSpans(editor.children, queue.getVersion),
 				estimateRuntime: () =>
 					estimateRuntime(
 						editor.children,
 						store.getState().videoSettings,
-						queue.getElementSnapshot,
+						queue.getVersion,
 					),
 				elementResult: async (id) => {
 					const element = findElementById(editor, id)?.[0];
-					return (
-						element && elementResult(element, queue.getElementSnapshot(id))
-					);
+					return element && elementResult(element, queue.getGeneration(id));
 				},
 				elementStates: () => {
 					const context = buildContext();
@@ -80,7 +78,7 @@ export function useAgentTools() {
 						(node) =>
 							elementState(
 								node.id,
-								queue.getElementSnapshot(node.id),
+								queue.getGeneration(node.id),
 								staleReason(node, queue),
 							),
 					);
@@ -114,7 +112,7 @@ export function useAgentTools() {
 							? ids.map(named)
 							: withoutCaptions(
 									autoCaptionElements(editor.children),
-									queue.getElementSnapshot,
+									queue.getResult,
 								),
 						resolveModel("stt", editor.defaultModels().stt),
 						projectId,

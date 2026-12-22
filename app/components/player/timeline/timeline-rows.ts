@@ -30,11 +30,6 @@ const ROWS: Record<
 	background: { label: "Music", kind: "audio", numbered: false },
 };
 
-const CAPTION_ROW = {
-	label: "Captions",
-	kind: "captions",
-} as const;
-
 // Clips accumulated on the frame grid land a few ULPs apart, so a hair of
 // overlap still counts as a touch.
 const TOUCH_EPSILON = 1e-6;
@@ -106,7 +101,8 @@ export function buildCaptionRows(layout: RenderLayout): CaptionRow[] {
 	}));
 	return packLanes(clips).map((lane, index) => ({
 		key: `captions-${index}`,
-		...CAPTION_ROW,
+		label: "Captions",
+		kind: "captions",
 		clips: lane,
 	}));
 }

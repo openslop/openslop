@@ -105,16 +105,16 @@ describe("saveElementVersion", () => {
 		);
 	});
 
-	it("gives a retake from unchanged inputs a row of its own", async () => {
+	it("gives a regeneration from unchanged inputs a row of its own", async () => {
 		const first = await savedRow("p1", makeVersion());
-		const retaken = await savedRow(
+		const regenerated = await savedRow(
 			"p1",
 			makeVersion({
 				result: { durationSec: 0, imageUrl: "https://cdn/redone.png" },
 			}),
 		);
 
-		expect(retaken.id).not.toBe(first.id);
+		expect(regenerated.id).not.toBe(first.id);
 	});
 
 	it("leaves the date to the row and hands back the row's", async () => {

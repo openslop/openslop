@@ -1,39 +1,34 @@
 "use client";
 
 import { useCallback } from "react";
-import { Check, RotateCcw, Sparkles } from "@/components/ui/icon";
-import { TooltipIconButton } from "@/components/ui/icon-button";
-import { keepFocus } from "@/components/ui/keep-focus";
+import { Check, Sparkles } from "@/components/ui/icon";
 import { Spinner } from "@/components/ui/spinner";
 import type { Scene } from "@/lib/canvas/types";
 import {
 	useGenerateScope,
 	type GenerateCounts,
 } from "../hooks/use-generate-scope";
+import { ElementActionButton } from "./element-action-button";
 
-function SceneGenerateIcon({ empty, active, pending, stale }: GenerateCounts) {
-	if (active) return <Spinner />;
-	if (empty) return <Sparkles />;
-	if (pending === 0) return <Check />;
-	if (stale === pending) return <RotateCcw />;
+function SceneGenerateIcon({ empty, busy, pending }: GenerateCounts) {
+	if (busy) return <Spinner />;
+	if (!empty && pending === 0) return <Check />;
 	return <Sparkles />;
 }
 
 export function SceneGenerateButton({ scene }: { scene: Scene }) {
 	const select = useCallback(() => scene.children, [scene.children]);
 	const scope = useGenerateScope(select, "scene");
-	const unavailable = scope.active || scope.pending === 0;
+	const unavailable = scope.busy || scope.pending === 0;
 
 	return (
-		<TooltipIconButton
+		<ElementActionButton
+			icon={<SceneGenerateIcon {...scope} />}
 			label={scope.description}
-			size="sm"
-			chip
+			look="icon"
+			variant="generate"
 			unavailable={unavailable}
-			onMouseDown={keepFocus}
 			onClick={scope.run}
-		>
-			<SceneGenerateIcon {...scope} />
-		</TooltipIconButton>
+		/>
 	);
 }

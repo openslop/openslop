@@ -11,9 +11,7 @@ Object.assign(HTMLMediaElement, { HAVE_NOTHING: 0, HAVE_METADATA: 1 });
 const toastError = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/toast-error", () => ({ toastError }));
 
-vi.mock("../use-peaks", () => ({
-	usePeaks: () => ({ status: "ready", peaks: [] }),
-}));
+vi.mock("../waveform-bars", () => ({ WaveformBars: () => null }));
 
 const container = document.body.appendChild(document.createElement("div"));
 let root: Root;
@@ -107,6 +105,22 @@ describe("Waveform", () => {
 		expect(slider.getAttribute("aria-valuenow")).toBe("50");
 	});
 
+	it("rewinds to the start when the audio finishes", () => {
+		const onTimeUpdate = vi.fn();
+		const onFinish = vi.fn();
+		const { slider, audio } = render({ onTimeUpdate, onFinish });
+		load(audio, 20);
+		audio.currentTime = 20;
+		act(() => audio.dispatchEvent(new Event("timeupdate")));
+
+		act(() => audio.dispatchEvent(new Event("ended")));
+
+		expect(audio.currentTime).toBe(0);
+		expect(slider.getAttribute("aria-valuenow")).toBe("0");
+		expect(onTimeUpdate).toHaveBeenLastCalledWith(0, 20);
+		expect(onFinish).toHaveBeenCalledOnce();
+	});
+
 	it("plays at the gain it is given", () => {
 		const { audio } = render({ volume: 0.3 });
 
@@ -114,8 +128,7 @@ describe("Waveform", () => {
 	});
 
 	it("follows a gain change while it plays", () => {
-		const { audio } = render({ volume: 0.3 });
-		const playing = audio;
+		const { audio: playing } = render({ volume: 0.3 });
 
 		render({ volume: 0.7 });
 

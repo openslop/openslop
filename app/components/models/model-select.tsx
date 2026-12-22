@@ -4,7 +4,6 @@ import type { ComponentProps, ReactNode } from "react";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
-	DropdownMenuItem,
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
@@ -13,6 +12,7 @@ import { ICON_SIZES } from "@/components/ui/icon-button";
 import { InfoTip } from "@/components/ui/info-tip";
 import {
 	InlineMenuTrigger,
+	SelectMenuAction,
 	SelectMenuItem,
 	SelectMenuSub,
 	SelectMenuTrigger,
@@ -44,6 +44,10 @@ type ModelSelectProps = {
 	type: ConnectorType;
 	value: ModelRef;
 	onChange: (model: ModelRef) => void;
+	/** Rows of the caller's own, between the models and Configure models. */
+	footer?: ReactNode;
+	/** What to offer; the models the account holds keys for by default. */
+	models?: ModelOption[];
 };
 
 export function ModelSelect({
@@ -97,11 +101,17 @@ function groupByProvider(models: ModelOption[]) {
 }
 
 /** Mounted only while the menu is open, so a closed picker subscribes to nothing. */
-function ModelMenuItems({ type, value, onChange }: ModelSelectProps) {
+function ModelMenuItems({
+	type,
+	value,
+	onChange,
+	footer,
+	models: offered,
+}: ModelSelectProps) {
 	const keyFor = useProviderKeyLookup();
-	const models = listModels(type).filter(
-		({ provider }) => keyFor(provider) !== null,
-	);
+	const models =
+		offered ??
+		listModels(type).filter(({ provider }) => keyFor(provider) !== null);
 	const groups = groupByProvider(models);
 	const rows =
 		groups.length === 1 ? (
@@ -131,6 +141,12 @@ function ModelMenuItems({ type, value, onChange }: ModelSelectProps) {
 		<>
 			{rows}
 			{models.length > 0 && <DropdownMenuSeparator />}
+			{footer && (
+				<>
+					{footer}
+					<DropdownMenuSeparator />
+				</>
+			)}
 			<ConfigureModelsItem />
 		</>
 	);
@@ -164,10 +180,10 @@ function ModelRows({
 function ConfigureModelsItem() {
 	const settings = useSettings();
 	return (
-		<DropdownMenuItem onSelect={() => settings.open("models")} className="py-1">
+		<SelectMenuAction onSelect={() => settings.open("models")} size="chip">
 			<Settings />
 			Configure models
-		</DropdownMenuItem>
+		</SelectMenuAction>
 	);
 }
 
@@ -214,7 +230,9 @@ export function ModelSelectTrigger({
 	return (
 		<InlineMenuTrigger aria-label={`${label}: ${modelLabel(model)}`} {...props}>
 			<ProviderIcon provider={model.provider} size={12} />
-			<span className="min-w-0 truncate">{model.model}</span>
+			<span className="min-w-0 truncate @max-2xl/element:sr-only">
+				{model.model}
+			</span>
 		</InlineMenuTrigger>
 	);
 }

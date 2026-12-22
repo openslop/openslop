@@ -1,4 +1,4 @@
-import type { ElementSnapshot } from "@/lib/generation/snapshots";
+import type { ElementGeneration } from "@/lib/generation/element-generation";
 
 export type ElementState = {
 	id: string;
@@ -16,13 +16,18 @@ export type ElementState = {
 
 export function elementState(
 	id: string,
-	{ status, error, result }: ElementSnapshot,
+	{ job, outcome }: ElementGeneration,
 	staleReason: string | null,
 ): ElementState {
-	if (status !== "idle") return { id, state: status };
-	if (error) return { id, state: "failed", detail: error };
-	if (!result) return { id, state: "ungenerated" };
-	if (result.uploaded) return { id, state: "uploaded" };
-	if (staleReason) return { id, state: "stale", detail: staleReason };
-	return { id, state: "generated" };
+	if (job !== null) return { id, state: job.state };
+	switch (outcome.state) {
+		case "empty":
+			return { id, state: "ungenerated" };
+		case "failed":
+			return { id, state: "failed", detail: outcome.error };
+		case "ready":
+			if (outcome.result.uploaded) return { id, state: "uploaded" };
+			if (staleReason) return { id, state: "stale", detail: staleReason };
+			return { id, state: "generated" };
+	}
 }

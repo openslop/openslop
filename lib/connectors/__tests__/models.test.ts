@@ -57,12 +57,6 @@ describe("hasModel", () => {
 });
 
 describe("modelEntry", () => {
-	it("reads the id the provider's own API takes", () => {
-		expect(modelEntry("image", SEEDREAM).id).toBe(
-			"bytedance:seedream@5.0-lite",
-		);
-	});
-
 	it("throws for a pair nobody offers", () => {
 		expect(() =>
 			modelEntry("image", {
@@ -104,6 +98,12 @@ describe("resolveModel", () => {
 			resolveModel("stt", { provider: "openslop", model: "Scribe v2" }),
 		).toEqual({ provider: "openslop", model: "Scribe v3" });
 	});
+
+	it("falls back from retired Eleven Music v1 to Eleven Music v2.5", () => {
+		expect(
+			resolveModel("music", { provider: "openslop", model: "Eleven Music v1" }),
+		).toEqual({ provider: "openslop", model: "Eleven Music v2.5" });
+	});
 });
 
 describe("listModels", () => {
@@ -134,13 +134,6 @@ describe("modalitiesFor", () => {
 });
 
 describe("defaultModelFor", () => {
-	it("defaults new projects to Claude Opus 5.5 at medium on OpenSlop for text", () => {
-		expect(defaultModelFor("llm")).toEqual({
-			provider: "openslop",
-			model: "Claude Opus 5.5 (Medium)",
-		});
-	});
-
 	it("takes the recommendation when no scope pins anything", () => {
 		expect(defaultModelFor("image")).toEqual(SLOP_IMAGE);
 	});

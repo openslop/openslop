@@ -34,9 +34,8 @@ export const lambdaRender: RenderBackend = {
 			return { type: "error", message: fatal?.message ?? "Render failed" };
 		}
 		if (progress.done) {
-			if (progress.outputFile == null || progress.outputSizeInBytes == null) {
+			if (progress.outputFile == null || progress.outputSizeInBytes == null)
 				throw new Error("Render reported done without an output file");
-			}
 			return {
 				type: "done",
 				url: progress.outputFile,

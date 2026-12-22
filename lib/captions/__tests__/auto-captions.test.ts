@@ -1,9 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { ContentType } from "@/lib/canvas/types";
 import {
-	EMPTY_SNAPSHOT,
-	type ElementSnapshot,
-} from "@/lib/generation/snapshots";
+	versionOf,
+	type ElementGeneration,
+} from "@/lib/generation/element-generation";
+import {
+	readyGeneration,
+	generationOf,
+} from "@/lib/generation/__tests__/_generations";
 import { element as scriptElement } from "@/lib/canvas/__tests__/_assets";
 import {
 	autoCaptionElements,
@@ -22,28 +26,28 @@ const captioned = {
 };
 const edited = { ...captioned, textTimestamps: [toCaption("hey", 0, 1)] };
 
-const snapshots: Record<string, Partial<ElementSnapshot>> = {
-	fresh: { result: spoken },
-	captioned: { result: captioned },
-	edited: { result: edited },
-	ungenerated: {},
-	generating: { result: spoken, status: "generating" },
-	captioning: { result: spoken },
-	[captionsNodeId("captioning")]: { status: "queued" },
-	picture: {
-		result: { imageUrl: "https://example.com/p.png", durationSec: 0 },
-	},
+const generating = { state: "generating", startedAt: 1 } as const;
+
+const generations: Record<string, ElementGeneration> = {
+	fresh: readyGeneration(spoken),
+	captioned: readyGeneration(captioned),
+	edited: readyGeneration(edited),
+	generating: readyGeneration(spoken, {}, generating),
+	captioning: readyGeneration(spoken),
+	[captionsNodeId("captioning")]: generationOf(undefined, { state: "queued" }),
+	picture: readyGeneration({
+		imageUrl: "https://example.com/p.png",
+		durationSec: 0,
+	}),
 };
 
-const getSnapshot = (id: string): ElementSnapshot => ({
-	...EMPTY_SNAPSHOT,
-	...snapshots[id],
-});
+const getGeneration = (id: string): ElementGeneration =>
+	generations[id] ?? generationOf();
 
 const element = (id: string, type: ContentType = "speech") => ({ id, type });
 
 const plan = (elements: ReturnType<typeof element>[]) => {
-	const { ready, skipped } = planCaptions(elements, getSnapshot);
+	const { ready, skipped } = planCaptions(elements, getGeneration);
 	return { ready: ready.map(({ id }) => id), skipped };
 };
 
@@ -74,7 +78,7 @@ describe("withoutCaptions", () => {
 		expect(
 			withoutCaptions(
 				[element("fresh"), element("captioned"), element("edited")],
-				getSnapshot,
+				(id) => versionOf(getGeneration(id))?.result ?? null,
 			).map(({ id }) => id),
 		).toEqual(["fresh"]);
 	});

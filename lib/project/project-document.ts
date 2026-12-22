@@ -32,14 +32,14 @@ export function createProjectDocument({
 		read: () => ({
 			script: serializeOSMLWithScenes(editor.children),
 			store: extractStoreSnapshot(store),
-			generation: queue.snapshot(),
+			generation: queue.outcomes(),
 		}),
 
 		write: (content) => {
 			// The script is read on the project's pinned models, so they land first.
 			store.setState(content.store);
 			applyScriptToEditor(editor, content.script);
-			queue.replaceSnapshots(content.generation);
+			queue.replaceOutcomes(content.generation);
 		},
 
 		meta: () => ({

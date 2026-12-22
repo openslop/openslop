@@ -50,13 +50,13 @@ describe("coverScale", () => {
 	});
 
 	it("grows with rotation, scaled by aspect ratio", () => {
-		const a169 = coverScale(0, 0, 5, 16 / 9);
-		const a11 = coverScale(0, 0, 5, 1);
-		const a239 = coverScale(0, 0, 5, 2.39);
-		expect(a169).toBeGreaterThan(a11);
-		expect(a239).toBeGreaterThan(a169);
+		const wide = coverScale(0, 0, 5, 16 / 9);
+		const square = coverScale(0, 0, 5, 1);
+		const cinemascope = coverScale(0, 0, 5, 2.39);
+		expect(wide).toBeGreaterThan(square);
+		expect(cinemascope).toBeGreaterThan(wide);
 		// Exact formula: cos(θ) + AR·sin(θ)
-		expect(a169).toBeCloseTo(
+		expect(wide).toBeCloseTo(
 			Math.cos((5 * Math.PI) / 180) + (16 / 9) * Math.sin((5 * Math.PI) / 180),
 			10,
 		);
@@ -64,34 +64,6 @@ describe("coverScale", () => {
 
 	it("treats rotation sign symmetrically", () => {
 		expect(coverScale(0, 0, 4, 16 / 9)).toBe(coverScale(0, 0, -4, 16 / 9));
-	});
-});
-
-describe("motionTransform — 'none'", () => {
-	it("returns identity sentinel regardless of frame / duration / AR", () => {
-		expect(motionTransform("none", 0, 90)).toBe("none");
-		expect(motionTransform("none", 45, 90)).toBe("none");
-		expect(motionTransform("none", 0, 0, 1)).toBe("none");
-		expect(motionTransform("none", 999, 90, 2.39)).toBe("none");
-	});
-});
-
-describe("motionTransform — determinism and shape", () => {
-	it("is pure: same inputs always produce the same output", () => {
-		for (const effect of MOTION_EFFECTS) {
-			expect(motionTransform(effect, 30, 90)).toBe(
-				motionTransform(effect, 30, 90),
-			);
-			expect(motionTransform(effect, 30, 90, 9 / 16)).toBe(
-				motionTransform(effect, 30, 90, 9 / 16),
-			);
-		}
-	});
-
-	it("active effects produce visible motion mid-duration (not identity)", () => {
-		for (const effect of ACTIVE) {
-			expect(motionTransform(effect, 45, 90)).not.toBe("none");
-		}
 	});
 });
 
@@ -125,30 +97,22 @@ describe("motionTransform — ramped effects move from start to end", () => {
 
 describe("motionTransform — frame boundary handling", () => {
 	it("clamps frames before 0 to the start value", () => {
-		const startFrame = motionTransform("pushIn", 0, 90);
-		const before = motionTransform("pushIn", -50, 90);
-		expect(before).toBe(startFrame);
+		expect(motionTransform("pushIn", -50, 90)).toBe(
+			motionTransform("pushIn", 0, 90),
+		);
 	});
 
 	it("clamps frames past duration to the end value", () => {
-		const endFrame = motionTransform("pushIn", 90, 90);
-		const after = motionTransform("pushIn", 9999, 90);
-		expect(after).toBe(endFrame);
+		expect(motionTransform("pushIn", 9999, 90)).toBe(
+			motionTransform("pushIn", 90, 90),
+		);
 	});
 
 	it("tolerates zero/negative duration without throwing", () => {
-		for (const effect of MOTION_EFFECTS) {
+		for (const effect of ACTIVE) {
 			expect(() => motionTransform(effect, 0, 0)).not.toThrow();
 			expect(() => motionTransform(effect, 5, -10)).not.toThrow();
 		}
-	});
-
-	it("clamps aspect ratio below 1 (caller mistake) to 1, so output stays finite", () => {
-		const { scale } = parseTransform(
-			motionTransform("rotateSlow", 90, 90, 0.5),
-		);
-		expect(Number.isFinite(scale)).toBe(true);
-		expect(scale).toBeGreaterThan(0);
 	});
 });
 

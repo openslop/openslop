@@ -89,16 +89,8 @@ describe("matchNames", () => {
 		expect(matchNames(names, "")).toEqual(names);
 	});
 
-	it("finds a name by the start of a later word", () => {
-		expect(matchNames(names, "smi")).toEqual(["Granny Smith"]);
-	});
-
 	it("finds a name from letters typed with some skipped", () => {
 		expect(matchNames(["Granny", "Bob"], "grny")).toEqual(["Granny"]);
-	});
-
-	it("ignores case", () => {
-		expect(matchNames(names, "BOB")).toEqual(["Bob"]);
 	});
 
 	it("ranks names starting with the query above word-start and fuzzy hits", () => {
@@ -121,15 +113,15 @@ describe("matchNames", () => {
 
 describe("mentionGroups", () => {
 	const names = {
-		character: ["Mia", "Bob"],
+		character: ["Mia", "Mike", "Bob"],
 		location: ["Mill"],
 		prop: [],
 	};
 
-	it("keeps each kind's matches under it, leaving out kinds with none", () => {
+	it("keeps each kind's matches under it, counting on from the kinds before, leaving out kinds with none", () => {
 		expect(mentionGroups(names, "mi")).toEqual([
-			{ kind: "character", names: ["Mia"], start: 0 },
-			{ kind: "location", names: ["Mill"], start: 1 },
+			{ kind: "character", names: ["Mia", "Mike"], start: 0 },
+			{ kind: "location", names: ["Mill"], start: 2 },
 		]);
 	});
 

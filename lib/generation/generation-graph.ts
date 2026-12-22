@@ -4,21 +4,11 @@ import pickBy from "lodash/pickBy";
 import memoizeOne from "memoize-one";
 import { shallow } from "zustand/shallow";
 import { resolveElementConnector } from "@/lib/canvas/element-connector";
-import {
-	isGenerated,
-	type GeneratedElement,
-	type CanvasElement,
-} from "@/lib/canvas/types";
+import { isGenerated, type GeneratedElement } from "@/lib/canvas/types";
 import { isLeftOff } from "@/lib/connectors/attributes/prompt-additions";
 import type { ConnectorPlugin } from "@/lib/connectors/types";
 import { getPromptText } from "./inputs";
 import type { BuildContext, GenerationNode, NodeId } from "./graph";
-
-export const generatedById = (canvas: CanvasElement[], id: string) =>
-	canvas.find(
-		(element): element is GeneratedElement =>
-			isGenerated(element) && element.id === id,
-	);
 
 type Declared = { reads: string; dependencies: GeneratedElement };
 
@@ -38,7 +28,7 @@ export const pluginRecords = <K extends keyof Declared>(
 	return pickBy(Object.assign({}, ...records));
 };
 
-/** `job` is not compared: it is how a node runs, not what it reads. */
+/** `request` is not compared: it is how a node is sent, not what it reads. */
 const isUnchanged = (before: GenerationNode, after: GenerationNode) =>
 	shallow(before.dependsOn, after.dependsOn) &&
 	isEqual(before.inputs, after.inputs);
@@ -47,17 +37,20 @@ export class GenerationGraph {
 	private readonly nodes = new Map<NodeId, GenerationNode>();
 	private readonly previousNodes: Map<NodeId, GenerationNode>;
 	private readonly visiting = new Set<NodeId>();
+	private readonly generated: Map<NodeId, GeneratedElement>;
 
 	constructor(
 		private readonly ctx: BuildContext,
 		previous?: GenerationGraph,
 	) {
 		this.previousNodes = previous?.nodes ?? new Map();
+		this.generated = new Map(
+			ctx.canvas.filter(isGenerated).map((element) => [element.id, element]),
+		);
 	}
 
 	resolve = (element: GeneratedElement): GenerationNode =>
-		this.nodes.get(element.id) ??
-		this.build(generatedById(this.ctx.canvas, element.id) ?? element);
+		this.build(this.generated.get(element.id) ?? element);
 
 	private build(element: GeneratedElement): GenerationNode {
 		const { id } = element;
@@ -84,7 +77,7 @@ export class GenerationGraph {
 					),
 				},
 				dependsOn: this.dependenciesOf(element, plugins),
-				job: {
+				request: {
 					elementType: element.type,
 					connectorType: connector.type,
 					model: connector.model,

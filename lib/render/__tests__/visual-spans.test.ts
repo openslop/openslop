@@ -1,16 +1,14 @@
 import { describe, expect, it } from "vitest";
 import type { Descendant } from "slate";
-import {
-	EMPTY_SNAPSHOT,
-	type ElementSnapshot,
-} from "@/lib/generation/snapshots";
+import type { Version } from "@/lib/generation/element-generation";
+import { versionWith } from "@/lib/generation/__tests__/_generations";
 import { estimateVisualSpans } from "../visual-spans";
 import { element, scene, words } from "./_script";
 
 const spansOf = (
 	script: Descendant[],
-	held: Record<string, ElementSnapshot> = {},
-) => estimateVisualSpans(script, (id) => held[id] ?? EMPTY_SNAPSHOT);
+	versions: Record<string, Version> = {},
+) => estimateVisualSpans(script, (id) => versions[id] ?? null);
 
 describe("estimateVisualSpans", () => {
 	it("gives a visual the speech that follows it, up to the next visual", () => {
@@ -56,11 +54,10 @@ describe("estimateVisualSpans", () => {
 		const upload = element("video", "", { duration: "5" });
 
 		const [span] = spansOf([scene(upload, element("speech", words(90)))], {
-			[upload.id]: {
-				...EMPTY_SNAPSHOT,
-				result: { videoUrl: "https://example.com/clip.mp4", durationSec: 60 },
-				pinned: true,
-			},
+			[upload.id]: versionWith(
+				{ videoUrl: "https://example.com/clip.mp4", durationSec: 60 },
+				{ pinned: true, connectorType: "video" },
+			),
 		});
 
 		expect(span.duration).toBeUndefined();

@@ -1,10 +1,10 @@
 import sharp from "sharp";
 import { describe, expect, it, vi } from "vitest";
-import type { BundleFileData } from "@/lib/api/asset-bundle";
+import type { BundleFileData } from "@/lib/api/bundle-store";
 import { resizedImage } from "../resized-image";
-import { spyAssetBundle } from "./_asset-bundle";
+import { spyBundleStore } from "./_bundle-store";
 
-const { load, upload } = spyAssetBundle();
+const { load, upload } = spyBundleStore();
 
 const ours = new URL("https://assets.test/assets/upload/user/a/photo.png");
 

@@ -1,80 +1,45 @@
-import compact from "lodash/compact";
-import { nanoid } from "nanoid";
 import { renderPrompt, seats } from "@/lib/connectors/name-refs";
 import { type Pictured, pictured } from "@/lib/connectors/characters";
 import { cutVoice } from "../audio-cut";
-import { type Conditioner, inputsOf } from "./conditioning";
+import type { Direction } from "./direction";
 
-type OmniLimits = {
-	maxReferences: number;
-	maxElementsWithFrame: number;
-	minVoiceSec: number;
-	maxVoiceSec: number;
-	maxDescription: number;
-	soundSetting: boolean;
-	resolutionWithFrame: boolean;
+const MAX_REFERENCES = 7;
+const MAX_ELEMENTS_WITH_FRAME = 3;
+const VOICE_SEC = { min: 5, max: 30 };
+
+/** Keeps only a voice Kling can hear, cut to the longest it takes. */
+const heard = async ({ voice, ...character }: Pictured): Promise<Pictured> =>
+	voice && voice.durationSec >= VOICE_SEC.min
+		? { ...character, voice: await cutVoice(voice, VOICE_SEC.max) }
+		: character;
+
+type OmniCast = {
+	prompt: string;
+	elements: Pictured[];
+	referenceImages: string[];
 };
 
-const omniElement = async (
-	{ name, avatarUrl, voice }: Pictured,
-	limits: OmniLimits,
-) => {
-	const heard =
-		voice && voice.durationSec >= limits.minVoiceSec
-			? await cutVoice(voice, limits.maxVoiceSec)
-			: undefined;
+/** Who Kling Omni sees as an element, named by `elementRef`, and what fills the reference slots left. */
+export async function castOmni(
+	{ prompt, startFrame, characters, references, continuityFrames }: Direction,
+	elementRef: (seat: number) => string,
+): Promise<OmniCast> {
+	const slots = startFrame ? MAX_REFERENCES - 1 : MAX_REFERENCES;
+	const shown = pictured(characters);
+	const seated = shown.slice(
+		0,
+		startFrame ? MAX_ELEMENTS_WITH_FRAME : MAX_REFERENCES,
+	);
+	const overflowAvatars = shown
+		.slice(seated.length)
+		.map(({ avatarUrl }) => avatarUrl);
 	return {
-		// Runware keeps elements by id across requests, so each request makes its own.
-		id: nanoid(20),
-		description: name.slice(0, limits.maxDescription),
-		frontalImage: avatarUrl,
-		images: [avatarUrl],
-		...(heard && { voices: [heard.url] }),
+		prompt: renderPrompt(prompt, seats(seated, elementRef)),
+		elements: await Promise.all(seated.map(heard)),
+		referenceImages: [
+			...continuityFrames,
+			...overflowAvatars,
+			...references,
+		].slice(0, slots - seated.length),
 	};
-};
-
-const elementRef = (seat: number) => `<<<element_${seat}>>>`;
-
-const budgetOf = (startFrame: string | undefined, limits: OmniLimits) =>
-	startFrame
-		? { slots: limits.maxReferences - 1, elements: limits.maxElementsWithFrame }
-		: { slots: limits.maxReferences, elements: limits.maxReferences };
-
-export const klingOmni =
-	(limits: OmniLimits): Conditioner =>
-	async ({
-		prompt,
-		startFrame,
-		characters,
-		references,
-		continuityFrames,
-		size,
-		resolution,
-	}) => {
-		const budget = budgetOf(startFrame, limits);
-		const shown = pictured(characters);
-		const seated = shown.slice(0, budget.elements);
-		const overflowAvatars = shown
-			.slice(seated.length)
-			.map(({ avatarUrl }) => avatarUrl);
-		return {
-			positivePrompt: renderPrompt(prompt, seats(seated, elementRef)),
-			...inputsOf({
-				frameImages: compact([
-					startFrame && { image: startFrame, frame: "first" },
-				]),
-				elements: await Promise.all(
-					seated.map((character) => omniElement(character, limits)),
-				),
-				referenceImages: [
-					...continuityFrames,
-					...overflowAvatars,
-					...references,
-				].slice(0, budget.slots - seated.length),
-			}),
-			...(limits.soundSetting && {
-				providerSettings: { klingai: { sound: true } },
-			}),
-			...(startFrame ? limits.resolutionWithFrame && { resolution } : size),
-		};
-	};
+}

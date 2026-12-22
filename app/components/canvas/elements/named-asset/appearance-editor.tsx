@@ -7,7 +7,7 @@ import { updateElementText } from "@/lib/canvas/editor-ops";
 import { kindOfType, type ImageAssetType } from "@/lib/canvas/assets";
 import type { AssetElement } from "@/lib/canvas/types";
 import { ModelAttribute } from "../attributes/model-attribute";
-import { ElementGenerationProvider } from "../element-generation-context";
+import { GenerateControlsProvider } from "../generate-controls-context";
 import {
 	ElementGenerateButton,
 	ElementStaleIndicator,
@@ -67,7 +67,7 @@ export function AppearanceEditor({
 	modelLabel: string;
 }) {
 	return (
-		<ElementGenerationProvider element={element}>
+		<GenerateControlsProvider element={element}>
 			<div className="grid gap-4 sm:grid-cols-2">
 				<div className="@container/element flex min-w-0 flex-col gap-2">
 					<AppearanceField element={element} modelLabel={modelLabel} />
@@ -80,6 +80,6 @@ export function AppearanceEditor({
 				</div>
 				<OutputPreview outputKind="image" name={name} />
 			</div>
-		</ElementGenerationProvider>
+		</GenerateControlsProvider>
 	);
 }

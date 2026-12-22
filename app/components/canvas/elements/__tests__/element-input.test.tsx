@@ -5,7 +5,7 @@ import { Editable, type RenderElementProps } from "slate-react";
 import type { ContentElement } from "@/lib/canvas/types";
 import { isContentElement } from "@/lib/canvas/guards";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { content } from "@/app/components/canvas/__tests__/_fixtures";
+import { content } from "@/lib/canvas/__tests__/_fixtures";
 import {
 	click,
 	inProject,
@@ -18,8 +18,8 @@ import type { AssetResult } from "@/lib/connectors/types";
 import { ElementPrompt } from "../element-input";
 
 let result: AssetResult | null = null;
-vi.mock("../element-generation-context", () => ({
-	useElementGeneration: () => ({ result }),
+vi.mock("../generate-controls-context", () => ({
+	useGenerateControls: () => ({ result }),
 }));
 
 const upload = (imageUrl: string): AssetResult => ({

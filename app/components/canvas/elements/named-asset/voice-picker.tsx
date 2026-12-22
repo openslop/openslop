@@ -2,6 +2,7 @@
 
 import { useMemo, useRef, useState, useTransition } from "react";
 import { Badge } from "@/components/ui/badge";
+import { FieldError } from "@/components/ui/field-error";
 import { Check, Pause, Play } from "@/components/ui/icon";
 import { TooltipIconButton } from "@/components/ui/icon-button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -160,11 +161,7 @@ export function VoicePicker({
 			>
 				<FieldLabel>Voices</FieldLabel>
 			</FieldHeader>
-			{search.status === "failed" && (
-				<span role="alert" className="text-label-xs text-destructive">
-					{search.message}
-				</span>
-			)}
+			{search.status === "failed" && <FieldError>{search.message}</FieldError>}
 			<div className="flex max-h-64 min-w-0 flex-col gap-0.5 overflow-y-auto">
 				{search.status === "loading" &&
 					Array.from({ length: SKELETON_ROWS }).map((_, i) => (

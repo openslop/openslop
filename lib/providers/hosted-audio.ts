@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { AssetBundle } from "@/lib/api/asset-bundle";
+import { BundleStore } from "@/lib/api/bundle-store";
 import type { HostedVoicePreview } from "@/lib/connectors/types";
 import { audioDurationSec } from "./audio-duration";
 
@@ -26,7 +27,7 @@ async function ingest(
 ) {
 	const { data, contentType } = await produce();
 	const durationSec = await audioDurationSec(data);
-	return AssetBundle.upload(
+	return BundleStore.upload(
 		BUNDLE_TYPE,
 		provider,
 		[{ key: "audio", filename: "audio", data, contentType }],
@@ -46,7 +47,7 @@ export async function hostedAudio(
 ): Promise<HostedVoicePreview> {
 	const id = createHash("sha256").update(key).digest("hex");
 	const response =
-		(await AssetBundle.load(BUNDLE_TYPE, provider, id)) ??
+		(await BundleStore.load(BUNDLE_TYPE, provider, id)) ??
 		(await ingest(provider, id, produce));
 	const bundle = AssetBundle.fromResponse(response);
 	return { url: bundle.resolve("audio"), durationSec: bundle.durationSec };

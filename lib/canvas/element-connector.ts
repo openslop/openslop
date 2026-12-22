@@ -1,5 +1,4 @@
-import without from "lodash/without";
-import { motionDef, nameDef } from "@/lib/connectors/attributes/common";
+import { nameDef } from "@/lib/connectors/attributes/common";
 import { referenceImagesDef } from "@/lib/connectors/attributes/reference-images";
 import { AttributeSchema } from "@/lib/connectors/attributes/schema";
 import { resolveAttributeSchema } from "@/lib/connectors/factory";
@@ -12,7 +11,7 @@ import type {
 	ModelRef,
 } from "@/lib/connectors/types";
 import { REFERENCE_URLS_ATTR } from "./assets";
-import { flatAttributes } from "./element-attributes";
+import { flatAttributes, isLayoutAttribute } from "./element-attributes";
 import {
 	connectorOf,
 	type ElementType,
@@ -52,7 +51,9 @@ type SchemaFor = (attributes: Record<string, string>) => AttributeSchema;
 const imageAssetSchema: SchemaFor = (attributes) =>
 	AttributeSchema.from([
 		nameDef,
-		...without(attributeSchemaFor("image", attributes).defs, motionDef),
+		...attributeSchemaFor("image", attributes).defs.filter(
+			(def) => !isLayoutAttribute(def.key),
+		),
 	]);
 
 /** A project asset's attributes are its own; content and drafts take their connector's. */

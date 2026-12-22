@@ -5,9 +5,12 @@ import { createPublicRouteHandler } from "@/lib/api/route-handler";
 import { ACCESS_CODE_LENGTH, type AccessGranted } from "@/lib/auth/access-code";
 import { createClient } from "@/lib/supabase/server";
 
-const Outcome = z.enum(["valid", "invalid", "inactive", "expired"]);
+const AccessCodeStatus = z.enum(["valid", "invalid", "inactive", "expired"]);
 
-const REJECTIONS: Record<Exclude<z.infer<typeof Outcome>, "valid">, string> = {
+const REJECTIONS: Record<
+	Exclude<z.infer<typeof AccessCodeStatus>, "valid">,
+	string
+> = {
 	invalid: "Invalid access code",
 	inactive: "This code is no longer active",
 	expired: "This code has expired",
@@ -33,8 +36,8 @@ export const POST = createPublicRouteHandler({
 		});
 
 		if (error) throw error;
-		const outcome = Outcome.parse(data);
-		if (outcome !== "valid") return unauthorized(REJECTIONS[outcome]);
+		const status = AccessCodeStatus.parse(data);
+		if (status !== "valid") return unauthorized(REJECTIONS[status]);
 
 		return NextResponse.json<AccessGranted>({ redirect: "/signup" });
 	},

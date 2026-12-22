@@ -1,3 +1,4 @@
+import { logo } from "../logos";
 import { PROVIDERS, type Provider } from "./types";
 
 /**
@@ -20,7 +21,7 @@ export type BYOKProviderMeta = ProviderMeta & { keysUrl: string };
  * one and needs no key; the rest are the user's own, reached with the key they
  * store on their account.
  */
-export const PROVIDER_CATALOG: Record<typeof MANAGED_PROVIDER, ProviderMeta> &
+export const PROVIDER_CATALOG: Record<typeof HOSTED_PROVIDER, ProviderMeta> &
 	Record<BYOKProvider, BYOKProviderMeta> = {
 	openslop: {
 		name: "OpenSlop",
@@ -30,37 +31,50 @@ export const PROVIDER_CATALOG: Record<typeof MANAGED_PROVIDER, ProviderMeta> &
 	anthropic: {
 		name: "Anthropic",
 		description: "Claude models for scripting, editing and Sloppy's reasoning.",
-		mark: { src: "/icons/claude.svg", masked: false },
+		mark: { src: logo("claude").light, masked: false },
 		keysUrl: "https://console.anthropic.com/settings/keys",
+	},
+	openai: {
+		name: "OpenAI",
+		description: "GPT models for scripting, editing and Sloppy's reasoning.",
+		mark: { src: logo("openai").light, masked: true },
+		keysUrl: "https://platform.openai.com/api-keys",
+	},
+	fal: {
+		name: "fal.ai",
+		description:
+			"One key for the newest image, video, voice, sound and music models.",
+		mark: { src: logo("fal").light, masked: true },
+		keysUrl: "https://fal.ai/dashboard/keys",
 	},
 	runware: {
 		name: "Runware",
 		description: "Image and video generation across many open model families.",
-		mark: { src: "/icons/runware.svg", masked: false },
+		mark: { src: logo("runware").light, masked: false },
 		keysUrl: "https://my.runware.ai/keys",
 	},
 	cartesia: {
 		name: "Cartesia",
 		description: "Low-latency speech with a large searchable voice library.",
-		mark: { src: "/icons/cartesia.svg", masked: true },
+		mark: { src: logo("cartesia").light, masked: true },
 		keysUrl: "https://play.cartesia.ai/keys",
 	},
 	elevenlabs: {
 		name: "ElevenLabs",
 		description: "Sound effects and music generation from a text prompt.",
-		mark: { src: "/icons/elevenlabs.svg", masked: false },
+		mark: { src: logo("elevenlabs").light, masked: false },
 		keysUrl: "https://elevenlabs.io/app/settings/api-keys",
 	},
 };
 
-export const MANAGED_PROVIDER = "openslop" as const;
+export const HOSTED_PROVIDER = "openslop" as const;
 
-export type BYOKProvider = Exclude<Provider, typeof MANAGED_PROVIDER>;
+export type BYOKProvider = Exclude<Provider, typeof HOSTED_PROVIDER>;
 
 export const isProvider = (value: string | undefined): value is Provider =>
 	PROVIDERS.some((provider) => provider === value);
 
 export const isByokProvider = (provider: Provider): provider is BYOKProvider =>
-	provider !== MANAGED_PROVIDER;
+	provider !== HOSTED_PROVIDER;
 
 export const BYOK_PROVIDERS = PROVIDERS.filter(isByokProvider);

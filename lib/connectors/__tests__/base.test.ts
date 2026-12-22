@@ -12,7 +12,7 @@ class TestConnector extends BaseConnector {
 describe("BaseConnector", () => {
 	const model = {
 		provider: "openslop",
-		model: "Claude Opus 5 (Medium)",
+		model: "Claude Opus 5",
 	} as const;
 
 	it("stamps its own model onto every generation", async () => {

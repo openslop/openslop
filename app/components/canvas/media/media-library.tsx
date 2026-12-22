@@ -15,8 +15,11 @@ import {
 	type MediaContentType,
 } from "@/lib/canvas/types";
 import { REFERENCE_IMAGES_ATTR } from "@/lib/connectors/attributes/reference-images";
+import {
+	errorOf,
+	type ElementGeneration,
+} from "@/lib/generation/element-generation";
 import { useQueueSelector } from "@/lib/generation/generation-queue-provider";
-import { isGenerationActive } from "@/lib/generation/snapshots";
 import { findMedia } from "@/lib/project/media";
 import { useMediaUpload } from "@/lib/project/use-media-upload";
 import { useProject } from "@/lib/project/use-project";
@@ -25,6 +28,7 @@ import { AssetTile } from "../elements/asset-tile";
 import { AudioCard } from "../elements/audio-card";
 import { ELEMENT_CONFIGS } from "../elements/element-configs";
 import { GenerationIndicator } from "../elements/generation-indicator";
+import { ErrorMessage } from "../elements/generation-overlays";
 import {
 	EmptyLibrary,
 	MEDIA_KINDS,
@@ -35,27 +39,33 @@ import { PanelCard } from "../panel/panel-card";
 import { AddButton } from "@/components/ui/add-button";
 import { LibraryTile } from "./library-tile";
 import { draftIdsOf } from "./media-panel-context";
-import { useGenerationStatus } from "../hooks/use-generation-status";
+import { useQueuedReason } from "../hooks/use-queued-reason";
 
-/** Holds the place of a take still on its way; gone once it lands in the media. */
-function PendingTile({ id, kind }: { id: string; kind: UploadKind }) {
+const showsDraft = (generation: ElementGeneration) =>
+	generation.job !== null || errorOf(generation) !== null;
+
+function DraftTile({ id, kind }: { id: string; kind: UploadKind }) {
 	const type = useSlateSelector(
 		(editor) =>
 			getAssets(editor.children).find((asset) => asset.id === id)?.type,
 	);
-	const { status, startedAt, queuedReason } = useGenerationStatus(id);
-	if (!type || !isMediaDraftType(type) || !isGenerationActive(status))
-		return null;
+	const generation = useQueueSelector((q) => q.getGeneration(id));
+	const queuedReason = useQueuedReason(id);
+	if (!type || !isMediaDraftType(type) || !showsDraft(generation)) return null;
+	const { job } = generation;
+	const error = errorOf(generation);
+	const failure = error && <ErrorMessage message={error} />;
 	const { label, Icon } = ELEMENT_CONFIGS[draftedType(type)];
 	if (kind === "audio")
 		return (
 			<AudioCard name={label}>
-				<GenerationIndicator
-					status={status}
-					startedAt={startedAt}
-					queuedReason={queuedReason}
-				/>
-				<Skeleton className="h-5 flex-1 rounded-md" />
+				{job && (
+					<>
+						<GenerationIndicator job={job} queuedReason={queuedReason} />
+						<Skeleton className="h-5 flex-1 rounded-md" />
+					</>
+				)}
+				{failure}
 			</AudioCard>
 		);
 	return (
@@ -63,14 +73,14 @@ function PendingTile({ id, kind }: { id: string; kind: UploadKind }) {
 			name={label}
 			Icon={Icon}
 			fallback="icon"
-			status={status}
-			startedAt={startedAt}
+			job={job}
 			queuedReason={queuedReason}
-		/>
+		>
+			{failure}
+		</AssetTile>
 	);
 }
 
-/** Every take and upload of one kind, newest first, under whatever the Media panel is making now; switching type shows its kind. */
 export function MediaLibrary({ type }: { type: MediaContentType }) {
 	const { outputKind } = CONTENT_TYPES[type];
 	const [kind, setKind] = useState(outputKind);
@@ -95,8 +105,8 @@ export function MediaLibrary({ type }: { type: MediaContentType }) {
 		(editor) => draftIdsOf(editor, kind),
 		shallow,
 	);
-	const pending = useQueueSelector((q) =>
-		draftIds.some((id) => isGenerationActive(q.getElementSnapshot(id).status)),
+	const showsDrafts = useQueueSelector((q) =>
+		draftIds.some((id) => showsDraft(q.getGeneration(id))),
 	);
 
 	return (
@@ -112,13 +122,13 @@ export function MediaLibrary({ type }: { type: MediaContentType }) {
 					query={query}
 					onQueryChange={setQuery}
 				/>
-				{items.length === 0 && !pending && uploadingHere.length === 0 ? (
+				{items.length === 0 && !showsDrafts && uploadingHere.length === 0 ? (
 					<EmptyLibrary kind={kind} query={query} />
 				) : (
 					<ThumbnailGrid columns={MEDIA_KINDS[kind].columns}>
 						{uploadingTiles(uploadingHere)}
 						{draftIds.map((id) => (
-							<PendingTile key={id} id={id} kind={kind} />
+							<DraftTile key={id} id={id} kind={kind} />
 						))}
 						{items.map((item) => (
 							<LibraryTile

@@ -1,20 +1,27 @@
-import fs from "fs";
-import path from "path";
-import Image from "next/image";
 import { createClient } from "@/lib/supabase/server";
-import OnboardingCard from "./components/onboarding-card";
+import AuthCard from "./components/auth-card";
 import { AuthFooterLink } from "./components/auth-footer-link";
+import { LogoImage } from "./components/logo-image";
 import AccessCodeInput from "./components/access-code-input";
 import ProjectsList from "./components/projects/projects-list";
+import { Onboarding } from "./components/onboarding/onboarding";
+import { isLocalMode } from "@/lib/local-mode";
+import { needsOnboarding } from "@/lib/onboarding/onboarding";
 import { listProviderKeys } from "@/lib/api/provider-keys";
 import { PROJECT_ROW_COLUMNS, ProjectRowSchema } from "@/lib/project/api";
+import { type Brand, logo } from "@/lib/logos";
 import { AccountSchema } from "@/lib/user/account";
 import { UserProvider } from "@/lib/user/user-provider";
 
-const icons = fs
-	.readdirSync(path.join(process.cwd(), "public/icons"))
-	.filter((file) => file.endsWith(".svg"))
-	.sort();
+const MODEL_BRANDS: [string, Brand][] = [
+	["Cartesia", "cartesia"],
+	["Claude", "claude"],
+	["ElevenLabs", "elevenlabs"],
+	["Gemini", "gemini"],
+	["Kling", "kling"],
+	["OpenAI", "openai"],
+	["Runware", "runware"],
+];
 
 export default async function Home() {
 	const supabase = await createClient();
@@ -23,6 +30,15 @@ export default async function Home() {
 	} = await supabase.auth.getUser();
 
 	if (user) {
+		const account = AccountSchema.parse(user);
+		if (needsOnboarding(account.onboarding)) {
+			const providerKeys = await listProviderKeys(user.id);
+			return (
+				<UserProvider account={account} providerKeys={providerKeys}>
+					<Onboarding mode={isLocalMode() ? "local" : "hosted"} />
+				</UserProvider>
+			);
+		}
 		const [{ data: projects, error }, providerKeys] = await Promise.all([
 			supabase
 				.from("projects")
@@ -32,10 +48,7 @@ export default async function Home() {
 		]);
 		if (error) throw error;
 		return (
-			<UserProvider
-				account={AccountSchema.parse(user)}
-				providerKeys={providerKeys}
-			>
+			<UserProvider account={account} providerKeys={providerKeys}>
 				<ProjectsList
 					initialProjects={ProjectRowSchema.array().parse(projects)}
 				/>
@@ -44,18 +57,17 @@ export default async function Home() {
 	}
 
 	return (
-		<OnboardingCard
+		<AuthCard
 			heading="Welcome to the OpenSlop Beta"
 			subtitle="OpenSlop is the open-source AI production studio. Chat your way to finished films, shows, audiobooks, YouTube videos, documentaries, dramas, and more."
 			extra={
 				<div className="flex w-full items-center justify-center gap-3 rounded-full border border-border bg-secondary px-4 py-2.5 sm:gap-5 sm:px-6 sm:py-3">
-					{icons.map((icon) => (
-						<Image
-							key={icon}
-							src={`/icons/${icon}`}
-							alt={icon.replace(".svg", "")}
-							width={28}
-							height={28}
+					{MODEL_BRANDS.map(([name, brand]) => (
+						<LogoImage
+							key={name}
+							logo={logo(brand)}
+							alt={name}
+							size={28}
 							className="w-7 h-7 sm:w-8 sm:h-8"
 						/>
 					))}
@@ -74,6 +86,6 @@ export default async function Home() {
 			</p>
 
 			<AccessCodeInput />
-		</OnboardingCard>
+		</AuthCard>
 	);
 }

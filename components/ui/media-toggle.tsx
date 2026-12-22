@@ -19,7 +19,7 @@ const mediaChromePill =
 
 // The tooltip trigger owns `data-state` on the item, so the selected look comes
 // from the caller rather than from Radix's own attribute.
-const segment = (active: boolean, iconOnly: boolean) =>
+const segmentClassName = (active: boolean, iconOnly: boolean) =>
 	cn(
 		"flex h-7 items-center justify-center gap-1 rounded-sm transition-colors focus-ring unavailable:cursor-not-allowed unavailable:opacity-40",
 		iconOnly ? "w-7" : "min-w-7 flex-1 basis-0 px-2",
@@ -41,7 +41,7 @@ function Segment<T extends string>({
 				value={value}
 				aria-label={label}
 				disabled={disabled}
-				className={segment(active, !text)}
+				className={segmentClassName(active, !text)}
 			>
 				{Icon && <Icon size={ICON_SIZES.default} />}
 				{text && (
@@ -52,11 +52,7 @@ function Segment<T extends string>({
 	);
 }
 
-/**
- * Segmented control: a pill of icon or glyph segments with tooltip labels,
- * driven by the `--media-toggle-*` tokens. Radio semantics and arrow-key
- * roving come from the underlying toggle group.
- */
+/** Radio semantics and arrow-key roving come from the toggle group. */
 export function MediaToggle<T extends string>({
 	value,
 	options,

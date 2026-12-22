@@ -6,7 +6,7 @@ import type { MotionEffect } from "./motion-effect-names";
 /** Where a clip opens in its media, and how long it plays from there. */
 export type Trim = {
 	trimStartSec: number;
-	/** Never past its media; a scene can extend past a visual. */
+	/** Never past its media, if it has any; a scene can extend past a visual. */
 	trimDurationSec: number;
 };
 

@@ -19,7 +19,7 @@ describe("OpenSlop connectors (via gateways)", () => {
 	it("Music: generate returns AssetResult with url", async () => {
 		const bundleUrl = mockAsset("music", { audio: "output.mp3" });
 		const result = await new HttpMusicConnector(
-			config("Eleven Music v1"),
+			config("Eleven Music v2.5"),
 		).generate({
 			prompt: "jazz",
 		});
@@ -53,7 +53,7 @@ describe("OpenSlop connectors (via gateways)", () => {
 		expect(result.originalTextTimestamps).toEqual(result.textTimestamps);
 	});
 
-	it("TTS: searchVoices calls /api/v1/tts/voices", async () => {
+	it("TTS: searchVoices returns the voices the API found", async () => {
 		vi.spyOn(globalThis, "fetch").mockResolvedValue(
 			Response.json({
 				voices: [

@@ -12,9 +12,8 @@ const send = vi.fn();
 vi.mock("../sloppy-provider", () => ({
 	useSloppy: () => ({ send, stop: vi.fn(), loading: false }),
 }));
-vi.mock("@/app/components/models/model-select", () => ({
-	ModelSelect: () => null,
-	modelLabel: () => "",
+vi.mock("@/app/components/models/text-model-select", () => ({
+	TextModelSelect: () => null,
 }));
 vi.mock("@/app/components/canvas/elements/media-picker", () => ({
 	useMediaPicker: () => ({ upload: { uploading: [] } }),

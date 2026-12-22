@@ -25,7 +25,7 @@ const { conversations, provider, recordSpend } = vi.hoisted(() => ({
 
 vi.mock("../conversations", () => conversations);
 
-import type { ReasoningLevel } from "@/lib/connectors/types";
+import type { Effort } from "@/lib/connectors/types";
 import type { LLMProvider } from "@/lib/providers/llm/base";
 import { streamAgentTurn } from "../agent-turn";
 import { logger } from "../logger";
@@ -74,7 +74,7 @@ async function startTurn(
 	options: {
 		message?: SloppyMessage;
 		model?: string;
-		reasoning?: ReasoningLevel;
+		effort?: Effort;
 		history?: SloppyMessage[];
 		cachedPrefix?: SharedV3ProviderOptions;
 	} = {},
@@ -102,7 +102,7 @@ async function startTurn(
 		recordSpend,
 		message: options.message ?? asked("make it shorter"),
 		model: options.model ?? "claude-opus-5",
-		reasoning: options.reasoning,
+		effort: options.effort ?? "medium",
 		llm: async () => provider as unknown as LLMProvider,
 	});
 }
@@ -129,7 +129,7 @@ beforeEach(() => {
 
 describe("streamAgentTurn", () => {
 	it("asks the model to think at the level its pick names", async () => {
-		await runTurn(TEXT_TURN, { reasoning: "xhigh" });
+		await runTurn(TEXT_TURN, { effort: "xhigh" });
 
 		expect(calls[0]).toMatchObject({ reasoning: "xhigh" });
 	});
@@ -360,7 +360,7 @@ describe("a turn that takes more than one step", () => {
 		);
 	});
 
-	it("does not take what a turn cost from the editor", async () => {
+	it("does not take when the turn began from the editor", async () => {
 		const claimed: SloppyMessage = {
 			...answered(reading("call-1", "the script")),
 			metadata: { startedAt: 0 },
@@ -431,17 +431,6 @@ describe("a turn that takes more than one step", () => {
 		const sent = JSON.stringify(calls[0].prompt);
 		expect(sent).not.toContain("an older script");
 		expect(sent).toContain("a script from last turn");
-	});
-});
-
-describe("model selection", () => {
-	// The picked name is resolved to the provider's id at the route boundary.
-	it("runs the model the request names", async () => {
-		await runTurn(TEXT_TURN, { model: "claude-haiku-4-5-20251001" });
-
-		expect(provider.agentModel).toHaveBeenCalledWith(
-			"claude-haiku-4-5-20251001",
-		);
 	});
 });
 

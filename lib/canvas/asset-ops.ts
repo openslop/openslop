@@ -13,7 +13,6 @@ import {
 	referenceUrls,
 	requireAsset,
 } from "./assets";
-import { createCanvasElement } from "./create-canvas-element";
 import {
 	applyElementVersion,
 	mergeAttrs,
@@ -23,6 +22,7 @@ import {
 	type AttributeChanges,
 } from "./editor-ops";
 import { isAssetElement, isProjectAsset } from "./guards";
+import { insertElement } from "./insert-element";
 import type { ElementVersion } from "@/lib/generation/versions";
 import type { AssetType, MediaDraftType } from "./types";
 
@@ -36,15 +36,10 @@ export function setAsset(
 ): void {
 	const asset = findAsset(editor.children, type, name);
 	if (!asset) {
-		Transforms.insertNodes(
-			editor,
-			createCanvasElement(type, {
-				attrs: withAttrs({}, { name, ...attrs }),
-				text: text?.trim(),
-				defaultModels: editor.defaultModels(),
-			}),
-			{ at: [0] },
-		);
+		insertElement(editor, type, [0], {
+			attrs: withAttrs({}, { name, ...attrs }),
+			text,
+		});
 		return;
 	}
 	mergeAttrs(editor, asset.id, attrs);
@@ -83,7 +78,6 @@ export function addElementReferences(
 	});
 }
 
-/** Puts a media draft back on the prompt and attributes one of its takes came from. */
 export function restoreDraft(
 	editor: Editor,
 	type: MediaDraftType,
@@ -108,15 +102,16 @@ export function removeAssets(editor: Editor): void {
 	Transforms.removeNodes(editor, { at: [], match: isAssetElement });
 }
 
+/** Returns what puts it back. */
 export function removeAsset(
 	editor: Editor,
 	type: AssetType,
 	name?: string,
-): void {
-	Transforms.removeNodes(editor, {
-		at: [],
-		match: (node) => isAsset(node, type, name),
-	});
+): () => void {
+	const match = (node: unknown) => isAsset(node, type, name);
+	const removed = editor.children.filter(match);
+	Transforms.removeNodes(editor, { at: [], match });
+	return () => Transforms.insertNodes(editor, removed, { at: [0] });
 }
 
 export function addNamedAsset(

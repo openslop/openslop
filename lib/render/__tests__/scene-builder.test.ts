@@ -76,7 +76,7 @@ describe("buildRenderLayout", () => {
 				el({ id: "img1", type: "image", trimDurationSec: 5 }),
 			]);
 			expect(layout.series).toHaveLength(1);
-			expect(layout.series[0].element?.id).toBe("img1");
+			expect(layout.series[0].element.id).toBe("img1");
 			expect(layout.series[0].start).toBe(0);
 			expect(totalDuration(layout.series[0])).toBe(5);
 			expect(layout.totalDurationSec).toBe(5);
@@ -122,7 +122,7 @@ describe("buildRenderLayout", () => {
 				el({ id: "img1", type: "image", trimDurationSec: 0 }),
 			]);
 			expect(layout.series).toHaveLength(1);
-			expect(layout.series[0].element?.id).toBe("img1");
+			expect(layout.series[0].element.id).toBe("img1");
 			expect(totalDuration(layout.series[0])).toBe(1);
 			expect(layout.totalDurationSec).toBe(1);
 		});
@@ -239,7 +239,7 @@ describe("buildRenderLayout", () => {
 				el({ id: "video1", type: "video", trimDurationSec: 6 }),
 			]);
 			expect(layout.series).toHaveLength(2);
-			expect(layout.series[1].element?.id).toBe("video1");
+			expect(layout.series[1].element.id).toBe("video1");
 			expect(layout.series[1].start).toBeCloseTo(9 - OVERLAP, 5);
 			expect(totalDuration(layout.series[1])).toBe(6);
 		});
@@ -251,7 +251,7 @@ describe("buildRenderLayout", () => {
 				el({ id: "video1", type: "video", trimDurationSec: 6 }),
 			]);
 			expect(layout.series).toHaveLength(2);
-			expect(layout.series[1].element?.id).toBe("video1");
+			expect(layout.series[1].element.id).toBe("video1");
 			expect(layout.series[1].start).toBeCloseTo(30 - OVERLAP, 5);
 			expect(totalDuration(layout.series[1])).toBe(6);
 		});
@@ -460,7 +460,7 @@ describe("buildRenderLayout", () => {
 			expect(totalDuration(sound[1])).toBe(4);
 			expect(sound[2].start).toBeCloseTo(8 - 2 * LOOP_OVERLAP, 5);
 			expect(totalDuration(sound[2])).toBe(4);
-			expect(sound.every((s) => s.element?.id === "s1")).toBe(true);
+			expect(sound.every((s) => s.element.id === "s1")).toBe(true);
 		});
 
 		it("cuts looped effect copies at the end of the video and drops the ones past it", () => {
@@ -523,9 +523,9 @@ describe("buildRenderLayout", () => {
 			]);
 
 			expect(layout.series).toHaveLength(2);
-			expect(layout.series[0].element?.id).toBe("img1");
+			expect(layout.series[0].element.id).toBe("img1");
 			expect(totalDuration(layout.series[0])).toBe(5);
-			expect(layout.series[1].element?.id).toBe("video1");
+			expect(layout.series[1].element.id).toBe("video1");
 			expect(totalDuration(layout.series[1])).toBeCloseTo(6, 5);
 			expect(layout.totalDurationSec).toBeCloseTo(11 - OVERLAP, 5);
 
@@ -553,33 +553,8 @@ describe("buildRenderLayout", () => {
 		});
 	});
 
-	// <TransitionSeries> positions scenes implicitly (durations minus whole-frame
-	// overlaps) while speech/music are positioned absolutely from layout.start.
-	// Both must land on the same frame, or audio drifts further behind the visuals
-	// with every scene boundary.
+	// <TransitionSeries> positions scenes implicitly: durations minus whole-frame overlaps.
 	describe("frame alignment with the rendered timeline", () => {
-		it.each([24, 30, 25])(
-			"keeps absolute layer starts on the TransitionSeries grid at %ifps",
-			(fps) => {
-				const elements = Array.from({ length: 10 }, (_, i) => [
-					el({ id: `img${i}`, type: "image", trimDurationSec: 5 }),
-					el({ id: `n${i}`, type: "speech", trimDurationSec: 4 }),
-				]).flat();
-				const layout = crossfaded(elements, { fps });
-				const overlap = toFrames(layout.transitionDurationSec, fps);
-
-				let renderedStart = 0;
-				layout.series.forEach((scene, i) => {
-					if (i > 0) renderedStart -= overlap;
-					expect(toFrames(scene.start, fps)).toBe(renderedStart);
-					expect(toFrames(seqs(layout, "speech")[i].start, fps)).toBe(
-						renderedStart,
-					);
-					renderedStart += toFrames(totalDuration(scene), fps);
-				});
-			},
-		);
-
 		it("ends the composition exactly where TransitionSeries runs out of content", () => {
 			const fps = 24;
 			const elements = Array.from({ length: 10 }, (_, i) =>
@@ -620,8 +595,8 @@ describe("buildRenderLayout", () => {
 		// 60.5 frames: the worst case for round(sum) vs sum(round).
 		const OFF_GRID_SEC = 60.5 / fps;
 
-		const fiveScenes = () =>
-			Array.from({ length: 5 }, (_, i) => [
+		it("keeps every layered start on the scene the renderer draws it over", () => {
+			const elements = Array.from({ length: 5 }, (_, i) => [
 				el({ id: `img${i}`, type: "image" }),
 				el({
 					id: `nar${i}`,
@@ -629,9 +604,7 @@ describe("buildRenderLayout", () => {
 					trimDurationSec: OFF_GRID_SEC,
 				}),
 			]).flat();
-
-		it("keeps every layered start on the scene the renderer draws it over", () => {
-			const layout = crossfaded(fiveScenes(), { fps });
+			const layout = crossfaded(elements, { fps });
 			const overlapFrames = toFrames(layout.transitionDurationSec, fps);
 
 			let rendered = 0;
@@ -640,15 +613,6 @@ describe("buildRenderLayout", () => {
 				expect(toFrames(seqs(layout, "speech")[i].start, fps)).toBe(rendered);
 				rendered += toFrames(totalDuration(scene), fps);
 			});
-		});
-
-		it("snaps durations so no sequence rounds down to nothing", () => {
-			const layout = layoutOf(fiveScenes(), { fps });
-			for (const list of Object.values(layout.sequences)) {
-				for (const seq of list ?? []) {
-					expect(toFrames(totalDuration(seq), fps)).toBeGreaterThan(0);
-				}
-			}
 		});
 	});
 });

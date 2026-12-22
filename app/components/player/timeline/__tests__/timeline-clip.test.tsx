@@ -6,10 +6,7 @@ import {
 	GenerationQueueProvider,
 	useGenerationQueue,
 } from "@/lib/generation/generation-queue-provider";
-import {
-	EMPTY_SNAPSHOT,
-	type GenerationStatus,
-} from "@/lib/generation/snapshots";
+import type { GenerationJob } from "@/lib/generation/element-generation";
 import type { ResolvedElement, Trim } from "@/lib/render/types";
 import { TimelineClip, TimelineExtension } from "../timeline-clip";
 
@@ -38,14 +35,9 @@ const element = (over: Partial<ResolvedElement> = {}): ResolvedElement => ({
 	...over,
 });
 
-/** Reports the status the queue holds for every element, as a regeneration under way would. */
-function HoldStatus({ status }: { status: GenerationStatus }) {
+function HoldJob({ job }: { job: GenerationJob | null }) {
 	const queue = useGenerationQueue();
-	vi.spyOn(queue, "getElementSnapshot").mockReturnValue({
-		...EMPTY_SNAPSHOT,
-		status,
-		startedAt: status === "generating" ? 0 : null,
-	});
+	vi.spyOn(queue, "getJob").mockReturnValue(job);
 	return null;
 }
 
@@ -54,14 +46,18 @@ const markup = (
 	duration: number,
 	{
 		trim = el,
-		status = "idle",
+		job = null,
 		sceneNumber,
-	}: { trim?: Trim; status?: GenerationStatus; sceneNumber?: number } = {},
+	}: {
+		trim?: Trim;
+		job?: GenerationJob | null;
+		sceneNumber?: number;
+	} = {},
 ) =>
 	renderToStaticMarkup(
 		<TooltipProvider>
 			<GenerationQueueProvider initialState={{}} storage={noHistory}>
-				<HoldStatus status={status} />
+				<HoldJob job={job} />
 				<TimelineClip
 					clip={{
 						key: "clip",
@@ -112,33 +108,32 @@ describe("TimelineClip footage", () => {
 	});
 });
 
-const SHIMMER = /data-slot="skeleton"[^>]*aria-hidden/;
+const DITHER = /<canvas /;
 
 describe("TimelineClip regeneration", () => {
 	it("shows no indicator while the element is idle", () => {
 		const html = markup(element(), 5);
 		expect(html).not.toContain('role="status"');
 		expect(html).not.toContain("regenerating");
-		expect(html).not.toMatch(SHIMMER);
+		expect(html).not.toMatch(DITHER);
 	});
 
 	it.each([
 		["queued", "Queued…", false],
 		["generating", "Generating 0s", true],
-	] as const)("marks a clip whose element is %s", (status, label, shimmers) => {
-		const html = markup(element(), 5, { status });
+	] as const)("marks a clip whose element is %s", (state, label, dithers) => {
+		const job = state === "generating" ? { state, startedAt: 0 } : { state };
+		const html = markup(element(), 5, { job });
 		expect(html).toContain(`role="status" aria-label="${label}"`);
 		expect(html).toContain('aria-label="Video, regenerating, 0:00–0:05"');
-		expect(SHIMMER.test(html)).toBe(shimmers);
-	});
-
-	it("shimmers an audio clip over its whole preview while the waveform decodes", () => {
-		const music = element({ id: "music", type: "music", layer: "audio" });
-		expect(markup(music, 5)).toMatch(SHIMMER);
+		expect(DITHER.test(html)).toBe(dithers);
 	});
 
 	it("names the scene before the regenerating clip", () => {
-		const html = markup(element(), 5, { status: "generating", sceneNumber: 1 });
+		const html = markup(element(), 5, {
+			job: { state: "generating", startedAt: 0 },
+			sceneNumber: 1,
+		});
 		expect(html).toContain(
 			'aria-label="Scene 1, Video, regenerating, 0:00–0:05"',
 		);

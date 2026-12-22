@@ -8,22 +8,28 @@ import {
 	useQueueSelector,
 } from "@/lib/generation/generation-queue-provider";
 import { hasEditsSinceResult } from "@/lib/generation/stale-reason";
-import { ElementActionButton } from "./element-action-button";
-import { useElementGeneration } from "./element-generation-context";
+import {
+	ElementActionButton,
+	type ElementActionLook,
+} from "./element-action-button";
+import { useGenerateControls } from "./generate-controls-context";
 
 export function ResetButton({
 	tooltip,
 	onClick,
+	look,
 	className,
 }: {
 	tooltip: string;
 	onClick: () => void;
+	look?: ElementActionLook;
 	className?: string;
 }) {
 	return (
 		<ElementActionButton
 			icon={<Undo />}
 			label="Reset"
+			look={look}
 			tooltip={tooltip}
 			className={className}
 			onClick={onClick}
@@ -31,16 +37,16 @@ export function ResetButton({
 	);
 }
 
-export function ResetEditsButton() {
+export function ResetEditsButton({ look }: { look?: ElementActionLook }) {
 	const editor = useSlateStatic();
 	const queue = useGenerationQueue();
-	const { element, node } = useElementGeneration();
+	const { element, node } = useGenerateControls();
 	const edited = useQueueSelector((q) => hasEditsSinceResult(node, q));
 
 	const reset = () => {
-		const { resultInputs } = queue.getElementSnapshot(node.id);
-		if (!resultInputs) return;
-		applyElementVersion(editor, element.id, { inputs: resultInputs });
+		const version = queue.getVersion(node.id);
+		if (!version) return;
+		applyElementVersion(editor, element.id, { inputs: version.inputs });
 	};
 
 	if (!edited) return null;
@@ -48,6 +54,7 @@ export function ResetEditsButton() {
 		<ResetButton
 			tooltip="Reset any edits made to this element"
 			onClick={reset}
+			look={look}
 		/>
 	);
 }

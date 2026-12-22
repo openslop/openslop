@@ -112,13 +112,14 @@ export function useFileUpload<K extends FileKind>({
 		},
 		onDrop: (e: React.DragEvent) => {
 			if (!carriesFiles(e.dataTransfer)) return;
-			e.preventDefault();
 			setIsDraggingOver(false);
+			if (e.isDefaultPrevented()) return;
+			e.preventDefault();
 			void upload(Array.from(e.dataTransfer.files));
 		},
 		onPaste: (e: React.ClipboardEvent) => {
 			const files = Array.from(e.clipboardData.files);
-			if (files.length === 0) return;
+			if (files.length === 0 || e.isDefaultPrevented()) return;
 			e.preventDefault();
 			void upload(files);
 		},

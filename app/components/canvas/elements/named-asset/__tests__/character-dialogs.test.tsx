@@ -8,7 +8,7 @@ import type { AssetResult } from "@/lib/connectors/types";
 import { namesOfKind, findAsset } from "@/lib/canvas/assets";
 import { asset } from "@/lib/canvas/__tests__/_assets";
 import { getElementBodyText } from "@/lib/canvas/osml-serializer";
-import { content, scene } from "@/app/components/canvas/__tests__/_fixtures";
+import { content, scene } from "@/lib/canvas/__tests__/_fixtures";
 import {
 	click,
 	mountOnCanvas,
@@ -19,10 +19,9 @@ const Nothing = () => null;
 const toast = Object.assign(vi.fn(), { dismiss: vi.fn() });
 vi.mock("sonner", () => ({ toast }));
 let result: AssetResult | null = null;
-vi.mock("@/app/components/canvas/elements/element-generation-context", () => ({
-	ElementGenerationProvider: ({ children }: { children: ReactNode }) =>
-		children,
-	useElementGeneration: () => ({ result }),
+vi.mock("@/app/components/canvas/elements/generate-controls-context", () => ({
+	GenerateControlsProvider: ({ children }: { children: ReactNode }) => children,
+	useGenerateControls: () => ({ result }),
 }));
 vi.mock("@/app/components/canvas/elements/generate-button", () => ({
 	ElementGenerateButton: Nothing,
@@ -50,9 +49,9 @@ vi.mock("../voice-editor", () => ({
 	VoiceEditor: () => <div data-voice-editor />,
 }));
 
-const { CharacterEditModal } = await import("../character-edit-modal");
+const { CharacterEditDialog } = await import("../character-edit-dialog");
 const { NewNamedAssetDialog } = await import("../new-named-asset-dialog");
-const { ImageAssetEditModal } = await import("../image-asset-edit-modal");
+const { ImageAssetEditDialog } = await import("../image-asset-edit-dialog");
 
 let canvas: ReturnType<typeof mountOnCanvas>;
 afterEach(() => {
@@ -149,7 +148,7 @@ describe("NewNamedAssetDialog", () => {
 	});
 });
 
-describe("ImageAssetEditModal", () => {
+describe("ImageAssetEditDialog", () => {
 	it("edits a location's appearance and deletes it", async () => {
 		const onClose = vi.fn();
 		canvas = mountOnCanvas([
@@ -157,7 +156,7 @@ describe("ImageAssetEditModal", () => {
 		]);
 		canvas.render(
 			<Dialog open>
-				<ImageAssetEditModal name="Mill" onClose={onClose} />
+				<ImageAssetEditDialog name="Mill" onClose={onClose} />
 			</Dialog>,
 		);
 		const appearance = () => {
@@ -180,13 +179,13 @@ describe("ImageAssetEditModal", () => {
 	});
 });
 
-describe("CharacterEditModal", () => {
+describe("CharacterEditDialog", () => {
 	const onClose = vi.fn();
 	const open = () =>
 		canvas.render(
 			<TooltipProvider>
 				<Dialog open>
-					<CharacterEditModal name="Mia" onClose={onClose} />
+					<CharacterEditDialog name="Mia" onClose={onClose} />
 				</Dialog>
 			</TooltipProvider>,
 		);

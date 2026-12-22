@@ -61,6 +61,7 @@ export function useResize({
 	minSize,
 	maxSize: maxLength = Infinity,
 	maxViewportFraction = 1,
+	keepFree = 0,
 	handleEdge,
 }: {
 	axis: ResizeAxis;
@@ -68,13 +69,17 @@ export function useResize({
 	minSize: number;
 	maxSize?: number;
 	maxViewportFraction?: number;
+	/** Viewport length the rest of the layout always keeps. */
+	keepFree?: number;
 	handleEdge: HandleEdge;
 }) {
 	const [requested, setRequested] = useState(defaultSize);
 	const [resizing, setResizing] = useState(false);
+	const viewport = useViewportLength(axis);
 	const maxSize = Math.min(
 		maxLength,
-		useViewportLength(axis) * maxViewportFraction,
+		viewport * maxViewportFraction,
+		viewport - keepFree,
 	);
 	const size = clamp(requested, minSize, maxSize);
 	// Where the grab started, so a move is a delta rather than a running total.

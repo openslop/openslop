@@ -102,15 +102,6 @@ const press = (row: number, label: string) =>
 	});
 
 describe("CanvasHistoryPanel", () => {
-	it("offers View on every version while nothing is previewed", async () => {
-		await open(setUp().history);
-		expect(rows().map((_, row) => buttons(row))).toEqual([
-			["View"],
-			["View"],
-			["View"],
-		]);
-	});
-
 	it("previews the newest version like any other", async () => {
 		const { history, onCanvas } = setUp();
 		await open(history);
@@ -128,6 +119,15 @@ describe("CanvasHistoryPanel", () => {
 			["View"],
 			["Restore"],
 		]);
+	});
+
+	it("keeps the previewed version on the canvas once restored", async () => {
+		const { history, onCanvas } = setUp();
+		await open(history);
+		await press(2, "View");
+		await press(2, "Restore");
+		expect(onCanvas()).toBe("v1");
+		expect(history.getState().previewId).toBeNull();
 	});
 
 	it("holds View while a generation runs, since a preview would abort it", async () => {

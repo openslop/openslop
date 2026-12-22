@@ -10,7 +10,7 @@ import type {
 	ConnectorConfig,
 	AssetConnectorType,
 	ModelRef,
-	ProviderConstructor,
+	ConnectorConstructor,
 	TTSConnector,
 } from "./types";
 
@@ -25,7 +25,7 @@ type ConnectorTypeMap = {
 };
 
 /** One connector class per type, whatever provider serves it. */
-const CONNECTORS: Record<AssetConnectorType, ProviderConstructor> = {
+const CONNECTORS: Record<AssetConnectorType, ConnectorConstructor> = {
 	music: HttpMusicConnector,
 	sfx: HttpSFXConnector,
 	image: HttpImageConnector,

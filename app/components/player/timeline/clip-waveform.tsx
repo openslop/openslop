@@ -1,9 +1,8 @@
 "use client";
 
-import { useMemo } from "react";
-import { PEAK_COUNT } from "@/lib/components/peaks";
+import { use, useMemo } from "react";
+import { loadPeaks, PEAK_COUNT } from "@/lib/components/peaks";
 import { soundwaveMaskStyle, toBarHeights } from "@/lib/components/soundwave";
-import type { PeaksDecode } from "@/lib/components/use-peaks";
 import { clamp } from "@/lib/utils";
 
 const SAMPLE_SPACING_PX = 2;
@@ -12,38 +11,31 @@ const SAMPLE_QUANTUM = 16;
 // Past the count `loadPeaks` extracts, more samples only repeat themselves.
 const SAMPLE_RANGE = { min: 8, max: PEAK_COUNT };
 
-/** Mask-painted so it takes the text colour; the clip's frame crops it to the trim. */
+/** Mask-painted so it takes the text colour; the clip's frame crops it to the trim. Suspends until the audio is decoded. */
 export function ClipWaveform({
-	decode,
+	src,
 	width,
 	offset,
 }: {
-	decode: PeaksDecode;
+	src: string;
 	width: number;
 	offset: number;
 }) {
+	const peaks = use(loadPeaks(src));
 	const sampleCount = clamp(
 		Math.round(width / SAMPLE_SPACING_PX / SAMPLE_QUANTUM) * SAMPLE_QUANTUM,
 		SAMPLE_RANGE.min,
 		SAMPLE_RANGE.max,
 	);
 
-	const peaks = decode.status === "ready" ? decode.peaks : null;
 	const style = useMemo(
-		() => (peaks ? soundwaveMaskStyle(toBarHeights(peaks, sampleCount)) : null),
+		() => soundwaveMaskStyle(toBarHeights(peaks, sampleCount)),
 		[peaks, sampleCount],
 	);
 
 	return (
 		<div className="h-full" style={{ width, translate: `${-offset}px` }}>
-			{decode.status === "failed" ? (
-				// A failed decode stops shimmering: the clip is there, its audio is not.
-				<div className="flex h-full items-center">
-					<div className="h-px w-full bg-current opacity-40" />
-				</div>
-			) : style ? (
-				<div className="h-full bg-current" style={style} />
-			) : null}
+			<div className="h-full bg-current" style={style} />
 		</div>
 	);
 }

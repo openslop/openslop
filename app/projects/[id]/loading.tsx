@@ -59,7 +59,7 @@ function TimelineSkeleton() {
 						{clips.map(([start, width]) => (
 							<Skeleton
 								key={start}
-								className="absolute inset-y-0.5 h-auto rounded-md"
+								className="absolute inset-y-0.5 h-auto rounded-sm"
 								style={{ left: `${start * 100}%`, width: `${width * 100}%` }}
 							/>
 						))}
@@ -79,6 +79,18 @@ function RailItemSkeleton() {
 	);
 }
 
+function CardSkeleton() {
+	return (
+		<div className="flex h-29 items-center gap-2 rounded-md border border-border p-2">
+			<Skeleton className="aspect-video w-44 shrink-0 rounded-sm" />
+			<div className="flex h-full min-w-0 flex-1 flex-col gap-1">
+				<Skeleton className="h-7 w-32 rounded-md" />
+				<Skeleton className="flex-1 rounded-md" />
+			</div>
+		</div>
+	);
+}
+
 function SceneSkeleton({
 	elements,
 	first,
@@ -89,12 +101,9 @@ function SceneSkeleton({
 	return (
 		<div className={first ? "" : "mt-3 border-t border-border pt-3"}>
 			<Skeleton className="mb-2 h-3 w-16 rounded" />
-			<div className="flex flex-col gap-2">
+			<div className="flex flex-col gap-1.5">
 				{Array.from({ length: elements }).map((_, i) => (
-					<Skeleton
-						key={i}
-						className={`h-9 rounded-md ${i === elements - 1 ? "w-2/3" : "w-full"}`}
-					/>
+					<CardSkeleton key={i} />
 				))}
 			</div>
 		</div>
@@ -106,16 +115,13 @@ export default function Loading() {
 		<div className="relative flex h-screen w-full flex-col overflow-hidden text-foreground">
 			<DotGrid />
 
-			{/* Profile avatar */}
-			<div className="fixed top-4 left-5 z-50">
-				<Skeleton className="size-8 rounded-full" />
-			</div>
-
 			{/* Toolbar */}
-			<div className="z-40 flex w-full shrink-0 items-center gap-3 px-4 py-1.5">
-				<div className="hidden flex-1 sm:block" aria-hidden />
-				<Skeleton className="h-8 min-w-0 max-w-2xl flex-1 rounded-xl" />
-				<div className="flex flex-1 items-center justify-end gap-2">
+			<div className="z-40 grid w-full shrink-0 grid-cols-[minmax(max-content,1fr)_minmax(0,auto)_minmax(max-content,1fr)] items-center justify-items-start gap-3 py-3 pr-4 pl-0">
+				<div className="flex w-14 shrink-0 justify-center pl-1 lg:w-[72px]">
+					<Skeleton className="size-8 shrink-0 rounded-full" />
+				</div>
+				<Skeleton className="h-6 w-56 max-w-full min-w-0 rounded-md" />
+				<div className="flex items-center justify-end gap-2 justify-self-end">
 					<Skeleton className="h-8 w-20 rounded-lg" />
 					<Skeleton className="h-8 w-28 rounded-md" />
 					<Skeleton className="h-8 w-20 rounded-md" />

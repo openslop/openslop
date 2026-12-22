@@ -4,7 +4,7 @@ one looping animated card each.
 
 Every card is plain SVG plus CSS keyframes, so it plays on GitHub with no script and no GIF.
 Colors come from the tokens in app/globals.css, icons from components/ui/icons/*.css and
-provider marks from public/icons, so the cards stay true to the editor.
+provider marks from public/logos, so the cards stay true to the editor.
 
 Needs Pillow. Run from anywhere: python3 assets/gen-features.py
 """
@@ -51,9 +51,17 @@ THEMES = {
     ),
 }
 
-# ---- generated images already shipped in the README demo (real OpenSlop renders) -----------------
-_DEMO = (ROOT / "assets" / "openslop-demo-dark.svg").read_text()
-DEMO_IMAGES = {m.group(1): m.group(2) for m in re.finditer(r'<image id="ph-([a-z0-9]+)" width="\d+" height="\d+"[^>]*href="(data:image/[^"]+)"', _DEMO)}
+# ---- generated renders stored in assets/features/src (real OpenSlop renders) ---------------------
+def _load_src_images():
+    import base64
+
+    out = {}
+    for p in (OUT / "src").glob("*.jpg"):
+        out[p.stem] = "data:image/jpeg;base64," + base64.b64encode(p.read_bytes()).decode()
+    return out
+
+
+DEMO_IMAGES = _load_src_images()
 
 # ---- the app's own icon set ----------------------------------------------------------------------
 _ICON_CSS = "".join(p.read_text() for p in (ROOT / "components" / "ui" / "icons").glob("*.css"))
@@ -335,11 +343,17 @@ class Card:
         return w
 
     def provider_mark(self, provider, x, y, size, cls="", color=None):
-        """Real marks from public/icons; OpenSlop and Cartesia are masked in the app, so they take the text color."""
+        """Real marks from public/logos; uses *-white.svg in dark mode when available."""
         t = self.t
         color = color or t["fg"]
-        file = {"openslop": ROOT / "public" / "openslop-mark.svg", "anthropic": ROOT / "public" / "icons" / "claude.svg"}
-        path = file.get(provider, ROOT / "public" / "icons" / f"{provider}.svg")
+        logos_dir = ROOT / "public" / "logos"
+        if provider == "openslop":
+            path = ROOT / "public" / "openslop-mark.svg"
+        elif provider == "anthropic":
+            path = logos_dir / "claude.svg"
+        else:
+            dark_path = logos_dir / f"{provider}-white.svg"
+            path = dark_path if self.theme == "dark" and dark_path.exists() else logos_dir / f"{provider}.svg"
         svg = path.read_text()
         vb = re.search(r'viewBox="([^"]+)"', svg).group(1)
         inner = re.sub(r"^\s*<svg[^>]*>|</svg>\s*$", "", svg.strip(), flags=re.S)

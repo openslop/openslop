@@ -18,7 +18,7 @@ function job(overrides: Partial<JobRow> & { ageMs: number }): JobRow {
 		project_id: null,
 		connector_type: "image",
 		status: "processing",
-		request: {},
+		request: { provider: "openslop", model: "m" },
 		result: null,
 		metadata: {},
 		error: null,

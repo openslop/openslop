@@ -1,10 +1,11 @@
 import omit from "lodash/omit";
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import type {
-	ModelRef,
-	VoicePreviewResponse,
-	VoiceSearchResponse,
+import {
+	MODEL_REF_KEYS,
+	type ModelRef,
+	type VoicePreviewResponse,
+	type VoiceSearchResponse,
 } from "@/lib/connectors/types";
 import { voiceSearchParamsSchema } from "@/lib/project/types";
 import { voicePreview } from "@/lib/providers/tts/voice-preview";
@@ -20,7 +21,7 @@ export const createVoiceSearchHandler = <TPicked extends ModelRef>(
 		label: "Voice search",
 		handle: async ({ user, input }) => {
 			const tts = await family.providerFor(user.id, "tts", input);
-			const voices = await tts.search(omit(input, "provider", "model"));
+			const voices = await tts.search(omit(input, MODEL_REF_KEYS));
 			return NextResponse.json<VoiceSearchResponse>({ voices });
 		},
 	});

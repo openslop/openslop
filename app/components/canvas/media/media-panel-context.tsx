@@ -17,9 +17,8 @@ import { useLoadElementHistory } from "../hooks/use-element-history";
 import { createRequiredContext } from "@/lib/components/create-required-context";
 import type { ElementVersion } from "@/lib/generation/versions";
 import { useEditorPanel } from "../panel/editor-panel-context";
-import { useAddDraftTakesToMedia } from "./use-add-draft-takes-to-media";
+import { useAddDraftVersionsToMedia } from "./use-add-draft-versions-to-media";
 
-/** The drafts, or only those whose takes are `kind`. */
 export const draftIdsOf = (editor: Editor, kind?: UploadKind) =>
 	getAssets(editor.children)
 		.filter(
@@ -32,9 +31,8 @@ export const draftIdsOf = (editor: Editor, kind?: UploadKind) =>
 type MediaPanelValue = {
 	type: MediaContentType;
 	setType: (type: MediaContentType) => void;
-	/** Loads what made a take back into its draft and opens the Media panel on it. */
-	reuse: (take: ElementVersion) => void;
-	/** Every draft, its takes loaded so media can be traced back to what made it. */
+	reuse: (version: ElementVersion) => void;
+	/** Every draft, its versions loaded so media can be traced back to what made it. */
 	draftIds: string[];
 };
 
@@ -50,12 +48,12 @@ export function MediaPanelProvider({ children }: { children: ReactNode }) {
 	const draftIds = useSlateSelector(draftIdsOf, shallow);
 	const load = useLoadElementHistory();
 	useEffect(() => draftIds.forEach(load), [draftIds, load]);
-	useAddDraftTakesToMedia();
-	const reuse = (take: ElementVersion) => {
-		if (!isMediaDraftType(take.elementType))
-			throw new Error(`"${take.elementType}" is not a media draft`);
-		restoreDraft(editor, take.elementType, take);
-		setType(draftedType(take.elementType));
+	useAddDraftVersionsToMedia();
+	const reuse = (version: ElementVersion) => {
+		if (!isMediaDraftType(version.elementType))
+			throw new Error(`"${version.elementType}" is not a media draft`);
+		restoreDraft(editor, version.elementType, version);
+		setType(draftedType(version.elementType));
 		setActive("media");
 	};
 	return (

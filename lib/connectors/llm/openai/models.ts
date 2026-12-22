@@ -1,0 +1,36 @@
+import type { LlmModelEntry } from "@/lib/connectors/types";
+
+// Astra and Sol refuse no thinking at all, and none of them takes minimal.
+const EFFORTS = ["low", "medium", "high", "xhigh"] as const;
+
+export const OPENAI_LLM_MODELS = {
+	"GPT-6.2 Astra": {
+		id: "gpt-6.2-astra",
+		cost: "high",
+		speed: "low",
+		description:
+			"OpenAI's most capable model, for the hardest writing and edits.",
+		efforts: EFFORTS,
+	},
+	"GPT-6.2 Sol": {
+		id: "gpt-6.2-sol",
+		cost: "medium",
+		speed: "medium",
+		description: "OpenAI's everyday model, a balance of quality and speed.",
+		efforts: EFFORTS,
+	},
+	"GPT-6.1 Terra": {
+		id: "gpt-6.1-terra",
+		cost: "low",
+		speed: "medium",
+		description: "Fast and efficient, with clear, natural writing.",
+		efforts: EFFORTS,
+	},
+	"GPT-6 Luna": {
+		id: "gpt-6-luna",
+		cost: "low",
+		speed: "high",
+		description: "OpenAI's most efficient model, for quick, simple edits.",
+		efforts: EFFORTS,
+	},
+} as const satisfies Record<string, LlmModelEntry>;

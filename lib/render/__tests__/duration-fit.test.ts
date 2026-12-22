@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { EMPTY_SNAPSHOT } from "@/lib/generation/snapshots";
 import { estimateVisualSpans, type VisualSpan } from "../visual-spans";
 import {
 	DURATION_FIT_LEEWAY_SEC,
@@ -65,9 +64,7 @@ describe("durationFits over an estimated canvas", () => {
 			scene(element("speech", words(15))),
 		];
 
-		const [fit] = durationFits(
-			estimateVisualSpans(script, () => EMPTY_SNAPSHOT),
-		);
+		const [fit] = durationFits(estimateVisualSpans(script, () => null));
 
 		expect(fit.span.id).toBe(video.id);
 		expect(fit.duration).toBe(11);
@@ -84,9 +81,7 @@ describe("durationFits over an estimated canvas", () => {
 			),
 		];
 
-		const [fit] = durationFits(
-			estimateVisualSpans(script, () => EMPTY_SNAPSHOT),
-		);
+		const [fit] = durationFits(estimateVisualSpans(script, () => null));
 
 		expect(fit.duration).toBe(30);
 		expect(fallsShort(fit)).toBe(true);

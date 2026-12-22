@@ -4,7 +4,6 @@ import type { ComponentProps } from "react";
 import { Plus } from "@/components/ui/icon";
 import { Spinner } from "@/components/ui/spinner";
 import { useGenerationQueue } from "@/lib/generation/generation-queue-provider";
-import { isGenerationActive } from "@/lib/generation/snapshots";
 import { uploadedMedia } from "@/lib/project/media";
 import { useProjectStoreHandle } from "@/lib/project/project-store-provider";
 import type { UploadKind } from "@/lib/upload/upload-files";
@@ -13,8 +12,11 @@ import {
 	isUploadable,
 	uploadKindOf,
 } from "@/lib/upload/uploaded-result";
-import { ElementActionButton } from "./element-action-button";
-import { useElementGeneration } from "./element-generation-context";
+import {
+	ElementActionButton,
+	type ElementActionLook,
+} from "./element-action-button";
+import { useGenerateControls } from "./generate-controls-context";
 import { MediaPicker, useMediaPickerUploading } from "./media-picker";
 
 /** The element's Add button, a spinner and "Uploading…" while the picker's upload lands. */
@@ -39,10 +41,10 @@ function AddMediaPickerButton({
 }
 
 /** Supplies the media an element would otherwise generate, on an element that takes it. */
-export function AddMediaButton() {
+export function AddMediaButton({ look }: { look?: ElementActionLook }) {
 	const queue = useGenerationQueue();
 	const store = useProjectStoreHandle();
-	const { element, node, status } = useElementGeneration();
+	const { element, node, job } = useGenerateControls();
 	if (!isUploadable(element)) return null;
 	const kind = uploadKindOf(element);
 	const pick = (url: string) =>
@@ -53,7 +55,7 @@ export function AddMediaButton() {
 		);
 	return (
 		<MediaPicker kinds={[kind]} onPick={pick}>
-			<AddMediaPickerButton kind={kind} disabled={isGenerationActive(status)} />
+			<AddMediaPickerButton kind={kind} disabled={job !== null} look={look} />
 		</MediaPicker>
 	);
 }

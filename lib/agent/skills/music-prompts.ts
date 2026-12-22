@@ -11,7 +11,7 @@ export const musicPrompts = {
 	content: dedent`
 		A <music> prompt is written like a film score cue. The music model sees only the prompt and gets the length from it, so include:
 		- Genre, instruments and production style. Instrumental, unless ${lyricsDef.key}="${TOGGLE_ON}": then also the vocal style, and end the prompt with Lyrics: and every line to sing.
-		- Runtime as m:ss: the total of the scenes it covers. Each scene lasts its video's duration or its speech (estimate_speech_lengths), whichever is longer.
+		- Runtime as m:ss: the total of the scenes it covers. Each scene lasts its visual or its speech (estimate_speech_lengths), whichever is longer.
 		- How it opens, how it changes at timestamps that match the story, and how it ends.
 		- Mood, key, tempo in BPM and meter.
 

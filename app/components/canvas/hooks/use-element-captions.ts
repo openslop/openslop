@@ -14,6 +14,7 @@ import {
 	useGenerationQueue,
 	useQueueSelector,
 } from "@/lib/generation/generation-queue-provider";
+import { errorOf } from "@/lib/generation/element-generation";
 
 /** Generates speech to text on each element's result, with the project's Captions pick at the time. */
 export function useGenerateSTT() {
@@ -35,14 +36,14 @@ export function useElementCaptions(
 ) {
 	const queue = useGenerationQueue();
 	const generateSTT = useGenerateSTT();
-	const { status, error } = useQueueSelector((q) =>
-		q.getElementSnapshot(captionsNodeId(element.id)),
+	const generation = useQueueSelector((q) =>
+		q.getGeneration(captionsNodeId(element.id)),
 	);
 	return {
 		captioned: result?.textTimestamps !== undefined,
 		edited: result ? captionsEdited(result) : false,
-		status,
-		error,
+		job: generation.job,
+		error: errorOf(generation),
 		generate: () => generateSTT([element]),
 		remove: () => queue.reviseResult(element, replaceCaptions),
 		reset: () => queue.reviseResult(element, resetCaptions),

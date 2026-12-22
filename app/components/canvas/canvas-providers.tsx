@@ -10,8 +10,8 @@ import { BottomViewProvider } from "../player/bottom-view-context";
 import { PlayerPlacementProvider } from "../player/player-placement-context";
 import { PlayerControlProvider } from "../player/player-control-context";
 import { ActiveSceneProvider } from "../scene-selection/active-scene-context";
+import { PlayingElementsProvider } from "../scene-selection/playing-elements-context";
 import { AutoScrollProvider } from "../scene-selection/auto-scroll-context";
-import { ViewModeProvider } from "./view-mode-context";
 import { WorkspaceProvider } from "./workspace-context";
 import { ActiveCaptionFont } from "./caption-fonts";
 import { SloppyProvider } from "../sloppy/sloppy-provider";
@@ -31,8 +31,8 @@ const CanvasScopedProviders = composeProviders(
 	BottomViewProvider,
 	PlayerControlProvider,
 	ActiveSceneProvider,
+	PlayingElementsProvider,
 	AutoScrollProvider,
-	ViewModeProvider,
 	SloppyProvider,
 	EditorPanelProvider,
 	MediaPanelProvider,

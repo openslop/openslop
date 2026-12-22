@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, type PointerEvent, type ReactNode } from "react";
+import type { PointerEvent, ReactNode } from "react";
 import styles from "./slop-yard.module.css";
 import {
 	RegeneratedTwin,
@@ -23,11 +23,8 @@ const SCENE_LABEL =
 	"Sloppy, the OpenSlop robot, standing in a yard of failed generations and proudly holding up a broken render";
 
 export default function SlopYard() {
-	const sceneRef = useRef<HTMLDivElement>(null);
-
 	function aim(event: PointerEvent<HTMLDivElement>) {
-		const scene = sceneRef.current;
-		if (!scene) return;
+		const scene = event.currentTarget;
 		const box = scene.getBoundingClientRect();
 		scene.style.setProperty(
 			"--px",
@@ -39,14 +36,13 @@ export default function SlopYard() {
 		);
 	}
 
-	function recenter() {
-		sceneRef.current?.style.setProperty("--px", "0");
-		sceneRef.current?.style.setProperty("--py", "0");
+	function recenter(event: PointerEvent<HTMLDivElement>) {
+		event.currentTarget.style.setProperty("--px", "0");
+		event.currentTarget.style.setProperty("--py", "0");
 	}
 
 	return (
 		<div
-			ref={sceneRef}
 			role="img"
 			aria-label={SCENE_LABEL}
 			onPointerMove={aim}

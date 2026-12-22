@@ -1,5 +1,5 @@
-import type { BundleFile, BundleResponse } from "@/lib/api/asset-bundle";
-import { AssetBundle } from "@/lib/api/asset-bundle";
+import type { BundleResponse } from "@/lib/api/asset-bundle";
+import { BundleStore, type BundleFile } from "@/lib/api/bundle-store";
 import type { ValidationResult } from "@/lib/connectors/provider-key";
 import { errorMessage } from "@/lib/errors";
 
@@ -55,7 +55,7 @@ export abstract class BaseProvider<
 	protected abstract _generate(params: TParams): Promise<TRawResult>;
 
 	protected async store(result: TRawResult): Promise<BundleResponse> {
-		return AssetBundle.upload(
+		return BundleStore.upload(
 			this.blobConfig.type,
 			this.blobConfig.provider,
 			this.toFiles(result),
