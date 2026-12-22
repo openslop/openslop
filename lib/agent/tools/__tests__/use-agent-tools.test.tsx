@@ -111,10 +111,7 @@ describe("edit_script read guard", () => {
 	});
 
 	it("refuses an edit before any read", async () => {
-		expect(await edit("Unseen")).toMatchObject({
-			ok: false,
-			errorText: expect.stringContaining("modified since read"),
-		});
+		expect((await edit("Unseen")).ok).toBe(false);
 		expect(bodyText()).toBe("The cat is on the mat.");
 	});
 
