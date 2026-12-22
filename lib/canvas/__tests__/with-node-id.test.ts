@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createEditor, Transforms, Element, Editor } from "slate";
 import { HistoryEditor, withHistory } from "slate-history";
 import { withReact } from "slate-react";
-import { withNodeId } from "../plugins/with-node-id";
+import { withNodeId } from "../editor/with-node-id";
 import { content } from "./_fixtures";
 
 function makeEditor() {

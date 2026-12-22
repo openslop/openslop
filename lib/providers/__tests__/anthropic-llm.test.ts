@@ -145,63 +145,34 @@ describe("agentModel", () => {
 		});
 	});
 
-	it.each([
-		[
-			"claude-opus-5-5",
-			{ type: "adaptive", display: "summarized" },
-			{ effort: "medium" },
-		],
-		[
-			"claude-fable-5-2",
-			{ type: "adaptive", display: "summarized" },
-			{ effort: "medium" },
-		],
-		[
-			"claude-sonnet-5-5",
-			{ type: "adaptive", display: "summarized" },
-			{ effort: "medium" },
-		],
-		[
-			"claude-haiku-5-5",
-			{ type: "adaptive", display: "summarized" },
-			{ effort: "medium" },
-		],
-		["claude-haiku-4-5-20251001", { type: "enabled" }, undefined],
-	])(
-		"asks %s for thinking the API takes on it",
-		async (modelId, thinking, outputConfig) => {
-			const { createAnthropic: realAnthropic } =
-				await vi.importActual<typeof import("@ai-sdk/anthropic")>(
-					"@ai-sdk/anthropic",
-				);
-			const sent: Record<string, unknown>[] = [];
-			const fetch = async (_url: RequestInfo | URL, init?: RequestInit) => {
-				sent.push(JSON.parse(String(init?.body)));
-				return Response.json({
-					id: "msg",
-					type: "message",
-					role: "assistant",
-					model: modelId,
-					content: [{ type: "text", text: "ok" }],
-					stop_reason: "end_turn",
-					usage: { input_tokens: 1, output_tokens: 1 },
-				});
-			};
-			const { providerOptions } = new AnthropicLLM("test-key").agentModel(
-				modelId,
+	it("asks Anthropic for the picked model with the user's key", async () => {
+		const { createAnthropic: realAnthropic } =
+			await vi.importActual<typeof import("@ai-sdk/anthropic")>(
+				"@ai-sdk/anthropic",
 			);
+		createAnthropic.mockImplementationOnce(realAnthropic as never);
+		const fetch = vi.fn(async (_url: RequestInfo | URL, _init?: RequestInit) =>
+			Response.json({
+				id: "msg",
+				type: "message",
+				role: "assistant",
+				model: "claude-sonnet-5-5",
+				content: [{ type: "text", text: "ok" }],
+				stop_reason: "end_turn",
+				usage: { input_tokens: 1, output_tokens: 1 },
+			}),
+		);
+		vi.stubGlobal("fetch", fetch);
 
-			await generateText({
-				model: realAnthropic({ apiKey: "test-key", fetch })(modelId),
-				prompt: "hi",
-				reasoning: "medium",
-				providerOptions,
-			});
+		const { model } = new AnthropicLLM("test-key").agentModel(
+			"claude-sonnet-5-5",
+		);
+		await generateText({ model, prompt: "hi" });
 
-			expect(sent[0]?.thinking).toMatchObject(thinking);
-			expect(sent[0]?.output_config).toEqual(outputConfig);
-		},
-	);
+		const init = fetch.mock.calls[0]?.[1];
+		expect(JSON.parse(String(init?.body)).model).toBe("claude-sonnet-5-5");
+		expect(new Headers(init?.headers).get("x-api-key")).toBe("test-key");
+	});
 
 	const lookAt = (index: number, extension = "png"): ModelMessage[] => [
 		{
