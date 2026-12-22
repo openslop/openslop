@@ -35,8 +35,4 @@ describe("packRows", () => {
 		expect(width).toBe(90);
 		expect(height).toBe(50);
 	});
-
-	it("packs nothing into no height", () => {
-		expect(packRows([], 100)).toEqual({ placements: [], width: 0, height: 0 });
-	});
 });

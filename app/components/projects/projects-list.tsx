@@ -58,10 +58,10 @@ export default function ProjectsList({
 		<TooltipProvider>
 			<div className="relative min-h-screen bg-background text-foreground">
 				<DotGrid placement="container" />
-				<div className="relative z-10 mx-auto max-w-7xl px-6 pt-6 pb-16">
-					<div className="mb-6 flex items-center">
-						<UserProfile />
-					</div>
+				<div className="relative z-10 flex items-center px-5 py-4">
+					<UserProfile />
+				</div>
+				<div className="relative z-10 mx-auto max-w-7xl px-6 pt-4 pb-16">
 					<header className="mb-10 flex items-end justify-between">
 						<div>
 							<h1 className="text-heading-lg font-semibold tracking-tight">

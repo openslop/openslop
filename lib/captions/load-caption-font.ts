@@ -1,39 +1,46 @@
+import type { FontInfo } from "@remotion/google-fonts";
 import {
-	CAPTION_FONT_SPECS,
+	loadFontFromInfo,
+	loadVariableFontFromInfo,
+} from "@remotion/google-fonts/from-info";
+import { memoAsync } from "@/lib/memo-async";
+import {
 	captionFontFamily,
 	isUploadedFont,
+	type CaptionFont,
 	type CaptionFontChoice,
+	type UploadedFont,
 } from "./caption-fonts";
+import { GOOGLE_FONTS } from "./google-fonts";
 
-type FontSource = { url: string; weight?: string };
+/** Regular and bold, the weights captions draw. */
+const CAPTION_WEIGHTS = ["400", "700"];
 
-function sourcesOf(
-	font: CaptionFontChoice,
-	bundledUrl: (file: string) => string,
-): FontSource[] {
-	if (isUploadedFont(font)) return [{ url: font.url }];
-	return CAPTION_FONT_SPECS[font].files.map(({ file, weight }) => ({
-		url: bundledUrl(file),
-		weight,
-	}));
+const loadUploadedFont = memoAsync(
+	async (font: UploadedFont): Promise<void> => {
+		const face = new FontFace(
+			captionFontFamily(font),
+			`url(${JSON.stringify(font.url)})`,
+		);
+		document.fonts.add(await face.load());
+	},
+	captionFontFamily,
+);
+
+/** Remotion loads each subset once per document, and retries a failed one on the next call. */
+async function loadGoogleFont(font: CaptionFont): Promise<void> {
+	const info: FontInfo = (await GOOGLE_FONTS[font]()).getInfo();
+	const options = { subsets: info.subsets, ignoreTooManyRequestsWarning: true };
+	const loaded = info.variable
+		? loadVariableFontFromInfo(info, "normal", options)
+		: loadFontFromInfo(info, "normal", {
+				...options,
+				weights: CAPTION_WEIGHTS.filter(
+					(weight) => weight in info.fonts.normal,
+				),
+			});
+	await loaded.waitUntilDone();
 }
 
-const cssUrl = (url: string) => `url(${JSON.stringify(url)})`;
-
-const loaded = new Set<string>();
-
-/** Remembered only once it loads, so a failed fetch is retried by the next caller. */
-export async function loadCaptionFont(
-	font: CaptionFontChoice,
-	bundledUrl: (file: string) => string,
-): Promise<void> {
-	const family = captionFontFamily(font);
-	if (loaded.has(family)) return;
-	const faces = await Promise.all(
-		sourcesOf(font, bundledUrl).map(({ url, weight }) =>
-			new FontFace(family, cssUrl(url), { weight }).load(),
-		),
-	);
-	for (const face of faces) document.fonts.add(face);
-	loaded.add(family);
-}
+export const loadCaptionFont = (font: CaptionFontChoice): Promise<void> =>
+	isUploadedFont(font) ? loadUploadedFont(font) : loadGoogleFont(font);

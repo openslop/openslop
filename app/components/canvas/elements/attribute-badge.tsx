@@ -47,14 +47,14 @@ export function AttributeBadge({
 	const summary = `${label}: ${value || UNSET}`;
 
 	if (edit.kind === "images") {
-		const popover = { element, attrKey, label };
+		const target = { element, attrKey, label };
 		return edit.continuity ? (
 			<ContinuityReferencesPopover
-				{...popover}
+				{...target}
 				toggle={<AttributeBadge element={element} def={continuityDef} />}
 			/>
 		) : (
-			<ReferenceImagesPopover {...popover} />
+			<ReferenceImagesPopover {...target} />
 		);
 	}
 

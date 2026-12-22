@@ -5,18 +5,18 @@ import { FRAME_KEYS, frameNames } from "@/lib/connectors/video/start-frame";
 import { ResultViewSchema, type ResultView } from "../element-result";
 import { defineTool, imageOutput, seconds } from "./define-tool";
 
-const image = ({ url, at }: ResultView["images"][number]) =>
+const imageLine = ({ url, at }: ResultView["images"][number]) =>
 	at === undefined ? `image: ${url}` : `frame at ${seconds(at)}: ${url}`;
 
-const word = ({ text, startMs, endMs }: ResultView["words"][number]) =>
+const wordLine = ({ text, startMs, endMs }: ResultView["words"][number]) =>
 	`[${seconds(startMs / 1000)}-${seconds(endMs / 1000)}] ${text}`;
 
 /** What the model is about to see, URL by URL, then every word with its time. */
 export const describeResult = ({ durationSec, images, words }: ResultView) =>
 	[
 		...(durationSec > 0 ? [`${seconds(durationSec)} long`] : []),
-		...images.map(image),
-		...words.map(word),
+		...images.map(imageLine),
+		...words.map(wordLine),
 	].join("\n");
 
 export const viewResult = defineTool({

@@ -1,25 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { snapTarget, snapTargets, snapTrimEdge } from "../snap";
 import type { ResolvedElement } from "../types";
+import { resolvedElement } from "./_resolved-element";
 
-const el = (over: Partial<ResolvedElement>): ResolvedElement => ({
-	id: "v1",
-	type: "video",
-	role: "foreground",
-	layer: "visual",
-	sceneId: "s1",
-	sceneNumber: 1,
-	prompt: "",
-	url: "https://example.com/v1.mp4",
-	trimDurationSec: 4,
-	mediaDurationSec: 10,
-	trimStartSec: 0,
-	loops: 1,
-	loop: false,
-	volume: 10,
-	motion: "none",
-	...over,
-});
+const el = (over: Partial<ResolvedElement>) =>
+	resolvedElement({
+		id: "v1",
+		type: "video",
+		trimDurationSec: 4,
+		mediaDurationSec: 10,
+		...over,
+	});
 
 describe("snapTarget", () => {
 	it("picks a target within reach", () => {

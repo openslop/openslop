@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { handleMcp } from "@/lib/agent/mcp/server";
+import { userOf } from "@/lib/api/auth";
 import { withErrorEnvelope } from "@/lib/api/with-auth";
 import { supabaseAnonKey, supabaseUrl } from "@/lib/supabase/env";
 
@@ -11,7 +12,7 @@ export const POST = (request: Request) =>
 			auth: { persistSession: false },
 			global: { headers: { Authorization: `Bearer ${token}` } },
 		});
-		const user = token && (await supabase.auth.getUser(token)).data.user;
+		const user = token && (await userOf(supabase, token));
 		if (!token || !user)
 			return new Response(null, {
 				status: 401,

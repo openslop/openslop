@@ -53,19 +53,28 @@ export const DEFAULT_MODELS: Record<ConnectorType, ModelRef> = {
 	stt: DEFAULT_STT_MODEL,
 };
 
+function catalogEntry<T extends ConnectorType>(
+	type: T,
+	provider: Provider,
+	model: string,
+): ModelEntries[T] | undefined {
+	const table = MODELS[type][provider];
+	return table && Object.hasOwn(table, model) ? table[model] : undefined;
+}
+
 export const hasModel = (
 	type: ConnectorType,
 	pick: ModelPick | undefined,
 ): pick is ModelRef =>
 	pick?.model !== undefined &&
 	isProvider(pick.provider) &&
-	MODELS[type][pick.provider]?.[pick.model] !== undefined;
+	catalogEntry(type, pick.provider, pick.model) !== undefined;
 
 export function modelEntry<T extends ConnectorType>(
 	type: T,
 	ref: ModelRef,
 ): ModelEntries[T] {
-	const entry = MODELS[type][ref.provider]?.[ref.model];
+	const entry = catalogEntry(type, ref.provider, ref.model);
 	if (!entry)
 		throw new Error(`"${ref.provider}" has no ${type} model "${ref.model}"`);
 	return entry;
@@ -134,11 +143,7 @@ export const connectorModelsSchema = z.record(z.string(), modelRefSchema);
 
 export type ConnectorModels = z.infer<typeof connectorModelsSchema>;
 
-/**
- * The scopes a model default can come from, outermost last. An element's own
- * pick beats its project's, which beats the account's, which beats the model
- * OpenSlop recommends.
- */
+/** Innermost first: the element's own pick beats these, and they beat the recommended model. */
 const DEFAULT_SCOPES = ["project", "account"] as const;
 
 export type DefaultScope = (typeof DEFAULT_SCOPES)[number];
@@ -159,12 +164,7 @@ export function defaultModelFor(
 	);
 }
 
-/**
- * Which scope a model came from. An element's stored model reads as inherited
- * while it still matches what its scopes resolve to, and as its own pick once
- * it diverges, so the badge can say where the choice was made without the
- * element having to record it.
- */
+/** Inherited while it matches what its scopes resolve to, the element's own pick once it diverges. */
 export function modelSourceFor(
 	type: ConnectorType,
 	model: ModelRef,
