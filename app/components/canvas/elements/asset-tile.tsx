@@ -84,7 +84,7 @@ export function AssetTile({
 	removeFrom,
 	onDelete,
 	onCancel,
-	badge,
+	badge = previewUrl && <UploadedTileBadge url={previewUrl} />,
 	children,
 	fallback = "initial",
 }: {
@@ -146,10 +146,7 @@ export function AssetTile({
 						/>
 					)}
 				</TileCorner>
-				<TileCorner position="bottom-right">
-					{badge}
-					{previewUrl && !isOutput && <UploadedTileBadge url={previewUrl} />}
-				</TileCorner>
+				<TileCorner position="bottom-right">{badge}</TileCorner>
 			</ThumbnailFace>
 			{!isOutput && (
 				<ThumbnailCaption title={name} icon={<Icon size={10} />}>

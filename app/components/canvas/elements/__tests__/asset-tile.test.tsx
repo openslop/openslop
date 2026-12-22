@@ -223,11 +223,12 @@ describe("AssetTile", () => {
 			expect(badged()).toBe(false);
 		});
 
-		it("is left to the element's own badge on an output preview", () => {
+		it("gives way to a badge the caller brings", () => {
 			addAvatar(true);
-			show({ variant: "output" });
+			show({ badge: <span>Own badge</span> });
 
 			expect(badged()).toBe(false);
+			expect(document.body.textContent).toContain("Own badge");
 		});
 	});
 
