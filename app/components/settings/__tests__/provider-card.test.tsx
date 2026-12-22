@@ -59,17 +59,18 @@ describe("ProviderCard", () => {
 		},
 	);
 
-	it("keeps a required card's key form open once its key is deleted", () => {
+	it("keeps the key form open once its key is deleted", () => {
 		const container = document.createElement("div");
 		const root = createRoot(container);
-		const renderRequired = () =>
-			act(() => root.render(<ProviderCard provider="anthropic" required />));
-		renderRequired();
+		const renderCard = () =>
+			act(() => root.render(<ProviderCard provider="anthropic" />));
+		renderCard();
 
 		key.current = null;
-		renderRequired();
+		renderCard();
 
 		expect(container.querySelector("[data-provider-key-form]")).not.toBeNull();
+		expect(form.current?.onCancel).toBeUndefined();
 		act(() => root.unmount());
 	});
 });
