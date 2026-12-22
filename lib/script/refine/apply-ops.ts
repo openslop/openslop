@@ -1,6 +1,7 @@
+import compact from "lodash/compact";
 import { Editor, Path, Transforms } from "slate";
 import { setAsset } from "@/lib/canvas/asset-ops";
-import { kindOfName, kindOfType } from "@/lib/canvas/assets";
+import { findAsset, kindOfName, kindOfType } from "@/lib/canvas/assets";
 import { flatAttributes } from "@/lib/canvas/element-attributes";
 import { attributeSchemaFor } from "@/lib/canvas/element-connector";
 import {
@@ -8,13 +9,14 @@ import {
 	mergeAttrs,
 	updateElementText,
 	withAttrs,
+	type AttributeChanges,
 } from "@/lib/canvas/editor-ops";
 import { isAssetElement, isContentElement } from "@/lib/canvas/guards";
-import { newElementModel } from "@/lib/canvas/create-canvas-element";
+import { newElementAttributes } from "@/lib/canvas/create-canvas-element";
 import { insertElement } from "@/lib/canvas/insert-element";
 import { isScene } from "@/lib/canvas/scenes";
-import type { AssetType, ElementType } from "@/lib/canvas/types";
-import type { NewElement, RefineOp } from "./types";
+import type { AssetType, CanvasElement, ElementType } from "@/lib/canvas/types";
+import type { RefineOp } from "./types";
 
 export type RefineOpResult =
 	| { ok: true; inserted: string[] }
@@ -28,14 +30,14 @@ export type RefineReport = {
 
 const OK: RefineOpResult = { ok: true, inserted: [] };
 
-/** Every one of `edits` the element's own schema would never produce, or nothing. */
-function unofferedAttributes(
+/** Every one of `edits` the schema of the element's edited `attributes` never offers. */
+function attributeProblem(
 	type: ElementType,
-	edits: Record<string, string>,
-	current: Record<string, string> = {},
+	edits: AttributeChanges,
+	attributes: Record<string, string>,
 ): string | undefined {
-	const schema = attributeSchemaFor(type, { ...current, ...edits });
-	const misses = Object.entries(edits)
+	const schema = attributeSchemaFor(type, attributes);
+	const misses = Object.entries(withAttrs({}, edits))
 		.filter(([key, value]) => !schema.offers(key, value))
 		.map(([key, value]) => `${key} "${value}"`);
 	return misses.length > 0
@@ -54,6 +56,24 @@ function nameProblem(
 	if (!name) return `${type} needs a name`;
 	const taken = kindOfName(editor.children, name);
 	return taken && taken !== kind ? `${name} is already a ${taken}` : undefined;
+}
+
+function renameProblem(
+	element: CanvasElement,
+	name: string | null | undefined,
+): string | undefined {
+	return isAssetElement(element) &&
+		name !== undefined &&
+		name !== flatAttributes(element).name
+		? `an asset's name never changes; remove "${element.id}" and create it again with an asset op`
+		: undefined;
+}
+
+function refusal(problems: (string | undefined)[]): RefineOpResult | undefined {
+	const reasons = compact(problems);
+	return reasons.length > 0
+		? { ok: false, reason: reasons.join("; ") }
+		: undefined;
 }
 
 function applyOp(editor: Editor, op: RefineOp): RefineOpResult {
@@ -106,25 +126,20 @@ function resolveInsertPath(
 	return op.position === "before" ? entry[1] : Path.next(entry[1]);
 }
 
-function elementProblems(
-	editor: Editor,
-	{ type, attrs, text }: NewElement,
-): string[] {
-	const model = newElementModel(type, attrs, editor.defaultModels());
-	return [
-		unofferedAttributes(type, attrs ?? {}, model),
-		text?.trim() ? undefined : `${type} needs text`,
-	].filter((problem) => problem !== undefined);
-}
-
 function applyInsert(
 	editor: Editor,
 	op: Extract<RefineOp, { op: "insert" }>,
 ): RefineOpResult {
-	const problems = op.elements.flatMap((element) =>
-		elementProblems(editor, element),
+	const refused = refusal(
+		op.elements.map(({ type, attrs }) =>
+			attributeProblem(
+				type,
+				attrs ?? {},
+				newElementAttributes(type, attrs, editor.defaultModels()),
+			),
+		),
 	);
-	if (problems.length > 0) return { ok: false, reason: problems.join("; ") };
+	if (refused) return refused;
 
 	const at = resolveInsertPath(editor, op);
 	if (!at) {
@@ -144,11 +159,15 @@ function applyAsset(
 	editor: Editor,
 	{ type, attrs, text }: Extract<RefineOp, { op: "asset" }>,
 ): RefineOpResult {
-	const problems = [
-		unofferedAttributes(type, attrs ?? {}),
+	const existing = findAsset(editor.children, type, attrs?.name);
+	const attributes = existing
+		? withAttrs(flatAttributes(existing), attrs ?? {})
+		: newElementAttributes(type, attrs, editor.defaultModels());
+	const refused = refusal([
+		attributeProblem(type, attrs ?? {}, attributes),
 		nameProblem(editor, type, attrs?.name),
-	].filter((problem) => problem !== undefined);
-	if (problems.length > 0) return { ok: false, reason: problems.join("; ") };
+	]);
+	if (refused) return refused;
 
 	setAsset(editor, type, attrs?.name, { attrs, text: text || undefined });
 	return OK;
@@ -192,24 +211,16 @@ function applySet(
 	const entry = findElementById(editor, op.id);
 	if (!entry) return { ok: false, reason: `no element "${op.id}"` };
 	const [found] = entry;
-	const current = flatAttributes(found);
-
-	if (
-		isAssetElement(found) &&
-		op.attrs?.name !== undefined &&
-		op.attrs.name !== current.name
-	)
-		return {
-			ok: false,
-			reason: `an asset's name never changes; remove "${op.id}" and create it again with an asset op`,
-		};
-
-	const unoffered = unofferedAttributes(
-		found.type,
-		withAttrs({}, op.attrs ?? {}),
-		current,
-	);
-	if (unoffered) return { ok: false, reason: unoffered };
+	const edits = op.attrs ?? {};
+	const refused = refusal([
+		renameProblem(found, edits.name),
+		attributeProblem(
+			found.type,
+			edits,
+			withAttrs(flatAttributes(found), edits),
+		),
+	]);
+	if (refused) return refused;
 	if (op.attrs) mergeAttrs(editor, op.id, op.attrs);
 	if (op.text !== undefined) updateElementText(editor, op.id, op.text);
 	return OK;
