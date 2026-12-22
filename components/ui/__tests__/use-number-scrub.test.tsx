@@ -76,6 +76,41 @@ function press(input: HTMLInputElement, key: string) {
 }
 
 describe("useNumberScrub", () => {
+	it("steps the value one step per arrow key", () => {
+		const onChange = vi.fn();
+		const spinbutton = spinbuttonIn(mount(onChange));
+
+		act(() => {
+			spinbutton?.dispatchEvent(
+				new KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true }),
+			);
+			spinbutton?.dispatchEvent(
+				new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true }),
+			);
+		});
+
+		expect(onChange.mock.calls).toEqual([[425], [375]]);
+	});
+
+	it("scrubs the value by dragging across it, without opening the input", () => {
+		const onChange = vi.fn();
+		const container = mount(onChange);
+		const spinbutton = spinbuttonIn(container);
+		const pointer = (type: string, clientX: number) =>
+			spinbutton?.dispatchEvent(
+				new PointerEvent(type, { clientX, bubbles: true }),
+			);
+
+		act(() => {
+			pointer("pointerdown", 0);
+			pointer("pointermove", 30);
+			pointer("pointerup", 30);
+		});
+
+		expect(onChange.mock.lastCall?.[0]).toBeGreaterThan(400);
+		expect(container.querySelector("input")).toBeNull();
+	});
+
 	it("returns to resetValue on double-click and keeps focus on the value", () => {
 		const onChange = vi.fn();
 		const container = mount(onChange);

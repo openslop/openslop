@@ -3,6 +3,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
+import { type } from "@/app/components/canvas/__tests__/_mount";
 import { ProviderKeyForm } from "../provider-key-form";
 
 const saveKey = vi.fn();
@@ -68,5 +69,20 @@ describe("ProviderKeyForm", () => {
 
 		expect(container.querySelector('[role="alert"]')).toBeNull();
 		expect(input?.getAttribute("aria-invalid")).toBe("false");
+	});
+
+	it("saves the pasted key without its stray whitespace, then closes the form", async () => {
+		saveKey.mockResolvedValue({ ok: true });
+		const input = container.querySelector("input");
+		if (!input) throw new Error("no key field");
+
+		await type(input, "  sk-pasted-key-1234\n");
+		await submit();
+
+		expect(saveKey).toHaveBeenCalledExactlyOnceWith(
+			"elevenlabs",
+			"sk-pasted-key-1234",
+		);
+		expect(onSaved).toHaveBeenCalledOnce();
 	});
 });

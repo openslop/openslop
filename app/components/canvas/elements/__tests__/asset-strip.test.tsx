@@ -3,9 +3,11 @@
 import { act, type ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Descendant } from "slate";
+import { Toaster } from "sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { references, stored } from "@/lib/canvas/__tests__/_assets";
+import { asset, references, stored } from "@/lib/canvas/__tests__/_assets";
 import { findAsset, REFERENCE_URLS_ATTR } from "@/lib/canvas/assets";
+import { getElementBodyText } from "@/lib/canvas/osml-serializer";
 import { parseReferenceImages } from "@/lib/connectors/attributes/reference-images";
 import { ProjectStoreProvider } from "@/lib/project/project-store-provider";
 import { createProjectStore, type ProjectStore } from "@/lib/project/store";
@@ -104,6 +106,29 @@ describe("AssetStrip", () => {
 		expect(list()?.lastElementChild?.querySelector(ADD)).not.toBeNull();
 	});
 
+	it("brings a deleted art style back, description and all, from Undo", async () => {
+		mount(
+			<>
+				<AssetCanvasStrip />
+				<Toaster />
+			</>,
+			[asset("asset_style", { text: "noir" })],
+		);
+
+		await click('button[aria-label="Delete Art style"]');
+		expect(findAsset(canvas.editor.children, "asset_style")).toBeUndefined();
+
+		await act(() => new Promise((resolve) => setTimeout(resolve)));
+		const undo = Array.from(document.body.querySelectorAll("button")).find(
+			(button) => button.textContent === "Undo",
+		);
+		if (!undo) throw new Error("no Undo on the toast");
+		await act(async () => undo.click());
+
+		const style = findAsset(canvas.editor.children, "asset_style");
+		expect(style && getElementBodyText(style)).toBe("noir");
+	});
+
 	const openVideo = async () => {
 		open(<AssetStripMedia />);
 		await act(async () =>
@@ -179,12 +204,19 @@ describe("AssetStrip", () => {
 				?.generationAttributes?.[REFERENCE_URLS_ATTR],
 		) ?? [];
 
-	it("takes a reference off the references and keeps its file", async () => {
-		await openUploadedReference();
+	it("takes only the removed reference off the references, and keeps its file", async () => {
+		open(<AssetStripReferences />, [
+			references(stored("a.png"), stored("b.png")),
+		]);
+		await act(async () =>
+			store
+				.getState()
+				.addMedia([{ kind: "image", name: "b.png", url: stored("b.png") }]),
+		);
 
-		await click('button[aria-label="Remove Reference 1 from references"]');
+		await click('button[aria-label="Remove Reference 2 from references"]');
 
-		expect(referenceUrls()).toEqual([]);
+		expect(referenceUrls()).toEqual([stored("a.png")]);
 		expect(store.getState().media).toHaveLength(1);
 	});
 

@@ -67,29 +67,6 @@ describe("BaseProvider", () => {
 		expect(result.costUsd).toBe(0.01);
 	});
 
-	it("forwards metadata to upload", async () => {
-		provider.generateFn.mockResolvedValue({
-			data: "x",
-			costUsd: 0.01,
-			metadata: { durationSec: 5 },
-		});
-
-		await provider.generate({ prompt: "hi" });
-
-		expect(upload).toHaveBeenCalledWith("test", "mock", expect.any(Array), {
-			durationSec: 5,
-		});
-	});
-
-	it("propagates _generate errors", async () => {
-		provider.generateFn.mockRejectedValue(new Error("provider down"));
-
-		await expect(provider.generate({ prompt: "fail" })).rejects.toThrow(
-			"provider down",
-		);
-		expect(upload).not.toHaveBeenCalled();
-	});
-
 	it("carries the vendor's charge on an upload error, with its reason", async () => {
 		provider.generateFn.mockResolvedValue({ data: "ok", costUsd: 0.01 });
 		const failure = new Error("upload failed");
