@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { GenerationNode } from "@/lib/generation/graph";
 import { GenerationQueue } from "@/lib/generation/queue";
 import { imageNode as node } from "@/lib/generation/__tests__/_graph";
-import { content, scene } from "@/app/components/canvas/__tests__/_fixtures";
+import { content, scene } from "@/lib/canvas/__tests__/_fixtures";
 import { click, mountOnCanvas } from "@/app/components/canvas/__tests__/_mount";
 import { useConfirmRun } from "../confirm-run-context";
 import { RunConfirmProvider } from "../run-confirm-provider";
