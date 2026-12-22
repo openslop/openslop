@@ -134,8 +134,7 @@ function PreviousFrameTile({
 /** An upload is kept while another choice is made so it can be chosen again. */
 function StartFrameOptions({ element, attrKey, label }: AttributeTarget) {
 	const editor = useSlateStatic();
-	const frame = element.generationAttributes?.[attrKey] ?? NO_FRAME;
-	const source = frameSource(frame);
+	const source = frameSource(element.generationAttributes?.[attrKey]);
 	// Sloppy sets a picture as the start frame without remembering it as the upload.
 	const uploaded =
 		element.layoutAttributes?.[UPLOADED_FRAME_ATTR] ??
@@ -170,9 +169,9 @@ function StartFrameOptions({ element, attrKey, label }: AttributeTarget) {
 						kind="upload"
 						onSelect={() => setFrame(uploaded)}
 						picture={uploaded}
-						onRemove={() =>
-							setFrame(source.kind === "upload" ? NO_FRAME : frame, null)
-						}
+						onRemove={() => {
+							if (source.kind === "upload") setFrame(NO_FRAME, null);
+						}}
 					/>
 				)}
 			</ThumbnailRadioGrid>

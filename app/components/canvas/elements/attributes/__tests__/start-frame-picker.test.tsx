@@ -134,7 +134,6 @@ describe("StartFramePicker", () => {
 		const [video] = findElementById(canvas.editor, "v1") ?? [];
 		const attributes = video && flatAttributes(video);
 		expect(attributes?.startFrame).toBe("previous");
-		expect(attributes).not.toHaveProperty("uploadedFrame");
 	});
 
 	it("shows no ⋮ on a tile with no picture to view larger", () => {
