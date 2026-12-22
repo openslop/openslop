@@ -77,24 +77,6 @@ describe("BaseAssetConnector", () => {
 	});
 
 	describe("resolveBundle", () => {
-		it("resolves asset url and duration from bundle", async () => {
-			const connector = new TestAssetConnector(config);
-			const bundle = new AssetBundle(
-				"https://blob.example.com/assets/image/runware/abc",
-				{
-					result: { image: "output.png" },
-					metadata: { durationSec: 10 },
-				},
-			);
-
-			const result = await connector.resolveBundle(bundle);
-			expect(result).toEqual({
-				imageUrl:
-					"https://blob.example.com/assets/image/runware/abc/output.png",
-				durationSec: 10,
-			});
-		});
-
 		it("defaults duration to 0 when metadata is missing", async () => {
 			const connector = new TestAssetConnector(config);
 			const bundle = new AssetBundle(

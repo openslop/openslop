@@ -25,7 +25,7 @@ describe("proxy matcher", () => {
 		"/_next/static/chunk.js",
 		"/favicon.ico",
 		"/logo.svg",
-		"/fonts/captions/Anton-400.woff2",
+		"/fonts/InterVariable.woff2",
 	])("skips static asset %s", (path) => {
 		expect(matches(path)).toBe(false);
 	});

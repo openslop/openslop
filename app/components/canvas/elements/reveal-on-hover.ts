@@ -7,4 +7,5 @@ export const REVEAL_ON_HOVER = {
 	card: `${REVEAL} group-hover/card:opacity-100`,
 	scene: `${REVEAL} group-hover/scene:opacity-100`,
 	insert: `${REVEAL} group-hover/insert:opacity-100`,
+	version: `${REVEAL} group-hover/version:opacity-100`,
 } as const;

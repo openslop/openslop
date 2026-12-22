@@ -43,41 +43,33 @@ export function useExport() {
 			toast.dismiss(TOAST_ERROR_ID);
 			return;
 		}
-		if (state.status === "starting" || state.status === "rendering") {
-			toast.dismiss(TOAST_ERROR_ID);
-			const progress = state.status === "rendering" ? state.progress : 0;
-			toast.custom(
-				() => (
-					<ExportProgressToast
-						progress={progress}
-						onView={() => setOpen(true)}
-					/>
-				),
-				TOAST_OPTIONS,
-			);
+		if (state.status === "error") {
+			toast.dismiss(TOAST_ID);
+			toastError(state.message, "Export failed", {
+				id: TOAST_ERROR_ID,
+				position: "bottom-right",
+			});
 			return;
 		}
-		if (state.status === "done") {
-			toast.dismiss(TOAST_ERROR_ID);
-			const { url, size } = state;
-			toast.custom(
-				(id) => (
+		toast.dismiss(TOAST_ERROR_ID);
+		const view = () => setOpen(true);
+		toast.custom(
+			(id) =>
+				state.status === "done" ? (
 					<ExportDoneToast
-						url={url}
-						size={size}
+						url={state.url}
+						size={state.size}
 						toastId={id}
-						onView={() => setOpen(true)}
+						onView={view}
+					/>
+				) : (
+					<ExportProgressToast
+						progress={state.status === "rendering" ? state.progress : 0}
+						onView={view}
 					/>
 				),
-				TOAST_OPTIONS,
-			);
-			return;
-		}
-		toast.dismiss(TOAST_ID);
-		toastError(state.message, "Export failed", {
-			id: TOAST_ERROR_ID,
-			position: "bottom-right",
-		});
+			TOAST_OPTIONS,
+		);
 	}, [state, open, setOpen]);
 
 	useEffect(() => {

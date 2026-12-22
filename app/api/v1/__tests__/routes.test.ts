@@ -49,7 +49,7 @@ vi.mock("@/lib/api/auth", () => ({
 const HOSTED_MODELS: Record<string, string> = {
 	image: "Seedream 5 Lite",
 	video: "Seedance 2 Fast",
-	music: "Eleven Music v1",
+	music: "Eleven Music v2.5",
 	sfx: "Eleven Text to Sound v3",
 	tts: "Sonic 3.6",
 };
