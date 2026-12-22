@@ -10,7 +10,7 @@ import { QueueReader } from "@/lib/generation/__tests__/_queue-reader";
 import type { GenerationQueue } from "@/lib/generation/queue";
 import { resultQueue } from "@/lib/project/__tests__/_canvas";
 import { ProjectProvider } from "@/lib/project/project-provider";
-import { content, scene } from "@/app/components/canvas/__tests__/_fixtures";
+import { content, scene } from "@/lib/canvas/__tests__/_fixtures";
 import {
 	mountOnCanvas,
 	noHistory,
