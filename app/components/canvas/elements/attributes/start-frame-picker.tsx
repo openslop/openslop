@@ -169,7 +169,9 @@ function StartFrameOptions({ element, attrKey, label }: AttributeTarget) {
 						kind="upload"
 						onSelect={() => setFrame(uploaded)}
 						picture={uploaded}
-						onRemove={() => setFrame(NO_FRAME, null)}
+						onRemove={() => {
+							if (source.kind === "upload") setFrame(NO_FRAME, null);
+						}}
 					/>
 				)}
 			</ThumbnailRadioGrid>
