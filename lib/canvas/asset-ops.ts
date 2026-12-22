@@ -102,15 +102,16 @@ export function removeAssets(editor: Editor): void {
 	Transforms.removeNodes(editor, { at: [], match: isAssetElement });
 }
 
+/** Returns what puts it back. */
 export function removeAsset(
 	editor: Editor,
 	type: AssetType,
 	name?: string,
-): void {
-	Transforms.removeNodes(editor, {
-		at: [],
-		match: (node) => isAsset(node, type, name),
-	});
+): () => void {
+	const match = (node: unknown) => isAsset(node, type, name);
+	const removed = editor.children.filter(match);
+	Transforms.removeNodes(editor, { at: [], match });
+	return () => Transforms.insertNodes(editor, removed, { at: [0] });
 }
 
 export function addNamedAsset(

@@ -360,7 +360,7 @@ describe("a turn that takes more than one step", () => {
 		);
 	});
 
-	it("does not take what a turn cost from the editor", async () => {
+	it("does not take when the turn began from the editor", async () => {
 		const claimed: SloppyMessage = {
 			...answered(reading("call-1", "the script")),
 			metadata: { startedAt: 0 },

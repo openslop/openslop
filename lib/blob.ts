@@ -20,12 +20,15 @@ const inStore = (url: URL, base: string) => {
 export const blobStore = {
 	url: process.env.NEXT_PUBLIC_BLOB_URL ?? "",
 
+	urls(): string[] {
+		return [blobStore.url, BLOB_BASE_URL].filter(Boolean);
+	},
+
 	/** Whether `url` points into our own store, or the fixtures store, so it is safe to fetch server side. */
 	holds(url: string): boolean {
 		const parsed = URL.parse(url);
 		return (
-			parsed !== null &&
-			[blobStore.url, BLOB_BASE_URL].some((base) => inStore(parsed, base))
+			parsed !== null && blobStore.urls().some((base) => inStore(parsed, base))
 		);
 	},
 };

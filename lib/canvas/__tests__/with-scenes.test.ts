@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { createEditor, Editor, Element, Transforms } from "slate";
 import { withReact } from "slate-react";
-import { withScenes } from "../plugins/with-scenes";
-import { withNodeId } from "../plugins/with-node-id";
+import { withScenes } from "../editor/with-scenes";
+import { withNodeId } from "../editor/with-node-id";
 import type { ContentElement } from "@/lib/canvas/types";
 import { isScene } from "@/lib/canvas/scenes";
 import { content, scene, shape } from "./_fixtures";

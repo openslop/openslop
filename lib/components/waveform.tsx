@@ -154,7 +154,11 @@ export function Waveform({
 				}}
 				onPlay={onPlay}
 				onPause={onPause}
-				onEnded={onFinish}
+				onEnded={(event) => {
+					handle.seek(0);
+					onTimeUpdate?.(0, event.currentTarget.duration || 0);
+					onFinish?.();
+				}}
 				onError={(event) => stopFailedPlayback(event.currentTarget)}
 			/>
 		</>
