@@ -15,6 +15,27 @@ vi.mock("@/lib/settings/use-settings", () => ({
 	useSettings: () => ({ open: vi.fn() }),
 }));
 
+const menuRows = (menu: ParentNode = document.body) =>
+	Array.from(menu.querySelectorAll<HTMLElement>('[role^="menuitem"]'));
+
+function openProvider(name: string) {
+	const row = menuRows().find(
+		(item) =>
+			item.hasAttribute("aria-haspopup") && item.textContent?.startsWith(name),
+	);
+	if (!row) throw new Error(`no provider row ${name}`);
+	act(() => {
+		row.focus();
+		row.dispatchEvent(
+			new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }),
+		);
+	});
+	const id = row.getAttribute("aria-controls");
+	const submenu = id && document.getElementById(id);
+	if (!submenu) throw new Error(`no submenu for ${name}`);
+	return menuRows(submenu);
+}
+
 it("gives every type in the group the model picked for it", () => {
 	const onChange = vi.fn();
 	const container = document.body.appendChild(document.createElement("div"));
@@ -43,11 +64,11 @@ it("gives every type in the group the model picked for it", () => {
 		(entry) => entry.provider === "cartesia",
 	);
 
-	act(() =>
-		document.body
-			.querySelector<HTMLElement>(`[aria-label="${model} (Cartesia)"]`)
-			?.click(),
+	const row = openProvider("Cartesia").find(
+		(item) => item.getAttribute("aria-label") === `${model} (Cartesia)`,
 	);
+	if (!row) throw new Error(`no model row ${model} (Cartesia)`);
+	act(() => row.click());
 
 	expect(onChange).toHaveBeenCalledExactlyOnceWith({
 		voice: { provider, model },
