@@ -110,7 +110,6 @@ export function AssetTile({
 }) {
 	const { objectFit, indicatorSize, videoControls } = VARIANTS[variant];
 	const isOutput = variant === "output";
-	const generating = job?.state === "generating";
 	return (
 		<Thumbnail fullWidth={isOutput} className="group/tile relative">
 			<ThumbnailFace className="@container/tile">
@@ -122,7 +121,7 @@ export function AssetTile({
 					alt={isOutput ? name : ""}
 					objectFit={objectFit}
 					videoControls={videoControls}
-					generating={generating}
+					generating={job?.state === "generating"}
 					fallback={fallback}
 				/>
 				{children}
@@ -149,9 +148,7 @@ export function AssetTile({
 				</TileCorner>
 				<TileCorner position="bottom-right">
 					{badge}
-					{previewUrl && !isOutput && !generating && (
-						<UploadedTileBadge url={previewUrl} />
-					)}
+					{previewUrl && !isOutput && <UploadedTileBadge url={previewUrl} />}
 				</TileCorner>
 			</ThumbnailFace>
 			{!isOutput && (

@@ -223,13 +223,6 @@ describe("AssetTile", () => {
 			expect(badged()).toBe(false);
 		});
 
-		it("goes with the picture while a new one generates", () => {
-			addAvatar(true);
-			show({ job: { state: "generating", startedAt: 0 } });
-
-			expect(badged()).toBe(false);
-		});
-
 		it("is left to the element's own badge on an output preview", () => {
 			addAvatar(true);
 			show({ variant: "output" });
