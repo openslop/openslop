@@ -225,6 +225,24 @@ describe("SloppyProvider loading", () => {
 		expect(current().loading).toBe(false);
 	});
 
+	it("settles the calls a dropped connection left unanswered, and stops working", () => {
+		act(() =>
+			state.onFinish?.({
+				message: pending,
+				messages: [asked, pending],
+				isAbort: false,
+				isDisconnect: true,
+				isError: false,
+				finishReason: "tool-calls",
+			}),
+		);
+
+		const update = state.setMessages.mock.lastCall?.[0];
+		const settled: SloppyMessage[] = update([asked, pending]);
+		expect(settled.at(-1)?.parts[0]).toMatchObject({ state: "output-error" });
+		expect(current().loading).toBe(false);
+	});
+
 	it("stops working when the user stops the turn", () => {
 		act(() => current().stop());
 

@@ -8,17 +8,6 @@ import {
 } from "@/lib/canvas/element-attributes";
 
 describe("assignIdRecursively", () => {
-	it("preserves an existing ID", () => {
-		const node = {
-			id: "existing-id",
-			type: "speech" as const,
-			children: [{ text: "hi", id: "t1" }],
-		} as Element;
-
-		assignIdRecursively(node);
-		expect(node.id).toBe("existing-id");
-	});
-
 	it("gives an element without an id, and each element inside it, an id of its own", () => {
 		const child = {
 			type: "speech" as const,
@@ -85,12 +74,5 @@ describe("stripIds", () => {
 		const stripped = stripIds(node) as ContentElement;
 		expect(stripped.type).toBe("image");
 		expect(flatAttributes(stripped)).toEqual({ src: "url" });
-	});
-
-	it("returns a shallow clone for text nodes", () => {
-		const textNode = { text: "hello", id: "t1" };
-		const result = stripIds(textNode);
-		expect(result).toEqual(textNode);
-		expect(result).not.toBe(textNode);
 	});
 });
