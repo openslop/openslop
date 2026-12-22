@@ -76,7 +76,9 @@ export function applyRefineOp(editor: Editor, op: RefineOp): RefineOpResult {
 	Editor.withoutNormalizing(editor, () => {
 		result = applyOp(editor, op);
 	});
-	return result;
+	return result.ok
+		? result
+		: { ok: false, reason: `${op.op}: ${result.reason}` };
 }
 
 /** Applies a turn's ops in order; a failed op is reported, never rolled back. */
@@ -122,15 +124,11 @@ function applyInsert(
 	const problems = op.elements.flatMap((element) =>
 		elementProblems(editor, element),
 	);
-	if (problems.length > 0)
-		return { ok: false, reason: `insert: ${problems.join("; ")}` };
+	if (problems.length > 0) return { ok: false, reason: problems.join("; ") };
 
 	const at = resolveInsertPath(editor, op);
 	if (!at) {
-		return {
-			ok: false,
-			reason: `insert: no element "${op.anchor_id}" to anchor on`,
-		};
+		return { ok: false, reason: `no element "${op.anchor_id}" to anchor on` };
 	}
 
 	let path = at;
@@ -150,8 +148,7 @@ function applyAsset(
 		unofferedAttributes(type, attrs ?? {}),
 		nameProblem(editor, type, attrs?.name),
 	].filter((problem) => problem !== undefined);
-	if (problems.length > 0)
-		return { ok: false, reason: `asset: ${problems.join("; ")}` };
+	if (problems.length > 0) return { ok: false, reason: problems.join("; ") };
 
 	setAsset(editor, type, attrs?.name, { attrs, text: text || undefined });
 	return OK;
@@ -162,7 +159,7 @@ function applyRemove(
 	op: Extract<RefineOp, { op: "remove" }>,
 ): RefineOpResult {
 	const entry = findElementById(editor, op.id);
-	if (!entry) return { ok: false, reason: `remove: no element "${op.id}"` };
+	if (!entry) return { ok: false, reason: `no element "${op.id}"` };
 	Transforms.removeNodes(editor, { at: entry[1] });
 	return OK;
 }
@@ -173,14 +170,11 @@ function applyMove(
 ): RefineOpResult {
 	const entry = findElementById(editor, op.id);
 	if (!entry || !isContentElement(entry[0]))
-		return { ok: false, reason: `move: no script element "${op.id}"` };
+		return { ok: false, reason: `no script element "${op.id}"` };
 
 	const slot = resolveInsertPath(editor, op);
 	if (!slot) {
-		return {
-			ok: false,
-			reason: `move: no element "${op.anchor_id}" to anchor on`,
-		};
+		return { ok: false, reason: `no element "${op.anchor_id}" to anchor on` };
 	}
 
 	const [node, at] = entry;
@@ -196,7 +190,7 @@ function applySet(
 	op: Extract<RefineOp, { op: "set" }>,
 ): RefineOpResult {
 	const entry = findElementById(editor, op.id);
-	if (!entry) return { ok: false, reason: `set: no element "${op.id}"` };
+	if (!entry) return { ok: false, reason: `no element "${op.id}"` };
 	const [found] = entry;
 	const current = flatAttributes(found);
 
@@ -207,7 +201,7 @@ function applySet(
 	)
 		return {
 			ok: false,
-			reason: `set: an asset's name never changes; remove "${op.id}" and create it again with an asset op`,
+			reason: `an asset's name never changes; remove "${op.id}" and create it again with an asset op`,
 		};
 
 	const unoffered = unofferedAttributes(
@@ -215,7 +209,7 @@ function applySet(
 		withAttrs({}, op.attrs ?? {}),
 		current,
 	);
-	if (unoffered) return { ok: false, reason: `set: ${unoffered}` };
+	if (unoffered) return { ok: false, reason: unoffered };
 	if (op.attrs) mergeAttrs(editor, op.id, op.attrs);
 	if (op.text !== undefined) updateElementText(editor, op.id, op.text);
 	return OK;

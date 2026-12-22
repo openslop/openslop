@@ -1,6 +1,6 @@
 "use client";
 
-import { Transforms, type Editor } from "slate";
+import type { Editor } from "slate";
 import { useSlateStatic } from "slate-react";
 import { Button } from "@/components/ui/button";
 import { Trash2 } from "@/components/ui/icon";
@@ -13,12 +13,9 @@ export function deleteNamedAsset(editor: Editor, name: string): void {
 }
 
 export function deleteArtStyle(editor: Editor): void {
-	const style = findAsset(editor.children, "asset_style");
-	if (!style) throw new Error("There is no art style to delete");
-	removeAsset(editor, "asset_style");
-	toastWithUndo("Deleted the art style", () =>
-		Transforms.insertNodes(editor, style, { at: [0] }),
-	);
+	if (!findAsset(editor.children, "asset_style"))
+		throw new Error("There is no art style to delete");
+	toastWithUndo("Deleted the art style", removeAsset(editor, "asset_style"));
 }
 
 export function DeleteNamedAssetButton({

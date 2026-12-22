@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import AccessCodeInput from "../access-code-input";
-import { type } from "../canvas/__tests__/_mount";
+import { click, type } from "../canvas/__tests__/_mount";
 
 vi.mock("next/navigation", () => ({
 	useRouter: () => ({ push: vi.fn() }),
@@ -30,13 +30,10 @@ const submit = () =>
 	});
 
 describe("AccessCodeInput", () => {
-	it("wraps the code cells and the Get Started button in one form", () => {
-		expect(container.firstElementChild?.tagName).toBe("FORM");
-		expect(
-			container.querySelector('[aria-label="Code character 6"]'),
-		).not.toBeNull();
-		const button = container.querySelector('button[type="submit"]');
-		expect(button?.textContent).toBe("Get Started");
+	it("checks the code when Get Started is pressed", async () => {
+		await click("button");
+
+		expect(container.querySelector('[role="alert"]')).not.toBeNull();
 	});
 
 	it("keeps an empty status region mounted so Validating is announced", () => {

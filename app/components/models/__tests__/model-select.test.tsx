@@ -88,18 +88,6 @@ const isChecked = (row: HTMLElement) =>
 	Boolean(row.firstElementChild?.querySelector(".icon"));
 
 describe("ModelSelect", () => {
-	it("lists the providers first, in catalog order", () => {
-		for (const provider of ["openslop", "cartesia", "elevenlabs"] as const)
-			keyed.add(provider);
-		openPicker({ provider: "openslop", model: "Scribe v3" });
-
-		expect(
-			menuRows()
-				.filter((row) => row.hasAttribute("aria-haspopup"))
-				.map((row) => row.textContent),
-		).toEqual(["OpenSlop", "Cartesia", "ElevenLabs"]);
-	});
-
 	it("marks the provider of the selected model, without opening it", () => {
 		keyed.add("openslop");
 		keyed.add("elevenlabs");

@@ -58,13 +58,13 @@ export function ModelsPanel() {
 				ariaLabel="Defaults for"
 				width="fill"
 			/>
-			{MODEL_GROUPS.map(({ key, label: group, types }) => (
-				<PanelField key={key} label={group}>
+			{MODEL_GROUPS.map(({ key, label: groupLabel, types }) => (
+				<PanelField key={key} label={groupLabel}>
 					<ModelDefaultControl
 						types={types}
 						scope={scope}
 						chain={editing.chain}
-						label={`${label} ${group}`}
+						label={`${label} ${groupLabel}`}
 						onChange={editing.onChange}
 					/>
 				</PanelField>

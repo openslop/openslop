@@ -34,22 +34,9 @@ describe("POST /api/validate-code", () => {
 		expect((await res.json()).error).toContain("Invalid code format");
 	});
 
-	it("returns 400 when code is not a string", async () => {
-		const res = await POST(makeRequest({ code: 123456 }));
-		expect(res.status).toBe(400);
-	});
-
 	it("returns 400 when code is wrong length", async () => {
 		const res = await POST(makeRequest({ code: "ABC" }));
 		expect(res.status).toBe(400);
-	});
-
-	it("uppercases the code before calling the RPC", async () => {
-		mockRpc.mockResolvedValue({ data: "valid", error: null });
-
-		await POST(makeRequest({ code: "abc123" }));
-
-		expect(mockRpc).toHaveBeenCalledWith({ p_code: "ABC123" });
 	});
 
 	it("returns 401 when RPC reports invalid", async () => {

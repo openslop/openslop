@@ -8,7 +8,7 @@ export default function OpenSlopLogo({
 			xmlns="http://www.w3.org/2000/svg"
 			viewBox="0 0 256 256"
 			className={className}
-			aria-label="OpenSlop logo"
+			aria-hidden="true"
 		>
 			<defs>
 				<clipPath id="openslop-logo-clip">

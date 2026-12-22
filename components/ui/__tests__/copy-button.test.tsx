@@ -43,7 +43,7 @@ describe("CopyButton", () => {
 		expect(writeText).toHaveBeenCalledWith("Runware: refused");
 		expect(button()?.getAttribute("aria-label")).toBe("Copied");
 
-		act(() => vi.advanceTimersByTime(1500));
+		act(() => vi.runOnlyPendingTimers());
 
 		expect(button()?.getAttribute("aria-label")).toBe("Copy error message");
 	});

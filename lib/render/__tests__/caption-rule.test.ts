@@ -117,6 +117,28 @@ describe("layoutCaptions", () => {
 		]);
 	});
 
+	it("times a line from where its element starts in the video", () => {
+		expect(
+			spans(
+				layoutOf([el("n1", "speech", undefined, 3), el("n2", "speech", heard)]),
+			),
+		).toEqual([{ id: "n2", start: 3, duration: 1 }]);
+	});
+
+	it("points a trimmed line at its first word among the element's own", () => {
+		const words = [toCaption("one", 0, 1), toCaption("two", 2, 3)];
+		const trimmed = {
+			...el("vid", "video", words, 3),
+			trimStartSec: 1.5,
+			trimDurationSec: 1.5,
+		};
+		expect(
+			layoutCaptions(layoutOf([trimmed])).map(
+				({ line }) => line.firstWordIndex,
+			),
+		).toEqual([1]);
+	});
+
 	it("drops a track's words past where the next track cuts it", () => {
 		const song: Caption[] = [
 			toCaption("early", 0, 1),

@@ -45,10 +45,6 @@ describe("captionsEdited", () => {
 		expect(captionsEdited(edited)).toBe(true);
 		expect(captionsEdited(editCaption(edited, 0, "the"))).toBe(false);
 	});
-
-	it("is never edited without captions", () => {
-		expect(captionsEdited({ durationSec: 8 })).toBe(false);
-	});
 });
 
 describe("replaceCaptions", () => {

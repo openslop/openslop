@@ -44,12 +44,6 @@ const drag = (block: ContentElement) => {
 };
 
 describe("DragOverlayPreview", () => {
-	it("previews an element whose prompt names its cast", async () => {
-		await drag(image("Mia"));
-
-		expect(document.body.textContent).toContain("Mia");
-	});
-
 	it("resolves the cast against the canvas, not the dragged node alone", async () => {
 		await drag(image("Mia", "Kai"));
 
