@@ -1,10 +1,5 @@
 import { useEffect, useState } from "react";
-import {
-	cancelRender,
-	continueRender,
-	delayRender,
-	staticFile,
-} from "remotion";
+import { cancelRender, continueRender, delayRender } from "remotion";
 import {
 	captionFontLabel,
 	type CaptionFontChoice,
@@ -18,10 +13,7 @@ export function ActiveCaptionFont({ font }: { font: CaptionFontChoice }) {
 	);
 
 	useEffect(() => {
-		loadCaptionFont(font, (file) => staticFile(`fonts/${file}`)).then(
-			() => continueRender(handle),
-			cancelRender,
-		);
+		loadCaptionFont(font).then(() => continueRender(handle), cancelRender);
 	}, [font, handle]);
 
 	return null;

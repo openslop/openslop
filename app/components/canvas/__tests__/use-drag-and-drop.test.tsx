@@ -15,7 +15,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { DragHandle } from "../dnd/sortable-actions";
 import { SortableItem } from "../dnd/sortable-content";
 import { useDragAndDrop } from "../dnd/use-drag-and-drop";
-import { content, scene } from "./_fixtures";
+import { content, scene } from "@/lib/canvas/__tests__/_fixtures";
 
 let root: Root;
 let editor: Editor;

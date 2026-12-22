@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { z } from "zod";
 import { ProviderSchema, type Provider } from "@/lib/connectors/types";
 
@@ -30,14 +30,24 @@ export function settingsQuery(
 	return next.toString();
 }
 
-/** For code outside React. Next keeps useSearchParams in sync with history.replaceState. */
+// Not router.replace: Next syncs useSearchParams with replaceState and skips a server render
+function replaceQuery(query: string): void {
+	const url = new URL(window.location.href);
+	url.search = query;
+	window.history.replaceState(null, "", url);
+}
+
+const currentParams = () => new URLSearchParams(window.location.search);
+
 export function openSettings(tab: SettingsTab, provider?: Provider): void {
-	const params = new URLSearchParams(window.location.search);
-	window.history.replaceState(
-		null,
-		"",
-		`?${settingsQuery(params, tab, provider)}`,
-	);
+	replaceQuery(settingsQuery(currentParams(), tab, provider));
+}
+
+function closeSettings(): void {
+	const params = currentParams();
+	params.delete(TAB_PARAM);
+	params.delete(PROVIDER_PARAM);
+	replaceQuery(params.toString());
 }
 
 const parse = <T>(schema: z.ZodType<T>, value: string | null): T | null =>
@@ -48,24 +58,12 @@ const parse = <T>(schema: z.ZodType<T>, value: string | null): T | null =>
  * pasted link both just navigate.
  */
 export function useSettings(): SettingsRoute {
-	const router = useRouter();
-	const pathname = usePathname();
 	const params = useSearchParams();
-
-	const navigate = (query: string) =>
-		router.replace(query ? `${pathname}?${query}` : pathname, {
-			scroll: false,
-		});
 
 	return {
 		tab: parse(tabSchema, params.get(TAB_PARAM)),
 		provider: parse(ProviderSchema, params.get(PROVIDER_PARAM)),
-		open: (tab, provider) => navigate(settingsQuery(params, tab, provider)),
-		close: () => {
-			const next = new URLSearchParams(params);
-			next.delete(TAB_PARAM);
-			next.delete(PROVIDER_PARAM);
-			navigate(next.toString());
-		},
+		open: openSettings,
+		close: closeSettings,
 	};
 }

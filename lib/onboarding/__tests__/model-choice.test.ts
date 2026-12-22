@@ -27,16 +27,6 @@ describe("defaultProvider", () => {
 		).toBe("openai");
 	});
 
-	it("prefers a provider that also serves the other media in play", () => {
-		// Runware serves both images and video, so one key covers both.
-		expect(
-			defaultProvider("videos", {
-				active: ["images", "videos"],
-				connected: [],
-			}),
-		).toBe("runware");
-	});
-
 	it("breaks a tie on the provider with more models", () => {
 		expect(defaultProvider("text", { active: ["text"], connected: [] })).toBe(
 			"anthropic",

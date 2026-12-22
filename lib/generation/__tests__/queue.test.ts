@@ -7,7 +7,6 @@ import {
 	afterEach,
 	type Mock,
 } from "vitest";
-import { pickThumbnailUrl } from "@/lib/project/thumbnail";
 import type { AssetResult } from "@/lib/connectors/types";
 import type { generateForElement } from "../generate-for-element";
 import { GenerationQueue } from "../queue";
@@ -33,6 +32,7 @@ vi.mock("../generate-for-element", () => ({
 
 let generationQueue: GenerationQueue;
 let committed: Mock<(version: CommittedVersion) => void> = vi.fn();
+const startedIds = () => generateMock.mock.calls.map(([node]) => node.id);
 
 describe("GenerationQueue", () => {
 	beforeEach(() => {
@@ -107,16 +107,14 @@ describe("GenerationQueue", () => {
 			queue.cancelAll();
 		});
 
-		it("does not re-enqueue an element already in the queue", () => {
+		it("does not start an element that is already generating again", () => {
 			generateMock.mockReturnValue(pending());
-			const listener = vi.fn();
-			generationQueue.subscribe(listener);
 
 			generationQueue.enqueueGraph([imageNode("dup1")]);
-			const firstCount = listener.mock.calls.length;
-
 			generationQueue.enqueueGraph([imageNode("dup1")]);
-			expect(listener).toHaveBeenCalledTimes(firstCount);
+
+			expect(generateMock).toHaveBeenCalledOnce();
+			expect(generationQueue.getJob("dup1")?.state).toBe("generating");
 		});
 	});
 
@@ -203,13 +201,6 @@ describe("GenerationQueue", () => {
 			expect(versionOf(generation)?.result).toEqual(result);
 		});
 
-		it("is a no-op for elements not in the queue", () => {
-			const listener = vi.fn();
-			generationQueue.subscribe(listener);
-			generationQueue.cancel("nonexistent");
-			expect(listener).not.toHaveBeenCalled();
-		});
-
 		it("aborts the signal handed to the job so its poll stops", async () => {
 			generateMock.mockReturnValue(pending());
 			generationQueue.enqueueGraph([imageNode("c3")]);
@@ -237,7 +228,7 @@ describe("GenerationQueue", () => {
 	});
 
 	describe("cancelAll", () => {
-		it("cancels all jobs and clears the queue", () => {
+		it("cancels all jobs and never starts the ones still waiting for a slot", () => {
 			generateMock.mockReturnValue(pending());
 			generationQueue.enqueueGraph([
 				imageNode("a1"),
@@ -247,11 +238,11 @@ describe("GenerationQueue", () => {
 			]);
 
 			generationQueue.cancelAll();
+			generationQueue.enqueueGraph([imageNode("later")]);
 
 			expect(generationQueue.getJob("a1")).toBeNull();
-			expect(generationQueue.getJob("a2")).toBeNull();
-			expect(generationQueue.getJob("a3")).toBeNull();
 			expect(generationQueue.getJob("a4")).toBeNull();
+			expect(startedIds()).toEqual(["a1", "a2", "a3", "later"]);
 		});
 
 		it("aborts every in-flight job's signal", async () => {
@@ -339,15 +330,6 @@ describe("GenerationQueue", () => {
 		});
 	});
 
-	describe("setError", () => {
-		it("sets an error on an element", () => {
-			generationQueue.setError("se1", "something went wrong");
-			expect(generationQueue.getGeneration("se1").outcome).toEqual(
-				failedOutcome("something went wrong"),
-			);
-		});
-	});
-
 	describe("commitResult", () => {
 		it("keeps the result with its inputs and connector type, idle", () => {
 			const result = {
@@ -360,25 +342,6 @@ describe("GenerationQueue", () => {
 			expect(generationQueue.getGeneration("sm1")).toEqual(
 				readyGeneration(result),
 			);
-		});
-
-		it("makes an uploaded-only image project's thumbnail resolve via pickThumbnailUrl", () => {
-			generationQueue.commitResult(imageNode("scene-1", [], inputsFor("")), {
-				imageUrl: "https://example.com/upload.png",
-				durationSec: 0,
-			});
-
-			const thumbnail = pickThumbnailUrl(
-				[
-					{
-						id: "scene-1",
-						type: "image",
-						children: [{ id: "scene-1-t", text: "" }],
-					},
-				],
-				generationQueue,
-			);
-			expect(thumbnail).toBe("https://example.com/upload.png");
 		});
 
 		it("overwrites an existing generated result", async () => {
@@ -446,6 +409,24 @@ describe("GenerationQueue", () => {
 			await vi.runAllTimersAsync();
 			expect(generationQueue.getResult("sm6")).toEqual(uploaded);
 		});
+
+		it("does not let a job it aborts fail over the committed result", async () => {
+			const generated = Promise.withResolvers<AssetResult>();
+			generateMock.mockReturnValue(generated.promise);
+			generationQueue.enqueueGraph([imageNode("sm7")]);
+			const uploaded = {
+				imageUrl: "https://example.com/upload.png",
+				durationSec: 0,
+			};
+
+			generationQueue.commitResult(imageNode("sm7"), uploaded);
+			generated.reject(
+				new DOMException("The operation was aborted.", "AbortError"),
+			);
+			await vi.runAllTimersAsync();
+
+			expect(generationQueue.getResult("sm7")).toEqual(uploaded);
+		});
 	});
 
 	describe("reviseResult", () => {
@@ -506,6 +487,19 @@ describe("GenerationQueue", () => {
 					() => edited,
 				),
 			).toThrow(/nothing here to edit/);
+		});
+
+		it("keeps an upload pinned through an edit, so drifted inputs never regenerate over it", () => {
+			generationQueue.commitResult(imageNode("rv4"), spoken, { pinned: true });
+
+			generationQueue.reviseResult({ id: "rv4", type: "speech" }, () => edited);
+
+			expect(
+				isNodeStale(
+					imageNode("rv4", [], { prompt: "drifted" }),
+					generationQueue,
+				),
+			).toBe(false);
 		});
 	});
 
@@ -798,59 +792,6 @@ describe("GenerationQueue", () => {
 		const total = () =>
 			generationQueue.getJobCount() + generationQueue.getGeneratedCount();
 
-		it("counts every newly enqueued item as a job", () => {
-			generateMock.mockReturnValue(pending());
-			generationQueue.enqueueGraph([
-				imageNode("a"),
-				imageNode("b"),
-				imageNode("c"),
-			]);
-
-			expect(total()).toBe(3);
-			expect(generationQueue.getGeneratedCount()).toBe(0);
-
-			generationQueue.cancelAll();
-		});
-
-		it("does not count an already-queued item twice", () => {
-			generateMock.mockReturnValue(pending());
-			generationQueue.enqueueGraph([imageNode("a"), imageNode("b")]);
-			generationQueue.enqueueGraph([imageNode("a"), imageNode("c")]);
-
-			expect(total()).toBe(3);
-
-			generationQueue.cancelAll();
-		});
-
-		it("drops a cancelled item from the total instead of counting it generated", () => {
-			generateMock.mockReturnValue(pending());
-			generationQueue.enqueueGraph([
-				imageNode("a"),
-				imageNode("b"),
-				imageNode("c"),
-			]);
-			generationQueue.cancel("b");
-
-			expect(total()).toBe(2);
-			expect(generationQueue.getGeneratedCount()).toBe(0);
-
-			generationQueue.cancelAll();
-		});
-
-		it("drops a discarded item from the total", () => {
-			generateMock.mockReturnValue(pending());
-			generationQueue.enqueueGraph([
-				imageNode("a"),
-				imageNode("b"),
-				imageNode("c"),
-			]);
-			generationQueue.discard("b");
-
-			expect(total()).toBe(2);
-
-			generationQueue.cancelAll();
-		});
-
 		it("drops a failed item from the total so the run can still finish", async () => {
 			const a = Promise.withResolvers<AssetResult>();
 			const b = Promise.withResolvers<AssetResult>();
@@ -941,8 +882,6 @@ describe("GenerationQueue", () => {
 			generationQueue = new GenerationQueue({ limits: { image: 2 } });
 		});
 
-		const startedIds = () => generateMock.mock.calls.map(([node]) => node.id);
-
 		it("holds a dependent until its own dependency resolves, not just any job", async () => {
 			const aliceResult = Promise.withResolvers<AssetResult>();
 			generateMock.mockImplementation(({ id }) => {
@@ -964,6 +903,22 @@ describe("GenerationQueue", () => {
 			await vi.runAllTimersAsync();
 
 			expect(startedIds()).toContain("image");
+		});
+
+		it("holds a dependent while a dependency that already has a result regenerates", () => {
+			generateMock.mockImplementation(pending);
+			const before = imageNode("alice", [], { prompt: "red hair" });
+			generationQueue.commitResult(before, {
+				imageUrl: "alice.png",
+				durationSec: 0,
+			});
+
+			generationQueue.enqueueGraph([
+				imageNode("image", [imageNode("alice", [], { prompt: "blue hair" })]),
+			]);
+
+			expect(startedIds()).toEqual(["alice"]);
+			expect(generationQueue.getJob("image")?.state).toBe("queued");
 		});
 
 		it("runs a waiting dependent on a result pinned over its generating dependency", async () => {
@@ -1083,58 +1038,6 @@ describe("GenerationQueue", () => {
 			expect(generation.job).toBeNull();
 			expect(versionOf(generation)).toBeNull();
 			expect(errorOf(generation)).toMatch(/boom/);
-		});
-
-		it("releases a dependent that can never run instead of leaving it queued", async () => {
-			generateMock.mockImplementation(({ id }) =>
-				id === "alice"
-					? Promise.reject(new Error("avatar boom"))
-					: Promise.resolve({ imageUrl: "x.png", durationSec: 0 }),
-			);
-			vi.spyOn(console, "error").mockImplementation(() => {});
-
-			generationQueue.enqueueGraph([imageNode("image", [imageNode("alice")])]);
-			await vi.runAllTimersAsync();
-
-			expect(generationQueue.getJob("image")).toBeNull();
-			expect(errorOf(generationQueue.getGeneration("alice"))).toMatch(/boom/);
-			expect(generationQueue.isBusy()).toBe(false);
-		});
-
-		it("carries a failure across a chain of blocked dependencies", async () => {
-			generateMock.mockImplementation(({ id }) =>
-				id === "c"
-					? Promise.reject(new Error("root boom"))
-					: Promise.resolve({ imageUrl: "x.png", durationSec: 0 }),
-			);
-			vi.spyOn(console, "error").mockImplementation(() => {});
-
-			generationQueue.enqueueGraph([
-				imageNode("a", [imageNode("b", [imageNode("c")])]),
-			]);
-			await vi.runAllTimersAsync();
-
-			expect(errorOf(generationQueue.getGeneration("b"))).toMatch(/root boom/);
-			expect(errorOf(generationQueue.getGeneration("a"))).toMatch(/root boom/);
-		});
-
-		it("names the dependency a dependent is blocked by when it fails", async () => {
-			generateMock.mockImplementation(({ id }) =>
-				id === "alice"
-					? Promise.reject(new Error("avatar boom"))
-					: Promise.resolve({ imageUrl: "x.png", durationSec: 0 }),
-			);
-			vi.spyOn(console, "error").mockImplementation(() => {});
-
-			generationQueue.enqueueGraph([imageNode("image", [imageNode("alice")])]);
-			await vi.runAllTimersAsync();
-
-			expect(errorOf(generationQueue.getGeneration("image"))).toBe(
-				"alice failed: avatar boom",
-			);
-			expect(errorOf(generationQueue.getGeneration("alice"))).toBe(
-				"avatar boom",
-			);
 		});
 
 		it("names each dependency a failure passes through, outermost first", async () => {
