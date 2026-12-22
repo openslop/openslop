@@ -19,16 +19,8 @@ export const useInitialTranscript = () => useLoadedProject().initialTranscript;
 
 /** What the page loaded and no store below owns. */
 export function ProjectProvider({
-	projectId,
-	initialScript,
-	initialTranscript,
 	children,
+	...loaded
 }: LoadedProject & { children: ReactNode }) {
-	return (
-		<LoadedProjectContext
-			value={{ projectId, initialScript, initialTranscript }}
-		>
-			{children}
-		</LoadedProjectContext>
-	);
+	return <LoadedProjectContext value={loaded}>{children}</LoadedProjectContext>;
 }

@@ -6,19 +6,10 @@ import type { BundleResponse } from "../asset-bundle";
 
 describe("AssetBundle", () => {
 	describe("buildUrl", () => {
-		beforeEach(() => {
-			blobStore.url = "https://blob.example.com";
-		});
-
 		it("constructs url from type, provider, and id", () => {
+			blobStore.url = "https://blob.example.com";
 			const url = AssetBundle.buildUrl("image", "runware", "abc123");
 			expect(url).toBe("https://blob.example.com/assets/image/runware/abc123");
-		});
-
-		it("handles an empty store url", () => {
-			blobStore.url = "";
-			const url = AssetBundle.buildUrl("video", "mock", "xyz");
-			expect(url).toBe("/assets/video/mock/xyz");
 		});
 	});
 

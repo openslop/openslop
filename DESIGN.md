@@ -30,11 +30,11 @@ Read before UI work. Flag code that deviates.
 ## Color
 
 - **Neutrals:** warm, red-tinted greys. Hierarchy comes from `foreground` against `muted-foreground` before size or weight.
-- **Surfaces:** recessed (`surface-recessed`), page (`background`), raised (`card`, `element-card`, `surface-elevated`), separated by a hairline `border`.
+- **Surfaces:** recessed (`surface-recessed`), page (`background`), raised (`card`, `element-card`, `surface-elevated`), separated by a hairline `border`. Inside a menu the hairline fades out near its ends (`MenuSeparator`, which every menu uses).
 - **Primary:** `generate`, for the main action.
 - **Accent:** blurple `accent` / `ring`, for focus, selection, links, and entry-page calls to action only.
 - **State:** `destructive`, `success`, `caution`, `tertiary`, each with a `-foreground` for solid fills. `caution` also has a soft form for banners.
-- **Indicator:** berry, for caution on content only. Reads as status, never as a button.
+- **Indicator:** berry, for caution and failure on content. Reads as status. Its one button opens that status's details.
 - **Media tints:** one per media type, only to tell types apart.
 - **Scrims:** `overlay` and `on-media` are theme-independent dark washes. Opacity sets the strength.
 
@@ -51,13 +51,19 @@ Read before UI work. Flag code that deviates.
 ## Spacing, radius, elevation
 
 - 4px spacing grid.
-- Radius from `--radius`: cards `rounded-xl`, controls and overlays `rounded-md`, pills `rounded-full`.
+- Radius from `--radius`: cards `rounded-xl`, controls, overlays and element cards `rounded-md`, media faces and timeline clips `rounded-sm`, pills `rounded-full`.
 - Depth from `shadow-elevation-1/3/5/10` only. Popovers and menus sit at 3.
+
+## Responsiveness
+
+- Wrap first: `flex-wrap` wherever content can drop below its label, with no breakpoint.
+- Then named container queries with default Tailwind sizes (`@container/dialog`, `@max-2xl/dialog:`), the same idiom as `@container/element` and `@container/canvas`. Never arbitrary `@[Npx]` values.
+- Viewport breakpoints only for page-level layout.
 
 ## Buttons
 
 - `variant` sets color, `size` sets dimensions. Never hand-size with `h-*`, `px-*`, or `text-*`; add a named size.
-- Loudest to quietest: `generate` (primary, one per context), `accent` (entry-page calls to action), `secondary`, `outline`, `panel` / `ghost` (quiet chrome), `link` (in running text). `destructive` removes things.
+- Loudest to quietest: `generate` (primary, one per context), `accent` (entry-page calls to action), `secondary`, `outline`, `panel` / `ghost` (quiet chrome), `link` (in running text). `destructive` removes things. `indicator` opens a status's details.
 - `toggle` is one choice among a few separate buttons: a `secondary` button that inverts to `foreground` on `background` while `aria-pressed`.
 - Icon buttons follow the same ladder and name their action in a tooltip and an accessible label.
 - Unavailable controls style through the `unavailable:` variant (`:disabled` or `aria-disabled`). `hover:` and `active:` skip those states.
@@ -65,7 +71,7 @@ Read before UI work. Flag code that deviates.
 ## Badges
 
 - Status, never actions.
-- Neutral facts: `muted`, or `subtle` inside a line of text. Caution on content: `indicator` with a filled icon. Other states use their own ramp.
+- Neutral facts: `muted`, or `subtle` inside a line of text. Caution and failure on content: `indicator` with a filled icon. Other states use their own ramp.
 
 ## Icons
 
@@ -77,3 +83,4 @@ One filled, masked SVG set (`components/ui/icons/`) that inherits color from its
 - **Grain:** `.grain` on raised surfaces, not on dense cards.
 - **Dot grid:** behind workspaces, through `<DotGrid />`.
 - **Ambient light:** the hero composer only.
+- **Composer outline:** `.composer-outline`, the composer's gradient held still, marks the element cards under the playhead and selected choices in onboarding (onboarding bans purple `accent`). The one gradient outside the composer.

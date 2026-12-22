@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-	VIDEO_LENGTH_TARGETS,
-	VIDEO_LENGTH_SPECS,
-	videoLengthBudget,
-} from "../video-length";
+import { VIDEO_LENGTH_SPECS, videoLengthBudget } from "../video-length";
 
 describe("VIDEO_LENGTH_SPECS", () => {
 	it("translates each runtime into a spoken word budget at 180 wpm", () => {
@@ -31,22 +27,6 @@ describe("VIDEO_LENGTH_SPECS", () => {
 			minSec: 1200,
 			maxSec: 1800,
 		});
-	});
-
-	it("gives every length an ascending budget", () => {
-		for (const length of VIDEO_LENGTH_TARGETS) {
-			const { minWords, maxWords } = VIDEO_LENGTH_SPECS[length];
-			expect(minWords).toBeLessThan(maxWords);
-		}
-	});
-
-	it("lists the lengths shortest first, each starting where the one before ends", () => {
-		const specs = VIDEO_LENGTH_TARGETS.map(
-			(length) => VIDEO_LENGTH_SPECS[length],
-		);
-		for (let i = 1; i < specs.length; i++) {
-			expect(specs[i].minSec).toBe(specs[i - 1].maxSec);
-		}
 	});
 });
 

@@ -89,7 +89,7 @@ export function buildRenderLayout(
 	);
 	const series: Sequence[] = [];
 	const sequences: SequenceMap = {};
-	let cursor = 0;
+	let overlayCursor = 0;
 	let overlaySec = 0;
 
 	for (const raw of elements) {
@@ -100,35 +100,35 @@ export function buildRenderLayout(
 		};
 		const stride = onGrid(loopStrideSec(element));
 		let current = series.at(-1);
-		const foregroundCursor = current
-			? Math.max(cursor, current.start + totalDuration(current))
-			: cursor;
+		const cursor = current ? current.start + totalDuration(current) : 0;
 
 		switch (element.role) {
 			case "effect":
-				pushCopies(sequences, element, cursor, stride);
+				pushCopies(sequences, element, overlayCursor, stride);
 				break;
 			case "background":
-				cutAt(sequences[element.type], foregroundCursor);
-				pushCopies(sequences, element, foregroundCursor, stride);
+				cutAt(sequences[element.type], cursor);
+				pushCopies(sequences, element, cursor, stride);
 				break;
 			case "foreground":
 				// TransitionSeries overlaps each sequence with the one before it by the transition.
-				cursor = current
-					? foregroundCursor - transitionDurationSec
-					: foregroundCursor;
-				series.push(sequenceAt(element, cursor, MIN_DURATION_SEC));
+				overlayCursor = current ? cursor - transitionDurationSec : cursor;
+				series.push(sequenceAt(element, overlayCursor, MIN_DURATION_SEC));
 				overlaySec = 0;
 				break;
 			case "overlay":
 				if (!current) {
-					current = sequenceAt(blankScene(element), cursor, MIN_DURATION_SEC);
+					current = sequenceAt(
+						blankScene(element),
+						overlayCursor,
+						MIN_DURATION_SEC,
+					);
 					series.push(current);
 				}
 				overlaySec += element.trimDurationSec;
 				current.minDuration = Math.max(current.minDuration, overlaySec);
-				pushCopies(sequences, element, cursor, stride);
-				cursor += element.trimDurationSec;
+				pushCopies(sequences, element, overlayCursor, stride);
+				overlayCursor += element.trimDurationSec;
 				break;
 		}
 	}

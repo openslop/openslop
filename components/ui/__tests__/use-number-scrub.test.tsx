@@ -112,6 +112,16 @@ describe("useNumberScrub", () => {
 		expect(document.activeElement).toBe(spinbuttonIn(container));
 	});
 
+	it("keeps a typed value inside its range", () => {
+		const onChange = vi.fn();
+		const input = openInput(mount(onChange));
+
+		type(input, "9999");
+		press(input, "Enter");
+
+		expect(onChange).toHaveBeenCalledWith(6400);
+	});
+
 	it("drops a typed value on Escape and keeps focus on the value", () => {
 		const onChange = vi.fn();
 		const container = mount(onChange);

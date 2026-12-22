@@ -141,17 +141,6 @@ describe("ReferenceImagesPopover", () => {
 		expect(document.body.textContent).toContain("+1 from the previous scene");
 	});
 
-	it("shows them in the media panel too", () => {
-		const element = tagging("image", "Mia", "Ned");
-		mount(
-			element,
-			<ReferenceImagesEditor {...target(element)} Section={PanelSection} />,
-		);
-		expect(document.body.textContent).toContain("+1 from tagged assets");
-		expect(tile("Mia")).not.toBeNull();
-		expect(tile("Ned")).toBeNull();
-	});
-
 	it.each([
 		["one of its own", "https://img/own.png"],
 		["emptied", ""],

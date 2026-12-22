@@ -49,7 +49,6 @@ export class GenerationGraph {
 	}
 
 	resolve = (element: GeneratedElement): GenerationNode =>
-		this.nodes.get(element.id) ??
 		this.build(this.generated.get(element.id) ?? element);
 
 	private build(element: GeneratedElement): GenerationNode {

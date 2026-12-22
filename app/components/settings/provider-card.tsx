@@ -26,7 +26,7 @@ import { Tile } from "@/components/ui/tile";
 import { ProviderIcon } from "@/app/components/models/provider-icon";
 import { useProviderKeyLookup } from "@/app/components/models/use-provider-keys";
 import {
-	MANAGED_PROVIDER,
+	HOSTED_PROVIDER,
 	PROVIDER_CATALOG,
 	type BYOKProvider,
 } from "@/lib/connectors/provider-catalog";
@@ -92,9 +92,9 @@ function ProviderHeading({
 	children: ReactNode;
 }) {
 	return (
-		<div className="flex items-center gap-2.5">
+		<div className="flex flex-wrap items-center gap-2.5">
 			<ProviderIcon provider={provider} size={20} />
-			<p className="truncate text-label font-medium text-foreground">
+			<p className="min-w-0 truncate text-label font-medium text-foreground">
 				{PROVIDER_CATALOG[provider].name}
 			</p>
 			{children}
@@ -105,7 +105,7 @@ function ProviderHeading({
 export function HostedProviderCard() {
 	return (
 		<Tile>
-			<ProviderHeading provider={MANAGED_PROVIDER}>
+			<ProviderHeading provider={HOSTED_PROVIDER}>
 				<KeyStatusBadge status="valid" />
 				<BalanceBadge />
 				{!isLocalMode() && <AddFunds />}
@@ -122,13 +122,13 @@ function AddFunds() {
 			<Button
 				size="sm"
 				variant="generate"
-				onClick={() => settings.open("models", MANAGED_PROVIDER)}
+				onClick={() => settings.open("models", HOSTED_PROVIDER)}
 			>
 				<Plus />
 				Add funds
 			</Button>
 			<AddFundsDialog
-				open={settings.provider === MANAGED_PROVIDER}
+				open={settings.provider === HOSTED_PROVIDER}
 				onOpenChange={(open) => {
 					if (!open) settings.open("models");
 				}}
@@ -140,12 +140,15 @@ function AddFunds() {
 export function ProviderCard({
 	provider,
 	selected = false,
+	required = false,
 	onDismissed,
 }: {
 	provider: BYOKProvider;
 	selected?: boolean;
+	/** Asked for, so it stays until a key is saved rather than being cancelled away. */
+	required?: boolean;
 	/** The link that opened this row is spent: saved, cancelled, or key removed. */
-	onDismissed: () => void;
+	onDismissed?: () => void;
 }) {
 	const meta = PROVIDER_CATALOG[provider];
 	const key = useProviderKeyLookup()(provider);
@@ -159,7 +162,7 @@ export function ProviderCard({
 
 	const done = () => {
 		setEditing(false);
-		onDismissed();
+		onDismissed?.();
 	};
 
 	const test = () =>
@@ -189,7 +192,11 @@ export function ProviderCard({
 			</ProviderHeading>
 
 			{editing ? (
-				<ProviderKeyForm provider={provider} onSaved={done} onCancel={done} />
+				<ProviderKeyForm
+					provider={provider}
+					onSaved={done}
+					onCancel={required && !key ? undefined : done}
+				/>
 			) : (
 				<div className="flex flex-wrap items-center gap-2">
 					<Button
@@ -224,7 +231,9 @@ export function ProviderCard({
 				description={`Models served by ${meta.name} stop being available until you add a new key.`}
 				actionLabel="Delete key"
 				onConfirm={(target) =>
-					void removeKey(target).then(onDismissed).catch(toastError)
+					void removeKey(target)
+						.then(() => onDismissed?.())
+						.catch(toastError)
 				}
 			/>
 		</Tile>

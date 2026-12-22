@@ -3,13 +3,21 @@ import { ASPECT_RATIO_DIMENSIONS } from "@/lib/project/aspect-ratio";
 import { RESOLUTIONS } from "./resolutions";
 import { DEFAULT_FPS } from "./types";
 
-// Lambda bills by the size `calculateMetadata` reads from these props, so the canvas is one of the project's own and the preset scales it.
+const LONGEST_RENDER_HOURS = 4;
+
+// Lambda bills by the size and length `calculateMetadata` reads from these props, so both stay within what a real project reaches.
 const RenderInputProps = z.union(
 	Object.values(ASPECT_RATIO_DIMENSIONS).map(({ output }) =>
 		z.looseObject({
 			fps: z.literal(DEFAULT_FPS),
 			width: z.literal(output.width),
 			height: z.literal(output.height),
+			totalFrames: z
+				.int()
+				.positive()
+				.max(LONGEST_RENDER_HOURS * 60 * 60 * DEFAULT_FPS, {
+					error: `Videos over ${LONGEST_RENDER_HOURS} hours can't be exported`,
+				}),
 		}),
 	),
 );

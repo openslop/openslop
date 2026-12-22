@@ -66,7 +66,7 @@ const pendingDelete = () => {
 
 const settle = () => act(async () => {});
 
-it("gives each project card one tab stop", () => {
+it("links each project card to its editor", () => {
 	expect(cardLinks().map((link) => link.getAttribute("href"))).toEqual([
 		"/projects/id-A",
 		"/projects/id-B",

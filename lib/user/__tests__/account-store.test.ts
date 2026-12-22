@@ -111,7 +111,7 @@ describe("createAccountStore model defaults", () => {
 		const a = s.getState().setModels({ llm });
 		const b = s.getState().setModels({ tts });
 
-		await expect(a).rejects.toThrow("Failed to save defaults: boom");
+		await expect(a).rejects.toThrow("Failed to save your account: boom");
 		await b;
 		expect(s.getState().models).toEqual({ tts });
 	});

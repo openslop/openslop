@@ -18,7 +18,7 @@ interface AutosaverOptions {
 export interface Autosaver {
 	/** Coalesce this change with any others into one debounced save. */
 	schedule: () => void;
-	/** Run any pending save immediately. */
+	/** Save whatever has not landed yet, a failed save included, right away. */
 	flush: () => void;
 	/** True once the current state has landed. */
 	isSaved: () => boolean;
@@ -78,12 +78,17 @@ export function createAutosaver({
 		void queue.add(() => persist(input));
 	}, AUTOSAVE_DEBOUNCE_MS);
 
+	const flush = () => {
+		schedule();
+		schedule.flush();
+	};
+
 	return {
 		schedule,
-		flush: schedule.flush,
+		flush,
 		isSaved: () => isEqual(buildInput(), lastSaved),
 		suspend: () => {
-			schedule.flush();
+			flush();
 			suspended = true;
 		},
 		resume: () => {

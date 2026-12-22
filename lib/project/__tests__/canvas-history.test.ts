@@ -153,14 +153,18 @@ describe("CanvasHistory", () => {
 	});
 
 	describe("preview", () => {
-		it("shows the version and holds saving until it is left", async () => {
+		it("holds saving on what was on screen, then shows the version", async () => {
 			await history.record(content("saved"));
 			document.write(content("typed since"));
+			const heldOn: SavedProject[] = [];
+			vi.mocked(autosaver.suspend).mockImplementation(() => {
+				heldOn.push(document.current());
+			});
 
 			await history.preview("v1");
 
+			expect(heldOn).toEqual([content("typed since")]);
 			expect(document.current()).toEqual(content("saved"));
-			expect(autosaver.suspend).toHaveBeenCalledTimes(1);
 			expect(history.getState().previewId).toBe("v1");
 		});
 
@@ -228,6 +232,27 @@ describe("CanvasHistory", () => {
 			await history.record(content("old"));
 
 			expect(storage.rows.get("v2")).toEqual(content("new"));
+			expect(ids(history)).toEqual(["v3", "v2", "v1"]);
+		});
+
+		it("keeps the replaced state when its save is still being written", async () => {
+			await history.record(content("old"));
+			vi.advanceTimersByTime(FOLD_WINDOW_MS);
+			await history.record(content("new"));
+			const updated = Promise.withResolvers<CanvasVersion>();
+			vi.spyOn(storage, "update").mockImplementationOnce((id, body) => {
+				storage.rows.set(id, body);
+				return updated.promise;
+			});
+
+			const saving = history.record(content("typed since"));
+			await history.preview("v1");
+			history.restore();
+			updated.resolve({ id: "v2", updatedAt: "updated-v2" });
+			await saving;
+			await history.record(content("old"));
+
+			expect(storage.rows.get("v2")).toEqual(content("typed since"));
 			expect(ids(history)).toEqual(["v3", "v2", "v1"]);
 		});
 	});

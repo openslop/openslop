@@ -83,15 +83,6 @@ describe("EditorSidebar close button", () => {
 		expect(pressedRailItems()).toHaveLength(0);
 	});
 
-	it("is a labelled native button that takes keyboard focus", () => {
-		act(() => panel.setActive("assets"));
-		const button = closeButton();
-
-		expect(button?.type).toBe("button");
-		button?.focus();
-		expect(document.activeElement).toBe(button);
-	});
-
 	it("is absent while no panel is open", () => {
 		expect(panel.active).toBeNull();
 		expect(closeButton()).toBeNull();

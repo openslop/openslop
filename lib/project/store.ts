@@ -6,6 +6,8 @@ import {
 	connectorModelsSchema,
 	type ConnectorModels,
 } from "@/lib/connectors/models";
+import { DEFAULT_EFFORT, EffortSchema } from "@/lib/connectors/llm/effort";
+import type { Effort } from "@/lib/connectors/types";
 import type { Caption } from "@remotion/captions";
 import {
 	MediaItemSchema,
@@ -31,6 +33,8 @@ export const ProjectDataSchema = z.object({
 	),
 	/** The models this project pins per connector type, ahead of the account's. */
 	models: connectorModelsSchema.default({}),
+	/** The effort Sloppy thinks at, for a text model that takes it. */
+	effort: EffortSchema.default(DEFAULT_EFFORT),
 	media: z.array(MediaItemSchema).default([]),
 	yoloMode: z.boolean().default(false),
 });
@@ -43,6 +47,7 @@ export type ProjectContext = ProjectData & {
 	updateScriptSettings: (settings: Partial<ScriptSettings>) => void;
 	updateModels: (models: ConnectorModels) => void;
 	setYoloMode: (on: boolean) => void;
+	setEffort: (effort: Effort) => void;
 	addMedia: (uploads: NewMedia[]) => void;
 	setMediaCaptions: (url: string, captions: Caption[] | undefined) => void;
 	removeMedia: (name: string) => void;
@@ -76,6 +81,7 @@ export function createProjectStore(
 					Object.assign(state.models, models);
 				}),
 			setYoloMode: (yoloMode) => set({ yoloMode }),
+			setEffort: (effort) => set({ effort }),
 			addMedia: (uploads) =>
 				set((state) => {
 					state.media.push(...toMediaItems(state.media, uploads));

@@ -108,21 +108,6 @@ describe("resolveElementConnector for an avatar", () => {
 	});
 });
 
-describe("createCanvasElement", () => {
-	it("stores the resolved pair, so the element names its own provider", () => {
-		const node = createCanvasElement("image", {
-			attrs: { provider: "retired-vendor" },
-		});
-
-		expect(resolveElementConnector(node, registry, []).model).toEqual(
-			DEFAULT_IMAGE_MODEL,
-		);
-		expect(resolveElementConnector(node, registry, []).config).toBe(
-			registry.image,
-		);
-	});
-});
-
 describe("elementSchema", () => {
 	it("resolves the connector type's schema from the element's own attributes", () => {
 		expect(elementSchema(el("image")).keys).toEqual(

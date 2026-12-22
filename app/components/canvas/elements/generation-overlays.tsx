@@ -1,6 +1,14 @@
-import { X, AlertCircle } from "@/components/ui/icon";
+import { X, AlertCircle, AlertCircleFilled } from "@/components/ui/icon";
 import { CopyButton } from "@/components/ui/copy-button";
+import { Button } from "@/components/ui/button";
 import { TooltipIconButton } from "@/components/ui/icon-button";
+import {
+	Popover,
+	PopoverClose,
+	PopoverContent,
+	PopoverTrigger,
+} from "@/components/ui/popover";
+import { SimpleTooltip } from "@/components/ui/tooltip";
 
 export function CancelButton({ onClick }: { onClick: () => void }) {
 	return (
@@ -16,21 +24,48 @@ export function CancelButton({ onClick }: { onClick: () => void }) {
 	);
 }
 
+const FAILED = "Generation failed";
+
 export function ErrorMessage({ message }: { message: string }) {
 	return (
-		<div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center px-12 py-2">
-			<div className="pointer-events-auto flex max-h-full max-w-full items-start gap-1.5 overflow-auto rounded-lg bg-destructive px-3 py-1.5 text-destructive-foreground shadow-elevation-1">
-				<AlertCircle size={14} className="mt-px" />
-				<p className="min-w-0 whitespace-pre-wrap wrap-break-word text-label leading-snug">
-					{message}
-				</p>
-				<CopyButton
-					text={message}
-					label="Copy error message"
-					variant="inherit"
-					size="sm"
-				/>
-			</div>
+		<div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center">
+			<span role="status" className="sr-only">
+				{FAILED}
+			</span>
+			<Popover>
+				<SimpleTooltip label={FAILED}>
+					<PopoverTrigger asChild>
+						<Button
+							variant="indicator"
+							size="icon-sm"
+							aria-label={`${FAILED}: show error`}
+							className="pointer-events-auto"
+						>
+							<AlertCircleFilled />
+						</Button>
+					</PopoverTrigger>
+				</SimpleTooltip>
+				<PopoverContent
+					look="indicator"
+					className="flex w-72 items-start gap-1.5"
+				>
+					<AlertCircle size={14} className="mt-px shrink-0" />
+					<p className="min-w-0 flex-1 whitespace-pre-wrap wrap-break-word text-label leading-snug">
+						{message}
+					</p>
+					<CopyButton
+						text={message}
+						label="Copy error message"
+						variant="inherit"
+						size="sm"
+					/>
+					<PopoverClose asChild>
+						<TooltipIconButton label="Close" variant="inherit" size="sm">
+							<X />
+						</TooltipIconButton>
+					</PopoverClose>
+				</PopoverContent>
+			</Popover>
 		</div>
 	);
 }

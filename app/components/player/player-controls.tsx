@@ -42,7 +42,7 @@ export function ScenePill() {
 		<Button
 			type="button"
 			variant="secondary"
-			size="xs"
+			size="readout"
 			onClick={() => scrollToScene(active.sceneId)}
 			aria-label={`Scroll to ${active.label}`}
 			className="shrink-0"

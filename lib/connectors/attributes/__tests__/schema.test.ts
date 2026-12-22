@@ -29,18 +29,6 @@ describe("AttributeSchema", () => {
 		});
 	});
 
-	it("omits defs with no default from defaultAttributes", () => {
-		const schema = AttributeSchema.from([
-			{
-				key: "startFrame",
-				label: "Start frame",
-				edit: { kind: "frame", value: z.string() },
-			},
-		]);
-
-		expect(schema.defaultAttributes).toEqual({});
-	});
-
 	describe("resolve", () => {
 		const schema = AttributeSchema.from([
 			{

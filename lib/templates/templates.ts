@@ -6,14 +6,12 @@ import { sleepStory } from "./data/sleep-story";
 import { stickExplainer } from "./data/stick-explainer";
 import { trueCrime } from "./data/true-crime";
 import { z } from "zod";
-import { BLOB_BASE_URL } from "@/lib/blob";
+import { blobAsset } from "@/lib/blob";
 import { VoiceSchema } from "@/lib/project/types";
 import { VIDEO_LENGTHS } from "@/lib/project/video-length";
 
 const text = z.string().min(1);
-const templateAsset = text.transform(
-	(name) => `${BLOB_BASE_URL}/assets/upload/template/${name}`,
-);
+const templateAsset = text.transform((name) => blobAsset("template", name));
 const voice = VoiceSchema.extend({
 	gender: VoiceSchema.shape.gender.unwrap(),
 	age: VoiceSchema.shape.age.unwrap(),
@@ -37,7 +35,6 @@ export const TemplateSchema = z.strictObject({
 	length: z.enum(VIDEO_LENGTHS),
 	style: z.strictObject({
 		description: text,
-		thumbnail: templateAsset.optional(),
 	}),
 	referenceImages: z.array(templateAsset),
 	characters: z.record(

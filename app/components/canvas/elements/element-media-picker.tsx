@@ -12,7 +12,10 @@ import {
 	isUploadable,
 	uploadKindOf,
 } from "@/lib/upload/uploaded-result";
-import { ElementActionButton } from "./element-action-button";
+import {
+	ElementActionButton,
+	type ElementActionLook,
+} from "./element-action-button";
 import { useGenerateControls } from "./generate-controls-context";
 import { MediaPicker, useMediaPickerUploading } from "./media-picker";
 
@@ -38,7 +41,7 @@ function AddMediaPickerButton({
 }
 
 /** Supplies the media an element would otherwise generate, on an element that takes it. */
-export function AddMediaButton() {
+export function AddMediaButton({ look }: { look?: ElementActionLook }) {
 	const queue = useGenerationQueue();
 	const store = useProjectStoreHandle();
 	const { element, node, job } = useGenerateControls();
@@ -52,7 +55,7 @@ export function AddMediaButton() {
 		);
 	return (
 		<MediaPicker kinds={[kind]} onPick={pick}>
-			<AddMediaPickerButton kind={kind} disabled={job !== null} />
+			<AddMediaPickerButton kind={kind} disabled={job !== null} look={look} />
 		</MediaPicker>
 	);
 }

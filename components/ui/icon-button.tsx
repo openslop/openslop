@@ -18,7 +18,7 @@ const VARIANTS = {
 const SHAPES = { square: "rounded-md", round: "rounded-full" } as const;
 
 /** `sm` fits where the room is fixed: on media, in a pill, in a ruler. */
-const SIZES = {
+export const ICON_BUTTON_SIZES = {
 	default: "size-8 [&_.icon]:size-4 [&_svg]:size-4",
 	sm: "size-6 [&_.icon]:size-3.5 [&_svg]:size-3.5",
 } as const;
@@ -40,7 +40,7 @@ export function IconButton({
 	ariaLabel: string;
 	variant?: keyof typeof VARIANTS;
 	shape?: keyof typeof SHAPES;
-	size?: keyof typeof SIZES;
+	size?: keyof typeof ICON_BUTTON_SIZES;
 	/** Carries its own backdrop. */
 	chip?: boolean;
 	/** Inert, but still hoverable so a tooltip can explain why. */
@@ -52,7 +52,7 @@ export function IconButton({
 			aria-label={ariaLabel}
 			className={cn(
 				"flex shrink-0 items-center justify-center transition-colors hover:bg-button-hover focus-ring disabled:pointer-events-none unavailable:opacity-40",
-				SIZES[size],
+				ICON_BUTTON_SIZES[size],
 				VARIANTS[variant],
 				SHAPES[shape],
 				chip && "bg-muted",

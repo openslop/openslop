@@ -3,7 +3,6 @@ import { BYOK_PROVIDERS } from "@/lib/connectors/provider-catalog";
 import { HostedVoicePreviewSchema } from "@/lib/connectors/types";
 import { blobStore } from "@/lib/blob";
 import { MEDIA_RESOLUTIONS } from "@/lib/project/aspect-ratio";
-import { parseImageSource } from "./image-source";
 
 export const byokProviderField = z.enum(BYOK_PROVIDERS);
 
@@ -41,7 +40,7 @@ export const optionalResolution = {
 
 const referenceImageUrlOrDataUri = z
 	.string()
-	.refine((value) => parseImageSource(value) !== null, {
+	.regex(/^https?:\/\/|^data:image\/[a-z0-9+.-]+;base64,.+$/i, {
 		error: "An image must be a data URI or an HTTP(S) URL",
 	});
 

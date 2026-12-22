@@ -33,13 +33,6 @@ describe("getAssets and getCanvasElements", () => {
 			speech,
 		]);
 	});
-
-	it("read a document once, and an edited document afresh", () => {
-		const nodes = [asset("asset_style"), scene];
-
-		expect(getAssets(nodes)).toBe(getAssets(nodes));
-		expect(getAssets([...nodes])).not.toBe(getAssets(nodes));
-	});
 });
 
 describe("findAsset", () => {
@@ -185,9 +178,5 @@ describe("voiceFrom", () => {
 		expect(
 			voiceFrom(asset("asset_voice", { name: "Mia", attrs: voice })),
 		).toEqual(voice);
-	});
-
-	it("is empty, never missing, with no voice", () => {
-		expect(voiceFrom()).toEqual({});
 	});
 });

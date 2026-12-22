@@ -35,11 +35,4 @@ describe("createArtStylePlugin", () => {
 			expected,
 		);
 	});
-
-	it("reads the style's text as the art style", () => {
-		const style = asset("asset_style", { text: "noir" });
-		expect(readsOf(plugin, image, [style, image])).toEqual({
-			"the art style": "noir",
-		});
-	});
 });

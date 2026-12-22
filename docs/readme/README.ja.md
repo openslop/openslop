@@ -29,7 +29,8 @@
 </p>
 
 <p align="center">
-  <img src="../../assets/openslop-hero-dark.svg" alt="OpenSlop - オープンソースの AI 制作スタジオ" width="100%">
+  <img src="../../assets/openslop-hero-light.svg#gh-light-mode-only" alt="OpenSlop - オープンソースの AI 制作スタジオ" width="100%">
+  <img src="../../assets/openslop-hero-dark.svg#gh-dark-mode-only" alt="OpenSlop - オープンソースの AI 制作スタジオ" width="100%">
 </p>
 
 ---
@@ -157,7 +158,7 @@ Generate all（すべて生成）は、すべての要素をキューに入れ�
 
 **ほかにも入っています:**
 
-- **[字幕](../../app/components/canvas/panel/captions-panel.tsx)** — 6つのプリセット、12のフォント、調整できる行の長さ。色、縁取り、位置はすべて自由に変えられます。
+- **[字幕](../../app/components/canvas/panel/captions-panel.tsx)** — 5つのプリセット、240以上のGoogle Fontsのフォント、調整できる行の長さ。色、縁取り、位置はすべて自由に変えられます。
 - **[最大 4K で書き出し](../../app/components/player/export-button.tsx)** — Remotion Lambda 上で並列のチャンクにしてレンダリングし、MP4 を渡します。
 - **[バージョン履歴](../../app/components/canvas/panel/canvas-history-panel.tsx)** — 作業中に自動保存され、チェックポイントにまとめられます。どのバージョンでも見て、戻せます。
 - **[キャラクターとアートスタイル](../../app/components/canvas/elements/asset-strip.tsx)** — キャラクターに一度名前をつければ、すべての画像、セリフ、アバターが一貫します。
@@ -231,7 +232,7 @@ OpenSlop はエージェントがなくても使えます。使いたい場合�
 <summary>どの AI モデルを使えますか？</summary>
 <br />
 
-画像と動画は Runware、音声は Cartesia、音楽と効果音は ElevenLabs、執筆は Anthropic の Claude です。モデルはカードごとに選べます。
+画像は Runware、動画は Runware と fal.ai、音声は Cartesia、音楽と効果音は ElevenLabs、執筆は Anthropic の Claude か OpenAI の GPT です。モデルはカードごとに選べます。
 
 </details>
 

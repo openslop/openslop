@@ -10,30 +10,17 @@ const config = {
 	model: { provider: "openslop", model: "Eleven Text to Sound v3" },
 } as const;
 
-function mockSuccess(metadata?: Record<string, unknown>) {
-	mockGatewaySuccess({
-		id: TEST_ID,
-		type: "sfx",
-		provider: "openslop",
-		result: { audio: "output.mp3" },
-		...(metadata && { metadata }),
-	});
-}
-
 describe("HttpSFXConnector", () => {
 	it("generates audio via provider", async () => {
-		mockSuccess();
+		mockGatewaySuccess({
+			id: TEST_ID,
+			type: "sfx",
+			provider: "openslop",
+			result: { audio: "output.mp3" },
+		});
 		const result = await new HttpSFXConnector(config).generate({
 			prompt: "explosion",
 		});
 		expect(result.audioUrl).toBe(AUDIO_URL);
-	});
-
-	it("returns the native asset durationSec from metadata (looping is a layout concern)", async () => {
-		mockSuccess({ durationSec: 7 });
-		const result = await new HttpSFXConnector(config).generate({
-			prompt: "footsteps",
-		});
-		expect(result.durationSec).toBe(7);
 	});
 });

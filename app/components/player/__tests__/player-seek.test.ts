@@ -1,59 +1,23 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+// @vitest-environment happy-dom
+
+import { describe, expect, it, vi } from "vitest";
 import { seekAndPlay, type SeekablePlayer } from "../player-seek";
 
-let frameCallbacks: FrameRequestCallback[] = [];
-
-beforeEach(() => {
-	frameCallbacks = [];
-	vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) =>
-		frameCallbacks.push(callback),
-	);
-});
-
-function nextFrame() {
-	const due = frameCallbacks;
-	frameCallbacks = [];
-	for (const callback of due) callback(0);
-}
-
-function makePlayer(containerNode: HTMLDivElement | null = null) {
-	const calls: string[] = [];
-	const player: SeekablePlayer = {
-		pause: vi.fn(() => {
-			calls.push("pause");
-		}),
-		seekTo: vi.fn((frame: number) => {
-			calls.push(`seekTo:${frame}`);
-		}),
-		play: vi.fn(() => {
-			calls.push("play");
-		}),
-		getContainerNode: vi.fn(() => {
-			calls.push("getContainerNode");
-			return containerNode;
-		}),
-	};
-	return { player, calls };
-}
-
 describe("seekAndPlay", () => {
-	it("holds the play back until the frame after the seek", () => {
-		const { player, calls } = makePlayer();
+	it("pauses the composition's playing audio when it seeks", async () => {
+		vi.stubGlobal("requestAnimationFrame", () => 0);
+		const container = document.createElement("div");
+		const audio = container.appendChild(document.createElement("audio"));
+		await audio.play();
+		const player: SeekablePlayer = {
+			pause: vi.fn(),
+			seekTo: vi.fn(),
+			play: vi.fn(),
+			getContainerNode: () => container,
+		};
 
 		seekAndPlay(player, 120);
 
-		expect(calls).toEqual(["pause", "seekTo:120", "getContainerNode"]);
-
-		nextFrame();
-
-		expect(calls).toEqual(["pause", "seekTo:120", "getContainerNode", "play"]);
-	});
-
-	it("tolerates a player with no container node yet", () => {
-		const { player } = makePlayer(null);
-
-		expect(() => seekAndPlay(player, 0)).not.toThrow();
-		nextFrame();
-		expect(player.play).toHaveBeenCalledOnce();
+		expect(audio.paused).toBe(true);
 	});
 });

@@ -22,7 +22,7 @@ function makeElement(
 	};
 }
 
-const wrap = (children: ContentElement[]): Scene => ({
+const sceneOf = (children: ContentElement[]): Scene => ({
 	id: "scene-1",
 	type: SCENE_TYPE,
 	children,
@@ -47,7 +47,7 @@ describe("resolveElements", () => {
 		};
 
 		const resolved = resolveElements(
-			[wrap(elements)],
+			[sceneOf(elements)],
 			(id) => results[id] ?? null,
 		);
 
@@ -99,7 +99,7 @@ describe("resolveElements", () => {
 		};
 
 		const resolved = resolveElements(
-			[wrap(elements)],
+			[sceneOf(elements)],
 			(id) => results[id] ?? null,
 		);
 		expect(resolved).toHaveLength(1);
@@ -107,8 +107,7 @@ describe("resolveElements", () => {
 	});
 
 	it("returns empty for no elements", () => {
-		const resolved = resolveElements([], () => ASSET);
-		expect(resolved).toEqual([]);
+		expect(resolveElements([], () => ASSET)).toEqual([]);
 	});
 
 	it("reads loops from the attributes (default 1)", () => {
@@ -116,7 +115,7 @@ describe("resolveElements", () => {
 			makeElement("s1", "sound", { loops: "4" }),
 			makeElement("s2", "sound"),
 		];
-		const resolved = resolveElements([wrap(elements)], () => ASSET);
+		const resolved = resolveElements([sceneOf(elements)], () => ASSET);
 		expect(resolved[0].loops).toBe(4);
 		expect(resolved[1].loops).toBe(1);
 	});
@@ -127,7 +126,7 @@ describe("resolveElements", () => {
 			makeElement("s2", "music", { volume: "0" }),
 			makeElement("s3", "music"),
 		];
-		const resolved = resolveElements([wrap(elements)], () => ASSET);
+		const resolved = resolveElements([sceneOf(elements)], () => ASSET);
 		expect(resolved[0].volume).toBe(3);
 		expect(resolved[1].volume).toBe(0);
 		expect(resolved[2].volume).toBe(10);
@@ -145,7 +144,7 @@ describe("resolveElements", () => {
 		};
 		const getResult = (id: string) => results[id] ?? ASSET;
 		const resolveOne = (element: ContentElement) =>
-			resolveElements([wrap([element])], getResult)[0];
+			resolveElements([sceneOf([element])], getResult)[0];
 
 		it("captions an element with the words on its own result", () => {
 			expect(resolveOne(makeElement("vid", "video")).captions).toEqual(heard);
@@ -160,7 +159,7 @@ describe("resolveElements", () => {
 		it("applies a video's trims", () => {
 			const [video] = resolveElements(
 				[
-					wrap([
+					sceneOf([
 						makeElement("v1", "video", {
 							trimStart: "1",
 							trimEnd: "4",

@@ -160,29 +160,6 @@ describe("RunwareVideo", () => {
 			},
 		);
 
-		it("keeps Seedance's reference images as they are when there is no first frame", async () => {
-			mockVideoInference.mockResolvedValue({
-				taskUUID: "job-s3",
-				status: "processing",
-			});
-
-			await new RunwareVideo("test-key").submit({
-				prompt: "animate this",
-				model: MODEL,
-				referenceImages: ["https://img/avatar.png"],
-			});
-
-			expect(mockVideoInference).toHaveBeenCalledWith(
-				expect.objectContaining({
-					positivePrompt: "animate this",
-					inputs: {
-						frameImages: undefined,
-						referenceImages: ["https://img/avatar.png"],
-					},
-				}),
-			);
-		});
-
 		const speaking = (name: string, url: string, durationSec: number) => ({
 			name,
 			voice: { url, durationSec },

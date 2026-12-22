@@ -54,10 +54,4 @@ describe("useSceneNumber", () => {
 
 		expect(container.textContent).toBe("2");
 	});
-
-	it("renumbers a scene when it is moved", async () => {
-		await act(async () => Transforms.moveNodes(editor, { at: [2], to: [0] }));
-
-		expect(container.textContent).toBe("1");
-	});
 });

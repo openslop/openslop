@@ -10,8 +10,7 @@ vi.mock("@/lib/generation/generate-for-element", () => ({
 	generateForElement: () => new Promise(() => {}),
 }));
 
-const node = (id: string, prompt = id, reads: Record<string, string> = {}) =>
-	imageNode(id, [], { prompt, reads });
+const node = (id: string, prompt = id) => imageNode(id, [], { prompt });
 
 const image = (imageUrl: string): AssetResult => ({ imageUrl, durationSec: 0 });
 
@@ -59,20 +58,6 @@ describe("elementState", () => {
 		expect(stateOf(node("a", "a wizard"), queue)).toEqual({
 			id: "a",
 			state: "uploaded",
-		});
-	});
-
-	it("names what the element reads when only that changed", () => {
-		const queue = new GenerationQueue();
-		queue.commitResult(
-			node("a", "a", { "the art style": "ink" }),
-			image("a.png"),
-		);
-
-		expect(stateOf(node("a", "a", { "the art style": "oil" }), queue)).toEqual({
-			id: "a",
-			state: "stale",
-			detail: "The art style changed — regenerate to update",
 		});
 	});
 

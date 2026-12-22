@@ -21,10 +21,7 @@ import { Toolbar, ToolbarButton } from "@/components/ui/toolbar";
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { MediaViewerDialog, type MediaViewerProps } from "./media-viewer";
-
-// Touch has no hover, so there the controls always show.
-const REVEAL_ON_HOVER =
-	"opacity-0 group-hover/tile:opacity-100 focus-within:opacity-100 has-aria-expanded:opacity-100 pointer-coarse:opacity-100";
+import { REVEAL_ON_HOVER } from "./reveal-on-hover";
 
 /** What choosing a tile's face (`group/tile`) does. */
 export type TilePrimary = {
@@ -54,9 +51,25 @@ export function TilePrimaryAction({
 	);
 }
 
-export function TileCorner({ children }: { children: ReactNode }) {
+const CORNERS = {
+	"top-right": "top-1 @max-[6rem]/tile:top-0.5",
+	"bottom-right": "bottom-1 @max-[6rem]/tile:bottom-0.5",
+} as const;
+
+export function TileCorner({
+	children,
+	position = "top-right",
+}: {
+	children: ReactNode;
+	position?: keyof typeof CORNERS;
+}) {
 	return (
-		<div className="absolute top-1 right-1 z-30 flex items-center gap-1 empty:hidden @max-[6rem]/tile:top-0.5 @max-[6rem]/tile:right-0.5">
+		<div
+			className={cn(
+				"absolute right-1 z-30 flex items-center gap-1 empty:hidden @max-[6rem]/tile:right-0.5",
+				CORNERS[position],
+			)}
+		>
 			{children}
 		</div>
 	);
@@ -104,10 +117,7 @@ export function TileActions({
 	const [onlyAction] = actions;
 	const showsSingleButton = !menu && actions.length === 1;
 	return (
-		<Toolbar
-			variant="tile"
-			className={cn("transition-opacity", REVEAL_ON_HOVER)}
-		>
+		<Toolbar variant="tile" className={REVEAL_ON_HOVER.tile}>
 			{showsSingleButton ? (
 				<TileToolbarButton
 					label={onlyAction.ariaLabel}

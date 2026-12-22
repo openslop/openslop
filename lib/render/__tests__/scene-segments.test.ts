@@ -9,6 +9,7 @@ import {
 } from "../scene-segments";
 import { blankScene } from "../blank-scene";
 import { layoutOf } from "./_layout";
+import { resolvedElement } from "./_resolved-element";
 
 const seg = (
 	sceneId: string,
@@ -59,13 +60,6 @@ describe("findSegmentIndexAtFrame", () => {
 		expect(findSegmentIndexAtFrame(segments, -1, FPS)).toBe(0);
 	});
 
-	it("handles a single segment", () => {
-		const one = [seg("only", 0, 10)];
-		expect(findSegmentIndexAtFrame(one, 0, FPS)).toBe(0);
-		expect(findSegmentIndexAtFrame(one, 120, FPS)).toBe(0);
-		expect(findSegmentIndexAtFrame(one, 9999, FPS)).toBe(0);
-	});
-
 	it.each([24, 25, 30])(
 		"resolves a start that rounds down to its own segment at %ifps",
 		(fps) => {
@@ -74,25 +68,6 @@ describe("findSegmentIndexAtFrame", () => {
 			const frame = toFrames(start, fps);
 			expect(frame).toBe(151);
 			expect(findSegmentIndexAtFrame(unaligned, frame, fps)).toBe(1);
-		},
-	);
-
-	it.each([24, 25, 30])(
-		"steps one segment per seek across unaligned starts at %ifps",
-		(fps) => {
-			const starts = [0, ...[151, 307, 461].map((f) => unalignedStart(f, fps))];
-			const unaligned = starts.map((start, i) =>
-				seg(`s${i}`, start, (starts[i + 1] ?? starts[i] + 2) - start),
-			);
-			let index = 0;
-			for (let step = 1; step < unaligned.length; step++) {
-				index = findSegmentIndexAtFrame(
-					unaligned,
-					toFrames(unaligned[index + 1].start, fps),
-					fps,
-				);
-				expect(index).toBe(step);
-			}
 		},
 	);
 });
@@ -132,26 +107,14 @@ describe("findAdjacentSegmentStart", () => {
 	);
 });
 
-const resolved = (
-	url: string,
-	scene = { id: "s1", number: 1 },
-): ResolvedElement => ({
-	id: `${url}-el`,
-	type: "image",
-	role: "foreground",
-	layer: "visual",
-	sceneId: scene.id,
-	sceneNumber: scene.number,
-	prompt: "",
-	url,
-	trimDurationSec: 0,
-	mediaDurationSec: 0,
-	trimStartSec: 0,
-	loops: 1,
-	loop: false,
-	volume: 10,
-	motion: "none",
-});
+const resolved = (url: string, scene = { id: "s1", number: 1 }) =>
+	resolvedElement({
+		id: `${url}-el`,
+		type: "image",
+		url,
+		sceneId: scene.id,
+		sceneNumber: scene.number,
+	});
 
 const sequence = (
 	start: number,

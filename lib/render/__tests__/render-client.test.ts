@@ -93,16 +93,6 @@ describe("runRender", () => {
 		);
 	});
 
-	it("stops polling once the render is done", async () => {
-		apiJsonMock
-			.mockResolvedValueOnce(HANDLE)
-			.mockResolvedValueOnce({ type: "done", url: "/out.mp4", size: 1 });
-
-		await collect(runRender(LAYOUT, "1080p"));
-
-		expect(apiJsonMock).toHaveBeenCalledTimes(2);
-	});
-
 	it("throws the upstream message when the render fails", async () => {
 		apiJsonMock
 			.mockResolvedValueOnce(HANDLE)

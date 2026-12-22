@@ -29,7 +29,8 @@
 </p>
 
 <p align="center">
-  <img src="../../assets/openslop-hero-dark.svg" alt="OpenSlop - 오픈 소스 AI 프로덕션 스튜디오" width="100%">
+  <img src="../../assets/openslop-hero-light.svg#gh-light-mode-only" alt="OpenSlop - 오픈 소스 AI 프로덕션 스튜디오" width="100%">
+  <img src="../../assets/openslop-hero-dark.svg#gh-dark-mode-only" alt="OpenSlop - 오픈 소스 AI 프로덕션 스튜디오" width="100%">
 </p>
 
 ---
@@ -157,7 +158,7 @@ Generate all(모두 생성)은 모든 요소를 큐에 넣고 의존하는 것�
 
 **함께 들어 있는 것:**
 
-- **[자막](../../app/components/canvas/panel/captions-panel.tsx)** — 프리셋 여섯 개, 글꼴 열두 개, 조절 가능한 줄 길이, 그리고 색, 테두리, 위치 전부를 마음대로 바꿀 수 있습니다.
+- **[자막](../../app/components/canvas/panel/captions-panel.tsx)** — 프리셋 다섯 개, Google Fonts 글꼴 240개 이상, 조절 가능한 줄 길이, 그리고 색, 테두리, 위치 전부를 마음대로 바꿀 수 있습니다.
 - **[최대 4K로 내보내기](../../app/components/player/export-button.tsx)** — Remotion Lambda에서 여러 조각을 동시에 렌더링해 MP4를 건네줍니다.
 - **[버전 기록](../../app/components/canvas/panel/canvas-history-panel.tsx)** — 작업하는 동안 자동 저장되고, 체크포인트로 묶입니다. 어떤 버전이든 보고 되돌릴 수 있습니다.
 - **[캐릭터와 화풍](../../app/components/canvas/elements/asset-strip.tsx)** — 캐릭터 이름을 한 번만 정하면 모든 이미지, 음성 대사, 아바타가 일관되게 유지됩니다.
@@ -231,7 +232,7 @@ OpenSlop은 에이전트 없이도 쓸 수 있습니다. 원한다면 내 에이
 <summary>어떤 AI 모델을 쓸 수 있나요?</summary>
 <br />
 
-이미지와 동영상은 Runware, 음성은 Cartesia, 음악과 효과음은 ElevenLabs, 글쓰기는 Anthropic의 Claude입니다. 카드마다 모델을 고를 수 있습니다.
+이미지는 Runware, 동영상은 Runware와 fal.ai, 음성은 Cartesia, 음악과 효과음은 ElevenLabs, 글쓰기는 Anthropic의 Claude 또는 OpenAI의 GPT입니다. 카드마다 모델을 고를 수 있습니다.
 
 </details>
 

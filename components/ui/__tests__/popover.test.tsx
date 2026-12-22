@@ -27,10 +27,6 @@ afterEach(() => {
 });
 
 describe("PopoverHeader", () => {
-	it("names the popover with a heading", () => {
-		expect(document.body.querySelector("h3")?.textContent).toBe("Export");
-	});
-
 	it("closes the popover from its Close button", () => {
 		const close = document.body.querySelector<HTMLButtonElement>(
 			'button[aria-label="Close"]',

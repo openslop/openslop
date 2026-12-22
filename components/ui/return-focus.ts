@@ -6,8 +6,8 @@ import { useRef } from "react";
 function returnTarget(): HTMLElement | null {
 	const active = document.activeElement;
 	const menu = active?.closest("[role=menu][aria-labelledby]");
-	const button = menu?.getAttribute("aria-labelledby");
-	if (button) return document.getElementById(button);
+	const buttonId = menu?.getAttribute("aria-labelledby");
+	if (buttonId) return document.getElementById(buttonId);
 	return active instanceof HTMLElement && active !== document.body
 		? active
 		: null;

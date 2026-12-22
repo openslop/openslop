@@ -41,7 +41,7 @@ export function TimelineTrimHandles({
 	handleProps: Partial<Record<TrimEdge, HandleProps>>;
 }) {
 	return (
-		<div className="pointer-events-none absolute inset-0 z-10 overflow-hidden rounded-md">
+		<div className="pointer-events-none absolute inset-0 z-10 overflow-hidden rounded-sm">
 			<TrimHandle edge="start" handleProps={handleProps.start} />
 			<TrimHandle edge="end" handleProps={handleProps.end} />
 		</div>

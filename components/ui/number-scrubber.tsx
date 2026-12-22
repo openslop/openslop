@@ -33,7 +33,7 @@ export function NumberScrubber({
 	// Reserving the widest value keeps a bounded box one size, whether it is
 	// showing three digits, one, or an input.
 	const valueWidth = `${String(max).length + suffix.length}ch`;
-	const valueText = "text-right font-numeric text-label-xs";
+	const valueClassName = "text-right font-numeric text-label-xs";
 
 	if (editing) {
 		return (
@@ -43,7 +43,7 @@ export function NumberScrubber({
 					{...inputProps}
 					aria-label={label}
 					style={{ width: valueWidth }}
-					className={cn(valueText, "bg-transparent outline-none")}
+					className={cn(valueClassName, "bg-transparent outline-none")}
 				/>
 			</div>
 		);
@@ -62,7 +62,7 @@ export function NumberScrubber({
 				)}
 			>
 				{Icon && <Icon size={ICON_SIZES.default} />}
-				<span className={valueText} style={{ minWidth: valueWidth }}>
+				<span className={valueClassName} style={{ minWidth: valueWidth }}>
 					{value}
 					{suffix}
 				</span>

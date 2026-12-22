@@ -1,21 +1,116 @@
+import { z } from "zod";
+import { vendorParams, type VendorParams } from "@/lib/connectors/models";
+import type { ModelRef } from "@/lib/connectors/types";
 import { errorMessage } from "@/lib/errors";
 import { isTerminal } from "@/lib/gateway/base";
-import { chargedUsd } from "@/lib/providers/base";
+import { chargedUsd, type AssetProvider } from "@/lib/providers/base";
+import type { VideoRequest } from "@/lib/providers/video/base";
+import type { BundleResponse } from "./asset-bundle";
 import { failIfExpired } from "./job-deadline";
-import { getJobHandler } from "./job-handlers";
-import { claimJob, loadJobForProcessing, updateJob } from "./jobs";
+import {
+	claimJob,
+	loadJobForProcessing,
+	updateJob,
+	type JobConnectorType,
+	type JobRow,
+} from "./jobs";
 import { logger } from "./logger";
-import { familyFor } from "./route-families";
+import { familyFor, providerForPick } from "./route-families";
 
 const PENDING_RETRY_SECONDS = 5;
 
 export type Redelivery = { delaySeconds: number };
 
-/**
- * Drives one delivery of a queued job. Handlers whose provider is still
- * working return `pending`, and the job asks to be redelivered to this same
- * function until it completes or outlives the deadline.
- */
+const VideoJobMetadataSchema = z.object({
+	providerJobId: z.string().optional(),
+});
+
+type ProviderReply =
+	| { kind: "completed"; result: BundleResponse; costUsd: number }
+	| { kind: "pending"; metadata: { providerJobId: string } };
+
+// The route validated each request for its type, so each vendor call takes it as its own params.
+type CallProvider = (job: JobRow) => Promise<ProviderReply>;
+
+const generate =
+	(type: Exclude<JobConnectorType, "video">): CallProvider =>
+	async (job) => {
+		const provider: AssetProvider<VendorParams<ModelRef>> =
+			await providerForPick(job.user_id, type, job.request);
+		const { output, costUsd } = await provider.generate(
+			vendorParams(type, job.request),
+		);
+		return { kind: "completed", result: output, costUsd };
+	};
+
+const submitOrPollVideo: CallProvider = async (job) => {
+	const provider = await providerForPick(job.user_id, "video", job.request);
+	const params = vendorParams("video", job.request) as VideoRequest;
+	const { providerJobId } = VideoJobMetadataSchema.parse(job.metadata);
+	if (!providerJobId) {
+		return {
+			kind: "pending",
+			metadata: { providerJobId: await provider.submit(params) },
+		};
+	}
+
+	const upstream = await provider.poll(providerJobId, params);
+	switch (upstream.kind) {
+		case "ready":
+			return {
+				kind: "completed",
+				result: upstream.asset,
+				costUsd: upstream.costUsd,
+			};
+		case "failed":
+			throw new Error("Video generation failed");
+		case "pending":
+			return { kind: "pending", metadata: { providerJobId } };
+	}
+};
+
+const CALL_PROVIDER: Record<JobConnectorType, CallProvider> = {
+	image: generate("image"),
+	music: generate("music"),
+	sfx: generate("sfx"),
+	stt: generate("stt"),
+	tts: generate("tts"),
+	video: submitOrPollVideo,
+};
+
+async function failJob(job: JobRow, error: unknown): Promise<never> {
+	logger.error(error, `Job ${job.id} failed`);
+	const charged = chargedUsd(error);
+	await updateJob(job.id, {
+		status: "failed",
+		error: errorMessage(error),
+		cost_usd:
+			charged === undefined
+				? undefined
+				: familyFor(job.request.provider).priceUsd(charged),
+	});
+	throw error;
+}
+
+async function recordReply(
+	job: JobRow,
+	reply: ProviderReply,
+): Promise<Redelivery | null> {
+	switch (reply.kind) {
+		case "completed":
+			await updateJob(job.id, {
+				status: "completed",
+				result: reply.result,
+				cost_usd: familyFor(job.request.provider).priceUsd(reply.costUsd),
+			});
+			return null;
+		case "pending":
+			await updateJob(job.id, { status: "pending", metadata: reply.metadata });
+			return { delaySeconds: PENDING_RETRY_SECONDS };
+	}
+}
+
+/** One delivery of a queued job; a pending one asks to be redelivered until it completes or outlives the deadline. */
 export async function processQueuedJob(
 	jobId: string,
 ): Promise<Redelivery | null> {
@@ -31,32 +126,8 @@ export async function processQueuedJob(
 		throw new Error(`Job ${jobId} is held by another delivery`);
 	}
 
-	const handler = getJobHandler(job.connector_type);
-	const { priceUsd } = familyFor(job.request.provider);
-
-	let outcome;
-	try {
-		outcome = await handler.process(job);
-	} catch (error) {
-		logger.error(error, `Job ${jobId} failed`);
-		const charged = chargedUsd(error);
-		await updateJob(jobId, {
-			status: "failed",
-			error: errorMessage(error),
-			cost_usd: charged === undefined ? undefined : priceUsd(charged),
-		});
-		throw error;
-	}
-
-	if (outcome.kind === "completed") {
-		await updateJob(jobId, {
-			status: "completed",
-			result: outcome.result,
-			cost_usd: priceUsd(outcome.costUsd),
-		});
-		return null;
-	}
-
-	await updateJob(jobId, { status: "pending", metadata: outcome.metadata });
-	return { delaySeconds: PENDING_RETRY_SECONDS };
+	const reply = await CALL_PROVIDER[job.connector_type](job).catch(
+		(error: unknown) => failJob(job, error),
+	);
+	return recordReply(job, reply);
 }

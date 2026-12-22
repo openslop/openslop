@@ -27,6 +27,10 @@ const AGENT_BRANDS: [RegExp, Brand][] = [
 	[/\bpi\b/i, "pi"],
 ];
 
+/** Every known agent's logo, for showcasing MCP compatibility. */
+export const KNOWN_AGENT_LOGOS: { brand: Brand; logo: Logo }[] =
+	AGENT_BRANDS.map(([, brand]) => ({ brand, logo: logo(brand) }));
+
 /** The logo for an agent from the name it signed in with, if we know it. */
 export const agentLogo = (name: string): Logo | undefined => {
 	const brand = AGENT_BRANDS.find(([pattern]) => pattern.test(name))?.[1];

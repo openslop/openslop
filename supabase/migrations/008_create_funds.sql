@@ -13,7 +13,7 @@ create table if not exists funds (
 
 create index if not exists funds_user_idx on funds (user_id) include (amount_usd);
 
--- 'openslop' is MANAGED_PROVIDER: only hosted jobs spend the balance.
+-- 'openslop' is HOSTED_PROVIDER: only hosted jobs spend the balance.
 create index if not exists jobs_hosted_cost_idx on jobs (user_id) include (cost_usd)
   where request->>'provider' = 'openslop' and cost_usd is not null;
 

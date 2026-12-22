@@ -65,7 +65,7 @@ const HOSTED = [
 	},
 	{
 		type: "music",
-		model: "Eleven Music v1",
+		model: "Eleven Music v2.5",
 		envVar: "ELEVENLABS_API_KEY",
 		real: "ElevenLabsMusic",
 		mock: "MockMusic",
@@ -79,7 +79,7 @@ const HOSTED = [
 	},
 	{
 		type: "llm",
-		model: "Claude Opus 5 (Medium)",
+		model: "Claude Opus 5",
 		envVar: "ANTHROPIC_API_KEY",
 		real: "AnthropicLLM",
 		mock: "MockLLM",

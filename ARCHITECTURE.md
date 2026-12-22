@@ -20,11 +20,6 @@ The numbers match the diagram.
 3. **Save.** The canvas, project store and outcomes save to one `projects` row, with autosaved history in `canvas_versions`.
 4. **Render.** The canvas and its results lay out into one Remotion timeline. The Player previews it in the browser; Lambdas render it in parallel chunks to an MP4 in S3.
 
-<p align="center">
-  <img src="./assets/openslop-demo-light.svg#gh-light-mode-only" alt="Sloppy rewrites a scene's music, adds a rival character, then builds a drift scene on the canvas and timeline" width="100%">
-  <img src="./assets/openslop-demo-dark.svg#gh-dark-mode-only" alt="Sloppy rewrites a scene's music, adds a rival character, then builds a drift scene on the canvas and timeline" width="100%">
-</p>
-
 ## Project structure
 
 `lib/` is the domain layer and never imports from `app/`.
@@ -54,7 +49,7 @@ lib/
   api/               Route plumbing: auth, asset routes, job queue, agent turn
   auth/              Session, access codes, impersonation
   billing/           Stripe Checkout sessions, top-up limits and the webhook that records funds
-  canvas/            Slate document model: element types, guards, OSML parse/serialize
+  canvas/            Slate document model: element types, guards, OSML parse/serialize, and the editor rules that keep it valid
   captions/          Word timings, caption style, layout and presets
   clients/           HTTP client and the poll loop
   color/             Color helpers
@@ -62,6 +57,7 @@ lib/
   connectors/        Editor-facing client API per media type, models and plugins
   gateway/           HTTP clients to /api/v1 and /api/third-party
   generation/        Generation graph, staleness, element generations and queue
+  onboarding/        Getting a new account set up: format types, media needs, model picks
   project/           Project store, autosave, version history, media
   providers/         Server-side vendor adapters (Anthropic, OpenAI, fal.ai, Runware, ElevenLabs, Cartesia)
   render/            Timeline layout, and the Lambda and local render backends
@@ -156,18 +152,28 @@ The harness is client-side, so Sloppy works through the same canvas, queue and s
 
 ## Models and keys
 
-| Term             | Where                  | Means                                                                                                                                                              |
-| ---------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Model**        | `MODELS`, `models.ts`  | A `{ provider, model }` pair. An element stores its own when its type `ownsModel` (speech uses its voice's); defaults resolve element, then project, then account. |
-| **Provider**     | `lib/providers/`       | A server-side vendor adapter (Anthropic, OpenAI, fal.ai, Runware, ElevenLabs, Cartesia), shared by both route families.                                            |
-| **Hosted**       | `/api/v1`              | Models OpenSlop serves on its own keys.                                                                                                                            |
-| **BYOK**         | `/api/third-party`     | Models a user serves on their own key.                                                                                                                             |
-| **Gateway**      | `lib/gateway/`         | The HTTP client from a connector to a route family.                                                                                                                |
-| **Job**          | `jobs`                 | An asset route records a row and hands it to a Vercel Queue worker, which calls the provider and uploads the result to Blob. The client polls it until it settles. |
-| **Provider key** | `provider_keys`, Vault | A user's key for a vendor. Read by the service role only for the request that uses it, never sent to a client.                                                     |
-| **Logo**         | `public/logos/`        | A third-party brand's logo, shared by the app and the READMEs. A brand that would vanish on a dark background has a `-white` copy for dark mode.                   |
+| Term             | Where                  | Means                                                                                                                                                                   |
+| ---------------- | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Model**        | `MODELS`, `models.ts`  | A `{ provider, model }` pair. An element stores its own when its type `ownsModel` (speech uses its voice's); defaults resolve element, then project, then account.      |
+| **Effort**       | `effort`, `effort.ts`  | How hard Sloppy's text model thinks, one of the `efforts` it takes. A project setting, sent beside the model on each agent turn. Medium when the model doesn't take it. |
+| **Provider**     | `lib/providers/`       | A server-side vendor adapter (Anthropic, OpenAI, fal.ai, Runware, ElevenLabs, Cartesia), shared by both route families.                                                 |
+| **Hosted**       | `/api/v1`              | Models OpenSlop serves on its own keys.                                                                                                                                 |
+| **BYOK**         | `/api/third-party`     | Models a user serves on their own key.                                                                                                                                  |
+| **Gateway**      | `lib/gateway/`         | The HTTP client from a connector to a route family.                                                                                                                     |
+| **Job**          | `jobs`                 | An asset route records a row and hands it to a Vercel Queue worker, which calls the provider and uploads the result to Blob. The client polls it until it settles.      |
+| **Provider key** | `provider_keys`, Vault | A user's key for a vendor. Read by the service role only for the request that uses it, never sent to a client.                                                          |
+| **Logo**         | `public/logos/`        | A third-party brand's logo, shared by the app and the READMEs. A brand that would vanish on a dark background has a `-white` copy for dark mode.                        |
 
 `proxy.ts` refreshes the Supabase session; `withSession` guards the routes, and `withHostedBalance` also checks the balance before each hosted call.
+
+## Onboarding
+
+| Term            | Where                            | Means                                                                                                                                                                                                                                                             |
+| --------------- | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Onboarding**  | `app/components/onboarding/`     | Getting a new account set up, shown on the home page until it is finished or skipped. Its answers and `completedAt` live in the account's `user_metadata.onboarding`.                                                                                             |
+| **Format type** | `lib/onboarding/format-types.ts` | What someone says they will make (micro-dramas, audiobooks...): a tile, a short description, and the media it needs.                                                                                                                                              |
+| **Media need**  | `lib/onboarding/media-needs.ts`  | How much a format type needs a media type (one of the model groups: text, images, videos, speech, music, sound): required (on, warns if switched off), recommended (on, can be switched off) or optional (off, can be switched on). Picks merge at the strongest. |
+| **Setup**       | `SetupStep`                      | The model each needed media runs on with BYOK keys, saved as account defaults when onboarding finishes.                                                                                                                                                           |
 
 ## Data
 

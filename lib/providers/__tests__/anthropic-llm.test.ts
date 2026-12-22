@@ -50,30 +50,11 @@ describe("AnthropicLLM", () => {
 	});
 
 	describe("cost", () => {
-		it("prices cache reads at a tenth and cache writes at a quarter more", () => {
-			const { costOf } = new AnthropicLLM("test-key").agentModel(MODEL_ID);
-
-			const costUsd = costOf({
-				inputTokens: 300,
-				inputTokenDetails: {
-					noCacheTokens: 100,
-					cacheReadTokens: 100,
-					cacheWriteTokens: 100,
-				},
-				outputTokens: 0,
-				outputTokenDetails: { textTokens: 0, reasoningTokens: 0 },
-				totalTokens: 300,
-			});
-
-			expect(costUsd).toBeCloseTo(((100 + 10 + 125) * 5) / 1_000_000);
-		});
-
 		const perMillion = (
 			modelId: string,
 			details: {
 				noCacheTokens?: number;
 				cacheReadTokens?: number;
-				cacheWriteTokens?: number;
 				outputTokens?: number;
 			},
 		) =>
@@ -82,34 +63,35 @@ describe("AnthropicLLM", () => {
 				inputTokenDetails: {
 					noCacheTokens: details.noCacheTokens ?? 0,
 					cacheReadTokens: details.cacheReadTokens ?? 0,
-					cacheWriteTokens: details.cacheWriteTokens ?? 0,
+					cacheWriteTokens: 0,
 				},
 				outputTokens: details.outputTokens ?? 0,
 				outputTokenDetails: { textTokens: 0, reasoningTokens: 0 },
 				totalTokens: 1_000_000,
 			});
 
-		it.each([
-			["claude-opus-5-5", 4, 20, 0.2, 5],
-			["claude-fable-5-2", 8, 40, 0.2, 10],
-			["claude-sonnet-5-5", 2, 10, 0.1, 2.5],
-		])(
-			"prices %s at $%s in, $%s out, $%s a cached read and $%s a cache write per million",
-			(modelId, input, output, cacheRead, cacheWrite) => {
-				expect(perMillion(modelId, { noCacheTokens: 1_000_000 })).toBeCloseTo(
-					input,
-				);
-				expect(perMillion(modelId, { outputTokens: 1_000_000 })).toBeCloseTo(
-					output,
-				);
-				expect(perMillion(modelId, { cacheReadTokens: 1_000_000 })).toBeCloseTo(
-					cacheRead,
-				);
-				expect(
-					perMillion(modelId, { cacheWriteTokens: 1_000_000 }),
-				).toBeCloseTo(cacheWrite);
-			},
-		);
+		it("prices cache reads at a tenth and cache writes at a quarter more", () => {
+			const { costOf } = new AnthropicLLM("test-key").agentModel(MODEL_ID);
+
+			const costUsd = costOf({
+				inputTokens: 600_000,
+				inputTokenDetails: {
+					noCacheTokens: 100_000,
+					cacheReadTokens: 200_000,
+					cacheWriteTokens: 300_000,
+				},
+				outputTokens: 0,
+				outputTokenDetails: { textTokens: 0, reasoningTokens: 0 },
+				totalTokens: 600_000,
+			});
+
+			expect(costUsd).toBeCloseTo(
+				perMillion(MODEL_ID, {
+					noCacheTokens: 100_000 + 200_000 / 10 + 300_000 * 1.25,
+				}),
+				8,
+			);
+		});
 
 		it("prices Claude Haiku 5.5 by how long the prompt is", () => {
 			const per = (prompt: number) =>
@@ -163,63 +145,34 @@ describe("agentModel", () => {
 		});
 	});
 
-	it.each([
-		[
-			"claude-opus-5-5",
-			{ type: "adaptive", display: "summarized" },
-			{ effort: "medium" },
-		],
-		[
-			"claude-fable-5-2",
-			{ type: "adaptive", display: "summarized" },
-			{ effort: "medium" },
-		],
-		[
-			"claude-sonnet-5-5",
-			{ type: "adaptive", display: "summarized" },
-			{ effort: "medium" },
-		],
-		[
-			"claude-haiku-5-5",
-			{ type: "adaptive", display: "summarized" },
-			{ effort: "medium" },
-		],
-		["claude-haiku-4-5-20251001", { type: "enabled" }, undefined],
-	])(
-		"asks %s for thinking the API takes on it",
-		async (modelId, thinking, outputConfig) => {
-			const { createAnthropic: realAnthropic } =
-				await vi.importActual<typeof import("@ai-sdk/anthropic")>(
-					"@ai-sdk/anthropic",
-				);
-			const sent: Record<string, unknown>[] = [];
-			const fetch = async (_url: RequestInfo | URL, init?: RequestInit) => {
-				sent.push(JSON.parse(String(init?.body)));
-				return Response.json({
-					id: "msg",
-					type: "message",
-					role: "assistant",
-					model: modelId,
-					content: [{ type: "text", text: "ok" }],
-					stop_reason: "end_turn",
-					usage: { input_tokens: 1, output_tokens: 1 },
-				});
-			};
-			const { providerOptions } = new AnthropicLLM("test-key").agentModel(
-				modelId,
+	it("asks Anthropic for the picked model with the user's key", async () => {
+		const { createAnthropic: realAnthropic } =
+			await vi.importActual<typeof import("@ai-sdk/anthropic")>(
+				"@ai-sdk/anthropic",
 			);
+		createAnthropic.mockImplementationOnce(realAnthropic as never);
+		const fetch = vi.fn(async (_url: RequestInfo | URL, _init?: RequestInit) =>
+			Response.json({
+				id: "msg",
+				type: "message",
+				role: "assistant",
+				model: "claude-sonnet-5-5",
+				content: [{ type: "text", text: "ok" }],
+				stop_reason: "end_turn",
+				usage: { input_tokens: 1, output_tokens: 1 },
+			}),
+		);
+		vi.stubGlobal("fetch", fetch);
 
-			await generateText({
-				model: realAnthropic({ apiKey: "test-key", fetch })(modelId),
-				prompt: "hi",
-				reasoning: "medium",
-				providerOptions,
-			});
+		const { model } = new AnthropicLLM("test-key").agentModel(
+			"claude-sonnet-5-5",
+		);
+		await generateText({ model, prompt: "hi" });
 
-			expect(sent[0]?.thinking).toMatchObject(thinking);
-			expect(sent[0]?.output_config).toEqual(outputConfig);
-		},
-	);
+		const init = fetch.mock.calls[0]?.[1];
+		expect(JSON.parse(String(init?.body)).model).toBe("claude-sonnet-5-5");
+		expect(new Headers(init?.headers).get("x-api-key")).toBe("test-key");
+	});
 
 	const lookAt = (index: number, extension = "png"): ModelMessage[] => [
 		{

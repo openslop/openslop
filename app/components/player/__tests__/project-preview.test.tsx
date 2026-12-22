@@ -13,6 +13,9 @@ vi.mock("@/app/components/toast-error-boundary", () => ({
 	ToastErrorBoundary: ({ children }: { children: ReactNode }) => children,
 }));
 vi.mock("../active-scene-sync", () => ({ ActiveSceneSync: () => null }));
+vi.mock("../playing-elements-sync", () => ({
+	PlayingElementsSync: () => null,
+}));
 vi.mock("../player-control-context", () => ({
 	usePlayerControl: () => ({ player: null, registerPlayer: () => {} }),
 }));

@@ -10,7 +10,7 @@ import { ActiveSceneSync } from "./active-scene-sync";
 import { EditableCaptionLine } from "./editable-caption-line";
 import { usePlayerControl } from "./player-control-context";
 import { PlayPauseFlash, type Flash } from "./play-pause-flash";
-import styles from "./project-preview.module.css";
+import { PlayingElementsSync } from "./playing-elements-sync";
 
 const fullSizeStyle = { width: "100%", height: "100%" };
 
@@ -77,7 +77,7 @@ export function ProjectPreview({ layout }: { layout: RenderLayout }) {
 	};
 	// Clicks pass through the video to the play button, except on a caption line.
 	return (
-		<div className={`relative h-full w-full ${styles.player}`}>
+		<div className="relative h-full w-full overflow-hidden">
 			<button
 				type="button"
 				aria-label="Play or pause"
@@ -95,6 +95,7 @@ export function ProjectPreview({ layout }: { layout: RenderLayout }) {
 			</ToastErrorBoundary>
 			<PlayPauseFlash flash={flash} />
 			<ActiveSceneSync />
+			<PlayingElementsSync />
 		</div>
 	);
 }

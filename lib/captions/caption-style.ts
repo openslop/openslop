@@ -79,7 +79,7 @@ const DEFAULT_TEXT_STYLE: CaptionTextStyle = {
 };
 
 export const DEFAULT_CAPTION_STYLE: CaptionStyle = {
-	font: "inter",
+	font: "Inter",
 	fontSize: 40,
 	casing: "none",
 	alignX: "center",

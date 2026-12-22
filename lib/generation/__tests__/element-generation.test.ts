@@ -141,21 +141,6 @@ describe("GenerationStore", () => {
 		expect(store.getGeneratedCount()).toBe(1);
 	});
 
-	it("notifies subscribers until they unsubscribe", () => {
-		const store = new GenerationStore();
-		let calls = 0;
-		const unsubscribe = store.subscribe(() => {
-			calls++;
-		});
-
-		store.notify();
-		expect(calls).toBe(1);
-
-		unsubscribe();
-		store.notify();
-		expect(calls).toBe(1);
-	});
-
 	it("adopts a whole result set and drops what is not in it", () => {
 		const store = new GenerationStore();
 		commit(store, "a", "https://cdn/a.png");

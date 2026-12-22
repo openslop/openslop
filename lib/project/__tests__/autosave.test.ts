@@ -92,6 +92,29 @@ describe("createAutosaver", () => {
 		expect(saveProject).toHaveBeenCalledTimes(1);
 	});
 
+	it("flush saves again what a failed save left unsaved", async () => {
+		saveProject.mockRejectedValueOnce(new Error("offline"));
+		const autosaver = build();
+		edit();
+		autosaver.schedule();
+		await vi.advanceTimersByTimeAsync(AUTOSAVE_DEBOUNCE_MS);
+
+		autosaver.flush();
+		await vi.advanceTimersByTimeAsync(0);
+
+		expect(saveProject).toHaveBeenCalledTimes(2);
+		expect(autosaver.isSaved()).toBe(true);
+	});
+
+	it("flush stays quiet when everything has landed", async () => {
+		const autosaver = build();
+
+		autosaver.flush();
+		await vi.advanceTimersByTimeAsync(0);
+
+		expect(saveProject).not.toHaveBeenCalled();
+	});
+
 	it("does not save the document it was built from", async () => {
 		const autosaver = build();
 

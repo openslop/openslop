@@ -26,14 +26,15 @@ function Thumbnail({
 }
 
 const thumbnailFaceVariants = cva(
-	"relative flex aspect-video items-center justify-center overflow-hidden rounded-md border text-muted-foreground group-data-[state=checked]/thumbnail-radio:border-accent group-data-[state=checked]/thumbnail-radio:ring-2 group-data-[state=checked]/thumbnail-radio:ring-accent",
+	// An inset outline, not a border, so the 16:9 face stays 16:9 inside and media fills it edge to edge.
+	"relative flex aspect-video items-center justify-center overflow-hidden rounded-sm outline -outline-offset-1 text-muted-foreground group-data-[state=checked]/thumbnail-radio:outline-accent group-data-[state=checked]/thumbnail-radio:ring-2 group-data-[state=checked]/thumbnail-radio:ring-accent",
 	{
 		variants: {
 			look: {
-				card: "border-border bg-card",
-				muted: "border-border bg-muted",
+				card: "outline-border bg-card",
+				muted: "outline-border bg-muted",
 			},
-			selected: { true: "border-accent ring-2 ring-accent" },
+			selected: { true: "outline-accent ring-2 ring-accent" },
 		},
 		defaultVariants: { look: "card" },
 	},

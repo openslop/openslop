@@ -27,29 +27,6 @@ describe("GenerationIndicator", () => {
 		expect(html).not.toContain("disabled");
 	});
 
-	it.each([
-		["queued", "Queued…"],
-		["generating", "Generating 0s"],
-	] as const)(
-		"shows the %s label beside the icon on wide screens, hidden from screen readers",
-		(state, label) => {
-			const html = render(
-				<GenerationIndicator
-					job={state === "queued" ? { state } : generating()}
-					queuedReason={null}
-				/>,
-			);
-			const shown = html.match(
-				/<span aria-hidden="true" class="([^"]*)">([^<]*)<\/span>/,
-			);
-			expect(shown?.[2]).toBe(label);
-			expect(shown?.[1]).toContain("shimmer");
-			expect(shown?.[1]).toMatch(/(^| )hidden( |$)/);
-			expect(shown?.[1]).toContain("md:inline");
-			expect(html).toContain(`aria-label="${label}"`);
-		},
-	);
-
 	it("names what a queued element waits on, keeping the short label on screen", () => {
 		const reason = "Waiting for the still frame";
 		const html = render(
@@ -57,15 +34,6 @@ describe("GenerationIndicator", () => {
 		);
 		expect(html).toContain(`aria-label="${reason}"`);
 		expect(html).toMatch(/<span aria-hidden="true" class="[^"]*">Queued…</);
-	});
-
-	it("keeps the small indicator to its icon", () => {
-		const html = render(
-			<GenerationIndicator job={generating()} queuedReason={null} size="sm" />,
-		);
-		const shown = html.match(/<span aria-hidden="true" class="([^"]*)">/);
-		expect(shown?.[1]).toMatch(/(^| )hidden( |$)/);
-		expect(shown?.[1]).not.toContain("md:inline");
 	});
 });
 
@@ -99,10 +67,10 @@ describe("GenerationIndicator clock", () => {
 			),
 		);
 		expect(label()).toBe("Generating 3s");
-		expect(shown()).toBe("Generating 3s");
+		expect(shown()).toBe("3s");
 
 		await act(() => vi.advanceTimersByTimeAsync(1_000));
 		expect(label()).toBe("Generating 4s");
-		expect(shown()).toBe("Generating 4s");
+		expect(shown()).toBe("4s");
 	});
 });

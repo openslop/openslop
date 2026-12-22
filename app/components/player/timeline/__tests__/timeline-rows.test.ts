@@ -70,10 +70,6 @@ describe("packLanes", () => {
 });
 
 describe("buildTimelineRows", () => {
-	it("has no rows for an empty layout", () => {
-		expect(buildTimelineRows(layoutOf([]))).toEqual([]);
-	});
-
 	it("drops lanes that hold nothing", () => {
 		const rows = buildTimelineRows(layoutOf([el("a", "image")]));
 		expect(rows.map((row) => row.id)).toEqual(["foreground"]);

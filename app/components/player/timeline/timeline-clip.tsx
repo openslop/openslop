@@ -1,15 +1,17 @@
 import { useState, type ReactNode } from "react";
+import dynamic from "next/dynamic";
+import { catchError } from "next/error";
 import Image from "next/image";
 import { Captions, type IconComponent } from "@/components/ui/icon";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useMediaSettled } from "@/lib/components/use-media-settled";
-import { usePeaks } from "@/lib/components/use-peaks";
 import { ELEMENT_CONFIGS } from "@/app/components/canvas/elements/element-configs";
 import { sceneLabel } from "@/lib/canvas/constants";
 import type { ResultKind } from "@/lib/canvas/types";
 import { LOOP_FACES } from "@/lib/connectors/attributes/common";
 import { truncateMiddle } from "@/lib/format";
 import { lineText } from "@/lib/captions/caption-layout";
+import { DitherLoader } from "@/app/components/canvas/elements/dither-loader";
 import { GenerationIndicator } from "@/app/components/canvas/elements/generation-indicator";
 import { useGenerationJob } from "@/app/components/canvas/hooks/use-generation-job";
 import { useQueuedReason } from "@/app/components/canvas/hooks/use-queued-reason";
@@ -17,7 +19,6 @@ import { mediaUrlAt } from "@/lib/render/clip-trim";
 import { formatTimeRange } from "@/lib/render/timestamps";
 import type { ResolvedElement, Trim } from "@/lib/render/types";
 import { cn } from "@/lib/utils";
-import { ClipWaveform } from "./clip-waveform";
 import type {
 	CaptionClip,
 	TimelineClip as TimelineClipData,
@@ -28,7 +29,7 @@ const PX_PER_CHAR = 6;
 const MIN_CHARS = 4;
 
 const FRAME =
-	"relative flex h-full w-full flex-col overflow-hidden rounded-md border transition-[border-color] duration-(--duration-faster) ease-productive motion-reduce:transition-none";
+	"relative flex h-full w-full flex-col overflow-hidden rounded-sm border transition-[border-color] duration-(--duration-faster) ease-productive motion-reduce:transition-none";
 const edge = (selected: boolean) =>
 	selected
 		? "border-current/60"
@@ -54,7 +55,7 @@ function Preview({
 			)}
 			style={width === undefined ? undefined : { width }}
 		>
-			<div className="relative h-full overflow-hidden rounded-sm timeline-preview-surface">
+			<div className="relative h-full overflow-hidden rounded-xs timeline-preview-surface">
 				{children}
 				{loading ? <Skeleton className="absolute inset-0" aria-hidden /> : null}
 			</div>
@@ -66,19 +67,17 @@ function FootagePreview({
 	outputKind,
 	src,
 	width,
-	pending = false,
 }: {
 	outputKind: ResultKind;
 	src: string;
 	width?: number;
-	pending?: boolean;
 }) {
 	const [media, setMedia] = useState<
 		HTMLImageElement | HTMLVideoElement | null
 	>(null);
 	const settled = useMediaSettled(media);
 	return (
-		<Preview width={width} loading={pending || !settled}>
+		<Preview width={width} loading={!settled}>
 			<div className="relative aspect-square h-full overflow-hidden">
 				{outputKind === "image" ? (
 					<Image
@@ -101,21 +100,35 @@ function FootagePreview({
 	);
 }
 
+// Audio decodes in the browser only.
+const ClipWaveform = dynamic(
+	() => import("./clip-waveform").then((module) => module.ClipWaveform),
+	{
+		ssr: false,
+		loading: () => <Skeleton className="absolute inset-0" aria-hidden />,
+	},
+);
+
+const FlatLineOnFailedDecode = catchError(() => (
+	<div className="flex h-full items-center">
+		<div className="h-px w-full bg-current opacity-40" />
+	</div>
+));
+
 function WaveformPreview({
 	src,
 	width,
 	offset,
-	pending,
 }: {
 	src: string;
 	width: number;
 	offset: number;
-	pending: boolean;
 }) {
-	const decode = usePeaks(src);
 	return (
-		<Preview loading={pending || decode.status === "loading"}>
-			<ClipWaveform decode={decode} width={width} offset={offset} />
+		<Preview>
+			<FlatLineOnFailedDecode key={src}>
+				<ClipWaveform src={src} width={width} offset={offset} />
+			</FlatLineOnFailedDecode>
 		</Preview>
 	);
 }
@@ -129,7 +142,7 @@ function SelectedWash() {
 
 function CornerChip({ children }: { children: ReactNode }) {
 	return (
-		<span className="absolute bottom-0.5 left-0.5 flex h-3.5 max-w-full items-center rounded-tr-sm rounded-bl-sm bg-on-media/65 px-1 font-numeric text-badge-xs text-on-media-foreground">
+		<span className="absolute bottom-0.5 left-0.5 flex h-3.5 max-w-full items-center rounded-tr-xs rounded-bl-xs bg-on-media/65 px-1 font-numeric text-badge-xs text-on-media-foreground">
 			{children}
 		</span>
 	);
@@ -190,10 +203,44 @@ export function ClipOutline({
 	return (
 		<span
 			className={cn(
-				"absolute inset-0 rounded-md border",
+				"absolute inset-0 rounded-sm border",
 				ELEMENT_CONFIGS[element.type].colorClass,
 				edge(selected),
 			)}
+		/>
+	);
+}
+
+function ClipPreview({
+	element,
+	regenerating,
+	pxPerSec,
+	trim,
+}: {
+	element: ResolvedElement;
+	regenerating: boolean;
+	pxPerSec: number;
+	trim: Trim;
+}) {
+	const { layer, outputKind } = ELEMENT_CONFIGS[element.type];
+	if (regenerating)
+		return (
+			<Preview>
+				<DitherLoader type={element.type} generating />
+			</Preview>
+		);
+	if (layer === "audio")
+		return (
+			<WaveformPreview
+				src={element.url}
+				width={element.mediaDurationSec * pxPerSec}
+				offset={trim.trimStartSec * pxPerSec}
+			/>
+		);
+	return (
+		<FootagePreview
+			outputKind={outputKind}
+			src={mediaUrlAt(element.url, element.trimStartSec)}
 		/>
 	);
 }
@@ -246,20 +293,12 @@ export function TimelineClip({
 				width={width}
 			/>
 			<div className="flex min-h-0 flex-1">
-				{config.layer === "audio" ? (
-					<WaveformPreview
-						src={element.url}
-						width={element.mediaDurationSec * pxPerSec}
-						offset={trim.trimStartSec * pxPerSec}
-						pending={regenerating}
-					/>
-				) : (
-					<FootagePreview
-						outputKind={config.outputKind}
-						src={mediaUrlAt(element.url, element.trimStartSec)}
-						pending={regenerating}
-					/>
-				)}
+				<ClipPreview
+					element={element}
+					regenerating={regenerating}
+					pxPerSec={pxPerSec}
+					trim={trim}
+				/>
 			</div>
 			{job ? (
 				<GenerationIndicator

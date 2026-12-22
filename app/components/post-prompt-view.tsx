@@ -5,11 +5,11 @@ import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { UNTITLED_PROJECT } from "@/lib/project/project-document";
 import { useProject } from "@/lib/project/use-project";
-import UserProfile from "./user-profile";
 import { EditorToolbar } from "./editor-toolbar";
 import Canvas from "./canvas/canvas";
 import { CanvasVersionBanner } from "./canvas/canvas-version-banner";
 import { AssetCanvasStrip } from "./canvas/elements/asset-strip";
+import { CanvasEmptyState } from "./canvas/canvas-empty-state";
 import { EditorSidebar } from "./canvas/panel/editor-sidebar";
 import { TopPlayerPanel, SidePlayerPanel } from "./player/player-panel";
 import { BottomDock } from "./player/bottom-dock";
@@ -40,7 +40,6 @@ export default function PostPromptView() {
 	return (
 		<div className="relative flex h-screen w-full flex-col overflow-hidden">
 			<DotGrid />
-			<UserProfile />
 
 			<EditorToolbar />
 			<CanvasVersionBanner />
@@ -60,6 +59,7 @@ export default function PostPromptView() {
 								>
 									<ProjectTitle />
 									<AssetCanvasStrip />
+									<CanvasEmptyState />
 									<Canvas />
 								</div>
 							</div>

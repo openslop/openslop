@@ -39,7 +39,8 @@ const button = (label: string) =>
 	);
 
 describe("ConfirmDeleteDialog", () => {
-	it("stays closed without a target", () => {
+	it("closes once the caller clears its target", () => {
+		render("Ada");
 		render(undefined);
 		expect(dialog()).toBeNull();
 	});

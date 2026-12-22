@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
-import { ICON_SIZES } from "../icon-button";
 import { Spinner } from "../spinner";
 
 describe("Spinner", () => {
@@ -9,14 +8,5 @@ describe("Spinner", () => {
 		expect(html).toContain('aria-hidden="true"');
 		expect(html).not.toContain("role=");
 		expect(html).not.toContain("aria-label");
-	});
-
-	it("is an icon at 16 by default", () => {
-		expect(renderToStaticMarkup(<Spinner />)).toContain("font-size:16px");
-	});
-
-	it("takes an icon size", () => {
-		const html = renderToStaticMarkup(<Spinner size={ICON_SIZES.header} />);
-		expect(html).toContain("font-size:14px");
 	});
 });

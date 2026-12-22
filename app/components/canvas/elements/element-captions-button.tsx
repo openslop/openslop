@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { ActionMenu } from "@/components/ui/action-menu";
 import { ConfirmDeleteDialog } from "@/components/ui/confirm-delete-dialog";
 import {
@@ -21,6 +21,7 @@ import {
 	CAPTIONS_PENDING,
 	captionsActions,
 	generateCaptionsItem,
+	type CaptionsFace,
 } from "./captions-menu";
 import type { GenerateControls } from "../hooks/use-generate";
 import { useGenerateControls } from "./generate-controls-context";
@@ -28,12 +29,10 @@ import { HeaderIconButton } from "./header-icon-button";
 
 type Captions = ReturnType<typeof useElementCaptions>;
 
-interface Face {
-	label: string;
-	icon: ReactNode;
+type Face = CaptionsFace & {
 	variant?: "destructive";
 	onSelect?: () => void;
-}
+};
 
 const NOT_GENERATED: Face = {
 	label: "Generate this element first to caption it",

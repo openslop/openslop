@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useSyncExternalStore } from "react";
+import { useMediaValue } from "./use-media-value";
 
 type Media = HTMLMediaElement | HTMLImageElement;
 
@@ -18,20 +18,5 @@ const isSettled = (media: Media) =>
  * still counts.
  */
 export function useMediaSettled(media: Media | null): boolean {
-	const subscribe = useCallback(
-		(notify: () => void) => {
-			if (!media) return () => {};
-			for (const event of SETTLE_EVENTS) media.addEventListener(event, notify);
-			return () => {
-				for (const event of SETTLE_EVENTS)
-					media.removeEventListener(event, notify);
-			};
-		},
-		[media],
-	);
-	return useSyncExternalStore(
-		subscribe,
-		() => media !== null && isSettled(media),
-		() => false,
-	);
+	return useMediaValue(media, SETTLE_EVENTS, isSettled, false);
 }
