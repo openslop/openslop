@@ -285,6 +285,15 @@ describe("removeAsset and removeNamedAsset", () => {
 			"{{Bob}}",
 		]);
 	});
+
+	it("puts back the one asset it removed", () => {
+		const editor = makeCharacters();
+		const before = getAssets(editor.children).map(flatAttributes);
+
+		removeAsset(editor, "asset_style")();
+
+		expect(getAssets(editor.children).map(flatAttributes)).toEqual(before);
+	});
 });
 
 describe("addNamedAsset", () => {

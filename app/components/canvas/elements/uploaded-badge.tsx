@@ -32,11 +32,7 @@ export function UploadedTileBadge({ url }: { url: string }) {
 		state.media.some((item) => item.url === url && item.uploaded),
 	);
 	if (!uploaded) return null;
-	return (
-		<span className="absolute right-1 bottom-1 flex">
-			<UploadedLabel tooltip="Uploaded, not generated" />
-		</span>
-	);
+	return <UploadedLabel tooltip="Uploaded, not generated" />;
 }
 
 export function UploadedBadge() {

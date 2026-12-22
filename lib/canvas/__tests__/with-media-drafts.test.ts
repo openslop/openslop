@@ -7,7 +7,7 @@ import { removeAssets } from "@/lib/canvas/asset-ops";
 import { findAsset, getAssets } from "@/lib/canvas/assets";
 import { MEDIA_DRAFT_TYPES, type CanvasEditor } from "@/lib/canvas/types";
 import { applyScriptToEditor } from "@/lib/project/apply-script";
-import { withMediaDrafts } from "../plugins/with-media-drafts";
+import { withMediaDrafts } from "../editor/with-media-drafts";
 import { content, scene } from "./_fixtures";
 
 const SCRIPT = [scene([content("speech", "n1", "hello")])];

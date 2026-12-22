@@ -15,7 +15,6 @@ import {
 	CAPTION_RANGES,
 	CaptionStyleSchema,
 } from "@/lib/captions/caption-style";
-import { CAPTION_FONTS } from "@/lib/captions/caption-fonts";
 import { Film } from "@/components/ui/icon";
 import { ASPECT_RATIOS, AspectRatioSchema } from "@/lib/project/aspect-ratio";
 import { TRANSITION_TYPES } from "@/lib/render/transitions";
@@ -49,7 +48,7 @@ export const updateVideoSettings = defineTool({
 	    a captionStyle sent with it applies on top. Without one, captionStyle changes apply to
 	    the style the project already has.
 	  - captionStyle:
-	    - font: ${CAPTION_FONTS.join(", ")}, or { url, name } of a font file the user uploaded
+	    - font: one of the Google Fonts families the schema lists, or { url, name } of a font file the user uploaded
 	    - fontSize: ${range(CAPTION_RANGES.fontSize)}, authored against a ${CAPTION_BASE_HEIGHT}px-tall frame
 	    - casing: ${CAPTION_CASINGS.join(", ")}
 	    - alignX: ${CAPTION_ALIGN_X.join(", ")}; alignY: ${CAPTION_ALIGN_Y.join(", ")}

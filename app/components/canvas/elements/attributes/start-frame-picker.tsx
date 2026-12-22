@@ -96,7 +96,9 @@ function FrameTile({
 					{picture ? (
 						<>
 							<MediaWithSkeleton outputKind="image" src={picture} alt="" />
-							<UploadedTileBadge url={picture} />
+							<TileCorner position="bottom-right">
+								<UploadedTileBadge url={picture} />
+							</TileCorner>
 						</>
 					) : (
 						children

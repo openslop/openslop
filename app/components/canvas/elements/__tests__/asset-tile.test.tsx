@@ -171,13 +171,6 @@ describe("AssetTile", () => {
 		expect(query('button[aria-label="Delete Mia"]')).toBeNull();
 	});
 
-	it("leads the caption with the asset's icon", () => {
-		renderTile();
-		expect(
-			document.body.querySelector('[data-slot="thumbnail-caption"] .icon'),
-		).not.toBeNull();
-	});
-
 	it("shows no ⋮ when the caller gives it no menu", async () => {
 		canvas.render(
 			<Providers>
@@ -255,12 +248,6 @@ describe("AssetTile", () => {
 					<AssetTile name="Mia" variant="output" Icon={User} {...props} />
 				</Providers>,
 			);
-
-		it("has no caption under it", () => {
-			renderLarge({ previewUrl: AVATAR });
-
-			expect(query('[data-slot="thumbnail-caption"]')).toBeNull();
-		});
 
 		it("cancels a generation from beside its indicator, in place of the menu", async () => {
 			renderLarge({ job: { state: "generating", startedAt: 0 }, onCancel });

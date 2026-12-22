@@ -126,9 +126,6 @@ export function AssetTile({
 					fallback={fallback}
 				/>
 				{children}
-				{previewUrl && !isOutput && !generating && (
-					<UploadedTileBadge url={previewUrl} />
-				)}
 				{primary && <TilePrimaryAction {...primary} />}
 				<TileCorner>
 					{job ? (
@@ -149,7 +146,12 @@ export function AssetTile({
 							menu={menu}
 						/>
 					)}
+				</TileCorner>
+				<TileCorner position="bottom-right">
 					{badge}
+					{previewUrl && !isOutput && !generating && (
+						<UploadedTileBadge url={previewUrl} />
+					)}
 				</TileCorner>
 			</ThumbnailFace>
 			{!isOutput && (

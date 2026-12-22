@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 import { createEditor, Transforms } from "slate";
 import { withReact } from "slate-react";
-import { withAssets } from "../plugins/with-assets";
-import { withScenes } from "../plugins/with-scenes";
-import { withFlatPaste } from "../plugins/with-flat-paste";
-import { withNodeId } from "../plugins/with-node-id";
-import { withOSMLClipboard } from "../plugins/with-osml-clipboard";
+import { withAssets } from "../editor/with-assets";
+import { withScenes } from "../editor/with-scenes";
+import { withFlatPaste } from "../editor/with-flat-paste";
+import { withNodeId } from "../editor/with-node-id";
+import { withOSMLClipboard } from "../editor/with-osml-clipboard";
 import { findAsset } from "@/lib/canvas/assets";
 import { getContentElements } from "@/lib/canvas/scenes";
 import { content, scene, seedScene } from "./_fixtures";
