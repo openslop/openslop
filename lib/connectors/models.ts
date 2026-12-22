@@ -134,11 +134,7 @@ export const connectorModelsSchema = z.record(z.string(), modelRefSchema);
 
 export type ConnectorModels = z.infer<typeof connectorModelsSchema>;
 
-/**
- * The scopes a model default can come from, outermost last. An element's own
- * pick beats its project's, which beats the account's, which beats the model
- * OpenSlop recommends.
- */
+/** Innermost first: the element's own pick beats these, and they beat the recommended model. */
 const DEFAULT_SCOPES = ["project", "account"] as const;
 
 export type DefaultScope = (typeof DEFAULT_SCOPES)[number];
@@ -159,12 +155,7 @@ export function defaultModelFor(
 	);
 }
 
-/**
- * Which scope a model came from. An element's stored model reads as inherited
- * while it still matches what its scopes resolve to, and as its own pick once
- * it diverges, so the badge can say where the choice was made without the
- * element having to record it.
- */
+/** Inherited while it matches what its scopes resolve to, the element's own pick once it diverges. */
 export function modelSourceFor(
 	type: ConnectorType,
 	model: ModelRef,

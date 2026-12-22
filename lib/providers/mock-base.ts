@@ -6,8 +6,7 @@ import { MOCK_COST_USD, mockDelay } from "./mock-utils";
 
 type MockVariant = Omit<BundleResponse, "provider" | "type">;
 
-// Mocks serve canned bundles and never upload anything, so they deliberately do
-// not extend BaseProvider — there is no toFiles/store half to inherit.
+// Not a BaseProvider: mocks upload nothing, so there is no toFiles/store half to inherit.
 export abstract class MockProvider<TParams> {
 	protected abstract readonly variants: MockVariant[];
 	protected readonly delayMs: number = 0;

@@ -14,10 +14,7 @@ import {
 
 const carriesFiles = (data: DataTransfer) => data.types.includes("Files");
 
-/**
- * Without this, a file dropped anywhere but a drop zone makes the browser
- * navigate away from the app to open it.
- */
+/** The browser opens a file dropped outside a drop zone, navigating away from the app. */
 function useBlockStrayFileDrops() {
 	useEffect(() => {
 		const block = (e: DragEvent) => {
