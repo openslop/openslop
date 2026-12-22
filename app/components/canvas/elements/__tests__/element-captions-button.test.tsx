@@ -7,7 +7,7 @@ import { toCaption } from "@/lib/captions/word-captions";
 import type { GenerationQueue } from "@/lib/generation/queue";
 import { ProjectProvider } from "@/lib/project/project-provider";
 import { resultQueue } from "@/lib/project/__tests__/_canvas";
-import { content } from "@/app/components/canvas/__tests__/_fixtures";
+import { content } from "@/lib/canvas/__tests__/_fixtures";
 import { mountOnCanvas } from "@/app/components/canvas/__tests__/_mount";
 import { ElementCaptionsButton } from "../element-captions-button";
 

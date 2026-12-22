@@ -6,7 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { asset } from "@/lib/canvas/__tests__/_assets";
 import type { ContentElement } from "@/lib/canvas/types";
 import { animateImagePrompt } from "@/lib/script/refine/animate-prompt";
-import { content, scene } from "@/app/components/canvas/__tests__/_fixtures";
+import { content, scene } from "@/lib/canvas/__tests__/_fixtures";
 import { click, mountOnCanvas } from "@/app/components/canvas/__tests__/_mount";
 import { EditorPanelProvider } from "@/app/components/canvas/panel/editor-panel-context";
 import { AnimateButton } from "../animate-button";
