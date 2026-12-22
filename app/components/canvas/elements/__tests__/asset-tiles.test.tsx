@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 
 import { act } from "react";
+import { Node } from "slate";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PlusCircle } from "@/components/ui/icon";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -14,6 +15,7 @@ import { createProjectStore } from "@/lib/project/store";
 import { EditorPanelProvider } from "@/app/components/canvas/panel/editor-panel-context";
 import {
 	chooseTileMenuItem,
+	click,
 	menuItems,
 	mountOnCanvas,
 	noHistory,
@@ -26,10 +28,12 @@ vi.mock("@/app/components/canvas/workspace-context", () => ({
 	useShowWorkspace: () => true,
 }));
 
+const draft = asset("asset_media_image");
 const SHOT: MediaItem = {
 	name: "shot",
 	kind: "image",
 	url: "https://cdn.example/shot.png",
+	draftId: draft.id,
 };
 const USE_THIS: TilePrimary = {
 	label: "Use this",
@@ -38,29 +42,27 @@ const USE_THIS: TilePrimary = {
 };
 const LOAD_REQUEST = 'button[aria-label="Load the request that made shot"]';
 
-const draft = asset("asset_media_image");
-const madeTheShot: ElementVersionStorage = {
-	...noHistory,
-	read: async () => [
-		{
-			elementId: draft.id,
-			createdAt: "2026-01-01T00:00:00.000Z",
-			connectorType: "image",
-			elementType: "asset_media_image",
-			inputs: inputsFor("a shot"),
-			result: { imageUrl: SHOT.url, durationSec: 0 },
-			pinned: false,
-		},
-	],
-};
+const read = vi.fn<ElementVersionStorage["read"]>(async () => [
+	{
+		elementId: draft.id,
+		createdAt: "2026-01-01T00:00:00.000Z",
+		connectorType: "image",
+		elementType: "asset_media_image",
+		inputs: inputsFor("a shot"),
+		result: { imageUrl: SHOT.url, durationSec: 0 },
+		pinned: false,
+	},
+]);
+const madeTheShot: ElementVersionStorage = { ...noHistory, read };
 
 let canvas: ReturnType<typeof mountOnCanvas>;
 beforeEach(() => {
+	read.mockClear();
 	canvas = mountOnCanvas([draft]);
 });
 afterEach(() => canvas.unmount());
 
-const renderTile = (primary?: TilePrimary) =>
+const renderTile = (primary?: TilePrimary, item = SHOT) =>
 	act(async () =>
 		canvas.render(
 			<ProjectStoreProvider store={createProjectStore()}>
@@ -68,7 +70,7 @@ const renderTile = (primary?: TilePrimary) =>
 					<TooltipProvider>
 						<EditorPanelProvider>
 							<MediaPanelProvider>
-								<MediaAssetTile item={SHOT} primary={primary} />
+								<MediaAssetTile item={item} primary={primary} />
 							</MediaPanelProvider>
 						</EditorPanelProvider>
 					</TooltipProvider>
@@ -95,5 +97,21 @@ describe("MediaAssetTile", () => {
 		).not.toBeNull();
 		await chooseTileMenuItem("shot");
 		expect(menuItems()).toEqual(["View larger", "Load request"]);
+	});
+
+	it("reads the draft's history only once the request is loaded", async () => {
+		await renderTile();
+		expect(read).not.toHaveBeenCalled();
+
+		await click(LOAD_REQUEST);
+
+		expect(read).toHaveBeenCalledExactlyOnceWith(draft.id);
+		expect(Node.string(canvas.editor.children[0])).toContain("a shot");
+	});
+
+	it("offers no request for media no draft made", async () => {
+		await renderTile(undefined, { ...SHOT, draftId: undefined });
+
+		expect(document.querySelector(LOAD_REQUEST)).toBeNull();
 	});
 });
