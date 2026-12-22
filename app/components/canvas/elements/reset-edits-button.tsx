@@ -3,7 +3,10 @@
 import { useSlateStatic } from "slate-react";
 import { Undo } from "@/components/ui/icon";
 import { applyElementVersion } from "@/lib/canvas/editor-ops";
-import { useQueueSelector } from "@/lib/generation/generation-queue-provider";
+import {
+	useGenerationQueue,
+	useQueueSelector,
+} from "@/lib/generation/generation-queue-provider";
 import { hasEditsSinceResult } from "@/lib/generation/stale-reason";
 import {
 	ElementActionButton,
@@ -36,18 +39,21 @@ export function ResetButton({
 
 export function ResetEditsButton({ look }: { look?: ElementActionLook }) {
 	const editor = useSlateStatic();
+	const queue = useGenerationQueue();
 	const { element, node } = useGenerateControls();
-	const version = useQueueSelector((q) =>
-		hasEditsSinceResult(node, q) ? q.getVersion(node.id) : null,
-	);
+	const edited = useQueueSelector((q) => hasEditsSinceResult(node, q));
 
-	if (!version) return null;
+	const reset = () => {
+		const version = queue.getVersion(node.id);
+		if (!version) return;
+		applyElementVersion(editor, element.id, { inputs: version.inputs });
+	};
+
+	if (!edited) return null;
 	return (
 		<ResetButton
 			tooltip="Reset any edits made to this element"
-			onClick={() =>
-				applyElementVersion(editor, element.id, { inputs: version.inputs })
-			}
+			onClick={reset}
 			look={look}
 		/>
 	);
