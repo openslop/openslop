@@ -38,6 +38,11 @@ export type ImageLimits = {
 	unreadable: (url: string) => boolean;
 };
 
+/** How one turn's cost is known: worked out from its usage, or read off the vendor's answers. */
+export type CostMeter = Pick<AgentModel, "costOf"> & {
+	middleware?: LanguageModelMiddleware;
+};
+
 /** What sets one vendor apart on the AI SDK; everything else is shared. */
 export type AiSdkVendor = Pick<
 	AgentModel,
@@ -45,13 +50,14 @@ export type AiSdkVendor = Pick<
 > & {
 	provider: BYOKProvider;
 	model: (apiKey: string, modelId: string) => LanguageModelV4;
-	prices: Readonly<Record<string, TokenPrice>>;
+	meter: (modelId: string) => CostMeter;
 	images: (modelId: string) => ImageLimits;
 	middleware?: LanguageModelMiddleware[];
 };
 
 function costOf(
-	{ provider, prices }: Pick<AiSdkVendor, "provider" | "prices">,
+	provider: BYOKProvider,
+	prices: Readonly<Record<string, TokenPrice>>,
 	modelId: string,
 	usage: LanguageModelUsage,
 ): number {
@@ -78,6 +84,15 @@ function costOf(
 		1_000_000
 	);
 }
+
+export const priceTable =
+	(
+		provider: BYOKProvider,
+		prices: Readonly<Record<string, TokenPrice>>,
+	): AiSdkVendor["meter"] =>
+	(modelId) => ({
+		costOf: (usage) => costOf(provider, prices, modelId, usage),
+	});
 
 const IMAGES_DROPPED_PER_BATCH = 10;
 
@@ -108,16 +123,18 @@ export function aiSdkAgentModel(
 	apiKey: string,
 	modelId: string,
 ): AgentModel {
+	const meter = vendor.meter(modelId);
 	return {
 		model: wrapLanguageModel({
 			model: vendor.model(apiKey, modelId),
 			middleware: [
 				fitImages(vendor.provider, vendor.images(modelId)),
 				...(vendor.middleware ?? []),
+				...(meter.middleware ? [meter.middleware] : []),
 			],
 		}),
 		providerOptions: vendor.providerOptions,
 		cachedPrefix: vendor.cachedPrefix,
-		costOf: (usage) => costOf(vendor, modelId, usage),
+		costOf: meter.costOf,
 	};
 }

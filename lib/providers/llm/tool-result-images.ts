@@ -27,7 +27,7 @@ export const toolResultImages = (prompt: LanguageModelV4Prompt) =>
 		)
 		.filter(isImageUrlPart);
 
-const mapToolResultImages = (
+export const mapToolResultImages = (
 	prompt: LanguageModelV4Prompt,
 	mapImage: (image: ImageUrlPart) => ContentItem,
 ): LanguageModelV4Prompt =>
