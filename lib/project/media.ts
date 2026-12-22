@@ -17,7 +17,6 @@ export const MediaItemSchema = z.object({
 	captions: z.array(CaptionSchema).optional(),
 	uploaded: z.boolean().optional(),
 	costUsd: z.number().optional(),
-	draftId: z.string().optional(),
 });
 
 export type MediaItem = z.infer<typeof MediaItemSchema>;

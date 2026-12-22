@@ -13,7 +13,7 @@ export function useAddDraftVersionsToMedia(): void {
 	const addMedia = useProject((state) => state.addMedia);
 	useEffect(
 		() =>
-			queue.onCommitted(({ elementId, elementType, result }) => {
+			queue.onCommitted(({ elementType, result }) => {
 				if (!isMediaDraftType(elementType)) return;
 				const name = draftedType(elementType);
 				const kind = CONTENT_TYPES[name].outputKind;
@@ -26,7 +26,6 @@ export function useAddDraftVersionsToMedia(): void {
 						url,
 						captions: result.textTimestamps,
 						costUsd: result.costUsd,
-						draftId: elementId,
 					},
 				]);
 			}),

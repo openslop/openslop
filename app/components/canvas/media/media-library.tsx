@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import type { Editor } from "slate";
 import { useSlateSelector } from "slate-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ThumbnailGrid } from "@/components/ui/thumbnail";
@@ -39,16 +38,8 @@ import { uploadingTiles } from "../elements/uploading-tile";
 import { PanelCard } from "../panel/panel-card";
 import { AddButton } from "@/components/ui/add-button";
 import { LibraryTile } from "./library-tile";
+import { draftIdsOf } from "./media-panel-context";
 import { useQueuedReason } from "../hooks/use-queued-reason";
-
-const draftIdsOf = (editor: Editor, kind: UploadKind) =>
-	getAssets(editor.children)
-		.filter(
-			(asset) =>
-				isMediaDraftType(asset.type) &&
-				CONTENT_TYPES[draftedType(asset.type)].outputKind === kind,
-		)
-		.map((asset) => asset.id);
 
 const showsDraft = (generation: ElementGeneration) =>
 	generation.job !== null || errorOf(generation) !== null;

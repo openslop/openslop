@@ -37,7 +37,7 @@ beforeEach(() => {
 afterEach(() => act(() => root.unmount()));
 
 describe("useAddDraftVersionsToMedia", () => {
-	it("adds a media draft version to the media with what it cost and the draft that made it", () => {
+	it("adds a media draft version to the media with what it cost", () => {
 		const draft = asset("asset_media_image", { text: "A wizard" });
 
 		queue.commitResult(buildNode(draft, buildCtx([draft])), {
@@ -52,7 +52,6 @@ describe("useAddDraftVersionsToMedia", () => {
 				name: "image",
 				url: "https://blob/wizard.png",
 				costUsd: 0.05,
-				draftId: draft.id,
 			},
 		]);
 	});
