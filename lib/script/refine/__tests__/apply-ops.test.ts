@@ -503,6 +503,24 @@ describe("applyRefineOp — assets", () => {
 		expect(topLevelTypes(editor)).toEqual(["scene"]);
 	});
 
+	it("refuses a name another kind of asset already holds", () => {
+		const editor = makeCanvas([
+			asset("asset_location", { name: "Mill", text: "a windmill" }),
+		]);
+
+		const result = apply(editor, {
+			op: "asset",
+			type: "asset_avatar",
+			attrs: { name: "Mill" },
+			text: "a miller",
+		});
+
+		expect(result.applied).toBe(0);
+		expect(describeAssets(editor).map(([id]) => id)).toEqual([
+			"asset_location:Mill",
+		]);
+	});
+
 	it("inserts a new asset at the top, ahead of the scenes", () => {
 		const editor = makeCanvas([asset("asset_style", { text: "noir" })]);
 

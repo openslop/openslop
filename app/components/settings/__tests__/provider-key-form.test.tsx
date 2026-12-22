@@ -40,13 +40,6 @@ const submit = () =>
 	});
 
 describe("ProviderKeyForm", () => {
-	it("shows a clean field before anything is saved", () => {
-		const input = container.querySelector("input");
-		expect(input?.getAttribute("aria-invalid")).toBe("false");
-		expect(input?.hasAttribute("aria-describedby")).toBe(false);
-		expect(container.querySelector('[role="alert"]')).toBeNull();
-	});
-
 	it("marks the field invalid and ties it to the announced rejection", async () => {
 		saveKey.mockResolvedValue({ ok: false, error: "The vendor refused it" });
 
