@@ -24,7 +24,6 @@ import type { MediaItem } from "@/lib/project/media";
 import { useProject } from "@/lib/project/use-project";
 import { toastError } from "@/lib/toast-error";
 import { MediaLibraryItem } from "../elements/asset-tiles";
-import { UploadedLabel } from "../elements/uploaded-badge";
 import {
 	CAPTIONS_PENDING,
 	captionsActions,
@@ -208,13 +207,7 @@ export function LibraryTile({
 					</>
 				}
 				onDelete={remove.request}
-			>
-				{item.uploaded && (
-					<div className="absolute right-1 bottom-1">
-						<UploadedLabel tooltip="Uploaded, not generated" />
-					</div>
-				)}
-			</MediaLibraryItem>
+			/>
 			{captions.dialog}
 			{remove.dialog}
 		</>
