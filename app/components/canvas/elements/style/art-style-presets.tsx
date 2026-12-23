@@ -39,7 +39,9 @@ function PresetTile({
 						!selected && "hover:outline-accent/40",
 					)}
 				>
-					{thumbnail && !broken ? (
+					{broken ? (
+						<Palette size={20} />
+					) : (
 						<ImageWithShimmer
 							src={thumbnail}
 							alt=""
@@ -48,8 +50,6 @@ function PresetTile({
 							className="object-cover"
 							onError={() => setBroken(true)}
 						/>
-					) : (
-						<Palette size={20} />
 					)}
 				</ThumbnailFace>
 				<span className="text-label text-muted-foreground">

@@ -2,11 +2,7 @@ import { clamp } from "@/lib/utils";
 /** Opacity lives in the trailing pair of an 8-digit hex; a 6-digit one is opaque. */
 const OPAQUE = "ff";
 
-/**
- * Shorthand hex to its long form, doubling each digit (`#fb0` → `#ffbb00`). Hex
- * entry accepts both, so everything downstream can count digits from a fixed
- * position.
- */
+/** Shorthand hex to its long form (`#fb0` → `#ffbb00`), so digits sit at fixed positions. */
 const expand = (color: string): string =>
 	color.length > 5
 		? color

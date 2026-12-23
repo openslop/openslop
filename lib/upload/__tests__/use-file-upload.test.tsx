@@ -16,6 +16,8 @@ const { uploadFile, landings } = vi.hoisted(() => {
 	return { uploadFile, landings };
 });
 vi.mock("../upload-file", () => ({ uploadFile }));
+const toastError = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/toast-error", () => ({ toastError }));
 
 const PNG_HEADER = new Uint8Array([
 	0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0x0d, 0x49, 0x48,
@@ -91,6 +93,17 @@ it("keeps the files that landed when another one fails", async () => {
 	expect(onUpload).toHaveBeenLastCalledWith([
 		{ kind: "image", name: "good.png", url: "https://blob/good.png" },
 	]);
+});
+
+it("tells the user which file it refused and why, and uploads nothing", async () => {
+	await choose(new File([new TextEncoder().encode("%PDF-1.7")], "script.pdf"));
+
+	expect(toastError).toHaveBeenCalledWith(
+		expect.stringContaining("script.pdf"),
+		expect.anything(),
+	);
+	expect(uploading()).toBe("");
+	expect(onUpload).not.toHaveBeenCalled();
 });
 
 function NestedZones() {

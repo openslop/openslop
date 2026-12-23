@@ -19,10 +19,23 @@ import {
 	TilePrimaryAction,
 	type TilePrimary,
 } from "./tile-actions";
+import { UploadedTileBadge } from "./uploaded-badge";
 
 const VARIANTS = {
-	tile: { objectFit: "cover", indicatorSize: "sm", videoControls: "none" },
-	output: { objectFit: "contain", indicatorSize: "md", videoControls: "play" },
+	tile: {
+		objectFit: "cover",
+		indicatorSize: "sm",
+		videoControls: "none",
+		fullWidth: false,
+		captioned: true,
+	},
+	output: {
+		objectFit: "contain",
+		indicatorSize: "md",
+		videoControls: "play",
+		fullWidth: true,
+		captioned: false,
+	},
 } as const;
 
 const initialOf = (name: string) => name.trim().charAt(0).toUpperCase();
@@ -83,7 +96,7 @@ export function AssetTile({
 	removeFrom,
 	onDelete,
 	onCancel,
-	badge,
+	badge = previewUrl && <UploadedTileBadge url={previewUrl} />,
 	children,
 	fallback = "initial",
 }: {
@@ -107,17 +120,17 @@ export function AssetTile({
 	children?: ReactNode;
 	fallback?: "initial" | "icon" | "dither";
 }) {
-	const { objectFit, indicatorSize, videoControls } = VARIANTS[variant];
-	const isOutput = variant === "output";
+	const { objectFit, indicatorSize, videoControls, fullWidth, captioned } =
+		VARIANTS[variant];
 	return (
-		<Thumbnail fullWidth={isOutput} className="group/tile relative">
+		<Thumbnail fullWidth={fullWidth} className="group/tile relative">
 			<ThumbnailFace className="@container/tile">
 				<TileFaceMedia
 					name={name}
 					Icon={Icon}
 					src={previewUrl}
 					kind={previewKind}
-					alt={isOutput ? name : ""}
+					alt={captioned ? "" : name}
 					objectFit={objectFit}
 					videoControls={videoControls}
 					generating={job?.state === "generating"}
@@ -144,10 +157,10 @@ export function AssetTile({
 							menu={menu}
 						/>
 					)}
-					{badge}
 				</TileCorner>
+				<TileCorner position="bottom-right">{badge}</TileCorner>
 			</ThumbnailFace>
-			{!isOutput && (
+			{captioned && (
 				<ThumbnailCaption title={name} icon={<Icon size={10} />}>
 					{name}
 				</ThumbnailCaption>

@@ -14,10 +14,6 @@ import type { RenderLayout, ResolvedElement } from "@/lib/render/types";
 import { layoutCaptions } from "@/lib/render/caption-rule";
 import { toFrames } from "@/lib/render/frames";
 import { totalDuration } from "@/lib/render/sequences";
-import {
-	LAYER_PREMOUNT_SEC,
-	FOREGROUND_PREMOUNT_SEC,
-} from "@/lib/render/transitions";
 import { audioFadeSec } from "@/lib/render/audio-fade";
 import { getPresentation } from "@/lib/render/transition-presentations";
 import { audioVolume } from "@/lib/render/audio-volume";
@@ -29,6 +25,10 @@ import { FrameImage } from "../components/frame-image";
 import { MotionLayer } from "../components/motion-layer";
 import { RgbSplit } from "../components/rgb-split";
 
+// Premount early so a video decodes before it shows; a Player stall stutters audio.
+const FOREGROUND_PREMOUNT_SEC = 2;
+const LAYER_PREMOUNT_SEC = 1;
+
 const coverStyle: React.CSSProperties = {
 	width: "100%",
 	height: "100%",
@@ -39,7 +39,7 @@ const blackBg: React.CSSProperties = { backgroundColor: "black" };
 
 const fallbackHtml5AudioProps = { crossOrigin: "anonymous" } as const;
 
-function AudioElementPlayer({ element }: { element: ResolvedElement }) {
+function ElementAudio({ element }: { element: ResolvedElement }) {
 	const { durationInFrames, fps } = useVideoConfig();
 	const gain = volumeToGain(element.volume);
 	const fadeFrames = toFrames(audioFadeSec(element), fps);
@@ -58,7 +58,7 @@ function AudioElementPlayer({ element }: { element: ResolvedElement }) {
 }
 
 /** A looping video restarts at its out-point; a single pass freezes on its last frame, silent, for the rest of the scene. */
-function VideoElementPlayer({ element }: { element: ResolvedElement }) {
+function ElementVideo({ element }: { element: ResolvedElement }) {
 	const { fps } = useVideoConfig();
 	const frame = useCurrentFrame();
 	const playFrames = Math.max(1, toFrames(element.trimDurationSec, fps));
@@ -93,12 +93,12 @@ function SequenceContent({ element }: { element: ResolvedElement }) {
 					{CONTENT_TYPES[element.type].outputKind === "image" ? (
 						<FrameImage src={element.url} style={coverStyle} />
 					) : (
-						<VideoElementPlayer element={element} />
+						<ElementVideo element={element} />
 					)}
 				</MotionLayer>
 			);
 		case "audio":
-			return <AudioElementPlayer element={element} />;
+			return <ElementAudio element={element} />;
 	}
 }
 
@@ -116,34 +116,26 @@ export const VideoComposition: React.FC<RenderLayout> = ({
 	rgbSplit,
 }) => {
 	const transitionFrames = toFrames(transitionDurationSec, fps);
-	const transitionTiming = useMemo(
-		() => linearTiming({ durationInFrames: transitionFrames }),
-		[transitionFrames],
-	);
-	const presentation = useMemo(
-		() => getPresentation(transitionType, { width, height }),
-		[transitionType, width, height],
-	);
-	const transitionSeriesNodes = useMemo(
-		() =>
-			series.map(({ element, ...slot }, index) => (
-				<Fragment key={element.id}>
-					{index > 0 && transitionFrames > 0 && (
-						<TransitionSeries.Transition
-							presentation={presentation}
-							timing={transitionTiming}
-						/>
-					)}
-					<TransitionSeries.Sequence
-						durationInFrames={toFrames(totalDuration(slot), fps)}
-						premountFor={toFrames(FOREGROUND_PREMOUNT_SEC, fps)}
-					>
-						<SequenceContent element={element} />
-					</TransitionSeries.Sequence>
-				</Fragment>
-			)),
-		[fps, presentation, series, transitionFrames, transitionTiming],
-	);
+	const transitionSeriesNodes = useMemo(() => {
+		const timing = linearTiming({ durationInFrames: transitionFrames });
+		const presentation = getPresentation(transitionType, { width, height });
+		return series.map(({ element, ...slot }, index) => (
+			<Fragment key={element.id}>
+				{index > 0 && transitionFrames > 0 && (
+					<TransitionSeries.Transition
+						presentation={presentation}
+						timing={timing}
+					/>
+				)}
+				<TransitionSeries.Sequence
+					durationInFrames={toFrames(totalDuration(slot), fps)}
+					premountFor={toFrames(FOREGROUND_PREMOUNT_SEC, fps)}
+				>
+					<SequenceContent element={element} />
+				</TransitionSeries.Sequence>
+			</Fragment>
+		));
+	}, [fps, series, transitionFrames, transitionType, width, height]);
 	const layeredSequenceNodes = useMemo(
 		() =>
 			Object.entries(sequences).flatMap(([type, sequencesOfType]) =>

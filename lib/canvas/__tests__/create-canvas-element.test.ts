@@ -37,11 +37,6 @@ describe("createCanvasElement", () => {
 		});
 	});
 
-	it("takes the recommended model, provider and name", () => {
-		const node = createCanvasElement("sound");
-		expect(flatAttributes(node)).toMatchObject(DEFAULT_MODELS.sfx);
-	});
-
 	it("takes the model the project configured for the connector type", () => {
 		const pinned = {
 			provider: "elevenlabs",

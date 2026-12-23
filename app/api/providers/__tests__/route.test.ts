@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { POST } from "../route";
+import { rejected } from "@/lib/providers/validate";
 
 const mockGetUser = vi.fn();
 vi.mock("@/lib/api/auth", () => ({
@@ -95,10 +96,7 @@ describe("POST /api/providers", () => {
 
 		expect(res.status).toBe(200);
 		expect(mockRpc).not.toHaveBeenCalled();
-		expect((await res.json()).validation).toEqual({
-			ok: false,
-			error: "The provider rejected this key.",
-		});
+		expect((await res.json()).validation).toEqual(rejected);
 	});
 
 	it("fails the save with nothing stored when the provider gives no answer", async () => {

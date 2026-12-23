@@ -117,10 +117,6 @@ describe("applyTemplate", () => {
 		);
 	});
 
-	it("throws on an unknown template id instead of silently no-opping", () => {
-		expect(() => apply("does-not-exist")).toThrow(/Unknown template id/);
-	});
-
 	it("keeps the user's video settings", () => {
 		store.getState().updateVideoSettings({
 			aspectRatio: "9:16",

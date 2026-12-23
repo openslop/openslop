@@ -1,16 +1,12 @@
 import { z } from "zod";
 import type { Pictured } from "@/lib/connectors/characters";
-import { renderSize } from "@/lib/connectors/models";
 import { FAL_VIDEO_MODELS } from "@/lib/connectors/video/fal/models";
 import { DEFAULT_DURATION_SEC } from "@/lib/canvas/types";
-import {
-	type AspectRatio,
-	DEFAULT_ASPECT_RATIO,
-	type MediaResolution,
-} from "@/lib/project/aspect-ratio";
+import type { AspectRatio, MediaResolution } from "@/lib/project/aspect-ratio";
 import { falPoll, falRun, falSubmit, validateFalKey } from "../fal";
+import { requestedSize } from "../requested-size";
 import { BaseVideoProvider, type VideoJob, type VideoRequest } from "./base";
-import type { Direction } from "./direction";
+import { directionOf, type Direction } from "./direction";
 import { castOmni } from "./kling";
 import { castSeedance, SEEDANCE_2_5 } from "./seedance";
 
@@ -131,19 +127,12 @@ function falModel(model: string): FalModel {
 }
 
 function shotOf(params: VideoRequest): Shot {
-	const { resolution, ...size } = renderSize(
+	const { resolution, width, height } = requestedSize(
 		falModel(params.model),
-		DEFAULT_ASPECT_RATIO,
-		params.resolution,
+		params,
 	);
-	const width = params.width ?? size.width;
-	const height = params.height ?? size.height;
 	return {
-		prompt: params.prompt,
-		startFrame: params.frameImage,
-		characters: params.characterAssets ?? [],
-		references: params.referenceImages ?? [],
-		continuityFrames: params.continuityFrames ?? [],
+		...directionOf(params),
 		duration: params.duration ?? DEFAULT_DURATION_SEC,
 		resolution,
 		aspectRatio: height > width ? "9:16" : "16:9",

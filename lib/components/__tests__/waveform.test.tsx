@@ -105,6 +105,22 @@ describe("Waveform", () => {
 		expect(slider.getAttribute("aria-valuenow")).toBe("50");
 	});
 
+	it("rewinds to the start when the audio finishes", () => {
+		const onTimeUpdate = vi.fn();
+		const onFinish = vi.fn();
+		const { slider, audio } = render({ onTimeUpdate, onFinish });
+		load(audio, 20);
+		audio.currentTime = 20;
+		act(() => audio.dispatchEvent(new Event("timeupdate")));
+
+		act(() => audio.dispatchEvent(new Event("ended")));
+
+		expect(audio.currentTime).toBe(0);
+		expect(slider.getAttribute("aria-valuenow")).toBe("0");
+		expect(onTimeUpdate).toHaveBeenLastCalledWith(0, 20);
+		expect(onFinish).toHaveBeenCalledOnce();
+	});
+
 	it("plays at the gain it is given", () => {
 		const { audio } = render({ volume: 0.3 });
 

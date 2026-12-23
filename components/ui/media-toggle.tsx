@@ -11,7 +11,8 @@ import { cn } from "@/lib/utils";
 export type MediaToggleOption<T extends string> = {
 	value: T;
 	label: string;
-	disabled?: boolean;
+	/** Inert, but still hoverable so its tooltip can name it. */
+	unavailable?: boolean;
 } & ({ icon: IconComponent; text?: string } | { icon?: never; text: string });
 
 const mediaChromePill =
@@ -19,7 +20,7 @@ const mediaChromePill =
 
 // The tooltip trigger owns `data-state` on the item, so the selected look comes
 // from the caller rather than from Radix's own attribute.
-const segment = (active: boolean, iconOnly: boolean) =>
+const segmentClassName = (active: boolean, iconOnly: boolean) =>
 	cn(
 		"flex h-7 items-center justify-center gap-1 rounded-sm transition-colors focus-ring unavailable:cursor-not-allowed unavailable:opacity-40",
 		iconOnly ? "w-7" : "min-w-7 flex-1 basis-0 px-2",
@@ -29,7 +30,7 @@ const segment = (active: boolean, iconOnly: boolean) =>
 	);
 
 function Segment<T extends string>({
-	option: { value, label, icon: Icon, text, disabled = false },
+	option: { value, label, icon: Icon, text, unavailable = false },
 	active,
 }: {
 	option: MediaToggleOption<T>;
@@ -40,8 +41,9 @@ function Segment<T extends string>({
 			<ToggleGroupPrimitive.Item
 				value={value}
 				aria-label={label}
-				disabled={disabled}
-				className={segment(active, !text)}
+				aria-disabled={unavailable || undefined}
+				onClick={unavailable ? (event) => event.preventDefault() : undefined}
+				className={segmentClassName(active, !text)}
 			>
 				{Icon && <Icon size={ICON_SIZES.default} />}
 				{text && (

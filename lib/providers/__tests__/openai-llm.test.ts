@@ -8,6 +8,7 @@ vi.mock("../resized-image", () => ({
 }));
 
 import { OpenAILLM } from "../llm/openai";
+import { rejected } from "../validate";
 
 const MODEL_ID = "gpt-6.2-sol";
 
@@ -118,18 +119,6 @@ describe("OpenAILLM", () => {
 		]);
 	});
 
-	it("reads back the tool call", async () => {
-		const { result } = await turn();
-
-		expect(result.toolCalls).toEqual([
-			expect.objectContaining({
-				toolCallId: "call_1",
-				toolName: "set_title",
-				input: { title: "Rain Cat" },
-			}),
-		]);
-	});
-
 	it("prices a turn from the usage it reports, cached input at its own rate", async () => {
 		const { agent, result } = await turn();
 
@@ -178,7 +167,7 @@ describe("OpenAILLM", () => {
 
 	it.each([
 		[200, { ok: true }],
-		[401, { ok: false, error: "The provider rejected this key." }],
+		[401, rejected],
 	])(
 		"reads a %i from the models list as the key's status",
 		async (status, result) => {

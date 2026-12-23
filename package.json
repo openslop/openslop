@@ -49,6 +49,7 @@
 		"@number-flow/react": "^0.6.2",
 		"@remotion/captions": "4.0.547",
 		"@remotion/cli": "4.0.547",
+		"@remotion/google-fonts": "4.0.547",
 		"@remotion/lambda": "4.0.547",
 		"@remotion/media": "4.0.547",
 		"@remotion/player": "4.0.547",
@@ -139,6 +140,15 @@
 		},
 		"@remotion/renderer": {
 			"ws": "^8.23.0"
+		},
+		"@remotion/cli": {
+			"semver": "^7.8.6"
+		},
+		"@remotion/studio": {
+			"semver": "^7.8.6"
+		},
+		"@remotion/studio-server": {
+			"semver": "^7.8.6"
 		}
 	}
 }
