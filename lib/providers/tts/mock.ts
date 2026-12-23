@@ -8,57 +8,26 @@ const BLOB_BASE = `${BLOB_BASE_URL}/assets/tts/mock`;
 
 const PREVIEW_HOST = new URL(BLOB_BASE).hostname;
 
+const VARIANTS = [
+	["mp3", 10],
+	["m4a", 18],
+	["wav", 25],
+	["mp3", 8],
+	["wav", 21],
+	["m4a", 6],
+] as const;
+
 export class MockTTS extends MockProvider<TTSRequest> implements TTSProvider {
-	protected readonly variants = [
-		{
-			id: "1",
+	protected readonly variants = VARIANTS.map(
+		([format, durationSec], index) => ({
+			id: `${index + 1}`,
 			result: {
-				audio: `${BLOB_BASE}/1/output.mp3`,
-				timestamps: `${BLOB_BASE}/1/transcript.json`,
+				audio: `${BLOB_BASE}/${index + 1}/output.${format}`,
+				timestamps: `${BLOB_BASE}/${index + 1}/transcript.json`,
 			},
-			metadata: { durationSec: 10 },
-		},
-		{
-			id: "2",
-			result: {
-				audio: `${BLOB_BASE}/2/output.m4a`,
-				timestamps: `${BLOB_BASE}/2/transcript.json`,
-			},
-			metadata: { durationSec: 18 },
-		},
-		{
-			id: "3",
-			result: {
-				audio: `${BLOB_BASE}/3/output.wav`,
-				timestamps: `${BLOB_BASE}/3/transcript.json`,
-			},
-			metadata: { durationSec: 25 },
-		},
-		{
-			id: "4",
-			result: {
-				audio: `${BLOB_BASE}/4/output.mp3`,
-				timestamps: `${BLOB_BASE}/4/transcript.json`,
-			},
-			metadata: { durationSec: 8 },
-		},
-		{
-			id: "5",
-			result: {
-				audio: `${BLOB_BASE}/5/output.wav`,
-				timestamps: `${BLOB_BASE}/5/transcript.json`,
-			},
-			metadata: { durationSec: 21 },
-		},
-		{
-			id: "6",
-			result: {
-				audio: `${BLOB_BASE}/6/output.m4a`,
-				timestamps: `${BLOB_BASE}/6/transcript.json`,
-			},
-			metadata: { durationSec: 6 },
-		},
-	];
+			metadata: { durationSec },
+		}),
+	);
 
 	private readonly voices: VoiceInfo[] = [
 		{

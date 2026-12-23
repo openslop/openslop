@@ -75,9 +75,6 @@ const assetRoute = async (type: string): Promise<{ POST: RoutePost }> => {
 	return { POST: (req) => POST(req, { params: Promise.resolve({ type }) }) };
 };
 
-// Every asset route that accepts `referenceImages` shares the same field
-// contract (see optionalReferenceImages), so its validation coverage is
-// identical. Register the suite once per route instead of duplicating it.
 function referenceImagesSuite(
 	routePath: string,
 	loadPost: () => Promise<{ POST: RoutePost }>,

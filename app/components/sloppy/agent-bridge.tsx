@@ -21,7 +21,7 @@ import { useAutoGenerate } from "@/lib/generation/use-auto-generate";
 import { errorMessage } from "@/lib/errors";
 import { createScriptSink } from "@/lib/script/script-writer";
 import { createClient } from "@/lib/supabase/client";
-import { useUser } from "@/lib/user/user-provider";
+import { useAccount } from "@/lib/user/use-account";
 import { useOpenWorkspace } from "../canvas/workspace-context";
 
 /** Runs the tool calls the user's own agent makes over MCP on this project, as Sloppy's own calls run. */
@@ -30,17 +30,18 @@ export function AgentBridge() {
 	const runTool = useAgentTools();
 	const autoGenerate = useAutoGenerate();
 	const openWorkspace = useOpenWorkspace();
-	const { id: userId } = useUser();
+	const userId = useAccount((state) => state.user.id);
 
 	const run = useEffectEvent(async (call: BridgeCall) => {
 		openWorkspace();
-		// write_script puts its text on the canvas as the input streams in; MCP calls arrive whole, so write it here.
-		writeToolInputText(
-			SCRIPT_STREAM_FIELDS,
-			() => createScriptSink(editor),
-			call,
-		);
 		const outcome = await runTool(call);
+		// write_script puts its text on the canvas as the input streams in; MCP calls arrive whole, so write it once its input parses.
+		if (outcome.ok)
+			writeToolInputText(
+				SCRIPT_STREAM_FIELDS,
+				() => createScriptSink(editor),
+				call,
+			);
 		if (INPUT_CHANGING_TOOLS.has(call.toolName)) autoGenerate();
 		return outcome;
 	});

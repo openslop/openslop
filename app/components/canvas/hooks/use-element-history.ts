@@ -44,7 +44,7 @@ export function useLoadElementHistory(): (elementId: string) => void {
 		history
 			.load(elementId)
 			.catch((error: unknown) =>
-				console.error("Failed to read generation history", error),
+				console.error("Failed to read element history", error),
 			);
 	};
 }

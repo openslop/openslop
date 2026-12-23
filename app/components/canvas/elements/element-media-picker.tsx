@@ -1,6 +1,5 @@
 "use client";
 
-import type { ComponentProps } from "react";
 import { Plus } from "@/components/ui/icon";
 import { Spinner } from "@/components/ui/spinner";
 import { useGenerationQueue } from "@/lib/generation/generation-queue-provider";
@@ -17,45 +16,45 @@ import {
 	type ElementActionLook,
 } from "./element-action-button";
 import { useGenerateControls } from "./generate-controls-context";
-import { MediaPicker, useMediaPickerUploading } from "./media-picker";
+import { MediaPickerPopover, useMediaPicker } from "./media-picker";
 
-/** The element's Add button, a spinner and "Uploading…" while the picker's upload lands. */
-function AddMediaPickerButton({
+function AddMediaPicker({
 	kind,
-	disabled,
-	...props
-}: Omit<ComponentProps<typeof ElementActionButton>, "icon" | "label"> & {
+	look,
+}: {
 	kind: UploadKind;
+	look?: ElementActionLook;
 }) {
-	const uploading = useMediaPickerUploading();
+	const queue = useGenerationQueue();
+	const store = useProjectStoreHandle();
+	const { node, job } = useGenerateControls();
+	const picker = useMediaPicker({
+		kinds: [kind],
+		onPick: (url) =>
+			commitUploaded(
+				queue,
+				node,
+				uploadedMedia(store.getState().media, url, kind),
+			),
+	});
+	const uploading = picker.upload.uploading.length > 0;
 	const label = uploading ? `Uploading ${kind}…` : `Add ${kind}`;
 	return (
-		<ElementActionButton
-			icon={uploading ? <Spinner /> : <Plus />}
-			label={label}
-			tooltip={label}
-			disabled={disabled || uploading}
-			{...props}
-		/>
+		<MediaPickerPopover picker={picker}>
+			<ElementActionButton
+				icon={uploading ? <Spinner /> : <Plus />}
+				label={label}
+				tooltip={label}
+				disabled={job !== null || uploading}
+				look={look}
+			/>
+		</MediaPickerPopover>
 	);
 }
 
 /** Supplies the media an element would otherwise generate, on an element that takes it. */
 export function AddMediaButton({ look }: { look?: ElementActionLook }) {
-	const queue = useGenerationQueue();
-	const store = useProjectStoreHandle();
-	const { element, node, job } = useGenerateControls();
+	const { element } = useGenerateControls();
 	if (!isUploadable(element)) return null;
-	const kind = uploadKindOf(element);
-	const pick = (url: string) =>
-		commitUploaded(
-			queue,
-			node,
-			uploadedMedia(store.getState().media, url, kind),
-		);
-	return (
-		<MediaPicker kinds={[kind]} onPick={pick}>
-			<AddMediaPickerButton kind={kind} disabled={job !== null} look={look} />
-		</MediaPicker>
-	);
+	return <AddMediaPicker kind={uploadKindOf(element)} look={look} />;
 }

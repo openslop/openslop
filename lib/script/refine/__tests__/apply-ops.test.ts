@@ -111,13 +111,13 @@ describe("applyRefineOp — insert", () => {
 			anchor_id: "n1",
 			elements: [
 				{ type: "sound", text: "rain" },
-				{ type: "speech", text: " " },
+				{ type: "speech", text: "hi", attrs: { emotion: "unoffered" } },
 			],
 		});
 
 		expect(result).toEqual({
 			ok: false,
-			reason: "insert: speech needs text",
+			reason: 'insert: speech offers no emotion "unoffered"',
 		});
 		expect(getContentTexts(editor)).toEqual(["hello"]);
 	});
@@ -155,14 +155,14 @@ describe("applyRefineOp — insert", () => {
 					text: "rain",
 					attrs: { loops: "unoffered", trimStart: "unoffered" },
 				},
-				{ type: "speech", text: "", attrs: { emotion: "unoffered" } },
+				{ type: "speech", text: "hi", attrs: { emotion: "unoffered" } },
 			],
 		});
 
 		expect(result).toEqual({
 			ok: false,
 			reason:
-				'insert: sound offers no loops "unoffered", trimStart "unoffered"; speech offers no emotion "unoffered"; speech needs text',
+				'insert: sound offers no loops "unoffered", trimStart "unoffered"; speech offers no emotion "unoffered"',
 		});
 		expect(getContentTexts(editor)).toEqual(["hello"]);
 	});
@@ -184,7 +184,7 @@ describe("applyRefineOp — insert", () => {
 	});
 
 	it.each([undefined, "", "   "])(
-		"refuses a script element with no text: %j",
+		"inserts a script element with no text: %j",
 		(text) => {
 			const editor = makeEditor([scene([content("speech", "n1", "hello")])]);
 
@@ -194,11 +194,8 @@ describe("applyRefineOp — insert", () => {
 				elements: [{ type: "speech", text }],
 			});
 
-			expect(result).toEqual({
-				ok: false,
-				reason: "insert: speech needs text",
-			});
-			expect(getContentTexts(editor)).toEqual(["hello"]);
+			expect(result.ok).toBe(true);
+			expect(contentElements(editor)).toHaveLength(2);
 		},
 	);
 });
@@ -503,6 +500,24 @@ describe("applyRefineOp — assets", () => {
 		expect(topLevelTypes(editor)).toEqual(["scene"]);
 	});
 
+	it("refuses a name another kind of asset already holds", () => {
+		const editor = makeCanvas([
+			asset("asset_location", { name: "Mill", text: "a windmill" }),
+		]);
+
+		const result = apply(editor, {
+			op: "asset",
+			type: "asset_avatar",
+			attrs: { name: "Mill" },
+			text: "a miller",
+		});
+
+		expect(result.applied).toBe(0);
+		expect(describeAssets(editor).map(([id]) => id)).toEqual([
+			"asset_location:Mill",
+		]);
+	});
+
 	it("inserts a new asset at the top, ahead of the scenes", () => {
 		const editor = makeCanvas([asset("asset_style", { text: "noir" })]);
 
@@ -651,6 +666,48 @@ describe("applyRefineOp — assets", () => {
 			inserted: [],
 		});
 		expect(describeAssets(editor)).toEqual([]);
+	});
+
+	const SVG_MODEL = {
+		provider: "runware",
+		model: "GPT Image 2.6 Sunburst",
+	} as const;
+
+	it("checks a new asset's values against the project's default model", () => {
+		const editor = makeEditor([scene([content("speech", "n1", "hello")])], {
+			image: SVG_MODEL,
+		});
+
+		const result = apply(editor, {
+			op: "asset",
+			type: "asset_prop",
+			attrs: { name: "Sign", format: "svg" },
+			text: "a neon sign",
+		});
+
+		expect(result).toEqual({ applied: 1, failures: [], inserted: [] });
+		expect(describeAssets(editor)[0]?.[1]).toMatchObject({
+			...SVG_MODEL,
+			format: "svg",
+		});
+	});
+
+	it("checks an asset's values against the model it already sits on", () => {
+		const editor = makeCanvas([
+			asset("asset_prop", { name: "Sign", attrs: SVG_MODEL, text: "a sign" }),
+		]);
+
+		const result = apply(editor, {
+			op: "asset",
+			type: "asset_prop",
+			attrs: { name: "Sign", format: "svg" },
+		});
+
+		expect(result).toEqual({ applied: 1, failures: [], inserted: [] });
+		expect(describeAssets(editor)[0]?.[1]).toMatchObject({
+			...SVG_MODEL,
+			format: "svg",
+		});
 	});
 
 	it("keeps an asset's description when an asset op rewrites it with no text", () => {

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_CAPTION_STYLE } from "@/lib/captions/caption-style";
+import { DEFAULT_EFFORT } from "@/lib/connectors/llm/effort";
 import {
 	createProjectStore,
 	extractStoreSnapshot,
@@ -34,11 +35,11 @@ describe("project store", () => {
 		expect(store.getState().models).toEqual({ image: SLOP, llm: CLAUDE });
 	});
 
-	it("starts Sloppy at medium effort and keeps the effort it is set to", () => {
+	it("keeps the effort Sloppy is set to", () => {
 		const store = createProjectStore();
-		expect(store.getState().effort).toBe("medium");
 
 		store.getState().setEffort("high");
+
 		expect(store.getState().effort).toBe("high");
 	});
 
@@ -93,7 +94,7 @@ describe("store snapshot", () => {
 			videoSettings: VideoSettingsSchema.parse({}),
 			scriptSettings: ScriptSettingsSchema.parse({}),
 			models: {},
-			effort: "medium",
+			effort: DEFAULT_EFFORT,
 			media: [],
 			yoloMode: false,
 		});

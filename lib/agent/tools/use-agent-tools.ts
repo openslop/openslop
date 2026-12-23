@@ -93,9 +93,9 @@ export function useAgentTools() {
 					account: account.getState().models,
 				}),
 				editScript: (ops) => {
-					const current = isScriptReadCurrent();
+					const wasReadCurrent = isScriptReadCurrent();
 					const report = applyRefineOps(editor, ops);
-					if (current) markScriptRead();
+					if (wasReadCurrent) markScriptRead();
 					autoGenerate(report.inserted);
 					return report;
 				},

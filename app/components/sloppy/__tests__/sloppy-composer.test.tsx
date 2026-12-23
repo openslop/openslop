@@ -8,9 +8,10 @@ import { type } from "@/app/components/canvas/__tests__/_mount";
 import { SloppyComposer } from "../sloppy-composer";
 
 const send = vi.fn();
+let loading = false;
 
 vi.mock("../sloppy-provider", () => ({
-	useSloppy: () => ({ send, stop: vi.fn(), loading: false }),
+	useSloppy: () => ({ send, stop: vi.fn(), loading }),
 }));
 vi.mock("@/app/components/models/text-model-select", () => ({
 	TextModelSelect: () => null,
@@ -69,6 +70,7 @@ beforeEach(() => {
 	send.mockReset();
 	project.yoloMode = false;
 	project.setYoloMode.mockReset();
+	loading = false;
 	root = createRoot(container);
 	render();
 });
@@ -112,5 +114,15 @@ describe("SloppyComposer", () => {
 		expect(yoloToggle().getAttribute("aria-pressed")).toBe("true");
 		act(() => yoloToggle().click());
 		expect(project.setYoloMode).toHaveBeenCalledWith(false);
+	});
+
+	it("holds a message sent while Sloppy is still on the last one", async () => {
+		loading = true;
+		render();
+
+		await typeAndPressEnter("make it shorter", false);
+
+		expect(send).not.toHaveBeenCalled();
+		expect(textarea()?.value).toBe("make it shorter");
 	});
 });

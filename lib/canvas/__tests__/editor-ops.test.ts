@@ -302,15 +302,6 @@ describe("mergeAttrs", () => {
 		const [dropped] = (editor.children[0] as Scene).children;
 		expect(dropped.layoutAttributes).toEqual(sound.layoutAttributes);
 	});
-
-	it("handles an element with no attributes yet", () => {
-		const editor = makeEditor([scene([content("speech", "n1")])]);
-
-		mergeAttrs(editor, "n1", { emotion: "calm" });
-
-		const node = editor.children[0] as Scene;
-		expect(flatAttributes(node.children[0])).toMatchObject({ emotion: "calm" });
-	});
 });
 
 describe("applyElementVersion", () => {

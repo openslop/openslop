@@ -40,10 +40,6 @@ export const totalCostUsd = (
 
 export class VersionLog {
 	private byElement = new Map<string, ElementVersion[]>();
-	private hydrated = new Set<string>();
-
-	isHydrated = (elementId: string): boolean => this.hydrated.has(elementId);
-
 	get = (elementId: string): readonly ElementVersion[] =>
 		this.byElement.get(elementId) ?? NO_VERSIONS;
 
@@ -53,7 +49,6 @@ export class VersionLog {
 			...keyBy(this.get(elementId), versionKey),
 		};
 		this.byElement.set(elementId, sortBy(merged, "createdAt"));
-		this.hydrated.add(elementId);
 	}
 
 	record(version: ElementVersion) {

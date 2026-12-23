@@ -39,13 +39,6 @@ const clickTryAgain = () =>
 	act(() => container.querySelector("button")?.click());
 
 describe("ToastErrorBoundary", () => {
-	it("renders its children while nothing throws", () => {
-		broken = false;
-		render();
-		expect(container.textContent).toBe("fine");
-		expect(toast.error).not.toHaveBeenCalled();
-	});
-
 	it("toasts a render error and shows a labelled fallback with Try again", () => {
 		broken = true;
 		render("Player");

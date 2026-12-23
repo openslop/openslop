@@ -121,14 +121,16 @@ describe("voicePreview", () => {
 		expect(upload).not.toHaveBeenCalled();
 	});
 
-	it("stores the same voice under the same name every time", async () => {
+	it("stores each voice's preview under its own name, the same every time", async () => {
 		fetchVoicePreview.mockImplementation(async () => upstream(3));
 
 		await voicePreview(tts, { ...CARTESIA, voiceId: "v-sol" });
 		await voicePreview(tts, { ...CARTESIA, voiceId: "v-sol" });
+		await voicePreview(tts, { ...CARTESIA, voiceId: "v-mira" });
 
-		const [first, second] = upload.mock.calls.map((call) => call[4]?.id);
-		expect(first).toBe(second);
+		const ids = upload.mock.calls.map((call) => call[4]?.id);
+		expect(ids[0]).toBe(ids[1]);
+		expect(ids[2]).not.toBe(ids[0]);
 	});
 
 	it("fails loudly when the vendor will not serve the preview", async () => {

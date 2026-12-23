@@ -185,6 +185,28 @@ describe("SloppyProvider tool calls", () => {
 
 		expect(state.addToolOutput).not.toHaveBeenCalled();
 	});
+
+	it("drops a running tool's output once the turn fails", async () => {
+		const tool = Promise.withResolvers<ToolOutcome>();
+		state.runTool.mockReturnValueOnce(tool.promise);
+		act(() => current().send("review it"));
+
+		await runToolCall();
+		act(() =>
+			state.onFinish?.({
+				message: pending,
+				messages: [asked, pending],
+				isAbort: false,
+				isDisconnect: true,
+				isError: true,
+				finishReason: undefined,
+			}),
+		);
+		tool.resolve({ ok: true, output: "Tighten act two" });
+		await tool.promise;
+
+		expect(state.addToolOutput).not.toHaveBeenCalled();
+	});
 });
 
 describe("SloppyProvider loading", () => {

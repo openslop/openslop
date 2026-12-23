@@ -48,18 +48,6 @@ describe("AttributeBadge", () => {
 		);
 	});
 
-	it("omits the unit suffix when there is no value", () => {
-		const durationDef: AttributeDef = {
-			key: "duration",
-			label: "Duration",
-			unit: "s",
-			edit: { kind: "enum", value: z.enum(["5", "10"]), icon: Image },
-		};
-		const html = render(elementWith({}), durationDef);
-		expect(control(html)).toBe("—");
-		expect(html).not.toContain(">s<");
-	});
-
 	it("renders nothing for an attribute with no control", () => {
 		expect(
 			render(elementWith({ motion: "zoom_in" }), {

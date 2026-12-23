@@ -101,7 +101,7 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 	const model = useDefaultModels().llm;
 	const effort = useProject((state) => state.effort);
 	const turnPick = useRef<ModelRef & { effort: Effort }>(undefined);
-	// Stopping drops the output of a tool call still in flight
+	// A stopped or failed turn drops the output of a tool call still in flight
 	const turn = useRef<AbortController>(undefined);
 	// Between steps the SDK reads as ready, with every call answered, until it sends the next one.
 	const [loading, setLoading] = useState(false);
@@ -153,7 +153,10 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 			},
 			onFinish: ({ isAbort, isDisconnect, isError, finishReason }) => {
 				const broken = isAbort || isDisconnect || isError;
-				if (broken) setMessages((current) => settleUnansweredCalls(current));
+				if (broken) {
+					turn.current?.abort();
+					setMessages((current) => settleUnansweredCalls(current));
+				}
 				if (broken || finishReason !== "tool-calls") {
 					setLoading(false);
 					if (!broken && changedInputs.current) autoGenerate();

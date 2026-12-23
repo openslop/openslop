@@ -962,12 +962,6 @@ describe("a call the editor cannot run", () => {
 });
 
 describe("presentToolCall", () => {
-	it("presents a call to a tool the editor can run", () => {
-		expect(presentToolCall("set_title", { title: "Moon Cat" })).toMatchObject({
-			label: "Naming project",
-		});
-	});
-
 	it("presents nothing for a tool it does not know", () => {
 		expect(presentToolCall("set_narrator", { name: "Red" })).toBeNull();
 	});

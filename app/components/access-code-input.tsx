@@ -112,7 +112,7 @@ export default function AccessCodeInput() {
 							value={value}
 							onChange={(event) => handleChange(index, event.target.value)}
 							onKeyDown={(event) => handleKeyDown(index, event)}
-							onPaste={index === 0 ? handlePaste : undefined}
+							onPaste={handlePaste}
 							readOnly={validating}
 							aria-disabled={validating}
 							aria-label={`Code character ${index + 1}`}

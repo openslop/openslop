@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field-error";
 import { Input } from "@/components/ui/input";
 import { AlertCircle } from "@/components/ui/icon";
-import { impersonateUser } from "@/lib/auth/impersonate";
+import { apiFetch } from "@/lib/clients/http";
 import { errorMessage } from "@/lib/errors";
 
 export default function ImpersonateDialog({
@@ -43,7 +43,7 @@ function ImpersonateDialogBody() {
 		setError("");
 
 		try {
-			await impersonateUser(email);
+			await apiFetch("/api/dev/impersonate", { params: { email } });
 			window.location.assign("/");
 		} catch (cause) {
 			setError(errorMessage(cause));
