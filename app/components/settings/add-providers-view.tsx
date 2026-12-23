@@ -95,8 +95,8 @@ export function AddProvidersView({
 									{provider === HOSTED_PROVIDER ? (
 										// Everyone generates on the hosted provider, so there is no key to bring.
 										<Badge variant="muted" size="lg">
-											<KEY_STATUS.valid.Icon />
-											{KEY_STATUS.valid.label}
+											<Icon />
+											{label}
 										</Badge>
 									) : (
 										<Button
