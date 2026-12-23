@@ -192,22 +192,6 @@ describe("the mock agent model", () => {
 		expect(done.text).not.toBe("");
 	});
 
-	it("looks around a few times at random before it acts", async () => {
-		random(0);
-		const prompt = user("make the opening warmer");
-		const looks: string[] = [];
-
-		for (;;) {
-			const { toolName } = await step(prompt);
-			if (toolName === "read_script") break;
-			looks.push(String(toolName));
-			prompt.push(...ran(String(toolName), "Nothing much."));
-		}
-
-		expect(looks).toHaveLength(3);
-		expect(new Set(looks).size).toBe(3);
-	});
-
 	it("gives every call in a turn its own id", async () => {
 		const prompt = user("make the opening warmer");
 

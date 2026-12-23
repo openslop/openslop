@@ -39,11 +39,11 @@ const summarize = (urls: string[], overridden: boolean) => {
 };
 
 function useElementReferences({ element, attrKey }: AttributeTarget) {
-	const { urls: project } = useReferenceImages();
+	const { urls: projectUrls } = useReferenceImages();
 	const { urls, overridden } = resolveElementReferences(
 		element,
 		attrKey,
-		project,
+		projectUrls,
 	);
 	return {
 		urls,

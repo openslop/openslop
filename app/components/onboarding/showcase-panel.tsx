@@ -29,10 +29,7 @@ function Shot({ src, className }: { src: StaticImageData; className: string }) {
 /** The app's animated demo tilted behind a depth-of-field edge blur and dual-gradient veil, with grain. */
 export function ShowcasePanel({ children }: { children?: ReactNode }) {
 	return (
-		<aside
-			aria-hidden
-			className="grain relative row-start-1 overflow-hidden bg-background lg:sticky lg:top-0 lg:h-dvh"
-		>
+		<div className="grain relative row-start-1 overflow-hidden bg-background lg:sticky lg:top-0 lg:h-dvh">
 			<Shot src={heroDark} className="hidden dark:block" />
 			<Shot src={heroLight} className="dark:hidden" />
 			<div
@@ -44,9 +41,11 @@ export function ShowcasePanel({ children }: { children?: ReactNode }) {
 				<div className="w-px bg-resizer" />
 				<div className="w-px bg-resizer-shadow" />
 			</div>
-			<div className="absolute inset-0 z-2 hidden place-items-center p-6 lg:grid">
-				{children}
-			</div>
-		</aside>
+			{children ? (
+				<aside className="absolute inset-0 z-2 hidden place-items-center p-6 lg:grid">
+					{children}
+				</aside>
+			) : null}
+		</div>
 	);
 }

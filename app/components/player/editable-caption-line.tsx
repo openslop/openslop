@@ -39,7 +39,7 @@ export function EditableCaptionLine({
 
 	if (playing || regenerating) return <CaptionOverlay {...overlay} />;
 
-	const open = (index: number) => {
+	const startEditing = (index: number) => {
 		scrollToElement(element.id);
 		cancelled.current = false;
 		setDraft({ index, text: words[index].text });
@@ -81,7 +81,7 @@ export function EditableCaptionLine({
 						type="button"
 						aria-label={`Edit caption word: ${word.text}`}
 						className={`${OUTLINE} cursor-text hover:outline-[0.06em] focus-visible:outline-[0.06em]`}
-						onClick={() => open(index)}
+						onClick={() => startEditing(index)}
 						style={{ ...FIELD, ...wordStyle }}
 					>
 						{word.text}

@@ -30,7 +30,7 @@ export const osml = {
 		- <image>, <video>: the visuals. They play one after another.
 		- <speech>: plays one after another, over the visual before it, or a blank screen if there is none. The visual stays on screen until the <speech> over it ends.
 		- <music>: starts once the <speech> before it has ended, or once the visual before it has run its own length (a <video>'s duration, an <image>'s ${trimEndDef.key}) if that is later. It plays until the next <music>.
-		- <sound>: starts where it sits and can overlap anything.
+		- <sound>: starts with the visual before it, or once the <speech> before it ends. It can overlap anything.
 
 		## Models
 		Before writing for a model, read it once with read_model_attributes and follow the skill it returns.

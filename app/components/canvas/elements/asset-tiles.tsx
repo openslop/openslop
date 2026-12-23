@@ -107,14 +107,14 @@ export function ReferenceTile({ url, index, onRemove }: ReferenceTileProps) {
 	);
 }
 
-type MediaTileProps = TileProps &
-	Pick<AssetTileProps, "onRemove" | "removeFrom"> & {
-		item: MediaItem;
-		menu?: ReactNode;
-		onDelete?: () => void;
-	};
+type MediaTileProps = Pick<AssetTileProps, "onRemove" | "removeFrom"> & {
+	item: MediaItem;
+	menu?: ReactNode;
+	onDelete?: () => void;
+};
 
-type MediaAssetTileProps = MediaTileProps & { primary?: TilePrimary };
+type MediaAssetTileProps = MediaTileProps &
+	TileProps & { primary?: TilePrimary };
 
 /** A picture or video whose face shows it larger unless the caller gives the face a job, which moves View larger to the ⋮. */
 function VisualMediaTile({
@@ -208,11 +208,7 @@ export function MediaAssetTile({
 }
 
 /** Media as a library shows it: a video's face plays it in place. */
-export function LibraryMediaTile({
-	item,
-	children,
-	...actions
-}: MediaTileProps) {
+export function LibraryMediaTile({ item, ...actions }: MediaTileProps) {
 	const [playing, setPlaying] = useState(false);
 	const play: TilePrimary | undefined =
 		item.kind === "video"
@@ -239,7 +235,6 @@ export function LibraryMediaTile({
 					className="pointer-events-none absolute inset-0 size-full object-cover"
 				/>
 			)}
-			{children}
 		</MediaAssetTile>
 	);
 }
@@ -264,17 +259,10 @@ function MediaAudioRow({ item, menu, onDelete }: MediaTileProps) {
 }
 
 /** A piece of media as a library lists it: pictures and video as tiles, audio a row wide. */
-export function MediaLibraryItem({
-	item,
-	menu,
-	onDelete,
-	children,
-}: MediaTileProps) {
+export function MediaLibraryItem({ item, menu, onDelete }: MediaTileProps) {
 	return item.kind === "audio" ? (
 		<MediaAudioRow item={item} menu={menu} onDelete={onDelete} />
 	) : (
-		<LibraryMediaTile item={item} menu={menu} onDelete={onDelete}>
-			{children}
-		</LibraryMediaTile>
+		<LibraryMediaTile item={item} menu={menu} onDelete={onDelete} />
 	);
 }
