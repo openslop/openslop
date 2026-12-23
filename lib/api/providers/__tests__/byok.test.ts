@@ -7,6 +7,7 @@ import { AnthropicLLM } from "@/lib/providers/llm/anthropic";
 import { ElevenLabsSTT } from "@/lib/providers/stt/elevenlabs";
 import { CartesiaTTS } from "@/lib/providers/tts/cartesia";
 import { RunwareVideo } from "@/lib/providers/video/runware";
+import { rejected } from "@/lib/providers/validate";
 import { readProviderKey, setKeyStatus } from "@/lib/api/provider-keys";
 import { byokProviderFor, validateKey, verifyProviderKey } from "../byok";
 
@@ -72,10 +73,7 @@ describe("validateKey", () => {
 	it("reads a rejected key from the status", async () => {
 		fetchMock.mockResolvedValue(new Response("{}", { status: 401 }));
 
-		expect(await validateKey("elevenlabs", "bad")).toEqual({
-			ok: false,
-			error: "The provider rejected this key.",
-		});
+		expect(await validateKey("elevenlabs", "bad")).toEqual(rejected);
 	});
 
 	// Runware answers 200 and puts the rejection in the body.
@@ -87,10 +85,7 @@ describe("validateKey", () => {
 			}),
 		);
 
-		expect(await validateKey("runware", "bad")).toEqual({
-			ok: false,
-			error: "The provider rejected this key.",
-		});
+		expect(await validateKey("runware", "bad")).toEqual(rejected);
 	});
 
 	it("throws when the provider gives no answer", async () => {
