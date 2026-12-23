@@ -48,7 +48,7 @@ it("captions only the lines that have no captions yet", async () => {
 		<ProjectProvider
 			projectId="project-1"
 			initialScript=""
-			initialTranscript={[]}
+			initialConversation={{ id: "conversation-1", messages: [] }}
 		>
 			<GenerationQueueProvider initialState={outcomes} storage={noHistory}>
 				<TooltipProvider>

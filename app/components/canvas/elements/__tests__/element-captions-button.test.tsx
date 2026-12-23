@@ -39,7 +39,7 @@ beforeEach(() => {
 		<ProjectProvider
 			projectId="project-1"
 			initialScript=""
-			initialTranscript={[]}
+			initialConversation={{ id: "conversation-1", messages: [] }}
 		>
 			<TooltipProvider>
 				<ElementCaptionsButton element={LINE} />
