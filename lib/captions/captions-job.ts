@@ -8,7 +8,7 @@ export const captionsNodeId = (elementId: string): NodeId =>
 
 const soundOf = (result: AssetResult) => result.videoUrl ?? result.audioUrl;
 
-/** Runs speech to text on the result `element` holds now, so captioning never regenerates it. */
+/** Captions the result `element` holds now, never regenerating it. */
 export function captionsNode(
 	element: ElementRef,
 	result: AssetResult,
@@ -33,8 +33,7 @@ export function captionsNode(
 			revise: (current, { textTimestamps }) => {
 				if (soundOf(current) !== mediaUrl)
 					throw new Error("The clip changed while it was captioned");
-				if (!textTimestamps)
-					throw new Error("This speech to text result has no words");
+				if (!textTimestamps) throw new Error("These captions have no words");
 				return replaceCaptions(current, textTimestamps);
 			},
 		},

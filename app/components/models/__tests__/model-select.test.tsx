@@ -29,7 +29,7 @@ afterEach(() => {
 	keyed.clear();
 });
 
-/** Opens a speech-to-text picker by default, served today by OpenSlop, Cartesia and ElevenLabs. */
+/** Opens a captions picker by default, served today by OpenSlop, Cartesia and ElevenLabs. */
 function openPicker(value: ModelRef, footer?: ReactNode) {
 	const onChange = vi.fn();
 	const container = document.body.appendChild(document.createElement("div"));

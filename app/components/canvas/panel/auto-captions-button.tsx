@@ -24,7 +24,7 @@ function describe(captioning: boolean, pending: number) {
 	return `Caption ${pending} ${plural(pending, "element")}`;
 }
 
-/** Generates speech to text for every captionable element that has a result and no words yet. */
+/** Generates captions for every captionable element that has a result and no words yet. */
 export function AutoCaptionsButton() {
 	const queue = useGenerationQueue();
 	const generateCaptions = useGenerateCaptions();

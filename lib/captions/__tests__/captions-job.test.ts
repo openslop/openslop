@@ -95,7 +95,7 @@ describe("captions jobs", () => {
 		);
 	});
 
-	it("runs speech to text on the current result, and never regenerates it", async () => {
+	it("captions the current result, and never regenerates it", async () => {
 		generateMock.mockClear();
 		generateMock.mockResolvedValue({ durationSec: 2, textTimestamps: heard });
 		queue.enqueueGraph([stt()]);

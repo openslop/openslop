@@ -106,7 +106,7 @@ export const MUSIC_FIELDS = {
 	lyrics: z.enum([TOGGLE_OFF, TOGGLE_ON]).optional(),
 } as const;
 
-/** Speech to text reads its media alone, so it takes no prompt. */
+/** Captions read their media alone, so they take no prompt. */
 export const STT_FIELDS = {
 	prompt: z.string().default(""),
 	mediaUrl: storedUrl("mediaUrl"),
