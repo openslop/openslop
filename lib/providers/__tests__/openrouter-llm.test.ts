@@ -48,12 +48,15 @@ const sse = (...chunks: object[]) =>
 		{ headers: { "content-type": "text/event-stream" } },
 	);
 
-const chunk = (delta: object, rest: object = {}) => ({
+const chunk = (
+	delta: object,
+	finish_reason: string | null = null,
+	usage?: object,
+) => ({
 	...ANSWER,
 	object: "chat.completion.chunk",
-	usage: undefined,
-	choices: [{ index: 0, delta, finish_reason: null }],
-	...rest,
+	usage,
+	choices: [{ index: 0, delta, finish_reason }],
 });
 
 type Sent = {
@@ -180,13 +183,7 @@ describe("OpenRouterLLM", () => {
 		answerWith(() =>
 			sse(
 				chunk({ role: "assistant", content: "Rain Cat" }),
-				chunk(
-					{},
-					{
-						choices: [{ index: 0, delta: {}, finish_reason: "stop" }],
-						usage: USAGE,
-					},
-				),
+				chunk({}, "stop", USAGE),
 			),
 		);
 		const agent = new OpenRouterLLM("sk-or-test").agentModel(MODEL_ID);

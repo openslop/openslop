@@ -10,7 +10,7 @@ import type { LLMProvider } from "./base";
 
 const BilledUsage = z.object({ cost: z.number() });
 
-/** Claude caches only what is marked; the other models cache by themselves. */
+/** Claude and Qwen cache only what is marked; the other models cache by themselves. */
 const CACHED_PREFIX: SharedV3ProviderOptions = {
 	openrouter: { cacheControl: { type: "ephemeral" } },
 };
@@ -23,7 +23,7 @@ const reasoningEffort = {
 			...params.providerOptions,
 			openrouter: {
 				...params.providerOptions?.openrouter,
-				reasoning: { effort: params.reasoning ?? null },
+				reasoning: { effort: params.reasoning },
 			},
 		},
 	}),
