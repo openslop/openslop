@@ -49,7 +49,8 @@ function alibabaModel(model: string): AlibabaModel {
 
 const MAX_IMAGES = 10;
 const MAX_AUDIOS = 5;
-const AUDIO_SEC = { min: 1, total: 15 };
+// Wan's limit is a strict 15 s, and each of the five cuts can run a frame long.
+const AUDIO_SEC = { min: 1, total: 14.75 };
 
 type WanMedia = {
 	type: "first_frame" | "reference_image" | "reference_audio";
@@ -173,8 +174,12 @@ export class AlibabaVideo extends BaseVideoProvider {
 			"/services/aigc/video-generation/video-synthesis",
 			Created,
 			{
-				body: await wanTask(params),
-				headers: { "X-DashScope-Async": "enable" },
+				method: "POST",
+				headers: {
+					"content-type": "application/json",
+					"X-DashScope-Async": "enable",
+				},
+				body: JSON.stringify(await wanTask(params)),
 			},
 		);
 		return output.task_id;

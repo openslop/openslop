@@ -5,7 +5,10 @@ vi.mock("../audio-cut", async (importOriginal) => ({
 	cutVoice: async (
 		voice: { url: string; durationSec: number },
 		seconds: number,
-	) => ({ ...voice, durationSec: Math.min(voice.durationSec, seconds) }),
+	) =>
+		seconds < voice.durationSec
+			? { url: `${voice.url}?cut=${seconds}`, durationSec: seconds }
+			: voice,
 }));
 
 import { rejected } from "../validate";
@@ -132,7 +135,7 @@ describe("AlibabaVideo", () => {
 			});
 		});
 
-		it("keeps to ten images and five voices of fifteen seconds in all", async () => {
+		it("keeps to ten images and five voices, cut to run under fifteen seconds in all", async () => {
 			const cast = Array.from({ length: 12 }, (_, i) => ({
 				name: `C${i}`,
 				avatarUrl: avatar(`C${i}`),
@@ -147,7 +150,9 @@ describe("AlibabaVideo", () => {
 				media.filter((item) => item.type === type).map(({ url }) => url);
 			expect(of("reference_image")).toHaveLength(10);
 			expect(of("reference_audio")).toEqual(
-				["c1", "c2", "c3", "c4", "c5"].map((name) => voice(name).url),
+				["c1", "c2", "c3", "c4", "c5"].map(
+					(name) => `${voice(name).url}?cut=2.95`,
+				),
 			);
 		});
 

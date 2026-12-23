@@ -3,15 +3,15 @@ import type { ValidationResult } from "@/lib/connectors/provider-key";
 import { validateByProbe } from "./validate";
 
 /** Model Studio serves new models only on each workspace's own host, so the account stores `workspaceId:apiKey`. */
-const Credentials = z
+const Account = z
 	.string()
 	.transform((key) => key.split(":"))
 	.pipe(z.tuple([z.string().regex(/^[\w-]+$/), z.string().min(1)]))
-	.transform(([workspaceId, apiKey]) => ({ workspaceId, apiKey }));
-
-// Model Studio's international region, in Singapore.
-const hostOf = (workspaceId: string) =>
-	`https://${workspaceId}.ap-southeast-1.maas.aliyuncs.com`;
+	.transform(([workspaceId, apiKey]) => ({
+		// Model Studio's international region, in Singapore.
+		host: `https://${workspaceId}.ap-southeast-1.maas.aliyuncs.com`,
+		headers: { Authorization: `Bearer ${apiKey}` },
+	}));
 
 const ErrorBody = z.object({ message: z.string() });
 
@@ -19,18 +19,16 @@ export async function alibabaFetch<T>(
 	key: string,
 	path: string,
 	schema: z.ZodType<T>,
-	init: { body?: unknown; headers?: Record<string, string> } = {},
+	init: {
+		method?: "POST";
+		headers?: Record<string, string>;
+		body?: string;
+	} = {},
 ): Promise<T> {
-	const { workspaceId, apiKey } = Credentials.parse(key);
-	const json = init.body === undefined ? undefined : JSON.stringify(init.body);
-	const response = await fetch(`${hostOf(workspaceId)}/api/v1${path}`, {
-		method: json ? "POST" : "GET",
-		headers: {
-			Authorization: `Bearer ${apiKey}`,
-			...(json && { "content-type": "application/json" }),
-			...init.headers,
-		},
-		body: json,
+	const { host, headers } = Account.parse(key);
+	const response = await fetch(`${host}/api/v1${path}`, {
+		...init,
+		headers: { ...headers, ...init.headers },
 	});
 	const body: unknown = await response.json().catch(() => undefined);
 	if (!response.ok) {
@@ -46,15 +44,13 @@ export async function alibabaFetch<T>(
 export const validateAlibabaKey = async (
 	key: string,
 ): Promise<ValidationResult> => {
-	const credentials = Credentials.safeParse(key);
-	if (!credentials.success)
+	const account = Account.safeParse(key);
+	if (!account.success)
 		return {
 			ok: false,
 			error:
 				"Paste your Model Studio workspace ID and API key as workspaceId:apiKey.",
 		};
-	const { workspaceId, apiKey } = credentials.data;
-	return validateByProbe(`${hostOf(workspaceId)}/compatible-mode/v1/models`, {
-		headers: { Authorization: `Bearer ${apiKey}` },
-	});
+	const { host, headers } = account.data;
+	return validateByProbe(`${host}/compatible-mode/v1/models`, { headers });
 };
