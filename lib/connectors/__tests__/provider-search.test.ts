@@ -1,12 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { MODEL_GROUPS } from "../model-groups";
+import { modelGroup, type ModelGroupKey } from "../model-groups";
 import { searchProviders } from "../provider-search";
 import type { ConnectorType } from "../types";
 
 /** No capability asked for: the "All" filter. */
 const all: ConnectorType[] | null = null;
-const groupTypes = (key: string) =>
-	MODEL_GROUPS.find((group) => group.key === key)?.types ?? all;
+const groupTypes = (key: ModelGroupKey) => modelGroup(key).types;
 const names = (query: string, capabilities: ConnectorType[] | null = all) =>
 	searchProviders(query, capabilities).map((match) => match.provider);
 

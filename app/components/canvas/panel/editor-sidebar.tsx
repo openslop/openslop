@@ -259,8 +259,7 @@ function EditorSidebarComponent() {
 						<current.Panel />
 					</div>
 					{current.Footer && (
-						// The scroll area's own inset plus the 6px scrollbar globals.css
-						// reserves, so the footer lines up with the cards above it.
+						// The scroll inset plus globals.css's 6px scrollbar, so the footer lines up with the cards.
 						<div className="pr-2.5">
 							<current.Footer />
 						</div>

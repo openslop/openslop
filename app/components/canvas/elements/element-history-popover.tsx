@@ -40,6 +40,7 @@ import { TilePrimaryAction, useViewLarger } from "./tile-actions";
 import { MediaWithSkeleton } from "@/lib/components/media-with-skeleton";
 import { ThumbnailFace } from "@/components/ui/thumbnail";
 import type { MediaViewerProps } from "./media-viewer";
+import { REVEAL_ON_HOVER } from "./reveal-on-hover";
 
 const PROMPT_LENGTH = 72;
 
@@ -121,7 +122,7 @@ function ElementVersionRow({
 		<li
 			aria-current={active}
 			className={cn(
-				"group flex flex-col gap-1 rounded-md px-2 py-1.5",
+				"group/version flex flex-col gap-1 rounded-md px-2 py-1.5",
 				active && "bg-secondary",
 			)}
 		>
@@ -156,7 +157,7 @@ function ElementVersionRow({
 				{!active && (
 					<TooltipIconButton
 						label="Use this version"
-						className="opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100"
+						className={REVEAL_ON_HOVER.version}
 						onClick={onRestore}
 					>
 						<CornerDownLeft />

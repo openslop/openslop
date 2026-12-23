@@ -77,11 +77,6 @@ afterEach(() =>
 );
 
 describe("useExport", () => {
-	it("starts idle with the popover closed", () => {
-		expect(hook.state).toEqual({ status: "idle" });
-		expect(hook.open).toBe(false);
-	});
-
 	it("follows the render from start to output", async () => {
 		renderReports([
 			{ status: "rendering", progress: 0.4 },

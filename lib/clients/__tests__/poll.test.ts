@@ -40,7 +40,7 @@ describe("awaitCompletion", () => {
 		},
 		{
 			name: "hits a server error",
-			error: new ApiError("Bad gateway", null, 502),
+			error: new ApiError("Internal Server Error", null, 500),
 		},
 	])("gives up when every request $name", async ({ error }) => {
 		const poll = vi.fn().mockRejectedValue(error);

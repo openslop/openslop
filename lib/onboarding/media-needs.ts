@@ -1,3 +1,4 @@
+import upperFirst from "lodash/upperFirst";
 import type { ModelGroupKey } from "@/lib/connectors/model-groups";
 import { fromKeys } from "@/lib/utils";
 
@@ -18,11 +19,7 @@ export const NEED_LEVELS = ["optional", "recommended", "required"] as const;
 
 export type NeedLevel = (typeof NEED_LEVELS)[number];
 
-export const NEED_LABELS: Record<NeedLevel, string> = {
-	required: "Required",
-	recommended: "Recommended",
-	optional: "Optional",
-};
+export const NEED_LABELS = fromKeys(NEED_LEVELS, upperFirst);
 
 export type MediaNeeds = Partial<Record<SetupMedia, NeedLevel>>;
 

@@ -1,8 +1,4 @@
-/**
- * The motion vocabulary, kept free of Remotion so it can be read anywhere the
- * names matter (element attributes, Sloppy's tool descriptions) without pulling
- * the renderer into that bundle.
- */
+/** Kept free of Remotion so attributes and Sloppy's tools can read it without bundling the renderer. */
 export const MOTION_EFFECTS = [
 	"none",
 	"kenBurnsIn",

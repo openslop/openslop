@@ -1,11 +1,8 @@
 import type { NextConfig } from "next";
-import { BLOB_BASE_URL } from "./lib/blob";
+import { blobStore } from "./lib/blob";
 import { isLocalMode } from "./lib/local-mode";
 
-// Must list every blob host lib/blob.ts reads, or an optimized <Image> 404s.
-const blobUrls = [process.env.NEXT_PUBLIC_BLOB_URL, BLOB_BASE_URL].filter(
-	(url): url is string => Boolean(url),
-);
+const blobUrls = blobStore.urls();
 const blobPatterns = blobUrls.map((url) => new URL(`${url}/**`));
 const blobOrigins = blobUrls.map((url) => new URL(url).origin);
 
@@ -19,7 +16,7 @@ const SECURITY_HEADERS = [
 	{ key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
 	{
 		key: "Content-Security-Policy",
-		value: `font-src 'self' data: ${blobOrigins.join(" ")}`,
+		value: `font-src 'self' data: https://fonts.gstatic.com ${blobOrigins.join(" ")}`,
 	},
 ];
 

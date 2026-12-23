@@ -32,6 +32,7 @@ const HEADERS = {
 	webp: ascii("RIFF\0\0\0\0WEBP"),
 	mp4: [0, 0, 0, 0x18, ...ascii("ftypisom")],
 	mp3: [0xff, 0xfb, 0x90, 0x00],
+	opus: ascii(`OggS${"\0".repeat(24)}OpusHead`),
 	ttf: [0, 1, 0, 0, 0],
 	otf: ascii("OTTO\0"),
 	pdf: ascii("%PDF-1.7"),
@@ -172,6 +173,16 @@ describe("partitionFiles", () => {
 			["song.mp3", "audio/mpeg", "audio"],
 		]);
 		expect(rejected).toEqual([{ name: "clip.mp4", reason: "is not audio" }]);
+	});
+
+	it("takes an Ogg file that holds Opus as Ogg audio", async () => {
+		const note = makeFile("note.ogg", HEADERS.opus);
+
+		const { accepted } = await partitionFiles([note], ["audio"]);
+
+		expect(accepted.map(summarize)).toEqual([
+			["note.ogg", "audio/ogg", "audio"],
+		]);
 	});
 
 	it("rejects formats that aren't popular, even when it knows them", async () => {
