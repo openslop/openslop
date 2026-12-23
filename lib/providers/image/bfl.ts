@@ -9,11 +9,11 @@ import {
 	type ImageFormat,
 } from "@/lib/connectors/image/enums";
 import { imageFormats } from "@/lib/connectors/image/models";
-import { renderSize, type VendorParams } from "@/lib/connectors/models";
+import type { VendorParams } from "@/lib/connectors/models";
 import { renderPrompt, seats } from "@/lib/connectors/name-refs";
 import type { ImageGenerateParams } from "@/lib/connectors/types";
-import { DEFAULT_ASPECT_RATIO } from "@/lib/project/aspect-ratio";
 import { BaseProvider, type RawResult } from "../base";
+import { requestedSize } from "../requested-size";
 import type { ImageProvider } from "../types";
 import { fromStatus, probe, rejected } from "../validate";
 
@@ -155,11 +155,7 @@ export class BflImage
 		const entry = bflModel(params.model);
 		const { maxReferences, inputs } = DIALECTS[entry.id];
 		const format = params.format ?? imageFormats(entry)[0];
-		const { width, height } = renderSize(
-			entry,
-			DEFAULT_ASPECT_RATIO,
-			params.resolution,
-		);
+		const { width, height } = requestedSize(entry, params);
 		const cast = pictured(params.characterAssets ?? []).slice(0, maxReferences);
 		const references = [
 			...cast.map(({ avatarUrl }) => avatarUrl),
@@ -167,8 +163,8 @@ export class BflImage
 		].slice(0, maxReferences);
 		const { url, costUsd } = await runBfl(this.apiKey, entry.id, {
 			prompt: renderPrompt(params.prompt, seats(cast, imageRef)),
-			width: params.width ?? width,
-			height: params.height ?? height,
+			width,
+			height,
 			...inputs(references, format),
 		});
 		return { url, format, costUsd };

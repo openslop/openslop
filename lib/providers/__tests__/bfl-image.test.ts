@@ -6,6 +6,7 @@ vi.mock("@/lib/utils", async (importOriginal) => ({
 }));
 
 import { BflImage } from "../image/bfl";
+import { rejected } from "../validate";
 import { spyBundleStore } from "./_bundle-store";
 
 const POLLING_URL = "https://api.eu.bfl.ai/v1/get_result?id=task-1";
@@ -241,7 +242,7 @@ describe("BflImage", () => {
 		});
 
 		it.each([403, 422])("rejects a key answered %i", async (status) => {
-			await expect(validate(status)).resolves.toMatchObject({ ok: false });
+			await expect(validate(status)).resolves.toEqual(rejected);
 		});
 
 		it("gives no verdict on an outage", async () => {
