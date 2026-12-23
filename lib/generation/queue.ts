@@ -83,15 +83,12 @@ export class GenerationQueue {
 	}
 
 	/** Keeps the current result as it is, so no run regenerates it until it is asked for by name. */
-	pin({ id, request }: GenerationNode): void {
-		const version = this.getVersion(id);
-		if (!version) throw new Error("There is no result here to keep");
-		this.restoreVersion({
-			...versionFields(version),
-			elementId: id,
-			elementType: request.elementType,
-			pinned: true,
-		});
+	pin(id: NodeId): void {
+		const { outcome } = this.getGeneration(id);
+		if (outcome.state !== "ready")
+			throw new Error("There is no result here to keep");
+		this.store.setOutcome(id, { ...outcome, pinned: true });
+		this.store.notify();
 	}
 
 	cancel(elementId: string) {

@@ -2,8 +2,10 @@ import { flattenGraph, type GenerationNode, type NodeId } from "./graph";
 import type { GenerationQueue } from "./queue";
 import { needsGenerationKeeping } from "./staleness";
 
-/** A stale result outside the ones asked for, which the run replaces because `dependent` uses it. */
-export type PulledIn = { node: GenerationNode; dependent: GenerationNode };
+type Use = { label: string; dependent: GenerationNode };
+
+/** A stale result outside the ones asked for, which the run replaces because `dependent` uses it as `label`. */
+export type PulledIn = Use & { node: GenerationNode };
 
 export type RunPlan = {
 	/** Everything the run queues, dependencies first. */
@@ -11,7 +13,7 @@ export type RunPlan = {
 	pulledIn: PulledIn[];
 };
 
-/** What generating `roots` queues, once the `kept` results are pinned: the roots, and each dependency that needs generating and is used by something queued. */
+/** What generating `roots` queues, once the `kept` results are pinned. */
 export function planRun(
 	roots: GenerationNode[],
 	queue: GenerationQueue,
@@ -19,20 +21,20 @@ export function planRun(
 ): RunPlan {
 	const needs = needsGenerationKeeping(queue, kept);
 	const rootIds = new Set(roots.map(({ id }) => id));
-	const dependentOf = new Map<NodeId, GenerationNode>();
+	const uses = new Map<NodeId, Use>();
 	const nodes: GenerationNode[] = [];
 	const pulledIn: PulledIn[] = [];
 	for (const node of flattenGraph(roots).toReversed()) {
-		const dependent = dependentOf.get(node.id);
+		const use = uses.get(node.id);
 		const runs =
 			queue.getJob(node.id) === null &&
-			(rootIds.has(node.id) || (dependent !== undefined && needs(node)));
+			(rootIds.has(node.id) || (use !== undefined && needs(node)));
 		if (!runs) continue;
 		nodes.unshift(node);
-		if (dependent && !rootIds.has(node.id) && queue.getResult(node.id))
-			pulledIn.unshift({ node, dependent });
-		for (const dep of Object.values(node.dependsOn))
-			if (!dependentOf.has(dep.id)) dependentOf.set(dep.id, node);
+		if (use && !rootIds.has(node.id) && queue.getResult(node.id))
+			pulledIn.unshift({ node, ...use });
+		for (const [label, dep] of Object.entries(node.dependsOn))
+			if (!uses.has(dep.id)) uses.set(dep.id, { label, dependent: node });
 	}
 	return { nodes, pulledIn };
 }

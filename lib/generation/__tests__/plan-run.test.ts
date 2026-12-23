@@ -54,10 +54,14 @@ describe("planRun", () => {
 
 		expect(ids(plan.nodes)).toEqual(["opening", "scene-1", "scene-2"]);
 		expect(
-			plan.pulledIn.map(({ node, dependent }) => [node.id, dependent.id]),
+			plan.pulledIn.map(({ node, label, dependent }) => [
+				node.id,
+				label,
+				dependent.id,
+			]),
 		).toEqual([
-			[opening.id, visual.id],
-			[visual.id, video.id],
+			[opening.id, "opening", visual.id],
+			[visual.id, "scene-1", video.id],
 		]);
 	});
 
@@ -83,7 +87,7 @@ describe("planRun", () => {
 	it("drops a kept dependency, and what it alone made stale, from the plan", () => {
 		const { queue, opening, video } = generatedChain();
 
-		queue.pin(opening);
+		queue.pin(opening.id);
 		const plan = planRun([video], queue);
 
 		expect(ids(plan.nodes)).toEqual(["scene-2"]);
@@ -103,7 +107,7 @@ describe("planRun", () => {
 	it("leaves what is behind a kept dependency alone", () => {
 		const { queue, visual, video } = generatedChain();
 
-		queue.pin(visual);
+		queue.pin(visual.id);
 		const plan = planRun([video], queue);
 
 		expect(ids(plan.nodes)).toEqual(["scene-2"]);
@@ -138,7 +142,7 @@ describe("GenerationQueue.pin", () => {
 		commit(queue, opening);
 		committed.mockClear();
 
-		queue.pin(opening);
+		queue.pin(opening.id);
 
 		expect(queue.getVersion("opening")).toMatchObject({
 			pinned: true,
@@ -148,7 +152,7 @@ describe("GenerationQueue.pin", () => {
 	});
 
 	it("refuses an element with nothing to keep", () => {
-		expect(() => new GenerationQueue().pin(node("empty"))).toThrow(
+		expect(() => new GenerationQueue().pin("empty")).toThrow(
 			"There is no result here to keep",
 		);
 	});

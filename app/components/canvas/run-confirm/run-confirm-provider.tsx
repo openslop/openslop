@@ -19,23 +19,19 @@ import { isContentElement, isContentType } from "@/lib/canvas/guards";
 import { parentSceneId, sceneNumberOf } from "@/lib/canvas/scenes";
 import { plural } from "@/lib/format";
 import { useGenerationQueue } from "@/lib/generation/generation-queue-provider";
-import type { GenerationNode } from "@/lib/generation/graph";
+import type { GenerationNode, NodeId } from "@/lib/generation/graph";
 import { planRun, type PulledIn } from "@/lib/generation/plan-run";
 import { staleCause } from "@/lib/generation/stale-reason";
 import { ELEMENT_CONFIGS } from "../elements/element-configs";
 import { scrollToElement } from "../utils/scroll-to";
 import { type ConfirmRun, ConfirmRunContext } from "./confirm-run-context";
 
-/** "Scene 3 · Image", or whose asset it is when it sits ahead of the scenes. */
-function placeOf(editor: Editor, { id }: GenerationNode): string {
-	const [element, path] = requireElement(editor, id);
-	if (isContentElement(element)) {
-		const scene = sceneNumberOf(editor.children, parentSceneId(editor, path));
-		return `${sceneLabel(scene)} · ${ELEMENT_CONFIGS[element.type].label}`;
-	}
-	const what = element.type === "asset_voice" ? "voice" : "image";
-	const name = element.generationAttributes?.name;
-	return name ? `${name}'s ${what}` : `An unnamed ${what}`;
+/** "Scene 3 · Image", or "Maya's voice" for an asset, which sits ahead of the scenes. */
+function placeOf(editor: Editor, { node, label }: PulledIn): string {
+	const [element, path] = requireElement(editor, node.id);
+	if (!isContentElement(element)) return label;
+	const scene = sceneNumberOf(editor.children, parentSceneId(editor, path));
+	return `${sceneLabel(scene)} · ${ELEMENT_CONFIGS[element.type].label}`;
 }
 
 const typeLabel = ({ request: { elementType } }: GenerationNode): string =>
@@ -44,7 +40,7 @@ const typeLabel = ({ request: { elementType } }: GenerationNode): string =>
 		: "element";
 
 function PulledInRow({
-	pulledIn: { node, dependent },
+	pulledIn,
 	onKeep,
 	onShow,
 }: {
@@ -54,13 +50,13 @@ function PulledInRow({
 }) {
 	const queue = useGenerationQueue();
 	const editor = useSlateStatic();
-	const place = placeOf(editor, node);
+	const place = placeOf(editor, pulledIn);
 
 	return (
 		<li className="flex flex-col gap-1 border-t border-border py-2 first:border-t-0">
 			<span className="text-label text-foreground">{place}</span>
 			<span className="text-label text-muted-foreground">
-				{staleCause(node, queue)}
+				{staleCause(pulledIn.node, queue)}
 			</span>
 			<span className="flex flex-wrap gap-2">
 				<Button
@@ -73,28 +69,32 @@ function PulledInRow({
 					Keep this one
 				</Button>
 				<Button type="button" variant="ghost" size="xs" onClick={onShow}>
-					Show the {typeLabel(dependent)} that uses it
+					Show the {typeLabel(pulledIn.dependent)} that uses it
 				</Button>
 			</span>
 		</li>
 	);
 }
 
-// Radix keeps the content mounted through its exit animation, so a closed run stays held until the next.
-type Held = { roots: GenerationNode[]; kept: GenerationNode[]; open: boolean };
+// Radix keeps the content mounted through its exit animation, so a closed run stays held, as it was listed, until the next.
+type Held = {
+	roots: GenerationNode[];
+	kept: ReadonlySet<NodeId>;
+	pulledIn: PulledIn[];
+	open: boolean;
+};
 
 /** Lists the stale results a run would replace outside the ones asked for, recounting as rows are kept. */
 function PulledInDialog({
-	held: { roots, kept },
+	held: { roots, kept, pulledIn },
 	onKeep,
 	onClose,
 }: {
 	held: Held;
-	onKeep: (node: GenerationNode) => void;
+	onKeep: (id: NodeId) => void;
 	onClose: () => void;
 }) {
 	const queue = useGenerationQueue();
-	const { pulledIn } = planRun(roots, queue, new Set(kept.map(({ id }) => id)));
 	const count = pulledIn.length;
 	const copy =
 		count > 0
@@ -112,7 +112,7 @@ function PulledInDialog({
 				};
 
 	const confirm = () => {
-		for (const node of kept) queue.pin(node);
+		for (const id of kept) queue.pin(id);
 		queue.enqueueGraph(roots);
 	};
 
@@ -129,7 +129,7 @@ function PulledInDialog({
 						<PulledInRow
 							key={entry.node.id}
 							pulledIn={entry}
-							onKeep={() => onKeep(entry.node)}
+							onKeep={() => onKeep(entry.node.id)}
 							onShow={() => {
 								onClose();
 								scrollToElement(entry.dependent.id);
@@ -154,8 +154,15 @@ export function RunConfirmProvider({ children }: { children: ReactNode }) {
 	const [held, setHeld] = useState<Held>();
 
 	const confirmRun: ConfirmRun = (roots) => {
-		if (planRun(roots, queue).pulledIn.length === 0) queue.enqueueGraph(roots);
-		else setHeld({ roots, kept: [], open: true });
+		const { pulledIn } = planRun(roots, queue);
+		if (pulledIn.length === 0) queue.enqueueGraph(roots);
+		else setHeld({ roots, kept: new Set(), pulledIn, open: true });
+	};
+
+	const keep = (held: Held, id: NodeId) => {
+		const kept = new Set([...held.kept, id]);
+		const { pulledIn } = planRun(held.roots, queue, kept);
+		setHeld({ ...held, kept, pulledIn });
 	};
 
 	const close = () =>
@@ -173,7 +180,7 @@ export function RunConfirmProvider({ children }: { children: ReactNode }) {
 				{held && (
 					<PulledInDialog
 						held={held}
-						onKeep={(node) => setHeld({ ...held, kept: [...held.kept, node] })}
+						onKeep={(id) => keep(held, id)}
 						onClose={close}
 					/>
 				)}

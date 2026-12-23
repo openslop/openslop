@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { GenerationNode } from "@/lib/generation/graph";
 import { GenerationQueue } from "@/lib/generation/queue";
 import { imageNode as node } from "@/lib/generation/__tests__/_graph";
+import { asset } from "@/lib/canvas/__tests__/_assets";
 import { content, scene } from "@/lib/canvas/__tests__/_fixtures";
 import { click, mountOnCanvas } from "@/app/components/canvas/__tests__/_mount";
 import { useConfirmRun } from "../confirm-run-context";
@@ -128,5 +129,34 @@ describe("RunConfirmProvider", () => {
 		await confirm();
 
 		expect(queued()).toEqual(["first", "second", "third"]);
+	});
+
+	it("names an asset by what the element using it calls it", async () => {
+		const maya = asset("asset_voice", { name: "Maya" });
+		const voice = (style: string) =>
+			node(maya.id, [], { reads: { "the art style": style } });
+		commit(voice("noir"));
+		mounted.editor.children = [maya, ...canvas];
+
+		await open([
+			{ ...node("third"), dependsOn: { "Maya's voice": voice("watercolor") } },
+		]);
+
+		expect(text()).toContain("Maya's voiceThe art style changed");
+	});
+
+	it("still lists what was confirmed while it closes", async () => {
+		const exitAnimation = document.head.appendChild(
+			document.createElement("style"),
+		);
+		exitAnimation.textContent =
+			'[data-state="closed"] { animation-name: exit; }';
+		await open([chain("watercolor").third]);
+
+		await confirm();
+
+		expect(queued()).toEqual(["first", "second", "third"]);
+		expect(text()).toContain("This will also regenerate 2 results");
+		exitAnimation.remove();
 	});
 });
