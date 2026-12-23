@@ -16,7 +16,9 @@ const Generated = z.object({
 	data: z.array(z.union([z.object({ url: z.string() }), ErrorBody])).nonempty(),
 });
 
-// BytePlus's published Seedream 5.5 rates: by output pixels, plus each input image.
+const MAX_REFERENCES = 10;
+
+// ModelArk charges Seedream 5.5 by output pixels, plus each input image.
 const USD_PER_INPUT_IMAGE = 0.008;
 const usdPerOutput = (pixels: number) =>
 	pixels <= 2_601_123 ? 0.02 : pixels <= 4_624_220 ? 0.035 : 0.079;
@@ -57,11 +59,14 @@ export class BytePlusImage
 	protected async _generate(params: VendorParams<ImageGenerateParams>) {
 		const entry = byteplusModel(params.model);
 		const { width, height } = requestedSize(entry, params);
-		const cast = pictured(params.characterAssets ?? []);
+		const cast = pictured(params.characterAssets ?? []).slice(
+			0,
+			MAX_REFERENCES,
+		);
 		const image = [
 			...cast.map(({ avatarUrl }) => avatarUrl),
 			...(params.referenceImages ?? []),
-		];
+		].slice(0, MAX_REFERENCES);
 		const { data } = await byteplusFetch(
 			this.apiKey,
 			"/images/generations",

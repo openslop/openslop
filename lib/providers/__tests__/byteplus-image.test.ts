@@ -4,7 +4,7 @@ import { spyBundleStore } from "./_bundle-store";
 
 const GENERATIONS =
 	"https://ark.ap-southeast.bytepluses.com/api/v3/images/generations";
-const SEEDREAM = "seedream-5-5-261028";
+const SEEDREAM = "dola-seedream-5-5-261028";
 const PICTURE = "https://ark.media/out.png";
 
 type Call = { url: string; body?: Record<string, unknown> };
@@ -93,6 +93,22 @@ describe("BytePlusImage", () => {
 				"https://img/lantern.png",
 			],
 		});
+	});
+
+	it("keeps to Seedream's ten references, its cast first", async () => {
+		const urls = (kind: string, count: number) =>
+			Array.from({ length: count }, (_, i) => `https://img/${kind}${i}.png`);
+		const cast = urls("cast", 8);
+
+		await generate({
+			characterAssets: cast.map((avatarUrl, i) => ({
+				name: `C${i}`,
+				avatarUrl,
+			})),
+			referenceImages: urls("reference", 4),
+		});
+
+		expect(calls[0]?.body?.image).toEqual([...cast, ...urls("reference", 2)]);
 	});
 
 	it.each([
