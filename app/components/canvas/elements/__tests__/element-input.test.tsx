@@ -141,7 +141,7 @@ describe("ElementPrompt's prompt additions", () => {
 		);
 	});
 
-	it("shows the added text and leaves it off this element alone", async () => {
+	it("shows the added text and excludes it from this element alone", async () => {
 		await mount(null, [STYLE]);
 
 		await click('button[aria-label^="Art style"]');
@@ -152,8 +152,17 @@ describe("ElementPrompt's prompt additions", () => {
 			excludedAdditions: "art-style",
 		});
 		expect(chip()?.getAttribute("aria-label")).toBe(
-			"Art style, left out of the prompt",
+			"Art style, excluded from the prompt",
 		);
+	});
+
+	it("shows nothing under the lock of an upload, which no prompt made", async () => {
+		await mount(upload("fox.png"), [STYLE]);
+		expect(chip()).toBeNull();
+
+		await click(UNLOCK);
+
+		expect(chip()).not.toBeNull();
 	});
 
 	it("adds it back when switched on again", async () => {

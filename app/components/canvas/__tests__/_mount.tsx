@@ -16,9 +16,11 @@ export const noHistory: ElementVersionStorage = {
 };
 
 /** Inside a loaded project with a fresh store, as anything reading the build context needs. */
-export const inProject = (ui: ReactNode, store = createProjectStore()) => (
+export const inProject = (ui: ReactNode) => (
 	<ProjectProvider projectId="p1" initialScript="" initialTranscript={[]}>
-		<ProjectStoreProvider store={store}>{ui}</ProjectStoreProvider>
+		<ProjectStoreProvider store={createProjectStore()}>
+			{ui}
+		</ProjectStoreProvider>
 	</ProjectProvider>
 );
 

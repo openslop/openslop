@@ -213,15 +213,15 @@ describe("what the plugins declare", () => {
 	});
 });
 
-describe("a prompt addition the element leaves off", () => {
-	const LEFT_OFF = { excludedAdditions: "art-style" };
+describe("a prompt addition the element excludes", () => {
+	const EXCLUDED = { excludedAdditions: "art-style" };
 	const styled = (text: string) => {
 		assets = [asset("asset_style", { text })];
 	};
 
 	it("is not read, so a new art style leaves the element as it was", () => {
 		styled("noir");
-		const image = element("img", "image", "a cat", LEFT_OFF);
+		const image = element("img", "image", "a cat", EXCLUDED);
 		edit(image);
 		const before = nodeOf(image);
 
@@ -244,14 +244,14 @@ describe("a prompt addition the element leaves off", () => {
 		expect(nodeOf(image)).not.toBe(before);
 	});
 
-	it("stales the element when it is switched off or on", () => {
+	it("stales the element when it is excluded", () => {
 		styled("noir");
 		edit(element("img", "image", "a cat"));
 		const before = nodeOf(element("img", "image", "a cat"));
 
-		const leftOff = element("img", "image", "a cat", LEFT_OFF);
-		edit(leftOff);
+		const excluded = element("img", "image", "a cat", EXCLUDED);
+		edit(excluded);
 
-		expect(nodeOf(leftOff)).not.toBe(before);
+		expect(nodeOf(excluded)).not.toBe(before);
 	});
 });

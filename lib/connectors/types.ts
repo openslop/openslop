@@ -1,8 +1,9 @@
 import type { LanguageModelV4CallOptions } from "@ai-sdk/provider";
 import type { Caption } from "@remotion/captions";
 import { z } from "zod";
-import type { CanvasElement, ProjectAssetType } from "@/lib/canvas/types";
+import type { CanvasElement, EditableAssetType } from "@/lib/canvas/types";
 import type { Dependency, Read } from "@/lib/generation/declare";
+import type { BuildContext } from "@/lib/generation/graph";
 import type { MediaResolution } from "@/lib/project/aspect-ratio";
 import type { CharacterSchema } from "@/lib/api/request-schema-fields";
 import type { AttributeSchema } from "./attributes/schema";
@@ -135,12 +136,12 @@ export interface PluginContext {
 export type PromptAdditionLabel = {
 	label: string;
 	/** The project asset whose editor changes the text. */
-	asset?: Exclude<ProjectAssetType, "asset_references">;
+	asset: EditableAssetType;
 };
 
 export interface PromptAddition extends PromptAdditionLabel {
-	/** What it adds given the plugin's reads, or `undefined` when it adds nothing. */
-	text(reads: Record<string, string>): string | undefined;
+	/** What it adds to an element that includes it, or `undefined` when it adds nothing. */
+	text(element: CanvasElement, ctx: BuildContext): string | undefined;
 }
 
 export interface ConnectorPlugin<TParams = unknown, TResult = unknown> {

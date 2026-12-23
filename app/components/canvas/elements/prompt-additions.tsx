@@ -1,7 +1,7 @@
 "use client";
 
 import isEqual from "lodash/isEqual";
-import without from "lodash/without";
+import xor from "lodash/xor";
 import { useSlateSelector, useSlateStatic } from "slate-react";
 import { Button } from "@/components/ui/button";
 import { keepFocus } from "@/components/ui/keep-focus";
@@ -28,7 +28,7 @@ import { SwitchField } from "./named-asset/fields";
 
 type PromptAdditionsState = {
 	additions: ShownAddition[];
-	setIncluded: (name: string, included: boolean) => void;
+	toggle: (name: string) => void;
 };
 
 /** Reads the canvas editor, so call it outside any scratch editor the prompt is typed in. */
@@ -41,26 +41,24 @@ export function usePromptAdditions(
 		() => promptAdditions(element, buildContext()),
 		isEqual,
 	);
-	const setIncluded = (name: string, included: boolean) => {
-		const rest = without(excludedAdditions(element), name);
+	const toggle = (name: string) =>
 		mergeAttrs(editor, element.id, {
 			[EXCLUDED_ADDITIONS_ATTR]: serializeExcludedAdditions(
-				included ? rest : [...rest, name],
+				xor(excludedAdditions(element), [name]),
 			),
 		});
-	};
-	return { additions, setIncluded };
+	return { additions, toggle };
 }
 
 function AdditionChip({
 	addition: { name, label, text, asset, included },
-	setIncluded,
+	toggle,
 }: {
 	addition: ShownAddition;
-	setIncluded: PromptAdditionsState["setIncluded"];
+	toggle: PromptAdditionsState["toggle"];
 }) {
 	const { editAsset } = useAssetEditors();
-	const state = included ? "added to the prompt" : "left out of the prompt";
+	const state = included ? "added to the prompt" : "excluded from the prompt";
 	return (
 		<Popover>
 			<PopoverTrigger asChild>
@@ -77,25 +75,24 @@ function AdditionChip({
 			</PopoverTrigger>
 			<PopoverContent align="start" aria-label={label} className="w-72">
 				<PopoverHeader title={label} />
-				<SwitchField
-					label="Add to prompt"
-					checked={included}
-					onCheckedChange={(checked) => setIncluded(name, checked)}
-				/>
-				<p className="text-label whitespace-pre-wrap text-muted-foreground">
-					{text}
-				</p>
-				{asset && (
+				<div className="flex flex-col items-start gap-2">
+					<SwitchField
+						label="Add to prompt"
+						checked={included}
+						onCheckedChange={() => toggle(name)}
+					/>
+					<p className="max-h-60 w-full overflow-y-auto text-label wrap-break-word whitespace-pre-wrap text-muted-foreground">
+						{text}
+					</p>
 					<Button
 						type="button"
 						variant="link"
 						size="inline"
-						className="self-start"
 						onClick={() => editAsset(asset)}
 					>
 						Edit {label.toLowerCase()}
 					</Button>
-				)}
+				</div>
 			</PopoverContent>
 		</Popover>
 	);
@@ -103,7 +100,7 @@ function AdditionChip({
 
 export function PromptAdditionChips({
 	additions,
-	setIncluded,
+	toggle,
 }: PromptAdditionsState) {
 	if (additions.length === 0) return null;
 	return (
@@ -112,11 +109,7 @@ export function PromptAdditionChips({
 			className="mt-1.5 flex flex-wrap gap-1 select-none"
 		>
 			{additions.map((addition) => (
-				<AdditionChip
-					key={addition.name}
-					addition={addition}
-					setIncluded={setIncluded}
-				/>
+				<AdditionChip key={addition.name} addition={addition} toggle={toggle} />
 			))}
 		</div>
 	);

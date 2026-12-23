@@ -1,15 +1,10 @@
 "use client";
 
-import {
-	createContext,
-	use,
-	useState,
-	type KeyboardEvent,
-	type ReactNode,
-} from "react";
+import { useState, type KeyboardEvent, type ReactNode } from "react";
 import { createEditor, Editor, type Descendant } from "slate";
 import { HistoryEditor, withHistory } from "slate-history";
 import { Slate, useSlateStatic, type RenderElementProps } from "slate-react";
+import { createRequiredContext } from "@/lib/components/create-required-context";
 import { getAssets } from "@/lib/canvas/assets";
 import { isProjectAsset } from "@/lib/canvas/guards";
 import { createCanvasElement } from "@/lib/canvas/create-canvas-element";
@@ -39,7 +34,8 @@ import {
 type Draft = AssetElement<MediaDraftType>;
 
 /** Read on the canvas, since the prompt's own editor is a scratch copy. */
-const DraftAdditions = createContext<ReactNode>(null);
+const [DraftAdditionsContext, useDraftAdditions] =
+	createRequiredContext<ReactNode>("DraftAdditionsContext");
 
 function DraftContent({
 	attributes,
@@ -55,7 +51,7 @@ function DraftContent({
 			<ElementInput
 				element={element}
 				look="panel"
-				additions={use(DraftAdditions)}
+				additions={useDraftAdditions()}
 			>
 				{children}
 			</ElementInput>
@@ -139,12 +135,12 @@ export function DraftPrompt({ draft }: { draft: Draft }) {
 			),
 	);
 	return (
-		<DraftAdditions value={<PromptAdditionChips {...additions} />}>
+		<DraftAdditionsContext value={<PromptAdditionChips {...additions} />}>
 			<ScratchPrompt
 				key={`${draft.id}:${names.join("|")}:${replaced}`}
 				draft={draft}
 				onWrite={write}
 			/>
-		</DraftAdditions>
+		</DraftAdditionsContext>
 	);
 }

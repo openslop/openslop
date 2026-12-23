@@ -2,6 +2,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act } from "react";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import { asset } from "@/lib/canvas/__tests__/_assets";
 import { findAsset } from "@/lib/canvas/assets";
 import { updateElementText } from "@/lib/canvas/editor-ops";
@@ -11,6 +12,7 @@ import {
 	inProject,
 	mountOnCanvas,
 } from "@/app/components/canvas/__tests__/_mount";
+import { AssetEditProvider } from "@/app/components/canvas/elements/named-asset/asset-edit-provider";
 import { DraftPrompt } from "../draft-prompt";
 
 vi.hoisted(() => {
@@ -88,8 +90,19 @@ async function typeKey(data: string) {
 }
 
 beforeEach(async () => {
-	canvas = mountOnCanvas([asset(DRAFT)]);
-	canvas.render(inProject(<Prompt />));
+	canvas = mountOnCanvas([
+		asset("asset_style", { text: "cinematic anime" }),
+		asset(DRAFT),
+	]);
+	canvas.render(
+		inProject(
+			<TooltipProvider>
+				<AssetEditProvider>
+					<Prompt />
+				</AssetEditProvider>
+			</TooltipProvider>,
+		),
+	);
 	await act(settle);
 	Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: false });
 });
@@ -108,6 +121,14 @@ describe("DraftPrompt", () => {
 		expect(draftText()).toBe("abc");
 		expect(box()).toBe(typedInto);
 		expect(document.activeElement).toBe(typedInto);
+	});
+
+	it("shows the prompt additions the canvas gives the draft", () => {
+		expect(
+			document.body.querySelector(
+				'button[aria-label="Art style, added to the prompt"]',
+			),
+		).not.toBeNull();
 	});
 
 	it("starts a new line on Enter", async () => {

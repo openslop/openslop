@@ -36,7 +36,7 @@ describe("promptAdditions", () => {
 		expect(sent).toBe(`${text}. a cat`);
 	});
 
-	it("still shows a left-off addition, marked as left off", () => {
+	it("still shows an excluded addition, marked as not included", () => {
 		const image = element("img", "image", "a cat", {
 			excludedAdditions: "art-style",
 		});

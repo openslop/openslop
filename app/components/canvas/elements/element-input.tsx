@@ -45,6 +45,7 @@ export function ElementInput({
 	className?: string;
 	/** Shown over the prompt, which stays read-only while it is. */
 	lock?: ReactNode;
+	/** Shown under the prompt while it is unlocked. */
 	additions?: ReactNode;
 	children: ReactNode;
 }) {
@@ -73,14 +74,15 @@ export function ElementInput({
 			>
 				{children}
 			</div>
-			{additions}
-			{locked && (
+			{locked ? (
 				<div
 					contentEditable={false}
 					className="absolute inset-0 flex items-center justify-center select-none"
 				>
 					{lock}
 				</div>
+			) : (
+				additions
 			)}
 		</div>
 	);
