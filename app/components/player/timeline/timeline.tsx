@@ -129,7 +129,7 @@ function Clip({
 			) : null}
 			{extensionWidth >= MIN_CLIP_WIDTH_PX ? (
 				<ClipSlot start={extensionStart * pxPerSec} width={extensionWidth}>
-					{/* The clip before it already selects the scene from the keyboard. */}
+					{/* The clip before it is already the keyboard target. */}
 					<SelectButton
 						selected={selected}
 						onClick={() => onSelect(clip)}
