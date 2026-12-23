@@ -1,4 +1,5 @@
 import "server-only";
+import isEqual from "lodash/isEqual";
 import isUndefined from "lodash/isUndefined";
 import omitBy from "lodash/omitBy";
 import { z } from "zod";
@@ -163,6 +164,8 @@ export async function updateJob(
 	if (error) throw new Error(`Failed to update job: ${error.message}`);
 }
 
+const LiveElementJobSchema = JobRowSchema.pick({ id: true, inputs: true });
+
 /** A job still making this element from these inputs on this model, which a second Generate joins. */
 export async function findLiveElementJob(input: {
 	userId: string;
@@ -174,20 +177,22 @@ export async function findLiveElementJob(input: {
 	const supabase = createServiceClient();
 	const { data, error } = await supabase
 		.from("jobs")
-		.select("id")
+		.select(selectColumns(LiveElementJobSchema))
 		.eq("user_id", input.userId)
 		.eq("project_id", input.projectId)
 		.eq("connector_type", input.connectorType)
 		.eq("element_id", input.element.id)
-		.eq("inputs", JSON.stringify(input.element.inputs))
 		.eq("request->>provider", input.request.provider)
 		.eq("request->>model", input.request.model)
 		.in("status", LIVE_STATUSES)
-		.order("created_at", { ascending: false })
-		.limit(1)
-		.maybeSingle();
+		.order("created_at", { ascending: false });
 	if (error) throw new Error(`Failed to find a live job: ${error.message}`);
-	return data;
+	// Compared here because a filter travels in the URL, which a long prompt overflows.
+	const live = z
+		.array(LiveElementJobSchema)
+		.parse(data)
+		.find(({ inputs }) => isEqual(inputs, input.element.inputs));
+	return live ?? null;
 }
 
 const ElementJobRowSchema = JobRowSchema.pick({

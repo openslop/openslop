@@ -24,7 +24,7 @@ export const recordedResult = (
 	costUsd: number | null,
 ): AssetResult => ({
 	...bundledResult(SERVER_RECORDED[type], AssetBundle.fromResponse(bundle)),
-	...(costUsd !== null && { costUsd }),
+	costUsd: costUsd ?? undefined,
 });
 
 /** An element's latest job, as an editor opening the project finds it. */

@@ -23,7 +23,6 @@ const table = {
 	in: vi.fn(() => table),
 	or: vi.fn(() => table),
 	order: vi.fn(() => table),
-	limit: vi.fn(() => table),
 	upsert: vi.fn(() => table),
 	maybeSingle: vi.fn(() => table),
 	update: vi.fn(() => table),
@@ -172,24 +171,28 @@ const INPUTS = {
 const ELEMENT = { id: "shot-1", type: "video" as const, inputs: INPUTS };
 
 describe("findLiveElementJob", () => {
-	it("looks for a running job making this element from these inputs on this model", async () => {
-		answerWith({ data: { id: JOB_ID }, error: null });
+	const find = () =>
+		findLiveElementJob({
+			userId: "u1",
+			projectId: "p1",
+			connectorType: "video",
+			request: { provider: "fal", model: "Seedance 2.5", prompt: "a cat" },
+			element: ELEMENT,
+		});
+	const otherInputs = { id: "job-other", inputs: { ...INPUTS, prompt: "dog" } };
 
-		await expect(
-			findLiveElementJob({
-				userId: "u1",
-				projectId: "p1",
-				connectorType: "video",
-				request: { provider: "fal", model: "Seedance 2.5", prompt: "a cat" },
-				element: ELEMENT,
-			}),
-		).resolves.toEqual({ id: JOB_ID });
+	it("finds the running job making this element from these inputs on this model", async () => {
+		answerWith({
+			data: [otherInputs, { id: JOB_ID, inputs: INPUTS }],
+			error: null,
+		});
+
+		await expect(find()).resolves.toMatchObject({ id: JOB_ID });
 		expect(table.eq.mock.calls).toEqual([
 			["user_id", "u1"],
 			["project_id", "p1"],
 			["connector_type", "video"],
 			["element_id", "shot-1"],
-			["inputs", JSON.stringify(INPUTS)],
 			["request->>provider", "fal"],
 			["request->>model", "Seedance 2.5"],
 		]);
@@ -197,6 +200,12 @@ describe("findLiveElementJob", () => {
 			"pending",
 			"processing",
 		]);
+	});
+
+	it("finds none when the element's running jobs are made from other inputs", async () => {
+		answerWith({ data: [otherInputs], error: null });
+
+		await expect(find()).resolves.toBeNull();
 	});
 });
 
