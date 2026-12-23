@@ -118,14 +118,6 @@ describe("RunConfirmProvider", () => {
 		expect(queued()).toEqual([]);
 	});
 
-	it("runs everything it listed when confirmed", async () => {
-		await open([chain("watercolor").third]);
-
-		await confirm();
-
-		expect(queued()).toEqual(["first", "second", "third"]);
-	});
-
 	it("names an asset by what the element using it calls it", async () => {
 		const maya = asset("asset_voice", { name: "Maya" });
 		const voice = (style: string) =>
@@ -140,7 +132,7 @@ describe("RunConfirmProvider", () => {
 		expect(text()).toContain("Maya's voiceThe art style changed");
 	});
 
-	it("still lists what was confirmed while it closes", async () => {
+	it("runs everything it listed when confirmed, and still lists it while it closes", async () => {
 		const exitAnimation = document.head.appendChild(
 			document.createElement("style"),
 		);

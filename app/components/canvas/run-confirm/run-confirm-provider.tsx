@@ -83,7 +83,6 @@ type Held = {
 	open: boolean;
 };
 
-/** Lists the stale results a run would replace outside the ones asked for, recounting as rows are kept. */
 function PulledInDialog({
 	plan,
 	onKeep,

@@ -1,5 +1,6 @@
 import isEqual from "lodash/isEqual";
 import mapValues from "lodash/mapValues";
+import memoize from "lodash/memoize";
 import memoizeOne from "memoize-one";
 import { resultIdentity } from "../connectors/asset-url";
 import type { GenerationNode, NodeId } from "./graph";
@@ -43,14 +44,11 @@ export function needsGenerationKeeping(
 	queue: GenerationQueue,
 	kept: ReadonlySet<NodeId>,
 ): NeedsGeneration {
-	const verdicts = new WeakMap<GenerationNode, boolean>();
-	const needs: NeedsGeneration = (node) => {
-		const known = verdicts.get(node);
-		if (known !== undefined) return known;
-		const verdict = !kept.has(node.id) && judge(node, queue, needs);
-		verdicts.set(node, verdict);
-		return verdict;
-	};
+	const needs = memoize(
+		(node: GenerationNode): boolean =>
+			!kept.has(node.id) && judge(node, queue, needs),
+	);
+	needs.cache = new WeakMap();
 	return needs;
 }
 

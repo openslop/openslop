@@ -76,24 +76,14 @@ export class GenerationQueue {
 
 	/** Runs `plan` as it was made, so results landing since cannot add to what was confirmed. */
 	enqueuePlan(plan: RunPlan) {
-		for (const id of plan.kept) this.pin(id);
-		const nodes = plan.nodes.filter(({ id }) => this.getJob(id) === null);
-		if (nodes.length === 0) return;
-		for (const node of nodes) {
+		for (const id of plan.kept) this.store.pin(id);
+		for (const node of plan.nodes) {
+			if (this.getJob(node.id) !== null) continue;
 			this.store.enqueue(node.id);
 			this.queued.push(node);
 		}
 		this.store.notify();
 		this.processQueue();
-	}
-
-	/** Keeps the current result as it is, so no run regenerates it until it is asked for by name. */
-	pin(id: NodeId): void {
-		const { outcome } = this.getGeneration(id);
-		if (outcome.state !== "ready")
-			throw new Error("There is no result here to keep");
-		this.store.setOutcome(id, { ...outcome, pinned: true });
-		this.store.notify();
 	}
 
 	cancel(elementId: string) {

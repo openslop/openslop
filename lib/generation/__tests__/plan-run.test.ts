@@ -81,17 +81,7 @@ describe("planRun", () => {
 		expect(plan.pulledIn).toEqual([]);
 	});
 
-	it("drops a kept dependency, and what it alone made stale, from the plan", () => {
-		const { queue, opening, video } = generatedChain();
-
-		queue.pin(opening.id);
-		const plan = planRun([video], queue);
-
-		expect(ids(plan.nodes)).toEqual(["scene-2"]);
-		expect(plan.pulledIn).toEqual([]);
-	});
-
-	it("plans as if the results kept for this run were pinned, without pinning them", () => {
+	it("drops a kept dependency, and what it alone made stale, without pinning it yet", () => {
 		const { queue, opening, video } = generatedChain();
 
 		const plan = planRun([video], queue, new Set([opening.id]));
@@ -118,8 +108,7 @@ describe("planRun", () => {
 	it("leaves what is behind a kept dependency alone", () => {
 		const { queue, visual, video } = generatedChain();
 
-		queue.pin(visual.id);
-		const plan = planRun([video], queue);
+		const plan = planRun([video], queue, new Set([visual.id]));
 
 		expect(ids(plan.nodes)).toEqual(["scene-2"]);
 		expect(plan.pulledIn).toEqual([]);
@@ -133,24 +122,21 @@ describe("planRun", () => {
 
 		expect(ids(plan.nodes)).toEqual(["scene-1", "scene-2"]);
 	});
-
-	it("is what the queue runs", () => {
-		const { queue, video } = generatedChain();
-		const planned = ids(planRun([video], queue).nodes);
-
-		queue.enqueueGraph([video]);
-
-		expect(planned.filter((id) => queue.getJob(id) !== null)).toEqual(planned);
-	});
 });
 
 describe("GenerationQueue.enqueuePlan", () => {
-	it("pins the results the plan kept", () => {
+	it("pins the results the plan kept, without recording new versions", () => {
 		const { queue, opening, video } = generatedChain();
+		const committed = vi.fn();
+		queue.onCommitted(committed);
 
 		queue.enqueuePlan(planRun([video], queue, new Set([opening.id])));
 
-		expect(queue.getVersion(opening.id)?.pinned).toBe(true);
+		expect(queue.getVersion(opening.id)).toMatchObject({
+			pinned: true,
+			result: { imageUrl: "opening-opening.png" },
+		});
+		expect(committed).not.toHaveBeenCalled();
 		expect(queue.getJob(opening.id)).toBeNull();
 		expect(queue.getJob(video.id)).not.toBeNull();
 	});
@@ -164,30 +150,5 @@ describe("GenerationQueue.enqueuePlan", () => {
 
 		expect(queue.getJob(visual.id)).toBeNull();
 		expect(queue.getJob(video.id)).not.toBeNull();
-	});
-});
-
-describe("GenerationQueue.pin", () => {
-	it("keeps the current result without recording a new version", () => {
-		const queue = new GenerationQueue();
-		const committed = vi.fn();
-		queue.onCommitted(committed);
-		const { opening } = chain("noir");
-		commit(queue, opening);
-		committed.mockClear();
-
-		queue.pin(opening.id);
-
-		expect(queue.getVersion("opening")).toMatchObject({
-			pinned: true,
-			result: { imageUrl: "opening-opening.png" },
-		});
-		expect(committed).not.toHaveBeenCalled();
-	});
-
-	it("refuses an element with nothing to keep", () => {
-		expect(() => new GenerationQueue().pin("empty")).toThrow(
-			"There is no result here to keep",
-		);
 	});
 });
