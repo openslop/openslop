@@ -45,7 +45,7 @@ import { UsdAmount } from "../usd-amount";
 import { AddFundsDialog } from "./add-funds-dialog";
 import { ProviderKeyForm } from "./provider-key-form";
 
-const KEY_STATUS = {
+export const KEY_STATUS = {
 	valid: { variant: "default", Icon: CheckCircle, label: "Connected" },
 	invalid: { variant: "tertiary", Icon: AlertCircle, label: "Not working" },
 	unverified: { variant: "caution", Icon: Hourglass, label: "Unverified" },

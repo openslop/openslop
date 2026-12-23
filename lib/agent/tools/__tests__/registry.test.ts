@@ -114,6 +114,29 @@ describe("executeToolCall", () => {
 		expect(outcome.ok).toBe(true);
 	});
 
+	it("names the library file it could not caption, and still captions the rest", async () => {
+		const [good, bad] = ["good", "bad"].map((name) => ({
+			name,
+			kind: "audio" as const,
+			url: `${BLOB_BASE_URL}/assets/upload/user/${name}.mp3`,
+		}));
+
+		const outcome = await executeToolCall(
+			{ toolName: "caption_media", input: { urls: [good.url, bad.url] } },
+			context({
+				readProject: () => ProjectDataSchema.parse({ media: [good, bad] }),
+				captionMedia: async (item) => {
+					if (item.url === bad.url) throw new Error("no words");
+				},
+			}),
+		);
+
+		expect(outcome).toEqual({
+			ok: true,
+			output: `Captioned ${good.url}.\nSkipped ${bad.url}: no words`,
+		});
+	});
+
 	it("lists media files without their timed words", async () => {
 		const url = `${BLOB_BASE_URL}/assets/upload/user/song.mp3`;
 		const media = ProjectDataSchema.parse({

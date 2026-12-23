@@ -1,11 +1,11 @@
-import { CheckCircle, Key, Lock } from "@/components/ui/icon";
+import { Key, Lock } from "@/components/ui/icon";
 import {
 	PROVIDER_CATALOG,
 	type BYOKProvider,
 } from "@/lib/connectors/provider-catalog";
 import { ProviderIcon } from "../models/provider-icon";
 import { useProviderKeyLookup } from "../models/use-provider-keys";
-import { ProviderCard } from "../settings/provider-card";
+import { KEY_STATUS, ProviderCard } from "../settings/provider-card";
 import { AnswerCard, AnswerStack } from "./answer-card";
 import { StepFrame, type StepNav } from "./step-frame";
 
@@ -20,7 +20,9 @@ export function KeysStep({
 	storage: string;
 }) {
 	const keyFor = useProviderKeyLookup();
-	const connected = providers.filter((provider) => keyFor(provider)).length;
+	const connected = providers.filter(
+		(provider) => keyFor(provider)?.status === "valid",
+	).length;
 	return (
 		<StepFrame
 			nav={nav}
@@ -28,22 +30,30 @@ export function KeysStep({
 			subtitle={`So OpenSlop can run your chosen models (${connected} of ${providers.length} connected).`}
 			panel={
 				<AnswerStack>
-					{providers.map((provider) => (
-						<AnswerCard
-							key={provider}
-							title={PROVIDER_CATALOG[provider].name}
-							lead={<ProviderIcon provider={provider} size={24} />}
-							trail={
-								keyFor(provider) ? (
-									<CheckCircle className="text-success" />
-								) : (
-									<Key className="text-muted-foreground" />
-								)
-							}
-						>
-							{keyFor(provider) ? "Connected" : "Waiting for a key"}
-						</AnswerCard>
-					))}
+					{providers.map((provider) => {
+						const status = keyFor(provider)?.status;
+						const { Icon, label } = status
+							? KEY_STATUS[status]
+							: { Icon: Key, label: "Waiting for a key" };
+						return (
+							<AnswerCard
+								key={provider}
+								title={PROVIDER_CATALOG[provider].name}
+								lead={<ProviderIcon provider={provider} size={24} />}
+								trail={
+									<Icon
+										className={
+											status === "valid"
+												? "text-success"
+												: "text-muted-foreground"
+										}
+									/>
+								}
+							>
+								{label}
+							</AnswerCard>
+						);
+					})}
 				</AnswerStack>
 			}
 		>

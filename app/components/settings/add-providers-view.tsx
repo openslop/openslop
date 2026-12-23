@@ -3,10 +3,11 @@
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Check, Link } from "@/components/ui/icon";
+import { Link } from "@/components/ui/icon";
 import { SearchField } from "@/components/ui/search-field";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Tile } from "@/components/ui/tile";
+import { KEY_STATUS } from "@/app/components/settings/provider-card";
 import { ModalityPills } from "@/app/components/models/modality-pills";
 import { ProviderIcon } from "@/app/components/models/provider-icon";
 import { useProviderKeyLookup } from "@/app/components/models/use-provider-keys";
@@ -65,7 +66,10 @@ export function AddProvidersView({
 				<ul className="flex flex-col gap-2">
 					{matches.map(({ provider, models }) => {
 						const meta = PROVIDER_CATALOG[provider];
-						const connected = keyFor(provider) !== null;
+						const key = keyFor(provider);
+						const { Icon, label } = key
+							? KEY_STATUS[key.status]
+							: { Icon: Link, label: "Connect" };
 						return (
 							<Tile
 								key={provider}
@@ -91,17 +95,17 @@ export function AddProvidersView({
 									{provider === HOSTED_PROVIDER ? (
 										// Everyone generates on the hosted provider, so there is no key to bring.
 										<Badge variant="muted" size="lg">
-											<Check />
-											Connected
+											<KEY_STATUS.valid.Icon />
+											{KEY_STATUS.valid.label}
 										</Badge>
 									) : (
 										<Button
 											size="sm"
-											variant={connected ? "secondary" : "generate"}
+											variant={key ? "secondary" : "generate"}
 											onClick={() => onPick(provider)}
 										>
-											{connected ? <Check /> : <Link />}
-											{connected ? "Connected" : "Connect"}
+											<Icon />
+											{label}
 										</Button>
 									)}
 								</li>
