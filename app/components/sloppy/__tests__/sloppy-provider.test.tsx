@@ -143,6 +143,30 @@ describe("SloppyProvider stop", () => {
 	});
 });
 
+describe("SloppyProvider new conversation", () => {
+	it("opens the conversation the page loaded", () => {
+		expect(current().conversationId).toBe("c1");
+		expect(state.chat).toEqual({
+			id: "c1",
+			messages: [{ id: "m0", role: "user", parts: [] }],
+		});
+	});
+
+	it("starts over in an empty conversation with a new id", () => {
+		act(() => current().newConversation());
+
+		expect(current().conversationId).not.toBe("c1");
+		expect(state.chat).toEqual({ id: current().conversationId, messages: [] });
+	});
+
+	it("doesn't start over while Sloppy is working", () => {
+		act(() => current().send("review it"));
+		act(() => current().newConversation());
+
+		expect(current().conversationId).toBe("c1");
+	});
+});
+
 describe("SloppyProvider tool calls", () => {
 	const toolCall = {
 		type: "tool-call",
@@ -276,29 +300,5 @@ describe("SloppyProvider loading", () => {
 		act(() => current().stop());
 
 		expect(current().loading).toBe(false);
-	});
-});
-
-describe("SloppyProvider new conversation", () => {
-	it("opens the conversation the page loaded", () => {
-		expect(current().conversationId).toBe("c1");
-		expect(state.chat).toEqual({
-			id: "c1",
-			messages: [{ id: "m0", role: "user", parts: [] }],
-		});
-	});
-
-	it("starts over in an empty conversation with a new id", () => {
-		act(() => current().newConversation());
-
-		expect(current().conversationId).not.toBe("c1");
-		expect(state.chat).toEqual({ id: current().conversationId, messages: [] });
-	});
-
-	it("doesn't start over while Sloppy is working", () => {
-		act(() => current().send("review it"));
-		act(() => current().newConversation());
-
-		expect(current().conversationId).toBe("c1");
 	});
 });
