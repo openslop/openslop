@@ -11,7 +11,6 @@ const coversWholeElement = (editor: CanvasEditor, at: Range) =>
 		([, path]) => Range.surrounds(at, Editor.range(editor, path)),
 	);
 
-/** Copies whole elements as OSML on `text/plain`, and pastes OSML found there as elements. */
 export const withOSMLClipboard = (editor: CanvasEditor): CanvasEditor => {
 	const { setFragmentData, insertTextData } = editor;
 
