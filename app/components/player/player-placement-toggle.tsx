@@ -18,7 +18,7 @@ export function PlayerPlacementToggle() {
 			value: "right",
 			label: "Right",
 			icon: PanelRight,
-			disabled: narrowViewport,
+			unavailable: narrowViewport,
 		},
 		{ value: "hidden", label: "Hidden", icon: MonitorOff },
 	];
