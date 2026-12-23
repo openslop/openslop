@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { withPlatformFee } from "@/lib/connectors/provider-catalog";
+import { priceUsd } from "@/lib/connectors/provider-catalog";
 import { HOSTED } from "../route-families";
 
 const jobs = vi.hoisted(() => ({
@@ -31,7 +31,7 @@ describe("HOSTED.openSpend", () => {
 		);
 		expect(jobs.updateJob).toHaveBeenCalledWith("job-1", {
 			status: "completed",
-			cost_usd: withPlatformFee(0.5),
+			cost_usd: priceUsd("openslop", 0.5),
 		});
 	});
 });

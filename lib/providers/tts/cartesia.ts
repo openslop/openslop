@@ -1,6 +1,7 @@
 import type { Caption } from "@remotion/captions";
 import { unstable_cache } from "next/cache";
 import Cartesia from "@cartesia/cartesia-js";
+import { entryById } from "@/lib/connectors/models";
 import { CARTESIA_TTS_MODELS } from "@/lib/connectors/tts/cartesia/models";
 import type { VoiceInfo, VoiceSearchParams } from "@/lib/connectors/types";
 import {
@@ -32,14 +33,6 @@ type RawTTSResult = {
 	data: Buffer;
 	textTimestamps: Caption[];
 } & RawResult;
-
-function usdPerCharacter(model: string): number {
-	const entry = Object.values(CARTESIA_TTS_MODELS).find(
-		({ id }) => id === model,
-	);
-	if (!entry) throw new Error(`Cartesia has no speech model "${model}"`);
-	return entry.usdPerCharacter;
-}
 
 const SAMPLE_RATE = 44100;
 const ENCODING: RawEncoding = "pcm_f32le";
@@ -196,7 +189,7 @@ export class CartesiaTTS
 	}
 
 	protected async _generate(params: TTSRequest) {
-		const costUsd = params.prompt.length * usdPerCharacter(params.model);
+		const { usdPerCharacter } = entryById(CARTESIA_TTS_MODELS, params.model);
 		const socket = await this.client.tts.websocket();
 		await socket.connect();
 
@@ -245,7 +238,7 @@ export class CartesiaTTS
 			return {
 				data: wavFromPcm(padded, STREAMED_FORMAT),
 				textTimestamps: trimmedWords(tokens),
-				costUsd,
+				costUsd: params.prompt.length * usdPerCharacter,
 				// Word timestamps stop at the last word, and may be absent.
 				metadata: {
 					durationSec: pcmDurationSec(padded.length, STREAMED_FORMAT),

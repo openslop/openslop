@@ -16,6 +16,7 @@ import {
 	type ModelsByProvider,
 	type Provider,
 	ProviderSchema,
+	type VideoModelEntry,
 	type VisualModelEntry,
 } from "./types";
 import { DEFAULT_VIDEO_MODEL, VIDEO_MODELS } from "./video/models";
@@ -93,6 +94,15 @@ export function vendorParams<TReq extends ModelRef>(
 	return { ...rest, model: modelEntry(type, { provider, model }).id };
 }
 
+export function entryById<E extends ModelEntry>(
+	table: Record<string, E>,
+	id: string,
+): E {
+	const entry = Object.values(table).find((candidate) => candidate.id === id);
+	if (!entry) throw new Error(`No model has the id "${id}"`);
+	return entry;
+}
+
 /** The size a visual model renders at, at its default resolution unless one is named. */
 export function renderSize(
 	entry: VisualModelEntry,
@@ -105,6 +115,17 @@ export function renderSize(
 		resolution,
 		...ASPECT_RATIO_DIMENSIONS[aspectRatio].sizes[resolution],
 	};
+}
+
+export function videoUsd(
+	{ id, resolutions, usdPerSec }: VideoModelEntry,
+	durationSec: number,
+	resolution: MediaResolution = resolutions[0],
+): number {
+	const rate = usdPerSec[resolution];
+	if (rate === undefined)
+		throw new Error(`No price for ${id} at ${resolution}`);
+	return rate * durationSec;
 }
 
 export const sameModel = (a: ModelRef, b: ModelRef): boolean =>

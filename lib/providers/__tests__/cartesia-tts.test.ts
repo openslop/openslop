@@ -374,7 +374,7 @@ describe("CartesiaTTS", () => {
 
 			await expect(
 				provider.generate({ prompt: "test", voiceId: "v1", model: "sonic-4" }),
-			).rejects.toThrow('Cartesia has no speech model "sonic-4"');
+			).rejects.toThrow('No model has the id "sonic-4"');
 			expect(mockGenerate).not.toHaveBeenCalled();
 		});
 

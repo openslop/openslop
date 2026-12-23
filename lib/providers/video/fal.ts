@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { Pictured } from "@/lib/connectors/characters";
-import type { VideoModelEntry } from "@/lib/connectors/types";
+import { entryById, videoUsd } from "@/lib/connectors/models";
 import { FAL_VIDEO_MODELS } from "@/lib/connectors/video/fal/models";
 import { DEFAULT_DURATION_SEC } from "@/lib/canvas/types";
 import type { AspectRatio, MediaResolution } from "@/lib/project/aspect-ratio";
@@ -113,11 +113,7 @@ const REQUESTS: Record<
 
 const Output = z.object({ video: z.object({ url: z.string() }) });
 
-function falModel(model: string): FalModel {
-	const entry = Object.values(FAL_VIDEO_MODELS).find(({ id }) => id === model);
-	if (!entry) throw new Error(`fal.ai has no video model "${model}"`);
-	return entry;
-}
+const falModel = (id: string): FalModel => entryById(FAL_VIDEO_MODELS, id);
 
 function shotOf(params: VideoRequest): Shot {
 	const { resolution, width, height } = requestedSize(
@@ -130,14 +126,6 @@ function shotOf(params: VideoRequest): Shot {
 		resolution,
 		aspectRatio: height > width ? "9:16" : "16:9",
 	};
-}
-
-function costOf(model: ModelId, { resolution, duration }: Shot): number {
-	const perSec: VideoModelEntry["usdPerSec"] = falModel(model).usdPerSec;
-	const price = perSec[resolution];
-	if (price === undefined)
-		throw new Error(`No price for fal.ai's ${model} at ${resolution}`);
-	return price * duration;
 }
 
 export class FalVideo extends BaseVideoProvider {
@@ -161,13 +149,14 @@ export class FalVideo extends BaseVideoProvider {
 		jobId: string,
 		request: VideoRequest,
 	): Promise<VideoJob> {
-		const { id } = falModel(request.model);
-		const job = await falPoll(this.apiKey, id, jobId);
+		const entry = falModel(request.model);
+		const job = await falPoll(this.apiKey, entry.id, jobId);
 		if (job.kind !== "completed") return job;
+		const { duration, resolution } = shotOf(request);
 		return {
 			kind: "completed",
 			url: Output.parse(job.data).video.url,
-			costUsd: costOf(id, shotOf(request)),
+			costUsd: videoUsd(entry, duration, resolution),
 		};
 	}
 }

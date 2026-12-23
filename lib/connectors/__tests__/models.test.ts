@@ -3,6 +3,7 @@ import {
 	DEFAULT_MODELS,
 	defaultModelFor,
 	differsFromRecommended,
+	entryById,
 	hasModel,
 	listModels,
 	modalitiesFor,
@@ -10,8 +11,10 @@ import {
 	modelSourceFor,
 	resolveDefaultModels,
 	resolveModel,
+	videoUsd,
 } from "../models";
 import { CONNECTOR_TYPES, type ModelRef } from "../types";
+import { RUNWARE_VIDEO_MODELS } from "../video/runware/models";
 
 const SEEDREAM = { provider: "runware", model: "Seedream 5 Lite" } as const;
 const SLOP_IMAGE = DEFAULT_MODELS.image;
@@ -72,6 +75,30 @@ describe("modelEntry", () => {
 				model: "Seedream 5 Lite",
 			}),
 		).toThrow('"anthropic" has no image model "Seedream 5 Lite"');
+	});
+});
+
+describe("entryById", () => {
+	it("finds an entry by the vendor's own id", () => {
+		const entry = RUNWARE_VIDEO_MODELS["Kling 4 Omni"];
+
+		expect(entryById(RUNWARE_VIDEO_MODELS, entry.id)).toBe(entry);
+	});
+
+	it("throws for an id the table does not list", () => {
+		expect(() => entryById(RUNWARE_VIDEO_MODELS, "vidu:q3")).toThrow(
+			'No model has the id "vidu:q3"',
+		);
+	});
+});
+
+describe("videoUsd", () => {
+	it("throws for a resolution the model has no price at", () => {
+		const entry = RUNWARE_VIDEO_MODELS["Kling 4 Omni"];
+
+		expect(() => videoUsd(entry, 5, "1440p")).toThrow(
+			`No price for ${entry.id} at 1440p`,
+		);
 	});
 });
 

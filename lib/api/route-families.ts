@@ -1,9 +1,6 @@
 import pick from "lodash/pick";
 import type { z } from "zod";
-import {
-	isByokProvider,
-	withPlatformFee,
-} from "@/lib/connectors/provider-catalog";
+import { isByokProvider, priceUsd } from "@/lib/connectors/provider-catalog";
 import {
 	MODEL_REF_KEYS,
 	type ConnectorType,
@@ -51,7 +48,7 @@ export const HOSTED: RouteFamily<ModelRef> = {
 		return (costUsd) =>
 			updateJob(id, {
 				status: "completed",
-				cost_usd: withPlatformFee(costUsd),
+				cost_usd: priceUsd(picked.provider, costUsd),
 			});
 	},
 };

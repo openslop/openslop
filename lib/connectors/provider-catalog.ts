@@ -79,11 +79,8 @@ export const isByokProvider = (provider: Provider): provider is BYOKProvider =>
 
 const PLATFORM_FEE = 0.25;
 
-export const withPlatformFee = (vendorUsd: number) =>
-	vendorUsd * (1 + PLATFORM_FEE);
-
 /** What the user pays for a vendor charge: hosted runs carry the fee, BYOK runs are billed by the vendor. */
 export const priceUsd = (provider: Provider, vendorUsd: number) =>
-	isByokProvider(provider) ? vendorUsd : withPlatformFee(vendorUsd);
+	isByokProvider(provider) ? vendorUsd : vendorUsd * (1 + PLATFORM_FEE);
 
 export const BYOK_PROVIDERS = PROVIDERS.filter(isByokProvider);

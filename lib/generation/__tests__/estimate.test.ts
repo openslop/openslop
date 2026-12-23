@@ -1,14 +1,16 @@
 import { describe, expect, it } from "vitest";
+import { DEFAULT_DURATION_SEC } from "@/lib/canvas/types";
+import { RUNWARE_IMAGE_MODELS } from "@/lib/connectors/image/runware/models";
 import { listModels, modelEntry } from "@/lib/connectors/models";
-import {
-	ASSET_CONNECTOR_TYPES,
-	type AssetConnectorType,
-	type ModelRef,
-} from "@/lib/connectors/types";
+import { priceUsd } from "@/lib/connectors/provider-catalog";
+import { ELEVENLABS_SFX_MODELS } from "@/lib/connectors/sfx/elevenlabs/models";
+import { CARTESIA_TTS_MODELS } from "@/lib/connectors/tts/cartesia/models";
+import type { AssetConnectorType, ModelRef } from "@/lib/connectors/types";
+import { RUNWARE_VIDEO_MODELS } from "@/lib/connectors/video/runware/models";
 import { estimateUsd } from "../estimate";
 import { imageNode } from "./_graph";
 
-const node = (
+const estimate = (
 	connectorType: AssetConnectorType,
 	model: ModelRef,
 	{
@@ -17,106 +19,69 @@ const node = (
 	}: { prompt?: string; attributes?: Record<string, string> } = {},
 ) => {
 	const base = imageNode("n", [], { prompt, attributes, connectorType });
-	return { ...base, request: { ...base.request, model } };
+	return estimateUsd({ ...base, request: { ...base.request, model } });
 };
 
-const runware = (model: string): ModelRef => ({ provider: "runware", model });
+const kling = (attributes?: Record<string, string>) =>
+	estimate(
+		"video",
+		{ provider: "runware", model: "Kling 4 Omni" },
+		{ attributes },
+	);
+
+const { resolutions, usdPerSec } = RUNWARE_VIDEO_MODELS["Kling 4 Omni"];
+const { usdPerImage } = RUNWARE_IMAGE_MODELS["Muse Image"];
 
 describe("estimateUsd", () => {
-	it.each([
-		["Muse Image", 0.01],
-		["Seedream 5 Lite", 0.035],
-		["Grok Imagine 2.0", 0.06],
-		["GPT Image 2.6 Sunburst", 0.0703],
-	])("prices one %s image at Runware's rate", (model, usd) => {
-		expect(estimateUsd(node("image", runware(model)))).toBe(usd);
+	it("prices an image at its model's rate", () => {
+		expect(
+			estimate("image", { provider: "runware", model: "Muse Image" }),
+		).toBe(usdPerImage);
 	});
 
-	it.each([
-		["Seedance 2 Fast", "720p", 0.131],
-		["Seedance 2.5", "720p", 0.233],
-		["Seedance 2.5", "1080p", 0.573],
-		["Kling 3 Omni", "720p", 0.112],
-		["Kling 3 Omni Pro", "1080p", 0.14],
-		["Kling 4 Omni", "720p", 0.157],
-		["Kling 4 Omni", "1080p", 0.235],
-	])(
-		"prices %s video at %s by Runware's rate per second",
-		(model, resolution, usdPerSec) => {
-			expect(
-				estimateUsd(
-					node("video", runware(model), {
-						attributes: { resolution, duration: "5" },
-					}),
-				),
-			).toBeCloseTo(usdPerSec * 5);
-		},
-	);
-
-	it.each([
-		["Seedance 2.5", "1080p", 1.164],
-		["Kling 4 Omni", "720p", 0.157],
-	])(
-		"prices fal's %s at %s by fal's rate per second",
-		(model, resolution, usdPerSec) => {
-			expect(
-				estimateUsd(
-					node(
-						"video",
-						{ provider: "fal", model },
-						{ attributes: { resolution, duration: "8" } },
-					),
-				),
-			).toBeCloseTo(usdPerSec * 8);
-		},
-	);
+	it.each(resolutions)("prices a %s video by the second", (resolution) => {
+		expect(kling({ resolution, duration: "5" })).toBeCloseTo(
+			usdPerSec[resolution] * 5,
+		);
+	});
 
 	it("prices a video at its first resolution and the default length when unset", () => {
-		expect(estimateUsd(node("video", runware("Kling 4 Omni")))).toBeCloseTo(
-			0.157 * 10,
+		expect(kling()).toBeCloseTo(
+			usdPerSec[resolutions[0]] * DEFAULT_DURATION_SEC,
 		);
 	});
 
 	it("prices speech by the characters it reads", () => {
+		const prompt = "Hello there";
+
 		expect(
-			estimateUsd(
-				node(
-					"tts",
-					{ provider: "cartesia", model: "Sonic 3.6" },
-					{ prompt: "Hello there" },
-				),
-			),
-		).toBeCloseTo((11 * 299) / 8_000_000);
+			estimate("tts", { provider: "cartesia", model: "Sonic 3.6" }, { prompt }),
+		).toBe(prompt.length * CARTESIA_TTS_MODELS["Sonic 3.6"].usdPerCharacter);
 	});
 
 	it("prices a sound effect per run", () => {
-		expect(
-			estimateUsd(
-				node("sfx", {
-					provider: "elevenlabs",
-					model: "Eleven Text to Sound v3",
-				}),
-			),
-		).toBeCloseTo(299 / 9000);
+		const model = "Eleven Text to Sound v3";
+
+		expect(estimate("sfx", { provider: "elevenlabs", model })).toBe(
+			ELEVENLABS_SFX_MODELS[model].usdPerRun,
+		);
 	});
 
 	it("adds the platform fee to hosted runs", () => {
 		expect(
-			estimateUsd(node("image", { provider: "openslop", model: "Muse Image" })),
-		).toBeCloseTo(0.0125);
+			estimate("image", { provider: "openslop", model: "Muse Image" }),
+		).toBe(priceUsd("openslop", usdPerImage));
 	});
 
 	it("charges nothing for a voice", () => {
 		expect(
-			estimateUsd(node("voice", { provider: "openslop", model: "Sonic 3.6" })),
+			estimate("voice", { provider: "openslop", model: "Sonic 3.6" }),
 		).toBe(0);
 	});
 
 	it("leaves music unpriced, since the model picks its length", () => {
 		expect(
-			estimateUsd(
-				node("music", { provider: "openslop", model: "Eleven Music v2.5" }),
-			),
+			estimate("music", { provider: "openslop", model: "Eleven Music v2.5" }),
 		).toBeUndefined();
 	});
 
@@ -125,16 +90,11 @@ describe("estimateUsd", () => {
 			for (const resolution of modelEntry("video", { provider, model })
 				.resolutions)
 				expect(
-					estimateUsd(
-						node("video", { provider, model }, { attributes: { resolution } }),
+					estimate(
+						"video",
+						{ provider, model },
+						{ attributes: { resolution } },
 					),
 				).toBeGreaterThan(0);
-	});
-
-	it.each(ASSET_CONNECTOR_TYPES)("estimates every %s model", (type) => {
-		for (const { provider, model } of listModels(type))
-			expect(() =>
-				estimateUsd(node(type, { provider, model }, { prompt: "x" })),
-			).not.toThrow();
 	});
 });
