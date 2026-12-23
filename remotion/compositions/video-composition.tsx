@@ -39,7 +39,7 @@ const blackBg: React.CSSProperties = { backgroundColor: "black" };
 
 const fallbackHtml5AudioProps = { crossOrigin: "anonymous" } as const;
 
-function AudioElementPlayer({ element }: { element: ResolvedElement }) {
+function ElementAudio({ element }: { element: ResolvedElement }) {
 	const { durationInFrames, fps } = useVideoConfig();
 	const gain = volumeToGain(element.volume);
 	const fadeFrames = toFrames(audioFadeSec(element), fps);
@@ -58,7 +58,7 @@ function AudioElementPlayer({ element }: { element: ResolvedElement }) {
 }
 
 /** A looping video restarts at its out-point; a single pass freezes on its last frame, silent, for the rest of the scene. */
-function VideoElementPlayer({ element }: { element: ResolvedElement }) {
+function ElementVideo({ element }: { element: ResolvedElement }) {
 	const { fps } = useVideoConfig();
 	const frame = useCurrentFrame();
 	const playFrames = Math.max(1, toFrames(element.trimDurationSec, fps));
@@ -93,12 +93,12 @@ function SequenceContent({ element }: { element: ResolvedElement }) {
 					{CONTENT_TYPES[element.type].outputKind === "image" ? (
 						<FrameImage src={element.url} style={coverStyle} />
 					) : (
-						<VideoElementPlayer element={element} />
+						<ElementVideo element={element} />
 					)}
 				</MotionLayer>
 			);
 		case "audio":
-			return <AudioElementPlayer element={element} />;
+			return <ElementAudio element={element} />;
 	}
 }
 

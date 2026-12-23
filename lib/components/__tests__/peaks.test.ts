@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { extractPeaks, loadPeaks } from "../peaks";
+import { PEAK_COUNT, extractPeaks, loadPeaks } from "../peaks";
 
 describe("extractPeaks", () => {
 	it("returns all zeros for silent audio", () => {
@@ -57,7 +57,7 @@ describe("loadPeaks", () => {
 
 		const peaks = await loadPeaks("https://example.com/audio.mp3");
 
-		expect(peaks).toHaveLength(200);
+		expect(peaks).toHaveLength(PEAK_COUNT);
 		expect(Math.max(...peaks)).toBe(1);
 	});
 
