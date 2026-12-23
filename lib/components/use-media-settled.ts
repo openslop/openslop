@@ -13,7 +13,7 @@ const isSettled = (media: Media) =>
 			media.readyState >= HTMLMediaElement.HAVE_METADATA;
 
 /**
- * Whether media has loaded (its metadata, for video) or failed,
+ * Whether media has loaded (its metadata, for audio and video) or failed,
  * read from the element itself so a load that finished before hydration
  * still counts.
  */

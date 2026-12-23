@@ -17,7 +17,6 @@ const container = document.body.appendChild(document.createElement("div"));
 let root: Root;
 
 beforeEach(() => {
-	toastError.mockClear();
 	root = createRoot(container);
 });
 
@@ -71,14 +70,11 @@ describe("AudioPlayer", () => {
 	});
 
 	it("knows the length of audio that loaded before it mounted", () => {
-		const duration = vi
-			.spyOn(HTMLMediaElement.prototype, "duration", "get")
-			.mockReturnValue(12);
+		vi.spyOn(HTMLMediaElement.prototype, "duration", "get").mockReturnValue(12);
 
 		render();
 
 		expect(container.textContent).toContain("0:00/0:12");
-		duration.mockRestore();
 	});
 
 	it("plays and pauses from its button", async () => {

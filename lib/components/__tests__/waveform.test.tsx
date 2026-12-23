@@ -12,7 +12,6 @@ const onSeek = vi.fn();
 let root: Root;
 
 beforeEach(() => {
-	onSeek.mockClear();
 	root = createRoot(container);
 });
 
