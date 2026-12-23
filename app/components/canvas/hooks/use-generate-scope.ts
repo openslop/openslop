@@ -94,7 +94,6 @@ export function useGenerateScope(
 	const count = useQueueSelector(
 		(q) => nodes.filter((node) => needsGeneration(node, q)).length,
 	);
-	// Always a subset of `count`, so `fresh` above cannot go negative.
 	const stale = useQueueSelector(
 		(q) => nodes.filter((node) => isNodeStale(node, q)).length,
 	);
