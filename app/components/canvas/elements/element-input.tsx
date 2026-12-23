@@ -13,7 +13,7 @@ import { getElementText } from "@/lib/canvas/osml-serializer";
 import type { ContentElement } from "@/lib/canvas/types";
 import { cn } from "@/lib/utils";
 import { ELEMENT_CONFIGS } from "./element-configs";
-import { PromptAdditionChips, usePromptAdditions } from "./prompt-additions";
+import { usePromptAdditions } from "./prompt-additions";
 import { useUploadLock } from "./upload-lock";
 
 const LOOKS = {
@@ -114,7 +114,7 @@ export function ElementPrompt({
 			fold={selected && focused ? "open" : "clamped"}
 			dir={dir}
 			lock={unlockButton}
-			additions={<PromptAdditionChips {...additions} />}
+			additions={additions}
 			className="flex-1"
 		>
 			{children}

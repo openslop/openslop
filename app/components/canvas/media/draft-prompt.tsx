@@ -20,10 +20,7 @@ import {
 import { useNamedAssetNames } from "@/lib/canvas/use-assets";
 import { useWriteThrough } from "../hooks/use-write-through";
 import { ElementInput } from "../elements/element-input";
-import {
-	PromptAdditionChips,
-	usePromptAdditions,
-} from "../elements/prompt-additions";
+import { usePromptAdditions } from "../elements/prompt-additions";
 import { MentionEditable } from "../elements/mention-editable";
 import { withCanvas } from "@/lib/canvas/editor/with-canvas";
 import {
@@ -135,7 +132,7 @@ export function DraftPrompt({ draft }: { draft: Draft }) {
 			),
 	);
 	return (
-		<DraftAdditionsContext value={<PromptAdditionChips {...additions} />}>
+		<DraftAdditionsContext value={additions}>
 			<ScratchPrompt
 				key={`${draft.id}:${names.join("|")}:${replaced}`}
 				draft={draft}

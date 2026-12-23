@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import isEqual from "lodash/isEqual";
 import { useSlateSelector, useSlateStatic } from "slate-react";
 import { Button } from "@/components/ui/button";
@@ -20,31 +21,12 @@ import {
 import { useAssetEditors } from "./asset-edit-context";
 import { SwitchField } from "./named-asset/fields";
 
-type PromptAdditionsState = {
-	additions: ShownAddition[];
-	toggle: (name: string) => void;
-};
-
-/** Reads the canvas editor, so call it outside any scratch editor the prompt is typed in. */
-export function usePromptAdditions(
-	element: GeneratedElement,
-): PromptAdditionsState {
-	const editor = useSlateStatic();
-	const additions = useSlateSelector(
-		({ children }) => promptAdditions(element, children),
-		isEqual,
-	);
-	const toggle = (name: string) =>
-		mergeAttrs(editor, element.id, toggleExcluded(name, element));
-	return { additions, toggle };
-}
-
 function AdditionChip({
 	addition: { name, label, text, asset, included },
 	toggle,
 }: {
 	addition: ShownAddition;
-	toggle: PromptAdditionsState["toggle"];
+	toggle: (name: string) => void;
 }) {
 	const { editAsset } = useAssetEditors();
 	const state = included ? "added to the prompt" : "excluded from the prompt";
@@ -87,11 +69,16 @@ function AdditionChip({
 	);
 }
 
-export function PromptAdditionChips({
-	additions,
-	toggle,
-}: PromptAdditionsState) {
+/** Reads the canvas editor, so call it outside any scratch editor the prompt is typed in. */
+export function usePromptAdditions(element: GeneratedElement): ReactNode {
+	const editor = useSlateStatic();
+	const additions = useSlateSelector(
+		({ children }) => promptAdditions(element, children),
+		isEqual,
+	);
 	if (additions.length === 0) return null;
+	const toggle = (name: string) =>
+		mergeAttrs(editor, element.id, toggleExcluded(name, element));
 	return (
 		<div
 			contentEditable={false}
