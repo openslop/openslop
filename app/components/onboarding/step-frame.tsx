@@ -45,7 +45,13 @@ export function StepFrame({
 	useEffect(() => heading.current?.focus(), [title]);
 
 	const onKeyDown = (event: KeyboardEvent) => {
-		if (event.key !== "Enter" || event.defaultPrevented || !canContinue) return;
+		if (
+			event.key !== "Enter" ||
+			event.nativeEvent.isComposing ||
+			event.defaultPrevented ||
+			!canContinue
+		)
+			return;
 		if (event.target instanceof Element && event.target.closest(TAKES_ENTER))
 			return;
 		event.preventDefault();

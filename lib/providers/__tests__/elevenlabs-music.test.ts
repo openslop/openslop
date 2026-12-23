@@ -9,6 +9,7 @@ vi.mock("@elevenlabs/elevenlabs-js", () => ({
 	},
 }));
 
+import { ELEVENLABS_OUTPUT_FORMAT } from "../elevenlabs";
 import { ElevenLabsMusic } from "../music/elevenlabs";
 import { spyBundleStore } from "./_bundle-store";
 
@@ -40,7 +41,7 @@ describe("ElevenLabsMusic", () => {
 			prompt: "jazz",
 			musicLengthMs: undefined,
 			modelId: MODEL,
-			outputFormat: "mp3_44100_128",
+			outputFormat: ELEVENLABS_OUTPUT_FORMAT,
 			forceInstrumental: true,
 		});
 	});

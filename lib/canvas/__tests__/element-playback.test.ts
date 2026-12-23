@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { volumeToGain } from "../element-attributes";
+import { VOLUME, volumeToGain } from "../element-attributes";
 import {
 	getDuration,
 	getLoop,
@@ -9,6 +9,8 @@ import {
 	getVolumeGain,
 } from "../element-playback";
 import {
+	DEFAULT_DURATION_SEC,
+	DEFAULT_LOOPS,
 	durationOptions,
 	STANDARD_MAX_DURATION_SEC,
 	TOGGLE_OFF,
@@ -39,7 +41,7 @@ describe("getVolume", () => {
 	});
 
 	it("plays an element with no volume setting as recorded", () => {
-		expect(getVolume(el("image"))).toBe(10);
+		expect(getVolume(el("image"))).toBe(VOLUME.max);
 	});
 });
 
@@ -70,10 +72,10 @@ describe("getLoops", () => {
 
 	it("falls back to once when missing or not offered", () => {
 		for (const loops of [...NOT_OFFERED, "0", "4.7"]) {
-			expect(getLoops(el("music", { loops }))).toBe(1);
+			expect(getLoops(el("music", { loops }))).toBe(Number(DEFAULT_LOOPS));
 		}
-		expect(getLoops(el("music"))).toBe(1);
-		expect(getLoops(el("speech"))).toBe(1);
+		expect(getLoops(el("music"))).toBe(Number(DEFAULT_LOOPS));
+		expect(getLoops(el("speech"))).toBe(Number(DEFAULT_LOOPS));
 	});
 });
 
@@ -103,8 +105,8 @@ describe("getDuration", () => {
 
 	it("falls back to its schema's default when missing or not offered", () => {
 		for (const duration of [...NOT_OFFERED, "1", "99", "7.5"]) {
-			expect(getDuration(el("video", { duration }))).toBe(10);
+			expect(getDuration(el("video", { duration }))).toBe(DEFAULT_DURATION_SEC);
 		}
-		expect(getDuration(el("video"))).toBe(10);
+		expect(getDuration(el("video"))).toBe(DEFAULT_DURATION_SEC);
 	});
 });

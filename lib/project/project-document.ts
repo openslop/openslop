@@ -18,7 +18,7 @@ export interface ProjectDocument {
 	meta(): ProjectMeta;
 }
 
-/** The canvas, settings and results move as one unit, so a version is never half applied. */
+/** The canvas, settings and results move as one unit, so a canvas version is never half applied. */
 export function createProjectDocument({
 	editor,
 	store,

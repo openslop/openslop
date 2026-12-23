@@ -141,6 +141,15 @@
 		},
 		"@remotion/renderer": {
 			"ws": "^8.23.0"
+		},
+		"@remotion/cli": {
+			"semver": "^7.8.6"
+		},
+		"@remotion/studio": {
+			"semver": "^7.8.6"
+		},
+		"@remotion/studio-server": {
+			"semver": "^7.8.6"
 		}
 	}
 }
