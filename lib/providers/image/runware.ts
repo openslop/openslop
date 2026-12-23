@@ -18,15 +18,6 @@ import type { ImageProvider } from "../types";
 
 type RawImageResult = { data: string; format: ImageFormat } & RawResult;
 
-/** The SDK types leave out SVG and GIF, which the API takes for the models that list them. */
-const RUNWARE_FORMATS: Record<ImageFormat, IOutputFormat> = {
-	jpg: "JPG",
-	png: "PNG",
-	webp: "WEBP",
-	svg: "SVG" as IOutputFormat,
-	gif: "GIF" as IOutputFormat,
-};
-
 const GIF_MAX_SIDE = 960;
 const SIZE_STEP = 16;
 
@@ -84,7 +75,8 @@ export class RunwareImage
 				model: params.model,
 				...(format === "gif" ? fitGif(size) : size),
 				outputType: "base64Data",
-				outputFormat: RUNWARE_FORMATS[format],
+				// The SDK types leave out SVG and GIF, which the API takes for the models that list them.
+				outputFormat: format.toUpperCase() as IOutputFormat,
 				numberResults: 1,
 				includeCost: true,
 				...(referenceImages.length > 0 && { inputs: { referenceImages } }),

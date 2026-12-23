@@ -5,7 +5,7 @@ import { projectSettings } from "@/lib/generation/__tests__/_context";
 import { pluginCtx, readsOf } from "./_plugin-ctx";
 
 const SEEDANCE = { provider: "runware", model: "Seedance 2 Fast" } as const;
-const SLOP_IMAGE = { provider: "openslop", model: "Muse Image" } as const;
+const MUSE_IMAGE = { provider: "openslop", model: "Muse Image" } as const;
 const image = createCanvasElement("image", { id: "i1" });
 const portraitSettings = projectSettings({ aspectRatio: "9:16" });
 const portrait = pluginCtx({
@@ -17,7 +17,7 @@ describe("createDimensionsPlugin", () => {
 		[
 			"an image that names none at its model's default",
 			"image",
-			SLOP_IMAGE,
+			MUSE_IMAGE,
 			{ resolution: "1152p", width: 1152, height: 2048 },
 		],
 		[
@@ -55,7 +55,7 @@ describe("createDimensionsPlugin", () => {
 
 		expect(() =>
 			beforeGenerate?.(
-				{ ...SLOP_IMAGE, prompt: "a cat", resolution: "1440p" },
+				{ ...MUSE_IMAGE, prompt: "a cat", resolution: "1440p" },
 				portrait,
 			),
 		).toThrow("meta:muse@image cannot render 1440p");
