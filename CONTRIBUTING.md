@@ -15,7 +15,7 @@ Please also refer to our [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 - npm only. no pnpm, no yarn
 - Node 22+. CI is on 22
 - Two ways to run it: [local mode](#develop-in-local-mode), with no accounts, or [against your own Supabase project](#develop-against-a-supabase-project)
-- Provider keys go in the app. Leave them out and the OpenSlop provider gives you mocks once you [add to your balance](#develop-in-local-mode), so no need to pay for an API
+- Provider keys go in the app. Leave them out and the OpenSlop provider gives you mocks, so no need to pay for an API. Mocks spend a balance that starts at $0, so [grant yourself some](#develop-in-local-mode) first, adding `--remote` to the command on your own Supabase project
 - On a Windows clone made before `.gitattributes` landed, run `git rm --cached -r . -q && git reset --hard` once to re-check files out with LF line endings
 
 ### Develop in local mode
@@ -73,7 +73,7 @@ Open [http://localhost:3000](http://localhost:3000) and you should see the app.
 
 #### Running the generation queue
 
-Supabase is the only hard requirement. Vercel Blob is needed for real generations (that's where providers store output) and for voices, which speech needs, even mocked. Other mocks skip it. Generations also need a Vercel OIDC token. If you're not on our Vercel team, link a project on your own free Hobby account (no deploy needed) and pull its token:
+Supabase is the only hard requirement. Vercel Blob is needed for real generations (that's where providers store output) and for voices and speech, even mocked, since voice previews are stored there too. Other mocks skip it. Generations also need a Vercel OIDC token. If you're not on our Vercel team, link a project on your own free Hobby account (no deploy needed) and pull its token:
 
 ```bash
 vercel link
