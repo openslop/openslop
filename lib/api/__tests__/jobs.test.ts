@@ -1,6 +1,8 @@
 import { claimJob } from "../jobs";
 import pick from "lodash/pick";
+import { updateJob } from "../jobs";
 import { describe, expect, it, vi } from "vitest";
+import { LIVE_STATUSES } from "@/lib/gateway/base";
 import { getJob, JOB_CONNECTOR_TYPES, loadJobForProcessing } from "../jobs";
 
 type Answer = { data: unknown; error: { message: string } | null };
@@ -44,6 +46,24 @@ const STORED_JOB = {
 	created_at: "2026-10-01T00:00:00.000Z",
 	updated_at: "2026-10-01T00:00:01.000Z",
 };
+
+describe("updateJob", () => {
+	it("writes only to a job that is still live, so a finished job stays finished", async () => {
+		answerWith({ data: null, error: null });
+
+		await updateJob(JOB_ID, { status: "failed", error: "Job timed out" });
+		expect(table.eq).toHaveBeenCalledExactlyOnceWith("id", JOB_ID);
+		expect(table.in).toHaveBeenCalledExactlyOnceWith("status", LIVE_STATUSES);
+	});
+
+	it("throws when the write fails", async () => {
+		answerWith({ data: null, error: { message: "db down" } });
+
+		await expect(updateJob(JOB_ID, { status: "failed" })).rejects.toThrow(
+			"Failed to update job: db down",
+		);
+	});
+});
 
 describe("getJob", () => {
 	it("reads only what the poll answers with, from the caller's asset jobs", async () => {
