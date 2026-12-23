@@ -20,12 +20,6 @@ export const SEEDANCE_2_5: SeedanceLimits = {
 	voicesNeedPictures: false,
 };
 
-export const SEEDANCE_2_5_FLASH: SeedanceLimits = {
-	...SEEDANCE_2_5,
-	maxReferences: 10,
-	maxAudios: 5,
-};
-
 const audibleSpeakers = async (
 	speakers: Voiced[],
 	{ maxAudios, minAudioSec, totalAudioSec }: SeedanceLimits,
@@ -69,6 +63,7 @@ export async function castSeedance(
 		...references,
 		...continuityFrames,
 	].slice(0, slots);
+	// Seedance refuses a first frame alongside references, so it goes in last as a reference.
 	const referenceImages = startFrame ? [...pictures, startFrame] : pictures;
 	const speakers =
 		limits.voicesNeedPictures && referenceImages.length === 0

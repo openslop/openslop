@@ -6,7 +6,7 @@ const BASE_URL = "https://ark.ap-southeast.bytepluses.com/api/v3";
 
 export const TASKS = "/contents/generations/tasks";
 
-const ErrorBody = z.object({
+export const ErrorBody = z.object({
 	error: z.object({ message: z.string() }),
 });
 
@@ -19,19 +19,11 @@ export async function byteplusFetch<T>(
 	schema: z.ZodType<T>,
 	payload?: unknown,
 ): Promise<T> {
-	const response = await fetch(
-		`${BASE_URL}${path}`,
-		payload === undefined
-			? { headers: authorized(apiKey) }
-			: {
-					method: "POST",
-					headers: {
-						...authorized(apiKey),
-						"content-type": "application/json",
-					},
-					body: JSON.stringify(payload),
-				},
-	);
+	const response = await fetch(`${BASE_URL}${path}`, {
+		method: payload === undefined ? "GET" : "POST",
+		headers: { ...authorized(apiKey), "content-type": "application/json" },
+		body: JSON.stringify(payload),
+	});
 	const body: unknown = await response.json().catch(() => undefined);
 	if (!response.ok) {
 		const refused = ErrorBody.safeParse(body);

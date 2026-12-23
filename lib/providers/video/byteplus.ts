@@ -1,21 +1,17 @@
 import { z } from "zod";
 import { DEFAULT_DURATION_SEC } from "@/lib/canvas/types";
-import { renderSize } from "@/lib/connectors/models";
 import { BYTEPLUS_VIDEO_MODELS } from "@/lib/connectors/video/byteplus/models";
+import type { AspectRatio, MediaResolution } from "@/lib/project/aspect-ratio";
 import {
-	type AspectRatio,
-	DEFAULT_ASPECT_RATIO,
-	type MediaResolution,
-} from "@/lib/project/aspect-ratio";
-import { byteplusFetch, TASKS, validateBytePlusKey } from "../byteplus";
+	byteplusFetch,
+	ErrorBody,
+	TASKS,
+	validateBytePlusKey,
+} from "../byteplus";
+import { requestedSize } from "../requested-size";
 import { BaseVideoProvider, type VideoJob, type VideoRequest } from "./base";
-import type { Direction } from "./direction";
-import {
-	castSeedance,
-	SEEDANCE_2_5,
-	SEEDANCE_2_5_FLASH,
-	type SeedanceLimits,
-} from "./seedance";
+import { directionOf, type Direction } from "./direction";
+import { castSeedance, SEEDANCE_2_5, type SeedanceLimits } from "./seedance";
 
 type BytePlusModel =
 	(typeof BYTEPLUS_VIDEO_MODELS)[keyof typeof BYTEPLUS_VIDEO_MODELS];
@@ -29,7 +25,11 @@ type Shot = Direction & {
 
 const LIMITS: Record<BytePlusModel["id"], SeedanceLimits> = {
 	"dreamina-seedance-2-5-260628": SEEDANCE_2_5,
-	"dreamina-seedance-2-5-flash-261115": SEEDANCE_2_5_FLASH,
+	"dreamina-seedance-2-5-flash-261115": {
+		...SEEDANCE_2_5,
+		maxReferences: 10,
+		maxAudios: 5,
+	},
 };
 
 // ModelArk's list price per million tokens for a task with no video input.
@@ -49,7 +49,8 @@ const Task = z.discriminatedUnion("status", [
 		duration: z.number().nullish(),
 		usage: z.object({ completion_tokens: z.number() }),
 	}),
-	z.object({ status: z.enum(["queued", "running", "failed", "cancelled"]) }),
+	ErrorBody.extend({ status: z.literal("failed") }),
+	z.object({ status: z.enum(["queued", "running", "cancelled", "expired"]) }),
 ]);
 
 function byteplusModel(model: string): BytePlusModel {
@@ -62,27 +63,16 @@ function byteplusModel(model: string): BytePlusModel {
 
 function shotOf(params: VideoRequest): Shot {
 	const entry = byteplusModel(params.model);
-	const { resolution, ...size } = renderSize(
-		entry,
-		DEFAULT_ASPECT_RATIO,
-		params.resolution,
-	);
-	const width = params.width ?? size.width;
-	const height = params.height ?? size.height;
+	const { resolution, width, height } = requestedSize(entry, params);
 	return {
+		...directionOf(params),
 		model: entry.id,
-		prompt: params.prompt,
-		startFrame: params.frameImage,
-		characters: params.characterAssets ?? [],
-		references: params.referenceImages ?? [],
-		continuityFrames: params.continuityFrames ?? [],
 		duration: params.duration ?? DEFAULT_DURATION_SEC,
 		resolution,
 		aspectRatio: height > width ? "9:16" : "16:9",
 	};
 }
 
-// Seedance refuses a first frame alongside references, so it goes in last as a reference.
 async function byteplusTask(shot: Shot) {
 	const { prompt, referenceImages, referenceAudios } = await castSeedance(
 		shot,
@@ -125,16 +115,23 @@ function toVideoJob(
 	task: z.infer<typeof Task>,
 	request: VideoRequest,
 ): VideoJob {
-	if (task.status === "succeeded")
-		return {
-			kind: "completed",
-			url: task.content.video_url,
-			durationSec: task.duration ?? undefined,
-			costUsd: costOf(shotOf(request), task.usage.completion_tokens),
-		};
-	if (task.status === "failed" || task.status === "cancelled")
-		return { kind: "failed" };
-	return { kind: "pending" };
+	switch (task.status) {
+		case "succeeded":
+			return {
+				kind: "completed",
+				url: task.content.video_url,
+				durationSec: task.duration ?? undefined,
+				costUsd: costOf(shotOf(request), task.usage.completion_tokens),
+			};
+		case "failed":
+			throw new Error(`BytePlus: ${task.error.message}`);
+		case "cancelled":
+		case "expired":
+			return { kind: "failed" };
+		case "queued":
+		case "running":
+			return { kind: "pending" };
+	}
 }
 
 export class BytePlusVideo extends BaseVideoProvider {
