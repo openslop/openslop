@@ -47,6 +47,15 @@ function placeCaretAtEnd(editable: HTMLElement) {
 	document.dispatchEvent(new Event("selectionchange"));
 }
 
+async function pressEnter(isComposing: boolean) {
+	const editable = box();
+	placeCaretAtEnd(editable);
+	editable.dispatchEvent(
+		new KeyboardEvent("keydown", { key: "Enter", isComposing, bubbles: true }),
+	);
+	await settle();
+}
+
 /** A keystroke as the browser delivers it: React reads `window.event` and renders at once. */
 async function typeKey(data: string) {
 	const editable = box();
@@ -96,6 +105,20 @@ describe("DraftPrompt", () => {
 		expect(draftText()).toBe("abc");
 		expect(box()).toBe(typedInto);
 		expect(document.activeElement).toBe(typedInto);
+	});
+
+	it("starts a new line on Enter", async () => {
+		await typeKey("a");
+		await pressEnter(false);
+
+		expect(draftText()).toBe("a\n");
+	});
+
+	it("leaves the prompt alone while Enter confirms an input method's word", async () => {
+		await typeKey("a");
+		await pressEnter(true);
+
+		expect(draftText()).toBe("a");
 	});
 
 	it("rebuilds the box with a prompt set from outside", async () => {

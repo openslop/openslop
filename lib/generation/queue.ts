@@ -1,3 +1,4 @@
+import mapValues from "lodash/mapValues";
 import type { ElementRef } from "@/lib/canvas/types";
 import type { AssetConnectorType, AssetResult } from "../connectors/types";
 import { errorMessage } from "../errors";
@@ -239,11 +240,11 @@ export class GenerationQueue {
 	}
 
 	private dependencyResults(node: GenerationNode): Record<string, AssetResult> {
-		const entries = Object.entries(node.dependsOn).flatMap(([label, dep]) => {
+		return mapValues(node.dependsOn, (dep, label) => {
 			const result = this.getResult(dep.id);
-			return result ? [[label, result] as const] : [];
+			if (!result) throw new Error(`${label} has no result to generate from`);
+			return result;
 		});
-		return Object.fromEntries(entries);
 	}
 
 	/** A cancelled job settles into nothing: whoever aborted it already cleaned up. */
