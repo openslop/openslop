@@ -12,8 +12,7 @@ export function formatTimeRange(start: number, duration: number): string {
 	return `${formatTime(start)}–${formatTime(start + duration)}`;
 }
 
-// Derive the badge from the same floored endpoints the start–end range shows,
-// so the two can never disagree when start/duration are non-integer.
+// Floors both ends like formatTimeRange, so the badge and the range never disagree.
 export function formatRangeDuration(start: number, duration: number): string {
 	return `${floorSeconds(start + duration) - floorSeconds(start)}s`;
 }

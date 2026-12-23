@@ -2,11 +2,14 @@
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Dialog } from "@/components/ui/dialog";
-import { references } from "@/lib/canvas/__tests__/_assets";
 import { findAsset } from "@/lib/canvas/assets";
 import { getElementBodyText } from "@/lib/canvas/osml-serializer";
 import { ART_STYLE_PRESETS } from "@/lib/project/art-styles";
-import { click, mountOnCanvas } from "@/app/components/canvas/__tests__/_mount";
+import {
+	click,
+	mountOnCanvas,
+	type,
+} from "@/app/components/canvas/__tests__/_mount";
 import { ArtStyleDialog } from "../art-style-dialog";
 
 vi.mock("@/lib/components/image-with-shimmer", () => ({
@@ -22,22 +25,19 @@ const styleText = () => {
 };
 
 describe("ArtStyleDialog", () => {
-	it("holds only the description and presets, never references or avatars", async () => {
-		canvas = mountOnCanvas([references("https://img/reference.png")]);
+	it("writes the typed description to the art style", async () => {
+		canvas = mountOnCanvas();
 		await canvas.render(
 			<Dialog open>
 				<ArtStyleDialog onClose={() => {}} />
 			</Dialog>,
 		);
+		const field = document.body.querySelector("textarea");
+		if (!field) throw new Error("no description field");
 
-		expect(document.body.querySelector("textarea")).not.toBeNull();
-		expect(
-			Array.from(
-				document.body.querySelectorAll("section[aria-label]"),
-				(each) => each.getAttribute("aria-label"),
-			),
-		).toEqual(["Presets"]);
-		expect(document.body.querySelector('img[src*="reference"]')).toBeNull();
+		await type(field, "ink wash, muted greens");
+
+		expect(styleText()).toBe("ink wash, muted greens");
 	});
 
 	it("sets the art style from a preset", async () => {

@@ -72,11 +72,7 @@ export async function listProviderKeys(
 	];
 }
 
-/**
- * The vault-backed functions, which only the service role may execute. They are
- * the only way a key is written or read, so the client and the throw-on-failure
- * contract live here rather than at each call site.
- */
+/** The vault-backed functions, which only the service role may execute. */
 async function providerKeyRpc(
 	fn: string,
 	args: Record<string, string>,

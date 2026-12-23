@@ -457,6 +457,8 @@
 	/* Between regular and medium: emphasis without the weight of a heading. */
 	--font-weight-book: 475;
 
+	--container-tile-sm: 6rem;
+
 	/* Semantic type scale (DESIGN.md typography) */
 	--text-badge-xs: 0.5625rem; /* 9px — micro tags */
 	--text-badge: 0.625rem; /* 10px — badges, tags, micro labels */

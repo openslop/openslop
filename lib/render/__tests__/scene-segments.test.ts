@@ -9,6 +9,7 @@ import {
 } from "../scene-segments";
 import { blankScene } from "../blank-scene";
 import { layoutOf } from "./_layout";
+import { resolvedElement } from "./_resolved-element";
 
 const seg = (
 	sceneId: string,
@@ -106,26 +107,14 @@ describe("findAdjacentSegmentStart", () => {
 	);
 });
 
-const resolved = (
-	url: string,
-	scene = { id: "s1", number: 1 },
-): ResolvedElement => ({
-	id: `${url}-el`,
-	type: "image",
-	role: "foreground",
-	layer: "visual",
-	sceneId: scene.id,
-	sceneNumber: scene.number,
-	prompt: "",
-	url,
-	trimDurationSec: 0,
-	mediaDurationSec: 0,
-	trimStartSec: 0,
-	loops: 1,
-	loop: false,
-	volume: 10,
-	motion: "none",
-});
+const resolved = (url: string, scene = { id: "s1", number: 1 }) =>
+	resolvedElement({
+		id: `${url}-el`,
+		type: "image",
+		url,
+		sceneId: scene.id,
+		sceneNumber: scene.number,
+	});
 
 const sequence = (
 	start: number,

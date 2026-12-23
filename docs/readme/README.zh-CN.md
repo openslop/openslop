@@ -158,7 +158,7 @@ Generate all（全部生成）会把每个元素排进队列，并先处理依�
 
 **盒子里还有：**
 
-- **[字幕](../../app/components/canvas/panel/captions-panel.tsx)** — 五种预设、十二种字体、可调的行长，每种颜色、描边和位置都随你改。
+- **[字幕](../../app/components/canvas/panel/captions-panel.tsx)** — 五种预设、240 多种 Google Fonts 字体、可调的行长，每种颜色、描边和位置都随你改。
 - **[导出最高 4K](../../app/components/player/export-button.tsx)** — 在 Remotion Lambda 上分块并行渲染，交给你一个 MP4。
 - **[版本历史](../../app/components/canvas/panel/canvas-history-panel.tsx)** — 边做边自动保存，合并成检查点。查看任意版本并恢复。
 - **[角色和画风](../../app/components/canvas/elements/asset-strip.tsx)** — 给角色起一次名，每张图片、每句配音和每个头像都保持一致。
@@ -232,7 +232,7 @@ Generate all（全部生成）会把每个元素排进队列，并先处理依�
 <summary>能用哪些 AI 模型？</summary>
 <br />
 
-图片和视频来自 Runware，语音来自 Cartesia，音乐和音效来自 ElevenLabs，写作用 Anthropic 的 Claude。每张卡片都能选模型。
+图片来自 Runware，视频来自 Runware 和 fal.ai，语音来自 Cartesia，音乐和音效来自 ElevenLabs，写作用 Anthropic 的 Claude 或 OpenAI 的 GPT。每张卡片都能选模型。
 
 </details>
 

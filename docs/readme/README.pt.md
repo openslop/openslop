@@ -158,7 +158,7 @@ Use o OpenSlop no seu próprio Mac, Windows ou Linux. Seus projetos e vídeos fi
 
 **Também vem na caixa:**
 
-- **[Legendas](../../app/components/canvas/panel/captions-panel.tsx)** — Cinco predefinições, doze fontes, um comprimento de linha ajustável, e cada cor, borda e posição é sua para mudar.
+- **[Legendas](../../app/components/canvas/panel/captions-panel.tsx)** — Cinco predefinições, mais de 240 fontes do Google Fonts, um comprimento de linha ajustável, e cada cor, borda e posição é sua para mudar.
 - **[Exportação em até 4K](../../app/components/player/export-button.tsx)** — Renderiza no Remotion Lambda em blocos paralelos e entrega um MP4.
 - **[Histórico de versões](../../app/components/canvas/panel/canvas-history-panel.tsx)** — Salva automaticamente enquanto você trabalha, agrupado em checkpoints. Veja qualquer versão e restaure.
 - **[Personagens e estilo de arte](../../app/components/canvas/elements/asset-strip.tsx)** — Dê nome a um personagem uma vez e cada imagem, fala e avatar fica consistente.
@@ -232,7 +232,7 @@ Só para o app online. O [modo local](local-mode.pt.md) roda hoje no seu própri
 <summary>Quais modelos de IA posso usar?</summary>
 <br />
 
-Imagens e vídeo da Runware, vozes da Cartesia, música e efeitos sonoros da ElevenLabs, e Claude da Anthropic para escrever. Você escolhe o modelo de cada card.
+Imagens da Runware, vídeo da Runware e da fal.ai, vozes da Cartesia, música e efeitos sonoros da ElevenLabs, e Claude da Anthropic ou GPT da OpenAI para escrever. Você escolhe o modelo de cada card.
 
 </details>
 

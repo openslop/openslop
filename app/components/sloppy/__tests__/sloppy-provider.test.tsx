@@ -179,6 +179,28 @@ describe("SloppyProvider tool calls", () => {
 
 		expect(state.addToolOutput).not.toHaveBeenCalled();
 	});
+
+	it("drops a running tool's output once the turn fails", async () => {
+		const tool = Promise.withResolvers<ToolOutcome>();
+		state.runTool.mockReturnValueOnce(tool.promise);
+		act(() => current().send("review it"));
+
+		await runToolCall();
+		act(() =>
+			state.onFinish?.({
+				message: pending,
+				messages: [asked, pending],
+				isAbort: false,
+				isDisconnect: true,
+				isError: true,
+				finishReason: undefined,
+			}),
+		);
+		tool.resolve({ ok: true, output: "Tighten act two" });
+		await tool.promise;
+
+		expect(state.addToolOutput).not.toHaveBeenCalled();
+	});
 });
 
 describe("SloppyProvider loading", () => {
@@ -222,6 +244,24 @@ describe("SloppyProvider loading", () => {
 	it("stops working once a step ends without asking for more calls", () => {
 		finish("stop");
 
+		expect(current().loading).toBe(false);
+	});
+
+	it("settles the calls a dropped connection left unanswered, and stops working", () => {
+		act(() =>
+			state.onFinish?.({
+				message: pending,
+				messages: [asked, pending],
+				isAbort: false,
+				isDisconnect: true,
+				isError: false,
+				finishReason: "tool-calls",
+			}),
+		);
+
+		const update = state.setMessages.mock.lastCall?.[0];
+		const settled: SloppyMessage[] = update([asked, pending]);
+		expect(settled.at(-1)?.parts[0]).toMatchObject({ state: "output-error" });
 		expect(current().loading).toBe(false);
 	});
 
