@@ -28,8 +28,8 @@ export function RenderLayoutProvider({ children }: { children: ReactNode }) {
 	const editor = useSlateStatic();
 	const { layout, scenes } = useRenderLayout(editor);
 	const prefetched = useAssetPrefetch(layout);
-	const busy = useQueueSelector((q) => q.isBusy());
-	const ready = prefetched && !busy;
+	const generating = useQueueSelector((q) => q.isBusy());
+	const ready = prefetched && !generating;
 	const segments = useMemo(() => buildSceneSegments(layout), [layout]);
 	const value = useMemo(
 		() => ({ layout, ready, segments, scenes }),

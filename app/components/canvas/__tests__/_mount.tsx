@@ -57,7 +57,7 @@ export const click = (selector: string) =>
 const openMenuItems = () =>
 	Array.from(document.body.querySelectorAll<HTMLElement>('[role="menuitem"]'));
 
-/** Opens the ⋮ menu of the tile named `tile` and chooses the item reading `item`, through any submenus before it. */
+/** Opens the ⋮ menu of the tile named `tile` and chooses each item in `path` in turn, through its submenus. */
 export async function chooseTileMenuItem(tile: string, ...path: string[]) {
 	await act(async () => {
 		const trigger = document.body.querySelector(

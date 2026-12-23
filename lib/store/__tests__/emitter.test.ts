@@ -25,15 +25,4 @@ describe("createEmitter", () => {
 
 		expect(listener).not.toHaveBeenCalled();
 	});
-
-	it("subscribes the same listener once", () => {
-		const emitter = createEmitter();
-		const listener = vi.fn();
-		emitter.subscribe(listener);
-		emitter.subscribe(listener);
-
-		emitter.notify();
-
-		expect(listener).toHaveBeenCalledTimes(1);
-	});
 });

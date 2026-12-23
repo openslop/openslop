@@ -396,6 +396,29 @@ describe("CartesiaTTS", () => {
 			);
 		});
 
+		it("speaks slower or faster at the speed the line asks for", async () => {
+			const speedSent = async (speed?: "slow" | "fast") => {
+				mockGenerate.mockReturnValue(
+					streamOf([
+						{ type: "chunk", audio: pcmChunk(1) },
+						{ type: "done", done: true },
+					]),
+				);
+				await new CartesiaTTS("test-key").generate({
+					prompt: "test",
+					voiceId: "v1",
+					model: MODEL,
+					speed,
+				});
+				return mockGenerate.mock.lastCall?.[0].generation_config.speed;
+			};
+
+			const unset = await speedSent();
+
+			expect(await speedSent("slow")).toBeLessThan(unset);
+			expect(await speedSent("fast")).toBeGreaterThan(unset);
+		});
+
 		it("closes websocket on error", async () => {
 			mockGenerate.mockReturnValue({
 				[Symbol.asyncIterator]: async function* () {

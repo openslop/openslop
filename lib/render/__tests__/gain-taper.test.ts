@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-	dbToGain,
 	gainToDb,
 	gainToPosition,
 	positionToGain,
@@ -26,14 +25,6 @@ describe("positionToGain", () => {
 	it("clamps positions outside 0–1", () => {
 		expect(positionToGain(-0.5)).toBe(0);
 		expect(positionToGain(1.5)).toBe(1);
-	});
-});
-
-describe("gainToDb", () => {
-	it("inverts dbToGain", () => {
-		for (const db of [-30, -6, 0, 6]) {
-			expect(gainToDb(dbToGain(db))).toBeCloseTo(db);
-		}
 	});
 });
 

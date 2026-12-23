@@ -53,7 +53,7 @@ export function KeysStep({
 			</p>
 			<div className="flex flex-col gap-2">
 				{providers.map((provider) => (
-					<ProviderCard key={provider} provider={provider} required />
+					<ProviderCard key={provider} provider={provider} />
 				))}
 			</div>
 		</StepFrame>

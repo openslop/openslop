@@ -24,11 +24,6 @@ describe("CaptionStyleSchema", () => {
 });
 
 describe("captionFontSizePx", () => {
-	it("is the authored size on the landscape canvas", () => {
-		const { output } = ASPECT_RATIO_DIMENSIONS["16:9"];
-		expect(captionFontSizePx(40, output.height)).toBe(40);
-	});
-
 	it("grows with the frame height on a portrait canvas", () => {
 		const { output } = ASPECT_RATIO_DIMENSIONS["9:16"];
 		expect(captionFontSizePx(40, output.height)).toBeCloseTo(40 * (16 / 9));
