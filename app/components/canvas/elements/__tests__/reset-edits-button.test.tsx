@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { element } from "@/lib/canvas/__tests__/_assets";
 import { scene } from "@/lib/canvas/__tests__/_fixtures";
-import { findElementById } from "@/lib/canvas/editor-ops";
+import { requireElement } from "@/lib/canvas/editor-ops";
 import { buildCtx } from "@/lib/generation/__tests__/_context";
 import { readyOutcome } from "@/lib/generation/__tests__/_generations";
 import { inputsFor } from "@/lib/generation/__tests__/_graph";
@@ -50,8 +50,8 @@ describe("ResetEditsButton", () => {
 
 		await click('button[aria-label="Reset"]');
 
-		const [fox] = findElementById(canvas.editor, "fox") ?? [];
-		expect(fox && getPromptText(fox)).toBe("a red fox");
-		expect(fox?.generationAttributes).toEqual({ resolution: "720p" });
+		const [fox] = requireElement(canvas.editor, "fox");
+		expect(getPromptText(fox)).toBe("a red fox");
+		expect(fox.generationAttributes).toEqual({ resolution: "720p" });
 	});
 });

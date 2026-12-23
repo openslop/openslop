@@ -15,7 +15,7 @@ import { LOOPS_MIN, type ContentElement } from "@/lib/canvas/types";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AttributeBadge } from "../attribute-badge";
 import { element } from "@/lib/canvas/__tests__/_assets";
-import { findElementById } from "@/lib/canvas/editor-ops";
+import { requireElement } from "@/lib/canvas/editor-ops";
 import {
 	chooseMenuItem,
 	mountOnCanvas,
@@ -109,8 +109,8 @@ describe("AttributeBadge", () => {
 			await openMenu('button[aria-label="Motion: none"]');
 			await chooseMenuItem("pushIn");
 
-			const [written] = findElementById(canvas.editor, "el") ?? [];
-			expect(written && flatAttributes(written)).toMatchObject({
+			const [written] = requireElement(canvas.editor, "el");
+			expect(flatAttributes(written)).toMatchObject({
 				motion: "pushIn",
 				trimEnd: "4",
 			});

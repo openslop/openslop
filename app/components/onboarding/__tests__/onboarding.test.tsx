@@ -3,6 +3,7 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { click } from "@/app/components/canvas/__tests__/_mount";
 import { SUGGESTED_TOP_UPS_USD } from "@/lib/billing/top-up";
 import type { OnboardingMode } from "@/lib/onboarding/steps";
 import { createProject } from "@/lib/project/api";
@@ -33,7 +34,9 @@ vi.mock("@/lib/supabase/client", () => ({
 		},
 	}),
 }));
-vi.mock("@/lib/project/api", () => ({ createProject: vi.fn() }));
+vi.mock("@/lib/project/api", () => ({
+	createProject: vi.fn(async () => ({ id: "p1" })),
+}));
 vi.mock("@/lib/user/use-balance", () => ({ useBalance: () => 0 }));
 vi.mock("@/app/components/user-profile", () => ({ default: () => null }));
 
@@ -44,12 +47,6 @@ beforeEach(() => {
 	vi.useFakeTimers();
 	server.account = {};
 	server.refusesModels = false;
-	vi.mocked(createProject).mockResolvedValue({
-		id: "p1",
-		name: "Untitled",
-		thumbnail_url: null,
-		updated_at: "2026-12-23T00:00:00.000Z",
-	});
 	root = createRoot(container);
 });
 
@@ -94,6 +91,7 @@ it("asks again when the chosen models could not be saved, then opens the one pro
 	await press("Skip");
 	await press("Skip");
 
+	expect(createProject).toHaveBeenCalledOnce();
 	expect(server.account).not.toHaveProperty("onboarding");
 	expect(push).not.toHaveBeenCalled();
 
@@ -118,11 +116,7 @@ it("finishes setting up before checkout, which comes back to the new project", a
 	await press("Skip");
 	await press("Skip");
 	await press("Skip");
-	await act(async () =>
-		container
-			.querySelector<HTMLButtonElement>('[role="radio"][value="hosted"]')
-			?.click(),
-	);
+	await click('[role="radio"][value="hosted"]');
 	await press("Continue");
 	await press(`$${usd}`);
 	await press(`Top up $${usd}`);

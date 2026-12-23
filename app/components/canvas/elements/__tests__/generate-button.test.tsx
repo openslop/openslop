@@ -4,7 +4,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { content, scene } from "@/lib/canvas/__tests__/_fixtures";
-import { generateForElement } from "@/lib/generation/generate-for-element";
 import { GenerationQueueProvider } from "@/lib/generation/generation-queue-provider";
 import { LiveGraphProvider } from "@/lib/generation/live-graph-provider";
 import { storageOf } from "@/lib/generation/__tests__/_history";
@@ -16,7 +15,10 @@ import { ElementGenerateButton, StaleIndicator } from "../generate-button";
 import { GenerateControlsProvider } from "../generate-controls-context";
 
 vi.mock("@/lib/generation/generate-for-element", () => ({
-	generateForElement: vi.fn(),
+	generateForElement: async () => ({
+		imageUrl: "https://cdn.example/fox.png",
+		durationSec: 0,
+	}),
 }));
 
 const spokenText = (node: React.ReactNode) => {
@@ -46,10 +48,6 @@ describe("ElementGenerateButton", () => {
 	afterEach(() => canvas.unmount());
 
 	it("generates its element, then offers to regenerate it", async () => {
-		vi.mocked(generateForElement).mockResolvedValue({
-			imageUrl: "https://cdn.example/fox.png",
-			durationSec: 0,
-		});
 		canvas = mountOnCanvas([scene([fox])]);
 		canvas.render(
 			<ProjectProvider

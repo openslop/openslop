@@ -47,7 +47,6 @@ export const click = (selector: string) =>
 const openMenuItems = () =>
 	Array.from(document.body.querySelectorAll<HTMLElement>('[role^="menuitem"]'));
 
-/** Opens the menu whose trigger matches `selector`. */
 export const openMenu = (selector: string) =>
 	act(async () => {
 		const trigger = document.body.querySelector(selector);
@@ -57,7 +56,6 @@ export const openMenu = (selector: string) =>
 		);
 	});
 
-/** Chooses the item reading `item` in the open menu. */
 export const chooseMenuItem = (item: string) =>
 	act(async () => {
 		const found = openMenuItems().find(
