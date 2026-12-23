@@ -23,7 +23,7 @@ type Cue = { prompt: string; durationSec?: number } & (
 );
 
 type FalRequest = {
-	endpoint: string;
+	task?: "generate/instrumental" | "generate/song";
 	input: Record<string, unknown>;
 	costUsd: (durationSec: number) => number;
 };
@@ -49,7 +49,6 @@ const perTrack = (usd: number) => () => usd;
 // Prices from each model's page on fal.ai.
 const REQUESTS: Record<ModelId, (cue: Cue) => FalRequest> = {
 	"elevenlabs/music/v2.5": (cue) => ({
-		endpoint: "elevenlabs/music/v2.5",
 		input: {
 			prompt: cue.prompt,
 			music_length_ms:
@@ -62,7 +61,6 @@ const REQUESTS: Record<ModelId, (cue: Cue) => FalRequest> = {
 		costUsd: (durationSec) => Math.ceil(durationSec / 60) * 0.6,
 	}),
 	"google/lyria-3.5": (cue) => ({
-		endpoint: "google/lyria-3.5",
 		input: {
 			prompt:
 				cue.kind === "instrumental"
@@ -77,7 +75,6 @@ const REQUESTS: Record<ModelId, (cue: Cue) => FalRequest> = {
 				"MiniMax Music 3 sings only written lyrics: end the prompt with Lyrics: and every line to sing",
 			);
 		return {
-			endpoint: "minimax/music-3",
 			input: {
 				...(cue.kind === "lyrics"
 					? { prompt: cue.style, lyrics: cue.lyrics }
@@ -92,19 +89,19 @@ const REQUESTS: Record<ModelId, (cue: Cue) => FalRequest> = {
 		switch (cue.kind) {
 			case "instrumental":
 				return {
-					endpoint: "mureka/v9.5/generate/instrumental",
+					task: "generate/instrumental",
 					input: { prompt: cue.prompt },
 					costUsd: perTrack(0.15),
 				};
 			case "lyrics":
 				return {
-					endpoint: "mureka/v9.5/generate/song",
+					task: "generate/song",
 					input: { prompt: cue.style, lyrics: cue.lyrics },
 					costUsd: perTrack(0.15),
 				};
 			case "description":
 				return {
-					endpoint: "mureka/v9.5/generate/song",
+					task: "generate/song",
 					input: { prompt: cue.prompt },
 					costUsd: perTrack(0.5),
 				};
@@ -114,12 +111,10 @@ const REQUESTS: Record<ModelId, (cue: Cue) => FalRequest> = {
 
 const Output = z.object({ audio: z.object({ url: z.string() }) });
 
-function requestOf(params: MusicRequest): FalRequest {
-	const entry = Object.values(FAL_MUSIC_MODELS).find(
-		({ id }) => id === params.model,
-	);
-	if (!entry) throw new Error(`fal.ai has no music model "${params.model}"`);
-	return REQUESTS[entry.id](cueOf(params));
+function modelIdOf(model: string): ModelId {
+	const entry = Object.values(FAL_MUSIC_MODELS).find(({ id }) => id === model);
+	if (!entry) throw new Error(`fal.ai has no music model "${model}"`);
+	return entry.id;
 }
 
 export class FalMusic
@@ -145,9 +140,10 @@ export class FalMusic
 	}
 
 	protected async _generate(params: MusicRequest): Promise<AudioResult> {
-		const { endpoint, input, costUsd } = requestOf(params);
+		const id = modelIdOf(params.model);
+		const { task, input, costUsd } = REQUESTS[id](cueOf(params));
 		const { url } = Output.parse(
-			await falSubscribe(this.apiKey, endpoint, input),
+			await falSubscribe(this.apiKey, task ? `${id}/${task}` : id, input),
 		).audio;
 		const audio = await audioOf(await fetch(url), "fal.ai music download");
 		const durationSec = await audioDurationSec(audio.data);
