@@ -100,15 +100,6 @@ export async function collectVoices(
 	return voices;
 }
 
-/** Next logs the cache key and arguments when a refresh fails, so the API key goes in only as a digest. */
-const cachedVoicesFor = (apiKey: string) =>
-	unstable_cache(
-		(params: VoiceQueryParams, limit: number): Promise<Voice[]> =>
-			collectVoices(new Cartesia({ apiKey }), params, limit),
-		["cartesia-voices", createHash("sha256").update(apiKey).digest("hex")],
-		{ revalidate: 3600 },
-	);
-
 const toVoiceInfo = (voice: Voice): VoiceInfo => ({
 	id: voice.id,
 	name: voice.name,
@@ -184,10 +175,21 @@ export class CartesiaTTS
 		gender,
 		language,
 	}: VoiceSearchParams): Promise<VoiceInfo[]> {
-		const voices = await cachedVoicesFor(this.apiKey)(
-			{ gender, language, expand: ["preview_file_url"] },
-			MAX_VOICES,
+		// Next logs the cache key when a refresh fails, so the API key goes in only as a digest.
+		const cachedVoices = unstable_cache(
+			(query: VoiceQueryParams) =>
+				collectVoices(this.client, query, MAX_VOICES),
+			[
+				"cartesia-voices",
+				createHash("sha256").update(this.apiKey).digest("hex"),
+			],
+			{ revalidate: 3600 },
 		);
+		const voices = await cachedVoices({
+			gender,
+			language,
+			expand: ["preview_file_url"],
+		});
 		return voices.map(toVoiceInfo);
 	}
 
