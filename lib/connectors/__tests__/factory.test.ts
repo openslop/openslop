@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { createConnector, resolveAttributeSchema } from "../factory";
+import {
+	createConnector,
+	createElementConnector,
+	resolveAttributeSchema,
+} from "../factory";
 import { DEFAULT_MODELS } from "../models";
+import { DEFAULT_CONNECTOR_REGISTRY } from "../registry";
 import { CONTENT_TYPES, ownsModel } from "@/lib/canvas/types";
 import { keysOf } from "@/lib/utils";
 import { ASSET_CONNECTOR_TYPES } from "../types";
@@ -18,7 +23,7 @@ describe("createConnector", () => {
 		}
 	});
 
-	it.each(["image", "video", "music", "sfx", "tts", "stt"] as const)(
+	it.each(ASSET_CONNECTOR_TYPES)(
 		"sends a %s generation to its own route",
 		async (type) => {
 			const fetch = mockGatewaySequence([
@@ -36,14 +41,31 @@ describe("createConnector", () => {
 	);
 });
 
+describe("a voice asset", () => {
+	it("finds a voice on the speech connector rather than speaking a line", async () => {
+		const fetch = mockGatewaySequence([
+			{ payload: { preview: { url: "https://assets/v.wav", durationSec: 3 } } },
+		]);
+
+		await expect(
+			createElementConnector({
+				elementType: "asset_voice",
+				connectorType: "speech",
+				model: DEFAULT_MODELS.speech,
+				projectId: "project-1",
+				config: DEFAULT_CONNECTOR_REGISTRY.asset_voice,
+			}).generate({ prompt: "", ...{ pickedVoiceId: "v1" } }),
+		).resolves.toMatchObject({ voiceId: "v1" });
+		expect(String(fetch.mock.calls[0]?.[0])).toContain(
+			"/api/v1/speech/voices/preview",
+		);
+	});
+});
+
 describe("resolveAttributeSchema", () => {
 	it("carries the model pair exactly on the content types that own a model", () => {
 		for (const type of keysOf(CONTENT_TYPES)) {
-			const { connector } = CONTENT_TYPES[type];
-			const { keys } = resolveAttributeSchema(
-				connector,
-				DEFAULT_MODELS[connector],
-			);
+			const { keys } = resolveAttributeSchema(type, DEFAULT_MODELS[type]);
 			expect(keys.includes("provider")).toBe(ownsModel(type));
 			expect(keys.includes("model")).toBe(ownsModel(type));
 		}

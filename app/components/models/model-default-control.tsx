@@ -8,26 +8,23 @@ import {
 	type DefaultScope,
 	type ModelDefaults,
 } from "@/lib/connectors/models";
-import { groupModels } from "@/lib/connectors/model-groups";
 import type { ConnectorType } from "@/lib/connectors/types";
 import { ModelPanelTrigger, ModelSelect } from "./model-select";
 import { MODEL_PROVENANCE } from "./provenance";
 
 export function ModelDefaultControl({
-	types,
+	type,
 	scope,
 	chain,
 	onChange,
 	label,
 }: {
-	/** Every type this control sets; the first decides what it shows. */
-	types: ConnectorType[];
+	type: ConnectorType;
 	scope: DefaultScope;
 	chain: ModelDefaults;
 	onChange: (models: ConnectorModels) => void;
 	label: string;
 }) {
-	const [type] = types;
 	const model = defaultModelFor(type, chain);
 	const pinnedHere = hasModel(type, chain[scope]?.[type]);
 
@@ -40,7 +37,7 @@ export function ModelDefaultControl({
 					? undefined
 					: MODEL_PROVENANCE[modelSourceFor(type, model, chain)]
 			}
-			onChange={(picked) => onChange(groupModels(types, picked))}
+			onChange={(picked) => onChange({ [type]: picked })}
 		>
 			<ModelPanelTrigger
 				model={model}

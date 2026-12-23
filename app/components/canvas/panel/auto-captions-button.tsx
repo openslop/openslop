@@ -16,7 +16,7 @@ import {
 	useQueueSelector,
 } from "@/lib/generation/generation-queue-provider";
 import type { GenerationQueue } from "@/lib/generation/queue";
-import { useGenerateSTT } from "../hooks/use-element-captions";
+import { useGenerateCaptions } from "../hooks/use-element-captions";
 
 function describe(captioning: boolean, pending: number) {
 	if (captioning) return "Captioning…";
@@ -27,7 +27,7 @@ function describe(captioning: boolean, pending: number) {
 /** Generates speech to text for every captionable element that has a result and no words yet. */
 export function AutoCaptionsButton() {
 	const queue = useGenerationQueue();
-	const generateSTT = useGenerateSTT();
+	const generateCaptions = useGenerateCaptions();
 
 	const captionable = useSlateSelector(
 		(editor) => autoCaptionElements(editor.children),
@@ -48,7 +48,7 @@ export function AutoCaptionsButton() {
 			className="w-full"
 			tooltip={describe(captioning, pending)}
 			unavailable={captioning || pending === 0}
-			onClick={() => generateSTT(uncaptioned(queue))}
+			onClick={() => generateCaptions(uncaptioned(queue))}
 		>
 			<MagicCaptions />
 			Auto captions

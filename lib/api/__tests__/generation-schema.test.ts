@@ -148,7 +148,7 @@ describe("music fields", () => {
 });
 
 describe("STT fields", () => {
-	const schema = bodySchema(hostedModel("stt"), STT_FIELDS);
+	const schema = bodySchema(hostedModel("captions"), STT_FIELDS);
 	const stt = (mediaUrl: unknown) =>
 		schema.safeParse({ model: "Scribe v3", mediaUrl });
 

@@ -4,7 +4,6 @@ import type { ReactEditor } from "slate-react";
 import range from "lodash/range";
 import { z } from "zod";
 import type { ConnectorModels } from "@/lib/connectors/models";
-import type { AssetConnectorType } from "@/lib/connectors/types";
 import { clamp, keysOf } from "@/lib/utils";
 
 export type ResultKind = "image" | "video" | "audio";
@@ -16,17 +15,17 @@ export type ElementRole = "foreground" | "background" | "overlay" | "effect";
 
 export type LayerType = "audio" | "visual";
 
-/** What every element type declares: the connector it generates on and the kind it makes, if any. */
+/** What every element type declares. */
 type ElementSpec = {
-	connector?: AssetConnectorType;
+	/** The content type an asset generates on. Content generates on its own. */
+	connector?: ContentType;
 	outputKind?: ResultKind;
 	/** Generates on another element's model instead: speech speaks on its voice's. */
 	ownsModel?: false;
 };
 
 /** The presentation-free facts about a content type. Its look lives in the canvas's `ELEMENT_CONFIGS`. */
-export type ContentSpec = ElementSpec & {
-	connector: AssetConnectorType;
+export type ContentSpec = Omit<ElementSpec, "connector"> & {
 	outputKind: ResultKind;
 	role: ElementRole;
 	layer: LayerType;
@@ -35,7 +34,6 @@ export type ContentSpec = ElementSpec & {
 
 export const CONTENT_TYPES = {
 	speech: {
-		connector: "tts",
 		outputKind: "audio",
 		role: "overlay",
 		layer: "audio",
@@ -43,26 +41,22 @@ export const CONTENT_TYPES = {
 		ownsModel: false,
 	},
 	image: {
-		connector: "image",
 		outputKind: "image",
 		role: "foreground",
 		layer: "visual",
 	},
 	video: {
-		connector: "video",
 		outputKind: "video",
 		role: "foreground",
 		layer: "visual",
 		captionable: true,
 	},
 	sound: {
-		connector: "sfx",
 		outputKind: "audio",
 		role: "effect",
 		layer: "audio",
 	},
 	music: {
-		connector: "music",
 		outputKind: "audio",
 		role: "background",
 		layer: "audio",
@@ -132,10 +126,7 @@ export const mediaDraftTypeOf = <T extends MediaContentType>(
 ): `asset_media_${T}` => `asset_media_${type}`;
 
 type MediaDraftSpecs = {
-	[T in MediaContentType as `asset_media_${T}`]: {
-		connector: (typeof CONTENT_TYPES)[T]["connector"];
-		draftOf: T;
-	};
+	[T in MediaContentType as `asset_media_${T}`]: { connector: T };
 };
 
 export const MEDIA_DRAFT_TYPES = MEDIA_CONTENT_TYPES.map(mediaDraftTypeOf);
@@ -144,7 +135,7 @@ export const MEDIA_DRAFT_TYPES = MEDIA_CONTENT_TYPES.map(mediaDraftTypeOf);
 const MEDIA_DRAFT_SPECS = Object.fromEntries(
 	MEDIA_CONTENT_TYPES.map((type) => [
 		mediaDraftTypeOf(type),
-		{ connector: CONTENT_TYPES[type].connector, draftOf: type },
+		{ connector: type },
 	]),
 ) as MediaDraftSpecs;
 
@@ -153,7 +144,7 @@ export const ASSET_TYPES = {
 	asset_avatar: { connector: "image", outputKind: "image" },
 	asset_location: { connector: "image", outputKind: "image" },
 	asset_prop: { connector: "image", outputKind: "image" },
-	asset_voice: { connector: "voice" },
+	asset_voice: { connector: "speech" },
 	asset_style: {},
 	asset_references: {},
 	...MEDIA_DRAFT_SPECS,
@@ -168,7 +159,7 @@ export const isMediaDraftType = (type: string): type is MediaDraftType =>
 	Object.hasOwn(MEDIA_DRAFT_SPECS, type);
 
 export const draftedType = (type: MediaDraftType): MediaContentType =>
-	MEDIA_DRAFT_SPECS[type].draftOf;
+	MEDIA_DRAFT_SPECS[type].connector;
 
 export type ElementType = ContentType | AssetType;
 
@@ -182,21 +173,28 @@ export const ELEMENT_TYPES: Record<ElementType, ElementSpec> = {
 
 type Specs = typeof CONTENT_TYPES & typeof ASSET_TYPES;
 
-export type GeneratedType = {
-	[T in ElementType]: Specs[T] extends { connector: AssetConnectorType }
-		? T
-		: never;
-}[ElementType];
+export type GeneratedType =
+	| ContentType
+	| {
+			[T in AssetType]: (typeof ASSET_TYPES)[T] extends {
+				connector: ContentType;
+			}
+				? T
+				: never;
+	  }[AssetType];
 
 /** Whether a new element of this type stores a model of its own. */
 export const ownsModel = (type: ElementType): boolean =>
 	ELEMENT_TYPES[type].ownsModel !== false;
 
-/** What a type generates on; metadata generates nothing. */
-export function connectorOf(type: GeneratedType): AssetConnectorType;
-export function connectorOf(type: ElementType): AssetConnectorType | undefined;
+export const isContentType = (type: string): type is ContentType =>
+	Object.hasOwn(CONTENT_TYPES, type);
+
+/** What a type generates on: content on itself, an asset on what it names, metadata on nothing. */
+export function connectorOf(type: GeneratedType): ContentType;
+export function connectorOf(type: ElementType): ContentType | undefined;
 export function connectorOf(type: ElementType) {
-	return ELEMENT_TYPES[type].connector;
+	return isContentType(type) ? type : ELEMENT_TYPES[type].connector;
 }
 
 export type OutputType = {

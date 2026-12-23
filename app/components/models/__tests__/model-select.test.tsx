@@ -38,7 +38,7 @@ function openPicker(value: ModelRef, footer?: ReactNode) {
 		root?.render(
 			<TooltipProvider>
 				<ModelSelect
-					type="stt"
+					type="captions"
 					value={value}
 					onChange={onChange}
 					footer={footer}

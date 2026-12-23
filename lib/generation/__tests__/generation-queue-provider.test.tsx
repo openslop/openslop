@@ -15,7 +15,7 @@ import { storageOf } from "./_history";
 
 vi.mock("@/lib/connectors/factory", async (importOriginal) => ({
 	...(await importOriginal<typeof import("@/lib/connectors/factory")>()),
-	createConnector: () => ({ generate: () => new Promise(() => {}) }),
+	createElementConnector: () => ({ generate: () => new Promise(() => {}) }),
 }));
 
 let queue: GenerationQueue | undefined;

@@ -23,7 +23,7 @@ export function captionsNode(
 		dependsOn: {},
 		request: {
 			elementType: element.type,
-			connectorType: "stt",
+			connectorType: "captions",
 			model,
 			config: {},
 			projectId,
