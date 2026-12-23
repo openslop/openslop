@@ -51,18 +51,18 @@ export const PROVIDER_CATALOG: Record<typeof HOSTED_PROVIDER, ProviderMeta> &
 		mark: { src: logo("fal").light, masked: true },
 		keysUrl: "https://fal.ai/dashboard/keys",
 	},
+	runware: {
+		name: "Runware",
+		description: "Image and video generation across many open model families.",
+		mark: { src: logo("runware").light, masked: false },
+		keysUrl: "https://my.runware.ai/keys",
+	},
 	kling: {
 		name: "Kling",
 		description: "Kling video with elements and lip sync.",
 		mark: { src: logo("kling").light, masked: true },
 		keysUrl: "https://app.klingai.com/global/dev",
 		keyFormat: "accessKey:secretKey",
-	},
-	runware: {
-		name: "Runware",
-		description: "Image and video generation across many open model families.",
-		mark: { src: logo("runware").light, masked: false },
-		keysUrl: "https://my.runware.ai/keys",
 	},
 	cartesia: {
 		name: "Cartesia",
