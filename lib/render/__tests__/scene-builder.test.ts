@@ -1,18 +1,23 @@
 import { describe, expect, it } from "vitest";
-import { toFrames } from "../frames";
+import { LOOP_CROSSFADE_SEC } from "../audio-fade";
+import { toFrames, toSeconds } from "../frames";
+import { transitionOverlapSec } from "../transitions";
 import { isBlankScene } from "../blank-scene";
 import { totalDuration } from "../sequences";
 import type { BuildLayoutOptions } from "../scene-builder";
-import type { ResolvedElement, Sequence, RenderLayout } from "../types";
+import {
+	DEFAULT_FPS,
+	type ResolvedElement,
+	type Sequence,
+	type RenderLayout,
+} from "../types";
 import { CONTENT_TYPES, type ContentType } from "@/lib/canvas/types";
 import { layoutOf } from "./_layout";
 
-// The rendered transition overlap: TRANSITION_DURATION_SEC (0.4s) snapped to the
-// 24fps frame grid, which is what <TransitionSeries> actually lays down.
-const OVERLAP = 10 / 24;
-// LOOP_CROSSFADE_SEC (0.15s) on the same grid: how far each copy of a looping
-// effect slides back so it overlaps the tail of the one before it.
-const LOOP_OVERLAP = 4 / 24;
+const onGrid = (sec: number) =>
+	toSeconds(toFrames(sec, DEFAULT_FPS), DEFAULT_FPS);
+const OVERLAP = onGrid(transitionOverlapSec("fade"));
+const LOOP_OVERLAP = onGrid(LOOP_CROSSFADE_SEC);
 
 function seqs(layout: RenderLayout, type: ContentType): Sequence[] {
 	const list = layout.sequences[type];

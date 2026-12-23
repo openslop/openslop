@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { SETUP_MEDIA } from "../media-needs";
 import {
 	byokModels,
-	byokProviders,
+	byokProvidersFor,
 	defaultModel,
 	defaultProvider,
 	isRecommended,
@@ -11,7 +11,7 @@ import {
 describe("byokModels", () => {
 	it("never offers the hosted provider", () => {
 		for (const media of SETUP_MEDIA)
-			expect(byokProviders(media)).not.toContain("openslop");
+			expect(byokProvidersFor(media)).not.toContain("openslop");
 	});
 
 	it("offers at least one model for every media", () => {

@@ -8,6 +8,7 @@ vi.mock("@elevenlabs/elevenlabs-js", () => ({
 	},
 }));
 
+import { ELEVENLABS_OUTPUT_FORMAT } from "../elevenlabs";
 import { ElevenLabsSFX } from "../sfx/elevenlabs";
 import { spyBundleStore } from "./_bundle-store";
 
@@ -39,8 +40,26 @@ describe("ElevenLabsSFX", () => {
 			text: "boom",
 			durationSeconds: undefined,
 			modelId: MODEL,
-			outputFormat: "mp3_44100_128",
+			outputFormat: ELEVENLABS_OUTPUT_FORMAT,
 		});
+	});
+
+	it("bills each sound the same, however long it runs", async () => {
+		const billFor = async (seconds: number) => {
+			const at128Kbps = new Uint8Array(seconds * 16_000);
+			mockConvert.mockResolvedValue(mockReadableStream(at128Kbps));
+			const { costUsd } = await new ElevenLabsSFX("test-key").generate({
+				prompt: "boom",
+				model: MODEL,
+				durationSeconds: seconds,
+			});
+			return costUsd;
+		};
+
+		const oneSecond = await billFor(1);
+
+		expect(oneSecond).toBeGreaterThan(0);
+		expect(await billFor(10)).toBe(oneSecond);
 	});
 
 	it("passes custom duration", async () => {

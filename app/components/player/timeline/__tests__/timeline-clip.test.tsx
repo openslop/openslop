@@ -119,15 +119,18 @@ describe("TimelineClip regeneration", () => {
 	});
 
 	it.each([
-		["queued", "Queued…", false],
-		["generating", "Generating 0s", true],
-	] as const)("marks a clip whose element is %s", (state, label, dithers) => {
-		const job = state === "generating" ? { state, startedAt: 0 } : { state };
-		const html = markup(element(), 5, { job });
-		expect(html).toContain(`role="status" aria-label="${label}"`);
-		expect(html).toContain('aria-label="Video, regenerating, 0:00–0:05"');
-		expect(DITHER.test(html)).toBe(dithers);
-	});
+		["queued", "Queued…", "queued", false],
+		["generating", "Generating 0s", "regenerating", true],
+	] as const)(
+		"marks a clip whose element is %s",
+		(state, label, named, dithers) => {
+			const job = state === "generating" ? { state, startedAt: 0 } : { state };
+			const html = markup(element(), 5, { job });
+			expect(html).toContain(`role="status" aria-label="${label}"`);
+			expect(html).toContain(`aria-label="Video, ${named}, 0:00–0:05"`);
+			expect(DITHER.test(html)).toBe(dithers);
+		},
+	);
 
 	it("names the scene before the regenerating clip", () => {
 		const html = markup(element(), 5, {

@@ -45,15 +45,15 @@ export function TilePrimaryAction({
 				aria-label={label}
 				className="focus-ring absolute inset-0 flex items-center justify-center bg-on-media/55 text-on-media-foreground opacity-0 transition group-hover/tile:opacity-100 focus-visible:opacity-100 focus-visible:ring-inset"
 			>
-				<Icon size={ICON_SIZES.header} className="@max-[6rem]/tile:size-3" />
+				<Icon size={ICON_SIZES.header} className="@max-tile-sm/tile:size-3" />
 			</button>
 		</SimpleTooltip>
 	);
 }
 
 const CORNERS = {
-	"top-right": "top-1 @max-[6rem]/tile:top-0.5",
-	"bottom-right": "bottom-1 @max-[6rem]/tile:bottom-0.5",
+	"top-right": "top-1 @max-tile-sm/tile:top-0.5",
+	"bottom-right": "bottom-1 @max-tile-sm/tile:bottom-0.5",
 } as const;
 
 export function TileCorner({
@@ -66,7 +66,7 @@ export function TileCorner({
 	return (
 		<div
 			className={cn(
-				"absolute right-1 z-30 flex items-center gap-1 empty:hidden @max-[6rem]/tile:right-0.5",
+				"absolute right-1 z-30 flex items-center gap-1 empty:hidden @max-tile-sm/tile:right-0.5",
 				CORNERS[position],
 			)}
 		>

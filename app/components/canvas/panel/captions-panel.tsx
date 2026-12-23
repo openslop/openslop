@@ -36,7 +36,7 @@ import { CaptionPreview } from "./caption-preview";
 import { CaptionTextStyleFields } from "./caption-text-style-fields";
 import { PanelCard, PanelField } from "./panel-card";
 
-const CAPTIONS = groupFor("stt");
+const CAPTIONS_GROUP = groupFor("stt");
 
 const CASE_OPTIONS: MediaToggleOption<CaptionCasing>[] = [
 	{ value: "none", label: "Standard case", text: "Ab" },
@@ -81,14 +81,14 @@ export function CaptionsPanel() {
 				{captionsEnabled && (
 					<>
 						<PanelField
-							label={CAPTIONS.label}
+							label={CAPTIONS_GROUP.label}
 							info="Existing captions are unaffected."
 						>
 							<ModelDefaultControl
-								types={CAPTIONS.types}
+								types={CAPTIONS_GROUP.types}
 								scope="project"
 								chain={chain}
-								label={CAPTIONS.label}
+								label={CAPTIONS_GROUP.label}
 								onChange={updateModels}
 							/>
 						</PanelField>

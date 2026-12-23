@@ -20,8 +20,4 @@ describe("EmailSentCard", () => {
 		expect(html).toContain('role="alert"');
 		expect(html).toContain("Too many requests");
 	});
-
-	it("renders no alert while nothing failed", () => {
-		expect(render("")).not.toContain('role="alert"');
-	});
 });

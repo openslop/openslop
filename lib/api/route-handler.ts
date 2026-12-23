@@ -95,11 +95,7 @@ export const createSessionQueryRouteHandler = routeHandler(
 	parseSearchParams,
 );
 
-/**
- * Routes addressed by their path. The segments are parsed like any other
- * external input, and a shape the schema will not take names nothing that
- * exists, so it answers 404 rather than surfacing the mismatch.
- */
+/** Path-addressed routes: a segment the schema rejects names nothing, so it answers 404. */
 export function createSessionParamRouteHandler<TSchema extends z.ZodType>(
 	options: RouteOptions<
 		TSchema,
