@@ -11,7 +11,7 @@ const config = {
 } as const;
 
 describe("HttpSFXConnector", () => {
-	it("generates audio via provider", async () => {
+	it("generates audio through the gateway", async () => {
 		mockGatewaySuccess({
 			id: TEST_ID,
 			type: "sfx",

@@ -113,11 +113,10 @@ function ModelMenuItems({
 		offered ??
 		listModels(type).filter(({ provider }) => keyFor(provider) !== null);
 	const groups = groupByProvider(models);
-	const rows =
-		groups.length === 1 ? (
-			<ModelRows models={models} value={value} onChange={onChange} />
-		) : (
-			groups.map((group) => (
+
+	return (
+		<>
+			{groups.map((group) => (
 				<SelectMenuSub
 					key={group.provider}
 					selected={group.provider === value.provider}
@@ -134,12 +133,7 @@ function ModelMenuItems({
 				>
 					<ModelRows models={group.models} value={value} onChange={onChange} />
 				</SelectMenuSub>
-			))
-		);
-
-	return (
-		<>
-			{rows}
+			))}
 			{models.length > 0 && <DropdownMenuSeparator />}
 			{footer && (
 				<>
