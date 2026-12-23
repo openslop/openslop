@@ -230,13 +230,12 @@ describe("agentModel", () => {
 		return JSON.stringify(calls.at(-1)?.prompt);
 	};
 
-	it.each([
-		[20, "cdn.test"],
-		[21, "small.test"],
-	])("sends %i images from %s", async (count, host) => {
-		const sent = await sendLooks(MODEL_ID, count);
+	it("sends an image the same way however many follow it, so replayed thinking stays valid", async () => {
+		const alone = await sendLooks(MODEL_ID, 1);
+		const among = await sendLooks(MODEL_ID, 21);
 
-		expect(sent.match(new RegExp(`https://${host}/`, "g"))).toHaveLength(count);
+		expect(alone).toContain("https://small.test/0.png");
+		expect(among).toContain("https://small.test/0.png");
 	});
 
 	it("sends Claude an SVG as a raster copy, since it reads none", async () => {
@@ -247,13 +246,11 @@ describe("agentModel", () => {
 			messages: [
 				{ role: "user", content: "look at the logo" },
 				...lookAt(0, "svg"),
-				...lookAt(1),
 			],
 		});
 		const sent = JSON.stringify(calls.at(-1)?.prompt);
 
 		expect(sent).toContain("https://small.test/0.svg");
-		expect(sent).toContain("https://cdn.test/1.png");
 	});
 
 	it("drops the oldest images a batch at a time past the model's limit", async () => {

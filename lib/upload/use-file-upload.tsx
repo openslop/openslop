@@ -12,6 +12,10 @@ import {
 	type Upload,
 } from "./upload-files";
 
+/** Spreadsheets and documents copy a picture of the text beside the text itself. */
+const carriesRichText = ({ types }: DataTransfer) =>
+	types.includes("text/plain") && types.includes("text/html");
+
 const carriesFiles = (data: DataTransfer) => data.types.includes("Files");
 
 /** The browser opens a file dropped outside a drop zone, navigating away from the app. */
@@ -117,6 +121,7 @@ export function useFileUpload<K extends FileKind>({
 		onPaste: (e: React.ClipboardEvent) => {
 			const files = Array.from(e.clipboardData.files);
 			if (files.length === 0 || e.isDefaultPrevented()) return;
+			if (carriesRichText(e.clipboardData)) return;
 			e.preventDefault();
 			void upload(files);
 		},

@@ -116,10 +116,13 @@ function resolveInsertPath(
 	op: Pick<Extract<RefineOp, { op: "insert" }>, "anchor_id" | "position">,
 ): Path | null {
 	if (!op.anchor_id) {
-		const firstScene = editor.children.findIndex(isScene);
-		return op.position === "before" && firstScene >= 0
-			? [firstScene, 0]
-			: [editor.children.length];
+		const before = op.position === "before";
+		const index = before
+			? editor.children.findIndex(isScene)
+			: editor.children.findLastIndex(isScene);
+		const scene = editor.children[index];
+		if (!isScene(scene)) return [editor.children.length];
+		return [index, before ? 0 : scene.children.length];
 	}
 	const entry = findElementById(editor, op.anchor_id);
 	if (!entry || !isContentElement(entry[0])) return null;

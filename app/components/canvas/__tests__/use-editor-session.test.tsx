@@ -30,6 +30,12 @@ const account = {
 	providerKeys: [],
 };
 
+const refresh = vi.hoisted(() => vi.fn());
+vi.mock("next/navigation", () => {
+	const router = { refresh };
+	return { useRouter: () => router };
+});
+
 const saveProject = vi.hoisted(() =>
 	vi.fn(async (_id: string, _input: SaveProjectInput) => {}),
 );
@@ -59,7 +65,7 @@ function Session() {
 }
 
 describe("useEditorSession", () => {
-	it("saves a result generated after the project opened", async () => {
+	it("on leaving, saves a result generated since the project opened and drops the cached page it opened from", async () => {
 		const root = createRoot(document.createElement("div"));
 		act(() =>
 			root.render(
@@ -87,10 +93,12 @@ describe("useEditorSession", () => {
 				durationSec: 0,
 			}),
 		);
+		expect(refresh).not.toHaveBeenCalled();
 		await act(async () => root.unmount());
 
 		expect(saveProject.mock.lastCall?.[1].generation).toMatchObject({
 			[image.id]: { state: "ready", result: { imageUrl: FOX } },
 		});
+		expect(refresh).toHaveBeenCalledOnce();
 	});
 });

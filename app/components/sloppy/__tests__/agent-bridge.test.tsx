@@ -14,6 +14,8 @@ const state = vi.hoisted(() => ({
 	answers: [] as unknown[],
 	onCall: undefined as Broadcast | undefined,
 	tab: "",
+	onStatus: undefined as ((status: string) => void) | undefined,
+	track: vi.fn(),
 }));
 
 vi.mock("slate-react", () => ({ useSlateStatic: () => ({}) }));
@@ -50,7 +52,11 @@ vi.mock("@/lib/supabase/client", () => ({
 				return channel;
 			},
 			presenceState: () => ({ [state.tab]: [{ openedAt: 1 }] }),
-			subscribe: () => channel,
+			subscribe: (onStatus: (status: string) => void) => {
+				state.onStatus = onStatus;
+				return channel;
+			},
+			track: state.track,
 			send: async ({ payload }: { payload: unknown }) =>
 				void state.answers.push(payload),
 		};
@@ -62,7 +68,7 @@ vi.mock("@/lib/supabase/client", () => ({
 				state.tab = config.presence.key;
 				return channel;
 			},
-			realtime: { setAuth: () => new Promise(() => {}) },
+			realtime: { setAuth: async () => {} },
 			removeChannel: async () => {},
 		};
 	},
@@ -71,13 +77,14 @@ vi.mock("@/lib/supabase/client", () => ({
 let container: HTMLDivElement;
 let root: Root;
 
-beforeEach(() => {
+beforeEach(async () => {
 	state.runTool.mockReset();
+	state.track.mockReset();
 	state.sinks = [];
 	state.answers = [];
 	container = document.createElement("div");
 	root = createRoot(container);
-	act(() => root.render(<AgentBridge />));
+	await act(async () => root.render(<AgentBridge />));
 });
 
 afterEach(() => {
@@ -121,5 +128,16 @@ describe("AgentBridge", () => {
 				outcome: { ok: false, errorText: expect.any(String) },
 			}),
 		]);
+	});
+
+	it("keeps the time its tab opened when the connection drops and comes back", () => {
+		vi.useFakeTimers();
+		state.onStatus?.("SUBSCRIBED");
+		vi.advanceTimersByTime(60_000);
+		state.onStatus?.("SUBSCRIBED");
+		vi.useRealTimers();
+
+		const [[opened], [reconnected]] = state.track.mock.calls;
+		expect(reconnected).toEqual(opened);
 	});
 });

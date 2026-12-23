@@ -43,6 +43,7 @@ export function AgentBridge() {
 	useEffect(() => {
 		const supabase = createClient();
 		const tab = crypto.randomUUID();
+		const presence: TabPresence = { openedAt: Date.now() };
 		let unmounted = false;
 		const channel = supabase
 			.channel(agentChannel(userId), {
@@ -64,8 +65,7 @@ export function AgentBridge() {
 		void supabase.realtime.setAuth().then(() => {
 			if (unmounted) return;
 			channel.subscribe((status) => {
-				if (status === "SUBSCRIBED")
-					void channel.track({ openedAt: Date.now() } satisfies TabPresence);
+				if (status === "SUBSCRIBED") void channel.track(presence);
 			});
 		});
 		return () => {

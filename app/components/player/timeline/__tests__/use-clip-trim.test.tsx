@@ -39,15 +39,18 @@ const clip: TimelineClip = {
 	minDuration: 0,
 };
 
-const noSnap = { targets: () => [], onSnap: () => {} };
+const NEARBY_SEC = 9.5;
+let targets: number[] = [];
+const snap = { targets: () => targets, onSnap: () => {} };
 
 function EndHandle() {
-	const { handleProps } = useClipTrim(clip, PX_PER_SEC, noSnap);
+	const { handleProps } = useClipTrim(clip, PX_PER_SEC, snap);
 	return <div data-testid="end" {...handleProps.end} />;
 }
 
 let canvas: ReturnType<typeof mountOnCanvas>;
 beforeEach(() => {
+	targets = [];
 	canvas = mountOnCanvas([scene([content("video")])]);
 	canvas.render(<EndHandle />);
 });
@@ -89,4 +92,14 @@ it("stores nothing for a press that never moves the edge", () => {
 	dragEndHandle(100, 100);
 
 	expect(getTrimEnd(stored())).toBeUndefined();
+});
+
+it("snaps a dragged edge to a target within reach, but not a press", () => {
+	targets = [NEARBY_SEC];
+
+	dragEndHandle(100, 100);
+	expect(getTrimEnd(stored())).toBeUndefined();
+
+	dragEndHandle(100, 98);
+	expect(getTrimEnd(stored())).toBe(NEARBY_SEC);
 });

@@ -12,6 +12,7 @@ import type { RefineOp } from "../types";
 import { getAssets } from "@/lib/canvas/assets";
 import { findElementById } from "@/lib/canvas/editor-ops";
 import { isContentElement } from "@/lib/canvas/guards";
+import { withScenes } from "@/lib/canvas/editor/with-scenes";
 import { isScene } from "@/lib/canvas/scenes";
 import { ZERO_WIDTH_SPACE } from "@/lib/canvas/constants";
 import {
@@ -77,6 +78,26 @@ describe("applyRefineOp — insert", () => {
 		});
 
 		expect(getContentTexts(editor)).toEqual(["hello", "rain"]);
+	});
+
+	it("appends a visual and its speech as one scene", () => {
+		const editor = withScenes(
+			makeEditor([scene([content("image", "i1", "a fox")])]),
+		);
+
+		applyRefineOp(editor, {
+			op: "insert",
+			elements: [
+				{ type: "image", text: "a den" },
+				{ type: "speech", text: "home" },
+			],
+		});
+
+		expect(
+			editor.children
+				.filter(isScene)
+				.map(({ children }) => children.map(getPromptText)),
+		).toEqual([["a fox"], ["a den", "home"]]);
 	});
 
 	it.each([

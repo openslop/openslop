@@ -117,15 +117,19 @@ function NestedZones() {
 
 const transferOf = { drop: "dataTransfer", paste: "clipboardData" } as const;
 
-function fireOnInnerZone(type: keyof typeof transferOf) {
+function fireOnInnerZone(
+	type: keyof typeof transferOf,
+	types: string[] = ["Files"],
+) {
 	act(() => root.render(<NestedZones />));
 	const inner = container.querySelector('[data-testid="inner"]');
 	if (!inner) throw new Error("no inner zone rendered");
 	const event = new Event(type, { bubbles: true, cancelable: true });
 	Object.defineProperty(event, transferOf[type], {
-		value: { types: ["Files"], files: [new File([PNG_HEADER], "pic.png")] },
+		value: { types, files: [new File([PNG_HEADER], "pic.png")] },
 	});
 	act(() => inner.dispatchEvent(event));
+	return event;
 }
 
 it.each(["drop", "paste"] as const)(
@@ -138,3 +142,9 @@ it.each(["drop", "paste"] as const)(
 		expect(uploadFile).toHaveBeenCalledTimes(1);
 	},
 );
+
+it("leaves copied spreadsheet cells to paste as text, not as the picture copied beside them", () => {
+	const event = fireOnInnerZone("paste", ["text/plain", "text/html", "Files"]);
+
+	expect(event.defaultPrevented).toBe(false);
+});
