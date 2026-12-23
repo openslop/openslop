@@ -6,6 +6,7 @@ import {
 	type Scene,
 } from "@/lib/canvas/types";
 import type { AssetResult } from "@/lib/connectors/types";
+import { scene } from "@/lib/canvas/__tests__/_fixtures";
 import { splitAttributes } from "@/lib/canvas/element-attributes";
 import { toCaption } from "@/lib/captions/word-captions";
 
@@ -116,10 +117,7 @@ describe("resolveElements", () => {
 			loop: "true",
 		});
 		const [resolved] = resolveElements(
-			[
-				{ id: "scene-1", type: "scene", children: [] },
-				{ id: "scene-2", type: "scene", children: [clip] },
-			],
+			[scene([], "scene-1"), scene([clip], "scene-2")],
 			() => ASSET,
 		);
 

@@ -1,6 +1,5 @@
 // @vitest-environment happy-dom
 
-import { act } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createEditor } from "slate";
@@ -17,7 +16,11 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { AttributeBadge } from "../attribute-badge";
 import { element } from "@/lib/canvas/__tests__/_assets";
 import { findElementById } from "@/lib/canvas/editor-ops";
-import { mountOnCanvas } from "@/app/components/canvas/__tests__/_mount";
+import {
+	chooseMenuItem,
+	mountOnCanvas,
+	openMenu,
+} from "@/app/components/canvas/__tests__/_mount";
 
 const elementWith = (attributes: Record<string, string>) =>
 	element("el", "video", "", attributes);
@@ -103,22 +106,8 @@ describe("AttributeBadge", () => {
 				</TooltipProvider>,
 			);
 
-			await act(async () => {
-				const trigger = document.body.querySelector(
-					'button[aria-label="Motion: none"]',
-				);
-				if (!trigger) throw new Error("no Motion menu");
-				trigger.dispatchEvent(
-					new PointerEvent("pointerdown", { bubbles: true, button: 0 }),
-				);
-			});
-			await act(async () => {
-				const option = Array.from(
-					document.body.querySelectorAll<HTMLElement>('[role="menuitemradio"]'),
-				).find(({ textContent }) => textContent === "pushIn");
-				if (!option) throw new Error("no pushIn option");
-				option.click();
-			});
+			await openMenu('button[aria-label="Motion: none"]');
+			await chooseMenuItem("pushIn");
 
 			const [written] = findElementById(canvas.editor, "el") ?? [];
 			expect(written && flatAttributes(written)).toMatchObject({
