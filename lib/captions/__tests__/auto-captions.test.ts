@@ -1,5 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { ContentType } from "@/lib/canvas/types";
+import { DEFAULT_MODELS } from "@/lib/connectors/models";
+import type { AssetResult } from "@/lib/connectors/types";
 import {
 	versionOf,
 	type ElementGeneration,
@@ -8,14 +10,26 @@ import {
 	readyGeneration,
 	generationOf,
 } from "@/lib/generation/__tests__/_generations";
+import { inputsFor } from "@/lib/generation/__tests__/_graph";
+import { GenerationQueue } from "@/lib/generation/queue";
 import { element as scriptElement } from "@/lib/canvas/__tests__/_assets";
 import {
 	autoCaptionElements,
+	captionElements,
 	planCaptions,
 	withoutCaptions,
 } from "../auto-captions";
 import { captionsNodeId } from "../captions-job";
 import { toCaption } from "../word-captions";
+
+const heardAgain = [toCaption("hello", 0, 1)];
+
+vi.mock("@/lib/generation/generate-for-element", () => ({
+	generateForElement: async () => ({
+		durationSec: 2,
+		textTimestamps: heardAgain,
+	}),
+}));
 
 const spoken = { audioUrl: "https://example.com/a.wav", durationSec: 2 };
 const words = [toCaption("hi", 0, 1)];
@@ -113,5 +127,37 @@ describe("planCaptions", () => {
 			ready: [],
 			skipped: [{ id: "picture", reason: "never shows captions" }],
 		});
+	});
+});
+
+describe("captionElements", () => {
+	it("captions what it can and leaves hand-edited words alone", async () => {
+		const queue = new GenerationQueue();
+		const restore = (elementId: string, result: AssetResult) =>
+			queue.restoreVersion({
+				elementId,
+				inputs: inputsFor(""),
+				result,
+				connectorType: "tts",
+				elementType: "speech",
+				pinned: false,
+			});
+		restore("fresh", spoken);
+		restore("edited", edited);
+
+		const report = captionElements(
+			queue,
+			[element("fresh"), element("edited")],
+			DEFAULT_MODELS.stt,
+			"project-1",
+		);
+		await vi.waitFor(() =>
+			expect(queue.getResult("fresh")?.textTimestamps).toEqual(heardAgain),
+		);
+
+		expect(report.queued).toEqual(["fresh"]);
+		expect(queue.getResult("edited")?.textTimestamps).toEqual(
+			edited.textTimestamps,
+		);
 	});
 });

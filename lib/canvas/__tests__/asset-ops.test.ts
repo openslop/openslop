@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
+import type { Editor } from "slate";
 import { DEFAULT_TTS_MODEL } from "@/lib/connectors/tts/models";
 import { getPromptText } from "@/lib/generation/inputs";
 import {
 	addNamedAsset,
 	addElementReferences,
 	clearDraft,
+	isBlankDraft,
 	restoreDraft,
 	ensureAsset,
 	removeAsset,
@@ -19,6 +21,7 @@ import {
 	getAssets,
 	imageAssetNamesByKind,
 	referenceUrls,
+	requireAsset,
 } from "../assets";
 import { createCanvasElement } from "../create-canvas-element";
 import { flatAttributes } from "../element-attributes";
@@ -396,25 +399,41 @@ describe("restoreDraft", () => {
 });
 
 describe("clearDraft", () => {
-	it("blanks the draft's prompt and settings", () => {
-		const editor = makeEditor([
-			asset("asset_media_image"),
-			scene("s1", speech("n1")),
-		]);
+	const newDraft = () => {
+		const editor = makeEditor([], { image: PINNED });
+		ensureAsset(editor, "asset_media_image");
+		const draft = () => requireAsset(editor.children, "asset_media_image");
+		return { editor, draft };
+	};
+
+	const edit = (editor: Editor) =>
 		restoreDraft(editor, "asset_media_image", {
 			inputs: {
 				prompt: "A wizard",
-				attributes: { resolution: "720p" },
+				attributes: { provider: "openslop", model: "Muse Image" },
 				reads: {},
 				dependencies: {},
 			},
 		});
-		const id = findAsset(editor.children, "asset_media_image")?.id ?? "";
 
-		clearDraft(editor, id);
+	it("counts a draft as blank until it is edited", () => {
+		const { editor, draft } = newDraft();
+		expect(isBlankDraft(editor, draft())).toBe(true);
 
-		const draft = findAsset(editor.children, "asset_media_image");
-		expect(draft && getPromptText(draft)).toBe("");
-		expect(draft?.generationAttributes ?? {}).toEqual({});
+		edit(editor);
+
+		expect(isBlankDraft(editor, draft())).toBe(false);
+	});
+
+	it("puts the draft back on a blank prompt and the project's model", () => {
+		const { editor, draft } = newDraft();
+		const fresh = draft().generationAttributes;
+		edit(editor);
+
+		clearDraft(editor, draft());
+
+		expect(getPromptText(draft())).toBe("");
+		expect(draft().generationAttributes).toEqual(fresh);
+		expect(fresh).toMatchObject(PINNED);
 	});
 });

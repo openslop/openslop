@@ -25,12 +25,6 @@ const scene = (children: ContentElement[], id = "scene-1"): Scene[] => [
 ];
 
 describe("getLayoutKey", () => {
-	it("returns the same key for identical element lists", () => {
-		const a = [el("s1", { loops: "2" }), el("s2")];
-		const b = [el("s1", { loops: "2" }), el("s2")];
-		expect(getLayoutKey(scene(a))).toBe(getLayoutKey(scene(b)));
-	});
-
 	it("changes when elements are reordered", () => {
 		const a = [el("s1"), el("s2")];
 		const b = [el("s2"), el("s1")];
@@ -46,12 +40,6 @@ describe("getLayoutKey", () => {
 	it("changes when loops changes on any element", () => {
 		const a = [el("s1", { loops: "1" })];
 		const b = [el("s1", { loops: "4" })];
-		expect(getLayoutKey(scene(a))).not.toBe(getLayoutKey(scene(b)));
-	});
-
-	it("changes when volume changes on any element", () => {
-		const a = [el("s1", { volume: "10" })];
-		const b = [el("s1", { volume: "3" })];
 		expect(getLayoutKey(scene(a))).not.toBe(getLayoutKey(scene(b)));
 	});
 

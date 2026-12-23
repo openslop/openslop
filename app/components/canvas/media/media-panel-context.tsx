@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useEffectEvent, useState, type ReactNode } from "react";
 import type { Editor } from "slate";
 import { useSlateSelector, useSlateStatic } from "slate-react";
 import { shallow } from "zustand/shallow";
@@ -46,8 +46,8 @@ export function MediaPanelProvider({ children }: { children: ReactNode }) {
 	const { setActive } = useEditorPanel();
 	const [type, setType] = useState<MediaContentType>("image");
 	const draftIds = useSlateSelector(draftIdsOf, shallow);
-	const load = useLoadElementHistory();
-	useEffect(() => draftIds.forEach(load), [draftIds, load]);
+	const load = useEffectEvent(useLoadElementHistory());
+	useEffect(() => draftIds.forEach(load), [draftIds]);
 	useAddDraftVersionsToMedia();
 	const reuse = (version: ElementVersion) => {
 		if (!isMediaDraftType(version.elementType))

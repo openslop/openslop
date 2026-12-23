@@ -1,8 +1,4 @@
-/**
- * Shortens from the middle, for text whose head and tail both identify it: an
- * art style opens with its medium and closes with its palette, so cutting the
- * end would drop half of what tells two styles apart.
- */
+/** For text identified by both ends, e.g. an art style: medium first, palette last. */
 export function truncateMiddle(text: string, maxLength: number): string {
 	if (text.length <= maxLength) return text;
 	const kept = maxLength - 1;

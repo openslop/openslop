@@ -54,11 +54,7 @@ function describe(
 	return `Generate ${fresh} ${plural(fresh, "element")} and regenerate ${stale} stale in this ${subject}`;
 }
 
-/**
- * The generate control for any slice of the document. `select` reads that slice
- * from the document as it is, and `subject` names it, so what a control says
- * and what it queues are decided in one place. Memoize `select`.
- */
+/** The generate control for any slice of the document; memoize `select`. */
 export function useGenerateScope(
 	select: (editor: Editor) => ContentElement[],
 	subject: GenerateSubject,

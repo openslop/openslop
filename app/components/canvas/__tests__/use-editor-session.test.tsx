@@ -17,8 +17,18 @@ import type { SaveProjectInput } from "@/lib/project/api";
 import { ProjectProvider } from "@/lib/project/project-provider";
 import { ProjectStoreProvider } from "@/lib/project/project-store-provider";
 import { createProjectStore } from "@/lib/project/store";
+import { AccountSchema } from "@/lib/user/account";
 import { AccountStoreProvider } from "@/lib/user/account-store-provider";
 import { useEditorSession } from "../hooks/use-editor-session";
+
+const account = {
+	...AccountSchema.parse({
+		id: "ada",
+		email: "ada@example.com",
+		user_metadata: {},
+	}),
+	providerKeys: [],
+};
 
 const saveProject = vi.hoisted(() =>
 	vi.fn(async (_id: string, _input: SaveProjectInput) => {}),
@@ -59,7 +69,7 @@ describe("useEditorSession", () => {
 					initialTranscript={[]}
 				>
 					<ProjectStoreProvider store={createProjectStore()}>
-						<AccountStoreProvider account={{ models: {}, providerKeys: [] }}>
+						<AccountStoreProvider account={account}>
 							<GenerationQueueProvider initialState={{}} storage={storageOf()}>
 								<Session />
 							</GenerationQueueProvider>

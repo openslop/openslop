@@ -41,7 +41,6 @@ interface ScrubBarProps {
 	breaks?: readonly number[];
 	/** Dims the track and takes it out of the pointer and tab path. */
 	disabled?: boolean;
-	/** Sizing for the interactive container (width, optional height override). */
 	className?: string;
 	children?: ReactNode;
 }

@@ -66,12 +66,11 @@ it("keeps Submit reachable while there is no prompt, and does nothing on click",
 	expect(onSubmit).not.toHaveBeenCalled();
 });
 
-it("submits once there is a prompt", async () => {
+it("submits the prompt the user typed", async () => {
 	const { onSubmit } = mount("a cat learns to surf");
 
-	expect(button("Submit")?.hasAttribute("aria-disabled")).toBe(false);
 	await click(selector("Submit"));
-	expect(onSubmit).toHaveBeenCalledOnce();
+	expect(onSubmit).toHaveBeenCalledExactlyOnceWith("a cat learns to surf");
 });
 
 it("keeps Suggest reachable over the user's own prompt, and leaves the prompt alone", async () => {
