@@ -9,18 +9,20 @@ type Call = { url: string; body?: Record<string, unknown> };
 const AUDIO_URL = "https://v3b.fal.media/files/b/abc/song.wav";
 
 let calls: Call[] = [];
+let status: unknown;
 let output: unknown;
 
 const answer = (url: string): Response => {
 	if (url === AUDIO_URL)
 		return new Response(wav(90), { headers: { "Content-Type": "audio/wav" } });
-	if (url.includes("/status")) return Response.json({ status: "COMPLETED" });
+	if (url.includes("/status")) return Response.json(status);
 	if (url.endsWith("/requests/req-1")) return Response.json(output);
 	return Response.json({ request_id: "req-1", status: "IN_QUEUE" });
 };
 
 beforeEach(() => {
 	calls = [];
+	status = { status: "COMPLETED" };
 	output = { audio: { url: AUDIO_URL } };
 	vi.stubGlobal(
 		"fetch",
@@ -71,6 +73,14 @@ describe("FalMusic", () => {
 	it("fails loudly on a model fal does not serve", async () => {
 		await expect(generate("fal/unknown")).rejects.toThrow(
 			'fal.ai has no music model "fal/unknown"',
+		);
+	});
+
+	it("fails a song fal completed with an error, with fal's reason", async () => {
+		status = { status: "COMPLETED", error: "content flagged" };
+
+		await expect(generate("google/lyria-3.5")).rejects.toThrow(
+			"fal.ai: content flagged",
 		);
 	});
 
