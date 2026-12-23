@@ -5,6 +5,7 @@ import { RunwareImage } from "@/lib/providers/image/runware";
 import { AnthropicLLM } from "@/lib/providers/llm/anthropic";
 import { OpenAILLM } from "@/lib/providers/llm/openai";
 import { ElevenLabsMusic } from "@/lib/providers/music/elevenlabs";
+import { FalMusic } from "@/lib/providers/music/fal";
 import { ElevenLabsSFX } from "@/lib/providers/sfx/elevenlabs";
 import { FalSFX } from "@/lib/providers/sfx/fal";
 import { CartesiaSTT } from "@/lib/providers/stt/cartesia";
@@ -24,7 +25,11 @@ const VENDORS: Record<
 > = {
 	anthropic: { llm: AnthropicLLM },
 	openai: { llm: OpenAILLM },
-	fal: { sfx: FalSFX, video: FalVideo },
+	fal: {
+		music: FalMusic,
+		sfx: FalSFX,
+		video: FalVideo,
+	},
 	runware: { image: RunwareImage, video: RunwareVideo },
 	cartesia: { tts: CartesiaTTS, stt: CartesiaSTT },
 	elevenlabs: {
