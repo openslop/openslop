@@ -8,6 +8,7 @@ vi.mock("../resized-image", () => ({
 }));
 
 import { OpenRouterLLM } from "../llm/openrouter";
+import { rejected } from "../validate";
 
 const MODEL_ID = "anthropic/claude-opus-5.6";
 
@@ -107,7 +108,7 @@ const looked = (extension: string): ModelMessage[] => [
 					value: [
 						{
 							type: "file",
-							mediaType: "image",
+							mediaType: "image/*",
 							data: {
 								type: "url",
 								url: new URL(`https://cdn.test/frame.${extension}`),
@@ -154,12 +155,13 @@ describe("OpenRouterLLM", () => {
 		});
 	});
 
-	it("marks the instructions as a prefix to cache", async () => {
+	it("marks the instructions and the transcript to cache", async () => {
 		const { request } = await turn();
 
 		expect(JSON.stringify(request?.body.messages[0])).toContain(
 			'"cache_control":{"type":"ephemeral"}',
 		);
+		expect(request?.body.cache_control).toEqual({ type: "ephemeral" });
 	});
 
 	it("reads the tool call and the cost off the answer", async () => {
@@ -171,7 +173,7 @@ describe("OpenRouterLLM", () => {
 				input: { title: "Rain Cat" },
 			}),
 		]);
-		expect(agent.costOf(result.usage)).toBe(USAGE.cost);
+		expect(agent.costOf(result.finalStep.usage)).toBe(USAGE.cost);
 	});
 
 	it("reads the cost off a streamed turn", async () => {
@@ -191,7 +193,7 @@ describe("OpenRouterLLM", () => {
 		const result = streamText({ model: agent.model, prompt: "name it" });
 
 		await expect(result.text).resolves.toBe("Rain Cat");
-		expect(agent.costOf(await result.usage)).toBe(USAGE.cost);
+		expect(agent.costOf((await result.finalStep).usage)).toBe(USAGE.cost);
 	});
 
 	it.each([
@@ -220,7 +222,7 @@ describe("OpenRouterLLM", () => {
 
 	it.each([
 		[200, { ok: true }],
-		[401, { ok: false, error: "The provider rejected this key." }],
+		[401, rejected],
 	])(
 		"reads a %i from the key's record as its status",
 		async (status, result) => {

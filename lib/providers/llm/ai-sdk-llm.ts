@@ -38,11 +38,6 @@ export type ImageLimits = {
 	unreadable: (url: string) => boolean;
 };
 
-/** How one turn's cost is known: worked out from its usage, or read off the vendor's answers. */
-export type CostMeter = Pick<AgentModel, "costOf"> & {
-	middleware?: LanguageModelMiddleware;
-};
-
 /** What sets one vendor apart on the AI SDK; everything else is shared. */
 export type AiSdkVendor = Pick<
 	AgentModel,
@@ -50,49 +45,41 @@ export type AiSdkVendor = Pick<
 > & {
 	provider: BYOKProvider;
 	model: (apiKey: string, modelId: string) => LanguageModelV4;
-	meter: (modelId: string) => CostMeter;
+	costOf: (usage: LanguageModelUsage, modelId: string) => number;
 	images: (modelId: string) => ImageLimits;
 	middleware?: LanguageModelMiddleware[];
 };
 
-function costOf(
-	provider: BYOKProvider,
-	prices: Readonly<Record<string, TokenPrice>>,
-	modelId: string,
-	usage: LanguageModelUsage,
-): number {
-	const price = prices[modelId];
-	if (!price)
-		throw new Error(
-			`No price for ${PROVIDER_CATALOG[provider].name} model "${modelId}"`,
-		);
-	const {
-		noCacheTokens = 0,
-		cacheReadTokens = 0,
-		cacheWriteTokens = 0,
-	} = usage.inputTokenDetails;
-	const promptTokens = noCacheTokens + cacheReadTokens + cacheWriteTokens;
-	const rates =
-		price.longPrompt && promptTokens > price.longPrompt.overTokens
-			? price.longPrompt
-			: price;
-	return (
-		(noCacheTokens * rates.input +
-			cacheReadTokens * rates.cacheRead +
-			cacheWriteTokens * rates.cacheWrite +
-			(usage.outputTokens ?? 0) * rates.output) /
-		1_000_000
-	);
-}
-
+/** Prices a turn's usage from a vendor's published rates. */
 export const priceTable =
 	(
 		provider: BYOKProvider,
 		prices: Readonly<Record<string, TokenPrice>>,
-	): AiSdkVendor["meter"] =>
-	(modelId) => ({
-		costOf: (usage) => costOf(provider, prices, modelId, usage),
-	});
+	): AiSdkVendor["costOf"] =>
+	(usage, modelId) => {
+		const price = prices[modelId];
+		if (!price)
+			throw new Error(
+				`No price for ${PROVIDER_CATALOG[provider].name} model "${modelId}"`,
+			);
+		const {
+			noCacheTokens = 0,
+			cacheReadTokens = 0,
+			cacheWriteTokens = 0,
+		} = usage.inputTokenDetails;
+		const promptTokens = noCacheTokens + cacheReadTokens + cacheWriteTokens;
+		const rates =
+			price.longPrompt && promptTokens > price.longPrompt.overTokens
+				? price.longPrompt
+				: price;
+		return (
+			(noCacheTokens * rates.input +
+				cacheReadTokens * rates.cacheRead +
+				cacheWriteTokens * rates.cacheWrite +
+				(usage.outputTokens ?? 0) * rates.output) /
+			1_000_000
+		);
+	};
 
 const IMAGES_DROPPED_PER_BATCH = 10;
 
@@ -101,6 +88,11 @@ const fitImages = (
 	{ maxImages, maxFullSize, maxEdgePx, unreadable }: ImageLimits,
 ) =>
 	({
+		// The AI SDK downloads an image whose URL the model doesn't list, and only a URL can be resized.
+		overrideSupportedUrls: async ({ model }) => ({
+			...(await model.supportedUrls),
+			"image/*": [/^https?:\/\//],
+		}),
 		transformParams: async ({ params }) => {
 			const prompt = keepNewestImages(params.prompt, {
 				max: maxImages,
@@ -123,18 +115,16 @@ export function aiSdkAgentModel(
 	apiKey: string,
 	modelId: string,
 ): AgentModel {
-	const meter = vendor.meter(modelId);
 	return {
 		model: wrapLanguageModel({
 			model: vendor.model(apiKey, modelId),
 			middleware: [
 				fitImages(vendor.provider, vendor.images(modelId)),
 				...(vendor.middleware ?? []),
-				...(meter.middleware ? [meter.middleware] : []),
 			],
 		}),
 		providerOptions: vendor.providerOptions,
 		cachedPrefix: vendor.cachedPrefix,
-		costOf: meter.costOf,
+		costOf: (usage) => vendor.costOf(usage, modelId),
 	};
 }

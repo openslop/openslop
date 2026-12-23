@@ -115,7 +115,7 @@ const ANTHROPIC: AiSdkVendor = {
 	// Caching the last block too keeps a turn's transcript warm across its round trips.
 	providerOptions: CACHED_PREFIX,
 	cachedPrefix: CACHED_PREFIX,
-	meter: priceTable("anthropic", PRICES),
+	costOf: priceTable("anthropic", PRICES),
 	images: imageLimits,
 	middleware: [strictTools],
 };

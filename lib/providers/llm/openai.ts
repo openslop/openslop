@@ -31,7 +31,7 @@ const OPENAI: AiSdkVendor = {
 	providerOptions: STATELESS,
 	// OpenAI caches a repeated prefix by itself, so there is nothing to mark.
 	cachedPrefix: {},
-	meter: priceTable("openai", PRICES),
+	costOf: priceTable("openai", PRICES),
 	// The API resizes large images itself.
 	images: () => ({
 		maxImages: 1500,

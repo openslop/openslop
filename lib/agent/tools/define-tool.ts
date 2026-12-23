@@ -67,7 +67,7 @@ export function defineTool<Input, Output>(def: {
 /** A tool-result image, handed to the model by URL for the provider to fetch. */
 const imagePart = (url: string) => ({
 	type: "file" as const,
-	mediaType: "image",
+	mediaType: "image/*",
 	data: { type: "url" as const, url: new URL(url) },
 });
 

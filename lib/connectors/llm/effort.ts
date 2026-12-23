@@ -12,10 +12,8 @@ export const EFFORT_LABELS: Record<Effort, string> = {
 
 export const EffortSchema = z.enum(keysOf(EFFORT_LABELS));
 
-export const DEFAULT_EFFORT = "medium" satisfies Effort;
+export const DEFAULT_EFFORT = "medium" as const satisfies Effort;
 
-/** The effort asked for if the model takes it, otherwise medium, or high for a model without a medium. */
+/** Every text model takes medium or high. */
 export const effortFor = (levels: readonly Effort[], wanted: Effort): Effort =>
-	levels.find((level) => level === wanted) ??
-	levels.find((level) => level === DEFAULT_EFFORT) ??
-	"high";
+	[wanted, DEFAULT_EFFORT].find((level) => levels.includes(level)) ?? "high";
