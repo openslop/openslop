@@ -1,16 +1,13 @@
 import { createHmac } from "node:crypto";
 import { z } from "zod";
 import { DEFAULT_DURATION_SEC } from "@/lib/canvas/types";
-import { renderSize } from "@/lib/connectors/models";
 import { PROVIDER_CATALOG } from "@/lib/connectors/provider-catalog";
 import { KLING_VIDEO_MODELS } from "@/lib/connectors/video/kling/models";
-import {
-	type AspectRatio,
-	DEFAULT_ASPECT_RATIO,
-	type MediaResolution,
-} from "@/lib/project/aspect-ratio";
+import type { AspectRatio, MediaResolution } from "@/lib/project/aspect-ratio";
+import { requestedSize } from "../requested-size";
 import { validateByProbe } from "../validate";
 import { BaseVideoProvider, type VideoJob, type VideoRequest } from "./base";
+import { directionOf } from "./direction";
 import { castOmni } from "./kling";
 
 const BASE_URL = "https://api-singapore.klingai.com";
@@ -100,6 +97,7 @@ const Created = z.object({ id: z.string() });
 const Tasks = z.array(
 	z.object({
 		status: z.string(),
+		message: z.string().nullish(),
 		outputs: z
 			.array(
 				z.object({
@@ -120,18 +118,13 @@ function klingModel(model: string): KlingModel {
 	return entry;
 }
 
-function settingsOf(params: VideoRequest): Settings & { model: ModelId } {
-	const entry = klingModel(params.model);
-	const { resolution, ...size } = renderSize(
-		entry,
-		DEFAULT_ASPECT_RATIO,
-		params.resolution,
+function settingsOf(params: VideoRequest): Settings {
+	const { resolution, width, height } = requestedSize(
+		klingModel(params.model),
+		params,
 	);
-	const width = params.width ?? size.width;
-	const height = params.height ?? size.height;
 	const frame = height > width ? "9:16" : "16:9";
 	return {
-		model: entry.id,
 		resolution,
 		aspect_ratio: params.frameImage ? "adaptive" : frame,
 		duration: params.duration ?? DEFAULT_DURATION_SEC,
@@ -139,18 +132,17 @@ function settingsOf(params: VideoRequest): Settings & { model: ModelId } {
 }
 
 async function klingTask(params: VideoRequest): Promise<KlingTask> {
-	const { model, ...settings } = settingsOf(params);
-	const startFrame = params.frameImage;
+	const { id: model } = klingModel(params.model);
+	const settings = settingsOf(params);
+	const direction = directionOf(params);
+	const { startFrame } = direction;
 	const { prompt, elements, referenceImages } = await castOmni(
 		{
-			prompt: params.prompt,
-			startFrame,
+			...direction,
 			// Kling's own API takes no voice, so characters go in as pictures only.
-			characters: (params.characterAssets ?? []).map(
+			characters: direction.characters.map(
 				({ voice: _, ...character }) => character,
 			),
-			references: params.referenceImages ?? [],
-			continuityFrames: params.continuityFrames ?? [],
 		},
 		(seat) => `@image_${seat}`,
 	);
@@ -198,16 +190,18 @@ function toVideoJob(
 	[task]: z.infer<typeof Tasks>,
 	request: VideoRequest,
 ): VideoJob {
-	if (task?.status === "failed") return { kind: "failed" };
+	if (task?.status === "failed")
+		throw new Error(`Kling: ${task.message ?? "video generation failed"}`);
 	if (task?.status !== "succeeded") return { kind: "pending" };
-	const { model, resolution, duration } = settingsOf(request);
+	const { id } = klingModel(request.model);
+	const { resolution, duration } = settingsOf(request);
 	const video = task.outputs?.find(({ type }) => type === "video");
 	const durationSec = video?.duration ?? duration;
 	return {
 		kind: "completed",
 		url: video?.url ?? undefined,
 		durationSec,
-		costUsd: costOf(model, resolution, durationSec),
+		costUsd: costOf(id, resolution, durationSec),
 	};
 }
 
@@ -220,14 +214,11 @@ export class KlingVideo extends BaseVideoProvider {
 
 	/** Listing one video task is free and needs a key that can run models. */
 	async validate() {
-		return KeyPair.safeParse(this.apiKey).success
-			? validateByProbe(
-					`${BASE_URL}/v1/videos/text2video?pageNum=1&pageSize=1`,
-					{
-						headers: authorized(this.apiKey),
-					},
-				)
-			: unpaired;
+		if (!KeyPair.safeParse(this.apiKey).success) return unpaired;
+		return validateByProbe(
+			`${BASE_URL}/v1/videos/text2video?pageNum=1&pageSize=1`,
+			{ headers: authorized(this.apiKey) },
+		);
 	}
 
 	async submit(params: VideoRequest): Promise<string> {

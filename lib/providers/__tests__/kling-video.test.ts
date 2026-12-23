@@ -1,5 +1,6 @@
 import { createHmac } from "node:crypto";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { rejected } from "../validate";
 import { KlingVideo, klingToken } from "../video/kling-api";
 import { spyBundleStore } from "./_bundle-store";
 
@@ -163,8 +164,8 @@ describe("KlingVideo", () => {
 	describe("poll", () => {
 		const upload = spyBundleStore().upload;
 		const poll = () => new KlingVideo(KEY).poll("task-1", REQUEST);
-		const task = (status: string, outputs?: unknown[]) => () =>
-			Response.json({ code: 0, data: [{ id: "task-1", status, outputs }] });
+		const task = (status: string, details?: Record<string, unknown>) => () =>
+			Response.json({ code: 0, data: [{ id: "task-1", status, ...details }] });
 
 		it("asks for the task by id and waits while it runs", async () => {
 			answer = task("processing");
@@ -176,16 +177,18 @@ describe("KlingVideo", () => {
 			});
 		});
 
-		it("reports a failed task", async () => {
-			answer = task("failed");
+		it("fails a task Kling failed, with Kling's reason", async () => {
+			answer = task("failed", { message: "content flagged" });
 
-			await expect(poll()).resolves.toEqual({ kind: "failed" });
+			await expect(poll()).rejects.toThrow("Kling: content flagged");
 		});
 
 		it("stores the finished video, priced by the seconds Kling made", async () => {
-			answer = task("succeeded", [
-				{ type: "video", url: "https://kling/out.mp4", duration: "10" },
-			]);
+			answer = task("succeeded", {
+				outputs: [
+					{ type: "video", url: "https://kling/out.mp4", duration: "10" },
+				],
+			});
 
 			const result = await poll();
 
@@ -215,9 +218,7 @@ describe("KlingVideo", () => {
 		it("rejects a key Kling refuses", async () => {
 			answer = () => new Response(null, { status: 401 });
 
-			await expect(new KlingVideo(KEY).validate()).resolves.toMatchObject({
-				ok: false,
-			});
+			await expect(new KlingVideo(KEY).validate()).resolves.toEqual(rejected);
 		});
 
 		it("asks for both keys when only one is pasted", async () => {

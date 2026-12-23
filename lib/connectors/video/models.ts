@@ -1,7 +1,7 @@
 import type { ModelRef, ModelsByProvider, VideoModelEntry } from "../types";
 import { FAL_VIDEO_MODELS } from "./fal/models";
-import { OPENSLOP_VIDEO_MODELS } from "./openslop/models";
 import { KLING_VIDEO_MODELS } from "./kling/models";
+import { OPENSLOP_VIDEO_MODELS } from "./openslop/models";
 import { RUNWARE_VIDEO_MODELS } from "./runware/models";
 
 export const VIDEO_MODELS = {
