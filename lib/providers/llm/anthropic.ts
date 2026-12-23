@@ -62,8 +62,9 @@ const imageLimits = (modelId: string): ImageLimits => ({
 	maxImages:
 		MAX_IMAGES_PER_REQUEST_BY_MODEL[modelId as ModelId] ??
 		MAX_IMAGES_PER_REQUEST,
-	// Past 20 images the API refuses any over 3000 px a side, and it refuses replayed thinking once an image before it changes.
+	// The API refuses replayed thinking once an image before it changes.
 	needsResize: () => true,
+	// Past 20 images in one request, the API refuses any over 3000 px a side.
 	maxEdgePx: 3000,
 });
 

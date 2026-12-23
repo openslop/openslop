@@ -81,21 +81,25 @@ describe("applyRefineOp — insert", () => {
 		expect(getContentTexts(editor)).toEqual(["hello", "rain"]);
 	});
 
-	it("appends a visual and its speech as one scene", () => {
-		const editor = withScenes(
-			makeEditor([scene([content("image", "i1", "a fox")])]),
-		);
+	it.each([
+		["a scene", [scene([content("image", "i1", "a fox")])], [["image"]]],
+		["no scene", [], []],
+	])(
+		"appends a visual and its speech as one scene to a canvas with %s",
+		(_, nodes, before) => {
+			const editor = withScenes(makeEditor(nodes));
 
-		applyRefineOp(editor, {
-			op: "insert",
-			elements: [
-				{ type: "image", text: "a den" },
-				{ type: "speech", text: "home" },
-			],
-		});
+			applyRefineOp(editor, {
+				op: "insert",
+				elements: [
+					{ type: "image", text: "a den" },
+					{ type: "speech", text: "home" },
+				],
+			});
 
-		expect(shape(editor)).toEqual([["image"], ["image", "speech"]]);
-	});
+			expect(shape(editor)).toEqual([...before, ["image", "speech"]]);
+		},
+	);
 
 	it.each([
 		["after", ["first", "A", "B", "C", "last"]],
