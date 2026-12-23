@@ -229,10 +229,10 @@ describe("FalVideo", () => {
 			expect(upload).not.toHaveBeenCalled();
 		});
 
-		it("fails a request fal completed with an error", async () => {
+		it("fails a request fal completed with an error, with fal's reason", async () => {
 			await expect(
 				poll({ status: "COMPLETED", error: "content flagged" }),
-			).resolves.toEqual({ kind: "failed" });
+			).rejects.toThrow("fal.ai: content flagged");
 		});
 
 		it("stores the video and prices it per second at its resolution", async () => {
