@@ -1,17 +1,23 @@
 import { describe, expect, it } from "vitest";
-import { TopUpRequest } from "../top-up";
+import { MAX_TOP_UP_USD, MIN_TOP_UP_USD, TopUpRequest } from "../top-up";
 
 const request = (overrides: Partial<TopUpRequest>) =>
 	TopUpRequest.safeParse({ amountUsd: 50, returnPath: "/", ...overrides });
 
 describe("TopUpRequest", () => {
-	it.each([5, 20, 137, 500])("takes $%s", (amountUsd) => {
-		expect(request({ amountUsd }).success).toBe(true);
-	});
+	it.each([MIN_TOP_UP_USD, 20, 137, MAX_TOP_UP_USD])(
+		"takes $%s",
+		(amountUsd) => {
+			expect(request({ amountUsd }).success).toBe(true);
+		},
+	);
 
-	it.each([0, 4, 501, 12.5, -20])("refuses $%s", (amountUsd) => {
-		expect(request({ amountUsd }).success).toBe(false);
-	});
+	it.each([0, MIN_TOP_UP_USD - 1, MAX_TOP_UP_USD + 1, 12.5, -20])(
+		"refuses $%s",
+		(amountUsd) => {
+			expect(request({ amountUsd }).success).toBe(false);
+		},
+	);
 
 	it.each([
 		"//evil.example",

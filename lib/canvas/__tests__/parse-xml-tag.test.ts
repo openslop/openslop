@@ -42,6 +42,12 @@ describe("parseXmlTag", () => {
 		});
 	});
 
+	it("parses a long run of word characters in linear time", () => {
+		const started = performance.now();
+		expect(parseXmlTag("a".repeat(100_000)).attributes).toEqual({});
+		expect(performance.now() - started).toBeLessThan(500);
+	});
+
 	it("keeps a `tag` attribute separate from the tag name", () => {
 		expect(parseXmlTag('image tag="hero"')).toEqual({
 			tag: "image",
