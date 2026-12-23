@@ -3,7 +3,7 @@
 import { useState, type KeyboardEvent, type ReactNode } from "react";
 import { createEditor, Editor, type Descendant } from "slate";
 import { HistoryEditor, withHistory } from "slate-history";
-import { Slate, useSlateStatic, type RenderElementProps } from "slate-react";
+import { Slate, useSlateStatic } from "slate-react";
 import { createRequiredContext } from "@/lib/components/create-required-context";
 import { getAssets } from "@/lib/canvas/assets";
 import { isProjectAsset } from "@/lib/canvas/guards";
@@ -14,7 +14,6 @@ import { getContentElements } from "@/lib/canvas/scenes";
 import {
 	draftedType,
 	type AssetElement,
-	type ContentElement,
 	type MediaDraftType,
 } from "@/lib/canvas/types";
 import { useNamedAssetNames } from "@/lib/canvas/use-assets";
@@ -34,31 +33,21 @@ type Draft = AssetElement<MediaDraftType>;
 const [DraftAdditionsContext, useDraftAdditions] =
 	createRequiredContext<ReactNode>("DraftAdditionsContext");
 
-function DraftContent({
-	attributes,
-	element,
-	children,
-}: {
-	attributes: RenderElementProps["attributes"];
-	element: ContentElement;
-	children: ReactNode;
-}) {
-	return (
-		<div {...attributes}>
-			<ElementInput
-				element={element}
-				look="panel"
-				additions={useDraftAdditions()}
-			>
-				{children}
-			</ElementInput>
-		</div>
-	);
-}
-
 const renderElement = renderCanvasElement({
 	Scene: ({ attributes, children }) => <div {...attributes}>{children}</div>,
-	Content: DraftContent,
+	Content: function DraftContent({ attributes, element, children }) {
+		return (
+			<div {...attributes}>
+				<ElementInput
+					element={element}
+					look="panel"
+					additions={useDraftAdditions()}
+				>
+					{children}
+				</ElementInput>
+			</div>
+		);
+	},
 });
 
 /** The draft's prompt as the canvas would type it, beside the assets its chips resolve against. */

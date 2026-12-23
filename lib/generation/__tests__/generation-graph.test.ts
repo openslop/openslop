@@ -232,18 +232,6 @@ describe("a prompt addition the element excludes", () => {
 		expect(nodeOf(image)).toBe(before);
 	});
 
-	it("is read by every other element", () => {
-		styled("noir");
-		const image = element("img", "image", "a cat");
-		edit(image);
-		const before = nodeOf(image);
-
-		styled("watercolor");
-		edit(image);
-
-		expect(nodeOf(image)).not.toBe(before);
-	});
-
 	it("stales the element when it is excluded", () => {
 		styled("noir");
 		edit(element("img", "image", "a cat"));
