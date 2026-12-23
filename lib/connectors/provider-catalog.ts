@@ -42,8 +42,7 @@ export const PROVIDER_CATALOG: Record<typeof HOSTED_PROVIDER, ProviderMeta> &
 	},
 	google: {
 		name: "Google Gemini",
-		description:
-			"Gemini, Nano Banana, Gemini Omni video, Lyria music and Gemini TTS.",
+		description: "Gemini models for scripting, editing and Sloppy's reasoning.",
 		mark: { src: logo("gemini").light, masked: false },
 		keysUrl: "https://aistudio.google.com/apikey",
 	},

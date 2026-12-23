@@ -232,7 +232,7 @@ OpenSlop はエージェントがなくても使えます。使いたい場合�
 <summary>どの AI モデルを使えますか？</summary>
 <br />
 
-画像は Runware、動画は Runware と fal.ai、音声は Cartesia、音楽と効果音は ElevenLabs、執筆は Anthropic の Claude、OpenAI の GPT、Google の Gemini のいずれか です。モデルはカードごとに選べます。
+画像は Runware、動画は Runware と fal.ai、音声は Cartesia、音楽と効果音は ElevenLabs、執筆は Anthropic の Claude、OpenAI の GPT、Google の Gemini のいずれかです。モデルはカードごとに選べます。
 
 </details>
 

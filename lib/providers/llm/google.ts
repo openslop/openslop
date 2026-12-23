@@ -1,3 +1,4 @@
+import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import type { LanguageModelV4 } from "@ai-sdk/provider";
 import type { LanguageModelMiddleware } from "ai";
 import escapeRegExp from "lodash/escapeRegExp";
@@ -5,7 +6,7 @@ import { fetchOk } from "@/lib/api/asset-bundle";
 import { blobStore } from "@/lib/blob";
 import { GOOGLE_LLM_MODELS } from "@/lib/connectors/llm/google/models";
 import { isGifUrl, isSvgUrl } from "@/lib/connectors/image/enums";
-import { googleClient, validateGoogleKey } from "../google";
+import { validateGoogleKey } from "../google";
 import type { AgentModel } from "./agent-model";
 import {
 	aiSdkAgentModel,
@@ -17,22 +18,22 @@ import { replaceImageUrls } from "./tool-result-images";
 
 type ModelId = (typeof GOOGLE_LLM_MODELS)[keyof typeof GOOGLE_LLM_MODELS]["id"];
 
-// https://aistudio.google.com/docs/pricing, Standard tier. The API reports
-// no cache writes, so their rate is never charged.
+// https://aistudio.google.com/docs/pricing, Standard tier from 2027-01-12.
+// The SDK reports no cache writes, so their rate goes uncounted.
 const PRICES: Record<ModelId, TokenPrice> = {
-	"gemini-4-carbon": { input: 4, output: 20, cacheRead: 0.2, cacheWrite: 4 },
-	"gemini-4-neon": { input: 3, output: 15, cacheRead: 0.15, cacheWrite: 3 },
+	"gemini-4-carbon": { input: 4, output: 20, cacheRead: 0.2, cacheWrite: 5 },
+	"gemini-4-neon": { input: 3, output: 15, cacheRead: 0.15, cacheWrite: 3.75 },
 	"gemini-helium": {
 		input: 1.5,
 		output: 7.5,
 		cacheRead: 0.075,
-		cacheWrite: 1.5,
+		cacheWrite: 1.875,
 	},
 	"gemini-4-hydrogen": {
 		input: 1.5,
 		output: 7.5,
 		cacheRead: 0.075,
-		cacheWrite: 1.5,
+		cacheWrite: 1.875,
 	},
 	"gemini-3.8-flash": {
 		input: 1.5,
@@ -69,7 +70,8 @@ const inlineImages = {
 const GOOGLE: AiSdkVendor = {
 	provider: "google",
 	// @ai-sdk/google is built on a newer @ai-sdk/provider than ai; both speak spec v4.
-	model: (apiKey, modelId) => googleClient(apiKey)(modelId) as LanguageModelV4,
+	model: (apiKey, modelId) =>
+		createGoogleGenerativeAI({ apiKey })(modelId) as LanguageModelV4,
 	providerOptions: {},
 	// Google caches a repeated prefix by itself, so there is nothing to mark.
 	cachedPrefix: {},

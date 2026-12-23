@@ -1,17 +1,12 @@
-import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import { z } from "zod";
 import type { ValidationResult } from "@/lib/connectors/provider-key";
 import { fromStatus, probe, rejected } from "./validate";
 
 const API_URL = "https://generativelanguage.googleapis.com/v1beta";
 
-/** The client every Google Gemini model is reached through. */
-export const googleClient = (apiKey: string) =>
-	createGoogleGenerativeAI({ apiKey });
-
 const ErrorBodySchema = z.object({
 	error: z.object({
-		details: z.array(z.object({ reason: z.string().optional() })).default([]),
+		details: z.array(z.object({ reason: z.string().optional() })),
 	}),
 });
 
