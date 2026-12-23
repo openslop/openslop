@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
+import { inputsFor } from "@/lib/generation/__tests__/_graph";
 
 const mockTTSSearch = vi.fn();
 
@@ -278,12 +279,7 @@ describe("API routes", () => {
 			const element = {
 				id: "shot-1",
 				type: "video",
-				inputs: {
-					prompt: "sunset",
-					attributes: {},
-					reads: {},
-					dependencies: {},
-				},
+				inputs: inputsFor("sunset"),
 			};
 			const post = async (body: Record<string, unknown>) => {
 				const { POST } = await assetRoute("video");

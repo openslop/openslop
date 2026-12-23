@@ -43,12 +43,12 @@ export default async function ProjectPage({
 	if (!user) redirect("/");
 	if (error) throw error;
 	if (!project) notFound();
-	const { updated_at: savedAt } = SavedAtSchema.parse(project);
-	const elementJobs = await loadElementJobs(id, savedAt);
 
-	const [providerKeys, transcript] = await Promise.all([
+	const { updated_at: savedAt } = SavedAtSchema.parse(project);
+	const [providerKeys, transcript, elementJobs] = await Promise.all([
 		listProviderKeys(user.id),
 		loadTranscript(id, user.id),
+		loadElementJobs(id, savedAt),
 	]);
 
 	return (

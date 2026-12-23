@@ -1,6 +1,7 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { ZodError } from "zod";
 import type { ModelRef } from "@/lib/connectors/types";
+import { inputsFor } from "@/lib/generation/__tests__/_graph";
 import { HttpAssetGateway, HttpTTSGateway } from "../http";
 
 /** Routes are app-relative, so they parse against any origin. */
@@ -66,12 +67,7 @@ describe("HTTP gateways", () => {
 			const element = {
 				id: "shot-1",
 				type: "video" as const,
-				inputs: {
-					prompt: "a cat",
-					attributes: {},
-					reads: {},
-					dependencies: {},
-				},
+				inputs: inputsFor("a cat"),
 			};
 
 			await new HttpAssetGateway(config(HOSTED_IMAGE), "video").generate(

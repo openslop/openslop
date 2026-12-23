@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AssetBundle } from "@/lib/api/asset-bundle";
+import { inputsFor } from "@/lib/generation/__tests__/_graph";
 import { ChargedError } from "@/lib/providers/base";
 
 const mockLoadJobForProcessing = vi.fn();
@@ -216,12 +217,11 @@ describe("processQueuedJob", () => {
 		});
 
 		describe("tied to an element", () => {
-			const INPUTS = {
-				prompt: "a cat",
-				attributes: { duration: 5 },
-				reads: {},
-				dependencies: { startFrame: "https://img/frame.png" },
-			};
+			const INPUTS = inputsFor(
+				"a cat",
+				{ duration: "5" },
+				{ startFrame: "https://img/frame.png" },
+			);
 			const ELEMENT = {
 				project_id: "project-1",
 				element_id: "shot-1",

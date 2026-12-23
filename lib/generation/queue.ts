@@ -252,7 +252,8 @@ export class GenerationQueue {
 	private async track(
 		elementId: string,
 		connectorType: AssetConnectorType,
-		work: (signal: AbortSignal) => Promise<void>,
+		make: (signal: AbortSignal) => Promise<AssetResult>,
+		settle: (result: AssetResult) => void,
 	) {
 		const controller = new AbortController();
 		const { signal } = controller;
@@ -262,7 +263,9 @@ export class GenerationQueue {
 		this.store.notify();
 
 		try {
-			await work(signal);
+			const result = await make(signal);
+			if (signal.aborted) return;
+			settle(result);
 		} catch (error) {
 			if (signal.aborted) return;
 			console.error(`Generation failed for element ${elementId}:`, error);
@@ -283,21 +286,24 @@ export class GenerationQueue {
 			request: { elementType, connectorType },
 			lands,
 		} = node;
-		return this.track(elementId, connectorType, async (signal) => {
-			const element = {
-				id: elementId,
-				type: elementType,
-				inputs: generationInputs(node, this),
-			};
-			const result = await generateForElement(
-				node,
-				this.dependencyResults(node),
-				{ signal, element: lands ? undefined : element },
-			);
-			if (signal.aborted) return;
-			if (lands) return this.land(elementId, lands, result);
-			this.commit(generatedVersion(element, connectorType, result));
-		});
+		const element = {
+			id: elementId,
+			type: elementType,
+			inputs: generationInputs(node, this),
+		};
+		return this.track(
+			elementId,
+			connectorType,
+			(signal) =>
+				generateForElement(node, this.dependencyResults(node), {
+					signal,
+					element: lands ? undefined : element,
+				}),
+			(result) =>
+				lands
+					? this.land(elementId, lands, result)
+					: this.commit(generatedVersion(element, connectorType, result)),
+		);
 	}
 
 	/** Picks up the jobs that settled or kept running while no tab was open. */
@@ -312,11 +318,13 @@ export class GenerationQueue {
 					this.setError(element.id, job.error);
 					break;
 				case "running":
-					void this.track(element.id, connectorType, async (signal) => {
-						const result = await awaitElementJob(job, signal);
-						if (signal.aborted) return;
-						this.commit(generatedVersion(element, connectorType, result));
-					});
+					void this.track(
+						element.id,
+						connectorType,
+						(signal) => awaitElementJob(job, signal),
+						(result) =>
+							this.commit(generatedVersion(element, connectorType, result)),
+					);
 			}
 		}
 	}

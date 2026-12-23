@@ -3,6 +3,8 @@ import pick from "lodash/pick";
 import { updateJob } from "../jobs";
 import { describe, expect, it, vi } from "vitest";
 import { AssetBundle } from "@/lib/api/asset-bundle";
+import { inputsFor } from "@/lib/generation/__tests__/_graph";
+import { generatedVersion } from "@/lib/generation/versions";
 import { LIVE_STATUSES } from "@/lib/gateway/base";
 import {
 	findLiveElementJob,
@@ -162,12 +164,7 @@ describe("loadJobForProcessing", () => {
 	});
 });
 
-const INPUTS = {
-	prompt: "a cat",
-	attributes: { duration: 5 },
-	reads: {},
-	dependencies: {},
-};
+const INPUTS = inputsFor("a cat", { duration: "5" });
 const ELEMENT = { id: "shot-1", type: "video" as const, inputs: INPUTS };
 
 describe("findLiveElementJob", () => {
@@ -272,17 +269,15 @@ describe("loadElementJobs", () => {
 });
 
 describe("recordElementVersion", () => {
+	const version = generatedVersion(ELEMENT, "video", {
+		videoUrl: "https://v/out.mp4",
+		durationSec: 5,
+	});
+
 	it("upserts the row the browser would write for the version", async () => {
 		answerWith({ data: null, error: null });
 
-		await recordElementVersion("p1", {
-			elementId: "shot-1",
-			elementType: "video",
-			connectorType: "video",
-			inputs: INPUTS,
-			result: { videoUrl: "https://v/out.mp4", durationSec: 5 },
-			pinned: false,
-		});
+		await recordElementVersion("p1", version);
 
 		expect(table.from).toBe("element_history");
 		expect(table.upsert).toHaveBeenCalledExactlyOnceWith(
@@ -298,15 +293,8 @@ describe("recordElementVersion", () => {
 	it("throws when the write fails", async () => {
 		answerWith({ data: null, error: { message: "rls" } });
 
-		await expect(
-			recordElementVersion("p1", {
-				elementId: "shot-1",
-				elementType: "video",
-				connectorType: "video",
-				inputs: INPUTS,
-				result: { videoUrl: "https://v/out.mp4", durationSec: 5 },
-				pinned: false,
-			}),
-		).rejects.toThrow("Failed to record the version: rls");
+		await expect(recordElementVersion("p1", version)).rejects.toThrow(
+			"Failed to record the version: rls",
+		);
 	});
 });
