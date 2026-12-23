@@ -15,6 +15,10 @@ export function isTerminal(status: JobStatus): boolean {
 	return status === "completed" || status === "failed";
 }
 
+export const LIVE_STATUSES = JOB_STATUSES.filter(
+	(status) => !isTerminal(status),
+);
+
 export const JobSubmissionSchema = z.object({
 	jobId: z.string(),
 	status: z.enum(JOB_STATUSES),

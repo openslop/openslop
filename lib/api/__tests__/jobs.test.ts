@@ -1,6 +1,7 @@
 import pick from "lodash/pick";
 import { updateJob } from "../jobs";
 import { describe, expect, it, vi } from "vitest";
+import { LIVE_STATUSES } from "@/lib/gateway/base";
 import { getJob, JOB_CONNECTOR_TYPES, loadJobForProcessing } from "../jobs";
 
 type Answer = { data: unknown; error: { message: string } | null };
@@ -51,10 +52,7 @@ describe("updateJob", () => {
 
 		await updateJob(JOB_ID, { status: "failed", error: "Job timed out" });
 		expect(table.eq).toHaveBeenCalledExactlyOnceWith("id", JOB_ID);
-		expect(table.in).toHaveBeenCalledExactlyOnceWith("status", [
-			"pending",
-			"processing",
-		]);
+		expect(table.in).toHaveBeenCalledExactlyOnceWith("status", LIVE_STATUSES);
 	});
 
 	it("throws when the write fails", async () => {

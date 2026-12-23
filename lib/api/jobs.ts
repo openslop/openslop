@@ -4,7 +4,11 @@ import { z } from "zod";
 import { BundleResponseSchema, type BundleResponse } from "./asset-bundle";
 import type { ConnectorType } from "@/lib/connectors/types";
 import { modelRefSchema } from "@/lib/connectors/models";
-import { JOB_STATUSES, type JobStatus } from "@/lib/gateway/base";
+import {
+	JOB_STATUSES,
+	type JobStatus,
+	LIVE_STATUSES,
+} from "@/lib/gateway/base";
 import { selectColumns } from "@/lib/supabase/select-columns";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
@@ -134,6 +138,6 @@ export async function updateJob(
 		.from("jobs")
 		.update(update)
 		.eq("id", jobId)
-		.in("status", ["pending", "processing"] satisfies JobStatus[]);
+		.in("status", LIVE_STATUSES);
 	if (error) throw new Error(`Failed to update job: ${error.message}`);
 }
