@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import AccessCodeInput from "../access-code-input";
-import { type } from "../canvas/__tests__/_mount";
+import { click, type } from "../canvas/__tests__/_mount";
 
 vi.mock("next/navigation", () => ({
 	useRouter: () => ({ push: vi.fn() }),
@@ -30,13 +30,10 @@ const submit = () =>
 	});
 
 describe("AccessCodeInput", () => {
-	it("wraps the code cells and the Get Started button in one form", () => {
-		expect(container.firstElementChild?.tagName).toBe("FORM");
-		expect(
-			container.querySelector('[aria-label="Code character 6"]'),
-		).not.toBeNull();
-		const button = container.querySelector('button[type="submit"]');
-		expect(button?.textContent).toBe("Get Started");
+	it("checks the code when Get Started is pressed", async () => {
+		await click("button");
+
+		expect(container.querySelector('[role="alert"]')).not.toBeNull();
 	});
 
 	it("keeps an empty status region mounted so Validating is announced", () => {
@@ -71,6 +68,19 @@ describe("AccessCodeInput", () => {
 
 		expect(container.querySelector('[role="alert"]')).not.toBeNull();
 		expect(document.activeElement).toBe(cells[0]);
+	});
+
+	it("fills every cell from a code pasted into a later cell", () => {
+		vi.spyOn(globalThis, "fetch").mockReturnValue(new Promise(() => {}));
+		const cells = container.querySelectorAll("input");
+
+		const paste = new Event("paste", { bubbles: true, cancelable: true });
+		Object.assign(paste, { clipboardData: { getData: () => "abc123" } });
+		act(() => {
+			cells[3].dispatchEvent(paste);
+		});
+
+		expect(Array.from(cells, (cell) => cell.value).join("")).toBe("ABC123");
 	});
 
 	it("sends one request when a code is pasted while it validates", async () => {

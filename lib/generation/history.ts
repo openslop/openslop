@@ -9,13 +9,17 @@ export interface ElementVersionStorage {
 	write(version: CommittedVersion): Promise<ElementVersion>;
 }
 
-export type ElementHistoryStatus = "loading" | "ready" | "failed";
+type Load =
+	| { state: "loading"; done: Promise<void> }
+	| { state: "ready" }
+	| { state: "failed" };
+
+export type ElementHistoryStatus = Load["state"];
 
 export class ElementHistory {
 	private readonly log = new VersionLog();
 	private readonly emitter = createEmitter();
-	private loading = new Map<string, Promise<void>>();
-	private failed = new Set<string>();
+	private readonly loads = new Map<string, Load>();
 
 	constructor(private readonly storage: ElementVersionStorage) {}
 
@@ -24,29 +28,26 @@ export class ElementHistory {
 	get = (elementId: string): readonly ElementVersion[] =>
 		this.log.get(elementId);
 
-	status = (elementId: string): ElementHistoryStatus => {
-		if (this.log.isHydrated(elementId)) return "ready";
-		return this.failed.has(elementId) ? "failed" : "loading";
-	};
+	status = (elementId: string): ElementHistoryStatus =>
+		this.loads.get(elementId)?.state ?? "loading";
 
 	load = (elementId: string): Promise<void> => {
-		if (this.log.isHydrated(elementId)) return Promise.resolve();
-		const inFlight = this.loading.get(elementId);
-		if (inFlight) return inFlight;
-		this.failed.delete(elementId);
-		const pending = this.storage
+		const current = this.loads.get(elementId);
+		if (current?.state === "ready") return Promise.resolve();
+		if (current?.state === "loading") return current.done;
+		const done = this.storage
 			.read(elementId)
-			.then((stored) => this.log.hydrate(elementId, stored))
+			.then((stored) => {
+				this.log.hydrate(elementId, stored);
+				this.loads.set(elementId, { state: "ready" });
+			})
 			.catch((error: unknown) => {
-				this.failed.add(elementId);
+				this.loads.set(elementId, { state: "failed" });
 				throw error;
 			})
-			.finally(() => {
-				this.loading.delete(elementId);
-				this.emitter.notify();
-			});
-		this.loading.set(elementId, pending);
-		return pending;
+			.finally(() => this.emitter.notify());
+		this.loads.set(elementId, { state: "loading", done });
+		return done;
 	};
 
 	record = async (committed: CommittedVersion): Promise<void> => {

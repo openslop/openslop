@@ -12,10 +12,10 @@ import { ReferenceImagesEditor } from "../elements/attributes/reference-images-p
 import { DraftStartFrame } from "../elements/attributes/start-frame-picker";
 import { PanelField, PanelSection } from "../panel/panel-card";
 
-type Edit = NonNullable<AttributeDef["edit"]>["kind"];
+type EditKind = NonNullable<AttributeDef["edit"]>["kind"];
 
 /** Pictures need the room a popover gave them, so they lie flat under their label. */
-const LAID_FLAT: Partial<Record<Edit, ComponentType<LaidOutTarget>>> = {
+const LAID_FLAT: Partial<Record<EditKind, ComponentType<LaidOutTarget>>> = {
 	images: ReferenceImagesEditor,
 	frame: DraftStartFrame,
 };

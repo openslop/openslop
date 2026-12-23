@@ -87,7 +87,11 @@ describe("OSMLStreamParser", () => {
 	});
 
 	it("decodes an entity split across chunk boundaries", () => {
-		const [, [grown]] = read("<speech>Rock &a", "mp; Roll forever</speech>");
+		const [, , [grown]] = read(
+			"<speech>",
+			"Rock &a",
+			"mp; Roll forever</speech>",
+		);
 
 		expect(grown?.text).toBe("Rock & Roll forever");
 	});

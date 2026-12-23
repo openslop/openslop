@@ -62,7 +62,11 @@ describe("captions jobs", () => {
 		await vi.runAllTimersAsync();
 
 		expect(versionOf(queue.getGeneration("speech"))).toMatchObject({
-			result: { ...spoken, textTimestamps: heard },
+			result: {
+				...spoken,
+				textTimestamps: heard,
+				originalTextTimestamps: heard,
+			},
 			inputs: made,
 		});
 		expect(queue.getGeneration(captionsNodeId("speech"))).toEqual(

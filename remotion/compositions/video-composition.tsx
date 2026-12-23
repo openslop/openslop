@@ -14,10 +14,6 @@ import type { RenderLayout, ResolvedElement } from "@/lib/render/types";
 import { layoutCaptions } from "@/lib/render/caption-rule";
 import { toFrames } from "@/lib/render/frames";
 import { totalDuration } from "@/lib/render/sequences";
-import {
-	LAYER_PREMOUNT_SEC,
-	FOREGROUND_PREMOUNT_SEC,
-} from "@/lib/render/transitions";
 import { audioFadeSec } from "@/lib/render/audio-fade";
 import { getPresentation } from "@/lib/render/transition-presentations";
 import { audioVolume } from "@/lib/render/audio-volume";
@@ -28,6 +24,10 @@ import { FilmGrain } from "../components/film-grain";
 import { FrameImage } from "../components/frame-image";
 import { MotionLayer } from "../components/motion-layer";
 import { RgbSplit } from "../components/rgb-split";
+
+// Premount early so a video decodes before it shows; a Player stall stutters audio.
+const FOREGROUND_PREMOUNT_SEC = 2;
+const LAYER_PREMOUNT_SEC = 1;
 
 const coverStyle: React.CSSProperties = {
 	width: "100%",
