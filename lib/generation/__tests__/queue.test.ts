@@ -29,13 +29,7 @@ import { toCaption } from "@/lib/captions/word-captions";
 let generateMock: Mock<typeof generateForElement>;
 const pending = () => new Promise<AssetResult>(() => {});
 
-let settleJob: (result: AssetResult) => void;
-const awaitJobMock = vi.fn<typeof awaitElementJob>(
-	() =>
-		new Promise((resolve) => {
-			settleJob = resolve;
-		}),
-);
+const awaitJobMock = vi.fn<typeof awaitElementJob>();
 
 vi.mock("../generate-for-element", () => ({
 	generateForElement: (...args: Parameters<typeof generateForElement>) =>
@@ -1212,6 +1206,8 @@ describe("GenerationQueue", () => {
 		});
 
 		it("shows a running job as generating and commits what it makes, submitting nothing", async () => {
+			const made = Promise.withResolvers<AssetResult>();
+			awaitJobMock.mockReturnValue(made.promise);
 			resume({ ...job, state: "running" });
 			expect(generationQueue.getJob("shot-1")?.state).toBe("generating");
 			expect(awaitJobMock).toHaveBeenCalledWith(
@@ -1219,7 +1215,7 @@ describe("GenerationQueue", () => {
 				expect.any(AbortSignal),
 			);
 
-			settleJob(video);
+			made.resolve(video);
 			await vi.advanceTimersByTimeAsync(0);
 
 			expect(generationQueue.getGeneration("shot-1")).toMatchObject({
@@ -1230,11 +1226,13 @@ describe("GenerationQueue", () => {
 		});
 
 		it("stops watching a running job the user cancels", async () => {
+			const made = Promise.withResolvers<AssetResult>();
+			awaitJobMock.mockReturnValue(made.promise);
 			resume({ ...job, state: "running" });
 			const signal = awaitJobMock.mock.calls[0]?.[1];
 
 			generationQueue.cancel("shot-1");
-			settleJob(video);
+			made.resolve(video);
 			await vi.advanceTimersByTimeAsync(0);
 
 			expect(signal?.aborted).toBe(true);
