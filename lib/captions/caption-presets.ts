@@ -26,25 +26,25 @@ const textStyle = (style: Partial<CaptionTextStyle>): CaptionTextStyle => ({
 const PRESETS = {
 	classic: preset("Classic", {}),
 	karaoke: preset("Karaoke", {
-		font: "bangers",
+		font: "Bangers",
 		fontSize: 62,
 		casing: "upper",
 		base: textStyle({ bold: false }),
 		activeWord: textStyle({ fill: "#6DC7C8", bold: false }),
 	}),
 	pop: preset("Pop", {
-		font: "montserrat",
+		font: "Montserrat",
 		activeWord: textStyle({ fill: "#ffe14d" }),
 		alignY: "middle",
 		base: textStyle({ bold: false }),
 	}),
 	boxed: preset("Boxed", {
-		font: "oswald",
+		font: "Oswald",
 		casing: "upper",
 		activeWord: textStyle({ background: "#FE2953" }),
 	}),
 	neon: preset("Neon", {
-		font: "bebasNeue",
+		font: "Bebas Neue",
 		fontSize: 80,
 		casing: "upper",
 		lineMs: 0,

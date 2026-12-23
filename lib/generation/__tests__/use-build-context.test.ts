@@ -32,8 +32,7 @@ vi.mock("react", () => ({
 	},
 }));
 
-// One editor for the life of a test, as Slate's own is: only `children` is
-// swapped, and that swap is what a document revision means.
+// One editor per test, as in Slate: a document edit swaps only `children`.
 const editor = createEditor();
 editor.defaultModels = () => ({});
 let children: Descendant[] = [];

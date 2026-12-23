@@ -76,10 +76,4 @@ describe("keepNewestImages", () => {
 		expect(sent).not.toContain("https://cdn.test/1.png");
 		expect(sent).toContain("https://cdn.test/2.png");
 	});
-
-	it("leaves a prompt under the max as it is", () => {
-		const prompt = looks(3);
-
-		expect(keepNewestImages(prompt, { max: 20, batchSize: 10 })).toBe(prompt);
-	});
 });

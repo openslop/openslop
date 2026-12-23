@@ -28,7 +28,7 @@ import { useVideoSetting } from "@/lib/project/use-video-setting";
 import { ModelDefaultControl } from "@/app/components/models/model-default-control";
 import { groupFor } from "@/lib/connectors/model-groups";
 import { useModelChain } from "@/lib/connectors/use-default-models";
-import { CaptionFontLibrary } from "../caption-fonts";
+import { CaptionPresetFonts } from "../caption-fonts";
 import { AutoCaptionsButton } from "./auto-captions-button";
 import { CaptionFontField } from "./caption-font-field";
 import { CaptionPresetGrid } from "./caption-preset-grid";
@@ -36,7 +36,7 @@ import { CaptionPreview } from "./caption-preview";
 import { CaptionTextStyleFields } from "./caption-text-style-fields";
 import { PanelCard, PanelField } from "./panel-card";
 
-const CAPTIONS = groupFor("stt");
+const CAPTIONS_GROUP = groupFor("stt");
 
 const CASE_OPTIONS: MediaToggleOption<CaptionCasing>[] = [
 	{ value: "none", label: "Standard case", text: "Ab" },
@@ -81,14 +81,14 @@ export function CaptionsPanel() {
 				{captionsEnabled && (
 					<>
 						<PanelField
-							label={CAPTIONS.label}
+							label={CAPTIONS_GROUP.label}
 							info="Existing captions are unaffected."
 						>
 							<ModelDefaultControl
-								types={CAPTIONS.types}
+								types={CAPTIONS_GROUP.types}
 								scope="project"
 								chain={chain}
-								label={CAPTIONS.label}
+								label={CAPTIONS_GROUP.label}
 								onChange={updateModels}
 							/>
 						</PanelField>
@@ -100,7 +100,7 @@ export function CaptionsPanel() {
 
 			{captionsEnabled && (
 				<>
-					<CaptionFontLibrary />
+					<CaptionPresetFonts />
 
 					<PanelCard title="Presets">
 						<CaptionPresetGrid style={style} onSelect={setStyle} />

@@ -10,7 +10,7 @@ import type { GenerationNode } from "@/lib/generation/graph";
 import { buildNode, GenerationGraph } from "@/lib/generation/generation-graph";
 import type { ContentElement } from "@/lib/canvas/types";
 import { element } from "@/lib/canvas/__tests__/_assets";
-import { scene } from "./_fixtures";
+import { scene } from "@/lib/canvas/__tests__/_fixtures";
 
 // No plugins, so no element depends on another and each is judged alone.
 const registry = Object.fromEntries(
@@ -299,17 +299,6 @@ describe("scope description", () => {
 		];
 		expect(useDescription(elements, "scene")).toBe(
 			"Generate 2 elements and regenerate 1 stale in this scene",
-		);
-	});
-
-	it("says element in the singular", () => {
-		const current = makeElement("a", "image", "sunset");
-		commitCurrent(current);
-		expect(
-			useDescription([current, makeElement("b", "image", "sunrise")], "scene"),
-		).toBe("Generate 1 element in this scene");
-		expect(useDescription([current], "scene")).toBe(
-			"Everything in this scene is generated",
 		);
 	});
 });

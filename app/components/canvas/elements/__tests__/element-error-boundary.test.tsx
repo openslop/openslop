@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { isContentElement } from "@/lib/canvas/guards";
 import { ELEMENT_CONFIGS } from "../element-configs";
 import { click, mountOnCanvas } from "@/app/components/canvas/__tests__/_mount";
-import { content, scene } from "@/app/components/canvas/__tests__/_fixtures";
+import { content, scene } from "@/lib/canvas/__tests__/_fixtures";
 import { ElementErrorBoundary } from "../element-error-boundary";
 
 vi.mock("sonner", () => ({ toast: { error: vi.fn() } }));

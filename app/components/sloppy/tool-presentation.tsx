@@ -1,5 +1,3 @@
-"use client";
-
 import type { ToolUIPart } from "ai";
 import { Lightbulb, Robot } from "@/components/ui/icon";
 import {

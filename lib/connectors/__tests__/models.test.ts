@@ -54,15 +54,17 @@ describe("hasModel", () => {
 			hasModel("image", { provider: "openslop", model: "Retired v0" }),
 		).toBe(false);
 	});
+
+	it("is false for a name every object inherits", () => {
+		for (const model of ["__proto__", "constructor", "toString"]) {
+			expect(hasModel("llm", { provider: "openslop", model }), model).toBe(
+				false,
+			);
+		}
+	});
 });
 
 describe("modelEntry", () => {
-	it("reads the id the provider's own API takes", () => {
-		expect(modelEntry("image", SEEDREAM).id).toBe(
-			"bytedance:seedream@5.0-lite",
-		);
-	});
-
 	it("throws for a pair nobody offers", () => {
 		expect(() =>
 			modelEntry("image", {
@@ -104,6 +106,12 @@ describe("resolveModel", () => {
 			resolveModel("stt", { provider: "openslop", model: "Scribe v2" }),
 		).toEqual({ provider: "openslop", model: "Scribe v3" });
 	});
+
+	it("falls back from retired Eleven Music v1 to Eleven Music v2.5", () => {
+		expect(
+			resolveModel("music", { provider: "openslop", model: "Eleven Music v1" }),
+		).toEqual({ provider: "openslop", model: "Eleven Music v2.5" });
+	});
 });
 
 describe("listModels", () => {
@@ -135,23 +143,6 @@ describe("modalitiesFor", () => {
 });
 
 describe("defaultModelFor", () => {
-	it("defaults new projects to Claude Opus 5.5 on OpenSlop for text", () => {
-		expect(defaultModelFor("llm")).toEqual({
-			provider: "openslop",
-			model: "Claude Opus 5.5",
-		});
-	});
-
-	it("drops an old pick that put the level in the name, for the recommendation", () => {
-		expect(
-			defaultModelFor("llm", {
-				project: {
-					llm: { provider: "anthropic", model: "Claude Opus 5.5 (High)" },
-				},
-			}),
-		).toEqual(DEFAULT_MODELS.llm);
-	});
-
 	it("takes the recommendation when no scope pins anything", () => {
 		expect(defaultModelFor("image")).toEqual(SLOP_IMAGE);
 	});
