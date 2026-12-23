@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { AssetBundle } from "@/lib/api/asset-bundle";
 import { BundleStore } from "@/lib/api/bundle-store";
 import type { HostedVoicePreview } from "@/lib/connectors/types";
-import { audioDurationSec } from "./media-duration";
+import { audioDurationSec } from "./audio-duration";
 
 export type AudioBytes = { data: ArrayBuffer; contentType: string };
 

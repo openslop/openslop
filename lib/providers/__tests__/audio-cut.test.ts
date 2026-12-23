@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { cutVoice, secondsCap, trimAudio } from "../audio-cut";
-import { audioDurationSec } from "../media-duration";
+import { audioDurationSec } from "../audio-duration";
 import { spyBundleStore } from "./_bundle-store";
 import { wav } from "./_wav";
 

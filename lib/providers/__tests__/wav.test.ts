@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { audioDurationSec } from "../media-duration";
+import { audioDurationSec } from "../audio-duration";
 import { pcmDurationSec, pcmSilence, wavFromPcm, type PcmFormat } from "../wav";
 
 const FLOAT_MONO: PcmFormat = {
