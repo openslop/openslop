@@ -37,8 +37,7 @@ function handleRejecting(): PrefetchHandle {
 	} as unknown as PrefetchHandle;
 }
 
-const el = (url: string) =>
-	resolvedElement({ id: url, type: "image", url, trimDurationSec: 1 });
+const el = (url: string) => resolvedElement({ id: url, type: "image", url });
 
 function seq(element: ResolvedElement): Sequence {
 	return { element, start: 0, duration: 1, minDuration: 0 };

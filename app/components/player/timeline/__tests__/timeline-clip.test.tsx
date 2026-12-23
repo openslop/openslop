@@ -21,7 +21,6 @@ const element = (over: Partial<ResolvedElement> = {}) =>
 	resolvedElement({
 		id: "video",
 		type: "video",
-		prompt: "slow pan",
 		url: "https://vid/a.mp4",
 		trimDurationSec: 5,
 		mediaDurationSec: 5,
