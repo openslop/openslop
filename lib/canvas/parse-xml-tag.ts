@@ -6,7 +6,7 @@ type XmlTag = {
 	attributes: Record<string, string>;
 };
 
-const ATTRIBUTE_PATTERN = /(\w+)="([^"]*)"/g;
+const ATTRIBUTE_PATTERN = /\b(\w+)="([^"]*)"/g;
 
 export function parseXmlTag(tagString: string): XmlTag {
 	const trimmed = tagString.trim();

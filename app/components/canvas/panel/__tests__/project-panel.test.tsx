@@ -46,7 +46,7 @@ const triggers = () =>
 	Array.from(document.body.querySelectorAll<HTMLButtonElement>("button"));
 
 describe("ProjectPanel", () => {
-	it("shows the settings the project was created with, none of them changeable", async () => {
+	it("shows the script settings, none of them changeable here", async () => {
 		const store = createProjectStore();
 		store.getState().updateScriptSettings({
 			language: "fr",
