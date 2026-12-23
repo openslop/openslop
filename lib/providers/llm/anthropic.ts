@@ -2,7 +2,6 @@ import { createAnthropic } from "@ai-sdk/anthropic";
 import type { SharedV3ProviderOptions } from "@ai-sdk/provider";
 import type { LanguageModelMiddleware } from "ai";
 import { ANTHROPIC_LLM_MODELS } from "@/lib/connectors/llm/anthropic/models";
-import { isSvgUrl } from "@/lib/connectors/image/enums";
 import { validateByProbe } from "../validate";
 import type { AgentModel } from "./agent-model";
 import {
@@ -64,9 +63,8 @@ const imageLimits = (modelId: string): ImageLimits => ({
 		MAX_IMAGES_PER_REQUEST_BY_MODEL[modelId as ModelId] ??
 		MAX_IMAGES_PER_REQUEST,
 	// Past 20 images the API refuses any over 3000 px a side, and it refuses replayed thinking once an image before it changes.
-	maxFullSize: 0,
+	needsResize: () => true,
 	maxEdgePx: 3000,
-	unreadable: isSvgUrl,
 });
 
 type SchemaNode = Record<string, unknown>;

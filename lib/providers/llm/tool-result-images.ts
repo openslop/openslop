@@ -17,7 +17,7 @@ const isImageUrlPart = (item: ContentItem): item is ImageUrlPart =>
 	item.mediaType.startsWith("image") &&
 	item.data.type === "url";
 
-export const toolResultImages = (prompt: LanguageModelV4Prompt) =>
+const toolResultImages = (prompt: LanguageModelV4Prompt) =>
 	prompt
 		.flatMap((message) => (message.role === "tool" ? message.content : []))
 		.flatMap((part) =>

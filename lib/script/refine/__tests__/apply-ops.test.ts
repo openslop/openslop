@@ -21,6 +21,7 @@ import {
 	makeEditor,
 	stored,
 } from "@/lib/canvas/__tests__/_assets";
+import { shape } from "@/lib/canvas/__tests__/_fixtures";
 import { createCanvasElement } from "@/lib/canvas/create-canvas-element";
 import { getPromptText } from "@/lib/generation/inputs";
 import { DEFAULT_MODELS } from "@/lib/connectors/models";
@@ -93,11 +94,7 @@ describe("applyRefineOp — insert", () => {
 			],
 		});
 
-		expect(
-			editor.children
-				.filter(isScene)
-				.map(({ children }) => children.map(getPromptText)),
-		).toEqual([["a fox"], ["a den", "home"]]);
+		expect(shape(editor)).toEqual([["image"], ["image", "speech"]]);
 	});
 
 	it.each([

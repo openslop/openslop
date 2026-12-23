@@ -31,12 +31,11 @@ const OPENAI: AiSdkVendor = {
 	// OpenAI caches a repeated prefix by itself, so there is nothing to mark.
 	cachedPrefix: {},
 	prices: PRICES,
-	// The API resizes large images itself.
 	images: () => ({
 		maxImages: 1500,
-		maxFullSize: Infinity,
+		// The API resizes large images itself, but can't read these.
+		needsResize: (url) => isSvgUrl(url) || isGifUrl(url),
 		maxEdgePx: 2048,
-		unreadable: (url) => isSvgUrl(url) || isGifUrl(url),
 	}),
 };
 
