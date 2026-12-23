@@ -33,8 +33,8 @@ export type ConnectorType = (typeof CONNECTOR_TYPES)[number];
 export const PROVIDERS = [
 	"openslop",
 	"anthropic",
-	"openai",
 	"openrouter",
+	"openai",
 	"fal",
 	"runware",
 	"cartesia",

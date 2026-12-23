@@ -34,18 +34,18 @@ export const PROVIDER_CATALOG: Record<typeof HOSTED_PROVIDER, ProviderMeta> &
 		mark: { src: logo("claude").light, masked: false },
 		keysUrl: "https://console.anthropic.com/settings/keys",
 	},
-	openai: {
-		name: "OpenAI",
-		description: "GPT models for scripting, editing and Sloppy's reasoning.",
-		mark: { src: logo("openai").light, masked: true },
-		keysUrl: "https://platform.openai.com/api-keys",
-	},
 	openrouter: {
 		name: "OpenRouter",
 		description:
 			"One key for Claude, GPT, Gemini, Grok, Qwen, DeepSeek and more.",
 		mark: { src: logo("openrouter").light, masked: true },
 		keysUrl: "https://openrouter.ai/settings/keys",
+	},
+	openai: {
+		name: "OpenAI",
+		description: "GPT models for scripting, editing and Sloppy's reasoning.",
+		mark: { src: logo("openai").light, masked: true },
+		keysUrl: "https://platform.openai.com/api-keys",
 	},
 	fal: {
 		name: "fal.ai",

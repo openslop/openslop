@@ -23,8 +23,8 @@ const VENDORS: Record<
 	Partial<{ [K in ProviderType]: VendorClass<K> }>
 > = {
 	anthropic: { llm: AnthropicLLM },
-	openai: { llm: OpenAILLM },
 	openrouter: { llm: OpenRouterLLM },
+	openai: { llm: OpenAILLM },
 	fal: { video: FalVideo },
 	runware: { image: RunwareImage, video: RunwareVideo },
 	cartesia: { tts: CartesiaTTS, stt: CartesiaSTT },

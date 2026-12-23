@@ -15,8 +15,8 @@ describe("searchProviders", () => {
 		expect(names("")).toEqual([
 			"openslop",
 			"anthropic",
-			"openai",
 			"openrouter",
+			"openai",
 			"fal",
 			"runware",
 			"cartesia",
