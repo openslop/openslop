@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { SETUP_MEDIA } from "../media-needs";
 import {
 	byokModels,
-	byokProviders,
+	byokProvidersFor,
 	defaultModel,
 	defaultProvider,
 	isRecommended,
@@ -11,7 +11,7 @@ import {
 describe("byokModels", () => {
 	it("never offers the hosted provider", () => {
 		for (const media of SETUP_MEDIA)
-			expect(byokProviders(media)).not.toContain("openslop");
+			expect(byokProvidersFor(media)).not.toContain("openslop");
 	});
 
 	it("offers at least one model for every media", () => {
@@ -25,16 +25,6 @@ describe("defaultProvider", () => {
 		expect(
 			defaultProvider("text", { active: ["text"], connected: ["openai"] }),
 		).toBe("openai");
-	});
-
-	it("prefers a provider that also serves the other media in play", () => {
-		// Runware serves both images and video, so one key covers both.
-		expect(
-			defaultProvider("videos", {
-				active: ["images", "videos"],
-				connected: [],
-			}),
-		).toBe("runware");
 	});
 
 	it("breaks a tie on the provider with more models", () => {

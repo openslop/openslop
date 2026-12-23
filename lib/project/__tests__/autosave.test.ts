@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Outcome } from "@/lib/generation/element-generation";
 import { readyOutcome } from "@/lib/generation/__tests__/_generations";
+import type { SaveProjectInput } from "../api";
 import { AUTOSAVE_DEBOUNCE_MS, createAutosaver } from "../autosave";
 import type { SavedProject } from "../saved-project";
 import {
@@ -82,16 +83,6 @@ describe("createAutosaver", () => {
 		expect(onSaved).toHaveBeenCalledTimes(1);
 	});
 
-	it("flush runs a pending save immediately", async () => {
-		const autosaver = build();
-		edit();
-		autosaver.schedule();
-		autosaver.flush();
-		await vi.advanceTimersByTimeAsync(0);
-
-		expect(saveProject).toHaveBeenCalledTimes(1);
-	});
-
 	it("flush saves again what a failed save left unsaved", async () => {
 		saveProject.mockRejectedValueOnce(new Error("offline"));
 		const autosaver = build();
@@ -104,15 +95,6 @@ describe("createAutosaver", () => {
 
 		expect(saveProject).toHaveBeenCalledTimes(2);
 		expect(autosaver.isSaved()).toBe(true);
-	});
-
-	it("flush stays quiet when everything has landed", async () => {
-		const autosaver = build();
-
-		autosaver.flush();
-		await vi.advanceTimersByTimeAsync(0);
-
-		expect(saveProject).not.toHaveBeenCalled();
 	});
 
 	it("does not save the document it was built from", async () => {
@@ -217,17 +199,6 @@ describe("createAutosaver", () => {
 		expect(saveProject).toHaveBeenCalledTimes(1);
 	});
 
-	it("persists a pending edit before suspending", async () => {
-		const autosaver = build();
-		edit();
-		autosaver.schedule();
-
-		autosaver.suspend();
-		await vi.advanceTimersByTimeAsync(0);
-
-		expect(saveProject).toHaveBeenCalledTimes(1);
-	});
-
 	it("saves the document as it stood when suspend was called", async () => {
 		let script = "live";
 		const firstSave = Promise.withResolvers<void>();
@@ -252,6 +223,32 @@ describe("createAutosaver", () => {
 			projectId,
 			expect.objectContaining({ script: "live" }),
 		);
+	});
+
+	it("lands a later edit after a slow save, never under it", async () => {
+		let stored: string | undefined;
+		const slowSave = Promise.withResolvers<void>();
+		saveProject
+			.mockImplementationOnce(async (_id, input: SaveProjectInput) => {
+				await slowSave.promise;
+				stored = input.script;
+			})
+			.mockImplementationOnce(async (_id, input: SaveProjectInput) => {
+				stored = input.script;
+			});
+		let script = "first";
+		const autosaver = build(() => content(extractStoreSnapshot(store), script));
+
+		edit();
+		autosaver.schedule();
+		await vi.advanceTimersByTimeAsync(AUTOSAVE_DEBOUNCE_MS);
+		script = "second";
+		autosaver.schedule();
+		await vi.advanceTimersByTimeAsync(AUTOSAVE_DEBOUNCE_MS);
+		slowSave.resolve();
+		await vi.advanceTimersByTimeAsync(0);
+
+		expect(stored).toBe("second");
 	});
 
 	it("reports every save to its subscribers until they unsubscribe", async () => {

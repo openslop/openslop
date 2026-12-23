@@ -65,7 +65,7 @@ const HOSTED = [
 	},
 	{
 		type: "music",
-		model: "Eleven Music v1",
+		model: "Eleven Music v2.5",
 		envVar: "ELEVENLABS_API_KEY",
 		real: "ElevenLabsMusic",
 		mock: "MockMusic",

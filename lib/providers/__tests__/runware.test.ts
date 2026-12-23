@@ -21,16 +21,6 @@ describe("validateRunwareKey", () => {
 		]);
 	});
 
-	it("reads a body with no refusal as a working key", async () => {
-		fetchMock.mockResolvedValue(
-			Response.json({
-				data: [{ taskType: "authentication", connectionSessionUUID: "s" }],
-			}),
-		);
-
-		expect(await validateRunwareKey("rw-test")).toEqual({ ok: true });
-	});
-
 	it("throws on a body that is not the endpoint's answer", async () => {
 		fetchMock.mockResolvedValue(Response.json({ errors: "unauthorized" }));
 

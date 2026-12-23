@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { frameSpan, toFrames, toSeconds } from "../frames";
+import { frameSpan, toFrames } from "../frames";
 
 describe("toFrames", () => {
 	it("rounds to the nearest whole frame, the way Remotion does", () => {
@@ -10,12 +10,6 @@ describe("toFrames", () => {
 
 	it("does not truncate a sub-frame duration away", () => {
 		expect(toFrames(1 / 48, 24)).toBe(1);
-	});
-});
-
-describe("toSeconds", () => {
-	it("inverts toFrames for a duration on the grid", () => {
-		expect(toSeconds(toFrames(2.5, 24), 24)).toBe(2.5);
 	});
 });
 

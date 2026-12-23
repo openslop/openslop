@@ -5,14 +5,7 @@ import { PROVIDERS, type ConnectorType, type Provider } from "./types";
 
 export type ProviderMatch = { provider: Provider; models: string[] };
 
-/**
- * Providers matching a query, which may name either the provider or one of
- * its models: someone who knows the model they want should not have to know
- * who serves it. The matched models come back so a row can say why it is here.
- * An absent capabilities filter matches everything; an active one only lets a
- * model in the browsed capabilities match, so the reason never names a model
- * from another tab.
- */
+/** Providers named by the query or serving a matching model in the browsed capabilities, with the models that matched. */
 export function searchProviders(
 	query: string,
 	capabilities: ConnectorType[] | null,

@@ -76,6 +76,41 @@ function press(input: HTMLInputElement, key: string) {
 }
 
 describe("useNumberScrub", () => {
+	it("steps the value one step per arrow key", () => {
+		const onChange = vi.fn();
+		const spinbutton = spinbuttonIn(mount(onChange));
+
+		act(() => {
+			spinbutton?.dispatchEvent(
+				new KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true }),
+			);
+			spinbutton?.dispatchEvent(
+				new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true }),
+			);
+		});
+
+		expect(onChange.mock.calls).toEqual([[425], [375]]);
+	});
+
+	it("scrubs the value by dragging across it, without opening the input", () => {
+		const onChange = vi.fn();
+		const container = mount(onChange);
+		const spinbutton = spinbuttonIn(container);
+		const pointer = (type: string, clientX: number) =>
+			spinbutton?.dispatchEvent(
+				new PointerEvent(type, { clientX, bubbles: true }),
+			);
+
+		act(() => {
+			pointer("pointerdown", 0);
+			pointer("pointermove", 30);
+			pointer("pointerup", 30);
+		});
+
+		expect(onChange.mock.lastCall?.[0]).toBeGreaterThan(400);
+		expect(container.querySelector("input")).toBeNull();
+	});
+
 	it("returns to resetValue on double-click and keeps focus on the value", () => {
 		const onChange = vi.fn();
 		const container = mount(onChange);
@@ -146,5 +181,27 @@ describe("useNumberScrub", () => {
 		expect(onChange).toHaveBeenCalledWith(300);
 		expect(container.querySelector("input")).toBeNull();
 		expect(document.activeElement).toBe(next);
+	});
+
+	it("raises a typed value below its range to the minimum", () => {
+		const onChange = vi.fn();
+		const input = openInput(mount(onChange));
+
+		type(input, "-50");
+		press(input, "Enter");
+
+		expect(onChange).toHaveBeenCalledWith(100);
+	});
+
+	it("keeps the value when the field is cleared and committed", () => {
+		const onChange = vi.fn();
+		const container = mount(onChange);
+		const input = openInput(container);
+
+		type(input, "");
+		press(input, "Enter");
+
+		expect(onChange).not.toHaveBeenCalled();
+		expect(container.querySelector("input")).toBeNull();
 	});
 });

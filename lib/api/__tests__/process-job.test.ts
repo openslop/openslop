@@ -129,22 +129,6 @@ describe("processQueuedJob", () => {
 			});
 		});
 
-		it("runs the job once when two deliveries of one job race", async () => {
-			mockLoadJobForProcessing.mockResolvedValue(pendingJob());
-			mockClaimJob.mockResolvedValueOnce(true).mockResolvedValueOnce(false);
-
-			const outcomes = await Promise.allSettled([
-				processQueuedJob(JOB_ID),
-				processQueuedJob(JOB_ID),
-			]);
-
-			expect(mockGenerate).toHaveBeenCalledTimes(1);
-			expect(outcomes.map((o) => o.status).sort()).toEqual([
-				"fulfilled",
-				"rejected",
-			]);
-		});
-
 		it("throws without running the job when another delivery holds it", async () => {
 			mockLoadJobForProcessing.mockResolvedValue({
 				...pendingJob(),

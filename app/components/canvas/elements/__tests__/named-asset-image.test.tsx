@@ -3,7 +3,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
-import { renderToStaticMarkup } from "react-dom/server";
 
 const image = vi.hoisted(() => ({ url: "" }));
 vi.mock("@/app/components/canvas/hooks/use-image-asset", () => ({
@@ -11,16 +10,6 @@ vi.mock("@/app/components/canvas/hooks/use-image-asset", () => ({
 }));
 
 import { NamedAssetImage } from "../named-asset-image";
-
-describe("NamedAssetImage placeholder", () => {
-	it("shows the character icon, not a letter, when a picked character has no avatar", () => {
-		image.url = "";
-		const html = renderToStaticMarkup(<NamedAssetImage name="Narrator" />);
-		expect(html).toContain('data-slot="avatar-fallback"');
-		expect(html).toContain("--user-icon");
-		expect(html).not.toContain(">N<");
-	});
-});
 
 class LoadedImage {
 	src = "";

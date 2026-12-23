@@ -28,9 +28,9 @@ export function RangeAttributeField({
 	const editor = useSlateStatic();
 	const [dragged, setDragged] = useState<number>();
 	// Any new value, the drag's own commit or an undo, ends the drag so the thumb follows it.
-	const [shown, setShown] = useState(value);
-	if (shown !== value) {
-		setShown(value);
+	const [lastValue, setLastValue] = useState(value);
+	if (lastValue !== value) {
+		setLastValue(value);
 		setDragged(undefined);
 	}
 	const position =

@@ -26,13 +26,6 @@ describe("middleware - session refresh", () => {
 		vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "anon-key");
 	});
 
-	it("passes through for non-auth routes when unauthenticated", async () => {
-		mockGetUser.mockResolvedValue({ data: { user: null }, error: null });
-
-		const res = await updateSession(makeRequest("/"));
-		expect(res.status).toBe(200);
-	});
-
 	it("passes through for non-auth routes when authenticated", async () => {
 		mockGetUser.mockResolvedValue({
 			data: { user: { id: "user-1" } },

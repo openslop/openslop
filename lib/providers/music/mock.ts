@@ -5,26 +5,22 @@ import type { MusicProvider } from "../types";
 
 const BLOB_BASE = `${BLOB_BASE_URL}/assets/music/mock`;
 
+const VARIANTS = [
+	["mp3", 30],
+	["m4a", 188],
+	["wav", 60],
+] as const;
+
 export class MockMusic
 	extends MockProvider<MusicGenerateParams>
 	implements MusicProvider
 {
 	protected readonly delayMs = 2000;
-	protected readonly variants = [
-		{
-			id: "1",
-			result: { audio: `${BLOB_BASE}/1/output.mp3` },
-			metadata: { durationSec: 30 },
-		},
-		{
-			id: "2",
-			result: { audio: `${BLOB_BASE}/2/output.m4a` },
-			metadata: { durationSec: 188 },
-		},
-		{
-			id: "3",
-			result: { audio: `${BLOB_BASE}/3/output.wav` },
-			metadata: { durationSec: 60 },
-		},
-	];
+	protected readonly variants = VARIANTS.map(
+		([format, durationSec], index) => ({
+			id: `${index + 1}`,
+			result: { audio: `${BLOB_BASE}/${index + 1}/output.${format}` },
+			metadata: { durationSec },
+		}),
+	);
 }
