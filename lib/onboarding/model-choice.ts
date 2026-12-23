@@ -5,19 +5,13 @@ import {
 	isByokProvider,
 	type BYOKProvider,
 } from "@/lib/connectors/provider-catalog";
-import type {
-	ModelEntry,
-	ModelRef,
-	VideoModelEntry,
-} from "@/lib/connectors/types";
+import type { ModelEntry, ModelRef } from "@/lib/connectors/types";
 import type { SetupMedia } from "./media-needs";
 
-/** A visual model also says how sharp and how long it renders. */
-export type ModelOption = ModelRef &
-	ModelEntry &
-	Partial<Pick<VideoModelEntry, "resolutions" | "maxDurationSec">> & {
-		provider: BYOKProvider;
-	};
+/** A model run on a BYOK provider key. */
+export type ByokModel = ModelRef & { provider: BYOKProvider };
+
+export type ModelOption = ModelEntry & ByokModel;
 
 /** The connector type a media's models are listed under. */
 export const primaryType = (media: SetupMedia) => modelGroup(media).types[0];
@@ -28,15 +22,12 @@ export const byokModels = (media: SetupMedia): ModelOption[] =>
 		isByokProvider(option.provider),
 	);
 
-export const byokProviders = (media: SetupMedia): BYOKProvider[] =>
+export const byokProvidersFor = (media: SetupMedia): BYOKProvider[] =>
 	uniq(byokModels(media).map(({ provider }) => provider));
 
 /** The model OpenSlop recommends for a media, on whichever provider serves it. */
 export const isRecommended = (media: SetupMedia, { model }: ModelRef) =>
 	DEFAULT_MODELS[primaryType(media)].model === model;
-
-/** A model run on a BYOK provider key. */
-export type ByokModel = ModelRef & { provider: BYOKProvider };
 
 /** Fewest keys: a provider already connected, then one serving more of the media in play, then more models. */
 export function defaultProvider(
@@ -44,8 +35,8 @@ export function defaultProvider(
 	{ active, connected }: { active: SetupMedia[]; connected: BYOKProvider[] },
 ): BYOKProvider {
 	const options = byokModels(media);
-	const servedBy = active.map(byokProviders);
-	const ranked = byokProviders(media).map((provider) => ({
+	const servedBy = active.map(byokProvidersFor);
+	const ranked = byokProvidersFor(media).map((provider) => ({
 		provider,
 		connected: Number(connected.includes(provider)),
 		serves: servedBy.filter((providers) => providers.includes(provider)).length,

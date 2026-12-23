@@ -13,8 +13,7 @@ import { CaptionStage, useCaptionCycle } from "./caption-stage";
 
 const WIDTH = 96;
 const HEIGHT = 54;
-// Thumbnails preview the look, not the framing, so they use a legible fixed
-// size rather than the preset's percentage of the frame height.
+// Thumbnails preview the look, so they use a legible fixed size, not the preset's share of the frame.
 const FONT_PX = 11;
 
 function PresetCard({

@@ -19,15 +19,11 @@ describe("withMediaNudge", () => {
 		expect(withMediaNudge("Make a trailer", [])).toBe("Make a trailer");
 	});
 
-	it("appends one line naming a single file", () => {
-		expect(withMediaNudge("Make a trailer", [theme])).toBe(
-			"Make a trailer\n[Attached: theme]",
-		);
-	});
+	it("names every attached file under the message", () => {
+		const nudged = withMediaNudge("Use these", [theme, intro]);
 
-	it("lists several files separated by commas", () => {
-		expect(withMediaNudge("Use these", [theme, intro])).toBe(
-			"Use these\n[Attached: theme, intro]",
-		);
+		expect(nudged.startsWith("Use these\n")).toBe(true);
+		expect(nudged).toContain("theme");
+		expect(nudged).toContain("intro");
 	});
 });

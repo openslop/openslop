@@ -34,10 +34,7 @@ export function useCaptionCycle(wordCount: number, playing: boolean): number {
 	return index;
 }
 
-/**
- * A miniature video frame showing one caption line, so styling changes read the
- * same way they will over footage.
- */
+/** A small video frame with one caption line, so styling reads as it will over footage. */
 export function CaptionStage({
 	style,
 	captions,

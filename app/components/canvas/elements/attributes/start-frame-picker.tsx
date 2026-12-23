@@ -29,6 +29,7 @@ import { ViewableTile } from "../asset-tiles";
 import { MediaPicker } from "../media-picker";
 import { AddButton } from "@/components/ui/add-button";
 import { TileActions, TileCorner, useViewLarger } from "../tile-actions";
+import { UploadedTileBadge } from "../uploaded-badge";
 import type { AttributeTarget, LaidOutTarget } from "./attribute-target";
 import { AttributePopoverSection, AttributeTrigger } from "./attribute-trigger";
 import { usePreviousPictures } from "./use-previous-pictures";
@@ -93,7 +94,12 @@ function FrameTile({
 			>
 				<ThumbnailFace>
 					{picture ? (
-						<MediaWithSkeleton outputKind="image" src={picture} alt="" />
+						<>
+							<MediaWithSkeleton outputKind="image" src={picture} alt="" />
+							<TileCorner position="bottom-right">
+								<UploadedTileBadge url={picture} />
+							</TileCorner>
+						</>
 					) : (
 						children
 					)}
@@ -169,7 +175,9 @@ function StartFrameOptions({ element, attrKey, label }: AttributeTarget) {
 						kind="upload"
 						onSelect={() => setFrame(uploaded)}
 						picture={uploaded}
-						onRemove={() => setFrame(NO_FRAME, null)}
+						onRemove={() => {
+							if (source.kind === "upload") setFrame(NO_FRAME, null);
+						}}
 					/>
 				)}
 			</ThumbnailRadioGrid>

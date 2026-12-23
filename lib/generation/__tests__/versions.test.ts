@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { AssetResult } from "@/lib/connectors/types";
 import { inputsFor } from "./_graph";
+import { AT } from "./_history";
 import {
 	activeVersionIndex,
 	totalCostUsd,
@@ -13,7 +14,6 @@ const result = (imageUrl: string): AssetResult => ({
 	durationSec: 0,
 });
 
-const AT = "2026-01-01T00:00:00.000Z";
 const LATER = "2026-02-02T00:00:00.000Z";
 
 const version = (
@@ -69,12 +69,10 @@ describe("VersionLog", () => {
 		const log = new VersionLog();
 		log.hydrate("a", [version("late", LATER), version("early")]);
 		expect(log.get("a").map((v) => v.inputs.prompt)).toEqual(["early", "late"]);
-		expect(log.isHydrated("a")).toBe(true);
 	});
 
-	it("reports an element as unhydrated until its stored versions arrive", () => {
+	it("has no versions for an element it has not seen", () => {
 		const log = new VersionLog();
-		expect(log.isHydrated("a")).toBe(false);
 		expect(log.get("a")).toEqual([]);
 	});
 

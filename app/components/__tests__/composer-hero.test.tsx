@@ -1,0 +1,103 @@
+// @vitest-environment happy-dom
+
+import { act } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { HOSTED_PROVIDER } from "@/lib/connectors/provider-catalog";
+import type { ModelRef } from "@/lib/connectors/types";
+import ComposerHero from "../composer-hero";
+
+const state = vi.hoisted(() => {
+	const textModel: ModelRef = { provider: "anthropic", model: "" };
+	return { send: vi.fn(), balanceUsd: "0", textModel };
+});
+
+vi.mock("next/navigation", () => ({
+	usePathname: () => "/projects/p1",
+	useSearchParams: () => new URLSearchParams(),
+}));
+vi.mock("@/lib/supabase/client", () => ({
+	createClient: () => ({
+		rpc: async () => ({ data: state.balanceUsd, error: null }),
+	}),
+}));
+vi.mock("@/lib/connectors/use-default-models", () => ({
+	useDefaultModels: () => ({ llm: state.textModel }),
+}));
+vi.mock("../sloppy/sloppy-provider", () => ({
+	useSloppy: () => ({ send: state.send }),
+}));
+vi.mock("../canvas/workspace-context", () => ({
+	useOpenWorkspace: () => () => {},
+}));
+vi.mock("@/lib/templates/use-template", () => ({
+	useTemplate: () => ({ applyTemplate: () => {} }),
+}));
+vi.mock("@/lib/project/project-provider", () => ({
+	useProjectId: () => "project-1",
+}));
+vi.mock("../copilot/composer-copilot", () => ({
+	default: ({ onSubmit }: { onSubmit: (brief: string) => void }) => (
+		<button
+			type="button"
+			aria-label="Submit"
+			onClick={() => onSubmit("a cat learns to surf")}
+		/>
+	),
+}));
+
+const container = document.body.appendChild(document.createElement("div"));
+let root: Root;
+
+beforeEach(() => {
+	root = createRoot(container);
+});
+
+afterEach(() => act(() => root.unmount()));
+
+const BYOK_MODEL: ModelRef = {
+	provider: "anthropic",
+	model: "Claude Opus 5.5",
+};
+
+function renderWith(textModel: ModelRef, balanceUsd: string) {
+	state.textModel = textModel;
+	state.balanceUsd = balanceUsd;
+	act(() => root.render(<ComposerHero />));
+}
+
+const submitButton = () =>
+	document.body.querySelector<HTMLButtonElement>('button[aria-label="Submit"]');
+
+const addFundsDialog = () => document.body.querySelector('[role="dialog"]');
+
+describe("ComposerHero", () => {
+	it("starts Sloppy on a model the user brings a key for, with no OpenSlop funds", async () => {
+		renderWith(BYOK_MODEL, "0");
+
+		await act(async () => submitButton()?.click());
+
+		expect(state.send).toHaveBeenCalledExactlyOnceWith("a cat learns to surf");
+		expect(addFundsDialog()).toBeNull();
+	});
+
+	it("offers to add funds instead of starting Sloppy on an OpenSlop model it cannot pay for", async () => {
+		renderWith({ provider: HOSTED_PROVIDER, model: "Claude Opus 5.5" }, "0");
+
+		await act(async () => submitButton()?.click());
+
+		expect(state.send).not.toHaveBeenCalled();
+		expect(addFundsDialog()).not.toBeNull();
+	});
+
+	it("starts Sloppy once for a brief submitted twice while the balance is read", async () => {
+		renderWith(BYOK_MODEL, "0");
+
+		await act(async () => {
+			submitButton()?.click();
+			submitButton()?.click();
+		});
+
+		expect(state.send).toHaveBeenCalledOnce();
+	});
+});
