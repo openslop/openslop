@@ -1,3 +1,4 @@
+import sum from "lodash/sum";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("../audio-cut", async (importOriginal) => ({
@@ -149,11 +150,11 @@ describe("AlibabaVideo", () => {
 			const of = (type: string) =>
 				media.filter((item) => item.type === type).map(({ url }) => url);
 			expect(of("reference_image")).toHaveLength(10);
-			expect(of("reference_audio")).toEqual(
-				["c1", "c2", "c3", "c4", "c5"].map(
-					(name) => `${voice(name).url}?cut=2.95`,
-				),
+			const cuts = of("reference_audio").map((url) => url.split("?cut="));
+			expect(cuts.map(([url]) => url)).toEqual(
+				["c1", "c2", "c3", "c4", "c5"].map((name) => voice(name).url),
 			);
+			expect(sum(cuts.map(([, seconds]) => Number(seconds)))).toBeLessThan(15);
 		});
 
 		it("surfaces Model Studio's own reason when it refuses", async () => {

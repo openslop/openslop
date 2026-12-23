@@ -32,10 +32,9 @@ export async function alibabaFetch<T>(
 	});
 	const body: unknown = await response.json().catch(() => undefined);
 	if (!response.ok) {
-		const refused = ErrorBody.safeParse(body);
-		throw new Error(
-			`Alibaba Cloud: ${refused.success ? refused.data.message : `answered ${response.status}`}`,
-		);
+		const reason =
+			ErrorBody.safeParse(body).data?.message ?? `answered ${response.status}`;
+		throw new Error(`Alibaba Cloud: ${reason}`);
 	}
 	return schema.parse(body);
 }
