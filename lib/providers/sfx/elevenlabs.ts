@@ -1,13 +1,11 @@
 import type { SfxModelId } from "@elevenlabs/elevenlabs-js/api";
 import type { VendorParams } from "@/lib/connectors/models";
+import { ELEVENLABS_SFX_MODELS } from "@/lib/connectors/sfx/elevenlabs/models";
 import type { SFXGenerateParams } from "@/lib/connectors/types";
 import { BaseElevenLabsAudio, ELEVENLABS_OUTPUT_FORMAT } from "../elevenlabs";
 import type { SFXProvider } from "../types";
 
 type SFXRequest = VendorParams<SFXGenerateParams>;
-
-/** The Scale plan is $299 for 9,000 generations. */
-const USD_PER_GENERATION = 299 / 9000;
 
 export class ElevenLabsSFX
 	extends BaseElevenLabsAudio<SFXRequest>
@@ -15,8 +13,13 @@ export class ElevenLabsSFX
 {
 	protected readonly blobConfig = { type: "sfx", provider: "elevenlabs" };
 
-	protected costUsd() {
-		return USD_PER_GENERATION;
+	protected costUsd(_durationSec: number, { model }: SFXRequest) {
+		const entry = Object.values(ELEVENLABS_SFX_MODELS).find(
+			({ id }) => id === model,
+		);
+		if (!entry)
+			throw new Error(`ElevenLabs has no sound effect model "${model}"`);
+		return entry.usdPerRun;
 	}
 
 	protected requestStream(params: SFXRequest) {

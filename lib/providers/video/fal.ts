@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { Pictured } from "@/lib/connectors/characters";
+import type { VideoModelEntry } from "@/lib/connectors/types";
 import { FAL_VIDEO_MODELS } from "@/lib/connectors/video/fal/models";
 import { DEFAULT_DURATION_SEC } from "@/lib/canvas/types";
 import type { AspectRatio, MediaResolution } from "@/lib/project/aspect-ratio";
@@ -110,14 +111,6 @@ const REQUESTS: Record<
 	"bytedance/seedance-2.5": seedance,
 };
 
-// From each model's page on fal.ai, which bills Seedance per token and quotes this per second.
-const USD_PER_SEC: {
-	[M in FalModel as M["id"]]: Record<M["resolutions"][number], number>;
-} = {
-	"kling/v4": { "720p": 0.157, "1080p": 0.235 },
-	"bytedance/seedance-2.5": { "720p": 0.473, "1080p": 1.164 },
-};
-
 const Output = z.object({ video: z.object({ url: z.string() }) });
 
 function falModel(model: string): FalModel {
@@ -140,7 +133,7 @@ function shotOf(params: VideoRequest): Shot {
 }
 
 function costOf(model: ModelId, { resolution, duration }: Shot): number {
-	const perSec: Partial<Record<MediaResolution, number>> = USD_PER_SEC[model];
+	const perSec: VideoModelEntry["usdPerSec"] = falModel(model).usdPerSec;
 	const price = perSec[resolution];
 	if (price === undefined)
 		throw new Error(`No price for fal.ai's ${model} at ${resolution}`);

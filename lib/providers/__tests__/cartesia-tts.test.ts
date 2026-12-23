@@ -353,7 +353,7 @@ describe("CartesiaTTS", () => {
 			expect(mockClose).toHaveBeenCalled();
 		});
 
-		it("passes custom model", async () => {
+		it("passes the model", async () => {
 			mockGenerate.mockReturnValue(
 				streamOf([
 					{ type: "chunk", audio: pcmChunk(1) },
@@ -362,15 +362,20 @@ describe("CartesiaTTS", () => {
 			);
 
 			const provider = new CartesiaTTS("test-key");
-			await provider.generate({
-				prompt: "test",
-				voiceId: "v1",
-				model: "sonic-4",
-			});
+			await provider.generate({ prompt: "test", voiceId: "v1", model: MODEL });
 
 			expect(mockGenerate).toHaveBeenCalledWith(
-				expect.objectContaining({ model_id: "sonic-4" }),
+				expect.objectContaining({ model_id: MODEL }),
 			);
+		});
+
+		it("refuses a model it has no price for before calling Cartesia", async () => {
+			const provider = new CartesiaTTS("test-key");
+
+			await expect(
+				provider.generate({ prompt: "test", voiceId: "v1", model: "sonic-4" }),
+			).rejects.toThrow('Cartesia has no speech model "sonic-4"');
+			expect(mockGenerate).not.toHaveBeenCalled();
 		});
 
 		it("forwards emotion controls to Cartesia", async () => {

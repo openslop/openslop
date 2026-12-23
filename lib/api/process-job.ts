@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { vendorParams, type VendorParams } from "@/lib/connectors/models";
+import { priceUsd } from "@/lib/connectors/provider-catalog";
 import type { ModelRef } from "@/lib/connectors/types";
 import { errorMessage } from "@/lib/errors";
 import { isTerminal } from "@/lib/gateway/base";
@@ -15,7 +16,7 @@ import {
 	type JobRow,
 } from "./jobs";
 import { logger } from "./logger";
-import { familyFor, providerForPick } from "./route-families";
+import { providerForPick } from "./route-families";
 
 const PENDING_RETRY_SECONDS = 5;
 
@@ -87,7 +88,7 @@ async function failJob(job: JobRow, error: unknown): Promise<never> {
 		cost_usd:
 			charged === undefined
 				? undefined
-				: familyFor(job.request.provider).priceUsd(charged),
+				: priceUsd(job.request.provider, charged),
 	});
 	throw error;
 }
@@ -101,7 +102,7 @@ async function recordReply(
 			await updateJob(job.id, {
 				status: "completed",
 				result: reply.result,
-				cost_usd: familyFor(job.request.provider).priceUsd(reply.costUsd),
+				cost_usd: priceUsd(job.request.provider, reply.costUsd),
 			});
 			return null;
 		case "pending":

@@ -37,7 +37,7 @@ export abstract class BaseElevenLabsAudio<
 	}
 
 	/** ElevenLabs reports no per-request cost, so each provider prices from its published rate. */
-	protected abstract costUsd(durationSec: number): number;
+	protected abstract costUsd(durationSec: number, params: TParams): number;
 
 	protected abstract requestStream(
 		params: TParams,
@@ -60,7 +60,7 @@ export abstract class BaseElevenLabsAudio<
 		const durationSec = cbrDurationSec(data);
 		return {
 			data,
-			costUsd: this.costUsd(durationSec),
+			costUsd: this.costUsd(durationSec, params),
 			metadata: { durationSec },
 		};
 	}
