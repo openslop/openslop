@@ -23,14 +23,11 @@ function fakeDataTransfer(initial: Record<string, string> = {}): DataTransfer {
 	} as unknown as DataTransfer;
 }
 
-/**
- * The real base handlers need a mounted DOM, so they are stubbed: the assertions
- * here are about what the plugin does.
- */
 function makeEditor(seed: Scene) {
 	const base = withNodeId(
 		withFlatPaste(withScenes(withAssets(withReact(createEditor())))),
 	);
+	// Slate's own setFragmentData needs a mounted DOM.
 	base.setFragmentData = vi.fn();
 
 	const editor = withOSMLClipboard(withSoftBreak(base));
@@ -159,19 +156,17 @@ describe("withOSMLClipboard paste", () => {
 	it("leaves an empty clipboard unhandled and the selection untouched", () => {
 		const { editor } = makeEditor(scene([content("speech", "n0", "start")]));
 		const path = [0, 0, 0];
-		Transforms.select(editor, {
+		const selection = {
 			anchor: { path, offset: 0 },
 			focus: { path, offset: 5 },
-		});
+		};
+		Transforms.select(editor, selection);
 
 		expect(paste(editor, "")).toBe(false);
 
 		const speech = elementOfType(editor, "speech");
 		expect(speech && getElementBodyText(speech)).toBe("start");
-		expect(editor.selection).toEqual({
-			anchor: { path, offset: 0 },
-			focus: { path, offset: 5 },
-		});
+		expect(editor.selection).toEqual(selection);
 	});
 
 	it("keeps multi-line plain text inside the current element", () => {
