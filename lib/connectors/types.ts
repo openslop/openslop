@@ -35,10 +35,10 @@ export const PROVIDERS = [
 	"anthropic",
 	"openai",
 	"fal",
-	"bfl",
 	"runware",
 	"cartesia",
 	"elevenlabs",
+	"bfl",
 ] as const;
 
 export const ProviderSchema = z.enum(PROVIDERS);

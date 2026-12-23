@@ -47,12 +47,6 @@ export const PROVIDER_CATALOG: Record<typeof HOSTED_PROVIDER, ProviderMeta> &
 		mark: { src: logo("fal").light, masked: true },
 		keysUrl: "https://fal.ai/dashboard/keys",
 	},
-	bfl: {
-		name: "Black Forest Labs",
-		description: "FLUX image generation and editing.",
-		mark: { src: logo("bfl").light, masked: true },
-		keysUrl: "https://dashboard.bfl.ai",
-	},
 	runware: {
 		name: "Runware",
 		description: "Image and video generation across many open model families.",
@@ -70,6 +64,12 @@ export const PROVIDER_CATALOG: Record<typeof HOSTED_PROVIDER, ProviderMeta> &
 		description: "Sound effects and music generation from a text prompt.",
 		mark: { src: logo("elevenlabs").light, masked: false },
 		keysUrl: "https://elevenlabs.io/app/settings/api-keys",
+	},
+	bfl: {
+		name: "Black Forest Labs",
+		description: "FLUX image generation and editing.",
+		mark: { src: logo("bfl").light, masked: true },
+		keysUrl: "https://dashboard.bfl.ai",
 	},
 };
 

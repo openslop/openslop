@@ -25,7 +25,6 @@ const VENDORS: Record<
 	anthropic: { llm: AnthropicLLM },
 	openai: { llm: OpenAILLM },
 	fal: { video: FalVideo },
-	bfl: { image: BflImage },
 	runware: { image: RunwareImage, video: RunwareVideo },
 	cartesia: { tts: CartesiaTTS, stt: CartesiaSTT },
 	elevenlabs: {
@@ -33,6 +32,7 @@ const VENDORS: Record<
 		sfx: ElevenLabsSFX,
 		stt: ElevenLabsSTT,
 	},
+	bfl: { image: BflImage },
 };
 
 export function vendorClass<K extends ProviderType>(

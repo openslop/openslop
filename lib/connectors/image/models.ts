@@ -6,8 +6,8 @@ import { RUNWARE_IMAGE_MODELS } from "./runware/models";
 
 export const IMAGE_MODELS = {
 	openslop: OPENSLOP_IMAGE_MODELS,
-	bfl: BFL_IMAGE_MODELS,
 	runware: RUNWARE_IMAGE_MODELS,
+	bfl: BFL_IMAGE_MODELS,
 } satisfies ModelsByProvider<ImageModelEntry>;
 
 export const imageFormats = ({ formats }: ImageModelEntry) =>

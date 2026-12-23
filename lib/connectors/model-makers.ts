@@ -6,9 +6,9 @@ const MAKER_BRANDS: [RegExp, Brand][] = [
 	[/\bgpt/i, "openai"],
 	[/gemini|veo|imagen/i, "gemini"],
 	[/kling/i, "kling"],
-	[/\bflux\b/i, "bfl"],
 	[/grok/i, "grok"],
 	[/muse/i, "muse"],
+	[/\bflux\b/i, "bfl"],
 	[/sonic/i, "cartesia"],
 	[/eleven|scribe/i, "elevenlabs"],
 ];
