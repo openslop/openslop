@@ -13,18 +13,24 @@ import { useBuildContext } from "@/lib/generation/use-build-context";
 import { useLiveNodes } from "@/lib/generation/use-live-nodes";
 import type { ContentElement } from "@/lib/canvas/types";
 
-export type GenerateCounts = {
-	/** Nothing in scope carries a prompt, so there is nothing to generate. */
-	empty: boolean;
-	/** Something in scope has a job under way. */
-	busy: boolean;
+type PendingStatus = {
+	state: "pending";
 	/** Elements with no result, or whose result no longer matches its inputs. */
-	pending: number;
-	/** Pending elements that already have a result, so a run redoes them. */
+	count: number;
+	/** Those that already have a result, so a run redoes them. */
 	stale: number;
 };
 
-export type GenerateScope = GenerateCounts & {
+export type GenerateStatus =
+	/** Nothing in scope carries a prompt, so there is nothing to generate. */
+	| { state: "empty" }
+	/** Something in scope has a job under way. */
+	| { state: "busy" }
+	| { state: "done" }
+	| PendingStatus;
+
+export type GenerateScope = {
+	status: GenerateStatus;
 	/** Queues what is missing or out of date. */
 	run: () => void;
 	/** Tooltip text: what a click would do. */
@@ -34,18 +40,34 @@ export type GenerateScope = GenerateCounts & {
 export type GenerateSubject = "project" | "scene";
 
 /** Button-sized version of {@link describe}. */
-export const countPhrase = ({ pending, stale }: GenerateCounts): string =>
-	`${stale === pending ? "Regenerate" : "Generate"} ${pending} ${plural(pending, "element")}`;
+export const countPhrase = ({ count, stale }: PendingStatus): string =>
+	`${stale === count ? "Regenerate" : "Generate"} ${count} ${plural(count, "element")}`;
 
-function describe(
-	{ empty, busy, pending, stale }: GenerateCounts,
-	subject: GenerateSubject,
-): string {
-	if (empty) return "Nothing to generate right now";
-	if (busy) return `Generating this ${subject}…`;
-	if (pending === 0) return `Everything in this ${subject} is generated`;
+function statusOf({
+	empty,
+	busy,
+	count,
+	stale,
+}: {
+	empty: boolean;
+	busy: boolean;
+	count: number;
+	stale: number;
+}): GenerateStatus {
+	if (empty) return { state: "empty" };
+	if (busy) return { state: "busy" };
+	if (count === 0) return { state: "done" };
+	return { state: "pending", count, stale };
+}
 
-	const fresh = pending - stale;
+function describe(status: GenerateStatus, subject: GenerateSubject): string {
+	if (status.state === "empty") return "Nothing to generate right now";
+	if (status.state === "busy") return `Generating this ${subject}…`;
+	if (status.state === "done")
+		return `Everything in this ${subject} is generated`;
+
+	const { count, stale } = status;
+	const fresh = count - stale;
 	if (stale === 0)
 		return `Generate ${fresh} ${plural(fresh, "element")} in this ${subject}`;
 	if (fresh === 0)
@@ -69,10 +91,10 @@ export function useGenerateScope(
 	const busy = useQueueSelector((q) =>
 		nodes.some((node) => q.getJob(node.id) !== null),
 	);
-	const pending = useQueueSelector(
+	const count = useQueueSelector(
 		(q) => nodes.filter((node) => needsGeneration(node, q)).length,
 	);
-	// Always a subset of `pending`, so `fresh` below cannot go negative.
+	// Always a subset of `count`, so `fresh` above cannot go negative.
 	const stale = useQueueSelector(
 		(q) => nodes.filter((node) => isNodeStale(node, q)).length,
 	);
@@ -85,7 +107,7 @@ export function useGenerateScope(
 			),
 		);
 
-	const counts = { empty: nodes.length === 0, busy, pending, stale };
+	const status = statusOf({ empty: nodes.length === 0, busy, count, stale });
 
-	return { ...counts, run, description: describe(counts, subject) };
+	return { status, run, description: describe(status, subject) };
 }

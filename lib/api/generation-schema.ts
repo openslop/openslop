@@ -9,16 +9,11 @@ import {
 } from "@/lib/connectors/provider-catalog";
 import { TTS_SPEEDS } from "@/lib/connectors/tts/enums";
 import type { ConnectorType, ModelRef } from "@/lib/connectors/types";
+import { MEDIA_RESOLUTIONS } from "@/lib/project/aspect-ratio";
 import {
 	byokProviderField,
-	optionalCharacterAssets,
-	optionalContinuityFrames,
-	optionalDurationSeconds,
-	optionalFrameImage,
-	optionalImageDimensions,
-	optionalReferenceImages,
-	optionalVideoDuration,
-	optionalResolution,
+	CharacterSchema,
+	imageUrlOrDataUri,
 	requiredVoiceId,
 	rowId,
 	storedUrl,
@@ -73,22 +68,35 @@ export const bodySchema = <
 		)
 		.and(model);
 
+const POSITIVE_NUMBER = "must be a positive number";
+
+const positiveNumber = z
+	.number({ error: POSITIVE_NUMBER })
+	.positive({ error: POSITIVE_NUMBER });
+
+const coercedPositiveNumber = z
+	.union([z.number(), z.string()])
+	.transform(Number)
+	.pipe(positiveNumber);
+
+const VISUAL_FIELDS = {
+	resolution: z.enum(MEDIA_RESOLUTIONS).optional(),
+	width: coercedPositiveNumber.optional(),
+	height: coercedPositiveNumber.optional(),
+	characterAssets: z.array(CharacterSchema).optional(),
+	referenceImages: z.array(imageUrlOrDataUri).optional(),
+} as const;
+
 export const IMAGE_FIELDS = {
+	...VISUAL_FIELDS,
 	format: z.enum(IMAGE_FORMATS).optional(),
-	...optionalResolution,
-	...optionalImageDimensions,
-	...optionalCharacterAssets,
-	...optionalReferenceImages,
 } as const;
 
 export const VIDEO_FIELDS = {
-	...optionalCharacterAssets,
-	...optionalReferenceImages,
-	...optionalContinuityFrames,
-	...optionalFrameImage,
-	...optionalVideoDuration,
-	...optionalResolution,
-	...optionalImageDimensions,
+	...VISUAL_FIELDS,
+	duration: coercedPositiveNumber.optional(),
+	frameImage: imageUrlOrDataUri.optional(),
+	continuityFrames: z.array(imageUrlOrDataUri).optional(),
 } as const;
 
 export const TTS_FIELDS = {
@@ -99,7 +107,9 @@ export const TTS_FIELDS = {
 	format: z.string().optional(),
 } as const;
 
-export const AUDIO_FIELDS = optionalDurationSeconds;
+export const AUDIO_FIELDS = {
+	durationSeconds: positiveNumber.optional(),
+} as const;
 
 export const MUSIC_FIELDS = {
 	...AUDIO_FIELDS,
