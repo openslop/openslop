@@ -39,14 +39,14 @@ function Editor() {
 
 export default function ProjectEditor({
 	projectId,
+	elementJobs,
 	initial,
 	initialTranscript,
-	elementJobs,
 }: {
 	projectId: string;
+	elementJobs: ElementJob[];
 	initial: SavedProject;
 	initialTranscript: SloppyMessage[];
-	elementJobs: ElementJob[];
 }): ReactNode {
 	const [store] = useState(() => createProjectStore(initial.store));
 

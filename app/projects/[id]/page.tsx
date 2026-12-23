@@ -1,7 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { loadTranscript } from "@/lib/api/conversations";
-import { loadElementJobs } from "@/lib/api/jobs";
 import { listProviderKeys } from "@/lib/api/provider-keys";
+import { loadElementJobs } from "@/lib/api/jobs";
 import { rowId } from "@/lib/api/request-schema-fields";
 import { ProjectRowSchema } from "@/lib/project/api";
 import {
@@ -43,12 +43,12 @@ export default async function ProjectPage({
 	if (!user) redirect("/");
 	if (error) throw error;
 	if (!project) notFound();
-
 	const { updated_at: savedAt } = SavedAtSchema.parse(project);
-	const [providerKeys, transcript, elementJobs] = await Promise.all([
+	const elementJobs = await loadElementJobs(id, savedAt);
+
+	const [providerKeys, transcript] = await Promise.all([
 		listProviderKeys(user.id),
 		loadTranscript(id, user.id),
-		loadElementJobs(id, savedAt),
 	]);
 
 	return (
@@ -58,9 +58,9 @@ export default async function ProjectPage({
 		>
 			<ProjectEditor
 				projectId={id}
+				elementJobs={elementJobs}
 				initial={parseSavedProject(project)}
 				initialTranscript={transcript}
-				elementJobs={elementJobs}
 			/>
 		</AccountStoreProvider>
 	);
