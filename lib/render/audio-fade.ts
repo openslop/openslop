@@ -1,6 +1,6 @@
 import type { ResolvedElement } from "./types";
 
-export const AUDIO_FADE_SEC = 2;
+export const BACKGROUND_FADE_SEC = 2;
 
 /**
  * How long consecutive copies of a looping effect overlap. Butted end to end
@@ -27,6 +27,6 @@ export function loopStrideSec(element: ResolvedElement): number {
  */
 export function audioFadeSec(element: ResolvedElement): number {
 	return element.role === "background"
-		? AUDIO_FADE_SEC
+		? BACKGROUND_FADE_SEC
 		: loopCrossfadeSec(element);
 }
