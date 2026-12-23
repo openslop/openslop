@@ -6,11 +6,7 @@ export const KEY_STATUSES = ["unverified", "valid", "invalid"] as const;
 
 export type KeyStatus = (typeof KEY_STATUSES)[number];
 
-/**
- * Everything about a stored key that is safe to show its owner. The key itself
- * never appears here: only its last four characters, so a user can tell which
- * key they stored without it being readable again.
- */
+/** A stored key as its owner may see it: only its last four characters, never the key. */
 export const ProviderKeyRecordSchema = z.object({
 	provider: ProviderSchema,
 	last4: z.string(),

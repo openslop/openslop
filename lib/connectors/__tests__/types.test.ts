@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CaptionSchema } from "../types";
+import { AssetResultSchema, CaptionSchema } from "../types";
 
 const timed = { startMs: 0, endMs: 1, timestampMs: null, confidence: null };
 
@@ -13,5 +13,21 @@ describe("CaptionSchema", () => {
 			false,
 		);
 		expect(CaptionSchema.safeParse({ ...timed, text: "" }).success).toBe(false);
+	});
+});
+
+describe("AssetResultSchema", () => {
+	it("opens a result saved with words in an older shape, uncaptioned but with its audio", () => {
+		const saved = {
+			durationSec: 2,
+			audioUrl: "https://blob/line.wav",
+			textTimestamps: [{ ...timed, text: " hello" }],
+			originalTextTimestamps: [{ ...timed, text: " hello" }],
+		};
+
+		expect(AssetResultSchema.parse(saved)).toEqual({
+			durationSec: 2,
+			audioUrl: "https://blob/line.wav",
+		});
 	});
 });

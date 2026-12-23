@@ -158,7 +158,7 @@ Utilisez OpenSlop sur votre propre Mac, PC Windows ou Linux. Vos projets et vos 
 
 **Aussi dans la boîte :**
 
-- **[Sous-titres](../../app/components/canvas/panel/captions-panel.tsx)** — Cinq préréglages, douze polices, une longueur de ligne réglable, et chaque couleur, bordure et placement est à vous de changer.
+- **[Sous-titres](../../app/components/canvas/panel/captions-panel.tsx)** — Cinq préréglages, plus de 240 polices Google Fonts, une longueur de ligne réglable, et chaque couleur, bordure et placement est à vous de changer.
 - **[Export jusqu'en 4K](../../app/components/player/export-button.tsx)** — Rend sur Remotion Lambda en morceaux parallèles et vous livre un MP4.
 - **[Historique des versions](../../app/components/canvas/panel/canvas-history-panel.tsx)** — Sauvegarde automatique pendant que vous travaillez, regroupée en points de contrôle. Consultez n'importe quelle version et restaurez-la.
 - **[Personnages et style graphique](../../app/components/canvas/elements/asset-strip.tsx)** — Nommez un personnage une fois et chaque image, réplique et avatar reste cohérent.
@@ -232,7 +232,7 @@ Seulement pour l'application en ligne. Le [mode local](local-mode.fr.md) fonctio
 <summary>Quels modèles d'IA puis-je utiliser ?</summary>
 <br />
 
-Images et vidéo de Runware, voix de Cartesia, musique et effets sonores d'ElevenLabs, et Claude d'Anthropic pour l'écriture. Vous choisissez le modèle de chaque carte.
+Images de Runware, vidéo de Runware et fal.ai, voix de Cartesia, musique et effets sonores d'ElevenLabs, et Claude d'Anthropic ou GPT d'OpenAI pour l'écriture. Vous choisissez le modèle de chaque carte.
 
 </details>
 

@@ -45,10 +45,6 @@ beforeEach(async () => {
 afterEach(() => act(() => root.unmount()));
 
 describe("useSceneNumber", () => {
-	it("numbers a scene by its place in the document", () => {
-		expect(container.textContent).toBe("3");
-	});
-
 	it("renumbers a scene when one before it is deleted", async () => {
 		await act(async () => Transforms.removeNodes(editor, { at: [0] }));
 

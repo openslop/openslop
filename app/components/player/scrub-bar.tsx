@@ -35,13 +35,12 @@ interface ScrubBarProps {
 	keyStep: number;
 	onScrubStart?: () => void;
 	onScrubEnd?: () => void;
-	/** Reports hover position (or null on leave) — e.g. to drive a tooltip. */
+	/** Null when the pointer leaves. */
 	onHoverChange?: (hover: ScrubHover | null) => void;
 	/** Fractions (0–1) where the track breaks, such as scene boundaries. */
 	breaks?: readonly number[];
 	/** Dims the track and takes it out of the pointer and tab path. */
 	disabled?: boolean;
-	/** Sizing for the interactive container (width, optional height override). */
 	className?: string;
 	children?: ReactNode;
 }
@@ -80,7 +79,7 @@ function notchLayer(breaks: readonly number[]): string {
  * Cuts a transparent notch at each break without taking width from the track,
  * as layers the track intersects.
  */
-export function breakMask(breaks: readonly number[]): string {
+function breakMask(breaks: readonly number[]): string {
 	return (
 		chunk(breaks, BREAKS_PER_MASK_LAYER).map(notchLayer).join(", ") || "none"
 	);

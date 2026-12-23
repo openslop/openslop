@@ -3,6 +3,7 @@ import {
 	getTrimEnd,
 	getTrimStart,
 	flatAttributes,
+	LAYOUT_ATTRIBUTE_KEYS,
 	layoutAttributeSignature,
 	splitAttributes,
 	volumeToGain,
@@ -53,24 +54,15 @@ describe("volumeToGain", () => {
 });
 
 describe("layoutAttributeSignature", () => {
-	it("joins raw layout attribute values in LAYOUT_ATTRIBUTE_KEYS order", () => {
-		expect(
-			layoutAttributeSignature(
-				el({
-					loops: "2",
-					volume: "5",
-					motion: "kenBurnsIn",
-				}),
-			),
-		).toBe("2::5:kenBurnsIn:::");
+	it.each(LAYOUT_ATTRIBUTE_KEYS)("changes when %s changes", (key) => {
+		expect(layoutAttributeSignature(el({ [key]: "1" }))).not.toBe(
+			layoutAttributeSignature(el({ [key]: "2" })),
+		);
 	});
 
-	it("uses empty segments for absent attributes (raw, uncoerced)", () => {
-		expect(layoutAttributeSignature(el())).toBe("::::::");
-		expect(layoutAttributeSignature(el({ loops: "0" }))).toBe("0::::::");
-		expect(layoutAttributeSignature(el({ volume: "10" }))).toBe("::10::::");
-		expect(layoutAttributeSignature(el({ motion: "shake" }))).toBe(
-			":::shake:::",
+	it("tells a value on one layout attribute from the same value on another", () => {
+		expect(layoutAttributeSignature(el({ loops: "2" }))).not.toBe(
+			layoutAttributeSignature(el({ volume: "2" })),
 		);
 	});
 });

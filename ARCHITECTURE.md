@@ -49,7 +49,7 @@ lib/
   api/               Route plumbing: auth, asset routes, job queue, agent turn
   auth/              Session, access codes, impersonation
   billing/           Stripe Checkout sessions, top-up limits and the webhook that records funds
-  canvas/            Slate document model: element types, guards, OSML parse/serialize
+  canvas/            Slate document model: element types, guards, OSML parse/serialize, and the editor rules that keep it valid
   captions/          Word timings, caption style, layout and presets
   clients/           HTTP client and the poll loop
   color/             Color helpers

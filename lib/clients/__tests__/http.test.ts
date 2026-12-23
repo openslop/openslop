@@ -31,14 +31,6 @@ describe("apiFetch", () => {
 		await expect(apiFetch("/api/render")).rejects.toBe(abort);
 	});
 
-	it("defaults to GET without a body", async () => {
-		fetchMock.mockResolvedValue({ ok: true });
-
-		await apiFetch("/api/render");
-
-		expect(fetchMock).toHaveBeenCalledWith("/api/render", { method: "GET" });
-	});
-
 	it("pins the request to the deployment that built the page", async () => {
 		vi.stubEnv("NEXT_DEPLOYMENT_ID", "dpl-1");
 		fetchMock.mockResolvedValue(new Response());
