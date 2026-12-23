@@ -4,7 +4,6 @@ import { bundledResult } from "@/lib/connectors/asset-url";
 import type { AssetResult } from "@/lib/connectors/types";
 import type { JobElement } from "@/lib/gateway/base";
 import { keysOf } from "@/lib/utils";
-import type { CommittedVersion } from "./versions";
 
 /** Job types whose result is their bundle's one file, so the worker records it with no tab open. */
 const SERVER_RECORDED = { video: "video" } as const satisfies Record<
@@ -26,19 +25,6 @@ export const recordedResult = (
 ): AssetResult => ({
 	...bundledResult(SERVER_RECORDED[type], AssetBundle.fromResponse(bundle)),
 	...(costUsd !== null && { costUsd }),
-});
-
-export const recordedVersion = (
-	element: JobElement,
-	connectorType: ServerRecordedType,
-	result: AssetResult,
-): CommittedVersion => ({
-	elementId: element.id,
-	elementType: element.type,
-	connectorType,
-	inputs: element.inputs,
-	result,
-	pinned: false,
 });
 
 /** An element's latest job, as an editor opening the project finds it. */

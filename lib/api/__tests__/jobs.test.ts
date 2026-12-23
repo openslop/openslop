@@ -34,21 +34,18 @@ function answerWith(answer: Answer) {
 	table.answer = answer;
 }
 
+const client = {
+	from: (name: string) => {
+		table.from = name;
+		return table;
+	},
+};
+
 vi.mock("@/lib/supabase/service", () => ({
-	createServiceClient: () => ({
-		from: (name: string) => {
-			table.from = name;
-			return table;
-		},
-	}),
+	createServiceClient: () => client,
 }));
 vi.mock("@/lib/supabase/server", () => ({
-	createClient: async () => ({
-		from: (name: string) => {
-			table.from = name;
-			return table;
-		},
-	}),
+	createClient: async () => client,
 }));
 
 const JOB_ID = "00000000-0000-0000-0000-000000000001";

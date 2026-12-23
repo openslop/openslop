@@ -10,8 +10,8 @@ import { failIfExpired } from "./job-deadline";
 import {
 	isServerRecorded,
 	recordedResult,
-	recordedVersion,
 } from "@/lib/generation/recorded-job";
+import { generatedVersion } from "@/lib/generation/versions";
 import {
 	claimJob,
 	loadJobForProcessing,
@@ -122,7 +122,7 @@ async function recordOnElement(
 	if (!element || !job.project_id || !isServerRecorded(type)) return;
 	await recordElementVersion(
 		job.project_id,
-		recordedVersion(element, type, recordedResult(type, result, costUsd)),
+		generatedVersion(element, type, recordedResult(type, result, costUsd)),
 	);
 }
 
