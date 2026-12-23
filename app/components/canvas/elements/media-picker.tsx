@@ -16,7 +16,6 @@ import {
 import { findMedia } from "@/lib/project/media";
 import { useMediaUpload } from "@/lib/project/use-media-upload";
 import { useProject } from "@/lib/project/use-project";
-import { createRequiredContext } from "@/lib/components/create-required-context";
 import type { UploadKind } from "@/lib/upload/upload-files";
 import { useEditorPanel } from "../panel/editor-panel-context";
 import { MediaAssetTile } from "./asset-tiles";
@@ -53,7 +52,7 @@ function MediaChoices({
 				<TooltipIconButton
 					label={`Upload ${selectedKind}`}
 					variant="inherit"
-					disabled={upload.uploading.length > 0}
+					unavailable={upload.uploading.length > 0}
 					onClick={upload.openPicker}
 				>
 					<Upload />
@@ -85,11 +84,6 @@ function MediaChoices({
 		</>
 	);
 }
-
-const [UploadingContext, useMediaPickerUploading] =
-	createRequiredContext<boolean>("MediaPicker");
-/** Whether the picker's upload is still landing, for a trigger that shows it. */
-export { useMediaPickerUploading };
 
 /** A slot takes one piece of media; a list takes every file uploaded at once. */
 type PickTarget =
@@ -125,9 +119,7 @@ export function MediaPickerPopover({
 	return (
 		<Popover open={open} onOpenChange={setOpen}>
 			{upload.inputElement}
-			<UploadingContext value={upload.uploading.length > 0}>
-				<PopoverTrigger asChild>{children}</PopoverTrigger>
-			</UploadingContext>
+			<PopoverTrigger asChild>{children}</PopoverTrigger>
 			<PopoverContent align="end" className={THUMBNAIL_POPOVER_WIDTH}>
 				<PopoverHeader
 					title="Media"

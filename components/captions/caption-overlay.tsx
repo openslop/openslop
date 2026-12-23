@@ -31,11 +31,7 @@ const CASING: Record<CaptionCasing, CSSProperties["textTransform"]> = {
 /** Maps the border-width dial onto a legible em range. */
 const BORDER_EM_PER_UNIT = 0.0025;
 
-/**
- * `paint-order` lays the stroke down before the fill, so the glyph keeps its
- * full weight and the outline joins cleanly — unlike stacked text shadows,
- * which show their individual copies once the text gets large.
- */
+/** `paint-order` lays the stroke under the fill, so the glyph keeps its full weight. */
 function outline(width: number, color: string): CSSProperties {
 	return {
 		// The fill covers the stroke's inner half, so the width is doubled to keep

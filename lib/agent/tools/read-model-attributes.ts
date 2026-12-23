@@ -1,3 +1,4 @@
+import compact from "lodash/compact";
 import { dedent } from "@/lib/dedent";
 import { z } from "zod";
 import { Eye } from "@/components/ui/icon";
@@ -45,13 +46,11 @@ export const readModelAttributes = defineTool({
 				: `- <${element_type}> with model="${model.model}": ${values.join(", ")}.`;
 		const modelSkill = modelSkillOf(model.model);
 		const providerSkill = providerSkillOf(model.provider);
-		return [
+		return compact([
 			attributes,
 			modelSkill && `# Skill for ${model.model}\n\n${modelSkill}`,
 			providerSkill &&
 				`# Skill for provider ${model.provider}\n\n${providerSkill}`,
-		]
-			.filter(Boolean)
-			.join("\n\n");
+		]).join("\n\n");
 	},
 });

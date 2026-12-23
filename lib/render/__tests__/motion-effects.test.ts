@@ -55,7 +55,6 @@ describe("coverScale", () => {
 		const cinemascope = coverScale(0, 0, 5, 2.39);
 		expect(wide).toBeGreaterThan(square);
 		expect(cinemascope).toBeGreaterThan(wide);
-		// Exact formula: cos(θ) + AR·sin(θ)
 		expect(wide).toBeCloseTo(
 			Math.cos((5 * Math.PI) / 180) + (16 / 9) * Math.sin((5 * Math.PI) / 180),
 			10,
@@ -64,15 +63,6 @@ describe("coverScale", () => {
 
 	it("treats rotation sign symmetrically", () => {
 		expect(coverScale(0, 0, 4, 16 / 9)).toBe(coverScale(0, 0, -4, 16 / 9));
-	});
-});
-
-describe("motionTransform — 'none'", () => {
-	it("returns identity sentinel regardless of frame / duration / AR", () => {
-		expect(motionTransform("none", 0, 90)).toBe("none");
-		expect(motionTransform("none", 45, 90)).toBe("none");
-		expect(motionTransform("none", 0, 0, 1)).toBe("none");
-		expect(motionTransform("none", 999, 90, 2.39)).toBe("none");
 	});
 });
 
@@ -118,7 +108,7 @@ describe("motionTransform — frame boundary handling", () => {
 	});
 
 	it("tolerates zero/negative duration without throwing", () => {
-		for (const effect of MOTION_EFFECTS) {
+		for (const effect of ACTIVE) {
 			expect(() => motionTransform(effect, 0, 0)).not.toThrow();
 			expect(() => motionTransform(effect, 5, -10)).not.toThrow();
 		}

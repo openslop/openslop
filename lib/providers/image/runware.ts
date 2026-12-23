@@ -10,24 +10,13 @@ import { BaseProvider, type RawResult } from "../base";
 import { renderPrompt, seats } from "@/lib/connectors/name-refs";
 import { pictured } from "@/lib/connectors/characters";
 import { validateRunwareKey, withRunware } from "../runware";
-import { renderSize, type VendorParams } from "@/lib/connectors/models";
+import type { VendorParams } from "@/lib/connectors/models";
 import { RUNWARE_IMAGE_MODELS } from "@/lib/connectors/image/runware/models";
-import {
-	DEFAULT_ASPECT_RATIO,
-	type Dimensions,
-} from "@/lib/project/aspect-ratio";
+import type { Dimensions } from "@/lib/project/aspect-ratio";
+import { requestedSize } from "../requested-size";
 import type { ImageProvider } from "../types";
 
 type RawImageResult = { data: string; format: ImageFormat } & RawResult;
-
-/** The SDK types leave out SVG and GIF, which the API takes for the models that list them. */
-const RUNWARE_FORMATS: Record<ImageFormat, IOutputFormat> = {
-	jpg: "JPG",
-	png: "PNG",
-	webp: "WEBP",
-	svg: "SVG" as IOutputFormat,
-	gif: "GIF" as IOutputFormat,
-};
 
 const GIF_MAX_SIDE = 960;
 const SIZE_STEP = 16;
@@ -74,15 +63,7 @@ export class RunwareImage
 		const entry = runwareModel(params.model);
 		if (!entry) throw new Error(`Runware has no image model "${params.model}"`);
 		const format = params.format ?? imageFormats(entry)[0];
-		const { width, height } = renderSize(
-			entry,
-			DEFAULT_ASPECT_RATIO,
-			params.resolution,
-		);
-		const size = {
-			width: params.width ?? width,
-			height: params.height ?? height,
-		};
+		const { resolution: _, ...size } = requestedSize(entry, params);
 		const cast = pictured(params.characterAssets ?? []);
 		const referenceImages = [
 			...cast.map(({ avatarUrl }) => avatarUrl),
@@ -94,7 +75,8 @@ export class RunwareImage
 				model: params.model,
 				...(format === "gif" ? fitGif(size) : size),
 				outputType: "base64Data",
-				outputFormat: RUNWARE_FORMATS[format],
+				// The SDK types leave out SVG and GIF, which the API takes for the models that list them.
+				outputFormat: format.toUpperCase() as IOutputFormat,
 				numberResults: 1,
 				includeCost: true,
 				...(referenceImages.length > 0 && { inputs: { referenceImages } }),

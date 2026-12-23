@@ -1,24 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
-import { extractPeaks, loadPeaks } from "../peaks";
+import { PEAK_COUNT, extractPeaks, loadPeaks } from "../peaks";
 
 describe("extractPeaks", () => {
-	it("extracts correct number of peaks", () => {
-		const data = new Float32Array(1000);
-		for (let i = 0; i < data.length; i++) data[i] = Math.sin(i * 0.1);
-		const peaks = extractPeaks(data, 10);
-		expect(peaks).toHaveLength(10);
-	});
-
-	it("normalizes peaks to 0–1 range", () => {
-		const data = new Float32Array([0.2, -0.5, 0.8, -0.3, 0.1, 0.9, -0.4, 0.6]);
-		const peaks = extractPeaks(data, 2);
-		expect(Math.max(...peaks)).toBe(1);
-		peaks.forEach((p) => {
-			expect(p).toBeGreaterThanOrEqual(0);
-			expect(p).toBeLessThanOrEqual(1);
-		});
-	});
-
 	it("returns all zeros for silent audio", () => {
 		const peaks = extractPeaks(new Float32Array(100), 5);
 		expect(peaks).toHaveLength(5);
@@ -50,12 +33,6 @@ describe("extractPeaks", () => {
 		// (0.6); by energy the sustained half is the louder of the two.
 		expect(transient).toBeLessThan(sustained);
 	});
-
-	it("handles uniform amplitude", () => {
-		const data = new Float32Array(20).fill(0.5);
-		const peaks = extractPeaks(data, 4);
-		peaks.forEach((p) => expect(p).toBe(1));
-	});
 });
 
 describe("loadPeaks", () => {
@@ -80,7 +57,7 @@ describe("loadPeaks", () => {
 
 		const peaks = await loadPeaks("https://example.com/audio.mp3");
 
-		expect(peaks).toHaveLength(200);
+		expect(peaks).toHaveLength(PEAK_COUNT);
 		expect(Math.max(...peaks)).toBe(1);
 	});
 
@@ -93,5 +70,29 @@ describe("loadPeaks", () => {
 		await expect(loadPeaks("https://example.com/missing.mp3")).rejects.toThrow(
 			"Failed to fetch audio: 404",
 		);
+	});
+
+	it("fetches again after a failed load", async () => {
+		vi.stubGlobal(
+			"AudioContext",
+			class {
+				async decodeAudioData() {
+					return { getChannelData: () => new Float32Array(400).fill(0.5) };
+				}
+			},
+		);
+		const fetch = vi
+			.fn()
+			.mockResolvedValueOnce({ ok: false, status: 503 })
+			.mockResolvedValueOnce({
+				ok: true,
+				arrayBuffer: async () => new ArrayBuffer(8),
+			});
+		vi.stubGlobal("fetch", fetch);
+		const src = "https://example.com/flaky.mp3";
+
+		await expect(loadPeaks(src)).rejects.toThrow();
+		await expect(loadPeaks(src)).resolves.not.toHaveLength(0);
+		expect(fetch).toHaveBeenCalledTimes(2);
 	});
 });

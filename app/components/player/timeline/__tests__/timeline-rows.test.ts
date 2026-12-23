@@ -238,4 +238,13 @@ describe("buildCaptionRows", () => {
 			{ start: 2, duration: 1, text: "three" },
 		]);
 	});
+
+	it("keys a caption line apart from the clip it captions", () => {
+		const layout = twoPerLine(el("a", "image"), speech);
+		const clipKeys = buildTimelineRows(layout).flatMap((row) =>
+			row.clips.map((clip) => clip.key),
+		);
+		const [row] = buildCaptionRows(layout);
+		for (const { key } of row.clips) expect(clipKeys).not.toContain(key);
+	});
 });

@@ -75,7 +75,7 @@ export function VolumeControl() {
 			<TooltipIconButton
 				onClick={toggleMute}
 				label={muted ? "Unmute" : "Mute"}
-				disabled={!player}
+				unavailable={!player}
 			>
 				{muted || volume === 0 ? <VolumeX /> : <Volume2 />}
 			</TooltipIconButton>
@@ -95,16 +95,16 @@ export function VolumeControl() {
 
 export function FullscreenButton() {
 	const { player } = usePlayerControl();
-	const onFullscreen = () => {
+	const toggleFullscreen = () => {
 		if (!player) return;
 		if (player.isFullscreen()) player.exitFullscreen();
 		else player.requestFullscreen();
 	};
 	return (
 		<TooltipIconButton
-			onClick={onFullscreen}
+			onClick={toggleFullscreen}
 			label="Fullscreen"
-			disabled={!player}
+			unavailable={!player}
 		>
 			<Maximize />
 		</TooltipIconButton>
