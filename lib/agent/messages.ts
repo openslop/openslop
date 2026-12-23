@@ -21,13 +21,13 @@ export function upsertMessage(
 	return index === -1 ? [...messages, message] : messages.with(index, message);
 }
 
-function trailingAssistant(messages: SloppyMessage[]): SloppyMessage | null {
+function trailingToolCalls(messages: SloppyMessage[]) {
 	const last = messages.at(-1);
-	return last?.role === "assistant" ? last : null;
+	return last?.role === "assistant" ? last.parts.filter(isToolUIPart) : [];
 }
 
 export function toolCallsMade(messages: SloppyMessage[]): number {
-	return (trailingAssistant(messages)?.parts ?? []).filter(isToolUIPart).length;
+	return trailingToolCalls(messages).length;
 }
 
 const isStreamingScript = (part: SloppyMessage["parts"][number]) =>
@@ -46,11 +46,9 @@ export function hasPendingToolCall(
 	messages: SloppyMessage[],
 	tools?: ReadonlySet<string>,
 ): boolean {
-	return (trailingAssistant(messages)?.parts ?? [])
-		.filter(isToolUIPart)
-		.some(
-			(part) => isPending(part) && (!tools || tools.has(getToolName(part))),
-		);
+	return trailingToolCalls(messages).some(
+		(part) => isPending(part) && (!tools || tools.has(getToolName(part))),
+	);
 }
 
 const UNANSWERED = "Stopped before the editor ran it";

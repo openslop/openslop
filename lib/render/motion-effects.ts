@@ -1,5 +1,5 @@
 import { Easing, interpolate } from "remotion";
-import type { ActiveMotionEffect, MotionEffect } from "./motion-effect-names";
+import type { ActiveMotionEffect } from "./motion-effect-names";
 
 /**
  * Per-frame motion components. `tx`/`ty` are percentages of the frame (CSS
@@ -95,12 +95,11 @@ export function coverScale(
 
 /** The scale always covers the frame at the given aspect ratio, whatever the translation or rotation. */
 export function motionTransform(
-	effect: MotionEffect,
+	effect: ActiveMotionEffect,
 	frame: number,
 	durationInFrames: number,
 	aspectRatio = 16 / 9,
 ): string {
-	if (effect === "none") return "none";
 	const duration = Math.max(1, durationInFrames);
 	const aspect = Math.max(1, aspectRatio);
 	const { tx, ty, rotation, extraScale } = SPECS[effect](frame, duration);

@@ -57,7 +57,7 @@ export function AssetCanvasStrip() {
 	const names = useNamedAssetNames();
 	const { urls } = useReferenceImages();
 	const hasAssets = hasArtStyle || names.length > 0 || urls.length > 0;
-	const add = (
+	const addButton = (
 		<AddButton label="Add asset" onClick={() => setActive("assets")} />
 	);
 	if (!hasAssets) {
@@ -70,7 +70,7 @@ export function AssetCanvasStrip() {
 						description="Assets you add show up here"
 					/>
 				</div>
-				{add}
+				{addButton}
 			</div>
 		);
 	}
@@ -79,7 +79,7 @@ export function AssetCanvasStrip() {
 			<AssetStripArtStyle />
 			<AssetStripNamedAssets />
 			<AssetStripReferences />
-			<li className="flex h-18 items-center">{add}</li>
+			<li className="flex h-18 items-center">{addButton}</li>
 		</AssetStrip>
 	);
 }

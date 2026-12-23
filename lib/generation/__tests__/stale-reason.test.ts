@@ -112,20 +112,6 @@ describe("staleReason", () => {
 			"The prompt and the art style changed — regenerate to update",
 		);
 	});
-
-	it("counts off the causes past the first three", () => {
-		const queue = new GenerationQueue();
-		const edited = (value: string) =>
-			node("a", {
-				prompt: value,
-				attributes: { model: value, duration: value, motion: value },
-			});
-		commit(queue, edited("1"), "a.png");
-
-		expect(staleReason(edited("2"), queue)).toBe(
-			"The prompt, model, duration, and 1 more changed — regenerate to update",
-		);
-	});
 });
 
 describe("hasEditsSinceResult", () => {

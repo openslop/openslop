@@ -34,7 +34,7 @@ export function ElementStaleIndicator() {
 
 type ButtonFace = { icon: ReactNode; label: string };
 
-const BUTTON_FACE: Record<GenerationJob["state"], ButtonFace> = {
+const JOB_FACE: Record<GenerationJob["state"], ButtonFace> = {
 	generating: { icon: <Spinner />, label: "Generating…" },
 	queued: { icon: <Hourglass />, label: "Queued" },
 };
@@ -43,7 +43,7 @@ const GENERATE_FACE: ButtonFace = { icon: <Sparkles />, label: "Generate" };
 const REGENERATE_FACE: ButtonFace = { icon: <Sparkles />, label: "Regenerate" };
 
 const generateFace = (job: GenerationJob | null, hasResult: boolean) => {
-	if (job) return BUTTON_FACE[job.state];
+	if (job) return JOB_FACE[job.state];
 	return hasResult ? REGENERATE_FACE : GENERATE_FACE;
 };
 

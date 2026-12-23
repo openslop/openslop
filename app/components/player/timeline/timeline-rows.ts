@@ -97,7 +97,7 @@ export type CaptionRow = {
 export function buildCaptionRows(layout: RenderLayout): CaptionRow[] {
 	const clips = layoutCaptions(layout).map((caption) => ({
 		...caption,
-		key: `${caption.element.id}-${caption.start}`,
+		key: `caption-${caption.element.id}-${caption.start}`,
 	}));
 	return packLanes(clips).map((lane, index) => ({
 		key: `captions-${index}`,

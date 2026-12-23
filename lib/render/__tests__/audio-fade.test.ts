@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+	AUDIO_FADE_SEC,
 	audioFadeSec,
 	LOOP_CROSSFADE_SEC,
 	loopCrossfadeSec,
@@ -7,29 +8,16 @@ import {
 } from "../audio-fade";
 import { audioVolume } from "../audio-volume";
 import { toFrames } from "../frames";
-import { AUDIO_FADE_SEC } from "../transitions";
 import type { ResolvedElement } from "../types";
+import { resolvedElement } from "./_resolved-element";
 
-function el(overrides: Partial<ResolvedElement>): ResolvedElement {
-	return {
+const el = (overrides: Partial<ResolvedElement>) =>
+	resolvedElement({
 		id: "e1",
 		type: "sound",
-		role: "effect",
-		layer: "audio",
-		sceneId: "s1",
-		sceneNumber: 1,
-		prompt: "",
-		url: "https://example.com/e1",
 		trimDurationSec: 4,
-		mediaDurationSec: 0,
-		trimStartSec: 0,
-		loops: 1,
-		loop: false,
-		volume: 10,
-		motion: "none",
 		...overrides,
-	};
-}
+	});
 
 describe("loopCrossfadeSec", () => {
 	it("crossfades a looping effect", () => {

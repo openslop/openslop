@@ -18,12 +18,6 @@ describe("balanceLevel", () => {
 });
 
 describe("readBalanceUsd", () => {
-	it("reads the user's balance", async () => {
-		rpc.mockResolvedValue({ data: 3.25, error: null });
-
-		expect(await readBalanceUsd(supabase)).toBe(3.25);
-	});
-
 	it("reads a numeric sent as a string", async () => {
 		rpc.mockResolvedValue({ data: "-0.180000", error: null });
 

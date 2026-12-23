@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/popover";
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import {
+	CAPTION_FONT_PREVIEW_STYLESHEETS,
 	CAPTION_FONTS,
 	captionFontFamily,
 	captionFontLabel,
@@ -22,7 +23,7 @@ import {
 import { useFontUpload } from "@/lib/captions/use-font-upload";
 import { UploadedLabel } from "../elements/uploaded-badge";
 
-/** Full-width font picker; each row is set in the face it selects. */
+/** Full-width font picker; each row is set in the font it selects. */
 export function CaptionFontField({
 	value,
 	onChange,
@@ -60,7 +61,7 @@ export function CaptionFontField({
 					className="flex h-8 w-full items-center justify-between gap-2 rounded-md bg-input px-3 text-body text-foreground transition-colors hover:bg-surface-hover focus-ring"
 				>
 					<span
-						className="truncate"
+						className="truncate pe-1"
 						style={{ fontFamily: captionFontStack(value) }}
 					>
 						{captionFontLabel(value)}
@@ -72,6 +73,9 @@ export function CaptionFontField({
 				align="start"
 				className="w-64 min-w-(--radix-popover-trigger-width) p-1"
 			>
+				{CAPTION_FONT_PREVIEW_STYLESHEETS.map((href) => (
+					<link key={href} rel="stylesheet" href={href} />
+				))}
 				<div className="flex items-center gap-1">
 					<div className="min-w-0 flex-1">
 						<SearchField
@@ -104,7 +108,7 @@ export function CaptionFontField({
 							>
 								<span className="flex min-w-0 items-center gap-1.5">
 									<span
-										className="truncate"
+										className="truncate pe-1"
 										style={{ fontFamily: captionFontStack(font) }}
 									>
 										{captionFontLabel(font)}

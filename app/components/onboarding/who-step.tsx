@@ -4,7 +4,7 @@ import { Globe, Tag, User } from "@/components/ui/icon";
 import { onOptionChange } from "@/components/ui/option-change";
 import { RadioCard, RadioGroup } from "@/components/ui/radio-group";
 import type { Kind } from "@/lib/onboarding/steps";
-import { useUser } from "@/lib/user/user-provider";
+import { useAccount } from "@/lib/user/use-account";
 import { UserAvatar } from "../user-avatar";
 import { StepFrame, type StepNav } from "./step-frame";
 
@@ -67,7 +67,7 @@ function Placeholder({ icon }: { icon: ReactNode }) {
 }
 
 function KindAvatars({ kind }: { kind: Kind }) {
-	const user = useUser();
+	const user = useAccount((state) => state.user);
 	return (
 		<AvatarGroup className="*:data-[slot=avatar]:ring-element-card">
 			<UserAvatar user={user} />

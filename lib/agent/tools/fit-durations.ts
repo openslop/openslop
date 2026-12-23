@@ -1,3 +1,4 @@
+import compact from "lodash/compact";
 import { dedent } from "@/lib/dedent";
 import { z } from "zod";
 import { sceneLabel } from "@/lib/canvas/constants";
@@ -20,9 +21,6 @@ const changeLine = ({ span, duration, needed }: DurationFit) =>
 
 const shortLine = ({ span, needed }: DurationFit) =>
 	`${where(span)} needs about ${seconds(needed)} but ${span.duration.maxSec}s is the longest its model generates; split the speech after it across more visuals.`;
-
-const report = (...lines: (string | false)[]) =>
-	lines.filter(Boolean).join("\n");
 
 const isUnfitted = ({ span, duration }: DurationFit) =>
 	span.duration.sec !== duration;
@@ -83,7 +81,7 @@ export const fitDurations = defineTool({
 
 		const { applied, failures } = ctx.editScript(changes.map(toSetOp));
 
-		return report(
+		return compact([
 			headline({
 				fits: fits.length,
 				changes: changes.length,
@@ -98,7 +96,7 @@ export const fitDurations = defineTool({
 				`Not a visual on the canvas: ${unknown.join(", ")}. Read the script again.`,
 			failures.length > 0 &&
 				`Failed: ${failures.join("; ")}. Read the script before retrying.`,
-		);
+		]).join("\n");
 	},
 	draftsScript: true,
 });

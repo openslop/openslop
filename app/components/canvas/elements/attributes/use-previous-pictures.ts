@@ -15,12 +15,18 @@ export type PreviousPictures =
 	| { kind: "empty"; reason: string }
 	| { kind: "ready"; pictures: { name: string; url: string }[] };
 
-/** Null when the video cannot decode, undefined while it does. */
+type DecodedFrames =
+	| { kind: "decoding" }
+	| { kind: "failed" }
+	| { kind: "decoded"; urls: Record<FrameKey, string> };
+
+const DECODING: DecodedFrames = { kind: "decoding" };
+
 function useDecodedFrames(
 	videoUrl: string | undefined,
 	endSec: number | undefined,
 ) {
-	const [frames, setFrames] = useState<Record<FrameKey, string> | null>();
+	const [decoded, setDecoded] = useState<DecodedFrames>(DECODING);
 	useEffect(() => {
 		if (!videoUrl) return;
 		let urls: string[] = [];
@@ -30,18 +36,18 @@ function useDecodedFrames(
 				if (cancelled) return;
 				const frameUrls = mapValues(jpegs, (jpeg) => URL.createObjectURL(jpeg));
 				urls = Object.values(frameUrls);
-				setFrames(frameUrls);
+				setDecoded({ kind: "decoded", urls: frameUrls });
 			},
 			// A preview that cannot decode says so; generating still fails loudly.
-			() => !cancelled && setFrames(null),
+			() => !cancelled && setDecoded({ kind: "failed" }),
 		);
 		return () => {
 			cancelled = true;
 			urls.forEach((url) => URL.revokeObjectURL(url));
-			setFrames(undefined);
+			setDecoded(DECODING);
 		};
 	}, [videoUrl, endSec]);
-	return frames;
+	return decoded;
 }
 
 export function usePreviousPictures(
@@ -68,14 +74,14 @@ export function usePreviousPictures(
 		};
 	if (!result?.videoUrl)
 		return { kind: "empty", reason: "The previous scene hasn't generated" };
-	if (decoded === undefined) return { kind: "loading" };
-	if (decoded === null)
+	if (decoded.kind === "decoding") return { kind: "loading" };
+	if (decoded.kind === "failed")
 		return { kind: "empty", reason: "Couldn't preview the previous scene" };
 	return {
 		kind: "ready",
 		pictures: frames.map((frame) => ({
 			name: FRAMES[frame].name,
-			url: decoded[frame],
+			url: decoded.urls[frame],
 		})),
 	};
 }

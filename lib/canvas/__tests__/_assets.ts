@@ -9,7 +9,7 @@ import { splitAttributes } from "../element-attributes";
 import { getElementBodyText } from "../osml-serializer";
 import type { AssetElement, AssetType, ContentElement } from "../types";
 
-/** An asset as the canvas holds it, named when it belongs to a character. */
+/** An asset as the canvas holds it, named when it is a named asset. */
 export const asset = <T extends AssetType>(
 	type: T,
 	{
