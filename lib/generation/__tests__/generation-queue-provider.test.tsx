@@ -76,4 +76,21 @@ describe("GenerationQueueProvider", () => {
 		expect(leave()).toBe(true);
 		act(() => root.unmount());
 	});
+
+	it("drops its jobs when the project closes", async () => {
+		const root = createRoot(document.createElement("div"));
+		await act(async () =>
+			root.render(
+				<GenerationQueueProvider initialState={{}} storage={storageOf()}>
+					<Probe />
+				</GenerationQueueProvider>,
+			),
+		);
+		queue?.enqueueGraph([imageNode("img")]);
+		expect(queue?.getJobCount()).toBe(1);
+
+		act(() => root.unmount());
+
+		expect(queue?.getJobCount()).toBe(0);
+	});
 });

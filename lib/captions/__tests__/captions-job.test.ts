@@ -95,6 +95,23 @@ describe("captions jobs", () => {
 		);
 	});
 
+	it("keeps the words an element has when speech to text returns none", async () => {
+		const captioned = {
+			...spoken,
+			textTimestamps: heard,
+			originalTextTimestamps: heard,
+		};
+		queue.commitResult(imageNode("speech"), captioned);
+		generateMock.mockResolvedValue({ durationSec: 2 });
+		queue.enqueueGraph([stt()]);
+		await vi.runAllTimersAsync();
+
+		expect(queue.getResult("speech")).toEqual(captioned);
+		expect(errorOf(queue.getGeneration(captionsNodeId("speech")))).toMatch(
+			/no words/,
+		);
+	});
+
 	it("runs speech to text on the current result, and never regenerates it", async () => {
 		generateMock.mockClear();
 		generateMock.mockResolvedValue({ durationSec: 2, textTimestamps: heard });

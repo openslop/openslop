@@ -110,6 +110,27 @@ describe("resolveElements", () => {
 		expect(resolveElements([], () => ASSET)).toEqual([]);
 	});
 
+	it("keeps the motion, looping and scene a video was given", () => {
+		const clip = makeElement("v1", "video", {
+			motion: "kenBurnsIn",
+			loop: "true",
+		});
+		const [resolved] = resolveElements(
+			[
+				{ id: "scene-1", type: "scene", children: [] },
+				{ id: "scene-2", type: "scene", children: [clip] },
+			],
+			() => ASSET,
+		);
+
+		expect(resolved).toMatchObject({
+			sceneId: "scene-2",
+			sceneNumber: 2,
+			loop: true,
+			motion: "kenBurnsIn",
+		});
+	});
+
 	it("reads loops from the attributes (default 1)", () => {
 		const elements = [
 			makeElement("s1", "sound", { loops: "4" }),

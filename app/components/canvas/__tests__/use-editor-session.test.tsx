@@ -2,7 +2,7 @@
 
 import { act, useEffect } from "react";
 import { createRoot } from "react-dom/client";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { getContentElements } from "@/lib/canvas/scenes";
 import type { CanvasEditor } from "@/lib/canvas/types";
 import { buildNode } from "@/lib/generation/generation-graph";
@@ -14,9 +14,11 @@ import type { GenerationQueue } from "@/lib/generation/queue";
 import { buildCtx } from "@/lib/generation/__tests__/_context";
 import { storageOf } from "@/lib/generation/__tests__/_history";
 import type { SaveProjectInput } from "@/lib/project/api";
+import { AUTOSAVE_DEBOUNCE_MS } from "@/lib/project/autosave";
+import type { CanvasHistory } from "@/lib/project/canvas-history";
 import { ProjectProvider } from "@/lib/project/project-provider";
 import { ProjectStoreProvider } from "@/lib/project/project-store-provider";
-import { createProjectStore } from "@/lib/project/store";
+import { createProjectStore, type ProjectStore } from "@/lib/project/store";
 import { AccountSchema } from "@/lib/user/account";
 import { AccountStoreProvider } from "@/lib/user/account-store-provider";
 import { useEditorSession } from "../hooks/use-editor-session";
@@ -41,20 +43,22 @@ vi.mock("@/lib/project/canvas-version-storage", () => ({
 	canvasVersionStorage: () => ({
 		list: async () => [],
 		read: () => Promise.reject(new Error("no versions here")),
-		create: async () => "v1",
+		create: async () => ({ id: "v1", updatedAt: "2026-12-01" }),
 		update: async () => {},
 	}),
 }));
 
 const FOX = "https://cdn.example/fox.png";
 
-let session: { editor: CanvasEditor; queue: GenerationQueue } | undefined;
+let session:
+	| { editor: CanvasEditor; queue: GenerationQueue; history: CanvasHistory }
+	| undefined;
 function Session() {
-	const { editor } = useEditorSession();
+	const { editor, history } = useEditorSession();
 	const queue = useGenerationQueue();
 	useEffect(() => {
-		session = { editor, queue };
-	}, [editor, queue]);
+		session = { editor, queue, history };
+	}, [editor, queue, history]);
 	return null;
 }
 
@@ -91,6 +95,81 @@ describe("useEditorSession", () => {
 
 		expect(saveProject.mock.lastCall?.[1].generation).toMatchObject({
 			[image.id]: { state: "ready", result: { imageUrl: FOX } },
+		});
+	});
+
+	describe("while the project stays open", () => {
+		const root = createRoot(document.createElement("div"));
+
+		afterEach(() => {
+			act(() => root.render(null));
+			vi.useRealTimers();
+		});
+
+		const open = (store: ProjectStore) => {
+			vi.useFakeTimers();
+			act(() =>
+				root.render(
+					<ProjectProvider
+						projectId="project-1"
+						initialScript="<image>a fox</image>"
+						initialTranscript={[]}
+					>
+						<ProjectStoreProvider store={store}>
+							<AccountStoreProvider account={account}>
+								<GenerationQueueProvider
+									initialState={{}}
+									storage={storageOf()}
+								>
+									<Session />
+								</GenerationQueueProvider>
+							</AccountStoreProvider>
+						</ProjectStoreProvider>
+					</ProjectProvider>,
+				),
+			);
+		};
+		const waitForAutosave = () =>
+			act(() => vi.advanceTimersByTimeAsync(AUTOSAVE_DEBOUNCE_MS));
+
+		it("saves a result as it lands", async () => {
+			open(createProjectStore());
+			const [image] = getContentElements(session?.editor.children ?? []);
+			if (!image) throw new Error("the script opened with no image");
+
+			act(() =>
+				session?.queue.commitResult(buildNode(image, buildCtx([image])), {
+					imageUrl: FOX,
+					durationSec: 0,
+				}),
+			);
+			await waitForAutosave();
+
+			expect(saveProject.mock.lastCall?.[1].generation).toMatchObject({
+				[image.id]: { state: "ready", result: { imageUrl: FOX } },
+			});
+		});
+
+		it("saves a changed project setting", async () => {
+			const store = createProjectStore();
+			open(store);
+
+			act(() => store.getState().updateVideoSettings({ filmGrain: true }));
+			await waitForAutosave();
+
+			expect(saveProject.mock.lastCall?.[1].store.videoSettings).toMatchObject({
+				filmGrain: true,
+			});
+		});
+
+		it("keeps what it saves as a version to go back to", async () => {
+			const store = createProjectStore();
+			open(store);
+
+			act(() => store.getState().updateVideoSettings({ filmGrain: true }));
+			await waitForAutosave();
+
+			expect(session?.history.getState().versions).toHaveLength(1);
 		});
 	});
 });
