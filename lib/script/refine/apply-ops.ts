@@ -1,7 +1,7 @@
 import compact from "lodash/compact";
 import { Editor, Path, Transforms } from "slate";
 import { setAsset } from "@/lib/canvas/asset-ops";
-import { findAsset, kindOfName, kindOfType } from "@/lib/canvas/assets";
+import { findAsset, nameProblem } from "@/lib/canvas/assets";
 import { flatAttributes } from "@/lib/canvas/element-attributes";
 import { attributeSchemaFor } from "@/lib/canvas/element-connector";
 import {
@@ -15,7 +15,7 @@ import { isAssetElement, isContentElement } from "@/lib/canvas/guards";
 import { newElementAttributes } from "@/lib/canvas/create-canvas-element";
 import { insertElement } from "@/lib/canvas/insert-element";
 import { isScene } from "@/lib/canvas/scenes";
-import type { AssetType, CanvasElement, ElementType } from "@/lib/canvas/types";
+import type { CanvasElement, ElementType } from "@/lib/canvas/types";
 import type { RefineOp } from "./types";
 
 export type RefineOpResult =
@@ -43,19 +43,6 @@ function attributeProblem(
 	return misses.length > 0
 		? `${type} offers no ${misses.join(", ")}`
 		: undefined;
-}
-
-/** A named asset needs a name no other kind already holds. */
-function nameProblem(
-	editor: Editor,
-	type: AssetType,
-	name: string | undefined,
-): string | undefined {
-	const kind = kindOfType(type);
-	if (!kind) return undefined;
-	if (!name) return `${type} needs a name`;
-	const taken = kindOfName(editor.children, name);
-	return taken && taken !== kind ? `${name} is already a ${taken}` : undefined;
 }
 
 function renameProblem(
@@ -165,7 +152,7 @@ function applyAsset(
 		: newElementAttributes(type, attrs, editor.defaultModels());
 	const refused = refusal([
 		attributeProblem(type, attrs ?? {}, attributes),
-		nameProblem(editor, type, attrs?.name),
+		nameProblem(editor.children, type, attrs?.name),
 	]);
 	if (refused) return refused;
 

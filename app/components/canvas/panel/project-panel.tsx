@@ -68,7 +68,6 @@ export function ProjectPanel() {
 
 	return (
 		<PanelCard title="Project">
-			<YoloField />
 			<FixedSetting
 				label="Language"
 				Icon={Translate}
@@ -89,6 +88,7 @@ export function ProjectPanel() {
 				Icon={Template}
 				value={getTemplateById(template)?.name ?? "None"}
 			/>
+			<YoloField />
 			<PanelField label="Cost">
 				<ProjectCostBadge size="xsLabel" />
 			</PanelField>

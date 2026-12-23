@@ -47,11 +47,11 @@ export class OSMLStreamParser {
 	private parseTags(): void {
 		let lastIndex = 0;
 		for (const match of this.buffer.matchAll(TAG_PATTERN)) {
-			const [matched, closing, tag] = match;
+			const [matched, closing, openTag] = match;
 			const text = this.buffer.slice(lastIndex, match.index);
 			if (text.trim()) this.grow(text);
-			if (closing) this.close(tag);
-			else this.open(tag);
+			if (closing) this.close(openTag);
+			else this.open(openTag);
 			lastIndex = match.index + matched.length;
 		}
 		this.buffer = this.buffer.slice(lastIndex);
