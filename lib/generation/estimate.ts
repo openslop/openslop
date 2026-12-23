@@ -3,7 +3,6 @@ import {
 	optionalResolution,
 	optionalVideoDuration,
 } from "@/lib/api/request-schema-fields";
-import { DEFAULT_DURATION_SEC } from "@/lib/canvas/types";
 import { modelEntry, videoUsd } from "@/lib/connectors/models";
 import { priceUsd } from "@/lib/connectors/provider-catalog";
 import type {
@@ -26,11 +25,8 @@ const VENDOR_ESTIMATES: {
 	) => number | undefined;
 } = {
 	image: ({ usdPerImage }) => usdPerImage,
-	video: (entry, { attributes }) => {
-		const { duration = DEFAULT_DURATION_SEC, resolution } =
-			ClipSchema.parse(attributes);
-		return videoUsd(entry, duration, resolution);
-	},
+	video: (entry, { attributes }) =>
+		videoUsd(entry, ClipSchema.parse(attributes)),
 	tts: ({ usdPerCharacter }, { prompt }) => prompt.length * usdPerCharacter,
 	sfx: ({ usdPerRun }) => usdPerRun,
 	voice: () => 0,
@@ -46,7 +42,6 @@ const vendorEstimate = <T extends AssetConnectorType>(
 	inputs: NodeInputs,
 ) => VENDOR_ESTIMATES[type](modelEntry(type, model), inputs);
 
-/** About what a node's run will cost the user, before it runs; undefined when only the run itself can tell. */
 export function estimateUsd({
 	request: { connectorType, model },
 	inputs,

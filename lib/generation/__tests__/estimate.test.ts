@@ -86,15 +86,10 @@ describe("estimateUsd", () => {
 	});
 
 	it("prices every resolution of every video model", () => {
-		for (const { provider, model } of listModels("video"))
-			for (const resolution of modelEntry("video", { provider, model })
-				.resolutions)
+		for (const ref of listModels("video"))
+			for (const resolution of modelEntry("video", ref).resolutions)
 				expect(
-					estimate(
-						"video",
-						{ provider, model },
-						{ attributes: { resolution } },
-					),
+					estimate("video", ref, { attributes: { resolution } }),
 				).toBeGreaterThan(0);
 	});
 });

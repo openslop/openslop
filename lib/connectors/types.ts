@@ -71,7 +71,7 @@ export type ImageModelEntry = VisualModelEntry & {
 	usdPerImage: number;
 };
 
-/** A video model also says the longest clip it generates in one go, and its price at each resolution. */
+/** A video model also says the longest clip it generates in one go. */
 export type VideoModelEntry = VisualModelEntry & {
 	maxDurationSec: number;
 	usdPerSec: Partial<Record<MediaResolution, number>>;

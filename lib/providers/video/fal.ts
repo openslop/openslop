@@ -152,11 +152,10 @@ export class FalVideo extends BaseVideoProvider {
 		const entry = falModel(request.model);
 		const job = await falPoll(this.apiKey, entry.id, jobId);
 		if (job.kind !== "completed") return job;
-		const { duration, resolution } = shotOf(request);
 		return {
 			kind: "completed",
 			url: Output.parse(job.data).video.url,
-			costUsd: videoUsd(entry, duration, resolution),
+			costUsd: videoUsd(entry, request),
 		};
 	}
 }

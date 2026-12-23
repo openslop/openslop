@@ -16,10 +16,12 @@ import {
 	type ModelsByProvider,
 	type Provider,
 	ProviderSchema,
+	type VideoGenerateParams,
 	type VideoModelEntry,
 	type VisualModelEntry,
 } from "./types";
 import { DEFAULT_VIDEO_MODEL, VIDEO_MODELS } from "./video/models";
+import { DEFAULT_DURATION_SEC } from "@/lib/canvas/types";
 import {
 	ASPECT_RATIO_DIMENSIONS,
 	type AspectRatio,
@@ -119,13 +121,15 @@ export function renderSize(
 
 export function videoUsd(
 	{ id, resolutions, usdPerSec }: VideoModelEntry,
-	durationSec: number,
-	resolution: MediaResolution = resolutions[0],
+	{
+		duration = DEFAULT_DURATION_SEC,
+		resolution = resolutions[0],
+	}: Pick<VideoGenerateParams, "duration" | "resolution">,
 ): number {
 	const rate = usdPerSec[resolution];
 	if (rate === undefined)
 		throw new Error(`No price for ${id} at ${resolution}`);
-	return rate * durationSec;
+	return rate * duration;
 }
 
 export const sameModel = (a: ModelRef, b: ModelRef): boolean =>

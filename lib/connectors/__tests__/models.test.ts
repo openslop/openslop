@@ -96,7 +96,7 @@ describe("videoUsd", () => {
 	it("throws for a resolution the model has no price at", () => {
 		const entry = RUNWARE_VIDEO_MODELS["Kling 4 Omni"];
 
-		expect(() => videoUsd(entry, 5, "1440p")).toThrow(
+		expect(() => videoUsd(entry, { resolution: "1440p" })).toThrow(
 			`No price for ${entry.id} at 1440p`,
 		);
 	});
