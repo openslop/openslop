@@ -6,7 +6,12 @@ import upperFirst from "lodash/upperFirst";
 import { namedList } from "@/lib/format";
 import type { GenerationNode } from "./graph";
 import type { GenerationQueue } from "./queue";
-import { generationInputs, isNodeStale, needsGeneration } from "./staleness";
+import {
+	generationInputs,
+	isNodeStale,
+	needsGeneration,
+	type NeedsGeneration,
+} from "./staleness";
 
 const changedKeys = (
 	current: Record<string, unknown>,
@@ -17,7 +22,11 @@ const changedKeys = (
 	);
 
 /** Everything about `node` that no longer matches the result it produced. */
-function changedInputs(node: GenerationNode, queue: GenerationQueue): string[] {
+function changedInputs(
+	node: GenerationNode,
+	queue: GenerationQueue,
+	needs: NeedsGeneration,
+): string[] {
 	const previous = queue.getVersion(node.id)?.inputs;
 	if (!previous) return [];
 	const current = generationInputs(node, queue);
@@ -27,7 +36,7 @@ function changedInputs(node: GenerationNode, queue: GenerationQueue): string[] {
 		...changedKeys(current.reads, previous.reads),
 		...changedKeys(current.dependencies, previous.dependencies),
 		...Object.entries(node.dependsOn)
-			.filter(([, dep]) => needsGeneration(dep, queue))
+			.filter(([, dep]) => needs(dep))
 			.map(([label]) => label),
 	]);
 }
@@ -49,8 +58,9 @@ export function hasEditsSinceResult(
 export function staleCause(
 	node: GenerationNode,
 	queue: GenerationQueue,
+	needs: NeedsGeneration,
 ): string {
-	const changes = changedInputs(node, queue);
+	const changes = changedInputs(node, queue, needs);
 	const what = changes.length > 0 ? namedList(changes) : "its inputs";
 	return `${upperFirst(what)} changed`;
 }
@@ -64,5 +74,6 @@ export function staleReason(
 	queue: GenerationQueue,
 ): string | null {
 	if (!isNodeStale(node, queue)) return null;
-	return `${staleCause(node, queue)} — regenerate to update`;
+	const needs: NeedsGeneration = (dep) => needsGeneration(dep, queue);
+	return `${staleCause(node, queue, needs)} — regenerate to update`;
 }

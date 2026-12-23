@@ -104,6 +104,20 @@ describe("planRun", () => {
 		expect(queue.getVersion("opening")?.pinned).toBe(false);
 	});
 
+	it("never blames a kept dependency for what else is stale", () => {
+		const { queue, opening } = generatedChain();
+		const edited = node("scene-1", [opening], { prompt: "a new street" });
+		const video = node("scene-2", [edited]);
+		const causes = (kept: string[]) =>
+			planRun([video], queue, new Set(kept)).pulledIn.map(({ cause }) => cause);
+
+		expect(causes([])).toEqual([
+			"The art style changed",
+			"The prompt and opening changed",
+		]);
+		expect(causes([opening.id])).toEqual(["The prompt changed"]);
+	});
+
 	it("leaves what is behind a kept dependency alone", () => {
 		const { queue, visual, video } = generatedChain();
 
@@ -130,6 +144,23 @@ describe("planRun", () => {
 		queue.enqueueGraph([video]);
 
 		expect(planned.filter((id) => queue.getJob(id) !== null)).toEqual(planned);
+	});
+});
+
+describe("GenerationQueue.enqueuePlan", () => {
+	it("adds nothing that went stale after the plan was made", () => {
+		const queue = new GenerationQueue();
+		const { opening, visual, video } = chain("noir");
+		commit(queue, opening);
+		commit(queue, visual);
+		commit(queue, video);
+		const plan = planRun([video], queue);
+
+		commit(queue, node("opening", [], { prompt: "a new opening" }));
+		queue.enqueuePlan(plan);
+
+		expect(queue.getJob(visual.id)).toBeNull();
+		expect(queue.getJob(video.id)).not.toBeNull();
 	});
 });
 

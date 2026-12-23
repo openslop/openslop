@@ -15,7 +15,7 @@ import {
 	versionFields,
 	type SavedOutcomes,
 } from "./element-generation";
-import { planRun } from "./plan-run";
+import { planRun, type RunPlan } from "./plan-run";
 import { generationInputs } from "./staleness";
 import type { CommittedVersion } from "./versions";
 import type { GenerationNode, Landing, NodeId } from "./graph";
@@ -70,9 +70,13 @@ export class GenerationQueue {
 	isBusy = () => this.store.isBusy();
 	outcomes = () => this.store.outcomes();
 
-	/** Queues exactly what {@link planRun} plans, so a confirmation can never disagree with the run. */
 	enqueueGraph(roots: GenerationNode[]) {
-		const { nodes } = planRun(roots, this);
+		this.enqueuePlan(planRun(roots, this));
+	}
+
+	/** Runs `plan` as it was made, so results landing since cannot add to what was confirmed. */
+	enqueuePlan(plan: RunPlan) {
+		const nodes = plan.nodes.filter(({ id }) => this.getJob(id) === null);
 		if (nodes.length === 0) return;
 		for (const node of nodes) {
 			this.store.enqueue(node.id);

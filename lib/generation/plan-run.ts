@@ -1,11 +1,12 @@
 import { flattenGraph, type GenerationNode, type NodeId } from "./graph";
 import type { GenerationQueue } from "./queue";
+import { staleCause } from "./stale-reason";
 import { needsGenerationKeeping } from "./staleness";
 
 type Use = { label: string; dependent: GenerationNode };
 
 /** A stale result outside the ones asked for, which the run replaces because `dependent` uses it as `label`. */
-export type PulledIn = Use & { node: GenerationNode };
+export type PulledIn = Use & { node: GenerationNode; cause: string };
 
 export type RunPlan = {
 	/** Everything the run queues, dependencies first. */
@@ -32,7 +33,11 @@ export function planRun(
 		if (!runs) continue;
 		nodes.unshift(node);
 		if (use && !rootIds.has(node.id) && queue.getResult(node.id))
-			pulledIn.unshift({ node, ...use });
+			pulledIn.unshift({
+				node,
+				cause: staleCause(node, queue, needs),
+				...use,
+			});
 		for (const [label, dep] of Object.entries(node.dependsOn))
 			if (!uses.has(dep.id)) uses.set(dep.id, { label, dependent: node });
 	}

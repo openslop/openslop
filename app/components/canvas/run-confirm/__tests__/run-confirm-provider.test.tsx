@@ -12,14 +12,9 @@ import { RunConfirmProvider } from "../run-confirm-provider";
 
 let queue: GenerationQueue;
 
-vi.mock("@/lib/generation/generation-queue-provider", async () => {
-	const { useSyncExternalStore } = await import("react");
-	return {
-		useGenerationQueue: () => queue,
-		useQueueSelector: <T,>(select: (q: GenerationQueue) => T) =>
-			useSyncExternalStore(queue.subscribe, () => select(queue)),
-	};
-});
+vi.mock("@/lib/generation/generation-queue-provider", () => ({
+	useGenerationQueue: () => queue,
+}));
 
 vi.mock("@/lib/generation/generate-for-element", () => ({
 	generateForElement: () => new Promise(() => {}),

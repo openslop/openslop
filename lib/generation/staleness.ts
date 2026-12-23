@@ -22,7 +22,7 @@ export function generationInputs(
 	};
 }
 
-type NeedsGeneration = (node: GenerationNode) => boolean;
+export type NeedsGeneration = (node: GenerationNode) => boolean;
 
 function judge(
 	node: GenerationNode,

@@ -20,8 +20,11 @@ import { parentSceneId, sceneNumberOf } from "@/lib/canvas/scenes";
 import { plural } from "@/lib/format";
 import { useGenerationQueue } from "@/lib/generation/generation-queue-provider";
 import type { GenerationNode, NodeId } from "@/lib/generation/graph";
-import { planRun, type PulledIn } from "@/lib/generation/plan-run";
-import { staleCause } from "@/lib/generation/stale-reason";
+import {
+	planRun,
+	type PulledIn,
+	type RunPlan,
+} from "@/lib/generation/plan-run";
 import { ELEMENT_CONFIGS } from "../elements/element-configs";
 import { scrollToElement } from "../utils/scroll-to";
 import { type ConfirmRun, ConfirmRunContext } from "./confirm-run-context";
@@ -48,16 +51,13 @@ function PulledInRow({
 	onKeep: () => void;
 	onShow: () => void;
 }) {
-	const queue = useGenerationQueue();
 	const editor = useSlateStatic();
 	const place = placeOf(editor, pulledIn);
 
 	return (
 		<li className="flex flex-col gap-1 border-t border-border py-2 first:border-t-0">
 			<span className="text-label text-foreground">{place}</span>
-			<span className="text-label text-muted-foreground">
-				{staleCause(pulledIn.node, queue)}
-			</span>
+			<span className="text-label text-muted-foreground">{pulledIn.cause}</span>
 			<span className="flex flex-wrap gap-2">
 				<Button
 					type="button"
@@ -80,13 +80,13 @@ function PulledInRow({
 type Held = {
 	roots: GenerationNode[];
 	kept: ReadonlySet<NodeId>;
-	pulledIn: PulledIn[];
+	plan: RunPlan;
 	open: boolean;
 };
 
 /** Lists the stale results a run would replace outside the ones asked for, recounting as rows are kept. */
 function PulledInDialog({
-	held: { roots, kept, pulledIn },
+	held: { kept, plan },
 	onKeep,
 	onClose,
 }: {
@@ -95,7 +95,7 @@ function PulledInDialog({
 	onClose: () => void;
 }) {
 	const queue = useGenerationQueue();
-	const count = pulledIn.length;
+	const count = plan.pulledIn.length;
 	const copy =
 		count > 0
 			? {
@@ -113,7 +113,7 @@ function PulledInDialog({
 
 	const confirm = () => {
 		for (const id of kept) queue.pin(id);
-		queue.enqueueGraph(roots);
+		queue.enqueuePlan(plan);
 	};
 
 	return (
@@ -125,7 +125,7 @@ function PulledInDialog({
 					aria-label="Results that will regenerate"
 					className="mt-2 max-h-72 overflow-y-auto"
 				>
-					{pulledIn.map((entry) => (
+					{plan.pulledIn.map((entry) => (
 						<PulledInRow
 							key={entry.node.id}
 							pulledIn={entry}
@@ -154,16 +154,17 @@ export function RunConfirmProvider({ children }: { children: ReactNode }) {
 	const [held, setHeld] = useState<Held>();
 
 	const confirmRun: ConfirmRun = (roots) => {
-		const { pulledIn } = planRun(roots, queue);
-		if (pulledIn.length === 0) queue.enqueueGraph(roots);
-		else setHeld({ roots, kept: new Set(), pulledIn, open: true });
+		const plan = planRun(roots, queue);
+		if (plan.pulledIn.length === 0) queue.enqueuePlan(plan);
+		else setHeld({ roots, kept: new Set(), plan, open: true });
 	};
 
-	const keep = (held: Held, id: NodeId) => {
-		const kept = new Set([...held.kept, id]);
-		const { pulledIn } = planRun(held.roots, queue, kept);
-		setHeld({ ...held, kept, pulledIn });
-	};
+	const keep = (id: NodeId) =>
+		setHeld((current) => {
+			if (!current) return current;
+			const kept = new Set([...current.kept, id]);
+			return { ...current, kept, plan: planRun(current.roots, queue, kept) };
+		});
 
 	const close = () =>
 		setHeld((current) => current && { ...current, open: false });
@@ -177,13 +178,7 @@ export function RunConfirmProvider({ children }: { children: ReactNode }) {
 					if (!open) close();
 				}}
 			>
-				{held && (
-					<PulledInDialog
-						held={held}
-						onKeep={(id) => keep(held, id)}
-						onClose={close}
-					/>
-				)}
+				{held && <PulledInDialog held={held} onKeep={keep} onClose={close} />}
 			</AlertDialog>
 		</ConfirmRunContext>
 	);
