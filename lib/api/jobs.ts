@@ -7,10 +7,10 @@ import type { ConnectorType } from "@/lib/connectors/types";
 import { modelRefSchema } from "@/lib/connectors/models";
 import { ElementTypeSchema } from "@/lib/canvas/types";
 import {
-	isTerminal,
 	JOB_STATUSES,
 	type JobElement,
 	type JobStatus,
+	LIVE_STATUSES,
 } from "@/lib/gateway/base";
 import { GenerationInputsSchema } from "@/lib/generation/inputs";
 import {
@@ -155,11 +155,13 @@ export async function updateJob(
 	const update = omitBy(patch, isUndefined);
 	if (Object.keys(update).length === 0) return;
 	const supabase = createServiceClient();
-	const { error } = await supabase.from("jobs").update(update).eq("id", jobId);
+	const { error } = await supabase
+		.from("jobs")
+		.update(update)
+		.eq("id", jobId)
+		.in("status", LIVE_STATUSES);
 	if (error) throw new Error(`Failed to update job: ${error.message}`);
 }
-
-const LIVE_STATUSES = JOB_STATUSES.filter((status) => !isTerminal(status));
 
 /** A job still making this element from these inputs on this model, which a second Generate joins. */
 export async function findLiveElementJob(input: {

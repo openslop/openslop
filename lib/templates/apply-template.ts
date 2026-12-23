@@ -1,5 +1,5 @@
 import { Editor } from "slate";
-import { findAsset } from "@/lib/canvas/assets";
+import { requireAsset } from "@/lib/canvas/assets";
 import {
 	removeAssets,
 	setAsset,
@@ -46,12 +46,11 @@ export function applyTemplate(
 
 	const context = buildContext();
 	for (const [name, { avatar }] of characters) {
-		const asset = findAsset(editor.children, "asset_avatar", name);
-		if (avatar && asset)
-			queue.commitResult(
-				buildNode(asset, context),
-				{ imageUrl: avatar, durationSec: 0 },
-				{ pinned: true },
-			);
+		if (!avatar) continue;
+		queue.commitResult(
+			buildNode(requireAsset(editor.children, "asset_avatar", name), context),
+			{ imageUrl: avatar, durationSec: 0 },
+			{ pinned: true },
+		);
 	}
 }
