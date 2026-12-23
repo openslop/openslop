@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { extractPeaks, loadPeaks } from "../peaks";
+import { PEAK_COUNT, extractPeaks, loadPeaks } from "../peaks";
 
 describe("extractPeaks", () => {
 	it("returns all zeros for silent audio", () => {
@@ -57,7 +57,7 @@ describe("loadPeaks", () => {
 
 		const peaks = await loadPeaks("https://example.com/audio.mp3");
 
-		expect(peaks).toHaveLength(200);
+		expect(peaks).toHaveLength(PEAK_COUNT);
 		expect(Math.max(...peaks)).toBe(1);
 	});
 
@@ -70,5 +70,29 @@ describe("loadPeaks", () => {
 		await expect(loadPeaks("https://example.com/missing.mp3")).rejects.toThrow(
 			"Failed to fetch audio: 404",
 		);
+	});
+
+	it("fetches again after a failed load", async () => {
+		vi.stubGlobal(
+			"AudioContext",
+			class {
+				async decodeAudioData() {
+					return { getChannelData: () => new Float32Array(400).fill(0.5) };
+				}
+			},
+		);
+		const fetch = vi
+			.fn()
+			.mockResolvedValueOnce({ ok: false, status: 503 })
+			.mockResolvedValueOnce({
+				ok: true,
+				arrayBuffer: async () => new ArrayBuffer(8),
+			});
+		vi.stubGlobal("fetch", fetch);
+		const src = "https://example.com/flaky.mp3";
+
+		await expect(loadPeaks(src)).rejects.toThrow();
+		await expect(loadPeaks(src)).resolves.not.toHaveLength(0);
+		expect(fetch).toHaveBeenCalledTimes(2);
 	});
 });
