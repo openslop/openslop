@@ -6,8 +6,8 @@ import { RUNWARE_VIDEO_MODELS } from "./runware/models";
 
 export const VIDEO_MODELS = {
 	openslop: OPENSLOP_VIDEO_MODELS,
-	fal: FAL_VIDEO_MODELS,
 	alibaba: ALIBABA_VIDEO_MODELS,
+	fal: FAL_VIDEO_MODELS,
 	runware: RUNWARE_VIDEO_MODELS,
 } satisfies ModelsByProvider<VideoModelEntry>;
 

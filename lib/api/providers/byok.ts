@@ -9,8 +9,8 @@ import { ElevenLabsSFX } from "@/lib/providers/sfx/elevenlabs";
 import { CartesiaSTT } from "@/lib/providers/stt/cartesia";
 import { ElevenLabsSTT } from "@/lib/providers/stt/elevenlabs";
 import { CartesiaTTS } from "@/lib/providers/tts/cartesia";
-import type { ProviderType, Providers } from "@/lib/providers/types";
 import { AlibabaVideo } from "@/lib/providers/video/alibaba";
+import type { ProviderType, Providers } from "@/lib/providers/types";
 import { FalVideo } from "@/lib/providers/video/fal";
 import { RunwareVideo } from "@/lib/providers/video/runware";
 import { readProviderKey, setKeyStatus } from "../provider-keys";
@@ -22,10 +22,10 @@ const VENDORS: Record<
 	BYOKProvider,
 	Partial<{ [K in ProviderType]: VendorClass<K> }>
 > = {
+	alibaba: { video: AlibabaVideo },
 	anthropic: { llm: AnthropicLLM },
 	openai: { llm: OpenAILLM },
 	fal: { video: FalVideo },
-	alibaba: { video: AlibabaVideo },
 	runware: { image: RunwareImage, video: RunwareVideo },
 	cartesia: { tts: CartesiaTTS, stt: CartesiaSTT },
 	elevenlabs: {

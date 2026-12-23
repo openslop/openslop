@@ -44,13 +44,6 @@ export const PROVIDER_CATALOG: Record<typeof HOSTED_PROVIDER, ProviderMeta> &
 		mark: { src: logo("openai").light, masked: true },
 		keysUrl: "https://platform.openai.com/api-keys",
 	},
-	fal: {
-		name: "fal.ai",
-		description:
-			"One key for the newest image, video, voice, sound and music models.",
-		mark: { src: logo("fal").light, masked: true },
-		keysUrl: "https://fal.ai/dashboard/keys",
-	},
 	alibaba: {
 		name: "Alibaba Cloud Model Studio",
 		description: "Wan video generation, with sound and voices.",
@@ -58,6 +51,13 @@ export const PROVIDER_CATALOG: Record<typeof HOSTED_PROVIDER, ProviderMeta> &
 		keysUrl:
 			"https://modelstudio.console.alibabacloud.com/ap-southeast-1/settings/api-key",
 		keyFormat: "workspaceId:apiKey",
+	},
+	fal: {
+		name: "fal.ai",
+		description:
+			"One key for the newest image, video, voice, sound and music models.",
+		mark: { src: logo("fal").light, masked: true },
+		keysUrl: "https://fal.ai/dashboard/keys",
 	},
 	runware: {
 		name: "Runware",
