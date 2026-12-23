@@ -1,5 +1,4 @@
 import uniq from "lodash/uniq";
-import { modelGroup } from "@/lib/connectors/model-groups";
 import { DEFAULT_MODELS, listModels } from "@/lib/connectors/models";
 import {
 	isByokProvider,
@@ -13,12 +12,9 @@ export type ByokModel = ModelRef & { provider: BYOKProvider };
 
 export type ModelOption = ModelEntry & ByokModel;
 
-/** The connector type a media's models are listed under. */
-export const primaryType = (media: SetupMedia) => modelGroup(media).types[0];
-
 /** Every BYOK model that can run for a media. */
 export const byokModels = (media: SetupMedia): ModelOption[] =>
-	listModels(primaryType(media)).filter((option): option is ModelOption =>
+	listModels(media).filter((option): option is ModelOption =>
 		isByokProvider(option.provider),
 	);
 
@@ -27,7 +23,7 @@ export const byokProvidersFor = (media: SetupMedia): BYOKProvider[] =>
 
 /** The model OpenSlop recommends for a media, on whichever provider serves it. */
 export const isRecommended = (media: SetupMedia, { model }: ModelRef) =>
-	DEFAULT_MODELS[primaryType(media)].model === model;
+	DEFAULT_MODELS[media].model === model;
 
 /** Fewest keys: a provider already connected, then one serving more of the media in play, then more models. */
 export function defaultProvider(

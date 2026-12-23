@@ -1,14 +1,13 @@
 import pick from "lodash/pick";
 import { z } from "zod";
 import { createEmitter } from "@/lib/store/emitter";
-import { ASSET_CONNECTOR_TYPES, AssetResultSchema } from "../connectors/types";
+import { AssetResultSchema } from "../connectors/types";
 import { GenerationInputsSchema } from "./inputs";
 import type { CommittedVersion } from "./versions";
 
 const VersionSchema = z.object({
 	result: AssetResultSchema,
 	inputs: GenerationInputsSchema,
-	connectorType: z.enum(ASSET_CONNECTOR_TYPES),
 	/** The result is never regenerated, so Generate All and staleness leave it be. */
 	pinned: z.boolean(),
 });

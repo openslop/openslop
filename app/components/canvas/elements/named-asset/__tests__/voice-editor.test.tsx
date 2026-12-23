@@ -116,7 +116,7 @@ describe("VoiceEditor", () => {
 		expect(canvas.editor.children).toHaveLength(1);
 		expect(voiceOn("Narrator")).toEqual({
 			name: "Narrator",
-			...DEFAULT_MODELS.voice,
+			...DEFAULT_MODELS.speech,
 			age: "child",
 			gender: "feminine",
 		});
@@ -150,12 +150,12 @@ describe("VoiceEditor", () => {
 
 		expect(voiceOn("Mia")).toEqual({
 			name: "Mia",
-			...DEFAULT_MODELS.voice,
+			...DEFAULT_MODELS.speech,
 			pickedVoiceId: "aria",
 		});
 		expect(voiceOn("Narrator")).toEqual({
 			name: "Narrator",
-			...DEFAULT_MODELS.voice,
+			...DEFAULT_MODELS.speech,
 		});
 		expect(picker.selectedVoiceId).toBe("aria");
 	});
