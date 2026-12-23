@@ -9,11 +9,14 @@ import {
 } from "@/lib/connectors/provider-catalog";
 import { TTS_SPEEDS } from "@/lib/connectors/tts/enums";
 import type { ConnectorType, ModelRef } from "@/lib/connectors/types";
-import { MEDIA_RESOLUTIONS } from "@/lib/project/aspect-ratio";
 import {
 	byokProviderField,
 	CharacterSchema,
+	coercedPositiveNumber,
 	imageUrlOrDataUri,
+	optionalResolution,
+	optionalVideoDuration,
+	positiveNumber,
 	requiredVoiceId,
 	rowId,
 	storedUrl,
@@ -68,19 +71,8 @@ export const bodySchema = <
 		)
 		.and(model);
 
-const POSITIVE_NUMBER = "must be a positive number";
-
-const positiveNumber = z
-	.number({ error: POSITIVE_NUMBER })
-	.positive({ error: POSITIVE_NUMBER });
-
-const coercedPositiveNumber = z
-	.union([z.number(), z.string()])
-	.transform(Number)
-	.pipe(positiveNumber);
-
 const VISUAL_FIELDS = {
-	resolution: z.enum(MEDIA_RESOLUTIONS).optional(),
+	...optionalResolution,
 	width: coercedPositiveNumber.optional(),
 	height: coercedPositiveNumber.optional(),
 	characterAssets: z.array(CharacterSchema).optional(),
@@ -94,7 +86,7 @@ export const IMAGE_FIELDS = {
 
 export const VIDEO_FIELDS = {
 	...VISUAL_FIELDS,
-	duration: coercedPositiveNumber.optional(),
+	...optionalVideoDuration,
 	frameImage: imageUrlOrDataUri.optional(),
 	continuityFrames: z.array(imageUrlOrDataUri).optional(),
 } as const;
