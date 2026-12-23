@@ -32,9 +32,13 @@ async function videoProblem(file: File): Promise<string | undefined> {
 		formats: ALL_FORMATS,
 	});
 	try {
-		const tracks = await input.getVideoTracks();
-		if (tracks.some((track) => track.codec === "hevc"))
+		const hevcTracks = await input.getVideoTracks({
+			filter: async (track) => (await track.getCodec()) === "hevc",
+		});
+		if (hevcTracks.length > 0)
 			return "uses HEVC. Export it as H.264 (MP4) and upload again.";
+	} catch {
+		return "can't be read. It may be damaged.";
 	} finally {
 		input.dispose();
 	}

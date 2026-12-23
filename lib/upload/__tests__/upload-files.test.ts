@@ -8,7 +8,7 @@ import {
 	UPLOAD_PATHNAME,
 	uploadPathname,
 } from "../upload-files";
-import { makeVideo, type VideoFormat } from "./_video";
+import { makeVideo } from "./_video";
 
 const MAX_IMAGE_UPLOAD_BYTES = UPLOAD_KINDS.image.maxBytes;
 
@@ -207,31 +207,30 @@ describe("partitionFiles", () => {
 });
 
 describe("video codecs", () => {
-	it.each<[VideoFormat, string]>([
-		["mp4", "clip.mp4"],
-		["mp4 fast start", "clip.mp4"],
-		["mov", "clip.mov"],
-	])("turns away HEVC in %s", async (format, name) => {
-		const clip = await makeVideo(name, "hevc", format);
+	it.each(["mp4", "mp4 fast start", "mov"] as const)(
+		"turns away HEVC in %s",
+		async (format) => {
+			const clip = await makeVideo("clip", "hevc", format);
 
-		expect(await partitionFiles([clip], UploadKindSchema.options)).toEqual({
-			accepted: [],
-			rejected: [
-				{
-					name,
-					reason: "uses HEVC. Export it as H.264 (MP4) and upload again.",
-				},
-			],
-		});
-	});
+			expect(await partitionFiles([clip], UploadKindSchema.options)).toEqual({
+				accepted: [],
+				rejected: [
+					{
+						name: "clip",
+						reason: "uses HEVC. Export it as H.264 (MP4) and upload again.",
+					},
+				],
+			});
+		},
+	);
 
-	it.each<[Parameters<typeof makeVideo>[1], VideoFormat, string]>([
+	it.each([
 		["avc", "mp4", "video/mp4"],
 		["avc", "mov", "video/quicktime"],
 		["vp9", "webm", "video/webm"],
 		["av1", "mp4", "video/mp4"],
 		["av1", "webm", "video/webm"],
-	])("takes %s in %s", async (codec, format, type) => {
+	] as const)("takes %s in %s", async (codec, format, type) => {
 		const clip = await makeVideo("clip", codec, format);
 
 		expect(
@@ -239,14 +238,24 @@ describe("video codecs", () => {
 		).toEqual([["clip", type, "video"]]);
 	});
 
-	it("keeps the other files when one is HEVC", async () => {
-		const hevc = await makeVideo("phone.mp4", "hevc");
+	it("keeps the other files when one can't be read", async () => {
+		const emptyMoov = [0, 0, 0, 8, ...ascii("moov")];
+		const damaged = makeFile("damaged.mp4", [
+			...HEADERS.mp4,
+			...Array<number>(12).fill(0),
+			...emptyMoov,
+		]);
 		const avc = await makeVideo("export.mp4", "avc");
 
-		const { accepted, rejected } = await partitionFiles([hevc, avc], ["video"]);
+		const { accepted, rejected } = await partitionFiles(
+			[damaged, avc],
+			["video"],
+		);
 
 		expect(accepted.map(({ file }) => file.name)).toEqual(["export.mp4"]);
-		expect(rejected.map(({ name }) => name)).toEqual(["phone.mp4"]);
+		expect(rejected).toEqual([
+			{ name: "damaged.mp4", reason: "can't be read. It may be damaged." },
+		]);
 	});
 });
 

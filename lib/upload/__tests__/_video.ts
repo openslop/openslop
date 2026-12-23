@@ -9,27 +9,25 @@ import {
 	WebMOutputFormat,
 } from "mediabunny";
 
-const CODEC_STRINGS: Record<"avc" | "hevc" | "vp9" | "av1", string> = {
+const CODEC_STRINGS = {
 	avc: "avc1.42001f",
 	hevc: "hvc1.1.6.L93.B0",
 	vp9: "vp09.00.10.08",
 	av1: "av01.0.04M.08",
-};
+} satisfies Partial<Record<VideoCodec, string>>;
 
 const FORMATS = {
-	mp4: () => new Mp4OutputFormat(),
+	mp4: () => new Mp4OutputFormat({ fastStart: false }),
 	"mp4 fast start": () => new Mp4OutputFormat({ fastStart: "in-memory" }),
 	mov: () => new MovOutputFormat(),
 	webm: () => new WebMOutputFormat(),
 };
 
-export type VideoFormat = keyof typeof FORMATS;
-
 /** A real container holding one key frame of `codec`; the frame's bytes are not real video. */
 export async function makeVideo(
 	name: string,
-	codec: keyof typeof CODEC_STRINGS & VideoCodec,
-	format: VideoFormat = "mp4",
+	codec: keyof typeof CODEC_STRINGS,
+	format: keyof typeof FORMATS = "mp4",
 ): Promise<File> {
 	const target = new BufferTarget();
 	const output = new Output({ format: FORMATS[format](), target });
