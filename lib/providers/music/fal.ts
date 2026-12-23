@@ -7,7 +7,7 @@ import { FAL_MUSIC_MODELS } from "@/lib/connectors/music/fal/models";
 import type { MusicGenerateParams } from "@/lib/connectors/types";
 import { audioDurationSec } from "../audio-duration";
 import { BaseProvider, type RawResult } from "../base";
-import { falRun, validateFalKey } from "../fal";
+import { falSubscribe, validateFalKey } from "../fal";
 import { type AudioBytes, audioOf } from "../hosted-audio";
 import type { MusicProvider } from "../types";
 
@@ -147,7 +147,7 @@ export class FalMusic
 	protected async _generate(params: MusicRequest): Promise<AudioResult> {
 		const { endpoint, input, costUsd } = requestOf(params);
 		const { url } = Output.parse(
-			await falRun(this.apiKey, endpoint, input),
+			await falSubscribe(this.apiKey, endpoint, input),
 		).audio;
 		const audio = await audioOf(await fetch(url), "fal.ai music download");
 		const durationSec = await audioDurationSec(audio.data);
