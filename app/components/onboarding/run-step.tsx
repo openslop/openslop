@@ -100,10 +100,7 @@ export function RunStep({
 					info="Start generating right away with our provider keys. No extra accounts needed."
 					setup={<Fact icon={<LightningFilled />}>Ready to go</Fact>}
 					billing={
-						<Fact
-							icon={<Tag />}
-							info="A fraction of the usual cost. Clear pricing with no hidden fees or markups."
-						>
+						<Fact icon={<Tag />} info="A fraction of the usual cost.">
 							Pay as you go
 						</Fact>
 					}
