@@ -131,7 +131,7 @@ Generate all（すべて生成）は、すべての要素をキューに入れ�
 
 ### 自分のキーを持ち込む
 
-ホストされたモデルはアカウントについてきます。Anthropic、OpenAI、fal.ai、Runware、Cartesia、ElevenLabs のキーを貼り付けると、そのモデルがすべての選択肢に現れます。キーは Supabase Vault に置かれ、ブラウザには決して届きません。
+ホストされたモデルはアカウントについてきます。Anthropic、OpenAI、Google Gemini、fal.ai、Runware、Cartesia、ElevenLabs のキーを貼り付けると、そのモデルがすべての選択肢に現れます。キーは Supabase Vault に置かれ、ブラウザには決して届きません。
 
 [モデルとプロバイダーキー →](../../ARCHITECTURE.md#models-and-keys)
 
@@ -169,7 +169,7 @@ Generate all（すべて生成）は、すべての要素をキューに入れ�
 
 自分のアカウントを使えます。ここにないプロバイダーを使いたい場合は、[issue を作成](https://github.com/openslop/openslop/issues/new/choose)してどれか教えてください。
 
-<img height="16" valign="middle" alt="" src="../../public/logos/claude.svg" />&nbsp;[Anthropic](https://www.anthropic.com/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../public/logos/cartesia.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../public/logos/cartesia-white.svg#gh-dark-mode-only" />&nbsp;[Cartesia](https://cartesia.ai/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../public/logos/elevenlabs.svg" />&nbsp;[ElevenLabs](https://elevenlabs.io/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../public/logos/fal.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../public/logos/fal-white.svg#gh-dark-mode-only" />&nbsp;[fal.ai](https://fal.ai/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../public/logos/openai.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../public/logos/openai-white.svg#gh-dark-mode-only" />&nbsp;[OpenAI](https://openai.com/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../public/logos/runware.svg" />&nbsp;[Runware](https://runware.ai/)
+<img height="16" valign="middle" alt="" src="../../public/logos/claude.svg" />&nbsp;[Anthropic](https://www.anthropic.com/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../public/logos/cartesia.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../public/logos/cartesia-white.svg#gh-dark-mode-only" />&nbsp;[Cartesia](https://cartesia.ai/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../public/logos/elevenlabs.svg" />&nbsp;[ElevenLabs](https://elevenlabs.io/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../public/logos/fal.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../public/logos/fal-white.svg#gh-dark-mode-only" />&nbsp;[fal.ai](https://fal.ai/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../public/logos/gemini.svg" />&nbsp;[Google Gemini](https://ai.google.dev/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../public/logos/openai.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../public/logos/openai-white.svg#gh-dark-mode-only" />&nbsp;[OpenAI](https://openai.com/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../public/logos/runware.svg" />&nbsp;[Runware](https://runware.ai/)
 
 ## 対応エージェント
 
@@ -232,7 +232,7 @@ OpenSlop はエージェントがなくても使えます。使いたい場合�
 <summary>どの AI モデルを使えますか？</summary>
 <br />
 
-画像は Runware、動画は Runware と fal.ai、音声は Cartesia、音楽と効果音は ElevenLabs、執筆は Anthropic の Claude か OpenAI の GPT です。モデルはカードごとに選べます。
+画像は Runware、動画は Runware と fal.ai、音声は Cartesia、音楽と効果音は ElevenLabs、執筆は Anthropic の Claude、OpenAI の GPT、Google の Gemini のいずれか です。モデルはカードごとに選べます。
 
 </details>
 

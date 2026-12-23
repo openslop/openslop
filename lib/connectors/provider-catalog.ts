@@ -40,6 +40,13 @@ export const PROVIDER_CATALOG: Record<typeof HOSTED_PROVIDER, ProviderMeta> &
 		mark: { src: logo("openai").light, masked: true },
 		keysUrl: "https://platform.openai.com/api-keys",
 	},
+	google: {
+		name: "Google Gemini",
+		description:
+			"Gemini, Nano Banana, Gemini Omni video, Lyria music and Gemini TTS.",
+		mark: { src: logo("gemini").light, masked: false },
+		keysUrl: "https://aistudio.google.com/apikey",
+	},
 	fal: {
 		name: "fal.ai",
 		description:

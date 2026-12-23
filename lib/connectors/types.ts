@@ -34,6 +34,7 @@ export const PROVIDERS = [
 	"openslop",
 	"anthropic",
 	"openai",
+	"google",
 	"fal",
 	"runware",
 	"cartesia",
