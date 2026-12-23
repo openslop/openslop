@@ -1,6 +1,4 @@
-import { createHash } from "node:crypto";
 import type { Caption } from "@remotion/captions";
-import { unstable_cache } from "next/cache";
 import Cartesia from "@cartesia/cartesia-js";
 import type { VoiceInfo, VoiceSearchParams } from "@/lib/connectors/types";
 import {
@@ -68,6 +66,7 @@ const TRAILING_PAUSE_SEC = 1;
 const PREVIEW_HOST = "files.cartesia.ai";
 const PAGE_SIZE = 100;
 const MAX_VOICES = 1000;
+const VOICES_CACHE_SEC = 3600;
 
 type VoiceListPage = {
 	data: Voice[];
@@ -92,6 +91,7 @@ export async function collectVoices(
 	while (voices.length < limit) {
 		const page = await client.get<VoiceListPage>("/voices", {
 			query: { ...params, limit: PAGE_SIZE, starting_after: cursor },
+			fetchOptions: { next: { revalidate: VOICES_CACHE_SEC } },
 		});
 		voices.push(...page.data);
 		if (!page.has_more || !page.next_page) break;
@@ -175,21 +175,11 @@ export class CartesiaTTS
 		gender,
 		language,
 	}: VoiceSearchParams): Promise<VoiceInfo[]> {
-		// Next logs the cache key when a refresh fails, so the API key goes in only as a digest.
-		const cachedVoices = unstable_cache(
-			(query: VoiceQueryParams) =>
-				collectVoices(this.client, query, MAX_VOICES),
-			[
-				"cartesia-voices",
-				createHash("sha256").update(this.apiKey).digest("hex"),
-			],
-			{ revalidate: 3600 },
+		const voices = await collectVoices(
+			this.client,
+			{ gender, language, expand: ["preview_file_url"] },
+			MAX_VOICES,
 		);
-		const voices = await cachedVoices({
-			gender,
-			language,
-			expand: ["preview_file_url"],
-		});
 		return voices.map(toVoiceInfo);
 	}
 

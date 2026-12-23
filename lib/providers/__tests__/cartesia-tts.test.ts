@@ -1,18 +1,4 @@
-import { describe, expect, it, vi, beforeEach } from "vitest";
-
-const { mockCacheStore } = vi.hoisted(() => ({
-	mockCacheStore: new Map<string, unknown>(),
-}));
-
-vi.mock("next/cache", () => ({
-	unstable_cache:
-		(fn: (...a: unknown[]) => unknown, keyParts: unknown[] = []) =>
-		async (...args: unknown[]) => {
-			const key = JSON.stringify([keyParts, args]);
-			if (!mockCacheStore.has(key)) mockCacheStore.set(key, await fn(...args));
-			return mockCacheStore.get(key);
-		},
-}));
+import { describe, expect, it, vi } from "vitest";
 
 const mockClose = vi.fn();
 const mockGenerate = vi.fn();
@@ -194,10 +180,6 @@ const MODEL = "sonic-3.6";
 
 describe("CartesiaTTS", () => {
 	const { upload } = spyBundleStore();
-
-	beforeEach(() => {
-		mockCacheStore.clear();
-	});
 
 	describe("generate", () => {
 		it("collects audio chunks and text timestamps", async () => {
@@ -559,33 +541,17 @@ describe("CartesiaTTS", () => {
 			expect(result).toHaveLength(3);
 		});
 
-		it("serves a repeat search with identical params from cache", async () => {
-			mockGet.mockResolvedValue(makePage(makeVoices(10)));
-			const provider = new CartesiaTTS("test-key");
-
-			await provider.search({ gender: "feminine", language: "en" });
-			await provider.search({ gender: "feminine", language: "en" });
-
-			expect(mockGet).toHaveBeenCalledTimes(1);
-		});
-
-		it("keeps the API key out of the cache key, which Next logs", async () => {
+		it("leaves caching each page to Next's fetch, which hashes the API key", async () => {
 			mockGet.mockResolvedValue(makePage(makeVoices(1)));
 
-			await new CartesiaTTS("sk_car_secret").search({ language: "en" });
+			await new CartesiaTTS("test-key").search({ language: "en" });
 
-			expect([...mockCacheStore.keys()].join()).not.toContain("sk_car_secret");
-		});
-
-		it("never serves one account's voices to another", async () => {
-			mockGet
-				.mockResolvedValueOnce(makePage(makeVoices(1)))
-				.mockResolvedValueOnce(makePage(makeVoices(1, 1)));
-
-			const [first] = await new CartesiaTTS("key-a").search({});
-			const [second] = await new CartesiaTTS("key-b").search({});
-
-			expect([first.id, second.id]).toEqual(["v0", "v1"]);
+			expect(mockGet).toHaveBeenCalledWith(
+				"/voices",
+				expect.objectContaining({
+					fetchOptions: { next: { revalidate: 3600 } },
+				}),
+			);
 		});
 
 		it("re-ranks voices by description similarity when semantic descriptors provided", async () => {
