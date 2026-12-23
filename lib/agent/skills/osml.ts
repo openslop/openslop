@@ -24,7 +24,7 @@ export const osml = {
 	description:
 		"How to write each script element (speech, image, video, sound, music) in OSML, the XML the canvas holds: attributes, names, and which language each part is in. Load it whenever you write or review element text.",
 	content: dedent`
-		The script is XML with one tag per element, in play order. Never nest tags. A new script starts with the assets it needs (see assets). After them, write only the story, using only the elements the format allows (see video-formats).
+		The script is XML with one tag per element, in play order. Never nest tags. In write_script, any assets the canvas lacks go before the script (see assets). Write only the story, using only the elements the format allows (see video-formats).
 
 		## How elements play
 		- <image>, <video>: the visuals. They play one after another.

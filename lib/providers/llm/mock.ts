@@ -175,7 +175,6 @@ function afterReading(
 
 const FIT_DURATIONS: MockStep = { toolName: "fit_durations", input: {} };
 
-/** A new project is named, then written with its assets; a written or edited script is fitted. */
 const NEXT_STEP: Record<string, MockStep> = {
 	set_title: {
 		say: "Writing the cast and the script now.",

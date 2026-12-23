@@ -1,7 +1,7 @@
 import { Transforms, type Editor } from "slate";
 import { findAsset, getAssets, nameProblem } from "@/lib/canvas/assets";
 import { findElementById, updateElementText } from "@/lib/canvas/editor-ops";
-import { isAssetType, isContentType } from "@/lib/canvas/guards";
+import { isContentType } from "@/lib/canvas/guards";
 import { insertElement } from "@/lib/canvas/insert-element";
 import {
 	OSMLStreamParser,
@@ -23,7 +23,7 @@ function placeFor(
 	{ type, attrs, text }: OSMLElement,
 ): number | undefined {
 	if (isContentType(type)) return text ? editor.children.length : undefined;
-	return isAssetType(type) && isNewAsset(editor, type, attrs.name)
+	return isNewAsset(editor, type, attrs.name)
 		? getAssets(editor.children).length
 		: undefined;
 }
