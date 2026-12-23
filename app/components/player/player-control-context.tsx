@@ -28,13 +28,16 @@ export function PlayerControlProvider({ children }: { children: ReactNode }) {
 	const { showPlayer } = usePlayerPlacement();
 	// The preview remounts whenever the panel moves, hides or waits on the queue.
 	const openAtFrameRef = useRef<number | null>(null);
+	const openMutedRef = useRef(false);
 
 	useEffect(() => {
 		if (!player) return;
 		const openAt = openAtFrameRef.current;
 		if (openAt !== null) player.seekTo(openAt);
+		if (openMutedRef.current) player.mute();
 		return () => {
 			openAtFrameRef.current = player.getCurrentFrame();
+			openMutedRef.current = player.isMuted();
 		};
 	}, [player]);
 

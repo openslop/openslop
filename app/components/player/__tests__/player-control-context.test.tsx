@@ -20,8 +20,13 @@ vi.mock("../player-seek", () => ({
 	seekAndPlay: spies.seekAndPlay,
 }));
 
-const fakePlayer = (frame: number) =>
-	({ getCurrentFrame: () => frame, seekTo: vi.fn() }) as unknown as PlayerRef;
+const fakePlayer = (frame: number, muted = false) =>
+	({
+		getCurrentFrame: () => frame,
+		seekTo: vi.fn(),
+		isMuted: () => muted,
+		mute: vi.fn(),
+	}) as unknown as PlayerRef;
 
 let control: ReturnType<typeof usePlayerControl>;
 function Reader({ onRead }: { onRead: (value: typeof control) => void }) {
@@ -79,3 +84,15 @@ it("play from here with a mounted player plays at once", async () => {
 	await act(() => control.playFromFrame(7));
 	expect(spies.seekAndPlay).toHaveBeenCalledWith(player, 7);
 });
+
+it.each([true, false])(
+	"a player that mounts again is muted only if the last one was (%s)",
+	async (muted) => {
+		await register(fakePlayer(0, muted));
+		await register(null);
+
+		const next = fakePlayer(0);
+		await register(next);
+		expect(next.mute).toHaveBeenCalledTimes(muted ? 1 : 0);
+	},
+);
