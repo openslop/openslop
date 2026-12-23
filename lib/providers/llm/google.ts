@@ -2,11 +2,12 @@ import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import type { LanguageModelV4 } from "@ai-sdk/provider";
 import type { LanguageModelMiddleware } from "ai";
 import escapeRegExp from "lodash/escapeRegExp";
+import { z } from "zod";
 import { fetchOk } from "@/lib/api/asset-bundle";
 import { blobStore } from "@/lib/blob";
 import { GOOGLE_LLM_MODELS } from "@/lib/connectors/llm/google/models";
 import { isGifUrl, isSvgUrl } from "@/lib/connectors/image/enums";
-import { validateGoogleKey } from "../google";
+import { fromStatus, probe, rejected } from "../validate";
 import type { AgentModel } from "./agent-model";
 import {
 	aiSdkAgentModel,
@@ -86,11 +87,34 @@ const GOOGLE: AiSdkVendor = {
 	middleware: [inlineImages],
 };
 
+const ErrorBodySchema = z.object({
+	error: z.object({
+		details: z.array(z.object({ reason: z.string().optional() })),
+	}),
+});
+
+/** Google answers a bad key with a 400 that names the reason, not a 401. */
+async function rejectsKey(response: Response): Promise<boolean> {
+	if (response.status !== 400) return false;
+	const body = ErrorBodySchema.safeParse(
+		await response.json().catch(() => null),
+	);
+	return (
+		body.success &&
+		body.data.error.details.some(({ reason }) => reason === "API_KEY_INVALID")
+	);
+}
+
 export class GoogleLLM implements LLMProvider {
 	constructor(private readonly apiKey: string) {}
 
+	/** Listing one model is the cheapest call the API authenticates. */
 	async validate() {
-		return validateGoogleKey(this.apiKey);
+		const response = await probe(
+			"https://generativelanguage.googleapis.com/v1beta/models?pageSize=1",
+			{ headers: { "x-goog-api-key": this.apiKey } },
+		);
+		return (await rejectsKey(response)) ? rejected : fromStatus(response);
 	}
 
 	agentModel(modelId: string): AgentModel {
