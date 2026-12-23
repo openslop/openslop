@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
 	findMedia,
+	isUploaded,
 	toMediaItems,
 	uploadedMedia,
 	type MediaItem,
@@ -55,16 +56,11 @@ describe("toMediaItems", () => {
 });
 
 describe("findMedia", () => {
-	const item = (name: string, kind: MediaItem["kind"] = "image") => ({
-		name,
-		kind,
-		url: `https://blob/${name}`,
-	});
 	const media = [
-		item("old-sky"),
-		item("sky-blue"),
-		item("sky-song", "audio"),
-		item("blue-sky"),
+		upload("old-sky"),
+		upload("sky-blue"),
+		upload("sky-song", "audio"),
+		upload("blue-sky"),
 	];
 	const names = (query: string) =>
 		findMedia(media, "image", query).map(({ name }) => name);
@@ -79,6 +75,19 @@ describe("findMedia", () => {
 
 	it("matches letters in order", () => {
 		expect(names("blsk")).toEqual(["blue-sky"]);
+	});
+});
+
+describe("isUploaded", () => {
+	it("is true only for a URL the user uploaded", () => {
+		const media = [
+			{ ...upload("mine.png"), uploaded: true },
+			upload("generated.png"),
+		];
+
+		expect(isUploaded(media, "https://blob/mine.png")).toBe(true);
+		expect(isUploaded(media, "https://blob/generated.png")).toBe(false);
+		expect(isUploaded(media, "https://blob/elsewhere.png")).toBe(false);
 	});
 });
 

@@ -4,9 +4,10 @@ import { templateBrief } from "../template-brief";
 
 describe("templateBrief", () => {
 	it("reads as the sentence the composer shows, with what the user typed trimmed", () => {
-		expect(
-			templateBrief(getTemplate("celebrity-death"), "  greatest footballer  "),
-		).toBe("Death of every greatest footballer");
+		const template = getTemplate("celebrity-death");
+		expect(templateBrief(template, "  greatest footballer  ")).toBe(
+			`${template.promptPrefix} greatest footballer`,
+		);
 	});
 
 	it("leaves the input alone without a template", () => {

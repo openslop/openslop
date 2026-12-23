@@ -1,4 +1,4 @@
-export const TIME_OF_DAY_GREETINGS = {
+const TIME_OF_DAY_GREETINGS = {
 	lateNight: [
 		"Slopping past bedtime, boss?",
 		"3am slop hits different.",

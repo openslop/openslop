@@ -15,14 +15,15 @@ describe("BaseConnector", () => {
 		model: "Claude Opus 5",
 	} as const;
 
-	it("stamps its own model onto every generation", async () => {
+	it("stamps its own model over the one the params carry", async () => {
 		const seen: unknown[] = [];
 		const c = new TestConnector({
 			projectId: "project-1",
 			model,
 			plugins: [{ name: "spy", beforeGenerate: (p) => (seen.push(p), p) }],
 		});
-		await c.generate({ prompt: "hi" });
+		const params = { prompt: "hi", provider: "openslop", model: "Retired v0" };
+		await c.generate(params);
 		expect(seen[0]).toEqual({ prompt: "hi", ...model });
 	});
 

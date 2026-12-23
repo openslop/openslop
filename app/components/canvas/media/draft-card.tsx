@@ -1,10 +1,8 @@
 "use client";
 
-import isEmpty from "lodash/isEmpty";
 import { useSlateSelector, useSlateStatic } from "slate-react";
-import { clearDraft } from "@/lib/canvas/asset-ops";
+import { clearDraft, isBlankDraft } from "@/lib/canvas/asset-ops";
 import { requireAsset } from "@/lib/canvas/assets";
-import { getElementBodyText } from "@/lib/canvas/osml-serializer";
 import {
 	MEDIA_CONTENT_TYPES,
 	mediaDraftTypeOf,
@@ -33,13 +31,11 @@ const TYPE_OPTIONS = MEDIA_CONTENT_TYPES.map((type) => ({
 
 function ClearDraftButton({ draft }: { draft: AssetElement }) {
 	const editor = useSlateStatic();
-	const blank =
-		!getElementBodyText(draft) && isEmpty(draft.generationAttributes);
-	if (blank) return null;
+	if (isBlankDraft(editor, draft)) return null;
 	return (
 		<ResetButton
 			tooltip="Clear the prompt and settings"
-			onClick={() => clearDraft(editor, draft.id)}
+			onClick={() => clearDraft(editor, draft)}
 			className="w-full"
 		/>
 	);

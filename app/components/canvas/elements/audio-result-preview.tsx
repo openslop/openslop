@@ -27,7 +27,7 @@ function AudioResult({ src }: { src: string }) {
 		<AudioFace>
 			<div
 				className={cn(
-					"absolute inset-0 px-2 timeline-preview-surface",
+					"absolute inset-0 timeline-preview-surface",
 					MEDIA_TINT[element.type],
 				)}
 			>
@@ -36,10 +36,12 @@ function AudioResult({ src }: { src: string }) {
 					src={src}
 					volume={getVolumeGain(element)}
 					layout="stacked"
+					corner={
+						job && <GenerationIndicator job={job} queuedReason={queuedReason} />
+					}
 				/>
 			</div>
-			<TileCorner>
-				{job && <GenerationIndicator job={job} queuedReason={queuedReason} />}
+			<TileCorner position="bottom-right">
 				<UploadedBadge />
 			</TileCorner>
 		</AudioFace>

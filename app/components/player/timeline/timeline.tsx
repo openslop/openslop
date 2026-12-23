@@ -180,7 +180,11 @@ function Track({
 				LANE_HEIGHT[row.kind],
 			)}
 		>
-			<ul aria-label={row.label} className="absolute inset-0">
+			{/* A layer per lane, or Chrome re-layers every clip's video on each repaint anywhere on the page. */}
+			<ul
+				aria-label={row.label}
+				className="absolute inset-0 will-change-transform"
+			>
 				{children}
 			</ul>
 		</div>

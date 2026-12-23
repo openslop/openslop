@@ -49,6 +49,7 @@
 		"@number-flow/react": "^0.6.2",
 		"@remotion/captions": "4.0.547",
 		"@remotion/cli": "4.0.547",
+		"@remotion/google-fonts": "4.0.547",
 		"@remotion/lambda": "4.0.547",
 		"@remotion/media": "4.0.547",
 		"@remotion/player": "4.0.547",

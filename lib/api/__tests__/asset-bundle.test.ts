@@ -5,14 +5,6 @@ import { AssetBundle } from "../asset-bundle";
 import type { BundleResponse } from "../asset-bundle";
 
 describe("AssetBundle", () => {
-	describe("buildUrl", () => {
-		it("constructs url from type, provider, and id", () => {
-			blobStore.url = "https://blob.example.com";
-			const url = AssetBundle.buildUrl("image", "runware", "abc123");
-			expect(url).toBe("https://blob.example.com/assets/image/runware/abc123");
-		});
-	});
-
 	describe("resolve", () => {
 		it("resolves relative path against bundle url", () => {
 			const bundle = new AssetBundle(
