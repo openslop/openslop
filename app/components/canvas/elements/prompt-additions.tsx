@@ -1,7 +1,6 @@
 "use client";
 
 import isEqual from "lodash/isEqual";
-import xor from "lodash/xor";
 import { useSlateSelector, useSlateStatic } from "slate-react";
 import { Button } from "@/components/ui/button";
 import { keepFocus } from "@/components/ui/keep-focus";
@@ -13,11 +12,7 @@ import {
 } from "@/components/ui/popover";
 import { mergeAttrs } from "@/lib/canvas/editor-ops";
 import type { GeneratedElement } from "@/lib/canvas/types";
-import {
-	EXCLUDED_ADDITIONS_ATTR,
-	excludedAdditions,
-	serializeExcludedAdditions,
-} from "@/lib/connectors/attributes/prompt-additions";
+import { toggleExcluded } from "@/lib/connectors/attributes/prompt-additions";
 import {
 	promptAdditions,
 	type ShownAddition,
@@ -40,11 +35,7 @@ export function usePromptAdditions(
 		isEqual,
 	);
 	const toggle = (name: string) =>
-		mergeAttrs(editor, element.id, {
-			[EXCLUDED_ADDITIONS_ATTR]: serializeExcludedAdditions(
-				xor(excludedAdditions(element), [name]),
-			),
-		});
+		mergeAttrs(editor, element.id, toggleExcluded(name, element));
 	return { additions, toggle };
 }
 

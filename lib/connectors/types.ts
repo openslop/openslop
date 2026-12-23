@@ -132,16 +132,11 @@ export interface PluginContext {
 	signal?: AbortSignal;
 }
 
-export type PromptAdditionLabel = {
+/** A project asset whose text a plugin adds to the prompt. */
+export type PromptAddition = {
 	label: string;
-	/** The project asset whose editor changes the text. */
 	asset: EditableAssetType;
 };
-
-export interface PromptAddition extends PromptAdditionLabel {
-	/** What it adds to an element that includes it, empty when it adds nothing. */
-	text(nodes: readonly unknown[]): string;
-}
 
 export interface ConnectorPlugin<TParams = unknown, TResult = unknown> {
 	name: string;

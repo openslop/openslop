@@ -1,27 +1,28 @@
 import { assetText } from "@/lib/canvas/assets";
-import { isExcluded } from "@/lib/connectors/attributes/prompt-additions";
+import {
+	ART_STYLE_ADDITION,
+	isExcluded,
+} from "@/lib/connectors/attributes/prompt-additions";
 import type { ConnectorPlugin, PromptAddition } from "@/lib/connectors/types";
 import type { Read } from "@/lib/generation/declare";
 
-const NAME = "art-style";
 const ART_STYLE = "the art style";
 
 const promptAddition: PromptAddition = {
 	label: "Art style",
 	asset: "asset_style",
-	text: (nodes) => assetText(nodes, "asset_style"),
 };
 
 /** Read only while included, so an element that excludes it never stales on it. */
 const includedStyle: Read = (element, { canvas }) => ({
-	[ART_STYLE]: isExcluded(NAME, element)
+	[ART_STYLE]: isExcluded(ART_STYLE_ADDITION, element)
 		? undefined
-		: promptAddition.text(canvas),
+		: assetText(canvas, promptAddition.asset),
 });
 
 export function createArtStylePlugin(): ConnectorPlugin<{ prompt: string }> {
 	return {
-		name: NAME,
+		name: ART_STYLE_ADDITION,
 		promptAddition,
 		reads: [includedStyle],
 		transformPrompt(prompt, ctx) {
