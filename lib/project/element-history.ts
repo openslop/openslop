@@ -1,3 +1,5 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { v5 as uuidv5 } from "uuid";
 import { z } from "zod";
 import { ElementTypeSchema } from "@/lib/canvas/types";
 import {
@@ -6,13 +8,15 @@ import {
 } from "@/lib/connectors/types";
 import type { ElementVersionStorage } from "@/lib/generation/history";
 import { GenerationInputsSchema } from "@/lib/generation/inputs";
-import type {
-	CommittedVersion,
-	ElementVersion,
+import {
+	versionKey,
+	type CommittedVersion,
+	type ElementVersion,
 } from "@/lib/generation/versions";
 import { createClient } from "@/lib/supabase/client";
 import { selectColumns } from "@/lib/supabase/select-columns";
-import { ELEMENT_HISTORY_TABLE, toRow } from "./element-history-row";
+
+const TABLE = "element_history";
 
 const RowSchema = z.object({
 	element_id: z.string(),
@@ -34,7 +38,31 @@ const toVersion = (row: z.infer<typeof RowSchema>): ElementVersion => ({
 	pinned: row.pinned,
 });
 
+const toRow = (projectId: string, version: CommittedVersion) => ({
+	id: versionRowId(projectId, version),
+	project_id: projectId,
+	element_id: version.elementId,
+	connector_type: version.connectorType,
+	element_type: version.elementType,
+	inputs: version.inputs,
+	result: version.result,
+	pinned: version.pinned,
+});
+
 const COLUMNS = selectColumns(RowSchema);
+
+/** Changing this re-keys every row, so it is fixed for the table's lifetime. */
+const ROW_ID_NAMESPACE = "5673ca03-e04d-4279-b92d-df493e2b9150";
+
+/**
+ * A version's row is identified by what made it and what it made, so the same
+ * version always lands on the same row however little the client has read back.
+ */
+const versionRowId = (projectId: string, version: CommittedVersion): string =>
+	uuidv5(
+		[projectId, version.elementId, versionKey(version)].join("\u0000"),
+		ROW_ID_NAMESPACE,
+	);
 
 export function parseElementVersions(rows: unknown): ElementVersion[] {
 	return z.array(RowSchema).parse(rows).map(toVersion);
@@ -45,7 +73,7 @@ async function fetchElementVersions(
 	elementId: string,
 ): Promise<ElementVersion[]> {
 	const { data, error } = await createClient()
-		.from(ELEMENT_HISTORY_TABLE)
+		.from(TABLE)
 		.select(COLUMNS)
 		.eq("project_id", projectId)
 		.eq("element_id", elementId)
@@ -61,11 +89,12 @@ async function fetchElementVersions(
  * row's `created_at`, so the returned date is the version's first, not this run's.
  */
 export async function saveElementVersion(
+	supabase: SupabaseClient,
 	projectId: string,
 	version: CommittedVersion,
 ): Promise<ElementVersion> {
-	const { data, error } = await createClient()
-		.from(ELEMENT_HISTORY_TABLE)
+	const { data, error } = await supabase
+		.from(TABLE)
 		.upsert(toRow(projectId, version), { onConflict: "id" })
 		.select(COLUMNS)
 		.single();
@@ -77,5 +106,5 @@ export const elementHistoryStorage = (
 	projectId: string,
 ): ElementVersionStorage => ({
 	read: (elementId) => fetchElementVersions(projectId, elementId),
-	write: (version) => saveElementVersion(projectId, version),
+	write: (version) => saveElementVersion(createClient(), projectId, version),
 });

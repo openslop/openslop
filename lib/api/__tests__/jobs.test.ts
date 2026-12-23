@@ -4,7 +4,6 @@ import { updateJob } from "../jobs";
 import { describe, expect, it, vi } from "vitest";
 import { AssetBundle } from "@/lib/api/asset-bundle";
 import { inputsFor } from "@/lib/generation/__tests__/_graph";
-import { generatedVersion } from "@/lib/generation/versions";
 import { LIVE_STATUSES } from "@/lib/gateway/base";
 import {
 	findLiveElementJob,
@@ -12,7 +11,6 @@ import {
 	JOB_CONNECTOR_TYPES,
 	loadElementJobs,
 	loadJobForProcessing,
-	recordElementVersion,
 } from "../jobs";
 
 type Answer = { data: unknown; error: { message: string } | null };
@@ -25,7 +23,6 @@ const table = {
 	in: vi.fn(() => table),
 	or: vi.fn(() => table),
 	order: vi.fn(() => table),
-	upsert: vi.fn(() => table),
 	maybeSingle: vi.fn(() => table),
 	update: vi.fn(() => table),
 	then: (resolve: (answer: Answer) => void) => resolve(table.answer),
@@ -265,36 +262,5 @@ describe("loadElementJobs", () => {
 			},
 			{ ...job, state: "failed", error: "flagged" },
 		]);
-	});
-});
-
-describe("recordElementVersion", () => {
-	const version = generatedVersion(ELEMENT, "video", {
-		videoUrl: "https://v/out.mp4",
-		durationSec: 5,
-	});
-
-	it("upserts the row the browser would write for the version", async () => {
-		answerWith({ data: null, error: null });
-
-		await recordElementVersion("p1", version);
-
-		expect(table.from).toBe("element_history");
-		expect(table.upsert).toHaveBeenCalledExactlyOnceWith(
-			expect.objectContaining({
-				project_id: "p1",
-				element_id: "shot-1",
-				result: { videoUrl: "https://v/out.mp4", durationSec: 5 },
-			}),
-			{ onConflict: "id" },
-		);
-	});
-
-	it("throws when the write fails", async () => {
-		answerWith({ data: null, error: { message: "rls" } });
-
-		await expect(recordElementVersion("p1", version)).rejects.toThrow(
-			"Failed to record the version: rls",
-		);
 	});
 });

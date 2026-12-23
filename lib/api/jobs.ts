@@ -19,11 +19,6 @@ import {
 	SERVER_RECORDED_TYPES,
 	type ElementJob,
 } from "@/lib/generation/recorded-job";
-import type { CommittedVersion } from "@/lib/generation/versions";
-import {
-	ELEMENT_HISTORY_TABLE,
-	toRow,
-} from "@/lib/project/element-history-row";
 import { selectColumns } from "@/lib/supabase/select-columns";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
@@ -255,16 +250,4 @@ export async function loadElementJobs(
 		.or(`status.in.(${LIVE_STATUSES.join(",")}),updated_at.gt."${savedAt}"`);
 	if (error) throw new Error(`Failed to load element jobs: ${error.message}`);
 	return z.array(ElementJobRowSchema).parse(data).map(toElementJob);
-}
-
-/** Writes the same row the browser would write for this version. */
-export async function recordElementVersion(
-	projectId: string,
-	version: CommittedVersion,
-): Promise<void> {
-	const supabase = createServiceClient();
-	const { error } = await supabase
-		.from(ELEMENT_HISTORY_TABLE)
-		.upsert(toRow(projectId, version), { onConflict: "id" });
-	if (error) throw new Error(`Failed to record the version: ${error.message}`);
 }

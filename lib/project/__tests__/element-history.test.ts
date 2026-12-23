@@ -1,16 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-
-const { upsert, single } = vi.hoisted(() => ({
-	upsert: vi.fn(),
-	single: vi.fn(),
-}));
-
-vi.mock("@/lib/supabase/client", () => ({
-	createClient: () => ({ from: () => ({ upsert }) }),
-}));
-
+import type { SupabaseClient } from "@supabase/supabase-js";
 import type { CommittedVersion } from "@/lib/generation/versions";
 import { parseElementVersions, saveElementVersion } from "../element-history";
+
+const upsert = vi.fn();
+const single = vi.fn();
+const supabase = { from: () => ({ upsert }) } as unknown as SupabaseClient;
 
 const row = (overrides: Record<string, unknown> = {}) => ({
 	id: "11111111-1111-1111-1111-111111111111",
@@ -85,7 +80,7 @@ const savedRow = async (
 	version: CommittedVersion,
 ): Promise<Record<string, unknown>> => {
 	upsert.mockClear();
-	await saveElementVersion(projectId, version);
+	await saveElementVersion(supabase, projectId, version);
 	return upsert.mock.calls[0]?.[0] as Record<string, unknown>;
 };
 
@@ -121,7 +116,9 @@ describe("saveElementVersion", () => {
 		expect(await savedRow("p1", makeVersion())).not.toHaveProperty(
 			"created_at",
 		);
-		expect(await saveElementVersion("p1", makeVersion())).toMatchObject({
+		expect(
+			await saveElementVersion(supabase, "p1", makeVersion()),
+		).toMatchObject({
 			createdAt: "2026-01-01T00:00:00.000Z",
 		});
 	});
@@ -164,8 +161,8 @@ describe("saveElementVersion", () => {
 
 	it("throws when the write fails", async () => {
 		single.mockResolvedValue({ data: null, error: new Error("denied") });
-		await expect(saveElementVersion("p1", makeVersion())).rejects.toThrow(
-			"denied",
-		);
+		await expect(
+			saveElementVersion(supabase, "p1", makeVersion()),
+		).rejects.toThrow("denied");
 	});
 });

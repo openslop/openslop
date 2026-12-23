@@ -6,14 +6,21 @@ import { ChargedError } from "@/lib/providers/base";
 const mockLoadJobForProcessing = vi.fn();
 const mockClaimJob = vi.fn();
 const mockUpdateJob = vi.fn();
-const mockRecordElementVersion = vi.fn();
 vi.mock("@/lib/api/jobs", () => ({
 	loadJobForProcessing: (...args: unknown[]) =>
 		mockLoadJobForProcessing(...args),
 	claimJob: (...args: unknown[]) => mockClaimJob(...args),
 	updateJob: (...args: unknown[]) => mockUpdateJob(...args),
-	recordElementVersion: (...args: unknown[]) =>
-		mockRecordElementVersion(...args),
+}));
+
+const serviceClient = {};
+vi.mock("@/lib/supabase/service", () => ({
+	createServiceClient: () => serviceClient,
+}));
+
+const mockSaveElementVersion = vi.fn();
+vi.mock("@/lib/project/element-history", () => ({
+	saveElementVersion: (...args: unknown[]) => mockSaveElementVersion(...args),
 }));
 
 const mockGenerate = vi.fn();
@@ -213,7 +220,7 @@ describe("processQueuedJob", () => {
 				result: asset,
 				cost_usd: 0.25,
 			});
-			expect(mockRecordElementVersion).not.toHaveBeenCalled();
+			expect(mockSaveElementVersion).not.toHaveBeenCalled();
 		});
 
 		describe("tied to an element", () => {
@@ -249,7 +256,8 @@ describe("processQueuedJob", () => {
 
 				await processQueuedJob(JOB_ID);
 
-				expect(mockRecordElementVersion).toHaveBeenCalledExactlyOnceWith(
+				expect(mockSaveElementVersion).toHaveBeenCalledExactlyOnceWith(
+					serviceClient,
 					"project-1",
 					{
 						elementId: "shot-1",
@@ -280,7 +288,7 @@ describe("processQueuedJob", () => {
 					JOB_ID,
 					expect.objectContaining({ status: "completed" }),
 				);
-				expect(mockRecordElementVersion).not.toHaveBeenCalled();
+				expect(mockSaveElementVersion).not.toHaveBeenCalled();
 			});
 		});
 

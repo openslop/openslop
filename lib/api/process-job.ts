@@ -12,10 +12,11 @@ import {
 	recordedResult,
 } from "@/lib/generation/recorded-job";
 import { generatedVersion } from "@/lib/generation/versions";
+import { saveElementVersion } from "@/lib/project/element-history";
+import { createServiceClient } from "@/lib/supabase/service";
 import {
 	claimJob,
 	loadJobForProcessing,
-	recordElementVersion,
 	updateJob,
 	type JobConnectorType,
 	type JobRow,
@@ -113,7 +114,8 @@ async function recordOnElement(
 	} = job;
 	if (!projectId || !id || !type || !inputs) return;
 	if (!isServerRecorded(connectorType)) return;
-	await recordElementVersion(
+	await saveElementVersion(
+		createServiceClient(),
 		projectId,
 		generatedVersion(
 			{ id, type, inputs },
