@@ -24,11 +24,11 @@ const count = (html: string, attribute: string) =>
 	html.split(attribute).length - 1;
 
 describe("player controls without a mounted player", () => {
-	it("disables mute, volume and fullscreen", () => {
+	it("marks mute, volume and fullscreen unavailable, keeping their tooltips reachable", () => {
 		const html = render(false);
 
-		expect(count(html, ' disabled=""')).toBe(2);
-		expect(html).toContain('aria-disabled="true"');
+		expect(html).not.toContain(' disabled=""');
+		expect(count(html, 'aria-disabled="true"')).toBe(3);
 	});
 
 	it("enables all three once a player mounts", () => {
