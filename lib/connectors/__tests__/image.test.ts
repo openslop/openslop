@@ -21,7 +21,7 @@ function mockSuccess() {
 }
 
 describe("HttpImageConnector", () => {
-	it("generates image via provider", async () => {
+	it("generates an image through the gateway", async () => {
 		mockSuccess();
 		const result = await new HttpImageConnector(config).generate({
 			prompt: "a cat",

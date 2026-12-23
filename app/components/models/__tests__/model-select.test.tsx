@@ -147,20 +147,36 @@ describe("ModelSelect", () => {
 		expect(openSettings).toHaveBeenCalledWith("models");
 	});
 
-	it("lists the models directly when only one provider is connected", () => {
+	it("groups the models under their provider when only one provider is connected", () => {
 		keyed.add("openslop");
-		openPicker({ provider: "openslop", model: "Scribe v3" });
+		const onChange = openPicker({ provider: "openslop", model: "Scribe v3" });
 
 		const rows = menuRows();
-		expect(rows.some((row) => row.hasAttribute("aria-haspopup"))).toBe(false);
 		expect(rows.map((row) => row.textContent)).toEqual([
-			expect.stringContaining("Scribe v3"),
+			"OpenSlop",
 			"Configure models",
 		]);
+		expect(rows.filter((row) => row.hasAttribute("aria-haspopup"))).toEqual([
+			providerRow("OpenSlop"),
+		]);
 		expect(rows.map(isChecked)).toEqual([true, false]);
+
+		const models = openProvider("OpenSlop");
+		expect(models.map((row) => row.getAttribute("aria-label"))).toEqual([
+			"Scribe v3 (OpenSlop)",
+		]);
+		expect(models.map((row) => row.getAttribute("aria-checked"))).toEqual([
+			"true",
+		]);
+
+		act(() => models[0]?.click());
+		expect(onChange).toHaveBeenCalledWith({
+			provider: "openslop",
+			model: "Scribe v3",
+		});
 	});
 
-	it("puts the caller's rows between the models and Configure models", () => {
+	it("puts the caller's rows between the providers and Configure models", () => {
 		keyed.add("openslop");
 		openPicker(
 			{ provider: "openslop", model: "Scribe v3" },
@@ -168,7 +184,7 @@ describe("ModelSelect", () => {
 		);
 
 		expect(menuRows().map((row) => row.textContent)).toEqual([
-			expect.stringContaining("Scribe v3"),
+			"OpenSlop",
 			"Effort",
 			"Configure models",
 		]);

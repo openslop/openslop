@@ -19,19 +19,22 @@ import { getTemplateById } from "@/lib/templates/templates";
 import { ProjectCostBadge } from "@/app/components/project-cost-badge";
 import { PanelCard, PanelField } from "./panel-card";
 
-/** A setting the project was created with, shown as the dropdown it was picked from. */
-function FixedSetting({
+const ASK_SLOPPY = "Ask Sloppy to change this";
+
+function ReadOnlySetting({
 	label,
 	Icon,
 	value,
+	tooltip,
 }: {
 	label: string;
 	Icon: IconComponent;
 	value: ReactNode;
+	tooltip: string;
 }) {
 	return (
 		<PanelField label={label}>
-			<SimpleTooltip label="Set when the project was created">
+			<SimpleTooltip label={tooltip}>
 				<SelectMenuTrigger aria-label={label} aria-disabled>
 					<Icon size={12} />
 					{value}
@@ -68,25 +71,29 @@ export function ProjectPanel() {
 
 	return (
 		<PanelCard title="Project">
-			<FixedSetting
+			<ReadOnlySetting
 				label="Language"
 				Icon={Translate}
 				value={languageLabel(language)}
+				tooltip={ASK_SLOPPY}
 			/>
-			<FixedSetting
+			<ReadOnlySetting
 				label="Length"
 				Icon={Hourglass}
 				value={videoLengthLabel(length)}
+				tooltip={ASK_SLOPPY}
 			/>
-			<FixedSetting
+			<ReadOnlySetting
 				label="Format"
 				Icon={FilmSlate}
 				value={videoFormatLabel(format)}
+				tooltip={ASK_SLOPPY}
 			/>
-			<FixedSetting
+			<ReadOnlySetting
 				label="Template"
 				Icon={Template}
 				value={getTemplateById(template)?.name ?? "None"}
+				tooltip="Set when the project was created"
 			/>
 			<YoloField />
 			<PanelField label="Cost">
