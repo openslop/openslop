@@ -113,13 +113,8 @@ const REQUESTS: Record<
 
 const Output = z.object({ video: z.object({ url: z.string() }) });
 
-const falModel = (id: string): FalModel => entryById(FAL_VIDEO_MODELS, id);
-
-function shotOf(params: VideoRequest): Shot {
-	const { resolution, width, height } = requestedSize(
-		falModel(params.model),
-		params,
-	);
+function shotOf(entry: FalModel, params: VideoRequest): Shot {
+	const { resolution, width, height } = requestedSize(entry, params);
 	return {
 		...directionOf(params),
 		duration: params.duration ?? DEFAULT_DURATION_SEC,
@@ -140,16 +135,19 @@ export class FalVideo extends BaseVideoProvider {
 	}
 
 	async submit(params: VideoRequest): Promise<string> {
-		const { id } = falModel(params.model);
-		const { task, input } = await REQUESTS[id](shotOf(params), this.apiKey);
-		return falSubmit(this.apiKey, `${id}/${task}`, input);
+		const entry = entryById(FAL_VIDEO_MODELS, params.model);
+		const { task, input } = await REQUESTS[entry.id](
+			shotOf(entry, params),
+			this.apiKey,
+		);
+		return falSubmit(this.apiKey, `${entry.id}/${task}`, input);
 	}
 
 	protected async _poll(
 		jobId: string,
 		request: VideoRequest,
 	): Promise<VideoJob> {
-		const entry = falModel(request.model);
+		const entry = entryById(FAL_VIDEO_MODELS, request.model);
 		const job = await falPoll(this.apiKey, entry.id, jobId);
 		if (job.kind !== "completed") return job;
 		return {
