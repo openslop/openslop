@@ -8,6 +8,7 @@ import {
 	UPLOAD_PATHNAME,
 	uploadPathname,
 } from "../upload-files";
+import { makeVideo, type VideoFormat } from "./_video";
 
 const MAX_IMAGE_UPLOAD_BYTES = UPLOAD_KINDS.image.maxBytes;
 
@@ -202,6 +203,50 @@ describe("partitionFiles", () => {
 			accepted: [],
 			rejected: [{ name: "huge.mp3", reason: "is over 20 MB" }],
 		});
+	});
+});
+
+describe("video codecs", () => {
+	it.each<[VideoFormat, string]>([
+		["mp4", "clip.mp4"],
+		["mp4 fast start", "clip.mp4"],
+		["mov", "clip.mov"],
+	])("turns away HEVC in %s", async (format, name) => {
+		const clip = await makeVideo(name, "hevc", format);
+
+		expect(await partitionFiles([clip], UploadKindSchema.options)).toEqual({
+			accepted: [],
+			rejected: [
+				{
+					name,
+					reason: "uses HEVC. Export it as H.264 (MP4) and upload again.",
+				},
+			],
+		});
+	});
+
+	it.each<[Parameters<typeof makeVideo>[1], VideoFormat, string]>([
+		["avc", "mp4", "video/mp4"],
+		["avc", "mov", "video/quicktime"],
+		["vp9", "webm", "video/webm"],
+		["av1", "mp4", "video/mp4"],
+		["av1", "webm", "video/webm"],
+	])("takes %s in %s", async (codec, format, type) => {
+		const clip = await makeVideo("clip", codec, format);
+
+		expect(
+			(await partitionFiles([clip], ["video"])).accepted.map(summarize),
+		).toEqual([["clip", type, "video"]]);
+	});
+
+	it("keeps the other files when one is HEVC", async () => {
+		const hevc = await makeVideo("phone.mp4", "hevc");
+		const avc = await makeVideo("export.mp4", "avc");
+
+		const { accepted, rejected } = await partitionFiles([hevc, avc], ["video"]);
+
+		expect(accepted.map(({ file }) => file.name)).toEqual(["export.mp4"]);
+		expect(rejected.map(({ name }) => name)).toEqual(["phone.mp4"]);
 	});
 });
 
