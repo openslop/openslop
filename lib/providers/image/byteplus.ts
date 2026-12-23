@@ -76,16 +76,13 @@ export class BytePlusImage
 			"/images/generations",
 			Generated,
 			{
-				method: "POST",
-				body: {
-					model: entry.id,
-					prompt: renderPrompt(params.prompt, seats(cast, imageRef)),
-					...(image.length > 0 && { image }),
-					size: `${width}x${height}`,
-					output_format: "png",
-					response_format: "url",
-					watermark: false,
-				},
+				model: entry.id,
+				prompt: renderPrompt(params.prompt, seats(cast, imageRef)),
+				...(image.length > 0 && { image }),
+				size: `${width}x${height}`,
+				output_format: "png",
+				response_format: "url",
+				watermark: false,
 			},
 		);
 		const [first] = data;
