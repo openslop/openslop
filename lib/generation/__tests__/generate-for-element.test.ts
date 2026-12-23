@@ -7,11 +7,11 @@ const mockGenerate =
 
 vi.mock("@/lib/connectors/factory", async (importOriginal) => ({
 	...(await importOriginal<typeof import("@/lib/connectors/factory")>()),
-	createElementConnector: vi.fn(() => ({ generate: mockGenerate })),
+	createConnector: vi.fn(() => ({ generate: mockGenerate })),
 }));
 
 import { generateForElement } from "../generate-for-element";
-import { createElementConnector } from "@/lib/connectors/factory";
+import { createConnector } from "@/lib/connectors/factory";
 import { imageNode } from "./_graph";
 
 const node = imageNode("a sunset", [], {
@@ -30,12 +30,11 @@ describe("generateForElement", () => {
 
 		const result = await generateForElement(node, dependencies, signal);
 
-		expect(createElementConnector).toHaveBeenCalledWith(
-			expect.objectContaining({
-				connectorType: "image",
-				model: DEFAULT_MODELS.image,
-				projectId: "project-1",
-			}),
+		expect(createConnector).toHaveBeenCalledWith(
+			"image",
+			DEFAULT_MODELS.image,
+			"project-1",
+			{},
 		);
 		expect(mockGenerate).toHaveBeenCalledWith(
 			{ prompt: "a sunset", width: "1024" },

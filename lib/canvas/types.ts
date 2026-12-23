@@ -173,15 +173,9 @@ export const ELEMENT_TYPES: Record<ElementType, ElementSpec> = {
 
 type Specs = typeof CONTENT_TYPES & typeof ASSET_TYPES;
 
-export type GeneratedType =
-	| ContentType
-	| {
-			[T in AssetType]: (typeof ASSET_TYPES)[T] extends {
-				connector: ContentType;
-			}
-				? T
-				: never;
-	  }[AssetType];
+type NonGeneratedType = "asset_style" | "asset_references";
+
+export type GeneratedType = Exclude<ElementType, NonGeneratedType>;
 
 /** Whether a new element of this type stores a model of its own. */
 export const ownsModel = (type: ElementType): boolean =>
@@ -190,7 +184,7 @@ export const ownsModel = (type: ElementType): boolean =>
 export const isContentType = (type: string): type is ContentType =>
 	Object.hasOwn(CONTENT_TYPES, type);
 
-/** What a type generates on: content on itself, an asset on what it names, metadata on nothing. */
+/** What a type generates on: content on itself, an asset on what it names, a non-generated asset on nothing. */
 export function connectorOf(type: GeneratedType): ContentType;
 export function connectorOf(type: ElementType): ContentType | undefined;
 export function connectorOf(type: ElementType) {

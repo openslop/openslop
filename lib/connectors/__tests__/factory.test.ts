@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-	createConnector,
-	createElementConnector,
-	resolveAttributeSchema,
-} from "../factory";
+import { createConnector, resolveAttributeSchema } from "../factory";
 import { DEFAULT_MODELS } from "../models";
 import { DEFAULT_CONNECTOR_REGISTRY } from "../registry";
 import { CONTENT_TYPES, ownsModel } from "@/lib/canvas/types";
@@ -48,13 +44,12 @@ describe("a voice asset", () => {
 		]);
 
 		await expect(
-			createElementConnector({
-				elementType: "asset_voice",
-				connectorType: "speech",
-				model: DEFAULT_MODELS.speech,
-				projectId: "project-1",
-				config: DEFAULT_CONNECTOR_REGISTRY.asset_voice,
-			}).generate({ prompt: "", ...{ pickedVoiceId: "v1" } }),
+			createConnector(
+				"speech",
+				DEFAULT_MODELS.speech,
+				"project-1",
+				DEFAULT_CONNECTOR_REGISTRY.asset_voice,
+			).generate({ prompt: "", ...{ pickedVoiceId: "v1" } }),
 		).resolves.toMatchObject({ voiceId: "v1" });
 		expect(String(fetch.mock.calls[0]?.[0])).toContain(
 			"/api/v1/speech/voices/preview",

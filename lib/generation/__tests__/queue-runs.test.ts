@@ -12,7 +12,7 @@ const mediaGenerate =
 	vi.fn<(params: object, context: PluginContext) => Promise<AssetResult>>();
 vi.mock("@/lib/connectors/factory", async (importOriginal) => ({
 	...(await importOriginal<typeof import("@/lib/connectors/factory")>()),
-	createElementConnector: () => ({ generate: mediaGenerate }),
+	createConnector: () => ({ generate: mediaGenerate }),
 }));
 
 let canvas: CanvasElement[];
