@@ -8,7 +8,7 @@ import {
 	noHistory,
 } from "@/app/components/canvas/__tests__/_mount";
 import { scrollToElement } from "@/app/components/canvas/utils/scroll-to";
-import { TooltipProvider } from "@/components/ui/tooltip";
+import { toCaption } from "@/lib/captions/word-captions";
 import { GenerationQueueProvider } from "@/lib/generation/generation-queue-provider";
 import { layoutOf } from "@/lib/render/__tests__/_layout";
 import { resolvedElement } from "@/lib/render/__tests__/_resolved-element";
@@ -37,15 +37,7 @@ const layout = layoutOf([
 		sceneNumber: 2,
 		trimDurationSec: 4,
 		mediaDurationSec: 4,
-		captions: [
-			{
-				text: "spoken words",
-				startMs: 1000,
-				endMs: 2000,
-				timestampMs: null,
-				confidence: null,
-			},
-		],
+		captions: [toCaption("spoken words", 1, 2)],
 	}),
 ]);
 
@@ -74,13 +66,11 @@ beforeEach(() => {
 	} as unknown as PlayerRef;
 	canvas = mountOnCanvas();
 	canvas.render(
-		<TooltipProvider>
-			<GenerationQueueProvider initialState={{}} storage={noHistory}>
-				<TimelineZoomProvider>
-					<Timeline />
-				</TimelineZoomProvider>
-			</GenerationQueueProvider>
-		</TooltipProvider>,
+		<GenerationQueueProvider initialState={{}} storage={noHistory}>
+			<TimelineZoomProvider>
+				<Timeline />
+			</TimelineZoomProvider>
+		</GenerationQueueProvider>,
 	);
 });
 afterEach(() => canvas.unmount());
