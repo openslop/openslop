@@ -169,12 +169,7 @@ export function RunConfirmProvider({ children }: { children: ReactNode }) {
 	return (
 		<ConfirmRunContext value={confirmRun}>
 			{children}
-			<AlertDialog
-				open={held?.open ?? false}
-				onOpenChange={(open) => {
-					if (!open) close();
-				}}
-			>
+			<AlertDialog open={held?.open ?? false} onOpenChange={close}>
 				{held && (
 					<PulledInDialog plan={held.plan} onKeep={keep} onClose={close} />
 				)}
