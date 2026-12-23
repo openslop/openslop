@@ -19,6 +19,7 @@ import {
 	TilePrimaryAction,
 	type TilePrimary,
 } from "./tile-actions";
+import { UploadedTileBadge } from "./uploaded-badge";
 
 const VARIANTS = {
 	tile: { objectFit: "cover", indicatorSize: "sm", videoControls: "none" },
@@ -83,7 +84,7 @@ export function AssetTile({
 	removeFrom,
 	onDelete,
 	onCancel,
-	badge,
+	badge = previewUrl && <UploadedTileBadge url={previewUrl} />,
 	children,
 	fallback = "initial",
 }: {
