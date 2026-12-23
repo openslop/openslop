@@ -2,25 +2,18 @@ import { z } from "zod";
 import type { BundleFile } from "@/lib/api/bundle-store";
 import { pictured } from "@/lib/connectors/characters";
 import { BYTEPLUS_IMAGE_MODELS } from "@/lib/connectors/image/byteplus/models";
-import { renderSize, type VendorParams } from "@/lib/connectors/models";
+import type { VendorParams } from "@/lib/connectors/models";
 import { renderPrompt, seats } from "@/lib/connectors/name-refs";
 import type { ImageGenerateParams } from "@/lib/connectors/types";
-import { DEFAULT_ASPECT_RATIO } from "@/lib/project/aspect-ratio";
 import { BaseProvider, type RawResult } from "../base";
-import { byteplusFetch, validateBytePlusKey } from "../byteplus";
+import { byteplusFetch, ErrorBody, validateBytePlusKey } from "../byteplus";
+import { requestedSize } from "../requested-size";
 import type { ImageProvider } from "../types";
 
 type RawImageResult = { url: string } & RawResult;
 
 const Generated = z.object({
-	data: z
-		.array(
-			z.union([
-				z.object({ url: z.string() }),
-				z.object({ error: z.object({ message: z.string() }) }),
-			]),
-		)
-		.nonempty(),
+	data: z.array(z.union([z.object({ url: z.string() }), ErrorBody])).nonempty(),
 });
 
 // BytePlus's published Seedream 5.5 rates: by output pixels, plus each input image.
@@ -63,9 +56,7 @@ export class BytePlusImage
 
 	protected async _generate(params: VendorParams<ImageGenerateParams>) {
 		const entry = byteplusModel(params.model);
-		const size = renderSize(entry, DEFAULT_ASPECT_RATIO, params.resolution);
-		const width = params.width ?? size.width;
-		const height = params.height ?? size.height;
+		const { width, height } = requestedSize(entry, params);
 		const cast = pictured(params.characterAssets ?? []);
 		const image = [
 			...cast.map(({ avatarUrl }) => avatarUrl),
