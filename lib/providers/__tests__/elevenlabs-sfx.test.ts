@@ -8,6 +8,7 @@ vi.mock("@elevenlabs/elevenlabs-js", () => ({
 	},
 }));
 
+import { ELEVENLABS_OUTPUT_FORMAT } from "../elevenlabs";
 import { ElevenLabsSFX } from "../sfx/elevenlabs";
 import { spyBundleStore } from "./_bundle-store";
 
@@ -39,7 +40,7 @@ describe("ElevenLabsSFX", () => {
 			text: "boom",
 			durationSeconds: undefined,
 			modelId: MODEL,
-			outputFormat: "mp3_44100_128",
+			outputFormat: ELEVENLABS_OUTPUT_FORMAT,
 		});
 	});
 

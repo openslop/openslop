@@ -38,7 +38,6 @@ type ViewerDetails = Pick<
 	"context" | "createdAt" | "costUsd"
 >;
 
-/** Where the media sits, when it was made and what it cost. */
 export function MediaViewerDetails({
 	context,
 	createdAt,
