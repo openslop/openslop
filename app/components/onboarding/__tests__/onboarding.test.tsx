@@ -3,7 +3,7 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { click } from "@/app/components/canvas/__tests__/_mount";
+import { click, clickButton } from "@/app/components/canvas/__tests__/_mount";
 import { SUGGESTED_TOP_UPS_USD } from "@/lib/billing/top-up";
 import type { OnboardingMode } from "@/lib/onboarding/steps";
 import { createProject } from "@/lib/project/api";
@@ -73,15 +73,10 @@ const start = (mode: OnboardingMode) =>
 		),
 	);
 
-const press = (name: string) =>
-	act(async () => {
-		const button = Array.from(container.querySelectorAll("button")).find(
-			({ textContent }) => textContent === name,
-		);
-		if (!button) throw new Error(`no ${name} button`);
-		button.click();
-		await vi.runOnlyPendingTimersAsync();
-	});
+const press = async (name: string) => {
+	await clickButton(name);
+	await act(() => vi.runOnlyPendingTimersAsync());
+};
 
 it("asks again when the chosen models could not be saved, then opens the one project it made", async () => {
 	server.refusesModels = true;

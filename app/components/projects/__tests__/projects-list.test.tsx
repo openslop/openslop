@@ -9,7 +9,7 @@ import {
 	type ProjectRow,
 } from "@/lib/project/api";
 import { toastError } from "@/lib/toast-error";
-import { click } from "@/app/components/canvas/__tests__/_mount";
+import { click, clickButton } from "@/app/components/canvas/__tests__/_mount";
 import ProjectsList from "../projects-list";
 
 const push = vi.hoisted(() => vi.fn());
@@ -82,11 +82,7 @@ it("links each project card to its editor", () => {
 it("opens the project New slop creates", async () => {
 	vi.mocked(createProject).mockResolvedValue(project("C"));
 
-	await act(async () =>
-		Array.from(container.querySelectorAll("button"))
-			.find((button) => button.textContent === "New slop")
-			?.click(),
-	);
+	await clickButton("New slop");
 
 	expect(push).toHaveBeenCalledExactlyOnceWith("/projects/id-C");
 });

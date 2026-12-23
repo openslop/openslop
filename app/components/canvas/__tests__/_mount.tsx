@@ -44,6 +44,15 @@ export const click = (selector: string) =>
 		target.click();
 	});
 
+export const clickButton = (name: string) =>
+	act(async () => {
+		const button = Array.from(document.body.querySelectorAll("button")).find(
+			({ textContent }) => textContent === name,
+		);
+		if (!button) throw new Error(`no button reads ${name}`);
+		button.click();
+	});
+
 const openMenuItems = () =>
 	Array.from(document.body.querySelectorAll<HTMLElement>('[role^="menuitem"]'));
 
