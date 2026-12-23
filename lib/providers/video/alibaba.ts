@@ -1,14 +1,13 @@
 import { z } from "zod";
 import { DEFAULT_DURATION_SEC } from "@/lib/canvas/types";
 import { pictured, type Voiced, voiced } from "@/lib/connectors/characters";
-import { renderSize } from "@/lib/connectors/models";
 import { renderPrompt, seats } from "@/lib/connectors/name-refs";
 import { ALIBABA_VIDEO_MODELS } from "@/lib/connectors/video/alibaba/models";
-import { DEFAULT_ASPECT_RATIO } from "@/lib/project/aspect-ratio";
 import { alibabaFetch, validateAlibabaKey } from "../alibaba";
 import { cutVoice, secondsCap } from "../audio-cut";
+import { requestedSize } from "../requested-size";
 import { BaseVideoProvider, type VideoJob, type VideoRequest } from "./base";
-import type { Direction } from "./direction";
+import { directionOf, type Direction } from "./direction";
 
 type AlibabaModel =
 	(typeof ALIBABA_VIDEO_MODELS)[keyof typeof ALIBABA_VIDEO_MODELS];
@@ -34,6 +33,7 @@ type Usage = z.infer<typeof Usage>;
 const Task = z.object({
 	output: z.object({
 		task_status: z.string(),
+		message: z.string().optional(),
 		video_url: z.string().optional(),
 	}),
 	usage: Usage.optional(),
@@ -112,26 +112,15 @@ async function castWan({
 
 async function wanTask(params: VideoRequest) {
 	const entry = alibabaModel(params.model);
-	const { resolution, ...size } = renderSize(
-		entry,
-		DEFAULT_ASPECT_RATIO,
-		params.resolution,
-	);
-	const portrait =
-		(params.height ?? size.height) > (params.width ?? size.width);
-	const { prompt, media } = await castWan({
-		prompt: params.prompt,
-		startFrame: params.frameImage,
-		characters: params.characterAssets ?? [],
-		references: params.referenceImages ?? [],
-		continuityFrames: params.continuityFrames ?? [],
-	});
+	const { resolution, width, height } = requestedSize(entry, params);
+	const aspectRatio = height > width ? "9:16" : "16:9";
+	const { prompt, media } = await castWan(directionOf(params));
 	return {
 		model: entry.id,
 		input: { prompt, ...(media.length > 0 && { media }) },
 		parameters: {
 			resolution: resolution.toUpperCase(),
-			ratio: params.frameImage ? "adaptive" : portrait ? "9:16" : "16:9",
+			ratio: params.frameImage ? "adaptive" : aspectRatio,
 			duration: params.duration ?? DEFAULT_DURATION_SEC,
 		},
 	};
@@ -161,7 +150,9 @@ function toVideoJob({ output, usage }: z.infer<typeof Task>): VideoJob {
 				costUsd: costOf(usage),
 			};
 		default:
-			return { kind: "failed" };
+			throw new Error(
+				`Alibaba Cloud: ${output.message ?? `task ${output.task_status}`}`,
+			);
 	}
 }
 

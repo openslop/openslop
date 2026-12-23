@@ -8,6 +8,7 @@ vi.mock("../audio-cut", async (importOriginal) => ({
 	) => ({ ...voice, durationSec: Math.min(voice.durationSec, seconds) }),
 }));
 
+import { rejected } from "../validate";
 import { AlibabaVideo } from "../video/alibaba";
 import { spyBundleStore } from "./_bundle-store";
 
@@ -139,11 +140,11 @@ describe("AlibabaVideo", () => {
 			}));
 			await submit({ prompt: "{{C1}} talks", characterAssets: cast });
 
-			const media = submitted()?.body?.input as {
+			const { media } = submitted()?.body?.input as {
 				media: { type: string; url: string }[];
 			};
 			const of = (type: string) =>
-				media.media.filter((item) => item.type === type).map(({ url }) => url);
+				media.filter((item) => item.type === type).map(({ url }) => url);
 			expect(of("reference_image")).toHaveLength(10);
 			expect(of("reference_audio")).toEqual(
 				["c1", "c2", "c3", "c4", "c5"].map((name) => voice(name).url),
@@ -197,19 +198,25 @@ describe("AlibabaVideo", () => {
 			},
 		);
 
-		it.each(["FAILED", "CANCELED", "UNKNOWN"])(
-			"fails a task that is %s",
+		it("fails a failed task with Model Studio's reason", async () => {
+			await expect(
+				poll({
+					output: {
+						task_id: "task-1",
+						task_status: "FAILED",
+						code: "InvalidParameter",
+						message: "The size is not supported.",
+					},
+				}),
+			).rejects.toThrow("Alibaba Cloud: The size is not supported.");
+		});
+
+		it.each(["CANCELED", "UNKNOWN"])(
+			"fails a task that is %s, naming its status",
 			async (task_status) => {
 				await expect(
-					poll({
-						output: {
-							task_id: "task-1",
-							task_status,
-							code: "InvalidParameter",
-							message: "bad",
-						},
-					}),
-				).resolves.toEqual({ kind: "failed" });
+					poll({ output: { task_id: "task-1", task_status } }),
+				).rejects.toThrow(`Alibaba Cloud: task ${task_status}`);
 			},
 		);
 
@@ -264,9 +271,7 @@ describe("AlibabaVideo", () => {
 		it("rejects a key Model Studio turns away", async () => {
 			answer = () => new Response("{}", { status: 401 });
 
-			await expect(new AlibabaVideo(KEY).validate()).resolves.toMatchObject({
-				ok: false,
-			});
+			await expect(new AlibabaVideo(KEY).validate()).resolves.toEqual(rejected);
 		});
 
 		it.each(["sk-secret", "llm-ws1:", "bad host/:sk-secret"])(
