@@ -1,7 +1,7 @@
 import type { GeneratedElement } from "@/lib/canvas/types";
 import { isExcluded } from "@/lib/connectors/attributes/prompt-additions";
+import { DEFAULT_CONNECTOR_REGISTRY } from "@/lib/connectors/registry";
 import type { PromptAdditionLabel } from "@/lib/connectors/types";
-import type { BuildContext } from "./graph";
 
 export type ShownAddition = PromptAdditionLabel & {
 	/** The plugin's name, which the element's exclusions list. */
@@ -13,11 +13,12 @@ export type ShownAddition = PromptAdditionLabel & {
 /** What each plugin would add to the element's prompt, excluded or not. */
 export function promptAdditions(
 	element: GeneratedElement,
-	ctx: BuildContext,
+	nodes: readonly unknown[],
 ): ShownAddition[] {
-	return (ctx.registry[element.type].plugins ?? []).flatMap((plugin) => {
+	const { plugins = [] } = DEFAULT_CONNECTOR_REGISTRY[element.type];
+	return plugins.flatMap((plugin) => {
 		const addition = plugin.promptAddition;
-		const text = addition?.text(element, ctx);
+		const text = addition?.text(nodes);
 		if (!addition || !text) return [];
 		return [
 			{

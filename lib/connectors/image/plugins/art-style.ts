@@ -9,14 +9,14 @@ const ART_STYLE = "the art style";
 const promptAddition: PromptAddition = {
 	label: "Art style",
 	asset: "asset_style",
-	text: (_, { canvas }) => assetText(canvas, "asset_style"),
+	text: (nodes) => assetText(nodes, "asset_style"),
 };
 
 /** Read only while included, so an element that excludes it never stales on it. */
-const includedStyle: Read = (element, ctx) => ({
+const includedStyle: Read = (element, { canvas }) => ({
 	[ART_STYLE]: isExcluded(NAME, element)
 		? undefined
-		: promptAddition.text(element, ctx),
+		: promptAddition.text(canvas),
 });
 
 export function createArtStylePlugin(): ConnectorPlugin<{ prompt: string }> {

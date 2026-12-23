@@ -6,11 +6,7 @@ import type { ContentElement } from "@/lib/canvas/types";
 import { isContentElement } from "@/lib/canvas/guards";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { content } from "@/lib/canvas/__tests__/_fixtures";
-import {
-	click,
-	inProject,
-	mountOnCanvas,
-} from "@/app/components/canvas/__tests__/_mount";
+import { click, mountOnCanvas } from "@/app/components/canvas/__tests__/_mount";
 import { asset } from "@/lib/canvas/__tests__/_assets";
 import type { Descendant } from "slate";
 import { AssetEditProvider } from "../named-asset/asset-edit-provider";
@@ -53,13 +49,11 @@ function show(shown: AssetResult | null) {
 		</div>
 	);
 	return canvas.render(
-		inProject(
-			<TooltipProvider>
-				<AssetEditProvider>
-					<Editable renderElement={renderElement} />
-				</AssetEditProvider>
-			</TooltipProvider>,
-		),
+		<TooltipProvider>
+			<AssetEditProvider>
+				<Editable renderElement={renderElement} />
+			</AssetEditProvider>
+		</TooltipProvider>,
 	);
 }
 

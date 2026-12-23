@@ -27,7 +27,12 @@ type AttributeEdit =
 			on: ToggleFace;
 			off: ToggleFace;
 	  }
-	| { kind: "text"; value?: undefined; placeholder?: string; rows?: number }
+	| {
+			kind: "text";
+			value?: z.ZodType<string>;
+			placeholder?: string;
+			rows?: number;
+	  }
 	/** A count of seconds typed in, at least `min`. Empty leaves it unset. */
 	| { kind: "seconds"; value: z.ZodType<string>; min: number }
 	/** A whole number, at least `min` and with no ceiling, typed in or scrubbed. */

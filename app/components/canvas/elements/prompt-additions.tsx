@@ -22,7 +22,6 @@ import {
 	promptAdditions,
 	type ShownAddition,
 } from "@/lib/generation/prompt-additions";
-import { useBuildContext } from "@/lib/generation/use-build-context";
 import { useAssetEditors } from "./asset-edit-context";
 import { SwitchField } from "./named-asset/fields";
 
@@ -36,9 +35,8 @@ export function usePromptAdditions(
 	element: GeneratedElement,
 ): PromptAdditionsState {
 	const editor = useSlateStatic();
-	const buildContext = useBuildContext();
 	const additions = useSlateSelector(
-		() => promptAdditions(element, buildContext()),
+		({ children }) => promptAdditions(element, children),
 		isEqual,
 	);
 	const toggle = (name: string) =>

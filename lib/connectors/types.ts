@@ -3,7 +3,6 @@ import type { Caption } from "@remotion/captions";
 import { z } from "zod";
 import type { CanvasElement, EditableAssetType } from "@/lib/canvas/types";
 import type { Dependency, Read } from "@/lib/generation/declare";
-import type { BuildContext } from "@/lib/generation/graph";
 import type { MediaResolution } from "@/lib/project/aspect-ratio";
 import type { CharacterSchema } from "@/lib/api/request-schema-fields";
 import type { AttributeSchema } from "./attributes/schema";
@@ -140,8 +139,8 @@ export type PromptAdditionLabel = {
 };
 
 export interface PromptAddition extends PromptAdditionLabel {
-	/** What it adds to an element that includes it, or `undefined` when it adds nothing. */
-	text(element: CanvasElement, ctx: BuildContext): string | undefined;
+	/** What it adds to an element that includes it, empty when it adds nothing. */
+	text(nodes: readonly unknown[]): string;
 }
 
 export interface ConnectorPlugin<TParams = unknown, TResult = unknown> {

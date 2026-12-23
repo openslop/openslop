@@ -8,10 +8,7 @@ import { findAsset } from "@/lib/canvas/assets";
 import { updateElementText } from "@/lib/canvas/editor-ops";
 import { getElementBodyText } from "@/lib/canvas/osml-serializer";
 import { useAsset } from "@/lib/canvas/use-assets";
-import {
-	inProject,
-	mountOnCanvas,
-} from "@/app/components/canvas/__tests__/_mount";
+import { mountOnCanvas } from "@/app/components/canvas/__tests__/_mount";
 import { AssetEditProvider } from "@/app/components/canvas/elements/named-asset/asset-edit-provider";
 import { DraftPrompt } from "../draft-prompt";
 
@@ -95,13 +92,11 @@ beforeEach(async () => {
 		asset(DRAFT),
 	]);
 	canvas.render(
-		inProject(
-			<TooltipProvider>
-				<AssetEditProvider>
-					<Prompt />
-				</AssetEditProvider>
-			</TooltipProvider>,
-		),
+		<TooltipProvider>
+			<AssetEditProvider>
+				<Prompt />
+			</AssetEditProvider>
+		</TooltipProvider>,
 	);
 	await act(settle);
 	Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: false });
