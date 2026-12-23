@@ -79,18 +79,17 @@ function PulledInRow({
 // Radix keeps the content mounted through its exit animation, so a closed run stays held, as it was listed, until the next.
 type Held = {
 	roots: GenerationNode[];
-	kept: ReadonlySet<NodeId>;
 	plan: RunPlan;
 	open: boolean;
 };
 
 /** Lists the stale results a run would replace outside the ones asked for, recounting as rows are kept. */
 function PulledInDialog({
-	held: { kept, plan },
+	plan,
 	onKeep,
 	onClose,
 }: {
-	held: Held;
+	plan: RunPlan;
 	onKeep: (id: NodeId) => void;
 	onClose: () => void;
 }) {
@@ -111,11 +110,6 @@ function PulledInDialog({
 					action: "Generate",
 				};
 
-	const confirm = () => {
-		for (const id of kept) queue.pin(id);
-		queue.enqueuePlan(plan);
-	};
-
 	return (
 		<AlertDialogContent>
 			<AlertDialogTitle>{copy.title}</AlertDialogTitle>
@@ -123,7 +117,7 @@ function PulledInDialog({
 			{count > 0 && (
 				<ul
 					aria-label="Results that will regenerate"
-					className="mt-2 max-h-72 overflow-y-auto"
+					className="-mx-1 mt-2 max-h-72 overflow-y-auto overscroll-contain px-1"
 				>
 					{plan.pulledIn.map((entry) => (
 						<PulledInRow
@@ -140,7 +134,10 @@ function PulledInDialog({
 			)}
 			<AlertDialogFooter>
 				<AlertDialogCancel>Cancel</AlertDialogCancel>
-				<AlertDialogAction variant="generate" onClick={confirm}>
+				<AlertDialogAction
+					variant="generate"
+					onClick={() => queue.enqueuePlan(plan)}
+				>
 					{copy.action}
 				</AlertDialogAction>
 			</AlertDialogFooter>
@@ -156,14 +153,14 @@ export function RunConfirmProvider({ children }: { children: ReactNode }) {
 	const confirmRun: ConfirmRun = (roots) => {
 		const plan = planRun(roots, queue);
 		if (plan.pulledIn.length === 0) queue.enqueuePlan(plan);
-		else setHeld({ roots, kept: new Set(), plan, open: true });
+		else setHeld({ roots, plan, open: true });
 	};
 
 	const keep = (id: NodeId) =>
 		setHeld((current) => {
 			if (!current) return current;
-			const kept = new Set([...current.kept, id]);
-			return { ...current, kept, plan: planRun(current.roots, queue, kept) };
+			const kept = new Set([...current.plan.kept, id]);
+			return { ...current, plan: planRun(current.roots, queue, kept) };
 		});
 
 	const close = () =>
@@ -178,7 +175,9 @@ export function RunConfirmProvider({ children }: { children: ReactNode }) {
 					if (!open) close();
 				}}
 			>
-				{held && <PulledInDialog held={held} onKeep={keep} onClose={close} />}
+				{held && (
+					<PulledInDialog plan={held.plan} onKeep={keep} onClose={close} />
+				)}
 			</AlertDialog>
 		</ConfirmRunContext>
 	);

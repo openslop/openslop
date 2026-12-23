@@ -12,9 +12,11 @@ export type RunPlan = {
 	/** Everything the run queues, dependencies first. */
 	nodes: GenerationNode[];
 	pulledIn: PulledIn[];
+	/** Results the run pins instead of replacing. */
+	kept: ReadonlySet<NodeId>;
 };
 
-/** What generating `roots` queues, once the `kept` results are pinned. */
+/** What generating `roots` queues when the `kept` results stay as they are. */
 export function planRun(
 	roots: GenerationNode[],
 	queue: GenerationQueue,
@@ -41,5 +43,5 @@ export function planRun(
 		for (const [label, dep] of Object.entries(node.dependsOn))
 			if (!uses.has(dep.id)) uses.set(dep.id, { label, dependent: node });
 	}
-	return { nodes, pulledIn };
+	return { nodes, pulledIn, kept };
 }

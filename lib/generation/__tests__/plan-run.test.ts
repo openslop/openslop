@@ -24,22 +24,19 @@ function chain(style: string) {
 	return { opening, visual, video };
 }
 
-function generatedChain() {
+/** A chain generated in the noir style, as it now stands in `style`. */
+function generatedChain(style = "watercolor") {
 	const queue = new GenerationQueue();
 	const before = chain("noir");
 	commit(queue, before.opening);
 	commit(queue, before.visual);
 	commit(queue, before.video);
-	return { queue, ...chain("watercolor") };
+	return { queue, ...chain(style) };
 }
 
 describe("planRun", () => {
 	it("plans only what was asked for when nothing it uses needs generating", () => {
-		const queue = new GenerationQueue();
-		const { opening, visual, video } = chain("noir");
-		commit(queue, opening);
-		commit(queue, visual);
-		commit(queue, video);
+		const { queue, video } = generatedChain("noir");
 
 		const plan = planRun([video], queue);
 
@@ -148,12 +145,18 @@ describe("planRun", () => {
 });
 
 describe("GenerationQueue.enqueuePlan", () => {
+	it("pins the results the plan kept", () => {
+		const { queue, opening, video } = generatedChain();
+
+		queue.enqueuePlan(planRun([video], queue, new Set([opening.id])));
+
+		expect(queue.getVersion(opening.id)?.pinned).toBe(true);
+		expect(queue.getJob(opening.id)).toBeNull();
+		expect(queue.getJob(video.id)).not.toBeNull();
+	});
+
 	it("adds nothing that went stale after the plan was made", () => {
-		const queue = new GenerationQueue();
-		const { opening, visual, video } = chain("noir");
-		commit(queue, opening);
-		commit(queue, visual);
-		commit(queue, video);
+		const { queue, visual, video } = generatedChain("noir");
 		const plan = planRun([video], queue);
 
 		commit(queue, node("opening", [], { prompt: "a new opening" }));

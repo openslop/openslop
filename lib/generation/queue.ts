@@ -76,6 +76,7 @@ export class GenerationQueue {
 
 	/** Runs `plan` as it was made, so results landing since cannot add to what was confirmed. */
 	enqueuePlan(plan: RunPlan) {
+		for (const id of plan.kept) this.pin(id);
 		const nodes = plan.nodes.filter(({ id }) => this.getJob(id) === null);
 		if (nodes.length === 0) return;
 		for (const node of nodes) {
