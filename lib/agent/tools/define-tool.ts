@@ -42,11 +42,20 @@ export function defineTool<Input, Output>(def: {
 	} as unknown as Tool<Input, Output>;
 	const present = {
 		icon,
-		label: typeof label === "function" ? label : () => label,
+		label:
+			typeof label === "function"
+				? (partial: unknown) => label(partial as Partial<Input>)
+				: () => label,
+	};
+	const run = async (raw: unknown, ctx: AgentToolContext) => {
+		const parsed = input.safeParse(raw);
+		return parsed.success
+			? { ok: true as const, output: await execute(parsed.data, ctx) }
+			: { ok: false as const, error: parsed.error };
 	};
 	return {
 		input,
-		execute,
+		run,
 		spec,
 		retention,
 		draftsScript,

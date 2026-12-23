@@ -140,13 +140,10 @@ function AddFunds() {
 export function ProviderCard({
 	provider,
 	selected = false,
-	required = false,
 	onDismissed,
 }: {
 	provider: BYOKProvider;
 	selected?: boolean;
-	/** Asked for, so it stays until a key is saved rather than being cancelled away. */
-	required?: boolean;
 	/** The link that opened this row is spent: saved, cancelled, or key removed. */
 	onDismissed?: () => void;
 }) {
@@ -155,7 +152,7 @@ export function ProviderCard({
 	const testKey = useAccount((state) => state.testKey);
 	const removeKey = useAccount((state) => state.removeKey);
 
-	const [editing, setEditing] = useState(selected || !key);
+	const [editing, setEditing] = useState(selected);
 	const [removing, setRemoving] = useState<BYOKProvider>();
 	const [testing, startTesting] = useTransition();
 	const card = useRef<HTMLDivElement>(null);
@@ -176,8 +173,6 @@ export function ProviderCard({
 		if (selected && card.current) scrollIntoContainer(card.current, "center");
 	}, [selected]);
 
-	if (!key && !editing) return null;
-
 	return (
 		<Tile ref={card} className={cn("gap-2", selected && "ring-1 ring-accent")}>
 			<ProviderHeading provider={provider}>
@@ -191,11 +186,11 @@ export function ProviderCard({
 				)}
 			</ProviderHeading>
 
-			{editing ? (
+			{editing || !key ? (
 				<ProviderKeyForm
 					provider={provider}
 					onSaved={done}
-					onCancel={required && !key ? undefined : done}
+					onCancel={key ? done : onDismissed}
 				/>
 			) : (
 				<div className="flex flex-wrap items-center gap-2">

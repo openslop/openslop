@@ -1,5 +1,6 @@
-import { AUDIO_FADE_SEC } from "./transitions";
 import type { ResolvedElement } from "./types";
+
+export const AUDIO_FADE_SEC = 2;
 
 /**
  * How long consecutive copies of a looping effect overlap. Butted end to end

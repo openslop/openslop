@@ -3,16 +3,12 @@ import compact from "lodash/compact";
 import pickBy from "lodash/pickBy";
 import { nanoid } from "nanoid";
 import { DEFAULT_DURATION_SEC } from "@/lib/canvas/types";
-import { renderSize } from "@/lib/connectors/models";
 import { RUNWARE_VIDEO_MODELS } from "@/lib/connectors/video/runware/models";
-import {
-	DEFAULT_ASPECT_RATIO,
-	type Dimensions,
-	type MediaResolution,
-} from "@/lib/project/aspect-ratio";
+import type { Dimensions, MediaResolution } from "@/lib/project/aspect-ratio";
 import { validateRunwareKey, withRunware } from "../runware";
+import { requestedSize } from "../requested-size";
 import { BaseVideoProvider, type VideoJob, type VideoRequest } from "./base";
-import type { Direction } from "./direction";
+import { directionOf, type Direction } from "./direction";
 import { castOmni } from "./kling";
 import { castSeedance, SEEDANCE_2_5, type SeedanceLimits } from "./seedance";
 
@@ -150,21 +146,10 @@ export class RunwareVideo extends BaseVideoProvider {
 	async submit(params: VideoRequest): Promise<string> {
 		const entry = runwareModel(params.model);
 		if (!entry) throw new Error(`Runware has no video model "${params.model}"`);
-		const { resolution, ...size } = renderSize(
-			entry,
-			DEFAULT_ASPECT_RATIO,
-			params.resolution,
-		);
+		const { resolution, ...size } = requestedSize(entry, params);
 		const conditioning = await CONDITIONERS[entry.id]({
-			prompt: params.prompt,
-			startFrame: params.frameImage,
-			characters: params.characterAssets ?? [],
-			references: params.referenceImages ?? [],
-			continuityFrames: params.continuityFrames ?? [],
-			size: {
-				width: params.width ?? size.width,
-				height: params.height ?? size.height,
-			},
+			...directionOf(params),
+			size,
 			resolution,
 		});
 		return withRunware(this.apiKey, async (runware) => {

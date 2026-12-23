@@ -30,8 +30,7 @@ function BottomTransportBarComponent() {
 	const { layout, ready, segments } = useLayout();
 	const playing = usePlayerPlaying();
 
-	// Seeking needs a live player. Play does not: it re-reveals the hidden
-	// panel that mounts one.
+	// Seeking needs a live player; Play reveals the hidden panel that mounts one.
 	const canPlay = ready && segments.length > 0;
 	const canSeek = canPlay && player !== null;
 	const playLabel = playing ? "Pause" : "Play";

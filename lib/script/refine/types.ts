@@ -61,8 +61,6 @@ const oneOfType = <Option extends ReturnType<typeof elementOf>>([
 
 const newElement = oneOfType(ContentTypeSchema.options.map(elementOf));
 
-export type NewElement = z.infer<typeof newElement>;
-
 const placement = {
 	anchor_id: z.string().optional(),
 	position: z

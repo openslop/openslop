@@ -1,9 +1,15 @@
-import { describe, expect, it, vi } from "vitest";
+// @vitest-environment happy-dom
+
+import { act } from "react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createEditor, type Descendant } from "slate";
 import { Slate, withReact } from "slate-react";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { asset, element } from "@/lib/canvas/__tests__/_assets";
+import { findElementById } from "@/lib/canvas/editor-ops";
+import { scene } from "@/lib/canvas/__tests__/_fixtures";
+import { mountOnCanvas } from "@/app/components/canvas/__tests__/_mount";
 
 vi.mock("@/app/components/canvas/hooks/use-image-asset", () => ({
 	useImageAsset: () => ({ url: "" }),
@@ -54,5 +60,40 @@ describe("CharacterSwitcher", () => {
 
 	it("shows no problem for a known character", () => {
 		expect(label(render("Hero", ["Hero"]))).toBe(LABEL);
+	});
+});
+
+describe("picking who speaks", () => {
+	let canvas: ReturnType<typeof mountOnCanvas>;
+	afterEach(() => canvas.unmount());
+
+	it("gives the line the character picked", async () => {
+		const line = element("el", "speech", "hello", { name: "Hero" });
+		canvas = mountOnCanvas([
+			asset("asset_voice", { name: "Hero" }),
+			asset("asset_voice", { name: "Villain" }),
+			scene([line]),
+		]);
+		canvas.render(
+			<TooltipProvider>
+				<CharacterSwitcher element={line} />
+			</TooltipProvider>,
+		);
+
+		await act(async () =>
+			document.body
+				.querySelector(`button[aria-label="${LABEL}"]`)
+				?.dispatchEvent(
+					new PointerEvent("pointerdown", { bubbles: true, button: 0 }),
+				),
+		);
+		await act(async () =>
+			Array.from(document.body.querySelectorAll('[role="menuitemradio"]'))
+				.find((item) => item.textContent === "Villain")
+				?.dispatchEvent(new MouseEvent("click", { bubbles: true })),
+		);
+
+		const [spoken] = findElementById(canvas.editor, "el") ?? [];
+		expect(spoken?.generationAttributes?.name).toBe("Villain");
 	});
 });

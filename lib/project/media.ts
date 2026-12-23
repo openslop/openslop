@@ -47,6 +47,9 @@ export function toMediaItems(
 	}));
 }
 
+export const isUploaded = (media: MediaItem[], url: string): boolean =>
+	media.some((item) => item.url === url && item.uploaded);
+
 export function requireMedia(media: MediaItem[], url: string): MediaItem {
 	const item = media.find((candidate) => candidate.url === url);
 	if (!item) throw new Error(`${url} is not in the media library.`);
