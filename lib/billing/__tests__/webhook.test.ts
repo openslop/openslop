@@ -52,6 +52,18 @@ describe("fundsEntriesFor", () => {
 		expect(await fundsEntriesFor(event(type, session))).toEqual([PURCHASE]);
 	});
 
+	it("adds the full top-up when a coupon paid for all of it", async () => {
+		const session = {
+			id: "cs_1",
+			payment_status: "no_payment_required",
+			metadata: TOP_UP,
+		};
+
+		expect(
+			await fundsEntriesFor(event("checkout.session.completed", session)),
+		).toEqual([PURCHASE]);
+	});
+
 	it("waits for a delayed payment to clear", async () => {
 		const session = { id: "cs_1", payment_status: "unpaid", metadata: TOP_UP };
 

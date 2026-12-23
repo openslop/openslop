@@ -2,12 +2,7 @@ import type { CaptionStyle } from "./caption-style";
 import { useProjectStoreHandle } from "../project/project-store-provider";
 import { useVideoSetting } from "../project/use-video-setting";
 
-/**
- * The project's caption style plus a patcher. Patches are written as a whole
- * style so the persisted value is always complete, never a partial left behind
- * by a deep merge. The patch lands on the style as it is when applied, so a
- * slow caller like a font upload never undoes edits made while it ran.
- */
+/** Patches land on the latest whole style, so a slow caller never undoes edits made meanwhile. */
 export function useCaptionStyle(): [
 	CaptionStyle,
 	(patch: Partial<CaptionStyle>) => void,

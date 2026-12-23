@@ -1,3 +1,4 @@
+import { claimJob } from "../jobs";
 import pick from "lodash/pick";
 import { describe, expect, it, vi } from "vitest";
 import { AssetBundle } from "@/lib/api/asset-bundle";
@@ -23,6 +24,7 @@ const table = {
 	limit: vi.fn(() => table),
 	upsert: vi.fn(() => table),
 	maybeSingle: vi.fn(() => table),
+	update: vi.fn(() => table),
 	then: (resolve: (answer: Answer) => void) => resolve(table.answer),
 };
 
@@ -103,6 +105,27 @@ describe("getJob", () => {
 		await expect(getJob(JOB_ID, "u1")).rejects.toThrow(
 			"Failed to load job: db down",
 		);
+	});
+});
+
+describe("claimJob", () => {
+	it("claims a job only while it is still pending", async () => {
+		answerWith({ data: [{ id: JOB_ID }], error: null });
+
+		await expect(claimJob(JOB_ID)).resolves.toBe(true);
+		expect(table.update).toHaveBeenCalledExactlyOnceWith({
+			status: "processing",
+		});
+		expect(table.eq.mock.calls).toEqual([
+			["id", JOB_ID],
+			["status", "pending"],
+		]);
+	});
+
+	it("loses the claim when another delivery already took the job", async () => {
+		answerWith({ data: [], error: null });
+
+		await expect(claimJob(JOB_ID)).resolves.toBe(false);
 	});
 });
 

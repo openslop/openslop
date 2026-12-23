@@ -5,7 +5,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { loadCaptionFont } from "@/lib/captions/load-caption-font";
 import { toastError } from "@/lib/toast-error";
-import { CaptionFontLibrary } from "../caption-fonts";
+import { CaptionPresetFonts } from "../caption-fonts";
 
 vi.mock("@/lib/captions/load-caption-font", () => ({
 	loadCaptionFont: vi.fn(),
@@ -23,12 +23,12 @@ beforeEach(() => {
 
 afterEach(() => act(() => root.unmount()));
 
-describe("CaptionFontLibrary", () => {
+describe("CaptionPresetFonts", () => {
 	it("tells the user when a font fails to load", async () => {
 		const failure = new Error("404 Not Found");
 		vi.mocked(loadCaptionFont).mockRejectedValue(failure);
 
-		act(() => root.render(<CaptionFontLibrary />));
+		act(() => root.render(<CaptionPresetFonts />));
 		await settle();
 
 		expect(toastError).toHaveBeenCalledWith(

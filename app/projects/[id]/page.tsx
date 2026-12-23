@@ -11,7 +11,7 @@ import {
 import { createClient } from "@/lib/supabase/server";
 import { selectColumns } from "@/lib/supabase/select-columns";
 import { AccountSchema } from "@/lib/user/account";
-import { UserProvider } from "@/lib/user/user-provider";
+import { AccountStoreProvider } from "@/lib/user/account-store-provider";
 import ProjectEditor from "./project-editor";
 
 const SavedAtSchema = ProjectRowSchema.pick({ updated_at: true });
@@ -52,10 +52,9 @@ export default async function ProjectPage({
 	]);
 
 	return (
-		<UserProvider
+		<AccountStoreProvider
 			key={id}
-			account={AccountSchema.parse(user)}
-			providerKeys={providerKeys}
+			account={{ ...AccountSchema.parse(user), providerKeys }}
 		>
 			<ProjectEditor
 				projectId={id}
@@ -63,6 +62,6 @@ export default async function ProjectPage({
 				initialTranscript={transcript}
 				elementJobs={elementJobs}
 			/>
-		</UserProvider>
+		</AccountStoreProvider>
 	);
 }

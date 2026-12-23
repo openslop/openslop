@@ -27,10 +27,7 @@ function smooth(values: number[]): number[] {
 	});
 }
 
-/**
- * Resamples normalized peaks (0–1) to `count` smoothed heights (0–100). No
- * peaks draws as silence, so a waveform still has a shape before it decodes.
- */
+/** Peaks (0–1) to `count` smoothed heights (0–100); no peaks draws as silence. */
 export function toBarHeights(peaks: number[], count: number): number[] {
 	const sampled = Array.from(
 		{ length: count },
@@ -39,11 +36,7 @@ export function toBarHeights(peaks: number[], count: number): number[] {
 	return smooth(sampled).map((height) => Math.max(MIN_HEIGHT, height));
 }
 
-/**
- * The waveform's envelope: heights (0–100) mirrored around the centreline into
- * one filled shape. A mask rather than a canvas, so it paints with a CSS
- * background colour and stays on the same theme tokens as the rest of the UI.
- */
+/** Heights mirrored into one mask, so the waveform paints with a theme background colour. */
 export function buildSoundwaveMask(heights: number[]) {
 	// A lone height has no span to draw across, so it becomes a flat band.
 	const samples = heights.length === 1 ? [heights[0], heights[0]] : heights;

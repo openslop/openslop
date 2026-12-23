@@ -12,7 +12,7 @@ const MetaSchema = z.object({ id: z.string(), updated_at: z.string() });
 
 const META_COLUMNS = selectColumns(MetaSchema);
 
-const toVersion = (row: z.infer<typeof MetaSchema>): CanvasVersion => ({
+const toCanvasVersion = (row: z.infer<typeof MetaSchema>): CanvasVersion => ({
 	id: row.id,
 	updatedAt: row.updated_at,
 });
@@ -27,7 +27,7 @@ export function canvasVersionStorage(projectId: string): CanvasVersionStorage {
 				.order("created_at", { ascending: false })
 				.limit(LIST_LIMIT);
 			if (error) throw error;
-			return z.array(MetaSchema).parse(data).map(toVersion);
+			return z.array(MetaSchema).parse(data).map(toCanvasVersion);
 		},
 
 		async read(id) {
@@ -47,7 +47,7 @@ export function canvasVersionStorage(projectId: string): CanvasVersionStorage {
 				.select(META_COLUMNS)
 				.single();
 			if (error) throw error;
-			return toVersion(MetaSchema.parse(data));
+			return toCanvasVersion(MetaSchema.parse(data));
 		},
 
 		async update(id, content) {
@@ -58,7 +58,7 @@ export function canvasVersionStorage(projectId: string): CanvasVersionStorage {
 				.select(META_COLUMNS)
 				.single();
 			if (error) throw error;
-			return toVersion(MetaSchema.parse(data));
+			return toCanvasVersion(MetaSchema.parse(data));
 		},
 	};
 }

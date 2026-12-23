@@ -51,7 +51,7 @@ vi.mock("@/lib/api/auth", () => ({
 const HOSTED_MODELS: Record<string, string> = {
 	image: "Seedream 5 Lite",
 	video: "Seedance 2 Fast",
-	music: "Eleven Music v1",
+	music: "Eleven Music v2.5",
 	sfx: "Eleven Text to Sound v3",
 	tts: "Sonic 3.6",
 };
@@ -77,9 +77,6 @@ const assetRoute = async (type: string): Promise<{ POST: RoutePost }> => {
 	return { POST: (req) => POST(req, { params: Promise.resolve({ type }) }) };
 };
 
-// Every asset route that accepts `referenceImages` shares the same field
-// contract (see optionalReferenceImages), so its validation coverage is
-// identical. Register the suite once per route instead of duplicating it.
 function referenceImagesSuite(
 	routePath: string,
 	loadPost: () => Promise<{ POST: RoutePost }>,

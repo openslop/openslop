@@ -65,16 +65,7 @@ function cutAt(list: Sequence[] = [], cutoff: number) {
 const isStill = ({ element }: Sequence) =>
 	CONTENT_TYPES[element.type].outputKind === "image";
 
-/**
- * Walks the element list and assembles scenes with these rules:
- *
- *  1. Foreground → starts a new scene.
- *  2. Overlay    → extends the current scene's duration; opens a blank scene if none exists.
- *  3. Background → updates the active background layer for that element type. Exclusive (one at a time per type).
- *  4. Effect     → starts with its visual, or where the speech before it ends; overlaps freely.
- *
- * A scene is a consecutive, blocking sequence containing an element within a series.
- */
+/** A foreground starts a scene, an overlay extends it, a background replaces its type's layer, and an effect starts with its visual or where the speech before it ends. */
 export function buildRenderLayout(
 	elements: ResolvedElement[],
 	{ aspectRatio, fps = DEFAULT_FPS, ...settings }: BuildLayoutOptions,

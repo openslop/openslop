@@ -1,12 +1,17 @@
 // @vitest-environment happy-dom
 
 import { act } from "react";
+import type { Descendant } from "slate";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ProjectStoreProvider } from "@/lib/project/project-store-provider";
 import { createProjectStore, type ProjectStore } from "@/lib/project/store";
 import type { SavedOutcomes } from "@/lib/generation/element-generation";
-import { GenerationQueueProvider } from "@/lib/generation/generation-queue-provider";
+import {
+	GenerationQueueProvider,
+	useGenerationQueue,
+} from "@/lib/generation/generation-queue-provider";
+import type { GenerationQueue } from "@/lib/generation/queue";
 import { EditorPanelProvider } from "@/app/components/canvas/panel/editor-panel-context";
 import {
 	chooseTileMenuItem,
@@ -14,7 +19,14 @@ import {
 	mountOnCanvas,
 	noHistory,
 } from "@/app/components/canvas/__tests__/_mount";
-import { asset } from "@/lib/canvas/__tests__/_assets";
+import { asset, element, stored } from "@/lib/canvas/__tests__/_assets";
+import { findElementById } from "@/lib/canvas/editor-ops";
+import { flatAttributes } from "@/lib/canvas/element-attributes";
+import {
+	SCENE_TYPE,
+	type ContentElement,
+	type Scene,
+} from "@/lib/canvas/types";
 import { toCaption } from "@/lib/captions/word-captions";
 import { MediaPanelProvider } from "../media-panel-context";
 import { MediaLibrary } from "../media-library";
@@ -22,6 +34,10 @@ import { MediaLibrary } from "../media-library";
 const { transcribe } = vi.hoisted(() => ({ transcribe: vi.fn() }));
 vi.mock("@/lib/connectors/use-create-connector", () => ({
 	useCreateConnector: () => () => ({ generate: transcribe }),
+}));
+
+vi.mock("@/lib/project/project-provider", () => ({
+	useProjectId: () => "project-1",
 }));
 
 vi.mock("@/app/components/canvas/workspace-context", () => ({
@@ -33,17 +49,25 @@ vi.mock("@/app/components/canvas/elements/audio-player", () => ({
 
 let canvas: ReturnType<typeof mountOnCanvas>;
 let store: ProjectStore;
+let queue: GenerationQueue;
 afterEach(() => canvas.unmount());
+
+function ReadQueue({ onRead }: { onRead: (read: GenerationQueue) => void }) {
+	onRead(useGenerationQueue());
+	return null;
+}
 
 const open = (
 	draft = asset("asset_media_image"),
 	outcomes: SavedOutcomes = {},
+	script: Descendant[] = [],
 ) => {
-	canvas = mountOnCanvas([draft]);
+	canvas = mountOnCanvas([draft, ...script]);
 	store = createProjectStore();
 	canvas.render(
 		<ProjectStoreProvider store={store}>
 			<GenerationQueueProvider initialState={outcomes} storage={noHistory}>
+				<ReadQueue onRead={(read) => (queue = read)} />
 				<TooltipProvider>
 					<EditorPanelProvider>
 						<MediaPanelProvider>
@@ -196,5 +220,38 @@ describe("MediaLibrary", () => {
 		expect(document.querySelector("[role=dialog]")?.textContent).not.toContain(
 			"$",
 		);
+	});
+
+	const PIC = stored("pic.png");
+	const openWithPicture = async (visual: ContentElement) => {
+		open(asset("asset_media_image"), {}, [
+			{ id: "s1", type: SCENE_TYPE, children: [visual] } satisfies Scene,
+		]);
+		await act(async () =>
+			store.getState().addMedia([{ kind: "image", name: "pic.png", url: PIC }]),
+		);
+	};
+
+	it("pins a picture as a scene's visual from Use as", async () => {
+		await openWithPicture(element("i1", "image", "a fox"));
+
+		await chooseTileMenuItem("pic", "Use as", "Scene visual", "Scene 1");
+
+		expect(queue.getResult("i1")).toMatchObject({
+			imageUrl: PIC,
+			uploaded: true,
+		});
+	});
+
+	it("opens a scene's video on a picture from Use as", async () => {
+		await openWithPicture(element("v1", "video", "a fox runs"));
+
+		await chooseTileMenuItem("pic", "Use as", "Start frame", "Scene 1");
+
+		const [video] = findElementById(canvas.editor, "v1") ?? [];
+		expect(video && flatAttributes(video)).toMatchObject({
+			startFrame: PIC,
+			uploadedFrame: PIC,
+		});
 	});
 });

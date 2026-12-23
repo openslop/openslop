@@ -15,13 +15,7 @@ export type SceneSegment = {
 	thumbnail: SeekThumbnail | null;
 };
 
-/**
- * Frame space, not seconds: the player only ever addresses whole frames, and
- * `toFrames` rounds. Segment starts are arbitrary reals, so comparing a rounded
- * playhead against an unrounded boundary reports the previous segment whenever
- * the seek rounded down. Rounding both sides the same way makes a seek to
- * `toFrames(segment.start, fps)` land in `segment` by construction.
- */
+/** Compared in whole frames, rounded like a seek, so seeking to a segment's start always lands in it. */
 export function findSegmentIndexAtFrame(
 	segments: SceneSegment[],
 	frame: number,
