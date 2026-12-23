@@ -10,6 +10,14 @@ const AUDIO_URL = "https://v3b.fal.media/files/b/abc/door.mp3";
 let calls: Call[] = [];
 let output: unknown;
 
+const answer = (url: string): Response => {
+	if (url === AUDIO_URL)
+		return new Response(wav(5), { headers: { "Content-Type": "audio/mpeg" } });
+	if (url.includes("/status")) return Response.json({ status: "COMPLETED" });
+	if (url.endsWith("/requests/req-1")) return Response.json(output);
+	return Response.json({ request_id: "req-1", status: "IN_QUEUE" });
+};
+
 beforeEach(() => {
 	calls = [];
 	output = { audio: { url: AUDIO_URL } };
@@ -21,11 +29,7 @@ beforeEach(() => {
 				body: init?.body ? JSON.parse(String(init.body)) : undefined,
 			};
 			calls.push(call);
-			return call.url === AUDIO_URL
-				? new Response(wav(5), {
-						headers: { "Content-Type": "audio/mpeg" },
-					})
-				: Response.json(output);
+			return answer(call.url);
 		}),
 	);
 });
@@ -44,7 +48,9 @@ describe("FalSFX", () => {
 		const result = await generate("fal-ai/mmaudio-v2/text-to-audio");
 
 		expect(calls.map(({ url }) => url)).toEqual([
-			"https://fal.run/fal-ai/mmaudio-v2/text-to-audio",
+			"https://queue.fal.run/fal-ai/mmaudio-v2/text-to-audio",
+			"https://queue.fal.run/fal-ai/mmaudio-v2/requests/req-1/status?logs=0",
+			"https://queue.fal.run/fal-ai/mmaudio-v2/requests/req-1",
 			AUDIO_URL,
 		]);
 		const init = vi.mocked(fetch).mock.calls[0]?.[1];
@@ -101,7 +107,7 @@ describe("FalSFX", () => {
 	])("asks %s for the requested duration", async (model, body) => {
 		await generate(model, { durationSeconds: 4 });
 
-		expect(calls[0]).toEqual({ url: `https://fal.run/${model}`, body });
+		expect(calls[0]).toEqual({ url: `https://queue.fal.run/${model}`, body });
 	});
 
 	it("leaves the length to the model when none is asked for", async () => {

@@ -6,7 +6,7 @@ import { FAL_SFX_MODELS } from "@/lib/connectors/sfx/fal/models";
 import type { SFXGenerateParams } from "@/lib/connectors/types";
 import { audioDurationSec } from "../audio-duration";
 import { BaseProvider, type RawResult } from "../base";
-import { falRun, validateFalKey } from "../fal";
+import { falSubscribe, validateFalKey } from "../fal";
 import { type AudioBytes, audioOf } from "../hosted-audio";
 import type { SFXProvider } from "../types";
 
@@ -106,7 +106,7 @@ export class FalSFX
 	protected async _generate(params: SFXRequest): Promise<AudioResult> {
 		const { input, costUsd } = soundOf(params);
 		const { url } = Output.parse(
-			await falRun(this.apiKey, params.model, input(params)),
+			await falSubscribe(this.apiKey, params.model, input(params)),
 		).audio;
 		const audio = await audioOf(
 			await fetch(url),
