@@ -3,22 +3,10 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { createEditor, Transforms, type Descendant } from "slate";
+import { createEditor, Transforms } from "slate";
 import { Slate, withReact } from "slate-react";
-import { SCENE_TYPE } from "@/lib/canvas/types";
+import { content, scene } from "@/lib/canvas/__tests__/_fixtures";
 import { useSceneNumber } from "../hooks/use-scene-number";
-
-const scene = (id: string): Descendant => ({
-	id,
-	type: SCENE_TYPE,
-	children: [
-		{
-			id: `${id}-image`,
-			type: "image",
-			children: [{ id: `${id}-text`, text: "a sunset" }],
-		},
-	],
-});
 
 function SceneNumber({ sceneId }: { sceneId: string }) {
 	return useSceneNumber(sceneId);
@@ -34,7 +22,9 @@ beforeEach(async () => {
 		root.render(
 			<Slate
 				editor={editor}
-				initialValue={[scene("scene-1"), scene("scene-2"), scene("scene-3")]}
+				initialValue={["scene-1", "scene-2", "scene-3"].map((id) =>
+					scene([content("image", `${id}-image`)], id),
+				)}
 			>
 				<SceneNumber sceneId="scene-3" />
 			</Slate>,
