@@ -1,6 +1,6 @@
 import type { ImageModelEntry, ModelRef, ModelsByProvider } from "../types";
-import { BYTEPLUS_IMAGE_MODELS } from "./byteplus/models";
 import { RASTER_IMAGE_FORMATS } from "./enums";
+import { BYTEPLUS_IMAGE_MODELS } from "./byteplus/models";
 import { OPENSLOP_IMAGE_MODELS } from "./openslop/models";
 import { RUNWARE_IMAGE_MODELS } from "./runware/models";
 

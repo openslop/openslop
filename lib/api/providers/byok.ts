@@ -2,6 +2,7 @@ import "server-only";
 import type { ValidationResult } from "@/lib/connectors/provider-key";
 import type { BYOKProvider } from "@/lib/connectors/provider-catalog";
 import { RunwareImage } from "@/lib/providers/image/runware";
+import { BytePlusImage } from "@/lib/providers/image/byteplus";
 import { AnthropicLLM } from "@/lib/providers/llm/anthropic";
 import { OpenAILLM } from "@/lib/providers/llm/openai";
 import { ElevenLabsMusic } from "@/lib/providers/music/elevenlabs";
@@ -10,7 +11,6 @@ import { CartesiaSTT } from "@/lib/providers/stt/cartesia";
 import { ElevenLabsSTT } from "@/lib/providers/stt/elevenlabs";
 import { CartesiaTTS } from "@/lib/providers/tts/cartesia";
 import type { ProviderType, Providers } from "@/lib/providers/types";
-import { BytePlusImage } from "@/lib/providers/image/byteplus";
 import { BytePlusVideo } from "@/lib/providers/video/byteplus";
 import { FalVideo } from "@/lib/providers/video/fal";
 import { RunwareVideo } from "@/lib/providers/video/runware";
@@ -26,8 +26,8 @@ const VENDORS: Record<
 	anthropic: { llm: AnthropicLLM },
 	openai: { llm: OpenAILLM },
 	fal: { video: FalVideo },
-	byteplus: { image: BytePlusImage, video: BytePlusVideo },
 	runware: { image: RunwareImage, video: RunwareVideo },
+	byteplus: { image: BytePlusImage, video: BytePlusVideo },
 	cartesia: { tts: CartesiaTTS, stt: CartesiaSTT },
 	elevenlabs: {
 		music: ElevenLabsMusic,

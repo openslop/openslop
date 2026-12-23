@@ -4,27 +4,34 @@ import { validateByProbe } from "./validate";
 // From BytePlus's own SDK (byteplus-python-sdk-v2, byteplussdkarkruntime).
 const BASE_URL = "https://ark.ap-southeast.bytepluses.com/api/v3";
 
+export const TASKS = "/contents/generations/tasks";
+
 const ErrorBody = z.object({
-	error: z.object({ code: z.string().optional(), message: z.string() }),
+	error: z.object({ message: z.string() }),
 });
 
 const authorized = (apiKey: string) => ({ Authorization: `Bearer ${apiKey}` });
 
-/** Calls ModelArk and parses its answer, surfacing ModelArk's own reason when it refuses. */
+/** Surfaces ModelArk's own reason when it refuses. */
 export async function byteplusFetch<T>(
 	apiKey: string,
 	path: string,
 	schema: z.ZodType<T>,
-	init: { method?: "GET" | "POST"; body?: unknown } = {},
+	payload?: unknown,
 ): Promise<T> {
-	const response = await fetch(`${BASE_URL}${path}`, {
-		method: init.method ?? "GET",
-		headers: {
-			...authorized(apiKey),
-			...(init.body !== undefined && { "content-type": "application/json" }),
-		},
-		body: init.body === undefined ? undefined : JSON.stringify(init.body),
-	});
+	const response = await fetch(
+		`${BASE_URL}${path}`,
+		payload === undefined
+			? { headers: authorized(apiKey) }
+			: {
+					method: "POST",
+					headers: {
+						...authorized(apiKey),
+						"content-type": "application/json",
+					},
+					body: JSON.stringify(payload),
+				},
+	);
 	const body: unknown = await response.json().catch(() => undefined);
 	if (!response.ok) {
 		const refused = ErrorBody.safeParse(body);
@@ -37,6 +44,6 @@ export async function byteplusFetch<T>(
 
 /** Listing one video task is free and needs a key that can run models. */
 export const validateBytePlusKey = (apiKey: string) =>
-	validateByProbe(`${BASE_URL}/contents/generations/tasks?page_size=1`, {
+	validateByProbe(`${BASE_URL}${TASKS}?page_size=1`, {
 		headers: authorized(apiKey),
 	});

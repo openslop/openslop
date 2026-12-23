@@ -205,7 +205,7 @@ describe("BytePlusVideo", () => {
 				[expect.objectContaining({ url: "https://ark.media/out.mp4" })],
 				{ jobId: "cgt-1", durationSec: 11 },
 			);
-			expect(result.kind).toBe("ready");
+			expect(result.kind === "ready" && result.costUsd).toBeCloseTo(2.8782);
 		});
 	});
 

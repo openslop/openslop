@@ -2,9 +2,14 @@ import { z } from "zod";
 import { DEFAULT_DURATION_SEC } from "@/lib/canvas/types";
 import { renderSize } from "@/lib/connectors/models";
 import { BYTEPLUS_VIDEO_MODELS } from "@/lib/connectors/video/byteplus/models";
-import { DEFAULT_ASPECT_RATIO } from "@/lib/project/aspect-ratio";
-import { byteplusFetch, validateBytePlusKey } from "../byteplus";
+import {
+	type AspectRatio,
+	DEFAULT_ASPECT_RATIO,
+	type MediaResolution,
+} from "@/lib/project/aspect-ratio";
+import { byteplusFetch, TASKS, validateBytePlusKey } from "../byteplus";
 import { BaseVideoProvider, type VideoJob, type VideoRequest } from "./base";
+import type { Direction } from "./direction";
 import {
 	castSeedance,
 	SEEDANCE_2_5,
@@ -15,20 +20,37 @@ import {
 type BytePlusModel =
 	(typeof BYTEPLUS_VIDEO_MODELS)[keyof typeof BYTEPLUS_VIDEO_MODELS];
 
+type Shot = Direction & {
+	model: BytePlusModel["id"];
+	duration: number;
+	resolution: MediaResolution;
+	aspectRatio: AspectRatio;
+};
+
 const LIMITS: Record<BytePlusModel["id"], SeedanceLimits> = {
 	"dreamina-seedance-2-5-260628": SEEDANCE_2_5,
 	"dreamina-seedance-2-5-flash-261115": SEEDANCE_2_5_FLASH,
 };
 
-const TASKS = "/contents/generations/tasks";
+// ModelArk's list price per million tokens for a task with no video input.
+const USD_PER_MILLION_TOKENS: {
+	[M in BytePlusModel as M["id"]]: Record<M["resolutions"][number], number>;
+} = {
+	"dreamina-seedance-2-5-260628": { "720p": 10.7, "1080p": 11.7 },
+	"dreamina-seedance-2-5-flash-261115": { "720p": 7 },
+};
 
 const Created = z.object({ id: z.string() });
 
-const Task = z.object({
-	status: z.enum(["queued", "running", "succeeded", "failed", "cancelled"]),
-	content: z.object({ video_url: z.string() }).nullish(),
-	duration: z.number().nullish(),
-});
+const Task = z.discriminatedUnion("status", [
+	z.object({
+		status: z.literal("succeeded"),
+		content: z.object({ video_url: z.string() }),
+		duration: z.number().nullish(),
+		usage: z.object({ completion_tokens: z.number() }),
+	}),
+	z.object({ status: z.enum(["queued", "running", "failed", "cancelled"]) }),
+]);
 
 function byteplusModel(model: string): BytePlusModel {
 	const entry = Object.values(BYTEPLUS_VIDEO_MODELS).find(
@@ -38,11 +60,7 @@ function byteplusModel(model: string): BytePlusModel {
 	return entry;
 }
 
-/**
- * Every picture goes in as a reference image, the start frame last and named
- * in the prompt, since Seedance refuses a first frame alongside references.
- */
-async function byteplusTask(params: VideoRequest) {
+function shotOf(params: VideoRequest): Shot {
 	const entry = byteplusModel(params.model);
 	const { resolution, ...size } = renderSize(
 		entry,
@@ -51,19 +69,28 @@ async function byteplusTask(params: VideoRequest) {
 	);
 	const width = params.width ?? size.width;
 	const height = params.height ?? size.height;
+	return {
+		model: entry.id,
+		prompt: params.prompt,
+		startFrame: params.frameImage,
+		characters: params.characterAssets ?? [],
+		references: params.referenceImages ?? [],
+		continuityFrames: params.continuityFrames ?? [],
+		duration: params.duration ?? DEFAULT_DURATION_SEC,
+		resolution,
+		aspectRatio: height > width ? "9:16" : "16:9",
+	};
+}
+
+// Seedance refuses a first frame alongside references, so it goes in last as a reference.
+async function byteplusTask(shot: Shot) {
 	const { prompt, referenceImages, referenceAudios } = await castSeedance(
-		{
-			prompt: params.prompt,
-			startFrame: params.frameImage,
-			characters: params.characterAssets ?? [],
-			references: params.referenceImages ?? [],
-			continuityFrames: params.continuityFrames ?? [],
-		},
-		LIMITS[entry.id],
+		shot,
+		LIMITS[shot.model],
 		(seat) => `@Image ${seat}`,
 	);
 	return {
-		model: entry.id,
+		model: shot.model,
 		content: [
 			{ type: "text", text: prompt },
 			...referenceImages.map((url) => ({
@@ -77,20 +104,33 @@ async function byteplusTask(params: VideoRequest) {
 				role: "reference_audio",
 			})),
 		],
-		resolution,
-		ratio: height > width ? "9:16" : "16:9",
-		duration: params.duration ?? DEFAULT_DURATION_SEC,
+		resolution: shot.resolution,
+		ratio: shot.aspectRatio,
+		duration: shot.duration,
 		generate_audio: true,
 		watermark: false,
 	};
 }
 
-function toVideoJob(task: z.infer<typeof Task>): VideoJob {
+function costOf({ model, resolution }: Shot, tokens: number): number {
+	const perMillion: Partial<Record<MediaResolution, number>> =
+		USD_PER_MILLION_TOKENS[model];
+	const price = perMillion[resolution];
+	if (price === undefined)
+		throw new Error(`No price for BytePlus's ${model} at ${resolution}`);
+	return (price * tokens) / 1_000_000;
+}
+
+function toVideoJob(
+	task: z.infer<typeof Task>,
+	request: VideoRequest,
+): VideoJob {
 	if (task.status === "succeeded")
 		return {
 			kind: "completed",
-			url: task.content?.video_url,
+			url: task.content.video_url,
 			durationSec: task.duration ?? undefined,
+			costUsd: costOf(shotOf(request), task.usage.completion_tokens),
 		};
 	if (task.status === "failed" || task.status === "cancelled")
 		return { kind: "failed" };
@@ -109,20 +149,26 @@ export class BytePlusVideo extends BaseVideoProvider {
 	}
 
 	async submit(params: VideoRequest): Promise<string> {
-		const { id } = await byteplusFetch(this.apiKey, TASKS, Created, {
-			method: "POST",
-			body: await byteplusTask(params),
-		});
+		const { id } = await byteplusFetch(
+			this.apiKey,
+			TASKS,
+			Created,
+			await byteplusTask(shotOf(params)),
+		);
 		return id;
 	}
 
-	protected async _poll(jobId: string): Promise<VideoJob> {
+	protected async _poll(
+		jobId: string,
+		request: VideoRequest,
+	): Promise<VideoJob> {
 		return toVideoJob(
 			await byteplusFetch(
 				this.apiKey,
 				`${TASKS}/${encodeURIComponent(jobId)}`,
 				Task,
 			),
+			request,
 		);
 	}
 }
