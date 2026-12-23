@@ -5,9 +5,9 @@ import {
 	kindOfType,
 	nameProblem,
 } from "@/lib/canvas/assets";
-import { createCanvasElement } from "@/lib/canvas/create-canvas-element";
 import { findElementById, updateElementText } from "@/lib/canvas/editor-ops";
 import { isAssetType, isContentType } from "@/lib/canvas/guards";
+import { insertElement } from "@/lib/canvas/insert-element";
 import {
 	OSMLStreamParser,
 	type OSMLElement,
@@ -34,7 +34,7 @@ function placeFor(
 }
 
 /** Called with a script element's canvas id once its close tag lands, with the element already on the canvas. */
-export type OnElementComplete = (id: string) => void;
+type OnElementComplete = (id: string) => void;
 
 /** Clears the canvas's script, keeping its assets, then writes OSML onto it as it arrives, each element growing as its text streams in. */
 export function createScriptWriter(
@@ -55,13 +55,7 @@ export function createScriptWriter(
 
 		const at = placeFor(editor, element);
 		if (at === undefined) return;
-		const node = createCanvasElement(type, {
-			attrs,
-			text,
-			defaultModels: editor.defaultModels(),
-		});
-		written.set(element, node.id);
-		Transforms.insertNodes(editor, node, { at: [at] });
+		written.set(element, insertElement(editor, type, [at], { attrs, text }));
 	};
 
 	const settle = (element: OSMLElement) => {

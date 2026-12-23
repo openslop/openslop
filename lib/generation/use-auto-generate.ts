@@ -1,20 +1,15 @@
 "use client";
 
 import { useCallback, useEffect } from "react";
-import { useSlateStatic } from "slate-react";
-import { getContentElements } from "@/lib/canvas/scenes";
+import { isContentElement } from "@/lib/canvas/guards";
 import { isGenerated } from "@/lib/canvas/types";
 import { useProjectStoreHandle } from "@/lib/project/project-store-provider";
 import { generateElements } from "./generate-elements";
 import { useGenerationQueue } from "./generation-queue-provider";
 import { useBuildContext } from "./use-build-context";
 
-/**
- * In YOLO mode, generates the elements `ids` names, or everything in the
- * scenes when it names none. Out of it, does nothing.
- */
+/** Does nothing outside YOLO mode; without `ids`, covers everything in the scenes. */
 export function useAutoGenerate(): (ids?: string[]) => void {
-	const editor = useSlateStatic();
 	const store = useProjectStoreHandle();
 	const queue = useGenerationQueue();
 	const buildContext = useBuildContext();
@@ -22,14 +17,14 @@ export function useAutoGenerate(): (ids?: string[]) => void {
 		(ids) => {
 			if (!store.getState().yoloMode) return;
 			const context = buildContext();
-			const elements = ids
-				? context.canvas
-						.filter(isGenerated)
-						.filter(({ id }) => ids.includes(id))
-				: getContentElements(editor.children);
+			const elements = context.canvas
+				.filter(isGenerated)
+				.filter((element) =>
+					ids ? ids.includes(element.id) : isContentElement(element),
+				);
 			generateElements(queue, elements, context);
 		},
-		[editor, store, queue, buildContext],
+		[store, queue, buildContext],
 	);
 }
 
@@ -38,11 +33,7 @@ export function useRequeueStaleResults(): void {
 	const queue = useGenerationQueue();
 	const autoGenerate = useAutoGenerate();
 	useEffect(
-		() =>
-			queue.onCommitted(({ elementId }) =>
-				// The queue still counts the committing job as running until this listener returns.
-				queueMicrotask(() => autoGenerate([elementId])),
-			),
+		() => queue.onGenerated((id) => autoGenerate([id])),
 		[queue, autoGenerate],
 	);
 }

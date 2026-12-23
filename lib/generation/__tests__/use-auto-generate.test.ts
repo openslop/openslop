@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { createEditor } from "slate";
-import { element } from "@/lib/canvas/__tests__/_assets";
+import { element, makeEditor } from "@/lib/canvas/__tests__/_assets";
+import { scene } from "@/lib/canvas/__tests__/_fixtures";
 import { getCanvasElements } from "@/lib/canvas/assets";
-import { SCENE_TYPE } from "@/lib/canvas/types";
+import type { AssetResult } from "@/lib/connectors/types";
 import { createProjectStore, type ProjectStore } from "@/lib/project/store";
-import { buildNodes } from "../generation-graph";
+import { buildNode } from "../generation-graph";
 import { GenerationQueue } from "../queue";
 import { buildCtx } from "./_context";
 
@@ -13,9 +13,7 @@ vi.mock("react", () => ({
 	useEffect: (effect: () => void) => effect(),
 }));
 
-const editor = createEditor();
-editor.defaultModels = () => ({});
-vi.mock("slate-react", () => ({ useSlateStatic: () => editor }));
+const editor = makeEditor();
 
 let store: ProjectStore;
 vi.mock("@/lib/project/project-store-provider", () => ({
@@ -31,6 +29,12 @@ vi.mock("../use-build-context", () => ({
 	useBuildContext: () => () => buildCtx(getCanvasElements(editor.children)),
 }));
 
+const generate = vi.hoisted(() => vi.fn<() => Promise<AssetResult>>());
+vi.mock("@/lib/connectors/factory", async (importOriginal) => ({
+	...(await importOriginal<typeof import("@/lib/connectors/factory")>()),
+	createConnector: () => ({ generate }),
+}));
+
 const { useAutoGenerate, useRequeueStaleResults } =
 	await import("../use-auto-generate");
 
@@ -40,14 +44,7 @@ beforeEach(() => {
 	store = createProjectStore();
 	queue = new GenerationQueue({ limits: { image: 0 } });
 	editor.children = [
-		{
-			id: "s1",
-			type: SCENE_TYPE,
-			children: [
-				element("a", "image", "a cat"),
-				element("b", "image", "a dog"),
-			],
-		},
+		scene([element("a", "image", "a cat"), element("b", "image", "a dog")]),
 	];
 });
 
@@ -76,21 +73,31 @@ describe("useAutoGenerate", () => {
 });
 
 describe("useRequeueStaleResults", () => {
-	const land = async (text: string) => {
+	const RESULT = { imageUrl: "https://a.png", durationSec: 0 };
+
+	const nodeFrom = (text: string) => {
 		const elements = [element("a", "image", text)];
-		const [node] = buildNodes(elements, buildCtx(elements));
-		if (!node) throw new Error("no node built");
-		queue.commitResult(node, { imageUrl: "https://a.png", durationSec: 0 });
-		await Promise.resolve();
+		return buildNode(elements[0], buildCtx(elements));
 	};
 
-	it("in YOLO mode, queues a result again that lands out of date", async () => {
+	const land = async (text: string) => {
+		generate.mockResolvedValueOnce(RESULT);
+		queue.enqueueGraph([nodeFrom(text)]);
+		await vi.waitFor(() => expect(queue.getResult("a")).toEqual(RESULT));
+	};
+
+	beforeEach(() => {
+		queue = new GenerationQueue();
+		generate.mockReset().mockReturnValue(new Promise(() => {}));
+	});
+
+	it("in YOLO mode, generates a result again that lands out of date", async () => {
 		store.getState().setYoloMode(true);
 		useRequeueStaleResults();
 
 		await land("a kitten");
 
-		expect(status("a")).toBe("queued");
+		expect(status("a")).toBe("generating");
 	});
 
 	it("leaves a result that lands current", async () => {
@@ -106,6 +113,20 @@ describe("useRequeueStaleResults", () => {
 		useRequeueStaleResults();
 
 		await land("a kitten");
+
+		expect(status("a")).toBe("idle");
+	});
+
+	it("leaves a stale result the user edits by hand", async () => {
+		store.getState().setYoloMode(true);
+		queue.commitResult(nodeFrom("a kitten"), RESULT);
+		useRequeueStaleResults();
+
+		queue.reviseResult({ id: "a", type: "image" }, (result) => ({
+			...result,
+			durationSec: 1,
+		}));
+		await Promise.resolve();
 
 		expect(status("a")).toBe("idle");
 	});

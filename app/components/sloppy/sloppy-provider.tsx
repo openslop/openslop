@@ -7,7 +7,6 @@ import {
 	type HttpChatTransportInitOptions,
 } from "ai";
 import { useChat } from "@ai-sdk/react";
-import type { Editor } from "slate";
 import { useSlateStatic } from "slate-react";
 import { apiPrefixFor } from "@/lib/gateway/prefix";
 import { tapToolInputText } from "@/lib/agent/tap-tool-input";
@@ -31,10 +30,7 @@ import {
 	useRequeueStaleResults,
 } from "@/lib/generation/use-auto-generate";
 import { createRequiredContext } from "@/lib/components/create-required-context";
-import {
-	createScriptSink,
-	type OnElementComplete,
-} from "@/lib/script/script-writer";
+import { createScriptSink, type ScriptSink } from "@/lib/script/script-writer";
 import {
 	useProjectId,
 	useInitialTranscript,
@@ -59,29 +55,22 @@ const [SloppyControlContext, useSloppy] =
 
 export { useSloppyMessages, useSloppy };
 
-/** Writes each script-streaming call onto the canvas while its OSML is still streaming in, handing on each element it finishes. */
+/** Writes each script-streaming call onto the canvas while its OSML is still streaming in. */
 class SloppyTransport extends DefaultChatTransport<SloppyMessage> {
-	private readonly editor: Editor;
-	private readonly onComplete: OnElementComplete;
+	private readonly openSink: () => ScriptSink;
 
 	constructor(
-		editor: Editor,
-		onComplete: OnElementComplete,
+		openSink: () => ScriptSink,
 		options: HttpChatTransportInitOptions<SloppyMessage>,
 	) {
 		super(options);
-		this.editor = editor;
-		this.onComplete = onComplete;
+		this.openSink = openSink;
 	}
 
 	protected processResponseStream(stream: ReadableStream<Uint8Array>) {
 		return super
 			.processResponseStream(stream)
-			.pipeThrough(
-				tapToolInputText(SCRIPT_STREAM_FIELDS, () =>
-					createScriptSink(this.editor, this.onComplete),
-				),
-			);
+			.pipeThrough(tapToolInputText(SCRIPT_STREAM_FIELDS, this.openSink));
 	}
 }
 
@@ -110,22 +99,25 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 		useChat<SloppyMessage>({
 			messages: initialTranscript,
 			messageMetadataSchema: sloppyMetadataSchema,
-			// eslint-disable-next-line react-hooks/refs -- the SDK calls this per request, not per render
-			transport: new SloppyTransport(editor, (id) => autoGenerate([id]), {
-				fetch: fetchOrThrow,
-				prepareSendMessagesRequest: ({ messages, body }) => {
-					const picked = turnPick.current ?? { ...model, effort };
-					return {
-						api: `${apiPrefixFor(picked.provider)}/agent`,
-						body: {
-							...body,
-							projectId,
-							message: messages.at(-1),
-							...picked,
-						},
-					};
+			transport: new SloppyTransport(
+				() => createScriptSink(editor, (id) => autoGenerate([id])),
+				// eslint-disable-next-line react-hooks/refs -- the SDK calls this per request, not per render
+				{
+					fetch: fetchOrThrow,
+					prepareSendMessagesRequest: ({ messages, body }) => {
+						const picked = turnPick.current ?? { ...model, effort };
+						return {
+							api: `${apiPrefixFor(picked.provider)}/agent`,
+							body: {
+								...body,
+								projectId,
+								message: messages.at(-1),
+								...picked,
+							},
+						};
+					},
 				},
-			}),
+			),
 			sendAutomaticallyWhen: (options) =>
 				!turn.current?.signal.aborted &&
 				lastAssistantMessageIsCompleteWithToolCalls(options),
@@ -160,7 +152,6 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 				if (broken || finishReason !== "tool-calls") {
 					setLoading(false);
 					if (!broken && changedInputs.current) autoGenerate();
-					changedInputs.current = false;
 				}
 			},
 			onError: (error) => toastError(error, "Sloppy could not finish that"),

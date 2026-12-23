@@ -48,6 +48,7 @@ export class GenerationQueue {
 	private inFlight = new Map<string, InFlight>();
 	private readonly limits: ConcurrencyLimits;
 	private readonly committed = createEmitter<CommittedVersion>();
+	private readonly generated = createEmitter<NodeId>();
 
 	constructor({
 		limits,
@@ -61,6 +62,8 @@ export class GenerationQueue {
 	}
 
 	onCommitted = this.committed.subscribe;
+	/** Only a job's own result: an upload or an edit is committed, never generated. */
+	onGenerated = this.generated.subscribe;
 
 	subscribe = (listener: () => void) => this.store.subscribe(listener);
 	getGeneration = (id: string): ElementGeneration => this.store.get(id);
@@ -282,11 +285,13 @@ export class GenerationQueue {
 			console.error(`Generation failed for element ${elementId}:`, error);
 			this.store.settle(elementId, failedOutcome(errorMessage(error)));
 			this.store.notify();
+			return;
 		} finally {
 			if (!signal.aborted) {
 				this.inFlight.delete(elementId);
 				this.processQueue();
 			}
 		}
+		this.generated.notify(elementId);
 	}
 }
