@@ -569,6 +569,25 @@ describe("CartesiaTTS", () => {
 			expect(mockGet).toHaveBeenCalledTimes(1);
 		});
 
+		it("keeps the API key out of the cache key, which Next logs", async () => {
+			mockGet.mockResolvedValue(makePage(makeVoices(1)));
+
+			await new CartesiaTTS("sk_car_secret").search({ language: "en" });
+
+			expect([...mockCacheStore.keys()].join()).not.toContain("sk_car_secret");
+		});
+
+		it("never serves one account's voices to another", async () => {
+			mockGet
+				.mockResolvedValueOnce(makePage(makeVoices(1)))
+				.mockResolvedValueOnce(makePage(makeVoices(1, 1)));
+
+			const [first] = await new CartesiaTTS("key-a").search({});
+			const [second] = await new CartesiaTTS("key-b").search({});
+
+			expect([first.id, second.id]).toEqual(["v0", "v1"]);
+		});
+
 		it("re-ranks voices by description similarity when semantic descriptors provided", async () => {
 			mockGet.mockResolvedValue(
 				makePage([

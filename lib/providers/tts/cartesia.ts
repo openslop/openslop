@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import type { Caption } from "@remotion/captions";
 import { unstable_cache } from "next/cache";
 import Cartesia from "@cartesia/cartesia-js";
@@ -99,12 +100,14 @@ export async function collectVoices(
 	return voices;
 }
 
-const collectVoicesCached = unstable_cache(
-	(apiKey: string, params: VoiceQueryParams, limit: number): Promise<Voice[]> =>
-		collectVoices(new Cartesia({ apiKey }), params, limit),
-	["cartesia-voices"],
-	{ revalidate: 3600 },
-);
+/** Next logs the cache key and arguments when a refresh fails, so the API key goes in only as a digest. */
+const cachedVoicesFor = (apiKey: string) =>
+	unstable_cache(
+		(params: VoiceQueryParams, limit: number): Promise<Voice[]> =>
+			collectVoices(new Cartesia({ apiKey }), params, limit),
+		["cartesia-voices", createHash("sha256").update(apiKey).digest("hex")],
+		{ revalidate: 3600 },
+	);
 
 const toVoiceInfo = (voice: Voice): VoiceInfo => ({
 	id: voice.id,
@@ -181,8 +184,7 @@ export class CartesiaTTS
 		gender,
 		language,
 	}: VoiceSearchParams): Promise<VoiceInfo[]> {
-		const voices = await collectVoicesCached(
-			this.apiKey,
+		const voices = await cachedVoicesFor(this.apiKey)(
 			{ gender, language, expand: ["preview_file_url"] },
 			MAX_VOICES,
 		);
