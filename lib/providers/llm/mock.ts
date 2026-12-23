@@ -193,8 +193,7 @@ function mockCall(
 ): MockStep {
 	const look = lookAround(results);
 	if (look) return look;
-	const actions = results.filter(({ toolName }) => !LOOK_NAMES.has(toolName));
-	const last = actions.at(-1);
+	const last = results.findLast(({ toolName }) => !LOOK_NAMES.has(toolName));
 	// The canvas is never in the prompt, so a turn reads it before anything else.
 	if (!last) return READ_SCRIPT;
 	return NEXT_STEP[last.toolName] ?? afterReading(prompt, last);

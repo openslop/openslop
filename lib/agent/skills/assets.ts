@@ -23,7 +23,7 @@ export const assets = {
 		<asset_avatar name="Red">A cheerful girl of eight with dark curly hair in two puffs and a red hooded cloak.</asset_avatar>
 		<asset_voice name="Red" gender="feminine" age="child" pitch="high" accent="american" description="bright, youthful" language="en"></asset_voice>
 
-		Leave out any asset already on the canvas: write_script keeps the one that's there and ignores yours. To change one, use edit_script.
+		Leave out any asset already on the canvas: write_script keeps the one that's there and ignores yours.
 
 		## From uploads
 		- An uploaded avatar image is what gets used, not its text. Look at it with view_result and update the text to match, unless it already does.

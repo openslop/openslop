@@ -1,13 +1,8 @@
 import { Transforms, type Editor } from "slate";
-import {
-	findAsset,
-	getAssets,
-	kindOfType,
-	nameProblem,
-} from "@/lib/canvas/assets";
-import { createCanvasElement } from "@/lib/canvas/create-canvas-element";
+import { findAsset, getAssets, nameProblem } from "@/lib/canvas/assets";
 import { findElementById, updateElementText } from "@/lib/canvas/editor-ops";
 import { isAssetType, isContentType } from "@/lib/canvas/guards";
+import { insertElement } from "@/lib/canvas/insert-element";
 import {
 	OSMLStreamParser,
 	type OSMLElement,
@@ -21,7 +16,7 @@ const clearScript = (editor: Editor) =>
 const isNewAsset = (editor: Editor, type: AssetType, name?: string): boolean =>
 	!isMediaDraftType(type) &&
 	!nameProblem(editor.children, type, name) &&
-	!findAsset(editor.children, type, kindOfType(type) && name);
+	!findAsset(editor.children, type, name);
 
 function placeFor(
 	editor: Editor,
@@ -49,13 +44,7 @@ export function createScriptWriter(editor: Editor): (chunk: string) => void {
 
 		const at = placeFor(editor, element);
 		if (at === undefined) return;
-		const node = createCanvasElement(type, {
-			attrs,
-			text,
-			defaultModels: editor.defaultModels(),
-		});
-		written.set(element, node.id);
-		Transforms.insertNodes(editor, node, { at: [at] });
+		written.set(element, insertElement(editor, type, [at], { attrs, text }));
 	};
 
 	return (chunk) => parser.appendChunk(chunk).forEach(write);

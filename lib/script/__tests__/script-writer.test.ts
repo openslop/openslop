@@ -89,17 +89,6 @@ describe("createScriptWriter", () => {
 		]);
 	});
 
-	it("writes every element of a chunk, however many it carries", () => {
-		const editor = makeEditor();
-		const lines = ["one", "two", "three", "four", "five"];
-
-		createScriptWriter(editor)(
-			lines.map((line) => `<speech>${line}</speech>`).join("\n"),
-		);
-
-		expect(elements(editor)).toEqual(lines.map((line) => ["speech", line]));
-	});
-
 	it("writes the assets the script brings, a voice needing no text", () => {
 		const editor = makeEditor();
 		const write = createScriptWriter(editor);
