@@ -7,7 +7,6 @@ import { Link } from "@/components/ui/icon";
 import { SearchField } from "@/components/ui/search-field";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Tile } from "@/components/ui/tile";
-import { KEY_STATUS } from "@/app/components/settings/provider-card";
 import { ModalityPills } from "@/app/components/models/modality-pills";
 import { ProviderIcon } from "@/app/components/models/provider-icon";
 import { useProviderKeyLookup } from "@/app/components/models/use-provider-keys";
@@ -19,6 +18,7 @@ import {
 } from "@/lib/connectors/provider-catalog";
 import { modalitiesFor } from "@/lib/connectors/models";
 import { searchProviders } from "@/lib/connectors/provider-search";
+import { KEY_STATUS } from "./provider-card";
 
 const ALL = "all";
 
