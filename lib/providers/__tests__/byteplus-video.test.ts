@@ -5,6 +5,7 @@ vi.mock("../audio-cut", async (importOriginal) => ({
 	cutVoice: async (voice: { url: string; durationSec: number }) => voice,
 }));
 
+import { rejected } from "../validate";
 import { BytePlusVideo } from "../video/byteplus";
 import { spyBundleStore } from "./_bundle-store";
 
@@ -185,10 +186,14 @@ describe("BytePlusVideo", () => {
 			},
 		);
 
-		it.each(["failed", "cancelled"])("fails a %s task", async (status) => {
+		it("fails a failed task with ModelArk's reason", async () => {
 			await expect(
-				poll({ status, error: { code: "x", message: "flagged" } }),
-			).resolves.toEqual({ kind: "failed" });
+				poll({ status: "failed", error: { code: "x", message: "flagged" } }),
+			).rejects.toThrow("BytePlus: flagged");
+		});
+
+		it.each(["cancelled", "expired"])("fails a %s task", async (status) => {
+			await expect(poll({ status })).resolves.toEqual({ kind: "failed" });
 		});
 
 		it("stores the video at the length ModelArk reports", async () => {
@@ -211,7 +216,7 @@ describe("BytePlusVideo", () => {
 
 	it.each([
 		[200, { ok: true }],
-		[401, { ok: false, error: "The provider rejected this key." }],
+		[401, rejected],
 	])("reads a %i from ModelArk as the key's status", async (status, result) => {
 		answer = () => new Response("{}", { status });
 
