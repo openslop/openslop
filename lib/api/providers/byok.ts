@@ -23,7 +23,9 @@ const VENDORS: Record<
 > = {
 	anthropic: { llm: AnthropicLLM },
 	openai: { llm: OpenAILLM },
-	fal: { video: FalVideo },
+	fal: {
+		video: FalVideo,
+	},
 	runware: { image: RunwareImage, video: RunwareVideo },
 	cartesia: { tts: CartesiaTTS, stt: CartesiaSTT },
 	elevenlabs: {
