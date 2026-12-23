@@ -20,10 +20,7 @@ vi.mock("@cartesia/cartesia-js", () => ({
 	},
 }));
 
-vi.mock("../fal", () => ({
-	falRun: mockFalRun,
-	validateFalKey: vi.fn(),
-}));
+vi.mock("../fal", () => ({ falRun: mockFalRun }));
 
 vi.mock("../media-duration", () => ({ mediaDurationSec: mockDuration }));
 
