@@ -1,24 +1,27 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { TOGGLE_OFF, TOGGLE_ON } from "@/lib/canvas/types";
-
-const durationSec = vi.hoisted(() => ({ value: 90 }));
-
-vi.mock("../audio-duration", () => ({
-	audioDurationSec: async () => durationSec.value,
-}));
-
 import { FalMusic } from "../music/fal";
 import { spyBundleStore } from "./_bundle-store";
+import { wav } from "./_wav";
 
 type Call = { url: string; body?: Record<string, unknown> };
 
-const AUDIO_URL = "https://v3b.fal.media/files/b/abc/song.mp3";
+const AUDIO_URL = "https://v3b.fal.media/files/b/abc/song.wav";
 
 let calls: Call[] = [];
+let output: unknown;
+
+const answer = (url: string): Response => {
+	if (url === AUDIO_URL)
+		return new Response(wav(90), { headers: { "Content-Type": "audio/wav" } });
+	if (url.includes("/status")) return Response.json({ status: "COMPLETED" });
+	if (url.endsWith("/requests/req-1")) return Response.json(output);
+	return Response.json({ request_id: "req-1", status: "IN_QUEUE" });
+};
 
 beforeEach(() => {
 	calls = [];
-	durationSec.value = 90;
+	output = { audio: { url: AUDIO_URL } };
 	vi.stubGlobal(
 		"fetch",
 		vi.fn(async (url: RequestInfo | URL, init?: RequestInit) => {
@@ -27,11 +30,7 @@ beforeEach(() => {
 				body: init?.body ? JSON.parse(String(init.body)) : undefined,
 			};
 			calls.push(call);
-			return call.url === AUDIO_URL
-				? new Response(new Uint8Array([1, 2, 3]), {
-						headers: { "Content-Type": "audio/mpeg" },
-					})
-				: Response.json({ audio: { url: AUDIO_URL } });
+			return answer(call.url);
 		}),
 	);
 });
@@ -55,16 +54,18 @@ describe("FalMusic", () => {
 		const result = await generate("google/lyria-3.5");
 
 		expect(calls.map(({ url }) => url)).toEqual([
-			"https://fal.run/google/lyria-3.5",
+			"https://queue.fal.run/google/lyria-3.5",
+			"https://queue.fal.run/google/lyria-3.5/requests/req-1/status?logs=0",
+			"https://queue.fal.run/google/lyria-3.5/requests/req-1",
 			AUDIO_URL,
 		]);
 		const init = vi.mocked(fetch).mock.calls[0]?.[1];
 		expect(new Headers(init?.headers).get("authorization")).toBe("Key fal-key");
-		expect(result.output.result.audio).toBe("output.mp3");
+		expect(result.output.result.audio).toBe("output.wav");
 		expect(result.output.metadata).toEqual({ durationSec: 90 });
 		expect(upload.mock.calls[0]?.[0]).toBe("music");
 		expect(upload.mock.calls[0]?.[1]).toBe("fal");
-		expect(upload.mock.calls[0]?.[2][0]?.contentType).toBe("audio/mpeg");
+		expect(upload.mock.calls[0]?.[2][0]?.contentType).toBe("audio/wav");
 	});
 
 	it("fails loudly on a model fal does not serve", async () => {
@@ -74,7 +75,7 @@ describe("FalMusic", () => {
 	});
 
 	it("fails loudly when fal answers without audio", async () => {
-		vi.mocked(fetch).mockResolvedValueOnce(Response.json({ detail: "ok" }));
+		output = { detail: "ok" };
 
 		await expect(generate("google/lyria-3.5")).rejects.toThrow();
 	});
@@ -101,7 +102,7 @@ describe("FalMusic", () => {
 			});
 
 			expect(request()).toEqual({
-				url: "https://fal.run/elevenlabs/music/v2.5",
+				url: "https://queue.fal.run/elevenlabs/music/v2.5",
 				body: {
 					prompt: "Calm lofi beat, 1:30, no lyrics.",
 					music_length_ms: 90_000,
@@ -142,7 +143,7 @@ describe("FalMusic", () => {
 			});
 
 			expect(request()).toEqual({
-				url: "https://fal.run/minimax/music-3",
+				url: "https://queue.fal.run/minimax/music-3",
 				body: {
 					prompt: "Bright acoustic pop, 2:00, warm female vocals.",
 					lyrics: "Morning light\nSoftly the world begins",
@@ -178,7 +179,7 @@ describe("FalMusic", () => {
 			const { costUsd } = await generate("mureka/v9.5");
 
 			expect(request()).toEqual({
-				url: "https://fal.run/mureka/v9.5/generate/instrumental",
+				url: "https://queue.fal.run/mureka/v9.5/generate/instrumental",
 				body: { prompt: "Calm lofi beat, 1:30, no lyrics." },
 			});
 			expect(costUsd).toBe(0.15);
@@ -191,7 +192,7 @@ describe("FalMusic", () => {
 			});
 
 			expect(request()).toEqual({
-				url: "https://fal.run/mureka/v9.5/generate/song",
+				url: "https://queue.fal.run/mureka/v9.5/generate/song",
 				body: {
 					prompt: "Bright acoustic pop, 2:00, warm female vocals.",
 					lyrics: "Morning light\nSoftly the world begins",

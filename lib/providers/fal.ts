@@ -66,6 +66,16 @@ export const falRun = (
 ): Promise<unknown> =>
 	withFal(async () => (await clientOf(apiKey).run(endpoint, { input })).data);
 
+/** Queues a long request and waits for its output, like making a song. */
+export const falSubscribe = (
+	apiKey: string,
+	endpoint: string,
+	input: Record<string, unknown>,
+): Promise<unknown> =>
+	withFal(
+		async () => (await clientOf(apiKey).subscribe(endpoint, { input })).data,
+	);
+
 /** Listing assets is free and open to any key that can run models. */
 export const validateFalKey = (apiKey: string) =>
 	validateByProbe("https://api.fal.ai/v1/assets/collections?limit=1", {
