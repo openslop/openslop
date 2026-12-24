@@ -26,19 +26,18 @@ const content = (
 describe("createAutosaver", () => {
 	const projectId = "p1";
 	let store: ProjectStore;
-	const onSaved = vi.fn<() => void>();
+	const onSaved = vi.fn<(input: SaveProjectInput) => void>();
 	const onError = vi.fn<(error: unknown) => void>();
 	let name: string;
 	let thumbnailUrl: string | null;
 	let edits: number;
-	const meta = () => ({ name, thumbnail_url: thumbnailUrl });
 
 	const build = (
 		read = () => content(extractStoreSnapshot(store), "<osml/>"),
 	) =>
 		createAutosaver({
 			projectId,
-			document: { read, meta },
+			read: () => ({ ...read(), name, thumbnail_url: thumbnailUrl }),
 			onSaved,
 			onError,
 		});
@@ -80,7 +79,9 @@ describe("createAutosaver", () => {
 			projectId,
 			expect.objectContaining({ name: "Moon Rabbit", script: "<osml/>" }),
 		);
-		expect(onSaved).toHaveBeenCalledTimes(1);
+		expect(onSaved).toHaveBeenCalledExactlyOnceWith(
+			saveProject.mock.lastCall?.[1],
+		);
 	});
 
 	it("flush saves again what a failed save left unsaved", async () => {
@@ -97,7 +98,7 @@ describe("createAutosaver", () => {
 		expect(autosaver.isSaved()).toBe(true);
 	});
 
-	it("does not save the document it was built from", async () => {
+	it("does not save the project it was built from", async () => {
 		const autosaver = build();
 
 		autosaver.schedule();
@@ -156,7 +157,7 @@ describe("createAutosaver", () => {
 		);
 	});
 
-	it("saves the thumbnail the document shows as the debounce fires", async () => {
+	it("saves the thumbnail the project shows as the debounce fires", async () => {
 		const autosaver = build();
 
 		thumbnailUrl = "https://cdn/a.png";
@@ -170,36 +171,7 @@ describe("createAutosaver", () => {
 		);
 	});
 
-	it("holds saves while suspended and takes them again on resume", async () => {
-		const autosaver = build();
-		autosaver.suspend();
-
-		edit();
-		autosaver.schedule();
-		await vi.advanceTimersByTimeAsync(AUTOSAVE_DEBOUNCE_MS);
-		expect(saveProject).not.toHaveBeenCalled();
-
-		autosaver.resume();
-		await vi.advanceTimersByTimeAsync(AUTOSAVE_DEBOUNCE_MS);
-
-		expect(saveProject).toHaveBeenCalledTimes(1);
-	});
-
-	it("stays quiet on resume when nothing was held", async () => {
-		const autosaver = build();
-		edit();
-		autosaver.schedule();
-		await vi.advanceTimersByTimeAsync(AUTOSAVE_DEBOUNCE_MS);
-		expect(saveProject).toHaveBeenCalledTimes(1);
-
-		autosaver.suspend();
-		autosaver.resume();
-		await vi.advanceTimersByTimeAsync(AUTOSAVE_DEBOUNCE_MS);
-
-		expect(saveProject).toHaveBeenCalledTimes(1);
-	});
-
-	it("saves the document as it stood when suspend was called", async () => {
+	it("saves the project as it stood when flush was called", async () => {
 		let script = "live";
 		const firstSave = Promise.withResolvers<void>();
 		saveProject.mockReturnValueOnce(firstSave.promise);
@@ -209,12 +181,9 @@ describe("createAutosaver", () => {
 		autosaver.schedule();
 		await vi.advanceTimersByTimeAsync(AUTOSAVE_DEBOUNCE_MS);
 
-		// A second edit queues behind the in-flight save, then a preview swaps
-		// the script out from under it.
 		edit();
-		autosaver.schedule();
-		autosaver.suspend();
-		script = "an older version on screen";
+		autosaver.flush();
+		script = "changed while the first save runs";
 		firstSave.resolve();
 		await vi.advanceTimersByTimeAsync(AUTOSAVE_DEBOUNCE_MS);
 
@@ -249,27 +218,6 @@ describe("createAutosaver", () => {
 		await vi.advanceTimersByTimeAsync(0);
 
 		expect(stored).toBe("second");
-	});
-
-	it("reports every save to its subscribers until they unsubscribe", async () => {
-		const autosaver = build();
-		const seen: string[] = [];
-		const unsubscribe = autosaver.onProjectSaved(({ script }) =>
-			seen.push(script),
-		);
-
-		edit();
-		autosaver.schedule();
-		await vi.advanceTimersByTimeAsync(AUTOSAVE_DEBOUNCE_MS);
-		expect(seen).toEqual(["<osml/>"]);
-
-		unsubscribe();
-		edit();
-		autosaver.schedule();
-		await vi.advanceTimersByTimeAsync(AUTOSAVE_DEBOUNCE_MS);
-
-		expect(saveProject).toHaveBeenCalledTimes(2);
-		expect(seen).toEqual(["<osml/>"]);
 	});
 
 	it("reports a failed save instead of throwing", async () => {

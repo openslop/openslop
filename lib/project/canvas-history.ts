@@ -1,5 +1,6 @@
 import PQueue from "p-queue";
 import { createEmitter } from "@/lib/store/emitter";
+import type { SaveProjectInput } from "./api";
 import type { Autosaver } from "./autosave";
 import type { ProjectDocument } from "./project-document";
 import type { SavedProject } from "./saved-project";
@@ -43,7 +44,7 @@ export class CanvasHistory {
 	/** The version still absorbing saves, and when it stops taking them. */
 	private open: { id: string; until: number } | null = null;
 	/** What the canvas returns to, held for as long as a preview lasts. */
-	private stash: SavedProject | null = null;
+	private stash: SaveProjectInput | null = null;
 	/** One write at a time, so each save sees the version the last one opened. */
 	private readonly writes = new PQueue({ concurrency: 1 });
 	private readonly emitter = createEmitter();
@@ -51,12 +52,15 @@ export class CanvasHistory {
 	constructor(
 		private readonly storage: CanvasVersionStorage,
 		private readonly document: ProjectDocument,
-		private readonly autosaver: Autosaver,
+		private readonly autosaver: Pick<Autosaver, "schedule" | "flush">,
 	) {}
 
 	subscribe = this.emitter.subscribe;
 
 	getState = (): CanvasHistoryState => this.state;
+
+	/** The project to save, which a preview never changes. */
+	latest = (): SaveProjectInput => this.stash ?? this.document.read();
 
 	private setState(patch: Partial<CanvasHistoryState>) {
 		this.state = { ...this.state, ...patch };
@@ -94,8 +98,10 @@ export class CanvasHistory {
 	preview = async (id: string): Promise<void> => {
 		if (this.state.previewId === id) return;
 		const content = await this.storage.read(id);
-		if (!this.stash) this.stash = this.document.read();
-		this.autosaver.suspend();
+		if (!this.stash) {
+			this.stash = this.latest();
+			this.autosaver.flush();
+		}
 		this.document.write(content);
 		this.setState({ previewId: id });
 	};
@@ -111,12 +117,11 @@ export class CanvasHistory {
 			this.open = null;
 		});
 		this.endPreview();
-		this.autosaver.schedule();
 	};
 
 	private endPreview() {
 		this.stash = null;
-		this.autosaver.resume();
+		this.autosaver.schedule();
 		this.setState({ previewId: null });
 	}
 }
