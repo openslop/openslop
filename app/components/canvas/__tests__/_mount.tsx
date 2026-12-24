@@ -83,6 +83,13 @@ export async function chooseTileMenuItem(tile: string, ...path: string[]) {
 /** The labels of the items in the open menu. */
 export const menuItems = () => openMenuItems().map((item) => item.textContent);
 
+/** Picks a model from the open model menu, through its provider's submenu. */
+export async function chooseModel(provider: string, model: string) {
+	await chooseMenuItem(provider);
+	const row = menuItems().find((item) => item?.startsWith(model));
+	await chooseMenuItem(row ?? model);
+}
+
 /** Types into a controlled field the way a browser reports it to React. */
 export const type = (
 	field: HTMLInputElement | HTMLTextAreaElement,

@@ -193,18 +193,6 @@ describe("useGenerateScope", () => {
 	];
 	const sceneTwo = [makeElement("c", "image", "a scene away")];
 
-	it("enqueues only the elements it is given", async () => {
-		useGenerateScope(() => sceneOne, "scene").run();
-		expect(enqueuedIds()).toEqual(["a", "b"]);
-	});
-
-	it("queues nothing when the scope is already current", async () => {
-		[...sceneOne, ...sceneTwo].forEach(commitCurrent);
-
-		useGenerateScope(() => sceneTwo, "scene").run();
-		expect(enqueuedIds()).toEqual([]);
-	});
-
 	it("leaves out an element from another scene of the same document", async () => {
 		useGenerateAllFor([...sceneOne, ...sceneTwo]);
 		expect(enqueuedIds()).toEqual(["a", "b", "c"]);

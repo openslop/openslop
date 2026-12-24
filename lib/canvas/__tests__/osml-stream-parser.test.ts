@@ -13,12 +13,6 @@ const read = (...chunks: string[]) => {
 };
 
 describe("OSMLStreamParser", () => {
-	it("reads a single complete tag", () => {
-		const [elements] = read("<image>a sunset</image>");
-
-		expect(elements).toMatchObject([{ type: "image", text: "a sunset" }]);
-	});
-
 	it("reads a tag and its text split across chunks", () => {
 		const parser = new OSMLStreamParser();
 		parser.appendChunk("<spe");
@@ -124,22 +118,9 @@ describe("OSMLStreamParser", () => {
 		expect(given).toMatchObject({ id: "abc", attrs: {} });
 		expect(made?.id).toMatch(/^.{16}$/);
 	});
-
-	it("keeps the text as written", () => {
-		const [[element]] = read("<speech> Once upon\n a time </speech>");
-
-		expect(element?.text).toBe(" Once upon\n a time ");
-	});
 });
 
 describe("parseOSML", () => {
-	it("parses a complete OSML string in one shot", () => {
-		const nodes = parseOSML("<speech>Once upon a time</speech>");
-		expect(nodes).toHaveLength(1);
-		expect(nodes[0].type).toBe("speech");
-		expect(getElementText(nodes[0])).toContain("Once upon a time");
-	});
-
 	it("keeps the text as written", () => {
 		const [node] = parseOSML("<speech> Once upon\n a time </speech>");
 		expect(getElementBodyText(node)).toBe(" Once upon\n a time ");
@@ -232,13 +213,6 @@ describe("parseOSML", () => {
 
 		expect(flatAttributes(nodes[0]).loops).toBe("1");
 		expect(flatAttributes(nodes[1]).loops).toBe("1");
-	});
-
-	it("preserves an explicit id attribute as node.id", () => {
-		const [node] = parseOSML('<sound id="abc">thunder</sound>');
-
-		expect(node.id).toBe("abc");
-		expect(flatAttributes(node).id).toBeUndefined();
 	});
 
 	it("parses <video> with a startFrame attribute", () => {

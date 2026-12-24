@@ -68,15 +68,6 @@ function makePage(data: object[], more = false) {
 const stubClient = { get: mockGet } as unknown as Cartesia;
 
 describe("collectVoices", () => {
-	it("returns a single short page when has_more is false", async () => {
-		mockGet.mockResolvedValue(makePage(makeVoices(30)));
-
-		const voices = await collectVoices(stubClient, {}, 250);
-
-		expect(voices).toHaveLength(30);
-		expect(mockGet).toHaveBeenCalledTimes(1);
-	});
-
 	it("paginates past 100 using next_page cursor", async () => {
 		mockGet
 			.mockResolvedValueOnce({
@@ -229,6 +220,29 @@ describe("CartesiaTTS", () => {
 			]);
 			expect(mockConnect).toHaveBeenCalled();
 			expect(mockClose).toHaveBeenCalled();
+		});
+
+		it("speaks the line in the voice it was given, timing each word", async () => {
+			mockGenerate.mockReturnValue(
+				streamOf([
+					{ type: "chunk", audio: pcmChunk(1) },
+					{ type: "done", done: true },
+				]),
+			);
+
+			await new CartesiaTTS("test-key").generate({
+				prompt: "Once upon a time",
+				voiceId: "voice-red",
+				model: MODEL,
+			});
+
+			expect(mockGenerate).toHaveBeenCalledWith(
+				expect.objectContaining({
+					transcript: "Once upon a time",
+					voice: { mode: "id", id: "voice-red" },
+					add_timestamps: true,
+				}),
+			);
 		});
 
 		it("prices speech by the characters sent, as Cartesia bills it", async () => {

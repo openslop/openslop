@@ -4,15 +4,17 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
+import { click, clickButton } from "@/app/components/canvas/__tests__/_mount";
 import type { ProviderKeyRecord } from "@/lib/connectors/provider-key";
 
 const key = vi.hoisted(() => ({ current: null as ProviderKeyRecord | null }));
+const account = vi.hoisted(() => ({ removeKey: vi.fn(), testKey: vi.fn() }));
 const form = vi.hoisted(() => ({
 	current: null as { onSaved: () => void; onCancel: () => void } | null,
 }));
 
 vi.mock("@/lib/user/use-account", () => ({
-	useAccount: () => vi.fn(),
+	useAccount: (select: (state: typeof account) => unknown) => select(account),
 }));
 vi.mock("@/app/components/models/use-provider-keys", () => ({
 	useProviderKeyLookup: () => () => key.current,
@@ -58,6 +60,21 @@ describe("ProviderCard", () => {
 			expect(onDismissed).toHaveBeenCalledTimes(1);
 		},
 	);
+
+	it("deletes the provider's key once the user confirms", async () => {
+		account.removeKey.mockResolvedValue(undefined);
+		const root = createRoot(
+			document.body.appendChild(document.createElement("div")),
+		);
+		act(() => root.render(<ProviderCard provider="anthropic" />));
+
+		await clickButton("Delete key");
+		expect(account.removeKey).not.toHaveBeenCalled();
+		await click('[role="alertdialog"] button:last-child');
+
+		expect(account.removeKey).toHaveBeenCalledExactlyOnceWith("anthropic");
+		act(() => root.unmount());
+	});
 
 	it("keeps the key form open once its key is deleted", () => {
 		const container = document.createElement("div");

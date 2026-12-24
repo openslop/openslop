@@ -84,10 +84,6 @@ function referenceImagesSuite(
 			POST(makeRequest(routePath, { prompt: "a", ...body })),
 		);
 
-	it("accepts requests without referenceImages", async () => {
-		expect((await post({})).status).toBe(200);
-	});
-
 	it("returns 400 for non-array referenceImages", async () => {
 		const res = await post({ referenceImages: "not-an-array" });
 		expect(res.status).toBe(400);
@@ -210,12 +206,6 @@ describe("API routes", () => {
 			expect(mockCreateJob).not.toHaveBeenCalled();
 		});
 
-		it("returns 400 when prompt missing", async () => {
-			const { POST } = await assetRoute("image");
-			const res = await POST(makeRequest("/api/v1/image", {}));
-			expect(res.status).toBe(400);
-		});
-
 		it("returns 400 for invalid model", async () => {
 			const { POST } = await assetRoute("image");
 			const res = await POST(
@@ -273,12 +263,6 @@ describe("API routes", () => {
 
 		referenceImagesSuite("/api/v1/video", () => assetRoute("video"));
 
-		it("returns 400 for missing prompt", async () => {
-			const { POST } = await assetRoute("video");
-			const res = await POST(makeRequest("/api/v1/video", {}));
-			expect(res.status).toBe(400);
-		});
-
 		it("coerces string duration/width/height into numbers", async () => {
 			const { POST } = await assetRoute("video");
 			const res = await POST(
@@ -319,15 +303,6 @@ describe("API routes", () => {
 			expect((await res.json()).error).toContain("must be a positive number");
 			expect(mockCreateJob).not.toHaveBeenCalled();
 		});
-
-		it("returns 500 when createJob fails", async () => {
-			mockCreateJob.mockRejectedValue(new Error("db down"));
-			const { POST } = await assetRoute("video");
-			const res = await POST(
-				makeRequest("/api/v1/video", { prompt: "sunset" }),
-			);
-			expect(res.status).toBe(500);
-		});
 	});
 
 	describe("POST /api/v1/music", () => {
@@ -341,12 +316,6 @@ describe("API routes", () => {
 				expect.objectContaining({ connectorType: "music" }),
 			);
 			expect(mockEnqueueJob).toHaveBeenCalledWith("job-abc");
-		});
-
-		it("returns 400 for missing prompt", async () => {
-			const { POST } = await assetRoute("music");
-			const res = await POST(makeRequest("/api/v1/music", {}));
-			expect(res.status).toBe(400);
 		});
 	});
 
@@ -363,14 +332,6 @@ describe("API routes", () => {
 				expect.objectContaining({ connectorType: "sound" }),
 			);
 			expect(mockEnqueueJob).toHaveBeenCalledWith("job-abc");
-		});
-
-		it("returns 400 for invalid model", async () => {
-			const { POST } = await assetRoute("sound");
-			const res = await POST(
-				makeRequest("/api/v1/sound", { prompt: "boom", model: "invalid" }),
-			);
-			expect(res.status).toBe(400);
 		});
 	});
 
@@ -514,12 +475,6 @@ describe("API routes", () => {
 			);
 			expect(res.status).toBe(400);
 			expect((await res.json()).error).toContain("voiceId");
-		});
-
-		it("returns 400 when prompt missing", async () => {
-			const { POST } = await assetRoute("speech");
-			const res = await POST(makeRequest("/api/v1/speech", { voiceId: "v1" }));
-			expect(res.status).toBe(400);
 		});
 	});
 

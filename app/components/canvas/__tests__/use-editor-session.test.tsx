@@ -2,7 +2,9 @@
 
 import { act, useEffect } from "react";
 import { createRoot } from "react-dom/client";
+import { Slate } from "slate-react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { updateElementText } from "@/lib/canvas/editor-ops";
 import { getContentElements } from "@/lib/canvas/scenes";
 import { leave } from "@/lib/components/__tests__/_leave";
 import type { CanvasEditor } from "@/lib/canvas/types";
@@ -73,12 +75,20 @@ let session:
 	| { editor: CanvasEditor; queue: GenerationQueue; history: CanvasHistory }
 	| undefined;
 function Session() {
-	const { editor, history } = useEditorSession();
+	const { editor, history, onDocumentChange } = useEditorSession();
 	const queue = useGenerationQueue();
 	useEffect(() => {
 		session = { editor, queue, history };
 	}, [editor, queue, history]);
-	return null;
+	return (
+		<Slate
+			editor={editor}
+			initialValue={editor.children}
+			onValueChange={onDocumentChange}
+		>
+			{null}
+		</Slate>
+	);
 }
 
 describe("useEditorSession", () => {
@@ -171,6 +181,47 @@ describe("useEditorSession", () => {
 			expect(saveProject.mock.lastCall?.[1].generation).toMatchObject({
 				[image.id]: { state: "ready", result: { imageUrl: FOX } },
 			});
+		});
+
+		const rewriteImage = (text: string) =>
+			act(async () => {
+				if (!session) throw new Error("no project is open");
+				const [image] = getContentElements(session.editor.children);
+				if (!image) throw new Error("the script opened with no image");
+				updateElementText(session.editor, image.id, text);
+			});
+
+		it("saves an edit to the script", async () => {
+			open(createProjectStore());
+
+			await rewriteImage("an owl");
+			await waitForAutosave();
+
+			expect(saveProject.mock.lastCall?.[1].script).toContain("an owl");
+		});
+
+		it("saves an edit at once when the page is hidden", async () => {
+			open(createProjectStore());
+
+			await rewriteImage("a heron");
+			await act(async () => window.dispatchEvent(new Event("pagehide")));
+
+			expect(saveProject.mock.lastCall?.[1].script).toContain("a heron");
+		});
+
+		it("asks before leaving until an edit is saved", async () => {
+			const leave = () => {
+				const event = new Event("beforeunload", { cancelable: true });
+				window.dispatchEvent(event);
+				return event.defaultPrevented;
+			};
+			open(createProjectStore());
+
+			await rewriteImage("a badger");
+			expect(leave()).toBe(true);
+
+			await waitForAutosave();
+			expect(leave()).toBe(false);
 		});
 
 		it("saves a changed project setting", async () => {

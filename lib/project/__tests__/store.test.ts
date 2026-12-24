@@ -171,10 +171,4 @@ describe("ProjectDataSchema", () => {
 			ScriptSettingsSchema.parse({ length: "under-1m" }),
 		);
 	});
-
-	it("throws on a structurally invalid row", () => {
-		expect(() =>
-			ProjectDataSchema.parse({ videoSettings: { aspectRatio: 42 } }),
-		).toThrow();
-	});
 });

@@ -41,7 +41,7 @@ describe("byokProviderFor", () => {
 		["cartesia", "speech", CartesiaTTS],
 		["elevenlabs", "captions", ElevenLabsSTT],
 	] as const)(
-		"serves %s generations from a %s key",
+		"a %s key serves %s generations",
 		async (provider, type, Vendor) => {
 			expect(await byokProviderFor("u1", provider, type)).toBeInstanceOf(
 				Vendor,

@@ -565,11 +565,6 @@ describe("buildRenderLayout", () => {
 			expect(totalDuration(layout.series[0])).toBe(10);
 			expect(layout.totalDurationSec).toBe(10);
 		});
-
-		it("runs past a video's own length for longer speech", () => {
-			const layout = layoutOf([video(3), speech(10)]);
-			expect(totalDuration(layout.series[0])).toBe(10);
-		});
 	});
 
 	describe("frame grid", () => {

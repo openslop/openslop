@@ -34,6 +34,33 @@ describe("saveProject", () => {
 		await expect(save()).resolves.toBeUndefined();
 	});
 
+	it("writes the whole project onto its own row and no other", async () => {
+		const rows: Record<string, unknown> = { p1: "old", p2: "untouched" };
+		update.mockImplementation((row: unknown) => ({
+			eq: (_column: string, id: string) => {
+				rows[id] = row;
+				return {
+					select: () => ({
+						maybeSingle: async () => ({ data: { id }, error: null }),
+					}),
+				};
+			},
+		}));
+
+		await save();
+
+		expect(rows).toEqual({
+			p1: {
+				script: "",
+				store: ProjectDataSchema.parse({}),
+				generation: {},
+				name: "Untitled",
+				thumbnail_url: null,
+			},
+			p2: "untouched",
+		});
+	});
+
 	it("throws when the database refuses the save", async () => {
 		const refusal = { message: "new row violates row-level security policy" };
 		replies({ data: null, error: refusal });
