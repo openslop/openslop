@@ -155,6 +155,18 @@ describe("StartFramePicker", () => {
 		const [video] = findElementById(canvas.editor, "v1") ?? [];
 		const attributes = video && flatAttributes(video);
 		expect(attributes?.startFrame).toBe("previous");
+		expect(attributes).not.toHaveProperty("uploadedFrame");
+	});
+
+	it("keeps None chosen when the upload is removed", async () => {
+		openPicker("none", PICTURE);
+
+		await chooseTileMenuItem("Uploaded picture", "Remove");
+
+		const [video] = findElementById(canvas.editor, "v1") ?? [];
+		const attributes = video && flatAttributes(video);
+		expect(attributes?.startFrame).toBe("none");
+		expect(attributes).not.toHaveProperty("uploadedFrame");
 	});
 
 	it("shows no ⋮ on a tile with no picture to view larger", () => {

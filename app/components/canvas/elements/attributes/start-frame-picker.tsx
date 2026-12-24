@@ -176,7 +176,11 @@ function StartFrameOptions({ element, attrKey, label }: AttributeTarget) {
 						onSelect={() => setFrame(uploaded)}
 						picture={uploaded}
 						onRemove={() => {
-							if (source.kind === "upload") setFrame(NO_FRAME, null);
+							const next =
+								source.kind === "upload"
+									? NO_FRAME
+									: element.generationAttributes?.[attrKey];
+							setFrame(next ?? NO_FRAME, null);
 						}}
 					/>
 				)}
