@@ -6,7 +6,11 @@ import { GenerationQueue } from "@/lib/generation/queue";
 import { imageNode as node } from "@/lib/generation/__tests__/_graph";
 import { asset } from "@/lib/canvas/__tests__/_assets";
 import { content, scene } from "@/lib/canvas/__tests__/_fixtures";
-import { click, mountOnCanvas } from "@/app/components/canvas/__tests__/_mount";
+import {
+	click,
+	clickButton,
+	mountOnCanvas,
+} from "@/app/components/canvas/__tests__/_mount";
 import { useConfirmRun } from "../confirm-run-context";
 import { RunConfirmProvider } from "../run-confirm-provider";
 
@@ -25,6 +29,13 @@ const commit = (target: GenerationNode) =>
 		imageUrl: `${target.id}-${target.inputs.prompt}.png`,
 		durationSec: 0,
 	});
+
+const scrolls: { to: string; focused: string | undefined }[] = [];
+
+vi.mock("../../utils/scroll-to", () => ({
+	scrollToElement: (to: string) =>
+		scrolls.push({ to, focused: document.activeElement?.id }),
+}));
 
 /** Scene 3 carries on from scene 2, which carries on from scene 1. */
 function chain(style: string) {
@@ -71,6 +82,7 @@ const open = (roots: GenerationNode[]) => {
 			<Run roots={roots} />
 		</RunConfirmProvider>,
 	);
+	document.getElementById("run")?.focus();
 	return click("#run");
 };
 
@@ -115,6 +127,18 @@ describe("RunConfirmProvider", () => {
 		await cancel();
 
 		expect(queue.getVersion("first")?.pinned).toBe(false);
+		expect(queued()).toEqual([]);
+	});
+
+	it("scrolls to what uses a result only after focus is back on the button that ran", async () => {
+		scrolls.length = 0;
+		await open([node("third", [chain("watercolor").first])]);
+
+		await clickButton("Show the image that uses it");
+		await vi.waitFor(() =>
+			expect(scrolls).toEqual([{ to: "third", focused: "run" }]),
+		);
+
 		expect(queued()).toEqual([]);
 	});
 

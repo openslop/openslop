@@ -11,6 +11,7 @@ import { ProjectProvider } from "@/lib/project/project-provider";
 import { ProjectStoreProvider } from "@/lib/project/project-store-provider";
 import { createProjectStore } from "@/lib/project/store";
 import { click, mountOnCanvas } from "@/app/components/canvas/__tests__/_mount";
+import { RunConfirmProvider } from "@/app/components/canvas/run-confirm/run-confirm-provider";
 import { ElementGenerateButton, StaleIndicator } from "../generate-button";
 import { GenerateControlsProvider } from "../generate-controls-context";
 
@@ -58,11 +59,13 @@ describe("ElementGenerateButton", () => {
 				<ProjectStoreProvider store={createProjectStore()}>
 					<GenerationQueueProvider initialState={{}} storage={storageOf()}>
 						<LiveGraphProvider>
-							<TooltipProvider>
-								<GenerateControlsProvider element={fox}>
-									<ElementGenerateButton />
-								</GenerateControlsProvider>
-							</TooltipProvider>
+							<RunConfirmProvider>
+								<TooltipProvider>
+									<GenerateControlsProvider element={fox}>
+										<ElementGenerateButton />
+									</GenerateControlsProvider>
+								</TooltipProvider>
+							</RunConfirmProvider>
 						</LiveGraphProvider>
 					</GenerationQueueProvider>
 				</ProjectStoreProvider>

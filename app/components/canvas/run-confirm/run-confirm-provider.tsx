@@ -38,9 +38,9 @@ function placeOf(editor: Editor, { node, label }: PulledIn): string {
 	return `${sceneLabel(scene)} · ${ELEMENT_CONFIGS[element.type].label}`;
 }
 
-const typeLabel = ({ request: { elementType } }: GenerationNode): string =>
-	isContentType(elementType)
-		? ELEMENT_CONFIGS[elementType].label.toLowerCase()
+const typeLabel = ({ request: { connectorType } }: GenerationNode): string =>
+	isContentType(connectorType)
+		? ELEMENT_CONFIGS[connectorType].label.toLowerCase()
 		: "element";
 
 function PulledInRow({
@@ -78,20 +78,21 @@ function PulledInRow({
 }
 
 // Radix keeps the content mounted through its exit animation, so a closed run stays held, as it was listed, until the next.
-type Held = {
-	roots: GenerationNode[];
-	plan: RunPlan;
-	open: boolean;
-};
+type Held = { roots: GenerationNode[]; plan: RunPlan } & (
+	| { open: true }
+	| { open: false; shown?: NodeId }
+);
 
 function PulledInDialog({
 	plan,
 	onKeep,
-	onClose,
+	onShow,
+	onClosed,
 }: {
 	plan: RunPlan;
 	onKeep: (id: NodeId) => void;
-	onClose: () => void;
+	onShow: (id: NodeId) => void;
+	onClosed: () => void;
 }) {
 	const queue = useGenerationQueue();
 	const count = plan.pulledIn.length;
@@ -111,7 +112,7 @@ function PulledInDialog({
 				};
 
 	return (
-		<AlertDialogContent>
+		<AlertDialogContent onCloseAutoFocus={onClosed}>
 			<AlertDialogTitle>{copy.title}</AlertDialogTitle>
 			<AlertDialogDescription>{copy.description}</AlertDialogDescription>
 			{count > 0 && (
@@ -124,10 +125,7 @@ function PulledInDialog({
 							key={entry.node.id}
 							pulledIn={entry}
 							onKeep={() => onKeep(entry.node.id)}
-							onShow={() => {
-								onClose();
-								scrollToElement(entry.dependent.id);
-							}}
+							onShow={() => onShow(entry.dependent.id)}
 						/>
 					))}
 				</ul>
@@ -163,15 +161,26 @@ export function RunConfirmProvider({ children }: { children: ReactNode }) {
 			return { ...current, plan: planRun(current.roots, queue, kept) };
 		});
 
-	const close = () =>
-		setHeld((current) => current && { ...current, open: false });
+	const close = (shown?: NodeId) =>
+		setHeld((current) => current && { ...current, open: false, shown });
+
+	// Closing hands focus back to the button that ran, which cancels any scroll already under way.
+	const scrollToShown = () => {
+		const shown = held && !held.open && held.shown;
+		if (shown) queueMicrotask(() => scrollToElement(shown));
+	};
 
 	return (
 		<ConfirmRunContext value={confirmRun}>
 			{children}
-			<AlertDialog open={held?.open ?? false} onOpenChange={close}>
+			<AlertDialog open={held?.open ?? false} onOpenChange={() => close()}>
 				{held && (
-					<PulledInDialog plan={held.plan} onKeep={keep} onClose={close} />
+					<PulledInDialog
+						plan={held.plan}
+						onKeep={keep}
+						onShow={close}
+						onClosed={scrollToShown}
+					/>
 				)}
 			</AlertDialog>
 		</ConfirmRunContext>
