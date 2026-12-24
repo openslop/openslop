@@ -97,15 +97,15 @@ describe("ModelSelect", () => {
 		expect(isChecked(providerRow("OpenSlop"))).toBe(false);
 	});
 
-	it("opens a provider into its models, each read out with its provider", () => {
+	it("opens a provider into its models, each read out whole", () => {
 		keyed.add("openslop");
 		keyed.add("cartesia");
 		const onChange = openPicker({ provider: "openslop", model: "Scribe v3" });
 
 		const rows = openProvider("Cartesia");
-		expect(rows.map((row) => row.getAttribute("aria-label"))).toEqual([
-			"Ink Whisper (Cartesia)",
-		]);
+		expect(rows).toHaveLength(1);
+		expect(rows[0]?.textContent).toContain("Ink Whisper");
+		expect(rows[0]?.hasAttribute("aria-label")).toBe(false);
 
 		act(() => rows[0]?.click());
 		expect(onChange).toHaveBeenCalledWith({
@@ -162,9 +162,6 @@ describe("ModelSelect", () => {
 		expect(rows.map(isChecked)).toEqual([true, false]);
 
 		const models = openProvider("OpenSlop");
-		expect(models.map((row) => row.getAttribute("aria-label"))).toEqual([
-			"Scribe v3 (OpenSlop)",
-		]);
 		expect(models.map((row) => row.getAttribute("aria-checked"))).toEqual([
 			"true",
 		]);
