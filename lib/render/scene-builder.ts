@@ -70,11 +70,9 @@ export function buildRenderLayout(
 	elements: ResolvedElement[],
 	{ aspectRatio, fps = DEFAULT_FPS, ...settings }: BuildLayoutOptions,
 ): RenderLayout {
-	const config = { fps, ...ASPECT_RATIO_DIMENSIONS[aspectRatio].output };
 	// Scenes are laid down one rounded duration at a time while layers are
 	// positioned from the accumulated seconds; snapping here keeps them equal.
-	const onGrid = (sec: number) =>
-		toSeconds(toFrames(sec, config.fps), config.fps);
+	const onGrid = (sec: number) => toSeconds(toFrames(sec, fps), fps);
 	const transitionDurationSec = onGrid(
 		transitionOverlapSec(settings.transitionType),
 	);
@@ -135,14 +133,12 @@ export function buildRenderLayout(
 
 	return {
 		...settings,
-		...config,
+		fps,
+		...ASPECT_RATIO_DIMENSIONS[aspectRatio].output,
 		series,
 		sequences,
 		totalDurationSec,
-		totalFrames: Math.max(
-			2,
-			Math.ceil(totalDurationSec * config.fps - FRAME_EPSILON),
-		),
+		totalFrames: Math.max(2, Math.ceil(totalDurationSec * fps - FRAME_EPSILON)),
 		transitionDurationSec,
 	};
 }

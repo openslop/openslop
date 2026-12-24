@@ -27,7 +27,16 @@ import { LibraryMediaTile } from "../canvas/elements/asset-tiles";
 import { TooltipIconButton } from "@/components/ui/icon-button";
 import { useSloppy } from "./sloppy-provider";
 import { WAIT_FOR_SLOPPY } from "./turn-display";
-import { SUGGESTIONS } from "./suggestions";
+
+/** Each must be answerable by a tool in the registry, in under ~9 plain words. */
+const SUGGESTIONS = [
+	"Make every video element long enough for its words",
+	"Make each scene about 5 seconds long",
+	"Tell me how to make this video better",
+	"Make this video more fun to watch",
+	"End every third scene on a cliffhanger",
+	"Match the caption style to the mood",
+];
 
 function suggestionBlocker(sloppyBusy: boolean, hasOwnText: boolean) {
 	if (sloppyBusy) return WAIT_FOR_SLOPPY;

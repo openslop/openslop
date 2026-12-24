@@ -68,7 +68,7 @@ describe("applyTemplate", () => {
 		expect(findAsset(assets(), "asset_avatar", "Narrator")).toBeUndefined();
 		expect(voiceOf(assets(), "Narrator")).toEqual({
 			...VoiceSchema.parse(getTemplate("pov-life").characters.Narrator),
-			...DEFAULT_MODELS.tts,
+			...DEFAULT_MODELS.speech,
 		});
 	});
 
@@ -144,9 +144,9 @@ describe("applyTemplate", () => {
 	});
 
 	it("keeps the models the project pins", () => {
-		store
-			.getState()
-			.updateModels({ llm: { provider: "anthropic", model: "claude-sonnet" } });
+		store.getState().updateModels({
+			text: { provider: "anthropic", model: "claude-sonnet" },
+		});
 		const { models } = store.getState();
 
 		apply("pov-life");

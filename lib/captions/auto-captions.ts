@@ -78,7 +78,7 @@ export function enqueueCaptions(
 	);
 }
 
-/** Queues speech to text on every element it can run on now, and says why it skipped the rest. */
+/** Queues captions for every element that can take them now, and says why it skipped the rest. */
 export function captionElements(
 	queue: GenerationQueue,
 	elements: ContentRef[],

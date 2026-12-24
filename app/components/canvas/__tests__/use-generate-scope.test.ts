@@ -148,12 +148,7 @@ describe("useGenerateAll", () => {
 		];
 		elements.forEach(commitCurrent);
 
-		expect(useScopeForAll(elements)).toMatchObject({
-			empty: false,
-			busy: false,
-			pending: 0,
-			stale: 0,
-		});
+		expect(useScopeForAll(elements).status).toEqual({ state: "done" });
 	});
 
 	it("counts the elements still to generate", async () => {
@@ -161,14 +156,13 @@ describe("useGenerateAll", () => {
 		commitCurrent(a);
 
 		expect(
-			useScopeForAll([a, makeElement("b", "speech", "hello")]),
-		).toMatchObject({ pending: 1, stale: 0 });
+			useScopeForAll([a, makeElement("b", "speech", "hello")]).status,
+		).toEqual({ state: "pending", count: 1, stale: 0 });
 	});
 
 	it("is empty when nothing in scope carries a prompt", async () => {
-		expect(useScopeForAll([makeElement("a", "image", "")])).toMatchObject({
-			empty: true,
-			pending: 0,
+		expect(useScopeForAll([makeElement("a", "image", "")]).status).toEqual({
+			state: "empty",
 		});
 	});
 

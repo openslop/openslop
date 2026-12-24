@@ -140,7 +140,7 @@ describe("setAsset", () => {
 					attrs: { provider: "openslop", model: "Seedream 5 Lite" },
 				}),
 			],
-			{ image: PINNED, voice: CARTESIA },
+			{ image: PINNED, speech: CARTESIA },
 		);
 
 		setAsset(editor, "asset_avatar", "Mia", { text: "Brown hair" });

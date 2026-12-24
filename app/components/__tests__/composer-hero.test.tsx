@@ -22,7 +22,7 @@ vi.mock("@/lib/supabase/client", () => ({
 	}),
 }));
 vi.mock("@/lib/connectors/use-default-models", () => ({
-	useDefaultModels: () => ({ llm: state.textModel }),
+	useDefaultModels: () => ({ text: state.textModel }),
 }));
 vi.mock("../sloppy/sloppy-provider", () => ({
 	useSloppy: () => ({ send: state.send }),

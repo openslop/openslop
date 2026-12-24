@@ -12,8 +12,7 @@ export type TrimEdge = "start" | "end";
 
 /** The words a clip shows, from its trim start. */
 type TrimmedCaptions = {
-	/** Where `words` start in the element's own word list, past those the trim cut. */
-	trimIndexOffset: number;
+	firstWordIndex: number;
 	words: Caption[];
 };
 
@@ -64,13 +63,13 @@ export function trimCaptions(
 ): TrimmedCaptions {
 	const trimStartMs = trimStartSec * 1000;
 	const trimEndMs = trimStartMs + trimDurationSec * 1000;
-	const from = captions.filter(
+	const firstWordIndex = captions.filter(
 		(caption) => caption.startMs < trimStartMs,
 	).length;
-	const to = captions.filter((caption) => caption.endMs <= trimEndMs).length;
+	const end = captions.filter((caption) => caption.endMs <= trimEndMs).length;
 	return {
-		trimIndexOffset: from,
-		words: captions.slice(from, to).map((caption) => ({
+		firstWordIndex,
+		words: captions.slice(firstWordIndex, end).map((caption) => ({
 			...caption,
 			startMs: caption.startMs - trimStartMs,
 			endMs: caption.endMs - trimStartMs,
