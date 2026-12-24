@@ -837,19 +837,18 @@ describe("model tools", () => {
 		);
 	});
 
-	it("sets the default for every type the model's group covers, as the models panel does", async () => {
+	it("sets the default for the type list_models prints", async () => {
 		const updates: unknown[] = [];
 		const outcome = await run(
 			"set_default_model",
-			{ type: "voice", provider: "openslop", model: "Sonic 3.6" },
+			{ type: "speech", provider: "openslop", model: "Sonic 3.6" },
 			{ updateModels: (models: unknown) => void updates.push(models) },
 		);
 
 		expect(outcome.ok).toBe(true);
 		expect(updates).toEqual([
 			{
-				voice: { provider: "openslop", model: "Sonic 3.6" },
-				tts: { provider: "openslop", model: "Sonic 3.6" },
+				speech: { provider: "openslop", model: "Sonic 3.6" },
 			},
 		]);
 	});
@@ -870,7 +869,7 @@ describe("model tools", () => {
 		const writes: unknown[] = [];
 		const outcome = await run(
 			"set_default_model",
-			{ type: "voice", provider: "openslop", model: "Sonic 3.6" },
+			{ type: "speech", provider: "openslop", model: "Sonic 3.6" },
 			{
 				isConnected: () => false,
 				updateModels: (models: unknown) => void writes.push(models),

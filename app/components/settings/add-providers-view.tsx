@@ -10,7 +10,10 @@ import { Tile } from "@/components/ui/tile";
 import { ModalityPills } from "@/app/components/models/modality-pills";
 import { ProviderIcon } from "@/app/components/models/provider-icon";
 import { useProviderKeyLookup } from "@/app/components/models/use-provider-keys";
-import { MODEL_GROUPS } from "@/lib/connectors/model-groups";
+import {
+	CONNECTOR_PRESENTATION,
+	LISTED_CONNECTOR_TYPES,
+} from "@/lib/connectors/presentation";
 import {
 	HOSTED_PROVIDER,
 	PROVIDER_CATALOG,
@@ -18,6 +21,7 @@ import {
 } from "@/lib/connectors/provider-catalog";
 import { modalitiesFor } from "@/lib/connectors/models";
 import { searchProviders } from "@/lib/connectors/provider-search";
+import type { ConnectorType } from "@/lib/connectors/types";
 import { KEY_STATUS } from "./provider-card";
 
 const ALL = "all";
@@ -28,12 +32,13 @@ export function AddProvidersView({
 	onPick: (provider: BYOKProvider) => void;
 }) {
 	const [query, setQuery] = useState("");
-	const [groupKey, setGroupKey] = useState(ALL);
+	const [capability, setCapability] = useState<ConnectorType | typeof ALL>(ALL);
 	const keyFor = useProviderKeyLookup();
 
-	const capabilities =
-		MODEL_GROUPS.find((group) => group.key === groupKey)?.types ?? null;
-	const matches = searchProviders(query, capabilities);
+	const matches = searchProviders(
+		query,
+		capability === ALL ? null : capability,
+	);
 
 	return (
 		<div className="flex flex-col gap-3">
@@ -47,11 +52,14 @@ export function AddProvidersView({
 
 			<SegmentedControl
 				ariaLabel="Filter providers by capability"
-				value={groupKey}
-				onChange={setGroupKey}
+				value={capability}
+				onChange={setCapability}
 				options={[
 					{ value: ALL, label: "All" },
-					...MODEL_GROUPS.map(({ key, label }) => ({ value: key, label })),
+					...LISTED_CONNECTOR_TYPES.map((value) => ({
+						value,
+						label: CONNECTOR_PRESENTATION[value].label,
+					})),
 				]}
 				className="flex-wrap"
 			/>

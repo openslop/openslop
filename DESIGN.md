@@ -46,7 +46,7 @@ Read before UI work. Flag code that deviates.
 - **Instrument Serif**, **Sentient:** marketing only. No monospace stack.
 
 - Sizes come from the named scale (`text-badge-xs` to `text-hero`). Never `text-xs`, `text-sm`, or `text-[Npx]`.
-- Each size from `text-label-xs` up bakes its line-height. Add `leading-*` only to override, and wherever `font-body` or `font-title` applies, since their unlayered line-height wins.
+- Each size from `text-label-xs` up bakes its line-height. Add `leading-*` only to override. It has no effect beside `font-body` or `font-title`, whose unlayered line-height wins.
 
 ## Spacing, radius, elevation
 

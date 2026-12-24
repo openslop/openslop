@@ -2,19 +2,19 @@
 
 import Link from "next/link";
 import { memo } from "react";
-import { Check, Lock, Sparkles, X } from "@/components/ui/icon";
+import { Lock, X } from "@/components/ui/icon";
 import { Button } from "@/components/ui/button";
-import { Spinner } from "@/components/ui/spinner";
 import { TooltipIconButton } from "@/components/ui/icon-button";
 import {
 	useGenerationQueue,
 	useQueueSelector,
 } from "@/lib/generation/generation-queue-provider";
 import { useProject } from "@/lib/project/use-project";
+import { GenerateStatusIcon } from "./canvas/elements/generate-status-icon";
 import { useGenerateAll } from "./canvas/hooks/use-generate-all";
 import {
 	countPhrase,
-	type GenerateScope,
+	type GenerateStatus,
 } from "./canvas/hooks/use-generate-scope";
 import { useSloppy } from "./sloppy/sloppy-provider";
 import { WAIT_FOR_SLOPPY } from "./sloppy/turn-display";
@@ -55,27 +55,22 @@ function Breadcrumbs() {
 	);
 }
 
-function getGenerateLabel(
-	loading: boolean,
-	generating: boolean,
-	scope: GenerateScope,
-): string {
-	if (loading) return "Writing…";
-	if (generating) return "Generating…";
-	if (scope.empty) return "Generate all";
-	if (scope.pending === 0) return "All generated";
-	return countPhrase(scope);
+function generateLabel(status: GenerateStatus): string {
+	if (status.state === "empty") return "Generate all";
+	if (status.state === "busy") return "Generating…";
+	if (status.state === "done") return "All generated";
+	return countPhrase(status);
 }
 
 function EditorToolbarComponent() {
 	const { loading, writingScript, stop } = useSloppy();
-	const scope = useGenerateAll();
+	const { status, run, description } = useGenerateAll();
 	const queue = useGenerationQueue();
 	const generating = useQueueSelector((q) => q.isBusy());
-	const busy = loading || generating;
-	const generateLabel = getGenerateLabel(loading, generating, scope);
-	const allGenerated = !scope.empty && scope.pending === 0;
-	const unavailable = busy || scope.pending === 0;
+	// The queue also runs assets, drafts and captions, which `status` leaves out.
+	const shown: GenerateStatus =
+		loading || generating ? { state: "busy" } : status;
+	const label = loading ? "Writing…" : generateLabel(shown);
 
 	const cancelActions = [
 		...(writingScript
@@ -112,14 +107,14 @@ function EditorToolbarComponent() {
 						variant="generate"
 						size="sm"
 						className="shrink-0"
-						aria-label={generateLabel}
-						tooltip={loading ? WAIT_FOR_SLOPPY : scope.description}
+						aria-label={label}
+						tooltip={loading ? WAIT_FOR_SLOPPY : description}
 						tooltipSide="bottom"
-						unavailable={unavailable}
-						onClick={scope.run}
+						unavailable={shown.state !== "pending"}
+						onClick={run}
 					>
-						{busy ? <Spinner /> : allGenerated ? <Check /> : <Sparkles />}
-						<span className="hidden sm:inline">{generateLabel}</span>
+						<GenerateStatusIcon state={shown.state} />
+						<span className="hidden sm:inline">{label}</span>
 					</Button>
 					<ExportButton />
 				</>
