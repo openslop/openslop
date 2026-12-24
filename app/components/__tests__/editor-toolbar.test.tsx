@@ -31,8 +31,7 @@ vi.mock("@/lib/project/use-project", () => ({
 
 vi.mock("../canvas/hooks/use-generate-all", () => ({
 	useGenerateAll: () => ({
-		empty: false,
-		pending: 1,
+		status: { state: "pending", count: 1, stale: 0 },
 		description: "Generate pending elements",
 		run: state.run,
 	}),

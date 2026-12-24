@@ -121,7 +121,7 @@ export const BundleStore = {
 		// Two callers naming the same bundle write the same bytes, so the second may overwrite.
 		const named = id !== undefined;
 		const bundleId = id ?? nanoid();
-		const basePath = `assets/${type}/${provider}/${bundleId}`;
+		const basePath = AssetBundle.pathOf(type, provider, bundleId);
 
 		await Promise.all(
 			files.map(async (file) => {

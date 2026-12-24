@@ -17,8 +17,11 @@ export function useCaptionMedia() {
 		async (item: MediaItem) => {
 			if (!isKindCaptionable(item.kind))
 				throw new Error(`${item.name} has no audio to caption.`);
-			const stt = resolveModel("stt", editor.defaultModels().stt);
-			const { textTimestamps } = await createConnector("stt", stt).generate({
+			const model = resolveModel("captions", editor.defaultModels().captions);
+			const { textTimestamps } = await createConnector(
+				"captions",
+				model,
+			).generate({
 				prompt: "",
 				mediaUrl: item.url,
 			});
