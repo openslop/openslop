@@ -25,10 +25,7 @@ import {
 	type AgentToolName,
 } from "@/lib/agent/tools/registry";
 import { useAgentTools } from "@/lib/agent/tools/use-agent-tools";
-import {
-	useAutoGenerate,
-	useRequeueStaleResults,
-} from "@/lib/generation/use-auto-generate";
+import { useAutoGenerate } from "@/lib/generation/use-auto-generate";
 import { createRequiredContext } from "@/lib/components/create-required-context";
 import { createScriptSink, type ScriptSink } from "@/lib/script/script-writer";
 import {
@@ -85,7 +82,6 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 	const editor = useSlateStatic();
 	const runTool = useAgentTools();
 	const autoGenerate = useAutoGenerate();
-	useRequeueStaleResults();
 	const changedInputs = useRef(false);
 	const model = useDefaultModels().text;
 	const effort = useProject((state) => state.effort);

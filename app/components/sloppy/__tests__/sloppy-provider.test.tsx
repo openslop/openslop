@@ -48,7 +48,6 @@ vi.mock("@/lib/agent/tools/use-agent-tools", () => ({
 
 vi.mock("@/lib/generation/use-auto-generate", () => ({
 	useAutoGenerate: () => state.autoGenerate,
-	useRequeueStaleResults: () => {},
 }));
 
 vi.mock("slate-react", () => ({ useSlateStatic: () => ({}) }));
