@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { element, elements, makeEditor } from "@/lib/canvas/__tests__/_assets";
+import {
+	asset,
+	element,
+	elements,
+	labels,
+	makeEditor,
+} from "@/lib/canvas/__tests__/_assets";
+import { assetText, findAsset } from "@/lib/canvas/assets";
 import { flatAttributes } from "@/lib/canvas/element-attributes";
 import { isContentElement } from "@/lib/canvas/guards";
 import { SCENE_TYPE } from "@/lib/canvas/types";
@@ -18,6 +25,18 @@ describe("createScriptWriter", () => {
 		expect(elements(editor)).toEqual([
 			["speech", "Once upon a time, far away"],
 		]);
+	});
+
+	it("trims an element's text however the stream is cut", () => {
+		const editor = makeEditor();
+		const write = createScriptWriter(editor);
+
+		write("<speech>");
+		write("\n\tOnce upon");
+		write(" a time\n");
+		write("</speech>");
+
+		expect(elements(editor)).toEqual([["speech", "Once upon a time"]]);
 	});
 
 	it("replaces the old script even when the first element reuses an old id", () => {
@@ -82,16 +101,66 @@ describe("createScriptWriter", () => {
 		]);
 	});
 
-	it("leaves an asset tag the model wrote off the canvas", () => {
+	it("writes the assets the script brings, a voice needing no text", () => {
 		const editor = makeEditor();
 		const write = createScriptWriter(editor);
 
-		write('<asset_avatar name="Ayla">A tall hunter in furs</asset_avatar>\n');
-		write("<speech>Snow fell.</speech>");
+		write('<asset_avatar name="Ayla">A tall hunter');
+		write(" in furs</asset_avatar>\n");
+		write('<asset_voice name="Ayla" pitch="low"></asset_voice>\n');
 
-		expect(editor.children.map((node) => "type" in node && node.type)).toEqual([
-			"speech",
+		expect(labels(editor.children)).toEqual([
+			"asset_avatar:Ayla",
+			"asset_voice:Ayla",
 		]);
+		expect(assetText(editor.children, "asset_avatar", "Ayla")).toBe(
+			"A tall hunter in furs",
+		);
+		expect(
+			findAsset(editor.children, "asset_voice", "Ayla")?.generationAttributes,
+		).toMatchObject({ pitch: "low" });
+	});
+
+	it("keeps an asset already on the canvas over one the script brings", () => {
+		const ayla = asset("asset_avatar", {
+			name: "Ayla",
+			text: "A girl in blue",
+		});
+		const style = asset("asset_style", { text: "noir" });
+		const editor = makeEditor([style, ayla]);
+		const write = createScriptWriter(editor);
+
+		write("<asset_style>water");
+		write("color</asset_style>\n");
+		write(`<asset_avatar id="${ayla.id}" name="Ayla">A tall hunter`);
+		write(" in furs</asset_avatar>\n");
+
+		expect(editor.children).toEqual([style, ayla]);
+	});
+
+	it("writes the first of two assets with one type and name", () => {
+		const editor = makeEditor();
+		const write = createScriptWriter(editor);
+
+		write("<asset_style>noir</asset_style>\n");
+		write("<asset_style>water");
+		write("color</asset_style>\n");
+
+		expect(labels(editor.children)).toEqual(["asset_style"]);
+		expect(assetText(editor.children, "asset_style")).toBe("noir");
+	});
+
+	it("leaves off an asset the canvas could not name, and the user's media drafts", () => {
+		const cottage = asset("asset_location", { name: "Cottage" });
+		const editor = makeEditor([cottage]);
+
+		createScriptWriter(editor)(
+			`<asset_avatar>Nobody</asset_avatar>
+			<asset_avatar name="Cottage">A house</asset_avatar>
+			<asset_media_image>A draft</asset_media_image>`,
+		);
+
+		expect(editor.children).toEqual([cottage]);
 	});
 });
 

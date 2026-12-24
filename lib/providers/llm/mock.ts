@@ -3,40 +3,23 @@ import type {
 	LanguageModelV3StreamPart,
 } from "@ai-sdk/provider";
 import { MockLanguageModelV3, simulateReadableStream } from "ai/test";
-import omit from "lodash/omit";
 import sampleSize from "lodash/sampleSize";
 import type { ValidationResult } from "@/lib/connectors/provider-key";
-import { MODEL_REF_KEYS } from "@/lib/connectors/types";
 import { SCENE_MARKER_PATTERN } from "@/lib/canvas/constants";
-import { flatAttributes } from "@/lib/canvas/element-attributes";
-import { isAssetElement } from "@/lib/canvas/guards";
-import { getElementBodyText } from "@/lib/canvas/osml-serializer";
-import { parseOSML } from "@/lib/canvas/osml-stream-parser";
 import { SKILL_NAMES } from "@/lib/agent/skills/registry";
 import type { AgentToolName } from "@/lib/agent/tools/registry";
 import { animateImageScene } from "@/lib/script/refine/animate-prompt";
-import type { RefineOp } from "@/lib/script/refine/types";
 import { pickRandom } from "@/lib/utils";
 import { MOCK_COST_USD } from "../mock-utils";
 import type { AgentModel } from "./agent-model";
 import type { LLMProvider } from "./base";
 import {
-	MOCK_ASSETS_OSML,
 	MOCK_DONE,
 	MOCK_QUICK_THOUGHTS,
 	MOCK_SCRIPT,
 	MOCK_THOUGHT,
 	MOCK_TITLE,
 } from "./mock-fixtures";
-
-const MOCK_ASSETS: RefineOp[] = parseOSML(MOCK_ASSETS_OSML)
-	.filter(isAssetElement)
-	.map((asset) => ({
-		op: "asset",
-		type: asset.type,
-		attrs: omit(flatAttributes(asset), MODEL_REF_KEYS),
-		text: getElementBodyText(asset),
-	}));
 
 export class MockLLM implements LLMProvider {
 	async validate(): Promise<ValidationResult> {
@@ -190,22 +173,18 @@ function afterReading(
 	return { toolName: "edit_script", input: { ops } };
 }
 
-type NextStep = (actions: ToolResult[]) => MockStep;
+const FIT_DURATIONS: MockStep = { toolName: "fit_durations", input: {} };
 
-/** A new project is named, given its assets, then written; a written or edited script is fitted. */
-const NEXT_STEP: Record<string, NextStep> = {
-	write_script: () => ({ toolName: "fit_durations", input: {} }),
-	set_title: () => ({ toolName: "edit_script", input: { ops: MOCK_ASSETS } }),
-	edit_script: (actions) =>
-		actions.at(-2)?.toolName === "set_title"
-			? {
-					say: "The cast is ready. Writing the script now.",
-					toolName: "write_script",
-					input: { osml: MOCK_SCRIPT },
-				}
-			: { toolName: "fit_durations", input: {} },
-	fit_durations: () => ({ say: MOCK_DONE }),
-} satisfies Partial<Record<AgentToolName, NextStep>>;
+const NEXT_STEP: Record<string, MockStep> = {
+	set_title: {
+		say: "Writing the cast and the script now.",
+		toolName: "write_script",
+		input: { osml: MOCK_SCRIPT },
+	},
+	write_script: FIT_DURATIONS,
+	edit_script: FIT_DURATIONS,
+	fit_durations: { say: MOCK_DONE },
+} satisfies Partial<Record<AgentToolName, MockStep>>;
 
 function mockCall(
 	prompt: LanguageModelV3Prompt,
@@ -213,11 +192,10 @@ function mockCall(
 ): MockStep {
 	const look = lookAround(results);
 	if (look) return look;
-	const actions = results.filter(({ toolName }) => !LOOK_NAMES.has(toolName));
-	const last = actions.at(-1);
+	const last = results.findLast(({ toolName }) => !LOOK_NAMES.has(toolName));
 	// The canvas is never in the prompt, so a turn reads it before anything else.
 	if (!last) return READ_SCRIPT;
-	return NEXT_STEP[last.toolName]?.(actions) ?? afterReading(prompt, last);
+	return NEXT_STEP[last.toolName] ?? afterReading(prompt, last);
 }
 
 /** A turn thinks hard before its first step, and only now and then after that. */

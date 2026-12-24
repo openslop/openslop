@@ -13,9 +13,9 @@ const TAG_PATTERN = /<(\/?)([^<>/][^<>]*?)>/g;
 const PARTIAL_ENTITY = /&[a-z]*$/i;
 
 /** An element as its OSML states it. While the stream is open, `text` keeps growing. */
-export type OSMLElement<T extends ElementType = ElementType> = {
+export type OSMLElement = {
 	id: string;
-	type: T;
+	type: ElementType;
 	attrs: Record<string, string>;
 	text: string;
 };
