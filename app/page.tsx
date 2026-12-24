@@ -1,6 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import AuthCard from "./components/auth-card";
-import { AuthFooterLink } from "./components/auth-footer-link";
+import { LoginLink } from "./components/login-link";
 import { LogoImage } from "./components/logo-image";
 import AccessCodeInput from "./components/access-code-input";
 import ProjectsList from "./components/projects/projects-list";
@@ -73,13 +73,7 @@ export default async function Home() {
 					))}
 				</div>
 			}
-			footer={
-				<AuthFooterLink
-					prompt="Already have an account?"
-					href="/login"
-					label="Login"
-				/>
-			}
+			footer={<LoginLink />}
 		>
 			<p className="text-body font-medium text-muted-foreground">
 				Have an access code?

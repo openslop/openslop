@@ -84,11 +84,10 @@ function SelectButton({
 function Clip({
 	clip,
 	pxPerSec,
-	numbered,
 	snap,
 	selected,
 	onSelect,
-}: ClipProps<TimelineClipData> & { numbered: boolean; snap: TrimSnap }) {
+}: ClipProps<TimelineClipData> & { snap: TrimSnap }) {
 	const { trim, trimming, extensionSec, handleProps } = useClipTrim(
 		clip,
 		pxPerSec,
@@ -110,7 +109,6 @@ function Clip({
 						width={width}
 						label={renderPrompt(clip.element.prompt)}
 						selected={selected}
-						sceneNumber={numbered ? clip.element.sceneNumber : undefined}
 						pxPerSec={pxPerSec}
 						trim={trim}
 					/>
@@ -293,7 +291,6 @@ export function Timeline() {
 										key={clip.key}
 										clip={clip}
 										pxPerSec={pxPerSec}
-										numbered={row.numbered}
 										snap={snap}
 										selected={selectedKey === clip.key}
 										onSelect={select}

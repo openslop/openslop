@@ -256,7 +256,6 @@ export function TimelineClip({
 	width,
 	label,
 	selected,
-	sceneNumber,
 	pxPerSec,
 	trim,
 }: {
@@ -264,8 +263,6 @@ export function TimelineClip({
 	width: number;
 	label: string;
 	selected: boolean;
-	/** Set on foreground clips, which are the scenes of the video. */
-	sceneNumber?: number;
 	pxPerSec: number;
 	/** The trim drawn, which leads the element's own while a trim is dragged. */
 	trim: Trim;
@@ -276,8 +273,10 @@ export function TimelineClip({
 	const job = useGenerationJob(element.id);
 	const queuedReason = useQueuedReason(element.id);
 	const regenerating = job?.state === "generating";
+	const scene =
+		element.role === "foreground" ? sceneLabel(element.sceneNumber) : null;
 	const accessibleLabel = [
-		sceneNumber && sceneLabel(sceneNumber),
+		scene,
 		config.label,
 		element.captions && "captioned",
 		job && JOB_LABELS[job.state],
@@ -314,11 +313,9 @@ export function TimelineClip({
 					className="absolute top-0.5 right-0.5 z-10"
 				/>
 			) : null}
-			{sceneNumber ? (
+			{scene ? (
 				<CornerChip>
-					<span className="truncate">
-						{fit(sceneLabel(sceneNumber), width)}
-					</span>
+					<span className="truncate">{fit(scene, width)}</span>
 				</CornerChip>
 			) : null}
 		</ClipFrame>
