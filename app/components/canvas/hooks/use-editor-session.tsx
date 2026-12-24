@@ -1,3 +1,4 @@
+import { useRouter } from "next/navigation";
 import { useEffect, useId, useState } from "react";
 import { createEditor } from "slate";
 import { withHistory } from "slate-history";
@@ -35,6 +36,7 @@ export function useEditorSession() {
 	const store = useProjectStoreHandle();
 	const account = useAccountStoreHandle();
 	const queue = useGenerationQueue();
+	const router = useRouter();
 	// Scene ids render as data-scene-id, so the server render and hydration must mint the same ones.
 	const idPrefix = useId();
 
@@ -66,7 +68,14 @@ export function useEditorSession() {
 		return { editor, autosaver, history };
 	});
 
-	useEffect(() => () => autosaver.flush(), [autosaver]);
+	useEffect(
+		() => () => {
+			autosaver.flush();
+			// Back and forward reopen the page Next cached, which holds the project as it was first opened.
+			router.refresh();
+		},
+		[autosaver, router],
+	);
 
 	useEffect(() => onPageHidden(autosaver.flush), [autosaver]);
 
