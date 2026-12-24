@@ -204,7 +204,7 @@ describe("trimCaptions", () => {
 				trimStartSec: 1.25,
 				trimDurationSec: 10,
 			}),
-		).toEqual({ trimIndexOffset: 1, words: [toCaption("kept", 0.25, 0.75)] });
+		).toEqual({ firstWordIndex: 1, words: [toCaption("kept", 0.25, 0.75)] });
 	});
 
 	it("drops a word the cut lands in, so no word starts before the clip", () => {
@@ -213,7 +213,7 @@ describe("trimCaptions", () => {
 				trimStartSec: 0.3,
 				trimDurationSec: 10,
 			}),
-		).toEqual({ trimIndexOffset: 1, words: [toCaption("kept", 0.7, 1.2)] });
+		).toEqual({ firstWordIndex: 1, words: [toCaption("kept", 0.7, 1.2)] });
 	});
 
 	it("drops the words the end trim cuts or leaves out", () => {
@@ -226,7 +226,7 @@ describe("trimCaptions", () => {
 				],
 				{ trimStartSec: 0, trimDurationSec: 2 },
 			),
-		).toEqual({ trimIndexOffset: 0, words: [toCaption("kept", 0, 1)] });
+		).toEqual({ firstWordIndex: 0, words: [toCaption("kept", 0, 1)] });
 	});
 
 	it("places the kept words among the element's own whichever ends the trim cuts", () => {
@@ -240,7 +240,7 @@ describe("trimCaptions", () => {
 				],
 				{ trimStartSec: 1, trimDurationSec: 1 },
 			),
-		).toEqual({ trimIndexOffset: 1, words: [toCaption("kept", 0, 1)] });
+		).toEqual({ firstWordIndex: 1, words: [toCaption("kept", 0, 1)] });
 	});
 });
 

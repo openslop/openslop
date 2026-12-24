@@ -46,9 +46,8 @@ export const estimateVisualSpans = (
 				});
 				continue;
 			}
-			const open = spans.at(-1);
-			if (!open || !isSpeech(element)) continue;
-			open.words += spokenWords(element);
+			const last = spans.at(-1);
+			if (last && isSpeech(element)) last.words += spokenWords(element);
 		}
 	}
 

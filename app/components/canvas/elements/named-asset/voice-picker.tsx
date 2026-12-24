@@ -145,7 +145,7 @@ export function VoicePicker({
 	const { provider, model: modelName } = model;
 	const createConnector = useCreateConnector();
 	const connector = useMemo(
-		() => createConnector("tts", { provider, model: modelName }),
+		() => createConnector("speech", { provider, model: modelName }),
 		[createConnector, provider, modelName],
 	);
 	const search = useVoiceSearch(filters, connector);
@@ -154,7 +154,7 @@ export function VoicePicker({
 		<div className="flex min-w-0 flex-col gap-1.5">
 			<FieldHeader
 				aside={
-					<ModelSelect type="voice" value={model} onChange={onModelChange}>
+					<ModelSelect type="speech" value={model} onChange={onModelChange}>
 						<ModelSelectTrigger model={model} label="Voice model" />
 					</ModelSelect>
 				}

@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { CONTENT_TYPES, type ContentType } from "@/lib/canvas/types";
+import type { ContentType } from "@/lib/canvas/types";
 import { toCaption } from "@/lib/captions/word-captions";
-import { layoutCaptions } from "../caption-rule";
+import { layoutCaptions } from "../caption-sequences";
 import type { Caption } from "@remotion/captions";
 import type { RenderLayout, ResolvedElement } from "../types";
 import { VideoSettingsSchema } from "@/lib/project/video-settings";
 import { layoutOf } from "./_layout";
+import { resolvedElement } from "./_resolved-element";
 
 function el(
 	id: string,
@@ -13,25 +14,13 @@ function el(
 	captions?: Caption[],
 	durationSec = 10,
 ): ResolvedElement {
-	const { role, layer } = CONTENT_TYPES[type];
-	return {
+	return resolvedElement({
 		id,
 		type,
-		role,
-		layer,
-		sceneId: "s1",
-		sceneNumber: 1,
-		prompt: "",
-		url: `https://example.com/${id}`,
 		trimDurationSec: durationSec,
 		mediaDurationSec: durationSec,
-		trimStartSec: 0,
-		loops: 1,
-		loop: false,
-		volume: 10,
-		motion: "none",
 		captions,
-	};
+	});
 }
 
 const heard: Caption[] = [toCaption("hi", 0, 1)];
