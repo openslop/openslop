@@ -10,7 +10,7 @@ describe("AccountSchema", () => {
 				user_metadata: {
 					full_name: "Ada Lovelace",
 					avatar_url: "https://lh3.example.com/ada.png",
-					models: { llm: { provider: "anthropic", model: "claude" } },
+					models: { text: { provider: "anthropic", model: "claude" } },
 				},
 			}),
 		).toEqual({
@@ -20,7 +20,7 @@ describe("AccountSchema", () => {
 				name: "Ada Lovelace",
 				avatarUrl: "https://lh3.example.com/ada.png",
 			},
-			models: { llm: { provider: "anthropic", model: "claude" } },
+			models: { text: { provider: "anthropic", model: "claude" } },
 			onboarding: {},
 		});
 	});

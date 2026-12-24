@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { CONTENT_TYPES, type ContentType } from "@/lib/canvas/types";
+import type { ContentType } from "@/lib/canvas/types";
 import { isBlankScene } from "@/lib/render/blank-scene";
 import type { ResolvedElement } from "@/lib/render/types";
 import { layoutOf } from "@/lib/render/__tests__/_layout";
+import { resolvedElement } from "@/lib/render/__tests__/_resolved-element";
 import {
 	buildCaptionRows,
 	buildTimelineRows,
@@ -12,31 +13,11 @@ import { toCaption } from "@/lib/captions/word-captions";
 import { lineText } from "@/lib/captions/caption-layout";
 import { VideoSettingsSchema } from "@/lib/project/video-settings";
 
-function el(
+const el = (
 	id: string,
 	type: ContentType,
 	overrides: Partial<ResolvedElement> = {},
-): ResolvedElement {
-	const { role, layer } = CONTENT_TYPES[type];
-	return {
-		id,
-		type,
-		role,
-		layer,
-		sceneId: "s1",
-		sceneNumber: 1,
-		prompt: "",
-		url: `https://example.com/${id}`,
-		trimDurationSec: 4,
-		mediaDurationSec: 0,
-		trimStartSec: 0,
-		loops: 1,
-		loop: false,
-		volume: 10,
-		motion: "none",
-		...overrides,
-	};
-}
+) => resolvedElement({ id, type, trimDurationSec: 4, ...overrides });
 
 describe("packLanes", () => {
 	const clip = (start: number, duration: number) => ({

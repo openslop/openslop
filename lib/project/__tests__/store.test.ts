@@ -29,10 +29,10 @@ describe("project store", () => {
 
 	it("updateModels pins a connector's model and keeps the others", () => {
 		const store = createProjectStore();
-		store.getState().updateModels({ image: RUNWARE, llm: CLAUDE });
+		store.getState().updateModels({ image: RUNWARE, text: CLAUDE });
 		store.getState().updateModels({ image: SLOP });
 
-		expect(store.getState().models).toEqual({ image: SLOP, llm: CLAUDE });
+		expect(store.getState().models).toEqual({ image: SLOP, text: CLAUDE });
 	});
 
 	it("keeps the effort Sloppy is set to", () => {

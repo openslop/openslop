@@ -58,7 +58,7 @@ vi.mock("@/lib/project/use-project", () => ({
 }));
 
 vi.mock("@/lib/connectors/use-default-models", () => ({
-	useDefaultModels: () => ({ llm: { provider: "openai", model: "test" } }),
+	useDefaultModels: () => ({ text: { provider: "openai", model: "test" } }),
 }));
 
 const asked: SloppyMessage = {

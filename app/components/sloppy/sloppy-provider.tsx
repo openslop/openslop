@@ -87,7 +87,7 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 	const autoGenerate = useAutoGenerate();
 	useRequeueStaleResults();
 	const changedInputs = useRef(false);
-	const model = useDefaultModels().llm;
+	const model = useDefaultModels().text;
 	const effort = useProject((state) => state.effort);
 	const turnPick = useRef<ModelRef & { effort: Effort }>(undefined);
 	// A stopped or failed turn drops the output of a tool call still in flight

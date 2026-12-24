@@ -10,7 +10,6 @@ vi.mock("@/lib/toast-error", () => ({ toastError }));
 const version = (prompt: string): CommittedVersion => ({
 	elementId: "a",
 	elementType: "image",
-	connectorType: "image",
 	inputs: inputsFor(prompt),
 	result: { imageUrl: `${prompt}.png`, durationSec: 0 },
 	pinned: false,

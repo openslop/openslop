@@ -11,14 +11,14 @@ export type CaptionSequence = Sequence & {
 	line: CaptionLine;
 };
 
-function captionLines(sequence: Sequence, lineMs: number): CaptionSequence[] {
+function lineSequences(sequence: Sequence, lineMs: number): CaptionSequence[] {
 	const { element, start } = sequence;
 	if (!element.captions) return [];
-	const { trimIndexOffset, words } = trimCaptions(
+	const { firstWordIndex, words } = trimCaptions(
 		element.captions,
 		playedTrim(sequence),
 	);
-	return groupIntoLines(words, lineMs, trimIndexOffset).map((line) => ({
+	return groupIntoLines(words, lineMs, firstWordIndex).map((line) => ({
 		element,
 		line,
 		start: start + line.startMs / 1000,
@@ -45,6 +45,6 @@ export function layoutCaptions(
 			({ element }) =>
 				element.type !== "video" || !speechCaptionedScenes.has(element.sceneId),
 		)
-		.flatMap((sequence) => captionLines(sequence, layout.captionStyle.lineMs))
+		.flatMap((sequence) => lineSequences(sequence, layout.captionStyle.lineMs))
 		.sort((a, b) => a.start - b.start);
 }

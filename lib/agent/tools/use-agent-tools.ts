@@ -125,7 +125,7 @@ export function useAgentTools() {
 									autoCaptionElements(editor.children),
 									queue.getResult,
 								),
-						resolveModel("stt", editor.defaultModels().stt),
+						resolveModel("captions", editor.defaultModels().captions),
 						projectId,
 					);
 				},

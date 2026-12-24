@@ -27,7 +27,7 @@ function Thumbnail({
 
 const thumbnailFaceVariants = cva(
 	// An inset outline, not a border, so the 16:9 face stays 16:9 inside and media fills it edge to edge.
-	"relative flex aspect-video items-center justify-center overflow-hidden rounded-sm outline -outline-offset-1 text-muted-foreground group-data-[state=checked]/thumbnail-radio:outline-accent group-data-[state=checked]/thumbnail-radio:ring-2 group-data-[state=checked]/thumbnail-radio:ring-accent",
+	"relative flex aspect-video items-center justify-center overflow-hidden [content-visibility:auto] rounded-sm outline -outline-offset-1 text-muted-foreground group-data-[state=checked]/thumbnail-radio:outline-accent group-data-[state=checked]/thumbnail-radio:ring-2 group-data-[state=checked]/thumbnail-radio:ring-accent",
 	{
 		variants: {
 			look: {

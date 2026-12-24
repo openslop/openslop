@@ -6,8 +6,9 @@ import {
 	nameProblem,
 } from "@/lib/canvas/assets";
 import { findElementById, updateElementText } from "@/lib/canvas/editor-ops";
-import { isAssetType, isContentType } from "@/lib/canvas/guards";
+import { isAssetType } from "@/lib/canvas/guards";
 import { insertElement } from "@/lib/canvas/insert-element";
+import { isContentType } from "@/lib/canvas/types";
 import {
 	OSMLStreamParser,
 	type OSMLElement,
