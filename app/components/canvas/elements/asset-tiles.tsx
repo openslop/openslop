@@ -107,11 +107,10 @@ export function ReferenceTile({ url, index, onRemove }: ReferenceTileProps) {
 	);
 }
 
-type MediaTileProps = Pick<AssetTileProps, "onRemove" | "removeFrom"> & {
-	item: MediaItem;
-	menu?: ReactNode;
-	onDelete?: () => void;
-};
+type MediaTileProps = Pick<
+	AssetTileProps,
+	"menu" | "onRemove" | "removeFrom" | "onDelete"
+> & { item: MediaItem };
 
 type MediaAssetTileProps = MediaTileProps &
 	TileProps & { primary?: TilePrimary };
@@ -121,10 +120,7 @@ function VisualMediaTile({
 	item: { name, kind, url, createdAt, costUsd },
 	primary,
 	menu,
-	onDelete,
-	onRemove,
-	removeFrom,
-	children,
+	...tile
 }: MediaAssetTileProps & { item: { kind: VisualKind } }) {
 	const largeView = useViewLarger({
 		src: url,
@@ -153,12 +149,8 @@ function VisualMediaTile({
 						menu
 					)
 				}
-				onDelete={onDelete}
-				onRemove={onRemove}
-				removeFrom={removeFrom}
-			>
-				{children}
-			</AssetTile>
+				{...tile}
+			/>
 			{largeView.dialog}
 		</>
 	);
@@ -169,8 +161,7 @@ export function MediaAssetTile({
 	item,
 	primary,
 	menu,
-	children,
-	...actions
+	...tile
 }: MediaAssetTileProps) {
 	const request = useLoadRequest(item);
 	const face = primary ?? request;
@@ -191,19 +182,15 @@ export function MediaAssetTile({
 			fallback="icon"
 			primary={face}
 			menu={tileMenu}
-			{...actions}
-		>
-			{children}
-		</AssetTile>
+			{...tile}
+		/>
 	) : (
 		<VisualMediaTile
 			item={{ ...item, kind }}
 			primary={face}
 			menu={tileMenu}
-			{...actions}
-		>
-			{children}
-		</VisualMediaTile>
+			{...tile}
+		/>
 	);
 }
 

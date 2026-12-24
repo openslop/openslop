@@ -38,14 +38,8 @@ const recordVideoSettings = (patches: DeepPartial<VideoSettings>[]) => ({
 });
 
 const project = (
-	over: { title?: string; scriptSettings?: Partial<ScriptSettings> } = {},
-) =>
-	ProjectDataSchema.parse({
-		title: "Moon Cat",
-		scriptSettings: { length: "3-5m" },
-		videoSettings: { aspectRatio: "9:16" },
-		...over,
-	});
+	scriptSettings: Partial<ScriptSettings> = { length: "3-5m" },
+) => ProjectDataSchema.parse({ scriptSettings });
 
 const context = (over: Partial<AgentToolContext> = {}): AgentToolContext => ({
 	readScript: () => "<speech>hi</speech>",
@@ -468,7 +462,7 @@ describe("executeToolCall", () => {
 			context({
 				estimateSpeechLengths: () => [{ id: "s1", words: 1000, seconds: 333 }],
 				estimateRuntime: () => 600,
-				readProject: () => project({ scriptSettings: { length: "auto" } }),
+				readProject: () => project({ length: "auto" }),
 			}),
 		);
 
