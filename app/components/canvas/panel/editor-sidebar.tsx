@@ -198,10 +198,7 @@ function Rail() {
 			className="mr-2 flex w-14 shrink-0 flex-col items-center gap-1 pt-4 pl-1 lg:w-[72px]"
 		>
 			<RailItem icon={Home} label="Home" href="/" />
-			<div
-				data-slot="rail-body"
-				className="-mx-1.5 flex min-h-0 flex-1 flex-col items-center gap-1 self-stretch overflow-y-auto scrollbar-gutter-both"
-			>
+			<div className="-mx-1.5 flex min-h-0 flex-1 flex-col items-center gap-1 self-stretch overflow-y-auto scrollbar-gutter-both">
 				{RAIL_PANEL_GROUPS.map((group) => (
 					<Fragment key={group.join()}>
 						<Separator className="my-1" />
@@ -211,10 +208,7 @@ function Rail() {
 					</Fragment>
 				))}
 			</div>
-			<div
-				data-slot="rail-foot"
-				className="flex w-full shrink-0 flex-col items-center gap-1 pb-3"
-			>
+			<div className="flex w-full shrink-0 flex-col items-center gap-1 pb-3">
 				<Separator className="my-1" />
 				{PINNED_PANEL_KEYS.map((key) => (
 					<PanelRailItem key={key} panelKey={key} />

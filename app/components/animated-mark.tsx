@@ -23,7 +23,7 @@ export function MarkStatus({ children }: { children: ReactNode }) {
 	return (
 		<div
 			role="status"
-			className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-background text-body text-muted-foreground"
+			className="flex min-h-dvh flex-col items-center justify-center gap-4 text-body text-muted-foreground"
 		>
 			<AnimatedMark />
 			{children}
