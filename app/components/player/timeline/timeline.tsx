@@ -204,7 +204,7 @@ function TimelineEmpty() {
 
 export function Timeline() {
 	const { layout } = useLayout();
-	const { player } = usePlayerControl();
+	const { player, jumpTo } = usePlayerControl();
 	const [selectedKey, setSelectedKey] = useState<string | null>(null);
 	const hoverHead = useRef<HoverHeadHandle>(null);
 	const rows = useMemo(() => buildTimelineRows(layout), [layout]);
@@ -220,7 +220,7 @@ export function Timeline() {
 	const select = (clip: TimelineClipData) => {
 		setSelectedKey(clip.key);
 		scrollToElement(clip.element.id);
-		scrub.jumpTo(frameAt(clip.start));
+		jumpTo(frameAt(clip.start));
 	};
 
 	return (

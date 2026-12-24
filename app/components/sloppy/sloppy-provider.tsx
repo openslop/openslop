@@ -1,6 +1,13 @@
 "use client";
 
-import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+	useCallback,
+	useEffect,
+	useMemo,
+	useRef,
+	useState,
+	type ReactNode,
+} from "react";
 import {
 	DefaultChatTransport,
 	lastAssistantMessageIsCompleteWithToolCalls,
@@ -168,6 +175,14 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 		setLoading(true);
 		void sendMessage({ parts });
 	}, [queuedMessages, sendMessage, model, effort]);
+
+	useEffect(
+		() => () => {
+			turnAbort.current?.abort();
+			void stop();
+		},
+		[stop],
+	);
 
 	const writingScript = hasPendingToolCall(messages, DRAFTING_TOOLS);
 	const control = useMemo<SloppyControl>(

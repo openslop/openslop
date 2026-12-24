@@ -401,6 +401,20 @@ describe("CartesiaTTS", () => {
 			expect(await speedSent("fast")).toBeGreaterThan(unset);
 		});
 
+		it("says why Cartesia refused a line", async () => {
+			mockGenerate.mockReturnValue(
+				streamOf([{ type: "error", error: "Out of credits", done: true }]),
+			);
+
+			await expect(
+				new CartesiaTTS("test-key").generate({
+					prompt: "test",
+					voiceId: "v1",
+					model: MODEL,
+				}),
+			).rejects.toThrow("Cartesia: Out of credits");
+		});
+
 		it("closes websocket on error", async () => {
 			mockGenerate.mockReturnValue({
 				[Symbol.asyncIterator]: async function* () {
