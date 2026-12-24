@@ -1,6 +1,7 @@
 import pickBy from "lodash/pickBy";
 import type { z } from "zod";
 import type { IconComponent } from "@/components/ui/icon";
+import { isLayoutAttribute } from "@/lib/canvas/element-attributes";
 import type { toggleValue } from "./common";
 
 /** One face of a toggle: what it shows and says while in that state. */
@@ -72,6 +73,14 @@ export class AttributeSchema {
 
 	get settingsDefs(): AttributeDef[] {
 		return this.defs.filter((def) => def.edit && !def.hidden);
+	}
+
+	get generationSettingsDefs(): AttributeDef[] {
+		return this.settingsDefs.filter((def) => !isLayoutAttribute(def.key));
+	}
+
+	get layoutSettingsDefs(): AttributeDef[] {
+		return this.settingsDefs.filter((def) => isLayoutAttribute(def.key));
 	}
 
 	get baseDefs(): AttributeDef[] {

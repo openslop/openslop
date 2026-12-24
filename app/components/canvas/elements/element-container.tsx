@@ -72,7 +72,7 @@ export function ElementContainer({
 					<OutputPreview outputKind={config.outputKind} name={config.label} />
 					<TileOverlay type={element.type} />
 				</SeekSurface>
-				<div className="flex min-w-0 flex-1 flex-col gap-1">
+				<div className="@container/header flex min-w-0 flex-1 flex-col gap-1">
 					<SeekSurface
 						elementId={element.id}
 						className="flex min-h-7 shrink-0 flex-wrap items-center gap-1.5 select-none"
@@ -158,7 +158,7 @@ function ElementTools({ element }: { element: ContentElement }) {
 	);
 	return (
 		<>
-			<div className="flex items-center gap-0.5 @max-xs/element:hidden">
+			<div className="flex items-center gap-0.5 @max-sm/header:hidden">
 				{tools}
 			</div>
 			<Popover>
@@ -167,7 +167,7 @@ function ElementTools({ element }: { element: ContentElement }) {
 						<IconButton
 							ariaLabel="More actions"
 							size="sm"
-							className="hidden @max-xs/element:flex"
+							className="hidden @max-sm/header:flex"
 						>
 							<MoreVertical />
 						</IconButton>
