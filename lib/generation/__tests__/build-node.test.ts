@@ -88,8 +88,9 @@ describe("buildNode", () => {
 
 	it.each([
 		["image", "image"],
-		["speech", "tts"],
+		["speech", "speech"],
 		["asset_avatar", "image"],
+		["asset_voice", "speech"],
 	] as const)("builds a %s on the %s connector", (type, connectorType) => {
 		assets = [];
 		const target = make(type, "said", {}, "target");

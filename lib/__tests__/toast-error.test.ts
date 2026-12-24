@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { toast } from "sonner";
+import { OUT_OF_BALANCE_STATUS } from "../api/error-envelope";
 import { ApiError } from "../clients/http";
 import { toastError } from "../toast-error";
 
@@ -42,7 +43,9 @@ describe("toastError", () => {
 	});
 
 	it("offers to add funds when the hosted balance has run out", () => {
-		toastError(new ApiError("You've run out of balance", null, 402));
+		toastError(
+			new ApiError("You've run out of balance", null, OUT_OF_BALANCE_STATUS),
+		);
 		expect(errorToast).toHaveBeenCalledWith(
 			"You've run out of balance",
 			expect.objectContaining({
@@ -53,7 +56,9 @@ describe("toastError", () => {
 
 	it("offers no top-up in local mode, where there is nothing to pay", () => {
 		vi.stubEnv("NEXT_PUBLIC_OPENSLOP_LOCAL", "1");
-		toastError(new ApiError("You've run out of balance", null, 402));
+		toastError(
+			new ApiError("You've run out of balance", null, OUT_OF_BALANCE_STATUS),
+		);
 		vi.unstubAllEnvs();
 		expect(errorToast).toHaveBeenLastCalledWith(
 			"You've run out of balance",

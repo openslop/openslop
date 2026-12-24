@@ -1,12 +1,13 @@
+import type { AssetConnectorType } from "@/lib/connectors/types";
 import { isTerminal } from "@/lib/gateway/base";
-import { updateJob, type JobConnectorType, type JobPollRow } from "./jobs";
+import { updateJob, type JobPollRow } from "./jobs";
 
-const TIMEOUT_MINUTES: Record<JobConnectorType, number> = {
+const TIMEOUT_MINUTES: Record<AssetConnectorType, number> = {
 	image: 15,
 	music: 15,
-	sfx: 15,
-	stt: 15,
-	tts: 15,
+	sound: 15,
+	captions: 15,
+	speech: 15,
 	video: 45,
 };
 

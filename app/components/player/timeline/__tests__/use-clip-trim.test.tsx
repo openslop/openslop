@@ -7,29 +7,18 @@ import { mountOnCanvas } from "@/app/components/canvas/__tests__/_mount";
 import { findElementById } from "@/lib/canvas/editor-ops";
 import { getTrimEnd, getTrimStart } from "@/lib/canvas/element-attributes";
 import { isContentElement } from "@/lib/canvas/guards";
-import type { ResolvedElement } from "@/lib/render/types";
+import { resolvedElement } from "@/lib/render/__tests__/_resolved-element";
 import type { TimelineClip } from "../timeline-rows";
 import { useClipTrim } from "../use-clip-trim";
 
 const PX_PER_SEC = 10;
 
-const video: ResolvedElement = {
+const video = resolvedElement({
 	id: "video",
 	type: "video",
-	role: "foreground",
-	layer: "visual",
-	sceneId: "s",
-	sceneNumber: 1,
-	prompt: "",
-	url: "https://example.com/video.mp4",
 	trimDurationSec: 10,
 	mediaDurationSec: 10,
-	trimStartSec: 0,
-	loops: 1,
-	loop: false,
-	volume: 5,
-	motion: "none",
-};
+});
 
 const clip: TimelineClip = {
 	key: "video-0",
