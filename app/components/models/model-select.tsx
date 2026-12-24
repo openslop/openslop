@@ -44,7 +44,6 @@ type ModelSelectProps = {
 
 export function ModelSelect({
 	side,
-	align,
 	tooltip,
 	children,
 	...menu
@@ -53,7 +52,6 @@ export function ModelSelect({
 		<PickerMenu
 			trigger={children}
 			side={side}
-			align={align}
 			tooltip={tooltip}
 			contentClassName={MENU_CLASS_NAME}
 		>

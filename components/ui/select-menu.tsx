@@ -188,7 +188,6 @@ export function SelectMenuTrigger({
 /** How a picker opens, and what its trigger says on hover. */
 export type PickerMenuOptions = {
 	side?: "top" | "bottom";
-	align?: "start" | "center" | "end";
 	tooltip?: ReactNode;
 };
 
@@ -196,7 +195,6 @@ export type PickerMenuOptions = {
 export function PickerMenu({
 	trigger,
 	side = "bottom",
-	align = "start",
 	tooltip,
 	contentClassName,
 	children,
@@ -217,7 +215,7 @@ export function PickerMenu({
 				</DropdownMenuTrigger>
 				<DropdownMenuContent
 					side={side}
-					align={align}
+					align="start"
 					className={contentClassName}
 				>
 					{children}
@@ -232,12 +230,7 @@ export function PickerMenu({
 	);
 }
 
-/**
- * Picker hung off a trigger you supply as `children`, with menu semantics.
- * Use where the trigger is part of the surface (a badge, a toolbar button).
- *
- * For a standalone form field that renders its own trigger, use `SelectField`.
- */
+/** For a standalone form field that renders its own trigger, use `SelectField`. */
 export function SelectMenu<T extends string>({
 	value,
 	onChange,
