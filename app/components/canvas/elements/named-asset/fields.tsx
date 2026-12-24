@@ -232,7 +232,7 @@ export function AttributeFields({
 						key={key}
 						label={label}
 						value={attrs[key]}
-						onChange={set}
+						onChange={(next) => set(next || undefined)}
 						placeholder={edit?.kind === "text" ? edit.placeholder : undefined}
 					/>
 				);
