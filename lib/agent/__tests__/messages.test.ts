@@ -365,17 +365,17 @@ describe("parseSentMessages", () => {
 		expect(messages?.[0]?.parts).toHaveLength(1);
 	});
 
-	it("reads a notice that a generation finished, and refuses one it does not know", async () => {
-		const noticing = (type: string) => ({
+	it("reads a generation recap, and refuses one it does not know", async () => {
+		const recapping = (type: string) => ({
 			id: "m1",
 			role: "user",
 			parts: [{ type, data: [{ id: "e1", state: "generated" }] }],
 		});
 
-		expect(await parseSentMessages([noticing("data-generation")])).toHaveLength(
-			1,
-		);
-		expect(await parseSentMessages([noticing("data-weather")])).toBeNull();
+		expect(
+			await parseSentMessages([recapping("data-generation")]),
+		).toHaveLength(1);
+		expect(await parseSentMessages([recapping("data-weather")])).toBeNull();
 	});
 
 	it("refuses a message in the wrong shape rather than throwing", async () => {

@@ -232,13 +232,13 @@ describe("generations that finish", () => {
 	const generated = (id: string): ElementState => ({ id, state: "generated" });
 	const finish = (id: string) =>
 		settle(() => finishGeneration([generated(id)]));
-	const noticesIn = (step: Step) =>
+	const recapsIn = (step: Step) =>
 		step.sent
 			.at(-1)
 			?.parts.flatMap((part) =>
 				part.type === "data-generation" ? [part.data] : [],
 			);
-	const spendNoticeTurns = async () => {
+	const spendRecapTurns = async () => {
 		for (let turn = 0; turn < 10; turn++) {
 			await reply(steps[turn], `a${turn}`);
 			await finish(`e${turn}`);
@@ -250,7 +250,7 @@ describe("generations that finish", () => {
 		await finish("cat");
 
 		expect(steps).toHaveLength(2);
-		expect(noticesIn(steps[1])).toEqual([[generated("cat")]]);
+		expect(recapsIn(steps[1])).toEqual([[generated("cat")]]);
 		expect(sloppy.loading).toBe(true);
 	});
 
@@ -263,7 +263,7 @@ describe("generations that finish", () => {
 		await reply(steps[0], "a1");
 
 		expect(steps).toHaveLength(2);
-		expect(noticesIn(steps[1])).toEqual([
+		expect(recapsIn(steps[1])).toEqual([
 			[generated("cat")],
 			[generated("dog")],
 		]);
@@ -279,7 +279,7 @@ describe("generations that finish", () => {
 		await settle(() => sloppy.send("carry on"));
 
 		expect(steps).toHaveLength(2);
-		expect(noticesIn(steps[1])).toHaveLength(2);
+		expect(recapsIn(steps[1])).toHaveLength(2);
 		expect(textsOf(steps[1].sent.at(-1))).toEqual(["carry on"]);
 	});
 
@@ -299,7 +299,7 @@ describe("generations that finish", () => {
 	});
 
 	it("put Sloppy to work only so many times before the user speaks", async () => {
-		await spendNoticeTurns();
+		await spendRecapTurns();
 		await reply(steps[10], "a10");
 		await finish("late");
 		expect(steps).toHaveLength(11);
@@ -313,7 +313,7 @@ describe("generations that finish", () => {
 
 	it("let the turn carry on without them once they have run out", async () => {
 		runTool.mockResolvedValue({ ok: true, output: "the script" });
-		await spendNoticeTurns();
+		await spendRecapTurns();
 		await finish("late");
 		await settle(() => {
 			steps[10].stream(...begin("a10"), readScript, ...end("tool-calls"));

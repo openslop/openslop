@@ -30,7 +30,6 @@ import {
 	hasPendingToolCall,
 	settleUnansweredCalls,
 } from "@/lib/agent/messages";
-import type { ElementState } from "@/lib/agent/element-state";
 import {
 	sloppyMetadataSchema,
 	type QueuedPart,
@@ -115,11 +114,9 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 			queuedParts.setState((current) => [...current, part], true),
 		[queuedParts],
 	);
-	const onGenerationSettled = useCallback(
-		(data: ElementState[]) => enqueue({ type: "data-generation", data }),
-		[enqueue],
+	const runTool = useAgentTools((data) =>
+		enqueue({ type: "data-generation", data }),
 	);
-	const runTool = useAgentTools(onGenerationSettled);
 
 	const { messages, sendMessage, setMessages, stop, addToolOutput } =
 		useChat<SloppyMessage>({
@@ -145,10 +142,7 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 				const readyForNextStep =
 					!turnAbort.current?.signal.aborted &&
 					lastAssistantMessageIsCompleteWithToolCalls(options);
-				if (!readyForNextStep) return false;
-				if (!canFlush()) return true;
-				flushQueuedParts();
-				return false;
+				return readyForNextStep && !flushQueuedParts();
 			},
 			// Not awaited: the SDK awaits each call in turn, so this runs a step's calls together.
 			onToolCall: ({ toolCall }) => {
@@ -186,18 +180,13 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 			throttle: 50,
 		});
 
-	const canFlush = useCallback(() => {
+	/** Whether anything was sent: parts can stay queued until the user speaks. */
+	const flushQueuedParts = useCallback((): boolean => {
 		const parts = queuedParts.getState();
-		return (
-			parts.some(isTextUIPart) ||
-			(parts.length > 0 && turnsLeftWithoutUser.current > 0)
-		);
-	}, [queuedParts]);
-
-	const flushQueuedParts = useCallback(() => {
-		if (!canFlush()) return;
-		const parts = queuedParts.getState();
-		turnsLeftWithoutUser.current = parts.some(isTextUIPart)
+		const fromUser = parts.some(isTextUIPart);
+		if (!fromUser && (parts.length === 0 || turnsLeftWithoutUser.current === 0))
+			return false;
+		turnsLeftWithoutUser.current = fromUser
 			? MAX_TURNS_WITHOUT_USER
 			: turnsLeftWithoutUser.current - 1;
 		queuedParts.setState([], true);
@@ -205,7 +194,8 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 		turnAbort.current = new AbortController();
 		setLoading(true);
 		void sendMessage({ parts });
-	}, [canFlush, queuedParts, sendMessage, model, effort]);
+		return true;
+	}, [queuedParts, sendMessage, model, effort]);
 
 	useEffect(() => {
 		if (!loading && turnsLeftWithoutUser.current > 0) flushQueuedParts();

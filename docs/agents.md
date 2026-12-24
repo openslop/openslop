@@ -19,6 +19,8 @@ In [local mode](local-mode.md), use `http://localhost:3000/api/mcp` instead. The
 
 Then open a project in OpenSlop, or ask the agent for a new slop and open the link it gives you. The agent works on the project you opened last, and its edits show up as it makes them. OpenSlop's working rules and skills come with the server, so the agent writes scripts the way Sloppy does.
 
+Your agent can generate too, at the same cost as pressing Generate. It does so only when you ask, or without asking when the project's YOLO mode is on.
+
 ## How it works
 
-The MCP endpoint lists Sloppy's tools. Your agent signs in through Supabase Auth's OAuth server and calls them as you. Each call goes over a private Supabase Realtime channel to your newest open project tab, which runs it the way Sloppy would and sends back the result. `new_slop` runs on the server instead, so it works with no project open.
+The MCP endpoint lists Sloppy's tools, plus `wait_for_generation`: Sloppy is told when a generation finishes, while your agent has to ask. Your agent signs in through Supabase Auth's OAuth server and calls them as you. Each call goes over a private Supabase Realtime channel to your newest open project tab, which runs it the way Sloppy would and sends back the result. `new_slop` runs on the server instead, so it works with no project open.

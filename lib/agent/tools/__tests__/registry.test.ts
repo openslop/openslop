@@ -57,7 +57,7 @@ const context = (over: Partial<AgentToolContext> = {}): AgentToolContext => ({
 	estimateRuntime: () => 0,
 	elementResult: async () => undefined,
 	elementStates: () => [],
-	generate: () => ({ generating: [], skipped: [] }),
+	generate: () => ({ queued: [], skipped: [] }),
 	generationSettled: async () => [],
 	readProject: () => project(),
 	modelDefaults: () => ({}),
@@ -168,7 +168,7 @@ describe("executeToolCall", () => {
 
 	it("names what generate started and what it skipped", async () => {
 		const generate = vi.fn(() => ({
-			generating: ["n1", "v2"],
+			queued: ["n1", "v2"],
 			skipped: [{ id: "n3", reason: "has no prompt" }],
 		}));
 
@@ -204,6 +204,18 @@ describe("executeToolCall", () => {
 
 		expect(await waiting).toEqual({ ok: true, output: "- n1: generated" });
 		expect(elementStates).toHaveBeenCalledWith(["n1"]);
+	});
+
+	it("names what it cannot wait for rather than answering with nothing", async () => {
+		const outcome = await executeToolCall(
+			{ toolName: "wait_for_generation", input: { ids: ["n1", "ghost"] } },
+			context({ elementStates: () => [{ id: "n1", state: "generated" }] }),
+		);
+
+		expect(outcome).toEqual({
+			ok: true,
+			output: "- n1: generated\n- ghost: not on the canvas, or never generates",
+		});
 	});
 
 	it("answers a wait before the agent's call times out, with what is still going", async () => {

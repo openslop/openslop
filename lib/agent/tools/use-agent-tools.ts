@@ -116,14 +116,14 @@ export function useAgentTools(
 						return reason ? [{ id: node.id, reason }] : [];
 					});
 					const ready = nodes.filter((node) => !skipReason(node));
-					const generating = map(ready, "id");
+					const queued = map(ready, "id");
 					queue.enqueueGraph(ready);
 					if (onGenerationSettled)
-						void queue.settled(generating).then((ended) => {
+						void queue.settled(queued).then((ended) => {
 							const states = elementStates(ended);
 							if (states.length > 0) onGenerationSettled(states);
 						});
-					return { generating, skipped };
+					return { queued, skipped };
 				},
 				generationSettled: queue.settled,
 				readProject: () => store.getState(),

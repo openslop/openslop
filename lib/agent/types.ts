@@ -26,9 +26,9 @@ export const SLOPPY_DATA = {
 };
 export type SloppyData = InferUIDataParts<typeof SLOPPY_DATA>;
 
-export type GenerationNotice = DataUIPart<SloppyData>;
+export type GenerationRecap = DataUIPart<SloppyData>;
 
-export type QueuedPart = TextUIPart | GenerationNotice;
+export type QueuedPart = TextUIPart | GenerationRecap;
 
 export type SloppyTools = InferUITools<typeof SLOPPY_TOOLS>;
 

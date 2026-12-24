@@ -15,7 +15,7 @@ import { describeStates } from "./element-state";
 import {
 	SLOPPY_DATA,
 	sloppyMetadataSchema,
-	type GenerationNotice,
+	type GenerationRecap,
 	type SloppyMessage,
 } from "./types";
 
@@ -141,7 +141,7 @@ export function pruneTranscript(messages: ModelMessage[]): ModelMessage[] {
 	);
 }
 
-export const noticeText = ({ data }: GenerationNotice): string =>
+export const recapText = ({ data }: GenerationRecap): string =>
 	`[Automatic message, not from the user] These elements finished generating:\n${describeStates(data)}`;
 
 // Optional: the message a turn opens with carries no metadata yet.

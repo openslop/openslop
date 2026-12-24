@@ -62,7 +62,7 @@ const LIMITS = dedent`
   since labels change.
 `;
 
-const GENERATION_NOTICES = dedent`
+const GENERATION_RECAPS = dedent`
   End your turn after generate, unless there is other work to do. An automatic message tells you
   when its elements finish.
 `;
@@ -73,7 +73,7 @@ export const OPENSLOP_INSTRUCTIONS = [WORK, GENERATION, LIMITS].join("\n\n");
 const SLOPPY_SYSTEM_PROMPT = [
 	PERSONA,
 	OPENSLOP_INSTRUCTIONS,
-	GENERATION_NOTICES,
+	GENERATION_RECAPS,
 ].join("\n\n");
 
 /** Nothing in it changes between requests, so the whole block is a cached prefix. */

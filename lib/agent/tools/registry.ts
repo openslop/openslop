@@ -1,3 +1,4 @@
+import mapValues from "lodash/mapValues";
 import type { IconComponent } from "@/components/ui/icon";
 import { errorMessage } from "@/lib/errors";
 import type { AgentToolContext } from "./context";
@@ -68,10 +69,7 @@ export const SLOPPY_TOOLS = Object.fromEntries(
 	Object.entries(SHARED_TOOLS).map(([name, def]) => [name, def.spec]),
 ) as { [TName in AgentToolName]: (typeof SHARED_TOOLS)[TName]["spec"] };
 
-export const MCP_TOOLS = {
-	...SLOPPY_TOOLS,
-	wait_for_generation: waitForGeneration.spec,
-};
+export const MCP_TOOLS = mapValues(TOOLS, "spec");
 
 /** How a call reads in the transcript. */
 export type ToolPresentation = { icon: IconComponent; label: string };

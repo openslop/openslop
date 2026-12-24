@@ -8,8 +8,8 @@ export const generate = defineTool({
 	description: dedent`
 	  Start generating elements, along with any missing or stale asset they use. Omit ids for
 	  every element in the scenes that is missing or stale. Provide ids to generate those
-	  elements again, even ones that are up to date. Never replaces an upload. Returns right away, before anything is
-	  generated.
+	  elements again, even ones that are up to date. Never replaces an upload. Returns right
+	  away, before anything is generated.
 	`,
 	input: z.object({
 		ids: z
@@ -25,10 +25,10 @@ export const generate = defineTool({
 			? `Generating ${ids.length} ${plural(ids.length, "element")}`
 			: "Generating",
 	execute: async ({ ids }, ctx) => {
-		const { generating, skipped } = ctx.generate(ids);
+		const { queued, skipped } = ctx.generate(ids);
 		return [
-			generating.length
-				? `Generating ${generating.join(", ")}.`
+			queued.length
+				? `Generating ${queued.join(", ")}.`
 				: "Nothing to generate.",
 			...skipped.map(({ id, reason }) => `Skipped ${id}: it ${reason}.`),
 		].join("\n");

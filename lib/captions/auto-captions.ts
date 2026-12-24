@@ -18,7 +18,7 @@ type ContentRef = Pick<ContentElement, "id" | "type">;
 
 type GetGeneration = (id: string) => ElementGeneration;
 
-type SkippedElement = { id: string; reason: string };
+export type SkippedElement = { id: string; reason: string };
 
 export type CaptionsReport = { queued: string[]; skipped: SkippedElement[] };
 

@@ -10,7 +10,7 @@ import type { SloppyMessage } from "@/lib/agent/types";
 import { PanelCard } from "../canvas/panel/panel-card";
 import { ReplyMarkdown } from "./reply-markdown";
 import { StatusLine, StepRun, WorkedStatus } from "./turn-status";
-import { noticeSummary, runSeconds, workedSeconds } from "./turn-display";
+import { recapSummary, runSeconds, workedSeconds } from "./turn-display";
 
 function UserBubble({ text }: { text: string }) {
 	return (
@@ -24,8 +24,8 @@ export function UserMessage({ message }: { message: SloppyMessage }) {
 	const said = message.parts.filter(isTextUIPart);
 	return (
 		<>
-			{message.parts.filter(isDataUIPart).map((notice, index) => (
-				<StatusLine key={index}>{noticeSummary(notice.data)}</StatusLine>
+			{message.parts.filter(isDataUIPart).map((recap, index) => (
+				<StatusLine key={index}>{recapSummary(recap.data)}</StatusLine>
 			))}
 			{said.length > 0 && <span className="sr-only">You said</span>}
 			{said.map((part, index) => (

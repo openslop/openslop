@@ -44,7 +44,7 @@ export function workedSeconds(
 	return (metadata.endedAt - metadata.startedAt) / 1000;
 }
 
-export function noticeSummary(elements: ElementState[]): string {
+export function recapSummary(elements: ElementState[]): string {
 	const counts = Object.entries(countBy(elements, "state"));
 	return `Generation finished: ${counts.map(([state, count]) => `${count} ${state}`).join(", ")}`;
 }
