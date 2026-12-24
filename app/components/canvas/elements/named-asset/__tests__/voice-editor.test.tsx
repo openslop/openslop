@@ -68,9 +68,6 @@ vi.mock("../voice-picker", () => ({
 }));
 
 let queue: GenerationQueue;
-vi.mock("@/lib/generation/generation-queue-provider", () => ({
-	useGenerationQueue: () => queue,
-}));
 vi.mock("@/app/components/canvas/elements/generate-controls-context", () => ({
 	GenerateControlsProvider: ({ children }: { children: ReactNode }) => children,
 	useGenerateControls: () => {
