@@ -1,7 +1,6 @@
 "use client";
 
 import type { IconComponent } from "@/components/ui/icon";
-import { chipControlClassName } from "@/components/ui/chip-control";
 import { ICON_SIZES } from "@/components/ui/icon-button";
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import {
@@ -29,7 +28,10 @@ export function NumberScrubber({
 	const { editing, inputProps, scrubProps } = useNumberScrub(scrub);
 	const { value, max = value } = scrub;
 
-	const shell = cn(chipControlClassName, className);
+	const shell = cn(
+		"focus-ring flex h-8 items-center gap-1.5 rounded-md bg-media-toggle-bg px-2 text-media-toggle-fg transition-colors",
+		className,
+	);
 	// Reserving the widest value keeps a bounded box one size, whether it is
 	// showing three digits, one, or an input.
 	const valueWidth = `${String(max).length + suffix.length}ch`;
