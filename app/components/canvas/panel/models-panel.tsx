@@ -6,7 +6,10 @@ import { InfoTip } from "@/components/ui/info-tip";
 import { Settings } from "@/components/ui/icon";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { ModelDefaultControl } from "@/app/components/models/model-default-control";
-import { MODEL_GROUPS } from "@/lib/connectors/model-groups";
+import {
+	CONNECTOR_PRESENTATION,
+	LISTED_CONNECTOR_TYPES,
+} from "@/lib/connectors/presentation";
 import type { ConnectorModels, DefaultScope } from "@/lib/connectors/models";
 import { useModelChain } from "@/lib/connectors/use-default-models";
 import { useProject } from "@/lib/project/use-project";
@@ -58,17 +61,20 @@ export function ModelsPanel() {
 				ariaLabel="Defaults for"
 				width="fill"
 			/>
-			{MODEL_GROUPS.map(({ key, label: groupLabel, types }) => (
-				<PanelField key={key} label={groupLabel}>
-					<ModelDefaultControl
-						types={types}
-						scope={scope}
-						chain={editing.chain}
-						label={`${label} ${groupLabel}`}
-						onChange={editing.onChange}
-					/>
-				</PanelField>
-			))}
+			{LISTED_CONNECTOR_TYPES.map((type) => {
+				const { label: typeLabel } = CONNECTOR_PRESENTATION[type];
+				return (
+					<PanelField key={type} label={typeLabel}>
+						<ModelDefaultControl
+							type={type}
+							scope={scope}
+							chain={editing.chain}
+							label={`${label} ${typeLabel}`}
+							onChange={editing.onChange}
+						/>
+					</PanelField>
+				);
+			})}
 			<Button
 				size="sm"
 				variant="panel"

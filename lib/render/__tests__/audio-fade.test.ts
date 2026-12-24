@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-	AUDIO_FADE_SEC,
+	BACKGROUND_FADE_SEC,
 	audioFadeSec,
 	LOOP_CROSSFADE_SEC,
 	loopCrossfadeSec,
@@ -56,7 +56,7 @@ describe("audioFadeSec", () => {
 	it("eases a background bed in and out at its own edges", () => {
 		expect(
 			audioFadeSec(el({ type: "music", role: "background", loops: 4 })),
-		).toBe(AUDIO_FADE_SEC);
+		).toBe(BACKGROUND_FADE_SEC);
 	});
 
 	it("fades a looping effect across its seam", () => {

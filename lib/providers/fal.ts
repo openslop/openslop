@@ -9,7 +9,7 @@ const clientOf = (apiKey: string) => createFalClient({ credentials: apiKey });
 const ErrorBody = z.object({ detail: z.unknown() });
 
 // fal reports a failed request as COMPLETED with an error.
-const FailedStatus = z.object({ error: z.string().min(1) });
+const CompletedStatus = z.object({ error: z.string().optional() });
 
 const messageOf = (body: unknown): string | undefined => {
 	const parsed = ErrorBody.safeParse(body);
@@ -19,8 +19,8 @@ const messageOf = (body: unknown): string | undefined => {
 };
 
 const throwIfFailed = (status: unknown) => {
-	const failed = FailedStatus.safeParse(status);
-	if (failed.success) throw new Error(`fal.ai: ${failed.data.error}`);
+	const { error } = CompletedStatus.parse(status);
+	if (error) throw new Error(`fal.ai: ${error}`);
 };
 
 async function withFal<T>(call: () => Promise<T>): Promise<T> {

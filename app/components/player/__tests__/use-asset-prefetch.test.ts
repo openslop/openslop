@@ -10,6 +10,7 @@ import type {
 	RenderLayout,
 } from "@/lib/render/types";
 import { layoutOf } from "@/lib/render/__tests__/_layout";
+import { resolvedElement } from "@/lib/render/__tests__/_resolved-element";
 import { toastError } from "@/lib/toast-error";
 import {
 	awaitPrefetch,
@@ -36,25 +37,7 @@ function handleRejecting(): PrefetchHandle {
 	} as unknown as PrefetchHandle;
 }
 
-function el(url: string): ResolvedElement {
-	return {
-		id: url,
-		type: "image",
-		role: "foreground",
-		layer: "visual",
-		sceneId: "s1",
-		sceneNumber: 1,
-		prompt: "",
-		url,
-		trimDurationSec: 1,
-		mediaDurationSec: 0,
-		trimStartSec: 0,
-		loops: 1,
-		loop: false,
-		volume: 1,
-		motion: "none",
-	};
-}
+const el = (url: string) => resolvedElement({ id: url, type: "image", url });
 
 function seq(element: ResolvedElement): Sequence {
 	return { element, start: 0, duration: 1, minDuration: 0 };
