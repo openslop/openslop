@@ -82,7 +82,6 @@ beforeEach(() => {
 		},
 	]);
 	queue = new GenerationQueue();
-	onGenerationSettled.mockReset();
 	root = createRoot(container);
 	act(() => root.render(<Probe />));
 });

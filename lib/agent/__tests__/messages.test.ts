@@ -352,9 +352,7 @@ describe("parseSentMessages", () => {
 			parts: [{ type, data: [{ id: "e1", state: "generated" }] }],
 		});
 
-		expect(
-			await parseSentMessages([recapping("data-generation")]),
-		).toHaveLength(1);
+		expect(await parseSentMessages([recapping("data-recap")])).toHaveLength(1);
 		expect(await parseSentMessages([recapping("data-weather")])).toBeNull();
 	});
 

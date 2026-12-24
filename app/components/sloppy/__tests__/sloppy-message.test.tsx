@@ -29,10 +29,16 @@ const turn = (
 	metadata?: SloppyMessage["metadata"],
 ): SloppyMessage => ({ id: "a1", role: "assistant", parts, metadata });
 
-describe("AgentTurn", () => {
-	const container = document.body.appendChild(document.createElement("div"));
-	let root: Root;
+const container = document.body.appendChild(document.createElement("div"));
+let root: Root;
 
+beforeEach(() => {
+	root = createRoot(container);
+});
+
+afterEach(() => act(() => root.unmount()));
+
+describe("AgentTurn", () => {
 	const render = (message: SloppyMessage, streaming: boolean) =>
 		act(async () =>
 			root.render(
@@ -45,14 +51,6 @@ describe("AgentTurn", () => {
 		[...container.querySelectorAll("button[aria-expanded]")].map(
 			(button) => button.textContent,
 		);
-
-	beforeEach(() => {
-		root = createRoot(container);
-	});
-
-	afterEach(() => {
-		act(() => root.unmount());
-	});
 
 	it("folds each run of steps into one collapsed row named for its latest step", async () => {
 		await render(
@@ -160,8 +158,6 @@ describe("AgentTurn", () => {
 });
 
 it("shows a finished generation as a status, not as something the user said", () => {
-	const container = document.body.appendChild(document.createElement("div"));
-	const root = createRoot(container);
 	act(() =>
 		root.render(
 			<UserMessage
@@ -170,7 +166,7 @@ it("shows a finished generation as a status, not as something the user said", ()
 					role: "user",
 					parts: [
 						{
-							type: "data-generation",
+							type: "data-recap",
 							data: [
 								{ id: "cat", state: "generated" },
 								{ id: "dog", state: "failed", detail: "Provider busy" },
@@ -185,5 +181,4 @@ it("shows a finished generation as a status, not as something the user said", ()
 	expect(container.textContent).toBe(
 		"Generation finished: 1 generated, 1 failed",
 	);
-	act(() => root.unmount());
 });

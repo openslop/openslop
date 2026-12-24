@@ -249,7 +249,7 @@ describe("generations that finish", () => {
 		step.sent
 			.at(-1)
 			?.parts.flatMap((part) =>
-				part.type === "data-generation" ? [part.data] : [],
+				part.type === "data-recap" ? [part.data] : [],
 			);
 	const spendRecapTurns = async () => {
 		for (let turn = 0; turn < 10; turn++) {

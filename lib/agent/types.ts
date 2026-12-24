@@ -16,7 +16,7 @@ export type SloppyMetadata = z.infer<typeof sloppyMetadataSchema>;
 
 export const SLOPPY_DATA = {
 	/** How the elements of one `generate` call ended. */
-	generation: z.array(ElementStateSchema),
+	recap: z.array(ElementStateSchema),
 };
 export type SloppyData = InferUIDataParts<typeof SLOPPY_DATA>;
 

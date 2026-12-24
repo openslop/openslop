@@ -1,5 +1,6 @@
 import { dedent } from "@/lib/dedent";
 import { z } from "zod";
+import compact from "lodash/compact";
 import difference from "lodash/difference";
 import map from "lodash/map";
 import { Hourglass } from "@/components/ui/icon";
@@ -29,10 +30,10 @@ export const waitForGeneration = defineTool({
 		await Promise.race([ctx.generationSettled(ids), sleep(MAX_WAIT_MS)]);
 		const states = ctx.elementStates(ids);
 		const missing = difference(ids, map(states, "id"));
-		return [
-			...(states.length ? [describeStates(states)] : []),
+		return compact([
+			describeStates(states),
 			...missing.map((id) => `- ${id}: not on the canvas, or never generates`),
-		].join("\n");
+		]).join("\n");
 	},
 	retention: "turn",
 });

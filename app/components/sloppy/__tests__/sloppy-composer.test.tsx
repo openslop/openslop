@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { type } from "@/app/components/canvas/__tests__/_mount";
+import { click, type } from "@/app/components/canvas/__tests__/_mount";
 import { SloppyComposer } from "../sloppy-composer";
 
 const send = vi.fn();
@@ -69,19 +69,15 @@ function render() {
 beforeEach(() => {
 	send.mockReset();
 	project.yoloMode = false;
-	project.setYoloMode.mockReset();
 	loading = false;
 	root = createRoot(container);
 	render();
 });
 
-const yoloToggle = () => {
-	const button = container.querySelector<HTMLButtonElement>(
-		'button[aria-label="YOLO mode"]',
-	);
-	if (!button) throw new Error("No YOLO toggle");
-	return button;
-};
+const YOLO_TOGGLE = 'button[aria-label="YOLO mode"]';
+
+const yoloPressed = () =>
+	container.querySelector(YOLO_TOGGLE)?.getAttribute("aria-pressed");
 
 afterEach(() => act(() => root.unmount()));
 
@@ -99,20 +95,20 @@ describe("SloppyComposer", () => {
 		expect(textarea()?.value).toBe("短く");
 	});
 
-	it("turns YOLO mode on from its toggle, which reads as unpressed while off", () => {
-		expect(yoloToggle().getAttribute("aria-pressed")).toBe("false");
+	it("turns YOLO mode on from its toggle, which reads as unpressed while off", async () => {
+		expect(yoloPressed()).toBe("false");
 
-		act(() => yoloToggle().click());
+		await click(YOLO_TOGGLE);
 
 		expect(project.setYoloMode).toHaveBeenCalledWith(true);
 	});
 
-	it("reads as pressed while YOLO mode is on, and turns it off", () => {
+	it("reads as pressed while YOLO mode is on, and turns it off", async () => {
 		project.yoloMode = true;
 		render();
 
-		expect(yoloToggle().getAttribute("aria-pressed")).toBe("true");
-		act(() => yoloToggle().click());
+		expect(yoloPressed()).toBe("true");
+		await click(YOLO_TOGGLE);
 		expect(project.setYoloMode).toHaveBeenCalledWith(false);
 	});
 

@@ -143,7 +143,7 @@ describe("streamAgentTurn", () => {
 					role: "user",
 					parts: [
 						{
-							type: "data-generation",
+							type: "data-recap",
 							data: [
 								{ id: "cat", state: "generated" },
 								{ id: "dog", state: "failed", detail: "Provider busy" },

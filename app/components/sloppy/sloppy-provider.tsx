@@ -114,7 +114,7 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 		[queuedParts],
 	);
 	const runTool = useAgentTools((data) =>
-		enqueue({ type: "data-generation", data }),
+		enqueue({ type: "data-recap", data }),
 	);
 
 	const { messages, sendMessage, setMessages, stop, addToolOutput } =
@@ -182,12 +182,11 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 	/** Whether anything was sent: parts can stay queued until the user speaks. */
 	const flushQueuedParts = useCallback((): boolean => {
 		const parts = queuedParts.getState();
-		const fromUser = parts.some(isTextUIPart);
-		if (!fromUser && (parts.length === 0 || turnsLeftWithoutUser.current === 0))
-			return false;
-		turnsLeftWithoutUser.current = fromUser
+		const turnsLeft = parts.some(isTextUIPart)
 			? MAX_TURNS_WITHOUT_USER
 			: turnsLeftWithoutUser.current - 1;
+		if (parts.length === 0 || turnsLeft < 0) return false;
+		turnsLeftWithoutUser.current = turnsLeft;
 		queuedParts.setState([], true);
 		turnPick.current = { ...model, effort };
 		turnAbort.current = new AbortController();
@@ -199,14 +198,6 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 	useEffect(() => {
 		if (!loading && turnsLeftWithoutUser.current > 0) flushQueuedParts();
 	}, [loading, queued, flushQueuedParts]);
-
-	useEffect(
-		() => () => {
-			turnAbort.current?.abort();
-			void stop();
-		},
-		[stop],
-	);
 
 	useEffect(
 		() => () => {
