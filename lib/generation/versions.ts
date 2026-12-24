@@ -2,14 +2,26 @@ import keyBy from "lodash/keyBy";
 import sortBy from "lodash/sortBy";
 import sum from "lodash/sum";
 import type { ElementType } from "@/lib/canvas/types";
+import type { AssetResult } from "@/lib/connectors/types";
 import { resultIdentity } from "../connectors/asset-url";
-import { serializeInputs } from "./inputs";
+import { type JobElement, serializeInputs } from "./inputs";
 import type { Version } from "./element-generation";
 
 export type CommittedVersion = Version & {
 	elementId: string;
 	elementType: ElementType;
 };
+
+export const generatedVersion = (
+	element: JobElement,
+	result: AssetResult,
+): CommittedVersion => ({
+	elementId: element.id,
+	elementType: element.type,
+	inputs: element.inputs,
+	result,
+	pinned: false,
+});
 
 export type ElementVersion = CommittedVersion & { createdAt: string };
 

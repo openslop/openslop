@@ -1,10 +1,17 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import type { JobPoll, JobSubmission } from "@/lib/gateway/base";
+import { JobElementSchema } from "@/lib/generation/inputs";
 import type { AssetConnectorType, ModelRef } from "@/lib/connectors/types";
 import { errorMessage } from "@/lib/errors";
 import { fromKeys, keysOf } from "@/lib/utils";
-import { createJob, getJob, updateJob } from "./jobs";
+import {
+	cancelJob,
+	createJob,
+	findLiveElementJob,
+	getJob,
+	updateJob,
+} from "./jobs";
 import { enqueueJob } from "./job-queue";
 import { failIfExpired } from "./job-deadline";
 import {
@@ -41,15 +48,36 @@ const assetRouteHandler = <TPicked extends ModelRef>(
 ) => {
 	const { fields, label } = ASSET_ROUTES[type];
 	return family.createHandler({
-		schema: bodySchema(family.model(type), fields),
+		schema: bodySchema(family.model(type), {
+			...fields,
+			element: JobElementSchema.optional(),
+		}).refine(({ element, projectId }) => !element || projectId, {
+			error: "element needs a projectId",
+		}),
 		label,
 		handle: withOwnedProject(async ({ user, input }) => {
-			const { projectId, ...request } = input;
+			const { projectId, element, ...request } = input;
+			const live =
+				element &&
+				projectId &&
+				(await findLiveElementJob({
+					userId: user.id,
+					projectId,
+					connectorType: type,
+					request,
+					element,
+				}));
+			if (live)
+				return NextResponse.json<JobSubmission>({
+					jobId: live.id,
+					status: "pending",
+				});
 			const { id } = await createJob({
 				userId: user.id,
 				projectId,
 				connectorType: type,
 				request,
+				element,
 			});
 			try {
 				await enqueueJob(id);
@@ -83,8 +111,19 @@ export const createAssetRouteHandler = <TPicked extends ModelRef>(
 	};
 };
 
+const JobRouteParams = z.object({ jobId: rowId });
+
+export const jobCancelHandler = createSessionParamRouteHandler({
+	schema: JobRouteParams,
+	label: "Job cancel",
+	handle: async ({ user, params }) =>
+		(await cancelJob(params.jobId, user.id))
+			? new NextResponse(null, { status: 204 })
+			: notFound(),
+});
+
 export const jobPollHandler = createSessionParamRouteHandler({
-	schema: z.object({ jobId: rowId }),
+	schema: JobRouteParams,
 	label: "Job poll",
 	handle: async ({ user, params }) => {
 		const found = await getJob(params.jobId, user.id);

@@ -7,6 +7,13 @@ import { chargedUsd, type AssetProvider } from "@/lib/providers/base";
 import type { VideoRequest } from "@/lib/providers/video/base";
 import type { BundleResponse } from "./asset-bundle";
 import { failIfExpired } from "./job-deadline";
+import {
+	isServerRecorded,
+	recordedResult,
+} from "@/lib/generation/recorded-job";
+import { generatedVersion } from "@/lib/generation/versions";
+import { saveElementVersion } from "@/lib/project/element-history";
+import { createServiceClient } from "@/lib/supabase/service";
 import { claimJob, loadJobForProcessing, updateJob, type JobRow } from "./jobs";
 import { logger } from "./logger";
 import { familyFor, providerForPick } from "./route-families";
@@ -86,18 +93,46 @@ async function failJob(job: JobRow, error: unknown): Promise<never> {
 	throw error;
 }
 
+/** Records the version on the job's element, so it is in history whether or not a tab is watching. */
+async function recordOnElement(
+	job: JobRow,
+	result: BundleResponse,
+	costUsd: number,
+): Promise<void> {
+	const {
+		project_id: projectId,
+		connector_type: connectorType,
+		element_id: id,
+		element_type: type,
+		inputs,
+	} = job;
+	if (!projectId || !id || !type || !inputs) return;
+	if (!isServerRecorded(connectorType)) return;
+	await saveElementVersion(
+		createServiceClient(),
+		projectId,
+		generatedVersion(
+			{ id, type, inputs },
+			recordedResult(connectorType, result, costUsd),
+		),
+	);
+}
+
 async function recordReply(
 	job: JobRow,
 	reply: ProviderReply,
 ): Promise<Redelivery | null> {
 	switch (reply.kind) {
-		case "completed":
+		case "completed": {
+			const costUsd = familyFor(job.request.provider).priceUsd(reply.costUsd);
 			await updateJob(job.id, {
 				status: "completed",
 				result: reply.result,
-				cost_usd: familyFor(job.request.provider).priceUsd(reply.costUsd),
+				cost_usd: costUsd,
 			});
+			await recordOnElement(job, reply.result, costUsd);
 			return null;
+		}
 		case "pending":
 			await updateJob(job.id, { status: "pending", metadata: reply.metadata });
 			return { delaySeconds: PENDING_RETRY_SECONDS };

@@ -4,23 +4,20 @@ import { AssetBundle, type BundleResponse } from "@/lib/api/asset-bundle";
 import { blobStore } from "@/lib/blob";
 import type { AssetGateway } from "@/lib/gateway/base";
 import type { AssetConnectorType, ResolvedConnectorConfig } from "../types";
+import { mockGatewaySequence } from "./_gateway-mock";
 
 type TestParams = { prompt: string };
 type TestResult = { imageUrl?: string; durationSec: number };
 
 function makeGateway(
 	generateImpl: (params: TestParams) => Promise<BundleResponse>,
-	costUsd: number | null = null,
+	costUsd?: number,
 ): AssetGateway<TestParams> {
-	let result: BundleResponse | undefined;
 	return {
 		generate: async (params) => {
-			result = await generateImpl(params);
-			return { jobId: result.id || "job", status: "pending" };
-		},
-		poll: async (jobId) => {
-			if (!result) throw new Error("generate was not called");
-			return { jobId, status: "completed", result, error: null, costUsd };
+			const result = await generateImpl(params);
+			mockGatewaySequence([{ pollStatus: "completed", result, costUsd }]);
+			return { jobId: result.id, status: "pending" };
 		},
 	};
 }
@@ -32,7 +29,7 @@ class TestAssetConnector extends BaseAssetConnector<TestParams, TestResult> {
 	constructor(
 		config: ResolvedConnectorConfig,
 		generateFn?: (params: TestParams) => Promise<BundleResponse>,
-		costUsd?: number | null,
+		costUsd?: number,
 	) {
 		super(
 			makeGateway(
@@ -76,7 +73,7 @@ describe("BaseAssetConnector", () => {
 	});
 
 	describe("_generate (via generate)", () => {
-		it("submits then polls the gateway and resolves the bundle", async () => {
+		it("submits then polls the job and resolves the bundle", async () => {
 			const response: BundleResponse = {
 				id: "abc",
 				type: "image",
@@ -134,12 +131,14 @@ describe("BaseAssetConnector", () => {
 					result: { image: "output.png" },
 				}),
 			);
-			const poll = vi.spyOn(connector["gateway"], "poll");
 			const { signal } = new AbortController();
 
 			await connector.generate({ prompt: "test" }, { signal });
 
-			expect(poll).toHaveBeenCalledWith("abc", signal);
+			expect(fetch).toHaveBeenCalledExactlyOnceWith(
+				"/api/jobs/abc",
+				expect.objectContaining({ signal }),
+			);
 		});
 
 		it("submits no job once the caller has cancelled", async () => {

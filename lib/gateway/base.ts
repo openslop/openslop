@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { BundleResponseSchema } from "@/lib/api/asset-bundle";
+import type { JobElement } from "@/lib/generation/inputs";
 
 export const JOB_STATUSES = [
 	"pending",
@@ -19,6 +20,12 @@ export const LIVE_STATUSES = JOB_STATUSES.filter(
 	(status) => !isTerminal(status),
 );
 
+/** Abort with this to cancel the job itself; any other abort only stops watching it. */
+export const JOB_CANCELLED = new DOMException(
+	"The job was cancelled",
+	"AbortError",
+);
+
 export const JobSubmissionSchema = z.object({
 	jobId: z.string(),
 	status: z.enum(JOB_STATUSES),
@@ -35,6 +42,5 @@ export const JobPollSchema = JobSubmissionSchema.extend({
 export type JobPoll = z.infer<typeof JobPollSchema>;
 
 export interface AssetGateway<TParams> {
-	generate(params: TParams): Promise<JobSubmission>;
-	poll(jobId: string, signal?: AbortSignal): Promise<JobPoll>;
+	generate(params: TParams, element?: JobElement): Promise<JobSubmission>;
 }

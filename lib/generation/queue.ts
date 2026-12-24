@@ -2,8 +2,10 @@ import mapValues from "lodash/mapValues";
 import type { ElementRef } from "@/lib/canvas/types";
 import type { AssetConnectorType, AssetResult } from "../connectors/types";
 import { errorMessage } from "../errors";
+import { JOB_CANCELLED } from "../gateway/base";
 import { createEmitter } from "../store/emitter";
-import { generateForElement } from "./generate-for-element";
+import { awaitElementJob, generateForElement } from "./generate-for-element";
+import type { ElementJob } from "./recorded-job";
 import {
 	errorOf,
 	failedOutcome,
@@ -16,7 +18,7 @@ import {
 	type SavedOutcomes,
 } from "./element-generation";
 import { generationInputs, needsGeneration } from "./staleness";
-import type { CommittedVersion } from "./versions";
+import { generatedVersion, type CommittedVersion } from "./versions";
 import {
 	flattenGraph,
 	type GenerationNode,
@@ -104,7 +106,17 @@ export class GenerationQueue {
 	}
 
 	cancelAll() {
-		for (const { controller } of this.inFlight.values()) controller.abort();
+		this.dropAll(JOB_CANCELLED);
+	}
+
+	/** Drops every job here without cancelling the ones already submitted. */
+	close() {
+		this.dropAll();
+	}
+
+	private dropAll(reason?: DOMException) {
+		for (const { controller } of this.inFlight.values())
+			controller.abort(reason);
 		this.inFlight.clear();
 		this.queued = [];
 		for (const id of this.store.ids()) {
@@ -178,7 +190,7 @@ export class GenerationQueue {
 	}
 
 	private abortJob(id: string) {
-		this.inFlight.get(id)?.controller.abort();
+		this.inFlight.get(id)?.controller.abort(JOB_CANCELLED);
 		this.inFlight.delete(id);
 		this.queued = this.queued.filter((node) => node.id !== id);
 	}
@@ -238,11 +250,12 @@ export class GenerationQueue {
 	}
 
 	/** A cancelled job settles into nothing: whoever aborted it already cleaned up. */
-	private async runJob(node: GenerationNode) {
-		const {
-			id: elementId,
-			request: { elementType, connectorType },
-		} = node;
+	private async track(
+		elementId: string,
+		connectorType: AssetConnectorType,
+		make: (signal: AbortSignal) => Promise<AssetResult>,
+		settle: (result: AssetResult) => void,
+	) {
 		const controller = new AbortController();
 		const { signal } = controller;
 		this.inFlight.set(elementId, { controller, connectorType });
@@ -251,21 +264,9 @@ export class GenerationQueue {
 		this.store.notify();
 
 		try {
-			const inputs = generationInputs(node, this);
-			const result = await generateForElement(
-				node,
-				this.dependencyResults(node),
-				signal,
-			);
+			const result = await make(signal);
 			if (signal.aborted) return;
-			if (node.lands) return this.land(elementId, node.lands, result);
-			this.commit({
-				elementId,
-				elementType,
-				inputs,
-				result,
-				pinned: false,
-			});
+			settle(result);
 		} catch (error) {
 			if (signal.aborted) return;
 			console.error(`Generation failed for element ${elementId}:`, error);
@@ -275,6 +276,55 @@ export class GenerationQueue {
 			if (!signal.aborted) {
 				this.inFlight.delete(elementId);
 				this.processQueue();
+			}
+		}
+	}
+
+	/** A node that lands on another element has no result of its own for a job to outlive the tab with. */
+	private runJob(node: GenerationNode) {
+		const {
+			id: elementId,
+			request: { elementType, connectorType },
+			lands,
+		} = node;
+		const element = {
+			id: elementId,
+			type: elementType,
+			inputs: generationInputs(node, this),
+		};
+		return this.track(
+			elementId,
+			connectorType,
+			(signal) =>
+				generateForElement(node, this.dependencyResults(node), {
+					signal,
+					element: lands ? undefined : element,
+				}),
+			(result) =>
+				lands
+					? this.land(elementId, lands, result)
+					: this.commit(generatedVersion(element, result)),
+		);
+	}
+
+	/** Picks up the jobs that settled or kept running while no tab was open. */
+	resume(jobs: ElementJob[]) {
+		for (const job of jobs) {
+			const { element, connectorType } = job;
+			switch (job.state) {
+				case "recorded":
+					this.commit(generatedVersion(element, job.result));
+					break;
+				case "failed":
+					this.setError(element.id, job.error);
+					break;
+				case "running":
+					void this.track(
+						element.id,
+						connectorType,
+						(signal) => awaitElementJob(job, signal),
+						(result) => this.commit(generatedVersion(element, result)),
+					);
 			}
 		}
 	}

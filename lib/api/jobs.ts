@@ -1,18 +1,30 @@
 import "server-only";
+import isEqual from "lodash/isEqual";
 import isUndefined from "lodash/isUndefined";
 import omitBy from "lodash/omitBy";
 import { z } from "zod";
 import { BundleResponseSchema, type BundleResponse } from "./asset-bundle";
 import {
 	ASSET_CONNECTOR_TYPES,
+	type AssetConnectorType,
 	type ConnectorType,
 } from "@/lib/connectors/types";
 import { modelRefSchema } from "@/lib/connectors/models";
+import { ElementTypeSchema } from "@/lib/canvas/types";
 import {
 	JOB_STATUSES,
 	type JobStatus,
 	LIVE_STATUSES,
 } from "@/lib/gateway/base";
+import {
+	GenerationInputsSchema,
+	type JobElement,
+} from "@/lib/generation/inputs";
+import {
+	recordedResult,
+	SERVER_RECORDED_TYPES,
+	type ElementJob,
+} from "@/lib/generation/recorded-job";
 import { selectColumns } from "@/lib/supabase/select-columns";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
@@ -28,6 +40,9 @@ const JobRowSchema = z.object({
 	metadata: z.record(z.string(), z.unknown()),
 	error: z.string().nullable(),
 	cost_usd: z.number().nullable(),
+	element_id: z.string().nullable(),
+	element_type: ElementTypeSchema.nullable(),
+	inputs: GenerationInputsSchema.nullable(),
 	created_at: z.string(),
 	updated_at: z.string(),
 });
@@ -55,6 +70,7 @@ export async function createJob(input: {
 	connectorType: ConnectorType;
 	request: JobRow["request"];
 	status?: JobStatus;
+	element?: JobElement;
 }): Promise<{ id: string }> {
 	const supabase = createServiceClient();
 	const { data, error } = await supabase
@@ -65,6 +81,9 @@ export async function createJob(input: {
 			connector_type: input.connectorType,
 			request: input.request,
 			status: input.status,
+			element_id: input.element?.id,
+			element_type: input.element?.type,
+			inputs: input.element?.inputs,
 		})
 		.select("id")
 		.single();
@@ -132,4 +151,111 @@ export async function updateJob(
 		.eq("id", jobId)
 		.in("status", LIVE_STATUSES);
 	if (error) throw new Error(`Failed to update job: ${error.message}`);
+}
+
+/** Marks the caller's job as one no editor resumes or joins; false when there is no such job. */
+export async function cancelJob(
+	jobId: string,
+	userId: string,
+): Promise<boolean> {
+	const supabase = createServiceClient();
+	const { data, error } = await supabase
+		.from("jobs")
+		.update({ cancelled: true })
+		.eq("id", jobId)
+		.eq("user_id", userId)
+		.select("id");
+	if (error) throw new Error(`Failed to cancel job: ${error.message}`);
+	return data.length > 0;
+}
+
+const LiveElementJobSchema = JobRowSchema.pick({ id: true, inputs: true });
+
+/** A job still making this element from these inputs on this model, which a second Generate joins. */
+export async function findLiveElementJob(input: {
+	userId: string;
+	projectId: string;
+	connectorType: AssetConnectorType;
+	request: JobRow["request"];
+	element: JobElement;
+}): Promise<{ id: string } | null> {
+	const supabase = createServiceClient();
+	const { data, error } = await supabase
+		.from("jobs")
+		.select(selectColumns(LiveElementJobSchema))
+		.eq("user_id", input.userId)
+		.eq("project_id", input.projectId)
+		.eq("connector_type", input.connectorType)
+		.eq("element_id", input.element.id)
+		.eq("request->>provider", input.request.provider)
+		.eq("request->>model", input.request.model)
+		.eq("cancelled", false)
+		.in("status", LIVE_STATUSES)
+		.order("created_at", { ascending: false });
+	if (error) throw new Error(`Failed to find a live job: ${error.message}`);
+	// Compared here because a filter travels in the URL, which a long prompt overflows.
+	const live = z
+		.array(LiveElementJobSchema)
+		.parse(data)
+		.find(({ inputs }) => isEqual(inputs, input.element.inputs));
+	return live ?? null;
+}
+
+const ElementJobRowSchema = JobRowSchema.pick({
+	id: true,
+	status: true,
+	result: true,
+	error: true,
+	cost_usd: true,
+}).extend({
+	connector_type: z.enum(SERVER_RECORDED_TYPES),
+	element_id: z.string(),
+	element_type: ElementTypeSchema,
+	inputs: GenerationInputsSchema,
+});
+
+type ElementJobRow = z.infer<typeof ElementJobRowSchema>;
+
+function toElementJob(row: ElementJobRow): ElementJob {
+	const { connector_type: connectorType } = row;
+	const job = {
+		jobId: row.id,
+		connectorType,
+		element: { id: row.element_id, type: row.element_type, inputs: row.inputs },
+	};
+	switch (row.status) {
+		case "pending":
+		case "processing":
+			return { ...job, state: "running" };
+		case "failed":
+			return {
+				...job,
+				state: "failed",
+				error: row.error ?? "Generation failed",
+			};
+		case "completed":
+			if (!row.result)
+				throw new Error(`Job ${row.id} completed without a result`);
+			return {
+				...job,
+				state: "recorded",
+				result: recordedResult(connectorType, row.result, row.cost_usd),
+			};
+	}
+}
+
+/** Each element's newest job, if the project saved at `savedAt` cannot know how it settled. */
+export async function loadElementJobs(
+	projectId: string,
+	savedAt: string,
+): Promise<ElementJob[]> {
+	const supabase = await createClient();
+	const { data, error } = await supabase
+		.from("latest_element_jobs")
+		.select(selectColumns(ElementJobRowSchema))
+		.eq("project_id", projectId)
+		.in("connector_type", SERVER_RECORDED_TYPES)
+		.or(`status.in.(${LIVE_STATUSES.join(",")}),updated_at.gt."${savedAt}"`);
+	if (error) throw new Error(`Failed to load element jobs: ${error.message}`);
+	return z.array(ElementJobRowSchema).parse(data).map(toElementJob);
 }

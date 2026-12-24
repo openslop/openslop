@@ -26,7 +26,7 @@ export const SavedOutcomesSchema = z.record(z.string(), OutcomeSchema);
 
 export type SavedOutcomes = z.infer<typeof SavedOutcomesSchema>;
 
-/** Never saved: lives only as long as the tab. */
+/** Never saved with the project. */
 export type GenerationJob =
 	| { state: "queued" }
 	| { state: "generating"; startedAt: number };
