@@ -30,11 +30,8 @@ const account = {
 	providerKeys: [],
 };
 
-const refresh = vi.hoisted(() => vi.fn());
-vi.mock("next/navigation", () => {
-	const router = { refresh };
-	return { useRouter: () => router };
-});
+const router = vi.hoisted(() => ({ refresh: vi.fn() }));
+vi.mock("next/navigation", () => ({ useRouter: () => router }));
 
 const saveProject = vi.hoisted(() =>
 	vi.fn(async (_id: string, _input: SaveProjectInput) => {}),
@@ -93,12 +90,12 @@ describe("useEditorSession", () => {
 				durationSec: 0,
 			}),
 		);
-		expect(refresh).not.toHaveBeenCalled();
+		expect(router.refresh).not.toHaveBeenCalled();
 		await act(async () => root.unmount());
 
 		expect(saveProject.mock.lastCall?.[1].generation).toMatchObject({
 			[image.id]: { state: "ready", result: { imageUrl: FOX } },
 		});
-		expect(refresh).toHaveBeenCalledOnce();
+		expect(router.refresh).toHaveBeenCalledOnce();
 	});
 });
