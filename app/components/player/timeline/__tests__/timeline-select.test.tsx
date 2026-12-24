@@ -1,6 +1,5 @@
 // @vitest-environment happy-dom
 
-import type { PlayerRef } from "@remotion/player";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import {
 	click,
@@ -41,9 +40,9 @@ const layout = layoutOf([
 	}),
 ]);
 
-let player: PlayerRef;
+const { jumpTo } = vi.hoisted(() => ({ jumpTo: vi.fn() }));
 vi.mock("../../player-control-context", () => ({
-	usePlayerControl: () => ({ player }),
+	usePlayerControl: () => ({ player: null, jumpTo }),
 }));
 vi.mock("../../render-layout-context", () => ({
 	useLayout: () => ({ layout }),
@@ -54,16 +53,6 @@ vi.mock("@/app/components/canvas/utils/scroll-to", () => ({
 
 let canvas: ReturnType<typeof mountOnCanvas>;
 beforeEach(() => {
-	player = {
-		isPlaying: vi.fn(() => false),
-		pause: vi.fn(),
-		play: vi.fn(),
-		seekTo: vi.fn(),
-		getContainerNode: () => null,
-		getCurrentFrame: () => 0,
-		addEventListener: () => {},
-		removeEventListener: () => {},
-	} as unknown as PlayerRef;
 	canvas = mountOnCanvas();
 	canvas.render(
 		<GenerationQueueProvider initialState={{}} storage={noHistory}>
@@ -80,21 +69,11 @@ it.each([
 	["Speech", "line", 96],
 	["Caption", "line", 120],
 ])(
-	"a click on the %s clip scrolls to its element and seeks to its start",
+	"a click on the %s clip scrolls to its element and jumps to its start",
 	async (label, elementId, frame) => {
 		await click(`[aria-label^="${label},"]`);
 
 		expect(scrollToElement).toHaveBeenCalledExactlyOnceWith(elementId);
-		expect(player.seekTo).toHaveBeenCalledExactlyOnceWith(frame);
+		expect(jumpTo).toHaveBeenCalledExactlyOnceWith(frame);
 	},
 );
-
-it("keeps a playing player playing", async () => {
-	vi.useFakeTimers({ toFake: ["requestAnimationFrame"] });
-	vi.mocked(player.isPlaying).mockReturnValue(true);
-
-	await click('[aria-label^="Scene 2,"]');
-	vi.advanceTimersToNextFrame();
-
-	expect(player.play).toHaveBeenCalledOnce();
-});

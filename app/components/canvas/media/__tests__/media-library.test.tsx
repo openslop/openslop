@@ -14,6 +14,7 @@ import { EditorPanelProvider } from "@/app/components/canvas/panel/editor-panel-
 import {
 	chooseTileMenuItem,
 	click,
+	clickButton,
 	mountOnCanvas,
 	noHistory,
 } from "@/app/components/canvas/__tests__/_mount";
@@ -70,13 +71,6 @@ const open = (
 	);
 };
 
-const confirm = (label: string) =>
-	act(async () =>
-		Array.from(document.querySelectorAll("[role=alertdialog] button"))
-			.find((button) => button.textContent === label)
-			?.dispatchEvent(new MouseEvent("click", { bubbles: true })),
-	);
-
 const chooseCaptions = (action: string) =>
 	chooseTileMenuItem("song", "Captions", action);
 
@@ -111,7 +105,7 @@ describe("MediaLibrary", () => {
 			"Delete theme?",
 		);
 
-		await confirm("Delete");
+		await clickButton("Delete");
 
 		expect(store.getState().media).toEqual([]);
 	});
@@ -131,7 +125,7 @@ describe("MediaLibrary", () => {
 			"Delete pic?",
 		);
 
-		await confirm("Delete");
+		await clickButton("Delete");
 
 		expect(store.getState().media).toEqual([]);
 	});
@@ -162,7 +156,7 @@ describe("MediaLibrary", () => {
 		expect(transcribe).toHaveBeenCalledTimes(2);
 
 		await chooseCaptions("Remove captions");
-		await confirm("Remove captions");
+		await clickButton("Remove captions");
 
 		expect(store.getState().media[0]?.captions).toBeUndefined();
 	});

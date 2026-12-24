@@ -7,7 +7,7 @@ import { useGenerateControls } from "./generate-controls-context";
 import { GenerationIndicator } from "./generation-indicator";
 import { CancelButton, ErrorMessage } from "./generation-overlays";
 import { DitherLoader } from "./dither-loader";
-import { MEDIA_TINT } from "./media-tint";
+import { mediaTint } from "./media-tint";
 import { TileCorner } from "./tile-actions";
 import { UploadedBadge } from "./uploaded-badge";
 
@@ -28,7 +28,7 @@ function AudioResult({ src }: { src: string }) {
 			<div
 				className={cn(
 					"absolute inset-0 timeline-preview-surface",
-					MEDIA_TINT[element.type],
+					mediaTint(element.type),
 				)}
 			>
 				<AudioPlayer

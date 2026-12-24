@@ -1,14 +1,7 @@
 "use client";
 
 import type { PlayerRef } from "@remotion/player";
-import {
-	useCallback,
-	useEffect,
-	useMemo,
-	useRef,
-	useState,
-	type ReactNode,
-} from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createRequiredContext } from "@/lib/components/create-required-context";
 import { usePlayerPlacement } from "./player-placement-context";
 import { seekAndPlay } from "./player-seek";
@@ -16,6 +9,8 @@ import { seekAndPlay } from "./player-seek";
 type PlayerControl = {
 	player: PlayerRef | null;
 	registerPlayer: (player: PlayerRef | null) => void;
+	seekTo: (frame: number) => void;
+	jumpTo: (frame: number) => void;
 	playFromFrame: (frame: number) => void;
 };
 
@@ -38,19 +33,26 @@ export function PlayerControlProvider({ children }: { children: ReactNode }) {
 		};
 	}, [player]);
 
-	const playFromFrame = useCallback(
-		(frame: number) => {
-			if (player) seekAndPlay(player, frame);
+	const value = useMemo<PlayerControl>(() => {
+		const seekTo = (frame: number) => {
+			if (player) player.seekTo(frame);
 			else openAtFrameRef.current = frame;
-			showPlayer();
-		},
-		[showPlayer, player],
-	);
-
-	const value = useMemo(
-		() => ({ player, registerPlayer, playFromFrame }),
-		[player, playFromFrame],
-	);
+		};
+		return {
+			player,
+			registerPlayer,
+			seekTo,
+			jumpTo: (frame) => {
+				if (player?.isPlaying()) seekAndPlay(player, frame);
+				else seekTo(frame);
+			},
+			playFromFrame: (frame) => {
+				if (player) seekAndPlay(player, frame);
+				else seekTo(frame);
+				showPlayer();
+			},
+		};
+	}, [player, showPlayer]);
 
 	return <PlayerControlContext value={value}>{children}</PlayerControlContext>;
 }

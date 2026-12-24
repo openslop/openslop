@@ -175,7 +175,10 @@ function EnumField({
 			<FieldLabel>{label}</FieldLabel>
 			<DropdownMenu modal={false}>
 				<DropdownMenuTrigger asChild>
-					<SelectMenuTrigger aria-label={label} className="w-full">
+					<SelectMenuTrigger
+						aria-label={`${label}: ${value ?? "None"}`}
+						className="w-full"
+					>
 						<span
 							className={value ? "text-foreground" : "text-muted-foreground"}
 						>
@@ -232,7 +235,7 @@ export function AttributeFields({
 						key={key}
 						label={label}
 						value={attrs[key]}
-						onChange={set}
+						onChange={(next) => set(next || undefined)}
 						placeholder={edit?.kind === "text" ? edit.placeholder : undefined}
 					/>
 				);

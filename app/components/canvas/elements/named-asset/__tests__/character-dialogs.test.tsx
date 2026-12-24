@@ -11,6 +11,7 @@ import { getElementBodyText } from "@/lib/canvas/osml-serializer";
 import { content, scene } from "@/lib/canvas/__tests__/_fixtures";
 import {
 	click,
+	clickButton,
 	mountOnCanvas,
 	type,
 } from "@/app/components/canvas/__tests__/_mount";
@@ -168,10 +169,7 @@ describe("ImageAssetEditDialog", () => {
 		await type(field<HTMLTextAreaElement>("textarea"), "a burnt mill");
 		expect(appearance()).toBe("a burnt mill");
 
-		const remove = Array.from(document.body.querySelectorAll("button")).find(
-			(button) => button.textContent === "Delete",
-		);
-		await act(async () => remove?.click());
+		await clickButton("Delete");
 		expect(onClose).toHaveBeenCalled();
 		expect(findAsset(canvas.editor.children, "asset_location", "Mill")).toBe(
 			undefined,
@@ -209,11 +207,7 @@ describe("CharacterEditDialog", () => {
 		const appearance = field<HTMLTextAreaElement>("textarea");
 		expect(appearance.readOnly).toBe(true);
 
-		const unlock = Array.from(document.body.querySelectorAll("button")).find(
-			(button) => button.textContent === "Unlock",
-		);
-		if (!unlock) throw new Error("no Unlock button");
-		await act(async () => unlock.click());
+		await clickButton("Unlock");
 
 		expect(appearance.readOnly).toBe(false);
 		expect(document.activeElement).toBe(appearance);
@@ -278,10 +272,7 @@ describe("CharacterEditDialog", () => {
 		]);
 		open();
 
-		const remove = Array.from(document.body.querySelectorAll("button")).find(
-			(button) => button.textContent === "Delete",
-		);
-		await act(async () => remove?.click());
+		await clickButton("Delete");
 
 		expect(namesOfKind(canvas.editor.children, "character")).toEqual([
 			"Narrator",

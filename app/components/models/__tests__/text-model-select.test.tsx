@@ -37,7 +37,6 @@ afterEach(() => {
 	act(() => root?.unmount());
 	document.body.innerHTML = "";
 	project.effort = "high";
-	vi.clearAllMocks();
 });
 
 function render(picked: ModelRef) {
