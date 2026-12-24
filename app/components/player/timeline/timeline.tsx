@@ -7,13 +7,13 @@ import {
 	type ComponentProps,
 	type ReactNode,
 } from "react";
+import { scrollToElement } from "@/app/components/canvas/utils/scroll-to";
 import { Timeline as TimelineIcon } from "@/components/ui/icon";
 import { renderPrompt } from "@/lib/connectors/name-refs";
 import { toFrames } from "@/lib/render/frames";
 import { clamp, cn } from "@/lib/utils";
 import { usePlayerControl } from "../player-control-context";
 import { usePlayerScrub } from "../use-player-scrub";
-import { useSelectScene } from "../use-select-scene";
 import { useLayout } from "../render-layout-context";
 import {
 	ClipOutline,
@@ -129,7 +129,7 @@ function Clip({
 			) : null}
 			{extensionWidth >= MIN_CLIP_WIDTH_PX ? (
 				<ClipSlot start={extensionStart * pxPerSec} width={extensionWidth}>
-					{/* The clip before it already selects the scene from the keyboard. */}
+					{/* The clip before it is already the keyboard target. */}
 					<SelectButton
 						selected={selected}
 						onClick={() => onSelect(clip)}
@@ -205,7 +205,6 @@ function TimelineEmpty() {
 export function Timeline() {
 	const { layout } = useLayout();
 	const { player } = usePlayerControl();
-	const selectScene = useSelectScene();
 	const [selectedKey, setSelectedKey] = useState<string | null>(null);
 	const hoverHead = useRef<HoverHeadHandle>(null);
 	const rows = useMemo(() => buildTimelineRows(layout), [layout]);
@@ -214,14 +213,14 @@ export function Timeline() {
 	const { viewportRef, pxPerSec } = useTimelineZoomContext();
 
 	const scrub = usePlayerScrub();
-	const seek = (seconds: number) =>
-		scrub.seekTo(
-			toFrames(clamp(seconds, 0, layout.totalDurationSec), layout.fps),
-		);
+	const frameAt = (seconds: number) =>
+		toFrames(clamp(seconds, 0, layout.totalDurationSec), layout.fps);
+	const seek = (seconds: number) => scrub.seekTo(frameAt(seconds));
 
 	const select = (clip: TimelineClipData) => {
 		setSelectedKey(clip.key);
-		selectScene(clip.element.sceneId, clip.start);
+		scrollToElement(clip.element.id);
+		scrub.jumpTo(frameAt(clip.start));
 	};
 
 	return (
