@@ -5,6 +5,7 @@ import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { listModels } from "@/lib/connectors/models";
+import { openMenu } from "@/app/components/canvas/__tests__/_mount";
 import { ModelDefaultControl } from "../model-default-control";
 
 vi.mock("../use-provider-keys", () => ({
@@ -36,7 +37,7 @@ function openProvider(name: string) {
 	return menuRows(submenu);
 }
 
-it("sets the picked model for its type", () => {
+it("sets the picked model for its type", async () => {
 	const onChange = vi.fn();
 	const container = document.body.appendChild(document.createElement("div"));
 	const root = createRoot(container);
@@ -53,13 +54,7 @@ it("sets the picked model for its type", () => {
 			</TooltipProvider>,
 		),
 	);
-	act(() => {
-		container
-			.querySelector("button")
-			?.dispatchEvent(
-				new PointerEvent("pointerdown", { bubbles: true, button: 0 }),
-			);
-	});
+	await openMenu("button");
 	const [{ provider, model }] = listModels("speech").filter(
 		(entry) => entry.provider === "cartesia",
 	);

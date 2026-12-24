@@ -55,13 +55,7 @@ const cardNames = () =>
 
 const confirmDelete = async (name: string) => {
 	await click(`[aria-label="Delete ${name}"]`);
-	await act(async () => {
-		Array.from(
-			document.querySelectorAll<HTMLButtonElement>("[role=alertdialog] button"),
-		)
-			.findLast((button) => button.textContent === "Delete project")
-			?.click();
-	});
+	await clickButton("Delete project");
 };
 
 const pendingDelete = () => {

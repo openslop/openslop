@@ -4,6 +4,7 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { redirect } from "next/navigation";
 import { expect, it, vi } from "vitest";
+import { clickButton } from "@/app/components/canvas/__tests__/_mount";
 import ConsentPage from "../page";
 
 vi.mock("next/navigation", () => ({ notFound: vi.fn(), redirect: vi.fn() }));
@@ -40,11 +41,7 @@ it("turns the agent away when the user denies it", async () => {
 	);
 	act(() => root.render(page));
 
-	await act(async () =>
-		Array.from(document.body.querySelectorAll("button"))
-			.find((button) => button.textContent === "Deny")
-			?.click(),
-	);
+	await clickButton("Deny");
 
 	expect(redirect).toHaveBeenCalledExactlyOnceWith(
 		"https://claude.ai/callback?verdict=denied",
