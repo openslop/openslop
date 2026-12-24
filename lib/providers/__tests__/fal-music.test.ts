@@ -211,6 +211,18 @@ describe("FalMusic", () => {
 			expect(costUsd).toBe(0.15);
 		});
 
+		it("sings a later Lyrics: line as written", async () => {
+			await generate("mureka/v9.5", {
+				prompt: "Spoken word.\nLyrics:\nShe wrote\nLYRICS:\non the page",
+				lyrics: TOGGLE_ON,
+			});
+
+			expect(request()?.body).toEqual({
+				prompt: "Spoken word.",
+				lyrics: "She wrote\nLYRICS:\non the page",
+			});
+		});
+
 		it("writes its own song from a description, at fal's higher price", async () => {
 			const { costUsd } = await generate("mureka/v9.5", {
 				prompt: "A ballad about the sea",

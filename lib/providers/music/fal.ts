@@ -30,7 +30,7 @@ type FalRequest = {
 
 type AudioResult = AudioBytes & { filename: string } & RawResult;
 
-const LYRICS = /\bLyrics:\s*/i;
+const WRITTEN_SONG = /^([\s\S]*?)\bLyrics:\s*(\S[\s\S]*)$/i;
 
 const MINIMAX_MAX_SEC = 300;
 
@@ -38,10 +38,16 @@ function cueOf(params: MusicRequest): Cue {
 	const { prompt, durationSeconds: durationSec } = params;
 	if (!isToggleOn(params.lyrics))
 		return { kind: "instrumental", prompt, durationSec };
-	const [style, ...sung] = prompt.split(LYRICS);
-	const lyrics = sung.join("Lyrics: ").trim();
-	if (!lyrics) return { kind: "description", prompt, durationSec };
-	return { kind: "lyrics", prompt, durationSec, style: style.trim(), lyrics };
+	const song = WRITTEN_SONG.exec(prompt);
+	if (!song) return { kind: "description", prompt, durationSec };
+	const [, style, lyrics] = song;
+	return {
+		kind: "lyrics",
+		prompt,
+		durationSec,
+		style: style.trim(),
+		lyrics: lyrics.trim(),
+	};
 }
 
 const perTrack = (usd: number) => () => usd;
