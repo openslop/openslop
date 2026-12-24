@@ -10,7 +10,8 @@ import {
 import { useChat } from "@ai-sdk/react";
 import type { Editor } from "slate";
 import { useSlateStatic } from "slate-react";
-import { createStore, type StoreApi } from "zustand/vanilla";
+import { useStore } from "zustand";
+import { createStore } from "zustand/vanilla";
 import { apiPrefixFor } from "@/lib/gateway/prefix";
 import { tapToolInputText } from "@/lib/agent/tap-tool-input";
 import type { Effort, ModelRef } from "@/lib/connectors/types";
@@ -42,8 +43,8 @@ const STOPPED_TEXT = "Stopped by you before the editor finished it";
 type SloppyControl = {
 	/** Starts a turn, or queues the message while one runs. */
 	send: (message: string) => void;
-	/** What waits to be sent. A store, so only what lists it re-renders. */
-	queue: StoreApi<TextUIPart[]>;
+	queued: TextUIPart[];
+	unqueue: (message: TextUIPart) => void;
 	/** Ends the turn; whatever is queued starts the next one. */
 	stop: () => void;
 	loading: boolean;
@@ -84,8 +85,7 @@ class SloppyTransport extends DefaultChatTransport<SloppyMessage> {
 /**
  * The ReAct loop. A step ends at a tool call, the editor runs it against the
  * canvas, and the result goes straight back as the next step, until the model
- * answers with text instead of another call. Queued messages go out together at
- * the next break: once a step's calls are answered, or once the turn ends.
+ * answers with text instead of another call.
  */
 export function SloppyProvider({ children }: { children: ReactNode }) {
 	const projectId = useProjectId();
@@ -100,7 +100,8 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 	// Between steps the SDK reads as ready, with every call answered, until it sends the next one.
 	const [loading, setLoading] = useState(false);
 	// A store, so the SDK's callbacks read what is queued now, not at the last render.
-	const [queue] = useState(() => createStore<TextUIPart[]>(() => []));
+	const [queuedMessages] = useState(() => createStore<TextUIPart[]>(() => []));
+	const queued = useStore(queuedMessages);
 
 	const { messages, sendMessage, setMessages, stop, addToolOutput } =
 		useChat<SloppyMessage>({
@@ -146,10 +147,10 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 					);
 				});
 			},
-			onFinish: ({ isAbort, isDisconnect, isError, finishReason }) => {
+			onFinish: ({ isAbort, isError, finishReason }) => {
 				// `stop` has already settled the turn, and may have started the next.
 				if (isAbort) return;
-				if (isDisconnect || isError) {
+				if (isError) {
 					turn.current?.abort();
 					setMessages((current) => settleUnansweredCalls(current));
 					setLoading(false);
@@ -162,29 +163,34 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 			throttle: 50,
 		});
 
-	/** Sends everything queued as one message, and says whether there was anything. */
+	/** Whether there was anything queued to send. */
 	const sendQueued = useCallback(() => {
-		const parts = queue.getState();
+		const parts = queuedMessages.getState();
 		if (parts.length === 0) return false;
-		queue.setState([], true);
+		queuedMessages.setState([], true);
 		turnPick.current = { ...model, effort };
 		turn.current = new AbortController();
 		setLoading(true);
 		void sendMessage({ parts });
 		return true;
-	}, [queue, sendMessage, model, effort]);
+	}, [queuedMessages, sendMessage, model, effort]);
 
 	const writingScript = hasPendingToolCall(messages, DRAFTING_TOOLS);
 	const control = useMemo<SloppyControl>(
 		() => ({
 			send: (message) => {
-				queue.setState(
+				queuedMessages.setState(
 					(current) => [...current, { type: "text", text: message }],
 					true,
 				);
 				if (!loading) sendQueued();
 			},
-			queue,
+			queued,
+			unqueue: (message) =>
+				queuedMessages.setState(
+					(current) => current.filter((other) => other !== message),
+					true,
+				),
 			stop: () => {
 				turn.current?.abort();
 				setLoading(false);
@@ -195,7 +201,16 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 			loading,
 			writingScript,
 		}),
-		[queue, sendQueued, setLoading, setMessages, stop, loading, writingScript],
+		[
+			queuedMessages,
+			queued,
+			sendQueued,
+			setLoading,
+			setMessages,
+			stop,
+			loading,
+			writingScript,
+		],
 	);
 
 	return (

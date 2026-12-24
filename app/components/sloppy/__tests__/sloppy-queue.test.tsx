@@ -84,8 +84,7 @@ const reply = (step: Step, id: string) =>
 const textsOf = (message: SloppyMessage | undefined) =>
 	message?.parts.flatMap((part) => (part.type === "text" ? [part.text] : []));
 
-const queuedTexts = () =>
-	sloppy.queue.getState().map((message) => message.text);
+const queuedTexts = () => sloppy.queued.map((message) => message.text);
 
 beforeEach(async () => {
 	steps = [];
@@ -211,9 +210,25 @@ describe("messages sent while Sloppy works", () => {
 		expect(textsOf(steps[1].sent.at(-1))).toEqual(["add a cat", "try again"]);
 	});
 
+	it("sends the tool results and the message again after a request that failed", async () => {
+		runTool.mockResolvedValueOnce({ ok: true, output: "the script" });
+		await settle(() => steps[0].stream(...begin("a1"), readScript));
+		await settle(() => sloppy.send("add a cat"));
+		await settle(() => {
+			steps[0].stream(...end("tool-calls"));
+			steps[0].close();
+		});
+		await settle(() => steps[1].fail());
+		await settle(() => sloppy.send("try again"));
+
+		const [answered, ...said] = steps[2].sent;
+		expect(answered).toMatchObject({ id: "a1", role: "assistant" });
+		expect(said.flatMap(textsOf)).toEqual(["add a cat", "try again"]);
+	});
+
 	it("never sends one the user removed", async () => {
 		await settle(() => sloppy.send("add a cat"));
-		await settle(() => sloppy.queue.setState([], true));
+		await settle(() => sloppy.unqueue(sloppy.queued[0]));
 		await reply(steps[0], "a1");
 
 		expect(steps).toHaveLength(1);

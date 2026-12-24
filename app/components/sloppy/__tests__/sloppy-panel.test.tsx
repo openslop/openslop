@@ -4,18 +4,20 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import type { TextUIPart } from "ai";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { createStore } from "zustand/vanilla";
+import { click } from "@/app/components/canvas/__tests__/_mount";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import type { SloppyMessage } from "@/lib/agent/types";
 import { SloppyPanel } from "../sloppy-panel";
 
-const queue = createStore<TextUIPart[]>(() => []);
+const cat: TextUIPart = { type: "text", text: "add a cat" };
+const dog: TextUIPart = { type: "text", text: "add a dog" };
+const unqueue = vi.fn();
 const messages: SloppyMessage[] = [
 	{ id: "m1", role: "user", parts: [{ type: "text", text: "write a script" }] },
 ];
 
 vi.mock("../sloppy-provider", () => ({
-	useSloppy: () => ({ loading: true, queue }),
+	useSloppy: () => ({ loading: true, queued: [cat, dog], unqueue }),
 	useSloppyMessages: () => messages,
 }));
 
@@ -38,17 +40,10 @@ afterEach(() => act(() => root.unmount()));
 const bubbles = () =>
 	[...container.querySelectorAll("li p")].map((bubble) => bubble.textContent);
 
-it("ends the chat with what is queued, each with a way to remove it", () => {
-	const cat: TextUIPart = { type: "text", text: "add a cat" };
-	const dog: TextUIPart = { type: "text", text: "add a dog" };
-	act(() => queue.setState([cat, dog], true));
-
+it("ends the chat with what is queued, each with a way to remove it", async () => {
 	expect(bubbles()).toEqual(["write a script", "add a cat", "add a dog"]);
 
-	const remove = container.querySelectorAll<HTMLButtonElement>(
-		'button[aria-label="Remove from queue"]',
-	);
-	act(() => remove[1]?.click());
+	await click('li:last-child button[aria-label="Remove from queue"]');
 
-	expect(queue.getState()).toEqual([cat]);
+	expect(unqueue).toHaveBeenCalledWith(dog);
 });

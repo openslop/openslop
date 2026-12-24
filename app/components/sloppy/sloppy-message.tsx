@@ -1,9 +1,10 @@
 "use client";
 
 import { isTextUIPart } from "ai";
+import { Badge } from "@/components/ui/badge";
 import { CopyButton } from "@/components/ui/copy-button";
 import { Hourglass, X } from "@/components/ui/icon";
-import { ICON_SIZES, TooltipIconButton } from "@/components/ui/icon-button";
+import { TooltipIconButton } from "@/components/ui/icon-button";
 import { turnBlocks, type TurnBlock } from "@/lib/agent/step-runs";
 import type { SloppyMessage } from "@/lib/agent/types";
 import { PanelCard } from "../canvas/panel/panel-card";
@@ -36,9 +37,11 @@ export function QueuedMessage({
 	return (
 		<>
 			<UserBubble text={text} />
-			<div className="flex items-center justify-end gap-1 text-label-xs text-muted-foreground">
-				<Hourglass size={ICON_SIZES.sm} />
-				Queued
+			<div className="flex items-center justify-end gap-1">
+				<Badge variant="muted" size="inlineXs">
+					<Hourglass />
+					Queued
+				</Badge>
 				<TooltipIconButton
 					label="Remove from queue"
 					variant="quiet"

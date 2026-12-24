@@ -1,8 +1,13 @@
 "use client";
 
-import { memo, useCallback, useEffect, useState } from "react";
+import {
+	memo,
+	useCallback,
+	useEffect,
+	useState,
+	type ComponentProps,
+} from "react";
 import { useStickToBottom } from "use-stick-to-bottom";
-import { useStore } from "zustand";
 import { Button } from "@/components/ui/button";
 import { ChevronDown } from "@/components/ui/icon";
 import { scrollableAncestor } from "@/lib/components/scroll-into-container";
@@ -43,6 +48,21 @@ const Row = memo(function Row({
 	);
 });
 
+function QueuedItem({
+	follow,
+	...message
+}: ComponentProps<typeof QueuedMessage> & { follow: () => void }) {
+	useEffect(() => {
+		follow();
+	}, [follow]);
+	return (
+		<li className="flex animate-fadeInUp flex-col gap-1">
+			<span className="sr-only">You queued</span>
+			<QueuedMessage {...message} />
+		</li>
+	);
+}
+
 function Transcript({
 	messages,
 	loading,
@@ -52,18 +72,13 @@ function Transcript({
 	loading: boolean;
 	follow: () => void;
 }) {
-	const { queue } = useSloppy();
-	const queued = useStore(queue);
-	const lastQueued = queued.at(-1);
+	const { queued, unqueue } = useSloppy();
 	const [restoredCount] = useState(messages.length);
 	const sentId = messages.findLast((message) => message.role === "user")?.id;
 	const [restoredSentId] = useState(sentId);
 	useEffect(() => {
 		if (sentId !== restoredSentId) follow();
 	}, [sentId, restoredSentId, follow]);
-	useEffect(() => {
-		if (lastQueued) follow();
-	}, [lastQueued, follow]);
 
 	if (messages.length === 0) {
 		return (
@@ -87,21 +102,12 @@ function Transcript({
 				/>
 			))}
 			{queued.map((message, index) => (
-				<li
-					key={`queued-${index}`}
-					className="flex animate-fadeInUp flex-col gap-1"
-				>
-					<span className="sr-only">You queued</span>
-					<QueuedMessage
-						text={message.text}
-						onRemove={() =>
-							queue.setState(
-								queued.filter((other) => other !== message),
-								true,
-							)
-						}
-					/>
-				</li>
+				<QueuedItem
+					key={index}
+					text={message.text}
+					onRemove={() => unqueue(message)}
+					follow={follow}
+				/>
 			))}
 		</ol>
 	);

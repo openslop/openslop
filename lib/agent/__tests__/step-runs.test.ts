@@ -16,12 +16,6 @@ const read: TurnPart = {
 	output: "the script",
 };
 
-const asked: SloppyMessage = {
-	id: "u1",
-	role: "user",
-	parts: [{ type: "text", text: "make it shorter" }],
-};
-
 const answering = (
 	metadata: SloppyMessage["metadata"],
 	...parts: TurnPart[]
@@ -58,7 +52,7 @@ describe("turnBlocks", () => {
 
 describe("turnTimer", () => {
 	it("stamps a run's start at its first step and its end at the reply", () => {
-		const timer = turnTimer(asked, 0);
+		const timer = turnTimer(undefined, 0);
 
 		expect(timer.onPart("reasoning-start", 100)).toBeUndefined();
 		expect(timer.onPart("tool-input-start", 300)).toBeUndefined();
@@ -69,7 +63,7 @@ describe("turnTimer", () => {
 
 	it("sends a run's start only once something ends after it", () => {
 		const timer = turnTimer(
-			answering({ startedAt: 0, endedAt: 5000, runs: [] }, said),
+			answering({ startedAt: 0, endedAt: 5000, runs: [] }, said).metadata,
 			6000,
 		);
 
@@ -81,7 +75,7 @@ describe("turnTimer", () => {
 	});
 
 	it("starts a new run for steps after a reply", () => {
-		const timer = turnTimer(asked, 0);
+		const timer = turnTimer(undefined, 0);
 
 		timer.onPart("tool-input-start", 0);
 		timer.onPart("text-start", 500);
@@ -96,7 +90,8 @@ describe("turnTimer", () => {
 
 	it("keeps the run the editor was answering open across requests", () => {
 		const timer = turnTimer(
-			answering({ startedAt: 0, runs: [{ startedAt: 9000 }] }, thought, read),
+			answering({ startedAt: 0, runs: [{ startedAt: 9000 }] }, thought, read)
+				.metadata,
 			10_000,
 		);
 
@@ -109,7 +104,7 @@ describe("turnTimer", () => {
 	});
 
 	it("stamps the turn's start once, when it opens", () => {
-		expect(turnTimer(asked, 4000).onPart("finish", 6000)).toEqual({
+		expect(turnTimer(undefined, 4000).onPart("finish", 6000)).toEqual({
 			startedAt: 4000,
 			endedAt: 6000,
 			runs: [],
@@ -117,6 +112,6 @@ describe("turnTimer", () => {
 	});
 
 	it("stamps nothing for a reply with no run to close", () => {
-		expect(turnTimer(asked, 0).onPart("text-start", 100)).toBeUndefined();
+		expect(turnTimer(undefined, 0).onPart("text-start", 100)).toBeUndefined();
 	});
 });

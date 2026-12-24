@@ -22,12 +22,13 @@ export function upsertMessage(
 	return index === -1 ? [...messages, message] : messages.with(index, message);
 }
 
-/** What a request carries: the last message, and before it the tool results it was sent on top of. */
+/** What the server may not have saved: the last tool results, and what the user said since. */
 export function unsentMessages(messages: SloppyMessage[]): SloppyMessage[] {
+	const reply = messages.findLastIndex(({ role }) => role === "assistant");
 	const answered = lastAssistantMessageIsCompleteWithToolCalls({
-		messages: messages.slice(0, -1),
+		messages: messages.slice(0, reply + 1),
 	});
-	return messages.slice(answered ? -2 : -1);
+	return messages.slice(answered ? reply : reply + 1);
 }
 
 function trailingToolCalls(messages: SloppyMessage[]) {
@@ -118,7 +119,7 @@ const pruneFinished = (
 	return message;
 };
 
-/** Before the turn in flight is history: drop its reasoning and stale tool output. A user message right after tool results joined that turn, so it starts none. */
+/** Drops the reasoning and stale tool output of finished turns; a user message right after tool results joins the turn in flight. */
 export function pruneTranscript(messages: ModelMessage[]): ModelMessage[] {
 	const currentTurnStart = messages.findLastIndex(
 		(message, index) =>

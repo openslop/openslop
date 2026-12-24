@@ -73,7 +73,7 @@ export async function streamAgentTurn(
 		metadata: history.find((row) => row.id === message.id)?.metadata,
 	}));
 	const messages = incoming.reduce(upsertMessage, history);
-	// In turn: a row's place in the transcript is the order it was first saved in.
+	// One at a time: rows read back in the order they were first saved.
 	for (const message of incoming)
 		await saveConversationMessage(conversationId, message);
 
@@ -91,7 +91,7 @@ export async function streamAgentTurn(
 		emptyMessages: "remove",
 	});
 
-	const timer = turnTimer(incoming.at(-1), receivedAt);
+	const timer = turnTimer(incoming.at(-1)?.metadata, receivedAt);
 	const result = streamText({
 		model,
 		instructions: sloppyInstructions(cachedPrefix),
