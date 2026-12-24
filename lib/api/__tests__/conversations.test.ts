@@ -26,6 +26,7 @@ vi.mock("@/lib/supabase/server", () => ({
 }));
 
 import { loadConversation, openConversation } from "../conversations";
+import { rowId } from "../request-schema-fields";
 
 const asked: SloppyMessage = {
 	id: "m1",
@@ -59,7 +60,7 @@ describe("loadConversation", () => {
 		const conversation = await loadConversation("p1", "u1");
 
 		expect(conversation.messages).toEqual([]);
-		expect(conversation.id).toMatch(/^[0-9a-f-]{36}$/);
+		expect(rowId.safeParse(conversation.id).success).toBe(true);
 	});
 });
 
