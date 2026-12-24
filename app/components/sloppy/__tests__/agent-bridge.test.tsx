@@ -2,21 +2,27 @@
 
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
+import type { Editor } from "slate";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ToolOutcome } from "@/lib/agent/tools/registry";
+import { makeEditor } from "@/lib/canvas/__tests__/_assets";
+import { content, scene } from "@/lib/canvas/__tests__/_fixtures";
+import { withScenes } from "@/lib/canvas/editor/with-scenes";
+import { getElementBodyText } from "@/lib/canvas/osml-serializer";
+import { getContentElements } from "@/lib/canvas/scenes";
 import { AgentBridge } from "../agent-bridge";
 
 type Broadcast = (message: { payload: unknown }) => Promise<void>;
 
 const state = vi.hoisted(() => ({
 	runTool: vi.fn(),
-	sinks: [] as string[][],
 	answers: [] as unknown[],
 	onCall: undefined as Broadcast | undefined,
 	tab: "",
 }));
 
-vi.mock("slate-react", () => ({ useSlateStatic: () => ({}) }));
+let editor: Editor;
+vi.mock("slate-react", () => ({ useSlateStatic: () => editor }));
 
 vi.mock("@/lib/agent/tools/use-agent-tools", () => ({
 	useAgentTools: () => state.runTool,
@@ -29,17 +35,6 @@ vi.mock("@/lib/user/use-account", () => ({
 
 vi.mock("../../canvas/workspace-context", () => ({
 	useOpenWorkspace: () => () => {},
-}));
-
-vi.mock("@/lib/script/script-writer", () => ({
-	createScriptSink: () => {
-		const written: string[] = [];
-		state.sinks.push(written);
-		return {
-			write: (chunk: string) => void written.push(chunk),
-			flush: () => {},
-		};
-	},
 }));
 
 vi.mock("@/lib/supabase/client", () => ({
@@ -73,7 +68,7 @@ let root: Root;
 
 beforeEach(() => {
 	state.runTool.mockReset();
-	state.sinks = [];
+	editor = withScenes(makeEditor([scene([content("speech", "old", "Old")])]));
 	state.answers = [];
 	container = document.createElement("div");
 	root = createRoot(container);
@@ -84,42 +79,56 @@ afterEach(() => {
 	act(() => root.unmount());
 });
 
-const call = (input: unknown) =>
+const script = () =>
+	getContentElements(editor.children).map(getElementBodyText);
+
+const call = (input: unknown, toolName = "write_script") =>
 	act(() =>
 		state.onCall?.({
 			payload: {
 				id: crypto.randomUUID(),
-				toolName: "write_script",
+				toolName,
 				input,
 			},
 		}),
 	);
 
 describe("AgentBridge", () => {
-	it("writes a write_script call's OSML onto the canvas once its input parses", async () => {
+	it("replaces the script with a write_script call's OSML", async () => {
 		state.runTool.mockResolvedValue({
 			ok: true,
 			output: "Wrote a new script",
 		} satisfies ToolOutcome);
 
-		await call({ osml: "<scene/>" });
+		await call({ osml: "<speech>New</speech>" });
 
-		expect(state.sinks).toEqual([["<scene/>"]]);
+		expect(script()).toEqual(["New"]);
 	});
 
-	it("never opens a script writer, which clears the script, for write_script input that doesn't parse", async () => {
+	it("keeps the script when write_script input doesn't parse", async () => {
 		state.runTool.mockResolvedValue({
 			ok: false,
 			errorText: "write_script cannot take that input",
 		} satisfies ToolOutcome);
 
-		await call({ script: "<scene/>" });
+		await call({ script: "<speech>New</speech>" });
 
-		expect(state.sinks).toEqual([]);
+		expect(script()).toEqual(["Old"]);
 		expect(state.answers).toEqual([
 			expect.objectContaining({
 				outcome: { ok: false, errorText: expect.any(String) },
 			}),
 		]);
+	});
+
+	it("keeps the script on a call to a tool that writes none", async () => {
+		state.runTool.mockResolvedValue({
+			ok: true,
+			output: "My slop",
+		} satisfies ToolOutcome);
+
+		await call({}, "read_title");
+
+		expect(script()).toEqual(["Old"]);
 	});
 });

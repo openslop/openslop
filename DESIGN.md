@@ -43,7 +43,7 @@ Read before UI work. Flag code that deviates.
 - **Slopella** (`font-sans`, `font-title`): interface and titles.
 - **Inter** (`font-body`): body copy and form controls.
 - **`font-numeric`:** Slopella's tabular figures, for numbers that update in place. Never combine with `tabular-nums`.
-- **Instrument Serif**, **Sentient:** marketing only. No monospace stack.
+- **Instrument Serif:** the hero greeting only. **Sentient:** the entry-page wordmark only. No monospace stack.
 
 - Sizes come from the named scale (`text-badge-xs` to `text-hero`). Never `text-xs`, `text-sm`, or `text-[Npx]`.
 - Each size from `text-label-xs` up bakes its line-height. Add `leading-*` only to override. It has no effect beside `font-body` or `font-title`, whose unlayered line-height wins.

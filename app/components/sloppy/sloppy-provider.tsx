@@ -69,14 +69,11 @@ export { useSloppyMessages, useSloppy };
 
 /** Writes each script-streaming call onto the canvas while its OSML is still streaming in. */
 class SloppyTransport extends DefaultChatTransport<SloppyMessage> {
-	private readonly editor: Editor;
-
 	constructor(
-		editor: Editor,
+		private readonly editor: Editor,
 		options: HttpChatTransportInitOptions<SloppyMessage>,
 	) {
 		super(options);
-		this.editor = editor;
 	}
 
 	protected processResponseStream(stream: ReadableStream<Uint8Array>) {
