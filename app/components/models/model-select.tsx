@@ -1,27 +1,19 @@
 "use client";
 
 import type { ComponentProps, ReactNode } from "react";
-import {
-	DropdownMenu,
-	DropdownMenuContent,
-	DropdownMenuSeparator,
-	DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import { Settings } from "@/components/ui/icon";
 import { ICON_SIZES } from "@/components/ui/icon-button";
 import { InfoTip } from "@/components/ui/info-tip";
 import {
 	InlineMenuTrigger,
+	PickerMenu,
+	type PickerMenuOptions,
 	SelectMenuAction,
 	SelectMenuItem,
 	SelectMenuSub,
 	SelectMenuTrigger,
 } from "@/components/ui/select-menu";
-import {
-	Tooltip,
-	TooltipContent,
-	TooltipTrigger,
-} from "@/components/ui/tooltip";
 import { listModels, sameModel } from "@/lib/connectors/models";
 import { PROVIDER_CATALOG } from "@/lib/connectors/provider-catalog";
 import {
@@ -51,41 +43,22 @@ type ModelSelectProps = {
 };
 
 export function ModelSelect({
-	side = "bottom",
-	align = "start",
+	side,
+	align,
 	tooltip,
 	children,
 	...menu
-}: ModelSelectProps & {
-	side?: "top" | "bottom";
-	align?: "start" | "center" | "end";
-	tooltip?: ReactNode;
-	children: ReactNode;
-}) {
+}: ModelSelectProps & PickerMenuOptions & { children: ReactNode }) {
 	return (
-		<Tooltip>
-			<DropdownMenu modal={false}>
-				<DropdownMenuTrigger asChild>
-					{tooltip ? (
-						<TooltipTrigger asChild>{children}</TooltipTrigger>
-					) : (
-						children
-					)}
-				</DropdownMenuTrigger>
-				<DropdownMenuContent
-					side={side}
-					align={align}
-					className={MENU_CLASS_NAME}
-				>
-					<ModelMenuItems {...menu} />
-				</DropdownMenuContent>
-			</DropdownMenu>
-			{tooltip && (
-				<TooltipContent side={side === "bottom" ? "top" : "bottom"}>
-					{tooltip}
-				</TooltipContent>
-			)}
-		</Tooltip>
+		<PickerMenu
+			trigger={children}
+			side={side}
+			align={align}
+			tooltip={tooltip}
+			contentClassName={MENU_CLASS_NAME}
+		>
+			<ModelMenuItems {...menu} />
+		</PickerMenu>
 	);
 }
 

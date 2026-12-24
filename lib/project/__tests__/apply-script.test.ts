@@ -1,32 +1,21 @@
-import { createEditor, Transforms } from "slate";
+import { Transforms } from "slate";
 import { withHistory } from "slate-history";
 import { describe, expect, it } from "vitest";
+import { makeEditor } from "@/lib/canvas/__tests__/_assets";
+import { content, scene } from "@/lib/canvas/__tests__/_fixtures";
 import { serializeOSMLWithScenes } from "@/lib/canvas/osml-serializer";
 import { isScene } from "@/lib/canvas/scenes";
-import { SCENE_TYPE, type Scene } from "@/lib/canvas/types";
 import { applyScriptToEditor } from "../apply-script";
 
-const sceneWithId = (id: string): Scene => ({
-	id,
-	type: SCENE_TYPE,
-	children: [
-		{
-			id: `${id}-speech`,
-			type: "speech",
-			children: [{ id: `${id}-text`, text: "hello" }],
-		},
-	],
-});
+const sceneWithId = (id: string) =>
+	scene([content("speech", `${id}-speech`, "hello")], id);
 
-const scene = sceneWithId("scene-id");
-
-const historyEditor = () =>
-	Object.assign(withHistory(createEditor()), { defaultModels: () => ({}) });
+const historyEditor = () => withHistory(makeEditor());
 
 describe("applyScriptToEditor", () => {
 	it("does not save project load operations to undo history", () => {
 		const editor = historyEditor();
-		applyScriptToEditor(editor, serializeOSMLWithScenes([scene]));
+		applyScriptToEditor(editor, serializeOSMLWithScenes([sceneWithId("a")]));
 
 		expect(editor.children.filter(isScene)).toHaveLength(1);
 		expect(editor.history.undos).toEqual([]);

@@ -185,6 +185,53 @@ export function SelectMenuTrigger({
 	);
 }
 
+/** How a picker opens, and what its trigger says on hover. */
+export type PickerMenuOptions = {
+	side?: "top" | "bottom";
+	align?: "start" | "center" | "end";
+	tooltip?: ReactNode;
+};
+
+/** A menu hung off a trigger you supply, with its rows as `children`. */
+export function PickerMenu({
+	trigger,
+	side = "bottom",
+	align = "start",
+	tooltip,
+	contentClassName,
+	children,
+}: PickerMenuOptions & {
+	trigger: ReactNode;
+	contentClassName?: string;
+	children: ReactNode;
+}) {
+	return (
+		<Tooltip>
+			<DropdownMenu modal={false}>
+				<DropdownMenuTrigger asChild>
+					{tooltip ? (
+						<TooltipTrigger asChild>{trigger}</TooltipTrigger>
+					) : (
+						trigger
+					)}
+				</DropdownMenuTrigger>
+				<DropdownMenuContent
+					side={side}
+					align={align}
+					className={contentClassName}
+				>
+					{children}
+				</DropdownMenuContent>
+			</DropdownMenu>
+			{tooltip && (
+				<TooltipContent side={side === "bottom" ? "top" : "bottom"}>
+					{tooltip}
+				</TooltipContent>
+			)}
+		</Tooltip>
+	);
+}
+
 /**
  * Picker hung off a trigger you supply as `children`, with menu semantics.
  * Use where the trigger is part of the surface (a badge, a toolbar button).
@@ -196,58 +243,32 @@ export function SelectMenu<T extends string>({
 	onChange,
 	options,
 	children,
-	side = "bottom",
-	align = "start",
-	tooltip,
-	contentClassName,
 	itemClassName,
 	footer,
-}: {
+	...menu
+}: PickerMenuOptions & {
 	value: T;
 	onChange: (value: T) => void;
 	options: SelectMenuOption<T>[];
 	children: ReactNode;
-	side?: "top" | "bottom";
-	align?: "start" | "center" | "end";
-	tooltip?: ReactNode;
 	contentClassName?: string;
 	itemClassName?: string;
 	footer?: ReactNode;
 }) {
 	return (
-		<Tooltip>
-			<DropdownMenu modal={false}>
-				<DropdownMenuTrigger asChild>
-					{tooltip ? (
-						<TooltipTrigger asChild>{children}</TooltipTrigger>
-					) : (
-						children
-					)}
-				</DropdownMenuTrigger>
-				<DropdownMenuContent
-					side={side}
-					align={align}
-					className={contentClassName}
+		<PickerMenu trigger={children} {...menu}>
+			{options.map((option) => (
+				<SelectMenuItem
+					key={option.value}
+					selected={option.value === value}
+					onSelect={() => onChange(option.value)}
+					className={itemClassName}
 				>
-					{options.map((option) => (
-						<SelectMenuItem
-							key={option.value}
-							selected={option.value === value}
-							onSelect={() => onChange(option.value)}
-							className={itemClassName}
-						>
-							{option.icon}
-							{option.label}
-						</SelectMenuItem>
-					))}
-					{footer}
-				</DropdownMenuContent>
-			</DropdownMenu>
-			{tooltip && (
-				<TooltipContent side={side === "bottom" ? "top" : "bottom"}>
-					{tooltip}
-				</TooltipContent>
-			)}
-		</Tooltip>
+					{option.icon}
+					{option.label}
+				</SelectMenuItem>
+			))}
+			{footer}
+		</PickerMenu>
 	);
 }
