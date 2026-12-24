@@ -9,12 +9,6 @@ import {
 	Hourglass,
 	MagicCaptions,
 } from "@/components/ui/icon";
-import {
-	SimpleTooltip,
-	Tooltip,
-	TooltipContent,
-	TooltipTrigger,
-} from "@/components/ui/tooltip";
 import type { ContentElement } from "@/lib/canvas/types";
 import { useElementCaptions } from "../hooks/use-element-captions";
 import {
@@ -56,21 +50,6 @@ function faceOf(
 	return generateCaptionsItem(captions);
 }
 
-function FaceButton({ face }: { face: Face }) {
-	return (
-		<SimpleTooltip label={face.label}>
-			<HeaderIconButton
-				ariaLabel={face.label}
-				variant={face.variant ?? "quiet"}
-				unavailable={!face.onSelect}
-				onClick={face.onSelect}
-			>
-				{face.icon}
-			</HeaderIconButton>
-		</SimpleTooltip>
-	);
-}
-
 function readyLabel(captions: Captions) {
 	if (captions.error)
 		return `Regenerating captions failed: ${captions.error}. The last captions still show`;
@@ -89,27 +68,31 @@ export function ElementCaptionsButton({
 	const [removing, setRemoving] = useState(false);
 
 	const face = faceOf(controls, captions);
-	if (face) return <FaceButton face={face} />;
+	if (face)
+		return (
+			<HeaderIconButton
+				label={face.label}
+				variant={face.variant}
+				unavailable={!face.onSelect}
+				onClick={face.onSelect}
+			>
+				{face.icon}
+			</HeaderIconButton>
+		);
 
-	const label = readyLabel(captions);
 	return (
 		<>
-			<Tooltip>
-				<ActionMenu
-					items={captionsActions(captions, () => setRemoving(true))}
-					align="end"
+			<ActionMenu
+				items={captionsActions(captions, () => setRemoving(true))}
+				align="end"
+			>
+				<HeaderIconButton
+					label={readyLabel(captions)}
+					variant={captions.error ? "destructive" : undefined}
 				>
-					<TooltipTrigger asChild>
-						<HeaderIconButton
-							ariaLabel={label}
-							variant={captions.error ? "destructive" : "quiet"}
-						>
-							{captions.error ? <CaptionsAlert /> : <CaptionsReady />}
-						</HeaderIconButton>
-					</TooltipTrigger>
-				</ActionMenu>
-				<TooltipContent>{label}</TooltipContent>
-			</Tooltip>
+					{captions.error ? <CaptionsAlert /> : <CaptionsReady />}
+				</HeaderIconButton>
+			</ActionMenu>
 			<ConfirmDeleteDialog
 				target={removing ? element : undefined}
 				onClose={() => setRemoving(false)}

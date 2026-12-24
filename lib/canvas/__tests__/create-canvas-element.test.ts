@@ -33,7 +33,7 @@ describe("createCanvasElement", () => {
 		});
 		expect(flatAttributes(node)).toEqual({
 			...SFX_ATTRIBUTES.defaultAttributes,
-			...DEFAULT_MODELS.sfx,
+			...DEFAULT_MODELS.sound,
 		});
 	});
 
@@ -43,7 +43,7 @@ describe("createCanvasElement", () => {
 			model: "Eleven Text to Sound v3",
 		} as const;
 		const node = createCanvasElement("sound", {
-			defaultModels: { sfx: pinned },
+			defaultModels: { sound: pinned },
 		});
 		expect(flatAttributes(node)).toMatchObject(pinned);
 	});
@@ -51,14 +51,14 @@ describe("createCanvasElement", () => {
 	// A project can name a model that has since been retired.
 	it("falls back to the recommendation when the project names an unknown model", () => {
 		const node = createCanvasElement("sound", {
-			defaultModels: { sfx: { provider: "openslop", model: "Retired v0" } },
+			defaultModels: { sound: { provider: "openslop", model: "Retired v0" } },
 		});
-		expect(flatAttributes(node)).toMatchObject(DEFAULT_MODELS.sfx);
+		expect(flatAttributes(node)).toMatchObject(DEFAULT_MODELS.sound);
 	});
 
 	it("gives speech no model of its own, since it speaks on its voice's", () => {
 		const node = createCanvasElement("speech", {
-			defaultModels: { tts: CARTESIA },
+			defaultModels: { speech: CARTESIA },
 		});
 		expect(flatAttributes(node)).not.toHaveProperty("provider");
 		expect(flatAttributes(node)).not.toHaveProperty("model");
@@ -123,8 +123,8 @@ describe("createCanvasElement", () => {
 	it.each([
 		["asset_avatar", { image: PINNED }, PINNED],
 		["asset_avatar", {}, DEFAULT_MODELS.image],
-		["asset_voice", { voice: CARTESIA }, CARTESIA],
-		["asset_voice", {}, DEFAULT_MODELS.voice],
+		["asset_voice", { speech: CARTESIA }, CARTESIA],
+		["asset_voice", {}, DEFAULT_MODELS.speech],
 	] as const)(
 		"puts a new %s on the default model %o, or the recommended one",
 		(type, defaultModels, model) => {

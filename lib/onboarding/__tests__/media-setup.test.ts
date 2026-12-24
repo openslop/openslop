@@ -7,8 +7,8 @@ describe("mediaSetup", () => {
 	it("sets someone who picked nothing up as if just exploring", () => {
 		expect(mediaSetup(base).active).toEqual([
 			"text",
-			"images",
-			"videos",
+			"image",
+			"video",
 			"speech",
 			"music",
 			"sound",
@@ -21,8 +21,8 @@ describe("mediaSetup", () => {
 			mediaSetup({
 				...base,
 				formatTypes: ["anime"],
-				picks: { videos: pick },
-			}).choices.videos,
+				picks: { video: pick },
+			}).choices.video,
 		).toEqual(pick);
 	});
 
@@ -38,20 +38,20 @@ describe("mediaSetup", () => {
 describe("setupModels", () => {
 	const setup = mediaSetup({ ...base, formatTypes: ["stickman-explainers"] });
 
-	it("saves each active media's choice for every type in its group", () => {
+	it("saves each active media's choice, and nothing for one that is off", () => {
 		const models = setupModels(setup);
-		expect(models.voice).toEqual(setup.choices.speech);
-		expect(models.tts).toEqual(setup.choices.speech);
-		expect(models.image).toEqual(setup.choices.images);
+		expect(models.speech).toEqual(setup.choices.speech);
+		expect(models.image).toEqual(setup.choices.image);
+		expect(models).not.toHaveProperty("video");
 	});
 
-	it("runs STT on a provider the setup already connects", () => {
-		expect(setup.providers).toContain(setupModels(setup).stt?.provider);
+	it("runs captions on a provider the setup already connects", () => {
+		expect(setup.providers).toContain(setupModels(setup).captions?.provider);
 	});
 
-	it("leaves STT alone when no connected provider offers it", () => {
+	it("leaves captions alone when no connected provider offers it", () => {
 		expect(
-			setupModels({ ...setup, providers: ["anthropic"] }).stt,
+			setupModels({ ...setup, providers: ["anthropic"] }).captions,
 		).toBeUndefined();
 	});
 });

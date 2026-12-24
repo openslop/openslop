@@ -11,14 +11,6 @@ vi.mock("../logger", () => ({
 	logger: { error: vi.fn() },
 }));
 
-vi.mock("../auth", () => ({
-	getUser: async () => ({ id: "user-1" }),
-}));
-
-vi.mock("../provider-keys", () => ({
-	MissingProviderKeyError: class MissingProviderKeyError extends Error {},
-}));
-
 describe("withErrorEnvelope", () => {
 	it("returns a generic message and logs the internal error under the platform request id", async () => {
 		const internal =
@@ -39,14 +31,13 @@ describe("withErrorEnvelope", () => {
 	});
 
 	it("keeps the typed provider-key message on the 400 path", async () => {
+		const missing = new MissingProviderKeyError("anthropic");
 		const response = await withErrorEnvelope("TestRoute", async () => {
-			throw new MissingProviderKeyError("openslop");
+			throw missing;
 		});
 
 		expect(response.status).toBe(400);
-		expect(await response.json()).toEqual({
-			error: "openslop",
-		});
+		expect(await response.json()).toEqual({ error: missing.message });
 		expect(logger.error).not.toHaveBeenCalled();
 	});
 });
