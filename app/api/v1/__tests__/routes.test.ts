@@ -397,7 +397,7 @@ describe("API routes", () => {
 								parts: [{ type: "text", text: "hi" }],
 							},
 						],
-						messageIds: ["m1"],
+						shownMessageIds: ["m1"],
 					}),
 				),
 			);

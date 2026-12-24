@@ -37,7 +37,7 @@ export const agentTurnSchema = <TModel extends ModelRef>(
 		.object({
 			projectId: rowId,
 			messages: z.array(z.unknown()),
-			messageIds: z.array(z.string()),
+			shownMessageIds: z.array(z.string()),
 			effort: EffortSchema,
 		})
 		.and(model);
@@ -47,8 +47,7 @@ export type AgentTurnRequest = {
 	userId: string;
 	recordSpend: (costUsd: number) => Promise<unknown>;
 	messages: SloppyMessage[];
-	/** The conversation as the editor shows it, which leaves out a reply stopped before it appeared. */
-	messageIds: string[];
+	shownMessageIds: string[];
 	model: string;
 	effort: Effort;
 	llm: () => Promise<LLMProvider>;
@@ -73,8 +72,8 @@ export async function streamAgentTurn(
 		...message,
 		metadata: history.find((row) => row.id === message.id)?.metadata,
 	}));
-	const known = keyBy([...history, ...incoming], "id");
-	const messages = compact(request.messageIds.map((id) => known[id]));
+	const byId = keyBy([...history, ...incoming], "id");
+	const messages = compact(request.shownMessageIds.map((id) => byId[id]));
 	// One at a time: rows read back in the order they were first saved.
 	for (const message of incoming)
 		await saveConversationMessage(conversationId, message);

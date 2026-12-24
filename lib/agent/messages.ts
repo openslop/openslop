@@ -115,13 +115,15 @@ const pruneFinished = (
 };
 
 const opensTurn = (
-	{ role }: ModelMessage,
+	message: ModelMessage,
 	index: number,
 	messages: ModelMessage[],
-) =>
-	role === "user" &&
-	messages.slice(0, index).findLast(({ role }) => role !== "user")?.role !==
-		"tool";
+) => {
+	const lastFromSloppy = messages
+		.slice(0, index)
+		.findLast(({ role }) => role !== "user");
+	return message.role === "user" && lastFromSloppy?.role !== "tool";
+};
 
 /** Before the turn in flight is history: drop its reasoning and stale tool output. */
 export function pruneTranscript(messages: ModelMessage[]): ModelMessage[] {

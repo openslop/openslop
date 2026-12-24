@@ -30,7 +30,7 @@ vi.mock("@/lib/connectors/use-default-models", () => ({
 
 type Step = {
 	sent: SloppyMessage[];
-	messageIds: string[];
+	shownMessageIds: string[];
 	stream: (...chunks: UIMessageChunk[]) => void;
 	close: () => void;
 	fail: () => void;
@@ -97,10 +97,10 @@ beforeEach(async () => {
 		const writer = writable.getWriter();
 		const drop = () => void writer.abort(new Error("dropped")).catch(() => {});
 		init.signal?.addEventListener("abort", drop);
-		const { messages: sent, messageIds } = JSON.parse(String(init.body));
+		const { messages: sent, shownMessageIds } = JSON.parse(String(init.body));
 		steps.push({
 			sent,
-			messageIds,
+			shownMessageIds,
 			stream: (...chunks) => {
 				for (const chunk of chunks) void writer.write(chunk).catch(() => {});
 			},
@@ -235,7 +235,7 @@ describe("messages sent while Sloppy works", () => {
 		await settle(() => sloppy.stop());
 
 		const [cat, dog] = steps[2].sent;
-		expect(steps[2].messageIds).toEqual([
+		expect(steps[2].shownMessageIds).toEqual([
 			steps[0].sent[0].id,
 			"a1",
 			cat.id,

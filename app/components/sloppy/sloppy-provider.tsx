@@ -111,17 +111,17 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 							...body,
 							projectId,
 							messages: unsentMessages(messages),
-							messageIds: messages.map(({ id }) => id),
+							shownMessageIds: messages.map(({ id }) => id),
 							...picked,
 						},
 					};
 				},
 			}),
 			sendAutomaticallyWhen: (options): boolean => {
-				const stepAnswered =
+				const readyForNextStep =
 					!turnAbort.current?.signal.aborted &&
 					lastAssistantMessageIsCompleteWithToolCalls(options);
-				if (!stepAnswered) return false;
+				if (!readyForNextStep) return false;
 				if (queuedMessages.getState().length === 0) return true;
 				flushQueuedMessages();
 				return false;

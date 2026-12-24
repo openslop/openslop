@@ -73,7 +73,7 @@ async function startTurn(
 	chunks: LanguageModelV3StreamPart[],
 	options: {
 		messages?: SloppyMessage[];
-		messageIds?: string[];
+		shownMessageIds?: string[];
 		model?: string;
 		effort?: Effort;
 		history?: SloppyMessage[];
@@ -103,8 +103,8 @@ async function startTurn(
 		userId: "u1",
 		recordSpend,
 		messages,
-		messageIds:
-			options.messageIds ??
+		shownMessageIds:
+			options.shownMessageIds ??
 			[...(options.history ?? []), ...messages].map(({ id }) => id),
 		model: options.model ?? "claude-opus-5",
 		effort: options.effort ?? "medium",
@@ -223,7 +223,7 @@ describe("streamAgentTurn", () => {
 			await runTurn(TEXT_TURN, {
 				history: [messages[0], stopped],
 				messages,
-				messageIds: messages.map(({ id }) => id),
+				shownMessageIds: messages.map(({ id }) => id),
 			});
 
 			expect(calls[0].prompt.slice(1)).toMatchObject([
@@ -251,7 +251,7 @@ describe("streamAgentTurn", () => {
 			await runTurn(TEXT_TURN, {
 				history: [question, answered, stopped],
 				messages: [answered],
-				messageIds: [question.id, answered.id],
+				shownMessageIds: [question.id, answered.id],
 			});
 
 			expect(calls[0].prompt.at(-1)).toMatchObject({ role: "tool" });
