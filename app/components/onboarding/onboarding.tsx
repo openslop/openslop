@@ -30,7 +30,7 @@ import { createProject } from "@/lib/project/api";
 import { toastError } from "@/lib/toast-error";
 import { useAccount } from "@/lib/user/use-account";
 import UserProfile from "../user-profile";
-import { AnimatedMark } from "./animated-mark";
+import { MarkStatus } from "../animated-mark";
 import { FundsStep } from "./funds-step";
 import { KeysStep } from "./keys-step";
 import { LookStep } from "./look-step";
@@ -131,7 +131,7 @@ export function Onboarding({ mode }: { mode: OnboardingMode }) {
 	if (flow.at === "finishing")
 		return (
 			<OnboardingShell>
-				<Finishing />
+				<MarkStatus>Setting up your first slop…</MarkStatus>
 			</OnboardingShell>
 		);
 
@@ -243,17 +243,5 @@ function OnboardingShell({ children }: { children: ReactNode }) {
 				<WelcomeIntro />
 			</div>
 		</TooltipProvider>
-	);
-}
-
-function Finishing() {
-	return (
-		<div
-			role="status"
-			className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-background text-body text-muted-foreground"
-		>
-			<AnimatedMark />
-			Setting up your first slop…
-		</div>
 	);
 }

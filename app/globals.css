@@ -839,28 +839,30 @@
 	animation: fadeInUp 0.3s var(--ease-casual);
 }
 
-/* Onboarding welcome: the mark rises out of a blur to the centre, holds, then dims (Linear's welcome). */
-@keyframes mark-welcome {
-	0% {
+/* Onboarding welcome: the mark rises out of a blur to the centre, holds, then dims (Linear's welcome). Loading screens keep it risen. */
+@keyframes mark-rise {
+	from {
 		opacity: 0.25;
 		filter: blur(40px);
 		transform: translateY(180px) scale(5);
 	}
-	37%,
-	85% {
-		opacity: 1;
-		filter: blur(0);
-		transform: none;
-	}
-	100% {
+}
+
+@keyframes mark-dim {
+	to {
 		opacity: 0;
 		filter: blur(4px);
-		transform: none;
 	}
 }
 
+.animate-mark-rise {
+	animation: mark-rise 1.295s var(--ease-productive) both;
+}
+
 .animate-mark-welcome {
-	animation: mark-welcome 3.5s var(--ease-productive) both;
+	animation:
+		mark-rise 1.295s var(--ease-productive) both,
+		mark-dim 0.525s var(--ease-productive) 2.975s forwards;
 }
 
 @keyframes welcome-out {
@@ -960,6 +962,7 @@
 	}
 
 	.animate-fadeInUp,
+	.animate-mark-rise,
 	.animate-mark-welcome,
 	.animate-welcome-out,
 	.fold-in,

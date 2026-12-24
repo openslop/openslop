@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { AnimatedMark } from "./animated-mark";
+import { AnimatedMark } from "../animated-mark";
 
 /** Plays once on arrival, over the first step, then gets out of the way. */
 export function WelcomeIntro() {
