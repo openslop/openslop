@@ -88,11 +88,12 @@ export function useEditorSession() {
 
 	useEffect(() => onPageHidden(autosaver.flush), [autosaver]);
 
-	useEffect(() => warnBeforeUnload(() => !autosaver.isSaved()), [autosaver]);
-
 	useEffect(
-		() => warnBeforeUnload(() => history.getState().previewId !== null),
-		[history],
+		() =>
+			warnBeforeUnload(
+				() => history.getState().previewId !== null || !autosaver.isSaved(),
+			),
+		[autosaver, history],
 	);
 
 	useEffect(() => store.subscribe(autosaver.schedule), [store, autosaver]);

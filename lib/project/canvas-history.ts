@@ -98,10 +98,8 @@ export class CanvasHistory {
 	preview = async (id: string): Promise<void> => {
 		if (this.state.previewId === id) return;
 		const content = await this.storage.read(id);
-		if (!this.stash) {
-			this.stash = this.latest();
-			this.autosaver.flush();
-		}
+		this.stash = this.latest();
+		this.autosaver.flush();
 		this.document.write(content);
 		this.setState({ previewId: id });
 	};
