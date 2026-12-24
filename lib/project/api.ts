@@ -42,8 +42,15 @@ export async function createProject(): Promise<ProjectRow> {
 
 export async function deleteProject(id: string): Promise<void> {
 	const supabase = createClient();
-	const { error } = await supabase.from("projects").delete().eq("id", id);
+	const { data, error } = await supabase
+		.from("projects")
+		.delete()
+		.eq("id", id)
+		.select("id")
+		.maybeSingle();
 	if (error) throw error;
+	// Row-level security turns a write it refuses into one that matches no row.
+	if (!data) throw new Error("The project was deleted or you were signed out");
 }
 
 export async function saveProject(
