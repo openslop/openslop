@@ -55,14 +55,18 @@ describe("estimateUsd", () => {
 		const prompt = "Hello there";
 
 		expect(
-			estimate("tts", { provider: "cartesia", model: "Sonic 3.6" }, { prompt }),
+			estimate(
+				"speech",
+				{ provider: "cartesia", model: "Sonic 3.6" },
+				{ prompt },
+			),
 		).toBe(prompt.length * CARTESIA_TTS_MODELS["Sonic 3.6"].usdPerCharacter);
 	});
 
 	it("prices a sound effect per run", () => {
 		const model = "Eleven Text to Sound v3";
 
-		expect(estimate("sfx", { provider: "elevenlabs", model })).toBe(
+		expect(estimate("sound", { provider: "elevenlabs", model })).toBe(
 			ELEVENLABS_SFX_MODELS[model].usdPerRun,
 		);
 	});
@@ -74,8 +78,17 @@ describe("estimateUsd", () => {
 	});
 
 	it("charges nothing for a voice", () => {
+		const node = imageNode("n", [], {
+			prompt: "warm",
+			connectorType: "speech",
+		});
+		const model = { provider: "openslop", model: "Sonic 3.6" } as const;
+
 		expect(
-			estimate("voice", { provider: "openslop", model: "Sonic 3.6" }),
+			estimateUsd({
+				...node,
+				request: { ...node.request, elementType: "asset_voice", model },
+			}),
 		).toBe(0);
 	});
 

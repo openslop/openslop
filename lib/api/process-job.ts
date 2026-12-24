@@ -1,20 +1,14 @@
 import { z } from "zod";
 import { vendorParams, type VendorParams } from "@/lib/connectors/models";
 import { priceUsd } from "@/lib/connectors/provider-catalog";
-import type { ModelRef } from "@/lib/connectors/types";
+import type { AssetConnectorType, ModelRef } from "@/lib/connectors/types";
 import { errorMessage } from "@/lib/errors";
 import { isTerminal } from "@/lib/gateway/base";
 import { chargedUsd, type AssetProvider } from "@/lib/providers/base";
 import type { VideoRequest } from "@/lib/providers/video/base";
 import type { BundleResponse } from "./asset-bundle";
 import { failIfExpired } from "./job-deadline";
-import {
-	claimJob,
-	loadJobForProcessing,
-	updateJob,
-	type JobConnectorType,
-	type JobRow,
-} from "./jobs";
+import { claimJob, loadJobForProcessing, updateJob, type JobRow } from "./jobs";
 import { logger } from "./logger";
 import { providerForPick } from "./route-families";
 
@@ -34,7 +28,7 @@ type ProviderReply =
 type CallProvider = (job: JobRow) => Promise<ProviderReply>;
 
 const generate =
-	(type: Exclude<JobConnectorType, "video">): CallProvider =>
+	(type: Exclude<AssetConnectorType, "video">): CallProvider =>
 	async (job) => {
 		const provider: AssetProvider<VendorParams<ModelRef>> =
 			await providerForPick(job.user_id, type, job.request);
@@ -70,12 +64,12 @@ const submitOrPollVideo: CallProvider = async (job) => {
 	}
 };
 
-const CALL_PROVIDER: Record<JobConnectorType, CallProvider> = {
+const CALL_PROVIDER: Record<AssetConnectorType, CallProvider> = {
 	image: generate("image"),
 	music: generate("music"),
-	sfx: generate("sfx"),
-	stt: generate("stt"),
-	tts: generate("tts"),
+	sound: generate("sound"),
+	captions: generate("captions"),
+	speech: generate("speech"),
 	video: submitOrPollVideo,
 };
 

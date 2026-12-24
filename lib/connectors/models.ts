@@ -35,25 +35,23 @@ import { fromKeys } from "@/lib/utils";
 export const MODELS: {
 	[T in ConnectorType]: ModelsByProvider<ModelEntries[T]>;
 } = {
-	llm: LLM_MODELS,
-	tts: TTS_MODELS,
-	voice: TTS_MODELS,
+	text: LLM_MODELS,
+	speech: TTS_MODELS,
 	image: IMAGE_MODELS,
 	video: VIDEO_MODELS,
-	sfx: SFX_MODELS,
+	sound: SFX_MODELS,
 	music: MUSIC_MODELS,
-	stt: STT_MODELS,
+	captions: STT_MODELS,
 };
 
 export const DEFAULT_MODELS: Record<ConnectorType, ModelRef> = {
-	llm: DEFAULT_LLM_MODEL,
-	tts: DEFAULT_TTS_MODEL,
-	voice: DEFAULT_TTS_MODEL,
+	text: DEFAULT_LLM_MODEL,
+	speech: DEFAULT_TTS_MODEL,
 	image: DEFAULT_IMAGE_MODEL,
 	video: DEFAULT_VIDEO_MODEL,
-	sfx: DEFAULT_SFX_MODEL,
+	sound: DEFAULT_SFX_MODEL,
 	music: DEFAULT_MUSIC_MODEL,
-	stt: DEFAULT_STT_MODEL,
+	captions: DEFAULT_STT_MODEL,
 };
 
 function catalogEntry<T extends ConnectorType>(

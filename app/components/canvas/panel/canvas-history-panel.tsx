@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect } from "react";
+import { useSloppy } from "@/app/components/sloppy/sloppy-provider";
+import { WAIT_FOR_SLOPPY } from "@/app/components/sloppy/turn-display";
 import { UserAvatar } from "@/app/components/user-avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -21,6 +23,12 @@ import { REVEAL_ON_HOVER } from "../elements/reveal-on-hover";
 
 const SKELETON_ROWS = [0, 1, 2];
 
+function viewBlocker(sloppyBusy: boolean, generating: boolean) {
+	if (sloppyBusy) return WAIT_FOR_SLOPPY;
+	if (generating) return "Wait for generation to finish";
+	return null;
+}
+
 function CanvasVersionRow({
 	version,
 	previewing,
@@ -36,6 +44,8 @@ function CanvasVersionRow({
 }) {
 	const user = useAccount((state) => state.user);
 	const generating = useQueueSelector((q) => q.isBusy());
+	const { loading } = useSloppy();
+	const blocker = viewBlocker(loading, generating);
 
 	return (
 		<li
@@ -75,12 +85,8 @@ function CanvasVersionRow({
 						type="button"
 						variant="secondary"
 						size="sm"
-						tooltip={
-							generating
-								? "Wait for generation to finish"
-								: "Show this version on the canvas"
-						}
-						unavailable={generating}
+						tooltip={blocker ?? "Show this version on the canvas"}
+						unavailable={blocker !== null}
 						onClick={onView}
 						className={REVEAL_ON_HOVER.version}
 					>

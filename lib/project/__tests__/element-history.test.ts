@@ -16,7 +16,6 @@ const row = (overrides: Record<string, unknown> = {}) => ({
 	id: "11111111-1111-1111-1111-111111111111",
 	element_id: "el-1",
 	created_at: "2026-01-01T00:00:00.000Z",
-	connector_type: "image",
 	element_type: "image",
 	inputs: {
 		prompt: "a fox",
@@ -35,7 +34,6 @@ describe("parseElementVersions", () => {
 			{
 				elementId: "el-1",
 				createdAt: "2026-01-01T00:00:00.000Z",
-				connectorType: "image",
 				elementType: "image",
 				inputs: {
 					prompt: "a fox",
@@ -60,9 +58,6 @@ describe("parseElementVersions", () => {
 	});
 
 	it("throws on a row it cannot trust", () => {
-		expect(() =>
-			parseElementVersions([row({ connector_type: "gif" })]),
-		).toThrow();
 		expect(() => parseElementVersions([row({ result: {} })])).toThrow();
 		expect(() => parseElementVersions([row({ element_type: null })])).toThrow();
 	});
@@ -73,7 +68,6 @@ const makeVersion = (
 ): CommittedVersion => ({
 	elementId: "el-1",
 	elementType: "image",
-	connectorType: "image",
 	inputs: { prompt: "a fox", attributes: {}, reads: {}, dependencies: {} },
 	result: { durationSec: 0, imageUrl: "https://cdn/a.png" },
 	pinned: false,
