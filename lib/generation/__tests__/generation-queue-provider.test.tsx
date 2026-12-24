@@ -30,6 +30,18 @@ function Probe() {
 	return null;
 }
 
+const openProject = async () => {
+	const root = createRoot(document.createElement("div"));
+	await act(async () =>
+		root.render(
+			<GenerationQueueProvider initialState={{}} storage={storageOf()}>
+				<Probe />
+			</GenerationQueueProvider>,
+		),
+	);
+	return root;
+};
+
 const leave = () => {
 	const event = new Event("beforeunload", { cancelable: true });
 	window.dispatchEvent(event);
@@ -38,14 +50,7 @@ const leave = () => {
 
 describe("GenerationQueueProvider", () => {
 	it("files every result the queue commits in the element's history", async () => {
-		const root = createRoot(document.createElement("div"));
-		await act(async () =>
-			root.render(
-				<GenerationQueueProvider initialState={{}} storage={storageOf()}>
-					<Probe />
-				</GenerationQueueProvider>,
-			),
-		);
+		const root = await openProject();
 
 		await act(async () =>
 			queue?.commitResult(imageNode("img"), {
@@ -61,19 +66,22 @@ describe("GenerationQueueProvider", () => {
 	});
 
 	it("asks before the tab closes while a generation is still running", async () => {
-		const root = createRoot(document.createElement("div"));
-		await act(async () =>
-			root.render(
-				<GenerationQueueProvider initialState={{}} storage={storageOf()}>
-					<Probe />
-				</GenerationQueueProvider>,
-			),
-		);
+		const root = await openProject();
 		expect(leave()).toBe(false);
 
 		await act(async () => queue?.enqueueGraph([imageNode("img")]));
 
 		expect(leave()).toBe(true);
 		act(() => root.unmount());
+	});
+
+	it("drops its jobs when the project closes", async () => {
+		const root = await openProject();
+		queue?.enqueueGraph([imageNode("img")]);
+		expect(queue?.getJobCount()).toBe(1);
+
+		act(() => root.unmount());
+
+		expect(queue?.getJobCount()).toBe(0);
 	});
 });
