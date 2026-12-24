@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { ApiError, UnreachableError } from "../http";
 import { awaitCompletion, pollUpdates } from "../poll";
 
@@ -9,6 +9,10 @@ function makeJob(status: string, url?: string): Job {
 }
 
 const isDone = (j: Job) => j.status === "completed";
+
+afterEach(() => {
+	vi.useRealTimers();
+});
 
 describe("awaitCompletion", () => {
 	it("returns immediately when job is already completed", async () => {
@@ -68,6 +72,27 @@ describe("awaitCompletion", () => {
 		await expect(awaitCompletion(poll, isDone)).rejects.toThrow("Not found");
 		expect(poll).toHaveBeenCalledTimes(1);
 	});
+
+	it.each([
+		{ runsSec: 3, noticedWithinSec: 1 },
+		{ runsSec: 15, noticedWithinSec: 3 },
+		{ runsSec: 600, noticedWithinSec: 5 },
+	])(
+		"notices a $runsSec s job within $noticedWithinSec s of it finishing",
+		async ({ runsSec, noticedWithinSec }) => {
+			vi.useFakeTimers();
+			const doneAt = Date.now() + runsSec * 1000;
+			const poll = async () =>
+				makeJob(Date.now() < doneAt ? "processing" : "completed");
+
+			const settled = awaitCompletion(poll, isDone).then(() => Date.now());
+			await vi.runAllTimersAsync();
+
+			expect((await settled) - doneAt).toBeLessThanOrEqual(
+				noticedWithinSec * 1000,
+			);
+		},
+	);
 });
 
 describe("pollUpdates", () => {
