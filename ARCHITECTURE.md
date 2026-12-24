@@ -45,9 +45,9 @@ components/
   ui/                The design system, see DESIGN.md
   captions/          Caption drawing shared by the player and the render
 lib/
-  agent/             Sloppy: tools, registry, prompt and turn context, and the MCP server for your own agent
+  agent/             Sloppy: tools, registry, prompt, skills and messages, and the MCP server for your own agent
   api/               Route plumbing: auth, asset routes, job queue, agent turn
-  auth/              Session, access codes, impersonation
+  auth/              Session and access codes
   billing/           Stripe Checkout sessions, top-up limits and the webhook that records funds
   canvas/            Slate document model: element types, guards, OSML parse/serialize, and the editor rules that keep it valid
   captions/          Word timings, caption style, layout and presets
@@ -123,7 +123,7 @@ The canvas is the project. Each term means one thing everywhere in the code:
 | ------------------- | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Project store**   | `lib/project/store.ts` | A Zustand store for what is not on the canvas: title, settings, pinned models, media. Saving and version history live beside it in `autosave.ts` and `canvas-history.ts`.           |
 | **Script settings** | `ScriptSettings`       | Language, length and format, read by Sloppy.                                                                                                                                        |
-| **Format**          | `video-format.ts`      | Who speaks: cinematic (characters on screen), faceless (voices over pictures), explainer (a voice, nobody on screen) or audiobook (voices, sound and music, no visuals).            |
+| **Format**          | `video-format.ts`      | Who speaks: cinematic (characters on screen), faceless (voices over pictures), explainer (a voice, nobody speaks on screen) or audiobook (voices, sound and music, no visuals).     |
 | **Video settings**  | `VideoSettings`        | Aspect ratio, captions, caption style, transition, film grain, RGB split. Layout only, except the aspect ratio, which images and videos are generated at.                           |
 | **Template**        | `lib/templates/`       | A starting brief with its characters, art style, references and length. Applied before a project has a script.                                                                      |
 | **Media**           | `lib/project/media.ts` | The project's own files. Uploads land there through `useMediaUpload`; Media panel versions land via `useAddDraftVersionsToMedia`. Removing one never touches the elements using it. |
@@ -133,7 +133,7 @@ The canvas is the project. Each term means one thing everywhere in the code:
 | Term             | Where                    | Means                                                                                                                                                                                                                                                                              |
 | ---------------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Sloppy**       | `app/components/sloppy/` | The agent in the editor's left panel.                                                                                                                                                                                                                                              |
-| **Turn**         | `lib/api/agent-turn.ts`  | One model response. The server streams its text and tool calls; the tools have specs but no executors there.                                                                                                                                                                       |
+| **Turn**         | `lib/api/agent-turn.ts`  | Sloppy's whole answer to one message, in one or more steps. Each step is one model response: the server streams its text and tool calls; the tools have specs but no executors there.                                                                                              |
 | **Tool**         | `lib/agent/tools/`       | A `defineTool` the browser runs against the canvas, queue and stores. Its result goes back as the next request until the model answers in text.                                                                                                                                    |
 | **Agent bridge** | `lib/agent/mcp/`         | Your own agent's MCP connection. It signs in through Supabase OAuth, and each tool call runs in your newest open project tab over a private Realtime channel, except the server tools in `lib/agent/mcp/server-tools/`, which run on the server so they work with no project open. |
 
