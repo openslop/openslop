@@ -34,7 +34,7 @@ export async function openConversation(
 	return data !== null;
 }
 
-export async function listConversationMessages(
+async function listConversationMessages(
 	conversationId: string,
 ): Promise<SloppyMessage[]> {
 	const supabase = await client();

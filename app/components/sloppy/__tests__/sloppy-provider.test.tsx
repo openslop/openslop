@@ -59,7 +59,7 @@ vi.mock("@/lib/project/use-project", () => ({
 }));
 
 vi.mock("@/lib/connectors/use-default-models", () => ({
-	useDefaultModels: () => ({ llm: { provider: "openai", model: "test" } }),
+	useDefaultModels: () => ({ text: { provider: "openai", model: "test" } }),
 }));
 
 const asked: SloppyMessage = {
@@ -285,7 +285,7 @@ describe("SloppyProvider loading", () => {
 				messages: [asked, pending],
 				isAbort: false,
 				isDisconnect: true,
-				isError: false,
+				isError: true,
 				finishReason: "tool-calls",
 			}),
 		);

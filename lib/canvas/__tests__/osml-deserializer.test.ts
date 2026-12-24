@@ -1,42 +1,16 @@
 import { describe, expect, it } from "vitest";
-import {
-	getElementText,
-	serializeOSMLWithScenes,
-} from "@/lib/canvas/osml-serializer";
-import {
-	SCENE_TYPE,
-	type ContentElement,
-	type Scene,
-} from "@/lib/canvas/types";
-import { stored } from "@/lib/canvas/__tests__/_assets";
-import { isAssetElement } from "@/lib/canvas/guards";
-import { isScene } from "@/lib/canvas/scenes";
+import { getElementText, serializeOSMLWithScenes } from "../osml-serializer";
+import { SCENE_TYPE } from "../types";
+import { element, stored } from "./_assets";
+import { scene } from "./_fixtures";
+import { isAssetElement } from "../guards";
+import { isScene } from "../scenes";
 import { getPromptText } from "@/lib/generation/inputs";
-import { deserializeWithScenes, splitScenes } from "../serialize";
-import {
-	flatAttributes,
-	splitAttributes,
-} from "@/lib/canvas/element-attributes";
-
-const makeEl = (
-	type: ContentElement["type"],
-	text: string,
-	attrs?: Record<string, string>,
-): ContentElement => ({
-	id: `${type}-id`,
-	type,
-	...splitAttributes(attrs ?? {}),
-	children: [{ id: `${type}-t`, text }],
-});
+import { deserializeWithScenes, splitScenes } from "../osml-deserializer";
+import { flatAttributes } from "../element-attributes";
 
 const scenesOf = (...args: Parameters<typeof deserializeWithScenes>) =>
 	deserializeWithScenes(...args).filter(isScene);
-
-const makeScene = (children: ContentElement[]): Scene => ({
-	id: "scene-id",
-	type: SCENE_TYPE,
-	children,
-});
 
 describe("splitScenes", () => {
 	it("returns empty for empty input", () => {
@@ -65,7 +39,7 @@ describe("deserializeWithScenes", () => {
 			(index) => `scene-${index}`,
 		);
 
-		expect(scenes.map((scene) => scene.id)).toEqual(["scene-0", "scene-1"]);
+		expect(scenes.map(({ id }) => id)).toEqual(["scene-0", "scene-1"]);
 	});
 
 	it("keeps tags the canvas does not know out of the document", () => {
@@ -137,8 +111,8 @@ describe("deserializeWithScenes", () => {
 
 	it("round-trips quotes and angle brackets in attributes and text", () => {
 		const original = [
-			makeScene([
-				makeEl("speech", "5 < 10 & 20 > 15", {
+			scene([
+				element("speech-id", "speech", "5 < 10 & 20 > 15", {
 					name: 'a 24" monitor & a <box>',
 				}),
 			]),
@@ -155,14 +129,16 @@ describe("deserializeWithScenes", () => {
 
 	it("round-trips through serializeOSMLWithScenes, keeping the attributes", () => {
 		const original = [
-			makeScene([
-				makeEl("image", "", {
+			scene([
+				element("image-id", "image", "", {
 					referenceImagesOverride: stored("a.png"),
 					motion: "pushIn",
 				}),
-				makeEl("speech", "hello"),
+				element("speech-id", "speech", "hello"),
 			]),
-			makeScene([makeEl("video", "", { startFrame: stored("b.png") })]),
+			scene([
+				element("video-id", "video", "", { startFrame: stored("b.png") }),
+			]),
 		];
 
 		const scenes = scenesOf(serializeOSMLWithScenes(original));

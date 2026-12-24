@@ -3,9 +3,10 @@
 import { useState, useTransition } from "react";
 import { sendMagicLink, signInWithGoogle } from "@/lib/auth/session";
 import { errorMessage } from "@/lib/errors";
+import { logo } from "@/lib/logos";
 import AuthCard from "./auth-card";
 import EmailSentCard from "./email-sent-card";
-import GoogleOAuthButton from "./google-oauth-button";
+import { LogoImage } from "./logo-image";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
@@ -29,6 +30,21 @@ function OrDivider() {
 			<span className="text-label text-muted-foreground">OR</span>
 			<Separator className="flex-1" />
 		</div>
+	);
+}
+
+function GoogleOAuthButton({ onClick }: { onClick: () => void }) {
+	return (
+		<Button
+			type="button"
+			variant="outline"
+			size="cta"
+			onClick={onClick}
+			className="w-full gap-2.5"
+		>
+			<LogoImage logo={logo("google")} alt="" size={16} />
+			Continue with Google
+		</Button>
 	);
 }
 

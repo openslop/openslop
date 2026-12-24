@@ -5,6 +5,11 @@ import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { listModels } from "@/lib/connectors/models";
+import {
+	chooseMenuItem,
+	click,
+	openMenu,
+} from "@/app/components/canvas/__tests__/_mount";
 import { ModelDefaultControl } from "../model-default-control";
 
 vi.mock("../use-provider-keys", () => ({
@@ -15,7 +20,7 @@ vi.mock("@/lib/settings/use-settings", () => ({
 	useSettings: () => ({ open: vi.fn() }),
 }));
 
-it("gives every type in the group the model picked for it", () => {
+it("sets the picked model for its type", async () => {
 	const onChange = vi.fn();
 	const container = document.body.appendChild(document.createElement("div"));
 	const root = createRoot(container);
@@ -23,7 +28,7 @@ it("gives every type in the group the model picked for it", () => {
 		root.render(
 			<TooltipProvider>
 				<ModelDefaultControl
-					types={["voice", "tts"]}
+					type="speech"
 					scope="account"
 					chain={{}}
 					label="Speech"
@@ -32,26 +37,16 @@ it("gives every type in the group the model picked for it", () => {
 			</TooltipProvider>,
 		),
 	);
-	act(() => {
-		container
-			.querySelector("button")
-			?.dispatchEvent(
-				new PointerEvent("pointerdown", { bubbles: true, button: 0 }),
-			);
-	});
-	const [{ provider, model }] = listModels("voice").filter(
+	const [{ provider, model }] = listModels("speech").filter(
 		(entry) => entry.provider === "cartesia",
 	);
 
-	act(() =>
-		document.body
-			.querySelector<HTMLElement>(`[aria-label="${model} (Cartesia)"]`)
-			?.click(),
-	);
+	await openMenu("button");
+	await chooseMenuItem("Cartesia");
+	await click(`[role^="menuitem"][aria-label="${model} (Cartesia)"]`);
 
 	expect(onChange).toHaveBeenCalledExactlyOnceWith({
-		voice: { provider, model },
-		tts: { provider, model },
+		speech: { provider, model },
 	});
 	act(() => root.unmount());
 });

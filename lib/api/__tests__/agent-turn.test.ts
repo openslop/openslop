@@ -9,9 +9,6 @@ import type { SloppyMessage, SloppyMetadata } from "@/lib/agent/types";
 
 const { conversations, provider, recordSpend } = vi.hoisted(() => ({
 	conversations: {
-		listConversationMessages: vi.fn(
-			async (_id: string): Promise<unknown[]> => [],
-		),
 		saveConversationMessage: vi.fn(
 			async (_id: string, _message: unknown) => {},
 		),
@@ -69,16 +66,12 @@ let calls: LanguageModelV3CallOptions[] = [];
 async function startTurn(
 	chunks: LanguageModelV3StreamPart[],
 	options: {
-		message?: SloppyMessage;
+		messages?: SloppyMessage[];
 		model?: string;
 		effort?: Effort;
-		history?: SloppyMessage[];
 		cachedPrefix?: SharedV3ProviderOptions;
 	} = {},
 ) {
-	if (options.history) {
-		conversations.listConversationMessages.mockResolvedValue(options.history);
-	}
 	provider.agentModel.mockReturnValue({
 		model: new MockLanguageModelV3({
 			doStream: async (call) => {
@@ -96,7 +89,7 @@ async function startTurn(
 	return streamAgentTurn({
 		conversationId: "conv-1",
 		recordSpend,
-		message: options.message ?? asked("make it shorter"),
+		messages: options.messages ?? [asked("make it shorter")],
 		model: options.model ?? "claude-opus-5",
 		effort: options.effort ?? "medium",
 		llm: async () => provider as unknown as LLMProvider,
@@ -120,16 +113,12 @@ const saved = (call: number) =>
 
 beforeEach(() => {
 	calls = [];
-	conversations.listConversationMessages.mockResolvedValue([]);
 });
 
 describe("streamAgentTurn", () => {
-	it("reads and writes only the conversation the turn names", async () => {
+	it("writes only to the conversation the turn names", async () => {
 		await runTurn(TEXT_TURN);
 
-		expect(conversations.listConversationMessages).toHaveBeenCalledWith(
-			"conv-1",
-		);
 		expect(saved(0)).toBeDefined();
 		expect(
 			conversations.saveConversationMessage.mock.calls.every(
@@ -315,15 +304,7 @@ describe("a turn that takes more than one step", () => {
 			output,
 		}) as const;
 
-	/** What the editor sends back: the same message, carrying no metadata of its own. */
-	const answered = (...parts: SloppyMessage["parts"]): SloppyMessage => ({
-		id: "m-agent",
-		role: "assistant",
-		parts,
-	});
-
-	/** What the server stored for the steps before this one. */
-	const recorded = (
+	const answered = (
 		metadata: SloppyMessage["metadata"],
 		...parts: SloppyMessage["parts"]
 	): SloppyMessage[] => [
@@ -335,8 +316,7 @@ describe("a turn that takes more than one step", () => {
 
 	it("times the turn from when it began, across steps", async () => {
 		const chunks = await runTurn(TEXT_TURN, {
-			message: answered(reading("call-1", "the script")),
-			history: recorded(spent, reading("call-1", "the script")),
+			messages: answered(spent, reading("call-1", "the script")),
 		});
 
 		expect(finishSeconds(chunks)).toBeGreaterThanOrEqual(3);
@@ -344,8 +324,7 @@ describe("a turn that takes more than one step", () => {
 
 	it("keeps timing the run of steps the editor just answered", async () => {
 		const chunks = await runTurn(TEXT_TURN, {
-			message: answered(reading("call-1", "the script")),
-			history: recorded(
+			messages: answered(
 				{ ...spent, runs: [{ startedAt: Date.now() - 5000 }] },
 				reading("call-1", "the script"),
 			),
@@ -358,10 +337,22 @@ describe("a turn that takes more than one step", () => {
 		);
 	});
 
+	it("saves the answered step before the message added on top of it, and shows the model both", async () => {
+		const [question, step] = answered(spent, reading("call-1", "the script"));
+		await runTurn(TEXT_TURN, {
+			messages: [question, step, asked("and add a cat")],
+		});
+
+		expect(saved(0)).toEqual(step);
+		expect(saved(1)).toMatchObject(asked("and add a cat"));
+		const sent = JSON.stringify(calls[0].prompt);
+		expect(sent).toContain("the script");
+		expect(sent).toContain("and add a cat");
+	});
+
 	it("runs the model the step was sent with", async () => {
 		await runTurn(TEXT_TURN, {
-			message: answered(reading("call-1", "the script")),
-			history: recorded(spent, reading("call-1", "the script")),
+			messages: answered(spent, reading("call-1", "the script")),
 			model: "claude-haiku-4-5-20251001",
 		});
 
@@ -370,22 +361,9 @@ describe("a turn that takes more than one step", () => {
 		);
 	});
 
-	it("does not take when the turn began from the editor", async () => {
-		const claimed: SloppyMessage = {
-			...answered(reading("call-1", "the script")),
-			metadata: { startedAt: 0 },
-		};
-		const chunks = await runTurn(TEXT_TURN, {
-			message: claimed,
-			history: recorded(spent, reading("call-1", "the script")),
-		});
-
-		expect(finishSeconds(chunks)).toBeLessThan(9999);
-	});
-
 	it("keeps every tool on offer for the rest of the turn", async () => {
 		await runTurn(TEXT_TURN, {
-			message: answered(reading("call-1", "the script")),
+			messages: answered(spent, reading("call-1", "the script")),
 		});
 
 		const offered = calls[0].tools?.map((tool) => tool.name);
@@ -395,7 +373,7 @@ describe("a turn that takes more than one step", () => {
 
 	it("keeps offering the tools while the turn is within its budget", async () => {
 		await runTurn(TEXT_TURN, {
-			message: answered(reading("call-1", "the script")),
+			messages: answered(spent, reading("call-1", "the script")),
 		});
 
 		expect(calls[0].toolChoice).toEqual({ type: "auto" });
@@ -403,7 +381,8 @@ describe("a turn that takes more than one step", () => {
 
 	it("withdraws the tools once the turn has spent its budget", async () => {
 		await runTurn(TEXT_TURN, {
-			message: answered(
+			messages: answered(
+				spent,
 				...Array.from({ length: 60 }, (_part, index) =>
 					reading(`call-${index}`, "the script"),
 				),
@@ -415,7 +394,8 @@ describe("a turn that takes more than one step", () => {
 
 	it("keeps every reading the turn in flight has taken", async () => {
 		await runTurn(TEXT_TURN, {
-			message: answered(
+			messages: answered(
+				spent,
 				{ type: "step-start" },
 				reading("call-1", "the script as it was"),
 				{ type: "step-start" },
@@ -430,12 +410,16 @@ describe("a turn that takes more than one step", () => {
 
 	it("keeps only the latest reading of turns that have already finished", async () => {
 		await runTurn(TEXT_TURN, {
-			message: asked("now make it longer"),
-			history: recorded(
-				spent,
-				reading("call-1", "an older script"),
-				reading("call-2", "a script from last turn"),
-			),
+			messages: [
+				...answered(
+					spent,
+					reading("call-1", "an older script"),
+					reading("call-2", "a script from last turn"),
+					{ type: "step-start" },
+					{ type: "text", text: "done boss" },
+				),
+				asked("now make it longer"),
+			],
 		});
 
 		const sent = JSON.stringify(calls[0].prompt);

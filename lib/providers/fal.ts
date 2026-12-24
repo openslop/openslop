@@ -2,17 +2,14 @@ import { ApiError, createFalClient } from "@fal-ai/client";
 import { z } from "zod";
 import { validateByProbe } from "./validate";
 
-type FalJob =
-	| { kind: "pending" }
-	| { kind: "failed" }
-	| { kind: "completed"; data: unknown };
+type FalJob = { kind: "pending" } | { kind: "completed"; data: unknown };
 
 const clientOf = (apiKey: string) => createFalClient({ credentials: apiKey });
 
 const ErrorBody = z.object({ detail: z.unknown() });
 
 // fal reports a failed request as COMPLETED with an error.
-const FailedStatus = z.object({ error: z.string().min(1) });
+const CompletedStatus = z.object({ error: z.string().optional() });
 
 const messageOf = (body: unknown): string | undefined => {
 	const parsed = ErrorBody.safeParse(body);
@@ -55,7 +52,8 @@ export const falPoll = (
 		const client = clientOf(apiKey);
 		const status = await client.queue.status(endpoint, { requestId });
 		if (status.status !== "COMPLETED") return { kind: "pending" };
-		if (FailedStatus.safeParse(status).success) return { kind: "failed" };
+		const { error } = CompletedStatus.parse(status);
+		if (error) throw new Error(`fal.ai: ${error}`);
 		const { data } = await client.queue.result(endpoint, { requestId });
 		return { kind: "completed", data };
 	});

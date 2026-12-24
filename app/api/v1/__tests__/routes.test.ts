@@ -56,8 +56,8 @@ const HOSTED_MODELS: Record<string, string> = {
 	image: "Seedream 5 Lite",
 	video: "Seedance 2 Fast",
 	music: "Eleven Music v2.5",
-	sfx: "Eleven Text to Sound v3",
-	tts: "Sonic 3.6",
+	sound: "Eleven Text to Sound v3",
+	speech: "Sonic 3.6",
 };
 
 function makeRequest(
@@ -358,25 +358,25 @@ describe("API routes", () => {
 		});
 	});
 
-	describe("POST /api/v1/sfx", () => {
-		it("enqueues a sfx job", async () => {
-			const { POST } = await assetRoute("sfx");
+	describe("POST /api/v1/sound", () => {
+		it("enqueues a sound job", async () => {
+			const { POST } = await assetRoute("sound");
 			const res = await POST(
-				makeRequest("/api/v1/sfx", { prompt: "explosion" }),
+				makeRequest("/api/v1/sound", { prompt: "explosion" }),
 			);
 			const json = await res.json();
 			expect(res.status).toBe(200);
 			expect(json.jobId).toBe("job-abc");
 			expect(mockCreateJob).toHaveBeenCalledWith(
-				expect.objectContaining({ connectorType: "sfx" }),
+				expect.objectContaining({ connectorType: "sound" }),
 			);
 			expect(mockEnqueueJob).toHaveBeenCalledWith("job-abc");
 		});
 
 		it("returns 400 for invalid model", async () => {
-			const { POST } = await assetRoute("sfx");
+			const { POST } = await assetRoute("sound");
 			const res = await POST(
-				makeRequest("/api/v1/sfx", { prompt: "boom", model: "invalid" }),
+				makeRequest("/api/v1/sound", { prompt: "boom", model: "invalid" }),
 			);
 			expect(res.status).toBe(400);
 		});
@@ -399,11 +399,13 @@ describe("API routes", () => {
 						projectId: PROJECT_ID,
 						conversationId: CONVERSATION_ID,
 						...pick,
-						message: {
-							id: "m1",
-							role: "user",
-							parts: [{ type: "text", text: "hi" }],
-						},
+						messages: [
+							{
+								id: "m1",
+								role: "user",
+								parts: [{ type: "text", text: "hi" }],
+							},
+						],
 					}),
 				),
 			);
@@ -447,7 +449,7 @@ describe("API routes", () => {
 				expect.objectContaining({
 					userId: "user-1",
 					projectId: PROJECT_ID,
-					connectorType: "llm",
+					connectorType: "text",
 				}),
 			);
 			expect(mockUpdateJob).toHaveBeenCalledExactlyOnceWith("job-abc", {
@@ -527,44 +529,46 @@ describe("API routes", () => {
 		});
 	});
 
-	describe("POST /api/v1/tts", () => {
-		it("enqueues a tts job", async () => {
-			const { POST } = await assetRoute("tts");
+	describe("POST /api/v1/speech", () => {
+		it("enqueues a speech job", async () => {
+			const { POST } = await assetRoute("speech");
 			const res = await POST(
-				makeRequest("/api/v1/tts", { prompt: "hi", voiceId: "v1" }),
+				makeRequest("/api/v1/speech", { prompt: "hi", voiceId: "v1" }),
 			);
 			const json = await res.json();
 			expect(res.status).toBe(200);
 			expect(json.jobId).toBe("job-abc");
 			expect(mockCreateJob).toHaveBeenCalledWith(
-				expect.objectContaining({ connectorType: "tts" }),
+				expect.objectContaining({ connectorType: "speech" }),
 			);
 			expect(mockEnqueueJob).toHaveBeenCalledWith("job-abc");
 		});
 
 		it("returns 400 when voiceId missing", async () => {
-			const { POST } = await assetRoute("tts");
-			const res = await POST(makeRequest("/api/v1/tts", { prompt: "hello" }));
+			const { POST } = await assetRoute("speech");
+			const res = await POST(
+				makeRequest("/api/v1/speech", { prompt: "hello" }),
+			);
 			expect(res.status).toBe(400);
 			expect((await res.json()).error).toContain("voiceId");
 		});
 
 		it("returns 400 when prompt missing", async () => {
-			const { POST } = await assetRoute("tts");
-			const res = await POST(makeRequest("/api/v1/tts", { voiceId: "v1" }));
+			const { POST } = await assetRoute("speech");
+			const res = await POST(makeRequest("/api/v1/speech", { voiceId: "v1" }));
 			expect(res.status).toBe(400);
 		});
 	});
 
-	describe("GET /api/v1/tts/voices", () => {
+	describe("GET /api/v1/speech/voices", () => {
 		it("returns voices list", async () => {
-			const { GET } = await import("@/app/api/v1/tts/voices/route");
+			const { GET } = await import("@/app/api/v1/speech/voices/route");
 			mockTTSSearch.mockResolvedValue([
 				{ id: "v1", name: "Voice 1", language: "en" },
 			]);
 
 			const req = makeRequest(
-				"/api/v1/tts/voices?query=english&model=Sonic%203.6",
+				"/api/v1/speech/voices?query=english&model=Sonic%203.6",
 				undefined,
 				"GET",
 			);
@@ -578,19 +582,19 @@ describe("API routes", () => {
 
 		// The search names its model like a generation does, so the route knows whose key to read.
 		it("returns 400 without a model", async () => {
-			const { GET } = await import("@/app/api/v1/tts/voices/route");
+			const { GET } = await import("@/app/api/v1/speech/voices/route");
 
-			const req = makeRequest("/api/v1/tts/voices", undefined, "GET");
+			const req = makeRequest("/api/v1/speech/voices", undefined, "GET");
 			expect((await GET(req)).status).toBe(400);
 			expect(mockTTSSearch).not.toHaveBeenCalled();
 		});
 
 		it("returns 500 on error", async () => {
-			const { GET } = await import("@/app/api/v1/tts/voices/route");
+			const { GET } = await import("@/app/api/v1/speech/voices/route");
 			mockTTSSearch.mockRejectedValue(new Error("api down"));
 
 			const req = makeRequest(
-				"/api/v1/tts/voices?model=Sonic%203.6",
+				"/api/v1/speech/voices?model=Sonic%203.6",
 				undefined,
 				"GET",
 			);

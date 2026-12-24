@@ -22,7 +22,7 @@ vi.mock("@/lib/supabase/client", () => ({
 	}),
 }));
 vi.mock("@/lib/connectors/use-default-models", () => ({
-	useDefaultModels: () => ({ llm: state.textModel }),
+	useDefaultModels: () => ({ text: state.textModel }),
 }));
 vi.mock("../sloppy/sloppy-provider", () => ({
 	useSloppy: () => ({ send: state.send }),
@@ -88,6 +88,15 @@ describe("ComposerHero", () => {
 
 		expect(state.send).not.toHaveBeenCalled();
 		expect(addFundsDialog()).not.toBeNull();
+	});
+
+	it("starts Sloppy on an OpenSlop model while any funds are left", async () => {
+		renderWith({ provider: HOSTED_PROVIDER, model: "Claude Opus 5.5" }, "0.5");
+
+		await act(async () => submitButton()?.click());
+
+		expect(state.send).toHaveBeenCalledExactlyOnceWith("a cat learns to surf");
+		expect(addFundsDialog()).toBeNull();
 	});
 
 	it("starts Sloppy once for a brief submitted twice while the balance is read", async () => {

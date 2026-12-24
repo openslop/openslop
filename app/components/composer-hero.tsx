@@ -43,7 +43,7 @@ export default function ComposerHero() {
 	const projectId = useProjectId();
 	const [addingFunds, setAddingFunds] = useState(false);
 	const submittingRef = useRef(false);
-	const textModel = useDefaultModels().llm;
+	const textModel = useDefaultModels().text;
 
 	// Sloppy writes on the hosted text model, which an empty balance cannot pay for.
 	const outOfHostedFunds = async () =>

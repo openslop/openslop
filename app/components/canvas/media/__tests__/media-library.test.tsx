@@ -7,26 +7,22 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { ProjectStoreProvider } from "@/lib/project/project-store-provider";
 import { createProjectStore, type ProjectStore } from "@/lib/project/store";
 import type { SavedOutcomes } from "@/lib/generation/element-generation";
-import {
-	GenerationQueueProvider,
-	useGenerationQueue,
-} from "@/lib/generation/generation-queue-provider";
+import { GenerationQueueProvider } from "@/lib/generation/generation-queue-provider";
+import { QueueReader } from "@/lib/generation/__tests__/_queue-reader";
 import type { GenerationQueue } from "@/lib/generation/queue";
 import { EditorPanelProvider } from "@/app/components/canvas/panel/editor-panel-context";
 import {
 	chooseTileMenuItem,
 	click,
+	clickButton,
 	mountOnCanvas,
 	noHistory,
 } from "@/app/components/canvas/__tests__/_mount";
 import { asset, element, stored } from "@/lib/canvas/__tests__/_assets";
 import { findElementById } from "@/lib/canvas/editor-ops";
 import { flatAttributes } from "@/lib/canvas/element-attributes";
-import {
-	SCENE_TYPE,
-	type ContentElement,
-	type Scene,
-} from "@/lib/canvas/types";
+import { scene } from "@/lib/canvas/__tests__/_fixtures";
+import type { ContentElement } from "@/lib/canvas/types";
 import { toCaption } from "@/lib/captions/word-captions";
 import { MediaPanelProvider } from "../media-panel-context";
 import { MediaLibrary } from "../media-library";
@@ -52,11 +48,6 @@ let store: ProjectStore;
 let queue: GenerationQueue;
 afterEach(() => canvas.unmount());
 
-function ReadQueue({ onRead }: { onRead: (read: GenerationQueue) => void }) {
-	onRead(useGenerationQueue());
-	return null;
-}
-
 const open = (
 	draft = asset("asset_media_image"),
 	outcomes: SavedOutcomes = {},
@@ -67,7 +58,7 @@ const open = (
 	canvas.render(
 		<ProjectStoreProvider store={store}>
 			<GenerationQueueProvider initialState={outcomes} storage={noHistory}>
-				<ReadQueue onRead={(read) => (queue = read)} />
+				<QueueReader onRead={(read) => (queue = read)} />
 				<TooltipProvider>
 					<EditorPanelProvider>
 						<MediaPanelProvider>
@@ -79,13 +70,6 @@ const open = (
 		</ProjectStoreProvider>,
 	);
 };
-
-const confirm = (label: string) =>
-	act(async () =>
-		Array.from(document.querySelectorAll("[role=alertdialog] button"))
-			.find((button) => button.textContent === label)
-			?.dispatchEvent(new MouseEvent("click", { bubbles: true })),
-	);
 
 const chooseCaptions = (action: string) =>
 	chooseTileMenuItem("song", "Captions", action);
@@ -121,7 +105,7 @@ describe("MediaLibrary", () => {
 			"Delete theme?",
 		);
 
-		await confirm("Delete");
+		await clickButton("Delete");
 
 		expect(store.getState().media).toEqual([]);
 	});
@@ -141,7 +125,7 @@ describe("MediaLibrary", () => {
 			"Delete pic?",
 		);
 
-		await confirm("Delete");
+		await clickButton("Delete");
 
 		expect(store.getState().media).toEqual([]);
 	});
@@ -172,7 +156,7 @@ describe("MediaLibrary", () => {
 		expect(transcribe).toHaveBeenCalledTimes(2);
 
 		await chooseCaptions("Remove captions");
-		await confirm("Remove captions");
+		await clickButton("Remove captions");
 
 		expect(store.getState().media[0]?.captions).toBeUndefined();
 	});
@@ -224,9 +208,7 @@ describe("MediaLibrary", () => {
 
 	const PIC = stored("pic.png");
 	const openWithPicture = async (visual: ContentElement) => {
-		open(asset("asset_media_image"), {}, [
-			{ id: "s1", type: SCENE_TYPE, children: [visual] } satisfies Scene,
-		]);
+		open(asset("asset_media_image"), {}, [scene([visual])]);
 		await act(async () =>
 			store.getState().addMedia([{ kind: "image", name: "pic.png", url: PIC }]),
 		);

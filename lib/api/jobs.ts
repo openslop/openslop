@@ -3,30 +3,25 @@ import isUndefined from "lodash/isUndefined";
 import omitBy from "lodash/omitBy";
 import { z } from "zod";
 import { BundleResponseSchema, type BundleResponse } from "./asset-bundle";
-import type { ConnectorType } from "@/lib/connectors/types";
+import {
+	ASSET_CONNECTOR_TYPES,
+	type ConnectorType,
+} from "@/lib/connectors/types";
 import { modelRefSchema } from "@/lib/connectors/models";
-import { JOB_STATUSES, type JobStatus } from "@/lib/gateway/base";
+import {
+	JOB_STATUSES,
+	type JobStatus,
+	LIVE_STATUSES,
+} from "@/lib/gateway/base";
 import { selectColumns } from "@/lib/supabase/select-columns";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
-
-/** What an asset route queues. */
-export const JOB_CONNECTOR_TYPES = [
-	"image",
-	"music",
-	"sfx",
-	"stt",
-	"tts",
-	"video",
-] as const;
-
-export type JobConnectorType = (typeof JOB_CONNECTOR_TYPES)[number];
 
 const JobRowSchema = z.object({
 	id: z.string(),
 	user_id: z.string(),
 	project_id: z.string().nullable(),
-	connector_type: z.enum(JOB_CONNECTOR_TYPES),
+	connector_type: z.enum(ASSET_CONNECTOR_TYPES),
 	status: z.enum(JOB_STATUSES),
 	request: modelRefSchema.loose(),
 	result: BundleResponseSchema.nullable(),
@@ -87,7 +82,7 @@ export async function getJob(
 		.select(JOB_POLL_COLUMNS)
 		.eq("id", jobId)
 		.eq("user_id", userId)
-		.in("connector_type", JOB_CONNECTOR_TYPES)
+		.in("connector_type", ASSET_CONNECTOR_TYPES)
 		.maybeSingle();
 	if (error) throw new Error(`Failed to load job: ${error.message}`);
 	return data ? JobPollRowSchema.parse(data) : null;
@@ -131,6 +126,10 @@ export async function updateJob(
 	const update = omitBy(patch, isUndefined);
 	if (Object.keys(update).length === 0) return;
 	const supabase = createServiceClient();
-	const { error } = await supabase.from("jobs").update(update).eq("id", jobId);
+	const { error } = await supabase
+		.from("jobs")
+		.update(update)
+		.eq("id", jobId)
+		.in("status", LIVE_STATUSES);
 	if (error) throw new Error(`Failed to update job: ${error.message}`);
 }

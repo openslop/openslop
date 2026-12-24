@@ -1,6 +1,5 @@
 // @vitest-environment happy-dom
 
-import { act } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import type { Descendant } from "slate";
@@ -13,9 +12,11 @@ import { AssetEditProvider } from "@/app/components/canvas/elements/named-asset/
 import { GenerationQueueProvider } from "@/lib/generation/generation-queue-provider";
 import { MediaPanelProvider } from "@/app/components/canvas/media/media-panel-context";
 import {
+	chooseMenuItem,
 	click,
 	mountOnCanvas,
 	noHistory,
+	openMenu,
 } from "@/app/components/canvas/__tests__/_mount";
 import { AssetsPanel } from "../assets-panel";
 
@@ -115,23 +116,22 @@ describe("AssetsPanel", () => {
 		).not.toBeNull();
 	});
 
+	it("removes only the project reference whose button was pressed", async () => {
+		open([references(stored("a.png"), stored("b.png"), stored("c.png"))]);
+
+		await click('button[aria-label="Remove Reference 1 from references"]');
+
+		expect(referenceUrls(canvas.editor.children)).toEqual([
+			stored("b.png"),
+			stored("c.png"),
+		]);
+	});
+
 	it("adds an uploaded project reference after the ones already there", async () => {
 		open([references(stored("a.png"))]);
 
-		await act(async () =>
-			document.body
-				.querySelector('button[aria-label="Add project reference"]')
-				?.dispatchEvent(
-					new PointerEvent("pointerdown", { bubbles: true, button: 0 }),
-				),
-		);
-		await act(async () =>
-			Array.from(
-				document.body.querySelectorAll<HTMLElement>('[role="menuitem"]'),
-			)
-				.find((item) => item.textContent === "Upload")
-				?.click(),
-		);
+		await openMenu('button[aria-label="Add project reference"]');
+		await chooseMenuItem("Upload");
 
 		expect(referenceUrls(canvas.editor.children)).toEqual([
 			stored("a.png"),

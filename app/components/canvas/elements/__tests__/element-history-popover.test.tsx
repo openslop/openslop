@@ -11,7 +11,11 @@ import { inputsFor } from "@/lib/generation/__tests__/_graph";
 import { totalCostUsd, type ElementVersion } from "@/lib/generation/versions";
 import type { ElementVersionHistory } from "@/app/components/canvas/hooks/use-element-history";
 import { content, scene } from "@/lib/canvas/__tests__/_fixtures";
-import { click, mountOnCanvas } from "@/app/components/canvas/__tests__/_mount";
+import {
+	click,
+	clickButton,
+	mountOnCanvas,
+} from "@/app/components/canvas/__tests__/_mount";
 import { ElementHistoryPopover } from "../element-history-popover";
 
 const loadHistory = vi.fn();
@@ -56,7 +60,6 @@ function renderPopover() {
 const audioVersion = (prompt: string): ElementVersion => ({
 	elementId: "el-1",
 	createdAt: "2026-01-01T00:00:00.000Z",
-	connectorType: "sfx",
 	elementType: "sound",
 	inputs: inputsFor(prompt),
 	result: { audioUrl: `https://audio/${prompt}.mp3`, durationSec: 2 },
@@ -65,7 +68,6 @@ const audioVersion = (prompt: string): ElementVersion => ({
 
 const videoVersion = (prompt: string): ElementVersion => ({
 	...audioVersion(prompt),
-	connectorType: "video",
 	elementType: "video",
 	result: { videoUrl: `https://video/${prompt}.mp4`, durationSec: 5 },
 });
@@ -100,11 +102,7 @@ describe("ElementHistoryPopover", () => {
 			"Could not load history.",
 		);
 
-		const retry = Array.from(document.body.querySelectorAll("button")).find(
-			(button) => button.textContent === "Try again",
-		);
-		if (!retry) throw new Error("no Try again button");
-		await act(async () => retry.click());
+		await clickButton("Try again");
 		expect(loadHistory).toHaveBeenCalledTimes(2);
 		expect(document.body.querySelector('[role="dialog"]')).not.toBeNull();
 	});

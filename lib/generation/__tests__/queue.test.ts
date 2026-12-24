@@ -90,13 +90,13 @@ describe("GenerationQueue", () => {
 
 		it("limits each connector type independently", () => {
 			generateMock.mockReturnValue(pending());
-			const queue = new GenerationQueue({ limits: { image: 1, tts: 2 } });
+			const queue = new GenerationQueue({ limits: { image: 1, speech: 2 } });
 
 			queue.enqueueGraph([
 				imageNode("i1"),
 				imageNode("i2"),
-				imageNode("t1", [], { connectorType: "tts" }),
-				imageNode("t2", [], { connectorType: "tts" }),
+				imageNode("t1", [], { connectorType: "speech" }),
+				imageNode("t2", [], { connectorType: "speech" }),
 			]);
 
 			expect(queue.getJob("i1")?.state).toBe("generating");
@@ -224,6 +224,21 @@ describe("GenerationQueue", () => {
 
 			generationQueue.cancel("p1");
 			expect(generationQueue.getJob("p4")?.state).toBe("generating");
+		});
+
+		it("never starts a job cancelled while it waited for a slot", () => {
+			generateMock.mockReturnValue(pending());
+			generationQueue.enqueueGraph([
+				imageNode("w1"),
+				imageNode("w2"),
+				imageNode("w3"),
+				imageNode("w4"),
+			]);
+
+			generationQueue.cancel("w4");
+			generationQueue.cancel("w1");
+
+			expect(startedIds()).toEqual(["w1", "w2", "w3"]);
 		});
 	});
 
@@ -579,7 +594,6 @@ describe("GenerationQueue", () => {
 			generationQueue.restoreVersion({
 				elementId: "rr1",
 				elementType: "image",
-				connectorType: "image",
 				inputs,
 				result,
 				pinned: false,
@@ -610,7 +624,6 @@ describe("GenerationQueue", () => {
 			generationQueue.restoreVersion({
 				elementId: "rr2",
 				elementType: "image",
-				connectorType: "image",
 				inputs,
 				result: first,
 				pinned: false,
@@ -638,7 +651,6 @@ describe("GenerationQueue", () => {
 			generationQueue.restoreVersion({
 				elementId: "rr3",
 				elementType: "image",
-				connectorType: "image",
 				inputs: shared,
 				result: uploaded,
 				pinned: true,
@@ -668,7 +680,6 @@ describe("GenerationQueue", () => {
 			generationQueue.restoreVersion({
 				elementId: "rr4",
 				elementType: "image",
-				connectorType: "image",
 				inputs: shared,
 				result: generated,
 				pinned: false,
@@ -733,7 +744,6 @@ describe("GenerationQueue", () => {
 			expect(committed).toHaveBeenCalledWith(
 				expect.objectContaining({
 					elementId: "v1",
-					connectorType: "image",
 					pinned: false,
 					result: { imageUrl: "first.png", durationSec: 0 },
 				}),

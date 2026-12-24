@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DELETE, POST } from "../route";
+import { rejected } from "@/lib/providers/validate";
 
 const mockGetUser = vi.fn();
 vi.mock("@/lib/api/auth", () => ({
@@ -104,7 +105,6 @@ describe("POST /api/providers/[provider]", () => {
 	});
 
 	it("passes on a key the vendor now rejects", async () => {
-		const rejected = { ok: false, error: "The provider rejected this key." };
 		mockVerify.mockResolvedValue(rejected);
 
 		const res = await call("POST");

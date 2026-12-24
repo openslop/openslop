@@ -21,7 +21,7 @@ vi.mock("@/app/components/canvas/elements/media-picker", () => ({
 	MediaPickerPopover: ({ children }: { children: ReactNode }) => children,
 }));
 vi.mock("@/lib/connectors/use-default-models", () => ({
-	useDefaultModels: () => ({ llm: "claude-opus-5-5" }),
+	useDefaultModels: () => ({ text: "claude-opus-5-5" }),
 }));
 vi.mock("@/lib/project/use-project", () => ({
 	useProject: (select: (state: object) => unknown) =>
@@ -84,13 +84,13 @@ describe("SloppyComposer", () => {
 		expect(textarea()?.value).toBe("短く");
 	});
 
-	it("holds a message sent while Sloppy is still on the last one", async () => {
+	it("hands on a message sent while Sloppy is still on the last one", async () => {
 		loading = true;
 		render();
 
 		await typeAndPressEnter("make it shorter", false);
 
-		expect(send).not.toHaveBeenCalled();
-		expect(textarea()?.value).toBe("make it shorter");
+		expect(send).toHaveBeenCalledWith("make it shorter");
+		expect(textarea()?.value).toBe("");
 	});
 });

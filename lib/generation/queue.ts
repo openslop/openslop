@@ -1,3 +1,4 @@
+import mapValues from "lodash/mapValues";
 import type { ElementRef } from "@/lib/canvas/types";
 import type { AssetConnectorType, AssetResult } from "../connectors/types";
 import { errorMessage } from "../errors";
@@ -29,11 +30,10 @@ type ConcurrencyLimits = Record<AssetConnectorType, number>;
 const DEFAULT_CONCURRENCY_LIMITS: ConcurrencyLimits = {
 	video: 3,
 	image: 3,
-	tts: 1,
-	voice: 1,
+	speech: 1,
 	music: 1,
-	sfx: 1,
-	stt: 1,
+	sound: 1,
+	captions: 1,
 };
 
 type InFlight = {
@@ -145,7 +145,6 @@ export class GenerationQueue {
 		this.commit({
 			elementId: node.id,
 			elementType: node.request.elementType,
-			connectorType: node.request.connectorType,
 			inputs: generationInputs(node, this),
 			result,
 			pinned,
@@ -239,11 +238,11 @@ export class GenerationQueue {
 	}
 
 	private dependencyResults(node: GenerationNode): Record<string, AssetResult> {
-		const entries = Object.entries(node.dependsOn).flatMap(([label, dep]) => {
+		return mapValues(node.dependsOn, (dep, label) => {
 			const result = this.getResult(dep.id);
-			return result ? [[label, result] as const] : [];
+			if (!result) throw new Error(`${label} has no result to generate from`);
+			return result;
 		});
-		return Object.fromEntries(entries);
 	}
 
 	/** A cancelled job settles into nothing: whoever aborted it already cleaned up. */
@@ -271,7 +270,6 @@ export class GenerationQueue {
 			this.commit({
 				elementId,
 				elementType,
-				connectorType,
 				inputs,
 				result,
 				pinned: false,

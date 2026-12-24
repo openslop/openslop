@@ -32,7 +32,7 @@ const spoken = { audioUrl: "https://example.com/a.wav", durationSec: 2 };
 const heard = [toCaption("hi", 0, 1)];
 const element = { id: "speech", type: "speech" } as const;
 const stt = (result: AssetResult = spoken) =>
-	captionsNode(element, result, DEFAULT_MODELS.stt, "project-1");
+	captionsNode(element, result, DEFAULT_MODELS.captions, "project-1");
 
 describe("captions jobs", () => {
 	let queue: GenerationQueue;
@@ -95,7 +95,24 @@ describe("captions jobs", () => {
 		);
 	});
 
-	it("runs speech to text on the current result, and never regenerates it", async () => {
+	it("keeps the words an element has when captioning returns none", async () => {
+		const captioned = {
+			...spoken,
+			textTimestamps: heard,
+			originalTextTimestamps: heard,
+		};
+		queue.commitResult(imageNode("speech"), captioned);
+		generateMock.mockResolvedValue({ durationSec: 2 });
+		queue.enqueueGraph([stt()]);
+		await vi.runAllTimersAsync();
+
+		expect(queue.getResult("speech")).toEqual(captioned);
+		expect(errorOf(queue.getGeneration(captionsNodeId("speech")))).toMatch(
+			/no words/,
+		);
+	});
+
+	it("captions the current result, and never regenerates it", async () => {
 		generateMock.mockClear();
 		generateMock.mockResolvedValue({ durationSec: 2, textTimestamps: heard });
 		queue.enqueueGraph([stt()]);

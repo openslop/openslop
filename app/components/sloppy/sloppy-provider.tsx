@@ -1,14 +1,18 @@
 "use client";
 
-import { useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
 import {
 	DefaultChatTransport,
 	lastAssistantMessageIsCompleteWithToolCalls,
 	type HttpChatTransportInitOptions,
+	type TextUIPart,
 } from "ai";
 import { useChat } from "@ai-sdk/react";
+import without from "lodash/without";
 import type { Editor } from "slate";
 import { useSlateStatic } from "slate-react";
+import { useStore } from "zustand";
+import { createStore } from "zustand/vanilla";
 import { apiPrefixFor } from "@/lib/gateway/prefix";
 import { tapToolInputText } from "@/lib/agent/tap-tool-input";
 import type { Effort, ModelRef } from "@/lib/connectors/types";
@@ -38,6 +42,8 @@ const STOPPED_TEXT = "Stopped by you before the editor finished it";
 
 type SloppyControl = {
 	send: (message: string) => void;
+	queued: TextUIPart[];
+	unqueue: (message: TextUIPart) => void;
 	stop: () => void;
 	/** Starts over in an empty conversation; the old one stays saved. */
 	newConversation: () => void;
@@ -77,24 +83,21 @@ class SloppyTransport extends DefaultChatTransport<SloppyMessage> {
 	}
 }
 
-/**
- * The ReAct loop. A step ends at a tool call, the editor runs it against the
- * canvas, and the result goes straight back as the next step, until the model
- * answers with text instead of another call.
- */
 export function SloppyProvider({ children }: { children: ReactNode }) {
 	const projectId = useProjectId();
 	const initialConversation = useInitialConversation();
 	const [conversation, setConversation] = useState(initialConversation);
 	const editor = useSlateStatic();
 	const runTool = useAgentTools();
-	const model = useDefaultModels().llm;
+	const model = useDefaultModels().text;
 	const effort = useProject((state) => state.effort);
 	const turnPick = useRef<ModelRef & { effort: Effort }>(undefined);
-	// A stopped or failed turn drops the output of a tool call still in flight
-	const turn = useRef<AbortController>(undefined);
-	// Between steps the SDK reads as ready, with every call answered, until it sends the next one.
+	const turnAbort = useRef<AbortController>(undefined);
+	// Not the SDK's status, which reads as ready between steps.
 	const [loading, setLoading] = useState(false);
+	// A store, because the SDK's callbacks need the live value.
+	const [queuedMessages] = useState(() => createStore<TextUIPart[]>(() => []));
+	const queued = useStore(queuedMessages);
 
 	const { messages, sendMessage, setMessages, stop, addToolOutput } =
 		useChat<SloppyMessage>({
@@ -112,18 +115,24 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 							...body,
 							projectId,
 							conversationId: id,
-							message: messages.at(-1),
+							messages,
 							...picked,
 						},
 					};
 				},
 			}),
-			sendAutomaticallyWhen: (options) =>
-				!turn.current?.signal.aborted &&
-				lastAssistantMessageIsCompleteWithToolCalls(options),
+			sendAutomaticallyWhen: (options): boolean => {
+				const readyForNextStep =
+					!turnAbort.current?.signal.aborted &&
+					lastAssistantMessageIsCompleteWithToolCalls(options);
+				if (!readyForNextStep) return false;
+				if (queuedMessages.getState().length === 0) return true;
+				flushQueuedMessages();
+				return false;
+			},
 			// Not awaited: the SDK awaits each call in turn, so this runs a step's calls together.
 			onToolCall: ({ toolCall }) => {
-				const signal = turn.current?.signal;
+				const signal = turnAbort.current?.signal;
 				const call = {
 					tool: toolCall.toolName as AgentToolName,
 					toolCallId: toolCall.toolCallId,
@@ -141,35 +150,54 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 					);
 				});
 			},
-			onFinish: ({ isAbort, isDisconnect, isError, finishReason }) => {
-				const broken = isAbort || isDisconnect || isError;
-				if (broken) {
-					turn.current?.abort();
+			onFinish: ({ isAbort, isError, finishReason }) => {
+				if (isAbort) return;
+				if (isError) {
+					turnAbort.current?.abort();
 					setMessages((current) => settleUnansweredCalls(current));
+					setLoading(false);
+				} else if (finishReason !== "tool-calls") {
+					setLoading(false);
+					flushQueuedMessages();
 				}
-				if (broken || finishReason !== "tool-calls") setLoading(false);
 			},
 			onError: (error) => toastError(error, "Sloppy could not finish that"),
 			throttle: 50,
 		});
 
+	const flushQueuedMessages = useCallback(() => {
+		const parts = queuedMessages.getState();
+		if (parts.length === 0) return;
+		queuedMessages.setState([], true);
+		turnPick.current = { ...model, effort };
+		turnAbort.current = new AbortController();
+		setLoading(true);
+		void sendMessage({ parts });
+	}, [queuedMessages, sendMessage, model, effort]);
+
 	const writingScript = hasPendingToolCall(messages, DRAFTING_TOOLS);
 	const control = useMemo<SloppyControl>(
 		() => ({
 			send: (message) => {
-				turnPick.current = { ...model, effort };
-				turn.current = new AbortController();
-				setLoading(true);
-				void sendMessage({ text: message });
+				queuedMessages.setState(
+					(current) => [...current, { type: "text", text: message }],
+					true,
+				);
+				if (!loading) flushQueuedMessages();
 			},
+			queued,
+			unqueue: (message) =>
+				queuedMessages.setState((current) => without(current, message), true),
 			stop: () => {
-				turn.current?.abort();
+				turnAbort.current?.abort();
 				setLoading(false);
 				void stop();
 				setMessages((current) => settleUnansweredCalls(current, STOPPED_TEXT));
+				flushQueuedMessages();
 			},
 			newConversation: () => {
 				if (loading) return;
+				queuedMessages.setState([], true);
 				setConversation({ id: crypto.randomUUID(), messages: [] });
 			},
 			conversationId: conversation.id,
@@ -177,13 +205,14 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 			writingScript,
 		}),
 		[
-			sendMessage,
+			queuedMessages,
+			queued,
+			flushQueuedMessages,
+			setLoading,
 			setMessages,
 			stop,
 			loading,
 			writingScript,
-			model,
-			effort,
 			conversation.id,
 		],
 	);

@@ -3,13 +3,19 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { deleteProject, type ProjectRow } from "@/lib/project/api";
+import {
+	createProject,
+	deleteProject,
+	type ProjectRow,
+} from "@/lib/project/api";
 import { toastError } from "@/lib/toast-error";
-import { click } from "@/app/components/canvas/__tests__/_mount";
+import { click, clickButton } from "@/app/components/canvas/__tests__/_mount";
 import ProjectsList from "../projects-list";
 
+const push = vi.hoisted(() => vi.fn());
+
 vi.mock("next/navigation", () => ({
-	useRouter: () => ({ push: vi.fn() }),
+	useRouter: () => ({ push }),
 }));
 vi.mock("@/lib/project/api", () => ({
 	createProject: vi.fn(),
@@ -49,13 +55,7 @@ const cardNames = () =>
 
 const confirmDelete = async (name: string) => {
 	await click(`[aria-label="Delete ${name}"]`);
-	await act(async () => {
-		Array.from(
-			document.querySelectorAll<HTMLButtonElement>("[role=alertdialog] button"),
-		)
-			.findLast((button) => button.textContent === "Delete project")
-			?.click();
-	});
+	await clickButton("Delete project");
 };
 
 const pendingDelete = () => {
@@ -71,6 +71,14 @@ it("links each project card to its editor", () => {
 		"/projects/id-A",
 		"/projects/id-B",
 	]);
+});
+
+it("opens the project New slop creates", async () => {
+	vi.mocked(createProject).mockResolvedValue(project("C"));
+
+	await clickButton("New slop");
+
+	expect(push).toHaveBeenCalledExactlyOnceWith("/projects/id-C");
 });
 
 describe("ProjectsList delete", () => {

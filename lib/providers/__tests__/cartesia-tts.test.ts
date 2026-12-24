@@ -1,18 +1,4 @@
-import { describe, expect, it, vi, beforeEach } from "vitest";
-
-const { mockCacheStore } = vi.hoisted(() => ({
-	mockCacheStore: new Map<string, unknown>(),
-}));
-
-vi.mock("next/cache", () => ({
-	unstable_cache:
-		(fn: (...a: unknown[]) => unknown, keyParts: unknown[] = []) =>
-		async (...args: unknown[]) => {
-			const key = JSON.stringify([keyParts, args]);
-			if (!mockCacheStore.has(key)) mockCacheStore.set(key, await fn(...args));
-			return mockCacheStore.get(key);
-		},
-}));
+import { describe, expect, it, vi } from "vitest";
 
 const mockClose = vi.fn();
 const mockGenerate = vi.fn();
@@ -194,10 +180,6 @@ const MODEL = "sonic-3.6";
 
 describe("CartesiaTTS", () => {
 	const { upload } = spyBundleStore();
-
-	beforeEach(() => {
-		mockCacheStore.clear();
-	});
 
 	describe("generate", () => {
 		it("collects audio chunks and text timestamps", async () => {
@@ -477,6 +459,22 @@ describe("CartesiaTTS", () => {
 		});
 	});
 
+	it("sends its key for a preview to Cartesia's file host alone", async () => {
+		const fetchMock = vi.fn().mockResolvedValue(new Response("audio"));
+		vi.stubGlobal("fetch", fetchMock);
+		const provider = new CartesiaTTS("test-key");
+
+		await provider.fetchVoicePreview("https://files.cartesia.ai/sol.mp3");
+		await expect(
+			provider.fetchVoicePreview("https://evil.example/sol.mp3"),
+		).rejects.toThrow("Voice preview origin not allowed");
+
+		expect(fetchMock).toHaveBeenCalledOnce();
+		expect(
+			new Headers(fetchMock.mock.calls[0][1].headers).get("authorization"),
+		).toBe("Bearer test-key");
+	});
+
 	describe("search", () => {
 		it("returns mapped voice info", async () => {
 			mockGet.mockResolvedValue(
@@ -559,14 +557,17 @@ describe("CartesiaTTS", () => {
 			expect(result).toHaveLength(3);
 		});
 
-		it("serves a repeat search with identical params from cache", async () => {
-			mockGet.mockResolvedValue(makePage(makeVoices(10)));
-			const provider = new CartesiaTTS("test-key");
+		it("leaves caching each page to Next's fetch, which hashes the API key", async () => {
+			mockGet.mockResolvedValue(makePage(makeVoices(1)));
 
-			await provider.search({ gender: "feminine", language: "en" });
-			await provider.search({ gender: "feminine", language: "en" });
+			await new CartesiaTTS("test-key").search({ language: "en" });
 
-			expect(mockGet).toHaveBeenCalledTimes(1);
+			expect(mockGet).toHaveBeenCalledWith(
+				"/voices",
+				expect.objectContaining({
+					fetchOptions: { next: { revalidate: 3600 } },
+				}),
+			);
 		});
 
 		it("re-ranks voices by description similarity when semantic descriptors provided", async () => {

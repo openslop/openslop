@@ -1,6 +1,12 @@
 "use client";
 
-import { memo, useCallback, useEffect, useState } from "react";
+import {
+	memo,
+	useCallback,
+	useEffect,
+	useState,
+	type ComponentProps,
+} from "react";
 import { useStickToBottom } from "use-stick-to-bottom";
 import { Button } from "@/components/ui/button";
 import { ChevronDown, Plus } from "@/components/ui/icon";
@@ -8,7 +14,7 @@ import { TooltipIconButton } from "@/components/ui/icon-button";
 import { scrollableAncestor } from "@/lib/components/scroll-into-container";
 import { cn } from "@/lib/utils";
 import type { SloppyMessage } from "@/lib/agent/types";
-import { AgentTurn, UserMessage } from "./sloppy-message";
+import { AgentTurn, QueuedMessage, UserMessage } from "./sloppy-message";
 import { useSloppy, useSloppyMessages } from "./sloppy-provider";
 import { WAIT_FOR_SLOPPY } from "./turn-display";
 
@@ -44,6 +50,21 @@ const Row = memo(function Row({
 	);
 });
 
+function QueuedRow({
+	follow,
+	...queued
+}: ComponentProps<typeof QueuedMessage> & { follow: () => void }) {
+	useEffect(() => {
+		follow();
+	}, [follow]);
+	return (
+		<li className="animate-fadeInUp">
+			<span className="sr-only">You queued</span>
+			<QueuedMessage {...queued} />
+		</li>
+	);
+}
+
 function Transcript({
 	messages,
 	loading,
@@ -53,6 +74,7 @@ function Transcript({
 	loading: boolean;
 	follow: () => void;
 }) {
+	const { queued, unqueue } = useSloppy();
 	const [restoredCount] = useState(messages.length);
 	const sentId = messages.findLast((message) => message.role === "user")?.id;
 	const [restoredSentId] = useState(sentId);
@@ -79,6 +101,14 @@ function Transcript({
 					message={message}
 					streaming={loading && index === rows.length - 1}
 					entering={index >= restoredCount}
+				/>
+			))}
+			{queued.map((message, index) => (
+				<QueuedRow
+					key={index}
+					text={message.text}
+					onRemove={() => unqueue(message)}
+					follow={follow}
 				/>
 			))}
 		</ol>

@@ -26,7 +26,7 @@ const registry = DEFAULT_CONNECTOR_REGISTRY;
 describe("resolveElementConnector", () => {
 	it("maps the element type to its connector type", () => {
 		expect(resolveElementConnector(el("speech"), registry, []).type).toBe(
-			"tts",
+			"speech",
 		);
 		expect(resolveElementConnector(el("video"), registry, []).type).toBe(
 			"video",
@@ -60,7 +60,7 @@ describe("resolveElementConnector", () => {
 });
 
 describe("resolveElementConnector for speech", () => {
-	const voiced = (pair: typeof DEFAULT_MODELS.tts) => [
+	const voiced = (pair: typeof DEFAULT_MODELS.speech) => [
 		asset("asset_voice", { name: "Narrator", attrs: pair }),
 	];
 	const own = { provider: "cartesia", model: "Sonic 3.6" };
@@ -70,9 +70,9 @@ describe("resolveElementConnector for speech", () => {
 			resolveElementConnector(
 				el("speech", { name: "Narrator", ...own }),
 				registry,
-				voiced(DEFAULT_MODELS.tts),
+				voiced(DEFAULT_MODELS.speech),
 			).model,
-		).toEqual(DEFAULT_MODELS.tts);
+		).toEqual(DEFAULT_MODELS.speech);
 	});
 
 	it("speaks with its own pair while its speaker has no voice", () => {
@@ -83,14 +83,14 @@ describe("resolveElementConnector for speech", () => {
 			resolveElementConnector(
 				el("speech", { name: "Red", ...own }),
 				registry,
-				voiced(DEFAULT_MODELS.tts),
+				voiced(DEFAULT_MODELS.speech),
 			).model,
 		).toEqual(own);
 	});
 
 	it("falls back to the recommendation when neither names a model", () => {
 		expect(resolveElementConnector(el("speech"), registry, []).model).toEqual(
-			DEFAULT_MODELS.tts,
+			DEFAULT_MODELS.speech,
 		);
 	});
 });
@@ -157,7 +157,7 @@ describe("asset schemas", () => {
 			),
 		).toEqual({
 			name: "Mia",
-			...DEFAULT_MODELS.voice,
+			...DEFAULT_MODELS.speech,
 			gender: "feminine",
 		});
 	});

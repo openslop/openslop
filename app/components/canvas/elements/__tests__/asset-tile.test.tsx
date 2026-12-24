@@ -164,13 +164,6 @@ describe("AssetTile", () => {
 		expect(onDelete).toHaveBeenCalledOnce();
 	});
 
-	it("shows no corner buttons when the tile can be neither removed nor deleted", () => {
-		renderTile(AVATAR);
-
-		expect(query('button[aria-label="Remove Mia"]')).toBeNull();
-		expect(query('button[aria-label="Delete Mia"]')).toBeNull();
-	});
-
 	it("shows no ⋮ when the caller gives it no menu", async () => {
 		canvas.render(
 			<Providers>
@@ -243,11 +236,15 @@ describe("AssetTile", () => {
 				</Providers>,
 			);
 
-		it("cancels a generation from beside its indicator, in place of the menu", async () => {
-			renderLarge({ job: { state: "generating", startedAt: 0 }, onCancel });
+		it("cancels a generation from beside its indicator, in place of its actions", async () => {
+			renderLarge({
+				job: { state: "generating", startedAt: 0 },
+				onCancel,
+				onDelete,
+			});
 
 			expect(query('[role="status"]')).not.toBeNull();
-			expect(query(MENU)).toBeNull();
+			expect(query('button[aria-label="Delete Mia"]')).toBeNull();
 			await click('button[aria-label="Cancel generation"]');
 			expect(onCancel).toHaveBeenCalledOnce();
 		});

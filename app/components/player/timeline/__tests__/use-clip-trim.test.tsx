@@ -7,29 +7,18 @@ import { mountOnCanvas } from "@/app/components/canvas/__tests__/_mount";
 import { findElementById } from "@/lib/canvas/editor-ops";
 import { getTrimEnd, getTrimStart } from "@/lib/canvas/element-attributes";
 import { isContentElement } from "@/lib/canvas/guards";
-import type { ResolvedElement } from "@/lib/render/types";
+import { resolvedElement } from "@/lib/render/__tests__/_resolved-element";
 import type { TimelineClip } from "../timeline-rows";
 import { useClipTrim } from "../use-clip-trim";
 
 const PX_PER_SEC = 10;
 
-const video: ResolvedElement = {
+const video = resolvedElement({
 	id: "video",
 	type: "video",
-	role: "foreground",
-	layer: "visual",
-	sceneId: "s",
-	sceneNumber: 1,
-	prompt: "",
-	url: "https://example.com/video.mp4",
 	trimDurationSec: 10,
 	mediaDurationSec: 10,
-	trimStartSec: 0,
-	loops: 1,
-	loop: false,
-	volume: 5,
-	motion: "none",
-};
+});
 
 const clip: TimelineClip = {
 	key: "video-0",
@@ -39,10 +28,11 @@ const clip: TimelineClip = {
 	minDuration: 0,
 };
 
-const noSnap = { targets: () => [], onSnap: () => {} };
+const NEARBY_SEC = 9.5;
+const snap = { targets: () => [NEARBY_SEC], onSnap: () => {} };
 
 function EndHandle() {
-	const { handleProps } = useClipTrim(clip, PX_PER_SEC, noSnap);
+	const { handleProps } = useClipTrim(clip, PX_PER_SEC, snap);
 	return <div data-testid="end" {...handleProps.end} />;
 }
 
@@ -89,4 +79,10 @@ it("stores nothing for a press that never moves the edge", () => {
 	dragEndHandle(100, 100);
 
 	expect(getTrimEnd(stored())).toBeUndefined();
+});
+
+it("snaps a dragged edge to a target within reach", () => {
+	dragEndHandle(100, 98);
+
+	expect(getTrimEnd(stored())).toBe(NEARBY_SEC);
 });
