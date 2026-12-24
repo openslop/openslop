@@ -1234,6 +1234,25 @@ describe("GenerationQueue", () => {
 			expect(generateMock).not.toHaveBeenCalled();
 		});
 
+		it.each<ElementJob>([
+			{ ...job, state: "recorded", result: video },
+			{ ...job, state: "failed", error: "flagged" },
+			{ ...job, state: "running" },
+		])("leaves a pinned result alone when its job is $state", (elementJob) => {
+			const uploaded = readyOutcome(
+				{ videoUrl: "https://v/mine.mp4", durationSec: 3 },
+				{ pinned: true },
+			);
+			generationQueue.replaceOutcomes({ "shot-1": uploaded });
+
+			resume(elementJob);
+
+			expect(generationQueue.getGeneration("shot-1")).toEqual(
+				generationOf(uploaded),
+			);
+			expect(committed).not.toHaveBeenCalled();
+		});
+
 		it("stops watching a running job the user cancels", async () => {
 			const made = Promise.withResolvers<AssetResult>();
 			awaitJobMock.mockReturnValue(made.promise);
