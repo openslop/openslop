@@ -25,7 +25,6 @@ const GenerateTargetSchema = z.discriminatedUnion("scope", [
 
 export type GenerateTarget = z.output<typeof GenerateTargetSchema>;
 
-/** The generated elements `target` names in the document, failing loudly for a scene or id it lacks. */
 export function targetElements(
 	nodes: Descendant[],
 	target: GenerateTarget,

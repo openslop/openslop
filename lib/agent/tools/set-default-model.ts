@@ -28,5 +28,4 @@ export const setDefaultModel = defineTool({
 		ctx.updateModels({ [type]: model });
 		return `New ${CONNECTOR_PRESENTATION[type].label.toLowerCase()} elements now get ${model.model} from ${model.provider}.`;
 	},
-	changesInputs: true,
 });

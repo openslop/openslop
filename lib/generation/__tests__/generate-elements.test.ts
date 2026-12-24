@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { element } from "@/lib/canvas/__tests__/_assets";
 import { generateElements } from "../generate-elements";
-import { buildNodes } from "../generation-graph";
+import { buildNode } from "../generation-graph";
 import { GenerationQueue } from "../queue";
 import { buildCtx } from "./_context";
 
@@ -37,8 +37,7 @@ describe("generateElements", () => {
 	it("skips what is generated and current, and queues it again once its prompt changes", () => {
 		const queue = heldQueue();
 		const elements = [element("a", "image", "a sunset")];
-		const [node] = buildNodes(elements, buildCtx(elements));
-		if (!node) throw new Error("no node built");
+		const node = buildNode(elements[0], buildCtx(elements));
 		queue.commitResult(node, { imageUrl: "https://a.png", durationSec: 0 });
 
 		expect(generateElements(queue, elements, buildCtx(elements))).toEqual({

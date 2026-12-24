@@ -6,7 +6,6 @@ import { needsGeneration } from "./staleness";
 
 export type GenerateReport = { queued: number; skipped: number };
 
-/** Queues each element that is due and not already queued, so calling it twice queues once. */
 export function generateElements(
 	queue: GenerationQueue,
 	elements: GeneratedElement[],

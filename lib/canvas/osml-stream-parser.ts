@@ -13,9 +13,9 @@ const TAG_PATTERN = /<(\/?)([^<>/][^<>]*?)>/g;
 const PARTIAL_ENTITY = /&[a-z]*$/i;
 
 /** An element as its OSML states it. While it is `streaming`, `text` keeps growing; its close tag makes it `complete`. */
-export type OSMLElement<T extends ElementType = ElementType> = {
+export type OSMLElement = {
 	id: string;
-	type: T;
+	type: ElementType;
 	attrs: Record<string, string>;
 	text: string;
 	status: "streaming" | "complete";
