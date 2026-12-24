@@ -53,7 +53,7 @@ export function useClipTrim(
 			clip,
 			edge,
 			deltaSec,
-			snapping ? snap.targets(element.id) : [],
+			snapping && deltaSec !== 0 ? snap.targets(element.id) : [],
 			SNAP_PX / pxPerSec,
 		);
 		setPreview(snapped.trim);

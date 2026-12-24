@@ -1,10 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { ExportButton, exportBlocker } from "../export-button";
+import { ExportButton } from "../export-button";
 
 let series: unknown[] = [];
 let generating = false;
+let sloppyBusy = false;
 
 vi.mock("../render-layout-context", () => ({
 	useLayout: () => ({ layout: { series }, ready: false }),
@@ -14,7 +15,7 @@ vi.mock("@/lib/generation/generation-queue-provider", () => ({
 		select({ isBusy: () => generating }),
 }));
 vi.mock("@/app/components/sloppy/sloppy-provider", () => ({
-	useSloppy: () => ({ loading: false }),
+	useSloppy: () => ({ loading: sloppyBusy }),
 }));
 vi.mock("../use-export", () => ({
 	useExport: () => ({
@@ -26,8 +27,11 @@ vi.mock("../use-export", () => ({
 	}),
 }));
 
-const render = (over: { generating?: boolean; empty?: boolean } = {}) => {
+const render = (
+	over: { generating?: boolean; empty?: boolean; sloppyBusy?: boolean } = {},
+) => {
 	generating = over.generating ?? false;
+	sloppyBusy = over.sloppyBusy ?? false;
 	series = over.empty ? [] : [{}];
 	return renderToStaticMarkup(
 		<TooltipProvider>
@@ -48,12 +52,8 @@ describe("ExportButton", () => {
 	it("has nothing to export from an empty layout", () => {
 		expect(render({ empty: true })).toContain('aria-disabled="true"');
 	});
-});
 
-describe("exportBlocker", () => {
-	it("blocks export while Sloppy is busy, even with every element generated", () => {
-		expect(
-			exportBlocker({ sloppyBusy: true, hasContent: true, generating: false }),
-		).not.toBeNull();
+	it("waits for Sloppy to finish, even with every element generated", () => {
+		expect(render({ sloppyBusy: true })).toContain('aria-disabled="true"');
 	});
 });
