@@ -457,7 +457,7 @@ describe("applyRefineOp — assets", () => {
 	const LOOK = createCanvasElement("asset_avatar", {
 		attrs: DEFAULT_MODELS.image,
 	}).generationAttributes;
-	const VOICE = DEFAULT_MODELS.tts;
+	const VOICE = DEFAULT_MODELS.speech;
 
 	const describeAssets = (editor: Editor) =>
 		getAssets(editor.children).map((asset) => [

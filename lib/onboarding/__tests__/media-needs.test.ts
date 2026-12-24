@@ -10,7 +10,7 @@ describe("mergeNeeds", () => {
 		const needs = needsOf("micro-dramas", "ugc-ads");
 		expect(needs.speech).toBe("required");
 		expect(needs.music).toBe("required");
-		expect(needs.images).toBe("optional");
+		expect(needs.image).toBe("optional");
 	});
 
 	it("asks for the script on every format type", () => {
@@ -34,7 +34,7 @@ describe("activeMedia", () => {
 	it("lists the media that are on, in setup order", () => {
 		expect(activeMedia(needsOf("bedtime-stories"), { sound: false })).toEqual([
 			"text",
-			"images",
+			"image",
 			"speech",
 			"music",
 		]);

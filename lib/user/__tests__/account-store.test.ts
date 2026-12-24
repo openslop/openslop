@@ -59,20 +59,20 @@ describe("createAccountStore", () => {
 describe("createAccountStore model defaults", () => {
 	type UpdateResult = { error: { message: string } | null };
 	const ok: UpdateResult = { error: null };
-	const llm: ModelRef = { provider: "anthropic", model: "claude-opus" };
-	const tts: ModelRef = { provider: "elevenlabs", model: "multilingual-v2" };
+	const text: ModelRef = { provider: "anthropic", model: "claude-opus" };
+	const speech: ModelRef = { provider: "elevenlabs", model: "multilingual-v2" };
 	const payload = (models: ConnectorModels) => ({ data: { models } });
 	const store = (models: ConnectorModels = {}) =>
 		createAccountStore({ ...account, models, providerKeys: [] });
 
 	it("merges a patch onto the current defaults and persists it", async () => {
-		const s = store({ llm });
+		const s = store({ text });
 		updateUser.mockResolvedValueOnce(ok);
 
-		await s.getState().setModels({ tts });
+		await s.getState().setModels({ speech });
 
-		expect(s.getState().models).toEqual({ llm, tts });
-		expect(updateUser).toHaveBeenCalledWith(payload({ llm, tts }));
+		expect(s.getState().models).toEqual({ text, speech });
+		expect(updateUser).toHaveBeenCalledWith(payload({ text, speech }));
 	});
 
 	it("runs overlapping picks one at a time, each on the previous result", async () => {
@@ -83,17 +83,17 @@ describe("createAccountStore model defaults", () => {
 			.mockReturnValueOnce(first.promise)
 			.mockReturnValueOnce(second.promise);
 
-		const a = s.getState().setModels({ llm });
-		const b = s.getState().setModels({ tts });
+		const a = s.getState().setModels({ text });
+		const b = s.getState().setModels({ speech });
 		expect(updateUser).toHaveBeenCalledTimes(1);
 
 		first.resolve(ok);
 		await a;
-		expect(updateUser).toHaveBeenLastCalledWith(payload({ llm, tts }));
+		expect(updateUser).toHaveBeenLastCalledWith(payload({ text, speech }));
 
 		second.resolve(ok);
 		await b;
-		expect(s.getState().models).toEqual({ llm, tts });
+		expect(s.getState().models).toEqual({ text, speech });
 	});
 
 	it("applies a reset queued behind a pick after it", async () => {
@@ -101,12 +101,12 @@ describe("createAccountStore model defaults", () => {
 		updateUser.mockResolvedValue(ok);
 
 		await Promise.all([
-			s.getState().setModels({ llm }),
+			s.getState().setModels({ text }),
 			s.getState().resetModels(),
 		]);
 
 		expect(s.getState().models).toEqual({});
-		expect(updateUser.mock.calls).toEqual([[payload({ llm })], [payload({})]]);
+		expect(updateUser.mock.calls).toEqual([[payload({ text })], [payload({})]]);
 	});
 
 	it("rejects a failed persist, leaves the store as is, and still runs the next", async () => {
@@ -115,11 +115,11 @@ describe("createAccountStore model defaults", () => {
 			.mockResolvedValueOnce({ error: { message: "boom" } })
 			.mockResolvedValueOnce(ok);
 
-		const a = s.getState().setModels({ llm });
-		const b = s.getState().setModels({ tts });
+		const a = s.getState().setModels({ text });
+		const b = s.getState().setModels({ speech });
 
 		await expect(a).rejects.toThrow("Failed to save your account: boom");
 		await b;
-		expect(s.getState().models).toEqual({ tts });
+		expect(s.getState().models).toEqual({ speech });
 	});
 });

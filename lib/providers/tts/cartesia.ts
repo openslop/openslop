@@ -1,5 +1,4 @@
 import type { Caption } from "@remotion/captions";
-import { unstable_cache } from "next/cache";
 import Cartesia from "@cartesia/cartesia-js";
 import type { VoiceInfo, VoiceSearchParams } from "@/lib/connectors/types";
 import {
@@ -67,6 +66,7 @@ const TRAILING_PAUSE_SEC = 1;
 const PREVIEW_HOST = "files.cartesia.ai";
 const PAGE_SIZE = 100;
 const MAX_VOICES = 1000;
+const VOICES_CACHE_SEC = 3600;
 
 type VoiceListPage = {
 	data: Voice[];
@@ -91,6 +91,7 @@ export async function collectVoices(
 	while (voices.length < limit) {
 		const page = await client.get<VoiceListPage>("/voices", {
 			query: { ...params, limit: PAGE_SIZE, starting_after: cursor },
+			fetchOptions: { next: { revalidate: VOICES_CACHE_SEC } },
 		});
 		voices.push(...page.data);
 		if (!page.has_more || !page.next_page) break;
@@ -98,13 +99,6 @@ export async function collectVoices(
 	}
 	return voices;
 }
-
-const collectVoicesCached = unstable_cache(
-	(apiKey: string, params: VoiceQueryParams, limit: number): Promise<Voice[]> =>
-		collectVoices(new Cartesia({ apiKey }), params, limit),
-	["cartesia-voices"],
-	{ revalidate: 3600 },
-);
 
 const toVoiceInfo = (voice: Voice): VoiceInfo => ({
 	id: voice.id,
@@ -181,8 +175,8 @@ export class CartesiaTTS
 		gender,
 		language,
 	}: VoiceSearchParams): Promise<VoiceInfo[]> {
-		const voices = await collectVoicesCached(
-			this.apiKey,
+		const voices = await collectVoices(
+			this.client,
 			{ gender, language, expand: ["preview_file_url"] },
 			MAX_VOICES,
 		);

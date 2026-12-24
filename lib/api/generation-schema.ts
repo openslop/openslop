@@ -11,14 +11,12 @@ import { TTS_SPEEDS } from "@/lib/connectors/tts/enums";
 import type { ConnectorType, ModelRef } from "@/lib/connectors/types";
 import {
 	byokProviderField,
-	optionalCharacterAssets,
-	optionalContinuityFrames,
-	optionalDurationSeconds,
-	optionalFrameImage,
-	optionalImageDimensions,
-	optionalReferenceImages,
-	optionalVideoDuration,
+	CharacterSchema,
+	coercedPositiveNumber,
+	imageUrlOrDataUri,
 	optionalResolution,
+	optionalVideoDuration,
+	positiveNumber,
 	requiredVoiceId,
 	rowId,
 	storedUrl,
@@ -73,22 +71,24 @@ export const bodySchema = <
 		)
 		.and(model);
 
-export const IMAGE_FIELDS = {
-	format: z.enum(IMAGE_FORMATS).optional(),
+const VISUAL_FIELDS = {
 	...optionalResolution,
-	...optionalImageDimensions,
-	...optionalCharacterAssets,
-	...optionalReferenceImages,
+	width: coercedPositiveNumber.optional(),
+	height: coercedPositiveNumber.optional(),
+	characterAssets: z.array(CharacterSchema).optional(),
+	referenceImages: z.array(imageUrlOrDataUri).optional(),
+} as const;
+
+export const IMAGE_FIELDS = {
+	...VISUAL_FIELDS,
+	format: z.enum(IMAGE_FORMATS).optional(),
 } as const;
 
 export const VIDEO_FIELDS = {
-	...optionalCharacterAssets,
-	...optionalReferenceImages,
-	...optionalContinuityFrames,
-	...optionalFrameImage,
+	...VISUAL_FIELDS,
 	...optionalVideoDuration,
-	...optionalResolution,
-	...optionalImageDimensions,
+	frameImage: imageUrlOrDataUri.optional(),
+	continuityFrames: z.array(imageUrlOrDataUri).optional(),
 } as const;
 
 export const TTS_FIELDS = {
@@ -99,14 +99,16 @@ export const TTS_FIELDS = {
 	format: z.string().optional(),
 } as const;
 
-export const AUDIO_FIELDS = optionalDurationSeconds;
+export const AUDIO_FIELDS = {
+	durationSeconds: positiveNumber.optional(),
+} as const;
 
 export const MUSIC_FIELDS = {
 	...AUDIO_FIELDS,
 	lyrics: z.enum([TOGGLE_OFF, TOGGLE_ON]).optional(),
 } as const;
 
-/** Speech to text reads its media alone, so it takes no prompt. */
+/** Captions read their media alone, so they take no prompt. */
 export const STT_FIELDS = {
 	prompt: z.string().default(""),
 	mediaUrl: storedUrl("mediaUrl"),

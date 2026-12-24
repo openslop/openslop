@@ -1,17 +1,7 @@
 import { describe, expect, it } from "vitest";
-import type { Scene } from "@/lib/canvas/types";
+import { content, scene } from "@/lib/canvas/__tests__/_fixtures";
 import type { SceneSegment } from "@/lib/render/scene-segments";
 import { buildStoryboardItems } from "../storyboard-scenes";
-
-const scene = (id: string, childTypes: string[]): Scene => ({
-	id,
-	type: "scene",
-	children: childTypes.map((type, i) => ({
-		id: `${id}-${i}`,
-		type: type as Scene["children"][number]["type"],
-		children: [],
-	})),
-});
 
 const segment = (sceneId: string, start: number): SceneSegment => ({
 	sceneId,
@@ -24,7 +14,7 @@ const segment = (sceneId: string, start: number): SceneSegment => ({
 describe("buildStoryboardItems", () => {
 	it("numbers scenes by document order", () => {
 		const items = buildStoryboardItems(
-			[scene("a", ["image"]), scene("b", ["video"])],
+			[scene([content("image")], "a"), scene([content("video")], "b")],
 			[],
 		);
 		expect(items.map((item) => item.sceneNumber)).toEqual([1, 2]);
@@ -32,14 +22,17 @@ describe("buildStoryboardItems", () => {
 
 	it("takes the seek target from the matching segment", () => {
 		const items = buildStoryboardItems(
-			[scene("a", ["image"]), scene("b", ["image"])],
+			[scene([content("image")], "a"), scene([content("image")], "b")],
 			[segment("b", 4.5)],
 		);
 		expect(items.map((item) => item.start)).toEqual([null, 4.5]);
 	});
 
 	it("picks the scene's foreground element", () => {
-		const items = buildStoryboardItems([scene("a", ["speech", "image"])], []);
-		expect(items[0].foreground?.id).toBe("a-1");
+		const items = buildStoryboardItems(
+			[scene([content("speech"), content("image")])],
+			[],
+		);
+		expect(items[0].foreground?.id).toBe("image");
 	});
 });

@@ -9,33 +9,36 @@ import { ElevenLabsSFX } from "@/lib/providers/sfx/elevenlabs";
 import { CartesiaSTT } from "@/lib/providers/stt/cartesia";
 import { ElevenLabsSTT } from "@/lib/providers/stt/elevenlabs";
 import { CartesiaTTS } from "@/lib/providers/tts/cartesia";
-import type { ProviderType, Providers } from "@/lib/providers/types";
+import type { ConnectorType } from "@/lib/connectors/types";
+import type { Providers } from "@/lib/providers/types";
 import { AlibabaVideo } from "@/lib/providers/video/alibaba";
 import { FalVideo } from "@/lib/providers/video/fal";
 import { RunwareVideo } from "@/lib/providers/video/runware";
 import { readProviderKey, setKeyStatus } from "../provider-keys";
 
-type VendorClass<K extends ProviderType> = new (apiKey: string) => Providers[K];
+type VendorClass<K extends ConnectorType> = new (
+	apiKey: string,
+) => Providers[K];
 
 /** Every vendor and what each of its classes serves, for both route families. */
 const VENDORS: Record<
 	BYOKProvider,
-	Partial<{ [K in ProviderType]: VendorClass<K> }>
+	Partial<{ [K in ConnectorType]: VendorClass<K> }>
 > = {
 	alibaba: { video: AlibabaVideo },
-	anthropic: { llm: AnthropicLLM },
-	openai: { llm: OpenAILLM },
+	anthropic: { text: AnthropicLLM },
+	openai: { text: OpenAILLM },
 	fal: { video: FalVideo },
 	runware: { image: RunwareImage, video: RunwareVideo },
-	cartesia: { tts: CartesiaTTS, stt: CartesiaSTT },
+	cartesia: { speech: CartesiaTTS, captions: CartesiaSTT },
 	elevenlabs: {
 		music: ElevenLabsMusic,
-		sfx: ElevenLabsSFX,
-		stt: ElevenLabsSTT,
+		sound: ElevenLabsSFX,
+		captions: ElevenLabsSTT,
 	},
 };
 
-export function vendorClass<K extends ProviderType>(
+export function vendorClass<K extends ConnectorType>(
 	provider: BYOKProvider,
 	type: K,
 ): VendorClass<K> {
@@ -45,7 +48,7 @@ export function vendorClass<K extends ProviderType>(
 	return Ctor;
 }
 
-export async function byokProviderFor<K extends ProviderType>(
+export async function byokProviderFor<K extends ConnectorType>(
 	userId: string,
 	provider: BYOKProvider,
 	type: K,
