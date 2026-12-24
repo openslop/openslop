@@ -4,14 +4,10 @@ import { z } from "zod";
 import { ContentTypeSchema, type CanvasElement } from "@/lib/canvas/types";
 import type { Dependency, Read } from "@/lib/generation/declare";
 import type { MediaResolution } from "@/lib/project/aspect-ratio";
+import type { voiceSearchParamsSchema } from "@/lib/project/types";
 import type { CharacterSchema } from "@/lib/api/request-schema-fields";
 import type { ImageFormat } from "./image/enums";
-import {
-	TTS_GENDERS,
-	type TTSEmotion,
-	type TTSGender,
-	type TTSSpeed,
-} from "./tts/enums";
+import { TTS_GENDERS, type TTSEmotion, type TTSSpeed } from "./tts/enums";
 
 /** Every content type, and captions, which are read off its sound. */
 export const ASSET_CONNECTOR_TYPES = [
@@ -279,17 +275,7 @@ export const VoicePreviewResponseSchema = z.object({
 
 export type VoicePreviewResponse = z.infer<typeof VoicePreviewResponseSchema>;
 
-export type VoiceSearchParams = {
-	query?: string;
-	gender?: TTSGender;
-	age?: string;
-	pitch?: string;
-	accent?: string;
-	description?: string;
-	name?: string;
-	language?: string;
-	limit?: number;
-};
+export type VoiceSearchParams = z.infer<typeof voiceSearchParamsSchema>;
 
 export interface TTSConnector extends Connector {
 	readonly type: "speech";

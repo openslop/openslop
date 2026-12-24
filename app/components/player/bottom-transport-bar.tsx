@@ -3,7 +3,6 @@
 import { memo } from "react";
 import { ChevronsLeft, ChevronsRight, Pause, Play } from "@/components/ui/icon";
 import { TooltipIconButton } from "@/components/ui/icon-button";
-import { cn } from "@/lib/utils";
 import { findAdjacentSegmentStart } from "@/lib/render/scene-segments";
 import { BottomViewToggle } from "./bottom-view-toggle";
 import { usePlayerControl } from "./player-control-context";
@@ -11,7 +10,6 @@ import { usePlayerPlacement } from "./player-placement-context";
 import { useLayout } from "./render-layout-context";
 import { usePlayerScrub } from "./use-player-scrub";
 import { usePlayerPlaying } from "./use-player-state";
-import { SCRUB_BAR_HEIGHT } from "./scrub-bar";
 import { SegmentedSeekBar } from "./segmented-seek-bar";
 import { TimelineZoomControl } from "./timeline/timeline-zoom-control";
 import {
@@ -48,9 +46,7 @@ function BottomTransportBarComponent() {
 
 	return (
 		<div className="@container relative z-20 flex w-full shrink-0 flex-col gap-1.5 px-4 py-2 text-body text-foreground">
-			<div className={cn("flex w-full items-center", SCRUB_BAR_HEIGHT)}>
-				<SegmentedSeekBar />
-			</div>
+			<SegmentedSeekBar />
 			<div className="scrollbar-overlay flex min-w-0 items-center gap-2 overflow-x-auto @max-xl:mask-r-from-85%">
 				<div className="flex flex-1 items-center gap-2">
 					{canSeek && (
