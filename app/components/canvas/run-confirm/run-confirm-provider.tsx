@@ -15,8 +15,9 @@ import {
 import { Button } from "@/components/ui/button";
 import { sceneLabel } from "@/lib/canvas/constants";
 import { requireElement } from "@/lib/canvas/editor-ops";
-import { isContentElement, isContentType } from "@/lib/canvas/guards";
+import { isContentElement } from "@/lib/canvas/guards";
 import { parentSceneId, sceneNumberOf } from "@/lib/canvas/scenes";
+import { isContentType } from "@/lib/canvas/types";
 import { plural } from "@/lib/format";
 import { useGenerationQueue } from "@/lib/generation/generation-queue-provider";
 import type { GenerationNode, NodeId } from "@/lib/generation/graph";

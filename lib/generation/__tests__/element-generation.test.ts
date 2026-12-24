@@ -19,7 +19,6 @@ const commit = (store: GenerationStore, id: string, url: string) =>
 	store.commit({
 		elementId: id,
 		elementType: "image",
-		connectorType: "image",
 		inputs: inputsFor(url),
 		result: result(url),
 		pinned: false,

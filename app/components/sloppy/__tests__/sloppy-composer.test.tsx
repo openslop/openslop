@@ -21,7 +21,7 @@ vi.mock("@/app/components/canvas/elements/media-picker", () => ({
 	MediaPickerPopover: ({ children }: { children: ReactNode }) => children,
 }));
 vi.mock("@/lib/connectors/use-default-models", () => ({
-	useDefaultModels: () => ({ llm: "claude-opus-5-5" }),
+	useDefaultModels: () => ({ text: "claude-opus-5-5" }),
 }));
 vi.mock("@/lib/project/use-project", () => ({
 	useProject: (select: (state: object) => unknown) =>

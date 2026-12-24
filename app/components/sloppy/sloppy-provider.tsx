@@ -84,7 +84,7 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 	const initialTranscript = useInitialTranscript();
 	const editor = useSlateStatic();
 	const runTool = useAgentTools();
-	const model = useDefaultModels().llm;
+	const model = useDefaultModels().text;
 	const effort = useProject((state) => state.effort);
 	const turnPick = useRef<ModelRef & { effort: Effort }>(undefined);
 	// A stopped or failed turn drops the output of a tool call still in flight
