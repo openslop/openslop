@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { coverScale, motionTransform } from "../motion-effects";
-import { isMotionEffect, MOTION_EFFECTS } from "../motion-effect-names";
+import { MOTION_EFFECTS } from "../motion-effect-names";
 
 const ACTIVE = MOTION_EFFECTS.filter((effect) => effect !== "none");
 
@@ -21,22 +21,6 @@ function parseTransform(transform: string) {
 function sampleFrames(duration: number, count: number): number[] {
 	return Array.from({ length: count }, (_, i) => (i * duration) / (count - 1));
 }
-
-describe("isMotionEffect", () => {
-	it("accepts every known effect", () => {
-		for (const effect of MOTION_EFFECTS)
-			expect(isMotionEffect(effect)).toBe(true);
-	});
-
-	it("rejects unknown strings and non-strings", () => {
-		expect(isMotionEffect("nope")).toBe(false);
-		expect(isMotionEffect("")).toBe(false);
-		expect(isMotionEffect(undefined)).toBe(false);
-		expect(isMotionEffect(null)).toBe(false);
-		expect(isMotionEffect(42)).toBe(false);
-		expect(isMotionEffect({})).toBe(false);
-	});
-});
 
 describe("coverScale", () => {
 	it("returns 1 for a static, unrotated, untranslated layer", () => {

@@ -246,6 +246,21 @@ describe("GenerationQueue", () => {
 			generationQueue.cancel("p1");
 			expect(generationQueue.getJob("p4")?.state).toBe("generating");
 		});
+
+		it("never starts a job cancelled while it waited for a slot", () => {
+			generateMock.mockReturnValue(pending());
+			generationQueue.enqueueGraph([
+				imageNode("w1"),
+				imageNode("w2"),
+				imageNode("w3"),
+				imageNode("w4"),
+			]);
+
+			generationQueue.cancel("w4");
+			generationQueue.cancel("w1");
+
+			expect(startedIds()).toEqual(["w1", "w2", "w3"]);
+		});
 	});
 
 	describe("cancelAll", () => {
