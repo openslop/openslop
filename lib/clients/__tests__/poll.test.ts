@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError, UnreachableError } from "../http";
 import { awaitCompletion, pollUpdates } from "../poll";
 
@@ -9,6 +9,11 @@ function makeJob(status: string, url?: string): Job {
 }
 
 const isDone = (j: Job) => j.status === "completed";
+
+beforeEach(() => {
+	vi.useFakeTimers();
+	vi.setTimerTickMode("nextTimerAsync");
+});
 
 afterEach(() => {
 	vi.useRealTimers();
@@ -32,7 +37,7 @@ describe("awaitCompletion", () => {
 			.mockResolvedValueOnce(makeJob("processing"))
 			.mockResolvedValueOnce(makeJob("completed", "https://x.com/done.mp4"));
 
-		const result = await awaitCompletion(poll, isDone, 10);
+		const result = await awaitCompletion(poll, isDone);
 		expect(result.status).toBe("completed");
 		expect(poll).toHaveBeenCalledTimes(3);
 	});
@@ -48,7 +53,7 @@ describe("awaitCompletion", () => {
 		},
 	])("gives up when every request $name", async ({ error }) => {
 		const poll = vi.fn().mockRejectedValue(error);
-		await expect(awaitCompletion(poll, isDone, 0)).rejects.toBe(error);
+		await expect(awaitCompletion(poll, isDone)).rejects.toBe(error);
 		expect(poll).toHaveBeenCalledTimes(24);
 	});
 
@@ -60,7 +65,7 @@ describe("awaitCompletion", () => {
 		for (let i = 0; i < 23; i++) poll.mockRejectedValueOnce(unreachable);
 		poll.mockResolvedValueOnce(makeJob("completed"));
 
-		const result = await awaitCompletion(poll, isDone, 0);
+		const result = await awaitCompletion(poll, isDone);
 		expect(result.status).toBe("completed");
 		expect(poll).toHaveBeenCalledTimes(48);
 	});
@@ -80,17 +85,13 @@ describe("awaitCompletion", () => {
 	])(
 		"notices a $runsSec s job within $noticedWithinSec s of it finishing",
 		async ({ runsSec, noticedWithinSec }) => {
-			vi.useFakeTimers();
 			const doneAt = Date.now() + runsSec * 1000;
 			const poll = async () =>
 				makeJob(Date.now() < doneAt ? "processing" : "completed");
 
-			const settled = awaitCompletion(poll, isDone).then(() => Date.now());
-			await vi.runAllTimersAsync();
+			await awaitCompletion(poll, isDone);
 
-			expect((await settled) - doneAt).toBeLessThanOrEqual(
-				noticedWithinSec * 1000,
-			);
+			expect(Date.now() - doneAt).toBeLessThanOrEqual(noticedWithinSec * 1000);
 		},
 	);
 });
@@ -103,7 +104,7 @@ describe("pollUpdates", () => {
 			.mockRejectedValueOnce(new UnreachableError(new TypeError()))
 			.mockResolvedValueOnce(makeJob("completed"));
 		const seen: Job[] = [];
-		for await (const job of pollUpdates(poll, 0)) {
+		for await (const job of pollUpdates(poll)) {
 			seen.push(job);
 			if (job.status === "completed") break;
 		}
