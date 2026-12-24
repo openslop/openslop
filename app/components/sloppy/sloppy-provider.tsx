@@ -111,6 +111,7 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 							...body,
 							projectId,
 							messages: unsentMessages(messages),
+							messageIds: messages.map(({ id }) => id),
 							...picked,
 						},
 					};

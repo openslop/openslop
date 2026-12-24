@@ -118,7 +118,10 @@ const opensTurn = (
 	{ role }: ModelMessage,
 	index: number,
 	messages: ModelMessage[],
-) => role === "user" && messages[index - 1]?.role !== "tool";
+) =>
+	role === "user" &&
+	messages.slice(0, index).findLast(({ role }) => role !== "user")?.role !==
+		"tool";
 
 /** Before the turn in flight is history: drop its reasoning and stale tool output. */
 export function pruneTranscript(messages: ModelMessage[]): ModelMessage[] {

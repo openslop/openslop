@@ -30,6 +30,7 @@ vi.mock("@/lib/connectors/use-default-models", () => ({
 
 type Step = {
 	sent: SloppyMessage[];
+	messageIds: string[];
 	stream: (...chunks: UIMessageChunk[]) => void;
 	close: () => void;
 	fail: () => void;
@@ -96,8 +97,10 @@ beforeEach(async () => {
 		const writer = writable.getWriter();
 		const drop = () => void writer.abort(new Error("dropped")).catch(() => {});
 		init.signal?.addEventListener("abort", drop);
+		const { messages: sent, messageIds } = JSON.parse(String(init.body));
 		steps.push({
-			sent: JSON.parse(String(init.body)).messages,
+			sent,
+			messageIds,
 			stream: (...chunks) => {
 				for (const chunk of chunks) void writer.write(chunk).catch(() => {});
 			},
@@ -223,6 +226,21 @@ describe("messages sent while Sloppy works", () => {
 		const [answered, ...said] = steps[2].sent;
 		expect(answered).toMatchObject({ id: "a1", role: "assistant" });
 		expect(said.flatMap(textsOf)).toEqual(["add a cat", "try again"]);
+	});
+
+	it("names every message on screen, so the server can leave out a stopped reply", async () => {
+		await reply(steps[0], "a1");
+		await settle(() => sloppy.send("add a cat"));
+		await settle(() => sloppy.send("add a dog"));
+		await settle(() => sloppy.stop());
+
+		const [cat, dog] = steps[2].sent;
+		expect(steps[2].messageIds).toEqual([
+			steps[0].sent[0].id,
+			"a1",
+			cat.id,
+			dog.id,
+		]);
 	});
 
 	it("never sends one the user removed", async () => {

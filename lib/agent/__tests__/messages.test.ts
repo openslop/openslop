@@ -243,6 +243,13 @@ describe("pruneTranscript", () => {
 		say("done boss"),
 	);
 
+	it("keeps what the turn in flight has read when a message added to it is sent again", async () => {
+		const reading = turnWith("m2", look);
+		const prompt = await modelView([asked, reading, asked, asked]);
+
+		expect(JSON.stringify(prompt)).toContain("https://cdn.test/cat.png");
+	});
+
 	it("keeps the announcement and the call it announced together", async () => {
 		const [user, announced, result] = await modelView([asked, finished, asked]);
 

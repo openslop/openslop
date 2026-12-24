@@ -73,6 +73,7 @@ async function startTurn(
 	chunks: LanguageModelV3StreamPart[],
 	options: {
 		messages?: SloppyMessage[];
+		messageIds?: string[];
 		model?: string;
 		effort?: Effort;
 		history?: SloppyMessage[];
@@ -96,11 +97,15 @@ async function startTurn(
 		costOf: () => 0.42,
 	});
 
+	const messages = options.messages ?? [asked("make it shorter")];
 	return streamAgentTurn({
 		projectId: "p1",
 		userId: "u1",
 		recordSpend,
-		messages: options.messages ?? [asked("make it shorter")],
+		messages,
+		messageIds:
+			options.messageIds ??
+			[...(options.history ?? []), ...messages].map(({ id }) => id),
 		model: options.model ?? "claude-opus-5",
 		effort: options.effort ?? "medium",
 		llm: async () => provider as unknown as LLMProvider,
@@ -205,33 +210,53 @@ describe("streamAgentTurn", () => {
 		});
 	});
 
-	it("continues the step it was sent, even when a stopped reply was saved after it", async () => {
-		const answered: SloppyMessage = {
-			id: "m-step",
-			role: "assistant",
-			parts: [
-				{
-					type: "tool-read_script",
-					toolCallId: "call-1",
-					state: "output-available",
-					input: {},
-					output: "the script",
-				},
-			],
-		};
+	describe("when a reply the user stopped was saved anyway", () => {
 		const stopped: SloppyMessage = {
 			id: "m-stopped",
 			role: "assistant",
 			parts: [{ type: "text", text: "never mind" }],
 		};
 
-		await runTurn(TEXT_TURN, {
-			history: [asked("make it shorter"), answered, stopped],
-			messages: [answered],
+		it("asks the model only what the editor shows, in its order", async () => {
+			const messages = [asked("make it shorter"), asked("add a cat")];
+
+			await runTurn(TEXT_TURN, {
+				history: [messages[0], stopped],
+				messages,
+				messageIds: messages.map(({ id }) => id),
+			});
+
+			expect(calls[0].prompt.slice(1)).toMatchObject([
+				{ role: "user", content: [{ text: "make it shorter" }] },
+				{ role: "user", content: [{ text: "add a cat" }] },
+			]);
 		});
 
-		expect(calls[0].prompt.at(-1)).toMatchObject({ role: "tool" });
-		expect(saved(1)).toMatchObject({ id: "m-step" });
+		it("continues the step it was sent", async () => {
+			const answered: SloppyMessage = {
+				id: "m-step",
+				role: "assistant",
+				parts: [
+					{
+						type: "tool-read_script",
+						toolCallId: "call-1",
+						state: "output-available",
+						input: {},
+						output: "the script",
+					},
+				],
+			};
+			const question = asked("make it shorter");
+
+			await runTurn(TEXT_TURN, {
+				history: [question, answered, stopped],
+				messages: [answered],
+				messageIds: [question.id, answered.id],
+			});
+
+			expect(calls[0].prompt.at(-1)).toMatchObject({ role: "tool" });
+			expect(saved(1)).toMatchObject({ id: "m-step" });
+		});
 	});
 
 	// A call answered with an error is what sends the model back round to retry.
