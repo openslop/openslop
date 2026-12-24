@@ -32,7 +32,7 @@ import {
 } from "@/lib/agent/messages";
 import {
 	sloppyMetadataSchema,
-	type QueuedPart,
+	type GenerationRecap,
 	type SloppyMessage,
 } from "@/lib/agent/types";
 import {
@@ -53,6 +53,8 @@ import { toastError } from "@/lib/toast-error";
 const MAX_TURNS_WITHOUT_USER = 10;
 
 const STOPPED_TEXT = "Stopped by you before the editor finished it";
+
+type QueuedPart = TextUIPart | GenerationRecap;
 
 type SloppyControl = {
 	send: (message: string) => void;

@@ -8,10 +8,8 @@ import type { ProjectContext, ProjectData } from "@/lib/project/store";
 import type { MediaItem } from "@/lib/project/media";
 import type { Provider } from "@/lib/connectors/types";
 import type { ModelDefaults } from "@/lib/connectors/models";
-import type {
-	CaptionsReport,
-	SkippedElement,
-} from "@/lib/captions/auto-captions";
+import type { CaptionsReport } from "@/lib/captions/auto-captions";
+import type { GenerateReport } from "@/lib/generation/generate-nodes";
 
 export const PROJECT_SETTERS = [
 	"setTitle",
@@ -19,11 +17,6 @@ export const PROJECT_SETTERS = [
 	"updateVideoSettings",
 	"updateModels",
 ] as const;
-
-export type GenerateReport = {
-	queued: string[];
-	skipped: SkippedElement[];
-};
 
 /** What a tool can do to the project, never the parts it is built from. */
 export type AgentToolContext = Pick<

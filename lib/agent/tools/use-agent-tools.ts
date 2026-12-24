@@ -2,7 +2,6 @@
 
 import { useCallback, useRef } from "react";
 import { useSlateStatic } from "slate-react";
-import map from "lodash/map";
 import pick from "lodash/pick";
 import { findElementById, requireElement } from "@/lib/canvas/editor-ops";
 import { serializeOSMLWithScenes } from "@/lib/canvas/osml-serializer";
@@ -22,7 +21,7 @@ import { uploadedMedia } from "@/lib/project/media";
 import { useProjectId } from "@/lib/project/project-provider";
 import { useGenerationQueue } from "@/lib/generation/generation-queue-provider";
 import { buildNode, buildNodes } from "@/lib/generation/generation-graph";
-import { hasPrompt, type GenerationNode } from "@/lib/generation/graph";
+import { generateNodes } from "@/lib/generation/generate-nodes";
 import { needsGeneration } from "@/lib/generation/staleness";
 import { staleReason } from "@/lib/generation/stale-reason";
 import { useBuildContext } from "@/lib/generation/use-build-context";
@@ -105,25 +104,13 @@ export function useAgentTools(
 						: buildNodes(getContentElements(editor.children), context).filter(
 								(node) => needsGeneration(node, queue),
 							);
-					const skipReason = (node: GenerationNode) => {
-						if (!hasPrompt(node)) return "has no prompt";
-						if (queue.getVersion(node.id)?.pinned)
-							return "is the user's own file";
-						return null;
-					};
-					const skipped = nodes.flatMap((node) => {
-						const reason = skipReason(node);
-						return reason ? [{ id: node.id, reason }] : [];
-					});
-					const ready = nodes.filter((node) => !skipReason(node));
-					const queued = map(ready, "id");
-					queue.enqueueGraph(ready);
+					const report = generateNodes(queue, nodes);
 					if (onGenerationSettled)
-						void queue.settled(queued).then((ended) => {
+						void queue.settled(report.queued).then((ended) => {
 							const states = elementStates(ended);
 							if (states.length > 0) onGenerationSettled(states);
 						});
-					return { queued, skipped };
+					return report;
 				},
 				generationSettled: queue.settled,
 				readProject: () => store.getState(),

@@ -1,11 +1,5 @@
 import { z } from "zod";
-import type {
-	DataUIPart,
-	InferUIDataParts,
-	InferUITools,
-	TextUIPart,
-	UIMessage,
-} from "ai";
+import type { DataUIPart, InferUIDataParts, InferUITools, UIMessage } from "ai";
 import { ElementStateSchema } from "./element-state";
 import { SLOPPY_TOOLS } from "./tools/registry";
 
@@ -27,8 +21,6 @@ export const SLOPPY_DATA = {
 export type SloppyData = InferUIDataParts<typeof SLOPPY_DATA>;
 
 export type GenerationRecap = DataUIPart<SloppyData>;
-
-export type QueuedPart = TextUIPart | GenerationRecap;
 
 export type SloppyTools = InferUITools<typeof SLOPPY_TOOLS>;
 
