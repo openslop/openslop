@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { ApiError, UnreachableError } from "../http";
 import { awaitCompletion, pollUpdates } from "../poll";
 
@@ -9,6 +9,10 @@ function makeJob(status: string, url?: string): Job {
 }
 
 const isDone = (j: Job) => j.status === "completed";
+
+afterEach(() => {
+	vi.useRealTimers();
+});
 
 describe("awaitCompletion", () => {
 	it("returns immediately when job is already completed", async () => {
@@ -33,27 +37,35 @@ describe("awaitCompletion", () => {
 		expect(poll).toHaveBeenCalledTimes(3);
 	});
 
-	it.each([
-		{
-			name: "never reaches the server",
-			error: new UnreachableError(new TypeError()),
-		},
-		{
-			name: "hits a server error",
-			error: new ApiError("Internal Server Error", null, 500),
-		},
-	])("gives up when every request $name", async ({ error }) => {
+	it("collects a job that finished during half an hour offline", async () => {
+		vi.useFakeTimers();
+		const done = makeJob("completed");
+		const backOnlineAt = Date.now() + 30 * 60_000;
+		const poll = async () => {
+			if (Date.now() < backOnlineAt)
+				throw new UnreachableError(new TypeError());
+			return done;
+		};
+
+		const settled = awaitCompletion(poll, isDone);
+		await vi.runAllTimersAsync();
+
+		expect(await settled).toBe(done);
+	});
+
+	it("gives up when every request hits a server error", async () => {
+		const error = new ApiError("Internal Server Error", null, 500);
 		const poll = vi.fn().mockRejectedValue(error);
 		await expect(awaitCompletion(poll, isDone, 0)).rejects.toBe(error);
 		expect(poll).toHaveBeenCalledTimes(24);
 	});
 
-	it("resets the unreachable count once the server answers", async () => {
-		const unreachable = new UnreachableError(new TypeError());
+	it("resets the failure count once the server answers", async () => {
+		const serverError = new ApiError("Internal Server Error", null, 500);
 		const poll = vi.fn();
-		for (let i = 0; i < 23; i++) poll.mockRejectedValueOnce(unreachable);
+		for (let i = 0; i < 23; i++) poll.mockRejectedValueOnce(serverError);
 		poll.mockResolvedValueOnce(makeJob("processing"));
-		for (let i = 0; i < 23; i++) poll.mockRejectedValueOnce(unreachable);
+		for (let i = 0; i < 23; i++) poll.mockRejectedValueOnce(serverError);
 		poll.mockResolvedValueOnce(makeJob("completed"));
 
 		const result = await awaitCompletion(poll, isDone, 0);

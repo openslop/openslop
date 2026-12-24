@@ -2,11 +2,16 @@ import { ApiError, UnreachableError } from "./http";
 import { sleep } from "@/lib/utils";
 
 const POLL_INTERVAL_MS = 5000;
-const MAX_FAILED_POLLS = 24;
+const MAX_SERVER_ERROR_POLLS = 24;
+// As long as the server gives its longest job (video, 45 min).
+const MAX_UNREACHABLE_POLLS = (45 * 60_000) / POLL_INTERVAL_MS;
 
-const isTransient = (error: unknown) =>
-	error instanceof UnreachableError ||
-	(error instanceof ApiError && error.status >= 500);
+function maxFailedPolls(error: unknown): number {
+	if (error instanceof UnreachableError) return MAX_UNREACHABLE_POLLS;
+	if (error instanceof ApiError && error.status >= 500)
+		return MAX_SERVER_ERROR_POLLS;
+	return 1;
+}
 
 /** Yields each answer; the server owns the deadline and fails expired jobs. */
 export async function* pollUpdates<T>(
@@ -19,8 +24,7 @@ export async function* pollUpdates<T>(
 			yield await poll();
 			failedStreak = 0;
 		} catch (error) {
-			if (!isTransient(error)) throw error;
-			if (++failedStreak >= MAX_FAILED_POLLS) throw error;
+			if (++failedStreak >= maxFailedPolls(error)) throw error;
 		}
 		await sleep(intervalMs);
 	}
