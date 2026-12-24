@@ -14,14 +14,6 @@ import {
 } from "./tools/registry";
 import { sloppyMetadataSchema, type SloppyMessage } from "./types";
 
-export function upsertMessage(
-	messages: SloppyMessage[],
-	message: SloppyMessage,
-): SloppyMessage[] {
-	const index = messages.findIndex((existing) => existing.id === message.id);
-	return index === -1 ? [...messages, message] : messages.with(index, message);
-}
-
 export function unsentMessages(messages: SloppyMessage[]): SloppyMessage[] {
 	const lastReplyIndex = messages.findLastIndex(
 		({ role }) => role === "assistant",

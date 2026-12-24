@@ -6,15 +6,12 @@ import {
 	streamText,
 	toUIMessageStream,
 } from "ai";
+import differenceBy from "lodash/differenceBy";
 import { nanoid } from "nanoid";
 import { z } from "zod";
 import { errorMessage } from "@/lib/errors";
 import { sloppyInstructions } from "@/lib/agent/prompt";
-import {
-	toolCallsMade,
-	upsertMessage,
-	pruneTranscript,
-} from "@/lib/agent/messages";
+import { toolCallsMade, pruneTranscript } from "@/lib/agent/messages";
 import { repairToolCall } from "@/lib/agent/repair-tool-call";
 import { turnTimer } from "@/lib/agent/step-runs";
 import { SLOPPY_TOOLS } from "@/lib/agent/tools/registry";
@@ -72,7 +69,7 @@ export async function streamAgentTurn(
 		...message,
 		metadata: history.find((row) => row.id === message.id)?.metadata,
 	}));
-	const messages = incoming.reduce(upsertMessage, history);
+	const messages = [...differenceBy(history, incoming, "id"), ...incoming];
 	// One at a time: rows read back in the order they were first saved.
 	for (const message of incoming)
 		await saveConversationMessage(conversationId, message);

@@ -205,6 +205,35 @@ describe("streamAgentTurn", () => {
 		});
 	});
 
+	it("continues the step it was sent, even when a stopped reply was saved after it", async () => {
+		const answered: SloppyMessage = {
+			id: "m-step",
+			role: "assistant",
+			parts: [
+				{
+					type: "tool-read_script",
+					toolCallId: "call-1",
+					state: "output-available",
+					input: {},
+					output: "the script",
+				},
+			],
+		};
+		const stopped: SloppyMessage = {
+			id: "m-stopped",
+			role: "assistant",
+			parts: [{ type: "text", text: "never mind" }],
+		};
+
+		await runTurn(TEXT_TURN, {
+			history: [asked("make it shorter"), answered, stopped],
+			messages: [answered],
+		});
+
+		expect(calls[0].prompt.at(-1)).toMatchObject({ role: "tool" });
+		expect(saved(1)).toMatchObject({ id: "m-step" });
+	});
+
 	// A call answered with an error is what sends the model back round to retry.
 	it("hands a call it could not read back as that call's own failure", async () => {
 		const chunks = await runTurn([

@@ -7,7 +7,6 @@ import {
 	settleUnansweredCalls,
 	toolCallsMade,
 	unsentMessages,
-	upsertMessage,
 	pruneTranscript,
 } from "../messages";
 import { DRAFTING_TOOLS, SLOPPY_TOOLS } from "../tools/registry";
@@ -34,22 +33,6 @@ const turn = (
 			? { state, output: "the script" }
 			: { state }),
 	})),
-});
-
-describe("upsertMessage", () => {
-	it("appends a message the transcript has not seen", () => {
-		expect(upsertMessage([asked], turn("input-available"))).toEqual([
-			asked,
-			turn("input-available"),
-		]);
-	});
-
-	it("replaces the message a later step grew, rather than storing it twice", () => {
-		const grown = turn("output-available");
-		const messages = upsertMessage([asked, turn("input-available")], grown);
-
-		expect(messages).toEqual([asked, grown]);
-	});
 });
 
 describe("unsentMessages", () => {
