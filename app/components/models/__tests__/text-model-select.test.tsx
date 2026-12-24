@@ -17,7 +17,7 @@ vi.mock("@/lib/project/use-project", () => ({
 	useProject: (select: (state: typeof project) => unknown) => select(project),
 }));
 vi.mock("@/lib/connectors/use-default-models", () => ({
-	useDefaultModels: () => ({ llm: model }),
+	useDefaultModels: () => ({ text: model }),
 }));
 vi.mock("../use-provider-keys", () => ({
 	useProviderKeyLookup: () => () => ({ provider: "anthropic" }),

@@ -1,4 +1,4 @@
-import type { ToolUIPart } from "ai";
+import { getToolName, type ToolUIPart } from "ai";
 import { Lightbulb, Robot } from "@/components/ui/icon";
 import {
 	presentToolCall,
@@ -11,7 +11,7 @@ import type { SloppyTools } from "@/lib/agent/types";
 export function toolPresentation(
 	part: ToolUIPart<SloppyTools>,
 ): ToolPresentation {
-	const name = part.type.replace(/^tool-/, "");
+	const name = getToolName(part);
 	return (
 		presentToolCall(name, part.input) ?? {
 			icon: Robot,

@@ -3,7 +3,8 @@ import pick from "lodash/pick";
 import { updateJob } from "../jobs";
 import { describe, expect, it, vi } from "vitest";
 import { LIVE_STATUSES } from "@/lib/gateway/base";
-import { getJob, JOB_CONNECTOR_TYPES, loadJobForProcessing } from "../jobs";
+import { ASSET_CONNECTOR_TYPES } from "@/lib/connectors/types";
+import { getJob, loadJobForProcessing } from "../jobs";
 
 type Answer = { data: unknown; error: { message: string } | null };
 
@@ -85,7 +86,7 @@ describe("getJob", () => {
 		]);
 		expect(table.in).toHaveBeenCalledExactlyOnceWith(
 			"connector_type",
-			JOB_CONNECTOR_TYPES,
+			ASSET_CONNECTOR_TYPES,
 		);
 	});
 
@@ -132,9 +133,9 @@ describe("loadJobForProcessing", () => {
 		await expect(loadJobForProcessing(JOB_ID)).resolves.toEqual(STORED_JOB);
 	});
 
-	it("rejects a booked llm row, which no queue message should name", async () => {
+	it("rejects a booked text row, which no queue message should name", async () => {
 		answerWith({
-			data: { ...STORED_JOB, connector_type: "llm" },
+			data: { ...STORED_JOB, connector_type: "text" },
 			error: null,
 		});
 

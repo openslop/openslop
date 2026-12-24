@@ -57,7 +57,7 @@ describe("hasModel", () => {
 
 	it("is false for a name every object inherits", () => {
 		for (const model of ["__proto__", "constructor", "toString"]) {
-			expect(hasModel("llm", { provider: "openslop", model }), model).toBe(
+			expect(hasModel("text", { provider: "openslop", model }), model).toBe(
 				false,
 			);
 		}
@@ -94,7 +94,7 @@ describe("resolveModel", () => {
 
 	it("falls back to the recommended sound model for one no provider lists", () => {
 		expect(
-			resolveModel("sfx", {
+			resolveModel("sound", {
 				provider: "openslop",
 				model: "Eleven Text to Sound v2",
 			}),
@@ -103,7 +103,7 @@ describe("resolveModel", () => {
 
 	it("falls back to the recommended captions model for one no provider lists", () => {
 		expect(
-			resolveModel("stt", { provider: "openslop", model: "Scribe v2" }),
+			resolveModel("captions", { provider: "openslop", model: "Scribe v2" }),
 		).toEqual({ provider: "openslop", model: "Scribe v3" });
 	});
 
@@ -137,7 +137,7 @@ describe("listModels", () => {
 describe("modalitiesFor", () => {
 	it("names every type a provider has models for", () => {
 		expect(modalitiesFor("runware").sort()).toEqual(["image", "video"]);
-		expect(modalitiesFor("anthropic")).toEqual(["llm"]);
+		expect(modalitiesFor("anthropic")).toEqual(["text"]);
 		expect(modalitiesFor("openslop")).toEqual([...CONNECTOR_TYPES]);
 	});
 });

@@ -24,6 +24,11 @@ vi.mock("@/lib/generation/generation-queue-provider", () => ({
 		select({ isBusy: () => generating }),
 }));
 
+let sloppyBusy = false;
+vi.mock("@/app/components/sloppy/sloppy-provider", () => ({
+	useSloppy: () => ({ loading: sloppyBusy }),
+}));
+
 const content = (script: string): SavedProject => ({
 	script,
 	store: ProjectDataSchema.parse({}),
@@ -68,6 +73,7 @@ let container: HTMLElement;
 
 afterEach(() => {
 	generating = false;
+	sloppyBusy = false;
 	act(() => root.unmount());
 	container.remove();
 });
@@ -132,6 +138,15 @@ describe("CanvasHistoryPanel", () => {
 
 	it("holds View while a generation runs, since a preview would abort it", async () => {
 		generating = true;
+		const { history, onCanvas } = setUp();
+		await open(history);
+		await press(0, "View");
+		expect(onCanvas()).toBe("unsaved edits");
+		expect(history.getState().previewId).toBeNull();
+	});
+
+	it("holds View while Sloppy works, since a preview would take the rest of its edits", async () => {
+		sloppyBusy = true;
 		const { history, onCanvas } = setUp();
 		await open(history);
 		await press(0, "View");
