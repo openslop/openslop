@@ -1,10 +1,11 @@
 import { ApiError, UnreachableError } from "./http";
+import { JOB_TIMEOUT_MINUTES } from "@/lib/gateway/base";
 import { sleep } from "@/lib/utils";
 
 const POLL_INTERVAL_MS = 5000;
 const MAX_SERVER_ERROR_POLLS = 24;
-// As long as the server gives its longest job (video, 45 min).
-const MAX_UNREACHABLE_POLLS = (45 * 60_000) / POLL_INTERVAL_MS;
+const LONGEST_JOB_MS = Math.max(...Object.values(JOB_TIMEOUT_MINUTES)) * 60_000;
+const MAX_UNREACHABLE_POLLS = LONGEST_JOB_MS / POLL_INTERVAL_MS;
 
 function maxFailedPolls(error: unknown): number {
 	if (error instanceof UnreachableError) return MAX_UNREACHABLE_POLLS;

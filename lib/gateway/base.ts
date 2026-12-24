@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { BundleResponseSchema } from "@/lib/api/asset-bundle";
+import type { AssetConnectorType } from "@/lib/connectors/types";
 
 export const JOB_STATUSES = [
 	"pending",
@@ -18,6 +19,15 @@ export function isTerminal(status: JobStatus): boolean {
 export const LIVE_STATUSES = JOB_STATUSES.filter(
 	(status) => !isTerminal(status),
 );
+
+export const JOB_TIMEOUT_MINUTES: Record<AssetConnectorType, number> = {
+	image: 15,
+	music: 15,
+	sound: 15,
+	captions: 15,
+	speech: 15,
+	video: 45,
+};
 
 export const JobSubmissionSchema = z.object({
 	jobId: z.string(),
