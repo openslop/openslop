@@ -138,7 +138,6 @@ describe("captionElements", () => {
 				elementId,
 				inputs: inputsFor(""),
 				result,
-				connectorType: "tts",
 				elementType: "speech",
 				pinned: false,
 			});
@@ -148,7 +147,7 @@ describe("captionElements", () => {
 		const report = captionElements(
 			queue,
 			[element("fresh"), element("edited")],
-			DEFAULT_MODELS.stt,
+			DEFAULT_MODELS.captions,
 			"project-1",
 		);
 		await vi.waitFor(() =>

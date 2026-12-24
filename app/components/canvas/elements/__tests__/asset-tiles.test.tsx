@@ -45,7 +45,6 @@ const madeTheShot: ElementVersionStorage = {
 		{
 			elementId: draft.id,
 			createdAt: "2026-01-01T00:00:00.000Z",
-			connectorType: "image",
 			elementType: "asset_media_image",
 			inputs: inputsFor("a shot"),
 			result: { imageUrl: SHOT.url, durationSec: 0 },

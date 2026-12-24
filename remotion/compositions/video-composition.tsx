@@ -11,7 +11,7 @@ import {
 } from "remotion";
 import { linearTiming, TransitionSeries } from "@remotion/transitions";
 import type { RenderLayout, ResolvedElement } from "@/lib/render/types";
-import { layoutCaptions } from "@/lib/render/caption-rule";
+import { layoutCaptions } from "@/lib/render/caption-sequences";
 import { toFrames } from "@/lib/render/frames";
 import { totalDuration } from "@/lib/render/sequences";
 import { audioFadeSec } from "@/lib/render/audio-fade";
@@ -153,7 +153,7 @@ export const VideoComposition: React.FC<RenderLayout> = ({
 		[fps, sequences],
 	);
 
-	const captionLines = useMemo(
+	const captionSequences = useMemo(
 		() => layoutCaptions({ series, sequences, captions, captionStyle }),
 		[series, sequences, captions, captionStyle],
 	);
@@ -163,7 +163,7 @@ export const VideoComposition: React.FC<RenderLayout> = ({
 			<RgbSplit enabled={rgbSplit}>
 				<TransitionSeries>{transitionSeriesNodes}</TransitionSeries>
 				{layeredSequenceNodes}
-				<Captions captions={captionLines} style={captionStyle} />
+				<Captions captions={captionSequences} style={captionStyle} />
 			</RgbSplit>
 			{filmGrain && <FilmGrain />}
 		</AbsoluteFill>

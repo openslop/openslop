@@ -316,7 +316,7 @@ describe("processQueuedJob", () => {
 		};
 		mockLoadJobForProcessing.mockResolvedValue({
 			...pendingJob(),
-			connector_type: "sfx",
+			connector_type: "sound",
 			request,
 		});
 
@@ -324,7 +324,7 @@ describe("processQueuedJob", () => {
 
 		expect(mockProviderForPick).toHaveBeenCalledExactlyOnceWith(
 			"user-1",
-			"sfx",
+			"sound",
 			request,
 		);
 	});

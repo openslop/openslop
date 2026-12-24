@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { localRender } from "../local-render";
-import { RenderRequest } from "../render-api";
+import { LOCAL_RENDER_BUCKET, RenderRequest } from "../render-api";
 import { layoutOf } from "./_layout";
 
 vi.mock("@remotion/renderer", () => ({
@@ -28,7 +28,10 @@ describe("localRender", () => {
 
 	it("reports a render it never started as an error", async () => {
 		expect(
-			await localRender.progress({ renderId: "unknown", bucketName: "local" }),
+			await localRender.progress({
+				renderId: "unknown",
+				bucketName: LOCAL_RENDER_BUCKET,
+			}),
 		).toEqual({ type: "error", message: "Unknown render" });
 	});
 });

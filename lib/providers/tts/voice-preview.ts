@@ -49,7 +49,7 @@ async function spokenPreview(
 ): Promise<AudioBytes> {
 	const language = languageSchema.parse(voice.language) ?? DEFAULT_TTS_LANGUAGE;
 	const { output: bundle } = await tts.generate(
-		vendorParams("tts", {
+		vendorParams("speech", {
 			...request,
 			prompt: PREVIEW_LINES[language],
 		}),

@@ -36,7 +36,7 @@ function openProvider(name: string) {
 	return menuRows(submenu);
 }
 
-it("gives every type in the group the model picked for it", () => {
+it("sets the picked model for its type", () => {
 	const onChange = vi.fn();
 	const container = document.body.appendChild(document.createElement("div"));
 	const root = createRoot(container);
@@ -44,7 +44,7 @@ it("gives every type in the group the model picked for it", () => {
 		root.render(
 			<TooltipProvider>
 				<ModelDefaultControl
-					types={["voice", "tts"]}
+					type="speech"
 					scope="account"
 					chain={{}}
 					label="Speech"
@@ -60,7 +60,7 @@ it("gives every type in the group the model picked for it", () => {
 				new PointerEvent("pointerdown", { bubbles: true, button: 0 }),
 			);
 	});
-	const [{ provider, model }] = listModels("voice").filter(
+	const [{ provider, model }] = listModels("speech").filter(
 		(entry) => entry.provider === "cartesia",
 	);
 
@@ -71,8 +71,7 @@ it("gives every type in the group the model picked for it", () => {
 	act(() => row.click());
 
 	expect(onChange).toHaveBeenCalledExactlyOnceWith({
-		voice: { provider, model },
-		tts: { provider, model },
+		speech: { provider, model },
 	});
 	act(() => root.unmount());
 });

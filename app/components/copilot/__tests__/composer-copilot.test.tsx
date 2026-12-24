@@ -13,7 +13,7 @@ vi.mock("@/lib/project/use-media-upload", () => ({
 }));
 vi.mock("@/lib/templates/use-template", () => ({ useTemplate: () => ({}) }));
 vi.mock("@/lib/connectors/use-default-models", () => ({
-	useDefaultModels: () => ({ llm: {} }),
+	useDefaultModels: () => ({ text: {} }),
 }));
 vi.mock("@/app/components/canvas/elements/asset-edit-context", () => ({
 	useAssetEditors: () => ({}),
