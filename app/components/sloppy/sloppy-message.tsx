@@ -1,6 +1,5 @@
 "use client";
 
-import type { ReactNode } from "react";
 import { isTextUIPart } from "ai";
 import { CopyButton } from "@/components/ui/copy-button";
 import { Hourglass, X } from "@/components/ui/icon";
@@ -13,12 +12,11 @@ import { ReplyMarkdown } from "./reply-markdown";
 import { StepRun, WorkedStatus } from "./turn-status";
 import { runSeconds, workedSeconds } from "./turn-display";
 
-function UserBubble({ text, action }: { text: string; action?: ReactNode }) {
+function UserBubble({ text }: { text: string }) {
 	return (
-		<div className="flex max-w-[88%] shrink-0 items-start gap-1 self-end rounded-xl rounded-br-sm bg-user-message px-3 py-2 text-label text-user-message-foreground">
-			<p className="min-w-0 whitespace-pre-wrap wrap-break-word">{text}</p>
-			{action}
-		</div>
+		<p className="ml-auto w-fit max-w-[88%] shrink-0 whitespace-pre-wrap wrap-break-word rounded-xl rounded-br-sm bg-user-message px-3 py-2 text-label text-user-message-foreground">
+			{text}
+		</p>
 	);
 }
 
@@ -37,27 +35,24 @@ export function QueuedMessage({
 	onRemove: () => void;
 }) {
 	return (
-		<div className="flex items-center justify-end gap-2">
-			<SimpleTooltip label="Queued">
-				<span className="text-muted-foreground">
-					<Hourglass size={ICON_SIZES.header} />
-				</span>
-			</SimpleTooltip>
-			<UserBubble
-				text={text}
-				action={
-					<TooltipIconButton
-						label="Remove from queue"
-						variant="onUserMessage"
-						size="sm"
-						className="-my-1 -mr-2"
-						onClick={onRemove}
-					>
-						<X />
-					</TooltipIconButton>
-				}
-			/>
-		</div>
+		<>
+			<UserBubble text={text} />
+			<div className="flex items-center justify-end gap-1 text-muted-foreground">
+				<SimpleTooltip label="Queued">
+					<span>
+						<Hourglass size={ICON_SIZES.header} />
+					</span>
+				</SimpleTooltip>
+				<TooltipIconButton
+					label="Remove from queue"
+					variant="quiet"
+					size="sm"
+					onClick={onRemove}
+				>
+					<X />
+				</TooltipIconButton>
+			</div>
+		</>
 	);
 }
 
