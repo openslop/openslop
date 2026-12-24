@@ -15,8 +15,9 @@ import { createSpeakerVoicePlugin } from "./tts/plugins/speaker-voice";
 import { createVideoOutputRulesPlugin } from "./video/plugins/output-rules";
 import { createPreviousVisualPlugin } from "./video/plugins/previous-visual";
 import type { ConnectorConfig, ConnectorPlugin } from "./types";
+import { HttpVoiceConnector } from "./voice/connector";
 
-/** The plugins each generated type installs: all a type does that another does not. */
+/** What each generated type adds to its connector: all a type does that another does not. */
 export type ConnectorRegistry = Record<GeneratedType, ConnectorConfig>;
 
 const visualPlugins = (type: "image" | "video"): ConnectorPlugin[] => [
@@ -61,5 +62,5 @@ export const DEFAULT_CONNECTOR_REGISTRY: ConnectorRegistry = {
 	asset_avatar: imageAsset("character"),
 	asset_location: imageAsset("location"),
 	asset_prop: imageAsset("prop"),
-	asset_voice: {},
+	asset_voice: { Connector: HttpVoiceConnector },
 };
