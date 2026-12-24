@@ -11,9 +11,9 @@ import { z } from "zod";
 import { errorMessage } from "@/lib/errors";
 import { sloppyInstructions } from "@/lib/agent/prompt";
 import {
-	toolCallsMade,
-	upsertMessage,
 	pruneTranscript,
+	toolCallsMade,
+	messagesToSave,
 } from "@/lib/agent/messages";
 import { repairToolCall } from "@/lib/agent/repair-tool-call";
 import { turnTimer } from "@/lib/agent/step-runs";
@@ -24,7 +24,6 @@ import type { Effort, ModelRef } from "@/lib/connectors/types";
 import type { LLMProvider } from "@/lib/providers/llm/base";
 import {
 	findOrCreateConversation,
-	listConversationMessages,
 	saveConversationMessage,
 } from "./conversations";
 import { logger } from "./logger";
@@ -38,7 +37,7 @@ export const agentTurnSchema = <TModel extends ModelRef>(
 	z
 		.object({
 			projectId: rowId,
-			message: z.unknown(),
+			messages: z.array(z.unknown()),
 			effort: EffortSchema,
 		})
 		.and(model);
@@ -47,7 +46,7 @@ export type AgentTurnRequest = {
 	projectId: string;
 	userId: string;
 	recordSpend: (costUsd: number) => Promise<unknown>;
-	message: SloppyMessage;
+	messages: SloppyMessage[];
 	model: string;
 	effort: Effort;
 	llm: () => Promise<LLMProvider>;
@@ -67,14 +66,10 @@ export async function streamAgentTurn(
 		request.llm(),
 		findOrCreateConversation(request.projectId, request.userId),
 	]);
-	const history = await listConversationMessages(conversationId);
-	const stored = history.find((row) => row.id === request.message.id);
-	const incoming: SloppyMessage = {
-		...request.message,
-		metadata: stored?.metadata,
-	};
-	const messages = upsertMessage(history, incoming);
-	await saveConversationMessage(conversationId, incoming);
+	const { messages } = request;
+	// One at a time: rows read back in the order they were first saved.
+	for (const message of messagesToSave(messages))
+		await saveConversationMessage(conversationId, message);
 
 	const { model, providerOptions, cachedPrefix, costOf } = llm.agentModel(
 		request.model,
@@ -90,7 +85,7 @@ export async function streamAgentTurn(
 		emptyMessages: "remove",
 	});
 
-	const timer = turnTimer(incoming, receivedAt);
+	const timer = turnTimer(messages.at(-1)?.metadata, receivedAt);
 	const result = streamText({
 		model,
 		instructions: sloppyInstructions(cachedPrefix),

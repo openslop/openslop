@@ -13,12 +13,12 @@ import {
 } from "./tools/registry";
 import { sloppyMetadataSchema, type SloppyMessage } from "./types";
 
-export function upsertMessage(
-	messages: SloppyMessage[],
-	message: SloppyMessage,
-): SloppyMessage[] {
-	const index = messages.findIndex((existing) => existing.id === message.id);
-	return index === -1 ? [...messages, message] : messages.with(index, message);
+/** The last reply, which the editor may have added to or stopped, and what the user said since. */
+export function messagesToSave(messages: SloppyMessage[]): SloppyMessage[] {
+	const lastReplyIndex = messages.findLastIndex(
+		({ role }) => role === "assistant",
+	);
+	return messages.slice(Math.max(lastReplyIndex, 0));
 }
 
 function trailingToolCalls(messages: SloppyMessage[]) {
@@ -109,11 +109,20 @@ const pruneFinished = (
 	return message;
 };
 
-/** Before the last user message is history: drop its reasoning and stale tool output. */
+const opensTurn = (
+	message: ModelMessage,
+	index: number,
+	messages: ModelMessage[],
+) => {
+	const lastFromSloppy = messages
+		.slice(0, index)
+		.findLast(({ role }) => role !== "user");
+	return message.role === "user" && lastFromSloppy?.role !== "tool";
+};
+
+/** Before the turn in flight is history: drop its reasoning and stale tool output. */
 export function pruneTranscript(messages: ModelMessage[]): ModelMessage[] {
-	const currentTurnStart = messages.findLastIndex(
-		(message) => message.role === "user",
-	);
+	const currentTurnStart = messages.findLastIndex(opensTurn);
 	const latest: LatestByTool = new Map(
 		messages
 			.slice(0, currentTurnStart)
@@ -138,14 +147,14 @@ export async function parseSloppyMessages(
 	return validateUIMessages<SloppyMessage>({ messages, metadataSchema });
 }
 
-/** One message off the wire. Null is the caller's 400, never a thrown 500. */
-export async function parseSloppyMessage(
-	message: unknown,
-): Promise<SloppyMessage | null> {
+/** Messages off the wire. Null is the caller's 400, never a thrown 500. */
+export async function parseSentMessages(
+	messages: unknown[],
+): Promise<SloppyMessage[] | null> {
 	const parsed = await safeValidateUIMessages<SloppyMessage>({
-		messages: [message],
+		messages,
 		metadataSchema,
 		tools: SLOPPY_TOOLS,
 	});
-	return parsed.success ? parsed.data[0] : null;
+	return parsed.success ? parsed.data : null;
 }
