@@ -50,7 +50,7 @@ const Row = memo(function Row({
 
 function QueuedItem({
 	follow,
-	...message
+	...bubble
 }: ComponentProps<typeof QueuedMessage> & { follow: () => void }) {
 	useEffect(() => {
 		follow();
@@ -58,7 +58,7 @@ function QueuedItem({
 	return (
 		<li className="animate-fadeInUp">
 			<span className="sr-only">You queued</span>
-			<QueuedMessage {...message} />
+			<QueuedMessage {...bubble} />
 		</li>
 	);
 }

@@ -91,6 +91,7 @@ export function SloppyComposer() {
 		setValue("");
 		send(withMediaNudge(value, attachedMedia));
 		setAttached([]);
+		textareaRef.current?.focus();
 	};
 
 	return (

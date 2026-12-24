@@ -50,7 +50,7 @@ export function QueuedMessage({
 						label="Remove from queue"
 						variant="onUserMessage"
 						size="sm"
-						className="-my-1 -mr-1.5"
+						className="-my-1 -mr-2"
 						onClick={onRemove}
 					>
 						<X />
