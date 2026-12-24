@@ -167,6 +167,17 @@ describe("createScriptSink", () => {
 		]);
 	});
 
+	it("shows what has arrived while the stream is still open", async () => {
+		const editor = makeEditor();
+		const sink = createScriptSink(editor);
+
+		sink.write("<speech>Once upon a time</speech>");
+
+		await expect
+			.poll(() => elements(editor))
+			.toEqual([["speech", "Once upon a time"]]);
+	});
+
 	it("throws a write that failed when the stream ends", () => {
 		const editor = makeEditor();
 		editor.defaultModels = () => {

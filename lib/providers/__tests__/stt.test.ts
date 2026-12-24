@@ -117,6 +117,23 @@ describe("CartesiaSTT", () => {
 		]);
 	});
 
+	it("transcribes nothing when the clip fails to load", async () => {
+		vi.mocked(fetch).mockResolvedValue(new Response("gone", { status: 404 }));
+
+		await expect(transcribe()).rejects.toThrow(
+			"Media to transcribe failed to load (404)",
+		);
+		expect(mockTranscribe).not.toHaveBeenCalled();
+	});
+
+	it("fails when Cartesia reports no audio duration", async () => {
+		mockTranscribe.mockResolvedValue({ words: [] });
+
+		await expect(transcribe()).rejects.toThrow(
+			"Cartesia reported no audio duration",
+		);
+	});
+
 	it("bills Ink by the seconds it transcribes", async () => {
 		const billFor = async (duration: number) => {
 			mockTranscribe.mockResolvedValue({ duration, words: [] });

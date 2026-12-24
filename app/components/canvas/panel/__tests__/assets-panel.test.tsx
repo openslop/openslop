@@ -115,6 +115,17 @@ describe("AssetsPanel", () => {
 		).not.toBeNull();
 	});
 
+	it("removes only the project reference whose button was pressed", async () => {
+		open([references(stored("a.png"), stored("b.png"), stored("c.png"))]);
+
+		await click('button[aria-label="Remove Reference 1 from references"]');
+
+		expect(referenceUrls(canvas.editor.children)).toEqual([
+			stored("b.png"),
+			stored("c.png"),
+		]);
+	});
+
 	it("adds an uploaded project reference after the ones already there", async () => {
 		open([references(stored("a.png"))]);
 
