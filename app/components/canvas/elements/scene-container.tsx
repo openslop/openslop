@@ -47,7 +47,7 @@ function SceneHeader({
 				<SceneTimestamp start={segment.start} duration={segment.duration} />
 			)}
 			<div
-				className={`ml-auto flex items-center gap-1 p-1 ${REVEAL_ON_HOVER.scene}`}
+				className={`ml-auto flex items-center gap-1 p-1 [content-visibility:auto] ${REVEAL_ON_HOVER.scene}`}
 			>
 				<SceneDeleteButton scene={scene} />
 				<PlayFromHereButton scene={scene} />

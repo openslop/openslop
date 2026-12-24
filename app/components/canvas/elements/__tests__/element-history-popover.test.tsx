@@ -56,7 +56,6 @@ function renderPopover() {
 const audioVersion = (prompt: string): ElementVersion => ({
 	elementId: "el-1",
 	createdAt: "2026-01-01T00:00:00.000Z",
-	connectorType: "sfx",
 	elementType: "sound",
 	inputs: inputsFor(prompt),
 	result: { audioUrl: `https://audio/${prompt}.mp3`, durationSec: 2 },
@@ -65,7 +64,6 @@ const audioVersion = (prompt: string): ElementVersion => ({
 
 const videoVersion = (prompt: string): ElementVersion => ({
 	...audioVersion(prompt),
-	connectorType: "video",
 	elementType: "video",
 	result: { videoUrl: `https://video/${prompt}.mp4`, durationSec: 5 },
 });

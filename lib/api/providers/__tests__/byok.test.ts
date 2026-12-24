@@ -37,9 +37,9 @@ describe("byokProviderFor", () => {
 
 	it.each([
 		["runware", "video", RunwareVideo],
-		["anthropic", "llm", AnthropicLLM],
-		["cartesia", "tts", CartesiaTTS],
-		["elevenlabs", "stt", ElevenLabsSTT],
+		["anthropic", "text", AnthropicLLM],
+		["cartesia", "speech", CartesiaTTS],
+		["elevenlabs", "captions", ElevenLabsSTT],
 	] as const)(
 		"serves %s generations from a %s key",
 		async (provider, type, Vendor) => {

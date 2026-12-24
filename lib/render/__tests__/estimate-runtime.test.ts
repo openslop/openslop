@@ -23,7 +23,7 @@ const runtime = (
 const video = (durationSec: number, pinned: boolean): Version =>
 	versionWith(
 		{ videoUrl: "https://example.com/clip.mp4", durationSec },
-		{ pinned, connectorType: "video" },
+		{ pinned },
 	);
 
 describe("estimateRuntime", () => {
