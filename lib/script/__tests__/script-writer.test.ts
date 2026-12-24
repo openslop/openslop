@@ -27,6 +27,18 @@ describe("createScriptWriter", () => {
 		]);
 	});
 
+	it("trims an element's text however the stream is cut", () => {
+		const editor = makeEditor();
+		const write = createScriptWriter(editor);
+
+		write("<speech>");
+		write("\n\tOnce upon");
+		write(" a time\n");
+		write("</speech>");
+
+		expect(elements(editor)).toEqual([["speech", "Once upon a time"]]);
+	});
+
 	it("replaces the old script even when the first element reuses an old id", () => {
 		const editor = makeEditor([
 			{

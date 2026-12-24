@@ -41,7 +41,8 @@ export function createScriptWriter(editor: Editor): (chunk: string) => void {
 		const { type, attrs, text } = element;
 		const id = written.get(element);
 		if (id) {
-			if (findElementById(editor, id)) updateElementText(editor, id, text);
+			if (findElementById(editor, id))
+				updateElementText(editor, id, text.trim());
 			return;
 		}
 
