@@ -473,9 +473,21 @@ describe("buildRenderLayout", () => {
 					el({ id: "a1", type, trimDurationSec: 4, loops: 1e12 }),
 					el({ id: "a2", type, trimDurationSec: 0, loops: 1e12 }),
 				]);
-				expect(layout.sequences[type]?.length).toBeLessThan(5);
+				expect(seqs(layout, type).length).toBeLessThan(5);
 			},
 		);
+
+		it("shares one budget of copies across the video, and lays every clip down at least once", () => {
+			const frameLong = { trimDurationSec: 1 / DEFAULT_FPS, loops: 1e12 };
+			const layout = layoutOf([
+				el({ id: "img1", type: "image", trimDurationSec: 1e12 }),
+				el({ id: "s1", type: "sound", ...frameLong }),
+				el({ id: "s2", type: "sound", ...frameLong }),
+				el({ id: "n1", type: "speech", trimDurationSec: 1 }),
+			]);
+			expect(seqs(layout, "sound")).toHaveLength(20_000 + 1);
+			expect(seqs(layout, "speech")).toHaveLength(1);
+		});
 
 		it("drops effects when no scene exists", () => {
 			const layout = layoutOf([
