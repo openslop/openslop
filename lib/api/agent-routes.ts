@@ -1,4 +1,4 @@
-import { parseSloppyMessage } from "@/lib/agent/messages";
+import { parseSentMessages } from "@/lib/agent/messages";
 import { modelEntry } from "@/lib/connectors/models";
 import { effortFor } from "@/lib/connectors/llm/effort";
 import type { ModelRef } from "@/lib/connectors/types";
@@ -14,13 +14,13 @@ export const createAgentRouteHandler = <TPicked extends ModelRef>(
 		schema: agentTurnSchema(family.model("text")),
 		label: "Sloppy turn",
 		handle: withOwnedProject(async ({ user, input }) => {
-			const message = await parseSloppyMessage(input.message);
-			if (!message) return badRequest("message is not a Sloppy message");
+			const messages = await parseSentMessages(input.messages);
+			if (!messages) return badRequest("messages are not Sloppy messages");
 			const recordSpend = await family.openSpend(user.id, input);
 			const { id, efforts } = modelEntry("text", input);
 			return streamAgentTurn({
 				...input,
-				message,
+				messages,
 				userId: user.id,
 				recordSpend,
 				llm: () => family.providerFor(user.id, "text", input),

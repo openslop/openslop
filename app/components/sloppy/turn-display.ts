@@ -1,8 +1,7 @@
-import { isTextUIPart } from "ai";
 import compact from "lodash/compact";
 import { plural } from "@/lib/format";
 import type { StepPart } from "@/lib/agent/step-runs";
-import type { SloppyMessage, SloppyMetadata } from "@/lib/agent/types";
+import type { SloppyMetadata } from "@/lib/agent/types";
 import { stepPresentation } from "./tool-presentation";
 
 export const WAIT_FOR_SLOPPY = "Wait for Sloppy to finish";
@@ -41,13 +40,6 @@ export function workedSeconds(
 	if (metadata?.startedAt === undefined || metadata.endedAt === undefined)
 		return undefined;
 	return (metadata.endedAt - metadata.startedAt) / 1000;
-}
-
-export function userText(message: SloppyMessage): string {
-	return message.parts
-		.filter(isTextUIPart)
-		.map((part) => part.text)
-		.join("\n");
 }
 
 const LONG_REASONING = 600;
