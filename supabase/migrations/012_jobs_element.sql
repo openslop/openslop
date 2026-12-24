@@ -14,11 +14,19 @@ create index if not exists jobs_project_element_idx
   on jobs (project_id, element_id, created_at desc)
   where element_id is not null;
 
--- Each element's newest job, which is the one an opening editor commits or resumes.
+-- Each element's newest job, which is the one an opening editor commits or resumes,
+-- unless the user has supplied a result since.
 create or replace view latest_element_jobs
   with (security_invoker = on)
 as
   select distinct on (project_id, element_id) *
   from jobs
   where element_id is not null
+    and not exists (
+      select 1 from element_history
+      where element_history.project_id = jobs.project_id
+        and element_history.element_id = jobs.element_id
+        and element_history.pinned
+        and element_history.created_at > jobs.created_at
+    )
   order by project_id, element_id, created_at desc;

@@ -1198,23 +1198,25 @@ describe("GenerationQueue", () => {
 			expect(generateMock).not.toHaveBeenCalled();
 		});
 
-		it.each<ElementJob>([
-			{ ...job, state: "recorded", result: video },
-			{ ...job, state: "failed", error: "flagged" },
-			{ ...job, state: "running" },
-		])("leaves a pinned result alone when its job is $state", (elementJob) => {
+		it("keeps an upload until the job regenerating over it commits", async () => {
 			const uploaded = readyOutcome(
 				{ videoUrl: "https://v/mine.mp4", durationSec: 3 },
 				{ pinned: true },
 			);
 			generationQueue.replaceOutcomes({ "shot-1": uploaded });
+			const made = Promise.withResolvers<AssetResult>();
+			awaitJobMock.mockReturnValue(made.promise);
 
-			resume(elementJob);
+			resume({ ...job, state: "running" });
+			expect(generationQueue.getGeneration("shot-1")).toMatchObject({
+				job: { state: "generating" },
+				outcome: uploaded,
+			});
 
-			expect(generationQueue.getGeneration("shot-1")).toEqual(
-				generationOf(uploaded),
-			);
-			expect(committed).not.toHaveBeenCalled();
+			made.resolve(video);
+			await vi.advanceTimersByTimeAsync(0);
+
+			expect(generationQueue.getResult("shot-1")).toEqual(video);
 		});
 
 		it("stops watching a running job the user cancels", async () => {

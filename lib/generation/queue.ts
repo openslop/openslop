@@ -296,11 +296,10 @@ export class GenerationQueue {
 		);
 	}
 
-	/** Picks up the jobs that settled or kept running while no tab was open, leaving pinned results be. */
+	/** Picks up the jobs that settled or kept running while no tab was open. */
 	resume(jobs: ElementJob[]) {
 		for (const job of jobs) {
 			const { element, connectorType } = job;
-			if (this.getVersion(element.id)?.pinned) continue;
 			switch (job.state) {
 				case "recorded":
 					this.commit(generatedVersion(element, job.result));
