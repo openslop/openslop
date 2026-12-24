@@ -7,7 +7,7 @@ import {
 	type ModelRef,
 	type Provider,
 } from "@/lib/connectors/types";
-import type { ProviderType, Providers } from "@/lib/providers/types";
+import type { Providers } from "@/lib/providers/types";
 import { byokModel, hostedModel, type BYOKModelRef } from "./generation-schema";
 import { createJob, updateJob } from "./jobs";
 import { byokProviderFor } from "./providers/byok";
@@ -21,7 +21,7 @@ import {
 export type RouteFamily<TPicked extends ModelRef> = {
 	createHandler: typeof createHostedRouteHandler;
 	model: (type: ConnectorType) => z.ZodType<TPicked>;
-	providerFor: <K extends ProviderType>(
+	providerFor: <K extends ConnectorType>(
 		userId: string,
 		type: K,
 		picked: TPicked,
@@ -47,7 +47,7 @@ export const HOSTED: RouteFamily<ModelRef> = {
 		const { id } = await createJob({
 			userId,
 			projectId: picked.projectId,
-			connectorType: "llm",
+			connectorType: "text",
 			request: pick(picked, MODEL_REF_KEYS),
 			status: "processing",
 		});
@@ -73,7 +73,7 @@ const isByokPick = (picked: ModelRef): picked is BYOKModelRef =>
 	isByokProvider(picked.provider);
 
 /** For the worker, which serves both families from one queue. */
-export const providerForPick = <K extends ProviderType>(
+export const providerForPick = <K extends ConnectorType>(
 	userId: string,
 	type: K,
 	picked: ModelRef,

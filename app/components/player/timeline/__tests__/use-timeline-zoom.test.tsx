@@ -3,7 +3,7 @@
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { describe, expect, it } from "vitest";
-import { useTimelineZoom } from "../use-timeline-zoom";
+import { useTimelineZoom, ZOOM_RANGE } from "../use-timeline-zoom";
 
 function renderTimelineHook(
 	totalDurationSec = 100,
@@ -94,9 +94,9 @@ describe("useTimelineZoom", () => {
 		expect(hook.current.zoom).toBe(150);
 
 		while (hook.current.canZoomIn) hook.zoomIn();
-		expect(hook.current.zoom).toBe(6400);
+		expect(hook.current.zoom).toBe(ZOOM_RANGE.max);
 		while (hook.current.canZoomOut) hook.zoomOut();
-		expect(hook.current.zoom).toBe(100);
+		expect(hook.current.zoom).toBe(ZOOM_RANGE.min);
 		hook.unmount();
 	});
 });

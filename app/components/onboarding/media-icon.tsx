@@ -1,32 +1,21 @@
 import { ICON_SIZES } from "@/components/ui/icon-button";
-import type { ContentType } from "@/lib/canvas/types";
-import { modelGroup } from "@/lib/connectors/model-groups";
+import { CONNECTOR_PRESENTATION } from "@/lib/connectors/presentation";
 import type { SetupMedia } from "@/lib/onboarding/media-needs";
 import { cn } from "@/lib/utils";
 import { ELEMENT_CONFIGS } from "../canvas/elements/element-configs";
 import { ElementTypeIcon } from "../canvas/elements/element-type-icon";
 
-/** The canvas element each media makes; text makes the script, which has no card of its own. */
-const CONTENT_TYPE: Record<SetupMedia, ContentType | undefined> = {
-	text: undefined,
-	images: "image",
-	videos: "video",
-	speech: "speech",
-	music: "music",
-	sound: "sound",
-};
-
+/** Text makes the script, which has no card of its own. */
 const TEXT_LOOK = {
 	colorClass: "text-foreground",
 	iconBgClass: "bg-foreground/10",
 };
 
-const lookOf = (media: SetupMedia) => {
-	const type = CONTENT_TYPE[media];
-	return type ? ELEMENT_CONFIGS[type] : TEXT_LOOK;
-};
+const lookOf = (media: SetupMedia) =>
+	media === "text" ? TEXT_LOOK : ELEMENT_CONFIGS[media];
 
-export const mediaLabel = (media: SetupMedia) => modelGroup(media).label;
+export const mediaLabel = (media: SetupMedia) =>
+	CONNECTOR_PRESENTATION[media].label;
 
 export function MediaIcon({
 	media,
@@ -35,14 +24,13 @@ export function MediaIcon({
 	media: SetupMedia;
 	size?: number;
 }) {
-	const { Icon } = modelGroup(media);
+	const { Icon } = CONNECTOR_PRESENTATION[media];
 	return <Icon size={size} className={lookOf(media).colorClass} />;
 }
 
 export function MediaTypeIcon({ media }: { media: SetupMedia }) {
-	const type = CONTENT_TYPE[media];
-	if (type) return <ElementTypeIcon type={type} />;
-	const { Icon } = modelGroup(media);
+	if (media !== "text") return <ElementTypeIcon type={media} />;
+	const { Icon } = CONNECTOR_PRESENTATION[media];
 	return (
 		<span
 			className={cn(
@@ -56,7 +44,7 @@ export function MediaTypeIcon({ media }: { media: SetupMedia }) {
 }
 
 export function MediaPill({ media }: { media: SetupMedia }) {
-	const { Icon, label } = modelGroup(media);
+	const { Icon, label } = CONNECTOR_PRESENTATION[media];
 	const { colorClass, iconBgClass } = lookOf(media);
 	return (
 		<span

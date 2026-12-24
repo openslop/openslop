@@ -236,6 +236,13 @@ describe("FalVideo", () => {
 			).rejects.toThrow("fal.ai: content flagged");
 		});
 
+		it("rejects a completed request whose error isn't text", async () => {
+			await expect(
+				poll({ status: "COMPLETED", error: { msg: "content flagged" } }),
+			).rejects.toThrow("expected string");
+			expect(upload).not.toHaveBeenCalled();
+		});
+
 		it("stores the video and prices it per second at its resolution", async () => {
 			const result = await poll({ status: "COMPLETED" });
 

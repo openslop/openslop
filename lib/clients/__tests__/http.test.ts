@@ -187,10 +187,10 @@ describe("query params", () => {
 	});
 
 	it("appends encoded params", async () => {
-		await apiFetch("/api/v1/tts/voices", { params: { gender: "feminine" } });
+		await apiFetch("/api/v1/speech/voices", { params: { gender: "feminine" } });
 
 		expect(fetchMock).toHaveBeenCalledWith(
-			"/api/v1/tts/voices?gender=feminine",
+			"/api/v1/speech/voices?gender=feminine",
 			expect.anything(),
 		);
 	});
@@ -198,10 +198,10 @@ describe("query params", () => {
 	it("drops undefined values and an empty query string", async () => {
 		const params = { age: undefined } as unknown as Record<string, string>;
 
-		await apiFetch("/api/v1/tts/voices", { params });
+		await apiFetch("/api/v1/speech/voices", { params });
 
 		expect(fetchMock).toHaveBeenCalledWith(
-			"/api/v1/tts/voices",
+			"/api/v1/speech/voices",
 			expect.anything(),
 		);
 	});
