@@ -56,7 +56,7 @@ function QueuedItem({
 		follow();
 	}, [follow]);
 	return (
-		<li className="flex animate-fadeInUp flex-col gap-1">
+		<li className="animate-fadeInUp">
 			<span className="sr-only">You queued</span>
 			<QueuedMessage {...message} />
 		</li>
