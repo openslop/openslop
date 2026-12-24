@@ -6,7 +6,12 @@ import upperFirst from "lodash/upperFirst";
 import { namedList } from "@/lib/format";
 import type { GenerationNode } from "./graph";
 import type { GenerationQueue } from "./queue";
-import { generationInputs, isNodeStale, needsGeneration } from "./staleness";
+import {
+	generationInputs,
+	isNodeStale,
+	needsGeneration,
+	type NeedsGeneration,
+} from "./staleness";
 
 const changedKeys = (
 	current: Record<string, unknown>,
@@ -17,7 +22,11 @@ const changedKeys = (
 	);
 
 /** Everything about `node` that no longer matches the result it produced. */
-function changedInputs(node: GenerationNode, queue: GenerationQueue): string[] {
+function changedInputs(
+	node: GenerationNode,
+	queue: GenerationQueue,
+	needs: NeedsGeneration,
+): string[] {
 	const previous = queue.getVersion(node.id)?.inputs;
 	if (!previous) return [];
 	const current = generationInputs(node, queue);
@@ -27,7 +36,7 @@ function changedInputs(node: GenerationNode, queue: GenerationQueue): string[] {
 		...changedKeys(current.reads, previous.reads),
 		...changedKeys(current.dependencies, previous.dependencies),
 		...Object.entries(node.dependsOn)
-			.filter(([, dep]) => needsGeneration(dep, queue))
+			.filter(([, dep]) => needs(dep))
 			.map(([label]) => label),
 	]);
 }
@@ -45,6 +54,17 @@ export function hasEditsSinceResult(
 	);
 }
 
+/** What changed since the result was made, as a sentence: "The prompt changed". */
+export function staleCause(
+	node: GenerationNode,
+	queue: GenerationQueue,
+	needs: NeedsGeneration,
+): string {
+	const changes = changedInputs(node, queue, needs);
+	const what = changes.length > 0 ? namedList(changes) : "its inputs";
+	return `${upperFirst(what)} changed`;
+}
+
 /**
  * Why the badge is lit, in the user's terms. A dependency has no visible locus
  * on the canvas, so naming it is the whole point. `null` means not stale.
@@ -54,7 +74,6 @@ export function staleReason(
 	queue: GenerationQueue,
 ): string | null {
 	if (!isNodeStale(node, queue)) return null;
-	const changes = changedInputs(node, queue);
-	const what = changes.length > 0 ? namedList(changes) : "its inputs";
-	return `${upperFirst(what)} changed — regenerate to update`;
+	const needs: NeedsGeneration = (dep) => needsGeneration(dep, queue);
+	return `${staleCause(node, queue, needs)} — regenerate to update`;
 }

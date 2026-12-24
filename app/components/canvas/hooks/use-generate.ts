@@ -14,6 +14,7 @@ import type { GenerationJob } from "@/lib/generation/element-generation";
 import type { GenerationNode } from "@/lib/generation/graph";
 import { useGenerationJob } from "./use-generation-job";
 import { useQueuedReason } from "./use-queued-reason";
+import { useConfirmRun } from "../run-confirm/confirm-run-context";
 
 export type GenerateControls = {
 	element: GeneratedElement;
@@ -31,6 +32,7 @@ export type GenerateControls = {
 export function useGenerate(element: GeneratedElement): GenerateControls {
 	const queue = useGenerationQueue();
 	const buildContext = useBuildContext();
+	const confirmRun = useConfirmRun();
 	const node = useLiveNode(element);
 	const result = useQueueSelector((q) => q.getResult(node.id));
 	const error = useQueueSelector((q) => errorOf(q.getGeneration(node.id)));
@@ -45,7 +47,7 @@ export function useGenerate(element: GeneratedElement): GenerateControls {
 			queue.setError(current.id, "Enter a prompt first");
 			return;
 		}
-		queue.enqueueGraph([current]);
+		confirmRun([current]);
 	};
 
 	return {

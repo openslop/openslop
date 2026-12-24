@@ -162,6 +162,14 @@ export class GenerationStore {
 		this.settle(version.elementId, readyOutcome(version));
 	}
 
+	/** Keeps the current result as it is, so no run regenerates it until it is asked for by name. */
+	pin(id: string) {
+		const { outcome } = this.get(id);
+		if (outcome.state !== "ready")
+			throw new Error("There is no result here to keep");
+		this.setOutcome(id, { ...outcome, pinned: true });
+	}
+
 	/** Makes `version` current again, leaving any job in flight. */
 	restore(version: CommittedVersion) {
 		this.setOutcome(version.elementId, readyOutcome(version));
