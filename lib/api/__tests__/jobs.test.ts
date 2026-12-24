@@ -18,7 +18,6 @@ type Answer = { data: unknown; error: { message: string } | null };
 
 const table = {
 	answer: { data: null, error: null } as Answer,
-	from: "",
 	select: vi.fn(() => table),
 	eq: vi.fn(() => table),
 	in: vi.fn(() => table),
@@ -33,12 +32,7 @@ function answerWith(answer: Answer) {
 	table.answer = answer;
 }
 
-const client = {
-	from: (name: string) => {
-		table.from = name;
-		return table;
-	},
-};
+const client = { from: vi.fn(() => table) };
 
 vi.mock("@/lib/supabase/service", () => ({
 	createServiceClient: () => client,
@@ -258,7 +252,7 @@ describe("loadElementJobs", () => {
 
 		await loadElementJobs("p1", "2026-12-01T00:00:00+00:00");
 
-		expect(table.from).toBe("latest_element_jobs");
+		expect(client.from).toHaveBeenCalledExactlyOnceWith("latest_element_jobs");
 		expect(table.eq).toHaveBeenCalledExactlyOnceWith("project_id", "p1");
 		expect(table.in).toHaveBeenCalledExactlyOnceWith("connector_type", [
 			"video",
