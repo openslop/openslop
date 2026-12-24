@@ -10,7 +10,11 @@ import { flatAttributes } from "@/lib/canvas/element-attributes";
 import type { ModelRef, VoiceInfo } from "@/lib/connectors/types";
 import { GenerationQueue } from "@/lib/generation/queue";
 import { imageNode } from "@/lib/generation/__tests__/_graph";
-import { click, mountOnCanvas } from "@/app/components/canvas/__tests__/_mount";
+import {
+	click,
+	mountOnCanvas,
+	type,
+} from "@/app/components/canvas/__tests__/_mount";
 
 vi.mock("@/components/ui/dropdown-menu", () => {
 	const Pass = ({ children }: { children: ReactNode }) => <>{children}</>;
@@ -68,9 +72,6 @@ vi.mock("../voice-picker", () => ({
 }));
 
 let queue: GenerationQueue;
-vi.mock("@/lib/generation/generation-queue-provider", () => ({
-	useGenerationQueue: () => queue,
-}));
 vi.mock("@/app/components/canvas/elements/generate-controls-context", () => ({
 	GenerateControlsProvider: ({ children }: { children: ReactNode }) => children,
 	useGenerateControls: () => {
@@ -121,6 +122,22 @@ describe("VoiceEditor", () => {
 			gender: "feminine",
 		});
 		expect(picker.filters).toEqual({ gender: "feminine", age: "child" });
+	});
+
+	it("forgets a description the user clears", async () => {
+		const narrator = voice("Narrator");
+		editing = narrator.id;
+		canvas = mountOnCanvas([narrator]);
+		canvas.render(<VoiceOf name="Narrator" />);
+		const before = voiceOn("Narrator");
+		const description = document.querySelector("input");
+		if (!description) throw new Error("no description field");
+
+		await type(description, "warm");
+		expect(voiceOn("Narrator")).toEqual({ ...before, description: "warm" });
+
+		await type(description, "");
+		expect(voiceOn("Narrator")).toEqual(before);
 	});
 
 	it("shows the voice its traits found", () => {

@@ -3,6 +3,7 @@
 import { act, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { describe, expect, it, vi } from "vitest";
+import { leave } from "@/lib/components/__tests__/_leave";
 import {
 	GenerationQueueProvider,
 	useElementHistoryStore,
@@ -40,12 +41,6 @@ const openProject = async () => {
 		),
 	);
 	return root;
-};
-
-const leave = () => {
-	const event = new Event("beforeunload", { cancelable: true });
-	window.dispatchEvent(event);
-	return event.defaultPrevented;
 };
 
 describe("GenerationQueueProvider", () => {

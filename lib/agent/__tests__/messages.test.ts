@@ -334,33 +334,13 @@ describe("pruneTranscript", () => {
 
 describe("parseSentMessages", () => {
 	it("reads a message the editor sent", async () => {
-		const messages = await parseSentMessages([
-			{
-				id: "m1",
-				role: "user",
-				parts: [{ type: "text", text: "make it shorter" }],
-			},
-		]);
+		const messages = await parseSentMessages([asked]);
 
 		expect(messages).toMatchObject([{ id: "m1", role: "user" }]);
 	});
 
 	it("reads a step carrying what a tool returned", async () => {
-		const messages = await parseSentMessages([
-			{
-				id: "m2",
-				role: "assistant",
-				parts: [
-					{
-						type: "tool-read_script",
-						toolCallId: "c1",
-						state: "output-available",
-						input: {},
-						output: "the script",
-					},
-				],
-			},
-		]);
+		const messages = await parseSentMessages([turn("output-available")]);
 
 		expect(messages?.[0]?.parts).toHaveLength(1);
 	});

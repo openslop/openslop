@@ -1,6 +1,5 @@
 // @vitest-environment happy-dom
 
-import { act } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createEditor, type Descendant } from "slate";
@@ -9,7 +8,11 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { asset, element } from "@/lib/canvas/__tests__/_assets";
 import { findElementById } from "@/lib/canvas/editor-ops";
 import { scene } from "@/lib/canvas/__tests__/_fixtures";
-import { mountOnCanvas } from "@/app/components/canvas/__tests__/_mount";
+import {
+	chooseMenuItem,
+	mountOnCanvas,
+	openMenu,
+} from "@/app/components/canvas/__tests__/_mount";
 
 vi.mock("@/app/components/canvas/hooks/use-image-asset", () => ({
 	useImageAsset: () => ({ url: "" }),
@@ -80,18 +83,8 @@ describe("picking who speaks", () => {
 			</TooltipProvider>,
 		);
 
-		await act(async () =>
-			document.body
-				.querySelector(`button[aria-label="${LABEL}"]`)
-				?.dispatchEvent(
-					new PointerEvent("pointerdown", { bubbles: true, button: 0 }),
-				),
-		);
-		await act(async () =>
-			Array.from(document.body.querySelectorAll('[role="menuitemradio"]'))
-				.find((item) => item.textContent === "Villain")
-				?.dispatchEvent(new MouseEvent("click", { bubbles: true })),
-		);
+		await openMenu(`button[aria-label="${LABEL}"]`);
+		await chooseMenuItem("Villain");
 
 		const [spoken] = findElementById(canvas.editor, "el") ?? [];
 		expect(spoken?.generationAttributes?.name).toBe("Villain");

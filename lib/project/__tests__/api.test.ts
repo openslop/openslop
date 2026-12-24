@@ -1,14 +1,20 @@
 import { describe, expect, it, vi } from "vitest";
-import { saveProject } from "../api";
+import { deleteProject, saveProject } from "../api";
 import { ProjectDataSchema } from "../store";
 
 const update = vi.hoisted(() => vi.fn());
+const remove = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/supabase/client", () => ({
-	createClient: () => ({ from: () => ({ update }) }),
+	createClient: () => ({ from: () => ({ update, delete: remove }) }),
 }));
 
 const replies = (reply: { data: unknown; error: unknown }) =>
 	update.mockReturnValue({
+		eq: () => ({ select: () => ({ maybeSingle: async () => reply }) }),
+	});
+
+const deleteReplies = (reply: { data: unknown; error: unknown }) =>
+	remove.mockReturnValue({
 		eq: () => ({ select: () => ({ maybeSingle: async () => reply }) }),
 	});
 
@@ -39,6 +45,29 @@ describe("saveProject", () => {
 		replies({ data: null, error: null });
 
 		await expect(save()).rejects.toThrow(
+			"The project was deleted or you were signed out",
+		);
+	});
+});
+
+describe("deleteProject", () => {
+	it("resolves once the project's row is deleted", async () => {
+		deleteReplies({ data: { id: "p1" }, error: null });
+
+		await expect(deleteProject("p1")).resolves.toBeUndefined();
+	});
+
+	it("throws when the database refuses the delete", async () => {
+		const refusal = { message: "new row violates row-level security policy" };
+		deleteReplies({ data: null, error: refusal });
+
+		await expect(deleteProject("p1")).rejects.toBe(refusal);
+	});
+
+	it("throws when the delete reaches no row, as after signing out elsewhere", async () => {
+		deleteReplies({ data: null, error: null });
+
+		await expect(deleteProject("p1")).rejects.toThrow(
 			"The project was deleted or you were signed out",
 		);
 	});

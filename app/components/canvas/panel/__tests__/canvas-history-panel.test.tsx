@@ -4,7 +4,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import type { Autosaver } from "@/lib/project/autosave";
 import {
 	CanvasHistory,
 	type CanvasVersionStorage,
@@ -48,22 +47,13 @@ function setUp() {
 	};
 	let live = content("unsaved edits");
 	const document: ProjectDocument = {
-		read: () => live,
+		read: () => ({ ...live, name: "Untitled", thumbnail_url: null }),
 		write: (next) => {
 			live = next;
 		},
-		meta: () => ({ name: "Untitled", thumbnail_url: null }),
-	};
-	const autosaver: Autosaver = {
-		schedule: vi.fn(),
-		flush: vi.fn(),
-		isSaved: vi.fn(() => true),
-		suspend: vi.fn(),
-		resume: vi.fn(),
-		onProjectSaved: vi.fn(() => () => {}),
 	};
 	return {
-		history: new CanvasHistory(storage, document, autosaver),
+		history: new CanvasHistory(storage, document),
 		onCanvas: () => live.script,
 	};
 }

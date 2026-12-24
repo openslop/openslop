@@ -66,9 +66,11 @@ describe("ProjectPanel", () => {
 
 		await renderPanel(store);
 
-		const text = document.body.textContent ?? "";
-		expect(text).toContain(languageLabel("fr"));
-		expect(text).toContain(getTemplate("sleep-story").name);
+		const names = triggers().map((trigger) =>
+			trigger.getAttribute("aria-label"),
+		);
+		expect(names).toContain(`Language: ${languageLabel("fr")}`);
+		expect(names).toContain(`Template: ${getTemplate("sleep-story").name}`);
 		expect(triggers()).toHaveLength(4);
 		expect(
 			triggers().every(

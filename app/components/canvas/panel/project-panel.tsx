@@ -1,6 +1,5 @@
 "use client";
 
-import type { ReactNode } from "react";
 import {
 	FilmSlate,
 	Hourglass,
@@ -29,13 +28,13 @@ function ReadOnlySetting({
 }: {
 	label: string;
 	Icon: IconComponent;
-	value: ReactNode;
+	value: string;
 	tooltip: string;
 }) {
 	return (
 		<PanelField label={label}>
 			<SimpleTooltip label={tooltip}>
-				<SelectMenuTrigger aria-label={label} aria-disabled>
+				<SelectMenuTrigger aria-label={`${label}: ${value}`} aria-disabled>
 					<Icon size={12} />
 					{value}
 				</SelectMenuTrigger>

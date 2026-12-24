@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { click } from "@/app/components/canvas/__tests__/_mount";
 import type { SloppyMessage } from "@/lib/agent/types";
 import { AgentTurn, UserMessage } from "../sloppy-message";
 
@@ -111,9 +112,7 @@ describe("AgentTurn", () => {
 			false,
 		);
 
-		await act(async () =>
-			container.querySelector<HTMLButtonElement>("button")?.click(),
-		);
+		await click("button");
 
 		expect(rows()).toContain("Done thinking");
 	});
@@ -138,9 +137,7 @@ describe("AgentTurn", () => {
 
 	it("settles the working status in place, keeping a reader's toggle", async () => {
 		await render(turn([read]), true);
-		await act(async () =>
-			container.querySelector<HTMLButtonElement>("button")?.click(),
-		);
+		await click("button");
 
 		await render(
 			turn([read, { type: "text", text: "Done.", state: "done" }]),

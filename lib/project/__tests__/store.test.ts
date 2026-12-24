@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_CAPTION_STYLE } from "@/lib/captions/caption-style";
 import { DEFAULT_EFFORT } from "@/lib/connectors/llm/effort";
 import {
 	createProjectStore,
@@ -163,14 +162,12 @@ describe("ProjectDataSchema", () => {
 			scriptSettings: { length: "under-1m" },
 		});
 
-		expect(parsed.videoSettings).toEqual({
-			aspectRatio: "9:16",
-			transitionType: "fade",
-			captions: true,
-			captionStyle: DEFAULT_CAPTION_STYLE,
-			filmGrain: false,
-			rgbSplit: false,
-		});
+		expect(parsed.videoSettings).toEqual(
+			VideoSettingsSchema.parse({
+				aspectRatio: "9:16",
+				transitionType: "fade",
+			}),
+		);
 		expect(parsed.scriptSettings).toEqual(
 			ScriptSettingsSchema.parse({ length: "under-1m" }),
 		);

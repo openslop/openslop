@@ -1,6 +1,5 @@
 // @vitest-environment happy-dom
 
-import { act } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { captionsNodeId } from "@/lib/captions/captions-job";
@@ -12,6 +11,7 @@ import { resultQueue } from "@/lib/project/__tests__/_canvas";
 import { ProjectProvider } from "@/lib/project/project-provider";
 import { content, scene } from "@/lib/canvas/__tests__/_fixtures";
 import {
+	clickButton,
 	mountOnCanvas,
 	noHistory,
 } from "@/app/components/canvas/__tests__/_mount";
@@ -59,11 +59,7 @@ it("captions only the lines that have no captions yet", async () => {
 		</ProjectProvider>,
 	);
 
-	await act(async () =>
-		Array.from(document.body.querySelectorAll("button"))
-			.find((button) => button.textContent === "Auto captions")
-			?.click(),
-	);
+	await clickButton("Auto captions");
 
 	expect(queue.getJob(captionsNodeId("fresh"))).not.toBeNull();
 	expect(queue.getJob(captionsNodeId("captioned"))).toBeNull();

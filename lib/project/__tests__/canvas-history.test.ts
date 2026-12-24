@@ -57,23 +57,13 @@ function fakeDocument() {
 	let live = content("live");
 	const document: ProjectDocument & { current: () => SavedProject } = {
 		current: () => live,
-		read: () => live,
+		read: () => ({ ...live, name: "Untitled", thumbnail_url: null }),
 		write: (next) => {
 			live = next;
 		},
-		meta: () => ({ name: "Untitled", thumbnail_url: null }),
 	};
 	return document;
 }
-
-const fakeAutosaver = (): Autosaver => ({
-	schedule: vi.fn(),
-	flush: vi.fn(),
-	isSaved: vi.fn(() => true),
-	suspend: vi.fn(),
-	resume: vi.fn(),
-	onProjectSaved: vi.fn(() => () => {}),
-});
 
 const ids = (history: CanvasHistory) =>
 	history.getState().versions.map((version) => version.id);
@@ -84,12 +74,27 @@ describe("CanvasHistory", () => {
 	let autosaver: Autosaver;
 	let history: CanvasHistory;
 
+	const savedScripts = () =>
+		saveProject.mock.calls.map(([, input]) => input.script);
+	const edit = (script: string) => {
+		document.write(content(script));
+		autosaver.schedule();
+	};
+	const waitForAutosave = () =>
+		vi.advanceTimersByTimeAsync(AUTOSAVE_DEBOUNCE_MS);
+
 	beforeEach(() => {
 		vi.useFakeTimers();
 		storage = fakeStorage();
 		document = fakeDocument();
-		autosaver = fakeAutosaver();
-		history = new CanvasHistory(storage, document, autosaver);
+		history = new CanvasHistory(storage, document);
+		autosaver = createAutosaver({
+			projectId: "p1",
+			read: history.latest,
+			onSaved: vi.fn(),
+			onError: vi.fn(),
+		});
+		history.subscribe(autosaver.schedule);
 	});
 
 	afterEach(() => {
@@ -160,19 +165,28 @@ describe("CanvasHistory", () => {
 	});
 
 	describe("preview", () => {
-		it("holds saving on what was on screen, then shows the version", async () => {
+		it("saves what was on screen, then shows the version", async () => {
 			await history.record(content("saved"));
-			document.write(content("typed since"));
-			const heldOn: SavedProject[] = [];
-			vi.mocked(autosaver.suspend).mockImplementation(() => {
-				heldOn.push(document.current());
-			});
+			edit("typed since");
 
 			await history.preview("v1");
+			await waitForAutosave();
 
-			expect(heldOn).toEqual([content("typed since")]);
+			expect(savedScripts()).toEqual(["typed since"]);
 			expect(document.current()).toEqual(content("saved"));
 			expect(history.getState().previewId).toBe("v1");
+		});
+
+		it("never saves the version on screen or edits made to it", async () => {
+			await history.record(content("saved"));
+
+			await history.preview("v1");
+			edit("saved, edited");
+			await waitForAutosave();
+			history.backToLatest();
+			await waitForAutosave();
+
+			expect(saveProject).not.toHaveBeenCalled();
 		});
 
 		it("puts back what the canvas held before the preview", async () => {
@@ -182,10 +196,8 @@ describe("CanvasHistory", () => {
 			await history.preview("v1");
 			history.backToLatest();
 
-			expect(document.current()).toEqual(content("typed since"));
+			expect(document.current()).toMatchObject(content("typed since"));
 			expect(history.getState().previewId).toBeNull();
-			expect(autosaver.resume).toHaveBeenCalledTimes(1);
-			expect(autosaver.schedule).not.toHaveBeenCalled();
 		});
 
 		it("keeps the pre-preview state while switching between versions", async () => {
@@ -198,27 +210,15 @@ describe("CanvasHistory", () => {
 			await history.preview("v2");
 			history.backToLatest();
 
-			expect(document.current()).toEqual(content("typed since"));
+			expect(document.current()).toMatchObject(content("typed since"));
 		});
 
 		it("keeps saving edits after a version fails to open", async () => {
-			autosaver = createAutosaver({
-				projectId: "p1",
-				document,
-				onSaved: vi.fn(),
-				onError: vi.fn(),
-			});
-			history = new CanvasHistory(storage, document, autosaver);
-
 			await expect(history.preview("gone")).rejects.toThrow("No version gone");
-			document.write(content("typed since"));
-			autosaver.schedule();
-			await vi.advanceTimersByTimeAsync(AUTOSAVE_DEBOUNCE_MS);
+			edit("typed since");
+			await waitForAutosave();
 
-			expect(saveProject).toHaveBeenCalledWith(
-				"p1",
-				expect.objectContaining({ script: "typed since" }),
-			);
+			expect(savedScripts()).toEqual(["typed since"]);
 		});
 	});
 
@@ -230,10 +230,11 @@ describe("CanvasHistory", () => {
 
 			await history.preview("v1");
 			history.restore();
+			await waitForAutosave();
 
 			expect(document.current()).toEqual(content("old"));
 			expect(history.getState().previewId).toBeNull();
-			expect(autosaver.schedule).toHaveBeenCalledTimes(1);
+			expect(savedScripts()).toEqual(["old"]);
 		});
 
 		it("keeps edits made while previewing", async () => {
@@ -242,11 +243,11 @@ describe("CanvasHistory", () => {
 			await history.record(content("new"));
 
 			await history.preview("v1");
-			document.write(content("old, edited"));
+			edit("old, edited");
 			history.restore();
+			await waitForAutosave();
 
-			expect(document.current()).toEqual(content("old, edited"));
-			expect(autosaver.schedule).toHaveBeenCalledTimes(1);
+			expect(savedScripts()).toEqual(["old, edited"]);
 		});
 
 		it("keeps the replaced state as its own version", async () => {

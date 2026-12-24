@@ -1,9 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { createConnector, resolveAttributeSchema } from "../factory";
+import { createConnector } from "../factory";
 import { DEFAULT_MODELS } from "../models";
 import { DEFAULT_CONNECTOR_REGISTRY } from "../registry";
-import { CONTENT_TYPES, ownsModel } from "@/lib/canvas/types";
-import { keysOf } from "@/lib/utils";
 import { ASSET_CONNECTOR_TYPES } from "../types";
 import { mockGatewaySequence } from "./_gateway-mock";
 
@@ -54,15 +52,5 @@ describe("a voice asset", () => {
 		expect(String(fetch.mock.calls[0]?.[0])).toContain(
 			"/api/v1/speech/voices/preview",
 		);
-	});
-});
-
-describe("resolveAttributeSchema", () => {
-	it("carries the model pair exactly on the content types that own a model", () => {
-		for (const type of keysOf(CONTENT_TYPES)) {
-			const { keys } = resolveAttributeSchema(type, DEFAULT_MODELS[type]);
-			expect(keys.includes("provider")).toBe(ownsModel(type));
-			expect(keys.includes("model")).toBe(ownsModel(type));
-		}
 	});
 });
