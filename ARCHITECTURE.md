@@ -106,7 +106,7 @@ The canvas is the project. Each term means one thing everywhere in the code:
 | **Plugin**                | `lib/connectors/registry.ts`         | Per-type behaviour: extra dependencies (a shot uses its named assets' images), reads of non-generated assets (art style, references), prompt hooks. No special cases in the graph.                                      |
 | **Graph node**            | `GenerationNode`, `lib/generation/`  | One per generated element: its inputs and edges to the elements it uses.                                                                                                                                                |
 | **Generation request**    | `GenerationRequest`                  | What a node is sent with: its element type, connector, model, config and project.                                                                                                                                       |
-| **Stale**                 | `staleness.ts`                       | A node with a result and changed inputs, or a dependency that was regenerated or needs to be. The stale reason names what changed.                                                                                      |
+| **Stale**                 | `staleness.ts`                       | A node with a result whose inputs changed, or with a dependency that was regenerated or needs generating. The stale reason names what changed.                                                                          |
 | **Queue**                 | `GenerationQueue`                    | Runs stale nodes, dependencies first, a few per media type at a time. Each node is built from the live canvas when it is queued, and runs as built.                                                                     |
 | **Element generation**    | `element-generation.ts`              | An element's job, if one is under way, and its outcome. Separate from the canvas, so typing never churns results and results never rewrite the script.                                                                  |
 | **Generate controls**     | `GenerateControls`                   | What an element's buttons and previews read: its job, queued reason, result, error and stale reason, with generate and cancel. One per element, from `useGenerateControls`.                                             |
@@ -163,7 +163,7 @@ The harness is client-side, so Sloppy works through the same canvas, queue and s
 | **Provider key** | `provider_keys`, Vault | A user's key for a vendor. Read by the service role only for the request that uses it, never sent to a client.                                                          |
 | **Logo**         | `public/logos/`        | A third-party brand's logo, shared by the app and the READMEs. A brand that would vanish on a dark background has a `-white` copy for dark mode.                        |
 
-`proxy.ts` refreshes the Supabase session; `withSession` guards the routes, and `withHostedBalance` also checks the balance on the hosted agent and generation routes.
+`proxy.ts` refreshes the Supabase session; `withSession` guards the routes, and `withHostedBalance` also checks the balance on the hosted agent and asset routes.
 
 ## Onboarding
 
