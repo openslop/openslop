@@ -86,6 +86,11 @@ export function SloppyComposer() {
 
 	const sendLabel = loading ? "Queue for Sloppy" : "Send to Sloppy";
 
+	const stopTurn = () => {
+		stop();
+		textareaRef.current?.focus();
+	};
+
 	const submit = () => {
 		if (blocker) return;
 		setValue("");
@@ -161,7 +166,7 @@ export function SloppyComposer() {
 						</TooltipIconButton>
 					)}
 					{loading && (
-						<TooltipIconButton label="Stop Sloppy" onClick={stop}>
+						<TooltipIconButton label="Stop Sloppy" onClick={stopTurn}>
 							<SquareFilled />
 						</TooltipIconButton>
 					)}

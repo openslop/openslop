@@ -22,13 +22,16 @@ export function upsertMessage(
 	return index === -1 ? [...messages, message] : messages.with(index, message);
 }
 
-/** What the server may not have saved: the last tool results, and what the user said since. */
 export function unsentMessages(messages: SloppyMessage[]): SloppyMessage[] {
-	const reply = messages.findLastIndex(({ role }) => role === "assistant");
-	const answered = lastAssistantMessageIsCompleteWithToolCalls({
-		messages: messages.slice(0, reply + 1),
+	const lastReplyIndex = messages.findLastIndex(
+		({ role }) => role === "assistant",
+	);
+	const hasUnsentToolResults = lastAssistantMessageIsCompleteWithToolCalls({
+		messages: messages.slice(0, lastReplyIndex + 1),
 	});
-	return messages.slice(answered ? reply : reply + 1);
+	return messages.slice(
+		hasUnsentToolResults ? lastReplyIndex : lastReplyIndex + 1,
+	);
 }
 
 function trailingToolCalls(messages: SloppyMessage[]) {
@@ -119,12 +122,15 @@ const pruneFinished = (
 	return message;
 };
 
-/** Drops the reasoning and stale tool output of finished turns; a user message right after tool results joins the turn in flight. */
+const opensTurn = (
+	{ role }: ModelMessage,
+	index: number,
+	messages: ModelMessage[],
+) => role === "user" && messages[index - 1]?.role !== "tool";
+
+/** Before the turn in flight is history: drop its reasoning and stale tool output. */
 export function pruneTranscript(messages: ModelMessage[]): ModelMessage[] {
-	const currentTurnStart = messages.findLastIndex(
-		(message, index) =>
-			message.role === "user" && messages[index - 1]?.role !== "tool",
-	);
+	const currentTurnStart = messages.findLastIndex(opensTurn);
 	const latest: LatestByTool = new Map(
 		messages
 			.slice(0, currentTurnStart)

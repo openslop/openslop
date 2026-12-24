@@ -48,9 +48,9 @@ const Row = memo(function Row({
 	);
 });
 
-function QueuedItem({
+function QueuedRow({
 	follow,
-	...bubble
+	...queued
 }: ComponentProps<typeof QueuedMessage> & { follow: () => void }) {
 	useEffect(() => {
 		follow();
@@ -58,7 +58,7 @@ function QueuedItem({
 	return (
 		<li className="animate-fadeInUp">
 			<span className="sr-only">You queued</span>
-			<QueuedMessage {...bubble} />
+			<QueuedMessage {...queued} />
 		</li>
 	);
 }
@@ -102,7 +102,7 @@ function Transcript({
 				/>
 			))}
 			{queued.map((message, index) => (
-				<QueuedItem
+				<QueuedRow
 					key={index}
 					text={message.text}
 					onRemove={() => unqueue(message)}

@@ -28,7 +28,6 @@ vi.mock("@/lib/connectors/use-default-models", () => ({
 	useDefaultModels: () => ({ text: { provider: "openai", model: "test" } }),
 }));
 
-/** One request to the agent route, answered chunk by chunk. */
 type Step = {
 	sent: SloppyMessage[];
 	stream: (...chunks: UIMessageChunk[]) => void;

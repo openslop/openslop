@@ -20,7 +20,6 @@ function UserBubble({ text }: { text: string }) {
 	);
 }
 
-/** One bubble per message the user sent, since queued ones go out together. */
 export function UserMessage({ message }: { message: SloppyMessage }) {
 	return message.parts
 		.filter(isTextUIPart)
