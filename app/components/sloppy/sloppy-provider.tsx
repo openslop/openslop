@@ -1,14 +1,16 @@
 "use client";
 
-import { useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
 import {
 	DefaultChatTransport,
 	lastAssistantMessageIsCompleteWithToolCalls,
 	type HttpChatTransportInitOptions,
+	type TextUIPart,
 } from "ai";
 import { useChat } from "@ai-sdk/react";
 import type { Editor } from "slate";
 import { useSlateStatic } from "slate-react";
+import { createStore, type StoreApi } from "zustand/vanilla";
 import { apiPrefixFor } from "@/lib/gateway/prefix";
 import { tapToolInputText } from "@/lib/agent/tap-tool-input";
 import type { Effort, ModelRef } from "@/lib/connectors/types";
@@ -17,6 +19,7 @@ import { useDefaultModels } from "@/lib/connectors/use-default-models";
 import {
 	hasPendingToolCall,
 	settleUnansweredCalls,
+	unsentMessages,
 } from "@/lib/agent/messages";
 import { sloppyMetadataSchema, type SloppyMessage } from "@/lib/agent/types";
 import {
@@ -37,7 +40,11 @@ import { toastError } from "@/lib/toast-error";
 const STOPPED_TEXT = "Stopped by you before the editor finished it";
 
 type SloppyControl = {
+	/** Starts a turn, or queues the message while one runs. */
 	send: (message: string) => void;
+	/** What waits to be sent. A store, so only what lists it re-renders. */
+	queue: StoreApi<TextUIPart[]>;
+	/** Ends the turn; whatever is queued starts the next one. */
 	stop: () => void;
 	loading: boolean;
 	writingScript: boolean;
@@ -77,7 +84,8 @@ class SloppyTransport extends DefaultChatTransport<SloppyMessage> {
 /**
  * The ReAct loop. A step ends at a tool call, the editor runs it against the
  * canvas, and the result goes straight back as the next step, until the model
- * answers with text instead of another call.
+ * answers with text instead of another call. Queued messages go out together at
+ * the next break: once a step's calls are answered, or once the turn ends.
  */
 export function SloppyProvider({ children }: { children: ReactNode }) {
 	const projectId = useProjectId();
@@ -91,6 +99,8 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 	const turn = useRef<AbortController>(undefined);
 	// Between steps the SDK reads as ready, with every call answered, until it sends the next one.
 	const [loading, setLoading] = useState(false);
+	// A store, so the SDK's callbacks read what is queued now, not at the last render.
+	const [queue] = useState(() => createStore<TextUIPart[]>(() => []));
 
 	const { messages, sendMessage, setMessages, stop, addToolOutput } =
 		useChat<SloppyMessage>({
@@ -106,15 +116,16 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 						body: {
 							...body,
 							projectId,
-							message: messages.at(-1),
+							messages: unsentMessages(messages),
 							...picked,
 						},
 					};
 				},
 			}),
-			sendAutomaticallyWhen: (options) =>
+			sendAutomaticallyWhen: (options): boolean =>
 				!turn.current?.signal.aborted &&
-				lastAssistantMessageIsCompleteWithToolCalls(options),
+				lastAssistantMessageIsCompleteWithToolCalls(options) &&
+				!sendQueued(),
 			// Not awaited: the SDK awaits each call in turn, so this runs a step's calls together.
 			onToolCall: ({ toolCall }) => {
 				const signal = turn.current?.signal;
@@ -136,36 +147,55 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 				});
 			},
 			onFinish: ({ isAbort, isDisconnect, isError, finishReason }) => {
-				const broken = isAbort || isDisconnect || isError;
-				if (broken) {
+				// `stop` has already settled the turn, and may have started the next.
+				if (isAbort) return;
+				if (isDisconnect || isError) {
 					turn.current?.abort();
 					setMessages((current) => settleUnansweredCalls(current));
+					setLoading(false);
+				} else if (finishReason !== "tool-calls") {
+					setLoading(false);
+					sendQueued();
 				}
-				if (broken || finishReason !== "tool-calls") setLoading(false);
 			},
 			onError: (error) => toastError(error, "Sloppy could not finish that"),
 			throttle: 50,
 		});
 
+	/** Sends everything queued as one message, and says whether there was anything. */
+	const sendQueued = useCallback(() => {
+		const parts = queue.getState();
+		if (parts.length === 0) return false;
+		queue.setState([], true);
+		turnPick.current = { ...model, effort };
+		turn.current = new AbortController();
+		setLoading(true);
+		void sendMessage({ parts });
+		return true;
+	}, [queue, sendMessage, model, effort]);
+
 	const writingScript = hasPendingToolCall(messages, DRAFTING_TOOLS);
 	const control = useMemo<SloppyControl>(
 		() => ({
 			send: (message) => {
-				turnPick.current = { ...model, effort };
-				turn.current = new AbortController();
-				setLoading(true);
-				void sendMessage({ text: message });
+				queue.setState(
+					(current) => [...current, { type: "text", text: message }],
+					true,
+				);
+				if (!loading) sendQueued();
 			},
+			queue,
 			stop: () => {
 				turn.current?.abort();
 				setLoading(false);
 				void stop();
 				setMessages((current) => settleUnansweredCalls(current, STOPPED_TEXT));
+				sendQueued();
 			},
 			loading,
 			writingScript,
 		}),
-		[sendMessage, setMessages, stop, loading, writingScript, model, effort],
+		[queue, sendQueued, setLoading, setMessages, stop, loading, writingScript],
 	);
 
 	return (

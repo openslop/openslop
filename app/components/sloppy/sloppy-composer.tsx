@@ -2,11 +2,13 @@
 
 import TextareaAutosize from "react-textarea-autosize";
 import { useRef, useState } from "react";
+import { useStore } from "zustand";
 import {
 	CornerDownLeft,
 	Lightbulb,
 	Plus,
 	SquareFilled,
+	X,
 } from "@/components/ui/icon";
 import { keepFocus } from "@/components/ui/keep-focus";
 import {
@@ -18,15 +20,15 @@ import { withMediaNudge } from "@/lib/project/media-nudge";
 import { useProject } from "@/lib/project/use-project";
 import { UploadKindSchema } from "@/lib/upload/upload-files";
 import { pickOther } from "@/lib/utils";
-import { PanelCard } from "../canvas/panel/panel-card";
+import { PanelCard, PanelSection } from "../canvas/panel/panel-card";
 import {
 	AssetStrip,
 	AssetStripUploading,
 } from "../canvas/elements/asset-strip";
 import { LibraryMediaTile } from "../canvas/elements/asset-tiles";
+import { Separator } from "@/components/ui/separator";
 import { TooltipIconButton } from "@/components/ui/icon-button";
 import { useSloppy } from "./sloppy-provider";
-import { WAIT_FOR_SLOPPY } from "./turn-display";
 
 /** Each must be answerable by a tool in the registry, in under ~9 plain words. */
 const SUGGESTIONS = [
@@ -37,12 +39,6 @@ const SUGGESTIONS = [
 	"End every third scene on a cliffhanger",
 	"Match the caption style to the mood",
 ];
-
-function suggestionBlocker(sloppyBusy: boolean, hasOwnText: boolean) {
-	if (sloppyBusy) return WAIT_FOR_SLOPPY;
-	if (hasOwnText) return "Clear your message to get a suggestion";
-	return null;
-}
 
 function sendBlocker(hasText: boolean, uploading: boolean) {
 	if (uploading) return "Wait for the upload to finish";
@@ -70,6 +66,41 @@ function SuggestionButton({
 	);
 }
 
+function QueuedMessages() {
+	const { queue } = useSloppy();
+	const queued = useStore(queue);
+	if (queued.length === 0) return null;
+	return (
+		<>
+			<PanelSection title="Queued">
+				<ul className="flex max-h-40 flex-col gap-1 overflow-y-auto">
+					{queued.map((message, index) => (
+						<li key={index} className="flex items-start gap-2">
+							<p className="min-w-0 flex-1 py-1 text-label wrap-break-word whitespace-pre-wrap text-muted-foreground">
+								{message.text}
+							</p>
+							<TooltipIconButton
+								label="Remove from queue"
+								variant="quiet"
+								size="sm"
+								onClick={() =>
+									queue.setState(
+										queued.filter((other) => other !== message),
+										true,
+									)
+								}
+							>
+								<X />
+							</TooltipIconButton>
+						</li>
+					))}
+				</ul>
+			</PanelSection>
+			<Separator />
+		</>
+	);
+}
+
 export function SloppyComposer() {
 	const { send, stop, loading } = useSloppy();
 	const [attached, setAttached] = useState<string[]>([]);
@@ -91,8 +122,10 @@ export function SloppyComposer() {
 	});
 	const blocker = sendBlocker(hasText, picker.upload.uploading.length > 0);
 
+	const sendLabel = loading ? "Queue for Sloppy" : "Send to Sloppy";
+
 	const submit = () => {
-		if (blocker || loading) return;
+		if (blocker) return;
 		setValue("");
 		send(withMediaNudge(value, attachedMedia));
 		setAttached([]);
@@ -100,6 +133,7 @@ export function SloppyComposer() {
 
 	return (
 		<PanelCard {...picker.upload.dropZoneProps}>
+			<QueuedMessages />
 			<AssetStrip label="Attached media" size="sm">
 				{attachedMedia.map((item) => (
 					<li key={item.url}>
@@ -146,23 +180,30 @@ export function SloppyComposer() {
 					<TextModelSelect side="top" />
 					<SuggestionButton
 						onPick={suggest}
-						blocker={suggestionBlocker(loading, hasText && !showsSuggestion)}
+						blocker={
+							hasText && !showsSuggestion
+								? "Clear your message to get a suggestion"
+								: null
+						}
 					/>
 				</div>
-				{loading ? (
-					<TooltipIconButton label="Stop Sloppy" onClick={stop}>
-						<SquareFilled />
-					</TooltipIconButton>
-				) : (
-					<TooltipIconButton
-						label={blocker ?? "Send to Sloppy"}
-						ariaLabel="Send to Sloppy"
-						onClick={submit}
-						unavailable={blocker !== null}
-					>
-						<CornerDownLeft />
-					</TooltipIconButton>
-				)}
+				<div className="flex items-center gap-1">
+					{(!loading || hasText) && (
+						<TooltipIconButton
+							label={blocker ?? sendLabel}
+							ariaLabel={sendLabel}
+							onClick={submit}
+							unavailable={blocker !== null}
+						>
+							<CornerDownLeft />
+						</TooltipIconButton>
+					)}
+					{loading && (
+						<TooltipIconButton label="Stop Sloppy" onClick={stop}>
+							<SquareFilled />
+						</TooltipIconButton>
+					)}
+				</div>
 			</div>
 		</PanelCard>
 	);

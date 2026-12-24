@@ -390,11 +390,13 @@ describe("API routes", () => {
 						effort: "medium",
 						...pick,
 						projectId: PROJECT_ID,
-						message: {
-							id: "m1",
-							role: "user",
-							parts: [{ type: "text", text: "hi" }],
-						},
+						messages: [
+							{
+								id: "m1",
+								role: "user",
+								parts: [{ type: "text", text: "hi" }],
+							},
+						],
 					}),
 				),
 			);

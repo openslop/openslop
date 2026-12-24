@@ -38,7 +38,7 @@ export const agentTurnSchema = <TModel extends ModelRef>(
 	z
 		.object({
 			projectId: rowId,
-			message: z.unknown(),
+			messages: z.array(z.unknown()),
 			effort: EffortSchema,
 		})
 		.and(model);
@@ -47,7 +47,7 @@ export type AgentTurnRequest = {
 	projectId: string;
 	userId: string;
 	recordSpend: (costUsd: number) => Promise<unknown>;
-	message: SloppyMessage;
+	messages: SloppyMessage[];
 	model: string;
 	effort: Effort;
 	llm: () => Promise<LLMProvider>;
@@ -68,13 +68,14 @@ export async function streamAgentTurn(
 		findOrCreateConversation(request.projectId, request.userId),
 	]);
 	const history = await listConversationMessages(conversationId);
-	const stored = history.find((row) => row.id === request.message.id);
-	const incoming: SloppyMessage = {
-		...request.message,
-		metadata: stored?.metadata,
-	};
-	const messages = upsertMessage(history, incoming);
-	await saveConversationMessage(conversationId, incoming);
+	const incoming = request.messages.map((message) => ({
+		...message,
+		metadata: history.find((row) => row.id === message.id)?.metadata,
+	}));
+	const messages = incoming.reduce(upsertMessage, history);
+	// In turn: a row's place in the transcript is the order it was first saved in.
+	for (const message of incoming)
+		await saveConversationMessage(conversationId, message);
 
 	const { model, providerOptions, cachedPrefix, costOf } = llm.agentModel(
 		request.model,
@@ -90,7 +91,7 @@ export async function streamAgentTurn(
 		emptyMessages: "remove",
 	});
 
-	const timer = turnTimer(incoming, receivedAt);
+	const timer = turnTimer(incoming.at(-1), receivedAt);
 	const result = streamText({
 		model,
 		instructions: sloppyInstructions(cachedPrefix),

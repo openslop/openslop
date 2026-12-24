@@ -1,19 +1,24 @@
 "use client";
 
+import { isTextUIPart } from "ai";
 import { CopyButton } from "@/components/ui/copy-button";
 import { turnBlocks, type TurnBlock } from "@/lib/agent/step-runs";
 import type { SloppyMessage } from "@/lib/agent/types";
 import { PanelCard } from "../canvas/panel/panel-card";
 import { ReplyMarkdown } from "./reply-markdown";
 import { StepRun, WorkedStatus } from "./turn-status";
-import { runSeconds, userText, workedSeconds } from "./turn-display";
+import { runSeconds, workedSeconds } from "./turn-display";
 
+/** One bubble per message the user sent, since queued ones go out together. */
 export function UserMessage({ message }: { message: SloppyMessage }) {
-	return (
-		<p className="ml-auto w-fit max-w-[88%] shrink-0 whitespace-pre-wrap wrap-break-word rounded-xl rounded-br-sm bg-user-message px-3 py-2 text-label text-user-message-foreground">
-			{userText(message)}
+	return message.parts.filter(isTextUIPart).map((part, index) => (
+		<p
+			key={index}
+			className="ml-auto w-fit max-w-[88%] shrink-0 whitespace-pre-wrap wrap-break-word rounded-xl rounded-br-sm bg-user-message px-3 py-2 text-label text-user-message-foreground"
+		>
+			{part.text}
 		</p>
-	);
+	));
 }
 
 function ReplyText({ text, streaming }: { text: string; streaming: boolean }) {

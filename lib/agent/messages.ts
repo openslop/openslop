@@ -1,6 +1,7 @@
 import {
 	getToolName,
 	isToolUIPart,
+	lastAssistantMessageIsCompleteWithToolCalls,
 	safeValidateUIMessages,
 	validateUIMessages,
 	type ModelMessage,
@@ -19,6 +20,14 @@ export function upsertMessage(
 ): SloppyMessage[] {
 	const index = messages.findIndex((existing) => existing.id === message.id);
 	return index === -1 ? [...messages, message] : messages.with(index, message);
+}
+
+/** What a request carries: the last message, and before it the tool results it was sent on top of. */
+export function unsentMessages(messages: SloppyMessage[]): SloppyMessage[] {
+	const answered = lastAssistantMessageIsCompleteWithToolCalls({
+		messages: messages.slice(0, -1),
+	});
+	return messages.slice(answered ? -2 : -1);
 }
 
 function trailingToolCalls(messages: SloppyMessage[]) {
@@ -109,10 +118,11 @@ const pruneFinished = (
 	return message;
 };
 
-/** Before the last user message is history: drop its reasoning and stale tool output. */
+/** Before the turn in flight is history: drop its reasoning and stale tool output. A user message right after tool results joined that turn, so it starts none. */
 export function pruneTranscript(messages: ModelMessage[]): ModelMessage[] {
 	const currentTurnStart = messages.findLastIndex(
-		(message) => message.role === "user",
+		(message, index) =>
+			message.role === "user" && messages[index - 1]?.role !== "tool",
 	);
 	const latest: LatestByTool = new Map(
 		messages
@@ -138,14 +148,14 @@ export async function parseSloppyMessages(
 	return validateUIMessages<SloppyMessage>({ messages, metadataSchema });
 }
 
-/** One message off the wire. Null is the caller's 400, never a thrown 500. */
-export async function parseSloppyMessage(
-	message: unknown,
-): Promise<SloppyMessage | null> {
+/** Messages off the wire. Null is the caller's 400, never a thrown 500. */
+export async function parseSentMessages(
+	messages: unknown[],
+): Promise<SloppyMessage[] | null> {
 	const parsed = await safeValidateUIMessages<SloppyMessage>({
-		messages: [message],
+		messages,
 		metadataSchema,
 		tools: SLOPPY_TOOLS,
 	});
-	return parsed.success ? parsed.data[0] : null;
+	return parsed.success ? parsed.data : null;
 }

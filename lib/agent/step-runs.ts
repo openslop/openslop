@@ -49,9 +49,9 @@ const STEP_STARTS = new Set<StreamPartType>([
 ]);
 
 /** Stamps when the turn and each run start and end; the client works out the durations. */
-export function turnTimer(message: SloppyMessage, now: number) {
-	const startedAt = message.metadata?.startedAt ?? now;
-	let runs = message.metadata?.runs ?? [];
+export function turnTimer(message: SloppyMessage | undefined, now: number) {
+	const startedAt = message?.metadata?.startedAt ?? now;
+	let runs = message?.metadata?.runs ?? [];
 
 	return {
 		onPart(type: StreamPartType, at: number): SloppyMetadata | undefined {
