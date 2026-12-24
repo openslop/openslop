@@ -2,6 +2,8 @@
 
 import { isTextUIPart } from "ai";
 import { CopyButton } from "@/components/ui/copy-button";
+import { Hourglass, X } from "@/components/ui/icon";
+import { ICON_SIZES, TooltipIconButton } from "@/components/ui/icon-button";
 import { turnBlocks, type TurnBlock } from "@/lib/agent/step-runs";
 import type { SloppyMessage } from "@/lib/agent/types";
 import { PanelCard } from "../canvas/panel/panel-card";
@@ -9,16 +11,45 @@ import { ReplyMarkdown } from "./reply-markdown";
 import { StepRun, WorkedStatus } from "./turn-status";
 import { runSeconds, workedSeconds } from "./turn-display";
 
+function UserBubble({ text }: { text: string }) {
+	return (
+		<p className="ml-auto w-fit max-w-[88%] shrink-0 whitespace-pre-wrap wrap-break-word rounded-xl rounded-br-sm bg-user-message px-3 py-2 text-label text-user-message-foreground">
+			{text}
+		</p>
+	);
+}
+
 /** One bubble per message the user sent, since queued ones go out together. */
 export function UserMessage({ message }: { message: SloppyMessage }) {
-	return message.parts.filter(isTextUIPart).map((part, index) => (
-		<p
-			key={index}
-			className="ml-auto w-fit max-w-[88%] shrink-0 whitespace-pre-wrap wrap-break-word rounded-xl rounded-br-sm bg-user-message px-3 py-2 text-label text-user-message-foreground"
-		>
-			{part.text}
-		</p>
-	));
+	return message.parts
+		.filter(isTextUIPart)
+		.map((part, index) => <UserBubble key={index} text={part.text} />);
+}
+
+export function QueuedMessage({
+	text,
+	onRemove,
+}: {
+	text: string;
+	onRemove: () => void;
+}) {
+	return (
+		<>
+			<UserBubble text={text} />
+			<div className="flex items-center justify-end gap-1 text-label-xs text-muted-foreground">
+				<Hourglass size={ICON_SIZES.sm} />
+				Queued
+				<TooltipIconButton
+					label="Remove from queue"
+					variant="quiet"
+					size="sm"
+					onClick={onRemove}
+				>
+					<X />
+				</TooltipIconButton>
+			</div>
+		</>
+	);
 }
 
 function ReplyText({ text, streaming }: { text: string; streaming: boolean }) {

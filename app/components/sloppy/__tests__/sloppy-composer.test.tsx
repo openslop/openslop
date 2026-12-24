@@ -3,18 +3,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import type { TextUIPart } from "ai";
-import { createStore } from "zustand/vanilla";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { type } from "@/app/components/canvas/__tests__/_mount";
 import { SloppyComposer } from "../sloppy-composer";
 
 const send = vi.fn();
 let loading = false;
-const queue = createStore<TextUIPart[]>(() => []);
 
 vi.mock("../sloppy-provider", () => ({
-	useSloppy: () => ({ send, stop: vi.fn(), loading, queue }),
+	useSloppy: () => ({ send, stop: vi.fn(), loading }),
 }));
 vi.mock("@/app/components/models/text-model-select", () => ({
 	TextModelSelect: () => null,
@@ -67,7 +64,6 @@ function render() {
 beforeEach(() => {
 	send.mockReset();
 	loading = false;
-	queue.setState([], true);
 	root = createRoot(container);
 	render();
 });
@@ -96,20 +92,5 @@ describe("SloppyComposer", () => {
 
 		expect(send).toHaveBeenCalledWith("make it shorter");
 		expect(textarea()?.value).toBe("");
-	});
-
-	it("lists what is queued, each with a way to remove it", () => {
-		const cat: TextUIPart = { type: "text", text: "add a cat" };
-		const dog: TextUIPart = { type: "text", text: "add a dog" };
-		act(() => queue.setState([cat, dog], true));
-
-		const items = [...container.querySelectorAll("li")];
-		expect(items.map((item) => item.textContent)).toEqual([
-			"add a cat",
-			"add a dog",
-		]);
-
-		act(() => items[1]?.querySelector("button")?.click());
-		expect(queue.getState()).toEqual([cat]);
 	});
 });

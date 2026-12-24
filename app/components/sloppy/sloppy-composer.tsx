@@ -2,14 +2,11 @@
 
 import TextareaAutosize from "react-textarea-autosize";
 import { useRef, useState } from "react";
-import { useStore } from "zustand";
 import {
 	CornerDownLeft,
-	Hourglass,
 	Lightbulb,
 	Plus,
 	SquareFilled,
-	X,
 } from "@/components/ui/icon";
 import { keepFocus } from "@/components/ui/keep-focus";
 import {
@@ -66,38 +63,6 @@ function SuggestionButton({
 	);
 }
 
-function QueuedMessages() {
-	const { queue } = useSloppy();
-	const queued = useStore(queue);
-	if (queued.length === 0) return null;
-	return (
-		<PanelCard title="Queued" icon={Hourglass}>
-			<ul className="flex max-h-40 flex-col gap-1 overflow-y-auto">
-				{queued.map((message, index) => (
-					<li key={index} className="flex items-start gap-2">
-						<p className="min-w-0 flex-1 py-1 text-label wrap-break-word whitespace-pre-wrap text-muted-foreground">
-							{message.text}
-						</p>
-						<TooltipIconButton
-							label="Remove from queue"
-							variant="quiet"
-							size="sm"
-							onClick={() =>
-								queue.setState(
-									queued.filter((other) => other !== message),
-									true,
-								)
-							}
-						>
-							<X />
-						</TooltipIconButton>
-					</li>
-				))}
-			</ul>
-		</PanelCard>
-	);
-}
-
 export function SloppyComposer() {
 	const { send, stop, loading } = useSloppy();
 	const [attached, setAttached] = useState<string[]>([]);
@@ -129,81 +94,78 @@ export function SloppyComposer() {
 	};
 
 	return (
-		<div className="flex flex-col gap-3">
-			<QueuedMessages />
-			<PanelCard {...picker.upload.dropZoneProps}>
-				<AssetStrip label="Attached media" size="sm">
-					{attachedMedia.map((item) => (
-						<li key={item.url}>
-							<LibraryMediaTile
-								item={item}
-								onRemove={() =>
-									setAttached((current) =>
-										current.filter((url) => url !== item.url),
-									)
-								}
-								removeFrom="message"
-							/>
-						</li>
-					))}
-					<AssetStripUploading count={picker.upload.uploading.length} />
-				</AssetStrip>
-				<TextareaAutosize
-					ref={textareaRef}
-					name="message"
-					autoComplete="off"
-					aria-label="Message Sloppy"
-					value={value}
-					onChange={(event) => setValue(event.target.value)}
-					onKeyDown={(event) => {
-						if (
-							event.key === "Enter" &&
-							!event.shiftKey &&
-							!event.nativeEvent.isComposing
-						) {
-							event.preventDefault();
-							submit();
-						}
-					}}
-					placeholder="Write or change the script…"
-					className="max-h-40 w-full resize-none overflow-y-auto bg-transparent font-body text-label text-panel-fg caret-accent outline-none placeholder:text-muted-foreground focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-ring/30"
-				/>
-				<div className="flex items-center justify-between gap-2">
-					<div className="flex min-w-0 items-center gap-1">
-						<MediaPickerPopover picker={picker}>
-							<TooltipIconButton label="Add media" onMouseDown={keepFocus}>
-								<Plus />
-							</TooltipIconButton>
-						</MediaPickerPopover>
-						<TextModelSelect side="top" />
-						<SuggestionButton
-							onPick={suggest}
-							blocker={
-								hasText && !showsSuggestion
-									? "Clear your message to get a suggestion"
-									: null
+		<PanelCard {...picker.upload.dropZoneProps}>
+			<AssetStrip label="Attached media" size="sm">
+				{attachedMedia.map((item) => (
+					<li key={item.url}>
+						<LibraryMediaTile
+							item={item}
+							onRemove={() =>
+								setAttached((current) =>
+									current.filter((url) => url !== item.url),
+								)
 							}
+							removeFrom="message"
 						/>
-					</div>
-					<div className="flex items-center gap-1">
-						{(!loading || hasText) && (
-							<TooltipIconButton
-								label={blocker ?? sendLabel}
-								ariaLabel={sendLabel}
-								onClick={submit}
-								unavailable={blocker !== null}
-							>
-								<CornerDownLeft />
-							</TooltipIconButton>
-						)}
-						{loading && (
-							<TooltipIconButton label="Stop Sloppy" onClick={stop}>
-								<SquareFilled />
-							</TooltipIconButton>
-						)}
-					</div>
+					</li>
+				))}
+				<AssetStripUploading count={picker.upload.uploading.length} />
+			</AssetStrip>
+			<TextareaAutosize
+				ref={textareaRef}
+				name="message"
+				autoComplete="off"
+				aria-label="Message Sloppy"
+				value={value}
+				onChange={(event) => setValue(event.target.value)}
+				onKeyDown={(event) => {
+					if (
+						event.key === "Enter" &&
+						!event.shiftKey &&
+						!event.nativeEvent.isComposing
+					) {
+						event.preventDefault();
+						submit();
+					}
+				}}
+				placeholder="Write or change the script…"
+				className="max-h-40 w-full resize-none overflow-y-auto bg-transparent font-body text-label text-panel-fg caret-accent outline-none placeholder:text-muted-foreground focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-ring/30"
+			/>
+			<div className="flex items-center justify-between gap-2">
+				<div className="flex min-w-0 items-center gap-1">
+					<MediaPickerPopover picker={picker}>
+						<TooltipIconButton label="Add media" onMouseDown={keepFocus}>
+							<Plus />
+						</TooltipIconButton>
+					</MediaPickerPopover>
+					<TextModelSelect side="top" />
+					<SuggestionButton
+						onPick={suggest}
+						blocker={
+							hasText && !showsSuggestion
+								? "Clear your message to get a suggestion"
+								: null
+						}
+					/>
 				</div>
-			</PanelCard>
-		</div>
+				<div className="flex items-center gap-1">
+					{(!loading || hasText) && (
+						<TooltipIconButton
+							label={blocker ?? sendLabel}
+							ariaLabel={sendLabel}
+							onClick={submit}
+							unavailable={blocker !== null}
+						>
+							<CornerDownLeft />
+						</TooltipIconButton>
+					)}
+					{loading && (
+						<TooltipIconButton label="Stop Sloppy" onClick={stop}>
+							<SquareFilled />
+						</TooltipIconButton>
+					)}
+				</div>
+			</div>
+		</PanelCard>
 	);
 }

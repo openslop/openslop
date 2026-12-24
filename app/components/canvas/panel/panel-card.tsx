@@ -1,17 +1,13 @@
 import type { ComponentProps, ReactNode } from "react";
-import type { IconComponent } from "@/components/ui/icon";
-import { ICON_SIZES } from "@/components/ui/icon-button";
 import { InfoTip } from "@/components/ui/info-tip";
 
 export function PanelCard({
 	title,
-	icon: Icon,
 	action,
 	children,
 	...props
 }: Omit<ComponentProps<"section">, "title" | "className"> & {
 	title?: string;
-	icon?: IconComponent;
 	action?: ReactNode;
 	children: ReactNode;
 }) {
@@ -23,8 +19,7 @@ export function PanelCard({
 			<div className="relative z-10 flex flex-col gap-3 p-3 text-panel-fg">
 				{title && (
 					<div className="flex items-center justify-between gap-2 text-panel-label">
-						<h3 className="flex items-center gap-1.5 text-label font-semibold tracking-wider uppercase">
-							{Icon && <Icon size={ICON_SIZES.header} />}
+						<h3 className="text-label font-semibold tracking-wider uppercase">
 							{title}
 						</h3>
 						{action}

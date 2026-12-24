@@ -2,12 +2,13 @@
 
 import { memo, useCallback, useEffect, useState } from "react";
 import { useStickToBottom } from "use-stick-to-bottom";
+import { useStore } from "zustand";
 import { Button } from "@/components/ui/button";
 import { ChevronDown } from "@/components/ui/icon";
 import { scrollableAncestor } from "@/lib/components/scroll-into-container";
 import { cn } from "@/lib/utils";
 import type { SloppyMessage } from "@/lib/agent/types";
-import { AgentTurn, UserMessage } from "./sloppy-message";
+import { AgentTurn, QueuedMessage, UserMessage } from "./sloppy-message";
 import { useSloppy, useSloppyMessages } from "./sloppy-provider";
 
 const EMPTY_HINT = "Ask Sloppy to change the script however you want.";
@@ -51,12 +52,18 @@ function Transcript({
 	loading: boolean;
 	follow: () => void;
 }) {
+	const { queue } = useSloppy();
+	const queued = useStore(queue);
+	const lastQueued = queued.at(-1);
 	const [restoredCount] = useState(messages.length);
 	const sentId = messages.findLast((message) => message.role === "user")?.id;
 	const [restoredSentId] = useState(sentId);
 	useEffect(() => {
 		if (sentId !== restoredSentId) follow();
 	}, [sentId, restoredSentId, follow]);
+	useEffect(() => {
+		if (lastQueued) follow();
+	}, [lastQueued, follow]);
 
 	if (messages.length === 0) {
 		return (
@@ -78,6 +85,23 @@ function Transcript({
 					streaming={loading && index === rows.length - 1}
 					entering={index >= restoredCount}
 				/>
+			))}
+			{queued.map((message, index) => (
+				<li
+					key={`queued-${index}`}
+					className="flex animate-fadeInUp flex-col gap-1"
+				>
+					<span className="sr-only">You queued</span>
+					<QueuedMessage
+						text={message.text}
+						onRemove={() =>
+							queue.setState(
+								queued.filter((other) => other !== message),
+								true,
+							)
+						}
+					/>
+				</li>
 			))}
 		</ol>
 	);
