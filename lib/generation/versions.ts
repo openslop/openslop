@@ -3,9 +3,8 @@ import sortBy from "lodash/sortBy";
 import sum from "lodash/sum";
 import type { ElementType } from "@/lib/canvas/types";
 import type { AssetResult } from "@/lib/connectors/types";
-import type { JobElement } from "@/lib/gateway/base";
 import { resultIdentity } from "../connectors/asset-url";
-import { serializeInputs } from "./inputs";
+import { type JobElement, serializeInputs } from "./inputs";
 import type { Version } from "./element-generation";
 
 export type CommittedVersion = Version & {

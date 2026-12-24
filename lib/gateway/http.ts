@@ -10,12 +10,12 @@ import {
 	type VoiceInfo,
 	type VoiceSearchParams,
 } from "@/lib/connectors/types";
+import type { JobElement } from "@/lib/generation/inputs";
 import {
 	AssetGateway,
 	isTerminal,
 	JobPollSchema,
 	JobSubmissionSchema,
-	type JobElement,
 	type JobPoll,
 	type JobSubmission,
 } from "./base";

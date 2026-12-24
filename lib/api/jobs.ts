@@ -13,11 +13,13 @@ import { modelRefSchema } from "@/lib/connectors/models";
 import { ElementTypeSchema } from "@/lib/canvas/types";
 import {
 	JOB_STATUSES,
-	type JobElement,
 	type JobStatus,
 	LIVE_STATUSES,
 } from "@/lib/gateway/base";
-import { GenerationInputsSchema } from "@/lib/generation/inputs";
+import {
+	GenerationInputsSchema,
+	type JobElement,
+} from "@/lib/generation/inputs";
 import {
 	recordedResult,
 	SERVER_RECORDED_TYPES,

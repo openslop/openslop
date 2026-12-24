@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { getElementBodyText } from "@/lib/canvas/osml-serializer";
-import type { CanvasElement } from "@/lib/canvas/types";
+import { type CanvasElement, ElementTypeSchema } from "@/lib/canvas/types";
 
 const NodeInputsSchema = z.object({
 	prompt: z.string(),
@@ -15,6 +15,14 @@ export const GenerationInputsSchema = NodeInputsSchema.extend({
 });
 
 export type GenerationInputs = z.infer<typeof GenerationInputsSchema>;
+
+export const JobElementSchema = z.object({
+	id: z.string().min(1),
+	type: ElementTypeSchema,
+	inputs: GenerationInputsSchema,
+});
+
+export type JobElement = z.infer<typeof JobElementSchema>;
 
 const sortedEntries = (record: Record<string, string | number>) =>
 	Object.fromEntries(

@@ -2,7 +2,7 @@ import { AssetBundle, type BundleResponse } from "@/lib/api/asset-bundle";
 import { type OutputType, outputKindOf } from "@/lib/canvas/types";
 import { bundledResult } from "@/lib/connectors/asset-url";
 import type { AssetResult } from "@/lib/connectors/types";
-import type { JobElement } from "@/lib/gateway/base";
+import type { JobElement } from "./inputs";
 
 /** Job types whose result is their bundle's one file, so the worker records it with no tab open. */
 export const SERVER_RECORDED_TYPES = [

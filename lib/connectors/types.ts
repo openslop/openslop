@@ -3,7 +3,7 @@ import type { Caption } from "@remotion/captions";
 import { z } from "zod";
 import { ContentTypeSchema, type CanvasElement } from "@/lib/canvas/types";
 import type { Dependency, Read } from "@/lib/generation/declare";
-import type { JobElement } from "@/lib/gateway/base";
+import type { JobElement } from "@/lib/generation/inputs";
 import type { MediaResolution } from "@/lib/project/aspect-ratio";
 import type { CharacterSchema } from "@/lib/api/request-schema-fields";
 import type { AttributeSchema } from "./attributes/schema";

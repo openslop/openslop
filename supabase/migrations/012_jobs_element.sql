@@ -7,8 +7,7 @@ alter table jobs
 
 alter table jobs drop constraint if exists jobs_element_check;
 alter table jobs add constraint jobs_element_check check (
-  (element_id is null) = (element_type is null)
-  and (element_id is null) = (inputs is null)
+  num_nulls(element_id, element_type, inputs) in (0, 3)
 );
 
 create index if not exists jobs_project_element_idx

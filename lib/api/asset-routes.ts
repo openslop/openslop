@@ -1,10 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
-import {
-	JobElementSchema,
-	type JobPoll,
-	type JobSubmission,
-} from "@/lib/gateway/base";
+import type { JobPoll, JobSubmission } from "@/lib/gateway/base";
+import { JobElementSchema } from "@/lib/generation/inputs";
 import type { AssetConnectorType, ModelRef } from "@/lib/connectors/types";
 import { errorMessage } from "@/lib/errors";
 import { fromKeys, keysOf } from "@/lib/utils";

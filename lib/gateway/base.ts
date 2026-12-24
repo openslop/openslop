@@ -1,7 +1,6 @@
 import { z } from "zod";
 import { BundleResponseSchema } from "@/lib/api/asset-bundle";
-import { ElementTypeSchema } from "@/lib/canvas/types";
-import { GenerationInputsSchema } from "@/lib/generation/inputs";
+import type { JobElement } from "@/lib/generation/inputs";
 
 export const JOB_STATUSES = [
 	"pending",
@@ -35,15 +34,6 @@ export const JobPollSchema = JobSubmissionSchema.extend({
 });
 
 export type JobPoll = z.infer<typeof JobPollSchema>;
-
-/** The element a job generates for, and the inputs it was made from. */
-export const JobElementSchema = z.object({
-	id: z.string().min(1),
-	type: ElementTypeSchema,
-	inputs: GenerationInputsSchema,
-});
-
-export type JobElement = z.infer<typeof JobElementSchema>;
 
 export interface AssetGateway<TParams> {
 	generate(params: TParams, element?: JobElement): Promise<JobSubmission>;
