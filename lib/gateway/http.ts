@@ -1,5 +1,5 @@
 import type { BundleResponse } from "@/lib/api/asset-bundle";
-import { apiJson } from "@/lib/clients/http";
+import { apiFetch, apiJson } from "@/lib/clients/http";
 import { awaitCompletion } from "@/lib/clients/poll";
 import {
 	VoicePreviewResponseSchema,
@@ -14,17 +14,28 @@ import type { JobElement } from "@/lib/generation/inputs";
 import {
 	AssetGateway,
 	isTerminal,
+	JOB_CANCELLED,
 	JobPollSchema,
 	JobSubmissionSchema,
 	type JobSubmission,
 } from "./base";
 import { apiPrefixFor } from "./prefix";
 
+function cancelOnAbort(jobId: string, signal: AbortSignal) {
+	const cancel = () => {
+		if (signal.reason === JOB_CANCELLED)
+			void apiFetch(`/api/jobs/${jobId}`, { method: "DELETE" });
+	};
+	if (signal.aborted) cancel();
+	else signal.addEventListener("abort", cancel, { once: true });
+}
+
 /** Polls until the job settles: what it made, or its failure thrown. */
 export async function awaitOutput(
 	jobId: string,
 	signal?: AbortSignal,
 ): Promise<{ bundle: BundleResponse; costUsd: number | null }> {
+	if (signal) cancelOnAbort(jobId, signal);
 	const settled = await awaitCompletion(
 		() => apiJson(`/api/jobs/${jobId}`, JobPollSchema, { signal }),
 		(job) => isTerminal(job.status),

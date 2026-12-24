@@ -153,6 +153,22 @@ export async function updateJob(
 	if (error) throw new Error(`Failed to update job: ${error.message}`);
 }
 
+/** Marks the caller's job as one no editor resumes or joins; false when there is no such job. */
+export async function cancelJob(
+	jobId: string,
+	userId: string,
+): Promise<boolean> {
+	const supabase = createServiceClient();
+	const { data, error } = await supabase
+		.from("jobs")
+		.update({ cancelled: true })
+		.eq("id", jobId)
+		.eq("user_id", userId)
+		.select("id");
+	if (error) throw new Error(`Failed to cancel job: ${error.message}`);
+	return data.length > 0;
+}
+
 const LiveElementJobSchema = JobRowSchema.pick({ id: true, inputs: true });
 
 /** A job still making this element from these inputs on this model, which a second Generate joins. */
@@ -173,6 +189,7 @@ export async function findLiveElementJob(input: {
 		.eq("element_id", input.element.id)
 		.eq("request->>provider", input.request.provider)
 		.eq("request->>model", input.request.model)
+		.eq("cancelled", false)
 		.in("status", LIVE_STATUSES)
 		.order("created_at", { ascending: false });
 	if (error) throw new Error(`Failed to find a live job: ${error.message}`);

@@ -8,6 +8,7 @@ import {
 	type Mock,
 } from "vitest";
 import type { AssetResult } from "@/lib/connectors/types";
+import { JOB_CANCELLED } from "@/lib/gateway/base";
 import type { ElementJob } from "../recorded-job";
 import type {
 	awaitElementJob,
@@ -228,7 +229,7 @@ describe("GenerationQueue", () => {
 			expect(signal?.aborted).toBe(false);
 
 			generationQueue.cancel("c3");
-			expect(signal?.aborted).toBe(true);
+			expect(signal?.reason).toBe(JOB_CANCELLED);
 		});
 
 		it("promotes queued jobs when a generating job is cancelled", () => {
@@ -287,7 +288,25 @@ describe("GenerationQueue", () => {
 			expect(signals).toHaveLength(2);
 
 			generationQueue.cancelAll();
-			expect(signals.every((signal) => signal?.aborted)).toBe(true);
+			expect(signals.map((signal) => signal?.reason)).toEqual([
+				JOB_CANCELLED,
+				JOB_CANCELLED,
+			]);
+		});
+	});
+
+	describe("close", () => {
+		it("drops every job without cancelling the ones already submitted", async () => {
+			generateMock.mockReturnValue(pending());
+			generationQueue.enqueueGraph([imageNode("a7")]);
+			await vi.advanceTimersByTimeAsync(0);
+
+			generationQueue.close();
+
+			const signal = generateMock.mock.calls[0]?.[2]?.signal;
+			expect(generationQueue.getJob("a7")).toBeNull();
+			expect(signal?.aborted).toBe(true);
+			expect(signal?.reason).not.toBe(JOB_CANCELLED);
 		});
 	});
 

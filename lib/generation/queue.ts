@@ -2,6 +2,7 @@ import mapValues from "lodash/mapValues";
 import type { ElementRef } from "@/lib/canvas/types";
 import type { AssetConnectorType, AssetResult } from "../connectors/types";
 import { errorMessage } from "../errors";
+import { JOB_CANCELLED } from "../gateway/base";
 import { createEmitter } from "../store/emitter";
 import { awaitElementJob, generateForElement } from "./generate-for-element";
 import type { ElementJob } from "./recorded-job";
@@ -105,7 +106,17 @@ export class GenerationQueue {
 	}
 
 	cancelAll() {
-		for (const { controller } of this.inFlight.values()) controller.abort();
+		this.dropAll(JOB_CANCELLED);
+	}
+
+	/** Drops every job here without cancelling the ones already submitted. */
+	close() {
+		this.dropAll();
+	}
+
+	private dropAll(reason?: DOMException) {
+		for (const { controller } of this.inFlight.values())
+			controller.abort(reason);
 		this.inFlight.clear();
 		this.queued = [];
 		for (const id of this.store.ids()) {
@@ -179,7 +190,7 @@ export class GenerationQueue {
 	}
 
 	private abortJob(id: string) {
-		this.inFlight.get(id)?.controller.abort();
+		this.inFlight.get(id)?.controller.abort(JOB_CANCELLED);
 		this.inFlight.delete(id);
 		this.queued = this.queued.filter((node) => node.id !== id);
 	}

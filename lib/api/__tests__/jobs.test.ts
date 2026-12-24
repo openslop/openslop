@@ -7,6 +7,7 @@ import { inputsFor } from "@/lib/generation/__tests__/_graph";
 import { LIVE_STATUSES } from "@/lib/gateway/base";
 import { ASSET_CONNECTOR_TYPES } from "@/lib/connectors/types";
 import {
+	cancelJob,
 	findLiveElementJob,
 	getJob,
 	loadElementJobs,
@@ -144,6 +145,34 @@ describe("claimJob", () => {
 	});
 });
 
+describe("cancelJob", () => {
+	it("marks the caller's job, whether or not it has settled", async () => {
+		answerWith({ data: [{ id: JOB_ID }], error: null });
+
+		await expect(cancelJob(JOB_ID, "u1")).resolves.toBe(true);
+		expect(table.update).toHaveBeenCalledExactlyOnceWith({ cancelled: true });
+		expect(table.eq.mock.calls).toEqual([
+			["id", JOB_ID],
+			["user_id", "u1"],
+		]);
+		expect(table.in).not.toHaveBeenCalled();
+	});
+
+	it("answers false when the caller has no such job", async () => {
+		answerWith({ data: [], error: null });
+
+		await expect(cancelJob(JOB_ID, "u1")).resolves.toBe(false);
+	});
+
+	it("throws when the write fails", async () => {
+		answerWith({ data: null, error: { message: "db down" } });
+
+		await expect(cancelJob(JOB_ID, "u1")).rejects.toThrow(
+			"Failed to cancel job: db down",
+		);
+	});
+});
+
 describe("loadJobForProcessing", () => {
 	it("reads the whole row the worker needs", async () => {
 		answerWith({ data: STORED_JOB, error: null });
@@ -189,6 +218,7 @@ describe("findLiveElementJob", () => {
 			["element_id", "shot-1"],
 			["request->>provider", "fal"],
 			["request->>model", "Seedance 2.5"],
+			["cancelled", false],
 		]);
 		expect(table.in).toHaveBeenCalledExactlyOnceWith("status", [
 			"pending",

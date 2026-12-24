@@ -119,7 +119,7 @@ export interface PluginContext {
 	dependencies?: Record<string, AssetResult>;
 	/** What the node's plugins read, as its inputs recorded it. */
 	reads?: Record<string, string>;
-	/** Aborts when the caller cancels the generation. */
+	/** Aborts when the caller stops waiting; `JOB_CANCELLED` as the reason cancels the job too. */
 	signal?: AbortSignal;
 	/** The element the job generates for, so the job outlives the tab that started it. */
 	element?: JobElement;

@@ -42,7 +42,7 @@ export function GenerationQueueProvider({
 	});
 	useEffect(() => {
 		queue.resume(jobs);
-		return () => queue.cancelAll();
+		return () => queue.close();
 	}, [queue, jobs]);
 	useEffect(() => warnBeforeUnload(queue.isBusy), [queue]);
 	return (

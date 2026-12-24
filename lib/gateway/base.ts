@@ -20,6 +20,12 @@ export const LIVE_STATUSES = JOB_STATUSES.filter(
 	(status) => !isTerminal(status),
 );
 
+/** Abort with this to cancel the job itself; any other abort only stops watching it. */
+export const JOB_CANCELLED = new DOMException(
+	"The job was cancelled",
+	"AbortError",
+);
+
 export const JobSubmissionSchema = z.object({
 	jobId: z.string(),
 	status: z.enum(JOB_STATUSES),

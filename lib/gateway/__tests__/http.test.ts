@@ -2,6 +2,7 @@ import { describe, expect, it, vi, beforeEach } from "vitest";
 import { ZodError } from "zod";
 import type { ModelRef } from "@/lib/connectors/types";
 import { inputsFor } from "@/lib/generation/__tests__/_graph";
+import { JOB_CANCELLED } from "../base";
 import { awaitOutput, HttpAssetGateway, HttpTTSGateway } from "../http";
 
 /** Routes are app-relative, so they parse against any origin. */
@@ -103,6 +104,50 @@ describe("HTTP gateways", () => {
 				"/api/jobs/job-1",
 				expect.objectContaining({ method: "GET", signal }),
 			);
+		});
+
+		describe("when aborted", () => {
+			const cancelled = () =>
+				fetchMock.mock.calls
+					.filter(([, init]) => init.method === "DELETE")
+					.map(([url]) => url);
+
+			beforeEach(() => {
+				fetchMock.mockImplementation(
+					async (_url: string, { method, signal }: RequestInit) => {
+						if (method === "DELETE") return new Response(null, { status: 204 });
+						signal?.throwIfAborted();
+						return new Promise(() => {});
+					},
+				);
+			});
+
+			it("cancels the job it is watching", () => {
+				const controller = new AbortController();
+				void awaitOutput("job-1", controller.signal);
+				expect(cancelled()).toEqual([]);
+
+				controller.abort(JOB_CANCELLED);
+
+				expect(cancelled()).toEqual(["/api/jobs/job-1"]);
+			});
+
+			it("cancels a job whose submission answered after the abort", async () => {
+				await expect(
+					awaitOutput("job-1", AbortSignal.abort(JOB_CANCELLED)),
+				).rejects.toThrow();
+
+				expect(cancelled()).toEqual(["/api/jobs/job-1"]);
+			});
+
+			it("leaves the job running when it only stops watching", () => {
+				const controller = new AbortController();
+				void awaitOutput("job-1", controller.signal);
+
+				controller.abort();
+
+				expect(cancelled()).toEqual([]);
+			});
 		});
 
 		it("throws the failure of a job that failed", async () => {

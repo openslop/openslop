@@ -1,10 +1,12 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { NextRequest } from "next/server";
-import { jobPollHandler } from "../asset-routes";
+import { jobCancelHandler, jobPollHandler } from "../asset-routes";
 
 const mockGetJob = vi.fn();
 const mockUpdateJob = vi.fn();
+const mockCancelJob = vi.fn();
 vi.mock("../jobs", () => ({
+	cancelJob: (...args: unknown[]) => mockCancelJob(...args),
 	createJob: vi.fn(),
 	getJob: (...args: unknown[]) => mockGetJob(...args),
 	updateJob: (...args: unknown[]) => mockUpdateJob(...args),
@@ -93,5 +95,29 @@ describe("jobPollHandler", () => {
 			error: "Job timed out after 15 minutes",
 		});
 		expect(mockUpdateJob).toHaveBeenCalledOnce();
+	});
+});
+
+describe("jobCancelHandler", () => {
+	const jobId = "00000000-0000-0000-0000-000000000000";
+	const cancel = () =>
+		jobCancelHandler(
+			new NextRequest(`http://localhost/api/jobs/${jobId}`, {
+				method: "DELETE",
+			}),
+			{ params: Promise.resolve({ jobId }) },
+		);
+
+	it("cancels the caller's job", async () => {
+		mockCancelJob.mockResolvedValue(true);
+
+		expect((await cancel()).status).toBe(204);
+		expect(mockCancelJob).toHaveBeenCalledExactlyOnceWith(jobId, "user-1");
+	});
+
+	it("returns 404 when the caller has no such job", async () => {
+		mockCancelJob.mockResolvedValue(false);
+
+		expect((await cancel()).status).toBe(404);
 	});
 });

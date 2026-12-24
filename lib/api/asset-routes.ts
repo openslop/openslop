@@ -5,7 +5,13 @@ import { JobElementSchema } from "@/lib/generation/inputs";
 import type { AssetConnectorType, ModelRef } from "@/lib/connectors/types";
 import { errorMessage } from "@/lib/errors";
 import { fromKeys, keysOf } from "@/lib/utils";
-import { createJob, findLiveElementJob, getJob, updateJob } from "./jobs";
+import {
+	cancelJob,
+	createJob,
+	findLiveElementJob,
+	getJob,
+	updateJob,
+} from "./jobs";
 import { enqueueJob } from "./job-queue";
 import { failIfExpired } from "./job-deadline";
 import {
@@ -105,8 +111,19 @@ export const createAssetRouteHandler = <TPicked extends ModelRef>(
 	};
 };
 
+const JobRouteParams = z.object({ jobId: rowId });
+
+export const jobCancelHandler = createSessionParamRouteHandler({
+	schema: JobRouteParams,
+	label: "Job cancel",
+	handle: async ({ user, params }) =>
+		(await cancelJob(params.jobId, user.id))
+			? new NextResponse(null, { status: 204 })
+			: notFound(),
+});
+
 export const jobPollHandler = createSessionParamRouteHandler({
-	schema: z.object({ jobId: rowId }),
+	schema: JobRouteParams,
 	label: "Job poll",
 	handle: async ({ user, params }) => {
 		const found = await getJob(params.jobId, user.id);
