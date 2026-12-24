@@ -88,9 +88,11 @@ export function updateElementText(
 		});
 		return;
 	}
-	Transforms.insertText(editor, nextText, {
-		at: Editor.range(editor, path),
-		voids: true,
+	// Given a range, insertText would move the user's caret here.
+	Editor.withoutNormalizing(editor, () => {
+		const at = Editor.range(editor, path);
+		Transforms.delete(editor, { at, voids: true });
+		Transforms.insertText(editor, nextText, { at: at.anchor, voids: true });
 	});
 }
 
