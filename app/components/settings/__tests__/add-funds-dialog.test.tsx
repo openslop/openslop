@@ -4,7 +4,7 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { describe, expect, it, vi } from "vitest";
 import { SUGGESTED_TOP_UPS_USD } from "@/lib/billing/top-up";
-import { type } from "@/app/components/canvas/__tests__/_mount";
+import { clickButton, type } from "@/app/components/canvas/__tests__/_mount";
 import { AddFundsDialog } from "../add-funds-dialog";
 
 vi.mock("next/navigation", () => ({
@@ -14,11 +14,6 @@ vi.mock("next/navigation", () => ({
 
 const CHECKOUT_URL = "https://checkout.stripe.com/c/pay/cs_1";
 const [, PICKED_USD] = SUGGESTED_TOP_UPS_USD;
-
-const button = (name: string) =>
-	Array.from(document.body.querySelectorAll("button")).find(
-		(element) => element.textContent === name,
-	);
 
 describe("AddFundsDialog", () => {
 	it("takes the user to checkout for the amount they picked", async () => {
@@ -31,8 +26,8 @@ describe("AddFundsDialog", () => {
 		const root = createRoot(document.createElement("div"));
 		act(() => root.render(<AddFundsDialog open onOpenChange={() => {}} />));
 
-		act(() => button(`$${PICKED_USD}`)?.click());
-		await act(async () => button(`Top up $${PICKED_USD}`)?.click());
+		await clickButton(`$${PICKED_USD}`);
+		await clickButton(`Top up $${PICKED_USD}`);
 
 		const [, init] = fetch.mock.calls[0] ?? [];
 		expect(JSON.parse(String(init?.body))).toMatchObject({
@@ -55,10 +50,10 @@ describe("AddFundsDialog", () => {
 		);
 		if (!coupon) throw new Error("no coupon field");
 
-		act(() => button(`$${PICKED_USD}`)?.click());
+		await clickButton(`$${PICKED_USD}`);
 		await type(coupon, "LAUNCH20");
-		await act(async () => button("Apply")?.click());
-		await act(async () => button(`Top up $${PICKED_USD}`)?.click());
+		await clickButton("Apply");
+		await clickButton(`Top up $${PICKED_USD}`);
 
 		const [, checkout] = fetch.mock.lastCall ?? [];
 		expect(JSON.parse(String(checkout?.body))).toMatchObject({

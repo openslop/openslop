@@ -87,14 +87,10 @@ function renderToolbar(
 }
 
 describe("EditorToolbar cancellation", () => {
-	it("stops script writing and hides the button when writing ends", () => {
+	it("stops script writing and hides the button when writing ends", async () => {
 		renderToolbar({ loading: true, writingScript: true });
-		const button = container.querySelector<HTMLButtonElement>(
-			'button[aria-label="Cancel writing script"]',
-		);
-		expect(button).not.toBeNull();
 
-		act(() => button?.click());
+		await click('button[aria-label="Cancel writing script"]');
 		expect(state.stop).toHaveBeenCalledTimes(1);
 		expect(state.cancelAll).not.toHaveBeenCalled();
 
@@ -104,31 +100,19 @@ describe("EditorToolbar cancellation", () => {
 		).toBeNull();
 	});
 
-	it("keeps generation cancellation available", () => {
+	it("keeps generation cancellation available", async () => {
 		renderToolbar({ generating: true });
-		const button = container.querySelector<HTMLButtonElement>(
-			'button[aria-label="Cancel generation"]',
-		);
-		expect(button).not.toBeNull();
 
-		act(() => button?.click());
+		await click('button[aria-label="Cancel generation"]');
 		expect(state.cancelAll).toHaveBeenCalledTimes(1);
 		expect(state.stop).not.toHaveBeenCalled();
 	});
 
-	it("keeps both cancel actions independent when both are active", () => {
+	it("keeps both cancel actions independent when both are active", async () => {
 		renderToolbar({ generating: true, loading: true, writingScript: true });
-		const cancelScript = container.querySelector<HTMLButtonElement>(
-			'button[aria-label="Cancel writing script"]',
-		);
-		const cancelGeneration = container.querySelector<HTMLButtonElement>(
-			'button[aria-label="Cancel generation"]',
-		);
-		expect(cancelScript).not.toBeNull();
-		expect(cancelGeneration).not.toBeNull();
 
-		act(() => cancelScript?.click());
-		act(() => cancelGeneration?.click());
+		await click('button[aria-label="Cancel writing script"]');
+		await click('button[aria-label="Cancel generation"]');
 		expect(state.stop).toHaveBeenCalledTimes(1);
 		expect(state.cancelAll).toHaveBeenCalledTimes(1);
 	});

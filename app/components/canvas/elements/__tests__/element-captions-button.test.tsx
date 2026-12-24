@@ -1,6 +1,5 @@
 // @vitest-environment happy-dom
 
-import { act } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { toCaption } from "@/lib/captions/word-captions";
@@ -8,7 +7,12 @@ import type { GenerationQueue } from "@/lib/generation/queue";
 import { ProjectProvider } from "@/lib/project/project-provider";
 import { resultQueue } from "@/lib/project/__tests__/_canvas";
 import { content } from "@/lib/canvas/__tests__/_fixtures";
-import { mountOnCanvas } from "@/app/components/canvas/__tests__/_mount";
+import {
+	chooseMenuItem,
+	clickButton,
+	mountOnCanvas,
+	openMenu,
+} from "@/app/components/canvas/__tests__/_mount";
 import { ElementCaptionsButton } from "../element-captions-button";
 
 const LINE = content("speech", "line");
@@ -51,20 +55,8 @@ beforeEach(() => {
 afterEach(() => canvas.unmount());
 
 const choose = async (item: string) => {
-	const trigger = document.body.querySelector<HTMLElement>(
-		'button[aria-label^="Captions ready"]',
-	);
-	if (!trigger) throw new Error("no captions menu");
-	await act(async () =>
-		trigger.dispatchEvent(
-			new PointerEvent("pointerdown", { bubbles: true, button: 0 }),
-		),
-	);
-	await act(async () =>
-		Array.from(document.body.querySelectorAll<HTMLElement>('[role="menuitem"]'))
-			.find((menuItem) => menuItem.textContent === item)
-			?.click(),
-	);
+	await openMenu('button[aria-label^="Captions ready"]');
+	await chooseMenuItem(item);
 };
 
 const words = () => queue.getResult(LINE.id)?.textTimestamps;
@@ -80,11 +72,7 @@ describe("ElementCaptionsButton", () => {
 		await choose("Remove captions");
 		expect(words()).toEqual(EDITED);
 
-		await act(async () =>
-			Array.from(document.querySelectorAll("[role=alertdialog] button"))
-				.find((button) => button.textContent === "Remove captions")
-				?.dispatchEvent(new MouseEvent("click", { bubbles: true })),
-		);
+		await clickButton("Remove captions");
 
 		expect(words()).toBeUndefined();
 	});
