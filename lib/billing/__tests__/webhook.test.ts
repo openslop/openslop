@@ -139,6 +139,125 @@ describe("fundsEntriesFor", () => {
 			},
 		]);
 	});
+
+	it("gives back a disputed top-up's share when the funds are reinstated", async () => {
+		expect(
+			await fundsEntriesFor(
+				event("charge.dispute.funds_reinstated", {
+					id: "dp_1",
+					amount: 1000,
+					payment_intent: "pi_1",
+				}),
+			),
+		).toEqual([
+			{
+				user_id: "user-1",
+				amount_usd: 12.5,
+				kind: "refund",
+				source_id: "dp_1:reinstated",
+			},
+		]);
+	});
+
+	it("gives back a won dispute's share when it closes", async () => {
+		expect(
+			await fundsEntriesFor(
+				event("charge.dispute.closed", {
+					id: "dp_1",
+					amount: 4000,
+					status: "won",
+					payment_intent: "pi_1",
+				}),
+			),
+		).toEqual([
+			{
+				user_id: "user-1",
+				amount_usd: 50,
+				kind: "refund",
+				source_id: "dp_1:reinstated",
+			},
+		]);
+	});
+
+	it("lands both won signals under one source_id, so both arriving credits once", async () => {
+		const dispute = {
+			id: "dp_1",
+			amount: 4000,
+			status: "won",
+			payment_intent: "pi_1",
+		};
+
+		const reinstated = await fundsEntriesFor(
+			event("charge.dispute.funds_reinstated", dispute),
+		);
+		const closed = await fundsEntriesFor(
+			event("charge.dispute.closed", dispute),
+		);
+
+		expect(closed).toEqual(reinstated);
+	});
+
+	it.each(["lost", "under_review"])(
+		"keeps a dispute that closed as %s debited",
+		async (status) => {
+			expect(
+				await fundsEntriesFor(
+					event("charge.dispute.closed", {
+						id: "dp_1",
+						amount: 4000,
+						status,
+						payment_intent: "pi_1",
+					}),
+				),
+			).toEqual([]);
+		},
+	);
+
+	it("gives back a failed refund's share under its own source_id", async () => {
+		expect(
+			await fundsEntriesFor(
+				event("refund.failed", {
+					id: "re_1",
+					amount: 1000,
+					payment_intent: "pi_1",
+				}),
+			),
+		).toEqual([
+			{
+				user_id: "user-1",
+				amount_usd: 12.5,
+				kind: "refund",
+				source_id: "re_1:failed",
+			},
+		]);
+	});
+
+	it("ignores a failed refund with no payment to credit against", async () => {
+		expect(
+			await fundsEntriesFor(
+				event("refund.failed", { id: "re_1", amount: 4000 }),
+			),
+		).toEqual([]);
+	});
+
+	it("replays each restoration under the same source_id", async () => {
+		const won = event("charge.dispute.closed", {
+			id: "dp_1",
+			amount: 4000,
+			status: "won",
+			payment_intent: "pi_1",
+		});
+		const failed = event("refund.failed", {
+			id: "re_1",
+			amount: 4000,
+			payment_intent: "pi_1",
+		});
+
+		expect(await fundsEntriesFor(won)).toEqual(await fundsEntriesFor(won));
+		expect(await fundsEntriesFor(failed)).toEqual(
+			await fundsEntriesFor(failed),
+		);
+	});
 });
 
 describe("recordFundsEntries", () => {

@@ -12,8 +12,8 @@ type FundsEntry = {
 	source_id: string;
 };
 
-/** A refund or dispute: the Stripe object's id and the cents it returns to the card. */
-type Reversal = { id: string; amount: number };
+/** A refund or dispute: the cents it returns to the card and the ledger id it lands under. */
+type Reversal = { amount: number; source_id: string };
 
 const roundToCent = (usd: number) => Math.round(usd * 100) / 100;
 
@@ -35,10 +35,11 @@ function creditForCheckoutSession(
 	];
 }
 
-/** A coupon paid for part of the credit, so each reversal takes back its share of what was paid. */
-async function debitsForReversals(
-	paymentIntent: string | Stripe.PaymentIntent | null,
+/** A coupon paid for part of the credit, so each reversal takes back or gives back its share of what was paid. */
+async function entriesForReversals(
+	paymentIntent: string | Stripe.PaymentIntent | null | undefined,
 	reversals: Reversal[],
+	sign: 1 | -1,
 ): Promise<FundsEntry[]> {
 	if (!paymentIntent || reversals.length === 0) return [];
 	const intent =
@@ -47,14 +48,25 @@ async function debitsForReversals(
 			: paymentIntent;
 	const topUp = parseTopUpMetadata(intent.metadata);
 	if (!topUp) return [];
-	return reversals.map(({ id, amount }) => ({
+	return reversals.map(({ amount, source_id }) => ({
 		user_id: topUp.openslop_user_id,
-		amount_usd: -roundToCent(
-			(topUp.openslop_credit_usd * amount) / intent.amount_received,
-		),
+		amount_usd:
+			sign *
+			roundToCent(
+				(topUp.openslop_credit_usd * amount) / intent.amount_received,
+			),
 		kind: "refund",
-		source_id: id,
+		source_id,
 	}));
+}
+
+/** Both won signals share one source_id, so the second to arrive adds nothing. */
+function creditForWonDispute(dispute: Stripe.Dispute): Promise<FundsEntry[]> {
+	return entriesForReversals(
+		dispute.payment_intent,
+		[{ amount: dispute.amount, source_id: `${dispute.id}:reinstated` }],
+		1,
+	);
 }
 
 async function debitsForRefundedCharge(
@@ -64,9 +76,12 @@ async function debitsForRefundedCharge(
 		charge: charge.id,
 		limit: 100,
 	});
-	return debitsForReversals(
+	return entriesForReversals(
 		charge.payment_intent,
-		data.filter(({ status }) => status === "succeeded" || status === "pending"),
+		data
+			.filter(({ status }) => status === "succeeded" || status === "pending")
+			.map(({ id, amount }) => ({ amount, source_id: id })),
+		-1,
 	);
 }
 
@@ -79,10 +94,28 @@ export async function fundsEntriesFor(
 			return creditForCheckoutSession(event.data.object);
 		case "charge.refunded":
 			return debitsForRefundedCharge(event.data.object);
-		case "charge.dispute.created":
-			return debitsForReversals(event.data.object.payment_intent, [
-				event.data.object,
-			]);
+		case "charge.dispute.created": {
+			const dispute = event.data.object;
+			return entriesForReversals(
+				dispute.payment_intent,
+				[{ amount: dispute.amount, source_id: dispute.id }],
+				-1,
+			);
+		}
+		case "charge.dispute.funds_reinstated":
+			return creditForWonDispute(event.data.object);
+		case "charge.dispute.closed":
+			return event.data.object.status === "won"
+				? creditForWonDispute(event.data.object)
+				: [];
+		case "refund.failed": {
+			const refund = event.data.object;
+			return entriesForReversals(
+				refund.payment_intent,
+				[{ amount: refund.amount, source_id: `${refund.id}:failed` }],
+				1,
+			);
+		}
 		default:
 			return [];
 	}
