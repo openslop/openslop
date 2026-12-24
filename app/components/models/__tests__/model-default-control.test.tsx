@@ -64,11 +64,8 @@ it("sets the picked model for its type", () => {
 		(entry) => entry.provider === "cartesia",
 	);
 
-	const row = openProvider("Cartesia").find(
-		(item) => item.getAttribute("aria-label") === `${model} (Cartesia)`,
-	);
-	if (!row) throw new Error(`no model row ${model} (Cartesia)`);
-	act(() => row.click());
+	const [row] = openProvider("Cartesia");
+	act(() => row?.click());
 
 	expect(onChange).toHaveBeenCalledExactlyOnceWith({
 		speech: { provider, model },

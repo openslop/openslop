@@ -3,6 +3,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { createCanvasElement } from "@/lib/canvas/create-canvas-element";
+import type { GenerationJob } from "@/lib/generation/element-generation";
 import { buildNode } from "@/lib/generation/generation-graph";
 import { buildCtx } from "@/lib/generation/__tests__/_context";
 import { GenerationQueueProvider } from "@/lib/generation/generation-queue-provider";
@@ -25,11 +26,12 @@ const FOX = "https://cdn.example/fox.png";
 vi.mock("@/app/components/canvas/workspace-context", () => ({
 	useShowWorkspace: () => true,
 }));
+let job: GenerationJob | null;
 vi.mock("../generate-controls-context", () => ({
 	useGenerateControls: () => ({
 		element,
 		node: buildNode(element, buildCtx([element])),
-		job: null,
+		job,
 	}),
 }));
 
@@ -38,25 +40,30 @@ let queue: GenerationQueue;
 let canvas: ReturnType<typeof mountOnCanvas>;
 afterEach(() => canvas.unmount());
 
+function renderButton(running: GenerationJob | null = null) {
+	job = running;
+	const store = createProjectStore();
+	store.getState().addMedia([{ kind: "image", name: "fox.png", url: FOX }]);
+	canvas = mountOnCanvas();
+	canvas.render(
+		<ProjectStoreProvider store={store}>
+			<GenerationQueueProvider initialState={{}} storage={noHistory}>
+				<QueueReader onRead={(read) => (queue = read)} />
+				<TooltipProvider>
+					<EditorPanelProvider>
+						<MediaPanelProvider>
+							<AddMediaButton />
+						</MediaPanelProvider>
+					</EditorPanelProvider>
+				</TooltipProvider>
+			</GenerationQueueProvider>
+		</ProjectStoreProvider>,
+	);
+}
+
 describe("AddMediaButton", () => {
 	it("pins the picked media as the element's uploaded result", async () => {
-		const store = createProjectStore();
-		store.getState().addMedia([{ kind: "image", name: "fox.png", url: FOX }]);
-		canvas = mountOnCanvas();
-		canvas.render(
-			<ProjectStoreProvider store={store}>
-				<GenerationQueueProvider initialState={{}} storage={noHistory}>
-					<QueueReader onRead={(read) => (queue = read)} />
-					<TooltipProvider>
-						<EditorPanelProvider>
-							<MediaPanelProvider>
-								<AddMediaButton />
-							</MediaPanelProvider>
-						</EditorPanelProvider>
-					</TooltipProvider>
-				</GenerationQueueProvider>
-			</ProjectStoreProvider>,
-		);
+		renderButton();
 
 		await click('button[aria-label="Add image"]');
 		await click('[role="dialog"] button[aria-label="Use this"]');
@@ -65,5 +72,18 @@ describe("AddMediaButton", () => {
 			imageUrl: FOX,
 			uploaded: true,
 		});
+	});
+
+	it("can be focused but not opened while the element generates", async () => {
+		renderButton({ state: "generating", startedAt: 0 });
+
+		const add = document.body.querySelector<HTMLButtonElement>(
+			'button[aria-label="Add image"]',
+		);
+		add?.focus();
+		expect(document.activeElement).toBe(add);
+		await click('button[aria-label="Add image"]');
+
+		expect(document.body.querySelector('[role="dialog"]')).toBeNull();
 	});
 });

@@ -156,7 +156,6 @@ function ModelRows({
 		return (
 			<SelectMenuItem
 				key={`${provider}/${model}`}
-				aria-label={modelLabel({ provider, model })}
 				selected={sameModel({ provider, model }, value)}
 				onSelect={() => onChange({ provider, model })}
 				size="chip"
