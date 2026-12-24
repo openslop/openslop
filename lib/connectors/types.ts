@@ -5,7 +5,6 @@ import { ContentTypeSchema, type CanvasElement } from "@/lib/canvas/types";
 import type { Dependency, Read } from "@/lib/generation/declare";
 import type { MediaResolution } from "@/lib/project/aspect-ratio";
 import type { CharacterSchema } from "@/lib/api/request-schema-fields";
-import type { AttributeSchema } from "./attributes/schema";
 import type { ImageFormat } from "./image/enums";
 import {
 	TTS_GENDERS,
@@ -151,8 +150,12 @@ export interface ConnectorPlugin<TParams = unknown, TResult = unknown> {
 export interface ConnectorConfig {
 	plugins?: ConnectorPlugin[];
 	/** Generates in place of the connector type's own class. */
-	Connector?: new (config: ResolvedConnectorConfig) => Connector;
+	Connector?: ConnectorConstructor;
 }
+
+export type ConnectorConstructor = new (
+	config: ResolvedConnectorConfig,
+) => Connector;
 
 export type ResolvedConnectorConfig = Pick<ConnectorConfig, "plugins"> & {
 	model: ModelRef;
@@ -306,8 +309,3 @@ export type VideoGenerateParams = ConnectorGenerateParams & {
 	width?: number;
 	height?: number;
 };
-
-export interface ConnectorConstructor<T extends Connector = Connector> {
-	new (config: ResolvedConnectorConfig): T;
-	attributesFor(model: ModelRef): AttributeSchema;
-}
