@@ -15,7 +15,9 @@ export function WelcomeIntro() {
 				if (event.target === event.currentTarget) setPlaying(false);
 			}}
 		>
-			<AnimatedMark />
+			<div className="animate-mark-dim">
+				<AnimatedMark />
+			</div>
 		</div>
 	);
 }

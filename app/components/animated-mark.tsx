@@ -1,25 +1,20 @@
-import Image from "next/image";
 import type { ReactNode } from "react";
+import { LogoImage } from "./logo-image";
 
-const mark = (theme: "light" | "dark", className: string) => (
-	<Image
-		src={`/onboarding/mark-${theme}.svg`}
-		alt="OpenSlop"
-		width={84}
-		height={84}
-		unoptimized
-		className={className}
-	/>
-);
+const MARK = {
+	light: "/openslop-mark-animated-light.svg",
+	dark: "/openslop-mark-animated-dark.svg",
+};
 
-/** The README lockup's own mark, folding once from its O into the logo, risen out of a blur. It dims at the end unless held. */
-export function AnimatedMark({ hold = false }: { hold?: boolean }) {
-	const animation = hold ? "animate-mark-rise" : "animate-mark-welcome";
+/** The README lockup's own mark, folding once from its O into the logo, risen out of a blur. */
+export function AnimatedMark() {
 	return (
-		<>
-			{mark("light", `${animation} dark:hidden`)}
-			{mark("dark", `${animation} hidden dark:block`)}
-		</>
+		<LogoImage
+			logo={MARK}
+			alt="OpenSlop"
+			size={84}
+			className="animate-mark-rise"
+		/>
 	);
 }
 
@@ -30,7 +25,7 @@ export function MarkStatus({ children }: { children: ReactNode }) {
 			role="status"
 			className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-background text-body text-muted-foreground"
 		>
-			<AnimatedMark hold />
+			<AnimatedMark />
 			{children}
 		</div>
 	);

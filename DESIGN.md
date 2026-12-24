@@ -79,7 +79,7 @@ One filled, masked SVG set (`components/ui/icons/`) that inherits color from its
 
 ## Motion and texture
 
-- **Motion:** shared eases (`--ease-casual/productive/expressive`) and durations (`--duration-faster/fast`). `fadeInUp` for entrances, `shimmer` for loading. Respect `prefers-reduced-motion`.
+- **Motion:** shared eases (`--ease-casual/productive/expressive`) and durations (`--duration-faster/fast`). `fadeInUp` for entrances, `shimmer` for loading, `MarkStatus` (the animated mark, held) for full-page waits. Respect `prefers-reduced-motion`.
 - **Grain:** `.grain` on raised surfaces, not on dense cards.
 - **Dot grid:** behind workspaces, through `<DotGrid />`.
 - **Ambient light:** the hero composer only.
