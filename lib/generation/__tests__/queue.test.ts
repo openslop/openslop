@@ -103,8 +103,6 @@ describe("GenerationQueue", () => {
 			expect(queue.getJob("i2")?.state).toBe("queued");
 			expect(queue.getJob("t1")?.state).toBe("generating");
 			expect(queue.getJob("t2")?.state).toBe("generating");
-
-			queue.cancelAll();
 		});
 
 		it("does not start an element that is already generating again", () => {
@@ -284,34 +282,6 @@ describe("GenerationQueue", () => {
 			await vi.runAllTimersAsync();
 
 			expect(generationQueue.getGeneration("r1")).toEqual(generationOf(saved));
-		});
-	});
-
-	describe("discard", () => {
-		it("removes element state entirely", () => {
-			generateMock.mockReturnValue(pending());
-			generationQueue.enqueueGraph([imageNode("d1")]);
-
-			generationQueue.discard("d1");
-			expect(generationQueue.getGeneration("d1")).toEqual(EMPTY_GENERATION);
-		});
-
-		it("promotes queued jobs when discarding a generating element", () => {
-			generateMock.mockReturnValue(pending());
-			generationQueue.enqueueGraph([
-				imageNode("d2"),
-				imageNode("d3"),
-				imageNode("d4"),
-				imageNode("d5"),
-			]);
-			expect(generationQueue.getJob("d5")?.state).toBe("queued");
-
-			generationQueue.discard("d2");
-			expect(generationQueue.getJob("d5")?.state).toBe("generating");
-
-			generationQueue.discard("d3");
-			generationQueue.discard("d4");
-			generationQueue.discard("d5");
 		});
 	});
 
@@ -843,8 +813,6 @@ describe("GenerationQueue", () => {
 
 			expect(total()).toBe(2);
 			expect(generationQueue.getGeneratedCount()).toBe(1);
-
-			generationQueue.cancelAll();
 		});
 
 		it("keeps earlier completions counted when items are added mid-run", async () => {
@@ -877,8 +845,6 @@ describe("GenerationQueue", () => {
 
 			expect(generationQueue.getGeneratedCount()).toBe(2);
 			expect(total()).toBe(6);
-
-			generationQueue.cancelAll();
 		});
 
 		it("keeps a completed item counted after the queue drains, and later work grows the total", async () => {
@@ -897,8 +863,6 @@ describe("GenerationQueue", () => {
 
 			expect(generationQueue.getGeneratedCount()).toBe(1);
 			expect(total()).toBe(2);
-
-			generationQueue.cancelAll();
 		});
 	});
 

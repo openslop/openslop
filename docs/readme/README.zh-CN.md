@@ -117,13 +117,13 @@ Generate all（全部生成）会把每个元素排进队列，并先处理依�
 
 ### 播放器和时间线
 
-一边生成一边看成片，字幕逐词显示。下面四条轨道：画面、人声、音效、音乐。拖动标尺，按场景跳转，或者切到分镜条。
+一边生成一边看成片，字幕逐词显示。下面五条轨道：字幕、画面、人声、音效、音乐。拖动标尺，按场景跳转，或者切到分镜条。
 
 [播放器 →](../../app/components/player)
 
 </td>
 <td width="50%">
-  <img src="../../assets/features/timeline-dark.svg" alt="播放器逐词显示字幕，播放头扫过四条轨道的时间线" width="100%">
+  <img src="../../assets/features/timeline-dark.svg" alt="播放器逐词显示字幕，播放头扫过五条轨道的时间线" width="100%">
 </td>
 </tr>
 <tr>

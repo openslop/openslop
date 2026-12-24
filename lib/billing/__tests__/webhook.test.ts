@@ -139,6 +139,58 @@ describe("fundsEntriesFor", () => {
 			},
 		]);
 	});
+
+	it.each([
+		["a won dispute", "charge.dispute.funds_reinstated", "dp_1"],
+		["a failed refund", "refund.failed", "re_1"],
+	])(
+		"nets %s to zero, whether or not its debit landed",
+		async (_, type, id) => {
+			expect(
+				await fundsEntriesFor(
+					event(type, { id, amount: 1000, payment_intent: "pi_1" }),
+				),
+			).toEqual([
+				{
+					user_id: "user-1",
+					amount_usd: -12.5,
+					kind: "refund",
+					source_id: id,
+				},
+				{
+					user_id: "user-1",
+					amount_usd: 12.5,
+					kind: "refund",
+					source_id: `${id}:restored`,
+				},
+			]);
+		},
+	);
+
+	it("keeps a lost dispute debited", async () => {
+		expect(
+			await fundsEntriesFor(
+				event("charge.dispute.closed", {
+					id: "dp_1",
+					amount: 4000,
+					status: "lost",
+					payment_intent: "pi_1",
+				}),
+			),
+		).toEqual([]);
+	});
+
+	it("ignores a failed refund with no payment behind it", async () => {
+		expect(
+			await fundsEntriesFor(
+				event("refund.failed", {
+					id: "re_1",
+					amount: 4000,
+					payment_intent: null,
+				}),
+			),
+		).toEqual([]);
+	});
 });
 
 describe("recordFundsEntries", () => {

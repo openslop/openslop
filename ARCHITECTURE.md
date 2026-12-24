@@ -16,7 +16,7 @@ The project lives in the browser as one document. The server stays thin: it prox
 The numbers match the diagram.
 
 1. **Write.** Sloppy, or the user, writes the script into the canvas.
-2. **Generate.** The client queues stale elements; the server runs each as a job and stores the result in Vercel Blob.
+2. **Generate.** The client queues the elements that need generating; the server runs each as a job and stores the result in Vercel Blob.
 3. **Save.** The canvas, project store and outcomes save to one `projects` row, with autosaved history in `canvas_versions`.
 4. **Render.** The canvas and its results lay out into one Remotion timeline. The Player previews it in the browser; Lambdas render it in parallel chunks to an MP4 in S3.
 
@@ -88,7 +88,7 @@ The canvas is the project. Each term means one thing everywhere in the code:
 | ------------------------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Canvas**                | `lib/canvas/`                        | The Slate document, and the project itself. Sloppy and the user edit the same one.                                                                                                                                      |
 | **OSML**                  | `osml-serializer.ts`                 | OpenSlop Markup Language: the tag format the canvas saves as and the LLM writes, so a model's output streams straight onto the canvas.                                                                                  |
-| **Node**                  | Slate `Node`                         | Any Slate node: the editor, a block or a text leaf. Not a graph node.                                                                                                                                                   |
+| **Node**                  | Slate `Node`                         | Any Slate node: the editor, a block, a `{{Name}}` reference or a text leaf. Not a graph node.                                                                                                                           |
 | **Block**                 | `CanvasBlock`                        | A scene or an element.                                                                                                                                                                                                  |
 | **Scene**                 | `Scene`                              | An ordered group of content. A block, not an element.                                                                                                                                                                   |
 | **Element**               | `CanvasElement`                      | Prompt text plus attributes. Its type is declared once in `ELEMENT_TYPES`.                                                                                                                                              |
@@ -101,12 +101,12 @@ The canvas is the project. Each term means one thing everywhere in the code:
 | **Non-generated**         | `asset_style`, `asset_references`    | An asset with no connector. Plugins read it; it never generates.                                                                                                                                                        |
 | **Media draft**           | `asset_media_<type>`                 | A Media panel prompt. It generates like the content type it drafts, outside the script.                                                                                                                                 |
 | **Generation attributes** | `generationAttributes`               | What a model makes: model, duration, voice. A change makes the element stale.                                                                                                                                           |
-| **Layout attributes**     | `LAYOUT_ATTRIBUTE_KEYS`              | How a result plays: volume, loop, trim, motion. A change never costs a regeneration.                                                                                                                                    |
+| **Layout attributes**     | `LAYOUT_ATTRIBUTE_KEYS`              | How a result plays: volume, loop, trim, motion. A change never makes the element stale, but moving a video's end stales a video that opens on or continues from it.                                                     |
 | **Connector**             | `lib/connectors/`                    | Turns an element into a generation request. Its type is a content type, or captions; a voice generates on speech. Text, Sloppy's own, has models but no connector. `CONNECTOR_PRESENTATION` holds the names people see. |
 | **Plugin**                | `lib/connectors/registry.ts`         | Per-type behaviour: extra dependencies (a shot uses its named assets' images), reads of non-generated assets (art style, references), prompt hooks. No special cases in the graph.                                      |
 | **Graph node**            | `GenerationNode`, `lib/generation/`  | One per generated element: its inputs and edges to the elements it uses.                                                                                                                                                |
 | **Generation request**    | `GenerationRequest`                  | What a node is sent with: its element type, connector, model, config and project.                                                                                                                                       |
-| **Stale**                 | `staleness.ts`                       | A node with a result and a regenerated dependency or changed inputs. The stale reason names what changed.                                                                                                               |
+| **Stale**                 | `staleness.ts`                       | A node with a result whose inputs changed, or with a dependency that was regenerated or needs generating. The stale reason names what changed.                                                                          |
 | **Queue**                 | `GenerationQueue`                    | Runs stale nodes, dependencies first, a few per media type at a time. Each node is built from the live canvas when it is queued, and runs as built.                                                                     |
 | **Element generation**    | `element-generation.ts`              | An element's job, if one is under way, and its outcome. Separate from the canvas, so typing never churns results and results never rewrite the script.                                                                  |
 | **Generate controls**     | `GenerateControls`                   | What an element's buttons and previews read: its job, queued reason, result, error and stale reason, with generate and cancel. One per element, from `useGenerateControls`.                                             |
@@ -122,7 +122,7 @@ The canvas is the project. Each term means one thing everywhere in the code:
 | Term                | Where                  | Means                                                                                                                                                                               |
 | ------------------- | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Project store**   | `lib/project/store.ts` | A Zustand store for what is not on the canvas: title, settings, pinned models, media. Saving and version history live beside it in `autosave.ts` and `canvas-history.ts`.           |
-| **Script settings** | `ScriptSettings`       | Language, length and format, read by Sloppy.                                                                                                                                        |
+| **Script settings** | `ScriptSettings`       | Language, length, format and template, read by Sloppy.                                                                                                                              |
 | **Format**          | `video-format.ts`      | Who speaks: cinematic (characters on screen), faceless (voices over pictures), explainer (a voice, nobody speaks on screen) or audiobook (voices, sound and music, no visuals).     |
 | **Video settings**  | `VideoSettings`        | Aspect ratio, captions, caption style, transition, film grain, RGB split. Layout only, except the aspect ratio, which images and videos are generated at.                           |
 | **Template**        | `lib/templates/`       | A starting brief with its characters, art style, references and length. Applied before a project has a script.                                                                      |
@@ -163,7 +163,7 @@ The harness is client-side, so Sloppy works through the same canvas, queue and s
 | **Provider key** | `provider_keys`, Vault | A user's key for a vendor. Read by the service role only for the request that uses it, never sent to a client.                                                          |
 | **Logo**         | `lib/logos.ts`         | A brand's logo, ours or a third party's, shared by the app and the READMEs. One that would vanish on a dark background has a dark copy, `-white` for third parties.     |
 
-`proxy.ts` refreshes the Supabase session; `withSession` guards the routes, and `withHostedBalance` also checks the balance before each hosted call.
+`proxy.ts` refreshes the Supabase session; `withSession` guards the routes, and `withHostedBalance` also checks the balance on the hosted agent and asset routes.
 
 ## Onboarding
 

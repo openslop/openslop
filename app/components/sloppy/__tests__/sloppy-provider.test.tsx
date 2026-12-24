@@ -89,7 +89,6 @@ function Probe({
 
 beforeEach(() => {
 	state.messages = [asked, pending];
-	vi.clearAllMocks();
 	root = createRoot(container);
 	render();
 });
@@ -109,10 +108,7 @@ function current() {
 	return control;
 }
 
-afterEach(() => {
-	act(() => root.unmount());
-	container.replaceChildren();
-});
+afterEach(() => act(() => root.unmount()));
 
 describe("SloppyProvider stop", () => {
 	it("settles the pending tool call when the user stops the turn", () => {

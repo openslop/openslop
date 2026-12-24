@@ -87,7 +87,6 @@ const queuedTexts = () => sloppy.queued.map((message) => message.text);
 
 beforeEach(async () => {
 	steps = [];
-	runTool.mockReset();
 	fetchOrThrow.mockImplementation(async (_url: string, init: RequestInit) => {
 		const { readable, writable } = new TransformStream<
 			UIMessageChunk,

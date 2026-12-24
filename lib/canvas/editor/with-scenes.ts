@@ -41,7 +41,6 @@ const removeEmptyScene: SceneRule = (editor, [node, path]) => {
 const splitExtraForeground: SceneRule = (editor, [node, path]) => {
 	if (!isScene(node)) return false;
 	const firstForeground = node.children.findIndex(isForeground);
-	if (firstForeground === -1) return false;
 	const secondForeground = node.children.findIndex(
 		(child, index) => index > firstForeground && isForeground(child),
 	);

@@ -100,7 +100,7 @@ Haz clic en tu icono de perfil, luego en **Settings** > **Add providers**, y con
 
 - **Todo:** los 7 tipos: Text, Speech, Images, Videos, Music, Sound y Captions.
 - **Vídeos con voz en off sin cara:** Text, Speech e Images.
-- **Vídeos cinematográficos:** Text y Videos.
+- **Vídeos cinematográficos:** Text, Videos y Music.
 
 </td>
 <td width="50%">
