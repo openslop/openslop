@@ -2,6 +2,7 @@ import { convertToModelMessages } from "ai";
 import { describe, expect, it } from "vitest";
 import {
 	hasPendingToolCall,
+	hasToolCall,
 	parseSloppyMessage,
 	parseSloppyMessages,
 	settleUnansweredCalls,
@@ -67,6 +68,29 @@ describe("toolCallsMade", () => {
 		expect(
 			toolCallsMade([asked, turn("output-available", 3), asked, inFlight]),
 		).toBe(2);
+	});
+});
+
+describe("hasToolCall", () => {
+	const readScript = new Set(["read_script"]);
+
+	it("sees only the tools it is asked about", () => {
+		const messages = [asked, turn("output-available")];
+
+		expect(hasToolCall(messages, readScript)).toBe(true);
+		expect(hasToolCall(messages, DRAFTING_TOOLS)).toBe(false);
+	});
+
+	it("leaves out the calls of earlier turns", () => {
+		const reply: SloppyMessage = {
+			id: "m4",
+			role: "assistant",
+			parts: [{ type: "text", text: "done boss" }],
+		};
+
+		expect(
+			hasToolCall([asked, turn("output-available"), asked, reply], readScript),
+		).toBe(false);
 	});
 });
 

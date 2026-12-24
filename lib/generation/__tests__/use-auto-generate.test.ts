@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { element, makeEditor } from "@/lib/canvas/__tests__/_assets";
+import { asset, element, makeEditor } from "@/lib/canvas/__tests__/_assets";
 import { scene } from "@/lib/canvas/__tests__/_fixtures";
 import { getCanvasElements } from "@/lib/canvas/assets";
 import type { AssetResult } from "@/lib/connectors/types";
@@ -98,6 +98,23 @@ describe("useRequeueStaleResults", () => {
 		await land("a kitten");
 
 		expect(status("a")).toBe("generating");
+	});
+
+	it("holds what depends on a result that lands out of date until its replacement lands", async () => {
+		store.getState().setYoloMode(true);
+		useRequeueStaleResults();
+		const avatarOf = (text: string) =>
+			asset("asset_avatar", { name: "Red", text });
+		const avatar = avatarOf("A girl in red");
+		const picture = element("a", "image", "{{Red}} waves");
+		const before = [{ ...avatarOf("A girl in blue"), id: avatar.id }, picture];
+		editor.children = [avatar, scene([picture])];
+		generate.mockResolvedValueOnce(RESULT);
+
+		queue.enqueueGraph([buildNode(picture, buildCtx(before))]);
+		await vi.waitFor(() => expect(queue.getResult(avatar.id)).toEqual(RESULT));
+
+		expect([status(avatar.id), status("a")]).toEqual(["generating", "queued"]);
 	});
 
 	it("leaves a result that lands current", async () => {

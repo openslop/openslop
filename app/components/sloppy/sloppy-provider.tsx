@@ -15,6 +15,7 @@ import { useProject } from "@/lib/project/use-project";
 import { useDefaultModels } from "@/lib/connectors/use-default-models";
 import {
 	hasPendingToolCall,
+	hasToolCall,
 	settleUnansweredCalls,
 } from "@/lib/agent/messages";
 import { sloppyMetadataSchema, type SloppyMessage } from "@/lib/agent/types";
@@ -82,7 +83,6 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 	const editor = useSlateStatic();
 	const runTool = useAgentTools();
 	const autoGenerate = useAutoGenerate();
-	const changedInputs = useRef(false);
 	const model = useDefaultModels().text;
 	const effort = useProject((state) => state.effort);
 	const turnPick = useRef<ModelRef & { effort: Effort }>(undefined);
@@ -120,8 +120,6 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 			// Not awaited: the SDK awaits each call in turn, so this runs a step's calls together.
 			onToolCall: ({ toolCall }) => {
 				const signal = turn.current?.signal;
-				if (INPUT_CHANGING_TOOLS.has(toolCall.toolName))
-					changedInputs.current = true;
 				const call = {
 					tool: toolCall.toolName as AgentToolName,
 					toolCallId: toolCall.toolCallId,
@@ -139,7 +137,13 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 					);
 				});
 			},
-			onFinish: ({ isAbort, isDisconnect, isError, finishReason }) => {
+			onFinish: ({
+				messages,
+				isAbort,
+				isDisconnect,
+				isError,
+				finishReason,
+			}) => {
 				const broken = isAbort || isDisconnect || isError;
 				if (broken) {
 					turn.current?.abort();
@@ -147,7 +151,8 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 				}
 				if (broken || finishReason !== "tool-calls") {
 					setLoading(false);
-					if (!broken && changedInputs.current) autoGenerate();
+					if (!broken && hasToolCall(messages, INPUT_CHANGING_TOOLS))
+						autoGenerate();
 				}
 			},
 			onError: (error) => toastError(error, "Sloppy could not finish that"),
@@ -159,7 +164,6 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 		() => ({
 			send: (message) => {
 				turnPick.current = { ...model, effort };
-				changedInputs.current = false;
 				turn.current = new AbortController();
 				setLoading(true);
 				void sendMessage({ text: message });

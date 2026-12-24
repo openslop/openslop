@@ -30,6 +30,15 @@ export function toolCallsMade(messages: SloppyMessage[]): number {
 	return trailingToolCalls(messages).length;
 }
 
+export function hasToolCall(
+	messages: SloppyMessage[],
+	tools: ReadonlySet<string>,
+): boolean {
+	return trailingToolCalls(messages).some((part) =>
+		tools.has(getToolName(part)),
+	);
+}
+
 const isStreamingScript = (part: SloppyMessage["parts"][number]) =>
 	isToolUIPart(part) &&
 	part.state === "input-streaming" &&

@@ -61,7 +61,7 @@ export class GenerationQueue {
 	}
 
 	onCommitted = this.committed.subscribe;
-	/** Only a job's own result: an upload or an edit is committed, never generated. */
+	/** Only a job's own result, not an upload or an edit, and before anything waiting on it starts. */
 	onGenerated = this.generated.subscribe;
 
 	subscribe = (listener: () => void) => this.store.subscribe(listener);
@@ -261,6 +261,7 @@ export class GenerationQueue {
 		this.store.start(elementId);
 		this.store.notify();
 
+		let generated = false;
 		try {
 			const inputs = generationInputs(node, this);
 			const result = await generateForElement(
@@ -277,18 +278,18 @@ export class GenerationQueue {
 				result,
 				pinned: false,
 			});
+			generated = true;
 		} catch (error) {
 			if (signal.aborted) return;
 			console.error(`Generation failed for element ${elementId}:`, error);
 			this.store.settle(elementId, failedOutcome(errorMessage(error)));
 			this.store.notify();
-			return;
 		} finally {
 			if (!signal.aborted) {
 				this.inFlight.delete(elementId);
+				if (generated) this.generated.notify(elementId);
 				this.processQueue();
 			}
 		}
-		this.generated.notify(elementId);
 	}
 }

@@ -79,6 +79,19 @@ const pending: SloppyMessage = {
 	],
 };
 
+const answered: SloppyMessage = {
+	...pending,
+	parts: [
+		{
+			type: "tool-read_script",
+			toolCallId: "call-0",
+			input: {},
+			state: "output-available",
+			output: "the script",
+		},
+	],
+};
+
 const container = document.body.appendChild(document.createElement("div"));
 let root: Root;
 let control: ReturnType<typeof useSloppy> | undefined;
@@ -209,19 +222,6 @@ describe("SloppyProvider tool calls", () => {
 });
 
 describe("SloppyProvider loading", () => {
-	const answered: SloppyMessage = {
-		...pending,
-		parts: [
-			{
-				type: "tool-read_script",
-				toolCallId: "call-0",
-				input: {},
-				state: "output-available",
-				output: "the script",
-			},
-		],
-	};
-
 	const finish = (finishReason: "tool-calls" | "stop") =>
 		act(() =>
 			state.onFinish?.({
@@ -278,67 +278,53 @@ describe("SloppyProvider loading", () => {
 });
 
 describe("SloppyProvider auto-generation", () => {
-	const callTool = (toolName: string) => {
-		state.runTool.mockResolvedValueOnce({ ok: true, output: "done" });
-		return state.onToolCall?.({
-			toolCall: {
-				type: "tool-call",
+	const edited: SloppyMessage = {
+		id: "m2",
+		role: "assistant",
+		parts: [
+			{
+				type: "tool-edit_script",
 				toolCallId: "call-1",
-				toolName,
-				input: {},
+				input: { ops: [] },
+				state: "output-available",
+				output: "done",
 			},
-		} as Parameters<NonNullable<typeof state.onToolCall>>[0]);
+		],
 	};
 
-	const finish = (outcome: {
-		finishReason: "tool-calls" | "stop";
-		isAbort?: boolean;
-	}) =>
+	const finish = (
+		message: SloppyMessage,
+		finishReason: "tool-calls" | "stop",
+		isAbort = false,
+	) =>
 		act(() =>
 			state.onFinish?.({
-				message: asked,
-				messages: [asked],
-				isAbort: outcome.isAbort ?? false,
+				message,
+				messages: [asked, message],
+				isAbort,
 				isDisconnect: false,
 				isError: false,
-				finishReason: outcome.finishReason,
+				finishReason,
 			}),
 		);
 
-	beforeEach(() => {
-		act(() => current().send("make it shorter"));
-	});
-
-	it("generates what went stale once a turn that changed inputs ends", async () => {
-		await callTool("edit_script");
-		finish({ finishReason: "tool-calls" });
+	it("generates what went stale once a turn that changed inputs ends", () => {
+		finish(edited, "tool-calls");
 		expect(state.autoGenerate).not.toHaveBeenCalled();
 
-		finish({ finishReason: "stop" });
+		finish(edited, "stop");
 		expect(state.autoGenerate).toHaveBeenCalledExactlyOnceWith();
 	});
 
-	it("leaves a turn that only read the project alone", async () => {
-		await callTool("read_script");
-		finish({ finishReason: "stop" });
+	it("leaves a turn that only read the project alone", () => {
+		finish(answered, "stop");
 
 		expect(state.autoGenerate).not.toHaveBeenCalled();
 	});
 
-	it("leaves a turn the user stopped alone", async () => {
-		await callTool("write_script");
-		finish({ finishReason: "stop", isAbort: true });
+	it("leaves a turn the user stopped alone", () => {
+		finish(edited, "stop", true);
 
 		expect(state.autoGenerate).not.toHaveBeenCalled();
-	});
-
-	it("starts each turn without the last one's changes", async () => {
-		await callTool("edit_script");
-		finish({ finishReason: "stop" });
-		act(() => current().send("now read it"));
-		await callTool("read_script");
-		finish({ finishReason: "stop" });
-
-		expect(state.autoGenerate).toHaveBeenCalledTimes(1);
 	});
 });
