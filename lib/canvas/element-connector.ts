@@ -1,7 +1,7 @@
+import { resolveAttributeSchema } from "@/lib/connectors/attributes/by-type";
 import { nameDef } from "@/lib/connectors/attributes/common";
 import { referenceImagesDef } from "@/lib/connectors/attributes/reference-images";
 import { AttributeSchema } from "@/lib/connectors/attributes/schema";
-import { resolveAttributeSchema } from "@/lib/connectors/factory";
 import { resolveModel } from "@/lib/connectors/models";
 import type { ConnectorRegistry } from "@/lib/connectors/registry";
 import { VOICE_ATTRIBUTES } from "@/lib/connectors/voice/attributes";

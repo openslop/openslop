@@ -193,6 +193,6 @@ Supabase Postgres with row-level security. Generated files live in Vercel Blob.
 
 - **Hosted model:** a row in its type's `openslop/models.ts`. The vendor whose table it is picked from serves it.
 - **BYOK provider:** a provider catalog entry, a models map in the type's folder under `lib/connectors/` (`tts` for speech, `sfx` for sound, `stt` for captions, `llm` for text), and a vendor class per type with `validate()`.
-- **Media type:** a row in `CONTENT_TYPES`, which makes it a connector type, then the connector, provider, models map, name and asset route the compiler asks for.
+- **Media type:** a row in `CONTENT_TYPES`, which makes it a connector type, then the connector, attributes row, provider, models map, name and asset route the compiler asks for.
 - **Per-type generation behaviour:** a plugin in `lib/connectors/registry.ts`.
 - **Sloppy tool:** a `defineTool` in `lib/agent/tools/`, added to the registry.
