@@ -207,6 +207,9 @@ export class CartesiaTTS
 				},
 			};
 			for await (const response of socket.generate(request)) {
+				if (response.type === "error") {
+					throw new Error(`Cartesia: ${response.error}`);
+				}
 				if (response.type === "chunk" && response.audio) {
 					audioChunks.push(response.audio);
 				}

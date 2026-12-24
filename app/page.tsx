@@ -49,9 +49,7 @@ export default async function Home() {
 		if (error) throw error;
 		return (
 			<AccountStoreProvider account={{ ...account, providerKeys }}>
-				<ProjectsList
-					initialProjects={ProjectRowSchema.array().parse(projects)}
-				/>
+				<ProjectsList projects={ProjectRowSchema.array().parse(projects)} />
 			</AccountStoreProvider>
 		);
 	}

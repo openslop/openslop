@@ -119,6 +119,20 @@ beforeEach(async () => {
 
 afterEach(() => act(() => root.unmount()));
 
+it("stops working once the user leaves the project", async () => {
+	const tool = Promise.withResolvers<ToolOutcome>();
+	runTool.mockReturnValueOnce(tool.promise);
+	await settle(() => {
+		steps[0].stream(...begin("a1"), readScript, ...end("tool-calls"));
+		steps[0].close();
+	});
+
+	await settle(() => root.render(null));
+	await settle(() => tool.resolve({ ok: true, output: "the script" }));
+
+	expect(steps).toHaveLength(1);
+});
+
 describe("messages sent while Sloppy works", () => {
 	it("holds them until the turn ends, then sends them together in order", async () => {
 		await settle(() => sloppy.send("add a cat"));
