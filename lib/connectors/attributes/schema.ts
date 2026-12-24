@@ -47,7 +47,7 @@ export interface AttributeDef {
 	edit?: AttributeEdit;
 	/** Value seeded into the element's attributes when it is created. */
 	default?: string;
-	/** Kept out of the settings popover, for an attribute set from elsewhere. */
+	/** Kept out of the settings menus, for an attribute set from elsewhere. */
 	hidden?: boolean;
 	/** Holds for this provider and model alone. */
 	perModel?: boolean;

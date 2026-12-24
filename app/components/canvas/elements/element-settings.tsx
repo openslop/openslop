@@ -18,7 +18,6 @@ import {
 import { AttributeBadge } from "./attribute-badge";
 import { HeaderIconButton } from "./header-icon-button";
 
-/** What the element generates with, and how its result plays, each in its own menu. */
 export function ElementSettings({ element }: { element: GeneratedElement }) {
 	const { generationSettingsDefs, layoutSettingsDefs } = elementSchema(element);
 	return (
@@ -32,7 +31,7 @@ export function ElementSettings({ element }: { element: GeneratedElement }) {
 			/>
 			<SettingsMenu
 				title="Layout settings"
-				note="Changes apply right away, with no need to regenerate."
+				note="Changes apply right away."
 				icon={Layout}
 				element={element}
 				defs={layoutSettingsDefs}
