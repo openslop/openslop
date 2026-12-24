@@ -1,4 +1,4 @@
-import { asSchema, type ToolSet } from "ai";
+import { asSchema, type ToolResultPart, type ToolSet } from "ai";
 import { fetchOk } from "@/lib/api/asset-bundle";
 import { blobStore } from "@/lib/blob";
 import { resizedImage } from "@/lib/providers/resized-image";
@@ -53,7 +53,7 @@ const TOOL_LIST = Object.entries(TOOLS).map(
 );
 
 type ContentPart = Extract<
-	Awaited<ReturnType<NonNullable<ToModelOutput>>>,
+	ToolResultPart["output"],
 	{ type: "content" }
 >["value"][number];
 

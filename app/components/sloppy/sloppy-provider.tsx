@@ -50,8 +50,6 @@ import {
 import { fetchOrThrow } from "@/lib/clients/http";
 import { toastError } from "@/lib/toast-error";
 
-const MAX_TURNS_WITHOUT_USER = 10;
-
 const STOPPED_TEXT = "Stopped by you before the editor finished it";
 
 type QueuedPart = TextUIPart | GenerationRecap;
@@ -106,7 +104,6 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 	// A store, because the SDK's callbacks need the live value.
 	const [queuedParts] = useState(() => createStore<QueuedPart[]>(() => []));
 	const queued = useStore(queuedParts);
-	const turnsLeftWithoutUser = useRef(0);
 
 	const enqueue = useCallback(
 		(part: QueuedPart) =>
@@ -167,7 +164,6 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 				if (isAbort) return;
 				if (isError) {
 					turnAbort.current?.abort();
-					turnsLeftWithoutUser.current = 0;
 					setMessages((current) => settleUnansweredCalls(current));
 					setLoading(false);
 				} else if (finishReason !== "tool-calls") {
@@ -179,14 +175,10 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 			throttle: 50,
 		});
 
-	/** Whether anything was sent: parts can stay queued until the user speaks. */
+	/** Whether anything was sent. */
 	const flushQueuedParts = useCallback((): boolean => {
 		const parts = queuedParts.getState();
-		const turnsLeft = parts.some(isTextUIPart)
-			? MAX_TURNS_WITHOUT_USER
-			: turnsLeftWithoutUser.current - 1;
-		if (parts.length === 0 || turnsLeft < 0) return false;
-		turnsLeftWithoutUser.current = turnsLeft;
+		if (parts.length === 0) return false;
 		queuedParts.setState([], true);
 		turnPick.current = { ...model, effort };
 		turnAbort.current = new AbortController();
@@ -196,7 +188,8 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 	}, [queuedParts, sendMessage, model, effort]);
 
 	useEffect(() => {
-		if (!loading && turnsLeftWithoutUser.current > 0) flushQueuedParts();
+		const stoppedOrFailed = turnAbort.current?.signal.aborted;
+		if (!loading && !stoppedOrFailed) flushQueuedParts();
 	}, [loading, queued, flushQueuedParts]);
 
 	useEffect(
@@ -219,11 +212,10 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 				queuedParts.setState((current) => without(current, message), true),
 			stop: () => {
 				turnAbort.current?.abort();
-				turnsLeftWithoutUser.current = 0;
 				setLoading(false);
 				void stop();
 				setMessages((current) => settleUnansweredCalls(current, STOPPED_TEXT));
-				flushQueuedParts();
+				if (queued.some(isTextUIPart)) flushQueuedParts();
 			},
 			loading,
 			writingScript,

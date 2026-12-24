@@ -1,6 +1,6 @@
-import omit from "lodash/omit";
 import type { IconComponent } from "@/components/ui/icon";
 import { errorMessage } from "@/lib/errors";
+import type { SloppyTools } from "../types";
 import type { AgentToolContext } from "./context";
 import type { Retention } from "./define-tool";
 import { captionMedia } from "./caption-media";
@@ -31,7 +31,7 @@ import { waitForGeneration } from "./wait-for-generation";
 import { writeScript } from "./write-script";
 
 /** Registration is the contract: one entry is a tool's whole definition. */
-const TOOLS = {
+const SHARED_TOOLS = {
 	load_skill: loadSkill,
 	read_script: readScript,
 	read_generation: readGeneration,
@@ -57,25 +57,30 @@ const TOOLS = {
 	list_models: listModels,
 	read_model_attributes: readModelAttributes,
 	set_default_model: setDefaultModel,
-	wait_for_generation: waitForGeneration,
 };
 
-type ToolName = keyof typeof TOOLS;
-
-/** What the model is offered: every tool's spec, none with an executor. */
-export const MCP_TOOLS = Object.fromEntries(
-	Object.entries(TOOLS).map(([name, def]) => [name, def.spec]),
-) as { [TName in ToolName]: (typeof TOOLS)[TName]["spec"] };
-
 /** Sloppy is sent a recap when a generation finishes; an agent over MCP can only wait on a call. */
-export const SLOPPY_TOOLS = omit(MCP_TOOLS, "wait_for_generation");
+const MCP_ONLY_TOOLS = { wait_for_generation: waitForGeneration };
 
-export type AgentToolName = keyof typeof SLOPPY_TOOLS;
+const TOOLS = { ...SHARED_TOOLS, ...MCP_ONLY_TOOLS };
+
+export type AgentToolName = keyof typeof SHARED_TOOLS;
+
+/** What a model is offered: every tool's spec, none with an executor. */
+const specsOf = <Tools extends Record<string, { spec: unknown }>>(
+	tools: Tools,
+) =>
+	Object.fromEntries(
+		Object.entries(tools).map(([name, { spec }]) => [name, spec]),
+	) as { [Name in keyof Tools]: Tools[Name]["spec"] };
+
+export const SLOPPY_TOOLS = specsOf(SHARED_TOOLS);
+export const MCP_TOOLS = specsOf(TOOLS);
 
 /** How a call reads in the transcript. */
 export type ToolPresentation = { icon: IconComponent; label: string };
 
-const isToolName = (name: string): name is ToolName => name in TOOLS;
+const isToolName = (name: string): name is keyof typeof TOOLS => name in TOOLS;
 
 /** Null for a tool this build no longer offers, which a stored transcript still holds. */
 export function presentToolCall(
@@ -105,7 +110,7 @@ export const SCRIPT_STREAM_FIELDS: ReadonlyMap<string, string> = new Map(
 
 /** A failure is reported, not thrown: the model reads it as the next observation. */
 export type ToolOutcome =
-	| Extract<Awaited<ReturnType<(typeof TOOLS)[ToolName]["run"]>>, { ok: true }>
+	| { ok: true; output: SloppyTools[AgentToolName]["output"] }
 	| { ok: false; errorText: string };
 
 /**

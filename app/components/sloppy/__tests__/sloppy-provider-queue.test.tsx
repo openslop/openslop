@@ -251,12 +251,6 @@ describe("generations that finish", () => {
 			?.parts.flatMap((part) =>
 				part.type === "data-recap" ? [part.data] : [],
 			);
-	const spendRecapTurns = async () => {
-		for (let turn = 0; turn < 10; turn++) {
-			await reply(steps[turn], `a${turn}`);
-			await finish(`e${turn}`);
-		}
-	};
 
 	it("put Sloppy back to work when he is idle", async () => {
 		await reply(steps[0], "a1");
@@ -309,31 +303,5 @@ describe("generations that finish", () => {
 		await finish("cat");
 
 		expect(steps).toHaveLength(1);
-	});
-
-	it("put Sloppy to work only so many times before the user speaks", async () => {
-		await spendRecapTurns();
-		await reply(steps[10], "a10");
-		await finish("late");
-		expect(steps).toHaveLength(11);
-
-		await settle(() => sloppy.send("carry on"));
-		await reply(steps[11], "a11");
-		await finish("cat");
-
-		expect(steps).toHaveLength(13);
-	});
-
-	it("let the turn carry on without them once they have run out", async () => {
-		runTool.mockResolvedValue({ ok: true, output: "the script" });
-		await spendRecapTurns();
-		await finish("late");
-		await settle(() => {
-			steps[10].stream(...begin("a10"), readScript, ...end("tool-calls"));
-			steps[10].close();
-		});
-
-		expect(steps).toHaveLength(12);
-		expect(steps[11].sent.at(-1)?.role).toBe("assistant");
 	});
 });
