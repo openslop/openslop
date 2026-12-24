@@ -1,6 +1,6 @@
 import { createConnector } from "@/lib/connectors/factory";
 import type { AssetResult, PluginContext } from "@/lib/connectors/types";
-import { awaitOutput, pollJob } from "@/lib/gateway/http";
+import { awaitOutput } from "@/lib/gateway/http";
 import type { GenerationNode } from "./graph";
 import { recordedResult, type ElementJob } from "./recorded-job";
 
@@ -25,6 +25,6 @@ export async function awaitElementJob(
 	{ jobId, connectorType }: Pick<ElementJob, "jobId" | "connectorType">,
 	signal: AbortSignal,
 ): Promise<AssetResult> {
-	const { bundle, costUsd } = await awaitOutput(() => pollJob(jobId, signal));
+	const { bundle, costUsd } = await awaitOutput(jobId, signal);
 	return recordedResult(connectorType, bundle, costUsd);
 }

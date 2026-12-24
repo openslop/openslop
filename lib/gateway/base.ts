@@ -37,5 +37,4 @@ export type JobPoll = z.infer<typeof JobPollSchema>;
 
 export interface AssetGateway<TParams> {
 	generate(params: TParams, element?: JobElement): Promise<JobSubmission>;
-	poll(jobId: string, signal?: AbortSignal): Promise<JobPoll>;
 }

@@ -26,9 +26,7 @@ export abstract class BaseJobConnector<
 		{ signal, element }: PluginContext,
 	): Promise<TResult> {
 		const { jobId } = await this.gateway.generate(params, element);
-		const { bundle, costUsd } = await awaitOutput(() =>
-			this.gateway.poll(jobId, signal),
-		);
+		const { bundle, costUsd } = await awaitOutput(jobId, signal);
 		return {
 			...(await this.resolveBundle(AssetBundle.fromResponse(bundle))),
 			costUsd: costUsd ?? undefined,

@@ -2,7 +2,7 @@ import { describe, expect, it, vi, beforeEach } from "vitest";
 import { ZodError } from "zod";
 import type { ModelRef } from "@/lib/connectors/types";
 import { inputsFor } from "@/lib/generation/__tests__/_graph";
-import { HttpAssetGateway, HttpTTSGateway } from "../http";
+import { awaitOutput, HttpAssetGateway, HttpTTSGateway } from "../http";
 
 /** Routes are app-relative, so they parse against any origin. */
 const parseUrl = (url: string) => new URL(url, "http://localhost");
@@ -70,7 +70,7 @@ describe("HTTP gateways", () => {
 				inputs: inputsFor("a cat"),
 			};
 
-			await new HttpAssetGateway(config(HOSTED_IMAGE), "video").generate(
+			await new HttpAssetGateway(config(HOSTED_VIDEO), "video").generate(
 				{ prompt: "a cat" },
 				element,
 			);
@@ -79,55 +79,49 @@ describe("HTTP gateways", () => {
 				element,
 			});
 		});
+	});
 
-		it("polls the job it submitted", async () => {
-			const poll = {
-				jobId: "job-1",
-				status: "completed",
-				result: null,
-				error: null,
+	describe("awaitOutput", () => {
+		const bundle = { id: "b1", type: "video", provider: "fal", result: {} };
+		const settled = {
+			jobId: "job-1",
+			status: "completed",
+			result: bundle,
+			error: null,
+			costUsd: 0.04,
+		};
+
+		it("polls the job with the abort signal and answers with what it made", async () => {
+			fetchMock.mockResolvedValue(Response.json(settled));
+			const { signal } = new AbortController();
+
+			expect(await awaitOutput("job-1", signal)).toEqual({
+				bundle,
 				costUsd: 0.04,
-			};
-			fetchMock.mockResolvedValue(Response.json(poll));
-
-			const gateway = new HttpAssetGateway(config(HOSTED_VIDEO), "video");
-
-			expect(await gateway.poll("job-1")).toEqual(poll);
-			expect(fetchMock).toHaveBeenCalledWith(
-				`/api/jobs/job-1`,
-				expect.objectContaining({ method: "GET" }),
+			});
+			expect(fetchMock).toHaveBeenCalledExactlyOnceWith(
+				"/api/jobs/job-1",
+				expect.objectContaining({ method: "GET", signal }),
 			);
+		});
+
+		it("throws the failure of a job that failed", async () => {
+			fetchMock.mockResolvedValue(
+				Response.json({
+					...settled,
+					status: "failed",
+					result: null,
+					error: "flagged",
+				}),
+			);
+
+			await expect(awaitOutput("job-1")).rejects.toThrow("flagged");
 		});
 
 		it("throws on a poll answer of the wrong shape", async () => {
 			fetchMock.mockResolvedValue(Response.json({ jobId: "job-1" }));
 
-			await expect(
-				new HttpAssetGateway(config(HOSTED_VIDEO), "video").poll("job-1"),
-			).rejects.toThrow(ZodError);
-		});
-
-		it("hands the abort signal to the poll request", async () => {
-			fetchMock.mockResolvedValue(
-				Response.json({
-					jobId: "job-1",
-					status: "processing",
-					result: null,
-					error: null,
-					costUsd: null,
-				}),
-			);
-			const { signal } = new AbortController();
-
-			await new HttpAssetGateway(config(HOSTED_VIDEO), "video").poll(
-				"job-1",
-				signal,
-			);
-
-			expect(fetchMock).toHaveBeenCalledWith(
-				`/api/jobs/job-1`,
-				expect.objectContaining({ signal }),
-			);
+			await expect(awaitOutput("job-1")).rejects.toThrow(ZodError);
 		});
 	});
 

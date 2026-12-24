@@ -16,21 +16,19 @@ import {
 	isTerminal,
 	JobPollSchema,
 	JobSubmissionSchema,
-	type JobPoll,
 	type JobSubmission,
 } from "./base";
 import { apiPrefixFor } from "./prefix";
 
-export const pollJob = (
-	jobId: string,
-	signal?: AbortSignal,
-): Promise<JobPoll> => apiJson(`/api/jobs/${jobId}`, JobPollSchema, { signal });
-
 /** Polls until the job settles: what it made, or its failure thrown. */
 export async function awaitOutput(
-	poll: () => Promise<JobPoll>,
+	jobId: string,
+	signal?: AbortSignal,
 ): Promise<{ bundle: BundleResponse; costUsd: number | null }> {
-	const settled = await awaitCompletion(poll, (job) => isTerminal(job.status));
+	const settled = await awaitCompletion(
+		() => apiJson(`/api/jobs/${jobId}`, JobPollSchema, { signal }),
+		(job) => isTerminal(job.status),
+	);
 	if (settled.status === "failed")
 		throw new Error(settled.error ?? "Generation failed");
 	if (!settled.result) throw new Error("Generation completed without a result");
@@ -61,10 +59,6 @@ export class HttpAssetGateway<TParams> implements AssetGateway<TParams> {
 			method: "POST",
 			body: { ...params, projectId: this.config.projectId, element },
 		});
-	}
-
-	async poll(jobId: string, signal?: AbortSignal): Promise<JobPoll> {
-		return pollJob(jobId, signal);
 	}
 }
 
