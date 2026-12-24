@@ -1,4 +1,4 @@
-import { createGoogleGenerativeAI } from "@ai-sdk/google";
+import { createGoogle } from "@ai-sdk/google";
 import type { LanguageModelV4 } from "@ai-sdk/provider";
 import type { LanguageModelMiddleware } from "ai";
 import escapeRegExp from "lodash/escapeRegExp";
@@ -60,7 +60,7 @@ const inlineImages = {
 		...(await model.supportedUrls),
 		"image/*": blobStore
 			.urls()
-			.map((base) => new RegExp(`^${escapeRegExp(base)}/assets/`)),
+			.map((base) => new RegExp(`^${escapeRegExp(base)}/assets/`, "i")),
 	}),
 	transformParams: async ({ params }) => ({
 		...params,
@@ -72,7 +72,7 @@ const GOOGLE: AiSdkVendor = {
 	provider: "google",
 	// @ai-sdk/google is built on a newer @ai-sdk/provider than ai; both speak spec v4.
 	model: (apiKey, modelId) =>
-		createGoogleGenerativeAI({ apiKey })(modelId) as LanguageModelV4,
+		createGoogle({ apiKey })(modelId) as LanguageModelV4,
 	providerOptions: {},
 	// Google caches a repeated prefix by itself, so there is nothing to mark.
 	cachedPrefix: {},
