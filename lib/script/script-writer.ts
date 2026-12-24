@@ -1,14 +1,17 @@
 import { Transforms, type Editor } from "slate";
 import { findAsset, getAssets, nameProblem } from "@/lib/canvas/assets";
 import { findElementById, updateElementText } from "@/lib/canvas/editor-ops";
-import { isContentType } from "@/lib/canvas/types";
 import { insertElement } from "@/lib/canvas/insert-element";
 import {
 	OSMLStreamParser,
 	type OSMLElement,
 } from "@/lib/canvas/osml-stream-parser";
 import { isScene } from "@/lib/canvas/scenes";
-import { isMediaDraftType, type AssetType } from "@/lib/canvas/types";
+import {
+	isContentType,
+	isMediaDraftType,
+	type AssetType,
+} from "@/lib/canvas/types";
 
 const clearScript = (editor: Editor) =>
 	Transforms.removeNodes(editor, { at: [], match: isScene });
