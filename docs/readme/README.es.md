@@ -117,13 +117,13 @@ Generate all (generar todo) pone en cola cada elemento y corre primero las depen
 
 ### Reproductor y línea de tiempo
 
-Mira el montaje mientras se rellena, con subtítulos palabra por palabra. Cuatro pistas debajo: visuales, voz, efectos, música. Recorre la regla, salta por escena o cambia a la tira del storyboard.
+Mira el montaje mientras se rellena, con subtítulos palabra por palabra. Cinco pistas debajo: subtítulos, visuales, voz, efectos, música. Recorre la regla, salta por escena o cambia a la tira del storyboard.
 
 [El reproductor →](../../app/components/player)
 
 </td>
 <td width="50%">
-  <img src="../../assets/features/timeline-dark.svg" alt="El reproductor reproduce con subtítulos palabra por palabra mientras el cabezal recorre una línea de tiempo de cuatro pistas" width="100%">
+  <img src="../../assets/features/timeline-dark.svg" alt="El reproductor reproduce con subtítulos palabra por palabra mientras el cabezal recorre una línea de tiempo de cinco pistas" width="100%">
 </td>
 </tr>
 <tr>

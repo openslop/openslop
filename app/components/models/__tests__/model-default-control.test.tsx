@@ -7,7 +7,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { listModels } from "@/lib/connectors/models";
 import {
 	chooseMenuItem,
-	click,
+	menuItems,
 	openMenu,
 } from "@/app/components/canvas/__tests__/_mount";
 import { ModelDefaultControl } from "../model-default-control";
@@ -43,7 +43,8 @@ it("sets the picked model for its type", async () => {
 
 	await openMenu("button");
 	await chooseMenuItem("Cartesia");
-	await click(`[role^="menuitem"][aria-label="${model} (Cartesia)"]`);
+	const row = menuItems().find((item) => item?.startsWith(model));
+	await chooseMenuItem(row ?? model);
 
 	expect(onChange).toHaveBeenCalledExactlyOnceWith({
 		speech: { provider, model },

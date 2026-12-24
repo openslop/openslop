@@ -4,6 +4,7 @@ import { act, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { getContentElements } from "@/lib/canvas/scenes";
+import { leave } from "@/lib/components/__tests__/_leave";
 import type { CanvasEditor } from "@/lib/canvas/types";
 import { buildNode } from "@/lib/generation/generation-graph";
 import {
@@ -18,7 +19,12 @@ import { AUTOSAVE_DEBOUNCE_MS } from "@/lib/project/autosave";
 import type { CanvasHistory } from "@/lib/project/canvas-history";
 import { ProjectProvider } from "@/lib/project/project-provider";
 import { ProjectStoreProvider } from "@/lib/project/project-store-provider";
-import { createProjectStore, type ProjectStore } from "@/lib/project/store";
+import type { SavedProject } from "@/lib/project/saved-project";
+import {
+	createProjectStore,
+	ProjectDataSchema,
+	type ProjectStore,
+} from "@/lib/project/store";
 import { AccountSchema } from "@/lib/user/account";
 import { AccountStoreProvider } from "@/lib/user/account-store-provider";
 import { useEditorSession } from "../hooks/use-editor-session";
@@ -42,11 +48,21 @@ vi.mock("@/lib/project/api", async (original) => ({
 	...(await original<typeof import("@/lib/project/api")>()),
 	saveProject,
 }));
+const createVersion = vi.hoisted(() =>
+	vi.fn(async (_content: SavedProject) => ({
+		id: "v1",
+		updatedAt: "2026-12-01",
+	})),
+);
 vi.mock("@/lib/project/canvas-version-storage", () => ({
 	canvasVersionStorage: () => ({
 		list: async () => [],
-		read: () => Promise.reject(new Error("no versions here")),
-		create: async () => ({ id: "v1", updatedAt: "2026-12-01" }),
+		read: async () => ({
+			script: "<image>an owl</image>",
+			store: ProjectDataSchema.parse({}),
+			generation: {},
+		}),
+		create: createVersion,
 		update: async () => {},
 	}),
 }));
@@ -66,7 +82,7 @@ function Session() {
 }
 
 describe("useEditorSession", () => {
-	it("on leaving, saves a result generated since the project opened and drops the cached page it opened from", async () => {
+	it("on leaving, saves a result generated since the project opened, keeps it as a version and drops the cached page it opened from", async () => {
 		const root = createRoot(document.createElement("div"));
 		act(() =>
 			root.render(
@@ -97,9 +113,11 @@ describe("useEditorSession", () => {
 		expect(router.refresh).not.toHaveBeenCalled();
 		await act(async () => root.unmount());
 
-		expect(saveProject.mock.lastCall?.[1].generation).toMatchObject({
+		const generation = {
 			[image.id]: { state: "ready", result: { imageUrl: FOX } },
-		});
+		};
+		expect(saveProject.mock.lastCall?.[1]).toMatchObject({ generation });
+		expect(createVersion.mock.lastCall?.[0]).toMatchObject({ generation });
 		expect(router.refresh).toHaveBeenCalledOnce();
 	});
 
@@ -175,6 +193,17 @@ describe("useEditorSession", () => {
 			await waitForAutosave();
 
 			expect(session?.history.getState().versions).toHaveLength(1);
+		});
+
+		it("asks before leaving while an old version is on screen", async () => {
+			open(createProjectStore());
+			expect(leave()).toBe(false);
+
+			await act(async () => session?.history.preview("v1"));
+			expect(leave()).toBe(true);
+
+			act(() => session?.history.backToLatest());
+			expect(leave()).toBe(false);
 		});
 	});
 });

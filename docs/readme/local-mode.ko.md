@@ -100,7 +100,7 @@ npm run local
 
 - **전부 쓰기**: 7가지 모두(Text, Speech, Images, Videos, Music, Sound, Captions)
 - **얼굴 없는 내레이션 비디오**: Text, Speech, Images
-- **시네마틱 비디오**: Text, Videos
+- **시네마틱 비디오**: Text, Videos, Music
 
 </td>
 <td width="50%">
