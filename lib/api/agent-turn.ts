@@ -46,7 +46,7 @@ export type AgentTurnRequest = {
 	messages: SloppyMessage[];
 	model: string;
 	effort: Effort;
-	llm: () => Promise<LLMProvider>;
+	llm: LLMProvider;
 };
 
 /**
@@ -57,8 +57,7 @@ export async function streamAgentTurn(
 	request: AgentTurnRequest,
 ): Promise<Response> {
 	const receivedAt = Date.now();
-	const { conversationId, messages } = request;
-	const llm = await request.llm();
+	const { conversationId, messages, llm } = request;
 	// One at a time: rows read back in the order they were first saved.
 	for (const message of messagesToSave(messages))
 		await saveConversationMessage(conversationId, message);

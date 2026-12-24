@@ -17,11 +17,10 @@ export const createAgentRouteHandler = <TPicked extends ModelRef>(
 		handle: withOwnedProject(async ({ user, input }) => {
 			const messages = await parseSentMessages(input.messages);
 			if (!messages) return badRequest("messages are not Sloppy messages");
-			const opened = await openConversation(
-				input.conversationId,
-				input.projectId,
-				user.id,
-			);
+			const [opened, llm] = await Promise.all([
+				openConversation(input.conversationId, input.projectId, user.id),
+				family.providerFor(user.id, "text", input),
+			]);
 			if (!opened) return notFound();
 			const recordSpend = await family.openSpend(user.id, input);
 			const { id, efforts } = modelEntry("text", input);
@@ -29,7 +28,7 @@ export const createAgentRouteHandler = <TPicked extends ModelRef>(
 				...input,
 				messages,
 				recordSpend,
-				llm: () => family.providerFor(user.id, "text", input),
+				llm,
 				model: id,
 				effort: effortFor(efforts, input.effort),
 			});

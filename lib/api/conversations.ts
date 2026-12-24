@@ -34,20 +34,6 @@ export async function openConversation(
 	return data !== null;
 }
 
-async function listConversationMessages(
-	conversationId: string,
-): Promise<SloppyMessage[]> {
-	const supabase = await client();
-	const { data, error } = await supabase
-		.from("messages")
-		.select("message")
-		.eq("conversation_id", conversationId)
-		.order("seq", { ascending: true });
-	if (error) throw error;
-
-	return parseSloppyMessages(data.map((row) => row.message));
-}
-
 /** Keyed on the message's own id, so a step rewrites its turn rather than adding one. */
 export async function saveConversationMessage(
 	conversationId: string,
@@ -63,7 +49,7 @@ export async function saveConversationMessage(
 	if (error) throw error;
 }
 
-/** The newest conversation as the panel opens it, with unanswered calls settled, or a fresh id when there is none. */
+/** Settles the calls the editor never answered, since nothing will answer them now. */
 export async function loadConversation(
 	projectId: string,
 	userId: string,
@@ -71,16 +57,19 @@ export async function loadConversation(
 	const supabase = await client();
 	const { data, error } = await supabase
 		.from("conversations")
-		.select("id")
+		.select("id, messages(message)")
 		.eq("project_id", projectId)
 		.eq("user_id", userId)
 		.order("created_at", { ascending: false })
+		.order("seq", { referencedTable: "messages", ascending: true })
 		.limit(1)
 		.maybeSingle();
 	if (error) throw error;
 	if (!data) return { id: crypto.randomUUID(), messages: [] };
 	return {
 		id: data.id,
-		messages: settleUnansweredCalls(await listConversationMessages(data.id)),
+		messages: settleUnansweredCalls(
+			await parseSloppyMessages(data.messages.map((row) => row.message)),
+		),
 	};
 }

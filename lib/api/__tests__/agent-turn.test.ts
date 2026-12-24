@@ -92,7 +92,7 @@ async function startTurn(
 		messages: options.messages ?? [asked("make it shorter")],
 		model: options.model ?? "claude-opus-5",
 		effort: options.effort ?? "medium",
-		llm: async () => provider as unknown as LLMProvider,
+		llm: provider as unknown as LLMProvider,
 	});
 }
 

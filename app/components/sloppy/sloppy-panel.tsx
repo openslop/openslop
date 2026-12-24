@@ -8,9 +8,9 @@ import {
 	type ComponentProps,
 } from "react";
 import { useStickToBottom } from "use-stick-to-bottom";
+import { AddButton } from "@/components/ui/add-button";
 import { Button } from "@/components/ui/button";
-import { ChevronDown, Plus } from "@/components/ui/icon";
-import { TooltipIconButton } from "@/components/ui/icon-button";
+import { ChevronDown } from "@/components/ui/icon";
 import { scrollableAncestor } from "@/lib/components/scroll-into-container";
 import { cn } from "@/lib/utils";
 import type { SloppyMessage } from "@/lib/agent/types";
@@ -126,15 +126,13 @@ export function NewChatButton() {
 	const { loading, newConversation } = useSloppy();
 	const blocker = newChatBlocker(loading, empty);
 	return (
-		<TooltipIconButton
+		<AddButton
 			label={blocker ?? "New chat"}
 			ariaLabel="New chat"
 			variant="quiet"
 			unavailable={blocker !== null}
 			onClick={newConversation}
-		>
-			<Plus />
-		</TooltipIconButton>
+		/>
 	);
 }
 
