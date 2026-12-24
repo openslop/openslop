@@ -9,6 +9,7 @@ vi.mock("../resized-image", () => ({
 
 import { OpenAILLM } from "../llm/openai";
 import { rejected } from "../validate";
+import { lookAt } from "./_look-at";
 
 const MODEL_ID = "gpt-6.2-sol";
 
@@ -52,43 +53,6 @@ beforeEach(() => {
 	);
 });
 
-const looked = (extension: string): ModelMessage[] => [
-	{
-		role: "assistant",
-		content: [
-			{
-				type: "tool-call",
-				toolCallId: "v1",
-				toolName: "view_result",
-				input: {},
-			},
-		],
-	},
-	{
-		role: "tool",
-		content: [
-			{
-				type: "tool-result",
-				toolCallId: "v1",
-				toolName: "view_result",
-				output: {
-					type: "content",
-					value: [
-						{
-							type: "file",
-							mediaType: "image",
-							data: {
-								type: "url",
-								url: new URL(`https://cdn.test/frame.${extension}`),
-							},
-						},
-					],
-				},
-			},
-		],
-	},
-];
-
 async function turn(messages: ModelMessage[] = []) {
 	const agent = new OpenAILLM("sk-test").agentModel(MODEL_ID);
 	const result = await generateText({
@@ -131,7 +95,7 @@ describe("OpenAILLM", () => {
 	it.each(["svg", "gif"])(
 		"sends a %s image as a raster copy, since the API reads none",
 		async (extension) => {
-			const { request } = await turn(looked(extension));
+			const { request } = await turn(lookAt(`frame.${extension}`));
 
 			expect(JSON.stringify(request?.body.input)).toContain(
 				`https://small.test/frame.${extension}`,
@@ -140,7 +104,7 @@ describe("OpenAILLM", () => {
 	);
 
 	it("sends a PNG image as it is", async () => {
-		const { request } = await turn(looked("png"));
+		const { request } = await turn(lookAt("frame.png"));
 
 		expect(JSON.stringify(request?.body.input)).toContain(
 			"https://cdn.test/frame.png",

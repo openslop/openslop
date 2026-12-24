@@ -232,7 +232,7 @@ Solo para la app en línea. El [modo local](local-mode.es.md) funciona hoy en tu
 <summary>¿Qué modelos de IA puedo usar?</summary>
 <br />
 
-Imágenes de Runware, vídeo de Runware y fal.ai, voces de Cartesia, música y efectos de sonido de ElevenLabs, y Claude de Anthropic o GPT de OpenAI para escribir. Eliges el modelo de cada tarjeta.
+Imágenes de Runware, vídeo de Runware y fal.ai, voces de Cartesia, música y efectos de sonido de ElevenLabs, y Claude de Anthropic, GPT de OpenAI, o Claude, GPT, Gemini y más a través de OpenRouter para escribir. Eliges el modelo de cada tarjeta.
 
 </details>
 

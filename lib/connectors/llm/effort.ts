@@ -12,7 +12,7 @@ export const EFFORT_LABELS: Record<Effort, string> = {
 
 export const EffortSchema = z.enum(keysOf(EFFORT_LABELS));
 
-export const DEFAULT_EFFORT = "medium" as const satisfies Effort;
+export const DEFAULT_EFFORT: Effort = "medium";
 
 /** Every text model takes medium or high. */
 export const effortFor = (levels: readonly Effort[], wanted: Effort): Effort =>

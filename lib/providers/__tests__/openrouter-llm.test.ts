@@ -9,6 +9,7 @@ vi.mock("../resized-image", () => ({
 
 import { OpenRouterLLM } from "../llm/openrouter";
 import { rejected } from "../validate";
+import { lookAt } from "./_look-at";
 
 const MODEL_ID = "anthropic/claude-opus-5.6";
 
@@ -87,43 +88,6 @@ beforeEach(() => {
 	answerWith(() => Response.json(ANSWER));
 });
 
-const looked = (extension: string): ModelMessage[] => [
-	{
-		role: "assistant",
-		content: [
-			{
-				type: "tool-call",
-				toolCallId: "v1",
-				toolName: "view_result",
-				input: {},
-			},
-		],
-	},
-	{
-		role: "tool",
-		content: [
-			{
-				type: "tool-result",
-				toolCallId: "v1",
-				toolName: "view_result",
-				output: {
-					type: "content",
-					value: [
-						{
-							type: "file",
-							mediaType: "image/*",
-							data: {
-								type: "url",
-								url: new URL(`https://cdn.test/frame.${extension}`),
-							},
-						},
-					],
-				},
-			},
-		],
-	},
-];
-
 const tools = {
 	set_title: tool({ inputSchema: z.object({ title: z.string() }) }),
 };
@@ -198,7 +162,7 @@ describe("OpenRouterLLM", () => {
 		["svg", "https://small.test/frame.svg"],
 		["gif", "https://small.test/frame.gif"],
 	])("shows the model a %s image from a tool", async (extension, url) => {
-		const { request } = await turn(looked(extension));
+		const { request } = await turn(lookAt(`frame.${extension}`));
 
 		expect(request?.body.messages.at(-1)).toMatchObject({
 			role: "tool",
