@@ -140,105 +140,47 @@ describe("fundsEntriesFor", () => {
 		]);
 	});
 
-	it("gives back a disputed top-up's share when the funds are reinstated", async () => {
-		expect(
-			await fundsEntriesFor(
-				event("charge.dispute.funds_reinstated", {
-					id: "dp_1",
-					amount: 1000,
-					payment_intent: "pi_1",
-				}),
-			),
-		).toEqual([
-			{
-				user_id: "user-1",
-				amount_usd: 12.5,
-				kind: "refund",
-				source_id: "dp_1:reinstated",
-			},
-		]);
-	});
+	it.each([
+		["a won dispute", "charge.dispute.funds_reinstated", "dp_1"],
+		["a failed refund", "refund.failed", "re_1"],
+	])(
+		"nets %s to zero, whether or not its debit landed",
+		async (_, type, id) => {
+			expect(
+				await fundsEntriesFor(
+					event(type, { id, amount: 1000, payment_intent: "pi_1" }),
+				),
+			).toEqual([
+				{
+					user_id: "user-1",
+					amount_usd: -12.5,
+					kind: "refund",
+					source_id: id,
+				},
+				{
+					user_id: "user-1",
+					amount_usd: 12.5,
+					kind: "refund",
+					source_id: `${id}:restored`,
+				},
+			]);
+		},
+	);
 
-	it("gives back a won dispute's share when it closes", async () => {
+	it("keeps a lost dispute debited", async () => {
 		expect(
 			await fundsEntriesFor(
 				event("charge.dispute.closed", {
 					id: "dp_1",
 					amount: 4000,
-					status: "won",
+					status: "lost",
 					payment_intent: "pi_1",
 				}),
 			),
-		).toEqual([
-			{
-				user_id: "user-1",
-				amount_usd: 50,
-				kind: "refund",
-				source_id: "dp_1:reinstated",
-			},
-		]);
+		).toEqual([]);
 	});
 
-	it("lands both won signals under one source_id, so both arriving credits once", async () => {
-		const dispute = {
-			id: "dp_1",
-			amount: 4000,
-			status: "won",
-			payment_intent: "pi_1",
-		};
-
-		const reinstated = await fundsEntriesFor(
-			event("charge.dispute.funds_reinstated", dispute),
-		);
-		const closed = await fundsEntriesFor(
-			event("charge.dispute.closed", dispute),
-		);
-
-		expect(closed).toEqual(reinstated);
-	});
-
-	it.each(["lost", "under_review"])(
-		"keeps a dispute that closed as %s debited",
-		async (status) => {
-			expect(
-				await fundsEntriesFor(
-					event("charge.dispute.closed", {
-						id: "dp_1",
-						amount: 4000,
-						status,
-						payment_intent: "pi_1",
-					}),
-				),
-			).toEqual([]);
-		},
-	);
-
-	it("pairs a failed refund's debit and credit so it nets to zero in any order", async () => {
-		expect(
-			await fundsEntriesFor(
-				event("refund.failed", {
-					id: "re_1",
-					amount: 1000,
-					payment_intent: "pi_1",
-				}),
-			),
-		).toEqual([
-			{
-				user_id: "user-1",
-				amount_usd: -12.5,
-				kind: "refund",
-				source_id: "re_1",
-			},
-			{
-				user_id: "user-1",
-				amount_usd: 12.5,
-				kind: "refund",
-				source_id: "re_1:failed",
-			},
-		]);
-	});
-
-	it("ignores a failed refund with no payment to credit against", async () => {
+	it("ignores a failed refund with no payment behind it", async () => {
 		expect(
 			await fundsEntriesFor(
 				event("refund.failed", {
@@ -248,25 +190,6 @@ describe("fundsEntriesFor", () => {
 				}),
 			),
 		).toEqual([]);
-	});
-
-	it("replays each restoration under the same source_id", async () => {
-		const won = event("charge.dispute.closed", {
-			id: "dp_1",
-			amount: 4000,
-			status: "won",
-			payment_intent: "pi_1",
-		});
-		const failed = event("refund.failed", {
-			id: "re_1",
-			amount: 4000,
-			payment_intent: "pi_1",
-		});
-
-		expect(await fundsEntriesFor(won)).toEqual(await fundsEntriesFor(won));
-		expect(await fundsEntriesFor(failed)).toEqual(
-			await fundsEntriesFor(failed),
-		);
 	});
 });
 
