@@ -90,6 +90,15 @@ describe("ComposerHero", () => {
 		expect(addFundsDialog()).not.toBeNull();
 	});
 
+	it("starts Sloppy on an OpenSlop model while any funds are left", async () => {
+		renderWith({ provider: HOSTED_PROVIDER, model: "Claude Opus 5.5" }, "0.5");
+
+		await act(async () => submitButton()?.click());
+
+		expect(state.send).toHaveBeenCalledExactlyOnceWith("a cat learns to surf");
+		expect(addFundsDialog()).toBeNull();
+	});
+
 	it("starts Sloppy once for a brief submitted twice while the balance is read", async () => {
 		renderWith(BYOK_MODEL, "0");
 

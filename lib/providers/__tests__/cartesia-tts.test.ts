@@ -459,6 +459,22 @@ describe("CartesiaTTS", () => {
 		});
 	});
 
+	it("sends its key for a preview to Cartesia's file host alone", async () => {
+		const fetchMock = vi.fn().mockResolvedValue(new Response("audio"));
+		vi.stubGlobal("fetch", fetchMock);
+		const provider = new CartesiaTTS("test-key");
+
+		await provider.fetchVoicePreview("https://files.cartesia.ai/sol.mp3");
+		await expect(
+			provider.fetchVoicePreview("https://evil.example/sol.mp3"),
+		).rejects.toThrow("Voice preview origin not allowed");
+
+		expect(fetchMock).toHaveBeenCalledOnce();
+		expect(
+			new Headers(fetchMock.mock.calls[0][1].headers).get("authorization"),
+		).toBe("Bearer test-key");
+	});
+
 	describe("search", () => {
 		it("returns mapped voice info", async () => {
 			mockGet.mockResolvedValue(
