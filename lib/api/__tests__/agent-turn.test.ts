@@ -135,6 +135,30 @@ describe("streamAgentTurn", () => {
 		});
 	});
 
+	it("tells the model how each element of a finished generation ended", async () => {
+		await runTurn(TEXT_TURN, {
+			messages: [
+				{
+					id: "m1",
+					role: "user",
+					parts: [
+						{
+							type: "data-generation",
+							data: [
+								{ id: "cat", state: "generated" },
+								{ id: "dog", state: "failed", detail: "Provider busy" },
+							],
+						},
+					],
+				},
+			],
+		});
+
+		const prompt = JSON.stringify(calls.at(-1)?.prompt.at(-1));
+		expect(prompt).toContain("cat: generated");
+		expect(prompt).toContain("dog: failed (Provider busy)");
+	});
+
 	it("streams the reply and finishes", async () => {
 		const chunks = await runTurn(TEXT_TURN);
 

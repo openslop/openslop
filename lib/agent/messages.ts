@@ -11,7 +11,13 @@ import {
 	SCRIPT_STREAM_FIELDS,
 	SLOPPY_TOOLS,
 } from "./tools/registry";
-import { sloppyMetadataSchema, type SloppyMessage } from "./types";
+import { describeStates } from "./element-state";
+import {
+	SLOPPY_DATA,
+	sloppyMetadataSchema,
+	type GenerationNotice,
+	type SloppyMessage,
+} from "./types";
 
 /** The last reply, which the editor may have added to or stopped, and what the user said since. */
 export function messagesToSave(messages: SloppyMessage[]): SloppyMessage[] {
@@ -28,15 +34,6 @@ function trailingToolCalls(messages: SloppyMessage[]) {
 
 export function toolCallsMade(messages: SloppyMessage[]): number {
 	return trailingToolCalls(messages).length;
-}
-
-export function hasToolCall(
-	messages: SloppyMessage[],
-	tools: ReadonlySet<string>,
-): boolean {
-	return trailingToolCalls(messages).some((part) =>
-		tools.has(getToolName(part)),
-	);
 }
 
 const isStreamingScript = (part: SloppyMessage["parts"][number]) =>
@@ -144,6 +141,9 @@ export function pruneTranscript(messages: ModelMessage[]): ModelMessage[] {
 	);
 }
 
+export const noticeText = ({ data }: GenerationNotice): string =>
+	`[Automatic message, not from the user] These elements finished generating:\n${describeStates(data)}`;
+
 // Optional: the message a turn opens with carries no metadata yet.
 const metadataSchema = sloppyMetadataSchema.optional();
 
@@ -163,6 +163,7 @@ export async function parseSentMessages(
 	const parsed = await safeValidateUIMessages<SloppyMessage>({
 		messages,
 		metadataSchema,
+		dataSchemas: SLOPPY_DATA,
 		tools: SLOPPY_TOOLS,
 	});
 	return parsed.success ? parsed.data : null;

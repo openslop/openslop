@@ -15,7 +15,6 @@ const state = vi.hoisted(() => ({
 	stop: vi.fn(),
 	addToolOutput: vi.fn(),
 	runTool: vi.fn(),
-	autoGenerate: vi.fn(),
 	onToolCall: undefined as ChatOnToolCallCallback<SloppyMessage> | undefined,
 	onFinish: undefined as ChatOnFinishCallback<SloppyMessage> | undefined,
 }));
@@ -46,10 +45,6 @@ vi.mock("@/lib/agent/tools/use-agent-tools", () => ({
 	useAgentTools: () => state.runTool,
 }));
 
-vi.mock("@/lib/generation/use-auto-generate", () => ({
-	useAutoGenerate: () => state.autoGenerate,
-}));
-
 vi.mock("slate-react", () => ({ useSlateStatic: () => ({}) }));
 
 vi.mock("@/lib/project/use-project", () => ({
@@ -75,19 +70,6 @@ const pending: SloppyMessage = {
 			toolCallId: "call-0",
 			input: {},
 			state: "input-available",
-		},
-	],
-};
-
-const answered: SloppyMessage = {
-	...pending,
-	parts: [
-		{
-			type: "tool-read_script",
-			toolCallId: "call-0",
-			input: {},
-			state: "output-available",
-			output: "the script",
 		},
 	],
 };
@@ -222,6 +204,19 @@ describe("SloppyProvider tool calls", () => {
 });
 
 describe("SloppyProvider loading", () => {
+	const answered: SloppyMessage = {
+		...pending,
+		parts: [
+			{
+				type: "tool-read_script",
+				toolCallId: "call-0",
+				input: {},
+				state: "output-available",
+				output: "the script",
+			},
+		],
+	};
+
 	const finish = (finishReason: "tool-calls" | "stop") =>
 		act(() =>
 			state.onFinish?.({
@@ -274,57 +269,5 @@ describe("SloppyProvider loading", () => {
 		act(() => current().stop());
 
 		expect(current().loading).toBe(false);
-	});
-});
-
-describe("SloppyProvider auto-generation", () => {
-	const edited: SloppyMessage = {
-		id: "m2",
-		role: "assistant",
-		parts: [
-			{
-				type: "tool-edit_script",
-				toolCallId: "call-1",
-				input: { ops: [] },
-				state: "output-available",
-				output: "done",
-			},
-		],
-	};
-
-	const finish = (
-		message: SloppyMessage,
-		finishReason: "tool-calls" | "stop",
-		isAbort = false,
-	) =>
-		act(() =>
-			state.onFinish?.({
-				message,
-				messages: [asked, message],
-				isAbort,
-				isDisconnect: false,
-				isError: false,
-				finishReason,
-			}),
-		);
-
-	it("generates what went stale once a turn that changed inputs ends", () => {
-		finish(edited, "tool-calls");
-		expect(state.autoGenerate).not.toHaveBeenCalled();
-
-		finish(edited, "stop");
-		expect(state.autoGenerate).toHaveBeenCalledExactlyOnceWith();
-	});
-
-	it("leaves a turn that only read the project alone", () => {
-		finish(answered, "stop");
-
-		expect(state.autoGenerate).not.toHaveBeenCalled();
-	});
-
-	it("leaves a turn the user stopped alone", () => {
-		finish(edited, "stop", true);
-
-		expect(state.autoGenerate).not.toHaveBeenCalled();
 	});
 });

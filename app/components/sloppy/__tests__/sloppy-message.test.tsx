@@ -5,7 +5,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import type { SloppyMessage } from "@/lib/agent/types";
-import { AgentTurn } from "../sloppy-message";
+import { AgentTurn, UserMessage } from "../sloppy-message";
 
 const read = {
 	type: "tool-read_script",
@@ -160,4 +160,33 @@ describe("AgentTurn", () => {
 
 		expect(rows()).toEqual(["Thinking · 1 step"]);
 	});
+});
+
+it("shows a finished generation as a status, not as something the user said", () => {
+	const container = document.body.appendChild(document.createElement("div"));
+	const root = createRoot(container);
+	act(() =>
+		root.render(
+			<UserMessage
+				message={{
+					id: "m1",
+					role: "user",
+					parts: [
+						{
+							type: "data-generation",
+							data: [
+								{ id: "cat", state: "generated" },
+								{ id: "dog", state: "failed", detail: "Provider busy" },
+							],
+						},
+					],
+				}}
+			/>,
+		),
+	);
+
+	expect(container.textContent).toBe(
+		"Generation finished: 1 generated, 1 failed",
+	);
+	act(() => root.unmount());
 });

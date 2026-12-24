@@ -47,7 +47,6 @@ export class GenerationQueue {
 	private inFlight = new Map<string, InFlight>();
 	private readonly limits: ConcurrencyLimits;
 	private readonly committed = createEmitter<CommittedVersion>();
-	private readonly generated = createEmitter<NodeId>();
 
 	constructor({
 		limits,
@@ -61,8 +60,6 @@ export class GenerationQueue {
 	}
 
 	onCommitted = this.committed.subscribe;
-	/** Only a job's own result, not an upload or an edit, and before anything waiting on it starts. */
-	onGenerated = this.generated.subscribe;
 
 	subscribe = (listener: () => void) => this.store.subscribe(listener);
 	getGeneration = (id: string): ElementGeneration => this.store.get(id);
@@ -75,6 +72,20 @@ export class GenerationQueue {
 	getGeneratedCount = () => this.store.getGeneratedCount();
 	isBusy = () => this.store.isBusy();
 	outcomes = () => this.store.outcomes();
+
+	/** Resolves once none of `ids` has a job, to those that finished or failed rather than being cancelled. */
+	settled = (ids: string[]): Promise<string[]> =>
+		new Promise((resolve) => {
+			const outcomeOf = (id: string) => this.getGeneration(id).outcome;
+			const before = ids.map(outcomeOf);
+			const resolveIfSettled = () => {
+				if (ids.some((id) => this.getJob(id) !== null)) return;
+				unsubscribe();
+				resolve(ids.filter((id, index) => outcomeOf(id) !== before[index]));
+			};
+			const unsubscribe = this.subscribe(resolveIfSettled);
+			resolveIfSettled();
+		});
 
 	/** Roots are always queued: asking to generate something means regenerating it. */
 	enqueueGraph(roots: GenerationNode[]) {
@@ -261,7 +272,6 @@ export class GenerationQueue {
 		this.store.start(elementId);
 		this.store.notify();
 
-		let generated = false;
 		try {
 			const inputs = generationInputs(node, this);
 			const result = await generateForElement(
@@ -278,7 +288,6 @@ export class GenerationQueue {
 				result,
 				pinned: false,
 			});
-			generated = true;
 		} catch (error) {
 			if (signal.aborted) return;
 			console.error(`Generation failed for element ${elementId}:`, error);
@@ -287,7 +296,6 @@ export class GenerationQueue {
 		} finally {
 			if (!signal.aborted) {
 				this.inFlight.delete(elementId);
-				if (generated) this.generated.notify(elementId);
 				this.processQueue();
 			}
 		}

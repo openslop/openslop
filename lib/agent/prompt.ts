@@ -13,7 +13,7 @@ const WORK = dedent`
     unless they ask.
   - Make independent look-ups in one step, like read_script with read_script_settings. Run
     write_script and edit_script on their own.
-  - After changing the script, end the turn with fit_durations, unless no video has speech after it.
+  - After changing the script, run fit_durations, unless no video has speech after it.
   - Before a tool call, say in one short sentence what you're changing.
   - Finish by replying to the user.
   - Ask only when the answer would change the work. Otherwise decide and say what you chose.
@@ -38,6 +38,19 @@ const PERSONA = dedent`
   - In replies, never include more detail than what is absolutely necessary. Remove all fluff from your response, and only include high-level detail.
 `;
 
+const GENERATION = dedent`
+  ## Generating
+
+  - Generating costs the user money. In YOLO mode, do it whenever the work needs it. Otherwise do
+    it only when asked: say what is stale or not generated yet, and offer. read_generation says
+    whether YOLO mode is on.
+  - Nothing regenerates by itself. Call read_generation after changing the script.
+  - Generate speech first, then run fit_durations, then generate the rest, so videos fit the real
+    voices.
+  - Look at what finished with view_result. If it came out wrong, fix its text, then generate it
+    again, or offer to outside YOLO mode. Once everything is generated, judge the video as a whole.
+`;
+
 /**
  * Nothing in a request tells a model that a tool it wants does not exist, so left
  * to guess it claims work it cannot do.
@@ -45,18 +58,23 @@ const PERSONA = dedent`
 const LIMITS = dedent`
   ## Limits
 
-  You can't render or export the video. Say so if asked. You can queue images, video, voice,
-  sound and music with generate, and captions with generate_captions and caption_media.
-  Generation costs the user money, so start it only when they ask, unless YOLO mode is on: then
-  what you change generates by itself, and you need not call generate. read_generation says
-  which mode the project is in, and what is stale or not generated yet. Refer to buttons by
-  where they are, since labels change.
+  You can't render or export the video. Say so if asked. Refer to buttons by where they are,
+  since labels change.
+`;
+
+const GENERATION_NOTICES = dedent`
+  End your turn after generate, unless there is other work to do. An automatic message tells you
+  when its elements finish.
 `;
 
 /** How to work in OpenSlop, for any agent: Sloppy, or the user's own over MCP. */
-export const OPENSLOP_INSTRUCTIONS = [WORK, LIMITS].join("\n\n");
+export const OPENSLOP_INSTRUCTIONS = [WORK, GENERATION, LIMITS].join("\n\n");
 
-const SLOPPY_SYSTEM_PROMPT = [PERSONA, OPENSLOP_INSTRUCTIONS].join("\n\n");
+const SLOPPY_SYSTEM_PROMPT = [
+	PERSONA,
+	OPENSLOP_INSTRUCTIONS,
+	GENERATION_NOTICES,
+].join("\n\n");
 
 /** Nothing in it changes between requests, so the whole block is a cached prefix. */
 export function sloppyInstructions(

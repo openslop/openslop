@@ -120,19 +120,6 @@ export const kindOfName = (
 	return asset && kindOfType(asset.type);
 };
 
-/** A named asset needs a name no other kind already holds. */
-export function nameProblem(
-	nodes: readonly unknown[],
-	type: AssetType,
-	name: string | undefined,
-): string | undefined {
-	const kind = kindOfType(type);
-	if (!kind) return undefined;
-	if (!name) return `${type} needs a name`;
-	const taken = kindOfName(nodes, name);
-	return taken && taken !== kind ? `${name} is already a ${taken}` : undefined;
-}
-
 export const getImageAssets = (
 	nodes: readonly unknown[],
 ): AssetElement<ImageAssetType>[] => getAssets(nodes).filter(isImageAsset);

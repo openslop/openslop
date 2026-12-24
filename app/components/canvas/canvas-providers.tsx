@@ -4,7 +4,6 @@ import type { ReactNode } from "react";
 import { Slate } from "slate-react";
 import { composeProviders } from "@/lib/components/compose-providers";
 import { LiveGraphProvider } from "@/lib/generation/live-graph-provider";
-import { useRequeueStaleResults } from "@/lib/generation/use-auto-generate";
 import { CanvasHistoryProvider } from "@/lib/project/canvas-history-provider";
 import { RenderLayoutProvider } from "../player/render-layout-context";
 import { BottomViewProvider } from "../player/bottom-view-context";
@@ -40,11 +39,6 @@ const CanvasScopedProviders = composeProviders(
 	AssetEditProvider,
 );
 
-function RequeueStaleResults() {
-	useRequeueStaleResults();
-	return null;
-}
-
 /** The document lives in `<Slate>`: consumers subscribe to the slices they need and reach the editor with `useSlateStatic()`. */
 export function CanvasProviders({ children }: { children: ReactNode }) {
 	const { editor, onDocumentChange, history } = useEditorSession();
@@ -61,7 +55,6 @@ export function CanvasProviders({ children }: { children: ReactNode }) {
 					<ActiveCaptionFont />
 					<SloppyUnread />
 					<AgentBridge />
-					<RequeueStaleResults />
 					{children}
 				</CanvasScopedProviders>
 			</CanvasHistoryProvider>

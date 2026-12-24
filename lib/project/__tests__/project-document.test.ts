@@ -74,6 +74,18 @@ describe("createProjectDocument.write", () => {
 		expect(store.getState().models).toEqual({ image: BYOK });
 	});
 
+	it("keeps YOLO mode as the user last set it", () => {
+		const { store, document } = setup();
+		const content = contentWith(UNPINNED);
+
+		document.write({
+			...content,
+			store: { ...content.store, yoloMode: true },
+		});
+
+		expect(store.getState().yoloMode).toBe(false);
+	});
+
 	it("swaps in the results the version holds, dropping the live ones", () => {
 		const { document } = setup();
 		const live = {

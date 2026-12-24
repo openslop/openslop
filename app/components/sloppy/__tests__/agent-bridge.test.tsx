@@ -22,10 +22,6 @@ vi.mock("@/lib/agent/tools/use-agent-tools", () => ({
 	useAgentTools: () => state.runTool,
 }));
 
-vi.mock("@/lib/generation/use-auto-generate", () => ({
-	useAutoGenerate: () => () => {},
-}));
-
 vi.mock("@/lib/user/use-account", () => ({
 	useAccount: <T,>(select: (state: { user: { id: string } }) => T) =>
 		select({ user: { id: "user-1" } }),

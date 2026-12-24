@@ -2,6 +2,7 @@
 
 import { useCallback, useRef } from "react";
 import { useSlateStatic } from "slate-react";
+import map from "lodash/map";
 import pick from "lodash/pick";
 import { findElementById, requireElement } from "@/lib/canvas/editor-ops";
 import { serializeOSMLWithScenes } from "@/lib/canvas/osml-serializer";
@@ -21,10 +22,10 @@ import { uploadedMedia } from "@/lib/project/media";
 import { useProjectId } from "@/lib/project/project-provider";
 import { useGenerationQueue } from "@/lib/generation/generation-queue-provider";
 import { buildNode, buildNodes } from "@/lib/generation/generation-graph";
+import { hasPrompt, type GenerationNode } from "@/lib/generation/graph";
+import { needsGeneration } from "@/lib/generation/staleness";
 import { staleReason } from "@/lib/generation/stale-reason";
 import { useBuildContext } from "@/lib/generation/use-build-context";
-import { generateElements } from "@/lib/generation/generate-elements";
-import { useAutoGenerate } from "@/lib/generation/use-auto-generate";
 import { findProviderKey } from "@/lib/connectors/provider-key";
 import { applyRefineOps } from "@/lib/script/refine/apply-ops";
 import { useProjectStoreHandle } from "@/lib/project/project-store-provider";
@@ -36,12 +37,14 @@ import {
 	uploadedResult,
 } from "@/lib/upload/uploaded-result";
 import { elementResult, resultView } from "../element-result";
-import { elementState } from "../element-state";
+import { elementState, type ElementState } from "../element-state";
 import { PROJECT_SETTERS, type AgentToolContext } from "./context";
-import { targetElements } from "./generate";
 import { executeToolCall } from "./registry";
 
-export function useAgentTools() {
+export function useAgentTools(
+	/** Told how the elements of each `generate` call ended, leaving out any that were cancelled. */
+	onGenerationSettled?: (elements: ElementState[]) => void,
+) {
 	const editor = useSlateStatic();
 	// Slate replaces the children on every change, so a reference check spots any edit.
 	const lastRead = useRef<typeof editor.children>(undefined);
@@ -51,7 +54,6 @@ export function useAgentTools() {
 	const buildContext = useBuildContext();
 	const projectId = useProjectId();
 	const captionMedia = useCaptionMedia();
-	const autoGenerate = useAutoGenerate();
 
 	return useCallback(
 		(call: { toolName: string; input: unknown }) => {
@@ -59,6 +61,19 @@ export function useAgentTools() {
 				lastRead.current = editor.children;
 			};
 			const isScriptReadCurrent = () => lastRead.current === editor.children;
+			const elementStates = (ids?: string[]) => {
+				const context = buildContext();
+				const elements = context.canvas
+					.filter(isGenerated)
+					.filter(({ id }) => !ids || ids.includes(id));
+				return buildNodes(elements, context).map((node) =>
+					elementState(
+						node.id,
+						queue.getGeneration(node.id),
+						staleReason(node, queue),
+					),
+				);
+			};
 			const ctx: AgentToolContext = {
 				readScript: () => serializeOSMLWithScenes(editor.children),
 				markScriptRead,
@@ -76,17 +91,41 @@ export function useAgentTools() {
 					const element = findElementById(editor, id)?.[0];
 					return element && elementResult(element, queue.getGeneration(id));
 				},
-				elementStates: () => {
+				elementStates,
+				generate: (ids) => {
+					const requireGenerated = (id: string) => {
+						const [element] = requireElement(editor, id);
+						if (!isGenerated(element))
+							throw new Error(`${id} is not an element that generates media.`);
+						return element;
+					};
 					const context = buildContext();
-					return buildNodes(context.canvas.filter(isGenerated), context).map(
-						(node) =>
-							elementState(
-								node.id,
-								queue.getGeneration(node.id),
-								staleReason(node, queue),
-							),
-					);
+					const nodes = ids
+						? buildNodes(ids.map(requireGenerated), context)
+						: buildNodes(getContentElements(editor.children), context).filter(
+								(node) => needsGeneration(node, queue),
+							);
+					const skipReason = (node: GenerationNode) => {
+						if (!hasPrompt(node)) return "has no prompt";
+						if (queue.getVersion(node.id)?.pinned)
+							return "is the user's own file";
+						return null;
+					};
+					const skipped = nodes.flatMap((node) => {
+						const reason = skipReason(node);
+						return reason ? [{ id: node.id, reason }] : [];
+					});
+					const ready = nodes.filter((node) => !skipReason(node));
+					const generating = map(ready, "id");
+					queue.enqueueGraph(ready);
+					if (onGenerationSettled)
+						void queue.settled(generating).then((ended) => {
+							const states = elementStates(ended);
+							if (states.length > 0) onGenerationSettled(states);
+						});
+					return { generating, skipped };
 				},
+				generationSettled: queue.settled,
 				readProject: () => store.getState(),
 				modelDefaults: () => ({
 					project: store.getState().models,
@@ -96,15 +135,8 @@ export function useAgentTools() {
 					const wasReadCurrent = isScriptReadCurrent();
 					const report = applyRefineOps(editor, ops);
 					if (wasReadCurrent) markScriptRead();
-					autoGenerate(report.inserted);
 					return report;
 				},
-				generate: (target) =>
-					generateElements(
-						queue,
-						targetElements(editor.children, target),
-						buildContext(),
-					),
 				isConnected: (provider) =>
 					findProviderKey(account.getState().providerKeys, provider) !== null,
 				generateCaptions: (ids) => {
@@ -155,7 +187,7 @@ export function useAgentTools() {
 			buildContext,
 			projectId,
 			captionMedia,
-			autoGenerate,
+			onGenerationSettled,
 		],
 	);
 }

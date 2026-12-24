@@ -4,6 +4,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createUIMessageStreamResponse, type UIMessageChunk } from "ai";
+import type { ElementState } from "@/lib/agent/element-state";
 import type { SloppyMessage } from "@/lib/agent/types";
 import type { ToolOutcome } from "@/lib/agent/tools/registry";
 import { SloppyProvider, useSloppy } from "../sloppy-provider";
@@ -20,7 +21,10 @@ vi.mock("@/lib/project/project-provider", () => ({
 	useInitialTranscript: () => [],
 }));
 vi.mock("@/lib/agent/tools/use-agent-tools", () => ({
-	useAgentTools: () => runTool,
+	useAgentTools: (onGenerationSettled: typeof finishGeneration) => {
+		finishGeneration = onGenerationSettled;
+		return runTool;
+	},
 }));
 vi.mock("slate-react", () => ({ useSlateStatic: () => ({}) }));
 vi.mock("@/lib/project/use-project", () => ({ useProject: () => "medium" }));
@@ -39,6 +43,7 @@ const container = document.body.appendChild(document.createElement("div"));
 let root: Root;
 let sloppy: ReturnType<typeof useSloppy>;
 let steps: Step[];
+let finishGeneration: (elements: ElementState[]) => void;
 
 function Probe({ onRender }: { onRender: (control: typeof sloppy) => void }) {
 	onRender(useSloppy());
@@ -220,5 +225,102 @@ describe("messages sent while Sloppy works", () => {
 
 		expect(steps).toHaveLength(1);
 		expect(sloppy.loading).toBe(false);
+	});
+});
+
+describe("generations that finish", () => {
+	const generated = (id: string): ElementState => ({ id, state: "generated" });
+	const finish = (id: string) =>
+		settle(() => finishGeneration([generated(id)]));
+	const noticesIn = (step: Step) =>
+		step.sent
+			.at(-1)
+			?.parts.flatMap((part) =>
+				part.type === "data-generation" ? [part.data] : [],
+			);
+	const spendNoticeTurns = async () => {
+		for (let turn = 0; turn < 10; turn++) {
+			await reply(steps[turn], `a${turn}`);
+			await finish(`e${turn}`);
+		}
+	};
+
+	it("put Sloppy back to work when he is idle", async () => {
+		await reply(steps[0], "a1");
+		await finish("cat");
+
+		expect(steps).toHaveLength(2);
+		expect(noticesIn(steps[1])).toEqual([[generated("cat")]]);
+		expect(sloppy.loading).toBe(true);
+	});
+
+	it("wait together while Sloppy works, out of the user's queue", async () => {
+		await finish("cat");
+		await finish("dog");
+		expect(steps).toHaveLength(1);
+		expect(sloppy.queued).toEqual([]);
+
+		await reply(steps[0], "a1");
+
+		expect(steps).toHaveLength(2);
+		expect(noticesIn(steps[1])).toEqual([
+			[generated("cat")],
+			[generated("dog")],
+		]);
+	});
+
+	it("wait for the user once they stop Sloppy", async () => {
+		await finish("cat");
+		await settle(() => sloppy.stop());
+		await finish("dog");
+		expect(steps).toHaveLength(1);
+		expect(sloppy.loading).toBe(false);
+
+		await settle(() => sloppy.send("carry on"));
+
+		expect(steps).toHaveLength(2);
+		expect(noticesIn(steps[1])).toHaveLength(2);
+		expect(textsOf(steps[1].sent.at(-1))).toEqual(["carry on"]);
+	});
+
+	it("never start a turn once the project is closed", async () => {
+		await finish("cat");
+		await settle(() => root.unmount());
+		await reply(steps[0], "a1");
+
+		expect(steps).toHaveLength(1);
+	});
+
+	it("wait for the user once a turn fails", async () => {
+		await settle(() => steps[0].fail());
+		await finish("cat");
+
+		expect(steps).toHaveLength(1);
+	});
+
+	it("put Sloppy to work only so many times before the user speaks", async () => {
+		await spendNoticeTurns();
+		await reply(steps[10], "a10");
+		await finish("late");
+		expect(steps).toHaveLength(11);
+
+		await settle(() => sloppy.send("carry on"));
+		await reply(steps[11], "a11");
+		await finish("cat");
+
+		expect(steps).toHaveLength(13);
+	});
+
+	it("let the turn carry on without them once they have run out", async () => {
+		runTool.mockResolvedValue({ ok: true, output: "the script" });
+		await spendNoticeTurns();
+		await finish("late");
+		await settle(() => {
+			steps[10].stream(...begin("a10"), readScript, ...end("tool-calls"));
+			steps[10].close();
+		});
+
+		expect(steps).toHaveLength(12);
+		expect(steps[11].sent.at(-1)?.role).toBe("assistant");
 	});
 });

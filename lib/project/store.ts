@@ -46,8 +46,8 @@ export type ProjectContext = ProjectData & {
 	updateVideoSettings: (partial: DeepPartial<VideoSettings>) => void;
 	updateScriptSettings: (settings: Partial<ScriptSettings>) => void;
 	updateModels: (models: ConnectorModels) => void;
-	setYoloMode: (on: boolean) => void;
 	setEffort: (effort: Effort) => void;
+	setYoloMode: (yoloMode: boolean) => void;
 	addMedia: (uploads: NewMedia[]) => void;
 	setMediaCaptions: (url: string, captions: Caption[] | undefined) => void;
 	removeMedia: (name: string) => void;
@@ -80,8 +80,8 @@ export function createProjectStore(
 				set((state) => {
 					Object.assign(state.models, models);
 				}),
-			setYoloMode: (yoloMode) => set({ yoloMode }),
 			setEffort: (effort) => set({ effort }),
+			setYoloMode: (yoloMode) => set({ yoloMode }),
 			addMedia: (uploads) =>
 				set((state) => {
 					state.media.push(...toMediaItems(state.media, uploads));

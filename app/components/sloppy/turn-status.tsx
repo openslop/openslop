@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Disclosure } from "@/components/ui/disclosure";
 import { Sparkles } from "@/components/ui/icon";
 import type { StepPart } from "@/lib/agent/step-runs";
@@ -105,15 +105,19 @@ export function StepRun({
 	);
 }
 
-export function WorkedStatus({ seconds }: { seconds: number | undefined }) {
+export function StatusLine({ children }: { children: ReactNode }) {
 	return (
 		<div className="flex items-center gap-1.5 self-start px-1 py-0.5 text-label-xs text-muted-foreground">
 			<Sparkles size={12} />
-			<span>
-				{seconds === undefined
-					? "Worked"
-					: `Worked for ${Math.round(seconds)}s`}
-			</span>
+			<span>{children}</span>
 		</div>
+	);
+}
+
+export function WorkedStatus({ seconds }: { seconds: number | undefined }) {
+	return (
+		<StatusLine>
+			{seconds === undefined ? "Worked" : `Worked for ${Math.round(seconds)}s`}
+		</StatusLine>
 	);
 }

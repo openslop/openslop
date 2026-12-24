@@ -1,5 +1,7 @@
 import compact from "lodash/compact";
+import countBy from "lodash/countBy";
 import { plural } from "@/lib/format";
+import type { ElementState } from "@/lib/agent/element-state";
 import type { StepPart } from "@/lib/agent/step-runs";
 import type { SloppyMetadata } from "@/lib/agent/types";
 import { stepPresentation } from "./tool-presentation";
@@ -40,6 +42,11 @@ export function workedSeconds(
 	if (metadata?.startedAt === undefined || metadata.endedAt === undefined)
 		return undefined;
 	return (metadata.endedAt - metadata.startedAt) / 1000;
+}
+
+export function noticeSummary(elements: ElementState[]): string {
+	const counts = Object.entries(countBy(elements, "state"));
+	return `Generation finished: ${counts.map(([state, count]) => `${count} ${state}`).join(", ")}`;
 }
 
 const LONG_REASONING = 600;

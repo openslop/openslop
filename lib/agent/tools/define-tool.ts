@@ -19,8 +19,6 @@ export function defineTool<Input, Output>(def: {
 	retention?: Retention;
 	/** The call is part of writing the script, so what is rendered from the canvas is mid-change. */
 	draftsScript?: true;
-	/** The call can change what an element generates from, beyond the script itself. */
-	changesInputs?: true;
 	/** The input field holding OSML the transport writes onto the canvas while the call streams in. */
 	scriptStreamField?: keyof Input & string;
 }) {
@@ -30,7 +28,6 @@ export function defineTool<Input, Output>(def: {
 		execute,
 		retention = "always",
 		draftsScript,
-		changesInputs,
 		scriptStreamField,
 		icon,
 		label,
@@ -62,7 +59,6 @@ export function defineTool<Input, Output>(def: {
 		spec,
 		retention,
 		draftsScript,
-		changesInputs,
 		scriptStreamField,
 		present,
 	};

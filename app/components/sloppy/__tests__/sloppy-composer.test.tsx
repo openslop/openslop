@@ -23,9 +23,14 @@ vi.mock("@/app/components/canvas/elements/media-picker", () => ({
 vi.mock("@/lib/connectors/use-default-models", () => ({
 	useDefaultModels: () => ({ text: "claude-opus-5-5" }),
 }));
+const project = vi.hoisted(() => ({
+	yoloMode: false,
+	setYoloMode: vi.fn(),
+}));
+
 vi.mock("@/lib/project/use-project", () => ({
 	useProject: (select: (state: object) => unknown) =>
-		select({ media: [], updateModels: vi.fn() }),
+		select({ media: [], updateModels: vi.fn(), ...project }),
 }));
 
 const container = document.body.appendChild(document.createElement("div"));
@@ -63,10 +68,20 @@ function render() {
 
 beforeEach(() => {
 	send.mockReset();
+	project.yoloMode = false;
+	project.setYoloMode.mockReset();
 	loading = false;
 	root = createRoot(container);
 	render();
 });
+
+const yoloToggle = () => {
+	const button = container.querySelector<HTMLButtonElement>(
+		'button[aria-label="YOLO mode"]',
+	);
+	if (!button) throw new Error("No YOLO toggle");
+	return button;
+};
 
 afterEach(() => act(() => root.unmount()));
 
@@ -82,6 +97,23 @@ describe("SloppyComposer", () => {
 
 		expect(send).not.toHaveBeenCalled();
 		expect(textarea()?.value).toBe("短く");
+	});
+
+	it("turns YOLO mode on from its toggle, which reads as unpressed while off", () => {
+		expect(yoloToggle().getAttribute("aria-pressed")).toBe("false");
+
+		act(() => yoloToggle().click());
+
+		expect(project.setYoloMode).toHaveBeenCalledWith(true);
+	});
+
+	it("reads as pressed while YOLO mode is on, and turns it off", () => {
+		project.yoloMode = true;
+		render();
+
+		expect(yoloToggle().getAttribute("aria-pressed")).toBe("true");
+		act(() => yoloToggle().click());
+		expect(project.setYoloMode).toHaveBeenCalledWith(false);
 	});
 
 	it("hands on a message sent while Sloppy is still on the last one", async () => {

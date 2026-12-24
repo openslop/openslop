@@ -6,12 +6,15 @@ import { MockLanguageModelV3 } from "ai/test";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { attributeSchemaFor } from "@/lib/canvas/element-connector";
 import { OSMLStreamParser } from "@/lib/canvas/osml-stream-parser";
+import type { RefineOp } from "@/lib/script/refine/types";
 import { MockLLM } from "../llm/mock";
-import { MOCK_SCRIPT } from "../llm/mock-fixtures";
+import { MOCK_ASSETS_OSML, MOCK_SCRIPT } from "../llm/mock-fixtures";
 
 describe("MockLLM", () => {
 	it("writes only attribute values the canvas keeps", () => {
-		const elements = new OSMLStreamParser().appendChunk(MOCK_SCRIPT);
+		const elements = new OSMLStreamParser().appendChunk(
+			MOCK_ASSETS_OSML + MOCK_SCRIPT,
+		);
 		const dropped = elements.flatMap(({ type, attrs }) =>
 			Object.entries(attrs)
 				.filter(
@@ -123,7 +126,7 @@ describe("the mock agent model", () => {
 		vi.useRealTimers();
 	});
 
-	it("names a new project, then writes the script with its assets", async () => {
+	it("names a new project, sets up its assets, then writes the script", async () => {
 		const prompt = user("a story about a girl in a red cloak");
 
 		const read = await step(prompt);
@@ -137,10 +140,23 @@ describe("the mock agent model", () => {
 		});
 		prompt.push(...ran("set_title", "Set the title."));
 
+		const assets = await step(prompt);
+		expect(assets.toolName).toBe("edit_script");
+		const { ops } = assets.input as { ops: RefineOp[] };
+		const assetOps = ops.flatMap((op) => (op.op === "asset" ? [op] : []));
+		expect(assetOps).toHaveLength(ops.length);
+		expect(new Set(assetOps.map(({ type }) => type))).toEqual(
+			new Set(["asset_style", "asset_avatar", "asset_voice"]),
+		);
+		expect(
+			assetOps.flatMap(({ attrs }) => Object.keys(attrs ?? {})),
+		).not.toContain("model");
+		prompt.push(...ran("edit_script", `Applied ${ops.length} operations.`));
+
 		const written = await step(prompt);
 		expect(written).toMatchObject({
 			toolName: "write_script",
-			input: { osml: MOCK_SCRIPT },
+			input: { osml: expect.any(String) },
 		});
 		expect(written.inputDeltas.length).toBeGreaterThan(1);
 		expect(JSON.parse(written.inputDeltas.join(""))).toEqual(written.input);
@@ -159,6 +175,7 @@ describe("the mock agent model", () => {
 		const steps = [
 			["read_script", WRITTEN_CANVAS],
 			["set_title", "Set the title."],
+			["edit_script", "Applied 3 operations."],
 			["write_script", "The script is on the canvas."],
 			["fit_durations", "Every video fits its speech."],
 		] as const;

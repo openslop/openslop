@@ -14,6 +14,7 @@ import {
 	pruneTranscript,
 	toolCallsMade,
 	messagesToSave,
+	noticeText,
 } from "@/lib/agent/messages";
 import { repairToolCall } from "@/lib/agent/repair-tool-call";
 import { turnTimer } from "@/lib/agent/step-runs";
@@ -77,9 +78,10 @@ export async function streamAgentTurn(
 
 	const modelMessages = pruneMessages({
 		messages: pruneTranscript(
-			await convertToModelMessages(messages, {
+			await convertToModelMessages<SloppyMessage>(messages, {
 				tools: SLOPPY_TOOLS,
 				ignoreIncompleteToolCalls: true,
+				convertDataPart: (part) => ({ type: "text", text: noticeText(part) }),
 			}),
 		),
 		emptyMessages: "remove",

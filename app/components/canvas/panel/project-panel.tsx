@@ -50,7 +50,7 @@ function YoloField() {
 	return (
 		<PanelField
 			label="YOLO mode"
-			info="Generates each element as soon as Sloppy or your agent writes or changes it, instead of when you press generate"
+			info="Sloppy or your own agent generates without asking you first"
 		>
 			<MediaToggle
 				value={yoloMode ? "on" : "off"}

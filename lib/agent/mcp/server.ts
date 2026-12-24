@@ -9,7 +9,7 @@ import {
 	ListToolsRequestSchema,
 } from "@modelcontextprotocol/sdk/types.js";
 import { OPENSLOP_INSTRUCTIONS } from "../prompt";
-import { SLOPPY_TOOLS } from "../tools/registry";
+import { MCP_TOOLS } from "../tools/registry";
 import type { BridgeOutcome } from "./bridge";
 import { runInOpenProject } from "./run-in-open-project";
 import type { McpContext, McpUser } from "./server-tools/define-server-tool";
@@ -26,7 +26,7 @@ type McpTool = {
 	toModelOutput?: ToModelOutput;
 };
 
-const sloppyTool = (name: string, spec: AiTool): McpTool => ({
+const tabTool = (name: string, spec: AiTool): McpTool => ({
 	description: spec.description,
 	inputSchema: { type: "object", ...asSchema(spec.inputSchema).jsonSchema },
 	run: (input, { supabase, userId }) =>
@@ -36,9 +36,9 @@ const sloppyTool = (name: string, spec: AiTool): McpTool => ({
 
 const TOOLS: Record<string, McpTool> = {
 	...Object.fromEntries(
-		Object.entries<AiTool>(SLOPPY_TOOLS).map(([name, spec]) => [
+		Object.entries<AiTool>(MCP_TOOLS).map(([name, spec]) => [
 			name,
-			sloppyTool(name, spec),
+			tabTool(name, spec),
 		]),
 	),
 	...SERVER_TOOLS,

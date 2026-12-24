@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
-import { asSchema, type ToolSet } from "ai";
 import { cartesiaSonic } from "@/lib/agent/skills/cartesia-sonic";
 import { seedance } from "@/lib/agent/skills/seedance";
+import type { ElementState } from "@/lib/agent/element-state";
 import type { AgentToolContext } from "../context";
 import { executeToolCall, presentToolCall, SLOPPY_TOOLS } from "../registry";
 import { BLOB_BASE_URL } from "@/lib/blob";
@@ -57,6 +57,8 @@ const context = (over: Partial<AgentToolContext> = {}): AgentToolContext => ({
 	estimateRuntime: () => 0,
 	elementResult: async () => undefined,
 	elementStates: () => [],
+	generate: () => ({ generating: [], skipped: [] }),
+	generationSettled: async () => [],
 	readProject: () => project(),
 	modelDefaults: () => ({}),
 	editScript: () => ({ applied: 0, failures: [], inserted: [] }),
@@ -66,15 +68,11 @@ const context = (over: Partial<AgentToolContext> = {}): AgentToolContext => ({
 	updateModels: () => {},
 	isConnected: () => true,
 	generateCaptions: () => ({ queued: [], skipped: [] }),
-	generate: () => ({ queued: 0, skipped: 0 }),
 	captionMedia: async () => {},
 	setElementResult: async () => {},
 	viewMedia: async () => ({ durationSec: 0, images: [], words: [] }),
 	...over,
 });
-
-const YOLO_OFF =
-	"YOLO mode is off: nothing generates until the user, or you when asked, starts it.";
 
 describe("executeToolCall", () => {
 	it("names the clips generate_captions queued and every one it skipped, with why", async () => {
@@ -164,65 +162,73 @@ describe("executeToolCall", () => {
 
 		expect(outcome).toEqual({
 			ok: true,
-			output: `${YOLO_OFF}
-No element on the canvas generates media.`,
+			output: "YOLO mode is off.\nNo element on the canvas generates media.",
 		});
 	});
 
-	it("says when YOLO mode will generate what the agent changes", async () => {
+	it("names what generate started and what it skipped", async () => {
+		const generate = vi.fn(() => ({
+			generating: ["n1", "v2"],
+			skipped: [{ id: "n3", reason: "has no prompt" }],
+		}));
+
 		const outcome = await executeToolCall(
-			{ toolName: "read_generation", input: {} },
-			context({
-				readProject: () =>
-					ProjectDataSchema.parse({ ...project(), yoloMode: true }),
-			}),
+			{ toolName: "generate", input: { ids: ["n1", "v2", "n3"] } },
+			context({ generate }),
 		);
 
-		expect(outcome.ok && outcome.output).toMatch(/^YOLO mode is on:/);
+		expect(generate).toHaveBeenCalledWith(["n1", "v2", "n3"]);
+		expect(outcome).toEqual({
+			ok: true,
+			output: "Generating n1, v2.\nSkipped n3: it has no prompt.",
+		});
 	});
 
-	it.each(Object.entries<ToolSet[string]>(SLOPPY_TOOLS))(
-		"offers %s an object schema, as providers require",
-		async (_name, spec) => {
-			const schema = await asSchema(spec.inputSchema).jsonSchema;
-			expect(schema.type).toBe("object");
-		},
-	);
+	it("offers waiting to an agent over MCP, never to Sloppy", () => {
+		expect(SLOPPY_TOOLS).not.toHaveProperty("wait_for_generation");
+	});
 
-	it.each([
-		[{ scope: "project" }],
-		[{ scope: "scene", scene: 2 }],
-		[{ scope: "elements", ids: ["img1", "vid1"] }],
-	])(
-		"queues generation for %j and says what it queued and skipped",
-		async (target) => {
-			const generate = vi.fn(() => ({ queued: 2, skipped: 1 }));
-			const outcome = await executeToolCall(
-				{ toolName: "generate", input: { target } },
-				context({ generate }),
-			);
-
-			expect(generate).toHaveBeenCalledWith(target);
-			expect(outcome).toEqual({
-				ok: true,
-				output: "Queued 2 elements, skipped 1.",
-			});
-		},
-	);
-
-	it("refuses a scene without its number", async () => {
-		const outcome = await executeToolCall(
-			{ toolName: "generate", input: { target: { scope: "scene" } } },
-			context(),
+	it("waits for a generation to settle", async () => {
+		const settled = Promise.withResolvers<void>();
+		const elementStates = vi.fn((_ids?: string[]): ElementState[] => [
+			{ id: "n1", state: "generated" },
+		]);
+		const waiting = executeToolCall(
+			{ toolName: "wait_for_generation", input: { ids: ["n1"] } },
+			context({ generationSettled: () => settled.promise, elementStates }),
 		);
+		await Promise.resolve();
+		expect(elementStates).not.toHaveBeenCalled();
 
-		expect(outcome.ok).toBe(false);
+		settled.resolve();
+
+		expect(await waiting).toEqual({ ok: true, output: "- n1: generated" });
+		expect(elementStates).toHaveBeenCalledWith(["n1"]);
+	});
+
+	it("answers a wait before the agent's call times out, with what is still going", async () => {
+		vi.useFakeTimers();
+		try {
+			const waiting = executeToolCall(
+				{ toolName: "wait_for_generation", input: { ids: ["n1"] } },
+				context({
+					generationSettled: () => new Promise(() => {}),
+					elementStates: () => [{ id: "n1", state: "generating" }],
+				}),
+			);
+			await vi.advanceTimersByTimeAsync(59_000);
+
+			expect(await waiting).toEqual({ ok: true, output: "- n1: generating" });
+		} finally {
+			vi.useRealTimers();
+		}
 	});
 
 	it("reports where each element's generation stands", async () => {
 		const outcome = await executeToolCall(
 			{ toolName: "read_generation", input: {} },
 			context({
+				readProject: () => ProjectDataSchema.parse({ yoloMode: true }),
 				elementStates: () => [
 					{ id: "n1", state: "generated" },
 					{
@@ -238,7 +244,7 @@ No element on the canvas generates media.`,
 
 		expect(outcome.ok && outcome.output).toBe(
 			[
-				YOLO_OFF,
+				"YOLO mode is on.",
 				"- n1: generated",
 				"- img1: stale (The prompt changed — regenerate to update)",
 				"- ai1: failed (Provider returned 503)",

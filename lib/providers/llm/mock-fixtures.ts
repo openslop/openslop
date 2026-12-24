@@ -1,6 +1,6 @@
 export const MOCK_TITLE = "Little Red";
 
-export const MOCK_SCRIPT = `<asset_style>Warm, earth tones. Whimsical storybook illustration with soft watercolors, gentle brush strokes, warm lighting.</asset_style>
+export const MOCK_ASSETS_OSML = `<asset_style>Warm, earth tones. Whimsical storybook illustration with soft watercolors, gentle brush strokes, warm lighting.</asset_style>
 
 <asset_voice name="Narrator" gender="feminine" age="adult" pitch="medium" accent="american" description="warm, grandmotherly, kind" language="en"></asset_voice>
 
@@ -16,13 +16,9 @@ export const MOCK_SCRIPT = `<asset_style>Warm, earth tones. Whimsical storybook 
 <asset_avatar name="Granny">Red's grandmother, a small elderly woman with deep brown skin, silver hair in a bun, twinkling hazel eyes behind round spectacles, wearing a soft purple shawl.</asset_avatar>
 <asset_voice name="Granny" gender="feminine" age="adult" pitch="medium" accent="american" description="caring, gentle, melodic" language="en"></asset_voice>
 
-<asset_avatar name="Owl">A large, ancient brown owl with speckled feathers, tufted ears and wise golden eyes.</asset_avatar>
-<asset_voice name="Owl" gender="feminine" age="adult" pitch="low" accent="american" description="ancient, calm, mysterious" language="en"></asset_voice>
+`;
 
-<asset_avatar name="Hunter">A broad-shouldered woodsman with a thick brown beard and blue eyes, wearing a green cloak and sturdy brown boots, with a hatchet at his belt.</asset_avatar>
-<asset_voice name="Hunter" gender="masculine" age="adult" pitch="low" accent="american" description="hearty, friendly, booming" language="en"></asset_voice>
-
-<music>Gentle, playful storybook orchestral bed, 1:40, warm and bright, under a narrator. Opens with a light flute melody over pizzicato strings and soft harp as the village wakes; at 0:25 a warm clarinet takes the tune for Mother and Red in the kitchen; at 0:50 the strings thin and slow as Owl watches from the oak; at 1:10 a low, kindly bassoon enters for Wolf picking berries. Ends on a held, curious string chord as Red and Wolf meet on the path. Mood: cheerful, cosy, a little mysterious. Key: G major. Tempo: 96 BPM, 4/4. Light orchestral film score, no lyrics.</music>
+export const MOCK_SCRIPT = `<music>Gentle, playful storybook orchestral bed, 1:40, warm and bright, under a narrator. Opens with a light flute melody over pizzicato strings and soft harp as the village wakes; at 0:25 a warm clarinet takes the tune for Mother and Red in the kitchen; at 0:50 the strings thin and slow as Owl watches from the oak; at 1:10 a low, kindly bassoon enters for Wolf picking berries. Ends on a held, curious string chord as Red and Wolf meet on the path. Mood: cheerful, cosy, a little mysterious. Key: G major. Tempo: 96 BPM, 4/4. Light orchestral film score, no lyrics.</music>
 
 <video>Shot 1: Slow pan across a peaceful village at the edge of a lush green forest on a sunny morning, from a cozy cottage with a red door toward the dirt path into the woods. Sound: birds singing, a light breeze in the trees. Shot 2: Wide shot down the flower-lined path as birds fly overhead.</video>
 
@@ -114,7 +110,7 @@ export const MOCK_QUICK_THOUGHTS = [
 /** Markdown, so a mock reply shows how a real one renders. */
 export const MOCK_DONE = `**Done.** No API key is set, so I'm a **mock**:
 
-- **First message:** I name the project and write a script with its cast.
+- **First message:** I name the project, add the cast and write a script.
 - **Every message after:** I edit scene 1, or say “animate the image in scene 2” and I'll swap it for a video.
 
 To talk to a real model, set \`ANTHROPIC_API_KEY\` in \`.env.local\` and restart the dev server.`;

@@ -1,6 +1,6 @@
 "use client";
 
-import { isTextUIPart } from "ai";
+import { isDataUIPart, isTextUIPart } from "ai";
 import { CopyButton } from "@/components/ui/copy-button";
 import { Hourglass, X } from "@/components/ui/icon";
 import { ICON_SIZES, TooltipIconButton } from "@/components/ui/icon-button";
@@ -9,8 +9,8 @@ import { turnBlocks, type TurnBlock } from "@/lib/agent/step-runs";
 import type { SloppyMessage } from "@/lib/agent/types";
 import { PanelCard } from "../canvas/panel/panel-card";
 import { ReplyMarkdown } from "./reply-markdown";
-import { StepRun, WorkedStatus } from "./turn-status";
-import { runSeconds, workedSeconds } from "./turn-display";
+import { StatusLine, StepRun, WorkedStatus } from "./turn-status";
+import { noticeSummary, runSeconds, workedSeconds } from "./turn-display";
 
 function UserBubble({ text }: { text: string }) {
 	return (
@@ -21,9 +21,18 @@ function UserBubble({ text }: { text: string }) {
 }
 
 export function UserMessage({ message }: { message: SloppyMessage }) {
-	return message.parts
-		.filter(isTextUIPart)
-		.map((part, index) => <UserBubble key={index} text={part.text} />);
+	const said = message.parts.filter(isTextUIPart);
+	return (
+		<>
+			{message.parts.filter(isDataUIPart).map((notice, index) => (
+				<StatusLine key={index}>{noticeSummary(notice.data)}</StatusLine>
+			))}
+			{said.length > 0 && <span className="sr-only">You said</span>}
+			{said.map((part, index) => (
+				<UserBubble key={index} text={part.text} />
+			))}
+		</>
+	);
 }
 
 export function QueuedMessage({

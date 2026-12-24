@@ -1,8 +1,16 @@
 "use client";
 
-import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+	useCallback,
+	useEffect,
+	useMemo,
+	useRef,
+	useState,
+	type ReactNode,
+} from "react";
 import {
 	DefaultChatTransport,
+	isTextUIPart,
 	lastAssistantMessageIsCompleteWithToolCalls,
 	type HttpChatTransportInitOptions,
 	type TextUIPart,
@@ -22,7 +30,12 @@ import {
 	hasPendingToolCall,
 	settleUnansweredCalls,
 } from "@/lib/agent/messages";
-import { sloppyMetadataSchema, type SloppyMessage } from "@/lib/agent/types";
+import type { ElementState } from "@/lib/agent/element-state";
+import {
+	sloppyMetadataSchema,
+	type QueuedPart,
+	type SloppyMessage,
+} from "@/lib/agent/types";
 import {
 	DRAFTING_TOOLS,
 	SCRIPT_STREAM_FIELDS,
@@ -37,6 +50,8 @@ import {
 } from "@/lib/project/project-provider";
 import { fetchOrThrow } from "@/lib/clients/http";
 import { toastError } from "@/lib/toast-error";
+
+const MAX_TURNS_WITHOUT_USER = 10;
 
 const STOPPED_TEXT = "Stopped by you before the editor finished it";
 
@@ -84,7 +99,6 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 	const projectId = useProjectId();
 	const initialTranscript = useInitialTranscript();
 	const editor = useSlateStatic();
-	const runTool = useAgentTools();
 	const model = useDefaultModels().text;
 	const effort = useProject((state) => state.effort);
 	const turnPick = useRef<ModelRef & { effort: Effort }>(undefined);
@@ -92,8 +106,20 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 	// Not the SDK's status, which reads as ready between steps.
 	const [loading, setLoading] = useState(false);
 	// A store, because the SDK's callbacks need the live value.
-	const [queuedMessages] = useState(() => createStore<TextUIPart[]>(() => []));
-	const queued = useStore(queuedMessages);
+	const [queuedParts] = useState(() => createStore<QueuedPart[]>(() => []));
+	const queued = useStore(queuedParts);
+	const turnsLeftWithoutUser = useRef(0);
+
+	const enqueue = useCallback(
+		(part: QueuedPart) =>
+			queuedParts.setState((current) => [...current, part], true),
+		[queuedParts],
+	);
+	const onGenerationSettled = useCallback(
+		(data: ElementState[]) => enqueue({ type: "data-generation", data }),
+		[enqueue],
+	);
+	const runTool = useAgentTools(onGenerationSettled);
 
 	const { messages, sendMessage, setMessages, stop, addToolOutput } =
 		useChat<SloppyMessage>({
@@ -120,8 +146,8 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 					!turnAbort.current?.signal.aborted &&
 					lastAssistantMessageIsCompleteWithToolCalls(options);
 				if (!readyForNextStep) return false;
-				if (queuedMessages.getState().length === 0) return true;
-				flushQueuedMessages();
+				if (!canFlush()) return true;
+				flushQueuedParts();
 				return false;
 			},
 			// Not awaited: the SDK awaits each call in turn, so this runs a step's calls together.
@@ -148,54 +174,77 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 				if (isAbort) return;
 				if (isError) {
 					turnAbort.current?.abort();
+					turnsLeftWithoutUser.current = 0;
 					setMessages((current) => settleUnansweredCalls(current));
 					setLoading(false);
 				} else if (finishReason !== "tool-calls") {
 					setLoading(false);
-					flushQueuedMessages();
+					flushQueuedParts();
 				}
 			},
 			onError: (error) => toastError(error, "Sloppy could not finish that"),
 			throttle: 50,
 		});
 
-	const flushQueuedMessages = useCallback(() => {
-		const parts = queuedMessages.getState();
-		if (parts.length === 0) return;
-		queuedMessages.setState([], true);
+	const canFlush = useCallback(() => {
+		const parts = queuedParts.getState();
+		return (
+			parts.some(isTextUIPart) ||
+			(parts.length > 0 && turnsLeftWithoutUser.current > 0)
+		);
+	}, [queuedParts]);
+
+	const flushQueuedParts = useCallback(() => {
+		if (!canFlush()) return;
+		const parts = queuedParts.getState();
+		turnsLeftWithoutUser.current = parts.some(isTextUIPart)
+			? MAX_TURNS_WITHOUT_USER
+			: turnsLeftWithoutUser.current - 1;
+		queuedParts.setState([], true);
 		turnPick.current = { ...model, effort };
 		turnAbort.current = new AbortController();
 		setLoading(true);
 		void sendMessage({ parts });
-	}, [queuedMessages, sendMessage, model, effort]);
+	}, [canFlush, queuedParts, sendMessage, model, effort]);
+
+	useEffect(() => {
+		if (!loading && turnsLeftWithoutUser.current > 0) flushQueuedParts();
+	}, [loading, queued, flushQueuedParts]);
+
+	useEffect(
+		() => () => {
+			turnAbort.current?.abort();
+			void stop();
+		},
+		[stop],
+	);
 
 	const writingScript = hasPendingToolCall(messages, DRAFTING_TOOLS);
 	const control = useMemo<SloppyControl>(
 		() => ({
 			send: (message) => {
-				queuedMessages.setState(
-					(current) => [...current, { type: "text", text: message }],
-					true,
-				);
-				if (!loading) flushQueuedMessages();
+				enqueue({ type: "text", text: message });
+				if (!loading) flushQueuedParts();
 			},
-			queued,
+			queued: queued.filter(isTextUIPart),
 			unqueue: (message) =>
-				queuedMessages.setState((current) => without(current, message), true),
+				queuedParts.setState((current) => without(current, message), true),
 			stop: () => {
 				turnAbort.current?.abort();
+				turnsLeftWithoutUser.current = 0;
 				setLoading(false);
 				void stop();
 				setMessages((current) => settleUnansweredCalls(current, STOPPED_TEXT));
-				flushQueuedMessages();
+				flushQueuedParts();
 			},
 			loading,
 			writingScript,
 		}),
 		[
-			queuedMessages,
+			queuedParts,
 			queued,
-			flushQueuedMessages,
+			enqueue,
+			flushQueuedParts,
 			setLoading,
 			setMessages,
 			stop,

@@ -26,10 +26,11 @@ import { setTitle } from "./set-title";
 import { updateScriptSettings } from "./update-script-settings";
 import { updateVideoSettings } from "./update-video-settings";
 import { viewResult } from "./view-result";
+import { waitForGeneration } from "./wait-for-generation";
 import { writeScript } from "./write-script";
 
 /** Registration is the contract: one entry is a tool's whole definition. */
-const TOOLS = {
+const SHARED_TOOLS = {
 	load_skill: loadSkill,
 	read_script: readScript,
 	read_generation: readGeneration,
@@ -57,17 +58,25 @@ const TOOLS = {
 	set_default_model: setDefaultModel,
 };
 
-export type AgentToolName = keyof typeof TOOLS;
+/** Sloppy is sent a message when a generation finishes; an agent over MCP can only wait on a call. */
+const TOOLS = { ...SHARED_TOOLS, wait_for_generation: waitForGeneration };
+
+export type AgentToolName = keyof typeof SHARED_TOOLS;
 
 /** What the model is offered: every tool's spec, none with an executor. */
 export const SLOPPY_TOOLS = Object.fromEntries(
-	Object.entries(TOOLS).map(([name, def]) => [name, def.spec]),
-) as { [TName in AgentToolName]: (typeof TOOLS)[TName]["spec"] };
+	Object.entries(SHARED_TOOLS).map(([name, def]) => [name, def.spec]),
+) as { [TName in AgentToolName]: (typeof SHARED_TOOLS)[TName]["spec"] };
+
+export const MCP_TOOLS = {
+	...SLOPPY_TOOLS,
+	wait_for_generation: waitForGeneration.spec,
+};
 
 /** How a call reads in the transcript. */
 export type ToolPresentation = { icon: IconComponent; label: string };
 
-const isToolName = (name: string): name is AgentToolName => name in TOOLS;
+const isToolName = (name: string): name is keyof typeof TOOLS => name in TOOLS;
 
 /** Null for a tool this build no longer offers, which a stored transcript still holds. */
 export function presentToolCall(
@@ -88,13 +97,6 @@ export const DRAFTING_TOOLS: ReadonlySet<string> = new Set(
 		.map(([name]) => name),
 );
 
-/** Tools whose call can leave elements needing generation. */
-export const INPUT_CHANGING_TOOLS: ReadonlySet<string> = new Set(
-	Object.entries(TOOLS)
-		.filter(([, def]) => def.draftsScript || def.changesInputs)
-		.map(([name]) => name),
-);
-
 /** Each tool whose input streams onto the canvas, by name, with the field that holds the OSML. */
 export const SCRIPT_STREAM_FIELDS: ReadonlyMap<string, string> = new Map(
 	Object.entries(TOOLS).flatMap(([name, def]) =>
@@ -105,7 +107,7 @@ export const SCRIPT_STREAM_FIELDS: ReadonlyMap<string, string> = new Map(
 /** A failure is reported, not thrown: the model reads it as the next observation. */
 export type ToolOutcome =
 	| Extract<
-			Awaited<ReturnType<(typeof TOOLS)[AgentToolName]["run"]>>,
+			Awaited<ReturnType<(typeof TOOLS)[keyof typeof TOOLS]["run"]>>,
 			{ ok: true }
 	  >
 	| { ok: false; errorText: string };

@@ -5,16 +5,22 @@ import { createRoot, type Root } from "react-dom/client";
 import { Transforms, type Editor } from "slate";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { element, makeEditor } from "@/lib/canvas/__tests__/_assets";
+import { getCanvasElements } from "@/lib/canvas/assets";
 import { requireElement } from "@/lib/canvas/editor-ops";
 import { getElementBodyText } from "@/lib/canvas/osml-serializer";
 import { captionsNodeId } from "@/lib/captions/captions-job";
 import { toCaption } from "@/lib/captions/word-captions";
+import { buildCtx } from "@/lib/generation/__tests__/_context";
+import type { GenerationNode } from "@/lib/generation/graph";
 import { GenerationQueue } from "@/lib/generation/queue";
+import type { AssetResult } from "@/lib/connectors/types";
 import { resultQueue } from "@/lib/project/__tests__/_canvas";
 import { createProjectStore } from "@/lib/project/store";
 import { useAgentTools } from "../use-agent-tools";
 
 let editor: Editor;
+const onGenerationSettled = vi.fn();
+const finishJob = new Map<string, (result: AssetResult) => void>();
 let queue: GenerationQueue;
 const store = createProjectStore();
 
@@ -32,10 +38,11 @@ vi.mock("@/lib/generation/generation-queue-provider", () => ({
 	useGenerationQueue: () => queue,
 }));
 vi.mock("@/lib/generation/generate-for-element", () => ({
-	generateForElement: () => new Promise(() => {}),
+	generateForElement: ({ id }: GenerationNode) =>
+		new Promise((resolve) => finishJob.set(id, resolve)),
 }));
 vi.mock("@/lib/generation/use-build-context", () => ({
-	useBuildContext: () => () => ({ canvas: [] }),
+	useBuildContext: () => () => buildCtx(getCanvasElements(editor.children)),
 }));
 
 const container = document.body.appendChild(document.createElement("div"));
@@ -43,7 +50,7 @@ let root: Root;
 let runTool: ReturnType<typeof useAgentTools>;
 
 function Probe() {
-	const tools = useAgentTools();
+	const tools = useAgentTools(onGenerationSettled);
 	useEffect(() => {
 		runTool = tools;
 	}, [tools]);
@@ -75,6 +82,7 @@ beforeEach(() => {
 		},
 	]);
 	queue = new GenerationQueue();
+	onGenerationSettled.mockReset();
 	root = createRoot(container);
 	act(() => root.render(<Probe />));
 });
@@ -170,4 +178,68 @@ it("captions only what has no captions yet when no ids are named", async () => {
 
 	expect(queue.getJob(captionsNodeId("line"))?.state).toBe("generating");
 	expect(queue.getJob(captionsNodeId("video"))).toBeNull();
+});
+
+describe("generate", () => {
+	const generate = (ids?: string[]) =>
+		runTool({ toolName: "generate", input: { ids } });
+	const cancel = (id: string) => act(async () => queue.cancel(id));
+	const finish = (id: string) =>
+		act(async () => finishJob.get(id)?.({ durationSec: 1 }));
+
+	it("starts everything missing in the scenes when no ids are named", async () => {
+		expect(await generate()).toEqual({
+			ok: true,
+			output: "Generating video, line.",
+		});
+		expect(queue.getJob("video")).not.toBeNull();
+		expect(queue.getJob("line")).not.toBeNull();
+	});
+
+	it("generates a named element again even when it has a result", async () => {
+		queue = resultQueue({ video: { videoUrl: "cat.mp4" } });
+		act(() => root.render(<Probe />));
+
+		await generate(["video"]);
+
+		expect(queue.getJob("video")).not.toBeNull();
+		expect(queue.getJob("line")).toBeNull();
+	});
+
+	it("refuses an id that is not on the canvas", async () => {
+		expect((await generate(["ghost"])).ok).toBe(false);
+	});
+
+	it("leaves the user's own file alone", async () => {
+		queue = resultQueue({ video: { videoUrl: "cat.mp4", uploaded: true } });
+		act(() => root.render(<Probe />));
+
+		expect(await generate(["video"])).toEqual({
+			ok: true,
+			output: "Nothing to generate.\nSkipped video: it is the user's own file.",
+		});
+		expect(queue.getJob("video")).toBeNull();
+	});
+
+	it("tells how the elements of one call ended, once all of them have", async () => {
+		await generate();
+		await finish("video");
+		expect(onGenerationSettled).not.toHaveBeenCalled();
+
+		await finish("line");
+
+		expect(onGenerationSettled).toHaveBeenCalledExactlyOnceWith([
+			{ id: "video", state: "generated" },
+			{ id: "line", state: "generated" },
+		]);
+	});
+
+	it("leaves out what the user cancelled or deleted", async () => {
+		await generate();
+		await cancel("line");
+		Transforms.removeNodes(editor, { at: requireElement(editor, "video")[1] });
+		await finish("video");
+
+		expect(onGenerationSettled).not.toHaveBeenCalled();
+	});
 });

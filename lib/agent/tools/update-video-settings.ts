@@ -89,5 +89,4 @@ export const updateVideoSettings = defineTool({
 
 		return `Set ${changed.join(", ")}. The preview and the export show it now.`;
 	},
-	changesInputs: true,
 });

@@ -9,8 +9,6 @@ import type { MediaItem } from "@/lib/project/media";
 import type { Provider } from "@/lib/connectors/types";
 import type { ModelDefaults } from "@/lib/connectors/models";
 import type { CaptionsReport } from "@/lib/captions/auto-captions";
-import type { GenerateReport } from "@/lib/generation/generate-elements";
-import type { GenerateTarget } from "./generate";
 
 export const PROJECT_SETTERS = [
 	"setTitle",
@@ -18,6 +16,11 @@ export const PROJECT_SETTERS = [
 	"updateVideoSettings",
 	"updateModels",
 ] as const;
+
+export type GenerateReport = {
+	generating: string[];
+	skipped: { id: string; reason: string }[];
+};
 
 /** What a tool can do to the project, never the parts it is built from. */
 export type AgentToolContext = Pick<
@@ -31,13 +34,15 @@ export type AgentToolContext = Pick<
 	estimateVisualSpans: () => VisualSpan[];
 	estimateRuntime: () => number;
 	elementResult: (id: string) => Promise<ElementResult | undefined>;
-	elementStates: () => ElementState[];
+	/** Every generated element, or only `ids`. */
+	elementStates: (ids?: string[]) => ElementState[];
+	generate: (ids?: string[]) => GenerateReport;
+	generationSettled: (ids: string[]) => Promise<unknown>;
 	readProject: () => ProjectData;
 	modelDefaults: () => ModelDefaults;
 	editScript: (ops: RefineOp[]) => RefineReport;
 	isConnected: (provider: Provider) => boolean;
 	generateCaptions: (ids?: string[]) => CaptionsReport;
-	generate: (target: GenerateTarget) => GenerateReport;
 	captionMedia: (item: MediaItem) => Promise<void>;
 	setElementResult: (id: string, url: string) => Promise<void>;
 	viewMedia: (item: MediaItem) => Promise<ResultView>;
