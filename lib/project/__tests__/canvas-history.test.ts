@@ -1,5 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { Autosaver } from "../autosave";
+import {
+	AUTOSAVE_DEBOUNCE_MS,
+	createAutosaver,
+	type Autosaver,
+} from "../autosave";
 import {
 	CanvasHistory,
 	FOLD_WINDOW_MS,
@@ -9,6 +13,9 @@ import {
 import type { ProjectDocument } from "../project-document";
 import type { SavedProject } from "../saved-project";
 import { ProjectDataSchema } from "../store";
+
+const saveProject = vi.hoisted(() => vi.fn());
+vi.mock("../api", () => ({ saveProject }));
 
 /** A version is identified by its script here; the other fields ride along. */
 const content = (script: string): SavedProject => ({
@@ -192,6 +199,26 @@ describe("CanvasHistory", () => {
 			history.backToLatest();
 
 			expect(document.current()).toEqual(content("typed since"));
+		});
+
+		it("keeps saving edits after a version fails to open", async () => {
+			autosaver = createAutosaver({
+				projectId: "p1",
+				document,
+				onSaved: vi.fn(),
+				onError: vi.fn(),
+			});
+			history = new CanvasHistory(storage, document, autosaver);
+
+			await expect(history.preview("gone")).rejects.toThrow("No version gone");
+			document.write(content("typed since"));
+			autosaver.schedule();
+			await vi.advanceTimersByTimeAsync(AUTOSAVE_DEBOUNCE_MS);
+
+			expect(saveProject).toHaveBeenCalledWith(
+				"p1",
+				expect.objectContaining({ script: "typed since" }),
+			);
 		});
 	});
 

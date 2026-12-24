@@ -172,7 +172,9 @@ it("preserves drag-handle focus when another control precedes it", async () => {
 	firstHandle.focus();
 	await pressKey(firstHandle, "Space", " ");
 	await pressKey(document, "ArrowDown", "ArrowDown");
+	firstHandle.blur();
 	await pressKey(document, "Space", " ");
+	await act(() => new Promise((resolve) => requestAnimationFrame(resolve)));
 
 	expect(document.activeElement).toBe(firstHandle);
 });
