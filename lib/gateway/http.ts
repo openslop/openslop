@@ -70,7 +70,7 @@ export class HttpAssetGateway<TParams> implements AssetGateway<TParams> {
 
 export class HttpTTSGateway extends HttpAssetGateway<TTSGenerateParams> {
 	constructor(config: ResolvedConnectorConfig) {
-		super(config, "tts");
+		super(config, "speech");
 	}
 
 	/** A voice search names its model like a generation does, so the route knows whose key to read. */

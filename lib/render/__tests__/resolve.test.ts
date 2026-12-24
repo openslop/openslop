@@ -1,32 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { resolveElements } from "../resolve";
-import {
-	SCENE_TYPE,
-	type ContentElement,
-	type Scene,
-} from "@/lib/canvas/types";
+import type { ContentElement } from "@/lib/canvas/types";
 import type { AssetResult } from "@/lib/connectors/types";
-import { splitAttributes } from "@/lib/canvas/element-attributes";
+import { element } from "@/lib/canvas/__tests__/_assets";
+import { scene } from "@/lib/canvas/__tests__/_fixtures";
 import { toCaption } from "@/lib/captions/word-captions";
 
-function makeElement(
+const makeElement = (
 	id: string,
 	type: ContentElement["type"],
-	attributes: Record<string, string> = {},
-): ContentElement {
-	return {
-		id,
-		type,
-		...splitAttributes(attributes),
-		children: [{ id: `${id}-text`, text: "test" }],
-	};
-}
-
-const sceneOf = (children: ContentElement[]): Scene => ({
-	id: "scene-1",
-	type: SCENE_TYPE,
-	children,
-});
+	attributes?: Record<string, string>,
+) => element(id, type, "test", attributes);
 
 const ASSET: AssetResult = {
 	imageUrl: "https://example.com/asset.png",
@@ -47,7 +31,7 @@ describe("resolveElements", () => {
 		};
 
 		const resolved = resolveElements(
-			[sceneOf(elements)],
+			[scene(elements, "scene-1")],
 			(id) => results[id] ?? null,
 		);
 
@@ -99,7 +83,7 @@ describe("resolveElements", () => {
 		};
 
 		const resolved = resolveElements(
-			[sceneOf(elements)],
+			[scene(elements)],
 			(id) => results[id] ?? null,
 		);
 		expect(resolved).toHaveLength(1);
@@ -115,7 +99,7 @@ describe("resolveElements", () => {
 			makeElement("s1", "sound", { loops: "4" }),
 			makeElement("s2", "sound"),
 		];
-		const resolved = resolveElements([sceneOf(elements)], () => ASSET);
+		const resolved = resolveElements([scene(elements)], () => ASSET);
 		expect(resolved[0].loops).toBe(4);
 		expect(resolved[1].loops).toBe(1);
 	});
@@ -126,7 +110,7 @@ describe("resolveElements", () => {
 			makeElement("s2", "music", { volume: "0" }),
 			makeElement("s3", "music"),
 		];
-		const resolved = resolveElements([sceneOf(elements)], () => ASSET);
+		const resolved = resolveElements([scene(elements)], () => ASSET);
 		expect(resolved[0].volume).toBe(3);
 		expect(resolved[1].volume).toBe(0);
 		expect(resolved[2].volume).toBe(10);
@@ -143,8 +127,8 @@ describe("resolveElements", () => {
 			img: { imageUrl: "https://example.com/i.png", durationSec: 0 },
 		};
 		const getResult = (id: string) => results[id] ?? ASSET;
-		const resolveOne = (element: ContentElement) =>
-			resolveElements([sceneOf([element])], getResult)[0];
+		const resolveOne = (visual: ContentElement) =>
+			resolveElements([scene([visual])], getResult)[0];
 
 		it("captions an element with the words on its own result", () => {
 			expect(resolveOne(makeElement("vid", "video")).captions).toEqual(heard);
@@ -159,7 +143,7 @@ describe("resolveElements", () => {
 		it("applies a video's trims", () => {
 			const [video] = resolveElements(
 				[
-					sceneOf([
+					scene([
 						makeElement("v1", "video", {
 							trimStart: "1",
 							trimEnd: "4",

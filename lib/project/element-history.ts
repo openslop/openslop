@@ -2,10 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { v5 as uuidv5 } from "uuid";
 import { z } from "zod";
 import { ElementTypeSchema } from "@/lib/canvas/types";
-import {
-	ASSET_CONNECTOR_TYPES,
-	AssetResultSchema,
-} from "@/lib/connectors/types";
+import { AssetResultSchema } from "@/lib/connectors/types";
 import type { ElementVersionStorage } from "@/lib/generation/history";
 import { GenerationInputsSchema } from "@/lib/generation/inputs";
 import {
@@ -21,7 +18,6 @@ const TABLE = "element_history";
 const RowSchema = z.object({
 	element_id: z.string(),
 	created_at: z.string(),
-	connector_type: z.enum(ASSET_CONNECTOR_TYPES),
 	element_type: ElementTypeSchema,
 	inputs: GenerationInputsSchema,
 	result: AssetResultSchema,
@@ -31,7 +27,6 @@ const RowSchema = z.object({
 const toVersion = (row: z.infer<typeof RowSchema>): ElementVersion => ({
 	elementId: row.element_id,
 	createdAt: row.created_at,
-	connectorType: row.connector_type,
 	elementType: row.element_type,
 	inputs: row.inputs,
 	result: row.result,
@@ -42,7 +37,6 @@ const toRow = (projectId: string, version: CommittedVersion) => ({
 	id: versionRowId(projectId, version),
 	project_id: projectId,
 	element_id: version.elementId,
-	connector_type: version.connectorType,
 	element_type: version.elementType,
 	inputs: version.inputs,
 	result: version.result,

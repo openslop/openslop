@@ -31,11 +31,10 @@ type ConcurrencyLimits = Record<AssetConnectorType, number>;
 const DEFAULT_CONCURRENCY_LIMITS: ConcurrencyLimits = {
 	video: 3,
 	image: 3,
-	tts: 1,
-	voice: 1,
+	speech: 1,
 	music: 1,
-	sfx: 1,
-	stt: 1,
+	sound: 1,
+	captions: 1,
 };
 
 type InFlight = {
@@ -147,7 +146,6 @@ export class GenerationQueue {
 		this.commit({
 			elementId: node.id,
 			elementType: node.request.elementType,
-			connectorType: node.request.connectorType,
 			inputs: generationInputs(node, this),
 			result,
 			pinned,
@@ -302,7 +300,7 @@ export class GenerationQueue {
 			(result) =>
 				lands
 					? this.land(elementId, lands, result)
-					: this.commit(generatedVersion(element, connectorType, result)),
+					: this.commit(generatedVersion(element, result)),
 		);
 	}
 
@@ -312,7 +310,7 @@ export class GenerationQueue {
 			const { element, connectorType } = job;
 			switch (job.state) {
 				case "recorded":
-					this.commit(generatedVersion(element, connectorType, job.result));
+					this.commit(generatedVersion(element, job.result));
 					break;
 				case "failed":
 					this.setError(element.id, job.error);
@@ -322,8 +320,7 @@ export class GenerationQueue {
 						element.id,
 						connectorType,
 						(signal) => awaitElementJob(job, signal),
-						(result) =>
-							this.commit(generatedVersion(element, connectorType, result)),
+						(result) => this.commit(generatedVersion(element, result)),
 					);
 			}
 		}

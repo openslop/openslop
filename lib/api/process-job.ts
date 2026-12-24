@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { vendorParams, type VendorParams } from "@/lib/connectors/models";
-import type { ModelRef } from "@/lib/connectors/types";
+import type { AssetConnectorType, ModelRef } from "@/lib/connectors/types";
 import { errorMessage } from "@/lib/errors";
 import { isTerminal } from "@/lib/gateway/base";
 import { chargedUsd, type AssetProvider } from "@/lib/providers/base";
@@ -14,13 +14,7 @@ import {
 import { generatedVersion } from "@/lib/generation/versions";
 import { saveElementVersion } from "@/lib/project/element-history";
 import { createServiceClient } from "@/lib/supabase/service";
-import {
-	claimJob,
-	loadJobForProcessing,
-	updateJob,
-	type JobConnectorType,
-	type JobRow,
-} from "./jobs";
+import { claimJob, loadJobForProcessing, updateJob, type JobRow } from "./jobs";
 import { logger } from "./logger";
 import { familyFor, providerForPick } from "./route-families";
 
@@ -40,7 +34,7 @@ type ProviderReply =
 type CallProvider = (job: JobRow) => Promise<ProviderReply>;
 
 const generate =
-	(type: Exclude<JobConnectorType, "video">): CallProvider =>
+	(type: Exclude<AssetConnectorType, "video">): CallProvider =>
 	async (job) => {
 		const provider: AssetProvider<VendorParams<ModelRef>> =
 			await providerForPick(job.user_id, type, job.request);
@@ -76,12 +70,12 @@ const submitOrPollVideo: CallProvider = async (job) => {
 	}
 };
 
-const CALL_PROVIDER: Record<JobConnectorType, CallProvider> = {
+const CALL_PROVIDER: Record<AssetConnectorType, CallProvider> = {
 	image: generate("image"),
 	music: generate("music"),
-	sfx: generate("sfx"),
-	stt: generate("stt"),
-	tts: generate("tts"),
+	sound: generate("sound"),
+	captions: generate("captions"),
+	speech: generate("speech"),
 	video: submitOrPollVideo,
 };
 
@@ -119,7 +113,6 @@ async function recordOnElement(
 		projectId,
 		generatedVersion(
 			{ id, type, inputs },
-			connectorType,
 			recordedResult(connectorType, result, costUsd),
 		),
 	);

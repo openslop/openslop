@@ -19,7 +19,6 @@ import {
 	PopoverTrigger,
 } from "@/components/ui/popover";
 import { Skeleton } from "@/components/ui/skeleton";
-import { SimpleTooltip } from "@/components/ui/tooltip";
 import { useSlateStatic } from "slate-react";
 import { applyElementVersion } from "@/lib/canvas/editor-ops";
 import { getVolumeGain } from "@/lib/canvas/element-playback";
@@ -203,13 +202,11 @@ export function ElementHistoryPopover({ elementId }: { elementId: string }) {
 				setOpen(next);
 			}}
 		>
-			<SimpleTooltip label="Generation history">
-				<PopoverTrigger asChild>
-					<HeaderIconButton ariaLabel="Generation history">
-						<History />
-					</HeaderIconButton>
-				</PopoverTrigger>
-			</SimpleTooltip>
+			<PopoverTrigger asChild>
+				<HeaderIconButton label="Generation history">
+					<History />
+				</HeaderIconButton>
+			</PopoverTrigger>
 			<PopoverContent
 				align="start"
 				aria-label="Generation history"

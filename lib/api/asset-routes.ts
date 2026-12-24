@@ -5,16 +5,10 @@ import {
 	type JobPoll,
 	type JobSubmission,
 } from "@/lib/gateway/base";
-import type { ModelRef } from "@/lib/connectors/types";
+import type { AssetConnectorType, ModelRef } from "@/lib/connectors/types";
 import { errorMessage } from "@/lib/errors";
 import { fromKeys, keysOf } from "@/lib/utils";
-import {
-	createJob,
-	findLiveElementJob,
-	getJob,
-	updateJob,
-	type JobConnectorType,
-} from "./jobs";
+import { createJob, findLiveElementJob, getJob, updateJob } from "./jobs";
 import { enqueueJob } from "./job-queue";
 import { failIfExpired } from "./job-deadline";
 import {
@@ -36,15 +30,18 @@ import { createSessionParamRouteHandler } from "./route-handler";
 const ASSET_ROUTES = {
 	image: { fields: IMAGE_FIELDS, label: "Image generation" },
 	video: { fields: VIDEO_FIELDS, label: "Video submission" },
-	tts: { fields: TTS_FIELDS, label: "Speech generation" },
+	speech: { fields: TTS_FIELDS, label: "Speech generation" },
 	music: { fields: MUSIC_FIELDS, label: "Music generation" },
-	sfx: { fields: AUDIO_FIELDS, label: "SFX generation" },
-	stt: { fields: STT_FIELDS, label: "Captions generation" },
-} satisfies Record<JobConnectorType, { fields: z.ZodRawShape; label: string }>;
+	sound: { fields: AUDIO_FIELDS, label: "Sound generation" },
+	captions: { fields: STT_FIELDS, label: "Captions generation" },
+} satisfies Record<
+	AssetConnectorType,
+	{ fields: z.ZodRawShape; label: string }
+>;
 
 const assetRouteHandler = <TPicked extends ModelRef>(
 	family: RouteFamily<TPicked>,
-	type: JobConnectorType,
+	type: AssetConnectorType,
 ) => {
 	const { fields, label } = ASSET_ROUTES[type];
 	return family.createHandler({

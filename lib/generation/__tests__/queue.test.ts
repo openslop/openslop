@@ -98,13 +98,13 @@ describe("GenerationQueue", () => {
 
 		it("limits each connector type independently", () => {
 			generateMock.mockReturnValue(pending());
-			const queue = new GenerationQueue({ limits: { image: 1, tts: 2 } });
+			const queue = new GenerationQueue({ limits: { image: 1, speech: 2 } });
 
 			queue.enqueueGraph([
 				imageNode("i1"),
 				imageNode("i2"),
-				imageNode("t1", [], { connectorType: "tts" }),
-				imageNode("t2", [], { connectorType: "tts" }),
+				imageNode("t1", [], { connectorType: "speech" }),
+				imageNode("t2", [], { connectorType: "speech" }),
 			]);
 
 			expect(queue.getJob("i1")?.state).toBe("generating");
@@ -610,7 +610,6 @@ describe("GenerationQueue", () => {
 			generationQueue.restoreVersion({
 				elementId: "rr1",
 				elementType: "image",
-				connectorType: "image",
 				inputs,
 				result,
 				pinned: false,
@@ -641,7 +640,6 @@ describe("GenerationQueue", () => {
 			generationQueue.restoreVersion({
 				elementId: "rr2",
 				elementType: "image",
-				connectorType: "image",
 				inputs,
 				result: first,
 				pinned: false,
@@ -669,7 +667,6 @@ describe("GenerationQueue", () => {
 			generationQueue.restoreVersion({
 				elementId: "rr3",
 				elementType: "image",
-				connectorType: "image",
 				inputs: shared,
 				result: uploaded,
 				pinned: true,
@@ -699,7 +696,6 @@ describe("GenerationQueue", () => {
 			generationQueue.restoreVersion({
 				elementId: "rr4",
 				elementType: "image",
-				connectorType: "image",
 				inputs: shared,
 				result: generated,
 				pinned: false,
@@ -764,7 +760,6 @@ describe("GenerationQueue", () => {
 			expect(committed).toHaveBeenCalledWith(
 				expect.objectContaining({
 					elementId: "v1",
-					connectorType: "image",
 					pinned: false,
 					result: { imageUrl: "first.png", durationSec: 0 },
 				}),
@@ -1191,7 +1186,6 @@ describe("GenerationQueue", () => {
 			expect(committed).toHaveBeenCalledExactlyOnceWith({
 				elementId: "shot-1",
 				elementType: "video",
-				connectorType: "video",
 				inputs: element.inputs,
 				result: video,
 				pinned: false,

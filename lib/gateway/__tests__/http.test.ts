@@ -144,7 +144,7 @@ describe("HTTP gateways", () => {
 				await gateway.searchVoices({ gender: "feminine", limit: 5 }),
 			).toEqual(voices);
 			const url = parseUrl(fetchMock.mock.calls[0][0] as string);
-			expect(url.pathname).toBe("/api/v1/tts/voices");
+			expect(url.pathname).toBe("/api/v1/speech/voices");
 			expect(url.searchParams.get("gender")).toBe("feminine");
 			expect(url.searchParams.get("limit")).toBe("5");
 			expect(url.searchParams.get("provider")).toBe("openslop");
@@ -176,7 +176,7 @@ describe("HTTP gateways", () => {
 			).resolves.toEqual(preview);
 
 			const url = parseUrl(fetchMock.mock.calls[0][0] as string);
-			expect(url.pathname).toBe("/api/third-party/tts/voices/preview");
+			expect(url.pathname).toBe("/api/third-party/speech/voices/preview");
 			expect(url.searchParams.get("voiceId")).toBe("v-sol");
 			expect(url.searchParams.get("provider")).toBe("cartesia");
 			expect(url.searchParams.get("model")).toBe("Sonic 3.6");
@@ -190,7 +190,7 @@ describe("HTTP gateways", () => {
 			});
 
 			const url = parseUrl(fetchMock.mock.calls[0][0] as string);
-			expect(url.pathname).toBe("/api/third-party/tts/voices");
+			expect(url.pathname).toBe("/api/third-party/speech/voices");
 			expect(url.searchParams.get("provider")).toBe("cartesia");
 			expect(url.searchParams.get("model")).toBe("Sonic 3.6");
 			expect(url.searchParams.has("query")).toBe(false);

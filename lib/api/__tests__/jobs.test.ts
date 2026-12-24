@@ -5,10 +5,10 @@ import { describe, expect, it, vi } from "vitest";
 import { AssetBundle } from "@/lib/api/asset-bundle";
 import { inputsFor } from "@/lib/generation/__tests__/_graph";
 import { LIVE_STATUSES } from "@/lib/gateway/base";
+import { ASSET_CONNECTOR_TYPES } from "@/lib/connectors/types";
 import {
 	findLiveElementJob,
 	getJob,
-	JOB_CONNECTOR_TYPES,
 	loadElementJobs,
 	loadJobForProcessing,
 } from "../jobs";
@@ -104,7 +104,7 @@ describe("getJob", () => {
 		]);
 		expect(table.in).toHaveBeenCalledExactlyOnceWith(
 			"connector_type",
-			JOB_CONNECTOR_TYPES,
+			ASSET_CONNECTOR_TYPES,
 		);
 	});
 
@@ -151,9 +151,9 @@ describe("loadJobForProcessing", () => {
 		await expect(loadJobForProcessing(JOB_ID)).resolves.toEqual(STORED_JOB);
 	});
 
-	it("rejects a booked llm row, which no queue message should name", async () => {
+	it("rejects a booked text row, which no queue message should name", async () => {
 		answerWith({
-			data: { ...STORED_JOB, connector_type: "llm" },
+			data: { ...STORED_JOB, connector_type: "text" },
 			error: null,
 		});
 
