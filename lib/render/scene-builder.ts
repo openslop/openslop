@@ -1,4 +1,6 @@
-import remove from "lodash/remove";
+import groupBy from "lodash/groupBy";
+import mapValues from "lodash/mapValues";
+import range from "lodash/range";
 import { CONTENT_TYPES } from "@/lib/canvas/types";
 import {
 	DEFAULT_FPS,
@@ -22,6 +24,9 @@ export type BuildLayoutOptions = VideoSettings &
 // Without this slack the total ceils into a trailing frame with no content.
 const FRAME_EPSILON = 1e-6;
 
+/** Past any real clip: a stored length can be any number, and the timeline draws all of it. */
+const LONGEST_CLIP_SEC = 24 * 60 * 60;
+
 const sequenceAt = (
 	element: ResolvedElement,
 	start: number,
@@ -33,33 +38,29 @@ const sequenceAt = (
 	minDuration,
 });
 
-type SequenceMap = RenderLayout["sequences"];
+/** An element whose copies start `stride` apart, until `cutoff` or the end of the layout. */
+type LoopedElement = {
+	element: ResolvedElement;
+	start: number;
+	stride: number;
+	cutoff?: number;
+};
 
-/**
- * Lays down `element.loops` copies, each `stride` after the last. A stride
- * shorter than the copy overlaps them, which is how a looping effect crossfades
- * across its seam rather than cutting.
- */
-function pushCopies(
-	sequences: SequenceMap,
-	element: ResolvedElement,
-	start: number,
-	stride: number,
-) {
-	const list = (sequences[element.type] ??= []);
-	for (let i = 0; i < element.loops; i++)
-		list.push(sequenceAt(element, start + i * stride, 0));
-}
-
-/** Drops what starts at `cutoff` or later and cuts what runs past it. */
-function cutAt(list: Sequence[] = [], cutoff: number) {
-	remove(list, ({ start }) => start > cutoff - FRAME_EPSILON);
-	for (const sequence of list) {
-		if (sequence.start + sequence.duration > cutoff) {
-			sequence.duration = cutoff - sequence.start;
-			sequence.maxDuration = sequence.duration;
-		}
-	}
+/** Copies closer together than they are long overlap, which is how a looping effect crossfades across its seam. */
+function layDown(
+	{ element, start, stride, cutoff = Infinity }: LoopedElement,
+	layoutEnd: number,
+): Sequence[] {
+	const end = Math.min(cutoff, layoutEnd);
+	const room = end - FRAME_EPSILON - start;
+	if (room < 0) return [];
+	const fitting = stride > 0 ? Math.floor(room / stride) + 1 : 1;
+	return range(Math.min(element.loops, fitting)).map((copy) => {
+		const sequence = sequenceAt(element, start + copy * stride, 0);
+		if (sequence.start + sequence.duration <= end) return sequence;
+		const duration = end - sequence.start;
+		return { ...sequence, duration, maxDuration: duration };
+	});
 }
 
 const isStill = ({ element }: Sequence) =>
@@ -77,14 +78,14 @@ export function buildRenderLayout(
 		transitionOverlapSec(settings.transitionType),
 	);
 	const series: Sequence[] = [];
-	const sequences: SequenceMap = {};
+	const looped: LoopedElement[] = [];
 	let overlayCursor = 0;
 	let overlaySec = 0;
 
 	for (const raw of elements) {
 		const element = {
 			...raw,
-			trimDurationSec: onGrid(raw.trimDurationSec),
+			trimDurationSec: onGrid(Math.min(raw.trimDurationSec, LONGEST_CLIP_SEC)),
 			mediaDurationSec: onGrid(raw.mediaDurationSec),
 		};
 		const stride = onGrid(loopStrideSec(element));
@@ -93,11 +94,12 @@ export function buildRenderLayout(
 
 		switch (element.role) {
 			case "effect":
-				pushCopies(sequences, element, overlayCursor, stride);
+				looped.push({ element, start: overlayCursor, stride });
 				break;
 			case "background":
-				cutAt(sequences[element.type], cursor);
-				pushCopies(sequences, element, cursor, stride);
+				for (const earlier of looped)
+					if (earlier.element.type === element.type) earlier.cutoff ??= cursor;
+				looped.push({ element, start: cursor, stride });
 				break;
 			case "foreground":
 				// TransitionSeries overlaps each sequence with the one before it by the transition.
@@ -116,7 +118,7 @@ export function buildRenderLayout(
 				}
 				overlaySec += element.trimDurationSec;
 				current.minDuration = Math.max(current.minDuration, overlaySec);
-				pushCopies(sequences, element, overlayCursor, stride);
+				looped.push({ element, start: overlayCursor, stride });
 				overlayCursor += element.trimDurationSec;
 				break;
 		}
@@ -125,7 +127,10 @@ export function buildRenderLayout(
 	const last = series.at(-1);
 	const totalDurationSec = last ? last.start + totalDuration(last) : 0;
 
-	for (const list of Object.values(sequences)) cutAt(list, totalDurationSec);
+	const sequences = mapValues(
+		groupBy(looped, ({ element }) => element.type),
+		(ofType) => ofType.flatMap((one) => layDown(one, totalDurationSec)),
+	);
 
 	// Cosmetic only: draws image clips on the timeline across their whole slot
 	for (const still of series.filter(isStill))

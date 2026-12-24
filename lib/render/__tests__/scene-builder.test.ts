@@ -99,6 +99,13 @@ describe("buildRenderLayout", () => {
 			expect(layout.sequences.video).toBeUndefined();
 		});
 
+		it("holds a still a day at most, however late its trim ends", () => {
+			const layout = layoutOf([
+				el({ id: "img1", type: "image", trimDurationSec: 1e12 }),
+			]);
+			expect(layout.totalDurationSec).toBe(24 * 60 * 60);
+		});
+
 		it("clamps a foreground shorter than the minimum duration", () => {
 			const layout = layoutOf([
 				el({ id: "img1", type: "image", trimDurationSec: 0 }),
@@ -457,6 +464,18 @@ describe("buildRenderLayout", () => {
 			expect(sound[1].start).toBeCloseTo(4 - LOOP_OVERLAP, 5);
 			expect(totalDuration(sound[1])).toBeCloseTo(1 + LOOP_OVERLAP, 5);
 		});
+
+		it.each(["sound", "music"] as const)(
+			"lays down only the copies of a %s that play, however many loops it asks for",
+			(type) => {
+				const layout = layoutOf([
+					el({ id: "video1", type: "video", trimDurationSec: 5 }),
+					el({ id: "a1", type, trimDurationSec: 4, loops: 1e12 }),
+					el({ id: "a2", type, trimDurationSec: 0, loops: 1e12 }),
+				]);
+				expect(layout.sequences[type]?.length).toBeLessThan(5);
+			},
+		);
 
 		it("drops effects when no scene exists", () => {
 			const layout = layoutOf([
