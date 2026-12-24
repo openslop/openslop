@@ -5,7 +5,11 @@ import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { listModels } from "@/lib/connectors/models";
-import { openMenu } from "@/app/components/canvas/__tests__/_mount";
+import {
+	chooseMenuItem,
+	click,
+	openMenu,
+} from "@/app/components/canvas/__tests__/_mount";
 import { ModelDefaultControl } from "../model-default-control";
 
 vi.mock("../use-provider-keys", () => ({
@@ -15,27 +19,6 @@ vi.mock("../use-provider-keys", () => ({
 vi.mock("@/lib/settings/use-settings", () => ({
 	useSettings: () => ({ open: vi.fn() }),
 }));
-
-const menuRows = (menu: ParentNode = document.body) =>
-	Array.from(menu.querySelectorAll<HTMLElement>('[role^="menuitem"]'));
-
-function openProvider(name: string) {
-	const row = menuRows().find(
-		(item) =>
-			item.hasAttribute("aria-haspopup") && item.textContent?.startsWith(name),
-	);
-	if (!row) throw new Error(`no provider row ${name}`);
-	act(() => {
-		row.focus();
-		row.dispatchEvent(
-			new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }),
-		);
-	});
-	const id = row.getAttribute("aria-controls");
-	const submenu = id && document.getElementById(id);
-	if (!submenu) throw new Error(`no submenu for ${name}`);
-	return menuRows(submenu);
-}
 
 it("sets the picked model for its type", async () => {
 	const onChange = vi.fn();
@@ -54,16 +37,13 @@ it("sets the picked model for its type", async () => {
 			</TooltipProvider>,
 		),
 	);
-	await openMenu("button");
 	const [{ provider, model }] = listModels("speech").filter(
 		(entry) => entry.provider === "cartesia",
 	);
 
-	const row = openProvider("Cartesia").find(
-		(item) => item.getAttribute("aria-label") === `${model} (Cartesia)`,
-	);
-	if (!row) throw new Error(`no model row ${model} (Cartesia)`);
-	act(() => row.click());
+	await openMenu("button");
+	await chooseMenuItem("Cartesia");
+	await click(`[role^="menuitem"][aria-label="${model} (Cartesia)"]`);
 
 	expect(onChange).toHaveBeenCalledExactlyOnceWith({
 		speech: { provider, model },
