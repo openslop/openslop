@@ -1,7 +1,7 @@
 import type { GeneratedType } from "@/lib/canvas/types";
 import { cn } from "@/lib/utils";
 import { animateDither, stillDither } from "./dither-renderer";
-import { MEDIA_TINT } from "./media-tint";
+import { mediaTint } from "./media-tint";
 
 const UNDRAWN = "linear-gradient(transparent, transparent)";
 const STILL_STYLE = {
@@ -24,7 +24,7 @@ export function DitherLoader({
 			aria-hidden="true"
 			className={cn(
 				"grain dither-grain absolute inset-0 bg-muted",
-				MEDIA_TINT[type],
+				mediaTint(type),
 			)}
 		>
 			<div

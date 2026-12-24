@@ -25,7 +25,6 @@ function pressEnter(isComposing: boolean) {
 }
 
 beforeEach(() => {
-	onNext.mockReset();
 	root = createRoot(container);
 	act(() =>
 		root.render(

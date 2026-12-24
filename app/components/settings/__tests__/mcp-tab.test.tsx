@@ -4,6 +4,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { clickButton } from "@/app/components/canvas/__tests__/_mount";
 import { McpTab } from "../mcp-tab";
 
 const auth = vi.hoisted(() => ({
@@ -46,13 +47,6 @@ beforeEach(async () => {
 
 afterEach(() => act(() => root.unmount()));
 
-const disconnect = () =>
-	act(async () =>
-		Array.from(container.querySelectorAll("button"))
-			.find((button) => button.textContent === "Disconnect")
-			?.click(),
-	);
-
 const refocus = () =>
 	act(async () => {
 		window.dispatchEvent(new Event("focus"));
@@ -60,7 +54,7 @@ const refocus = () =>
 
 describe("McpTab connected agents", () => {
 	it("takes away an agent's access when the user disconnects it", async () => {
-		await disconnect();
+		await clickButton("Disconnect");
 		await refocus();
 
 		expect(container.textContent).not.toContain("Claude Code");
@@ -69,7 +63,7 @@ describe("McpTab connected agents", () => {
 	it("keeps listing an agent whose access could not be taken away", async () => {
 		auth.down = true;
 
-		await disconnect();
+		await clickButton("Disconnect");
 
 		expect(container.textContent).toContain("Claude Code");
 	});

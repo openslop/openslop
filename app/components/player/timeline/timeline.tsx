@@ -84,11 +84,10 @@ function SelectButton({
 function Clip({
 	clip,
 	pxPerSec,
-	numbered,
 	snap,
 	selected,
 	onSelect,
-}: ClipProps<TimelineClipData> & { numbered: boolean; snap: TrimSnap }) {
+}: ClipProps<TimelineClipData> & { snap: TrimSnap }) {
 	const { trim, trimming, extensionSec, handleProps } = useClipTrim(
 		clip,
 		pxPerSec,
@@ -110,7 +109,6 @@ function Clip({
 						width={width}
 						label={renderPrompt(clip.element.prompt)}
 						selected={selected}
-						sceneNumber={numbered ? clip.element.sceneNumber : undefined}
 						pxPerSec={pxPerSec}
 						trim={trim}
 					/>
@@ -204,7 +202,7 @@ function TimelineEmpty() {
 
 export function Timeline() {
 	const { layout } = useLayout();
-	const { player } = usePlayerControl();
+	const { player, jumpTo } = usePlayerControl();
 	const [selectedKey, setSelectedKey] = useState<string | null>(null);
 	const hoverHead = useRef<HoverHeadHandle>(null);
 	const rows = useMemo(() => buildTimelineRows(layout), [layout]);
@@ -220,7 +218,7 @@ export function Timeline() {
 	const select = (clip: TimelineClipData) => {
 		setSelectedKey(clip.key);
 		scrollToElement(clip.element.id);
-		scrub.jumpTo(frameAt(clip.start));
+		jumpTo(frameAt(clip.start));
 	};
 
 	return (
@@ -293,7 +291,6 @@ export function Timeline() {
 										key={clip.key}
 										clip={clip}
 										pxPerSec={pxPerSec}
-										numbered={row.numbered}
 										snap={snap}
 										selected={selectedKey === clip.key}
 										onSelect={select}
