@@ -2,11 +2,11 @@ import { convertToModelMessages } from "ai";
 import { describe, expect, it } from "vitest";
 import {
 	hasPendingToolCall,
+	messagesToSave,
 	parseSentMessages,
 	parseSloppyMessages,
 	settleUnansweredCalls,
 	toolCallsMade,
-	unsentMessages,
 	pruneTranscript,
 } from "../messages";
 import { DRAFTING_TOOLS, SLOPPY_TOOLS } from "../tools/registry";
@@ -35,29 +35,20 @@ const turn = (
 	})),
 });
 
-describe("unsentMessages", () => {
-	const added: SloppyMessage = { ...asked, id: "m3" };
+describe("messagesToSave", () => {
+	it("is everything said before the first reply", () => {
+		const added: SloppyMessage = { ...asked, id: "m3" };
 
-	it("sends only the message when it opens a turn", () => {
-		const replied: SloppyMessage = {
-			id: "m2",
-			role: "assistant",
-			parts: [{ type: "text", text: "done boss" }],
-		};
-
-		expect(unsentMessages([asked, replied, added])).toEqual([added]);
+		expect(messagesToSave([asked, added])).toEqual([asked, added]);
 	});
 
-	it("sends the step's answered calls along with a message added on top of them", () => {
-		const answered = turn("output-available");
+	it("is the last reply and what was said since", () => {
+		const reply = turn("output-available");
+		const added: SloppyMessage = { ...asked, id: "m3" };
+		const latest: SloppyMessage = { ...reply, id: "m4" };
 
-		expect(unsentMessages([asked, answered, added])).toEqual([answered, added]);
-	});
-
-	it("sends the answered step alone when nothing was added", () => {
-		const answered = turn("output-available");
-
-		expect(unsentMessages([asked, answered])).toEqual([answered]);
+		expect(messagesToSave([asked, reply, added, latest])).toEqual([latest]);
+		expect(messagesToSave([asked, reply, added])).toEqual([reply, added]);
 	});
 });
 
@@ -325,16 +316,6 @@ describe("pruneTranscript", () => {
 
 		expect(sent).toContain("the script as it was");
 		expect(sent).toContain("the script as it stands");
-	});
-
-	it("keeps what the turn in flight has read when the user adds to it", async () => {
-		const looked = turnWith("m2", say("let me see"), look);
-		const [, , result] = await modelView([asked, looked, asked]);
-
-		expect(result).toMatchObject({
-			role: "tool",
-			content: [{ toolName: "view_result", output: { type: "content" } }],
-		});
 	});
 
 	it("keeps the reasoning of the turn in flight, which is signed with its calls", async () => {

@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { turnBlocks, turnTimer, type TurnPart } from "../step-runs";
-import type { SloppyMessage } from "../types";
 
 const thought: TurnPart = {
 	type: "reasoning",
@@ -15,11 +14,6 @@ const read: TurnPart = {
 	input: {},
 	output: "the script",
 };
-
-const answering = (
-	metadata: SloppyMessage["metadata"],
-	...parts: TurnPart[]
-): SloppyMessage => ({ id: "a1", role: "assistant", metadata, parts });
 
 describe("turnBlocks", () => {
 	it("folds each run of steps between replies into one block", () => {
@@ -62,10 +56,7 @@ describe("turnTimer", () => {
 	});
 
 	it("sends a run's start only once something ends after it", () => {
-		const timer = turnTimer(
-			answering({ startedAt: 0, endedAt: 5000, runs: [] }, said).metadata,
-			6000,
-		);
+		const timer = turnTimer({ startedAt: 0, endedAt: 5000, runs: [] }, 6000);
 
 		expect(timer.onPart("tool-input-start", 7000)).toBeUndefined();
 		expect(timer.onPart("finish", 8000)).toMatchObject({
@@ -90,8 +81,7 @@ describe("turnTimer", () => {
 
 	it("keeps the run the editor was answering open across requests", () => {
 		const timer = turnTimer(
-			answering({ startedAt: 0, runs: [{ startedAt: 9000 }] }, thought, read)
-				.metadata,
+			{ startedAt: 0, runs: [{ startedAt: 9000 }] },
 			10_000,
 		);
 

@@ -1,7 +1,6 @@
 import {
 	getToolName,
 	isToolUIPart,
-	lastAssistantMessageIsCompleteWithToolCalls,
 	safeValidateUIMessages,
 	validateUIMessages,
 	type ModelMessage,
@@ -14,16 +13,12 @@ import {
 } from "./tools/registry";
 import { sloppyMetadataSchema, type SloppyMessage } from "./types";
 
-export function unsentMessages(messages: SloppyMessage[]): SloppyMessage[] {
+/** The last reply, which the editor may have added to or stopped, and what the user said since. */
+export function messagesToSave(messages: SloppyMessage[]): SloppyMessage[] {
 	const lastReplyIndex = messages.findLastIndex(
 		({ role }) => role === "assistant",
 	);
-	const hasUnsentToolResults = lastAssistantMessageIsCompleteWithToolCalls({
-		messages: messages.slice(0, lastReplyIndex + 1),
-	});
-	return messages.slice(
-		hasUnsentToolResults ? lastReplyIndex : lastReplyIndex + 1,
-	);
+	return messages.slice(Math.max(lastReplyIndex, 0));
 }
 
 function trailingToolCalls(messages: SloppyMessage[]) {

@@ -6,13 +6,15 @@ import {
 	streamText,
 	toUIMessageStream,
 } from "ai";
-import compact from "lodash/compact";
-import keyBy from "lodash/keyBy";
 import { nanoid } from "nanoid";
 import { z } from "zod";
 import { errorMessage } from "@/lib/errors";
 import { sloppyInstructions } from "@/lib/agent/prompt";
-import { toolCallsMade, pruneTranscript } from "@/lib/agent/messages";
+import {
+	pruneTranscript,
+	toolCallsMade,
+	messagesToSave,
+} from "@/lib/agent/messages";
 import { repairToolCall } from "@/lib/agent/repair-tool-call";
 import { turnTimer } from "@/lib/agent/step-runs";
 import { SLOPPY_TOOLS } from "@/lib/agent/tools/registry";
@@ -22,7 +24,6 @@ import type { Effort, ModelRef } from "@/lib/connectors/types";
 import type { LLMProvider } from "@/lib/providers/llm/base";
 import {
 	findOrCreateConversation,
-	listConversationMessages,
 	saveConversationMessage,
 } from "./conversations";
 import { logger } from "./logger";
@@ -37,7 +38,6 @@ export const agentTurnSchema = <TModel extends ModelRef>(
 		.object({
 			projectId: rowId,
 			messages: z.array(z.unknown()),
-			shownMessageIds: z.array(z.string()),
 			effort: EffortSchema,
 		})
 		.and(model);
@@ -47,7 +47,6 @@ export type AgentTurnRequest = {
 	userId: string;
 	recordSpend: (costUsd: number) => Promise<unknown>;
 	messages: SloppyMessage[];
-	shownMessageIds: string[];
 	model: string;
 	effort: Effort;
 	llm: () => Promise<LLMProvider>;
@@ -67,15 +66,9 @@ export async function streamAgentTurn(
 		request.llm(),
 		findOrCreateConversation(request.projectId, request.userId),
 	]);
-	const history = await listConversationMessages(conversationId);
-	const incoming = request.messages.map((message) => ({
-		...message,
-		metadata: history.find((row) => row.id === message.id)?.metadata,
-	}));
-	const byId = keyBy([...history, ...incoming], "id");
-	const messages = compact(request.shownMessageIds.map((id) => byId[id]));
+	const { messages } = request;
 	// One at a time: rows read back in the order they were first saved.
-	for (const message of incoming)
+	for (const message of messagesToSave(messages))
 		await saveConversationMessage(conversationId, message);
 
 	const { model, providerOptions, cachedPrefix, costOf } = llm.agentModel(
@@ -92,7 +85,7 @@ export async function streamAgentTurn(
 		emptyMessages: "remove",
 	});
 
-	const timer = turnTimer(incoming.at(-1)?.metadata, receivedAt);
+	const timer = turnTimer(messages.at(-1)?.metadata, receivedAt);
 	const result = streamText({
 		model,
 		instructions: sloppyInstructions(cachedPrefix),

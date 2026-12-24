@@ -21,7 +21,6 @@ import { useDefaultModels } from "@/lib/connectors/use-default-models";
 import {
 	hasPendingToolCall,
 	settleUnansweredCalls,
-	unsentMessages,
 } from "@/lib/agent/messages";
 import { sloppyMetadataSchema, type SloppyMessage } from "@/lib/agent/types";
 import {
@@ -110,8 +109,7 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 						body: {
 							...body,
 							projectId,
-							messages: unsentMessages(messages),
-							shownMessageIds: messages.map(({ id }) => id),
+							messages,
 							...picked,
 						},
 					};

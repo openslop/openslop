@@ -30,7 +30,6 @@ vi.mock("@/lib/connectors/use-default-models", () => ({
 
 type Step = {
 	sent: SloppyMessage[];
-	shownMessageIds: string[];
 	stream: (...chunks: UIMessageChunk[]) => void;
 	close: () => void;
 	fail: () => void;
@@ -97,10 +96,8 @@ beforeEach(async () => {
 		const writer = writable.getWriter();
 		const drop = () => void writer.abort(new Error("dropped")).catch(() => {});
 		init.signal?.addEventListener("abort", drop);
-		const { messages: sent, shownMessageIds } = JSON.parse(String(init.body));
 		steps.push({
-			sent,
-			shownMessageIds,
+			sent: JSON.parse(String(init.body)).messages,
 			stream: (...chunks) => {
 				for (const chunk of chunks) void writer.write(chunk).catch(() => {});
 			},
@@ -133,8 +130,7 @@ describe("messages sent while Sloppy works", () => {
 		await reply(steps[0], "a1");
 
 		expect(steps).toHaveLength(2);
-		expect(steps[1].sent).toHaveLength(1);
-		expect(textsOf(steps[1].sent[0])).toEqual(["add a cat", "add a dog"]);
+		expect(textsOf(steps[1].sent.at(-1))).toEqual(["add a cat", "add a dog"]);
 		expect(queuedTexts()).toEqual([]);
 		expect(sloppy.loading).toBe(true);
 
@@ -158,7 +154,7 @@ describe("messages sent while Sloppy works", () => {
 		await settle(() => tool.resolve({ ok: true, output: "the script" }));
 
 		expect(steps).toHaveLength(2);
-		const [answered, added] = steps[1].sent;
+		const [, answered, added] = steps[1].sent;
 		expect(answered).toMatchObject({ id: "a1", role: "assistant" });
 		expect(answered?.parts).toContainEqual(
 			expect.objectContaining({
@@ -180,6 +176,7 @@ describe("messages sent while Sloppy works", () => {
 
 		expect(steps).toHaveLength(2);
 		expect(steps[1].sent.map((message) => message.role)).toEqual([
+			"user",
 			"assistant",
 			"user",
 		]);
@@ -191,7 +188,11 @@ describe("messages sent while Sloppy works", () => {
 		await settle(() => sloppy.stop());
 
 		expect(steps).toHaveLength(2);
-		expect(textsOf(steps[1].sent.at(-1))).toEqual(["add a cat"]);
+		expect(steps[1].sent.flatMap(textsOf)).toEqual([
+			"write a script",
+			"ok boss",
+			"add a cat",
+		]);
 		expect(sloppy.loading).toBe(true);
 
 		await reply(steps[1], "a2");
@@ -210,37 +211,6 @@ describe("messages sent while Sloppy works", () => {
 		await settle(() => sloppy.send("try again"));
 
 		expect(textsOf(steps[1].sent.at(-1))).toEqual(["add a cat", "try again"]);
-	});
-
-	it("sends the tool results and the message again after a request that failed", async () => {
-		runTool.mockResolvedValueOnce({ ok: true, output: "the script" });
-		await settle(() => steps[0].stream(...begin("a1"), readScript));
-		await settle(() => sloppy.send("add a cat"));
-		await settle(() => {
-			steps[0].stream(...end("tool-calls"));
-			steps[0].close();
-		});
-		await settle(() => steps[1].fail());
-		await settle(() => sloppy.send("try again"));
-
-		const [answered, ...said] = steps[2].sent;
-		expect(answered).toMatchObject({ id: "a1", role: "assistant" });
-		expect(said.flatMap(textsOf)).toEqual(["add a cat", "try again"]);
-	});
-
-	it("names every message on screen, so the server can leave out a stopped reply", async () => {
-		await reply(steps[0], "a1");
-		await settle(() => sloppy.send("add a cat"));
-		await settle(() => sloppy.send("add a dog"));
-		await settle(() => sloppy.stop());
-
-		const [cat, dog] = steps[2].sent;
-		expect(steps[2].shownMessageIds).toEqual([
-			steps[0].sent[0].id,
-			"a1",
-			cat.id,
-			dog.id,
-		]);
 	});
 
 	it("never sends one the user removed", async () => {
