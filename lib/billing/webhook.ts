@@ -37,7 +37,7 @@ function creditForCheckoutSession(
 
 /** A coupon paid for part of the credit, so each reversal takes back or gives back its share of what was paid. */
 async function entriesForReversals(
-	paymentIntent: string | Stripe.PaymentIntent | null | undefined,
+	paymentIntent: string | Stripe.PaymentIntent | null,
 	reversals: Reversal[],
 	sign: 1 | -1,
 ): Promise<FundsEntry[]> {
@@ -110,11 +110,21 @@ export async function fundsEntriesFor(
 				: [];
 		case "refund.failed": {
 			const refund = event.data.object;
-			return entriesForReversals(
+			// Write the debit alongside the credit so a refund that failed before
+			// charge.refunded settled nets to zero in any order.
+			const debits = await entriesForReversals(
 				refund.payment_intent,
-				[{ amount: refund.amount, source_id: `${refund.id}:failed` }],
-				1,
+				[{ amount: refund.amount, source_id: refund.id }],
+				-1,
 			);
+			return debits.flatMap((debit) => [
+				debit,
+				{
+					...debit,
+					amount_usd: debit.amount_usd === 0 ? 0 : -debit.amount_usd,
+					source_id: `${debit.source_id}:failed`,
+				},
+			]);
 		}
 		default:
 			return [];

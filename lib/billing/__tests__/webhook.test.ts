@@ -213,7 +213,7 @@ describe("fundsEntriesFor", () => {
 		},
 	);
 
-	it("gives back a failed refund's share under its own source_id", async () => {
+	it("pairs a failed refund's debit and credit so it nets to zero in any order", async () => {
 		expect(
 			await fundsEntriesFor(
 				event("refund.failed", {
@@ -223,6 +223,12 @@ describe("fundsEntriesFor", () => {
 				}),
 			),
 		).toEqual([
+			{
+				user_id: "user-1",
+				amount_usd: -12.5,
+				kind: "refund",
+				source_id: "re_1",
+			},
 			{
 				user_id: "user-1",
 				amount_usd: 12.5,
@@ -235,7 +241,11 @@ describe("fundsEntriesFor", () => {
 	it("ignores a failed refund with no payment to credit against", async () => {
 		expect(
 			await fundsEntriesFor(
-				event("refund.failed", { id: "re_1", amount: 4000 }),
+				event("refund.failed", {
+					id: "re_1",
+					amount: 4000,
+					payment_intent: null,
+				}),
 			),
 		).toEqual([]);
 	});
