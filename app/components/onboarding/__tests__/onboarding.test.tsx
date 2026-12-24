@@ -94,7 +94,7 @@ it("asks again when the chosen models could not be saved, then opens the one pro
 	await press("Skip");
 
 	expect(server.account).toMatchObject({
-		models: { llm: expect.anything() },
+		models: { text: expect.anything() },
 		onboarding: { completedAt: expect.any(String) },
 	});
 	expect(push).toHaveBeenCalledExactlyOnceWith("/projects/p1");

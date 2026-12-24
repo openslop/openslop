@@ -2,7 +2,10 @@ import compact from "lodash/compact";
 import { dedent } from "@/lib/dedent";
 import { z } from "zod";
 import { InsertElement } from "@/components/ui/icon";
-import { MODEL_GROUPS, type ModelGroup } from "@/lib/connectors/model-groups";
+import {
+	CONNECTOR_PRESENTATION,
+	LISTED_CONNECTOR_TYPES,
+} from "@/lib/connectors/presentation";
 import {
 	listModels as catalogModels,
 	defaultModelFor,
@@ -33,13 +36,13 @@ const modelLine = (entry: ModelRef & ModelEntry) =>
 const defaultLine = (type: ConnectorType, defaults: ModelDefaults) =>
 	`Default: ${modelName(defaultModelFor(type, defaults))}, ${SET_BY[defaultSourceFor(type, defaults)]}`;
 
-const groupSection = (
-	{ label, types: [type] }: ModelGroup,
+const typeSection = (
+	type: ConnectorType,
 	isConnected: AgentToolContext["isConnected"],
 	defaults: ModelDefaults,
 ) =>
 	[
-		`${label} (type ${type})`,
+		`${CONNECTOR_PRESENTATION[type].label} (type ${type})`,
 		defaultLine(type, defaults),
 		...catalogModels(type)
 			.filter(({ provider }) => isConnected(provider))
@@ -57,8 +60,8 @@ export const listModels = defineTool({
 	label: "Reading models",
 	execute: async (_, ctx) => {
 		const defaults = ctx.modelDefaults();
-		return MODEL_GROUPS.map((group) =>
-			groupSection(group, ctx.isConnected, defaults),
+		return LISTED_CONNECTOR_TYPES.map((type) =>
+			typeSection(type, ctx.isConnected, defaults),
 		).join("\n\n");
 	},
 });

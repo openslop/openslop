@@ -1,14 +1,14 @@
-import uniqBy from "lodash/uniqBy";
-import { groupFor } from "@/lib/connectors/model-groups";
+import { CONNECTOR_PRESENTATION } from "@/lib/connectors/presentation";
 import type { ConnectorType } from "@/lib/connectors/types";
 import { IconChip } from "./icon-chip";
 
 export function ModalityPills({ modalities }: { modalities: ConnectorType[] }) {
 	return (
 		<div className="flex flex-wrap items-center gap-1">
-			{uniqBy(modalities.map(groupFor), "key").map(({ key, label, Icon }) => (
-				<IconChip key={key} icon={Icon} label={label} iconSize={12} />
-			))}
+			{modalities.map((type) => {
+				const { label, Icon } = CONNECTOR_PRESENTATION[type];
+				return <IconChip key={type} icon={Icon} label={label} iconSize={12} />;
+			})}
 		</div>
 	);
 }

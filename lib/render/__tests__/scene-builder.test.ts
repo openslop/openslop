@@ -11,8 +11,9 @@ import {
 	type Sequence,
 	type RenderLayout,
 } from "../types";
-import { CONTENT_TYPES, type ContentType } from "@/lib/canvas/types";
+import type { ContentType } from "@/lib/canvas/types";
 import { layoutOf } from "./_layout";
+import { resolvedElement as el } from "./_resolved-element";
 
 const onGrid = (sec: number) =>
 	toSeconds(toFrames(sec, DEFAULT_FPS), DEFAULT_FPS);
@@ -23,30 +24,6 @@ function seqs(layout: RenderLayout, type: ContentType): Sequence[] {
 	const list = layout.sequences[type];
 	expect(list).toBeDefined();
 	return list as Sequence[];
-}
-
-function el(
-	overrides: Partial<ResolvedElement> & {
-		id: string;
-		type: ResolvedElement["type"];
-	},
-): ResolvedElement {
-	return {
-		role: CONTENT_TYPES[overrides.type].role,
-		layer: CONTENT_TYPES[overrides.type].layer,
-		sceneId: "s1",
-		sceneNumber: 1,
-		prompt: "",
-		url: `https://example.com/${overrides.id}`,
-		trimDurationSec: 0,
-		mediaDurationSec: 0,
-		trimStartSec: 0,
-		loops: 1,
-		loop: false,
-		volume: 10,
-		motion: "none",
-		...overrides,
-	};
 }
 
 // A cut leaves scenes abutting; only a cross-fade overlaps them, so the layouts

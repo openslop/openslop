@@ -2,7 +2,7 @@ import type { ElementRole, LayerType } from "@/lib/canvas/types";
 import {
 	layoutCaptions,
 	type CaptionSequence,
-} from "@/lib/render/caption-rule";
+} from "@/lib/render/caption-sequences";
 import { allSequences, totalDuration } from "@/lib/render/sequences";
 import type { Sequence, RenderLayout } from "@/lib/render/types";
 import { keysOf } from "@/lib/utils";
