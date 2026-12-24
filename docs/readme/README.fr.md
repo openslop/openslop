@@ -117,13 +117,13 @@ Generate all (tout générer) met chaque élément en file d'attente et lance d'
 
 ### Lecteur et timeline
 
-Regardez le montage se remplir, sous-titres mot par mot. Quatre pistes en dessous : visuels, voix, effets, musique. Parcourez la règle, sautez de scène en scène, ou passez à la bande storyboard.
+Regardez le montage se remplir, sous-titres mot par mot. Cinq pistes en dessous : sous-titres, visuels, voix, effets, musique. Parcourez la règle, sautez de scène en scène, ou passez à la bande storyboard.
 
 [Le lecteur →](../../app/components/player)
 
 </td>
 <td width="50%">
-  <img src="../../assets/features/timeline-dark.svg" alt="Le lecteur joue avec des sous-titres mot par mot pendant que la tête de lecture balaie une timeline à quatre pistes" width="100%">
+  <img src="../../assets/features/timeline-dark.svg" alt="Le lecteur joue avec des sous-titres mot par mot pendant que la tête de lecture balaie une timeline à cinq pistes" width="100%">
 </td>
 </tr>
 <tr>

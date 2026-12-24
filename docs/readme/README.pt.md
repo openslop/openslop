@@ -117,13 +117,13 @@ Cada cena é uma pilha de cartões: fala, imagem, vídeo, som, música. Edite qu
 
 ### Player e linha do tempo
 
-Assista ao corte enquanto ele vai sendo preenchido, com legendas palavra por palavra. Quatro faixas embaixo: visuais, voz, efeitos, música. Arraste pela régua, pule por cena ou troque para a tira do storyboard.
+Assista ao corte enquanto ele vai sendo preenchido, com legendas palavra por palavra. Cinco faixas embaixo: legendas, visuais, voz, efeitos, música. Arraste pela régua, pule por cena ou troque para a tira do storyboard.
 
 [O player →](../../app/components/player)
 
 </td>
 <td width="50%">
-  <img src="../../assets/features/timeline-dark.svg" alt="O player toca com legendas palavra por palavra enquanto o cursor de reprodução percorre uma linha do tempo de quatro faixas" width="100%">
+  <img src="../../assets/features/timeline-dark.svg" alt="O player toca com legendas palavra por palavra enquanto o cursor de reprodução percorre uma linha do tempo de cinco faixas" width="100%">
 </td>
 </tr>
 <tr>
