@@ -35,5 +35,4 @@ export const waitForGeneration = defineTool({
 			...missing.map((id) => `- ${id}: not on the canvas, or never generates`),
 		]).join("\n");
 	},
-	retention: "turn",
 });

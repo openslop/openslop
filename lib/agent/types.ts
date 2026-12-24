@@ -18,7 +18,7 @@ export const SLOPPY_DATA = {
 	/** How the elements of one `generate` call ended. */
 	recap: z.array(ElementStateSchema),
 };
-export type SloppyData = InferUIDataParts<typeof SLOPPY_DATA>;
+type SloppyData = InferUIDataParts<typeof SLOPPY_DATA>;
 
 export type GenerationRecap = DataUIPart<SloppyData>;
 
