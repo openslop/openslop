@@ -6,9 +6,8 @@ import { createRoot, type Root } from "react-dom/client";
 import AccessCodeInput from "../access-code-input";
 import { click, type } from "../canvas/__tests__/_mount";
 
-vi.mock("next/navigation", () => ({
-	useRouter: () => ({ push: vi.fn() }),
-}));
+const push = vi.hoisted(() => vi.fn());
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 
 const container = document.body.appendChild(document.createElement("div"));
 let root: Root;
@@ -56,6 +55,19 @@ describe("AccessCodeInput", () => {
 				.querySelector('[aria-label="Code character 1"]')
 				?.getAttribute("aria-invalid"),
 		).toBe("true");
+	});
+
+	it("takes the user on to signup once the code is accepted", async () => {
+		vi.spyOn(globalThis, "fetch").mockImplementation(async (_url, init) =>
+			init?.body === JSON.stringify({ code: "AAAAAA" })
+				? Response.json({ redirect: "/signup" })
+				: Response.json({ error: "Invalid access code" }, { status: 401 }),
+		);
+
+		for (const cell of container.querySelectorAll("input"))
+			await type(cell, "a");
+
+		expect(push).toHaveBeenCalledExactlyOnceWith("/signup");
 	});
 
 	it("puts focus back in the first cell after a wrong code", async () => {

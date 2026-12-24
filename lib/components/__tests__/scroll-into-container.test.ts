@@ -36,10 +36,7 @@ describe("scrollTopFor", () => {
 });
 
 describe("scrollIntoContainer", () => {
-	afterEach(() => {
-		vi.unstubAllGlobals();
-		document.body.replaceChildren();
-	});
+	afterEach(() => document.body.replaceChildren());
 
 	function scrolledBehavior(reducedMotion: boolean) {
 		vi.stubGlobal("matchMedia", () => ({ matches: reducedMotion }));

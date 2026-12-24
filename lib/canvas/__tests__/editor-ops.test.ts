@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { Editor } from "slate";
+import { Editor, Transforms } from "slate";
 import {
 	DEFAULT_DURATION,
 	type ContentElement,
@@ -173,6 +173,24 @@ describe("updateElementText", () => {
 		const editor = makeEditor([scene([content("speech", "n1", "old text")])]);
 		updateElementText(editor, "n1", "new text");
 		expect(Editor.string(editor, [0, 0])).toBe(`${ZERO_WIDTH_SPACE}new text`);
+	});
+
+	it("leaves the user's caret where they are typing", () => {
+		const editor = makeEditor([
+			scene([
+				content("speech", "n1", "typing"),
+				content("sound", "n2", "rain"),
+			]),
+		]);
+		Transforms.select(editor, Editor.end(editor, [0, 0]));
+
+		updateElementText(editor, "n2", "thunder");
+		Transforms.insertText(editor, " here");
+
+		expect(Editor.string(editor, [0, 0])).toBe(
+			`${ZERO_WIDTH_SPACE}typing here`,
+		);
+		expect(Editor.string(editor, [0, 1])).toBe(`${ZERO_WIDTH_SPACE}thunder`);
 	});
 
 	it("no-ops when the caller re-sends text that carries the marker", () => {

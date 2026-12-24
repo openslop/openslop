@@ -1,6 +1,6 @@
 import {
 	DEFAULT_MOTION,
-	isMotionEffect,
+	MOTION_EFFECTS,
 	type MotionEffect,
 } from "@/lib/render/motion-effect-names";
 import { VOLUME, flatAttributes, volumeToGain } from "./element-attributes";
@@ -32,7 +32,7 @@ export const getLoops = (element: ContentElement): number =>
 
 export function getMotion(element: ContentElement): MotionEffect {
 	const { motion } = played(element);
-	return isMotionEffect(motion) ? motion : DEFAULT_MOTION;
+	return MOTION_EFFECTS.find((effect) => effect === motion) ?? DEFAULT_MOTION;
 }
 
 export const getDuration = (element: ContentElement): number =>

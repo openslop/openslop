@@ -7,11 +7,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { element, makeEditor } from "@/lib/canvas/__tests__/_assets";
 import { requireElement } from "@/lib/canvas/editor-ops";
 import { getElementBodyText } from "@/lib/canvas/osml-serializer";
+import { captionsNodeId } from "@/lib/captions/captions-job";
+import { toCaption } from "@/lib/captions/word-captions";
+import { GenerationQueue } from "@/lib/generation/queue";
+import { resultQueue } from "@/lib/project/__tests__/_canvas";
 import { createProjectStore } from "@/lib/project/store";
-import { EMPTY_GENERATION } from "@/lib/generation/element-generation";
 import { useAgentTools } from "../use-agent-tools";
 
 let editor: Editor;
+let queue: GenerationQueue;
 const store = createProjectStore();
 
 vi.mock("slate-react", () => ({ useSlateStatic: () => editor }));
@@ -25,10 +29,10 @@ vi.mock("@/lib/project/project-provider", () => ({
 	useProjectId: () => "project-1",
 }));
 vi.mock("@/lib/generation/generation-queue-provider", () => ({
-	useGenerationQueue: () => ({
-		getGeneration: () => EMPTY_GENERATION,
-		getVersion: () => null,
-	}),
+	useGenerationQueue: () => queue,
+}));
+vi.mock("@/lib/generation/generate-for-element", () => ({
+	generateForElement: () => new Promise(() => {}),
 }));
 vi.mock("@/lib/generation/use-build-context", () => ({
 	useBuildContext: () => () => ({ canvas: [] }),
@@ -70,6 +74,7 @@ beforeEach(() => {
 			],
 		},
 	]);
+	queue = new GenerationQueue();
 	root = createRoot(container);
 	act(() => root.render(<Probe />));
 });
@@ -147,4 +152,22 @@ describe("edit_script read guard", () => {
 		expect((await edit("Overwritten")).ok).toBe(false);
 		expect(bodyText()).toBe("Hand edited. The cat is on the mat.");
 	});
+});
+
+it("captions only what has no captions yet when no ids are named", async () => {
+	const captions = [toCaption("meow", 0, 1)];
+	queue = resultQueue({
+		video: {
+			videoUrl: "cat.mp4",
+			textTimestamps: captions,
+			originalTextTimestamps: captions,
+		},
+		line: { audioUrl: "line.mp3" },
+	});
+	act(() => root.render(<Probe />));
+
+	await runTool({ toolName: "generate_captions", input: {} });
+
+	expect(queue.getJob(captionsNodeId("line"))?.state).toBe("generating");
+	expect(queue.getJob(captionsNodeId("video"))).toBeNull();
 });
