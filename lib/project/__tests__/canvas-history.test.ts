@@ -87,16 +87,14 @@ describe("CanvasHistory", () => {
 		vi.useFakeTimers();
 		storage = fakeStorage();
 		document = fakeDocument();
-		history = new CanvasHistory(storage, document, {
-			schedule: () => autosaver.schedule(),
-			flush: () => autosaver.flush(),
-		});
+		history = new CanvasHistory(storage, document);
 		autosaver = createAutosaver({
 			projectId: "p1",
 			read: history.latest,
 			onSaved: vi.fn(),
 			onError: vi.fn(),
 		});
+		history.subscribe(autosaver.schedule);
 	});
 
 	afterEach(() => {
@@ -172,7 +170,7 @@ describe("CanvasHistory", () => {
 			edit("typed since");
 
 			await history.preview("v1");
-			await vi.advanceTimersByTimeAsync(0);
+			await waitForAutosave();
 
 			expect(savedScripts()).toEqual(["typed since"]);
 			expect(document.current()).toEqual(content("saved"));

@@ -1,7 +1,6 @@
 import PQueue from "p-queue";
 import { createEmitter } from "@/lib/store/emitter";
 import type { SaveProjectInput } from "./api";
-import type { Autosaver } from "./autosave";
 import type { ProjectDocument } from "./project-document";
 import type { SavedProject } from "./saved-project";
 
@@ -52,7 +51,6 @@ export class CanvasHistory {
 	constructor(
 		private readonly storage: CanvasVersionStorage,
 		private readonly document: ProjectDocument,
-		private readonly autosaver: Pick<Autosaver, "schedule" | "flush">,
 	) {}
 
 	subscribe = this.emitter.subscribe;
@@ -99,7 +97,6 @@ export class CanvasHistory {
 		if (this.state.previewId === id) return;
 		const content = await this.storage.read(id);
 		this.stash = this.latest();
-		this.autosaver.flush();
 		this.document.write(content);
 		this.setState({ previewId: id });
 	};
@@ -119,7 +116,6 @@ export class CanvasHistory {
 
 	private endPreview() {
 		this.stash = null;
-		this.autosaver.schedule();
 		this.setState({ previewId: null });
 	}
 }

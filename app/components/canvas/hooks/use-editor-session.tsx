@@ -53,10 +53,6 @@ export function useEditorSession() {
 		const history = new CanvasHistory(
 			canvasVersionStorage(projectId),
 			document,
-			{
-				schedule: () => autosaver.schedule(),
-				flush: () => autosaver.flush(),
-			},
 		);
 		const autosaver = createAutosaver({
 			projectId,
@@ -97,6 +93,8 @@ export function useEditorSession() {
 	);
 
 	useEffect(() => store.subscribe(autosaver.schedule), [store, autosaver]);
+
+	useEffect(() => history.subscribe(autosaver.schedule), [history, autosaver]);
 
 	useEffect(() => {
 		let lastRevision = queue.getResultRevision();

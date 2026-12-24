@@ -52,9 +52,8 @@ function setUp() {
 			live = next;
 		},
 	};
-	const autosaver = { schedule: vi.fn(), flush: vi.fn() };
 	return {
-		history: new CanvasHistory(storage, document, autosaver),
+		history: new CanvasHistory(storage, document),
 		onCanvas: () => live.script,
 	};
 }
