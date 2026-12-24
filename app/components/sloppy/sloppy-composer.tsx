@@ -5,8 +5,6 @@ import { useRef, useState } from "react";
 import {
 	CornerDownLeft,
 	Lightbulb,
-	Lightning,
-	LightningFilled,
 	Plus,
 	SquareFilled,
 } from "@/components/ui/icon";
@@ -28,7 +26,6 @@ import {
 import { LibraryMediaTile } from "../canvas/elements/asset-tiles";
 import { TooltipIconButton } from "@/components/ui/icon-button";
 import { useSloppy } from "./sloppy-provider";
-import { WAIT_FOR_SLOPPY } from "./turn-display";
 
 /** Each must be answerable by a tool in the registry, in under ~9 plain words. */
 const SUGGESTIONS = [
@@ -39,32 +36,6 @@ const SUGGESTIONS = [
 	"End every third scene on a cliffhanger",
 	"Match the caption style to the mood",
 ];
-
-function YoloToggle() {
-	const yoloMode = useProject((state) => state.yoloMode);
-	const setYoloMode = useProject((state) => state.setYoloMode);
-	return (
-		<TooltipIconButton
-			label={
-				yoloMode
-					? "YOLO mode is on: what Sloppy writes generates right away"
-					: "YOLO mode: generate what Sloppy writes right away"
-			}
-			ariaLabel="YOLO mode"
-			aria-pressed={yoloMode}
-			onMouseDown={keepFocus}
-			onClick={() => setYoloMode(!yoloMode)}
-		>
-			{yoloMode ? <LightningFilled /> : <Lightning />}
-		</TooltipIconButton>
-	);
-}
-
-function suggestionBlocker(sloppyBusy: boolean, hasOwnText: boolean) {
-	if (sloppyBusy) return WAIT_FOR_SLOPPY;
-	if (hasOwnText) return "Clear your message to get a suggestion";
-	return null;
-}
 
 function sendBlocker(hasText: boolean, uploading: boolean) {
 	if (uploading) return "Wait for the upload to finish";
@@ -113,11 +84,19 @@ export function SloppyComposer() {
 	});
 	const blocker = sendBlocker(hasText, picker.upload.uploading.length > 0);
 
+	const sendLabel = loading ? "Queue for Sloppy" : "Send to Sloppy";
+
+	const stopTurn = () => {
+		stop();
+		textareaRef.current?.focus();
+	};
+
 	const submit = () => {
-		if (blocker || loading) return;
+		if (blocker) return;
 		setValue("");
 		send(withMediaNudge(value, attachedMedia));
 		setAttached([]);
+		textareaRef.current?.focus();
 	};
 
 	return (
@@ -166,26 +145,32 @@ export function SloppyComposer() {
 						</TooltipIconButton>
 					</MediaPickerPopover>
 					<TextModelSelect side="top" />
-					<YoloToggle />
 					<SuggestionButton
 						onPick={suggest}
-						blocker={suggestionBlocker(loading, hasText && !showsSuggestion)}
+						blocker={
+							hasText && !showsSuggestion
+								? "Clear your message to get a suggestion"
+								: null
+						}
 					/>
 				</div>
-				{loading ? (
-					<TooltipIconButton label="Stop Sloppy" onClick={stop}>
-						<SquareFilled />
-					</TooltipIconButton>
-				) : (
-					<TooltipIconButton
-						label={blocker ?? "Send to Sloppy"}
-						ariaLabel="Send to Sloppy"
-						onClick={submit}
-						unavailable={blocker !== null}
-					>
-						<CornerDownLeft />
-					</TooltipIconButton>
-				)}
+				<div className="flex items-center gap-1">
+					{(!loading || hasText) && (
+						<TooltipIconButton
+							label={blocker ?? sendLabel}
+							ariaLabel={sendLabel}
+							onClick={submit}
+							unavailable={blocker !== null}
+						>
+							<CornerDownLeft />
+						</TooltipIconButton>
+					)}
+					{loading && (
+						<TooltipIconButton label="Stop Sloppy" onClick={stopTurn}>
+							<SquareFilled />
+						</TooltipIconButton>
+					)}
+				</div>
 			</div>
 		</PanelCard>
 	);

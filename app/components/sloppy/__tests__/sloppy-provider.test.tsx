@@ -259,7 +259,7 @@ describe("SloppyProvider loading", () => {
 				messages: [asked, pending],
 				isAbort: false,
 				isDisconnect: true,
-				isError: false,
+				isError: true,
 				finishReason: "tool-calls",
 			}),
 		);

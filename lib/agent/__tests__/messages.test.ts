@@ -2,12 +2,11 @@ import { convertToModelMessages } from "ai";
 import { describe, expect, it } from "vitest";
 import {
 	hasPendingToolCall,
-	hasToolCall,
-	parseSloppyMessage,
+	messagesToSave,
+	parseSentMessages,
 	parseSloppyMessages,
 	settleUnansweredCalls,
 	toolCallsMade,
-	upsertMessage,
 	pruneTranscript,
 } from "../messages";
 import { DRAFTING_TOOLS, SLOPPY_TOOLS } from "../tools/registry";
@@ -36,19 +35,20 @@ const turn = (
 	})),
 });
 
-describe("upsertMessage", () => {
-	it("appends a message the transcript has not seen", () => {
-		expect(upsertMessage([asked], turn("input-available"))).toEqual([
-			asked,
-			turn("input-available"),
-		]);
+describe("messagesToSave", () => {
+	it("is everything said before the first reply", () => {
+		const added: SloppyMessage = { ...asked, id: "m3" };
+
+		expect(messagesToSave([asked, added])).toEqual([asked, added]);
 	});
 
-	it("replaces the message a later step grew, rather than storing it twice", () => {
-		const grown = turn("output-available");
-		const messages = upsertMessage([asked, turn("input-available")], grown);
+	it("is the last reply and what was said since", () => {
+		const reply = turn("output-available");
+		const added: SloppyMessage = { ...asked, id: "m3" };
+		const latest: SloppyMessage = { ...reply, id: "m4" };
 
-		expect(messages).toEqual([asked, grown]);
+		expect(messagesToSave([asked, reply, added, latest])).toEqual([latest]);
+		expect(messagesToSave([asked, reply, added])).toEqual([reply, added]);
 	});
 });
 
@@ -68,29 +68,6 @@ describe("toolCallsMade", () => {
 		expect(
 			toolCallsMade([asked, turn("output-available", 3), asked, inFlight]),
 		).toBe(2);
-	});
-});
-
-describe("hasToolCall", () => {
-	const readScript = new Set(["read_script"]);
-
-	it("sees only the tools it is asked about", () => {
-		const messages = [asked, turn("output-available")];
-
-		expect(hasToolCall(messages, readScript)).toBe(true);
-		expect(hasToolCall(messages, DRAFTING_TOOLS)).toBe(false);
-	});
-
-	it("leaves out the calls of earlier turns", () => {
-		const reply: SloppyMessage = {
-			id: "m4",
-			role: "assistant",
-			parts: [{ type: "text", text: "done boss" }],
-		};
-
-		expect(
-			hasToolCall([asked, turn("output-available"), asked, reply], readScript),
-		).toBe(false);
 	});
 });
 
@@ -257,6 +234,13 @@ describe("pruneTranscript", () => {
 		say("done boss"),
 	);
 
+	it("keeps what the turn in flight has read when a message added to it is sent again", async () => {
+		const reading = turnWith("m2", look);
+		const prompt = await modelView([asked, reading, asked, asked]);
+
+		expect(JSON.stringify(prompt)).toContain("https://cdn.test/cat.png");
+	});
+
 	it("keeps the announcement and the call it announced together", async () => {
 		const [user, announced, result] = await modelView([asked, finished, asked]);
 
@@ -284,7 +268,12 @@ describe("pruneTranscript", () => {
 	});
 
 	it("clears every finished read of the script but the latest", async () => {
-		const reread = turnWith("m4", read("b", "the script as it stands"));
+		const reread = turnWith(
+			"m4",
+			read("b", "the script as it stands"),
+			step,
+			say("done boss"),
+		);
 		const sent = JSON.stringify(
 			await modelView([asked, finished, asked, reread, asked]),
 		);
@@ -343,72 +332,80 @@ describe("pruneTranscript", () => {
 	});
 });
 
-describe("parseSloppyMessage", () => {
+describe("parseSentMessages", () => {
 	it("reads a message the editor sent", async () => {
-		const message = await parseSloppyMessage({
-			id: "m1",
-			role: "user",
-			parts: [{ type: "text", text: "make it shorter" }],
-		});
+		const messages = await parseSentMessages([
+			{
+				id: "m1",
+				role: "user",
+				parts: [{ type: "text", text: "make it shorter" }],
+			},
+		]);
 
-		expect(message).toMatchObject({ id: "m1", role: "user" });
+		expect(messages).toMatchObject([{ id: "m1", role: "user" }]);
 	});
 
 	it("reads a step carrying what a tool returned", async () => {
-		const message = await parseSloppyMessage({
-			id: "m2",
-			role: "assistant",
-			parts: [
-				{
-					type: "tool-read_script",
-					toolCallId: "c1",
-					state: "output-available",
-					input: {},
-					output: "the script",
-				},
-			],
-		});
+		const messages = await parseSentMessages([
+			{
+				id: "m2",
+				role: "assistant",
+				parts: [
+					{
+						type: "tool-read_script",
+						toolCallId: "c1",
+						state: "output-available",
+						input: {},
+						output: "the script",
+					},
+				],
+			},
+		]);
 
-		expect(message?.parts).toHaveLength(1);
+		expect(messages?.[0]?.parts).toHaveLength(1);
 	});
 
 	it("refuses a message in the wrong shape rather than throwing", async () => {
-		await expect(parseSloppyMessage({ role: "wizard" })).resolves.toBeNull();
+		await expect(parseSentMessages([{ role: "wizard" }])).resolves.toBeNull();
 	});
 
 	it("refuses an unanswered call carrying input its own tool cannot take", async () => {
-		const message = await parseSloppyMessage({
-			id: "m3",
-			role: "assistant",
-			parts: [
-				{
-					type: "tool-edit_script",
-					toolCallId: "c1",
-					state: "input-available",
-					input: { brief: "not ops" },
-				},
-			],
-		});
+		const messages = await parseSentMessages([
+			{
+				id: "m3",
+				role: "assistant",
+				parts: [
+					{
+						type: "tool-edit_script",
+						toolCallId: "c1",
+						state: "input-available",
+						input: { brief: "not ops" },
+					},
+				],
+			},
+		]);
 
-		expect(message).toBeNull();
+		expect(messages).toBeNull();
 	});
 
 	it("refuses a step claiming a tool returned something other than text", async () => {
-		const message = await parseSloppyMessage({
-			id: "m4",
-			role: "assistant",
-			parts: [
-				{
-					type: "tool-read_script",
-					toolCallId: "c1",
-					state: "output-available",
-					input: {},
-					output: { not: "a string" },
-				},
-			],
-		});
+		const messages = await parseSentMessages([
+			{
+				id: "m4",
+				role: "assistant",
+				parts: [
+					{
+						type: "tool-read_script",
+						toolCallId: "c1",
+						state: "output-available",
+						input: {},
+						output: { not: "a string" },
+					},
+				],
+			},
+		]);
 
-		expect(message).toBeNull();
+		expect(messages).toBeNull();
 	});
 });
 
