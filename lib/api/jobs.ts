@@ -225,10 +225,7 @@ function toElementJob(row: ElementJobRow): ElementJob {
 	}
 }
 
-/**
- * Each element's newest job that is still running or settled after the
- * project was last saved, which is what the saved project cannot know about.
- */
+/** Each element's newest job, if the project saved at `savedAt` cannot know how it settled. */
 export async function loadElementJobs(
 	projectId: string,
 	savedAt: string,
