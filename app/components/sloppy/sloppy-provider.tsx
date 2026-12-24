@@ -123,10 +123,15 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 					};
 				},
 			}),
-			sendAutomaticallyWhen: (options): boolean =>
-				!turn.current?.signal.aborted &&
-				lastAssistantMessageIsCompleteWithToolCalls(options) &&
-				!sendQueued(),
+			// The SDK's only hook between steps: either the queue goes out here, or the SDK sends the next step.
+			sendAutomaticallyWhen: (options): boolean => {
+				const stepAnswered =
+					!turn.current?.signal.aborted &&
+					lastAssistantMessageIsCompleteWithToolCalls(options);
+				if (!stepAnswered) return false;
+				const queueContinuesTurn = sendQueued();
+				return !queueContinuesTurn;
+			},
 			// Not awaited: the SDK awaits each call in turn, so this runs a step's calls together.
 			onToolCall: ({ toolCall }) => {
 				const signal = turn.current?.signal;
