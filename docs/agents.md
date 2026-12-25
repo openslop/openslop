@@ -19,7 +19,7 @@ In [local mode](local-mode.md), use `http://localhost:3000/api/mcp` instead. The
 
 Then open a project in OpenSlop, or ask the agent for a new slop and open the link it gives you. The agent works on the project you opened last, and its edits show up as it makes them. OpenSlop's working rules and skills come with the server, so the agent writes scripts the way Sloppy does.
 
-Your agent can generate too, at the same cost as pressing Generate. It does so only when you ask, or without asking when the project's YOLO mode is on.
+Your agent can generate too, at the same cost as pressing Generate. It does so only when you ask, or without asking when the project's YOLO mode is on, as it is by default.
 
 ## How it works
 

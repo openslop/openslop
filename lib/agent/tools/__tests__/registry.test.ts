@@ -157,7 +157,7 @@ describe("executeToolCall", () => {
 
 		expect(outcome).toEqual({
 			ok: true,
-			output: "YOLO mode is off.\nNo element on the canvas generates media.",
+			output: "YOLO mode is on.\nNo element on the canvas generates media.",
 		});
 	});
 
@@ -196,7 +196,7 @@ describe("executeToolCall", () => {
 		const outcome = await executeToolCall(
 			{ toolName: "read_generation", input: {} },
 			context({
-				readProject: () => ProjectDataSchema.parse({ yoloMode: true }),
+				readProject: () => ProjectDataSchema.parse({ yoloMode: false }),
 				elementStates: () => [
 					{ id: "n1", state: "generated" },
 					{
@@ -212,7 +212,7 @@ describe("executeToolCall", () => {
 
 		expect(outcome.ok && outcome.output).toBe(
 			[
-				"YOLO mode is on.",
+				"YOLO mode is off.",
 				"- n1: generated",
 				"- img1: stale (The prompt changed — regenerate to update)",
 				"- ai1: failed (Provider returned 503)",

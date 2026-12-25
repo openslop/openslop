@@ -36,7 +36,7 @@ export const ProjectDataSchema = z.object({
 	/** The effort Sloppy thinks at, for a text model that takes it. */
 	effort: EffortSchema.default(DEFAULT_EFFORT),
 	media: z.array(MediaItemSchema).default([]),
-	yoloMode: z.boolean().default(false),
+	yoloMode: z.boolean().default(true),
 });
 
 export type ProjectData = z.infer<typeof ProjectDataSchema>;

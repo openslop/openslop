@@ -125,7 +125,7 @@ The canvas is the project. Each term means one thing everywhere in the code:
 | **Script settings** | `ScriptSettings`       | Language, length, format and template, read by Sloppy.                                                                                                                              |
 | **Format**          | `video-format.ts`      | Who speaks: cinematic (characters on screen), faceless (voices over pictures), explainer (a voice, nobody speaks on screen) or audiobook (voices, sound and music, no visuals).     |
 | **Video settings**  | `VideoSettings`        | Aspect ratio, captions, caption style, transition, film grain, RGB split. Layout only, except the aspect ratio, which images and videos are generated at.                           |
-| **YOLO mode**       | `yoloMode`             | Sloppy or your own agent may generate without being asked. Off by default, saved with the project.                                                                                  |
+| **YOLO mode**       | `yoloMode`             | Sloppy or your own agent may generate without being asked. On by default, saved with the project.                                                                                   |
 | **Template**        | `lib/templates/`       | A starting brief with its characters, art style, references and length. Applied before a project has a script.                                                                      |
 | **Media**           | `lib/project/media.ts` | The project's own files. Uploads land there through `useMediaUpload`; Media panel versions land via `useAddDraftVersionsToMedia`. Removing one never touches the elements using it. |
 

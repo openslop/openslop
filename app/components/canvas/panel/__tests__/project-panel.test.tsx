@@ -79,16 +79,16 @@ describe("ProjectPanel", () => {
 		).toBe(true);
 	});
 
-	it("turns YOLO mode on and off for the project, starting off", async () => {
+	it("turns YOLO mode off and on for the project, starting on", async () => {
 		const store = createProjectStore();
 		await renderPanel(store);
 
-		expect(isPicked(YOLO_OFF)).toBe(true);
-		await click(YOLO_ON);
-		expect(store.getState().yoloMode).toBe(true);
 		expect(isPicked(YOLO_ON)).toBe(true);
 		await click(YOLO_OFF);
 		expect(store.getState().yoloMode).toBe(false);
+		expect(isPicked(YOLO_OFF)).toBe(true);
+		await click(YOLO_ON);
+		expect(store.getState().yoloMode).toBe(true);
 	});
 
 	it("reads an unset template as none", async () => {
