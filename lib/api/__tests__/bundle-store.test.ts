@@ -179,6 +179,18 @@ describe("load", () => {
 		).resolves.toBeNull();
 	});
 
+	it("finds nothing in local storage, which answers 400 for a missing object", async () => {
+		vi.stubEnv("NEXT_PUBLIC_OPENSLOP_LOCAL", "1");
+		vi.stubGlobal(
+			"fetch",
+			vi.fn().mockResolvedValue(new Response(null, { status: 400 })),
+		);
+
+		await expect(
+			BundleStore.load("preview", "voice", "missing"),
+		).resolves.toBeNull();
+	});
+
 	it("fails loudly when the store itself misbehaves", async () => {
 		vi.stubGlobal(
 			"fetch",

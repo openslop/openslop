@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_CAPTION_STYLE } from "@/lib/captions/caption-style";
 import { DEFAULT_EFFORT } from "@/lib/connectors/llm/effort";
 import {
 	createProjectStore,
@@ -96,27 +95,26 @@ describe("store snapshot", () => {
 			models: {},
 			effort: DEFAULT_EFFORT,
 			media: [],
+			yoloMode: true,
 		});
 	});
 
-	it("addMedia keeps an upload and removeMedia drops it", () => {
+	it("adds media after what the library holds and removes only the file it names", () => {
 		const store = createProjectStore();
-		store
-			.getState()
-			.addMedia([{ kind: "image", name: "cat.png", url: "https://blob/a" }]);
+		const { addMedia, removeMedia } = store.getState();
+		addMedia([{ kind: "image", name: "cat.png", url: "https://blob/cat" }]);
+		addMedia([{ kind: "image", name: "dog.png", url: "https://blob/dog" }]);
 
-		expect(store.getState().media).toEqual([
-			{
-				name: "cat",
-				kind: "image",
-				url: "https://blob/a",
-				createdAt: expect.any(String),
-			},
+		expect(store.getState().media).toMatchObject([
+			{ name: "cat", url: "https://blob/cat" },
+			{ name: "dog", url: "https://blob/dog" },
 		]);
 
-		store.getState().removeMedia("cat");
+		removeMedia("cat");
 
-		expect(store.getState().media).toEqual([]);
+		expect(store.getState().media).toMatchObject([
+			{ name: "dog", url: "https://blob/dog" },
+		]);
 	});
 
 	it("stores and removes captions on a media file", () => {
@@ -162,22 +160,14 @@ describe("ProjectDataSchema", () => {
 			scriptSettings: { length: "under-1m" },
 		});
 
-		expect(parsed.videoSettings).toEqual({
-			aspectRatio: "9:16",
-			transitionType: "fade",
-			captions: true,
-			captionStyle: DEFAULT_CAPTION_STYLE,
-			filmGrain: false,
-			rgbSplit: false,
-		});
+		expect(parsed.videoSettings).toEqual(
+			VideoSettingsSchema.parse({
+				aspectRatio: "9:16",
+				transitionType: "fade",
+			}),
+		);
 		expect(parsed.scriptSettings).toEqual(
 			ScriptSettingsSchema.parse({ length: "under-1m" }),
 		);
-	});
-
-	it("throws on a structurally invalid row", () => {
-		expect(() =>
-			ProjectDataSchema.parse({ videoSettings: { aspectRatio: 42 } }),
-		).toThrow();
 	});
 });

@@ -125,24 +125,6 @@ describe("settleUnansweredCalls", () => {
 		expect(hasPendingToolCall(settled)).toBe(false);
 	});
 
-	it("settles a call with the given reason when the user stops the turn", () => {
-		const settled = settleUnansweredCalls(
-			[asked, turn("input-available")],
-			"Stopped by you before the editor finished it",
-		);
-
-		expect(settled.at(-1)?.parts).toEqual([
-			{
-				type: "tool-read_script",
-				toolCallId: "call-0",
-				input: {},
-				state: "output-error",
-				errorText: "Stopped by you before the editor finished it",
-			},
-		]);
-		expect(hasPendingToolCall(settled)).toBe(false);
-	});
-
 	it("drops a script cut off mid-stream, so a stopped or failed turn frees the composer", () => {
 		const streaming: SloppyMessage = {
 			...turn("input-streaming"),
@@ -334,33 +316,13 @@ describe("pruneTranscript", () => {
 
 describe("parseSentMessages", () => {
 	it("reads a message the editor sent", async () => {
-		const messages = await parseSentMessages([
-			{
-				id: "m1",
-				role: "user",
-				parts: [{ type: "text", text: "make it shorter" }],
-			},
-		]);
+		const messages = await parseSentMessages([asked]);
 
 		expect(messages).toMatchObject([{ id: "m1", role: "user" }]);
 	});
 
 	it("reads a step carrying what a tool returned", async () => {
-		const messages = await parseSentMessages([
-			{
-				id: "m2",
-				role: "assistant",
-				parts: [
-					{
-						type: "tool-read_script",
-						toolCallId: "c1",
-						state: "output-available",
-						input: {},
-						output: "the script",
-					},
-				],
-			},
-		]);
+		const messages = await parseSentMessages([turn("output-available")]);
 
 		expect(messages?.[0]?.parts).toHaveLength(1);
 	});

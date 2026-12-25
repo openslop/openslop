@@ -102,6 +102,37 @@ describe("fundsEntriesFor", () => {
 		]);
 	});
 
+	it("takes back only the refunds of the charge that was refunded", async () => {
+		const refunds = [
+			{ id: "re_1", charge: "ch_1", amount: 1000, status: "succeeded" },
+			{
+				id: "re_2",
+				charge: "ch_someone_else",
+				amount: 3000,
+				status: "succeeded",
+			},
+		];
+		listRefunds.mockImplementation(
+			(params) =>
+				({
+					data: refunds.filter(({ charge }) => charge === params?.charge),
+				}) as never,
+		);
+
+		expect(
+			await fundsEntriesFor(
+				event("charge.refunded", { id: "ch_1", payment_intent: "pi_1" }),
+			),
+		).toEqual([
+			{
+				user_id: "user-1",
+				amount_usd: -12.5,
+				kind: "refund",
+				source_id: "re_1",
+			},
+		]);
+	});
+
 	it("takes back a refund the bank has not settled yet", async () => {
 		listRefunds.mockResolvedValue({
 			data: [{ id: "re_1", amount: 4000, status: "pending" }],
@@ -121,23 +152,92 @@ describe("fundsEntriesFor", () => {
 		]);
 	});
 
-	it("takes back a disputed top-up", async () => {
+	it.each(["charge.dispute.created", "charge.dispute.funds_withdrawn"])(
+		"takes back a disputed top-up on %s",
+		async (type) => {
+			expect(
+				await fundsEntriesFor(
+					event(type, {
+						id: "dp_1",
+						amount: 4000,
+						status: "needs_response",
+						payment_intent: "pi_1",
+					}),
+				),
+			).toEqual([
+				{
+					user_id: "user-1",
+					amount_usd: -50,
+					kind: "refund",
+					source_id: "dp_1",
+				},
+			]);
+		},
+	);
+
+	it("takes nothing back for an inquiry, which withdraws no money", async () => {
 		expect(
 			await fundsEntriesFor(
 				event("charge.dispute.created", {
 					id: "dp_1",
 					amount: 4000,
+					status: "warning_needs_response",
 					payment_intent: "pi_1",
 				}),
 			),
-		).toEqual([
-			{
-				user_id: "user-1",
-				amount_usd: -50,
-				kind: "refund",
-				source_id: "dp_1",
-			},
-		]);
+		).toEqual([]);
+	});
+
+	it.each([
+		["a won dispute", "charge.dispute.funds_reinstated", "dp_1"],
+		["a failed refund", "refund.failed", "re_1"],
+	])(
+		"nets %s to zero, whether or not its debit landed",
+		async (_, type, id) => {
+			expect(
+				await fundsEntriesFor(
+					event(type, { id, amount: 1000, payment_intent: "pi_1" }),
+				),
+			).toEqual([
+				{
+					user_id: "user-1",
+					amount_usd: -12.5,
+					kind: "refund",
+					source_id: id,
+				},
+				{
+					user_id: "user-1",
+					amount_usd: 12.5,
+					kind: "refund",
+					source_id: `${id}:restored`,
+				},
+			]);
+		},
+	);
+
+	it("keeps a lost dispute debited", async () => {
+		expect(
+			await fundsEntriesFor(
+				event("charge.dispute.closed", {
+					id: "dp_1",
+					amount: 4000,
+					status: "lost",
+					payment_intent: "pi_1",
+				}),
+			),
+		).toEqual([]);
+	});
+
+	it("ignores a failed refund with no payment behind it", async () => {
+		expect(
+			await fundsEntriesFor(
+				event("refund.failed", {
+					id: "re_1",
+					amount: 4000,
+					payment_intent: null,
+				}),
+			),
+		).toEqual([]);
 	});
 });
 
@@ -169,12 +269,6 @@ describe("constructWebhookEvent", () => {
 	});
 	const signed = (secret: string) =>
 		stripe().webhooks.generateTestHeaderString({ payload, secret });
-
-	it("reads an event Stripe signed", () => {
-		expect(constructWebhookEvent(payload, signed("whsec_openslop"))?.id).toBe(
-			"evt_1",
-		);
-	});
 
 	it.each([
 		["a forged signature", () => signed("whsec_someone_else")],

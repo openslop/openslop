@@ -4,7 +4,7 @@ import type { ResolvedElement, Sequence, RenderLayout } from "../types";
 import {
 	buildSceneSegments,
 	findAdjacentSegmentStart,
-	findSegmentIndexAtFrame,
+	findSegmentAtFrame,
 	type SceneSegment,
 } from "../scene-segments";
 import { blankScene } from "../blank-scene";
@@ -34,30 +34,30 @@ const FPS = 24;
 /** Starts on `frame` but a hair after it, so `toFrames` rounds back down. */
 const unalignedStart = (frame: number, fps: number) => (frame + 0.2) / fps;
 
-describe("findSegmentIndexAtFrame", () => {
-	it("returns -1 when there are no segments", () => {
-		expect(findSegmentIndexAtFrame([], 0, FPS)).toBe(-1);
-		expect(findSegmentIndexAtFrame([], 240, FPS)).toBe(-1);
+describe("findSegmentAtFrame", () => {
+	it("returns nothing when there are no segments", () => {
+		expect(findSegmentAtFrame([], 0, FPS)).toBeUndefined();
+		expect(findSegmentAtFrame([], 240, FPS)).toBeUndefined();
 	});
 
 	it("returns the first segment for frames before any end", () => {
-		expect(findSegmentIndexAtFrame(segments, 0, FPS)).toBe(0);
-		expect(findSegmentIndexAtFrame(segments, 47, FPS)).toBe(0);
+		expect(findSegmentAtFrame(segments, 0, FPS)).toBe(segments[0]);
+		expect(findSegmentAtFrame(segments, 47, FPS)).toBe(segments[0]);
 	});
 
 	it("crosses to the next segment exactly at the previous boundary", () => {
-		expect(findSegmentIndexAtFrame(segments, 48, FPS)).toBe(1);
-		expect(findSegmentIndexAtFrame(segments, 120, FPS)).toBe(2);
+		expect(findSegmentAtFrame(segments, 48, FPS)).toBe(segments[1]);
+		expect(findSegmentAtFrame(segments, 120, FPS)).toBe(segments[2]);
 	});
 
 	it("returns the last segment at or beyond the total duration", () => {
-		expect(findSegmentIndexAtFrame(segments, 143, FPS)).toBe(2);
-		expect(findSegmentIndexAtFrame(segments, 144, FPS)).toBe(2);
-		expect(findSegmentIndexAtFrame(segments, 9999, FPS)).toBe(2);
+		expect(findSegmentAtFrame(segments, 143, FPS)).toBe(segments[2]);
+		expect(findSegmentAtFrame(segments, 144, FPS)).toBe(segments[2]);
+		expect(findSegmentAtFrame(segments, 9999, FPS)).toBe(segments[2]);
 	});
 
 	it("clamps negative frames to the first segment", () => {
-		expect(findSegmentIndexAtFrame(segments, -1, FPS)).toBe(0);
+		expect(findSegmentAtFrame(segments, -1, FPS)).toBe(segments[0]);
 	});
 
 	it.each([24, 25, 30])(
@@ -67,7 +67,7 @@ describe("findSegmentIndexAtFrame", () => {
 			const unaligned = [seg("a", 0, start), seg("b", start, 2)];
 			const frame = toFrames(start, fps);
 			expect(frame).toBe(151);
-			expect(findSegmentIndexAtFrame(unaligned, frame, fps)).toBe(1);
+			expect(findSegmentAtFrame(unaligned, frame, fps)).toBe(unaligned[1]);
 		},
 	);
 });
@@ -101,7 +101,7 @@ describe("findAdjacentSegmentStart", () => {
 				const next = findAdjacentSegmentStart(unaligned, frame, fps, 1);
 				if (next === undefined) throw new Error(`no start after ${frame}`);
 				frame = next;
-				expect(findSegmentIndexAtFrame(unaligned, frame, fps)).toBe(step);
+				expect(findSegmentAtFrame(unaligned, frame, fps)).toBe(unaligned[step]);
 			}
 		},
 	);

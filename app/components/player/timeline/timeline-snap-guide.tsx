@@ -1,39 +1,24 @@
 "use client";
 
-import { useImperativeHandle, useRef, type Ref } from "react";
-import type { HoverHeadHandle } from "./timeline-hover-head";
+import { createPortal } from "react-dom";
 
-/** Driven through a handle, like the hover head: a pointer move must not re-render every clip. */
+/** Drawn by the dragged clip into the overlay, so it crosses every lane. */
 export function TimelineSnapGuide({
+	snappedSec,
 	pxPerSec,
-	ref,
+	container,
 }: {
+	snappedSec: number | null;
 	pxPerSec: number;
-	ref?: Ref<HoverHeadHandle>;
+	container: HTMLElement | null;
 }) {
-	const lineRef = useRef<HTMLDivElement>(null);
-
-	useImperativeHandle(
-		ref,
-		() => ({
-			show(seconds: number) {
-				const line = lineRef.current;
-				if (!line) return;
-				line.style.transform = `translateX(${seconds * pxPerSec}px)`;
-				line.style.opacity = "1";
-			},
-			hide() {
-				if (lineRef.current) lineRef.current.style.opacity = "0";
-			},
-		}),
-		[pxPerSec],
-	);
-
-	return (
+	if (snappedSec === null || !container) return null;
+	return createPortal(
 		<div
-			ref={lineRef}
 			aria-hidden="true"
-			className="pointer-events-none absolute inset-y-0 left-0 z-10 w-px bg-foreground opacity-0"
-		/>
+			className="pointer-events-none absolute inset-y-0 left-0 z-10 w-px bg-foreground"
+			style={{ transform: `translateX(${snappedSec * pxPerSec}px)` }}
+		/>,
+		container,
 	);
 }

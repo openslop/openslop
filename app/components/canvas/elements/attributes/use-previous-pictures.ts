@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { useSlateSelector } from "slate-react";
 import { getTrimEnd } from "@/lib/canvas/element-attributes";
 import { getContentElements, previousVisual } from "@/lib/canvas/scenes";
-import type { GeneratedElement } from "@/lib/canvas/types";
+import type { GeneratableElement } from "@/lib/canvas/types";
 import { previewFrames } from "@/lib/connectors/video/capture-frames";
 import { FRAMES, type FrameKey } from "@/lib/connectors/video/start-frame";
 import { useQueueSelector } from "@/lib/generation/generation-queue-provider";
@@ -51,7 +51,7 @@ function useDecodedFrames(
 }
 
 export function usePreviousPictures(
-	element: GeneratedElement,
+	element: GeneratableElement,
 	frames: readonly FrameKey[],
 ): PreviousPictures {
 	const source = useSlateSelector((editor) =>

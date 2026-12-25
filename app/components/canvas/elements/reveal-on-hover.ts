@@ -8,4 +8,5 @@ export const REVEAL_ON_HOVER = {
 	scene: `${REVEAL} group-hover/scene:opacity-100`,
 	insert: `${REVEAL} group-hover/insert:opacity-100`,
 	version: `${REVEAL} group-hover/version:opacity-100`,
+	project: `${REVEAL} group-hover/project:opacity-100`,
 } as const;

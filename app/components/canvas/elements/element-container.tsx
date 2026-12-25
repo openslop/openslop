@@ -16,7 +16,7 @@ import { SimpleTooltip } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { useIsPlayingElement } from "@/app/components/scene-selection/playing-elements-context";
 import { useLayout } from "@/app/components/player/render-layout-context";
-import { usePlayerScrub } from "@/app/components/player/use-player-scrub";
+import { usePlayerControl } from "@/app/components/player/player-control-context";
 import { toFrames } from "@/lib/render/frames";
 import { findSequence } from "@/lib/render/sequences";
 import { splitTextDirection } from "../utils/text-direction";
@@ -122,7 +122,7 @@ function SeekSurface({
 	children: React.ReactNode;
 }) {
 	const { layout } = useLayout();
-	const scrub = usePlayerScrub();
+	const { jumpTo } = usePlayerControl();
 	const sequence = findSequence(layout, elementId);
 
 	const seekToElement = ({
@@ -130,7 +130,7 @@ function SeekSurface({
 		target,
 	}: React.MouseEvent<HTMLDivElement>) => {
 		if (sequence && isSurfaceClick(currentTarget, target))
-			scrub.jumpTo(toFrames(sequence.start, layout.fps));
+			jumpTo(toFrames(sequence.start, layout.fps));
 	};
 
 	return (

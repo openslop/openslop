@@ -12,7 +12,6 @@ import { findAsset } from "@/lib/canvas/assets";
 import { getElementBodyText } from "@/lib/canvas/osml-serializer";
 import { asset, labels } from "@/lib/canvas/__tests__/_assets";
 import { withAssets } from "../editor/with-assets";
-import { withNodeId } from "../editor/with-node-id";
 import { content, scene } from "./_fixtures";
 
 const STYLE = asset("asset_style", { text: "noir" });
@@ -20,8 +19,8 @@ const AVATAR = asset("asset_avatar", { name: "Mia", text: "a girl" });
 const VOICE = asset("asset_voice", { name: "Mia" });
 const REFERENCES = asset("asset_references");
 
-const bare = (children: Descendant[], plugins = withAssets) => {
-	const editor = plugins(withReact(createEditor()));
+const bare = (children: Descendant[]) => {
+	const editor = withAssets(withReact(createEditor()));
 	editor.defaultModels = () => ({});
 	editor.children = children;
 	return editor;
@@ -124,9 +123,7 @@ describe("withAssets", () => {
 		["character", AVATAR],
 		["art style", STYLE],
 	])("keeps the %s it holds when a copy of it is pasted", (_, held) => {
-		const editor = bare([held, script()], (editor) =>
-			withNodeId(withAssets(editor)),
-		);
+		const editor = bare([held, script()]);
 		Transforms.select(editor, Editor.end(editor, [1]));
 
 		editor.insertFragment([structuredClone(held)]);

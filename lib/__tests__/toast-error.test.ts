@@ -59,7 +59,6 @@ describe("toastError", () => {
 		toastError(
 			new ApiError("You've run out of balance", null, OUT_OF_BALANCE_STATUS),
 		);
-		vi.unstubAllEnvs();
 		expect(errorToast).toHaveBeenLastCalledWith(
 			"You've run out of balance",
 			expect.objectContaining({ action: undefined }),

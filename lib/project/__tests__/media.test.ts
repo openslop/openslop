@@ -73,6 +73,12 @@ describe("findMedia", () => {
 		expect(names("sky")).toEqual(["sky-blue", "blue-sky", "old-sky"]);
 	});
 
+	it("finds a file by the name it was uploaded with", () => {
+		const uploaded = toMediaItems([], [upload("Beach Sunset.png")]);
+
+		expect(findMedia(uploaded, "image", "Beach Sunset")).toEqual(uploaded);
+	});
+
 	it("matches letters in order", () => {
 		expect(names("blsk")).toEqual(["blue-sky"]);
 	});

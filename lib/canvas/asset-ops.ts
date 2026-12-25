@@ -23,7 +23,7 @@ import {
 	type AttributeChanges,
 } from "./editor-ops";
 import { createCanvasElement } from "./create-canvas-element";
-import { isAssetElement, isProjectAsset } from "./guards";
+import { isProjectAsset } from "./guards";
 import { insertElement } from "./insert-element";
 import { getElementBodyText } from "./osml-serializer";
 import type { ElementVersion } from "@/lib/generation/versions";
@@ -114,10 +114,6 @@ export function clearDraft(editor: Editor, draft: AssetElement): void {
 	HistoryEditor.withoutSaving(editor, () =>
 		applyElementVersion(editor, draft.id, { inputs }),
 	);
-}
-
-export function removeAssets(editor: Editor): void {
-	Transforms.removeNodes(editor, { at: [], match: isAssetElement });
 }
 
 /** Returns what puts it back. */

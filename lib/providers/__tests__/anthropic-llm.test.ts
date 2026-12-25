@@ -239,22 +239,25 @@ describe("agentModel", () => {
 		expect(sent.match(new RegExp(`https://${host}/`, "g"))).toHaveLength(count);
 	});
 
-	it("sends Claude an SVG as a raster copy, since it reads none", async () => {
-		respondWith("ok");
-		const { model } = new AnthropicLLM("test-key").agentModel(MODEL_ID);
-		await generateText({
-			model,
-			messages: [
-				{ role: "user", content: "look at the logo" },
-				...lookAt(0, "svg"),
-				...lookAt(1),
-			],
-		});
-		const sent = JSON.stringify(calls.at(-1)?.prompt);
+	it.each(["svg", "avif"])(
+		"sends Claude a %s image as a raster copy, since it reads none",
+		async (extension) => {
+			respondWith("ok");
+			const { model } = new AnthropicLLM("test-key").agentModel(MODEL_ID);
+			await generateText({
+				model,
+				messages: [
+					{ role: "user", content: "look at the logo" },
+					...lookAt(0, extension),
+					...lookAt(1),
+				],
+			});
+			const sent = JSON.stringify(calls.at(-1)?.prompt);
 
-		expect(sent).toContain("https://small.test/0.svg");
-		expect(sent).toContain("https://cdn.test/1.png");
-	});
+			expect(sent).toContain(`https://small.test/0.${extension}`);
+			expect(sent).toContain("https://cdn.test/1.png");
+		},
+	);
 
 	it("drops the oldest images a batch at a time past the model's limit", async () => {
 		const sent = await sendLooks("claude-haiku-4-5-20251001", 101);

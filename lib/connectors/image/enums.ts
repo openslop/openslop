@@ -15,3 +15,4 @@ export const IMAGE_MIME_TYPES: Record<ImageFormat, string> = {
 /** A stored SVG keeps its .svg extension, the only way to spot one by URL. */
 export const isSvgUrl = (url: string) => /\.svg(?:[?#]|$)/i.test(url);
 export const isGifUrl = (url: string) => /\.gif(?:[?#]|$)/i.test(url);
+export const isAvifUrl = (url: string) => /\.avif(?:[?#]|$)/i.test(url);

@@ -7,21 +7,14 @@ import { ResizeHandle } from "../resize-handle";
 import { useResize } from "../use-resize";
 
 function Harness() {
-	const { handleProps, resizing } = useResize({
+	const { handle } = useResize({
 		axis: "vertical",
 		handleEdge: "end",
 		defaultSize: 200,
 		minSize: 100,
 		maxViewportFraction: 0.5,
 	});
-	return (
-		<ResizeHandle
-			axis="vertical"
-			label="Resize player"
-			resizing={resizing}
-			handleProps={handleProps}
-		/>
-	);
+	return <ResizeHandle {...handle} label="Resize player" />;
 }
 
 describe("ResizeHandle", () => {

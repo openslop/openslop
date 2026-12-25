@@ -117,13 +117,13 @@ Generate all queues every element and runs dependencies first: the video card a 
 
 ### Player and timeline
 
-Watch the cut as it fills in, captions word by word. Four lanes underneath: visuals, speech, effects, music. Scrub the ruler, jump by scene, or switch to the storyboard strip.
+Watch the cut as it fills in, captions word by word. Five lanes underneath: captions, visuals, speech, effects, music. Scrub the ruler, jump by scene, or switch to the storyboard strip.
 
 [The player →](app/components/player)
 
 </td>
 <td width="50%">
-  <img src="./assets/features/timeline-dark.svg" alt="The player plays with word-by-word captions while the playhead sweeps a four-lane timeline" width="100%">
+  <img src="./assets/features/timeline-dark.svg" alt="The player plays with word-by-word captions while the playhead sweeps a five-lane timeline" width="100%">
 </td>
 </tr>
 <tr>

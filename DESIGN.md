@@ -43,7 +43,7 @@ Read before UI work. Flag code that deviates.
 - **Slopella** (`font-sans`, `font-title`): interface and titles.
 - **Inter** (`font-body`): body copy and form controls.
 - **`font-numeric`:** Slopella's tabular figures, for numbers that update in place. Never combine with `tabular-nums`.
-- **Instrument Serif**, **Sentient:** marketing only. No monospace stack.
+- **Instrument Serif:** the hero greeting only. **Sentient:** the entry-page wordmark only. No monospace stack.
 
 - Sizes come from the named scale (`text-badge-xs` to `text-hero`). Never `text-xs`, `text-sm`, or `text-[Npx]`.
 - Each size from `text-label-xs` up bakes its line-height. Add `leading-*` only to override. It has no effect beside `font-body` or `font-title`, whose unlayered line-height wins.
@@ -64,6 +64,7 @@ Read before UI work. Flag code that deviates.
 
 - `variant` sets color, `size` sets dimensions. Never hand-size with `h-*`, `px-*`, or `text-*`; add a named size.
 - Loudest to quietest: `generate` (primary, one per context), `accent` (entry-page calls to action), `secondary`, `outline`, `panel` / `ghost` (quiet chrome), `link` (in running text). `destructive` removes things. `indicator` opens a status's details.
+- `turbo` is the YOLO toggle only: a plain icon button with a struck-through bolt while off, the composer's beam on hover, a grainy ember fill while on.
 - `toggle` is one choice among a few separate buttons: a `secondary` button that inverts to `foreground` on `background` while `aria-pressed`.
 - Icon buttons follow the same ladder and name their action in a tooltip and an accessible label.
 - Unavailable controls style through the `unavailable:` variant (`:disabled` or `aria-disabled`). `hover:` and `active:` skip those states.
@@ -83,4 +84,4 @@ One filled, masked SVG set (`components/ui/icons/`) that inherits color from its
 - **Grain:** `.grain` on raised surfaces, not on dense cards.
 - **Dot grid:** behind workspaces, through `<DotGrid />`.
 - **Ambient light:** the hero composer only.
-- **Composer outline:** `.composer-outline`, the composer's gradient held still, marks the element cards under the playhead and selected choices in onboarding (onboarding bans purple `accent`). The one gradient outside the composer.
+- **Composer outline:** `.composer-outline`, the composer's gradient held still, marks the element cards under the playhead and selected choices in onboarding (onboarding bans purple `accent`). Besides `turbo`, the one gradient outside the composer.

@@ -1,6 +1,13 @@
 "use client";
 
-import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+	useCallback,
+	useEffect,
+	useMemo,
+	useRef,
+	useState,
+	type ReactNode,
+} from "react";
 import {
 	DefaultChatTransport,
 	lastAssistantMessageIsCompleteWithToolCalls,
@@ -29,6 +36,7 @@ import {
 	type AgentToolName,
 } from "@/lib/agent/tools/registry";
 import { useAgentTools } from "@/lib/agent/tools/use-agent-tools";
+import { until } from "@/lib/store/until";
 import { createRequiredContext } from "@/lib/components/create-required-context";
 import { createScriptSink } from "@/lib/script/script-writer";
 import {
@@ -59,14 +67,11 @@ export { useSloppyMessages, useSloppy };
 
 /** Writes each script-streaming call onto the canvas while its OSML is still streaming in. */
 class SloppyTransport extends DefaultChatTransport<SloppyMessage> {
-	private readonly editor: Editor;
-
 	constructor(
-		editor: Editor,
+		private readonly editor: Editor,
 		options: HttpChatTransportInitOptions<SloppyMessage>,
 	) {
 		super(options);
-		this.editor = editor;
 	}
 
 	protected processResponseStream(stream: ReadableStream<Uint8Array>) {
@@ -131,7 +136,9 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 					tool: toolCall.toolName as AgentToolName,
 					toolCallId: toolCall.toolCallId,
 				};
-				void runTool(toolCall).then((outcome) => {
+				void runTool(toolCall, () =>
+					until(queuedMessages, (queue) => queue.getState().length > 0),
+				).then((outcome) => {
 					if (signal?.aborted) return;
 					addToolOutput(
 						outcome.ok
@@ -168,6 +175,14 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 		setLoading(true);
 		void sendMessage({ parts });
 	}, [queuedMessages, sendMessage, model, effort]);
+
+	useEffect(
+		() => () => {
+			turnAbort.current?.abort();
+			void stop();
+		},
+		[stop],
+	);
 
 	const writingScript = hasPendingToolCall(messages, DRAFTING_TOOLS);
 	const control = useMemo<SloppyControl>(

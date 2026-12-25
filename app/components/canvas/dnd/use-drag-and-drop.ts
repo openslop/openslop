@@ -40,7 +40,7 @@ export function useDragAndDrop(editor: Editor) {
 	// Leaving every droppable arrives as `over: null`.
 	const handleDragOver = ({ active, over }: DragOverEvent) => {
 		dragTransferStore.setState(
-			over && crossSceneTransfer(editor, active, over),
+			over && crossSceneTransfer(editor, String(active.id), String(over.id)),
 		);
 	};
 

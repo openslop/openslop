@@ -2,21 +2,29 @@
 
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
+import type { Editor } from "slate";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ToolOutcome } from "@/lib/agent/tools/registry";
+import { makeEditor } from "@/lib/canvas/__tests__/_assets";
+import { content, scene } from "@/lib/canvas/__tests__/_fixtures";
+import { withScenes } from "@/lib/canvas/editor/with-scenes";
+import { getElementBodyText } from "@/lib/canvas/osml-serializer";
+import { getContentElements } from "@/lib/canvas/scenes";
 import { AgentBridge } from "../agent-bridge";
 
 type Broadcast = (message: { payload: unknown }) => Promise<void>;
 
 const state = vi.hoisted(() => ({
 	runTool: vi.fn(),
-	sinks: [] as string[][],
 	answers: [] as unknown[],
 	onCall: undefined as Broadcast | undefined,
+	onStatus: undefined as ((status: string) => void) | undefined,
+	tracked: [] as unknown[],
 	tab: "",
 }));
 
-vi.mock("slate-react", () => ({ useSlateStatic: () => ({}) }));
+let editor: Editor;
+vi.mock("slate-react", () => ({ useSlateStatic: () => editor }));
 
 vi.mock("@/lib/agent/tools/use-agent-tools", () => ({
 	useAgentTools: () => state.runTool,
@@ -31,17 +39,6 @@ vi.mock("../../canvas/workspace-context", () => ({
 	useOpenWorkspace: () => () => {},
 }));
 
-vi.mock("@/lib/script/script-writer", () => ({
-	createScriptSink: () => {
-		const written: string[] = [];
-		state.sinks.push(written);
-		return {
-			write: (chunk: string) => void written.push(chunk),
-			flush: () => {},
-		};
-	},
-}));
-
 vi.mock("@/lib/supabase/client", () => ({
 	createClient: () => {
 		const channel = {
@@ -50,7 +47,11 @@ vi.mock("@/lib/supabase/client", () => ({
 				return channel;
 			},
 			presenceState: () => ({ [state.tab]: [{ openedAt: 1 }] }),
-			subscribe: () => channel,
+			subscribe: (onStatus: (status: string) => void) => {
+				state.onStatus = onStatus;
+				return channel;
+			},
+			track: async (presence: unknown) => void state.tracked.push(presence),
 			send: async ({ payload }: { payload: unknown }) =>
 				void state.answers.push(payload),
 		};
@@ -62,7 +63,7 @@ vi.mock("@/lib/supabase/client", () => ({
 				state.tab = config.presence.key;
 				return channel;
 			},
-			realtime: { setAuth: () => new Promise(() => {}) },
+			realtime: { setAuth: async () => {} },
 			removeChannel: async () => {},
 		};
 	},
@@ -73,8 +74,9 @@ let root: Root;
 
 beforeEach(() => {
 	state.runTool.mockReset();
-	state.sinks = [];
+	editor = withScenes(makeEditor([scene([content("speech", "old", "Old")])]));
 	state.answers = [];
+	state.tracked = [];
 	container = document.createElement("div");
 	root = createRoot(container);
 	act(() => root.render(<AgentBridge />));
@@ -84,42 +86,115 @@ afterEach(() => {
 	act(() => root.unmount());
 });
 
-const call = (input: unknown) =>
+const script = () =>
+	getContentElements(editor.children).map(getElementBodyText);
+
+const call = (
+	input: unknown,
+	toolName = "write_script",
+	id: string = crypto.randomUUID(),
+) =>
 	act(() =>
 		state.onCall?.({
 			payload: {
-				id: crypto.randomUUID(),
-				toolName: "write_script",
+				id,
+				toolName,
 				input,
 			},
 		}),
 	);
 
 describe("AgentBridge", () => {
-	it("writes a write_script call's OSML onto the canvas once its input parses", async () => {
+	it("answers the call it was sent with what the tool returned", async () => {
+		const id = "3f0c2f3e-8a53-4c55-9d0e-0a6f5b1c7d21";
+		state.runTool.mockResolvedValue({
+			ok: true,
+			output: "My slop",
+		} satisfies ToolOutcome);
+
+		await call({}, "read_title", id);
+
+		expect(state.answers).toEqual([
+			{ id, outcome: { ok: true, output: "My slop" } },
+		]);
+	});
+
+	it("leaves a call to the project tab opened after it", async () => {
+		state.runTool.mockResolvedValue({
+			ok: true,
+			output: "Wrote a new script",
+		} satisfies ToolOutcome);
+		state.tab = "a newer tab";
+
+		await call({ osml: "<speech>New</speech>" });
+
+		expect(state.runTool).not.toHaveBeenCalled();
+		expect(script()).toEqual(["Old"]);
+		expect(state.answers).toEqual([]);
+	});
+
+	it("replaces the script with a write_script call's OSML", async () => {
 		state.runTool.mockResolvedValue({
 			ok: true,
 			output: "Wrote a new script",
 		} satisfies ToolOutcome);
 
-		await call({ osml: "<scene/>" });
+		await call({ osml: "<speech>New</speech>" });
 
-		expect(state.sinks).toEqual([["<scene/>"]]);
+		expect(script()).toEqual(["New"]);
 	});
 
-	it("never opens a script writer, which clears the script, for write_script input that doesn't parse", async () => {
+	it("keeps the script when write_script input doesn't parse", async () => {
 		state.runTool.mockResolvedValue({
 			ok: false,
 			errorText: "write_script cannot take that input",
 		} satisfies ToolOutcome);
 
-		await call({ script: "<scene/>" });
+		await call({ script: "<speech>New</speech>" });
 
-		expect(state.sinks).toEqual([]);
+		expect(script()).toEqual(["Old"]);
 		expect(state.answers).toEqual([
 			expect.objectContaining({
 				outcome: { ok: false, errorText: expect.any(String) },
 			}),
 		]);
+	});
+
+	it("answers a wait before the agent's client gives up on it", async () => {
+		vi.useFakeTimers();
+		state.runTool.mockImplementation(async (_call, interrupted) => {
+			await interrupted();
+			return { ok: true, output: "- n1: generating" };
+		});
+
+		const answered = call({ ids: ["n1"] }, "wait_for_generation");
+		await vi.advanceTimersByTimeAsync(59_000);
+		await answered;
+		vi.useRealTimers();
+
+		expect(state.answers).toHaveLength(1);
+	});
+
+	it("keeps the script on a call to a tool that writes none", async () => {
+		state.runTool.mockResolvedValue({
+			ok: true,
+			output: "My slop",
+		} satisfies ToolOutcome);
+
+		await call({}, "read_title");
+
+		expect(script()).toEqual(["Old"]);
+	});
+
+	it("keeps the time its tab opened when it reconnects", () => {
+		vi.useFakeTimers();
+		state.onStatus?.("SUBSCRIBED");
+		vi.advanceTimersByTime(60_000);
+		state.onStatus?.("SUBSCRIBED");
+		vi.useRealTimers();
+
+		const [opened, reconnected] = state.tracked;
+		expect(opened).toEqual({ openedAt: expect.any(Number) });
+		expect(reconnected).toEqual(opened);
 	});
 });

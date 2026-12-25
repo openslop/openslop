@@ -47,7 +47,7 @@ describe("applyTemplate", () => {
 			appearance,
 			avatar: _,
 			...voice
-		} = getTemplate("pov-life").characters?.Protagonist ?? {};
+		} = getTemplate("pov-life").characters.Protagonist;
 
 		expect(imageAssetNamesByKind(assets()).character).toEqual(["Protagonist"]);
 		expect(namesOfKind(assets(), "character")).toEqual([
@@ -97,13 +97,28 @@ describe("applyTemplate", () => {
 
 		expect(store.getState().title).toBe("");
 		expect(assetText(assets(), "asset_style")).toBe(
-			getTemplate("pov-life").style?.description,
+			getTemplate("pov-life").style.description,
 		);
 	});
 
 	it("sets the video length the template is written for", () => {
 		apply("pov-life");
 		expect(settings().length).toBe(getTemplate("pov-life").length);
+	});
+
+	it("keeps the language the user picked", () => {
+		store.getState().updateScriptSettings({ language: "es" });
+		apply("pov-life");
+		expect(settings().language).toBe("es");
+	});
+
+	it("keeps the prompts drafted in the Media panel", () => {
+		setAsset(editor, "asset_media_image", undefined, { text: "A wizard" });
+		const draft = findAsset(assets(), "asset_media_image");
+
+		apply("pov-life");
+
+		expect(findAsset(assets(), "asset_media_image")).toEqual(draft);
 	});
 
 	it("replaces any earlier reference images with the template's", () => {
@@ -183,7 +198,7 @@ describe("applyTemplate", () => {
 		const version = versionOf(queue.getGeneration(node.id));
 
 		expect(version?.result.imageUrl).toBe(
-			getTemplate("pov-life").characters?.Protagonist?.avatar,
+			getTemplate("pov-life").characters.Protagonist.avatar,
 		);
 		expect(version?.pinned).toBe(true);
 		expect(version?.result.uploaded).toBeUndefined();

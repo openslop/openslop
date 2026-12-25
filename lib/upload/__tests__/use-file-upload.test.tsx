@@ -106,6 +106,20 @@ it("tells the user which file it refused and why, and uploads nothing", async ()
 	expect(onUpload).not.toHaveBeenCalled();
 });
 
+it.each(["dragover", "drop"])(
+	"keeps the app open on a file %s outside every drop zone",
+	(type) => {
+		const event = new Event(type, { bubbles: true, cancelable: true });
+		Object.defineProperty(event, "dataTransfer", {
+			value: { types: ["Files"] },
+		});
+
+		document.body.dispatchEvent(event);
+
+		expect(event.defaultPrevented).toBe(true);
+	},
+);
+
 function NestedZones() {
 	const { dropZoneProps } = useFileUpload({ kinds: ["image"], onUpload });
 	return (

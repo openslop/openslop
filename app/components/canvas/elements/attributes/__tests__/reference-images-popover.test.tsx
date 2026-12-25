@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { act } from "react";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { createNameRef } from "@/lib/canvas/name-refs";
-import type { ContentElement, GeneratedElement } from "@/lib/canvas/types";
+import type { ContentElement, GeneratableElement } from "@/lib/canvas/types";
 import { asset, stored } from "@/lib/canvas/__tests__/_assets";
 import { findElementById } from "@/lib/canvas/editor-ops";
 import {
@@ -75,7 +75,7 @@ let canvas: ReturnType<typeof mountOnCanvas>;
 afterEach(() => canvas.unmount());
 
 const target = (element: ContentElement) => ({
-	element: element as GeneratedElement,
+	element: element as GeneratableElement,
 	attrKey: "images",
 	label: "References",
 });

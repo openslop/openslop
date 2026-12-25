@@ -73,6 +73,23 @@ describe("RunwareVideo", () => {
 			expect(mockDisconnect).toHaveBeenCalled();
 		});
 
+		it("asks for a video as long as the one requested", async () => {
+			mockVideoInference.mockResolvedValue({
+				taskUUID: "job-d",
+				status: "processing",
+			});
+
+			await new RunwareVideo("test-key").submit({
+				prompt: "a sunset",
+				model: MODEL,
+				duration: 12,
+			});
+
+			expect(mockVideoInference).toHaveBeenCalledWith(
+				expect.objectContaining({ duration: 12 }),
+			);
+		});
+
 		it("gives Seedance its start frame after its reference images, naming it", async () => {
 			mockVideoInference.mockResolvedValue({
 				taskUUID: "job-s",

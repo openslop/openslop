@@ -5,7 +5,6 @@ import { HttpSFXConnector } from "./sfx/connector";
 import { HttpSTTConnector } from "./stt/connector";
 import { HttpTTSConnector } from "./tts/connector";
 import { HttpVideoConnector } from "./video/connector";
-import type { AttributeSchema } from "./attributes/schema";
 import {
 	MODEL_REF_KEYS,
 	type AssetConnectorType,
@@ -45,11 +44,4 @@ export function createConnector<T extends AssetConnectorType>(
 		projectId,
 		plugins,
 	}) as ConnectorTypeMap[T];
-}
-
-export function resolveAttributeSchema(
-	type: AssetConnectorType,
-	model: ModelRef,
-): AttributeSchema {
-	return CONNECTORS[type].attributesFor(model);
 }

@@ -3,6 +3,7 @@ import type { ElementRef } from "@/lib/canvas/types";
 import type { AssetConnectorType, AssetResult } from "../connectors/types";
 import { errorMessage } from "../errors";
 import { createEmitter } from "../store/emitter";
+import { until } from "../store/until";
 import { generateForElement } from "./generate-for-element";
 import {
 	errorOf,
@@ -73,6 +74,10 @@ export class GenerationQueue {
 	isBusy = () => this.store.isBusy();
 	outcomes = () => this.store.outcomes();
 
+	/** Resolves once none of `ids` has a job. */
+	settled = (ids: string[]): Promise<void> =>
+		until(this, (queue) => ids.every((id) => queue.getJob(id) === null));
+
 	/** Roots are always queued: asking to generate something means regenerating it. */
 	enqueueGraph(roots: GenerationNode[]) {
 		const rootIds = new Set(roots.map((root) => root.id));
@@ -111,14 +116,6 @@ export class GenerationQueue {
 			this.store.dropJob(id);
 		}
 		this.store.notify();
-	}
-
-	discard(elementId: string) {
-		const hadJob = this.getJob(elementId) !== null;
-		if (hadJob) this.abortJob(elementId);
-		this.store.remove(elementId);
-		this.store.notify();
-		if (hadJob) this.processQueue();
 	}
 
 	duplicate(fromId: string, toId: string) {

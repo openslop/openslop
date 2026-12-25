@@ -12,6 +12,7 @@ import type { RefineOp } from "../types";
 import { getAssets } from "@/lib/canvas/assets";
 import { findElementById } from "@/lib/canvas/editor-ops";
 import { isContentElement } from "@/lib/canvas/guards";
+import { withScenes } from "@/lib/canvas/editor/with-scenes";
 import { isScene } from "@/lib/canvas/scenes";
 import { ZERO_WIDTH_SPACE } from "@/lib/canvas/constants";
 import {
@@ -20,6 +21,7 @@ import {
 	makeEditor,
 	stored,
 } from "@/lib/canvas/__tests__/_assets";
+import { shape } from "@/lib/canvas/__tests__/_fixtures";
 import { createCanvasElement } from "@/lib/canvas/create-canvas-element";
 import { getPromptText } from "@/lib/generation/inputs";
 import { DEFAULT_MODELS } from "@/lib/connectors/models";
@@ -78,6 +80,26 @@ describe("applyRefineOp — insert", () => {
 
 		expect(getContentTexts(editor)).toEqual(["hello", "rain"]);
 	});
+
+	it.each([
+		["a scene", [scene([content("image", "i1", "a fox")])], [["image"]]],
+		["no scene", [], []],
+	])(
+		"appends a visual and its speech as one scene to a canvas with %s",
+		(_, nodes, before) => {
+			const editor = withScenes(makeEditor(nodes));
+
+			applyRefineOp(editor, {
+				op: "insert",
+				elements: [
+					{ type: "image", text: "a den" },
+					{ type: "speech", text: "home" },
+				],
+			});
+
+			expect(shape(editor)).toEqual([...before, ["image", "speech"]]);
+		},
+	);
 
 	it.each([
 		["after", ["first", "A", "B", "C", "last"]],
@@ -780,6 +802,20 @@ describe("applyRefineOp — assets", () => {
 				elements: [{ type: "sound", text: "rain" }],
 			}).failures,
 		).toEqual([`insert: no element "${style.id}" to anchor on`]);
+		expect(topLevelTypes(editor)).toEqual(["asset_style", "scene"]);
+	});
+
+	it("refuses to move an asset into the script", () => {
+		const style = asset("asset_style", { text: "noir" });
+		const editor = makeCanvas([style]);
+
+		const result = apply(editor, {
+			op: "move",
+			id: style.id,
+			anchor_id: "n1",
+		});
+
+		expect(result.failures).toEqual([`move: no script element "${style.id}"`]);
 		expect(topLevelTypes(editor)).toEqual(["asset_style", "scene"]);
 	});
 

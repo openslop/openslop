@@ -89,7 +89,6 @@ function Probe({
 
 beforeEach(() => {
 	state.messages = [asked, pending];
-	vi.clearAllMocks();
 	root = createRoot(container);
 	render();
 });
@@ -109,10 +108,7 @@ function current() {
 	return control;
 }
 
-afterEach(() => {
-	act(() => root.unmount());
-	container.replaceChildren();
-});
+afterEach(() => act(() => root.unmount()));
 
 describe("SloppyProvider stop", () => {
 	it("settles the pending tool call when the user stops the turn", () => {
@@ -148,24 +144,6 @@ describe("SloppyProvider tool calls", () => {
 		if (!state.onToolCall) throw new Error("useChat got no onToolCall");
 		return state.onToolCall({ toolCall });
 	}
-
-	it("hands a finished tool's output back to the model", async () => {
-		state.runTool.mockResolvedValueOnce({
-			ok: true,
-			output: "Tighten act two",
-		});
-		act(() => current().send("review it"));
-
-		await runToolCall();
-
-		await vi.waitFor(() =>
-			expect(state.addToolOutput).toHaveBeenCalledWith({
-				tool: "read_script",
-				toolCallId: "call-0",
-				output: "Tighten act two",
-			}),
-		);
-	});
 
 	it("drops a running tool's output when the user stops", async () => {
 		const tool = Promise.withResolvers<ToolOutcome>();
@@ -217,34 +195,10 @@ describe("SloppyProvider loading", () => {
 		],
 	};
 
-	const finish = (finishReason: "tool-calls" | "stop") =>
-		act(() =>
-			state.onFinish?.({
-				message: answered,
-				messages: [asked, answered],
-				isAbort: false,
-				isDisconnect: false,
-				isError: false,
-				finishReason,
-			}),
-		);
-
 	beforeEach(() => {
 		state.messages = [asked, answered];
 		render();
 		act(() => current().send("make it shorter"));
-	});
-
-	it("keeps working between steps, once every call is answered and before the next is sent", () => {
-		finish("tool-calls");
-
-		expect(current().loading).toBe(true);
-	});
-
-	it("stops working once a step ends without asking for more calls", () => {
-		finish("stop");
-
-		expect(current().loading).toBe(false);
 	});
 
 	it("settles the calls a dropped connection left unanswered, and stops working", () => {

@@ -35,7 +35,7 @@ import {
 import { RULER_TAIL_PX, useTimelineZoomContext } from "./timeline-zoom-context";
 import { TimelineTrimHandles } from "./timeline-trim-handle";
 import { useClipTrim } from "./use-clip-trim";
-import { useTrimSnap, type TrimSnap } from "./use-trim-snap";
+import { useSnapTargets, type SnapTargetsFor } from "./use-snap-targets";
 
 const MIN_CLIP_WIDTH_PX = 2;
 
@@ -48,16 +48,16 @@ type ClipProps<T> = {
 
 /** Each clip stacks as one, a later clip over an earlier, the selected one over both. */
 function ClipSlot({
-	start,
+	left,
 	width,
 	className,
 	...props
-}: { start: number; width: number } & ComponentProps<"li">) {
+}: { left: number; width: number } & ComponentProps<"li">) {
 	return (
 		<li
 			{...props}
 			className={cn("group/clip absolute inset-y-0.5 isolate", className)}
-			style={{ left: start, width }}
+			style={{ left, width }}
 		/>
 	);
 }
@@ -84,15 +84,18 @@ function SelectButton({
 function Clip({
 	clip,
 	pxPerSec,
-	numbered,
-	snap,
+	snapTargetsFor,
+	snapGuideContainer,
 	selected,
 	onSelect,
-}: ClipProps<TimelineClipData> & { numbered: boolean; snap: TrimSnap }) {
-	const { trim, trimming, extensionSec, handleProps } = useClipTrim(
+}: ClipProps<TimelineClipData> & {
+	snapTargetsFor: SnapTargetsFor;
+	snapGuideContainer: HTMLElement | null;
+}) {
+	const { trim, trimming, snappedSec, extensionSec, handleProps } = useClipTrim(
 		clip,
 		pxPerSec,
-		snap,
+		snapTargetsFor,
 	);
 	const width = Math.max(trim.trimDurationSec * pxPerSec, MIN_CLIP_WIDTH_PX);
 	const extensionWidth = extensionSec * pxPerSec;
@@ -100,7 +103,7 @@ function Clip({
 	return (
 		<>
 			<ClipSlot
-				start={clip.start * pxPerSec}
+				left={clip.start * pxPerSec}
 				width={width}
 				className={selected && !trimming ? "z-10" : undefined}
 			>
@@ -110,7 +113,6 @@ function Clip({
 						width={width}
 						label={renderPrompt(clip.element.prompt)}
 						selected={selected}
-						sceneNumber={numbered ? clip.element.sceneNumber : undefined}
 						pxPerSec={pxPerSec}
 						trim={trim}
 					/>
@@ -119,7 +121,7 @@ function Clip({
 			</ClipSlot>
 			{trimming ? (
 				<ClipSlot
-					start={clip.start * pxPerSec}
+					left={clip.start * pxPerSec}
 					width={width}
 					aria-hidden="true"
 					className="pointer-events-none z-10"
@@ -128,7 +130,7 @@ function Clip({
 				</ClipSlot>
 			) : null}
 			{extensionWidth >= MIN_CLIP_WIDTH_PX ? (
-				<ClipSlot start={extensionStart * pxPerSec} width={extensionWidth}>
+				<ClipSlot left={extensionStart * pxPerSec} width={extensionWidth}>
 					{/* The clip before it is already the keyboard target. */}
 					<SelectButton
 						selected={selected}
@@ -146,6 +148,11 @@ function Clip({
 					</SelectButton>
 				</ClipSlot>
 			) : null}
+			<TimelineSnapGuide
+				snappedSec={snappedSec}
+				pxPerSec={pxPerSec}
+				container={snapGuideContainer}
+			/>
 		</>
 	);
 }
@@ -158,7 +165,7 @@ function CaptionClip({
 }: ClipProps<CaptionClipData>) {
 	const width = Math.max(clip.duration * pxPerSec, MIN_CLIP_WIDTH_PX);
 	return (
-		<ClipSlot start={clip.start * pxPerSec} width={width}>
+		<ClipSlot left={clip.start * pxPerSec} width={width}>
 			<SelectButton selected={selected} onClick={() => onSelect(clip)}>
 				<TimelineCaptionClip clip={clip} width={width} selected={selected} />
 			</SelectButton>
@@ -204,12 +211,14 @@ function TimelineEmpty() {
 
 export function Timeline() {
 	const { layout } = useLayout();
-	const { player } = usePlayerControl();
+	const { player, jumpTo } = usePlayerControl();
 	const [selectedKey, setSelectedKey] = useState<string | null>(null);
 	const hoverHead = useRef<HoverHeadHandle>(null);
 	const rows = useMemo(() => buildTimelineRows(layout), [layout]);
 	const captionRows = useMemo(() => buildCaptionRows(layout), [layout]);
-	const { snap, guide: snapGuide } = useTrimSnap(rows, layout.fps);
+	const snapTargetsFor = useSnapTargets(rows, layout.fps);
+	const [snapGuideContainer, setSnapGuideContainer] =
+		useState<HTMLElement | null>(null);
 	const { viewportRef, pxPerSec } = useTimelineZoomContext();
 
 	const scrub = usePlayerScrub();
@@ -220,7 +229,7 @@ export function Timeline() {
 	const select = (clip: TimelineClipData) => {
 		setSelectedKey(clip.key);
 		scrollToElement(clip.element.id);
-		scrub.jumpTo(frameAt(clip.start));
+		jumpTo(frameAt(clip.start));
 	};
 
 	return (
@@ -293,8 +302,8 @@ export function Timeline() {
 										key={clip.key}
 										clip={clip}
 										pxPerSec={pxPerSec}
-										numbered={row.numbered}
-										snap={snap}
+										snapTargetsFor={snapTargetsFor}
+										snapGuideContainer={snapGuideContainer}
 										selected={selectedKey === clip.key}
 										onSelect={select}
 									/>
@@ -309,7 +318,8 @@ export function Timeline() {
 						className="pointer-events-none relative z-20"
 					>
 						<TimelineHoverHead ref={hoverHead} pxPerSec={pxPerSec} />
-						<TimelineSnapGuide ref={snapGuide} pxPerSec={pxPerSec} />
+						{/* Paints under the playhead. */}
+						<div ref={setSnapGuideContainer} />
 						<TimelinePlayhead />
 					</div>
 				</div>

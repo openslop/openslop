@@ -6,7 +6,11 @@ import type { RefineReport } from "@/lib/script/refine/apply-ops";
 import type { RefineOp } from "@/lib/script/refine/types";
 import type { ProjectContext, ProjectData } from "@/lib/project/store";
 import type { MediaItem } from "@/lib/project/media";
-import type { Provider } from "@/lib/connectors/types";
+import type {
+	Provider,
+	VoiceInfo,
+	VoiceSearchParams,
+} from "@/lib/connectors/types";
 import type { ModelDefaults } from "@/lib/connectors/models";
 import type { CaptionsReport } from "@/lib/captions/auto-captions";
 
@@ -30,6 +34,10 @@ export type AgentToolContext = Pick<
 	estimateRuntime: () => number;
 	elementResult: (id: string) => Promise<ElementResult | undefined>;
 	elementStates: () => ElementState[];
+	generate: (ids?: string[]) => { queued: string[]; skipped: string[] };
+	generationSettled: (ids: string[]) => Promise<void>;
+	/** Resolves when whoever made the call needs an answer now. */
+	interrupted: () => Promise<void>;
 	readProject: () => ProjectData;
 	modelDefaults: () => ModelDefaults;
 	editScript: (ops: RefineOp[]) => RefineReport;
@@ -38,4 +46,9 @@ export type AgentToolContext = Pick<
 	captionMedia: (item: MediaItem) => Promise<void>;
 	setElementResult: (id: string, url: string) => Promise<void>;
 	viewMedia: (item: MediaItem) => Promise<ResultView>;
+	/** Searches the model the named voice speaks on, since a voice id only works there. */
+	searchVoices: (
+		name: string,
+		params: VoiceSearchParams,
+	) => Promise<VoiceInfo[]>;
 };

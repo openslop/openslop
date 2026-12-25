@@ -3,7 +3,7 @@
 import partition from "lodash/partition";
 import type { ComponentType } from "react";
 import { elementSchema } from "@/lib/canvas/element-connector";
-import type { GeneratedElement } from "@/lib/canvas/types";
+import type { GeneratableElement } from "@/lib/canvas/types";
 import type { AttributeDef } from "@/lib/connectors/attributes/schema";
 import { AttributeBadge } from "../elements/attribute-badge";
 import type { LaidOutTarget } from "../elements/attributes/attribute-target";
@@ -22,7 +22,7 @@ const LAID_FLAT: Partial<Record<EditKind, ComponentType<LaidOutTarget>>> = {
 const laidFlat = (def: AttributeDef) => def.edit && LAID_FLAT[def.edit.kind];
 
 /** The pictures the generation starts from, each under its label. */
-export function DraftPictures({ element }: { element: GeneratedElement }) {
+export function DraftPictures({ element }: { element: GeneratableElement }) {
 	return elementSchema(element).generationSettingsDefs.map((def) => {
 		const Flat = laidFlat(def);
 		return (
@@ -42,7 +42,7 @@ export function DraftPictures({ element }: { element: GeneratedElement }) {
 const isSlider = (def: AttributeDef) => def.edit?.kind === "range";
 
 /** Every other setting; layout belongs to a scene. */
-export function DraftSettings({ element }: { element: GeneratedElement }) {
+export function DraftSettings({ element }: { element: GeneratableElement }) {
 	const [sliders, chips] = partition(
 		elementSchema(element).generationSettingsDefs.filter(
 			(def) => !laidFlat(def),

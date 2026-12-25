@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 
-import type { PlayerRef } from "@remotion/player";
+import { act } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import {
 	click,
@@ -41,12 +41,19 @@ const layout = layoutOf([
 	}),
 ]);
 
-let player: PlayerRef;
+const { jumpTo } = vi.hoisted(() => ({ jumpTo: vi.fn() }));
 vi.mock("../../player-control-context", () => ({
-	usePlayerControl: () => ({ player }),
+	usePlayerControl: () => ({ player: null, jumpTo }),
 }));
 vi.mock("../../render-layout-context", () => ({
 	useLayout: () => ({ layout }),
+}));
+vi.mock("@/lib/components/use-element-width", () => ({
+	useElementWidth: () => ({
+		ref: () => {},
+		node: { current: null },
+		width: 832,
+	}),
 }));
 vi.mock("@/app/components/canvas/utils/scroll-to", () => ({
 	scrollToElement: vi.fn(),
@@ -54,16 +61,6 @@ vi.mock("@/app/components/canvas/utils/scroll-to", () => ({
 
 let canvas: ReturnType<typeof mountOnCanvas>;
 beforeEach(() => {
-	player = {
-		isPlaying: vi.fn(() => false),
-		pause: vi.fn(),
-		play: vi.fn(),
-		seekTo: vi.fn(),
-		getContainerNode: () => null,
-		getCurrentFrame: () => 0,
-		addEventListener: () => {},
-		removeEventListener: () => {},
-	} as unknown as PlayerRef;
 	canvas = mountOnCanvas();
 	canvas.render(
 		<GenerationQueueProvider initialState={{}} storage={noHistory}>
@@ -80,21 +77,43 @@ it.each([
 	["Speech", "line", 96],
 	["Caption", "line", 120],
 ])(
-	"a click on the %s clip scrolls to its element and seeks to its start",
+	"a click on the %s clip scrolls to its element and jumps to its start",
 	async (label, elementId, frame) => {
 		await click(`[aria-label^="${label},"]`);
 
 		expect(scrollToElement).toHaveBeenCalledExactlyOnceWith(elementId);
-		expect(player.seekTo).toHaveBeenCalledExactlyOnceWith(frame);
+		expect(jumpTo).toHaveBeenCalledExactlyOnceWith(frame);
 	},
 );
 
-it("keeps a playing player playing", async () => {
-	vi.useFakeTimers({ toFake: ["requestAnimationFrame"] });
-	vi.mocked(player.isPlaying).mockReturnValue(true);
+it("draws a guide through the snap target while the dragged edge sits on it", () => {
+	const clip = document
+		.querySelector('[aria-label^="Scene 2,"]')
+		?.closest("li");
+	const handle = clip?.querySelector(".cursor-trim-end");
+	if (!clip || !handle) throw new Error("no end handle on the closing clip");
+	const pointer = (type: string, clientX: number) =>
+		act(() => {
+			handle.dispatchEvent(
+				new PointerEvent(type, {
+					bubbles: true,
+					button: 0,
+					pointerId: 1,
+					clientX,
+				}),
+			);
+		});
+	const endX = parseFloat(clip.style.left) + parseFloat(clip.style.width);
+	const guide = () =>
+		document.querySelector(`[style*="translateX(${endX}px)"]`);
 
-	await click('[aria-label^="Scene 2,"]');
-	vi.advanceTimersToNextFrame();
-
-	expect(player.play).toHaveBeenCalledOnce();
+	pointer("pointerdown", 100);
+	expect(guide()).toBeNull();
+	pointer("pointermove", 97);
+	expect(guide()).not.toBeNull();
+	pointer("pointermove", 60);
+	expect(guide()).toBeNull();
+	pointer("pointermove", 97);
+	pointer("pointerup", 97);
+	expect(guide()).toBeNull();
 });

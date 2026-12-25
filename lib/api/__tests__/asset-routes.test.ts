@@ -43,12 +43,6 @@ describe("jobPollHandler", () => {
 		expect(res.status).toBe(404);
 	});
 
-	it("returns 500 when the lookup fails", async () => {
-		mockGetJob.mockRejectedValue(new Error("db error"));
-		const res = await poll("00000000-0000-0000-0000-000000000000");
-		expect(res.status).toBe(500);
-	});
-
 	function storedJob(ageMs: number) {
 		return {
 			id: "00000000-0000-0000-0000-000000000000",

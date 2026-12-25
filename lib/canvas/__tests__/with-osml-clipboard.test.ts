@@ -123,6 +123,18 @@ describe("withOSMLClipboard paste", () => {
 		expect(elementOfType(editor, "image")).toBeDefined();
 	});
 
+	it("puts a pasted element that names no model on the project's", () => {
+		const pinned = { provider: "runware", model: "Seedream 5 Lite" } as const;
+		const { editor } = makeEditor(scene([content("speech", "n0")]));
+		editor.defaultModels = () => ({ image: pinned });
+
+		paste(editor, "<image>a sunset</image>");
+
+		expect(elementOfType(editor, "image")?.generationAttributes).toMatchObject(
+			pinned,
+		);
+	});
+
 	it("merges the first element's text into a non-empty element at the caret, as any paste does", () => {
 		const { editor } = makeEditor(scene([content("speech", "n0", "start")]));
 

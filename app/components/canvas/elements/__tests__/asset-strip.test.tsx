@@ -6,9 +6,8 @@ import type { Descendant } from "slate";
 import { Toaster } from "sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { asset, references, stored } from "@/lib/canvas/__tests__/_assets";
-import { findAsset, REFERENCE_URLS_ATTR } from "@/lib/canvas/assets";
+import { findAsset, referenceUrls } from "@/lib/canvas/assets";
 import { getElementBodyText } from "@/lib/canvas/osml-serializer";
-import { parseReferenceImages } from "@/lib/connectors/attributes/reference-images";
 import { ProjectStoreProvider } from "@/lib/project/project-store-provider";
 import { createProjectStore, type ProjectStore } from "@/lib/project/store";
 import { AssetEditProvider } from "@/app/components/canvas/elements/named-asset/asset-edit-provider";
@@ -21,6 +20,7 @@ import {
 import {
 	chooseTileMenuItem,
 	click,
+	clickButton,
 	menuItems,
 	mountOnCanvas,
 	noHistory,
@@ -119,11 +119,7 @@ describe("AssetStrip", () => {
 		expect(findAsset(canvas.editor.children, "asset_style")).toBeUndefined();
 
 		await act(() => new Promise((resolve) => setTimeout(resolve)));
-		const undo = Array.from(document.body.querySelectorAll("button")).find(
-			(button) => button.textContent === "Undo",
-		);
-		if (!undo) throw new Error("no Undo on the toast");
-		await act(async () => undo.click());
+		await clickButton("Undo");
 
 		const style = findAsset(canvas.editor.children, "asset_style");
 		expect(style && getElementBodyText(style)).toBe("noir");
@@ -198,12 +194,6 @@ describe("AssetStrip", () => {
 		);
 	};
 
-	const referenceUrls = () =>
-		parseReferenceImages(
-			findAsset(canvas.editor.children, "asset_references")
-				?.generationAttributes?.[REFERENCE_URLS_ATTR],
-		) ?? [];
-
 	it("takes only the removed reference off the references, and keeps its file", async () => {
 		open(<AssetStripReferences />, [
 			references(stored("a.png"), stored("b.png")),
@@ -216,11 +206,11 @@ describe("AssetStrip", () => {
 
 		await click('button[aria-label="Remove Reference 2 from references"]');
 
-		expect(referenceUrls()).toEqual([stored("a.png")]);
+		expect(referenceUrls(canvas.editor.children)).toEqual([stored("a.png")]);
 		expect(store.getState().media).toHaveLength(1);
 	});
 
-	it("does not offer to delete a reference's file, nor view it larger off the references editor", async () => {
+	it("offers no way to delete a reference's file", async () => {
 		await openUploadedReference();
 
 		expect(

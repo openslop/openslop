@@ -17,6 +17,19 @@ describe("CaptionSchema", () => {
 });
 
 describe("AssetResultSchema", () => {
+	it.each([
+		["the voice a speaker found", { voiceId: "voice-red" }],
+		["that the user uploaded it", { uploaded: true }],
+	])("keeps %s when a saved result is opened", (_, kept) => {
+		const saved = {
+			durationSec: 6,
+			audioUrl: "https://blob/red.wav",
+			...kept,
+		};
+
+		expect(AssetResultSchema.parse(saved)).toEqual(saved);
+	});
+
 	it("opens a result saved with words in an older shape, uncaptioned but with its audio", () => {
 		const saved = {
 			durationSec: 2,

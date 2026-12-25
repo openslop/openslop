@@ -24,6 +24,7 @@ export function LayoutPanel() {
 			<PanelCard title="Playback">
 				<PanelField label="Follow">
 					<MediaToggle
+						ariaLabel="Follow"
 						value={enabled ? "current" : "none"}
 						onChange={(value) => setEnabled(value === "current")}
 						options={[

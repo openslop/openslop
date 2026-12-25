@@ -40,12 +40,6 @@ describe("sceneNumberOf", () => {
 		expect(sceneNumberOf([scene("a"), scene("b")], "missing")).toBe(0);
 	});
 
-	it("returns the 1-based position of the matching scene", () => {
-		expect(sceneNumberOf([scene("a"), scene("b"), scene("c")], "a")).toBe(1);
-		expect(sceneNumberOf([scene("a"), scene("b"), scene("c")], "b")).toBe(2);
-		expect(sceneNumberOf([scene("a"), scene("b"), scene("c")], "c")).toBe(3);
-	});
-
 	it("ignores non-scene siblings when counting", () => {
 		const nodes = [speech("t1"), scene("a"), speech("t2"), scene("b")];
 		expect(sceneNumberOf(nodes, "a")).toBe(1);

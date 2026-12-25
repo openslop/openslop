@@ -112,5 +112,6 @@ export const MOCK_DONE = `**Done.** No API key is set, so I'm a **mock**:
 
 - **First message:** I name the project, add the cast and write a script.
 - **Every message after:** I edit scene 1, or say “animate the image in scene 2” and I'll swap it for a video.
+- **In YOLO mode:** I also generate whatever is missing or stale, and wait for it.
 
 To talk to a real model, set \`ANTHROPIC_API_KEY\` in \`.env.local\` and restart the dev server.`;

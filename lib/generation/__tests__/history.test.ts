@@ -69,8 +69,10 @@ describe("ElementHistory", () => {
 		await expect(history.load("a")).rejects.toThrow("offline");
 		expect(history.status("a")).toBe("failed");
 
+		const statuses: string[] = [];
+		history.subscribe(() => statuses.push(history.status("a")));
 		await history.load("a");
-		expect(history.status("a")).toBe("ready");
+		expect(statuses).toEqual(["loading", "ready"]);
 		expect(history.get("a")).toEqual([stored]);
 	});
 });

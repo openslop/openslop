@@ -4,14 +4,17 @@ import { act, useEffect } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { Transforms, type Editor } from "slate";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { element, makeEditor } from "@/lib/canvas/__tests__/_assets";
+import { asset, element, makeEditor } from "@/lib/canvas/__tests__/_assets";
+import { getCanvasElements } from "@/lib/canvas/assets";
 import { requireElement } from "@/lib/canvas/editor-ops";
 import { getElementBodyText } from "@/lib/canvas/osml-serializer";
 import { captionsNodeId } from "@/lib/captions/captions-job";
 import { toCaption } from "@/lib/captions/word-captions";
+import { buildCtx } from "@/lib/generation/__tests__/_context";
 import { GenerationQueue } from "@/lib/generation/queue";
 import { resultQueue } from "@/lib/project/__tests__/_canvas";
 import { createProjectStore } from "@/lib/project/store";
+import { mockGatewaySequence } from "@/lib/connectors/__tests__/_gateway-mock";
 import { useAgentTools } from "../use-agent-tools";
 
 let editor: Editor;
@@ -35,17 +38,18 @@ vi.mock("@/lib/generation/generate-for-element", () => ({
 	generateForElement: () => new Promise(() => {}),
 }));
 vi.mock("@/lib/generation/use-build-context", () => ({
-	useBuildContext: () => () => ({ canvas: [] }),
+	useBuildContext: () => () => buildCtx(getCanvasElements(editor.children)),
 }));
 
 const container = document.body.appendChild(document.createElement("div"));
 let root: Root;
-let runTool: ReturnType<typeof useAgentTools>;
+type RunTool = ReturnType<typeof useAgentTools>;
+let runTool: (call: Parameters<RunTool>[0]) => ReturnType<RunTool>;
 
 function Probe() {
 	const tools = useAgentTools();
 	useEffect(() => {
-		runTool = tools;
+		runTool = (call) => tools(call, async () => {});
 	}, [tools]);
 	return null;
 }
@@ -154,6 +158,56 @@ describe("edit_script read guard", () => {
 	});
 });
 
+describe("search_voices", () => {
+	const HOSTED_VOICE = { provider: "openslop", model: "Sonic 3.6" } as const;
+	const BYOK_VOICE = { provider: "cartesia", model: "Sonic 3.6" } as const;
+	const SAILOR = { id: "v1", name: "Old Sailor", description: "Gravelly" };
+
+	const search = async (name: string) => {
+		const fetch = mockGatewaySequence([
+			{
+				payload: {
+					voices: [{ ...SAILOR, previewUrl: "https://vendor/1.mp3" }],
+				},
+			},
+		]);
+		const outcome = await runTool({
+			toolName: "search_voices",
+			input: { name, query: "gravelly old sailor", gender: "masculine" },
+		});
+		const { searchParams } = new URL(
+			String(fetch.mock.calls[0]?.[0]),
+			"http://app",
+		);
+		return { outcome, params: Object.fromEntries(searchParams) };
+	};
+
+	beforeEach(() => {
+		editor = makeEditor(
+			[asset("asset_voice", { name: "Red", attrs: HOSTED_VOICE })],
+			{ speech: BYOK_VOICE },
+		);
+		act(() => root.render(<Probe />));
+	});
+
+	it("searches the model the voice speaks on, leaving out the vendor's preview", async () => {
+		const { outcome, params } = await search("Red");
+
+		expect(outcome).toEqual({ ok: true, output: [SAILOR] });
+		expect(params).toMatchObject({
+			...HOSTED_VOICE,
+			query: "gravelly old sailor",
+			gender: "masculine",
+		});
+	});
+
+	it("searches the project's default model for a voice not on the canvas yet", async () => {
+		const { params } = await search("Wolf");
+
+		expect(params).toMatchObject(BYOK_VOICE);
+	});
+});
+
 it("captions only what has no captions yet when no ids are named", async () => {
 	const captions = [toCaption("meow", 0, 1)];
 	queue = resultQueue({
@@ -170,4 +224,43 @@ it("captions only what has no captions yet when no ids are named", async () => {
 
 	expect(queue.getJob(captionsNodeId("line"))?.state).toBe("generating");
 	expect(queue.getJob(captionsNodeId("video"))).toBeNull();
+});
+
+describe("generate", () => {
+	const generate = (ids?: string[]) =>
+		runTool({ toolName: "generate", input: { ids } });
+
+	it("starts everything missing in the scenes when no ids are named", async () => {
+		expect(await generate()).toEqual({
+			ok: true,
+			output: { queued: ["video", "line"], skipped: [] },
+		});
+		expect(queue.getJob("video")).not.toBeNull();
+		expect(queue.getJob("line")).not.toBeNull();
+	});
+
+	it("generates a named element again even when it has a result", async () => {
+		queue = resultQueue({ video: { videoUrl: "cat.mp4" } });
+		act(() => root.render(<Probe />));
+
+		await generate(["video"]);
+
+		expect(queue.getJob("video")).not.toBeNull();
+		expect(queue.getJob("line")).toBeNull();
+	});
+
+	it("refuses an id that is not on the canvas", async () => {
+		expect((await generate(["ghost"])).ok).toBe(false);
+	});
+
+	it("leaves the user's own file alone", async () => {
+		queue = resultQueue({ video: { videoUrl: "cat.mp4", uploaded: true } });
+		act(() => root.render(<Probe />));
+
+		expect(await generate(["video"])).toEqual({
+			ok: true,
+			output: { queued: [], skipped: ["video"] },
+		});
+		expect(queue.getJob("video")).toBeNull();
+	});
 });

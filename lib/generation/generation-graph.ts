@@ -4,18 +4,18 @@ import pickBy from "lodash/pickBy";
 import memoizeOne from "memoize-one";
 import { shallow } from "zustand/shallow";
 import { resolveElementConnector } from "@/lib/canvas/element-connector";
-import { isGenerated, type GeneratedElement } from "@/lib/canvas/types";
+import { isGeneratable, type GeneratableElement } from "@/lib/canvas/types";
 import type { ConnectorPlugin } from "@/lib/connectors/types";
 import { getPromptText } from "./inputs";
 import type { BuildContext, GenerationNode, NodeId } from "./graph";
 
-type Declared = { reads: string; dependencies: GeneratedElement };
+type Declared = { reads: string; dependencies: GeneratableElement };
 
 /** What the plugins declare of one kind, by label; a label two plugins share is refused, an empty value left out. */
 export const pluginRecords = <K extends keyof Declared>(
 	plugins: ConnectorPlugin[],
 	kind: K,
-	element: GeneratedElement,
+	element: GeneratableElement,
 	ctx: BuildContext,
 ): Record<string, Declared[K]> => {
 	const records = plugins.flatMap((plugin) =>
@@ -36,22 +36,22 @@ export class GenerationGraph {
 	private readonly nodes = new Map<NodeId, GenerationNode>();
 	private readonly previousNodes: Map<NodeId, GenerationNode>;
 	private readonly visiting = new Set<NodeId>();
-	private readonly generated: Map<NodeId, GeneratedElement>;
+	private readonly generatable: Map<NodeId, GeneratableElement>;
 
 	constructor(
 		private readonly ctx: BuildContext,
 		previous?: GenerationGraph,
 	) {
 		this.previousNodes = previous?.nodes ?? new Map();
-		this.generated = new Map(
-			ctx.canvas.filter(isGenerated).map((element) => [element.id, element]),
+		this.generatable = new Map(
+			ctx.canvas.filter(isGeneratable).map((element) => [element.id, element]),
 		);
 	}
 
-	resolve = (element: GeneratedElement): GenerationNode =>
-		this.build(this.generated.get(element.id) ?? element);
+	resolve = (element: GeneratableElement): GenerationNode =>
+		this.build(this.generatable.get(element.id) ?? element);
 
-	private build(element: GeneratedElement): GenerationNode {
+	private build(element: GeneratableElement): GenerationNode {
 		const { id } = element;
 		const cached = this.nodes.get(id);
 		if (cached) return cached;
@@ -85,7 +85,7 @@ export class GenerationGraph {
 	}
 
 	private dependenciesOf(
-		element: GeneratedElement,
+		element: GeneratableElement,
 		plugins: ConnectorPlugin[],
 	) {
 		return mapValues(
@@ -113,11 +113,11 @@ export const createGraphFor = () => {
 };
 
 export const buildNode = (
-	element: GeneratedElement,
+	element: GeneratableElement,
 	ctx: BuildContext,
 ): GenerationNode => new GenerationGraph(ctx).resolve(element);
 
 export const buildNodes = (
-	elements: GeneratedElement[],
+	elements: GeneratableElement[],
 	ctx: BuildContext,
 ): GenerationNode[] => elements.map(new GenerationGraph(ctx).resolve);

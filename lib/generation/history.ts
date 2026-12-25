@@ -39,16 +39,20 @@ export class ElementHistory {
 			.read(elementId)
 			.then((stored) => {
 				this.log.hydrate(elementId, stored);
-				this.loads.set(elementId, { state: "ready" });
+				this.setLoad(elementId, { state: "ready" });
 			})
 			.catch((error: unknown) => {
-				this.loads.set(elementId, { state: "failed" });
+				this.setLoad(elementId, { state: "failed" });
 				throw error;
-			})
-			.finally(() => this.emitter.notify());
-		this.loads.set(elementId, { state: "loading", done });
+			});
+		this.setLoad(elementId, { state: "loading", done });
 		return done;
 	};
+
+	private setLoad(elementId: string, load: Load) {
+		this.loads.set(elementId, load);
+		this.emitter.notify();
+	}
 
 	record = async (committed: CommittedVersion): Promise<void> => {
 		try {

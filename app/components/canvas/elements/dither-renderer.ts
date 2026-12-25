@@ -218,7 +218,6 @@ function createRenderer() {
 			context.globalCompositeOperation = "source-in";
 			context.fillStyle = colors[i];
 			context.fillRect(0, 0, width, height);
-			context.globalCompositeOperation = "source-over";
 		});
 	}
 

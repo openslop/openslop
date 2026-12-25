@@ -12,10 +12,6 @@ const state = vi.hoisted(() => {
 	return { send: vi.fn(), balanceUsd: "0", textModel };
 });
 
-vi.mock("next/navigation", () => ({
-	usePathname: () => "/projects/p1",
-	useSearchParams: () => new URLSearchParams(),
-}));
 vi.mock("@/lib/supabase/client", () => ({
 	createClient: () => ({
 		rpc: async () => ({ data: state.balanceUsd, error: null }),

@@ -7,7 +7,7 @@ import { click, clickButton } from "@/app/components/canvas/__tests__/_mount";
 import { SUGGESTED_TOP_UPS_USD } from "@/lib/billing/top-up";
 import type { OnboardingMode } from "@/lib/onboarding/steps";
 import { createProject } from "@/lib/project/api";
-import { AccountSchema } from "@/lib/user/account";
+import { account } from "@/lib/user/__tests__/_account";
 import { AccountStoreProvider } from "@/lib/user/account-store-provider";
 import { Onboarding } from "../onboarding";
 
@@ -19,7 +19,6 @@ const push = vi.hoisted(() => vi.fn());
 
 vi.mock("next/navigation", () => ({
 	useRouter: () => ({ push }),
-	usePathname: () => "/onboarding",
 	useSearchParams: () => new URLSearchParams(),
 }));
 vi.mock("@/lib/supabase/client", () => ({
@@ -58,16 +57,7 @@ afterEach(() => {
 const start = (mode: OnboardingMode) =>
 	act(() =>
 		root.render(
-			<AccountStoreProvider
-				account={{
-					...AccountSchema.parse({
-						id: "ada",
-						email: "ada@example.com",
-						user_metadata: {},
-					}),
-					providerKeys: [],
-				}}
-			>
+			<AccountStoreProvider account={account}>
 				<Onboarding mode={mode} />
 			</AccountStoreProvider>,
 		),

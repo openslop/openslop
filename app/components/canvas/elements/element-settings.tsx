@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment } from "react";
-import type { GeneratedElement } from "@/lib/canvas/types";
+import type { GeneratableElement } from "@/lib/canvas/types";
 import { elementSchema } from "@/lib/canvas/element-connector";
 import type { AttributeDef } from "@/lib/connectors/attributes/schema";
 import {
@@ -18,7 +18,7 @@ import {
 import { AttributeBadge } from "./attribute-badge";
 import { HeaderIconButton } from "./header-icon-button";
 
-export function ElementSettings({ element }: { element: GeneratedElement }) {
+export function ElementSettings({ element }: { element: GeneratableElement }) {
 	const { generationSettingsDefs, layoutSettingsDefs } = elementSchema(element);
 	return (
 		<>
@@ -50,7 +50,7 @@ function SettingsMenu({
 	title: string;
 	note: string;
 	icon: IconComponent;
-	element: GeneratedElement;
+	element: GeneratableElement;
 	defs: AttributeDef[];
 }) {
 	if (defs.length === 0) return null;

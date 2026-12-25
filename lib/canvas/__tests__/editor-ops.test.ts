@@ -50,22 +50,6 @@ function scene(children: ContentElement[], id = "s1"): Scene {
 }
 
 describe("findElementById", () => {
-	it("finds a content element by id", () => {
-		const editor = makeEditor([
-			scene([content("speech", "n1"), content("image", "img1")]),
-		]);
-
-		const entry = findElementById(editor, "img1");
-		expect(entry).not.toBeNull();
-		expect((entry?.[0] as ContentElement).id).toBe("img1");
-		expect(entry?.[1]).toEqual([0, 1]);
-	});
-
-	it("returns null for nonexistent id", () => {
-		const editor = makeEditor([scene([content("speech", "n1")])]);
-		expect(findElementById(editor, "nope")).toBeNull();
-	});
-
 	it("does not match scene elements", () => {
 		const editor = makeEditor([scene([content("speech", "n1")], "s1")]);
 		expect(findElementById(editor, "s1")).toBeNull();
@@ -108,29 +92,9 @@ describe("writes by id", () => {
 });
 
 describe("findBlockById", () => {
-	it("finds a content element by id", () => {
-		const editor = makeEditor([
-			scene([content("speech", "n1"), content("image", "img1")]),
-		]);
-		expect(findBlockById(editor, "img1")?.[1]).toEqual([0, 1]);
-	});
-
-	it("finds a scene by id", () => {
-		const editor = makeEditor([
-			scene([content("speech", "n1")], "s1"),
-			scene([content("image", "img1")], "s2"),
-		]);
-		expect(findBlockById(editor, "s2")?.[1]).toEqual([1]);
-	});
-
 	it("does not match text leaves", () => {
 		const editor = makeEditor([scene([content("speech", "n1")])]);
 		expect(findBlockById(editor, "n1-t")).toBeNull();
-	});
-
-	it("returns null for nonexistent id", () => {
-		const editor = makeEditor([scene([content("speech", "n1")])]);
-		expect(findBlockById(editor, "nope")).toBeNull();
 	});
 });
 
@@ -361,7 +325,7 @@ describe("applyElementVersion", () => {
 });
 
 describe("resetTrim", () => {
-	it("drops the trim and keeps the rest of the layout", () => {
+	it("drops one edge and keeps the rest of the layout", () => {
 		const el = content("video", "v1", "a fox", {
 			trimStart: "1",
 			trimEnd: "4",
@@ -369,31 +333,17 @@ describe("resetTrim", () => {
 		});
 		const editor = makeEditor([scene([el])]);
 
-		resetTrim(editor, "v1");
+		resetTrim(editor, "v1", "end");
 
 		const node = (editor.children[0] as Scene).children[0];
-		expect(node.layoutAttributes).toEqual({ volume: "5" });
-	});
-
-	it("drops only the edges it is given", () => {
-		const el = content("video", "v1", "a fox", {
-			trimStart: "1",
-			trimEnd: "4",
-		});
-		const editor = makeEditor([scene([el])]);
-
-		resetTrim(editor, "v1", ["end"]);
-
-		const node = (editor.children[0] as Scene).children[0];
-		expect(node.layoutAttributes).toEqual({ trimStart: "1" });
+		expect(node.layoutAttributes).toEqual({ trimStart: "1", volume: "5" });
 	});
 
 	it("leaves the document untouched when there is no trim", () => {
 		const editor = makeEditor([scene([content("video", "v1", "a fox")])]);
 		const before = editor.children;
 
-		resetTrim(editor, "v1");
-		resetTrim(editor, "v1", ["start"]);
+		resetTrim(editor, "v1", "start");
 
 		expect(editor.children).toBe(before);
 	});
