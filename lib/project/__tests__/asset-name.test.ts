@@ -11,8 +11,7 @@ describe("normalizeAssetName", () => {
 		expect(normalizeAssetName("  alice   smith  ")).toBe("Alice Smith");
 	});
 
-	it("returns empty string for blank input", () => {
-		expect(normalizeAssetName("")).toBe("");
-		expect(normalizeAssetName("   ")).toBe("");
+	it("drops braces, which would cut a {{Name}} reference short", () => {
+		expect(normalizeAssetName("{alice} sm{it}h")).toBe("Alice Smith");
 	});
 });

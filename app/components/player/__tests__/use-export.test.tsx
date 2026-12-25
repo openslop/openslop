@@ -155,6 +155,7 @@ describe("useExport", () => {
 			yield { status: "rendering", progress: 0.4 };
 			throw new Error("Lambda timed out");
 		});
+		vi.mocked(toast.dismiss).mockClear();
 
 		await startExport();
 

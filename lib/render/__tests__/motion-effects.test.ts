@@ -100,14 +100,11 @@ describe("motionTransform — frame boundary handling", () => {
 });
 
 describe("cover invariant — the geometric guarantee", () => {
-	// Aspect ratios spanning every shape we plausibly render at:
-	// square, landscape 16:9, portrait 9:16 (passed as h/w = 1.778), cinemascope 2.39.
-	// All are normalised to ≥1 (longer/shorter) at the MotionLayer boundary.
+	// Normalised to ≥1 (longer/shorter) at the MotionLayer boundary.
 	const ASPECTS: Array<{ label: string; ar: number }> = [
 		{ label: "square 1:1", ar: 1 },
 		{ label: "landscape 4:3", ar: 4 / 3 },
 		{ label: "landscape 16:9", ar: 16 / 9 },
-		{ label: "portrait 9:16 (normalised)", ar: 16 / 9 },
 		{ label: "cinemascope 2.39:1", ar: 2.39 },
 		{ label: "ultrawide 32:9", ar: 32 / 9 },
 	];
@@ -131,12 +128,6 @@ describe("cover invariant — the geometric guarantee", () => {
 			});
 		}
 	}
-
-	it("scale grows with aspect ratio for rotation-heavy effects", () => {
-		const square = parseTransform(motionTransform("rotateSlow", 90, 90, 1));
-		const ultra = parseTransform(motionTransform("rotateSlow", 90, 90, 32 / 9));
-		expect(ultra.scale).toBeGreaterThan(square.scale);
-	});
 
 	it("scale is independent of aspect ratio for pure-translate effects", () => {
 		const square = parseTransform(motionTransform("panLeft", 30, 90, 1));

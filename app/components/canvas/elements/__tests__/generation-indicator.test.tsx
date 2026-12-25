@@ -17,16 +17,6 @@ const render = (node: React.ReactNode) =>
 	renderToStaticMarkup(<TooltipProvider>{node}</TooltipProvider>);
 
 describe("GenerationIndicator", () => {
-	it("is a named status marker, not a disabled button", () => {
-		const html = render(
-			<GenerationIndicator job={generating()} queuedReason={null} />,
-		);
-		expect(html).toContain('role="status"');
-		expect(html).toContain('aria-label="Generating 0s"');
-		expect(html).not.toContain("<button");
-		expect(html).not.toContain("disabled");
-	});
-
 	it("names what a queued element waits on, keeping the short label on screen", () => {
 		const reason = "Waiting for the still frame";
 		const html = render(

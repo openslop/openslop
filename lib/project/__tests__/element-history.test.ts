@@ -156,6 +156,26 @@ describe("saveElementVersion", () => {
 		expect(saved.element_type).toBe("video");
 	});
 
+	it("reads back the version it wrote", async () => {
+		const version = makeVersion({
+			inputs: {
+				prompt: "a fox",
+				attributes: { style: "ink" },
+				reads: { "the aspect ratio": "16:9" },
+				dependencies: { avatar: "avatar.png" },
+			},
+			pinned: true,
+		});
+
+		const saved = await savedRow("p1", version);
+
+		expect(
+			parseElementVersions([
+				{ ...saved, created_at: "2026-01-01T00:00:00.000Z" },
+			]),
+		).toEqual([{ ...version, createdAt: "2026-01-01T00:00:00.000Z" }]);
+	});
+
 	it("throws when the write fails", async () => {
 		single.mockResolvedValue({ data: null, error: new Error("denied") });
 		await expect(saveElementVersion("p1", makeVersion())).rejects.toThrow(

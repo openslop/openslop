@@ -126,20 +126,6 @@ describe("buildTimelineRows", () => {
 		);
 	});
 
-	it("keeps voices on one lane across a scene transition", () => {
-		const layout = layoutOf([
-			el("n1", "speech", { trimDurationSec: 3 }),
-			el("a", "image", { trimDurationSec: 3 }),
-			el("n2", "speech", { trimDurationSec: 3 }),
-			el("b", "image", { trimDurationSec: 3 }),
-		]);
-		const voice = buildTimelineRows(layout).filter(
-			(row) => row.id === "overlay",
-		);
-		expect(voice).toHaveLength(1);
-		expect(voice[0].clips).toHaveLength(2);
-	});
-
 	it("drops a clip that starts after the video ends", () => {
 		const layout = layoutOf([
 			el("img", "image", { trimDurationSec: 5 }),

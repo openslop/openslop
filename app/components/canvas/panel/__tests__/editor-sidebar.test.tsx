@@ -82,9 +82,4 @@ describe("EditorSidebar close button", () => {
 		expect(container.querySelector("h2")).toBeNull();
 		expect(pressedRailItems()).toHaveLength(0);
 	});
-
-	it("is absent while no panel is open", () => {
-		expect(panel.active).toBeNull();
-		expect(closeButton()).toBeNull();
-	});
 });

@@ -19,7 +19,6 @@ vi.mock("../playing-elements-sync", () => ({
 vi.mock("../player-control-context", () => ({
 	usePlayerControl: () => ({ player: null, registerPlayer: () => {} }),
 }));
-vi.mock("../play-pause-flash", () => ({ PlayPauseFlash: () => null }));
 
 it("keeps the play surface in the keyboard tab order", () => {
 	const markup = renderToStaticMarkup(

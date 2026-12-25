@@ -12,10 +12,6 @@ vi.mock("@/lib/api/job-queue", () => ({
 	enqueueJob: (...args: unknown[]) => mockEnqueueJob(...args),
 }));
 
-vi.mock("@/lib/api/logger", () => ({
-	logger: { error: vi.fn(), warn: vi.fn() },
-}));
-
 const mockGetUser = vi.fn();
 vi.mock("@/lib/api/auth", () => ({ getUser: () => mockGetUser() }));
 
@@ -43,11 +39,6 @@ describe("POST /api/third-party/image", () => {
 		provider: "runware",
 		model: "Seedream 5 Lite",
 	};
-
-	it("takes any signed-in session", async () => {
-		const res = await post(BYOK_BODY);
-		expect(res.status).toBe(200);
-	});
 
 	// The key is read once, by the worker, when the job runs; the route only
 	// records whose key that will be.

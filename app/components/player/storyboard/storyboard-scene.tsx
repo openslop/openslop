@@ -3,10 +3,11 @@ import { useIsActiveScene } from "@/app/components/scene-selection/active-scene-
 import { sceneLabel } from "@/lib/canvas/constants";
 import { cn } from "@/lib/utils";
 import { CONTENT_TYPES, type ContentElement } from "@/lib/canvas/types";
-import { useGenerate } from "@/app/components/canvas/hooks/use-generate";
+import { useGenerationJob } from "@/app/components/canvas/hooks/use-generation-job";
 import { DitherLoader } from "@/app/components/canvas/elements/dither-loader";
 import { MediaWithSkeleton } from "@/lib/components/media-with-skeleton";
 import { getPrimaryUrl } from "@/lib/connectors/asset-url";
+import { useQueueSelector } from "@/lib/generation/generation-queue-provider";
 import { getTrimStart } from "@/lib/canvas/element-attributes";
 import { mediaUrlAt } from "@/lib/render/clip-trim";
 import type { StoryboardItem } from "./storyboard-scenes";
@@ -59,7 +60,8 @@ export function StoryboardScene({
 }
 
 function ForegroundPreview({ element }: { element: ContentElement }) {
-	const { result, job } = useGenerate(element);
+	const result = useQueueSelector((q) => q.getResult(element.id));
+	const job = useGenerationJob(element.id);
 	const { outputKind } = CONTENT_TYPES[element.type];
 	const url = getPrimaryUrl(result, outputKind);
 	const generating = job?.state === "generating";

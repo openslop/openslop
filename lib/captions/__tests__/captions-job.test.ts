@@ -124,6 +124,16 @@ describe("captions jobs", () => {
 		});
 	});
 
+	it("captions a video from its own footage", async () => {
+		const footage = { videoUrl: "https://example.com/v.mp4", durationSec: 2 };
+		queue.commitResult(imageNode("speech"), footage);
+		generateMock.mockResolvedValue({ durationSec: 2, textTimestamps: heard });
+		queue.enqueueGraph([stt(footage)]);
+		await vi.runAllTimersAsync();
+
+		expect(queue.getResult("speech")?.textTimestamps).toEqual(heard);
+	});
+
 	it("refuses a result with no sound", () => {
 		expect(() => stt({ durationSec: 0 })).toThrow(/no sound/);
 	});

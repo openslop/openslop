@@ -64,4 +64,19 @@ describe("middleware - session refresh", () => {
 
 		expect(res.cookies.get("sb-token")?.value).toBe("fresh");
 	});
+
+	it("renders the page with the session a refresh wrote, not the spent one", async () => {
+		mockGetUser.mockImplementation(async (cookies) => {
+			cookies.setAll([{ name: "sb-token", value: "fresh", options: {} }]);
+			return { data: { user: { id: "user-1" } }, error: null };
+		});
+		const request = makeRequest("/");
+		request.cookies.set("sb-token", "spent");
+
+		const res = await updateSession(request);
+
+		expect(res.headers.get("x-middleware-request-cookie")).toBe(
+			"sb-token=fresh",
+		);
+	});
 });
