@@ -3,6 +3,7 @@
 import { useCallback, useRef } from "react";
 import { useSlateStatic } from "slate-react";
 import pick from "lodash/pick";
+import { voiceOf } from "@/lib/canvas/assets";
 import { findElementById, requireElement } from "@/lib/canvas/editor-ops";
 import { serializeOSMLWithScenes } from "@/lib/canvas/osml-serializer";
 import { getContentElements } from "@/lib/canvas/scenes";
@@ -17,6 +18,7 @@ import {
 } from "@/lib/captions/auto-captions";
 import { useCaptionMedia } from "@/lib/captions/use-caption-media";
 import { resolveModel } from "@/lib/connectors/models";
+import { useCreateConnector } from "@/lib/connectors/use-create-connector";
 import { uploadedMedia } from "@/lib/project/media";
 import { useProjectId } from "@/lib/project/project-provider";
 import { useGenerationQueue } from "@/lib/generation/generation-queue-provider";
@@ -48,6 +50,7 @@ export function useAgentTools() {
 	const buildContext = useBuildContext();
 	const projectId = useProjectId();
 	const captionMedia = useCaptionMedia();
+	const createConnector = useCreateConnector();
 
 	return useCallback(
 		(call: { toolName: string; input: unknown }) => {
@@ -132,10 +135,28 @@ export function useAgentTools() {
 					);
 				},
 				viewMedia: async (item) => resultView(await uploadedResult(item)),
+				searchVoices: (name, params) =>
+					createConnector(
+						"speech",
+						resolveModel(
+							"speech",
+							voiceOf(editor.children, name),
+							editor.defaultModels().speech,
+						),
+					).searchVoices(params),
 				...pick(store.getState(), PROJECT_SETTERS),
 			};
 			return executeToolCall(call, ctx);
 		},
-		[editor, store, account, queue, buildContext, projectId, captionMedia],
+		[
+			editor,
+			store,
+			account,
+			queue,
+			buildContext,
+			projectId,
+			captionMedia,
+			createConnector,
+		],
 	);
 }

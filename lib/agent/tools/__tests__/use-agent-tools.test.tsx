@@ -7,12 +7,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { element, makeEditor } from "@/lib/canvas/__tests__/_assets";
 import { requireElement } from "@/lib/canvas/editor-ops";
 import { getElementBodyText } from "@/lib/canvas/osml-serializer";
+import { createCanvasElement } from "@/lib/canvas/create-canvas-element";
 import { captionsNodeId } from "@/lib/captions/captions-job";
 import { toCaption } from "@/lib/captions/word-captions";
 import { GenerationQueue } from "@/lib/generation/queue";
 import { resultQueue } from "@/lib/project/__tests__/_canvas";
 import { createProjectStore } from "@/lib/project/store";
+import { mockGatewaySequence } from "@/lib/connectors/__tests__/_gateway-mock";
 import { useAgentTools } from "../use-agent-tools";
+
+const HOSTED_VOICE = { provider: "openslop", model: "Sonic 3.6" } as const;
+const BYOK_VOICE = { provider: "cartesia", model: "Sonic 3.6" } as const;
 
 let editor: Editor;
 let queue: GenerationQueue;
@@ -151,6 +156,58 @@ describe("edit_script read guard", () => {
 
 		expect((await edit("Overwritten")).ok).toBe(false);
 		expect(bodyText()).toBe("Hand edited. The cat is on the mat.");
+	});
+});
+
+describe("search_voices", () => {
+	const SAILOR = { id: "v1", name: "Old Sailor", description: "Gravelly" };
+
+	const search = async (name: string) => {
+		const fetch = mockGatewaySequence([
+			{
+				payload: {
+					voices: [{ ...SAILOR, previewUrl: "https://vendor/1.mp3" }],
+				},
+			},
+		]);
+		const outcome = await runTool({
+			toolName: "search_voices",
+			input: { name, query: "gravelly old sailor", gender: "masculine" },
+		});
+		const { searchParams } = new URL(
+			String(fetch.mock.calls[0]?.[0]),
+			"http://app",
+		);
+		return { outcome, params: Object.fromEntries(searchParams) };
+	};
+
+	beforeEach(() => {
+		editor = makeEditor(
+			[
+				createCanvasElement("asset_voice", {
+					attrs: { name: "Red", ...HOSTED_VOICE },
+				}),
+			],
+			{ speech: BYOK_VOICE },
+		);
+		act(() => root.render(<Probe />));
+	});
+
+	it("searches the model the voice speaks on, leaving out the vendor's preview", async () => {
+		const { outcome, params } = await search("Red");
+
+		expect(outcome).toEqual({ ok: true, output: [SAILOR] });
+		expect(params).toMatchObject({
+			...HOSTED_VOICE,
+			query: "gravelly old sailor",
+			gender: "masculine",
+		});
+	});
+
+	it("searches the project's default model for a voice not on the canvas yet", async () => {
+		const { params } = await search("Wolf");
+
+		expect(params).toMatchObject(BYOK_VOICE);
 	});
 });
 
