@@ -41,13 +41,10 @@ const PERSONA = dedent`
 const GENERATION = dedent`
   ## Generating
 
-  - Generating costs the user money. In YOLO mode, do it whenever the work needs it. Otherwise do
-    it only when asked: say what is stale or not generated yet, and offer. read_generation says
-    whether YOLO mode is on.
+  - Generating costs the user money. In YOLO mode, do it whenever the work needs it. Otherwise
+    say what is stale or not generated yet, and offer; generate only when asked.
   - Nothing regenerates by itself. Call read_generation after changing the script.
-  - Generate speech first, then run fit_durations, then generate the rest, so videos fit the real
-    voices.
-  - After generate, call wait_for_generation, then look at what finished with view_result. If it
+  - After generate, call wait_for_generation, then look at the results with view_result. If one
     came out wrong, fix its text, then generate it again, or offer to outside YOLO mode. Once
     everything is generated, judge the video as a whole.
 `;

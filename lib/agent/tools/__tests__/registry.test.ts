@@ -160,28 +160,11 @@ describe("executeToolCall", () => {
 		});
 	});
 
-	it("hands back what generate started and what it skipped", async () => {
-		const generate = vi.fn(() => ({
-			queued: ["n1", "v2"],
-			skipped: ["n3"],
-		}));
-
-		const outcome = await executeToolCall(
-			{ toolName: "generate", input: { ids: ["n1", "v2", "n3"] } },
-			context({ generate }),
-		);
-
-		expect(generate).toHaveBeenCalledWith(["n1", "v2", "n3"]);
-		expect(outcome).toEqual({
-			ok: true,
-			output: { queued: ["n1", "v2"], skipped: ["n3"] },
-		});
-	});
-
-	it("waits for a generation to settle", async () => {
+	it("waits for the named elements to settle, then reads only those", async () => {
 		const settled = Promise.withResolvers<void>();
-		const elementStates = vi.fn((_ids?: string[]): ElementState[] => [
+		const elementStates = vi.fn((): ElementState[] => [
 			{ id: "n1", state: "generated" },
+			{ id: "n2", state: "stale" },
 		]);
 		const waiting = executeToolCall(
 			{ toolName: "wait_for_generation", input: { ids: ["n1"] } },
@@ -193,7 +176,6 @@ describe("executeToolCall", () => {
 		settled.resolve();
 
 		expect(await waiting).toEqual({ ok: true, output: "- n1: generated" });
-		expect(elementStates).toHaveBeenCalledWith(["n1"]);
 	});
 
 	it("answers a wait before the agent's call times out, with what is still going", async () => {

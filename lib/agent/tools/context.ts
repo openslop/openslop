@@ -29,8 +29,7 @@ export type AgentToolContext = Pick<
 	estimateVisualSpans: () => VisualSpan[];
 	estimateRuntime: () => number;
 	elementResult: (id: string) => Promise<ElementResult | undefined>;
-	/** Every generated element, or only `ids`. */
-	elementStates: (ids?: string[]) => ElementState[];
+	elementStates: () => ElementState[];
 	generate: (ids?: string[]) => { queued: string[]; skipped: string[] };
 	generationSettled: (ids: string[]) => Promise<void>;
 	readProject: () => ProjectData;

@@ -59,19 +59,6 @@ export function useAgentTools() {
 				lastRead.current = editor.children;
 			};
 			const isScriptReadCurrent = () => lastRead.current === editor.children;
-			const elementStates = (ids?: string[]) => {
-				const context = buildContext();
-				const elements = context.canvas
-					.filter(isGenerated)
-					.filter(({ id }) => !ids || ids.includes(id));
-				return buildNodes(elements, context).map((node) =>
-					elementState(
-						node.id,
-						queue.getGeneration(node.id),
-						staleReason(node, queue),
-					),
-				);
-			};
 			const ctx: AgentToolContext = {
 				readScript: () => serializeOSMLWithScenes(editor.children),
 				markScriptRead,
@@ -89,7 +76,17 @@ export function useAgentTools() {
 					const element = findElementById(editor, id)?.[0];
 					return element && elementResult(element, queue.getGeneration(id));
 				},
-				elementStates,
+				elementStates: () => {
+					const context = buildContext();
+					return buildNodes(context.canvas.filter(isGenerated), context).map(
+						(node) =>
+							elementState(
+								node.id,
+								queue.getGeneration(node.id),
+								staleReason(node, queue),
+							),
+					);
+				},
 				generate: (ids) => {
 					const requireGenerated = (id: string) => {
 						const [element] = requireElement(editor, id);
@@ -97,12 +94,11 @@ export function useAgentTools() {
 							throw new Error(`${id} is not an element that generates media.`);
 						return element;
 					};
-					const context = buildContext();
-					const nodes = ids
-						? buildNodes(ids.map(requireGenerated), context)
-						: buildNodes(getContentElements(editor.children), context).filter(
-								(node) => needsGeneration(node, queue),
-							);
+					const elements =
+						ids?.map(requireGenerated) ?? getContentElements(editor.children);
+					const nodes = buildNodes(elements, buildContext()).filter(
+						(node) => ids || needsGeneration(node, queue),
+					);
 					const [ready, skipped] = partition(
 						nodes,
 						(node) => hasPrompt(node) && !queue.getVersion(node.id)?.pinned,

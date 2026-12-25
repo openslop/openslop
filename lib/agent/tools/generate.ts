@@ -6,10 +6,10 @@ import { defineTool } from "./define-tool";
 
 export const generate = defineTool({
 	description: dedent`
-	  Start generating elements, along with any missing or stale asset they use. Omit ids for
-	  every element in the scenes that is missing or stale. Provide ids to generate those
-	  elements again, even ones that are up to date. Returns right away, before anything is
-	  generated. Skips elements with no prompt and the user's own uploads.
+	  Start generating elements, along with any missing or stale element they use. Omit ids for
+	  every missing or stale element in the scenes. Provide ids to generate those again, even if
+	  up to date. Returns before they finish. Skips elements with no prompt and the user's own
+	  uploads.
 	`,
 	input: z.object({
 		ids: z

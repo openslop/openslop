@@ -10,9 +10,9 @@ const MAX_WAIT_MS = 50_000;
 
 export const waitForGeneration = defineTool({
 	description: dedent`
-	  Wait for elements to finish generating, then read where each one stands. Call it after
-	  generate. It answers after ${MAX_WAIT_MS / 1000} seconds even if some are still going, so call it again
-	  for those. One the user cancelled reads as it did before: leave it unless they ask.
+	  Wait for elements to finish generating, then read where each one stands. Answers after
+	  ${MAX_WAIT_MS / 1000} seconds even if some are still going: call it again for those. One the user
+	  cancelled reads as it did before: leave it unless they ask.
 	`,
 	input: z.object({
 		ids: z
@@ -26,6 +26,8 @@ export const waitForGeneration = defineTool({
 	label: "Waiting for generations",
 	execute: async ({ ids }, ctx) => {
 		await Promise.race([ctx.generationSettled(ids), sleep(MAX_WAIT_MS)]);
-		return describeStates(ctx.elementStates(ids));
+		return describeStates(
+			ctx.elementStates().filter(({ id }) => ids.includes(id)),
+		);
 	},
 });
