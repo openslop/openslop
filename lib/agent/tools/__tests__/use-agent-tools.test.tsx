@@ -4,11 +4,10 @@ import { act, useEffect } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { Transforms, type Editor } from "slate";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { element, makeEditor } from "@/lib/canvas/__tests__/_assets";
+import { asset, element, makeEditor } from "@/lib/canvas/__tests__/_assets";
 import { getCanvasElements } from "@/lib/canvas/assets";
 import { requireElement } from "@/lib/canvas/editor-ops";
 import { getElementBodyText } from "@/lib/canvas/osml-serializer";
-import { createCanvasElement } from "@/lib/canvas/create-canvas-element";
 import { captionsNodeId } from "@/lib/captions/captions-job";
 import { toCaption } from "@/lib/captions/word-captions";
 import { buildCtx } from "@/lib/generation/__tests__/_context";
@@ -17,9 +16,6 @@ import { resultQueue } from "@/lib/project/__tests__/_canvas";
 import { createProjectStore } from "@/lib/project/store";
 import { mockGatewaySequence } from "@/lib/connectors/__tests__/_gateway-mock";
 import { useAgentTools } from "../use-agent-tools";
-
-const HOSTED_VOICE = { provider: "openslop", model: "Sonic 3.6" } as const;
-const BYOK_VOICE = { provider: "cartesia", model: "Sonic 3.6" } as const;
 
 let editor: Editor;
 let queue: GenerationQueue;
@@ -163,6 +159,8 @@ describe("edit_script read guard", () => {
 });
 
 describe("search_voices", () => {
+	const HOSTED_VOICE = { provider: "openslop", model: "Sonic 3.6" } as const;
+	const BYOK_VOICE = { provider: "cartesia", model: "Sonic 3.6" } as const;
 	const SAILOR = { id: "v1", name: "Old Sailor", description: "Gravelly" };
 
 	const search = async (name: string) => {
@@ -186,11 +184,7 @@ describe("search_voices", () => {
 
 	beforeEach(() => {
 		editor = makeEditor(
-			[
-				createCanvasElement("asset_voice", {
-					attrs: { name: "Red", ...HOSTED_VOICE },
-				}),
-			],
+			[asset("asset_voice", { name: "Red", attrs: HOSTED_VOICE })],
 			{ speech: BYOK_VOICE },
 		);
 		act(() => root.render(<Probe />));
