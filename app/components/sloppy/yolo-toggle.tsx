@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
-import { Lightning, LightningFilled } from "@/components/ui/icon";
+import { BoltFilled, BoltOff } from "@/components/ui/icon";
 import { keepFocus } from "@/components/ui/keep-focus";
 import { useProject } from "@/lib/project/use-project";
 
@@ -20,7 +20,7 @@ export function YoloToggle({ children }: { children?: ReactNode }) {
 			onMouseDown={keepFocus}
 			onClick={() => setYoloMode(!yoloMode)}
 		>
-			{yoloMode ? <LightningFilled /> : <Lightning />}
+			{yoloMode ? <BoltFilled /> : <BoltOff />}
 			{children}
 		</Button>
 	);
