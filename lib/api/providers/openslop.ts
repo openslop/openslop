@@ -24,6 +24,7 @@ const HOSTED_KEYS: Record<BYOKProvider, string> = {
 	runware: "RUNWARE_API_KEY",
 	cartesia: "CARTESIA_API_KEY",
 	elevenlabs: "ELEVENLABS_API_KEY",
+	bfl: "BFL_API_KEY",
 };
 
 const MOCKS: { [K in ConnectorType]: new () => Providers[K] } = {

@@ -1,6 +1,7 @@
 import "server-only";
 import type { ValidationResult } from "@/lib/connectors/provider-key";
 import type { BYOKProvider } from "@/lib/connectors/provider-catalog";
+import { BflImage } from "@/lib/providers/image/bfl";
 import { RunwareImage } from "@/lib/providers/image/runware";
 import { AnthropicLLM } from "@/lib/providers/llm/anthropic";
 import { OpenAILLM } from "@/lib/providers/llm/openai";
@@ -34,6 +35,7 @@ const VENDORS: Record<
 		sound: ElevenLabsSFX,
 		captions: ElevenLabsSTT,
 	},
+	bfl: { image: BflImage },
 };
 
 export function vendorClass<K extends ConnectorType>(

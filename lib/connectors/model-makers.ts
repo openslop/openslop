@@ -8,6 +8,7 @@ const MAKER_BRANDS: [RegExp, Brand][] = [
 	[/kling/i, "kling"],
 	[/grok/i, "grok"],
 	[/muse/i, "muse"],
+	[/\bflux\b/i, "bfl"],
 	[/sonic/i, "cartesia"],
 	[/eleven|scribe/i, "elevenlabs"],
 ];

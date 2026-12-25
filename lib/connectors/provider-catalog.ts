@@ -65,6 +65,12 @@ export const PROVIDER_CATALOG: Record<typeof HOSTED_PROVIDER, ProviderMeta> &
 		mark: { src: logo("elevenlabs").light, masked: false },
 		keysUrl: "https://elevenlabs.io/app/settings/api-keys",
 	},
+	bfl: {
+		name: "Black Forest Labs",
+		description: "FLUX image generation and editing.",
+		mark: { src: logo("bfl").light, masked: true },
+		keysUrl: "https://dashboard.bfl.ai",
+	},
 };
 
 export const HOSTED_PROVIDER = "openslop" as const;
