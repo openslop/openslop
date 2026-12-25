@@ -3,6 +3,7 @@ import type { ValidationResult } from "@/lib/connectors/provider-key";
 import type { BYOKProvider } from "@/lib/connectors/provider-catalog";
 import { RunwareImage } from "@/lib/providers/image/runware";
 import { AnthropicLLM } from "@/lib/providers/llm/anthropic";
+import { GoogleLLM } from "@/lib/providers/llm/google";
 import { OpenAILLM } from "@/lib/providers/llm/openai";
 import { ElevenLabsMusic } from "@/lib/providers/music/elevenlabs";
 import { ElevenLabsSFX } from "@/lib/providers/sfx/elevenlabs";
@@ -26,6 +27,7 @@ const VENDORS: Record<
 > = {
 	anthropic: { text: AnthropicLLM },
 	openai: { text: OpenAILLM },
+	google: { text: GoogleLLM },
 	fal: { video: FalVideo },
 	runware: { image: RunwareImage, video: RunwareVideo },
 	cartesia: { speech: CartesiaTTS, captions: CartesiaSTT },
