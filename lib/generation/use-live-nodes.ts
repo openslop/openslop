@@ -3,11 +3,11 @@
 import { useCallback } from "react";
 import { useSlateSelector } from "slate-react";
 import { shallow } from "zustand/shallow";
-import type { GeneratedElement } from "@/lib/canvas/types";
+import type { GeneratableElement } from "@/lib/canvas/types";
 import type { GenerationNode } from "./graph";
 import { useResolveNode } from "./live-graph-provider";
 
-export function useLiveNode(element: GeneratedElement): GenerationNode {
+export function useLiveNode(element: GeneratableElement): GenerationNode {
 	const resolve = useResolveNode();
 	const read = useCallback(() => resolve(element), [resolve, element]);
 	return useSlateSelector(read);
@@ -15,7 +15,7 @@ export function useLiveNode(element: GeneratedElement): GenerationNode {
 
 /** Memoize `elements`. */
 export function useLiveNodes(
-	elements: () => GeneratedElement[],
+	elements: () => GeneratableElement[],
 ): GenerationNode[] {
 	const resolve = useResolveNode();
 	const read = useCallback(() => elements().map(resolve), [resolve, elements]);

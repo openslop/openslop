@@ -173,9 +173,9 @@ export const ELEMENT_TYPES: Record<ElementType, ElementSpec> = {
 
 type Specs = typeof CONTENT_TYPES & typeof ASSET_TYPES;
 
-type NonGeneratedType = "asset_style" | "asset_references";
+type NonGeneratableType = "asset_style" | "asset_references";
 
-export type GeneratedType = Exclude<ElementType, NonGeneratedType>;
+export type GeneratableType = Exclude<ElementType, NonGeneratableType>;
 
 /** Whether a new element of this type stores a model of its own. */
 export const ownsModel = (type: ElementType): boolean =>
@@ -184,8 +184,8 @@ export const ownsModel = (type: ElementType): boolean =>
 export const isContentType = (type: string): type is ContentType =>
 	Object.hasOwn(CONTENT_TYPES, type);
 
-/** What a type generates on: content on itself, an asset on what it names, a non-generated asset on nothing. */
-export function connectorOf(type: GeneratedType): ContentType;
+/** What a type generates on: content on itself, an asset on what it names, a non-generatable asset on nothing. */
+export function connectorOf(type: GeneratableType): ContentType;
 export function connectorOf(type: ElementType): ContentType | undefined;
 export function connectorOf(type: ElementType) {
 	return isContentType(type) ? type : ELEMENT_TYPES[type].connector;
@@ -201,9 +201,9 @@ export function outputKindOf(type: ElementType) {
 	return ELEMENT_TYPES[type].outputKind;
 }
 
-export const isGenerated = (
+export const isGeneratable = (
 	element: CanvasElement,
-): element is GeneratedElement => connectorOf(element.type) !== undefined;
+): element is GeneratableElement => connectorOf(element.type) !== undefined;
 
 export const ElementTypeSchema = z.enum(keysOf(ELEMENT_TYPES));
 
@@ -243,7 +243,7 @@ export type AssetElement<T extends AssetType = AssetType> = ElementOf<T>;
 
 export type CanvasElement = ContentElement | AssetElement;
 
-export type GeneratedElement = ElementOf<GeneratedType>;
+export type GeneratableElement = ElementOf<GeneratableType>;
 
 export type Scene = {
 	id: string;

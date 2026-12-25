@@ -22,7 +22,7 @@ import { AddButton } from "@/components/ui/add-button";
 import { ASSET_KIND_ICONS } from "../asset-kinds";
 import { ReferenceTile, ViewableTile } from "../asset-tiles";
 import { NoReferenceImages } from "../reference-images";
-import type { GeneratedElement } from "@/lib/canvas/types";
+import type { GeneratableElement } from "@/lib/canvas/types";
 import type { AttributeTarget, LaidOutTarget } from "./attribute-target";
 import { AttributePopoverSection, AttributeTrigger } from "./attribute-trigger";
 import { useTaggedImageAssets } from "./use-tagged-image-assets";
@@ -149,7 +149,7 @@ function TaggedImageAssetTile({ name }: { name: string }) {
 	);
 }
 
-function TaggedReferences({ element }: { element: GeneratedElement }) {
+function TaggedReferences({ element }: { element: GeneratableElement }) {
 	const tagged = useTaggedImageAssets(element);
 	if (tagged.count === 0) return null;
 	return (

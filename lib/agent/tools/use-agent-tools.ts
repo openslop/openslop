@@ -7,7 +7,7 @@ import { findElementById, requireElement } from "@/lib/canvas/editor-ops";
 import { serializeOSMLWithScenes } from "@/lib/canvas/osml-serializer";
 import { getContentElements } from "@/lib/canvas/scenes";
 import { estimateSpeechLengths } from "@/lib/canvas/spoken-words";
-import { isGenerated } from "@/lib/canvas/types";
+import { isGeneratable } from "@/lib/canvas/types";
 import { estimateRuntime } from "@/lib/render/estimate-runtime";
 import { estimateVisualSpans } from "@/lib/render/visual-spans";
 import {
@@ -74,7 +74,7 @@ export function useAgentTools() {
 				},
 				elementStates: () => {
 					const context = buildContext();
-					return buildNodes(context.canvas.filter(isGenerated), context).map(
+					return buildNodes(context.canvas.filter(isGeneratable), context).map(
 						(node) =>
 							elementState(
 								node.id,

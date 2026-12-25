@@ -1,7 +1,7 @@
 import compact from "lodash/compact";
 import { z } from "zod";
 import { referenceUrls } from "@/lib/canvas/assets";
-import { isGenerated, type CanvasElement } from "@/lib/canvas/types";
+import { isGeneratable, type CanvasElement } from "@/lib/canvas/types";
 import { ASSET_URL_FIELDS } from "@/lib/connectors/asset-url";
 import { type AssetResult, CaptionSchema } from "@/lib/connectors/types";
 import { captureFrames } from "@/lib/connectors/video/capture-frames";
@@ -77,7 +77,7 @@ export async function elementResult(
 				}
 			: { ok: false, reason: "has no reference images uploaded" };
 	}
-	if (!isGenerated(element))
+	if (!isGeneratable(element))
 		return {
 			ok: false,
 			reason: `is of type ${element.type}, which generates nothing`,

@@ -1,4 +1,4 @@
-import type { GeneratedType } from "@/lib/canvas/types";
+import type { GeneratableType } from "@/lib/canvas/types";
 import { cn } from "@/lib/utils";
 import { animateDither, stillDither } from "./dither-renderer";
 import { mediaTint } from "./media-tint";
@@ -16,7 +16,7 @@ export function DitherLoader({
 	type,
 	generating,
 }: {
-	type: GeneratedType;
+	type: GeneratableType;
 	generating: boolean;
 }) {
 	return (

@@ -16,7 +16,7 @@ import {
 	connectorOf,
 	type ElementType,
 	type ProjectAssetType,
-	type GeneratedElement,
+	type GeneratableElement,
 	type CanvasElement,
 } from "./types";
 
@@ -28,7 +28,7 @@ type ElementConnector = {
 
 /** The connector, model and plugins an element generates with. */
 export function resolveElementConnector(
-	element: GeneratedElement,
+	element: GeneratableElement,
 	registry: ConnectorRegistry,
 	canvas: CanvasElement[],
 ): ElementConnector {

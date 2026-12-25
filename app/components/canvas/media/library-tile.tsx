@@ -16,7 +16,7 @@ import { ConfirmDeleteDialog } from "@/components/ui/confirm-delete-dialog";
 import { Alternative, LayersPlus, MagicCaptions } from "@/components/ui/icon";
 import { addElementReferences } from "@/lib/canvas/asset-ops";
 import { REFERENCE_IMAGES_ATTR } from "@/lib/connectors/attributes/reference-images";
-import { isKindCaptionable, type GeneratedElement } from "@/lib/canvas/types";
+import { isKindCaptionable, type GeneratableElement } from "@/lib/canvas/types";
 import { useGenerationQueue } from "@/lib/generation/generation-queue-provider";
 import { useBuildContext } from "@/lib/generation/use-build-context";
 import { useCaptionMedia } from "@/lib/captions/use-caption-media";
@@ -37,7 +37,7 @@ function UseAsItems({ item, uses }: { item: MediaItem; uses: MediaUse[] }) {
 	const editor = useSlateStatic();
 	const queue = useGenerationQueue();
 	const buildContext = useBuildContext();
-	const run = async (use: MediaUse, element: GeneratedElement) => {
+	const run = async (use: MediaUse, element: GeneratableElement) => {
 		try {
 			await use.apply({ editor, queue, buildContext }, element, item);
 		} catch (error) {
