@@ -823,8 +823,7 @@
 	background-blend-mode: overlay, normal, normal, normal, normal;
 }
 
-.turbo:hover::after,
-.turbo[aria-pressed="true"]::after {
+.turbo:hover::after {
 	background: conic-gradient(
 		from var(--composer-beam-angle),
 		transparent 0 50%,
