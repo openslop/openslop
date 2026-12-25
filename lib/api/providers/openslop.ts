@@ -22,6 +22,7 @@ const HOSTED_KEYS: Record<BYOKProvider, string> = {
 	openai: "OPENAI_API_KEY",
 	fal: "FAL_API_KEY",
 	runware: "RUNWARE_API_KEY",
+	kling: "KLING_API_KEY",
 	cartesia: "CARTESIA_API_KEY",
 	elevenlabs: "ELEVENLABS_API_KEY",
 };

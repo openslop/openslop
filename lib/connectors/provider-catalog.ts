@@ -14,7 +14,11 @@ export type ProviderMeta = {
 	mark: BrandMark;
 };
 
-export type BYOKProviderMeta = ProviderMeta & { keysUrl: string };
+export type BYOKProviderMeta = ProviderMeta & {
+	keysUrl: string;
+	/** How to paste a key that isn't one plain token. */
+	keyFormat?: string;
+};
 
 /**
  * Every provider a generation can be routed through. `openslop` is the hosted
@@ -52,6 +56,13 @@ export const PROVIDER_CATALOG: Record<typeof HOSTED_PROVIDER, ProviderMeta> &
 		description: "Image and video generation across many open model families.",
 		mark: { src: logo("runware").light, masked: false },
 		keysUrl: "https://my.runware.ai/keys",
+	},
+	kling: {
+		name: "Kling",
+		description: "Kling video with elements and lip sync.",
+		mark: { src: logo("kling").light, masked: true },
+		keysUrl: "https://app.klingai.com/global/dev",
+		keyFormat: "accessKey:secretKey",
 	},
 	cartesia: {
 		name: "Cartesia",
