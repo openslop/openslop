@@ -23,8 +23,8 @@ export type OSMLElement<T extends ElementType = ElementType> = {
 /**
  * Incrementally reads a stream of OSML text. Each `appendChunk` returns the
  * elements that chunk opened or added text to, in document order. A tag the
- * canvas does not know is dropped along with its text, and so is any text
- * outside a tag (a scene marker, or a model's chatter around the XML).
+ * canvas does not know is text, and any text outside an element is dropped (a
+ * scene marker, or a model's chatter around the XML).
  */
 export class OSMLStreamParser {
 	private buffer = "";
@@ -47,11 +47,17 @@ export class OSMLStreamParser {
 		let lastIndex = 0;
 		for (const match of this.buffer.matchAll(TAG_PATTERN)) {
 			const [matched, closing, openTag] = match;
-			const text = this.buffer.slice(lastIndex, match.index);
-			if (text.trim()) this.grow(text);
-			if (closing) this.current = undefined;
-			else this.open(openTag);
-			lastIndex = match.index + matched.length;
+			const { tag, attributes } = parseXmlTag(openTag);
+			const end = match.index + matched.length;
+			if (isElementType(tag)) {
+				const text = this.buffer.slice(lastIndex, match.index);
+				if (text.trim()) this.grow(text);
+				if (closing) this.current = undefined;
+				else this.open(tag, attributes);
+			} else {
+				this.grow(this.buffer.slice(lastIndex, end));
+			}
+			lastIndex = end;
 		}
 		this.buffer = this.buffer.slice(lastIndex);
 	}
@@ -62,14 +68,9 @@ export class OSMLStreamParser {
 		this.changed.add(this.current);
 	}
 
-	private open(openTag: string): void {
-		const { tag, attributes } = parseXmlTag(openTag);
-		if (!isElementType(tag)) {
-			this.current = undefined;
-			return;
-		}
+	private open(type: ElementType, attributes: Record<string, string>): void {
 		const { id = makeNodeId(), ...attrs } = attributes;
-		this.current = { id, type: tag, attrs, text: "" };
+		this.current = { id, type, attrs, text: "" };
 		this.changed.add(this.current);
 	}
 
