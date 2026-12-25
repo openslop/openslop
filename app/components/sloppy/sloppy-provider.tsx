@@ -41,7 +41,7 @@ import { createRequiredContext } from "@/lib/components/create-required-context"
 import { createScriptSink } from "@/lib/script/script-writer";
 import {
 	useProjectId,
-	useInitialTranscript,
+	useInitialConversation,
 } from "@/lib/project/project-provider";
 import { fetchOrThrow } from "@/lib/clients/http";
 import { toastError } from "@/lib/toast-error";
@@ -53,6 +53,9 @@ type SloppyControl = {
 	queued: TextUIPart[];
 	unqueue: (message: TextUIPart) => void;
 	stop: () => void;
+	/** Starts over in an empty conversation; the old one stays saved. */
+	newConversation: () => void;
+	conversationId: string;
 	loading: boolean;
 	writingScript: boolean;
 };
@@ -87,7 +90,8 @@ class SloppyTransport extends DefaultChatTransport<SloppyMessage> {
 
 export function SloppyProvider({ children }: { children: ReactNode }) {
 	const projectId = useProjectId();
-	const initialTranscript = useInitialTranscript();
+	const initialConversation = useInitialConversation();
+	const [conversation, setConversation] = useState(initialConversation);
 	const editor = useSlateStatic();
 	const runTool = useAgentTools();
 	const model = useDefaultModels().text;
@@ -102,18 +106,20 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 
 	const { messages, sendMessage, setMessages, stop, addToolOutput } =
 		useChat<SloppyMessage>({
-			messages: initialTranscript,
+			id: conversation.id,
+			messages: conversation.messages,
 			messageMetadataSchema: sloppyMetadataSchema,
 			// eslint-disable-next-line react-hooks/refs -- the SDK calls this per request, not per render
 			transport: new SloppyTransport(editor, {
 				fetch: fetchOrThrow,
-				prepareSendMessagesRequest: ({ messages, body }) => {
+				prepareSendMessagesRequest: ({ id, messages, body }) => {
 					const picked = turnPick.current ?? { ...model, effort };
 					return {
 						api: `${apiPrefixFor(picked.provider)}/agent`,
 						body: {
 							...body,
 							projectId,
+							conversationId: id,
 							messages,
 							...picked,
 						},
@@ -204,6 +210,12 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 				setMessages((current) => settleUnansweredCalls(current, STOPPED_TEXT));
 				flushQueuedMessages();
 			},
+			newConversation: () => {
+				if (loading) return;
+				queuedMessages.setState([], true);
+				setConversation({ id: crypto.randomUUID(), messages: [] });
+			},
+			conversationId: conversation.id,
 			loading,
 			writingScript,
 		}),
@@ -216,6 +228,7 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 			stop,
 			loading,
 			writingScript,
+			conversation.id,
 		],
 	);
 

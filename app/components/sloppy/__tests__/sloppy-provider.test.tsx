@@ -17,13 +17,17 @@ const state = vi.hoisted(() => ({
 	runTool: vi.fn(),
 	onToolCall: undefined as ChatOnToolCallCallback<SloppyMessage> | undefined,
 	onFinish: undefined as ChatOnFinishCallback<SloppyMessage> | undefined,
+	chat: undefined as { id: string; messages: SloppyMessage[] } | undefined,
 }));
 
 vi.mock("@ai-sdk/react", () => ({
 	useChat: (options: {
+		id: string;
+		messages: SloppyMessage[];
 		onToolCall: typeof state.onToolCall;
 		onFinish: typeof state.onFinish;
 	}) => {
+		state.chat = { id: options.id, messages: options.messages };
 		state.onToolCall = options.onToolCall;
 		state.onFinish = options.onFinish;
 		return {
@@ -38,7 +42,10 @@ vi.mock("@ai-sdk/react", () => ({
 
 vi.mock("@/lib/project/project-provider", () => ({
 	useProjectId: () => "project-1",
-	useInitialTranscript: () => [],
+	useInitialConversation: () => ({
+		id: "c1",
+		messages: [{ id: "m0", role: "user", parts: [] }],
+	}),
 }));
 
 vi.mock("@/lib/agent/tools/use-agent-tools", () => ({
@@ -129,6 +136,30 @@ describe("SloppyProvider stop", () => {
 				errorText: "Stopped by you before the editor finished it",
 			},
 		]);
+	});
+});
+
+describe("SloppyProvider new conversation", () => {
+	it("opens the conversation the page loaded", () => {
+		expect(current().conversationId).toBe("c1");
+		expect(state.chat).toEqual({
+			id: "c1",
+			messages: [{ id: "m0", role: "user", parts: [] }],
+		});
+	});
+
+	it("starts over in an empty conversation with a new id", () => {
+		act(() => current().newConversation());
+
+		expect(current().conversationId).not.toBe("c1");
+		expect(state.chat).toEqual({ id: current().conversationId, messages: [] });
+	});
+
+	it("doesn't start over while Sloppy is working", () => {
+		act(() => current().send("review it"));
+		act(() => current().newConversation());
+
+		expect(current().conversationId).toBe("c1");
 	});
 });
 

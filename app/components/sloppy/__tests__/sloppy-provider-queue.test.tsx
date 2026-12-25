@@ -18,7 +18,7 @@ vi.mock("@/lib/clients/http", () => ({ fetchOrThrow }));
 vi.mock("@/lib/toast-error", () => ({ toastError: vi.fn() }));
 vi.mock("@/lib/project/project-provider", () => ({
 	useProjectId: () => "project-1",
-	useInitialTranscript: () => [],
+	useInitialConversation: () => ({ id: "c1", messages: [] }),
 }));
 vi.mock("@/lib/agent/tools/use-agent-tools", () => ({
 	useAgentTools: () => runTool,
@@ -299,6 +299,18 @@ describe("messages sent while Sloppy works", () => {
 		await settle(() => sloppy.send("try again"));
 
 		expect(textsOf(steps[1].sent.at(-1))).toEqual(["add a cat", "try again"]);
+	});
+
+	it("leaves what a failed turn kept behind when a new chat starts", async () => {
+		await settle(() => sloppy.send("add a cat"));
+		await settle(() => steps[0].fail());
+		await settle(() => sloppy.newConversation());
+
+		expect(queuedTexts()).toEqual([]);
+
+		await settle(() => sloppy.send("write another"));
+
+		expect(steps[1].sent.map(textsOf)).toEqual([["write another"]]);
 	});
 
 	it("never sends one the user removed", async () => {

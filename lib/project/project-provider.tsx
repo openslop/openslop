@@ -1,13 +1,13 @@
 "use client";
 
 import type { ReactNode } from "react";
-import type { SloppyMessage } from "@/lib/agent/types";
+import type { SloppyConversation } from "@/lib/agent/types";
 import { createRequiredContext } from "@/lib/components/create-required-context";
 
 type LoadedProject = {
 	projectId: string;
 	initialScript: string;
-	initialTranscript: SloppyMessage[];
+	initialConversation: SloppyConversation;
 };
 
 const [LoadedProjectContext, useLoadedProject] =
@@ -15,7 +15,8 @@ const [LoadedProjectContext, useLoadedProject] =
 
 export const useProjectId = () => useLoadedProject().projectId;
 export const useInitialScript = () => useLoadedProject().initialScript;
-export const useInitialTranscript = () => useLoadedProject().initialTranscript;
+export const useInitialConversation = () =>
+	useLoadedProject().initialConversation;
 
 /** What the page loaded and no store below owns. */
 export function ProjectProvider({

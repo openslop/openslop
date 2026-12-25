@@ -28,6 +28,7 @@ vi.mock("@/app/components/canvas/media/media-panel", () => ({
 }));
 vi.mock("@/app/components/sloppy/sloppy-panel", () => ({
 	SloppyPanel: () => null,
+	NewChatButton: () => null,
 }));
 vi.mock("@/app/components/sloppy/sloppy-composer", () => ({
 	SloppyComposer: () => null,

@@ -22,10 +22,7 @@ import type { SloppyMessage } from "@/lib/agent/types";
 import { EffortSchema } from "@/lib/connectors/llm/effort";
 import type { Effort, ModelRef } from "@/lib/connectors/types";
 import type { LLMProvider } from "@/lib/providers/llm/base";
-import {
-	findOrCreateConversation,
-	saveConversationMessage,
-} from "./conversations";
+import { saveConversationMessage } from "./conversations";
 import { logger } from "./logger";
 import { rowId } from "./request-schema-fields";
 
@@ -37,19 +34,19 @@ export const agentTurnSchema = <TModel extends ModelRef>(
 	z
 		.object({
 			projectId: rowId,
+			conversationId: rowId,
 			messages: z.array(z.unknown()),
 			effort: EffortSchema,
 		})
 		.and(model);
 
 export type AgentTurnRequest = {
-	projectId: string;
-	userId: string;
+	conversationId: string;
 	recordSpend: (costUsd: number) => Promise<unknown>;
 	messages: SloppyMessage[];
 	model: string;
 	effort: Effort;
-	llm: () => Promise<LLMProvider>;
+	llm: LLMProvider;
 };
 
 /**
@@ -60,13 +57,7 @@ export async function streamAgentTurn(
 	request: AgentTurnRequest,
 ): Promise<Response> {
 	const receivedAt = Date.now();
-	// Reading the key this turn runs on depends on nothing else here, and would
-	// otherwise sit in front of the first token.
-	const [llm, conversationId] = await Promise.all([
-		request.llm(),
-		findOrCreateConversation(request.projectId, request.userId),
-	]);
-	const { messages } = request;
+	const { conversationId, messages, llm } = request;
 	// One at a time: rows read back in the order they were first saved.
 	for (const message of messagesToSave(messages))
 		await saveConversationMessage(conversationId, message);

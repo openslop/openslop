@@ -89,7 +89,7 @@ describe("useEditorSession", () => {
 				<ProjectProvider
 					projectId="project-1"
 					initialScript="<image>a fox</image>"
-					initialTranscript={[]}
+					initialConversation={{ id: "c1", messages: [] }}
 				>
 					<ProjectStoreProvider store={createProjectStore()}>
 						<AccountStoreProvider account={account}>
@@ -135,7 +135,7 @@ describe("useEditorSession", () => {
 					<ProjectProvider
 						projectId="project-1"
 						initialScript="<image>a fox</image>"
-						initialTranscript={[]}
+						initialConversation={{ id: "c1", messages: [] }}
 					>
 						<ProjectStoreProvider store={store}>
 							<AccountStoreProvider account={account}>

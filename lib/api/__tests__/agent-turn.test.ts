@@ -9,9 +9,6 @@ import type { SloppyMessage, SloppyMetadata } from "@/lib/agent/types";
 
 const { conversations, provider, recordSpend } = vi.hoisted(() => ({
 	conversations: {
-		findOrCreateConversation: vi.fn(
-			async (_projectId: string, _userId: string) => "conv-1",
-		),
 		saveConversationMessage: vi.fn(
 			async (_id: string, _message: unknown) => {},
 		),
@@ -90,13 +87,12 @@ async function startTurn(
 	});
 
 	return streamAgentTurn({
-		projectId: "p1",
-		userId: "u1",
+		conversationId: "conv-1",
 		recordSpend,
 		messages: options.messages ?? [asked("make it shorter")],
 		model: options.model ?? "claude-opus-5",
 		effort: options.effort ?? "medium",
-		llm: async () => provider as unknown as LLMProvider,
+		llm: provider as unknown as LLMProvider,
 	});
 }
 
@@ -120,6 +116,17 @@ beforeEach(() => {
 });
 
 describe("streamAgentTurn", () => {
+	it("writes only to the conversation the turn names", async () => {
+		await runTurn(TEXT_TURN);
+
+		expect(saved(0)).toBeDefined();
+		expect(
+			conversations.saveConversationMessage.mock.calls.every(
+				([id]) => id === "conv-1",
+			),
+		).toBe(true);
+	});
+
 	it("asks the model to think at the level its pick names", async () => {
 		await runTurn(TEXT_TURN, { effort: "xhigh" });
 
