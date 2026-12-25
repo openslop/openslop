@@ -783,6 +783,20 @@ describe("applyRefineOp — assets", () => {
 		expect(topLevelTypes(editor)).toEqual(["asset_style", "scene"]);
 	});
 
+	it("refuses to move an asset into the script", () => {
+		const style = asset("asset_style", { text: "noir" });
+		const editor = makeCanvas([style]);
+
+		const result = apply(editor, {
+			op: "move",
+			id: style.id,
+			anchor_id: "n1",
+		});
+
+		expect(result.failures).toEqual([`move: no script element "${style.id}"`]);
+		expect(topLevelTypes(editor)).toEqual(["asset_style", "scene"]);
+	});
+
 	it("removes only the avatar, leaving their voice and every list that names them", () => {
 		const mia = asset("asset_avatar", { name: "Mia", text: "a girl" });
 		const editor = makeCanvas(

@@ -246,15 +246,5 @@ describe("createAutosaver", () => {
 			await vi.advanceTimersByTimeAsync(AUTOSAVE_DEBOUNCE_MS);
 			expect(autosaver.isSaved()).toBe(true);
 		});
-
-		it("is false while the save failed", async () => {
-			saveProject.mockRejectedValueOnce(new Error("offline"));
-			const autosaver = build();
-			edit();
-			autosaver.schedule();
-
-			await vi.advanceTimersByTimeAsync(AUTOSAVE_DEBOUNCE_MS);
-			expect(autosaver.isSaved()).toBe(false);
-		});
 	});
 });

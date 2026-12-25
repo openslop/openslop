@@ -103,10 +103,15 @@ describe("cutVoice", () => {
 		await cutVoice(VOICE, 4);
 		await cutVoice(VOICE, 4);
 		await cutVoice(VOICE, 5);
+		await cutVoice(
+			{ ...VOICE, url: "https://assets.test/assets/preview/voice/mira/audio" },
+			4,
+		);
 
 		const ids = upload.mock.calls.map((call) => call[4]?.id);
 		expect(ids[0]).toBe(ids[1]);
 		expect(ids[2]).not.toBe(ids[0]);
+		expect(ids[3]).not.toBe(ids[0]);
 	});
 
 	it.each([10, Infinity, 9.96])(

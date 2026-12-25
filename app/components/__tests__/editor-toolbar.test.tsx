@@ -124,6 +124,14 @@ describe("EditorToolbar cancellation", () => {
 });
 
 describe("EditorToolbar generate all", () => {
+	it("generates the pending elements when pressed", async () => {
+		renderToolbar();
+
+		await click('button[aria-label="Generate pending"]');
+
+		expect(state.run).toHaveBeenCalledTimes(1);
+	});
+
 	it("generates nothing while Sloppy writes", async () => {
 		renderToolbar({ loading: true });
 

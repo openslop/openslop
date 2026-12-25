@@ -10,19 +10,11 @@ import {
 	type CanvasVersion,
 	type CanvasVersionStorage,
 } from "../canvas-history";
-import type { ProjectDocument } from "../project-document";
 import type { SavedProject } from "../saved-project";
-import { ProjectDataSchema } from "../store";
+import { content, fakeDocument } from "./_document";
 
 const saveProject = vi.hoisted(() => vi.fn());
 vi.mock("../api", () => ({ saveProject }));
-
-/** A version is identified by its script here; the other fields ride along. */
-const content = (script: string): SavedProject => ({
-	script,
-	store: ProjectDataSchema.parse({}),
-	generation: {},
-});
 
 function fakeStorage() {
 	const rows = new Map<string, SavedProject>();
@@ -53,18 +45,6 @@ function fakeStorage() {
 	return storage;
 }
 
-function fakeDocument() {
-	let live = content("live");
-	const document: ProjectDocument & { current: () => SavedProject } = {
-		current: () => live,
-		read: () => ({ ...live, name: "Untitled", thumbnail_url: null }),
-		write: (next) => {
-			live = next;
-		},
-	};
-	return document;
-}
-
 const ids = (history: CanvasHistory) =>
 	history.getState().versions.map((version) => version.id);
 
@@ -86,7 +66,7 @@ describe("CanvasHistory", () => {
 	beforeEach(() => {
 		vi.useFakeTimers();
 		storage = fakeStorage();
-		document = fakeDocument();
+		document = fakeDocument("live");
 		history = new CanvasHistory(storage, document);
 		autosaver = createAutosaver({
 			projectId: "p1",

@@ -99,10 +99,10 @@ describe("createCanvasElement", () => {
 		expect(node.id).toBe("abc");
 	});
 
-	it("generates a fresh id when none provided", () => {
-		const node = createCanvasElement("image");
-		expect(node.id).toBeTruthy();
-		expect(typeof node.id).toBe("string");
+	it("gives each new element an id of its own", () => {
+		const first = createCanvasElement("image");
+		const second = createCanvasElement("image");
+		expect(second.id).not.toBe(first.id);
 	});
 
 	it("creates [ZWSP, text] leaves holding only an id and the text as given", () => {

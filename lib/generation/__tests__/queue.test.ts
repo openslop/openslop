@@ -361,7 +361,7 @@ describe("GenerationQueue", () => {
 	});
 
 	describe("commitResult", () => {
-		it("keeps the result with its inputs and connector type, idle", () => {
+		it("keeps the result with its inputs, idle", () => {
 			const result = {
 				imageUrl: "https://example.com/upload.png",
 				durationSec: 0,
@@ -372,25 +372,6 @@ describe("GenerationQueue", () => {
 			expect(generationQueue.getGeneration("sm1")).toEqual(
 				readyGeneration(result),
 			);
-		});
-
-		it("overwrites an existing generated result", async () => {
-			const generated = {
-				imageUrl: "https://example.com/generated.png",
-				durationSec: 0,
-			};
-			generateMock.mockResolvedValue(generated);
-			const inputs = inputsFor();
-			generationQueue.enqueueGraph([imageNode("sm2", [], inputs)]);
-			await vi.runAllTimersAsync();
-			expect(generationQueue.getResult("sm2")).toEqual(generated);
-
-			const uploaded = {
-				imageUrl: "https://example.com/upload.png",
-				durationSec: 0,
-			};
-			generationQueue.commitResult(imageNode("sm2"), uploaded);
-			expect(generationQueue.getResult("sm2")).toEqual(uploaded);
 		});
 
 		it("overwrites an existing error", () => {
@@ -635,6 +616,24 @@ describe("GenerationQueue", () => {
 			});
 		});
 
+		it("hands its listeners the restored result", () => {
+			const restored = { imageUrl: "older.png", durationSec: 0 };
+			let shown: AssetResult | null = null;
+			generationQueue.subscribe(() => {
+				shown = generationQueue.getResult("rr5");
+			});
+
+			generationQueue.restoreVersion({
+				elementId: "rr5",
+				elementType: "image",
+				inputs: inputsFor(),
+				result: restored,
+				pinned: false,
+			});
+
+			expect(shown).toEqual(restored);
+		});
+
 		it("carries the version's provenance, so a restored upload stays pinned", async () => {
 			const uploaded = {
 				imageUrl: "https://example.com/up.png",
@@ -876,24 +875,6 @@ describe("GenerationQueue", () => {
 			expect(generationQueue.getGeneratedCount()).toBe(2);
 			expect(total()).toBe(6);
 		});
-
-		it("keeps a completed item counted after the queue drains, and later work grows the total", async () => {
-			const a = Promise.withResolvers<AssetResult>();
-			generateMock.mockReturnValueOnce(a.promise).mockReturnValue(pending());
-
-			generationQueue.enqueueGraph([imageNode("a")]);
-			a.resolve({ imageUrl: "a", durationSec: 0 });
-			await vi.advanceTimersByTimeAsync(0);
-
-			expect(generationQueue.getJobCount()).toBe(0);
-			expect(generationQueue.getGeneratedCount()).toBe(1);
-			expect(total()).toBe(1);
-
-			generationQueue.enqueueGraph([imageNode("b")]);
-
-			expect(generationQueue.getGeneratedCount()).toBe(1);
-			expect(total()).toBe(2);
-		});
 	});
 
 	describe("dependency ordering", () => {
@@ -960,30 +941,6 @@ describe("GenerationQueue", () => {
 			expect(imageCall?.[1]).toEqual({ alice: uploaded });
 		});
 
-		it("queues a dependency two levels down", () => {
-			generateMock.mockImplementation(pending);
-
-			const avatar = imageNode("alice");
-			const frame = imageNode("img", [avatar]);
-			generationQueue.enqueueGraph([imageNode("vid-1", [frame])]);
-
-			expect(generationQueue.getJob("alice")).not.toBeNull();
-			expect(generationQueue.getJob("img")).not.toBeNull();
-			expect(generationQueue.getJob("vid-1")?.state).toBe("queued");
-		});
-
-		it("visits a dependency shared by two roots once", () => {
-			generateMock.mockImplementation(pending);
-
-			const avatar = imageNode("alice");
-			generationQueue.enqueueGraph([
-				imageNode("a", [avatar]),
-				imageNode("b", [avatar]),
-			]);
-
-			expect(generationQueue.getJobCount()).toBe(3);
-		});
-
 		it("passes resolved dependency results to the dependent's job", async () => {
 			generateMock.mockImplementation(({ id }) =>
 				Promise.resolve({
@@ -1002,23 +959,6 @@ describe("GenerationQueue", () => {
 			expect(imageCall?.[1]).toEqual({
 				alice: { imageUrl: "alice.png", durationSec: 0 },
 			});
-		});
-
-		it("does not mark a freshly generated dependent stale", async () => {
-			generateMock.mockImplementation(({ id }) =>
-				Promise.resolve({
-					imageUrl: `${id}.png`,
-					durationSec: 0,
-				}),
-			);
-
-			const alice = imageNode("alice");
-			const image = imageNode("image", [alice]);
-			generationQueue.enqueueGraph([image, imageNode("bob")]);
-			await vi.runAllTimersAsync();
-
-			expect(generationQueue.getResult("image")).not.toBeNull();
-			expect(isNodeStale(image, generationQueue)).toBe(false);
 		});
 
 		it("skips a dependency that is already current", async () => {

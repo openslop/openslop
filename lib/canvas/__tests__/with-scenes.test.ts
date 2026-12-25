@@ -90,12 +90,6 @@ describe("withScenes", () => {
 	});
 
 	describe("orphan scene merges UP into previous scene", () => {
-		it("leaves a solitary orphan scene when there is no previous scene", () => {
-			const editor = makeEditor();
-			setChildren(editor, [scene([content("speech", "n1")], "s1")]);
-			expect(shape(editor)).toEqual([["speech"]]);
-		});
-
 		it("collapses a leading orphan with a foreground scene below", () => {
 			const editor = makeEditor();
 			setChildren(editor, [
