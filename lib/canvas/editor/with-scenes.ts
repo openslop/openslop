@@ -7,9 +7,6 @@ import { makeNodeId } from "@/lib/canvas/node-utils";
 /** Returns true when the rule applied a transform and normalization should restart. */
 type SceneRule = (editor: CanvasEditor, entry: NodeEntry) => boolean;
 
-const hasForeground = (scene: Scene): boolean =>
-	scene.children.some(isForeground);
-
 const adoptIntoPreviousScene: SceneRule = (editor, [node, path]) => {
 	if (!isContentElement(node) || !Path.hasPrevious(path)) return false;
 	const previousPath = Path.previous(path);
@@ -55,13 +52,18 @@ const splitExtraForeground: SceneRule = (editor, [node, path]) => {
 	return true;
 };
 
-const mergeForegroundlessScene: SceneRule = (editor, [node, [index]]) => {
-	if (!isScene(node)) return false;
-	const mergeAt = [index, index + 1].find((second) => {
-		const pair = [editor.children[second - 1], editor.children[second]];
-		return pair.every(isScene) && !pair.every(hasForeground);
-	});
-	if (mergeAt === undefined) return false;
+// Slate normalizes the root last, so the direction never depends on which scene changed.
+const mergeForegroundlessScene: SceneRule = (editor, [, path]) => {
+	if (path.length > 0) return false;
+	const { children } = editor;
+	const foregroundless = children.findIndex(
+		(node) => isScene(node) && !node.children.some(isForeground),
+	);
+	if (foregroundless < 0) return false;
+	const mergeAt = isScene(children[foregroundless - 1])
+		? foregroundless
+		: foregroundless + 1;
+	if (!isScene(children[mergeAt])) return false;
 	Transforms.mergeNodes(editor, { at: [mergeAt] });
 	return true;
 };
@@ -80,7 +82,7 @@ export const withScenes = (editor: CanvasEditor): CanvasEditor => {
 
 	editor.normalizeNode = (entry) => {
 		const [, path] = entry;
-		if (path.length === 1 && SCENE_RULES.some((rule) => rule(editor, entry)))
+		if (path.length <= 1 && SCENE_RULES.some((rule) => rule(editor, entry)))
 			return;
 		return normalizeNode(entry);
 	};
