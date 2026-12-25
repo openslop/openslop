@@ -59,7 +59,7 @@
 @keyframes scroll-fade-r {
 	0%,
 	99% {
-		mask-image: linear-gradient(to right, black 85%, transparent);
+		mask-image: linear-gradient(to right, black calc(100% - 3rem), transparent);
 	}
 	100% {
 		mask-image: none;
@@ -870,7 +870,7 @@
 	}
 }
 
-/* Keeps the white bolt and label readable where the fill glows brightest */
+/* Keeps the white bolt readable where the fill glows brightest */
 .turbo[aria-pressed="true"] > * {
 	filter: drop-shadow(0 0 1px var(--turbo-deep))
 		drop-shadow(0 0 3px var(--turbo-deep));

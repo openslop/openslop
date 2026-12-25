@@ -272,7 +272,7 @@ export default function ComposerCopilot({
 						/>
 					</div>
 				</div>
-				<div className="flex items-center justify-between gap-2 pt-2">
+				<div className="flex items-start justify-between gap-2 pt-2">
 					<div className="scrollbar-overlay scroll-fade-r flex min-w-0 items-center gap-1 overflow-x-auto *:shrink-0 sm:gap-2 lg:flex-wrap lg:overflow-visible">
 						{media.inputElement}
 						<AttachMenu uploadMedia={media.openPicker} uploading={uploading} />
@@ -317,9 +317,7 @@ export default function ComposerCopilot({
 						)}
 					</div>
 					<div className="flex shrink-0 items-center gap-1">
-						<YoloToggle>
-							<span className="max-sm:hidden">YOLO</span>
-						</YoloToggle>
+						<YoloToggle />
 						<TooltipIconButton
 							label={ideaBlocker ?? "Suggest an idea"}
 							ariaLabel="Suggest an idea"
