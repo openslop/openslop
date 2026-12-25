@@ -6,6 +6,7 @@ const HAS_WHITE_COPY = {
 	amp: false,
 	antigravity: false,
 	cartesia: true,
+	bytedance: false,
 	claude: false,
 	codex: true,
 	copilot: true,
