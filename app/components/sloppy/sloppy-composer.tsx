@@ -5,8 +5,6 @@ import { useRef, useState } from "react";
 import {
 	CornerDownLeft,
 	Lightbulb,
-	Lightning,
-	LightningFilled,
 	Plus,
 	SquareFilled,
 } from "@/components/ui/icon";
@@ -28,6 +26,7 @@ import {
 import { LibraryMediaTile } from "../canvas/elements/asset-tiles";
 import { TooltipIconButton } from "@/components/ui/icon-button";
 import { useSloppy } from "./sloppy-provider";
+import { YoloToggle } from "./yolo-toggle";
 
 /** Each must be answerable by a tool in the registry, in under ~9 plain words. */
 const SUGGESTIONS = [
@@ -38,26 +37,6 @@ const SUGGESTIONS = [
 	"End every third scene on a cliffhanger",
 	"Match the caption style to the mood",
 ];
-
-function YoloToggle() {
-	const yoloMode = useProject((state) => state.yoloMode);
-	const setYoloMode = useProject((state) => state.setYoloMode);
-	return (
-		<TooltipIconButton
-			label={
-				yoloMode
-					? "YOLO mode is on: Sloppy generates without asking"
-					: "YOLO mode: let Sloppy generate without asking"
-			}
-			ariaLabel="YOLO mode"
-			aria-pressed={yoloMode}
-			onMouseDown={keepFocus}
-			onClick={() => setYoloMode(!yoloMode)}
-		>
-			{yoloMode ? <LightningFilled /> : <Lightning />}
-		</TooltipIconButton>
-	);
-}
 
 function sendBlocker(hasText: boolean, uploading: boolean) {
 	if (uploading) return "Wait for the upload to finish";

@@ -36,9 +36,10 @@ let canvas: ReturnType<typeof mountOnCanvas>;
 function mount(value: string) {
 	const onValueChange = vi.fn();
 	const onSubmit = vi.fn();
+	const store = createProjectStore();
 	canvas = mountOnCanvas();
 	canvas.render(
-		<ProjectStoreProvider store={createProjectStore()}>
+		<ProjectStoreProvider store={store}>
 			<TooltipProvider>
 				<ComposerCopilot
 					value={value}
@@ -48,7 +49,7 @@ function mount(value: string) {
 			</TooltipProvider>
 		</ProjectStoreProvider>,
 	);
-	return { onValueChange, onSubmit };
+	return { store, onValueChange, onSubmit };
 }
 
 const selector = (name: string) => `button[aria-label="${name}"]`;
@@ -79,4 +80,13 @@ it("keeps Suggest reachable over the user's own prompt, and leaves the prompt al
 	expect(button("Suggest an idea")?.disabled).toBe(false);
 	await click(selector("Suggest an idea"));
 	expect(onValueChange).not.toHaveBeenCalled();
+});
+
+it("turns YOLO mode on for the project before the first prompt", async () => {
+	const { store } = mount("");
+
+	await click(selector("YOLO mode"));
+
+	expect(store.getState().yoloMode).toBe(true);
+	expect(button("YOLO mode")?.getAttribute("aria-pressed")).toBe("true");
 });

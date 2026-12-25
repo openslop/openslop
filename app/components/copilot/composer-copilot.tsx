@@ -60,6 +60,7 @@ import {
 import { SettingPill, type SettingPillOption } from "./setting-pill";
 import { IDEAS } from "./ideas";
 import { TextModelSelect } from "@/app/components/models/text-model-select";
+import { YoloToggle } from "@/app/components/sloppy/yolo-toggle";
 
 const ASPECT_RATIO_OPTIONS: SettingPillOption<AspectRatio>[] =
 	ASPECT_RATIOS.map((value) => ({ value, label: value }));
@@ -316,6 +317,7 @@ export default function ComposerCopilot({
 						)}
 					</div>
 					<div className="flex shrink-0 items-center gap-1">
+						<YoloToggle />
 						<TooltipIconButton
 							label={ideaBlocker ?? "Suggest an idea"}
 							ariaLabel="Suggest an idea"
