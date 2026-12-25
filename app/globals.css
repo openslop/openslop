@@ -50,6 +50,22 @@
 	}
 }
 
+/* Fades the right edge of a sideways scroller until its end; no effect when everything fits. */
+@utility scroll-fade-r {
+	animation: scroll-fade-r linear;
+	animation-timeline: scroll(self inline);
+}
+
+@keyframes scroll-fade-r {
+	0%,
+	99% {
+		mask-image: linear-gradient(to right, black 85%, transparent);
+	}
+	100% {
+		mask-image: none;
+	}
+}
+
 /* Two tint strengths of a clip's own colour; the ramp flips both with the theme. */
 @utility timeline-clip-surface {
 	background-color: color-mix(in oklab, currentColor 22%, var(--element-card));
