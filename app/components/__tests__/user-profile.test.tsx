@@ -29,9 +29,14 @@ beforeEach(() => {
 afterEach(() => act(() => root.unmount()));
 
 it("signs the user out, then reloads the page as signed out", async () => {
+	const signingOut = Promise.withResolvers<void>();
+	vi.mocked(signOut).mockReturnValue(signingOut.promise);
+
 	await openMenu('button[aria-label="Account menu"]');
 	await chooseMenuItem("Log out");
+	expect(signOut).toHaveBeenCalledOnce();
+	expect(refresh).not.toHaveBeenCalled();
 
-	expect(signOut).toHaveBeenCalledTimes(1);
-	expect(refresh).toHaveBeenCalledTimes(1);
+	await act(async () => signingOut.resolve());
+	expect(refresh).toHaveBeenCalledOnce();
 });

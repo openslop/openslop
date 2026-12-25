@@ -70,7 +70,7 @@ describe("ProviderCard", () => {
 
 		await clickButton("Delete key");
 		expect(account.removeKey).not.toHaveBeenCalled();
-		await click('[role="alertdialog"] button:last-child');
+		await click('[data-slot="alert-dialog-action"]');
 
 		expect(account.removeKey).toHaveBeenCalledExactlyOnceWith("anthropic");
 		act(() => root.unmount());

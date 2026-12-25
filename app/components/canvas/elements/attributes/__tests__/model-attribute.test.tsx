@@ -7,6 +7,8 @@ import { requireElement } from "@/lib/canvas/editor-ops";
 import { flatAttributes } from "@/lib/canvas/element-attributes";
 import { ProjectStoreProvider } from "@/lib/project/project-store-provider";
 import { createProjectStore } from "@/lib/project/store";
+import { account } from "@/lib/user/__tests__/_account";
+import { AccountStoreProvider } from "@/lib/user/account-store-provider";
 import {
 	chooseModel,
 	mountOnCanvas,
@@ -20,7 +22,6 @@ vi.mock("@/app/components/models/use-provider-keys", () => ({
 vi.mock("@/lib/settings/use-settings", () => ({
 	useSettings: () => ({ open: () => {} }),
 }));
-vi.mock("@/lib/user/use-account", () => ({ useAccount: () => ({}) }));
 
 let canvas: ReturnType<typeof mountOnCanvas>;
 afterEach(() => canvas.unmount());
@@ -32,9 +33,11 @@ it("puts the model picked on its own element, leaving the others on theirs", asy
 	canvas = mountOnCanvas([fox, owl]);
 	canvas.render(
 		<ProjectStoreProvider store={createProjectStore()}>
-			<TooltipProvider>
-				<ModelAttribute element={fox} label="Model" />
-			</TooltipProvider>
+			<AccountStoreProvider account={account}>
+				<TooltipProvider>
+					<ModelAttribute element={fox} label="Model" />
+				</TooltipProvider>
+			</AccountStoreProvider>
 		</ProjectStoreProvider>,
 	);
 

@@ -3,7 +3,7 @@
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { Thumbnail } from "@remotion/player";
-import type { VolumeProp } from "remotion";
+import { useCurrentFrame, useVideoConfig, type VolumeProp } from "remotion";
 import { expect, it, vi } from "vitest";
 import { layoutOf } from "@/lib/render/__tests__/_layout";
 import { resolvedElement } from "@/lib/render/__tests__/_resolved-element";
@@ -14,36 +14,28 @@ type Played = { sec: number; muted: boolean; volume: VolumeProp };
 
 const played = vi.hoisted(() => new Map<string, Played>());
 
-function recordPlayed({
-	useCurrentFrame,
-	useVideoConfig,
-}: typeof import("remotion")) {
-	return function Recorded({
-		src,
-		trimBefore = 0,
-		muted = false,
-		volume = 1,
-	}: {
-		src: string;
-		trimBefore?: number;
-		muted?: boolean;
-		volume?: VolumeProp;
-	}) {
-		const frame = useCurrentFrame();
-		const { fps } = useVideoConfig();
-		played.set(src, { sec: (trimBefore + frame) / fps, muted, volume });
-		return null;
-	};
+function Recorder({
+	src,
+	trimBefore = 0,
+	muted = false,
+	volume = 1,
+}: {
+	src: string;
+	trimBefore?: number;
+	muted?: boolean;
+	volume?: VolumeProp;
+}) {
+	const frame = useCurrentFrame();
+	const { fps } = useVideoConfig();
+	played.set(src, { sec: (trimBefore + frame) / fps, muted, volume });
+	return null;
 }
 
-vi.mock("remotion", async (importOriginal) => {
-	const remotion = await importOriginal<typeof import("remotion")>();
-	return { ...remotion, OffthreadVideo: recordPlayed(remotion) };
-});
-
-vi.mock("@remotion/media", async () => ({
-	Audio: recordPlayed(await import("remotion")),
+vi.mock("remotion", async (importOriginal) => ({
+	...(await importOriginal<typeof import("remotion")>()),
+	OffthreadVideo: Recorder,
 }));
+vi.mock("@remotion/media", () => ({ Audio: Recorder }));
 
 function playedAt(seconds: number, elements: ResolvedElement[]) {
 	const layout = layoutOf(elements);
