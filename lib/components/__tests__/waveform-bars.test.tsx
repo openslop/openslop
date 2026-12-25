@@ -72,4 +72,17 @@ describe("Waveform bars", () => {
 		expect(bars()).toHaveLength(0);
 		expect(container.querySelector('[role="slider"]')).not.toBeNull();
 	});
+
+	it("ask for a source that fails to load once, not in a loop", async () => {
+		vi.spyOn(console, "error").mockImplementation(() => {});
+		const fetch = vi.fn(async () => new Response(null, { status: 404 }));
+		vi.stubGlobal("fetch", fetch);
+		const peaks = await vi.importActual<typeof import("../peaks")>("../peaks");
+		loadPeaks.mockImplementation(peaks.loadPeaks);
+
+		await render("https://audio/missing.mp3");
+
+		await vi.waitFor(() => expect(skeleton()).toBeNull());
+		expect(fetch).toHaveBeenCalledOnce();
+	});
 });
