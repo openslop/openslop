@@ -31,8 +31,6 @@ const buttonVariants = cva(
 					"bg-indicator text-indicator-foreground shadow-elevation-1 hover:brightness-110 active:brightness-95",
 				generate:
 					"bg-generate text-generate-foreground hover:bg-generate-hover unavailable:bg-generate-disabled unavailable:text-generate-disabled-foreground unavailable:opacity-100",
-				/** The YOLO toggle, lit while `aria-pressed`. */
-				turbo: "turbo shrink-0 hover:bg-button-hover",
 				link: "text-accent underline-offset-4 hover:underline",
 			},
 			size: {
@@ -46,7 +44,6 @@ const buttonVariants = cva(
 				cta: "h-11 px-4",
 				lg: "h-11 px-6 text-body-lg",
 				icon: "size-9",
-				"icon-md": ICON_BUTTON_SIZES.default,
 				"icon-sm": ICON_BUTTON_SIZES.sm,
 				inline: "text-label",
 			},

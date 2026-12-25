@@ -52,6 +52,7 @@
 
 /* Fades the right edge of a sideways scroller until its end; no effect when everything fits. */
 @utility scroll-fade-r {
+	scroll-padding-right: 3rem;
 	animation: scroll-fade-r linear;
 	animation-timeline: scroll(self inline);
 }
