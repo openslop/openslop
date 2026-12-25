@@ -44,12 +44,12 @@ export const click = (selector: string) =>
 		target.click();
 	});
 
-export const clickButton = (name: string) =>
+export const clickButton = (name: string, within = "body") =>
 	act(async () => {
-		const button = Array.from(document.body.querySelectorAll("button")).find(
-			({ textContent }) => textContent === name,
-		);
-		if (!button) throw new Error(`no button reads ${name}`);
+		const button = Array.from(
+			document.querySelectorAll<HTMLElement>(`${within} button`),
+		).find(({ textContent }) => textContent === name);
+		if (!button) throw new Error(`no button in ${within} reads ${name}`);
 		button.click();
 	});
 
@@ -65,10 +65,13 @@ export const openMenu = (selector: string) =>
 		);
 	});
 
+/** Chooses the open menu's item that reads `item`, whatever badges sit beside it. */
 export const chooseMenuItem = (item: string) =>
 	act(async () => {
-		const found = openMenuItems().find(
-			({ textContent }) => textContent === item,
+		const found = openMenuItems().find((row) =>
+			[row, ...row.querySelectorAll("*")].some(
+				({ textContent }) => textContent === item,
+			),
 		);
 		if (!found) throw new Error(`no menu item reads ${item}`);
 		found.click();
@@ -86,15 +89,7 @@ export const menuItems = () => openMenuItems().map((item) => item.textContent);
 /** Picks a model from the open model menu, through its provider's submenu. */
 export async function chooseModel(provider: string, model: string) {
 	await chooseMenuItem(provider);
-	await act(async () => {
-		const row = openMenuItems().find((item) =>
-			Array.from(item.querySelectorAll("span")).some(
-				({ textContent }) => textContent === model,
-			),
-		);
-		if (!row) throw new Error(`no menu item offers ${model}`);
-		row.click();
-	});
+	await chooseMenuItem(model);
 }
 
 /** Types into a controlled field the way a browser reports it to React. */

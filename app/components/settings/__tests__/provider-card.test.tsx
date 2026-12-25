@@ -4,7 +4,7 @@ import { act, type ComponentProps } from "react";
 import { createRoot } from "react-dom/client";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
-import { click, clickButton } from "@/app/components/canvas/__tests__/_mount";
+import { clickButton } from "@/app/components/canvas/__tests__/_mount";
 import { apiJson } from "@/lib/clients/http";
 import { account, providerKey } from "@/lib/user/__tests__/_account";
 import { AccountStoreProvider } from "@/lib/user/account-store-provider";
@@ -64,7 +64,7 @@ describe("ProviderCard", () => {
 
 		await clickButton("Delete key");
 		expect(apiJson).not.toHaveBeenCalled();
-		await click('[data-slot="alert-dialog-action"]');
+		await clickButton("Delete key", '[role="alertdialog"]');
 
 		expect(apiJson).toHaveBeenCalledExactlyOnceWith(
 			"/api/providers/anthropic",

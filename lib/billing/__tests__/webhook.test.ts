@@ -115,9 +115,7 @@ describe("fundsEntriesFor", () => {
 		listRefunds.mockImplementation(
 			(params) =>
 				({
-					data: refunds.filter(
-						({ charge }) => !params?.charge || charge === params.charge,
-					),
+					data: refunds.filter(({ charge }) => charge === params?.charge),
 				}) as never,
 		);
 

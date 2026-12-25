@@ -58,7 +58,7 @@ describe("withCanvas", () => {
 		]);
 
 		const [, video] = getContentElements(editor.children);
-		expect(video && flatAttributes(video)).toMatchObject({
+		expect(flatAttributes(video)).toMatchObject({
 			startFrame: "none",
 		});
 	});
@@ -67,7 +67,7 @@ describe("withCanvas", () => {
 		const editor = open("<image>{{Red}} in the woods</image>");
 
 		const [image] = getContentElements(editor.children);
-		expect(image?.children.filter(isNameRef)).toMatchObject([{ name: "Red" }]);
+		expect(image.children.filter(isNameRef)).toMatchObject([{ name: "Red" }]);
 	});
 
 	it("keeps the project's assets on backspace at the start of the script", () => {

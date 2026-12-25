@@ -9,13 +9,14 @@ import { clickButton, mountOnCanvas } from "./_mount";
 
 const unsaved = () => Promise.reject(new Error("this test saves nothing"));
 
+const banner = () => document.querySelector('[role="status"]')?.textContent;
+
 let project: ReturnType<typeof fakeDocument>;
-let history: CanvasHistory;
 let canvas: ReturnType<typeof mountOnCanvas>;
 
 beforeEach(async () => {
 	project = fakeDocument("latest script");
-	history = new CanvasHistory(
+	const history = new CanvasHistory(
 		{
 			list: async () => [],
 			read: async () => content("older script"),
@@ -39,13 +40,13 @@ describe("CanvasVersionBanner", () => {
 		await clickButton("Restore this version");
 
 		expect(project.current().script).toBe("older script");
-		expect(history.getState().previewId).toBeNull();
+		expect(banner()).toBe("");
 	});
 
 	it("goes back to the latest script on return to latest", async () => {
 		await clickButton("return to latest");
 
 		expect(project.current().script).toBe("latest script");
-		expect(history.getState().previewId).toBeNull();
+		expect(banner()).toBe("");
 	});
 });

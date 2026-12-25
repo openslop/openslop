@@ -4,7 +4,7 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
-import { click } from "@/app/components/canvas/__tests__/_mount";
+import { click, clickButton } from "@/app/components/canvas/__tests__/_mount";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { runRender } from "@/lib/render/render-client";
 import { ExportButton } from "../export-button";
@@ -68,7 +68,7 @@ describe("ExportButton", () => {
 		act(() => root.render(exportButton()));
 
 		await click('button[aria-label="Export"]');
-		await click('[role="dialog"] > button');
+		await clickButton("Export", '[role="dialog"]');
 
 		expect(runRender).toHaveBeenCalledExactlyOnceWith(
 			{ series: [{}] },

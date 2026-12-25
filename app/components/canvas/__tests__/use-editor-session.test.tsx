@@ -16,17 +16,14 @@ import {
 import type { GenerationQueue } from "@/lib/generation/queue";
 import { buildCtx } from "@/lib/generation/__tests__/_context";
 import { storageOf } from "@/lib/generation/__tests__/_history";
+import { content } from "@/lib/project/__tests__/_document";
 import type { SaveProjectInput } from "@/lib/project/api";
 import { AUTOSAVE_DEBOUNCE_MS } from "@/lib/project/autosave";
 import type { CanvasHistory } from "@/lib/project/canvas-history";
 import { ProjectProvider } from "@/lib/project/project-provider";
 import { ProjectStoreProvider } from "@/lib/project/project-store-provider";
 import type { SavedProject } from "@/lib/project/saved-project";
-import {
-	createProjectStore,
-	ProjectDataSchema,
-	type ProjectStore,
-} from "@/lib/project/store";
+import { createProjectStore, type ProjectStore } from "@/lib/project/store";
 import { account } from "@/lib/user/__tests__/_account";
 import { AccountStoreProvider } from "@/lib/user/account-store-provider";
 import { useEditorSession } from "../hooks/use-editor-session";
@@ -50,11 +47,7 @@ const createVersion = vi.hoisted(() =>
 vi.mock("@/lib/project/canvas-version-storage", () => ({
 	canvasVersionStorage: () => ({
 		list: async () => [],
-		read: async () => ({
-			script: "<image>an owl</image>",
-			store: ProjectDataSchema.parse({}),
-			generation: {},
-		}),
+		read: async () => content("<image>an owl</image>"),
 		create: createVersion,
 		update: async () => {},
 	}),
