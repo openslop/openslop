@@ -317,7 +317,9 @@ export default function ComposerCopilot({
 						)}
 					</div>
 					<div className="flex shrink-0 items-center gap-1">
-						<YoloToggle />
+						<YoloToggle>
+							<span className="max-sm:hidden">YOLO</span>
+						</YoloToggle>
 						<TooltipIconButton
 							label={ideaBlocker ?? "Suggest an idea"}
 							ariaLabel="Suggest an idea"

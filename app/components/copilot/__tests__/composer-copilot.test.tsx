@@ -85,6 +85,7 @@ it("keeps Suggest reachable over the user's own prompt, and leaves the prompt al
 it("turns YOLO mode on for the project before the first prompt", async () => {
 	const { store } = mount("");
 
+	expect(button("YOLO mode")?.textContent).toBe("YOLO");
 	await click(selector("YOLO mode"));
 
 	expect(store.getState().yoloMode).toBe(true);
