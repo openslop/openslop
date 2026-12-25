@@ -1,18 +1,10 @@
 import { Editor, Path, Transforms, type NodeEntry } from "slate";
 import { findBlockById } from "./editor-ops";
-import { isScene } from "./scenes";
+import { isScene, parentSceneId } from "./scenes";
 import type { CanvasBlock } from "./types";
-
-export type DragData = { sceneId: string };
-
-/** The shape dnd-kit hands back for the dragged and the hovered item. */
-type DragEntry = { id: string | number; data: { current?: unknown } };
 
 /** Where an incoming cross-scene drag would land. */
 export type DragTransfer = { sceneId: string; atIndex: number };
-
-// dnd-kit returns `data` untyped. Only SortableItem and SceneContainer set it.
-const dragData = (entry: DragEntry) => entry.data.current as DragData;
 
 /** Content dropped on a scene appends to it; dropped on content, it takes that slot. */
 function contentSlot([node, path]: NodeEntry<CanvasBlock>): Path {
@@ -39,14 +31,16 @@ export function moveDraggedElement(
 /** Where the dragged element would land in another scene. Null when `over` is in its own scene. */
 export function crossSceneTransfer(
 	editor: Editor,
-	active: DragEntry,
-	over: DragEntry,
+	activeId: string,
+	overId: string,
 ): DragTransfer | null {
-	const from = dragData(active);
-	const to = dragData(over);
-	if (from.sceneId === to.sceneId) return null;
-	const overEntry = findBlockById(editor, String(over.id));
-	if (!overEntry) return null;
+	const activeEntry = findBlockById(editor, activeId);
+	const overEntry = findBlockById(editor, overId);
+	if (!activeEntry || !overEntry) return null;
+
+	const [, activePath] = activeEntry;
 	const slot = contentSlot(overEntry);
-	return { sceneId: to.sceneId, atIndex: slot[slot.length - 1] };
+	const sceneId = parentSceneId(editor, slot);
+	if (sceneId === parentSceneId(editor, activePath)) return null;
+	return { sceneId, atIndex: slot[slot.length - 1] };
 }

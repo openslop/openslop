@@ -17,7 +17,6 @@ import {
 	stepAfter,
 	stepBefore,
 	stepsFor,
-	hasStudio,
 	type Kind,
 	type OnboardingMode,
 	type RunChoice,
@@ -84,19 +83,18 @@ export function Onboarding({ mode }: { mode: OnboardingMode }) {
 		...answers,
 		hasKeys: setup.providers.length > 0,
 	});
-	const byok = mode === "local" || answers.run === "byok";
 
 	const answer = (patch: Partial<Answers>) =>
 		setAnswers((current) => ({ ...current, ...patch }));
 
 	// Persist models before stamping completedAt so a partial failure never skips BYOK setup on reload.
 	const saveAnswers = async () => {
-		if (byok) await setModels(setupModels(setup));
+		if (steps.includes("setup")) await setModels(setupModels(setup));
 		await saveOnboarding({
 			completedAt: new Date().toISOString(),
 			formatTypes: answers.formatTypes,
 			kind: answers.kind,
-			studio: hasStudio(answers.kind) ? answers.studio : undefined,
+			studio: steps.includes("studio") ? answers.studio : undefined,
 		});
 	};
 

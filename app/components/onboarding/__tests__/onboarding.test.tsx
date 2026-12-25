@@ -19,7 +19,6 @@ const push = vi.hoisted(() => vi.fn());
 
 vi.mock("next/navigation", () => ({
 	useRouter: () => ({ push }),
-	usePathname: () => "/onboarding",
 	useSearchParams: () => new URLSearchParams(),
 }));
 vi.mock("@/lib/supabase/client", () => ({
