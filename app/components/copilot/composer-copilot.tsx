@@ -241,17 +241,12 @@ export default function ComposerCopilot({
 	};
 
 	const removeMedia = (item: MediaItem) => {
-		const index = store
-			.getState()
-			.media.findIndex((candidate) => candidate.name === item.name);
-		if (index === -1) return;
+		const index = store.getState().media.indexOf(item);
 		store.getState().removeMedia(item.name);
 		toastWithUndo(`Removed ${item.name}`, () => {
 			const current = store.getState().media;
 			if (current.some((candidate) => candidate.name === item.name)) return;
-			const next = [...current];
-			next.splice(Math.min(index, next.length), 0, item);
-			store.setState({ media: next });
+			store.setState({ media: current.toSpliced(index, 0, item) });
 		});
 	};
 

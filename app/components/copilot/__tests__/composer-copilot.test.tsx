@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
 import { afterEach, expect, it, vi } from "vitest";
-import { act, type ReactNode } from "react";
+import { act } from "react";
 import { Toaster } from "sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { GenerationQueueProvider } from "@/lib/generation/generation-queue-provider";
@@ -30,23 +30,6 @@ vi.mock("@/app/components/canvas/workspace-context", () => ({
 vi.mock("@/app/components/canvas/elements/asset-edit-context", () => ({
 	useAssetEditors: () => ({}),
 }));
-vi.mock(
-	"@/app/components/canvas/elements/asset-strip",
-	async (importOriginal) => {
-		const actual =
-			await importOriginal<
-				typeof import("@/app/components/canvas/elements/asset-strip")
-			>();
-		return {
-			AssetStrip: ({ children }: { children: ReactNode }) => children,
-			AssetStripArtStyle: () => null,
-			AssetStripNamedAssets: () => null,
-			AssetStripReferences: () => null,
-			AssetStripMedia: actual.AssetStripMedia,
-			AssetStripUploading: () => null,
-		};
-	},
-);
 vi.mock("@/app/components/models/text-model-select", () => ({
 	TextModelSelect: () => null,
 }));
@@ -141,7 +124,7 @@ it("removes an uploaded file from the hero strip and puts it back on Undo", asyn
 			},
 		]),
 	);
-	const original = store.getState().media[0];
+	const before = store.getState().media;
 
 	await click(selector("Remove first"));
 	expect(store.getState().media.map((item) => item.name)).toEqual(["second"]);
@@ -149,9 +132,5 @@ it("removes an uploaded file from the hero strip and puts it back on Undo", asyn
 	await act(() => new Promise((resolve) => setTimeout(resolve)));
 	await clickButton("Undo");
 
-	expect(store.getState().media.map((item) => item.name)).toEqual([
-		"first",
-		"second",
-	]);
-	expect(store.getState().media[0]).toEqual(original);
+	expect(store.getState().media).toEqual(before);
 });

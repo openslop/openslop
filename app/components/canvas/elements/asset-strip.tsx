@@ -133,7 +133,7 @@ function AssetStripMediaItem({
 	onRemove,
 }: {
 	item: MediaItem;
-	onRemove?: () => void;
+	onRemove: () => void;
 }) {
 	if (useShownAsAsset(item.url)) return null;
 	return (
@@ -147,14 +147,14 @@ function AssetStripMediaItem({
 export function AssetStripMedia({
 	onRemove,
 }: {
-	onRemove?: (item: MediaItem) => void;
-} = {}) {
+	onRemove: (item: MediaItem) => void;
+}) {
 	const media = useProject((state) => state.media);
 	return media.map((item) => (
 		<AssetStripMediaItem
 			key={item.name}
 			item={item}
-			onRemove={onRemove ? () => onRemove(item) : undefined}
+			onRemove={() => onRemove(item)}
 		/>
 	));
 }
