@@ -4,19 +4,19 @@ import { ProjectStoreProvider } from "@/lib/project/project-store-provider";
 import { createProjectStore, ProjectDataSchema } from "@/lib/project/store";
 import { AccountSchema } from "@/lib/user/account";
 import { AccountStoreProvider } from "@/lib/user/account-store-provider";
+import { listModels } from "../models";
 import { useDefaultModels } from "../use-default-models";
 
-const HAIKU = { provider: "anthropic", model: "Claude Haiku 5.5" };
-const SOL = { provider: "openai", model: "GPT-6.2 Sol" };
+const [ACCOUNT, PROJECT] = listModels("text");
 
 const TextModel = () => useDefaultModels().text.model;
 
 it("runs an open project on its own model over the account's", () => {
-	const project = ProjectDataSchema.parse({ models: { text: HAIKU } });
+	const project = ProjectDataSchema.parse({ models: { text: PROJECT } });
 	const account = AccountSchema.parse({
 		id: "ada",
 		email: "ada@example.com",
-		user_metadata: { models: { text: SOL } },
+		user_metadata: { models: { text: ACCOUNT } },
 	});
 
 	expect(
@@ -27,5 +27,5 @@ it("runs an open project on its own model over the account's", () => {
 				</AccountStoreProvider>
 			</ProjectStoreProvider>,
 		),
-	).toBe("Claude Haiku 5.5");
+	).toBe(PROJECT.model);
 });
