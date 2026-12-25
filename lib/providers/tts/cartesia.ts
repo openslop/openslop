@@ -18,7 +18,6 @@ import type { TTSProvider, TTSRequest } from "./base";
 import { fetchAllowedVoicePreview } from "./voice-preview";
 import { buildQueryText, rankBySimilarity } from "./voice-similarity";
 import {
-	TTS,
 	TTSWS,
 	type GenerationRequest,
 	type RawEncoding,
@@ -94,16 +93,14 @@ export async function collectVoices(
 }
 
 /** The SDK's socket errors hold the API key, so only their message may leave here. */
-class RedactedTTS extends TTS {
-	override async websocket(): Promise<TTSWS> {
-		const socket = new TTSWS(this._client);
-		socket.on("error", ({ message }) =>
-			logger.error(`Cartesia socket: ${message}`),
-		);
-		return socket.connect().catch(({ message }: ErrorEvent) => {
-			throw new Error(`Cartesia: ${message}`);
-		});
-	}
+async function openSocket(client: Cartesia): Promise<TTSWS> {
+	const socket = new TTSWS(client);
+	socket.on("error", ({ message }) =>
+		logger.error(`Cartesia socket: ${message}`),
+	);
+	return socket.connect().catch(({ message }: ErrorEvent) => {
+		throw new Error(`Cartesia: ${message}`);
+	});
 }
 
 const toVoiceInfo = (voice: Voice): VoiceInfo => ({
@@ -125,7 +122,6 @@ export class CartesiaTTS
 	constructor(private readonly apiKey: string) {
 		super();
 		this.client = new Cartesia({ apiKey });
-		this.client.tts = new RedactedTTS(this.client);
 	}
 
 	async validate() {
@@ -191,8 +187,7 @@ export class CartesiaTTS
 	}
 
 	protected async _generate(params: TTSRequest) {
-		const socket = await this.client.tts.websocket();
-		await socket.connect();
+		const socket = await openSocket(this.client);
 
 		try {
 			const audioChunks: Buffer[] = [];

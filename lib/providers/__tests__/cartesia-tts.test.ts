@@ -19,7 +19,6 @@ vi.mock("@cartesia/cartesia-js", () => ({
 }));
 
 vi.mock("@cartesia/cartesia-js/resources/tts.mjs", () => ({
-	TTS: class {},
 	TTSWS: class {
 		on() {}
 		connect = async () => {
