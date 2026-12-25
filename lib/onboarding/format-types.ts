@@ -65,6 +65,7 @@ export const FORMAT_TYPES = [
 		needs: {
 			text: "required",
 			video: "required",
+			image: "recommended",
 			speech: "recommended",
 			music: "recommended",
 			sound: "recommended",
@@ -111,6 +112,7 @@ export const FORMAT_TYPES = [
 			text: "required",
 			speech: "required",
 			video: "required",
+			image: "recommended",
 			music: "required",
 			sound: "recommended",
 		},
@@ -157,7 +159,7 @@ export const FORMAT_TYPES = [
 			text: "required",
 			speech: "required",
 			image: "required",
-			video: "recommended",
+			video: "required",
 			music: "recommended",
 		},
 	},
@@ -214,6 +216,7 @@ export const FORMAT_TYPES = [
 		needs: {
 			text: "required",
 			speech: "required",
+			video: "required",
 			image: "required",
 		},
 	},

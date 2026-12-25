@@ -1,4 +1,6 @@
+import upperFirst from "lodash/upperFirst";
 import { describe, expect, it } from "vitest";
+import { getTemplate } from "@/lib/templates/templates";
 import { mediaSetup, setupModels } from "../media-setup";
 
 const base = { formatTypes: [], switches: {}, picks: {}, connected: [] };
@@ -33,6 +35,25 @@ describe("mediaSetup", () => {
 		});
 		expect(providers).toEqual(["anthropic", "runware", "cartesia"]);
 	});
+
+	it.each([
+		["stickman-explainers", "stick-explainer"],
+		["true-crime", "true-crime"],
+		["pov-stories", "pov-life"],
+		["bedtime-stories", "sleep-story"],
+	])(
+		"turns on the media %s needs for its template, %s",
+		(formatType, templateId) => {
+			const { exampleText } = getTemplate(templateId);
+			const visuals = (["image", "video"] as const).filter((media) =>
+				exampleText.includes(`#${upperFirst(media)}:`),
+			);
+			expect(visuals).not.toEqual([]);
+			expect(mediaSetup({ ...base, formatTypes: [formatType] }).active).toEqual(
+				expect.arrayContaining(visuals),
+			);
+		},
+	);
 });
 
 describe("setupModels", () => {
@@ -42,7 +63,7 @@ describe("setupModels", () => {
 		const models = setupModels(setup);
 		expect(models.speech).toEqual(setup.choices.speech);
 		expect(models.image).toEqual(setup.choices.image);
-		expect(models).not.toHaveProperty("video");
+		expect(models).not.toHaveProperty("music");
 	});
 
 	it("runs captions on a provider the setup already connects", () => {
