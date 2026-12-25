@@ -18,14 +18,15 @@ const deleteReplies = (reply: { data: unknown; error: unknown }) =>
 		eq: () => ({ select: () => ({ maybeSingle: async () => reply }) }),
 	});
 
-const save = () =>
-	saveProject("p1", {
-		script: "",
-		store: ProjectDataSchema.parse({}),
-		generation: {},
-		name: "Untitled",
-		thumbnail_url: null,
-	});
+const project = {
+	script: "",
+	store: ProjectDataSchema.parse({}),
+	generation: {},
+	name: "Untitled",
+	thumbnail_url: null,
+};
+
+const save = () => saveProject("p1", project);
 
 describe("saveProject", () => {
 	it("resolves once the project's row takes the write", async () => {
@@ -50,17 +51,7 @@ describe("saveProject", () => {
 
 		await save();
 
-		expect(rows).toEqual([
-			{
-				id: "p1",
-				script: "",
-				store: ProjectDataSchema.parse({}),
-				generation: {},
-				name: "Untitled",
-				thumbnail_url: null,
-			},
-			{ id: "p2" },
-		]);
+		expect(rows).toEqual([{ id: "p1", ...project }, { id: "p2" }]);
 	});
 
 	it("throws when the database refuses the save", async () => {

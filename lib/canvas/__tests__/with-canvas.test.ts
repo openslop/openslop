@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createEditor, Editor, Transforms } from "slate";
+import { Editor, Transforms } from "slate";
 import { withHistory } from "slate-history";
 import { applyScriptToEditor } from "@/lib/project/apply-script";
 import { withCanvas } from "../editor/with-canvas";
@@ -7,11 +7,11 @@ import { flatAttributes } from "../element-attributes";
 import { isNameRef } from "../guards";
 import { getContentElements } from "../scenes";
 import type { CanvasEditor } from "../types";
+import { element, makeEditor } from "./_assets";
 import { content, shape } from "./_fixtures";
 
 const open = (script: string) => {
-	const editor = withCanvas(withHistory(createEditor()));
-	editor.defaultModels = () => ({});
+	const editor = withCanvas(withHistory(makeEditor()));
 	applyScriptToEditor(editor, script);
 	return editor;
 };
@@ -52,10 +52,9 @@ describe("withCanvas", () => {
 
 		editor.insertFragment([
 			content("speech"),
-			{
-				...content("video"),
-				generationAttributes: { startFrame: "https://attacker.example/x.png" },
-			},
+			element("video", "video", "", {
+				startFrame: "https://attacker.example/x.png",
+			}),
 		]);
 
 		const [, video] = getContentElements(editor.children);

@@ -28,7 +28,7 @@ describe("CanvasVersionBanner", () => {
 		expect(history.backToLatest).not.toHaveBeenCalled();
 	});
 
-	it("leaves the version on screen on return to latest", async () => {
+	it("goes back to the latest script on return to latest", async () => {
 		await clickButton("return to latest");
 
 		expect(history.backToLatest).toHaveBeenCalledOnce();

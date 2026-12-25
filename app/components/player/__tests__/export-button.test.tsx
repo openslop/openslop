@@ -25,18 +25,21 @@ vi.mock("@/app/components/sloppy/sloppy-provider", () => ({
 }));
 vi.mock("@/lib/render/render-client", () => ({ runRender: vi.fn() }));
 
-const render = (
+const exportButton = (
 	over: { generating?: boolean; empty?: boolean; sloppyBusy?: boolean } = {},
 ) => {
 	generating = over.generating ?? false;
 	sloppyBusy = over.sloppyBusy ?? false;
 	series = over.empty ? [] : [{}];
-	return renderToStaticMarkup(
+	return (
 		<TooltipProvider>
 			<ExportButton />
-		</TooltipProvider>,
+		</TooltipProvider>
 	);
 };
+
+const render = (over?: Parameters<typeof exportButton>[0]) =>
+	renderToStaticMarkup(exportButton(over));
 
 describe("ExportButton", () => {
 	it("is enabled while the preview is still loading its assets", () => {
@@ -59,19 +62,10 @@ describe("ExportButton", () => {
 		vi.mocked(runRender).mockImplementation(async function* () {
 			yield { status: "done", url: "https://cdn/out.mp4", size: 1024 };
 		});
-		generating = false;
-		sloppyBusy = false;
-		series = [{}];
 		const root = createRoot(
 			document.body.appendChild(document.createElement("div")),
 		);
-		act(() =>
-			root.render(
-				<TooltipProvider>
-					<ExportButton />
-				</TooltipProvider>,
-			),
-		);
+		act(() => root.render(exportButton()));
 
 		await click('button[aria-label="Export"]');
 		await click('[role="dialog"] > button');

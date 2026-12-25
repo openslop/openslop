@@ -2,14 +2,8 @@ import { describe, expect, it, vi } from "vitest";
 import type { ConnectorModels } from "@/lib/connectors/models";
 import type { ProviderKeyRecord } from "@/lib/connectors/provider-key";
 import type { ModelRef } from "@/lib/connectors/types";
-import { AccountSchema } from "../account";
 import { createAccountStore } from "../account-store";
-
-const account = AccountSchema.parse({
-	id: "ada",
-	email: "ada@example.com",
-	user_metadata: {},
-});
+import { account } from "./_account";
 
 const key = (provider: ProviderKeyRecord["provider"]): ProviderKeyRecord => ({
 	provider,
@@ -43,7 +37,7 @@ describe("createAccountStore", () => {
 
 	// The server answers every key change with the whole list, so the store never merges.
 	it("replaces the rows with each answer and reports the validation", async () => {
-		const store = createAccountStore({ ...account, providerKeys: [] });
+		const store = createAccountStore(account);
 		apiJson.mockResolvedValueOnce({
 			providerKeys: [key("openslop"), key("anthropic")],
 			validation: { ok: false, error: "nope" },
@@ -63,7 +57,7 @@ describe("createAccountStore model defaults", () => {
 	const speech: ModelRef = { provider: "elevenlabs", model: "multilingual-v2" };
 	const payload = (models: ConnectorModels) => ({ data: { models } });
 	const store = (models: ConnectorModels = {}) =>
-		createAccountStore({ ...account, models, providerKeys: [] });
+		createAccountStore({ ...account, models });
 
 	it("merges a patch onto the current defaults and persists it", async () => {
 		const s = store({ text });
