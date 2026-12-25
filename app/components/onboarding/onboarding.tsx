@@ -207,13 +207,7 @@ export function Onboarding({ mode }: { mode: OnboardingMode }) {
 					/>
 				);
 			case "funds":
-				return (
-					<FundsStep
-						nav={nav}
-						returnPath={complete}
-						onLater={() => void finish(step)}
-					/>
-				);
+				return <FundsStep nav={nav} returnPath={complete} />;
 		}
 	})();
 
