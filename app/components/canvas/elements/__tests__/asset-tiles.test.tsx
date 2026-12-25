@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 
-import { act } from "react";
+import { act, type ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PlusCircle } from "@/components/ui/icon";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -12,18 +12,34 @@ import type { MediaItem } from "@/lib/project/media";
 import { ProjectStoreProvider } from "@/lib/project/project-store-provider";
 import { createProjectStore } from "@/lib/project/store";
 import { EditorPanelProvider } from "@/app/components/canvas/panel/editor-panel-context";
+import { AssetEditProvider } from "@/app/components/canvas/elements/named-asset/asset-edit-provider";
+import type { GenerationJob } from "@/lib/generation/element-generation";
 import {
 	chooseTileMenuItem,
+	click,
 	menuItems,
 	mountOnCanvas,
 	noHistory,
 } from "@/app/components/canvas/__tests__/_mount";
 import { MediaPanelProvider } from "@/app/components/canvas/media/media-panel-context";
-import { MediaAssetTile } from "../asset-tiles";
+import { MediaAssetTile, NamedAssetTile } from "../asset-tiles";
 import type { TilePrimary } from "../tile-actions";
 
 vi.mock("@/app/components/canvas/workspace-context", () => ({
 	useShowWorkspace: () => true,
+}));
+
+const cancel = vi.fn();
+let job: GenerationJob | null = null;
+vi.mock("@/app/components/canvas/hooks/use-image-asset", () => ({
+	useImageAsset: () => ({
+		type: "asset_character",
+		kind: "character",
+		url: undefined,
+		job,
+		queuedReason: null,
+		cancel,
+	}),
 }));
 
 const SHOT: MediaItem = {
@@ -60,6 +76,9 @@ beforeEach(() => {
 afterEach(() => canvas.unmount());
 
 const renderTile = (primary?: TilePrimary) =>
+	renderInProject(<MediaAssetTile item={SHOT} primary={primary} />);
+
+const renderInProject = (tile: ReactNode) =>
 	act(async () =>
 		canvas.render(
 			<ProjectStoreProvider store={createProjectStore()}>
@@ -67,7 +86,7 @@ const renderTile = (primary?: TilePrimary) =>
 					<TooltipProvider>
 						<EditorPanelProvider>
 							<MediaPanelProvider>
-								<MediaAssetTile item={SHOT} primary={primary} />
+								<AssetEditProvider>{tile}</AssetEditProvider>
 							</MediaPanelProvider>
 						</EditorPanelProvider>
 					</TooltipProvider>
@@ -94,5 +113,21 @@ describe("MediaAssetTile", () => {
 		).not.toBeNull();
 		await chooseTileMenuItem("shot");
 		expect(menuItems()).toEqual(["View larger", "Load request"]);
+	});
+});
+
+describe("NamedAssetTile", () => {
+	it.each<GenerationJob>([
+		{ state: "queued" },
+		{ state: "generating", startedAt: 0 },
+	])("cancels its $state job", async (shown) => {
+		job = shown;
+		await renderInProject(<NamedAssetTile name="Red" />);
+
+		await click('button[aria-label="Cancel generation"]');
+
+		expect(cancel).toHaveBeenCalledOnce();
+		cancel.mockClear();
+		job = null;
 	});
 });
