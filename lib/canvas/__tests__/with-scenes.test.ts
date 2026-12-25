@@ -108,6 +108,31 @@ describe("withScenes", () => {
 			]);
 			expect(shape(editor)).toEqual([["image", "speech", "music"]]);
 		});
+
+		it("joins the scene above when there is a scene on both sides", () => {
+			const editor = makeEditor();
+			setChildren(editor, [
+				scene([content("image", "i1")], "s1"),
+				scene([content("speech", "n1")], "s2"),
+				scene([content("video", "v1")], "s3"),
+			]);
+			expect(shape(editor)).toEqual([["image", "speech"], ["video"]]);
+		});
+
+		it("joins the scene above when its foreground moves to the scene below", () => {
+			const editor = makeEditor();
+			setChildren(editor, [
+				scene([content("image", "i1")], "s1"),
+				scene([content("speech", "n1"), content("image", "i2")], "s2"),
+				scene([content("video", "v1")], "s3"),
+			]);
+			Transforms.moveNodes(editor, { at: [1, 1], to: [2, 1] });
+			expect(shape(editor)).toEqual([
+				["image", "speech"],
+				["video"],
+				["image"],
+			]);
+		});
 	});
 
 	describe("removes empty scenes", () => {
