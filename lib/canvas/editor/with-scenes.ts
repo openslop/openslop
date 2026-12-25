@@ -7,6 +7,9 @@ import { makeNodeId } from "@/lib/canvas/node-utils";
 /** Returns true when the rule applied a transform and normalization should restart. */
 type SceneRule = (editor: CanvasEditor, entry: NodeEntry) => boolean;
 
+const hasForeground = (scene: Scene): boolean =>
+	scene.children.some(isForeground);
+
 const adoptIntoPreviousScene: SceneRule = (editor, [node, path]) => {
 	if (!isContentElement(node) || !Path.hasPrevious(path)) return false;
 	const previousPath = Path.previous(path);
@@ -52,21 +55,15 @@ const splitExtraForeground: SceneRule = (editor, [node, path]) => {
 	return true;
 };
 
-const mergeForegroundlessScene: SceneRule = (editor, [node, path]) => {
-	if (!isScene(node) || node.children.some(isForeground)) return false;
-	if (
-		Path.hasPrevious(path) &&
-		isScene(Node.getIf(editor, Path.previous(path)))
-	) {
-		Transforms.mergeNodes(editor, { at: path });
-		return true;
-	}
-	const nextPath = Path.next(path);
-	if (isScene(Node.getIf(editor, nextPath))) {
-		Transforms.mergeNodes(editor, { at: nextPath });
-		return true;
-	}
-	return false;
+const mergeForegroundlessScene: SceneRule = (editor, [node, [index]]) => {
+	if (!isScene(node)) return false;
+	const mergeAt = [index, index + 1].find((second) => {
+		const pair = [editor.children[second - 1], editor.children[second]];
+		return pair.every(isScene) && !pair.every(hasForeground);
+	});
+	if (mergeAt === undefined) return false;
+	Transforms.mergeNodes(editor, { at: [mergeAt] });
+	return true;
 };
 
 // Order is load-bearing: each rule assumes the ones above it did not apply.
