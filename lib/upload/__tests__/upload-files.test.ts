@@ -8,6 +8,7 @@ import {
 	UPLOAD_PATHNAME,
 	uploadPathname,
 } from "../upload-files";
+import { makeVideo } from "./_video";
 
 const MAX_IMAGE_UPLOAD_BYTES = UPLOAD_KINDS.image.maxBytes;
 
@@ -189,6 +190,59 @@ describe("partitionFiles", () => {
 			accepted: [],
 			rejected: [{ name: "huge.mp3", reason: "is over 20 MB" }],
 		});
+	});
+});
+
+describe("video codecs", () => {
+	it.each(["mp4", "mp4 fast start", "mov"] as const)(
+		"turns away HEVC in %s",
+		async (format) => {
+			const clip = await makeVideo("clip", "hevc", format);
+
+			expect(await partitionFiles([clip], UploadKindSchema.options)).toEqual({
+				accepted: [],
+				rejected: [
+					{
+						name: "clip",
+						reason: "uses HEVC. Export it as H.264 (MP4) and upload again.",
+					},
+				],
+			});
+		},
+	);
+
+	it.each([
+		["avc", "mp4", "video/mp4"],
+		["avc", "mov", "video/quicktime"],
+		["vp9", "webm", "video/webm"],
+		["av1", "mp4", "video/mp4"],
+		["av1", "webm", "video/webm"],
+	] as const)("takes %s in %s", async (codec, format, type) => {
+		const clip = await makeVideo("clip", codec, format);
+
+		expect(
+			(await partitionFiles([clip], ["video"])).accepted.map(summarize),
+		).toEqual([["clip", type, "video"]]);
+	});
+
+	it("keeps the other files when one can't be read", async () => {
+		const emptyMoov = [0, 0, 0, 8, ...ascii("moov")];
+		const damaged = makeFile("damaged.mp4", [
+			...HEADERS.mp4,
+			...Array<number>(12).fill(0),
+			...emptyMoov,
+		]);
+		const avc = await makeVideo("export.mp4", "avc");
+
+		const { accepted, rejected } = await partitionFiles(
+			[damaged, avc],
+			["video"],
+		);
+
+		expect(accepted.map(({ file }) => file.name)).toEqual(["export.mp4"]);
+		expect(rejected).toEqual([
+			{ name: "damaged.mp4", reason: "can't be read. It may be damaged." },
+		]);
 	});
 });
 
