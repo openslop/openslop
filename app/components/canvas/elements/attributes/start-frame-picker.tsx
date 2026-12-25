@@ -2,6 +2,7 @@
 
 import { useSlateStatic } from "slate-react";
 import { Forbidden, Image, Transition } from "@/components/ui/icon";
+import { ICON_SIZES } from "@/components/ui/icon-button";
 import { keepFocus } from "@/components/ui/keep-focus";
 import { Popover, PopoverContent } from "@/components/ui/popover";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -26,6 +27,7 @@ import {
 	UPLOADED_FRAME_ATTR,
 } from "@/lib/connectors/video/start-frame";
 import { ViewableTile } from "../asset-tiles";
+import { PictureAvatar } from "../named-asset-image";
 import { MediaPicker } from "../media-picker";
 import { AddButton } from "@/components/ui/add-button";
 import { TileActions, TileCorner, useViewLarger } from "../tile-actions";
@@ -221,14 +223,24 @@ export function DraftStartFrame({
 	);
 }
 
+function FrameSourceLead({ source }: { source: FrameSource }) {
+	if (source.kind === "upload")
+		return <PictureAvatar src={source.url} size="xs" className="rounded-sm" />;
+	if (source.kind === "previous") return <Transition size={ICON_SIZES.sm} />;
+	return <Forbidden size={ICON_SIZES.sm} />;
+}
+
 export function StartFramePicker(target: AttributeTarget) {
-	const { kind } = frameSource(
+	const source = frameSource(
 		target.element.generationAttributes?.[target.attrKey],
 	);
-	const summary = FRAME_SOURCE_LABEL[kind];
+	const summary = FRAME_SOURCE_LABEL[source.kind];
 	return (
 		<Popover>
-			<AttributeTrigger tooltip={`${target.label}: ${summary}`}>
+			<AttributeTrigger
+				tooltip={`${target.label}: ${summary}`}
+				lead={<FrameSourceLead source={source} />}
+			>
 				{summary}
 			</AttributeTrigger>
 			<PopoverContent align="end" className={THUMBNAIL_POPOVER_WIDTH}>

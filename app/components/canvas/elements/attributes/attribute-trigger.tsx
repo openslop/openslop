@@ -1,33 +1,29 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
-import { ChevronDown } from "@/components/ui/icon";
-import { keepFocus } from "@/components/ui/keep-focus";
+import { InlineMenuTrigger } from "@/components/ui/select-menu";
+import { SimpleTooltip } from "@/components/ui/tooltip";
 import { PopoverHeader, PopoverTrigger } from "@/components/ui/popover";
 
-/** The pill that opens an attribute's editor. */
+/** The quiet button that opens an attribute's editor, matching the model's. */
 export function AttributeTrigger({
 	tooltip,
+	lead,
 	children,
 }: {
 	tooltip: string;
+	/** Before the summary: an icon, or a preview of the pictures it holds. */
+	lead?: React.ReactNode;
 	children: React.ReactNode;
 }) {
 	return (
-		<PopoverTrigger asChild>
-			<Button
-				type="button"
-				variant="secondary"
-				size="xs"
-				aria-label={tooltip}
-				tooltip={tooltip}
-				onMouseDown={keepFocus}
-				className="max-w-[140px]"
-			>
-				<span className="min-w-0 truncate">{children}</span>
-				<ChevronDown className="text-foreground" />
-			</Button>
-		</PopoverTrigger>
+		<SimpleTooltip label={tooltip}>
+			<PopoverTrigger asChild>
+				<InlineMenuTrigger aria-label={tooltip}>
+					{lead}
+					<span className="min-w-0 truncate">{children}</span>
+				</InlineMenuTrigger>
+			</PopoverTrigger>
+		</SimpleTooltip>
 	);
 }
 

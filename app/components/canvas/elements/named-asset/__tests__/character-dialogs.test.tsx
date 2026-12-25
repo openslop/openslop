@@ -41,7 +41,7 @@ vi.mock("@/app/components/canvas/elements/output-preview", () => ({
 	OutputPreview: Nothing,
 }));
 vi.mock("@/app/components/canvas/elements/element-settings", () => ({
-	ElementSettings: Nothing,
+	GenerationSettingsMenu: Nothing,
 }));
 vi.mock("@/app/components/canvas/elements/attributes/model-attribute", () => ({
 	ModelAttribute: () => <button type="button">Avatar model</button>,

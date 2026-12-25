@@ -3,12 +3,13 @@
 import { useSlateStatic } from "slate-react";
 import { addElementReferences } from "@/lib/canvas/asset-ops";
 import { mergeAttrs } from "@/lib/canvas/editor-ops";
-import { RotateCcw } from "@/components/ui/icon";
+import { Image as ImageIcon, RotateCcw } from "@/components/ui/icon";
 import {
 	ASSET_KIND_SPECS,
 	resolveElementReferences,
 } from "@/lib/canvas/assets";
-import { TooltipIconButton } from "@/components/ui/icon-button";
+import { AvatarGroup } from "@/components/ui/avatar";
+import { ICON_SIZES, TooltipIconButton } from "@/components/ui/icon-button";
 import { Popover, PopoverContent } from "@/components/ui/popover";
 import {
 	THUMBNAIL_POPOVER_WIDTH,
@@ -21,6 +22,7 @@ import { MediaPicker } from "../media-picker";
 import { AddButton } from "@/components/ui/add-button";
 import { ASSET_KIND_ICONS } from "../asset-kinds";
 import { ReferenceTile, ViewableTile } from "../asset-tiles";
+import { NamedAssetImage, PictureAvatar } from "../named-asset-image";
 import { NoReferenceImages } from "../reference-images";
 import type { GeneratableElement } from "@/lib/canvas/types";
 import type { AttributeTarget, LaidOutTarget } from "./attribute-target";
@@ -163,6 +165,31 @@ function TaggedReferences({ element }: { element: GeneratableElement }) {
 	);
 }
 
+const LEAD_PICTURES = 3;
+
+/** The first few pictures the generation is sent, the element's before its tagged assets'. */
+function ReferencesLead({
+	urls,
+	tagged,
+}: {
+	urls: string[];
+	tagged: string[];
+}) {
+	if (urls.length + tagged.length === 0)
+		return <ImageIcon size={ICON_SIZES.sm} />;
+	const avatar = "rounded-sm";
+	return (
+		<AvatarGroup className="-space-x-1.5 *:data-[slot=avatar]:ring-1 *:data-[slot=avatar]:ring-element-card">
+			{urls.slice(0, LEAD_PICTURES).map((url) => (
+				<PictureAvatar key={url} src={url} size="xs" className={avatar} />
+			))}
+			{tagged.slice(0, Math.max(0, LEAD_PICTURES - urls.length)).map((name) => (
+				<NamedAssetImage key={name} name={name} size="xs" className={avatar} />
+			))}
+		</AvatarGroup>
+	);
+}
+
 export function ReferenceImagesPopover({
 	added = 0,
 	children,
@@ -172,11 +199,15 @@ export function ReferenceImagesPopover({
 	const tagged = useTaggedImageAssets(target.element);
 	const total = added + tagged.count;
 	const summary = references.summary + (total > 0 ? ` + ${total}` : "");
+	const count = references.urls.length + total;
 
 	return (
 		<Popover>
-			<AttributeTrigger tooltip={`${target.label}: ${summary}`}>
-				{summary}
+			<AttributeTrigger
+				tooltip={`${target.label}: ${summary}`}
+				lead={<ReferencesLead urls={references.urls} tagged={tagged.names} />}
+			>
+				{count || "None"}
 			</AttributeTrigger>
 			<PopoverContent align="end" className={THUMBNAIL_POPOVER_WIDTH}>
 				<ReferenceImagesEditor

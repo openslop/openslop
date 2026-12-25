@@ -14,7 +14,7 @@ import {
 } from "../generate-button";
 import { ElementHistoryPopover } from "../element-history-popover";
 import { useUploadLock } from "../upload-lock";
-import { ElementSettings } from "../element-settings";
+import { GenerationSettingsMenu } from "../element-settings";
 import { ResetEditsButton } from "../reset-edits-button";
 import { AddMediaButton } from "../element-media-picker";
 import { OutputPreview } from "../output-preview";
@@ -46,7 +46,7 @@ function AppearanceField({
 			aside={
 				<div className="flex items-center gap-1">
 					<ModelAttribute element={element} label={modelLabel} />
-					<ElementSettings element={element} />
+					<GenerationSettingsMenu element={element} />
 					<ElementHistoryPopover elementId={element.id} />
 				</div>
 			}

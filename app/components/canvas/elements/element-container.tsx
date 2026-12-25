@@ -32,7 +32,11 @@ import {
 import { ElementHistoryPopover } from "./element-history-popover";
 import { ResetEditsButton } from "./reset-edits-button";
 import { GenerateControlsProvider } from "./generate-controls-context";
-import { ElementSettings } from "./element-settings";
+import {
+	GenerationSettingsBadges,
+	GenerationSettingsMenu,
+	PlaybackSettingsMenu,
+} from "./element-settings";
 import { ElementPrompt } from "./element-input";
 import { ELEMENT_CONFIGS } from "./element-configs";
 import { AddMediaButton } from "./element-media-picker";
@@ -85,6 +89,7 @@ export function ElementContainer({
 								className="text-label-xs"
 							/>
 						)}
+						<GenerationSettingsBadges element={element} />
 						<ElementStaleIndicator />
 						<div
 							className={cn(
@@ -147,7 +152,8 @@ function SeekSurface({
 function ElementTools({ element }: { element: ContentElement }) {
 	const tools = (
 		<>
-			<ElementSettings element={element} />
+			<GenerationSettingsMenu element={element} />
+			<PlaybackSettingsMenu element={element} />
 			{ELEMENT_CONFIGS[element.type].tools?.map((Tool, index) => (
 				<Tool key={index} element={element} />
 			))}

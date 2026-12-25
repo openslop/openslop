@@ -49,6 +49,8 @@ export interface AttributeDef {
 	default?: string;
 	/** Kept out of the settings menus, for an attribute set from elsewhere. */
 	hidden?: boolean;
+	/** Laid flat on the element card's header when it has room, for a setting changed often. */
+	onHeader?: true;
 	/** Holds for this provider and model alone. */
 	perModel?: boolean;
 }
