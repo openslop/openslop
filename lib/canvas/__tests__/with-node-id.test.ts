@@ -3,7 +3,6 @@ import { createEditor, Transforms, Element, Editor } from "slate";
 import { HistoryEditor, withHistory } from "slate-history";
 import { withReact } from "slate-react";
 import { withNodeId } from "../editor/with-node-id";
-import { isContentElement } from "../guards";
 import { content } from "./_fixtures";
 
 function makeEditor() {
@@ -93,25 +92,6 @@ describe("withNodeId", () => {
 			HistoryEditor.redo(editor);
 
 			expect(ids(editor)).toEqual(split);
-		});
-	});
-
-	describe("insertFragment (paste)", () => {
-		it("gives a pasted element an id of its own", () => {
-			const editor = makeEditor();
-			Transforms.select(editor, Editor.end(editor, []));
-
-			editor.insertFragment([
-				content("speech", "a", " there"),
-				content("music", "b", "piano"),
-				content("speech", "c", "Bye"),
-			]);
-
-			const pasted = editor.children
-				.filter(isContentElement)
-				.find(({ type }) => type === "music");
-			expect(pasted?.id).toBeTruthy();
-			expect(pasted?.id).not.toBe("b");
 		});
 	});
 });

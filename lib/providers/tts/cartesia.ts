@@ -168,7 +168,7 @@ export class CartesiaTTS
 					return voices;
 				})
 			: voices;
-		return ranked.slice(0, params.limit || ranked.length);
+		return ranked.slice(0, params.limit);
 	}
 
 	private async listVoices({

@@ -13,10 +13,6 @@ export type CaptionLineProps = {
 	firstWordIndex: number;
 };
 
-// The editor swaps in a line that edits; an export keeps the static one.
-function StaticCaptionLine({ style, words, fontSizePx }: CaptionLineProps) {
-	return <CaptionOverlay style={style} words={words} fontSizePx={fontSizePx} />;
-}
-
+// The editor swaps in a line that edits; an export keeps this one.
 export const CaptionLineContext =
-	createContext<ComponentType<CaptionLineProps>>(StaticCaptionLine);
+	createContext<ComponentType<CaptionLineProps>>(CaptionOverlay);
