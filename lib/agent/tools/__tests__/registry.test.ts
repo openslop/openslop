@@ -53,7 +53,7 @@ const context = (over: Partial<AgentToolContext> = {}): AgentToolContext => ({
 	elementStates: () => [],
 	generate: () => ({ queued: [], skipped: [] }),
 	generationSettled: async () => {},
-	waitLimit: () => new Promise(() => {}),
+	interrupted: () => new Promise(() => {}),
 	readProject: () => project(),
 	modelDefaults: () => ({}),
 	editScript: () => ({ applied: 0, failures: [], inserted: [] }),
@@ -184,7 +184,7 @@ describe("executeToolCall", () => {
 			{ toolName: "wait_for_generation", input: { ids: ["n1"] } },
 			context({
 				generationSettled: () => new Promise(() => {}),
-				waitLimit: async () => {},
+				interrupted: async () => {},
 				elementStates: () => [{ id: "n1", state: "generating" }],
 			}),
 		);

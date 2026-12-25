@@ -21,7 +21,7 @@ export const waitForGeneration = defineTool({
 	retention: "turn",
 	label: "Waiting for generations",
 	execute: async ({ ids }, ctx) => {
-		await Promise.race([ctx.generationSettled(ids), ctx.waitLimit()]);
+		await Promise.race([ctx.generationSettled(ids), ctx.interrupted()]);
 		return describeStates(
 			ctx.elementStates().filter(({ id }) => ids.includes(id)),
 		);

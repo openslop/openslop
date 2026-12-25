@@ -99,8 +99,6 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 	// A store, because the SDK's callbacks need the live value.
 	const [queuedMessages] = useState(() => createStore<TextUIPart[]>(() => []));
 	const queued = useStore(queuedMessages);
-	const messageQueued = () =>
-		until(queuedMessages.subscribe, () => queuedMessages.getState().length > 0);
 
 	const { messages, sendMessage, setMessages, stop, addToolOutput } =
 		useChat<SloppyMessage>({
@@ -138,7 +136,9 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 					tool: toolCall.toolName as AgentToolName,
 					toolCallId: toolCall.toolCallId,
 				};
-				void runTool(toolCall, messageQueued).then((outcome) => {
+				void runTool(toolCall, () =>
+					until(queuedMessages, (queue) => queue.getState().length > 0),
+				).then((outcome) => {
 					if (signal?.aborted) return;
 					addToolOutput(
 						outcome.ok

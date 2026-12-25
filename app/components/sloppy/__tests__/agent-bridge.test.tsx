@@ -123,8 +123,8 @@ describe("AgentBridge", () => {
 
 	it("answers a wait before the agent's client gives up on it", async () => {
 		vi.useFakeTimers();
-		state.runTool.mockImplementation(async (_call, waitLimit) => {
-			await waitLimit();
+		state.runTool.mockImplementation(async (_call, interrupted) => {
+			await interrupted();
 			return { ok: true, output: "- n1: generating" };
 		});
 

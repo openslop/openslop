@@ -76,7 +76,7 @@ export class GenerationQueue {
 
 	/** Resolves once none of `ids` has a job. */
 	settled = (ids: string[]): Promise<void> =>
-		until(this.subscribe, () => ids.every((id) => this.getJob(id) === null));
+		until(this, (queue) => ids.every((id) => queue.getJob(id) === null));
 
 	/** Roots are always queued: asking to generate something means regenerating it. */
 	enqueueGraph(roots: GenerationNode[]) {

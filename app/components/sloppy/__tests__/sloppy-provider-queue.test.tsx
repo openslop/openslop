@@ -179,8 +179,8 @@ describe("messages sent while Sloppy works", () => {
 	});
 
 	it("cuts a tool's wait short, whether they come during it or before", async () => {
-		runTool.mockImplementation(async (_call, waitLimit) => {
-			await waitLimit();
+		runTool.mockImplementation(async (_call, interrupted) => {
+			await interrupted();
 			return { ok: true, output: "still generating" };
 		});
 		const wait = (step: Step, id: string) =>

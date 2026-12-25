@@ -56,7 +56,7 @@ export function useAgentTools() {
 	return useCallback(
 		(
 			call: { toolName: string; input: unknown },
-			waitLimit: AgentToolContext["waitLimit"],
+			interrupted: AgentToolContext["interrupted"],
 		) => {
 			const markScriptRead = () => {
 				lastRead.current = editor.children;
@@ -110,7 +110,7 @@ export function useAgentTools() {
 					return { queued: map(ready, "id"), skipped: map(skipped, "id") };
 				},
 				generationSettled: queue.settled,
-				waitLimit,
+				interrupted,
 				readProject: () => store.getState(),
 				modelDefaults: () => ({
 					project: store.getState().models,
