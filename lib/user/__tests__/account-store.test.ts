@@ -1,17 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import type { ConnectorModels } from "@/lib/connectors/models";
-import type { ProviderKeyRecord } from "@/lib/connectors/provider-key";
 import type { ModelRef } from "@/lib/connectors/types";
 import { createAccountStore } from "../account-store";
-import { account } from "./_account";
-
-const key = (provider: ProviderKeyRecord["provider"]): ProviderKeyRecord => ({
-	provider,
-	last4: "abcd",
-	status: "valid",
-	verifiedAt: null,
-	createdAt: "2026-01-01",
-});
+import { account, providerKey } from "./_account";
 
 const apiJson = vi.fn();
 vi.mock("@/lib/clients/http", () => ({
@@ -30,7 +21,7 @@ describe("createAccountStore", () => {
 	it("starts from the rows the server read", () => {
 		const store = createAccountStore({
 			...account,
-			providerKeys: [key("openslop")],
+			providerKeys: [providerKey("openslop")],
 		});
 		expect(providers(store)).toEqual(["openslop"]);
 	});
@@ -39,7 +30,7 @@ describe("createAccountStore", () => {
 	it("replaces the rows with each answer and reports the validation", async () => {
 		const store = createAccountStore(account);
 		apiJson.mockResolvedValueOnce({
-			providerKeys: [key("openslop"), key("anthropic")],
+			providerKeys: [providerKey("openslop"), providerKey("anthropic")],
 			validation: { ok: false, error: "nope" },
 		});
 

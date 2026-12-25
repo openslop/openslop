@@ -86,8 +86,15 @@ export const menuItems = () => openMenuItems().map((item) => item.textContent);
 /** Picks a model from the open model menu, through its provider's submenu. */
 export async function chooseModel(provider: string, model: string) {
 	await chooseMenuItem(provider);
-	const row = menuItems().find((item) => item?.startsWith(model));
-	await chooseMenuItem(row ?? model);
+	await act(async () => {
+		const row = openMenuItems().find((item) =>
+			Array.from(item.querySelectorAll("span")).some(
+				({ textContent }) => textContent === model,
+			),
+		);
+		if (!row) throw new Error(`no menu item offers ${model}`);
+		row.click();
+	});
 }
 
 /** Types into a controlled field the way a browser reports it to React. */

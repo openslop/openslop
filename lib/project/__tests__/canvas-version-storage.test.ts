@@ -1,8 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { failedOutcome } from "@/lib/generation/element-generation";
 import { canvasVersionStorage } from "../canvas-version-storage";
-import type { SavedProject } from "../saved-project";
-import { ProjectDataSchema } from "../store";
+import { content } from "./_document";
 
 type Row = Record<string, unknown>;
 
@@ -36,9 +35,8 @@ vi.mock("@/lib/supabase/client", () => {
 	};
 });
 
-const saved = (script: string): SavedProject => ({
-	script,
-	store: ProjectDataSchema.parse({}),
+const saved = (script: string) => ({
+	...content(script),
 	generation: { "el-1": failedOutcome("refused") },
 });
 

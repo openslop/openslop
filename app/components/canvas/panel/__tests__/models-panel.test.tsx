@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ProjectStoreProvider } from "@/lib/project/project-store-provider";
 import { createProjectStore, type ProjectStore } from "@/lib/project/store";
-import { account } from "@/lib/user/__tests__/_account";
+import { account, providerKey } from "@/lib/user/__tests__/_account";
 import { AccountStoreProvider } from "@/lib/user/account-store-provider";
 import {
 	chooseModel,
@@ -17,9 +17,6 @@ import { ModelsPanel } from "../models-panel";
 const updateUser = vi.hoisted(() => vi.fn(async () => ({ error: null })));
 vi.mock("@/lib/supabase/client", () => ({
 	createClient: () => ({ auth: { updateUser } }),
-}));
-vi.mock("@/app/components/models/use-provider-keys", () => ({
-	useProviderKeyLookup: () => (provider: string) => ({ provider }),
 }));
 vi.mock("@/lib/settings/use-settings", () => ({
 	useSettings: () => ({ open: () => {} }),
@@ -35,7 +32,9 @@ beforeEach(() => {
 	canvas = mountOnCanvas();
 	canvas.render(
 		<ProjectStoreProvider store={store}>
-			<AccountStoreProvider account={account}>
+			<AccountStoreProvider
+				account={{ ...account, providerKeys: [providerKey("cartesia")] }}
+			>
 				<TooltipProvider>
 					<ModelsPanel />
 				</TooltipProvider>

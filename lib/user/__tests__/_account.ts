@@ -1,3 +1,4 @@
+import type { ProviderKeyRecord } from "@/lib/connectors/provider-key";
 import { AccountSchema } from "../account";
 import type { AccountData } from "../account-store";
 
@@ -10,3 +11,14 @@ export const account: AccountData = {
 	}),
 	providerKeys: [],
 };
+
+/** A working key the account holds for `provider`. */
+export const providerKey = (
+	provider: ProviderKeyRecord["provider"],
+): ProviderKeyRecord => ({
+	provider,
+	last4: "abcd",
+	status: "valid",
+	verifiedAt: null,
+	createdAt: "2026-01-01",
+});

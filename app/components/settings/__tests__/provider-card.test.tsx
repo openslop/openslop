@@ -1,24 +1,19 @@
 // @vitest-environment happy-dom
 
-import { act } from "react";
+import { act, type ComponentProps } from "react";
 import { createRoot } from "react-dom/client";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { click, clickButton } from "@/app/components/canvas/__tests__/_mount";
-import type { ProviderKeyRecord } from "@/lib/connectors/provider-key";
+import { apiJson } from "@/lib/clients/http";
+import { account, providerKey } from "@/lib/user/__tests__/_account";
+import { AccountStoreProvider } from "@/lib/user/account-store-provider";
 
-const key = vi.hoisted(() => ({ current: null as ProviderKeyRecord | null }));
-const account = vi.hoisted(() => ({ removeKey: vi.fn(), testKey: vi.fn() }));
 const form = vi.hoisted(() => ({
 	current: null as { onSaved: () => void; onCancel: () => void } | null,
 }));
 
-vi.mock("@/lib/user/use-account", () => ({
-	useAccount: (select: (state: typeof account) => unknown) => select(account),
-}));
-vi.mock("@/app/components/models/use-provider-keys", () => ({
-	useProviderKeyLookup: () => () => key.current,
-}));
+vi.mock("@/lib/clients/http", () => ({ apiJson: vi.fn() }));
 vi.mock("@/app/components/settings/provider-key-form", () => ({
 	ProviderKeyForm: (props: typeof form.current) => {
 		form.current = props;
@@ -28,22 +23,21 @@ vi.mock("@/app/components/settings/provider-key-form", () => ({
 
 import { ProviderCard } from "../provider-card";
 
-const STORED: ProviderKeyRecord = {
-	provider: "anthropic",
-	last4: "1234",
-	status: "valid",
-	verifiedAt: null,
-	createdAt: "2026-01-01",
-};
+const storedKeyCard = (
+	props?: Omit<ComponentProps<typeof ProviderCard>, "provider">,
+) => (
+	<AccountStoreProvider
+		account={{ ...account, providerKeys: [providerKey("anthropic")] }}
+	>
+		<ProviderCard provider="anthropic" {...props} />
+	</AccountStoreProvider>
+);
 
 const render = (onDismissed = () => {}) =>
-	renderToStaticMarkup(
-		<ProviderCard provider="anthropic" selected onDismissed={onDismissed} />,
-	);
+	renderToStaticMarkup(storedKeyCard({ selected: true, onDismissed }));
 
 describe("ProviderCard", () => {
 	beforeEach(() => {
-		key.current = STORED;
 		form.current = null;
 	});
 
@@ -61,32 +55,23 @@ describe("ProviderCard", () => {
 		},
 	);
 
-	it("deletes the provider's key once the user confirms", async () => {
-		account.removeKey.mockResolvedValue(undefined);
+	it("deletes the provider's key once the user confirms, then asks for a new one", async () => {
+		vi.mocked(apiJson).mockResolvedValue({ providerKeys: [] });
 		const root = createRoot(
 			document.body.appendChild(document.createElement("div")),
 		);
-		act(() => root.render(<ProviderCard provider="anthropic" />));
+		act(() => root.render(storedKeyCard()));
 
 		await clickButton("Delete key");
-		expect(account.removeKey).not.toHaveBeenCalled();
+		expect(apiJson).not.toHaveBeenCalled();
 		await click('[data-slot="alert-dialog-action"]');
 
-		expect(account.removeKey).toHaveBeenCalledExactlyOnceWith("anthropic");
-		act(() => root.unmount());
-	});
-
-	it("keeps the key form open once its key is deleted", () => {
-		const container = document.createElement("div");
-		const root = createRoot(container);
-		const renderCard = () =>
-			act(() => root.render(<ProviderCard provider="anthropic" />));
-		renderCard();
-
-		key.current = null;
-		renderCard();
-
-		expect(container.querySelector("[data-provider-key-form]")).not.toBeNull();
+		expect(apiJson).toHaveBeenCalledExactlyOnceWith(
+			"/api/providers/anthropic",
+			expect.anything(),
+			{ method: "DELETE" },
+		);
+		expect(document.querySelector("[data-provider-key-form]")).not.toBeNull();
 		expect(form.current?.onCancel).toBeUndefined();
 		act(() => root.unmount());
 	});

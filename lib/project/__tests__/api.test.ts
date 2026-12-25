@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { deleteProject, saveProject } from "../api";
-import { ProjectDataSchema } from "../store";
+import { fakeDocument } from "./_document";
 
 const update = vi.hoisted(() => vi.fn());
 const remove = vi.hoisted(() => vi.fn());
@@ -18,13 +18,7 @@ const deleteReplies = (reply: { data: unknown; error: unknown }) =>
 		eq: () => ({ select: () => ({ maybeSingle: async () => reply }) }),
 	});
 
-const project = {
-	script: "",
-	store: ProjectDataSchema.parse({}),
-	generation: {},
-	name: "Untitled",
-	thumbnail_url: null,
-};
+const project = fakeDocument("").read();
 
 const save = () => saveProject("p1", project);
 
