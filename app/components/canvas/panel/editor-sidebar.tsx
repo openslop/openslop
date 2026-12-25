@@ -189,7 +189,7 @@ const PANEL_WIDTH = { default: 300, min: 300, max: 490 };
 
 /** The open panel at the width its handle is dragged to; a drag re-renders only this frame. */
 function ResizablePanel({ children }: { children: ReactNode }) {
-	const { size, handleProps, resizing } = useResize({
+	const { size, handle } = useResize({
 		axis: "horizontal",
 		defaultSize: PANEL_WIDTH.default,
 		minSize: PANEL_WIDTH.min,
@@ -204,13 +204,7 @@ function ResizablePanel({ children }: { children: ReactNode }) {
 			>
 				{children}
 			</div>
-			<ResizeHandle
-				axis="horizontal"
-				label="Resize side panel"
-				look="quiet"
-				resizing={resizing}
-				handleProps={handleProps}
-			/>
+			<ResizeHandle {...handle} label="Resize side panel" look="quiet" />
 		</>
 	);
 }

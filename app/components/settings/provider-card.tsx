@@ -37,7 +37,7 @@ import { formatDate } from "@/lib/format";
 import { isLocalMode } from "@/lib/local-mode";
 import { cn } from "@/lib/utils";
 import { toastError } from "@/lib/toast-error";
-import { useSettings } from "@/lib/settings/use-settings";
+import { settingsQuery, useSettings } from "@/lib/settings/use-settings";
 import { useAccount } from "@/lib/user/use-account";
 import { balanceLevel } from "@/lib/user/balance";
 import { useBalance } from "@/lib/user/use-balance";
@@ -131,6 +131,10 @@ function AddFunds() {
 				open={settings.provider === HOSTED_PROVIDER}
 				onOpenChange={(open) => {
 					if (!open) settings.open("models");
+				}}
+				returnPath={() => {
+					const { pathname, search } = window.location;
+					return `${pathname}?${settingsQuery(new URLSearchParams(search), "models")}`;
 				}}
 			/>
 		</>

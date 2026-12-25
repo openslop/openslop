@@ -31,11 +31,7 @@ function SortableCard({
 	leadingControl?: boolean;
 }) {
 	return (
-		<SortableItem
-			id={id}
-			sceneId="scene-1"
-			attributes={{} as RenderElementProps["attributes"]}
-		>
+		<SortableItem id={id} attributes={{} as RenderElementProps["attributes"]}>
 			{leadingControl && <button type="button">+</button>}
 			<DragHandle />
 			{id}

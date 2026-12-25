@@ -3,7 +3,6 @@ import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { Path } from "slate";
 import { RenderElementProps, ReactEditor, useSlateStatic } from "slate-react";
-import type { DragData } from "@/lib/canvas/drag-ops";
 import type { ContentElement, ContentType } from "@/lib/canvas/types";
 import { parentSceneId } from "@/lib/canvas/scenes";
 import { insertElement } from "@/lib/canvas/insert-element";
@@ -43,7 +42,6 @@ export function SortableContent({
 	return (
 		<SortableItem
 			id={element.id}
-			sceneId={sceneId}
 			wrapperStyle={{
 				marginTop: insertGap ? "3rem" : undefined,
 				transition: "margin-top 200ms ease",
@@ -80,7 +78,6 @@ export function SortableContent({
 
 interface SortableItemProps {
 	id: string;
-	sceneId: string;
 	wrapperStyle?: React.CSSProperties;
 	attributes: RenderElementProps["attributes"];
 	children: React.ReactNode;
@@ -89,7 +86,6 @@ interface SortableItemProps {
 /** Lets a card be dragged. The caller builds `children`, so they don't re-render on every drag move. */
 export function SortableItem({
 	id,
-	sceneId,
 	wrapperStyle,
 	attributes,
 	children,
@@ -103,10 +99,7 @@ export function SortableItem({
 		isDragging,
 		isSorting,
 		attributes: sortableAttributes,
-	} = useSortable({
-		id,
-		data: { sceneId } satisfies DragData,
-	});
+	} = useSortable({ id });
 
 	const { nodeAttributes } = splitTextDirection(attributes);
 	// Every sortable re-renders on each drag move; a fresh value would re-walk every card for consumers.
