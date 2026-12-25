@@ -63,6 +63,7 @@ export async function castSeedance(
 		...references,
 		...continuityFrames,
 	].slice(0, slots);
+	// Seedance refuses a first frame alongside references, so it goes in last as a reference.
 	const referenceImages = startFrame ? [...pictures, startFrame] : pictures;
 	const speakers =
 		limits.voicesNeedPictures && referenceImages.length === 0
