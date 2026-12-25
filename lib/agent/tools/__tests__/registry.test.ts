@@ -53,6 +53,7 @@ const context = (over: Partial<AgentToolContext> = {}): AgentToolContext => ({
 	elementStates: () => [],
 	generate: () => ({ queued: [], skipped: [] }),
 	generationSettled: async () => {},
+	waitLimit: () => new Promise(() => {}),
 	readProject: () => project(),
 	modelDefaults: () => ({}),
 	editScript: () => ({ applied: 0, failures: [], inserted: [] }),
@@ -178,22 +179,17 @@ describe("executeToolCall", () => {
 		expect(await waiting).toEqual({ ok: true, output: "- n1: generated" });
 	});
 
-	it("answers a wait before the agent's call times out, with what is still going", async () => {
-		vi.useFakeTimers();
-		try {
-			const waiting = executeToolCall(
-				{ toolName: "wait_for_generation", input: { ids: ["n1"] } },
-				context({
-					generationSettled: () => new Promise(() => {}),
-					elementStates: () => [{ id: "n1", state: "generating" }],
-				}),
-			);
-			await vi.advanceTimersByTimeAsync(59_000);
+	it("answers a wait once its caller can wait no longer, with what is still going", async () => {
+		const outcome = await executeToolCall(
+			{ toolName: "wait_for_generation", input: { ids: ["n1"] } },
+			context({
+				generationSettled: () => new Promise(() => {}),
+				waitLimit: async () => {},
+				elementStates: () => [{ id: "n1", state: "generating" }],
+			}),
+		);
 
-			expect(await waiting).toEqual({ ok: true, output: "- n1: generating" });
-		} finally {
-			vi.useRealTimers();
-		}
+		expect(outcome).toEqual({ ok: true, output: "- n1: generating" });
 	});
 
 	it("reports where each element's generation stands", async () => {

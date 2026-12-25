@@ -16,9 +16,13 @@ import { SCRIPT_STREAM_FIELDS } from "@/lib/agent/tools/registry";
 import { useAgentTools } from "@/lib/agent/tools/use-agent-tools";
 import { errorMessage } from "@/lib/errors";
 import { createScriptWriter } from "@/lib/script/script-writer";
+import { sleep } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
 import { useAccount } from "@/lib/user/use-account";
 import { useOpenWorkspace } from "../canvas/workspace-context";
+
+/** Under the 60 seconds MCP clients give a call to answer. */
+const MAX_WAIT_MS = 50_000;
 
 /** Runs the tool calls the user's own agent makes over MCP on this project, as Sloppy's own calls run. */
 export function AgentBridge() {
@@ -29,7 +33,7 @@ export function AgentBridge() {
 
 	const run = useEffectEvent(async (call: BridgeCall) => {
 		openWorkspace();
-		const outcome = await runTool(call);
+		const outcome = await runTool(call, () => sleep(MAX_WAIT_MS));
 		const scriptField = SCRIPT_STREAM_FIELDS.get(call.toolName);
 		// An MCP call arrives whole, so no stream has written its script yet.
 		if (outcome.ok && scriptField)

@@ -121,6 +121,21 @@ describe("AgentBridge", () => {
 		]);
 	});
 
+	it("answers a wait before the agent's client gives up on it", async () => {
+		vi.useFakeTimers();
+		state.runTool.mockImplementation(async (_call, waitLimit) => {
+			await waitLimit();
+			return { ok: true, output: "- n1: generating" };
+		});
+
+		const answered = call({ ids: ["n1"] }, "wait_for_generation");
+		await vi.advanceTimersByTimeAsync(59_000);
+		await answered;
+		vi.useRealTimers();
+
+		expect(state.answers).toHaveLength(1);
+	});
+
 	it("keeps the script on a call to a tool that writes none", async () => {
 		state.runTool.mockResolvedValue({
 			ok: true,

@@ -42,12 +42,13 @@ vi.mock("@/lib/generation/use-build-context", () => ({
 
 const container = document.body.appendChild(document.createElement("div"));
 let root: Root;
-let runTool: ReturnType<typeof useAgentTools>;
+type RunTool = ReturnType<typeof useAgentTools>;
+let runTool: (call: Parameters<RunTool>[0]) => ReturnType<RunTool>;
 
 function Probe() {
 	const tools = useAgentTools();
 	useEffect(() => {
-		runTool = tools;
+		runTool = (call) => tools(call, async () => {});
 	}, [tools]);
 	return null;
 }

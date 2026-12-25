@@ -32,6 +32,8 @@ export type AgentToolContext = Pick<
 	elementStates: () => ElementState[];
 	generate: (ids?: string[]) => { queued: string[]; skipped: string[] };
 	generationSettled: (ids: string[]) => Promise<void>;
+	/** Resolves when whoever made the call can wait no longer for its answer. */
+	waitLimit: () => Promise<void>;
 	readProject: () => ProjectData;
 	modelDefaults: () => ModelDefaults;
 	editScript: (ops: RefineOp[]) => RefineReport;

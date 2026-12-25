@@ -54,7 +54,10 @@ export function useAgentTools() {
 	const captionMedia = useCaptionMedia();
 
 	return useCallback(
-		(call: { toolName: string; input: unknown }) => {
+		(
+			call: { toolName: string; input: unknown },
+			waitLimit: AgentToolContext["waitLimit"],
+		) => {
 			const markScriptRead = () => {
 				lastRead.current = editor.children;
 			};
@@ -107,6 +110,7 @@ export function useAgentTools() {
 					return { queued: map(ready, "id"), skipped: map(skipped, "id") };
 				},
 				generationSettled: queue.settled,
+				waitLimit,
 				readProject: () => store.getState(),
 				modelDefaults: () => ({
 					project: store.getState().models,

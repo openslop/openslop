@@ -178,6 +178,27 @@ describe("messages sent while Sloppy works", () => {
 		expect(textsOf(added)).toEqual(["add a cat"]);
 	});
 
+	it("cuts a tool's wait short, whether they come during it or before", async () => {
+		runTool.mockImplementation(async (_call, waitLimit) => {
+			await waitLimit();
+			return { ok: true, output: "still generating" };
+		});
+		const wait = (step: Step, id: string) =>
+			settle(() => {
+				step.stream(...begin(id), readScript, ...end("tool-calls"));
+				step.close();
+			});
+
+		await wait(steps[0], "a1");
+		expect(steps).toHaveLength(1);
+		await settle(() => sloppy.send("add a cat"));
+		expect(textsOf(steps[1].sent.at(-1))).toEqual(["add a cat"]);
+
+		await settle(() => sloppy.send("add a dog"));
+		await wait(steps[1], "a2");
+		expect(textsOf(steps[2].sent.at(-1))).toEqual(["add a dog"]);
+	});
+
 	it("hands them over when the tools finish before the step's stream does", async () => {
 		runTool.mockResolvedValueOnce({ ok: true, output: "the script" });
 		await settle(() => steps[0].stream(...begin("a1"), readScript));
