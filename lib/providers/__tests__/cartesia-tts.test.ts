@@ -14,14 +14,20 @@ const { MockNotFoundError } = vi.hoisted(() => ({
 vi.mock("@cartesia/cartesia-js", () => ({
 	default: class {
 		static NotFoundError = MockNotFoundError;
-		tts = {
-			websocket: vi.fn().mockResolvedValue({
-				connect: mockConnect,
-				generate: mockGenerate,
-				close: mockClose,
-			}),
-		};
 		get = mockGet;
+	},
+}));
+
+vi.mock("@cartesia/cartesia-js/resources/tts.mjs", () => ({
+	TTS: class {},
+	TTSWS: class {
+		on() {}
+		connect = async () => {
+			await mockConnect();
+			return this;
+		};
+		generate = mockGenerate;
+		close = mockClose;
 	},
 }));
 

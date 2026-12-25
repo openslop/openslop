@@ -17,9 +17,11 @@ import { pcmDurationSec, pcmSilence, wavFromPcm, type PcmFormat } from "../wav";
 import type { TTSProvider, TTSRequest } from "./base";
 import { fetchAllowedVoicePreview } from "./voice-preview";
 import { buildQueryText, rankBySimilarity } from "./voice-similarity";
-import type {
-	GenerationRequest,
-	RawEncoding,
+import {
+	TTS,
+	TTSWS,
+	type GenerationRequest,
+	type RawEncoding,
 } from "@cartesia/cartesia-js/resources/tts.mjs";
 import type {
 	Voice,
@@ -100,6 +102,19 @@ export async function collectVoices(
 	return voices;
 }
 
+/** The SDK's socket errors hold the API key, so only their message may leave here. */
+class RedactedTTS extends TTS {
+	override async websocket(): Promise<TTSWS> {
+		const socket = new TTSWS(this._client);
+		socket.on("error", ({ message }) =>
+			logger.error(`Cartesia socket: ${message}`),
+		);
+		return socket.connect().catch(({ message }: ErrorEvent) => {
+			throw new Error(`Cartesia: ${message}`);
+		});
+	}
+}
+
 const toVoiceInfo = (voice: Voice): VoiceInfo => ({
 	id: voice.id,
 	name: voice.name,
@@ -119,6 +134,7 @@ export class CartesiaTTS
 	constructor(private readonly apiKey: string) {
 		super();
 		this.client = new Cartesia({ apiKey });
+		this.client.tts = new RedactedTTS(this.client);
 	}
 
 	async validate() {
