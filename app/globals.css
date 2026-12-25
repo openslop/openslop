@@ -777,12 +777,11 @@
 	}
 }
 
-/* The YOLO toggle: unlit grey while off, the composer's beam on hover, and a grainy
-   ember fill inside the beam while on */
+/* The YOLO toggle: a plain icon button while off, the composer's beam on hover, and a
+   grainy ember fill inside the beam while on */
 .turbo {
 	position: relative;
 	isolation: isolate;
-	color: var(--muted-foreground);
 }
 
 .turbo::before {
@@ -807,10 +806,6 @@
 			40% 100% / 180% 180%,
 		var(--turbo);
 	background-blend-mode: overlay, normal, normal, normal, normal;
-}
-
-.turbo::after {
-	background: var(--border);
 }
 
 .turbo:hover::after,

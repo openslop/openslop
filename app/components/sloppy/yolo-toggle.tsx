@@ -14,11 +14,7 @@ export function YoloToggle({ children }: { children?: ReactNode }) {
 			type="button"
 			variant="turbo"
 			size={children ? "sm" : "icon-md"}
-			tooltip={
-				yoloMode
-					? "YOLO mode is on: Sloppy generates without asking"
-					: "YOLO mode is off: Sloppy only generates when you ask"
-			}
+			tooltip="YOLO mode: automatically generate everything"
 			aria-label="YOLO mode"
 			aria-pressed={yoloMode}
 			onMouseDown={keepFocus}
