@@ -1,6 +1,6 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import type { LanguageModelV3CallOptions } from "@ai-sdk/provider";
-import { generateText, tool, type ModelMessage } from "ai";
+import { generateText, tool } from "ai";
 import { z } from "zod";
 import { MockLanguageModelV3 } from "ai/test";
 
@@ -15,6 +15,7 @@ vi.mock("../resized-image", () => ({
 }));
 
 import { AnthropicLLM } from "../llm/anthropic";
+import { lookAt } from "./_look-at";
 
 const MODEL_ID = "claude-opus-5";
 
@@ -178,43 +179,6 @@ describe("agentModel", () => {
 		expect(new Headers(init?.headers).get("x-api-key")).toBe("test-key");
 	});
 
-	const lookAt = (index: number, extension = "png"): ModelMessage[] => [
-		{
-			role: "assistant",
-			content: [
-				{
-					type: "tool-call",
-					toolCallId: `v${index}`,
-					toolName: "view_result",
-					input: {},
-				},
-			],
-		},
-		{
-			role: "tool",
-			content: [
-				{
-					type: "tool-result",
-					toolCallId: `v${index}`,
-					toolName: "view_result",
-					output: {
-						type: "content",
-						value: [
-							{
-								type: "file",
-								mediaType: "image",
-								data: {
-									type: "url",
-									url: new URL(`https://cdn.test/${index}.${extension}`),
-								},
-							},
-						],
-					},
-				},
-			],
-		},
-	];
-
 	const sendLooks = async (modelId: string, count: number) => {
 		respondWith("ok");
 		const { model } = new AnthropicLLM("test-key").agentModel(modelId);
@@ -223,7 +187,7 @@ describe("agentModel", () => {
 			messages: [
 				{ role: "user", content: "look at all of them" },
 				...Array.from({ length: count }, (_look, index) =>
-					lookAt(index),
+					lookAt(`${index}.png`),
 				).flat(),
 			],
 		});
@@ -246,8 +210,8 @@ describe("agentModel", () => {
 			model,
 			messages: [
 				{ role: "user", content: "look at the logo" },
-				...lookAt(0, "svg"),
-				...lookAt(1),
+				...lookAt("0.svg"),
+				...lookAt("1.png"),
 			],
 		});
 		const sent = JSON.stringify(calls.at(-1)?.prompt);

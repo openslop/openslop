@@ -7,6 +7,7 @@ import type { AgentModel } from "./agent-model";
 import {
 	aiSdkAgentModel,
 	type AiSdkVendor,
+	priceTable,
 	type TokenPrice,
 } from "./ai-sdk-llm";
 import type { LLMProvider } from "./base";
@@ -30,7 +31,7 @@ const OPENAI: AiSdkVendor = {
 	providerOptions: STATELESS,
 	// OpenAI caches a repeated prefix by itself, so there is nothing to mark.
 	cachedPrefix: {},
-	prices: PRICES,
+	costOf: priceTable("openai", PRICES),
 	// The API resizes large images itself.
 	images: () => ({
 		maxImages: 1500,

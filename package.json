@@ -47,6 +47,7 @@
 		"@fal-ai/client": "^1.11.0",
 		"@modelcontextprotocol/sdk": "^1.32.2",
 		"@number-flow/react": "^0.6.2",
+		"@openrouter/ai-sdk-provider": "^3.1.0",
 		"@remotion/captions": "4.0.547",
 		"@remotion/cli": "4.0.547",
 		"@remotion/google-fonts": "4.0.547",

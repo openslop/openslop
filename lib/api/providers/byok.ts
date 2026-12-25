@@ -4,6 +4,7 @@ import type { BYOKProvider } from "@/lib/connectors/provider-catalog";
 import { RunwareImage } from "@/lib/providers/image/runware";
 import { AnthropicLLM } from "@/lib/providers/llm/anthropic";
 import { OpenAILLM } from "@/lib/providers/llm/openai";
+import { OpenRouterLLM } from "@/lib/providers/llm/openrouter";
 import { ElevenLabsMusic } from "@/lib/providers/music/elevenlabs";
 import { ElevenLabsSFX } from "@/lib/providers/sfx/elevenlabs";
 import { CartesiaSTT } from "@/lib/providers/stt/cartesia";
@@ -25,6 +26,7 @@ const VENDORS: Record<
 	Partial<{ [K in ConnectorType]: VendorClass<K> }>
 > = {
 	anthropic: { text: AnthropicLLM },
+	openrouter: { text: OpenRouterLLM },
 	openai: { text: OpenAILLM },
 	fal: { video: FalVideo },
 	runware: { image: RunwareImage, video: RunwareVideo },

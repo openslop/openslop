@@ -15,7 +15,7 @@ import { useProject } from "@/lib/project/use-project";
 import { ModelSelect, modelLabel } from "./model-select";
 import { ProviderIcon } from "./provider-icon";
 
-/** The project's text model and the effort it runs at, which is medium when the model doesn't take the project's. */
+/** The project's text model and the effort it runs at. */
 export function TextModelSelect(
 	props: Pick<ComponentProps<typeof ModelSelect>, "side" | "tooltip">,
 ) {
