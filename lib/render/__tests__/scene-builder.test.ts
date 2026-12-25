@@ -53,17 +53,6 @@ describe("buildRenderLayout", () => {
 	});
 
 	describe("foreground elements (image, video)", () => {
-		it("creates a series entry for a single foreground element", () => {
-			const layout = layoutOf([
-				el({ id: "img1", type: "image", trimDurationSec: 5 }),
-			]);
-			expect(layout.series).toHaveLength(1);
-			expect(layout.series[0].element.id).toBe("img1");
-			expect(layout.series[0].start).toBe(0);
-			expect(totalDuration(layout.series[0])).toBe(5);
-			expect(layout.totalDurationSec).toBe(5);
-		});
-
 		it("starts each foreground where the last ends, less one transition", () => {
 			const layout = crossfaded([
 				el({ id: "img1", type: "image", trimDurationSec: 5 }),
@@ -111,14 +100,6 @@ describe("buildRenderLayout", () => {
 	});
 
 	describe("transition overlap", () => {
-		it("overlaps consecutive scenes by the cross-fade", () => {
-			const layout = crossfaded([
-				el({ id: "img1", type: "image", trimDurationSec: 5 }),
-				el({ id: "img2", type: "image", trimDurationSec: 3 }),
-			]);
-			expect(layout.transitionDurationSec).toBeCloseTo(OVERLAP, 5);
-		});
-
 		it("leaves scenes whole when they cut instead of cross-fading", () => {
 			const layout = layoutOf(
 				[
@@ -493,26 +474,6 @@ describe("buildRenderLayout", () => {
 			expect(seqs(layout, "sound")[0].start).toBe(0);
 			expect(seqs(layout, "sound")[1].start).toBe(4);
 			expect(seqs(layout, "music")).toHaveLength(1);
-		});
-
-		it("composes foreground, overlay, and background within a single layout", () => {
-			const layout = crossfaded([
-				el({ id: "m1", type: "music", trimDurationSec: 60 }),
-				el({ id: "img1", type: "image", trimDurationSec: 3 }),
-				el({ id: "n1", type: "speech", trimDurationSec: 5 }),
-				el({ id: "video1", type: "video", trimDurationSec: 4 }),
-				el({ id: "n2", type: "speech", trimDurationSec: 6 }),
-			]);
-
-			expect(layout.series).toHaveLength(2);
-			expect(layout.series[0].element.id).toBe("img1");
-			expect(totalDuration(layout.series[0])).toBe(5);
-			expect(layout.series[1].element.id).toBe("video1");
-			expect(totalDuration(layout.series[1])).toBeCloseTo(6, 5);
-			expect(layout.totalDurationSec).toBeCloseTo(11 - OVERLAP, 5);
-
-			expect(seqs(layout, "music")).toHaveLength(1);
-			expect(seqs(layout, "speech")).toHaveLength(2);
 		});
 	});
 

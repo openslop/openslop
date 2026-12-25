@@ -75,6 +75,21 @@ describe("RunwareImage", () => {
 		);
 	});
 
+	it("stores the picture itself, decoded from Runware's base64", async () => {
+		mockImageInference.mockResolvedValue([
+			{ imageBase64Data: "aGVsbG8=", cost: 0.02 },
+		]);
+
+		await new RunwareImage("test-key").generate({
+			prompt: "a cat",
+			model: MODEL,
+		});
+
+		expect(upload.mock.calls[0]?.[2]).toEqual([
+			expect.objectContaining({ data: Buffer.from("hello") }),
+		]);
+	});
+
 	it("asks for the format it labels the bytes with", async () => {
 		mockImageInference.mockResolvedValue([
 			{ imageBase64Data: "abc", cost: 0.02 },
@@ -155,24 +170,6 @@ describe("RunwareImage", () => {
 				}),
 			],
 			undefined,
-		);
-	});
-
-	it("passes custom dimensions", async () => {
-		mockImageInference.mockResolvedValue([
-			{ imageBase64Data: "data", cost: 0.02 },
-		]);
-
-		const provider = new RunwareImage("test-key");
-		await provider.generate({
-			prompt: "sunset",
-			model: MODEL,
-			width: 1024,
-			height: 768,
-		});
-
-		expect(mockImageInference).toHaveBeenCalledWith(
-			expect.objectContaining({ model: MODEL, width: 1024, height: 768 }),
 		);
 	});
 

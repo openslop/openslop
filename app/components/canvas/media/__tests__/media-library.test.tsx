@@ -202,7 +202,7 @@ describe("MediaLibrary", () => {
 
 		await click('button[aria-label="View uploaded larger"]');
 		expect(document.querySelector("[role=dialog]")?.textContent).not.toContain(
-			"$",
+			"Cost",
 		);
 	});
 

@@ -82,11 +82,15 @@ afterEach(() => {
 const script = () =>
 	getContentElements(editor.children).map(getElementBodyText);
 
-const call = (input: unknown, toolName = "write_script") =>
+const call = (
+	input: unknown,
+	toolName = "write_script",
+	id: string = crypto.randomUUID(),
+) =>
 	act(() =>
 		state.onCall?.({
 			payload: {
-				id: crypto.randomUUID(),
+				id,
 				toolName,
 				input,
 			},
@@ -94,6 +98,34 @@ const call = (input: unknown, toolName = "write_script") =>
 	);
 
 describe("AgentBridge", () => {
+	it("answers the call it was sent with what the tool returned", async () => {
+		const id = "3f0c2f3e-8a53-4c55-9d0e-0a6f5b1c7d21";
+		state.runTool.mockResolvedValue({
+			ok: true,
+			output: "My slop",
+		} satisfies ToolOutcome);
+
+		await call({}, "read_title", id);
+
+		expect(state.answers).toEqual([
+			{ id, outcome: { ok: true, output: "My slop" } },
+		]);
+	});
+
+	it("leaves a call to the project tab opened after it", async () => {
+		state.runTool.mockResolvedValue({
+			ok: true,
+			output: "Wrote a new script",
+		} satisfies ToolOutcome);
+		state.tab = "a newer tab";
+
+		await call({ osml: "<speech>New</speech>" });
+
+		expect(state.runTool).not.toHaveBeenCalled();
+		expect(script()).toEqual(["Old"]);
+		expect(state.answers).toEqual([]);
+	});
+
 	it("replaces the script with a write_script call's OSML", async () => {
 		state.runTool.mockResolvedValue({
 			ok: true,

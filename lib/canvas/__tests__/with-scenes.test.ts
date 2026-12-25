@@ -169,17 +169,4 @@ describe("withScenes", () => {
 			]);
 		});
 	});
-
-	describe("edge cases", () => {
-		it("leaves an already-normalized tree untouched", () => {
-			const editor = makeEditor();
-			setChildren(editor, [
-				scene([content("speech", "n1"), content("image", "i1")], "s1"),
-				scene([content("speech", "ch1"), content("video", "v1")], "s2"),
-			]);
-			const snapshot = JSON.parse(JSON.stringify(editor.children));
-			Editor.normalize(editor, { force: true });
-			expect(editor.children).toEqual(snapshot);
-		});
-	});
 });

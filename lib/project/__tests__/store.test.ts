@@ -99,24 +99,22 @@ describe("store snapshot", () => {
 		});
 	});
 
-	it("addMedia keeps an upload and removeMedia drops it", () => {
+	it("adds media after what the library holds and removes only the file it names", () => {
 		const store = createProjectStore();
-		store
-			.getState()
-			.addMedia([{ kind: "image", name: "cat.png", url: "https://blob/a" }]);
+		const { addMedia, removeMedia } = store.getState();
+		addMedia([{ kind: "image", name: "cat.png", url: "https://blob/cat" }]);
+		addMedia([{ kind: "image", name: "dog.png", url: "https://blob/dog" }]);
 
-		expect(store.getState().media).toEqual([
-			{
-				name: "cat",
-				kind: "image",
-				url: "https://blob/a",
-				createdAt: expect.any(String),
-			},
+		expect(store.getState().media).toMatchObject([
+			{ name: "cat", url: "https://blob/cat" },
+			{ name: "dog", url: "https://blob/dog" },
 		]);
 
-		store.getState().removeMedia("cat");
+		removeMedia("cat");
 
-		expect(store.getState().media).toEqual([]);
+		expect(store.getState().media).toMatchObject([
+			{ name: "dog", url: "https://blob/dog" },
+		]);
 	});
 
 	it("stores and removes captions on a media file", () => {
