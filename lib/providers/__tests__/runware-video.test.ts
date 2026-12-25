@@ -664,7 +664,7 @@ describe("RunwareVideo", () => {
 					prompt: "a sunset",
 					model: "vidu:q3",
 				}),
-			).rejects.toThrow(/no video model "vidu:q3"/);
+			).rejects.toThrow('No model has the id "vidu:q3"');
 			expect(mockVideoInference).not.toHaveBeenCalled();
 		});
 

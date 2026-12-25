@@ -3,6 +3,7 @@ import compact from "lodash/compact";
 import pickBy from "lodash/pickBy";
 import { nanoid } from "nanoid";
 import { DEFAULT_DURATION_SEC } from "@/lib/canvas/types";
+import { entryById } from "@/lib/connectors/models";
 import { RUNWARE_VIDEO_MODELS } from "@/lib/connectors/video/runware/models";
 import type { Dimensions, MediaResolution } from "@/lib/project/aspect-ratio";
 import { validateRunwareKey, withRunware } from "../runware";
@@ -129,9 +130,6 @@ const CONDITIONERS: Record<ModelId, Conditioner> = {
 	}),
 };
 
-const runwareModel = (model: string) =>
-	Object.values(RUNWARE_VIDEO_MODELS).find(({ id }) => id === model);
-
 export class RunwareVideo extends BaseVideoProvider {
 	protected readonly blobConfig = { type: "video", provider: "runware" };
 
@@ -144,8 +142,7 @@ export class RunwareVideo extends BaseVideoProvider {
 	}
 
 	async submit(params: VideoRequest): Promise<string> {
-		const entry = runwareModel(params.model);
-		if (!entry) throw new Error(`Runware has no video model "${params.model}"`);
+		const entry = entryById(RUNWARE_VIDEO_MODELS, params.model);
 		const { resolution, ...size } = requestedSize(entry, params);
 		const conditioning = await CONDITIONERS[entry.id]({
 			...directionOf(params),

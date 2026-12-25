@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { Pictured } from "@/lib/connectors/characters";
+import { entryById, videoUsd } from "@/lib/connectors/models";
 import { FAL_VIDEO_MODELS } from "@/lib/connectors/video/fal/models";
 import { DEFAULT_DURATION_SEC } from "@/lib/canvas/types";
 import type { AspectRatio, MediaResolution } from "@/lib/project/aspect-ratio";
@@ -110,41 +111,16 @@ const REQUESTS: Record<
 	"bytedance/seedance-2.5": seedance,
 };
 
-// From each model's page on fal.ai, which bills Seedance per token and quotes this per second.
-const USD_PER_SEC: {
-	[M in FalModel as M["id"]]: Record<M["resolutions"][number], number>;
-} = {
-	"kling/v4": { "720p": 0.157, "1080p": 0.235 },
-	"bytedance/seedance-2.5": { "720p": 0.473, "1080p": 1.164 },
-};
-
 const Output = z.object({ video: z.object({ url: z.string() }) });
 
-function falModel(model: string): FalModel {
-	const entry = Object.values(FAL_VIDEO_MODELS).find(({ id }) => id === model);
-	if (!entry) throw new Error(`fal.ai has no video model "${model}"`);
-	return entry;
-}
-
-function shotOf(params: VideoRequest): Shot {
-	const { resolution, width, height } = requestedSize(
-		falModel(params.model),
-		params,
-	);
+function shotOf(entry: FalModel, params: VideoRequest): Shot {
+	const { resolution, width, height } = requestedSize(entry, params);
 	return {
 		...directionOf(params),
 		duration: params.duration ?? DEFAULT_DURATION_SEC,
 		resolution,
 		aspectRatio: height > width ? "9:16" : "16:9",
 	};
-}
-
-function costOf(model: ModelId, { resolution, duration }: Shot): number {
-	const perSec: Partial<Record<MediaResolution, number>> = USD_PER_SEC[model];
-	const price = perSec[resolution];
-	if (price === undefined)
-		throw new Error(`No price for fal.ai's ${model} at ${resolution}`);
-	return price * duration;
 }
 
 export class FalVideo extends BaseVideoProvider {
@@ -159,22 +135,25 @@ export class FalVideo extends BaseVideoProvider {
 	}
 
 	async submit(params: VideoRequest): Promise<string> {
-		const { id } = falModel(params.model);
-		const { task, input } = await REQUESTS[id](shotOf(params), this.apiKey);
-		return falSubmit(this.apiKey, `${id}/${task}`, input);
+		const entry = entryById(FAL_VIDEO_MODELS, params.model);
+		const { task, input } = await REQUESTS[entry.id](
+			shotOf(entry, params),
+			this.apiKey,
+		);
+		return falSubmit(this.apiKey, `${entry.id}/${task}`, input);
 	}
 
 	protected async _poll(
 		jobId: string,
 		request: VideoRequest,
 	): Promise<VideoJob> {
-		const { id } = falModel(request.model);
-		const job = await falPoll(this.apiKey, id, jobId);
+		const entry = entryById(FAL_VIDEO_MODELS, request.model);
+		const job = await falPoll(this.apiKey, entry.id, jobId);
 		if (job.kind !== "completed") return job;
 		return {
 			kind: "completed",
 			url: Output.parse(job.data).video.url,
-			costUsd: costOf(id, shotOf(request)),
+			costUsd: videoUsd(entry, request),
 		};
 	}
 }
