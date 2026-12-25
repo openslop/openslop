@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import isMatch from "lodash/isMatch";
 import pick from "lodash/pick";
 import { useSlateStatic } from "slate-react";
@@ -13,10 +13,8 @@ import {
 	type TrimEdge,
 } from "@/lib/render/clip-trim";
 import { extensionDuration } from "@/lib/render/sequences";
-import { snapTrimEdge } from "@/lib/render/snap";
-import type { Trim } from "@/lib/render/types";
+import { snapTrimEdge, type SnappedTrim } from "@/lib/render/snap";
 import type { TimelineClip } from "./timeline-rows";
-import type { TrimSnap } from "./use-trim-snap";
 
 const SNAP_PX = 8;
 
@@ -41,33 +39,29 @@ function useEdgeDrag(
 export function useClipTrim(
 	clip: TimelineClip,
 	pxPerSec: number,
-	snap: TrimSnap,
+	snapTargetsFor: (elementId: string) => number[],
 ) {
 	const { element } = clip;
 	const played = playedTrim(clip);
 	const editor = useSlateStatic();
-	const [preview, setPreview] = useState<Trim | null>(null);
+	const [preview, setPreview] = useState<SnappedTrim | null>(null);
 
 	const trimBy = (edge: TrimEdge) => (deltaSec: number, snapping: boolean) => {
-		const snapped = snapTrimEdge(
-			clip,
-			edge,
-			deltaSec,
-			snapping && deltaSec !== 0 ? snap.targets(element.id) : [],
-			SNAP_PX / pxPerSec,
+		setPreview(
+			snapTrimEdge(
+				clip,
+				edge,
+				deltaSec,
+				snapping && deltaSec !== 0 ? snapTargetsFor(element.id) : [],
+				SNAP_PX / pxPerSec,
+			),
 		);
-		setPreview(snapped.trim);
-		snap.onSnap(snapped.snappedSec);
 	};
 
-	const hideGuide = useEffectEvent(() => snap.onSnap(null));
-	useEffect(() => () => hideGuide(), []);
-
 	const commit = (edge: TrimEdge) => () => {
-		snap.onSnap(null);
 		setPreview(null);
-		if (!preview || isMatch(played, preview)) return;
-		setTrimPoint(editor, element.id, edge, trimPointSec(preview, edge));
+		if (!preview || isMatch(played, preview.trim)) return;
+		setTrimPoint(editor, element.id, edge, trimPointSec(preview.trim, edge));
 	};
 
 	const handles = {
@@ -81,11 +75,12 @@ export function useClipTrim(
 		},
 	};
 
-	const trim = preview ?? played;
+	const trim = preview?.trim ?? played;
 
 	return {
 		trim,
 		trimming: preview !== null,
+		snappedSec: preview?.snappedSec ?? null,
 		extensionSec: extensionDuration(clip, trim.trimDurationSec),
 		handleProps: pick(handles, trimmableEdges(element)),
 	};

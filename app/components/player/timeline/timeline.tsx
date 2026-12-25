@@ -7,10 +7,12 @@ import {
 	type ComponentProps,
 	type ReactNode,
 } from "react";
+import { createPortal } from "react-dom";
 import { scrollToElement } from "@/app/components/canvas/utils/scroll-to";
 import { Timeline as TimelineIcon } from "@/components/ui/icon";
 import { renderPrompt } from "@/lib/connectors/name-refs";
-import { toFrames } from "@/lib/render/frames";
+import { toFrames, toSeconds } from "@/lib/render/frames";
+import { snapTargets } from "@/lib/render/snap";
 import { clamp, cn } from "@/lib/utils";
 import { usePlayerControl } from "../player-control-context";
 import { usePlayerScrub } from "../use-player-scrub";
@@ -23,7 +25,6 @@ import {
 } from "./timeline-clip";
 import { TimelineHoverHead, type HoverHeadHandle } from "./timeline-hover-head";
 import { TimelinePlayhead } from "./timeline-playhead";
-import { TimelineSnapGuide } from "./timeline-snap-guide";
 import { LANE_HEIGHT } from "../dock-layout";
 import { TimelineRuler } from "./timeline-ruler";
 import {
@@ -35,7 +36,6 @@ import {
 import { RULER_TAIL_PX, useTimelineZoomContext } from "./timeline-zoom-context";
 import { TimelineTrimHandles } from "./timeline-trim-handle";
 import { useClipTrim } from "./use-clip-trim";
-import { useTrimSnap, type TrimSnap } from "./use-trim-snap";
 
 const MIN_CLIP_WIDTH_PX = 2;
 
@@ -81,17 +81,31 @@ function SelectButton({
 	);
 }
 
+function SnapGuide({ x }: { x: number }) {
+	return (
+		<div
+			aria-hidden="true"
+			className="pointer-events-none absolute inset-y-0 left-0 z-10 w-px bg-foreground"
+			style={{ transform: `translateX(${x}px)` }}
+		/>
+	);
+}
+
 function Clip({
 	clip,
 	pxPerSec,
-	snap,
+	snapTargetsFor,
+	snapGuideContainer,
 	selected,
 	onSelect,
-}: ClipProps<TimelineClipData> & { snap: TrimSnap }) {
-	const { trim, trimming, extensionSec, handleProps } = useClipTrim(
+}: ClipProps<TimelineClipData> & {
+	snapTargetsFor: (elementId: string) => number[];
+	snapGuideContainer: HTMLElement | null;
+}) {
+	const { trim, trimming, snappedSec, extensionSec, handleProps } = useClipTrim(
 		clip,
 		pxPerSec,
-		snap,
+		snapTargetsFor,
 	);
 	const width = Math.max(trim.trimDurationSec * pxPerSec, MIN_CLIP_WIDTH_PX);
 	const extensionWidth = extensionSec * pxPerSec;
@@ -144,6 +158,12 @@ function Clip({
 					</SelectButton>
 				</ClipSlot>
 			) : null}
+			{snapGuideContainer && snappedSec !== null
+				? createPortal(
+						<SnapGuide x={snappedSec * pxPerSec} />,
+						snapGuideContainer,
+					)
+				: null}
 		</>
 	);
 }
@@ -207,13 +227,22 @@ export function Timeline() {
 	const hoverHead = useRef<HoverHeadHandle>(null);
 	const rows = useMemo(() => buildTimelineRows(layout), [layout]);
 	const captionRows = useMemo(() => buildCaptionRows(layout), [layout]);
-	const { snap, guide: snapGuide } = useTrimSnap(rows, layout.fps);
+	const [snapGuideContainer, setSnapGuideContainer] =
+		useState<HTMLElement | null>(null);
 	const { viewportRef, pxPerSec } = useTimelineZoomContext();
 
 	const scrub = usePlayerScrub();
 	const frameAt = (seconds: number) =>
 		toFrames(clamp(seconds, 0, layout.totalDurationSec), layout.fps);
 	const seek = (seconds: number) => scrub.seekTo(frameAt(seconds));
+
+	const snapTargetsFor = (elementId: string) => [
+		...(player ? [toSeconds(player.getCurrentFrame(), layout.fps)] : []),
+		...snapTargets(
+			rows.flatMap((row) => row.clips),
+			elementId,
+		),
+	];
 
 	const select = (clip: TimelineClipData) => {
 		setSelectedKey(clip.key);
@@ -291,7 +320,8 @@ export function Timeline() {
 										key={clip.key}
 										clip={clip}
 										pxPerSec={pxPerSec}
-										snap={snap}
+										snapTargetsFor={snapTargetsFor}
+										snapGuideContainer={snapGuideContainer}
 										selected={selectedKey === clip.key}
 										onSelect={select}
 									/>
@@ -306,7 +336,8 @@ export function Timeline() {
 						className="pointer-events-none relative z-20"
 					>
 						<TimelineHoverHead ref={hoverHead} pxPerSec={pxPerSec} />
-						<TimelineSnapGuide ref={snapGuide} pxPerSec={pxPerSec} />
+						{/* Paints under the playhead. */}
+						<div ref={setSnapGuideContainer} />
 						<TimelinePlayhead />
 					</div>
 				</div>

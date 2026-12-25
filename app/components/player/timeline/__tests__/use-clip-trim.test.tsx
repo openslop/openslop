@@ -29,7 +29,7 @@ const clip: TimelineClip = {
 };
 
 const NEARBY_SEC = 9.5;
-const snap = { targets: () => [NEARBY_SEC], onSnap: () => {} };
+const snap = () => [NEARBY_SEC];
 
 function EndHandle() {
 	const { handleProps } = useClipTrim(clip, PX_PER_SEC, snap);

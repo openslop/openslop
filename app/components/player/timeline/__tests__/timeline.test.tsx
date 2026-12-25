@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 
+import { act } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import {
 	click,
@@ -47,6 +48,13 @@ vi.mock("../../player-control-context", () => ({
 vi.mock("../../render-layout-context", () => ({
 	useLayout: () => ({ layout }),
 }));
+vi.mock("@/lib/components/use-element-width", () => ({
+	useElementWidth: () => ({
+		ref: () => {},
+		node: { current: null },
+		width: 832,
+	}),
+}));
 vi.mock("@/app/components/canvas/utils/scroll-to", () => ({
 	scrollToElement: vi.fn(),
 }));
@@ -77,3 +85,35 @@ it.each([
 		expect(jumpTo).toHaveBeenCalledExactlyOnceWith(frame);
 	},
 );
+
+it("draws a guide through the snap target while the dragged edge sits on it", () => {
+	const clip = document
+		.querySelector('[aria-label^="Scene 2,"]')
+		?.closest("li");
+	const handle = clip?.querySelector(".cursor-trim-end");
+	if (!clip || !handle) throw new Error("no end handle on the closing clip");
+	const pointer = (type: string, clientX: number) =>
+		act(() => {
+			handle.dispatchEvent(
+				new PointerEvent(type, {
+					bubbles: true,
+					button: 0,
+					pointerId: 1,
+					clientX,
+				}),
+			);
+		});
+	const endX = parseFloat(clip.style.left) + parseFloat(clip.style.width);
+	const guide = () =>
+		document.querySelector(`[style*="translateX(${endX}px)"]`);
+
+	pointer("pointerdown", 100);
+	expect(guide()).toBeNull();
+	pointer("pointermove", 97);
+	expect(guide()).not.toBeNull();
+	pointer("pointermove", 60);
+	expect(guide()).toBeNull();
+	pointer("pointermove", 97);
+	pointer("pointerup", 97);
+	expect(guide()).toBeNull();
+});
