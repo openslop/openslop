@@ -37,7 +37,10 @@ vi.mock("@/lib/supabase/server", () => ({
 	}),
 }));
 
-it("turns the agent away when the user denies it", async () => {
+it.each([
+	["turns the agent away when the user denies it", "Deny", "denied"],
+	["lets the agent in when the user allows it", "Allow", "allowed"],
+])("%s", async (_, button, verdict) => {
 	const page = await ConsentPage({
 		searchParams: Promise.resolve({ authorization_id: "auth-1" }),
 	});
@@ -46,27 +49,10 @@ it("turns the agent away when the user denies it", async () => {
 	);
 	act(() => root.render(page));
 
-	await clickButton("Deny");
+	await clickButton(button);
 
 	expect(redirect).toHaveBeenCalledExactlyOnceWith(
-		"https://claude.ai/callback?verdict=denied",
-	);
-	act(() => root.unmount());
-});
-
-it("lets the agent in when the user allows it", async () => {
-	const page = await ConsentPage({
-		searchParams: Promise.resolve({ authorization_id: "auth-1" }),
-	});
-	const root = createRoot(
-		document.body.appendChild(document.createElement("div")),
-	);
-	act(() => root.render(page));
-
-	await clickButton("Allow");
-
-	expect(redirect).toHaveBeenCalledExactlyOnceWith(
-		"https://claude.ai/callback?verdict=allowed",
+		`https://claude.ai/callback?verdict=${verdict}`,
 	);
 	act(() => root.unmount());
 });

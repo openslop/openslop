@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ProjectStoreProvider } from "@/lib/project/project-store-provider";
 import { createProjectStore, type ProjectStore } from "@/lib/project/store";
-import { AccountSchema } from "@/lib/user/account";
+import { account } from "@/lib/user/__tests__/_account";
 import { AccountStoreProvider } from "@/lib/user/account-store-provider";
 import {
 	chooseModel,
@@ -26,14 +26,6 @@ vi.mock("@/lib/settings/use-settings", () => ({
 }));
 
 const INK_WHISPER = { provider: "cartesia", model: "Ink Whisper" };
-const account = {
-	...AccountSchema.parse({
-		id: "ada",
-		email: "ada@example.com",
-		user_metadata: {},
-	}),
-	providerKeys: [],
-};
 
 let store: ProjectStore;
 let canvas: ReturnType<typeof mountOnCanvas>;

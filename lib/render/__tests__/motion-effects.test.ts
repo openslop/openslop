@@ -100,9 +100,7 @@ describe("motionTransform — frame boundary handling", () => {
 });
 
 describe("cover invariant — the geometric guarantee", () => {
-	// Aspect ratios spanning every shape we plausibly render at:
-	// square, landscape and portrait 16:9, cinemascope 2.39.
-	// All are normalised to ≥1 (longer/shorter) at the MotionLayer boundary.
+	// Normalised to ≥1 (longer/shorter) at the MotionLayer boundary.
 	const ASPECTS: Array<{ label: string; ar: number }> = [
 		{ label: "square 1:1", ar: 1 },
 		{ label: "landscape 4:3", ar: 4 / 3 },

@@ -27,18 +27,9 @@ import {
 	ProjectDataSchema,
 	type ProjectStore,
 } from "@/lib/project/store";
-import { AccountSchema } from "@/lib/user/account";
+import { account } from "@/lib/user/__tests__/_account";
 import { AccountStoreProvider } from "@/lib/user/account-store-provider";
 import { useEditorSession } from "../hooks/use-editor-session";
-
-const account = {
-	...AccountSchema.parse({
-		id: "ada",
-		email: "ada@example.com",
-		user_metadata: {},
-	}),
-	providerKeys: [],
-};
 
 const router = vi.hoisted(() => ({ refresh: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => router }));
@@ -91,6 +82,12 @@ function Session() {
 	);
 }
 
+const openedImage = () => {
+	const [image] = getContentElements(session?.editor.children ?? []);
+	if (!image) throw new Error("the script opened with no image");
+	return image;
+};
+
 describe("useEditorSession", () => {
 	it("on leaving, saves a result generated since the project opened, keeps it as a version and drops the cached page it opened from", async () => {
 		const root = createRoot(document.createElement("div"));
@@ -111,8 +108,7 @@ describe("useEditorSession", () => {
 				</ProjectProvider>,
 			),
 		);
-		const [image] = getContentElements(session?.editor.children ?? []);
-		if (!image) throw new Error("the script opened with no image");
+		const image = openedImage();
 
 		act(() =>
 			session?.queue.commitResult(buildNode(image, buildCtx([image])), {
@@ -167,8 +163,7 @@ describe("useEditorSession", () => {
 
 		it("saves a result as it lands", async () => {
 			open(createProjectStore());
-			const [image] = getContentElements(session?.editor.children ?? []);
-			if (!image) throw new Error("the script opened with no image");
+			const image = openedImage();
 
 			act(() =>
 				session?.queue.commitResult(buildNode(image, buildCtx([image])), {
@@ -186,9 +181,7 @@ describe("useEditorSession", () => {
 		const rewriteImage = (text: string) =>
 			act(async () => {
 				if (!session) throw new Error("no project is open");
-				const [image] = getContentElements(session.editor.children);
-				if (!image) throw new Error("the script opened with no image");
-				updateElementText(session.editor, image.id, text);
+				updateElementText(session.editor, openedImage().id, text);
 			});
 
 		it("saves an edit to the script", async () => {
@@ -210,11 +203,6 @@ describe("useEditorSession", () => {
 		});
 
 		it("asks before leaving until an edit is saved", async () => {
-			const leave = () => {
-				const event = new Event("beforeunload", { cancelable: true });
-				window.dispatchEvent(event);
-				return event.defaultPrevented;
-			};
 			open(createProjectStore());
 
 			await rewriteImage("a badger");

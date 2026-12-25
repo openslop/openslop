@@ -35,13 +35,14 @@ describe("saveProject", () => {
 	});
 
 	it("writes the whole project onto its own row and no other", async () => {
-		const rows: Record<string, unknown> = { p1: "old", p2: "untouched" };
-		update.mockImplementation((row: unknown) => ({
-			eq: (_column: string, id: string) => {
-				rows[id] = row;
+		const rows: Record<string, unknown>[] = [{ id: "p1" }, { id: "p2" }];
+		update.mockImplementation((values: object) => ({
+			eq: (column: string, value: string) => {
+				const matched = rows.filter((row) => row[column] === value);
+				for (const row of matched) Object.assign(row, values);
 				return {
 					select: () => ({
-						maybeSingle: async () => ({ data: { id }, error: null }),
+						maybeSingle: async () => ({ data: matched[0], error: null }),
 					}),
 				};
 			},
@@ -49,16 +50,17 @@ describe("saveProject", () => {
 
 		await save();
 
-		expect(rows).toEqual({
-			p1: {
+		expect(rows).toEqual([
+			{
+				id: "p1",
 				script: "",
 				store: ProjectDataSchema.parse({}),
 				generation: {},
 				name: "Untitled",
 				thumbnail_url: null,
 			},
-			p2: "untouched",
-		});
+			{ id: "p2" },
+		]);
 	});
 
 	it("throws when the database refuses the save", async () => {

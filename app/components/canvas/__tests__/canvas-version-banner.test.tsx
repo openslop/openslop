@@ -4,17 +4,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CanvasVersionBanner } from "../canvas-version-banner";
 import { clickButton, mountOnCanvas } from "./_mount";
 
-const project = vi.hoisted(() => ({ script: "" }));
-
+const history = vi.hoisted(() => ({
+	restore: vi.fn(),
+	backToLatest: vi.fn(),
+}));
 vi.mock("@/lib/project/canvas-history-provider", () => ({
-	useCanvasHistory: () => ({
-		restore: () => {
-			project.script = "the old version, edited";
-		},
-		backToLatest: () => {
-			project.script = "the latest script";
-		},
-	}),
+	useCanvasHistory: () => history,
 	useCanvasHistoryState: () => ({ versions: [], previewId: "v1" }),
 }));
 
@@ -26,15 +21,17 @@ beforeEach(() => {
 afterEach(() => canvas.unmount());
 
 describe("CanvasVersionBanner", () => {
-	it("keeps the old version and the edits made to it on Restore", async () => {
+	it("keeps the version on screen on Restore", async () => {
 		await clickButton("Restore this version");
 
-		expect(project.script).toBe("the old version, edited");
+		expect(history.restore).toHaveBeenCalledOnce();
+		expect(history.backToLatest).not.toHaveBeenCalled();
 	});
 
-	it("brings the latest script back on return to latest", async () => {
+	it("leaves the version on screen on return to latest", async () => {
 		await clickButton("return to latest");
 
-		expect(project.script).toBe("the latest script");
+		expect(history.backToLatest).toHaveBeenCalledOnce();
+		expect(history.restore).not.toHaveBeenCalled();
 	});
 });
