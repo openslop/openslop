@@ -9,6 +9,9 @@ import { SloppyComposer } from "../sloppy-composer";
 
 const send = vi.fn();
 let loading = false;
+let attach: (urls: string[]) => void;
+
+const CAT = { name: "cat", kind: "image", url: "https://blob/cat.png" };
 
 vi.mock("../sloppy-provider", () => ({
 	useSloppy: () => ({ send, stop: vi.fn(), loading }),
@@ -17,15 +20,21 @@ vi.mock("@/app/components/models/text-model-select", () => ({
 	TextModelSelect: () => null,
 }));
 vi.mock("@/app/components/canvas/elements/media-picker", () => ({
-	useMediaPicker: () => ({ upload: { uploading: [] } }),
+	useMediaPicker: ({ onPickMany }: { onPickMany: typeof attach }) => {
+		attach = onPickMany;
+		return { upload: { uploading: [] } };
+	},
 	MediaPickerPopover: ({ children }: { children: ReactNode }) => children,
+}));
+vi.mock("@/app/components/canvas/elements/asset-tiles", () => ({
+	LibraryMediaTile: () => null,
 }));
 vi.mock("@/lib/connectors/use-default-models", () => ({
 	useDefaultModels: () => ({ text: "claude-opus-5-5" }),
 }));
 vi.mock("@/lib/project/use-project", () => ({
 	useProject: (select: (state: object) => unknown) =>
-		select({ media: [], updateModels: vi.fn() }),
+		select({ media: [CAT], updateModels: vi.fn() }),
 }));
 
 const container = document.body.appendChild(document.createElement("div"));
@@ -75,6 +84,18 @@ describe("SloppyComposer", () => {
 		await typeAndPressEnter("make it shorter", false);
 
 		expect(send).toHaveBeenCalledWith("make it shorter");
+	});
+
+	it("names the attached files to Sloppy, only in the message they were attached to", async () => {
+		act(() => attach([CAT.url]));
+
+		await typeAndPressEnter("make him the hero", false);
+		await typeAndPressEnter("now shorter", false);
+
+		expect(send.mock.calls).toEqual([
+			["make him the hero\n[Attached: cat]"],
+			["now shorter"],
+		]);
 	});
 
 	it("keeps the message while Enter confirms an input method's word", async () => {

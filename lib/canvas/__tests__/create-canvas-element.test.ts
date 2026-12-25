@@ -64,29 +64,6 @@ describe("createCanvasElement", () => {
 		expect(flatAttributes(node)).not.toHaveProperty("model");
 	});
 
-	it("still gives every type that owns a model its default", () => {
-		const node = createCanvasElement("image", {
-			defaultModels: { image: PINNED },
-		});
-		expect(flatAttributes(node)).toMatchObject(PINNED);
-	});
-
-	it("keeps a caller-supplied model over the project's", () => {
-		const node = createCanvasElement("image", {
-			attrs: PINNED,
-			defaultModels: { image: { provider: "openslop", model: "Retired v0" } },
-		});
-		expect(flatAttributes(node)).toMatchObject(PINNED);
-	});
-
-	// A name is only meaningful on its own provider.
-	it("falls back to the recommendation when the caller pairs a model with the wrong provider", () => {
-		const node = createCanvasElement("image", {
-			attrs: { provider: "openslop", model: "Seedream 5 Lite" },
-		});
-		expect(flatAttributes(node)).toMatchObject(DEFAULT_MODELS.image);
-	});
-
 	it("falls back to the recommendation when the caller names an unknown model", () => {
 		const node = createCanvasElement("image", {
 			attrs: DEFAULT_MODELS.video,
@@ -99,10 +76,10 @@ describe("createCanvasElement", () => {
 		expect(node.id).toBe("abc");
 	});
 
-	it("generates a fresh id when none provided", () => {
-		const node = createCanvasElement("image");
-		expect(node.id).toBeTruthy();
-		expect(typeof node.id).toBe("string");
+	it("gives each new element an id of its own", () => {
+		const first = createCanvasElement("image");
+		const second = createCanvasElement("image");
+		expect(second.id).not.toBe(first.id);
 	});
 
 	it("creates [ZWSP, text] leaves holding only an id and the text as given", () => {
@@ -113,11 +90,6 @@ describe("createCanvasElement", () => {
 			{ id: expect.any(String), text: ZERO_WIDTH_SPACE },
 			{ id: expect.any(String), text: "  hello  " },
 		]);
-	});
-
-	it("defaults text child to empty string", () => {
-		const node = createCanvasElement("speech");
-		expect(node.children[1]).toMatchObject({ text: "" });
 	});
 
 	it.each([

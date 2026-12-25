@@ -37,7 +37,7 @@ import { formatDate } from "@/lib/format";
 import { isLocalMode } from "@/lib/local-mode";
 import { cn } from "@/lib/utils";
 import { toastError } from "@/lib/toast-error";
-import { useSettings } from "@/lib/settings/use-settings";
+import { settingsQuery, useSettings } from "@/lib/settings/use-settings";
 import { useAccount } from "@/lib/user/use-account";
 import { balanceLevel } from "@/lib/user/balance";
 import { useBalance } from "@/lib/user/use-balance";
@@ -132,6 +132,10 @@ function AddFunds() {
 				onOpenChange={(open) => {
 					if (!open) settings.open("models");
 				}}
+				returnPath={() => {
+					const { pathname, search } = window.location;
+					return `${pathname}?${settingsQuery(new URLSearchParams(search), "models")}`;
+				}}
 			/>
 		</>
 	);
@@ -170,7 +174,7 @@ export function ProviderCard({
 	// A link that names a provider has to land on it, not at the top of a list
 	// it happens to be in.
 	useEffect(() => {
-		if (selected && card.current) scrollIntoContainer(card.current, "center");
+		if (selected && card.current) scrollIntoContainer(card.current);
 	}, [selected]);
 
 	return (

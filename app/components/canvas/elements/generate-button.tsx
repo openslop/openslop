@@ -47,12 +47,7 @@ const generateFace = (job: GenerationJob | null, hasResult: boolean) => {
 	return hasResult ? REGENERATE_FACE : GENERATE_FACE;
 };
 
-function generateTooltip(
-	hasPrompt: boolean,
-	hasResult: boolean,
-	queuedReason: string | null,
-) {
-	if (queuedReason) return queuedReason;
+function generateTooltip(hasPrompt: boolean, hasResult: boolean) {
 	if (!hasPrompt) return "Add a prompt first";
 	return hasResult ? "Regenerate this element" : "Generate this element";
 }
@@ -84,7 +79,9 @@ export function GenerateButton({
 			className={className}
 			unavailable={!hasPrompt || job !== null}
 			onClick={onGenerate}
-			tooltip={generateTooltip(hasPrompt, hasResult, queuedReason)}
+			tooltip={
+				job ? (queuedReason ?? label) : generateTooltip(hasPrompt, hasResult)
+			}
 		/>
 	);
 }

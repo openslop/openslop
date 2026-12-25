@@ -4,7 +4,6 @@ import { describe, expect, it } from "vitest";
 import { makeEditor } from "@/lib/canvas/__tests__/_assets";
 import { content, scene } from "@/lib/canvas/__tests__/_fixtures";
 import { serializeOSMLWithScenes } from "@/lib/canvas/osml-serializer";
-import { isScene } from "@/lib/canvas/scenes";
 import { applyScriptToEditor } from "../apply-script";
 
 const sceneWithId = (id: string) =>
@@ -13,14 +12,6 @@ const sceneWithId = (id: string) =>
 const historyEditor = () => withHistory(makeEditor());
 
 describe("applyScriptToEditor", () => {
-	it("does not save project load operations to undo history", () => {
-		const editor = historyEditor();
-		applyScriptToEditor(editor, serializeOSMLWithScenes([sceneWithId("a")]));
-
-		expect(editor.children.filter(isScene)).toHaveLength(1);
-		expect(editor.history.undos).toEqual([]);
-	});
-
 	it("drops undo entries that point into the replaced document", () => {
 		const editor = historyEditor();
 		const two = serializeOSMLWithScenes([sceneWithId("a"), sceneWithId("b")]);

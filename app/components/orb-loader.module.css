@@ -49,34 +49,26 @@
 }
 
 @keyframes rotation {
-	0% {
-		transform: rotate(0deg);
-	}
-	100% {
+	to {
 		transform: rotate(360deg);
 	}
 }
 
 @keyframes roundness {
-	0% {
-		filter: contrast(15);
-	}
-	20% {
-		filter: contrast(3);
-	}
-	40% {
-		filter: contrast(3);
-	}
-	60% {
-		filter: contrast(15);
-	}
+	0%,
+	60%,
 	100% {
 		filter: contrast(15);
+	}
+	20%,
+	40% {
+		filter: contrast(3);
 	}
 }
 
 @keyframes colorize {
-	0% {
+	0%,
+	100% {
 		filter: hue-rotate(0deg);
 	}
 	20% {
@@ -90,9 +82,6 @@
 	}
 	80% {
 		filter: hue-rotate(-45deg);
-	}
-	100% {
-		filter: hue-rotate(0deg);
 	}
 }
 

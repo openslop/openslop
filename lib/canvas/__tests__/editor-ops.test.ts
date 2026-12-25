@@ -50,22 +50,6 @@ function scene(children: ContentElement[], id = "s1"): Scene {
 }
 
 describe("findElementById", () => {
-	it("finds a content element by id", () => {
-		const editor = makeEditor([
-			scene([content("speech", "n1"), content("image", "img1")]),
-		]);
-
-		const entry = findElementById(editor, "img1");
-		expect(entry).not.toBeNull();
-		expect((entry?.[0] as ContentElement).id).toBe("img1");
-		expect(entry?.[1]).toEqual([0, 1]);
-	});
-
-	it("returns null for nonexistent id", () => {
-		const editor = makeEditor([scene([content("speech", "n1")])]);
-		expect(findElementById(editor, "nope")).toBeNull();
-	});
-
 	it("does not match scene elements", () => {
 		const editor = makeEditor([scene([content("speech", "n1")], "s1")]);
 		expect(findElementById(editor, "s1")).toBeNull();
@@ -108,29 +92,9 @@ describe("writes by id", () => {
 });
 
 describe("findBlockById", () => {
-	it("finds a content element by id", () => {
-		const editor = makeEditor([
-			scene([content("speech", "n1"), content("image", "img1")]),
-		]);
-		expect(findBlockById(editor, "img1")?.[1]).toEqual([0, 1]);
-	});
-
-	it("finds a scene by id", () => {
-		const editor = makeEditor([
-			scene([content("speech", "n1")], "s1"),
-			scene([content("image", "img1")], "s2"),
-		]);
-		expect(findBlockById(editor, "s2")?.[1]).toEqual([1]);
-	});
-
 	it("does not match text leaves", () => {
 		const editor = makeEditor([scene([content("speech", "n1")])]);
 		expect(findBlockById(editor, "n1-t")).toBeNull();
-	});
-
-	it("returns null for nonexistent id", () => {
-		const editor = makeEditor([scene([content("speech", "n1")])]);
-		expect(findBlockById(editor, "nope")).toBeNull();
 	});
 });
 

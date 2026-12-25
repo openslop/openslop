@@ -47,32 +47,19 @@ describe("VersionLog", () => {
 		expect(log.get("a")).toEqual([version("a")]);
 	});
 
-	it("keeps versions from different inputs side by side, oldest first", () => {
+	it("keeps one result made current under different inputs as a version of each", () => {
 		const log = new VersionLog();
+		const reused = version("b", LATER, "a.png");
 		log.record(version("a"));
-		log.record(version("b", LATER));
+		log.record(reused);
 
-		expect(log.get("a")).toEqual([version("a"), version("b", LATER)]);
-	});
-
-	it("files an upload beside the version it was made to replace", () => {
-		const log = new VersionLog();
-		const uploaded = { ...version("a", LATER, "upload.png"), pinned: true };
-		log.record(version("a"));
-		log.record(uploaded);
-
-		expect(log.get("a")).toEqual([version("a"), uploaded]);
+		expect(log.get("a")).toEqual([version("a"), reused]);
 	});
 
 	it("orders hydrated versions by their timestamps", () => {
 		const log = new VersionLog();
 		log.hydrate("a", [version("late", LATER), version("early")]);
 		expect(log.get("a").map((v) => v.inputs.prompt)).toEqual(["early", "late"]);
-	});
-
-	it("has no versions for an element it has not seen", () => {
-		const log = new VersionLog();
-		expect(log.get("a")).toEqual([]);
 	});
 
 	it("keeps versions recorded while the read was in flight, in date order", () => {

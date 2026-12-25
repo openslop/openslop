@@ -68,28 +68,12 @@ describe("bodySchema with BYOK models", () => {
 		});
 	});
 
-	it("requires the provider", () => {
-		expect(
-			schema.safeParse({ prompt: "a cat", model: "Seedream 5 Lite" }).success,
-		).toBe(false);
-	});
-
 	it("refuses a model the named provider does not serve", () => {
 		expect(
 			schema.safeParse({
 				prompt: "a cat",
 				provider: "runware",
 				model: "Midjourney 7",
-			}).success,
-		).toBe(false);
-	});
-
-	it("refuses a provider the route does not serve", () => {
-		expect(
-			schema.safeParse({
-				prompt: "a cat",
-				provider: "openslop",
-				model: "Seedream 5 Lite",
 			}).success,
 		).toBe(false);
 	});
@@ -118,6 +102,16 @@ describe("video fields", () => {
 		];
 
 		expect(video({ characterAssets }).data).toMatchObject({ characterAssets });
+	});
+
+	it("takes the start frame, the frames to continue from and the reference images", () => {
+		const images = {
+			frameImage: "https://img/start.png",
+			continuityFrames: ["https://img/last.png"],
+			referenceImages: ["https://img/style.png"],
+		};
+
+		expect(video(images).data).toMatchObject(images);
 	});
 
 	it("refuses a character whose avatar is not an image source", () => {

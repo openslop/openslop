@@ -7,13 +7,16 @@ import { SUGGESTED_TOP_UPS_USD } from "@/lib/billing/top-up";
 import { clickButton, type } from "@/app/components/canvas/__tests__/_mount";
 import { AddFundsDialog } from "../add-funds-dialog";
 
-vi.mock("next/navigation", () => ({
-	usePathname: () => "/projects/p1",
-	useSearchParams: () => new URLSearchParams(),
-}));
-
 const CHECKOUT_URL = "https://checkout.stripe.com/c/pay/cs_1";
 const [, PICKED_USD] = SUGGESTED_TOP_UPS_USD;
+
+const dialog = (
+	<AddFundsDialog
+		open
+		onOpenChange={() => {}}
+		returnPath={() => "/projects/p1"}
+	/>
+);
 
 describe("AddFundsDialog", () => {
 	it("takes the user to checkout for the amount they picked", async () => {
@@ -24,7 +27,7 @@ describe("AddFundsDialog", () => {
 			.spyOn(window.location, "assign")
 			.mockImplementation(() => {});
 		const root = createRoot(document.createElement("div"));
-		act(() => root.render(<AddFundsDialog open onOpenChange={() => {}} />));
+		act(() => root.render(dialog));
 
 		await clickButton(`$${PICKED_USD}`);
 		await clickButton(`Top up $${PICKED_USD}`);
@@ -32,6 +35,7 @@ describe("AddFundsDialog", () => {
 		const [, init] = fetch.mock.calls[0] ?? [];
 		expect(JSON.parse(String(init?.body))).toMatchObject({
 			amountUsd: PICKED_USD,
+			returnPath: "/projects/p1",
 		});
 		expect(assign).toHaveBeenCalledWith(CHECKOUT_URL);
 		act(() => root.unmount());
@@ -44,7 +48,7 @@ describe("AddFundsDialog", () => {
 			.mockResolvedValueOnce(Response.json({ url: CHECKOUT_URL }));
 		vi.spyOn(window.location, "assign").mockImplementation(() => {});
 		const root = createRoot(document.createElement("div"));
-		act(() => root.render(<AddFundsDialog open onOpenChange={() => {}} />));
+		act(() => root.render(dialog));
 		const coupon = document.body.querySelector<HTMLInputElement>(
 			'input[name="promotionCode"]',
 		);
@@ -60,6 +64,35 @@ describe("AddFundsDialog", () => {
 			amountUsd: PICKED_USD,
 			promotionCode: "LAUNCH20",
 		});
+		act(() => root.unmount());
+	});
+
+	it("charges the custom amount typed over a picked one", async () => {
+		const fetch = vi
+			.spyOn(globalThis, "fetch")
+			.mockResolvedValue(Response.json({ url: CHECKOUT_URL }));
+		vi.spyOn(window.location, "assign").mockImplementation(() => {});
+		const root = createRoot(document.createElement("div"));
+		act(() =>
+			root.render(
+				<AddFundsDialog
+					open
+					onOpenChange={() => {}}
+					returnPath={() => "/projects/p1"}
+				/>,
+			),
+		);
+		const custom = document.body.querySelector<HTMLInputElement>(
+			'input[name="amount"]',
+		);
+		if (!custom) throw new Error("no custom amount field");
+
+		await clickButton(`$${PICKED_USD}`);
+		await type(custom, "37");
+		await clickButton("Top up $37");
+
+		const [, checkout] = fetch.mock.lastCall ?? [];
+		expect(JSON.parse(String(checkout?.body))).toMatchObject({ amountUsd: 37 });
 		act(() => root.unmount());
 	});
 });

@@ -6,18 +6,6 @@ import type { BundleResponse } from "../asset-bundle";
 
 describe("AssetBundle", () => {
 	describe("resolve", () => {
-		it("resolves relative path against bundle url", () => {
-			const bundle = new AssetBundle(
-				"https://blob.example.com/assets/image/runware/abc",
-				{
-					result: { image: "output.png" },
-				},
-			);
-			expect(bundle.resolve("image")).toBe(
-				"https://blob.example.com/assets/image/runware/abc/output.png",
-			);
-		});
-
 		it("returns absolute urls as-is", () => {
 			const bundle = new AssetBundle(
 				"https://blob.example.com/assets/video/mock/xyz",

@@ -37,7 +37,6 @@ type RawTTSResult = {
 const USD_PER_CHARACTER = 299 / 8_000_000;
 
 const SAMPLE_RATE = 44100;
-const ENCODING: RawEncoding = "pcm_f32le";
 const CARTESIA_VOLUME = 1.0;
 
 const CARTESIA_SPEED: Record<TTSSpeed, number> = {
@@ -46,18 +45,10 @@ const CARTESIA_SPEED: Record<TTSSpeed, number> = {
 	fast: 1.5,
 };
 
-const PCM_WAV_PARAMS: Record<
-	RawEncoding,
-	Pick<PcmFormat, "audioFormat" | "bitsPerSample">
-> = {
-	pcm_f32le: { audioFormat: 3, bitsPerSample: 32 },
-	pcm_s16le: { audioFormat: 1, bitsPerSample: 16 },
-	pcm_mulaw: { audioFormat: 7, bitsPerSample: 8 },
-	pcm_alaw: { audioFormat: 6, bitsPerSample: 8 },
-};
-
+const ENCODING: RawEncoding = "pcm_f32le";
 const STREAMED_FORMAT: PcmFormat = {
-	...PCM_WAV_PARAMS[ENCODING],
+	audioFormat: 3,
+	bitsPerSample: 32,
 	sampleRate: SAMPLE_RATE,
 	channels: 1,
 };
@@ -184,7 +175,7 @@ export class CartesiaTTS
 					return voices;
 				})
 			: voices;
-		return ranked.slice(0, params.limit || ranked.length);
+		return ranked.slice(0, params.limit);
 	}
 
 	private async listVoices({

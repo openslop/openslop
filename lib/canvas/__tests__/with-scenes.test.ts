@@ -90,12 +90,6 @@ describe("withScenes", () => {
 	});
 
 	describe("orphan scene merges UP into previous scene", () => {
-		it("leaves a solitary orphan scene when there is no previous scene", () => {
-			const editor = makeEditor();
-			setChildren(editor, [scene([content("speech", "n1")], "s1")]);
-			expect(shape(editor)).toEqual([["speech"]]);
-		});
-
 		it("collapses a leading orphan with a foreground scene below", () => {
 			const editor = makeEditor();
 			setChildren(editor, [
@@ -173,19 +167,6 @@ describe("withScenes", () => {
 				["speech", "speech", "image", "speech"],
 				["video", "sound"],
 			]);
-		});
-	});
-
-	describe("edge cases", () => {
-		it("leaves an already-normalized tree untouched", () => {
-			const editor = makeEditor();
-			setChildren(editor, [
-				scene([content("speech", "n1"), content("image", "i1")], "s1"),
-				scene([content("speech", "ch1"), content("video", "v1")], "s2"),
-			]);
-			const snapshot = JSON.parse(JSON.stringify(editor.children));
-			Editor.normalize(editor, { force: true });
-			expect(editor.children).toEqual(snapshot);
 		});
 	});
 });

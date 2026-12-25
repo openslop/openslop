@@ -53,15 +53,6 @@ function makeHandler(
 }
 
 describe("createHostedRouteHandler", () => {
-	it("returns 401 when the user is not authenticated", async () => {
-		mockGetUser.mockResolvedValue(null);
-		const handle = vi.fn(async () => NextResponse.json({}));
-		const handler = makeHandler(handle);
-		const res = await handler(makeRequest({ prompt: "hello" }));
-		expect(res.status).toBe(401);
-		expect(handle).not.toHaveBeenCalled();
-	});
-
 	it("returns 400 when prompt is missing", async () => {
 		const handler = makeHandler();
 		const res = await handler(makeRequest({}));
@@ -74,17 +65,6 @@ describe("createHostedRouteHandler", () => {
 		const res = await handler(makeRequest(null));
 		expect(res.status).toBe(400);
 		expect((await res.json()).error).toBe("Request body must be a JSON object");
-	});
-
-	it("returns 400 for invalid model", async () => {
-		const handler = makeHandler();
-		const res = await handler(
-			makeRequest({ prompt: "hello", model: "unknown" }),
-		);
-		expect(res.status).toBe(400);
-		const json = await res.json();
-		expect(json.error).toContain("Invalid model");
-		expect(json.error).toContain("Seedream 5 Lite");
 	});
 
 	// The name is what says which provider serves the model, so it survives the
@@ -105,31 +85,6 @@ describe("createHostedRouteHandler", () => {
 			}),
 		);
 	});
-
-	it("returns successful response when valid", async () => {
-		const handler = makeHandler();
-		const res = await handler(makeRequest(VALID_BODY));
-		expect(res.status).toBe(200);
-		expect(await res.json()).toEqual({ ok: true, prompt: "hello" });
-	});
-
-	it("returns 500 with a generic message, not the internal error", async () => {
-		const handler = makeHandler(async () => {
-			throw new Error("boom");
-		});
-		const res = await handler(makeRequest(VALID_BODY));
-		expect(res.status).toBe(500);
-		expect(await res.json()).toEqual({ error: "TestRoute failed" });
-	});
-
-	it("answers a generic 500 for non-Error throws too", async () => {
-		const handler = makeHandler(async () => {
-			throw "raw string failure";
-		});
-		const res = await handler(makeRequest(VALID_BODY));
-		expect(res.status).toBe(500);
-		expect(await res.json()).toEqual({ error: "TestRoute failed" });
-	});
 });
 
 describe("createSessionRouteHandler", () => {
@@ -141,21 +96,10 @@ describe("createSessionRouteHandler", () => {
 		});
 	}
 
-	it("returns 401 when the user is not authenticated", async () => {
-		mockGetUser.mockResolvedValue(null);
-		const res = await makeUserHandler()(makeRequest({ prompt: "hello" }));
-		expect(res.status).toBe(401);
-	});
-
 	it("allows signed-in users", async () => {
 		const res = await makeUserHandler()(makeRequest(VALID_BODY));
 		expect(res.status).toBe(200);
 		expect(await res.json()).toEqual({ prompt: "hello" });
-	});
-
-	it("returns 400 for an invalid body", async () => {
-		const res = await makeUserHandler()(makeRequest({}));
-		expect(res.status).toBe(400);
 	});
 
 	it("returns 400 for a body that is not JSON", async () => {

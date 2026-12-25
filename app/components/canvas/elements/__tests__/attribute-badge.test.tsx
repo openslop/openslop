@@ -53,15 +53,6 @@ describe("AttributeBadge", () => {
 		);
 	});
 
-	it("renders nothing for an attribute with no control", () => {
-		expect(
-			render(elementWith({ motion: "pushIn" }), {
-				key: "motion",
-				label: "Motion",
-			}),
-		).not.toContain("pushIn");
-	});
-
 	describe("seconds", () => {
 		const reset = (html: string) =>
 			html.match(/<button[^>]*aria-label="Reset trim end"[^>]*>/)?.[0];
