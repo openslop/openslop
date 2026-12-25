@@ -6,6 +6,8 @@ import { PlusCircle } from "@/components/ui/icon";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { asset } from "@/lib/canvas/__tests__/_assets";
 import { inputsFor } from "@/lib/generation/__tests__/_graph";
+import { QueueReader } from "@/lib/generation/__tests__/_queue-reader";
+import type { GenerationJob } from "@/lib/generation/element-generation";
 import { GenerationQueueProvider } from "@/lib/generation/generation-queue-provider";
 import type { ElementVersionStorage } from "@/lib/generation/history";
 import type { MediaItem } from "@/lib/project/media";
@@ -13,7 +15,6 @@ import { ProjectStoreProvider } from "@/lib/project/project-store-provider";
 import { createProjectStore } from "@/lib/project/store";
 import { EditorPanelProvider } from "@/app/components/canvas/panel/editor-panel-context";
 import { AssetEditProvider } from "@/app/components/canvas/elements/named-asset/asset-edit-provider";
-import type { GenerationJob } from "@/lib/generation/element-generation";
 import {
 	chooseTileMenuItem,
 	click,
@@ -29,19 +30,6 @@ vi.mock("@/app/components/canvas/workspace-context", () => ({
 	useShowWorkspace: () => true,
 }));
 
-const cancel = vi.fn();
-let job: GenerationJob | null = null;
-vi.mock("@/app/components/canvas/hooks/use-image-asset", () => ({
-	useImageAsset: () => ({
-		type: "asset_character",
-		kind: "character",
-		url: undefined,
-		job,
-		queuedReason: null,
-		cancel,
-	}),
-}));
-
 const SHOT: MediaItem = {
 	name: "shot",
 	kind: "image",
@@ -55,6 +43,7 @@ const USE_THIS: TilePrimary = {
 const LOAD_REQUEST = 'button[aria-label="Load the request that made shot"]';
 
 const draft = asset("asset_media_image");
+const red = asset("asset_avatar", { name: "Red" });
 const madeTheShot: ElementVersionStorage = {
 	...noHistory,
 	read: async () => [
@@ -71,7 +60,7 @@ const madeTheShot: ElementVersionStorage = {
 
 let canvas: ReturnType<typeof mountOnCanvas>;
 beforeEach(() => {
-	canvas = mountOnCanvas([draft]);
+	canvas = mountOnCanvas([draft, red]);
 });
 afterEach(() => canvas.unmount());
 
@@ -120,14 +109,22 @@ describe("NamedAssetTile", () => {
 	it.each<GenerationJob>([
 		{ state: "queued" },
 		{ state: "generating", startedAt: 0 },
-	])("cancels its $state job", async (shown) => {
-		job = shown;
-		await renderInProject(<NamedAssetTile name="Red" />);
+	])("cancels its $state job", async (job) => {
+		const cancel = vi.fn();
+		await renderInProject(
+			<>
+				<QueueReader
+					onRead={(queue) => {
+						vi.spyOn(queue, "getJob").mockReturnValue(job);
+						queue.cancel = cancel;
+					}}
+				/>
+				<NamedAssetTile name="Red" />
+			</>,
+		);
 
 		await click('button[aria-label="Cancel generation"]');
 
-		expect(cancel).toHaveBeenCalledOnce();
-		cancel.mockClear();
-		job = null;
+		expect(cancel).toHaveBeenCalledExactlyOnceWith(red.id);
 	});
 });

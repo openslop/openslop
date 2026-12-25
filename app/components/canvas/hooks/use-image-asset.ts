@@ -9,7 +9,7 @@ import {
 import { useGenerationJob } from "./use-generation-job";
 import { useQueuedReason } from "./use-queued-reason";
 
-/** A named asset's image asset: which one it is, whatever it last generated, and a way to stop its job. */
+/** A named asset's image asset: which one it is, and whatever it last generated. */
 export function useImageAsset(name = "") {
 	const queue = useGenerationQueue();
 	const [id = "", type] = useSlateSelector((editor) => {
