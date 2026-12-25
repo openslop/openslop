@@ -11,6 +11,7 @@ import { ElevenLabsSTT } from "@/lib/providers/stt/elevenlabs";
 import { CartesiaTTS } from "@/lib/providers/tts/cartesia";
 import type { ConnectorType } from "@/lib/connectors/types";
 import type { Providers } from "@/lib/providers/types";
+import { AlibabaVideo } from "@/lib/providers/video/alibaba";
 import { FalVideo } from "@/lib/providers/video/fal";
 import { RunwareVideo } from "@/lib/providers/video/runware";
 import { readProviderKey, setKeyStatus } from "../provider-keys";
@@ -24,6 +25,7 @@ const VENDORS: Record<
 	BYOKProvider,
 	Partial<{ [K in ConnectorType]: VendorClass<K> }>
 > = {
+	alibaba: { video: AlibabaVideo },
 	anthropic: { text: AnthropicLLM },
 	openai: { text: OpenAILLM },
 	fal: { video: FalVideo },

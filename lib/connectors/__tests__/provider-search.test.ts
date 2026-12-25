@@ -14,6 +14,7 @@ describe("searchProviders", () => {
 			"openslop",
 			"anthropic",
 			"openai",
+			"alibaba",
 			"fal",
 			"runware",
 			"cartesia",
@@ -57,7 +58,12 @@ describe("searchProviders", () => {
 	});
 
 	it("narrows to the capability being browsed", () => {
-		expect(names("", "video")).toEqual(["openslop", "fal", "runware"]);
+		expect(names("", "video")).toEqual([
+			"openslop",
+			"alibaba",
+			"fal",
+			"runware",
+		]);
 		expect(names("", "speech")).toEqual(["openslop", "cartesia"]);
 	});
 
