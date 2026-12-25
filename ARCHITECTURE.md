@@ -144,7 +144,7 @@ The harness is client-side, so Sloppy works through the same canvas, queue and s
 
 | Term            | Where                    | Means                                                                                                                                                                                 |
 | --------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Layout**      | `lib/render/`            | Resolves the canvas and results into a timeline: scene lengths from the speech, visuals spanned across them, transitions. The one length model, shared by preview, render and Sloppy. |
+| **Layout**      | `lib/render/`            | Resolves the canvas and results into a timeline: each visual held for the longer of its clip and speech, and transitions. The one length model, shared by preview, render and Sloppy. |
 | **Captions**    | `lib/captions/`          | Word timings from a speech clip's own job, or a captions job for clips without them, styled by the video settings.                                                                    |
 | **Composition** | `remotion/`              | One Remotion composition that draws the timeline as React.                                                                                                                            |
 | **Player**      | `app/components/player/` | Plays the composition in the editor, so the preview is the export.                                                                                                                    |
