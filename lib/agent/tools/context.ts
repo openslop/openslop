@@ -30,6 +30,10 @@ export type AgentToolContext = Pick<
 	estimateRuntime: () => number;
 	elementResult: (id: string) => Promise<ElementResult | undefined>;
 	elementStates: () => ElementState[];
+	generate: (ids?: string[]) => { queued: string[]; skipped: string[] };
+	generationSettled: (ids: string[]) => Promise<void>;
+	/** Resolves when whoever made the call needs an answer now. */
+	interrupted: () => Promise<void>;
 	readProject: () => ProjectData;
 	modelDefaults: () => ModelDefaults;
 	editScript: (ops: RefineOp[]) => RefineReport;

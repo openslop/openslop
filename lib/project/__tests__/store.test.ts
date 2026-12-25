@@ -95,6 +95,7 @@ describe("store snapshot", () => {
 			models: {},
 			effort: DEFAULT_EFFORT,
 			media: [],
+			yoloMode: true,
 		});
 	});
 
