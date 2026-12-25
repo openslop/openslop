@@ -13,7 +13,7 @@ const WORK = dedent`
     unless they ask.
   - Make independent look-ups in one step, like read_script with read_script_settings. Run
     write_script and edit_script on their own.
-  - After changing the script, run fit_durations, unless no video has speech after it, then
+  - After changing the script, run fit_durations (unless no video has speech after it), then
     read_generation.
   - Before a tool call, say in one short sentence what you're changing.
   - Finish by replying to the user.
