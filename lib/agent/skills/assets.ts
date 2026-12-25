@@ -4,7 +4,7 @@ import type { Skill } from "./registry";
 export const assets = {
 	name: "assets",
 	description:
-		"Setting up the project's assets (characters, voices, locations, props, art style, reference images) before writing a script. Load it before adding or changing an asset in conjunction with writing or changing the script.",
+		"Setting up the project's assets (characters, voices, locations, props, art style, reference images) before writing a script, and making one-off media outside it. Load it before adding or changing an asset in conjunction with writing or changing the script, or before making or editing one-off media.",
 	content: dedent`
 		Change assets with edit_script asset ops. Any visual that names an avatar, location or prop as {{Name}} gets its generated picture as a reference image.
 
@@ -15,7 +15,7 @@ export const assets = {
 		- asset_voice: how someone sounds. Describe the voice by its traits, and generating finds one that fits. When the user asks for a specific sound, a voice by name, or a different voice, choose one with search_voices. Always set its language to the language of its lines. A narrator is just a voice with no avatar.
 		- asset_style: the art style, added to every image and video prompt. Describe the medium, linework, colors and lighting, never a place, subject or time of day.
 		- asset_references: images, usually the user's uploads, sent as reference images with every visual.
-		- asset_media_<type>: drafts from the user's Media panel. Ignore them for now.
+		- asset_media_<type>: the Media panel's draft of each type, which generates into the media library instead of the script. Use it for one-off media: an in-between asset, an edit of an uploaded or generated image (put its URL in referenceImagesOverride), or anything else you can't use the canvas for. Generate it by id, then get the file from read_media.
 
 		## Before a new script
 		Add the assets a script needs before writing it: an asset_voice for everyone who speaks (even only inside videos), an asset_avatar for every character on screen, an asset_location or asset_prop for every place or object in more than one visual, and an art style. Keep any asset the user already set.

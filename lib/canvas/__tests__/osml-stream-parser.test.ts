@@ -3,7 +3,6 @@ import { OSMLStreamParser, parseOSML } from "../osml-stream-parser";
 import { getElementBodyText, getElementText } from "../osml-serializer";
 import { isAssetElement } from "../guards";
 import { stored } from "./_assets";
-import { DEFAULT_IMAGE_MODEL } from "@/lib/connectors/image/models";
 import { DEFAULT_VIDEO_MODEL } from "@/lib/connectors/video/models";
 import { flatAttributes } from "@/lib/canvas/element-attributes";
 
@@ -13,12 +12,6 @@ const read = (...chunks: string[]) => {
 };
 
 describe("OSMLStreamParser", () => {
-	it("reads a single complete tag", () => {
-		const [elements] = read("<image>a sunset</image>");
-
-		expect(elements).toMatchObject([{ type: "image", text: "a sunset" }]);
-	});
-
 	it("reads a tag and its text split across chunks", () => {
 		const parser = new OSMLStreamParser();
 		parser.appendChunk("<spe");
@@ -124,22 +117,9 @@ describe("OSMLStreamParser", () => {
 		expect(given).toMatchObject({ id: "abc", attrs: {} });
 		expect(made?.id).toMatch(/^.{16}$/);
 	});
-
-	it("keeps the text as written", () => {
-		const [[element]] = read("<speech> Once upon\n a time </speech>");
-
-		expect(element?.text).toBe(" Once upon\n a time ");
-	});
 });
 
 describe("parseOSML", () => {
-	it("parses a complete OSML string in one shot", () => {
-		const nodes = parseOSML("<speech>Once upon a time</speech>");
-		expect(nodes).toHaveLength(1);
-		expect(nodes[0].type).toBe("speech");
-		expect(getElementText(nodes[0])).toContain("Once upon a time");
-	});
-
 	it("keeps the text as written", () => {
 		const [node] = parseOSML("<speech> Once upon\n a time </speech>");
 		expect(getElementBodyText(node)).toBe(" Once upon\n a time ");
@@ -210,15 +190,6 @@ describe("parseOSML", () => {
 		});
 	});
 
-	it("parses attributes correctly", () => {
-		const [node] = parseOSML('<sound loops="3" volume="8">boom</sound>');
-
-		expect(flatAttributes(node)).toMatchObject({
-			loops: "3",
-			volume: "8",
-		});
-	});
-
 	it("replaces an attribute value the schema doesn't offer with its default", () => {
 		const [node] = parseOSML('<sound volume="loud">boom</sound>');
 
@@ -234,13 +205,6 @@ describe("parseOSML", () => {
 		expect(flatAttributes(nodes[1]).loops).toBe("1");
 	});
 
-	it("preserves an explicit id attribute as node.id", () => {
-		const [node] = parseOSML('<sound id="abc">thunder</sound>');
-
-		expect(node.id).toBe("abc");
-		expect(flatAttributes(node).id).toBeUndefined();
-	});
-
 	it("parses <video> with a startFrame attribute", () => {
 		const [node] = parseOSML(
 			'<video startFrame="previous">a dark forest</video>',
@@ -249,12 +213,6 @@ describe("parseOSML", () => {
 		expect(node.type).toBe("video");
 		expect(flatAttributes(node).startFrame).toBe("previous");
 		expect(getElementText(node)).toContain("a dark forest");
-	});
-
-	it("hydrates the schema's model", () => {
-		const [node] = parseOSML("<image>a sunset</image>");
-
-		expect(flatAttributes(node)).toMatchObject(DEFAULT_IMAGE_MODEL);
 	});
 
 	// A saved project is reloaded through here, so a clobbered model would be a

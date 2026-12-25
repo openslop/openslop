@@ -4,8 +4,8 @@ import { getVolumeGain } from "@/lib/canvas/element-playback";
 import { cn } from "@/lib/utils";
 import { AudioPlayer } from "./audio-player";
 import { useGenerateControls } from "./generate-controls-context";
-import { GenerationIndicator } from "./generation-indicator";
-import { CancelButton, ErrorMessage } from "./generation-overlays";
+import { ErrorMessage } from "./generation-overlays";
+import { GenerationStatus } from "./generation-status";
 import { DitherLoader } from "./dither-loader";
 import { mediaTint } from "./media-tint";
 import { TileCorner } from "./tile-actions";
@@ -22,7 +22,7 @@ function AudioFace({ children }: { children: ReactNode }) {
 }
 
 function AudioResult({ src }: { src: string }) {
-	const { element, job, queuedReason } = useGenerateControls();
+	const { element, job, queuedReason, cancel } = useGenerateControls();
 	return (
 		<AudioFace>
 			<div
@@ -37,7 +37,13 @@ function AudioResult({ src }: { src: string }) {
 					volume={getVolumeGain(element)}
 					layout="stacked"
 					corner={
-						job && <GenerationIndicator job={job} queuedReason={queuedReason} />
+						job && (
+							<GenerationStatus
+								job={job}
+								queuedReason={queuedReason}
+								onCancel={cancel}
+							/>
+						)
 					}
 				/>
 			</div>
@@ -59,8 +65,11 @@ function AudioPlaceholder() {
 			{error && <ErrorMessage message={error} />}
 			{job && (
 				<TileCorner>
-					<GenerationIndicator job={job} queuedReason={queuedReason} />
-					<CancelButton onClick={cancel} />
+					<GenerationStatus
+						job={job}
+						queuedReason={queuedReason}
+						onCancel={cancel}
+					/>
 				</TileCorner>
 			)}
 		</AudioFace>

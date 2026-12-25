@@ -6,7 +6,7 @@ import { sloppyInstructions } from "../prompt";
 import { listModels } from "@/lib/connectors/models";
 import { CONNECTOR_TYPES } from "@/lib/connectors/types";
 import { MODEL_SKILLS } from "../skills/model-skills";
-import { SKILL_INDEX, SKILLS, type SkillName } from "../skills/registry";
+import { SKILL_NAMES, SKILLS, type SkillName } from "../skills/registry";
 import type { AgentToolContext } from "../tools/context";
 import { executeToolCall } from "../tools/registry";
 
@@ -25,10 +25,10 @@ const withSettings = (scriptSettings: object) =>
 	}) as AgentToolContext;
 
 describe("skills", () => {
-	it("lists every skill in the system prompt", () => {
+	it.each(SKILL_NAMES)("tells Sloppy about the %s skill", (name) => {
 		const [system] = sloppyInstructions({});
 
-		expect(system?.content).toContain(SKILL_INDEX);
+		expect(system?.content).toContain(`- ${name}:`);
 	});
 
 	it("carries the app's own values into a skill", () => {
@@ -90,6 +90,7 @@ describe("read_template", () => {
 	it("hands back the template's guide and example story", async () => {
 		const outcome = await read({ template: template.id });
 
+		expect(outcome.ok && outcome.output).toContain(template.guide);
 		expect(outcome.ok && outcome.output).toContain(template.exampleText);
 	});
 

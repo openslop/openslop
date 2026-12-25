@@ -21,8 +21,8 @@ import {
 	type CaptionAlignX,
 	type CaptionAlignY,
 	type CaptionCasing,
+	type CaptionStyle,
 } from "@/lib/captions/caption-style";
-import { useCaptionStyle } from "@/lib/captions/use-caption-style";
 import { useProject } from "@/lib/project/use-project";
 import { useVideoSetting } from "@/lib/project/use-video-setting";
 import { ModelDefaultControl } from "@/app/components/models/model-default-control";
@@ -59,7 +59,9 @@ const ALIGN_Y_OPTIONS: MediaToggleOption<CaptionAlignY>[] = [
 export function CaptionsPanel() {
 	const captionsEnabled = useVideoSetting("captions");
 	const updateVideoSettings = useProject((state) => state.updateVideoSettings);
-	const [style, setStyle] = useCaptionStyle();
+	const style = useVideoSetting("captionStyle");
+	const setStyle = (captionStyle: Partial<CaptionStyle>) =>
+		updateVideoSettings({ captionStyle });
 	const chain = useModelChain();
 	const updateModels = useProject((state) => state.updateModels);
 

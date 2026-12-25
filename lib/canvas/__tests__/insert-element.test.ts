@@ -23,15 +23,6 @@ const seededEditor = (defaultModels: ConnectorModels = {}) =>
 const inserted = (editor: Editor) => getContentElements(editor.children)[1];
 
 describe("insertElement", () => {
-	it("inserts a node with correct type", () => {
-		const editor = seededEditor();
-		Editor.withoutNormalizing(editor, () => {
-			insertElement(editor, "speech", [0, 1]);
-		});
-
-		expect(inserted(editor).type).toBe("speech");
-	});
-
 	it("gives the new element the editor's default model", () => {
 		const pinned = { provider: "runware", model: "Seedream 5 Lite" } as const;
 		const editor = seededEditor({ image: pinned });

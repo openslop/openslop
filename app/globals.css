@@ -50,6 +50,23 @@
 	}
 }
 
+/* Fades the right edge of a sideways scroller until its end; no effect when everything fits. */
+@utility scroll-fade-r {
+	scroll-padding-right: 3rem;
+	animation: scroll-fade-r linear;
+	animation-timeline: scroll(self inline);
+}
+
+@keyframes scroll-fade-r {
+	0%,
+	99% {
+		mask-image: linear-gradient(to right, black calc(100% - 3rem), transparent);
+	}
+	100% {
+		mask-image: none;
+	}
+}
+
 /* Two tint strengths of a clip's own colour; the ramp flips both with the theme. */
 @utility timeline-clip-surface {
 	background-color: color-mix(in oklab, currentColor 22%, var(--element-card));
@@ -207,6 +224,10 @@
 	--generate-disabled-foreground: var(--grey-500);
 	--orb-from: #d99b1f;
 	--orb-to: #9c3813;
+	--turbo-bright: #e09a1c;
+	--turbo: #c8431a;
+	--turbo-deep: #9c2f13;
+	--turbo-foreground: #fff;
 	--tertiary: #772a4d;
 	--tertiary-foreground: #d29cb8;
 	--accent: var(--blurple-500);
@@ -350,6 +371,9 @@
 	--generate-disabled-foreground: var(--grey-500);
 	--orb-from: #ffbf48;
 	--orb-to: #be4a1d;
+	--turbo-bright: #ffbf48;
+	--turbo: #e8571f;
+	--turbo-deep: #a83a17;
 	--tertiary: #772a4d;
 	--tertiary-foreground: #d29cb8;
 	--accent-foreground: #fff;
@@ -721,7 +745,8 @@
 
 .composer-beam::after,
 .composer-outline::after,
-.composer-outline-checked:has([data-state="checked"])::after {
+.composer-outline-checked:has([data-state="checked"])::after,
+.turbo::after {
 	content: "";
 	position: absolute;
 	inset: 0;
@@ -769,9 +794,91 @@
 	}
 }
 
+.turbo {
+	position: relative;
+	isolation: isolate;
+}
+
+.turbo::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	border-radius: inherit;
+	opacity: 0;
+	transition: opacity var(--duration-fast) var(--ease-productive);
+	background:
+		url("/grain.png") 0 0 / 50px 50px,
+		radial-gradient(circle, var(--turbo-bright), transparent 42%) 0% 20% / 170%
+			170%,
+		radial-gradient(circle, var(--turbo-deep), transparent 58%) 100% 0% / 190%
+			190%,
+		radial-gradient(
+				circle,
+				color-mix(in oklab, var(--turbo-bright) 55%, var(--turbo)),
+				transparent 50%
+			)
+			40% 100% / 180% 180%,
+		var(--turbo);
+	background-blend-mode: overlay, normal, normal, normal, normal;
+}
+
+.turbo:hover::after {
+	background: conic-gradient(
+		from var(--composer-beam-angle),
+		transparent 0 50%,
+		var(--turbo-bright) 78%,
+		var(--foreground) 94%,
+		transparent
+	);
+	animation: composer-beam 2.6s linear infinite;
+}
+
+.turbo[aria-pressed="true"] {
+	color: var(--turbo-foreground);
+}
+
+.turbo[aria-pressed="true"]::before {
+	opacity: 1;
+	animation: turbo-drift 5s ease-in-out infinite;
+}
+
+.turbo[aria-pressed="true"]::after {
+	inset: -2.5px;
+	padding: 1.5px;
+	border-radius: calc(var(--radius) + 0.5px);
+}
+
+@keyframes turbo-drift {
+	33% {
+		background-position:
+			0 0,
+			90% 60%,
+			10% 80%,
+			0% 20%,
+			0 0;
+	}
+	66% {
+		background-position:
+			0 0,
+			40% 100%,
+			60% 20%,
+			100% 50%,
+			0 0;
+	}
+}
+
+/* Keeps the white bolt readable where the fill glows brightest */
+.turbo[aria-pressed="true"] > * {
+	filter: drop-shadow(0 0 1px var(--turbo-deep))
+		drop-shadow(0 0 3px var(--turbo-deep));
+}
+
 @media (prefers-reduced-motion: reduce) {
-	.composer-beam::after {
-		animation: none;
+	.composer-beam::after,
+	.turbo::before,
+	.turbo::after {
+		animation: none !important;
 	}
 }
 

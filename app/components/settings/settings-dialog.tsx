@@ -61,9 +61,9 @@ export function SettingsDialog() {
 			onOpenChange={(open) => !open && settings.close()}
 		>
 			<DialogContent
-				glow={false}
+				surface="recessed"
 				showCloseButton={false}
-				className="h-[min(46rem,calc(100dvh-2rem))] max-w-4xl gap-3 bg-surface-recessed p-4"
+				className="h-[min(46rem,calc(100dvh-2rem))] max-w-4xl gap-3"
 			>
 				<div className="flex items-center justify-between gap-3">
 					<DialogTitle className="text-label font-semibold">

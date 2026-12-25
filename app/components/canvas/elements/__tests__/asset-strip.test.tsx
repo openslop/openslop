@@ -210,7 +210,7 @@ describe("AssetStrip", () => {
 		expect(store.getState().media).toHaveLength(1);
 	});
 
-	it("does not offer to delete a reference's file, nor view it larger off the references editor", async () => {
+	it("offers no way to delete a reference's file", async () => {
 		await openUploadedReference();
 
 		expect(

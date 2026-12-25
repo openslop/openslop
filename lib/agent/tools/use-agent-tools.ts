@@ -2,6 +2,8 @@
 
 import { useCallback, useRef } from "react";
 import { useSlateStatic } from "slate-react";
+import map from "lodash/map";
+import partition from "lodash/partition";
 import pick from "lodash/pick";
 import { voiceOf } from "@/lib/canvas/assets";
 import { findElementById, requireElement } from "@/lib/canvas/editor-ops";
@@ -23,6 +25,8 @@ import { uploadedMedia } from "@/lib/project/media";
 import { useProjectId } from "@/lib/project/project-provider";
 import { useGenerationQueue } from "@/lib/generation/generation-queue-provider";
 import { buildNode, buildNodes } from "@/lib/generation/generation-graph";
+import { hasPrompt } from "@/lib/generation/graph";
+import { needsGeneration } from "@/lib/generation/staleness";
 import { staleReason } from "@/lib/generation/stale-reason";
 import { useBuildContext } from "@/lib/generation/use-build-context";
 import { findProviderKey } from "@/lib/connectors/provider-key";
@@ -53,7 +57,10 @@ export function useAgentTools() {
 	const createConnector = useCreateConnector();
 
 	return useCallback(
-		(call: { toolName: string; input: unknown }) => {
+		(
+			call: { toolName: string; input: unknown },
+			interrupted: AgentToolContext["interrupted"],
+		) => {
 			const markScriptRead = () => {
 				lastRead.current = editor.children;
 			};
@@ -86,6 +93,27 @@ export function useAgentTools() {
 							),
 					);
 				},
+				generate: (ids) => {
+					const requireGenerated = (id: string) => {
+						const [element] = requireElement(editor, id);
+						if (!isGenerated(element))
+							throw new Error(`${id} is not an element that generates media.`);
+						return element;
+					};
+					const elements =
+						ids?.map(requireGenerated) ?? getContentElements(editor.children);
+					const nodes = buildNodes(elements, buildContext()).filter(
+						(node) => ids || needsGeneration(node, queue),
+					);
+					const [ready, skipped] = partition(
+						nodes,
+						(node) => hasPrompt(node) && !queue.getVersion(node.id)?.pinned,
+					);
+					queue.enqueueGraph(ready);
+					return { queued: map(ready, "id"), skipped: map(skipped, "id") };
+				},
+				generationSettled: queue.settled,
+				interrupted,
 				readProject: () => store.getState(),
 				modelDefaults: () => ({
 					project: store.getState().models,

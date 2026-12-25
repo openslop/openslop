@@ -4,7 +4,7 @@ export const KINDS = ["solo", "team", "clients"] as const;
 
 export type Kind = (typeof KINDS)[number];
 
-export const hasStudio = (kind: Kind | undefined) =>
+const hasStudio = (kind: Kind | undefined) =>
 	kind === "team" || kind === "clients";
 
 /** Whose keys run the models: the person's own (BYOK), or hosted. */

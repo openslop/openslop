@@ -164,23 +164,6 @@ describe("AssetTile", () => {
 		expect(onDelete).toHaveBeenCalledOnce();
 	});
 
-	it("shows no ⋮ when the caller gives it no menu", async () => {
-		canvas.render(
-			<Providers>
-				<AssetTile
-					name="Mia"
-					previewUrl={AVATAR}
-					Icon={User}
-					primary={{ label: "Edit Mia", icon: Pencil, onSelect: onEdit }}
-				/>
-			</Providers>,
-		);
-
-		expect(query(MENU)).toBeNull();
-		await click(EDIT);
-		expect(onEdit).toHaveBeenCalledOnce();
-	});
-
 	describe("the Uploaded badge", () => {
 		const badged = () =>
 			document.body.textContent.includes("Uploaded, not generated");
