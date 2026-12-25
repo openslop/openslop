@@ -13,6 +13,7 @@ import { getElementText } from "@/lib/canvas/osml-serializer";
 import type { ContentElement } from "@/lib/canvas/types";
 import { cn } from "@/lib/utils";
 import { ELEMENT_CONFIGS } from "./element-configs";
+import { usePromptAdditions } from "./prompt-additions";
 import { useUploadLock } from "./upload-lock";
 
 const LOOKS = {
@@ -33,6 +34,7 @@ export function ElementInput({
 	fold = "fixed",
 	dir,
 	lock,
+	additions,
 	className,
 	children,
 }: {
@@ -43,6 +45,8 @@ export function ElementInput({
 	className?: string;
 	/** Shown over the prompt, which stays read-only while it is. */
 	lock?: ReactNode;
+	/** Shown under the prompt while it is unlocked. */
+	additions?: ReactNode;
 	children: ReactNode;
 }) {
 	const locked = Boolean(lock);
@@ -70,13 +74,15 @@ export function ElementInput({
 			>
 				{children}
 			</div>
-			{locked && (
+			{locked ? (
 				<div
 					contentEditable={false}
 					className="absolute inset-0 flex items-center justify-center select-none"
 				>
 					{lock}
 				</div>
+			) : (
+				additions
 			)}
 		</div>
 	);
@@ -92,6 +98,7 @@ export function ElementPrompt({
 	children: ReactNode;
 }) {
 	const editor = useSlateStatic();
+	const additions = usePromptAdditions(element);
 	const selected = useSelected();
 	const focused = useFocused();
 	const unlockButton = useUploadLock(() => {
@@ -107,6 +114,7 @@ export function ElementPrompt({
 			fold={selected && focused ? "open" : "clamped"}
 			dir={dir}
 			lock={unlockButton}
+			additions={additions}
 			className="flex-1"
 		>
 			{children}

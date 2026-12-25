@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { Image } from "@/components/ui/icon";
 import { AttributeSchema, type AttributeDef } from "../attributes/schema";
+import { excludedAdditionsDef } from "../attributes/prompt-additions";
 import {
 	motionDef,
 	OWN_MODEL_DEFS,
@@ -28,6 +29,7 @@ export function imageAttributesFor(model: ModelRef) {
 	return AttributeSchema.from([
 		...OWN_MODEL_DEFS,
 		referenceImagesDef,
+		excludedAdditionsDef,
 		resolutionDef(entry.resolutions),
 		formatDef(imageFormats(entry)),
 		motionDef,

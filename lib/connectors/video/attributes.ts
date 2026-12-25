@@ -1,3 +1,4 @@
+import { excludedAdditionsDef } from "../attributes/prompt-additions";
 import { AttributeSchema } from "../attributes/schema";
 import {
 	durationDef,
@@ -25,6 +26,7 @@ export const videoAttributesFor = (model: ModelRef) => {
 			...referenceImagesDef,
 			edit: { ...imagesEdit, continuity: true },
 		},
+		excludedAdditionsDef,
 		resolutionDef(resolutions),
 		durationDef(maxDurationSec),
 		loopDef,

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import type { Descendant } from "slate";
 import { getCanvasElements } from "@/lib/canvas/assets";
-import { element } from "@/lib/canvas/__tests__/_assets";
+import { asset, element } from "@/lib/canvas/__tests__/_assets";
 import { createCanvasElement } from "@/lib/canvas/create-canvas-element";
 import {
 	isGenerated,
@@ -210,5 +210,36 @@ describe("what the plugins declare", () => {
 				EMPTY_CONTEXT,
 			),
 		).toThrow(`Two plugins declare "Red's avatar"`);
+	});
+});
+
+describe("a prompt addition the element excludes", () => {
+	const EXCLUDED = { excludedAdditions: "art-style" };
+	const styled = (text: string) => {
+		assets = [asset("asset_style", { text })];
+	};
+
+	it("is not read, so a new art style leaves the element as it was", () => {
+		styled("noir");
+		const image = element("img", "image", "a cat", EXCLUDED);
+		edit(image);
+		const before = nodeOf(image);
+
+		styled("watercolor");
+		edit(image);
+
+		expect(before.inputs.reads).not.toHaveProperty("the art style");
+		expect(nodeOf(image)).toBe(before);
+	});
+
+	it("stales the element when it is excluded", () => {
+		styled("noir");
+		edit(element("img", "image", "a cat"));
+		const before = nodeOf(element("img", "image", "a cat"));
+
+		const excluded = element("img", "image", "a cat", EXCLUDED);
+		edit(excluded);
+
+		expect(nodeOf(excluded)).not.toBe(before);
 	});
 });

@@ -1,7 +1,11 @@
 import type { LanguageModelV4CallOptions } from "@ai-sdk/provider";
 import type { Caption } from "@remotion/captions";
 import { z } from "zod";
-import { ContentTypeSchema, type CanvasElement } from "@/lib/canvas/types";
+import {
+	ContentTypeSchema,
+	type CanvasElement,
+	type EditableAssetType,
+} from "@/lib/canvas/types";
 import type { Dependency, Read } from "@/lib/generation/declare";
 import type { MediaResolution } from "@/lib/project/aspect-ratio";
 import type { voiceSearchParamsSchema } from "@/lib/project/types";
@@ -122,8 +126,15 @@ export interface PluginContext {
 	signal?: AbortSignal;
 }
 
+/** A project asset whose text a plugin adds to the prompt. */
+export type PromptAddition = {
+	label: string;
+	asset: EditableAssetType;
+};
+
 export interface ConnectorPlugin<TParams = unknown, TResult = unknown> {
 	name: string;
+	promptAddition?: PromptAddition;
 	dependencies?: readonly Dependency[];
 	/** The model the element generates on, when it is picked somewhere other than the element. */
 	model?(element: CanvasElement, canvas: CanvasElement[]): ModelPick;

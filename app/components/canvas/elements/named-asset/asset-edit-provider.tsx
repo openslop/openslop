@@ -5,10 +5,10 @@ import { Dialog } from "@/components/ui/dialog";
 import { useSlateStatic } from "slate-react";
 import { addNamedAsset, ensureAsset } from "@/lib/canvas/asset-ops";
 import { imageAssetTypeOf } from "@/lib/canvas/assets";
+import type { EditableAssetType } from "@/lib/canvas/types";
 import {
 	AssetEditContext,
 	type AssetEditors,
-	type EditableAssetType,
 	type NewNamedAsset,
 } from "../asset-edit-context";
 import { ArtStyleDialog } from "../style/art-style-dialog";
