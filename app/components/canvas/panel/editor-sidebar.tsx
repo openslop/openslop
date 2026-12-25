@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { memo, type ReactNode } from "react";
+import { Fragment, memo, type ReactNode } from "react";
 import {
 	FolderOpen,
 	FolderOpenFill,
@@ -26,12 +26,16 @@ import {
 	X,
 } from "@/components/ui/icon";
 import { TooltipIconButton } from "@/components/ui/icon-button";
+import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
 import { SloppyComposer } from "@/app/components/sloppy/sloppy-composer";
 import { SloppyPanel } from "@/app/components/sloppy/sloppy-panel";
 import { useEditorPanel } from "./editor-panel-context";
-import type { PanelKey } from "./panel-keys";
-import { Rail } from "./rail";
+import {
+	PINNED_PANEL_KEYS,
+	RAIL_PANEL_GROUPS,
+	type PanelKey,
+} from "./panel-keys";
 import { ResizeHandle } from "@/app/components/resize/resize-handle";
 import { useResize } from "@/app/components/resize/use-resize";
 import { MediaPanel } from "../media/media-panel";
@@ -187,6 +191,33 @@ function PanelRailItem({ panelKey }: { panelKey: PanelKey }) {
 /** Room for a panel card of about 280px, up to about twice that. */
 const PANEL_WIDTH = { default: 300, min: 300, max: 490 };
 
+function Rail() {
+	return (
+		<nav
+			aria-label="Panels"
+			className="mr-2 flex w-14 shrink-0 flex-col items-center gap-1 pt-4 pl-1 lg:w-[72px]"
+		>
+			<RailItem icon={Home} label="Home" href="/" />
+			<div className="-mx-1.5 flex min-h-0 flex-1 flex-col items-center gap-1 self-stretch overflow-y-auto scrollbar-gutter-both">
+				{RAIL_PANEL_GROUPS.map((group) => (
+					<Fragment key={group.join()}>
+						<Separator className="my-1" />
+						{group.map((key) => (
+							<PanelRailItem key={key} panelKey={key} />
+						))}
+					</Fragment>
+				))}
+			</div>
+			<div className="flex w-full shrink-0 flex-col items-center gap-1 pb-3">
+				<Separator className="my-1" />
+				{PINNED_PANEL_KEYS.map((key) => (
+					<PanelRailItem key={key} panelKey={key} />
+				))}
+			</div>
+		</nav>
+	);
+}
+
 /** The open panel at the width its handle is dragged to; a drag re-renders only this frame. */
 function ResizablePanel({ children }: { children: ReactNode }) {
 	const { size, handle } = useResize({
@@ -218,10 +249,7 @@ function EditorSidebarComponent() {
 			data-panel-open={current ? "" : undefined}
 			className="peer flex shrink-0 max-sm:data-panel-open:flex-1"
 		>
-			<Rail
-				home={<RailItem icon={Home} label="Home" href="/" />}
-				Item={PanelRailItem}
-			/>
+			<Rail />
 
 			{current && (
 				<ResizablePanel>
