@@ -12,10 +12,6 @@ vi.mock("@/lib/api/job-queue", () => ({
 	enqueueJob: (...args: unknown[]) => mockEnqueueJob(...args),
 }));
 
-vi.mock("@/lib/api/logger", () => ({
-	logger: { error: vi.fn(), warn: vi.fn() },
-}));
-
 const mockGetUser = vi.fn();
 vi.mock("@/lib/api/auth", () => ({ getUser: () => mockGetUser() }));
 

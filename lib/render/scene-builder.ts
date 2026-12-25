@@ -1,7 +1,7 @@
 import remove from "lodash/remove";
 import { CONTENT_TYPES } from "@/lib/canvas/types";
 import {
-	DEFAULT_FPS,
+	FPS,
 	MIN_DURATION_SEC,
 	type ResolvedElement,
 	type Sequence,
@@ -14,9 +14,6 @@ import { totalDuration } from "./sequences";
 import { loopStrideSec } from "./audio-fade";
 import { toFrames, toSeconds } from "./frames";
 import { transitionOverlapSec } from "./transitions";
-
-export type BuildLayoutOptions = VideoSettings &
-	Partial<Pick<RenderLayout, "fps">>;
 
 // Durations accumulated on the frame grid land a few ULPs above a whole frame.
 // Without this slack the total ceils into a trailing frame with no content.
@@ -68,11 +65,11 @@ const isStill = ({ element }: Sequence) =>
 /** A foreground starts a scene, an overlay extends it, a background replaces its type's layer, and an effect starts with its visual or where the speech before it ends. */
 export function buildRenderLayout(
 	elements: ResolvedElement[],
-	{ aspectRatio, fps = DEFAULT_FPS, ...settings }: BuildLayoutOptions,
+	{ aspectRatio, ...settings }: VideoSettings,
 ): RenderLayout {
 	// Scenes are laid down one rounded duration at a time while layers are
 	// positioned from the accumulated seconds; snapping here keeps them equal.
-	const onGrid = (sec: number) => toSeconds(toFrames(sec, fps), fps);
+	const onGrid = (sec: number) => toSeconds(toFrames(sec, FPS), FPS);
 	const transitionDurationSec = onGrid(
 		transitionOverlapSec(settings.transitionType),
 	);
@@ -133,12 +130,12 @@ export function buildRenderLayout(
 
 	return {
 		...settings,
-		fps,
+		fps: FPS,
 		...ASPECT_RATIO_DIMENSIONS[aspectRatio].output,
 		series,
 		sequences,
 		totalDurationSec,
-		totalFrames: Math.max(2, Math.ceil(totalDurationSec * fps - FRAME_EPSILON)),
+		totalFrames: Math.max(2, Math.ceil(totalDurationSec * FPS - FRAME_EPSILON)),
 		transitionDurationSec,
 	};
 }

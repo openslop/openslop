@@ -7,8 +7,9 @@ import type { AssetResult } from "@/lib/connectors/types";
 import type { Version } from "@/lib/generation/element-generation";
 import { getDuration } from "../canvas/element-playback";
 import { estimateSpeechSec } from "../project/video-length";
+import type { VideoSettings } from "../project/video-settings";
 import { resolveElements } from "./resolve";
-import { buildRenderLayout, type BuildLayoutOptions } from "./scene-builder";
+import { buildRenderLayout } from "./scene-builder";
 
 const scriptedLengthSec = (element: ContentElement): number => {
 	if (isSpeech(element)) return estimateSpeechSec(spokenWords(element));
@@ -30,7 +31,7 @@ const scriptedResult = (element: ContentElement): AssetResult => ({
 /** The runtime after Generate All: pinned media keeps its own length, everything else runs the length the script sets. */
 export const estimateRuntime = (
 	descendants: Descendant[],
-	settings: BuildLayoutOptions,
+	settings: VideoSettings,
 	getVersion: (id: string) => Version | null,
 ): number => {
 	const scenes = descendants.filter(isScene);

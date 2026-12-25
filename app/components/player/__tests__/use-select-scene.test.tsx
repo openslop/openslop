@@ -10,7 +10,7 @@ vi.mock("../player-control-context", () => ({
 	usePlayerControl: () => ({ jumpTo }),
 }));
 vi.mock("../render-layout-context", () => ({
-	useLayout: () => ({ layout: { fps: 30, totalDurationSec: 60 } }),
+	useLayout: () => ({ layout: { fps: 30 } }),
 }));
 vi.mock("@/app/components/scene-selection/active-scene-context", () => ({
 	useSetActiveSceneId: () => () => {},
