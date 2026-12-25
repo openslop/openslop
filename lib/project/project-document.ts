@@ -1,4 +1,3 @@
-import omit from "lodash/omit";
 import type { Editor } from "slate";
 import { serializeOSMLWithScenes } from "@/lib/canvas/osml-serializer";
 import { getContentElements } from "@/lib/canvas/scenes";
@@ -40,8 +39,7 @@ export function createProjectDocument({
 
 		write: (content) => {
 			// The script is read on the project's pinned models, so they land first.
-			// YOLO mode is permission to spend, so an old version never brings it back.
-			store.setState(omit(content.store, "yoloMode"));
+			store.setState(content.store);
 			applyScriptToEditor(editor, content.script);
 			queue.replaceOutcomes(content.generation);
 		},
