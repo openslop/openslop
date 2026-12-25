@@ -35,7 +35,7 @@ import {
 import { RULER_TAIL_PX, useTimelineZoomContext } from "./timeline-zoom-context";
 import { TimelineTrimHandles } from "./timeline-trim-handle";
 import { useClipTrim } from "./use-clip-trim";
-import { useTrimSnap, type TrimSnap } from "./use-trim-snap";
+import { useSnapTargets, type SnapTargetsFor } from "./use-snap-targets";
 
 const MIN_CLIP_WIDTH_PX = 2;
 
@@ -84,14 +84,18 @@ function SelectButton({
 function Clip({
 	clip,
 	pxPerSec,
-	snap,
+	snapTargetsFor,
+	snapGuideContainer,
 	selected,
 	onSelect,
-}: ClipProps<TimelineClipData> & { snap: TrimSnap }) {
-	const { trim, trimming, extensionSec, handleProps } = useClipTrim(
+}: ClipProps<TimelineClipData> & {
+	snapTargetsFor: SnapTargetsFor;
+	snapGuideContainer: HTMLElement | null;
+}) {
+	const { trim, trimming, snappedSec, extensionSec, handleProps } = useClipTrim(
 		clip,
 		pxPerSec,
-		snap,
+		snapTargetsFor,
 	);
 	const width = Math.max(trim.trimDurationSec * pxPerSec, MIN_CLIP_WIDTH_PX);
 	const extensionWidth = extensionSec * pxPerSec;
@@ -144,6 +148,11 @@ function Clip({
 					</SelectButton>
 				</ClipSlot>
 			) : null}
+			<TimelineSnapGuide
+				snappedSec={snappedSec}
+				pxPerSec={pxPerSec}
+				container={snapGuideContainer}
+			/>
 		</>
 	);
 }
@@ -207,7 +216,9 @@ export function Timeline() {
 	const hoverHead = useRef<HoverHeadHandle>(null);
 	const rows = useMemo(() => buildTimelineRows(layout), [layout]);
 	const captionRows = useMemo(() => buildCaptionRows(layout), [layout]);
-	const { snap, guide: snapGuide } = useTrimSnap(rows, layout.fps);
+	const snapTargetsFor = useSnapTargets(rows, layout.fps);
+	const [snapGuideContainer, setSnapGuideContainer] =
+		useState<HTMLElement | null>(null);
 	const { viewportRef, pxPerSec } = useTimelineZoomContext();
 
 	const scrub = usePlayerScrub();
@@ -291,7 +302,8 @@ export function Timeline() {
 										key={clip.key}
 										clip={clip}
 										pxPerSec={pxPerSec}
-										snap={snap}
+										snapTargetsFor={snapTargetsFor}
+										snapGuideContainer={snapGuideContainer}
 										selected={selectedKey === clip.key}
 										onSelect={select}
 									/>
@@ -306,7 +318,8 @@ export function Timeline() {
 						className="pointer-events-none relative z-20"
 					>
 						<TimelineHoverHead ref={hoverHead} pxPerSec={pxPerSec} />
-						<TimelineSnapGuide ref={snapGuide} pxPerSec={pxPerSec} />
+						{/* Paints under the playhead. */}
+						<div ref={setSnapGuideContainer} />
 						<TimelinePlayhead />
 					</div>
 				</div>

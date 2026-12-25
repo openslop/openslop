@@ -16,7 +16,7 @@ export function snapTarget(
 	return Math.abs(nearest - sec) <= thresholdSec ? nearest : null;
 }
 
-type SnappedTrim = { trim: Trim; snappedSec: number | null };
+export type SnappedTrim = { trim: Trim; snappedSec: number | null };
 
 /** Where the handle sits on the timeline: the end handle moves the end, the start handle cuts the in-point from where the clip starts. */
 const edgeSec = ({ element, start }: Sequence, edge: TrimEdge, trim: Trim) =>

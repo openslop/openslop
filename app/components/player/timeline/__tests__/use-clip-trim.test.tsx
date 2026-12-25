@@ -29,10 +29,10 @@ const clip: TimelineClip = {
 };
 
 const NEARBY_SEC = 9.5;
-const snap = { targets: () => [NEARBY_SEC], onSnap: () => {} };
+const snapTargetsFor = () => [NEARBY_SEC];
 
 function Handles() {
-	const { handleProps } = useClipTrim(clip, PX_PER_SEC, snap);
+	const { handleProps } = useClipTrim(clip, PX_PER_SEC, snapTargetsFor);
 	return (
 		<>
 			<div data-testid="start" {...handleProps.start} />
