@@ -1,12 +1,11 @@
 import type { ReactNode } from "react";
 import { Thumbnail, ThumbnailFace } from "@/components/ui/thumbnail";
 import { getVolumeGain } from "@/lib/canvas/element-playback";
-import type { GenerationJob } from "@/lib/generation/element-generation";
 import { cn } from "@/lib/utils";
 import { AudioPlayer } from "./audio-player";
 import { useGenerateControls } from "./generate-controls-context";
-import { GenerationIndicator } from "./generation-indicator";
-import { CancelButton, ErrorMessage } from "./generation-overlays";
+import { ErrorMessage } from "./generation-overlays";
+import { GenerationStatus } from "./generation-status";
 import { DitherLoader } from "./dither-loader";
 import { mediaTint } from "./media-tint";
 import { TileCorner } from "./tile-actions";
@@ -22,18 +21,8 @@ function AudioFace({ children }: { children: ReactNode }) {
 	);
 }
 
-function AudioJob({ job }: { job: GenerationJob }) {
-	const { queuedReason, cancel } = useGenerateControls();
-	return (
-		<>
-			<GenerationIndicator job={job} queuedReason={queuedReason} />
-			<CancelButton onClick={cancel} />
-		</>
-	);
-}
-
 function AudioResult({ src }: { src: string }) {
-	const { element, job } = useGenerateControls();
+	const { element, job, queuedReason, cancel } = useGenerateControls();
 	return (
 		<AudioFace>
 			<div
@@ -47,7 +36,15 @@ function AudioResult({ src }: { src: string }) {
 					src={src}
 					volume={getVolumeGain(element)}
 					layout="stacked"
-					corner={job && <AudioJob job={job} />}
+					corner={
+						job && (
+							<GenerationStatus
+								job={job}
+								queuedReason={queuedReason}
+								onCancel={cancel}
+							/>
+						)
+					}
 				/>
 			</div>
 			<TileCorner position="bottom-right">
@@ -58,7 +55,7 @@ function AudioResult({ src }: { src: string }) {
 }
 
 function AudioPlaceholder() {
-	const { element, job, error } = useGenerateControls();
+	const { element, job, queuedReason, error, cancel } = useGenerateControls();
 	return (
 		<AudioFace>
 			<DitherLoader
@@ -68,7 +65,11 @@ function AudioPlaceholder() {
 			{error && <ErrorMessage message={error} />}
 			{job && (
 				<TileCorner>
-					<AudioJob job={job} />
+					<GenerationStatus
+						job={job}
+						queuedReason={queuedReason}
+						onCancel={cancel}
+					/>
 				</TileCorner>
 			)}
 		</AudioFace>
