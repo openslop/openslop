@@ -62,6 +62,8 @@ export function ElementContainer({
 				{...nodeAttributes}
 				className={cn(
 					"group/card @container/element relative flex min-h-29 animate-fadeInUp gap-2 rounded-md border border-border bg-element-card p-2 @max-lg/canvas:flex-col",
+					// Skipped off screen, a card keeps the height its w-44 thumbnail gives it.
+					"[contain-intrinsic-height:calc(--spacing(44)*9/16)] @lg/canvas:[content-visibility:auto]",
 					playing && "composer-outline",
 				)}
 			>
