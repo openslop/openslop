@@ -794,8 +794,7 @@
 	}
 }
 
-/* The YOLO toggle: a plain icon button while off, the composer's beam on hover, and a
-   grainy ember fill inside the beam while on */
+/* The YOLO toggle, lit while `aria-pressed`. */
 .turbo {
 	position: relative;
 	isolation: isolate;
