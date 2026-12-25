@@ -8,6 +8,7 @@ import { ProjectStoreProvider } from "@/lib/project/project-store-provider";
 import { createProjectStore, type ProjectStore } from "@/lib/project/store";
 import type { SavedOutcomes } from "@/lib/generation/element-generation";
 import { GenerationQueueProvider } from "@/lib/generation/generation-queue-provider";
+import { imageNode } from "@/lib/generation/__tests__/_graph";
 import { QueueReader } from "@/lib/generation/__tests__/_queue-reader";
 import type { GenerationQueue } from "@/lib/generation/queue";
 import { EditorPanelProvider } from "@/app/components/canvas/panel/editor-panel-context";
@@ -30,6 +31,10 @@ import { MediaLibrary } from "../media-library";
 const { transcribe } = vi.hoisted(() => ({ transcribe: vi.fn() }));
 vi.mock("@/lib/connectors/use-create-connector", () => ({
 	useCreateConnector: () => () => ({ generate: transcribe }),
+}));
+
+vi.mock("@/lib/generation/generate-for-element", () => ({
+	generateForElement: () => new Promise(() => {}),
 }));
 
 vi.mock("@/lib/project/project-provider", () => ({
@@ -84,6 +89,20 @@ describe("MediaLibrary", () => {
 		await click('button[aria-label="Generation failed: show error"]');
 
 		expect(document.body.textContent).toContain("Out of credits");
+	});
+
+	it.each([
+		["Images", asset("asset_media_image")],
+		["Audio", asset("asset_media_music")],
+	])("cancels a draft generating in %s", async (kind, draft) => {
+		open(asset("asset_media_image"), {}, [draft]);
+		await click(`[role=radio][aria-label="${kind}"]`);
+		await act(async () => queue.enqueueGraph([imageNode(draft.id)]));
+
+		await click('button[aria-label="Cancel generation"]');
+
+		expect(queue.getJob(draft.id)).toBeNull();
+		expect(document.body.textContent).toContain(`No ${kind.toLowerCase()} yet`);
 	});
 
 	it("lists the media of the kind shown and deletes an item once confirmed", async () => {

@@ -2,7 +2,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { mountOnCanvas } from "@/app/components/canvas/__tests__/_mount";
+import { click, mountOnCanvas } from "@/app/components/canvas/__tests__/_mount";
 import { volumeToGain } from "@/lib/canvas/element-attributes";
 import type { GenerationJob } from "@/lib/generation/element-generation";
 import { AudioResultPreview } from "../audio-result-preview";
@@ -12,12 +12,14 @@ vi.mock("@/lib/components/waveform-bars", () => ({
 }));
 let element: { type: string; layoutAttributes: { volume: string } };
 let job: GenerationJob | null = null;
+const cancel = vi.fn();
 vi.mock("@/app/components/canvas/elements/generate-controls-context", () => ({
 	useGenerateControls: () => ({
 		element,
 		job,
 		queuedReason: null,
 		error: null,
+		cancel,
 		result: { audioUrl: "https://audio/sfx.mp3", durationSec: 2 },
 	}),
 }));
@@ -68,5 +70,15 @@ describe("AudioResultPreview", () => {
 
 		expect(document.body.querySelector("audio")).toBeNull();
 		expect(document.body.querySelector("canvas")).not.toBeNull();
+	});
+
+	it("cancels a queued regeneration while its result still plays", async () => {
+		job = { state: "queued" };
+		renderPreview();
+
+		await click('button[aria-label="Cancel generation"]');
+
+		expect(cancel).toHaveBeenCalledOnce();
+		expect(audio().src).toBe("https://audio/sfx.mp3");
 	});
 });
