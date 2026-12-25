@@ -51,7 +51,6 @@ it("lists Sloppy's tools and new_slop with their input schemas", async () => {
 	const names = tools.map(({ name }: { name: string }) => name);
 	expect(names).toContain("read_title");
 	expect(names).toContain("new_slop");
-	expect(names).toContain("wait_for_generation");
 	expect(tools[0].inputSchema.type).toBe("object");
 });
 

@@ -11,7 +11,7 @@ import {
 	SCRIPT_STREAM_FIELDS,
 	SLOPPY_TOOLS,
 } from "./tools/registry";
-import { SLOPPY_DATA, sloppyMetadataSchema, type SloppyMessage } from "./types";
+import { sloppyMetadataSchema, type SloppyMessage } from "./types";
 
 /** The last reply, which the editor may have added to or stopped, and what the user said since. */
 export function messagesToSave(messages: SloppyMessage[]): SloppyMessage[] {
@@ -154,7 +154,6 @@ export async function parseSentMessages(
 	const parsed = await safeValidateUIMessages<SloppyMessage>({
 		messages,
 		metadataSchema,
-		dataSchemas: SLOPPY_DATA,
 		tools: SLOPPY_TOOLS,
 	});
 	return parsed.success ? parsed.data : null;

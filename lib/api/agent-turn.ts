@@ -77,13 +77,9 @@ export async function streamAgentTurn(
 
 	const modelMessages = pruneMessages({
 		messages: pruneTranscript(
-			await convertToModelMessages<SloppyMessage>(messages, {
+			await convertToModelMessages(messages, {
 				tools: SLOPPY_TOOLS,
 				ignoreIncompleteToolCalls: true,
-				convertDataPart: ({ data }) => ({
-					type: "text",
-					text: `[Automatic message, not from the user] Done generating: ${data.join(", ")}. read_generation says how each ended.`,
-				}),
 			}),
 		),
 		emptyMessages: "remove",

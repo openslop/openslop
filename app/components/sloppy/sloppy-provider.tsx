@@ -10,7 +10,6 @@ import {
 } from "react";
 import {
 	DefaultChatTransport,
-	isTextUIPart,
 	lastAssistantMessageIsCompleteWithToolCalls,
 	type HttpChatTransportInitOptions,
 	type TextUIPart,
@@ -30,19 +29,13 @@ import {
 	hasPendingToolCall,
 	settleUnansweredCalls,
 } from "@/lib/agent/messages";
-import {
-	sloppyMetadataSchema,
-	type GenerationRecap,
-	type SloppyMessage,
-	type SloppyTools,
-} from "@/lib/agent/types";
+import { sloppyMetadataSchema, type SloppyMessage } from "@/lib/agent/types";
 import {
 	DRAFTING_TOOLS,
 	SCRIPT_STREAM_FIELDS,
 	type AgentToolName,
 } from "@/lib/agent/tools/registry";
 import { useAgentTools } from "@/lib/agent/tools/use-agent-tools";
-import { useGenerationQueue } from "@/lib/generation/generation-queue-provider";
 import { createRequiredContext } from "@/lib/components/create-required-context";
 import { createScriptSink } from "@/lib/script/script-writer";
 import {
@@ -53,8 +46,6 @@ import { fetchOrThrow } from "@/lib/clients/http";
 import { toastError } from "@/lib/toast-error";
 
 const STOPPED_TEXT = "Stopped by you before the editor finished it";
-
-type QueuedMessage = TextUIPart | GenerationRecap;
 
 type SloppyControl = {
 	send: (message: string) => void;
@@ -97,7 +88,6 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 	const projectId = useProjectId();
 	const initialTranscript = useInitialTranscript();
 	const editor = useSlateStatic();
-	const queue = useGenerationQueue();
 	const runTool = useAgentTools();
 	const model = useDefaultModels().text;
 	const effort = useProject((state) => state.effort);
@@ -106,19 +96,8 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 	// Not the SDK's status, which reads as ready between steps.
 	const [loading, setLoading] = useState(false);
 	// A store, because the SDK's callbacks need the live value.
-	const [queuedMessages] = useState(() =>
-		createStore<QueuedMessage[]>(() => []),
-	);
+	const [queuedMessages] = useState(() => createStore<TextUIPart[]>(() => []));
 	const queued = useStore(queuedMessages);
-
-	const sendRecap = async (ids: string[]) => {
-		const data = await queue.settled(ids);
-		if (data.length === 0) return;
-		queuedMessages.setState(
-			(current) => [...current, { type: "data-recap", data }],
-			true,
-		);
-	};
 
 	const { messages, sendMessage, setMessages, stop, addToolOutput } =
 		useChat<SloppyMessage>({
@@ -167,11 +146,6 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 									errorText: outcome.errorText,
 								},
 					);
-					if (call.tool === "generate" && outcome.ok) {
-						const { queued } =
-							outcome.output as SloppyTools["generate"]["output"];
-						void sendRecap(queued);
-					}
 				});
 			},
 			onFinish: ({ isAbort, isError, finishReason }) => {
@@ -199,11 +173,6 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 		void sendMessage({ parts });
 	}, [queuedMessages, sendMessage, model, effort]);
 
-	useEffect(() => {
-		const stoppedOrFailed = turnAbort.current?.signal.aborted;
-		if (!loading && !stoppedOrFailed) flushQueuedMessages();
-	}, [loading, queued, flushQueuedMessages]);
-
 	useEffect(
 		() => () => {
 			turnAbort.current?.abort();
@@ -222,7 +191,7 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 				);
 				if (!loading) flushQueuedMessages();
 			},
-			queued: queued.filter(isTextUIPart),
+			queued,
 			unqueue: (message) =>
 				queuedMessages.setState((current) => without(current, message), true),
 			stop: () => {
@@ -230,7 +199,7 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 				setLoading(false);
 				void stop();
 				setMessages((current) => settleUnansweredCalls(current, STOPPED_TEXT));
-				if (queued.some(isTextUIPart)) flushQueuedMessages();
+				flushQueuedMessages();
 			},
 			loading,
 			writingScript,

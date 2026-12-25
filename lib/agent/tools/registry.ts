@@ -44,6 +44,7 @@ export const SLOPPY_TOOLS = {
 	update_script_settings: updateScriptSettings,
 	update_video_settings: updateVideoSettings,
 	generate,
+	wait_for_generation: waitForGeneration,
 	generate_captions: generateCaptions,
 	caption_media: captionMedia,
 	view_result: viewResult,
@@ -59,19 +60,13 @@ export const SLOPPY_TOOLS = {
 	set_default_model: setDefaultModel,
 };
 
-/** Sloppy is sent a recap when a generation finishes; an agent over MCP can only wait on a call. */
-export const MCP_TOOLS = {
-	...SLOPPY_TOOLS,
-	wait_for_generation: waitForGeneration,
-};
-
 export type AgentToolName = keyof typeof SLOPPY_TOOLS;
 
 /** How a call reads in the transcript. */
 export type ToolPresentation = { icon: IconComponent; label: string };
 
-const isToolName = (name: string): name is keyof typeof MCP_TOOLS =>
-	name in MCP_TOOLS;
+const isToolName = (name: string): name is AgentToolName =>
+	name in SLOPPY_TOOLS;
 
 /** Null for a tool this build no longer offers, which a stored transcript still holds. */
 export function presentToolCall(
@@ -79,22 +74,22 @@ export function presentToolCall(
 	input: unknown,
 ): ToolPresentation | null {
 	if (!isToolName(toolName)) return null;
-	const { icon, label } = MCP_TOOLS[toolName].present;
+	const { icon, label } = SLOPPY_TOOLS[toolName].present;
 	return { icon, label: label(input ?? {}) };
 }
 
 export const retentionOf = (toolName: string): Retention =>
-	isToolName(toolName) ? MCP_TOOLS[toolName].retention : "always";
+	isToolName(toolName) ? SLOPPY_TOOLS[toolName].retention : "always";
 
 export const DRAFTING_TOOLS: ReadonlySet<string> = new Set(
-	Object.entries(MCP_TOOLS)
+	Object.entries(SLOPPY_TOOLS)
 		.filter(([, def]) => def.draftsScript)
 		.map(([name]) => name),
 );
 
 /** Each tool whose input streams onto the canvas, by name, with the field that holds the OSML. */
 export const SCRIPT_STREAM_FIELDS: ReadonlyMap<string, string> = new Map(
-	Object.entries(MCP_TOOLS).flatMap(([name, def]) =>
+	Object.entries(SLOPPY_TOOLS).flatMap(([name, def]) =>
 		def.scriptStreamField ? [[name, def.scriptStreamField]] : [],
 	),
 );
@@ -117,7 +112,7 @@ export async function executeToolCall(
 	}
 
 	try {
-		const ran = await MCP_TOOLS[toolName].run(input, ctx);
+		const ran = await SLOPPY_TOOLS[toolName].run(input, ctx);
 		return ran.ok
 			? ran
 			: {

@@ -36,13 +36,13 @@ const Row = memo(function Row({
 }) {
 	return (
 		<li className={cn("flex flex-col gap-2", entering && "animate-fadeInUp")}>
+			<span className="sr-only">
+				{message.role === "user" ? "You said" : "Sloppy said"}
+			</span>
 			{message.role === "user" ? (
 				<UserMessage message={message} />
 			) : (
-				<>
-					<span className="sr-only">Sloppy said</span>
-					<AgentTurn message={message} streaming={streaming} />
-				</>
+				<AgentTurn message={message} streaming={streaming} />
 			)}
 		</li>
 	);

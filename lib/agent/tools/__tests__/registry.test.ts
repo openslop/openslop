@@ -3,7 +3,7 @@ import { cartesiaSonic } from "@/lib/agent/skills/cartesia-sonic";
 import { seedance } from "@/lib/agent/skills/seedance";
 import type { ElementState } from "@/lib/agent/element-state";
 import type { AgentToolContext } from "../context";
-import { executeToolCall, presentToolCall, SLOPPY_TOOLS } from "../registry";
+import { executeToolCall, presentToolCall } from "../registry";
 import { BLOB_BASE_URL } from "@/lib/blob";
 import { ProjectDataSchema } from "@/lib/project/store";
 import type { DeepPartial, ScriptSettings } from "@/lib/project/types";
@@ -52,7 +52,7 @@ const context = (over: Partial<AgentToolContext> = {}): AgentToolContext => ({
 	elementResult: async () => undefined,
 	elementStates: () => [],
 	generate: () => ({ queued: [], skipped: [] }),
-	generationSettled: async () => [],
+	generationSettled: async () => {},
 	readProject: () => project(),
 	modelDefaults: () => ({}),
 	editScript: () => ({ applied: 0, failures: [], inserted: [] }),
@@ -176,10 +176,6 @@ describe("executeToolCall", () => {
 			ok: true,
 			output: { queued: ["n1", "v2"], skipped: ["n3"] },
 		});
-	});
-
-	it("offers waiting to an agent over MCP, never to Sloppy", () => {
-		expect(SLOPPY_TOOLS).not.toHaveProperty("wait_for_generation");
 	});
 
 	it("waits for a generation to settle", async () => {

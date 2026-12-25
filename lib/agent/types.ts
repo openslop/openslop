@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { DataUIPart, InferUIDataParts, InferUITools, UIMessage } from "ai";
+import type { InferUITools, UIDataTypes, UIMessage } from "ai";
 import { SLOPPY_TOOLS } from "./tools/registry";
 
 /** Carried on the message, so one turn stays one row however many steps it took. */
@@ -13,15 +13,7 @@ export const sloppyMetadataSchema = z.object({
 });
 export type SloppyMetadata = z.infer<typeof sloppyMetadataSchema>;
 
-export const SLOPPY_DATA = {
-	/** The elements of one `generate` call that finished or failed. */
-	recap: z.array(z.string()),
-};
-type SloppyData = InferUIDataParts<typeof SLOPPY_DATA>;
-
-export type GenerationRecap = DataUIPart<SloppyData>;
-
 export type SloppyTools = InferUITools<typeof SLOPPY_TOOLS>;
 
 /** The transcript's message, in the one shape both the panel and storage take. */
-export type SloppyMessage = UIMessage<SloppyMetadata, SloppyData, SloppyTools>;
+export type SloppyMessage = UIMessage<SloppyMetadata, UIDataTypes, SloppyTools>;

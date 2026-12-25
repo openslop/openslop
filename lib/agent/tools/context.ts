@@ -32,7 +32,7 @@ export type AgentToolContext = Pick<
 	/** Every generated element, or only `ids`. */
 	elementStates: (ids?: string[]) => ElementState[];
 	generate: (ids?: string[]) => { queued: string[]; skipped: string[] };
-	generationSettled: (ids: string[]) => Promise<unknown>;
+	generationSettled: (ids: string[]) => Promise<void>;
 	readProject: () => ProjectData;
 	modelDefaults: () => ModelDefaults;
 	editScript: (ops: RefineOp[]) => RefineReport;

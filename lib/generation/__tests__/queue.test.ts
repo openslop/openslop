@@ -64,7 +64,7 @@ describe("GenerationQueue", () => {
 	});
 
 	describe("settled", () => {
-		it("resolves once no element has a job, to those that were not cancelled", async () => {
+		it("resolves once every element finished, failed or was cancelled", async () => {
 			const first = Promise.withResolvers<AssetResult>();
 			const second = Promise.withResolvers<AssetResult>();
 			generateMock
@@ -85,11 +85,11 @@ describe("GenerationQueue", () => {
 
 			generationQueue.cancel("e3");
 			await vi.advanceTimersByTimeAsync(0);
-			expect(onSettled).toHaveBeenCalledExactlyOnceWith(["e1", "e2"]);
+			expect(onSettled).toHaveBeenCalledOnce();
 		});
 
 		it("resolves right away for what is not generating", async () => {
-			await expect(generationQueue.settled(["e1"])).resolves.toEqual([]);
+			await expect(generationQueue.settled(["e1"])).resolves.toBeUndefined();
 		});
 	});
 

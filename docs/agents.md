@@ -23,4 +23,4 @@ Your agent can generate too, at the same cost as pressing Generate. It does so o
 
 ## How it works
 
-The MCP endpoint lists Sloppy's tools, plus `wait_for_generation`: Sloppy is told when a generation finishes, while your agent has to ask. Your agent signs in through Supabase Auth's OAuth server and calls them as you. Each call goes over a private Supabase Realtime channel to your newest open project tab, which runs it the way Sloppy would and sends back the result. `new_slop` runs on the server instead, so it works with no project open.
+The MCP endpoint lists Sloppy's tools. Your agent signs in through Supabase Auth's OAuth server and calls them as you. Each call goes over a private Supabase Realtime channel to your newest open project tab, which runs it the way Sloppy would and sends back the result. `new_slop` runs on the server instead, so it works with no project open.

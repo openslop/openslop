@@ -1,4 +1,4 @@
-import { asSchema, type ToolResultPart, type ToolSet } from "ai";
+import { asSchema, type ToolSet } from "ai";
 import { fetchOk } from "@/lib/api/asset-bundle";
 import { blobStore } from "@/lib/blob";
 import { resizedImage } from "@/lib/providers/resized-image";
@@ -9,7 +9,7 @@ import {
 	ListToolsRequestSchema,
 } from "@modelcontextprotocol/sdk/types.js";
 import { OPENSLOP_INSTRUCTIONS } from "../prompt";
-import { MCP_TOOLS } from "../tools/registry";
+import { SLOPPY_TOOLS } from "../tools/registry";
 import type { BridgeOutcome } from "./bridge";
 import { runInOpenProject } from "./run-in-open-project";
 import type { McpContext, McpUser } from "./server-tools/define-server-tool";
@@ -36,7 +36,7 @@ const sloppyTool = (name: string, spec: AiTool): McpTool => ({
 
 const TOOLS: Record<string, McpTool> = {
 	...Object.fromEntries(
-		Object.entries<AiTool>(MCP_TOOLS).map(([name, spec]) => [
+		Object.entries<AiTool>(SLOPPY_TOOLS).map(([name, spec]) => [
 			name,
 			sloppyTool(name, spec),
 		]),
@@ -53,7 +53,7 @@ const TOOL_LIST = Object.entries(TOOLS).map(
 );
 
 type ContentPart = Extract<
-	ToolResultPart["output"],
+	Awaited<ReturnType<NonNullable<ToModelOutput>>>,
 	{ type: "content" }
 >["value"][number];
 

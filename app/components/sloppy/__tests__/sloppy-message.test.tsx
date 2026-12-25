@@ -6,7 +6,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { click } from "@/app/components/canvas/__tests__/_mount";
 import type { SloppyMessage } from "@/lib/agent/types";
-import { AgentTurn, UserMessage } from "../sloppy-message";
+import { AgentTurn } from "../sloppy-message";
 
 const read = {
 	type: "tool-read_script",
@@ -29,16 +29,10 @@ const turn = (
 	metadata?: SloppyMessage["metadata"],
 ): SloppyMessage => ({ id: "a1", role: "assistant", parts, metadata });
 
-const container = document.body.appendChild(document.createElement("div"));
-let root: Root;
-
-beforeEach(() => {
-	root = createRoot(container);
-});
-
-afterEach(() => act(() => root.unmount()));
-
 describe("AgentTurn", () => {
+	const container = document.body.appendChild(document.createElement("div"));
+	let root: Root;
+
 	const render = (message: SloppyMessage, streaming: boolean) =>
 		act(async () =>
 			root.render(
@@ -51,6 +45,14 @@ describe("AgentTurn", () => {
 		[...container.querySelectorAll("button[aria-expanded]")].map(
 			(button) => button.textContent,
 		);
+
+	beforeEach(() => {
+		root = createRoot(container);
+	});
+
+	afterEach(() => {
+		act(() => root.unmount());
+	});
 
 	it("folds each run of steps into one collapsed row named for its latest step", async () => {
 		await render(
@@ -155,20 +157,4 @@ describe("AgentTurn", () => {
 
 		expect(rows()).toEqual(["Thinking · 1 step"]);
 	});
-});
-
-it("shows a finished generation as a status, not as something the user said", () => {
-	act(() =>
-		root.render(
-			<UserMessage
-				message={{
-					id: "m1",
-					role: "user",
-					parts: [{ type: "data-recap", data: ["cat"] }],
-				}}
-			/>,
-		),
-	);
-
-	expect(container.textContent).toBe("Generation finished");
 });

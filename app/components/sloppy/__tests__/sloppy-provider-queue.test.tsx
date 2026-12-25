@@ -8,8 +8,7 @@ import type { SloppyMessage } from "@/lib/agent/types";
 import type { ToolOutcome } from "@/lib/agent/tools/registry";
 import { SloppyProvider, useSloppy } from "../sloppy-provider";
 
-const { runTool, fetchOrThrow, settled } = vi.hoisted(() => ({
-	settled: vi.fn(),
+const { runTool, fetchOrThrow } = vi.hoisted(() => ({
 	runTool: vi.fn(),
 	fetchOrThrow: vi.fn(),
 }));
@@ -22,9 +21,6 @@ vi.mock("@/lib/project/project-provider", () => ({
 }));
 vi.mock("@/lib/agent/tools/use-agent-tools", () => ({
 	useAgentTools: () => runTool,
-}));
-vi.mock("@/lib/generation/generation-queue-provider", () => ({
-	useGenerationQueue: () => ({ settled }),
 }));
 vi.mock("slate-react", () => ({ useSlateStatic: () => ({}) }));
 vi.mock("@/lib/project/use-project", () => ({ useProject: () => "medium" }));
@@ -61,13 +57,6 @@ const readScript: UIMessageChunk = {
 	toolName: "read_script",
 	input: {},
 };
-
-const generate = (toolCallId: string): UIMessageChunk => ({
-	type: "tool-input-available",
-	toolCallId,
-	toolName: "generate",
-	input: {},
-});
 
 const begin = (messageId: string): UIMessageChunk[] => [
 	{ type: "start", messageId },
@@ -244,99 +233,5 @@ describe("messages sent while Sloppy works", () => {
 
 		expect(steps).toHaveLength(1);
 		expect(sloppy.loading).toBe(false);
-	});
-});
-
-describe("generations that finish", () => {
-	/** Resolved by a test with the elements that finished or failed. */
-	let calls: PromiseWithResolvers<string[]>[];
-	const finish = (call: number, ...ids: string[]) =>
-		settle(() => calls[call].resolve(ids));
-
-	// Sloppy opens each of these with two `generate` calls, then a second step.
-	beforeEach(async () => {
-		calls = [];
-		settled.mockImplementation(() => {
-			const call = Promise.withResolvers<string[]>();
-			calls.push(call);
-			return call.promise;
-		});
-		runTool.mockResolvedValue({
-			ok: true,
-			output: { queued: ["cat"], skipped: [] },
-		});
-		await settle(() => {
-			steps[0].stream(
-				...begin("a1"),
-				generate("call-1"),
-				generate("call-2"),
-				...end("tool-calls"),
-			);
-			steps[0].close();
-		});
-	});
-
-	const recapsIn = (step: Step) =>
-		step.sent
-			.at(-1)
-			?.parts.flatMap((part) =>
-				part.type === "data-recap" ? [part.data] : [],
-			);
-
-	it("put Sloppy back to work when he is idle", async () => {
-		await reply(steps[1], "a2");
-		await finish(0, "cat");
-
-		expect(steps).toHaveLength(3);
-		expect(recapsIn(steps[2])).toEqual([["cat"]]);
-		expect(sloppy.loading).toBe(true);
-	});
-
-	it("wait together while Sloppy works, out of the user's queue", async () => {
-		await finish(0, "cat");
-		await finish(1, "dog");
-		expect(steps).toHaveLength(2);
-		expect(sloppy.queued).toEqual([]);
-
-		await reply(steps[1], "a2");
-
-		expect(steps).toHaveLength(3);
-		expect(recapsIn(steps[2])).toEqual([["cat"], ["dog"]]);
-	});
-
-	it("wait for the user once they stop Sloppy", async () => {
-		await finish(0, "cat");
-		await settle(() => sloppy.stop());
-		await finish(1, "dog");
-		expect(steps).toHaveLength(2);
-		expect(sloppy.loading).toBe(false);
-
-		await settle(() => sloppy.send("carry on"));
-
-		expect(steps).toHaveLength(3);
-		expect(recapsIn(steps[2])).toHaveLength(2);
-		expect(textsOf(steps[2].sent.at(-1))).toEqual(["carry on"]);
-	});
-
-	it("never start a turn once the project is closed", async () => {
-		await finish(0, "cat");
-		await settle(() => root.unmount());
-		await reply(steps[1], "a2");
-
-		expect(steps).toHaveLength(2);
-	});
-
-	it("leave Sloppy alone when the user cancelled all of them", async () => {
-		await reply(steps[1], "a2");
-		await finish(0);
-
-		expect(steps).toHaveLength(2);
-	});
-
-	it("wait for the user once a turn fails", async () => {
-		await settle(() => steps[1].fail());
-		await finish(0, "cat");
-
-		expect(steps).toHaveLength(2);
 	});
 });

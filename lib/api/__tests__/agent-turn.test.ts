@@ -135,22 +135,6 @@ describe("streamAgentTurn", () => {
 		});
 	});
 
-	it("tells the model which elements are done generating", async () => {
-		await runTurn(TEXT_TURN, {
-			messages: [
-				{
-					id: "m1",
-					role: "user",
-					parts: [{ type: "data-recap", data: ["cat", "dog"] }],
-				},
-			],
-		});
-
-		const prompt = JSON.stringify(calls.at(-1)?.prompt.at(-1));
-		expect(prompt).toContain("Done generating: cat, dog.");
-		expect(prompt).toContain("not from the user");
-	});
-
 	it("streams the reply and finishes", async () => {
 		const chunks = await runTurn(TEXT_TURN);
 

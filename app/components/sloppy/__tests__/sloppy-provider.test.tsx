@@ -45,10 +45,6 @@ vi.mock("@/lib/agent/tools/use-agent-tools", () => ({
 	useAgentTools: () => state.runTool,
 }));
 
-vi.mock("@/lib/generation/generation-queue-provider", () => ({
-	useGenerationQueue: () => ({}),
-}));
-
 vi.mock("slate-react", () => ({ useSlateStatic: () => ({}) }));
 
 vi.mock("@/lib/project/use-project", () => ({

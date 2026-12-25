@@ -73,15 +73,13 @@ export class GenerationQueue {
 	isBusy = () => this.store.isBusy();
 	outcomes = () => this.store.outcomes();
 
-	/** Resolves once none of `ids` has a job, to those that finished or failed rather than being cancelled. */
-	settled = (ids: string[]): Promise<string[]> =>
+	/** Resolves once none of `ids` has a job. */
+	settled = (ids: string[]): Promise<void> =>
 		new Promise((resolve) => {
-			const outcomeOf = (id: string) => this.getGeneration(id).outcome;
-			const before = ids.map(outcomeOf);
 			const resolveIfSettled = () => {
 				if (ids.some((id) => this.getJob(id) !== null)) return;
 				unsubscribe();
-				resolve(ids.filter((id, index) => outcomeOf(id) !== before[index]));
+				resolve();
 			};
 			const unsubscribe = this.subscribe(resolveIfSettled);
 			resolveIfSettled();

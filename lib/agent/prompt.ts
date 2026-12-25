@@ -47,8 +47,9 @@ const GENERATION = dedent`
   - Nothing regenerates by itself. Call read_generation after changing the script.
   - Generate speech first, then run fit_durations, then generate the rest, so videos fit the real
     voices.
-  - Look at what finished with view_result. If it came out wrong, fix its text, then generate it
-    again, or offer to outside YOLO mode. Once everything is generated, judge the video as a whole.
+  - After generate, call wait_for_generation, then look at what finished with view_result. If it
+    came out wrong, fix its text, then generate it again, or offer to outside YOLO mode. Once
+    everything is generated, judge the video as a whole.
 `;
 
 /**
@@ -62,19 +63,10 @@ const LIMITS = dedent`
   since labels change.
 `;
 
-const GENERATION_RECAPS = dedent`
-  End your turn after generate, unless there is other work to do. An automatic message tells you
-  when its elements finish.
-`;
-
 /** How to work in OpenSlop, for any agent: Sloppy, or the user's own over MCP. */
 export const OPENSLOP_INSTRUCTIONS = [WORK, GENERATION, LIMITS].join("\n\n");
 
-const SLOPPY_SYSTEM_PROMPT = [
-	PERSONA,
-	OPENSLOP_INSTRUCTIONS,
-	GENERATION_RECAPS,
-].join("\n\n");
+const SLOPPY_SYSTEM_PROMPT = [PERSONA, OPENSLOP_INSTRUCTIONS].join("\n\n");
 
 /** Nothing in it changes between requests, so the whole block is a cached prefix. */
 export function sloppyInstructions(
