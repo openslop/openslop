@@ -15,6 +15,7 @@ import {
 import { extensionDuration } from "@/lib/render/sequences";
 import { snapTrimEdge, type SnappedTrim } from "@/lib/render/snap";
 import type { TimelineClip } from "./timeline-rows";
+import type { SnapTargetsFor } from "./use-snap-targets";
 
 const SNAP_PX = 8;
 
@@ -39,7 +40,7 @@ function useEdgeDrag(
 export function useClipTrim(
 	clip: TimelineClip,
 	pxPerSec: number,
-	snapTargetsFor: (elementId: string) => number[],
+	snapTargetsFor: SnapTargetsFor,
 ) {
 	const { element } = clip;
 	const played = playedTrim(clip);

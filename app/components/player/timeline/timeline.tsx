@@ -7,12 +7,10 @@ import {
 	type ComponentProps,
 	type ReactNode,
 } from "react";
-import { createPortal } from "react-dom";
 import { scrollToElement } from "@/app/components/canvas/utils/scroll-to";
 import { Timeline as TimelineIcon } from "@/components/ui/icon";
 import { renderPrompt } from "@/lib/connectors/name-refs";
-import { toFrames, toSeconds } from "@/lib/render/frames";
-import { snapTargets } from "@/lib/render/snap";
+import { toFrames } from "@/lib/render/frames";
 import { clamp, cn } from "@/lib/utils";
 import { usePlayerControl } from "../player-control-context";
 import { usePlayerScrub } from "../use-player-scrub";
@@ -25,6 +23,7 @@ import {
 } from "./timeline-clip";
 import { TimelineHoverHead, type HoverHeadHandle } from "./timeline-hover-head";
 import { TimelinePlayhead } from "./timeline-playhead";
+import { TimelineSnapGuide } from "./timeline-snap-guide";
 import { LANE_HEIGHT } from "../dock-layout";
 import { TimelineRuler } from "./timeline-ruler";
 import {
@@ -36,6 +35,7 @@ import {
 import { RULER_TAIL_PX, useTimelineZoomContext } from "./timeline-zoom-context";
 import { TimelineTrimHandles } from "./timeline-trim-handle";
 import { useClipTrim } from "./use-clip-trim";
+import { useSnapTargets, type SnapTargetsFor } from "./use-snap-targets";
 
 const MIN_CLIP_WIDTH_PX = 2;
 
@@ -81,16 +81,6 @@ function SelectButton({
 	);
 }
 
-function SnapGuide({ x }: { x: number }) {
-	return (
-		<div
-			aria-hidden="true"
-			className="pointer-events-none absolute inset-y-0 left-0 z-10 w-px bg-foreground"
-			style={{ transform: `translateX(${x}px)` }}
-		/>
-	);
-}
-
 function Clip({
 	clip,
 	pxPerSec,
@@ -99,7 +89,7 @@ function Clip({
 	selected,
 	onSelect,
 }: ClipProps<TimelineClipData> & {
-	snapTargetsFor: (elementId: string) => number[];
+	snapTargetsFor: SnapTargetsFor;
 	snapGuideContainer: HTMLElement | null;
 }) {
 	const { trim, trimming, snappedSec, extensionSec, handleProps } = useClipTrim(
@@ -158,12 +148,11 @@ function Clip({
 					</SelectButton>
 				</ClipSlot>
 			) : null}
-			{snapGuideContainer && snappedSec !== null
-				? createPortal(
-						<SnapGuide x={snappedSec * pxPerSec} />,
-						snapGuideContainer,
-					)
-				: null}
+			<TimelineSnapGuide
+				snappedSec={snappedSec}
+				pxPerSec={pxPerSec}
+				container={snapGuideContainer}
+			/>
 		</>
 	);
 }
@@ -227,6 +216,7 @@ export function Timeline() {
 	const hoverHead = useRef<HoverHeadHandle>(null);
 	const rows = useMemo(() => buildTimelineRows(layout), [layout]);
 	const captionRows = useMemo(() => buildCaptionRows(layout), [layout]);
+	const snapTargetsFor = useSnapTargets(rows, layout.fps);
 	const [snapGuideContainer, setSnapGuideContainer] =
 		useState<HTMLElement | null>(null);
 	const { viewportRef, pxPerSec } = useTimelineZoomContext();
@@ -235,14 +225,6 @@ export function Timeline() {
 	const frameAt = (seconds: number) =>
 		toFrames(clamp(seconds, 0, layout.totalDurationSec), layout.fps);
 	const seek = (seconds: number) => scrub.seekTo(frameAt(seconds));
-
-	const snapTargetsFor = (elementId: string) => [
-		...(player ? [toSeconds(player.getCurrentFrame(), layout.fps)] : []),
-		...snapTargets(
-			rows.flatMap((row) => row.clips),
-			elementId,
-		),
-	];
 
 	const select = (clip: TimelineClipData) => {
 		setSelectedKey(clip.key);
