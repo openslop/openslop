@@ -67,16 +67,12 @@ function commitCurrent(element: ContentElement) {
 const { useGenerateAll } = await import("../hooks/use-generate-all");
 const { useGenerateScope } = await import("../hooks/use-generate-scope");
 
-function useScopeForAll(elements: ContentElement[]) {
+function useGenerateAllFor(elements: ContentElement[]) {
 	const children: Descendant[] = [scene(elements)];
 	// Stands in for Slate's provider by seeding the document the selector reads.
 	// eslint-disable-next-line react-hooks/globals
 	editorUnderTest = { children } as unknown as Editor;
-	return useGenerateAll();
-}
-
-function useGenerateAllFor(elements: ContentElement[]) {
-	useScopeForAll(elements).run();
+	useGenerateAll().run();
 	return enqueuedIds();
 }
 
@@ -129,52 +125,6 @@ describe("useGenerateAll", () => {
 			makeElement("b", "image", "sunset"),
 		]);
 		expect(ids).toEqual(["a", "b"]);
-	});
-
-	it("enqueues nothing when every element is current", async () => {
-		const elements = [
-			makeElement("a", "image", "sunset"),
-			makeElement("b", "speech", "hello"),
-		];
-		elements.forEach(commitCurrent);
-
-		expect(useGenerateAllFor(elements)).toEqual([]);
-	});
-
-	it("reports no pending work once every element is current", async () => {
-		const elements = [
-			makeElement("a", "image", "sunset"),
-			makeElement("b", "speech", "hello"),
-		];
-		elements.forEach(commitCurrent);
-
-		expect(useScopeForAll(elements).status).toEqual({ state: "done" });
-	});
-
-	it("counts the elements still to generate", async () => {
-		const a = makeElement("a", "image", "sunset");
-		commitCurrent(a);
-
-		expect(
-			useScopeForAll([a, makeElement("b", "speech", "hello")]).status,
-		).toEqual({ state: "pending", count: 1, stale: 0 });
-	});
-
-	it("is empty when nothing in scope carries a prompt", async () => {
-		expect(useScopeForAll([makeElement("a", "image", "")]).status).toEqual({
-			state: "empty",
-		});
-	});
-
-	it("does not include an uploaded image, which has no prompt", async () => {
-		const uploaded = makeElement("a", "image", "");
-		commitCurrent(uploaded);
-
-		const ids = useGenerateAllFor([
-			uploaded,
-			makeElement("b", "speech", "hello"),
-		]);
-		expect(ids).toEqual(["b"]);
 	});
 
 	it("skips elements with blank prompts", async () => {

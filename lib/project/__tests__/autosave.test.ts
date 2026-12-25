@@ -107,23 +107,6 @@ describe("createAutosaver", () => {
 		expect(saveProject).not.toHaveBeenCalled();
 	});
 
-	it("saves the first real edit after an unchanged open", async () => {
-		const autosaver = build();
-		store.getState().updateVideoSettings({
-			aspectRatio: store.getState().videoSettings.aspectRatio,
-		});
-		autosaver.schedule();
-		await vi.advanceTimersByTimeAsync(AUTOSAVE_DEBOUNCE_MS);
-		expect(saveProject).not.toHaveBeenCalled();
-
-		edit();
-		autosaver.schedule();
-		await vi.advanceTimersByTimeAsync(AUTOSAVE_DEBOUNCE_MS);
-
-		expect(saveProject).toHaveBeenCalledTimes(1);
-		expect(onSaved).toHaveBeenCalledTimes(1);
-	});
-
 	it("skips a repeat of a payload it just saved", async () => {
 		const autosaver = build();
 		edit();

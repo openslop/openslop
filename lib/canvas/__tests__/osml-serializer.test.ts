@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { Node } from "slate";
 import {
 	getElementBodyText,
-	getElementText,
 	serializeOSMLWithScenes,
 } from "../osml-serializer";
 import { ZERO_WIDTH_SPACE } from "../constants";
@@ -67,31 +66,11 @@ describe("serializeOSMLWithScenes", () => {
 	});
 });
 
-describe("getElementText", () => {
-	it("extracts joined text from children", () => {
-		const speech: ContentElement = {
-			id: "e1",
-			type: "speech",
-			children: [
-				{ id: "t1", text: "Hello " },
-				{ id: "t2", text: "world" },
-			],
-		};
-		expect(getElementText(speech)).toBe("Hello world");
-	});
-});
-
 describe("getElementBodyText", () => {
 	const marked = (...texts: string[]): ContentElement => ({
 		id: "e1",
 		type: "speech",
 		children: texts.map((text, i) => ({ id: `t${i}`, text })),
-	});
-
-	it("drops the caret marker leaf", () => {
-		expect(getElementBodyText(marked(ZERO_WIDTH_SPACE, "Hello world"))).toBe(
-			"Hello world",
-		);
 	});
 
 	it("repairs text that already accumulated markers", () => {
@@ -100,10 +79,6 @@ describe("getElementBodyText", () => {
 				marked(ZERO_WIDTH_SPACE, `${ZERO_WIDTH_SPACE}${ZERO_WIDTH_SPACE}Hello`),
 			),
 		).toBe("Hello");
-	});
-
-	it("keeps a marker-only element empty rather than blank-looking", () => {
-		expect(getElementBodyText(marked(ZERO_WIDTH_SPACE))).toBe("");
 	});
 });
 

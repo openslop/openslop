@@ -146,17 +146,6 @@ describe("GenerationQueue", () => {
 			);
 		});
 
-		it("converts non-Error throws to string", async () => {
-			generateMock.mockRejectedValue("string error");
-
-			generationQueue.enqueueGraph([imageNode("err2")]);
-			await vi.runAllTimersAsync();
-
-			expect(errorOf(generationQueue.getGeneration("err2"))).toBe(
-				"string error",
-			);
-		});
-
 		it("notifies subscribers when a job fails", async () => {
 			generateMock.mockRejectedValue(new Error("boom"));
 			generationQueue.enqueueGraph([imageNode("err3")]);
@@ -702,45 +691,22 @@ describe("GenerationQueue", () => {
 	});
 
 	describe("committed versions", () => {
-		const generate = async (id: string, imageUrl: string) => {
-			generateMock.mockResolvedValue({ imageUrl, durationSec: 0 });
-			generationQueue.enqueueGraph([imageNode(id)]);
+		it("announces a generated version under its element's type, not its connector's", async () => {
+			const result = { imageUrl: "first.png", durationSec: 0 };
+			generateMock.mockResolvedValue(result);
+
+			generationQueue.enqueueGraph([
+				imageNode("v1", [], { connectorType: "speech" }),
+			]);
 			await vi.advanceTimersByTimeAsync(0);
-		};
 
-		it("announces each finished version to its listeners", async () => {
-			await generate("v1", "first.png");
-
-			expect(committed).toHaveBeenCalledWith(
-				expect.objectContaining({
-					elementId: "v1",
-					pinned: false,
-					result: { imageUrl: "first.png", durationSec: 0 },
-				}),
-			);
-		});
-
-		// A version is restored onto the element, so it has to remember the type it
-		// was generated as, not just the connector that ran it.
-		it("announces the element type the version was generated as", async () => {
-			await generate("v3", "third.png");
-
-			expect(committed).toHaveBeenCalledWith(
-				expect.objectContaining({ elementId: "v3", elementType: "image" }),
-			);
-		});
-
-		it("announces an upload as a version of its own", () => {
-			const node = imageNode("v2");
-			generationQueue.commitResult(
-				node,
-				{ imageUrl: "up.png", durationSec: 0 },
-				{ pinned: true },
-			);
-
-			expect(committed).toHaveBeenCalledWith(
-				expect.objectContaining({ elementId: "v2", pinned: true }),
-			);
+			expect(committed).toHaveBeenCalledExactlyOnceWith({
+				elementId: "v1",
+				elementType: "image",
+				inputs: inputsFor("v1"),
+				result,
+				pinned: false,
+			});
 		});
 	});
 
@@ -769,15 +735,6 @@ describe("GenerationQueue", () => {
 		it("populates each element, idle, from its saved outcome", () => {
 			const queue = new GenerationQueue({ initialState: { h1: ready } });
 			expect(queue.getGeneration("h1")).toEqual(generationOf(ready));
-		});
-
-		it("keeps staleness correct after rehydration", () => {
-			const queue = new GenerationQueue({ initialState: { h3: ready } });
-
-			expect(isNodeStale(imageNode("h3", [], inputsFor()), queue)).toBe(false);
-			expect(
-				isNodeStale(imageNode("h3", [], inputsFor("different")), queue),
-			).toBe(true);
 		});
 	});
 

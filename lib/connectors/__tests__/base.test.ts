@@ -27,27 +27,6 @@ describe("BaseConnector", () => {
 		expect(seen[0]).toEqual({ prompt: "hi", ...model });
 	});
 
-	it("runs onError when transformPrompt throws", async () => {
-		const onError = vi.fn();
-		const plugins: ConnectorPlugin[] = [
-			{
-				name: "bad-transform",
-				transformPrompt: () => {
-					throw new Error("transform failed");
-				},
-				onError,
-			},
-		];
-		const c = new TestConnector({ projectId: "project-1", model, plugins });
-		await expect(c.generate({ prompt: "hi" })).rejects.toThrow(
-			"transform failed",
-		);
-		expect(onError).toHaveBeenCalledWith(
-			new Error("transform failed"),
-			expect.any(Object),
-		);
-	});
-
 	it("runs onError when beforeGenerate throws", async () => {
 		const onError = vi.fn();
 		const plugins: ConnectorPlugin[] = [

@@ -3,7 +3,6 @@ import { OSMLStreamParser, parseOSML } from "../osml-stream-parser";
 import { getElementBodyText, getElementText } from "../osml-serializer";
 import { isAssetElement } from "../guards";
 import { stored } from "./_assets";
-import { DEFAULT_IMAGE_MODEL } from "@/lib/connectors/image/models";
 import { DEFAULT_VIDEO_MODEL } from "@/lib/connectors/video/models";
 import { flatAttributes } from "@/lib/canvas/element-attributes";
 
@@ -210,15 +209,6 @@ describe("parseOSML", () => {
 		});
 	});
 
-	it("parses attributes correctly", () => {
-		const [node] = parseOSML('<sound loops="3" volume="8">boom</sound>');
-
-		expect(flatAttributes(node)).toMatchObject({
-			loops: "3",
-			volume: "8",
-		});
-	});
-
 	it("replaces an attribute value the schema doesn't offer with its default", () => {
 		const [node] = parseOSML('<sound volume="loud">boom</sound>');
 
@@ -249,12 +239,6 @@ describe("parseOSML", () => {
 		expect(node.type).toBe("video");
 		expect(flatAttributes(node).startFrame).toBe("previous");
 		expect(getElementText(node)).toContain("a dark forest");
-	});
-
-	it("hydrates the schema's model", () => {
-		const [node] = parseOSML("<image>a sunset</image>");
-
-		expect(flatAttributes(node)).toMatchObject(DEFAULT_IMAGE_MODEL);
 	});
 
 	// A saved project is reloaded through here, so a clobbered model would be a

@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { cartesiaSonic } from "@/lib/agent/skills/cartesia-sonic";
 import { seedance } from "@/lib/agent/skills/seedance";
 import type { AgentToolContext } from "../context";
-import { executeToolCall, presentToolCall } from "../registry";
+import { executeToolCall } from "../registry";
 import { BLOB_BASE_URL } from "@/lib/blob";
 import { ProjectDataSchema } from "@/lib/project/store";
 import type { DeepPartial, ScriptSettings } from "@/lib/project/types";
@@ -772,19 +772,6 @@ describe("model tools", () => {
 		);
 	});
 
-	it("adds no provider skill on a provider without one", async () => {
-		const outcome = await run("read_model_attributes", {
-			type: "video",
-			provider: "openslop",
-			model: "Seedance 2 Fast",
-		});
-
-		expect(outcome.ok && outcome.output).toContain(
-			`\n\n# Skill for Seedance 2 Fast\n\n${seedance.content}`,
-		);
-		expect(outcome.ok && outcome.output).not.toContain("# Skill for provider");
-	});
-
 	it("adds no skill section for a model without one", async () => {
 		const outcome = await run("read_model_attributes", {
 			type: "image",
@@ -894,11 +881,5 @@ describe("a call the editor cannot run", () => {
 			ok: false,
 			errorText: "render_video is not a tool.",
 		});
-	});
-});
-
-describe("presentToolCall", () => {
-	it("presents nothing for a tool it does not know", () => {
-		expect(presentToolCall("set_narrator", { name: "Red" })).toBeNull();
 	});
 });

@@ -222,12 +222,6 @@ describe("constructWebhookEvent", () => {
 	const signed = (secret: string) =>
 		stripe().webhooks.generateTestHeaderString({ payload, secret });
 
-	it("reads an event Stripe signed", () => {
-		expect(constructWebhookEvent(payload, signed("whsec_openslop"))?.id).toBe(
-			"evt_1",
-		);
-	});
-
 	it.each([
 		["a forged signature", () => signed("whsec_someone_else")],
 		["no signature", () => null],

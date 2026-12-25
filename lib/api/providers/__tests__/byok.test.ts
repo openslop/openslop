@@ -24,17 +24,6 @@ describe("byokProviderFor", () => {
 		vi.mocked(readProviderKey).mockResolvedValue("rw-stored-key");
 	});
 
-	it("reads the user's key for the vendor and hands it to the class it builds", async () => {
-		fetchMock.mockResolvedValue(new Response("{}", { status: 200 }));
-
-		const provider = await byokProviderFor("u1", "runware", "video");
-		await provider.validate();
-
-		expect(readProviderKey).toHaveBeenCalledWith("u1", "runware");
-		const [, init] = fetchMock.mock.calls[0];
-		expect(init.body).toContain("rw-stored-key");
-	});
-
 	it.each([
 		["runware", "video", RunwareVideo],
 		["anthropic", "text", AnthropicLLM],

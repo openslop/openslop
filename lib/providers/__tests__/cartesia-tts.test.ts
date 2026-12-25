@@ -303,22 +303,36 @@ describe("CartesiaTTS", () => {
 			expect(result.output.metadata?.durationSec).toBe(3);
 		});
 
-		it("reports duration even when the model returns no timestamps", async () => {
+		it("captions every word of a line timed over several messages", async () => {
 			mockGenerate.mockReturnValue(
 				streamOf([
-					{ type: "chunk", audio: pcmChunk(3) },
+					{ type: "chunk", audio: pcmChunk(1) },
+					{
+						type: "timestamps",
+						word_timestamps: { words: ["hello"], start: [0], end: [0.4] },
+					},
+					{
+						type: "timestamps",
+						word_timestamps: { words: ["world"], start: [0.5], end: [0.9] },
+					},
 					{ type: "done", done: true },
 				]),
 			);
 
-			const provider = new CartesiaTTS("test-key");
-			const result = await provider.generate({
-				prompt: "hello",
+			await new CartesiaTTS("test-key").generate({
+				prompt: "hello world",
 				voiceId: "voice-1",
 				model: MODEL,
 			});
 
-			expect(result.output.metadata?.durationSec).toBe(4);
+			const [, , files] = upload.mock.calls[0];
+			const timestamps = files.find((file) => file.key === "timestamps");
+			if (!timestamps || !("data" in timestamps))
+				throw new Error("Captions were not written inline");
+			expect(JSON.parse(String(timestamps.data))).toMatchObject([
+				{ text: "hello", startMs: 0, endMs: 400 },
+				{ text: "world", startMs: 500, endMs: 900 },
+			]);
 		});
 
 		it("throws when the stream yields no audio", async () => {
@@ -625,6 +639,30 @@ describe("CartesiaTTS", () => {
 					values: ["Cold cold robotic voice", "Warm warm british narrator"],
 				}),
 			);
+		});
+
+		it("ranks voices by the accent, pitch and age asked for", async () => {
+			mockGet.mockResolvedValue(makePage(makeVoices(2)));
+			mockEmbed.mockResolvedValue({ embedding: [0, 1] });
+			mockEmbedMany.mockResolvedValue({
+				embeddings: [
+					[1, 0],
+					[0, 1],
+				],
+			});
+
+			const voices = await new CartesiaTTS("test-key").search({
+				accent: "british",
+				pitch: "low",
+				age: "adult",
+			});
+
+			expect(voices.map((voice) => voice.id)).toEqual(["v1", "v0"]);
+			expect(mockEmbed.mock.lastCall?.[0].value.split(" ").sort()).toEqual([
+				"adult",
+				"british",
+				"low",
+			]);
 		});
 
 		it("skips embedding when no semantic descriptors provided", async () => {

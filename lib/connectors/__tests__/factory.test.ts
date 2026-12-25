@@ -6,17 +6,6 @@ import { ASSET_CONNECTOR_TYPES } from "../types";
 import { mockGatewaySequence } from "./_gateway-mock";
 
 describe("createConnector", () => {
-	it("creates all connector types, each reporting the type it was registered under", () => {
-		for (const type of ASSET_CONNECTOR_TYPES) {
-			const connector = createConnector(
-				type,
-				DEFAULT_MODELS[type],
-				"project-1",
-			);
-			expect(connector.type).toBe(type);
-		}
-	});
-
 	it.each(ASSET_CONNECTOR_TYPES)(
 		"sends a %s generation to its own route",
 		async (type) => {

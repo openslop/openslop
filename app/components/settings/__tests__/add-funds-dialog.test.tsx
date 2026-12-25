@@ -62,4 +62,33 @@ describe("AddFundsDialog", () => {
 		});
 		act(() => root.unmount());
 	});
+
+	it("charges the custom amount typed over a picked one", async () => {
+		const fetch = vi
+			.spyOn(globalThis, "fetch")
+			.mockResolvedValue(Response.json({ url: CHECKOUT_URL }));
+		vi.spyOn(window.location, "assign").mockImplementation(() => {});
+		const root = createRoot(document.createElement("div"));
+		act(() =>
+			root.render(
+				<AddFundsDialog
+					open
+					onOpenChange={() => {}}
+					returnPath={() => "/projects/p1"}
+				/>,
+			),
+		);
+		const custom = document.body.querySelector<HTMLInputElement>(
+			'input[name="amount"]',
+		);
+		if (!custom) throw new Error("no custom amount field");
+
+		await clickButton(`$${PICKED_USD}`);
+		await type(custom, "37");
+		await clickButton("Top up $37");
+
+		const [, checkout] = fetch.mock.lastCall ?? [];
+		expect(JSON.parse(String(checkout?.body))).toMatchObject({ amountUsd: 37 });
+		act(() => root.unmount());
+	});
 });

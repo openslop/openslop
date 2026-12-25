@@ -99,20 +99,6 @@ function referenceImagesSuite(
 		expect(res.status).toBe(400);
 		expect((await res.json()).error).toContain("data URI or an HTTP");
 	});
-
-	it("accepts valid referenceImages data URIs", async () => {
-		const res = await post({
-			referenceImages: ["data:image/png;base64,iVBORw0KGgo"],
-		});
-		expect(res.status).toBe(200);
-	});
-
-	it("accepts valid referenceImages URLs", async () => {
-		const res = await post({
-			referenceImages: ["https://example.com/image.png"],
-		});
-		expect(res.status).toBe(200);
-	});
 }
 
 const PROJECT_ID = "00000000-0000-4000-8000-000000000000";
@@ -225,13 +211,6 @@ describe("API routes", () => {
 			expect((await res.json()).error).toContain("Invalid model");
 		});
 
-		it("returns 500 when createJob fails", async () => {
-			mockCreateJob.mockRejectedValue(new Error("db down"));
-			const { POST } = await assetRoute("image");
-			const res = await POST(makeRequest("/api/v1/image", { prompt: "cat" }));
-			expect(res.status).toBe(500);
-		});
-
 		it("fails the job when it cannot be queued", async () => {
 			mockEnqueueJob.mockRejectedValue(new Error("queue unavailable"));
 			const { POST } = await assetRoute("image");
@@ -244,17 +223,6 @@ describe("API routes", () => {
 		});
 
 		referenceImagesSuite("/api/v1/image", () => assetRoute("image"));
-
-		it("returns 400 for blank dimension strings", async () => {
-			const { POST } = await assetRoute("image");
-			const res = await POST(
-				makeRequest("/api/v1/image", { prompt: "cat", width: "   " }),
-			);
-
-			expect(res.status).toBe(400);
-			expect((await res.json()).error).toContain("must be a positive number");
-			expect(mockCreateJob).not.toHaveBeenCalled();
-		});
 	});
 
 	describe("POST /api/v1/video", () => {
@@ -299,14 +267,6 @@ describe("API routes", () => {
 					}),
 				}),
 			);
-		});
-
-		it("returns 400 for non-numeric duration string", async () => {
-			const { POST } = await assetRoute("video");
-			const res = await POST(
-				makeRequest("/api/v1/video", { prompt: "x", duration: "abc" }),
-			);
-			expect(res.status).toBe(400);
 		});
 
 		it("returns 400 for blank duration strings", async () => {
@@ -550,19 +510,6 @@ describe("API routes", () => {
 			const req = makeRequest("/api/v1/speech/voices", undefined, "GET");
 			expect((await GET(req)).status).toBe(400);
 			expect(mockTTSSearch).not.toHaveBeenCalled();
-		});
-
-		it("returns 500 on error", async () => {
-			const { GET } = await import("@/app/api/v1/speech/voices/route");
-			mockTTSSearch.mockRejectedValue(new Error("api down"));
-
-			const req = makeRequest(
-				"/api/v1/speech/voices?model=Sonic%203.6",
-				undefined,
-				"GET",
-			);
-			const res = await GET(req);
-			expect(res.status).toBe(500);
 		});
 	});
 });

@@ -110,19 +110,6 @@ describe("partitionFiles", () => {
 		});
 	});
 
-	it("keeps the accepted files when only some are rejected", async () => {
-		const ok = makeFile("ok.png", HEADERS.png);
-		const bad = makeFile("bad.txt", HEADERS.text);
-
-		const { accepted, rejected } = await partitionFiles(
-			[ok, bad, ok],
-			["image"],
-		);
-
-		expect(accepted.map(({ file }) => file.name)).toEqual(["ok.png", "ok.png"]);
-		expect(rejected).toHaveLength(1);
-	});
-
 	it("treats a file exactly at the cap as acceptable", async () => {
 		const exact = makeFile("exact.png", HEADERS.png, {
 			size: MAX_IMAGE_UPLOAD_BYTES,

@@ -19,6 +19,7 @@ describe("DEFAULT_CONNECTOR_REGISTRY", () => {
 		["a character sheet", "asset_avatar"],
 		["a location", "asset_location"],
 		["a prop", "asset_prop"],
+		["an image drafted in the media library", "asset_media_image"],
 	] as const)("draws %s upright in a portrait project", async (_, type) => {
 		const fetch = mockGatewaySuccess({
 			id: "drawn",
