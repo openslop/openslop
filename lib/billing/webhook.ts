@@ -70,6 +70,9 @@ async function debitsForRefundedCharge(
 	);
 }
 
+/** A bank's question about a payment, which takes no money unless it escalates. */
+const isInquiry = ({ status }: Stripe.Dispute) => status.startsWith("warning_");
+
 /** Repeats the debit, so the pair nets to zero even when Stripe delivers the reversal late. */
 async function restoreReversal(
 	reversal: Stripe.Dispute | Stripe.Refund,
@@ -95,6 +98,8 @@ export async function fundsEntriesFor(
 		case "charge.refunded":
 			return debitsForRefundedCharge(event.data.object);
 		case "charge.dispute.created":
+		case "charge.dispute.funds_withdrawn":
+			if (isInquiry(event.data.object)) return [];
 			return debitsForReversals(event.data.object.payment_intent, [
 				event.data.object,
 			]);

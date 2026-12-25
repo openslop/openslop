@@ -18,6 +18,8 @@ const state = vi.hoisted(() => ({
 	runTool: vi.fn(),
 	answers: [] as unknown[],
 	onCall: undefined as Broadcast | undefined,
+	onStatus: undefined as ((status: string) => void) | undefined,
+	tracked: [] as unknown[],
 	tab: "",
 }));
 
@@ -45,7 +47,11 @@ vi.mock("@/lib/supabase/client", () => ({
 				return channel;
 			},
 			presenceState: () => ({ [state.tab]: [{ openedAt: 1 }] }),
-			subscribe: () => channel,
+			subscribe: (onStatus: (status: string) => void) => {
+				state.onStatus = onStatus;
+				return channel;
+			},
+			track: async (presence: unknown) => void state.tracked.push(presence),
 			send: async ({ payload }: { payload: unknown }) =>
 				void state.answers.push(payload),
 		};
@@ -57,7 +63,7 @@ vi.mock("@/lib/supabase/client", () => ({
 				state.tab = config.presence.key;
 				return channel;
 			},
-			realtime: { setAuth: () => new Promise(() => {}) },
+			realtime: { setAuth: async () => {} },
 			removeChannel: async () => {},
 		};
 	},
@@ -70,6 +76,7 @@ beforeEach(() => {
 	state.runTool.mockReset();
 	editor = withScenes(makeEditor([scene([content("speech", "old", "Old")])]));
 	state.answers = [];
+	state.tracked = [];
 	container = document.createElement("div");
 	root = createRoot(container);
 	act(() => root.render(<AgentBridge />));
@@ -130,5 +137,17 @@ describe("AgentBridge", () => {
 		await call({}, "read_title");
 
 		expect(script()).toEqual(["Old"]);
+	});
+
+	it("keeps the time its tab opened when it reconnects", () => {
+		vi.useFakeTimers();
+		state.onStatus?.("SUBSCRIBED");
+		vi.advanceTimersByTime(60_000);
+		state.onStatus?.("SUBSCRIBED");
+		vi.useRealTimers();
+
+		const [opened, reconnected] = state.tracked;
+		expect(opened).toEqual({ openedAt: expect.any(Number) });
+		expect(reconnected).toEqual(opened);
 	});
 });
