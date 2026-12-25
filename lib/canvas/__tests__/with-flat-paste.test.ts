@@ -83,7 +83,7 @@ describe("withFlatPaste", () => {
 });
 
 describe("withFlatPaste fragment from the clipboard", () => {
-	it("keeps an element's attributes and text", () => {
+	it("keeps an element's attributes and text, under an id of its own", () => {
 		const editor = makeEditor();
 		seedScene(editor, scene([content("image", "i0")]));
 
@@ -97,6 +97,7 @@ describe("withFlatPaste fragment from the clipboard", () => {
 		]);
 
 		const [speech] = getContentElements(editor.children);
+		expect(speech.id).not.toBe("c1");
 		expect(speech.generationAttributes?.name).toBe("Lyra");
 		expect(getElementBodyText(speech)).toBe("Hi there");
 	});

@@ -60,10 +60,7 @@ beforeEach(() => {
 	root = createRoot(container);
 });
 
-afterEach(() => {
-	act(() => root.unmount());
-	container.replaceChildren();
-});
+afterEach(() => act(() => root.unmount()));
 
 function renderToolbar(
 	options: {

@@ -29,10 +29,8 @@ function PreviewPanelBody() {
 
 export function PreviewPanel() {
 	return (
-		<div className="relative h-full w-full overflow-hidden bg-card">
-			<div className="relative z-2 h-full w-full">
-				<PreviewPanelBody />
-			</div>
+		<div className="relative z-2 h-full w-full overflow-hidden bg-card">
+			<PreviewPanelBody />
 		</div>
 	);
 }
