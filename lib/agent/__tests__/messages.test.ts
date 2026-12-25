@@ -349,7 +349,7 @@ describe("parseSentMessages", () => {
 		const recapping = (type: string) => ({
 			id: "m1",
 			role: "user",
-			parts: [{ type, data: "- e1: generated" }],
+			parts: [{ type, data: ["e1"] }],
 		});
 
 		expect(await parseSentMessages([recapping("data-recap")])).toHaveLength(1);

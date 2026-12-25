@@ -160,7 +160,7 @@ describe("executeToolCall", () => {
 		});
 	});
 
-	it("names what generate started and what it skipped", async () => {
+	it("hands back what generate started and what it skipped", async () => {
 		const generate = vi.fn(() => ({
 			queued: ["n1", "v2"],
 			skipped: ["n3"],
@@ -174,8 +174,7 @@ describe("executeToolCall", () => {
 		expect(generate).toHaveBeenCalledWith(["n1", "v2", "n3"]);
 		expect(outcome).toEqual({
 			ok: true,
-			output:
-				"Generating n1, v2.\nSkipped n3: no prompt, or the user's own file.",
+			output: { queued: ["n1", "v2"], skipped: ["n3"] },
 		});
 	});
 

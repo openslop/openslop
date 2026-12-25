@@ -34,6 +34,7 @@ import {
 	sloppyMetadataSchema,
 	type GenerationRecap,
 	type SloppyMessage,
+	type SloppyTools,
 } from "@/lib/agent/types";
 import {
 	DRAFTING_TOOLS,
@@ -41,6 +42,7 @@ import {
 	type AgentToolName,
 } from "@/lib/agent/tools/registry";
 import { useAgentTools } from "@/lib/agent/tools/use-agent-tools";
+import { useGenerationQueue } from "@/lib/generation/generation-queue-provider";
 import { createRequiredContext } from "@/lib/components/create-required-context";
 import { createScriptSink } from "@/lib/script/script-writer";
 import {
@@ -95,6 +97,8 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 	const projectId = useProjectId();
 	const initialTranscript = useInitialTranscript();
 	const editor = useSlateStatic();
+	const queue = useGenerationQueue();
+	const runTool = useAgentTools();
 	const model = useDefaultModels().text;
 	const effort = useProject((state) => state.effort);
 	const turnPick = useRef<ModelRef & { effort: Effort }>(undefined);
@@ -107,12 +111,14 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 	);
 	const queued = useStore(queuedMessages);
 
-	const runTool = useAgentTools((data) =>
+	const sendRecap = async (ids: string[]) => {
+		const data = await queue.settled(ids);
+		if (data.length === 0) return;
 		queuedMessages.setState(
 			(current) => [...current, { type: "data-recap", data }],
 			true,
-		),
-	);
+		);
+	};
 
 	const { messages, sendMessage, setMessages, stop, addToolOutput } =
 		useChat<SloppyMessage>({
@@ -161,6 +167,11 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 									errorText: outcome.errorText,
 								},
 					);
+					if (call.tool === "generate" && outcome.ok) {
+						const { queued } =
+							outcome.output as SloppyTools["generate"]["output"];
+						void sendRecap(queued);
+					}
 				});
 			},
 			onFinish: ({ isAbort, isError, finishReason }) => {

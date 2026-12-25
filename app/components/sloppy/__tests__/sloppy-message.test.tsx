@@ -164,7 +164,7 @@ it("shows a finished generation as a status, not as something the user said", ()
 				message={{
 					id: "m1",
 					role: "user",
-					parts: [{ type: "data-recap", data: "- cat: generated" }],
+					parts: [{ type: "data-recap", data: ["cat"] }],
 				}}
 			/>,
 		),

@@ -38,14 +38,11 @@ import {
 	uploadedResult,
 } from "@/lib/upload/uploaded-result";
 import { elementResult, resultView } from "../element-result";
-import { describeStates, elementState } from "../element-state";
+import { elementState } from "../element-state";
 import { PROJECT_SETTERS, type AgentToolContext } from "./context";
 import { executeToolCall } from "./registry";
 
-export function useAgentTools(
-	/** Told how the elements of each `generate` call ended, leaving out any that were cancelled. */
-	onGenerationSettled?: (recap: string) => void,
-) {
+export function useAgentTools() {
 	const editor = useSlateStatic();
 	// Slate replaces the children on every change, so a reference check spots any edit.
 	const lastRead = useRef<typeof editor.children>(undefined);
@@ -111,12 +108,7 @@ export function useAgentTools(
 						(node) => hasPrompt(node) && !queue.getVersion(node.id)?.pinned,
 					);
 					queue.enqueueGraph(ready);
-					const queued = map(ready, "id");
-					void queue.settled(queued).then((ended) => {
-						const recap = describeStates(elementStates(ended));
-						if (recap) onGenerationSettled?.(recap);
-					});
-					return { queued, skipped: map(skipped, "id") };
+					return { queued: map(ready, "id"), skipped: map(skipped, "id") };
 				},
 				generationSettled: queue.settled,
 				readProject: () => store.getState(),
@@ -172,15 +164,6 @@ export function useAgentTools(
 			};
 			return executeToolCall(call, ctx);
 		},
-		[
-			editor,
-			store,
-			account,
-			queue,
-			buildContext,
-			projectId,
-			captionMedia,
-			onGenerationSettled,
-		],
+		[editor, store, account, queue, buildContext, projectId, captionMedia],
 	);
 }

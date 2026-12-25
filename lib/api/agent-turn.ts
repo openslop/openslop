@@ -82,7 +82,7 @@ export async function streamAgentTurn(
 				ignoreIncompleteToolCalls: true,
 				convertDataPart: ({ data }) => ({
 					type: "text",
-					text: `[Automatic message, not from the user] These elements finished generating:\n${data}`,
+					text: `[Automatic message, not from the user] Done generating: ${data.join(", ")}. read_generation says how each ended.`,
 				}),
 			}),
 		),
