@@ -128,20 +128,34 @@ function useShownAsAsset(url: string): boolean {
 	return urls.includes(url) || shownByImageAsset;
 }
 
-function AssetStripMediaItem({ item }: { item: MediaItem }) {
+function AssetStripMediaItem({
+	item,
+	onRemove,
+}: {
+	item: MediaItem;
+	onRemove?: () => void;
+}) {
 	if (useShownAsAsset(item.url)) return null;
 	return (
 		<li>
-			<LibraryMediaTile item={item} />
+			<LibraryMediaTile item={item} onRemove={onRemove} />
 		</li>
 	);
 }
 
 /** The project's media, each file once: what a reference or image asset's tile shows isn't listed again. */
-export function AssetStripMedia() {
+export function AssetStripMedia({
+	onRemove,
+}: {
+	onRemove?: (item: MediaItem) => void;
+} = {}) {
 	const media = useProject((state) => state.media);
 	return media.map((item) => (
-		<AssetStripMediaItem key={item.name} item={item} />
+		<AssetStripMediaItem
+			key={item.name}
+			item={item}
+			onRemove={onRemove ? () => onRemove(item) : undefined}
+		/>
 	));
 }
 

@@ -1,11 +1,20 @@
 // @vitest-environment happy-dom
 
 import { afterEach, expect, it, vi } from "vitest";
-import type { ReactNode } from "react";
+import { act, type ReactNode } from "react";
+import { Toaster } from "sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { GenerationQueueProvider } from "@/lib/generation/generation-queue-provider";
 import { ProjectStoreProvider } from "@/lib/project/project-store-provider";
 import { createProjectStore } from "@/lib/project/store";
-import { click, mountOnCanvas } from "@/app/components/canvas/__tests__/_mount";
+import { MediaPanelProvider } from "@/app/components/canvas/media/media-panel-context";
+import { EditorPanelProvider } from "@/app/components/canvas/panel/editor-panel-context";
+import {
+	click,
+	clickButton,
+	mountOnCanvas,
+	noHistory,
+} from "@/app/components/canvas/__tests__/_mount";
 import ComposerCopilot from "../composer-copilot";
 
 vi.mock("@/lib/project/use-media-upload", () => ({
@@ -15,17 +24,29 @@ vi.mock("@/lib/templates/use-template", () => ({ useTemplate: () => ({}) }));
 vi.mock("@/lib/connectors/use-default-models", () => ({
 	useDefaultModels: () => ({ text: {} }),
 }));
+vi.mock("@/app/components/canvas/workspace-context", () => ({
+	useShowWorkspace: () => true,
+}));
 vi.mock("@/app/components/canvas/elements/asset-edit-context", () => ({
 	useAssetEditors: () => ({}),
 }));
-vi.mock("@/app/components/canvas/elements/asset-strip", () => ({
-	AssetStrip: ({ children }: { children: ReactNode }) => children,
-	AssetStripArtStyle: () => null,
-	AssetStripNamedAssets: () => null,
-	AssetStripReferences: () => null,
-	AssetStripMedia: () => null,
-	AssetStripUploading: () => null,
-}));
+vi.mock(
+	"@/app/components/canvas/elements/asset-strip",
+	async (importOriginal) => {
+		const actual =
+			await importOriginal<
+				typeof import("@/app/components/canvas/elements/asset-strip")
+			>();
+		return {
+			AssetStrip: ({ children }: { children: ReactNode }) => children,
+			AssetStripArtStyle: () => null,
+			AssetStripNamedAssets: () => null,
+			AssetStripReferences: () => null,
+			AssetStripMedia: actual.AssetStripMedia,
+			AssetStripUploading: () => null,
+		};
+	},
+);
 vi.mock("@/app/components/models/text-model-select", () => ({
 	TextModelSelect: () => null,
 }));
@@ -40,13 +61,20 @@ function mount(value: string) {
 	canvas = mountOnCanvas();
 	canvas.render(
 		<ProjectStoreProvider store={store}>
-			<TooltipProvider>
-				<ComposerCopilot
-					value={value}
-					onValueChange={onValueChange}
-					onSubmit={onSubmit}
-				/>
-			</TooltipProvider>
+			<GenerationQueueProvider initialState={{}} storage={noHistory}>
+				<TooltipProvider>
+					<EditorPanelProvider>
+						<MediaPanelProvider>
+							<ComposerCopilot
+								value={value}
+								onValueChange={onValueChange}
+								onSubmit={onSubmit}
+							/>
+							<Toaster />
+						</MediaPanelProvider>
+					</EditorPanelProvider>
+				</TooltipProvider>
+			</GenerationQueueProvider>
 		</ProjectStoreProvider>,
 	);
 	return { store, onValueChange, onSubmit };
@@ -93,4 +121,37 @@ it("turns YOLO mode off and on for the project before the first prompt", async (
 	await click(selector("YOLO mode"));
 
 	expect(store.getState().yoloMode).toBe(true);
+});
+
+it("removes an uploaded file from the hero strip and puts it back on Undo", async () => {
+	const { store } = mount("");
+	await act(async () =>
+		store.getState().addMedia([
+			{
+				kind: "image",
+				name: "first.png",
+				url: "https://cdn.example/first.png",
+				uploaded: true,
+			},
+			{
+				kind: "image",
+				name: "second.png",
+				url: "https://cdn.example/second.png",
+				uploaded: true,
+			},
+		]),
+	);
+	const original = store.getState().media[0];
+
+	await click(selector("Remove first"));
+	expect(store.getState().media.map((item) => item.name)).toEqual(["second"]);
+
+	await act(() => new Promise((resolve) => setTimeout(resolve)));
+	await clickButton("Undo");
+
+	expect(store.getState().media.map((item) => item.name)).toEqual([
+		"first",
+		"second",
+	]);
+	expect(store.getState().media[0]).toEqual(original);
 });

@@ -143,9 +143,34 @@ describe("AssetStrip", () => {
 		await chooseTileMenuItem("intro");
 
 		expect(menuItems()).not.toContain("Delete");
+		expect(menuItems()).not.toContain("Remove");
 		expect(
 			document.body.querySelector('button[aria-label="Delete intro"]'),
 		).toBeNull();
+		expect(
+			document.body.querySelector('button[aria-label="Remove intro"]'),
+		).toBeNull();
+	});
+
+	it("offers a Remove button on media tiles only when the caller opts in", async () => {
+		const onRemove = vi.fn();
+		open(<AssetStripMedia onRemove={onRemove} />);
+		await act(async () =>
+			store.getState().addMedia([
+				{
+					kind: "image",
+					name: "photo.png",
+					url: "https://i/photo.png",
+					uploaded: true,
+				},
+			]),
+		);
+
+		await click('button[aria-label="Remove photo"]');
+
+		expect(onRemove).toHaveBeenCalledExactlyOnceWith(
+			expect.objectContaining({ name: "photo", url: "https://i/photo.png" }),
+		);
 	});
 
 	it("plays a video in place from its face, and stops it", async () => {
