@@ -152,23 +152,40 @@ describe("fundsEntriesFor", () => {
 		]);
 	});
 
-	it("takes back a disputed top-up", async () => {
+	it.each(["charge.dispute.created", "charge.dispute.funds_withdrawn"])(
+		"takes back a disputed top-up on %s",
+		async (type) => {
+			expect(
+				await fundsEntriesFor(
+					event(type, {
+						id: "dp_1",
+						amount: 4000,
+						status: "needs_response",
+						payment_intent: "pi_1",
+					}),
+				),
+			).toEqual([
+				{
+					user_id: "user-1",
+					amount_usd: -50,
+					kind: "refund",
+					source_id: "dp_1",
+				},
+			]);
+		},
+	);
+
+	it("takes nothing back for an inquiry, which withdraws no money", async () => {
 		expect(
 			await fundsEntriesFor(
 				event("charge.dispute.created", {
 					id: "dp_1",
 					amount: 4000,
+					status: "warning_needs_response",
 					payment_intent: "pi_1",
 				}),
 			),
-		).toEqual([
-			{
-				user_id: "user-1",
-				amount_usd: -50,
-				kind: "refund",
-				source_id: "dp_1",
-			},
-		]);
+		).toEqual([]);
 	});
 
 	it.each([

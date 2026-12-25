@@ -106,6 +106,21 @@ describe("applyTemplate", () => {
 		expect(settings().length).toBe(getTemplate("pov-life").length);
 	});
 
+	it("keeps the language the user picked", () => {
+		store.getState().updateScriptSettings({ language: "es" });
+		apply("pov-life");
+		expect(settings().language).toBe("es");
+	});
+
+	it("keeps the prompts drafted in the Media panel", () => {
+		setAsset(editor, "asset_media_image", undefined, { text: "A wizard" });
+		const draft = findAsset(assets(), "asset_media_image");
+
+		apply("pov-life");
+
+		expect(findAsset(assets(), "asset_media_image")).toEqual(draft);
+	});
+
 	it("replaces any earlier reference images with the template's", () => {
 		setReferenceImages(editor, ["user://a.png", "user://b.png"]);
 		apply("pov-life");
