@@ -126,7 +126,7 @@ describe("AssetStrip", () => {
 	});
 
 	const openVideo = async () => {
-		open(<AssetStripMedia />);
+		open(<AssetStripMedia onRemove={vi.fn()} />);
 		await act(async () =>
 			store
 				.getState()
@@ -146,6 +146,27 @@ describe("AssetStrip", () => {
 		expect(
 			document.body.querySelector('button[aria-label="Delete intro"]'),
 		).toBeNull();
+	});
+
+	it("hands the caller the file whose Remove button was clicked", async () => {
+		const onRemove = vi.fn();
+		open(<AssetStripMedia onRemove={onRemove} />);
+		await act(async () =>
+			store.getState().addMedia([
+				{
+					kind: "image",
+					name: "photo.png",
+					url: "https://i/photo.png",
+					uploaded: true,
+				},
+			]),
+		);
+
+		await click('button[aria-label="Remove photo"]');
+
+		expect(onRemove).toHaveBeenCalledExactlyOnceWith(
+			expect.objectContaining({ name: "photo", url: "https://i/photo.png" }),
+		);
 	});
 
 	it("plays a video in place from its face, and stops it", async () => {
@@ -172,7 +193,7 @@ describe("AssetStrip", () => {
 	});
 
 	it("shows no ⋮ on media with nothing in its menu", async () => {
-		open(<AssetStripMedia />);
+		open(<AssetStripMedia onRemove={vi.fn()} />);
 		await act(async () =>
 			store
 				.getState()
@@ -227,7 +248,7 @@ describe("AssetStrip", () => {
 		open(
 			<>
 				<AssetStripReferences />
-				<AssetStripMedia />
+				<AssetStripMedia onRemove={vi.fn()} />
 			</>,
 			[references(stored("a.png"))],
 		);
