@@ -59,6 +59,12 @@ describe("searchProviders", () => {
 	it("narrows to the capability being browsed", () => {
 		expect(names("", "video")).toEqual(["openslop", "fal", "runware"]);
 		expect(names("", "speech")).toEqual(["openslop", "cartesia"]);
+		expect(names("", "captions")).toEqual([
+			"openslop",
+			"fal",
+			"cartesia",
+			"elevenlabs",
+		]);
 	});
 
 	// A model can only be reached through a provider the filter still allows.

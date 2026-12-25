@@ -3,6 +3,10 @@ import { spyBundleStore } from "./_bundle-store";
 
 const mockConvert = vi.fn();
 const mockTranscribe = vi.fn();
+const { mockFalRun, mockDuration } = vi.hoisted(() => ({
+	mockFalRun: vi.fn(),
+	mockDuration: vi.fn(),
+}));
 
 vi.mock("@elevenlabs/elevenlabs-js", () => ({
 	ElevenLabsClient: class {
@@ -16,9 +20,14 @@ vi.mock("@cartesia/cartesia-js", () => ({
 	},
 }));
 
+vi.mock("../fal", () => ({ falRun: mockFalRun }));
+
+vi.mock("../media-duration", () => ({ mediaDurationSec: mockDuration }));
+
 import { toCaption } from "@/lib/captions/word-captions";
 import { CartesiaSTT } from "../stt/cartesia";
 import { ElevenLabsSTT } from "../stt/elevenlabs";
+import { FalSTT } from "../stt/fal";
 
 const { upload } = spyBundleStore();
 const MEDIA_URL = "https://assets.test/assets/video/clip.mp4";
@@ -159,5 +168,72 @@ describe("CartesiaSTT", () => {
 
 		expect(oneMinute).toBeGreaterThan(0);
 		expect(await billFor(120)).toBeCloseTo(oneMinute * 2, 8);
+	});
+});
+
+describe("FalSTT", () => {
+	const SCRIBE = "fal-ai/elevenlabs/speech-to-text/scribe-v2";
+
+	beforeEach(() => {
+		mockDuration.mockResolvedValue(90);
+		mockFalRun.mockResolvedValue({ words: [] });
+	});
+
+	const transcribe = () =>
+		new FalSTT("fal-key").generate({
+			prompt: "",
+			mediaUrl: MEDIA_URL,
+			model: SCRIBE,
+		});
+
+	it("asks fal's Scribe for the stored clip without sound tags or speakers", async () => {
+		await transcribe();
+
+		expect(mockFalRun).toHaveBeenCalledWith("fal-key", SCRIBE, {
+			audio_url: MEDIA_URL,
+			tag_audio_events: false,
+			diarize: false,
+		});
+	});
+
+	it("keeps only timed spoken words, as ElevenLabs's Scribe does", async () => {
+		mockFalRun.mockResolvedValue({
+			words: [
+				{ text: "Hi", type: "word", start: 0, end: 0.4 },
+				{ text: " ", type: "spacing", start: 0.4, end: 0.5 },
+				{ text: "there,", type: "word", start: 0.5, end: 1 },
+				{ text: "(laughs)", type: "audio_event", start: 1, end: 1.5 },
+				{ text: "um", type: "word", start: null, end: null },
+				{ text: "pal", type: "word", start: 1.5, end: 2 },
+			],
+		});
+
+		await transcribe();
+
+		expect(uploadedCaptions()).toEqual([
+			toCaption("Hi", 0, 0.4),
+			toCaption("there,", 0.5, 1),
+			toCaption("pal", 1.5, 2),
+		]);
+	});
+
+	it("bills fal's per-minute rate for the clip's length", async () => {
+		const billFor = async (durationSec: number) => {
+			mockDuration.mockResolvedValue(durationSec);
+			const { costUsd } = await transcribe();
+			return costUsd;
+		};
+
+		const oneMinute = await billFor(60);
+
+		expect(oneMinute).toBeGreaterThan(0);
+		expect(await billFor(120)).toBeCloseTo(oneMinute * 2, 8);
+	});
+
+	it("fails before asking fal when the clip can't be measured", async () => {
+		mockDuration.mockRejectedValue(new Error("Error fetching clip: 404"));
+
+		await expect(transcribe()).rejects.toThrow("Error fetching clip: 404");
+		expect(mockFalRun).not.toHaveBeenCalled();
 	});
 });
