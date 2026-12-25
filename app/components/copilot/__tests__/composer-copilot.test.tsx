@@ -82,11 +82,15 @@ it("keeps Suggest reachable over the user's own prompt, and leaves the prompt al
 	expect(onValueChange).not.toHaveBeenCalled();
 });
 
-it("turns YOLO mode on for the project before the first prompt", async () => {
+it("turns YOLO mode on and off for the project before the first prompt", async () => {
 	const { store } = mount("");
 
 	await click(selector("YOLO mode"));
 
 	expect(store.getState().yoloMode).toBe(true);
 	expect(button("YOLO mode")?.getAttribute("aria-pressed")).toBe("true");
+
+	await click(selector("YOLO mode"));
+
+	expect(store.getState().yoloMode).toBe(false);
 });

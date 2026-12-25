@@ -14,7 +14,6 @@ import {
 	pruneTranscript,
 	toolCallsMade,
 	messagesToSave,
-	recapText,
 } from "@/lib/agent/messages";
 import { repairToolCall } from "@/lib/agent/repair-tool-call";
 import { turnTimer } from "@/lib/agent/step-runs";
@@ -81,7 +80,10 @@ export async function streamAgentTurn(
 			await convertToModelMessages<SloppyMessage>(messages, {
 				tools: SLOPPY_TOOLS,
 				ignoreIncompleteToolCalls: true,
-				convertDataPart: (part) => ({ type: "text", text: recapText(part) }),
+				convertDataPart: ({ data }) => ({
+					type: "text",
+					text: `[Automatic message, not from the user] These elements finished generating:\n${data}`,
+				}),
 			}),
 		),
 		emptyMessages: "remove",

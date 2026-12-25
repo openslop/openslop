@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { click, type } from "@/app/components/canvas/__tests__/_mount";
+import { type } from "@/app/components/canvas/__tests__/_mount";
 import { SloppyComposer } from "../sloppy-composer";
 
 const send = vi.fn();
@@ -23,14 +23,9 @@ vi.mock("@/app/components/canvas/elements/media-picker", () => ({
 vi.mock("@/lib/connectors/use-default-models", () => ({
 	useDefaultModels: () => ({ text: "claude-opus-5-5" }),
 }));
-const project = vi.hoisted(() => ({
-	yoloMode: false,
-	setYoloMode: vi.fn(),
-}));
-
 vi.mock("@/lib/project/use-project", () => ({
 	useProject: (select: (state: object) => unknown) =>
-		select({ media: [], updateModels: vi.fn(), ...project }),
+		select({ media: [], updateModels: vi.fn() }),
 }));
 
 const container = document.body.appendChild(document.createElement("div"));
@@ -68,16 +63,10 @@ function render() {
 
 beforeEach(() => {
 	send.mockReset();
-	project.yoloMode = false;
 	loading = false;
 	root = createRoot(container);
 	render();
 });
-
-const YOLO_TOGGLE = 'button[aria-label="YOLO mode"]';
-
-const yoloPressed = () =>
-	container.querySelector(YOLO_TOGGLE)?.getAttribute("aria-pressed");
 
 afterEach(() => act(() => root.unmount()));
 
@@ -93,23 +82,6 @@ describe("SloppyComposer", () => {
 
 		expect(send).not.toHaveBeenCalled();
 		expect(textarea()?.value).toBe("短く");
-	});
-
-	it("turns YOLO mode on from its toggle, which reads as unpressed while off", async () => {
-		expect(yoloPressed()).toBe("false");
-
-		await click(YOLO_TOGGLE);
-
-		expect(project.setYoloMode).toHaveBeenCalledWith(true);
-	});
-
-	it("reads as pressed while YOLO mode is on, and turns it off", async () => {
-		project.yoloMode = true;
-		render();
-
-		expect(yoloPressed()).toBe("true");
-		await click(YOLO_TOGGLE);
-		expect(project.setYoloMode).toHaveBeenCalledWith(false);
 	});
 
 	it("hands on a message sent while Sloppy is still on the last one", async () => {

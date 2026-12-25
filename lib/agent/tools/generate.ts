@@ -1,5 +1,6 @@
 import { dedent } from "@/lib/dedent";
 import { z } from "zod";
+import compact from "lodash/compact";
 import { plural } from "@/lib/format";
 import { Sparkles } from "@/components/ui/icon";
 import { defineTool } from "./define-tool";
@@ -26,11 +27,12 @@ export const generate = defineTool({
 			: "Generating",
 	execute: async ({ ids }, ctx) => {
 		const { queued, skipped } = ctx.generate(ids);
-		return [
+		return compact([
 			queued.length
 				? `Generating ${queued.join(", ")}.`
 				: "Nothing to generate.",
-			...skipped.map(({ id, reason }) => `Skipped ${id}: it ${reason}.`),
-		].join("\n");
+			skipped.length &&
+				`Skipped ${skipped.join(", ")}: no prompt, or the user's own file.`,
+		]).join("\n");
 	},
 });

@@ -52,7 +52,7 @@ import { toastError } from "@/lib/toast-error";
 
 const STOPPED_TEXT = "Stopped by you before the editor finished it";
 
-type QueuedPart = TextUIPart | GenerationRecap;
+type QueuedMessage = TextUIPart | GenerationRecap;
 
 type SloppyControl = {
 	send: (message: string) => void;
@@ -102,16 +102,16 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 	// Not the SDK's status, which reads as ready between steps.
 	const [loading, setLoading] = useState(false);
 	// A store, because the SDK's callbacks need the live value.
-	const [queuedParts] = useState(() => createStore<QueuedPart[]>(() => []));
-	const queued = useStore(queuedParts);
-
-	const enqueue = useCallback(
-		(part: QueuedPart) =>
-			queuedParts.setState((current) => [...current, part], true),
-		[queuedParts],
+	const [queuedMessages] = useState(() =>
+		createStore<QueuedMessage[]>(() => []),
 	);
+	const queued = useStore(queuedMessages);
+
 	const runTool = useAgentTools((data) =>
-		enqueue({ type: "data-recap", data }),
+		queuedMessages.setState(
+			(current) => [...current, { type: "data-recap", data }],
+			true,
+		),
 	);
 
 	const { messages, sendMessage, setMessages, stop, addToolOutput } =
@@ -138,7 +138,10 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 				const readyForNextStep =
 					!turnAbort.current?.signal.aborted &&
 					lastAssistantMessageIsCompleteWithToolCalls(options);
-				return readyForNextStep && !flushQueuedParts();
+				if (!readyForNextStep) return false;
+				if (queuedMessages.getState().length === 0) return true;
+				flushQueuedMessages();
+				return false;
 			},
 			// Not awaited: the SDK awaits each call in turn, so this runs a step's calls together.
 			onToolCall: ({ toolCall }) => {
@@ -168,29 +171,27 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 					setLoading(false);
 				} else if (finishReason !== "tool-calls") {
 					setLoading(false);
-					flushQueuedParts();
+					flushQueuedMessages();
 				}
 			},
 			onError: (error) => toastError(error, "Sloppy could not finish that"),
 			throttle: 50,
 		});
 
-	/** Whether anything was sent. */
-	const flushQueuedParts = useCallback((): boolean => {
-		const parts = queuedParts.getState();
-		if (parts.length === 0) return false;
-		queuedParts.setState([], true);
+	const flushQueuedMessages = useCallback(() => {
+		const parts = queuedMessages.getState();
+		if (parts.length === 0) return;
+		queuedMessages.setState([], true);
 		turnPick.current = { ...model, effort };
 		turnAbort.current = new AbortController();
 		setLoading(true);
 		void sendMessage({ parts });
-		return true;
-	}, [queuedParts, sendMessage, model, effort]);
+	}, [queuedMessages, sendMessage, model, effort]);
 
 	useEffect(() => {
 		const stoppedOrFailed = turnAbort.current?.signal.aborted;
-		if (!loading && !stoppedOrFailed) flushQueuedParts();
-	}, [loading, queued, flushQueuedParts]);
+		if (!loading && !stoppedOrFailed) flushQueuedMessages();
+	}, [loading, queued, flushQueuedMessages]);
 
 	useEffect(
 		() => () => {
@@ -204,27 +205,29 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 	const control = useMemo<SloppyControl>(
 		() => ({
 			send: (message) => {
-				enqueue({ type: "text", text: message });
-				if (!loading) flushQueuedParts();
+				queuedMessages.setState(
+					(current) => [...current, { type: "text", text: message }],
+					true,
+				);
+				if (!loading) flushQueuedMessages();
 			},
 			queued: queued.filter(isTextUIPart),
 			unqueue: (message) =>
-				queuedParts.setState((current) => without(current, message), true),
+				queuedMessages.setState((current) => without(current, message), true),
 			stop: () => {
 				turnAbort.current?.abort();
 				setLoading(false);
 				void stop();
 				setMessages((current) => settleUnansweredCalls(current, STOPPED_TEXT));
-				if (queued.some(isTextUIPart)) flushQueuedParts();
+				if (queued.some(isTextUIPart)) flushQueuedMessages();
 			},
 			loading,
 			writingScript,
 		}),
 		[
-			queuedParts,
+			queuedMessages,
 			queued,
-			enqueue,
-			flushQueuedParts,
+			flushQueuedMessages,
 			setLoading,
 			setMessages,
 			stop,

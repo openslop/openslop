@@ -6,7 +6,6 @@ import {
 	useGenerationQueue,
 	useQueueSelector,
 } from "@/lib/generation/generation-queue-provider";
-import { generateNodes } from "@/lib/generation/generate-nodes";
 import { hasPrompt } from "@/lib/generation/graph";
 import { buildNodes } from "@/lib/generation/generation-graph";
 import { isNodeStale, needsGeneration } from "@/lib/generation/staleness";
@@ -101,10 +100,9 @@ export function useGenerateScope(
 
 	// Built again at the click, for the same reason as a single element's generate.
 	const run = () =>
-		generateNodes(
-			queue,
-			buildNodes(elements(), buildContext()).filter((node) =>
-				needsGeneration(node, queue),
+		queue.enqueueGraph(
+			buildNodes(elements(), buildContext()).filter(
+				(node) => hasPrompt(node) && needsGeneration(node, queue),
 			),
 		);
 

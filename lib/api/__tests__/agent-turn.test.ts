@@ -141,22 +141,14 @@ describe("streamAgentTurn", () => {
 				{
 					id: "m1",
 					role: "user",
-					parts: [
-						{
-							type: "data-recap",
-							data: [
-								{ id: "cat", state: "generated" },
-								{ id: "dog", state: "failed", detail: "Provider busy" },
-							],
-						},
-					],
+					parts: [{ type: "data-recap", data: "- cat: generated" }],
 				},
 			],
 		});
 
 		const prompt = JSON.stringify(calls.at(-1)?.prompt.at(-1));
 		expect(prompt).toContain("cat: generated");
-		expect(prompt).toContain("dog: failed (Provider busy)");
+		expect(prompt).toContain("not from the user");
 	});
 
 	it("streams the reply and finishes", async () => {

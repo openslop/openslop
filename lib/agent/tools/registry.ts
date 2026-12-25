@@ -31,7 +31,7 @@ import { waitForGeneration } from "./wait-for-generation";
 import { writeScript } from "./write-script";
 
 /** Registration is the contract: one entry is a tool's whole definition. */
-const SHARED_TOOLS = {
+export const SLOPPY_TOOLS = {
 	load_skill: loadSkill,
 	read_script: readScript,
 	read_generation: readGeneration,
@@ -60,27 +60,18 @@ const SHARED_TOOLS = {
 };
 
 /** Sloppy is sent a recap when a generation finishes; an agent over MCP can only wait on a call. */
-const MCP_ONLY_TOOLS = { wait_for_generation: waitForGeneration };
+export const MCP_TOOLS = {
+	...SLOPPY_TOOLS,
+	wait_for_generation: waitForGeneration,
+};
 
-const TOOLS = { ...SHARED_TOOLS, ...MCP_ONLY_TOOLS };
-
-export type AgentToolName = keyof typeof SHARED_TOOLS;
-
-/** What a model is offered: every tool's spec, none with an executor. */
-const specsOf = <Tools extends Record<string, { spec: unknown }>>(
-	tools: Tools,
-) =>
-	Object.fromEntries(
-		Object.entries(tools).map(([name, { spec }]) => [name, spec]),
-	) as { [Name in keyof Tools]: Tools[Name]["spec"] };
-
-export const SLOPPY_TOOLS = specsOf(SHARED_TOOLS);
-export const MCP_TOOLS = specsOf(TOOLS);
+export type AgentToolName = keyof typeof SLOPPY_TOOLS;
 
 /** How a call reads in the transcript. */
 export type ToolPresentation = { icon: IconComponent; label: string };
 
-const isToolName = (name: string): name is keyof typeof TOOLS => name in TOOLS;
+const isToolName = (name: string): name is keyof typeof MCP_TOOLS =>
+	name in MCP_TOOLS;
 
 /** Null for a tool this build no longer offers, which a stored transcript still holds. */
 export function presentToolCall(
@@ -88,22 +79,22 @@ export function presentToolCall(
 	input: unknown,
 ): ToolPresentation | null {
 	if (!isToolName(toolName)) return null;
-	const { icon, label } = TOOLS[toolName].present;
+	const { icon, label } = MCP_TOOLS[toolName].present;
 	return { icon, label: label(input ?? {}) };
 }
 
 export const retentionOf = (toolName: string): Retention =>
-	isToolName(toolName) ? TOOLS[toolName].retention : "always";
+	isToolName(toolName) ? MCP_TOOLS[toolName].retention : "always";
 
 export const DRAFTING_TOOLS: ReadonlySet<string> = new Set(
-	Object.entries(TOOLS)
+	Object.entries(MCP_TOOLS)
 		.filter(([, def]) => def.draftsScript)
 		.map(([name]) => name),
 );
 
 /** Each tool whose input streams onto the canvas, by name, with the field that holds the OSML. */
 export const SCRIPT_STREAM_FIELDS: ReadonlyMap<string, string> = new Map(
-	Object.entries(TOOLS).flatMap(([name, def]) =>
+	Object.entries(MCP_TOOLS).flatMap(([name, def]) =>
 		def.scriptStreamField ? [[name, def.scriptStreamField]] : [],
 	),
 );
@@ -126,7 +117,7 @@ export async function executeToolCall(
 	}
 
 	try {
-		const ran = await TOOLS[toolName].run(input, ctx);
+		const ran = await MCP_TOOLS[toolName].run(input, ctx);
 		return ran.ok
 			? ran
 			: {

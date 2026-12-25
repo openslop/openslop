@@ -26,7 +26,7 @@ type McpTool = {
 	toModelOutput?: ToModelOutput;
 };
 
-const tabTool = (name: string, spec: AiTool): McpTool => ({
+const sloppyTool = (name: string, spec: AiTool): McpTool => ({
 	description: spec.description,
 	inputSchema: { type: "object", ...asSchema(spec.inputSchema).jsonSchema },
 	run: (input, { supabase, userId }) =>
@@ -38,7 +38,7 @@ const TOOLS: Record<string, McpTool> = {
 	...Object.fromEntries(
 		Object.entries<AiTool>(MCP_TOOLS).map(([name, spec]) => [
 			name,
-			tabTool(name, spec),
+			sloppyTool(name, spec),
 		]),
 	),
 	...SERVER_TOOLS,

@@ -163,7 +163,7 @@ describe("executeToolCall", () => {
 	it("names what generate started and what it skipped", async () => {
 		const generate = vi.fn(() => ({
 			queued: ["n1", "v2"],
-			skipped: [{ id: "n3", reason: "has no prompt" }],
+			skipped: ["n3"],
 		}));
 
 		const outcome = await executeToolCall(
@@ -174,7 +174,8 @@ describe("executeToolCall", () => {
 		expect(generate).toHaveBeenCalledWith(["n1", "v2", "n3"]);
 		expect(outcome).toEqual({
 			ok: true,
-			output: "Generating n1, v2.\nSkipped n3: it has no prompt.",
+			output:
+				"Generating n1, v2.\nSkipped n3: no prompt, or the user's own file.",
 		});
 	});
 
@@ -198,18 +199,6 @@ describe("executeToolCall", () => {
 
 		expect(await waiting).toEqual({ ok: true, output: "- n1: generated" });
 		expect(elementStates).toHaveBeenCalledWith(["n1"]);
-	});
-
-	it("names what it cannot wait for rather than answering with nothing", async () => {
-		const outcome = await executeToolCall(
-			{ toolName: "wait_for_generation", input: { ids: ["n1", "ghost"] } },
-			context({ elementStates: () => [{ id: "n1", state: "generated" }] }),
-		);
-
-		expect(outcome).toEqual({
-			ok: true,
-			output: "- n1: generated\n- ghost: not on the canvas, or never generates",
-		});
 	});
 
 	it("answers a wait before the agent's call times out, with what is still going", async () => {

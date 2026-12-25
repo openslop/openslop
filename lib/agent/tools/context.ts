@@ -9,7 +9,6 @@ import type { MediaItem } from "@/lib/project/media";
 import type { Provider } from "@/lib/connectors/types";
 import type { ModelDefaults } from "@/lib/connectors/models";
 import type { CaptionsReport } from "@/lib/captions/auto-captions";
-import type { GenerateReport } from "@/lib/generation/generate-nodes";
 
 export const PROJECT_SETTERS = [
 	"setTitle",
@@ -32,7 +31,7 @@ export type AgentToolContext = Pick<
 	elementResult: (id: string) => Promise<ElementResult | undefined>;
 	/** Every generated element, or only `ids`. */
 	elementStates: (ids?: string[]) => ElementState[];
-	generate: (ids?: string[]) => GenerateReport;
+	generate: (ids?: string[]) => { queued: string[]; skipped: string[] };
 	generationSettled: (ids: string[]) => Promise<unknown>;
 	readProject: () => ProjectData;
 	modelDefaults: () => ModelDefaults;

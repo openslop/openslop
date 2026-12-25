@@ -1,6 +1,5 @@
 import { z } from "zod";
 import type { DataUIPart, InferUIDataParts, InferUITools, UIMessage } from "ai";
-import { ElementStateSchema } from "./element-state";
 import { SLOPPY_TOOLS } from "./tools/registry";
 
 /** Carried on the message, so one turn stays one row however many steps it took. */
@@ -15,8 +14,8 @@ export const sloppyMetadataSchema = z.object({
 export type SloppyMetadata = z.infer<typeof sloppyMetadataSchema>;
 
 export const SLOPPY_DATA = {
-	/** How the elements of one `generate` call ended. */
-	recap: z.array(ElementStateSchema),
+	/** How the elements of one `generate` call ended, as the model reads it. */
+	recap: z.string(),
 };
 type SloppyData = InferUIDataParts<typeof SLOPPY_DATA>;
 

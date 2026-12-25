@@ -164,21 +164,11 @@ it("shows a finished generation as a status, not as something the user said", ()
 				message={{
 					id: "m1",
 					role: "user",
-					parts: [
-						{
-							type: "data-recap",
-							data: [
-								{ id: "cat", state: "generated" },
-								{ id: "dog", state: "failed", detail: "Provider busy" },
-							],
-						},
-					],
+					parts: [{ type: "data-recap", data: "- cat: generated" }],
 				}}
 			/>,
 		),
 	);
 
-	expect(container.textContent).toBe(
-		"Generation finished: 1 generated, 1 failed",
-	);
+	expect(container.textContent).toBe("Generation finished");
 });

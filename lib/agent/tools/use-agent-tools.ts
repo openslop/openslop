@@ -2,6 +2,8 @@
 
 import { useCallback, useRef } from "react";
 import { useSlateStatic } from "slate-react";
+import map from "lodash/map";
+import partition from "lodash/partition";
 import pick from "lodash/pick";
 import { findElementById, requireElement } from "@/lib/canvas/editor-ops";
 import { serializeOSMLWithScenes } from "@/lib/canvas/osml-serializer";
@@ -21,7 +23,7 @@ import { uploadedMedia } from "@/lib/project/media";
 import { useProjectId } from "@/lib/project/project-provider";
 import { useGenerationQueue } from "@/lib/generation/generation-queue-provider";
 import { buildNode, buildNodes } from "@/lib/generation/generation-graph";
-import { generateNodes } from "@/lib/generation/generate-nodes";
+import { hasPrompt } from "@/lib/generation/graph";
 import { needsGeneration } from "@/lib/generation/staleness";
 import { staleReason } from "@/lib/generation/stale-reason";
 import { useBuildContext } from "@/lib/generation/use-build-context";
@@ -36,13 +38,13 @@ import {
 	uploadedResult,
 } from "@/lib/upload/uploaded-result";
 import { elementResult, resultView } from "../element-result";
-import { elementState, type ElementState } from "../element-state";
+import { describeStates, elementState } from "../element-state";
 import { PROJECT_SETTERS, type AgentToolContext } from "./context";
 import { executeToolCall } from "./registry";
 
 export function useAgentTools(
 	/** Told how the elements of each `generate` call ended, leaving out any that were cancelled. */
-	onGenerationSettled?: (elements: ElementState[]) => void,
+	onGenerationSettled?: (recap: string) => void,
 ) {
 	const editor = useSlateStatic();
 	// Slate replaces the children on every change, so a reference check spots any edit.
@@ -104,13 +106,17 @@ export function useAgentTools(
 						: buildNodes(getContentElements(editor.children), context).filter(
 								(node) => needsGeneration(node, queue),
 							);
-					const report = generateNodes(queue, nodes);
-					if (onGenerationSettled)
-						void queue.settled(report.queued).then((ended) => {
-							const states = elementStates(ended);
-							if (states.length > 0) onGenerationSettled(states);
-						});
-					return report;
+					const [ready, skipped] = partition(
+						nodes,
+						(node) => hasPrompt(node) && !queue.getVersion(node.id)?.pinned,
+					);
+					queue.enqueueGraph(ready);
+					const queued = map(ready, "id");
+					void queue.settled(queued).then((ended) => {
+						const recap = describeStates(elementStates(ended));
+						if (recap) onGenerationSettled?.(recap);
+					});
+					return { queued, skipped: map(skipped, "id") };
 				},
 				generationSettled: queue.settled,
 				readProject: () => store.getState(),

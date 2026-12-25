@@ -215,7 +215,8 @@ describe("generate", () => {
 
 		expect(await generate(["video"])).toEqual({
 			ok: true,
-			output: "Nothing to generate.\nSkipped video: it is the user's own file.",
+			output:
+				"Nothing to generate.\nSkipped video: no prompt, or the user's own file.",
 		});
 		expect(queue.getJob("video")).toBeNull();
 	});
@@ -227,10 +228,9 @@ describe("generate", () => {
 
 		await finish("line");
 
-		expect(onGenerationSettled).toHaveBeenCalledExactlyOnceWith([
-			{ id: "video", state: "generated" },
-			{ id: "line", state: "generated" },
-		]);
+		expect(onGenerationSettled).toHaveBeenCalledExactlyOnceWith(
+			"- video: generated\n- line: generated",
+		);
 	});
 
 	it("leaves out what the user cancelled or deleted", async () => {

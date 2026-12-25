@@ -11,13 +11,7 @@ import {
 	SCRIPT_STREAM_FIELDS,
 	SLOPPY_TOOLS,
 } from "./tools/registry";
-import { describeStates } from "./element-state";
-import {
-	SLOPPY_DATA,
-	sloppyMetadataSchema,
-	type GenerationRecap,
-	type SloppyMessage,
-} from "./types";
+import { SLOPPY_DATA, sloppyMetadataSchema, type SloppyMessage } from "./types";
 
 /** The last reply, which the editor may have added to or stopped, and what the user said since. */
 export function messagesToSave(messages: SloppyMessage[]): SloppyMessage[] {
@@ -140,9 +134,6 @@ export function pruneTranscript(messages: ModelMessage[]): ModelMessage[] {
 		index < currentTurnStart ? pruneFinished(message, latest) : message,
 	);
 }
-
-export const recapText = ({ data }: GenerationRecap): string =>
-	`[Automatic message, not from the user] These elements finished generating:\n${describeStates(data)}`;
 
 // Optional: the message a turn opens with carries no metadata yet.
 const metadataSchema = sloppyMetadataSchema.optional();

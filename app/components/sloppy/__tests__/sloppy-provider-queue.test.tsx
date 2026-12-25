@@ -4,7 +4,6 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createUIMessageStreamResponse, type UIMessageChunk } from "ai";
-import type { ElementState } from "@/lib/agent/element-state";
 import type { SloppyMessage } from "@/lib/agent/types";
 import type { ToolOutcome } from "@/lib/agent/tools/registry";
 import { SloppyProvider, useSloppy } from "../sloppy-provider";
@@ -43,7 +42,7 @@ const container = document.body.appendChild(document.createElement("div"));
 let root: Root;
 let sloppy: ReturnType<typeof useSloppy>;
 let steps: Step[];
-let finishGeneration: (elements: ElementState[]) => void;
+let finishGeneration: (recap: string) => void;
 
 function Probe({ onRender }: { onRender: (control: typeof sloppy) => void }) {
 	onRender(useSloppy());
@@ -242,9 +241,7 @@ describe("messages sent while Sloppy works", () => {
 });
 
 describe("generations that finish", () => {
-	const generated = (id: string): ElementState => ({ id, state: "generated" });
-	const finish = (id: string) =>
-		settle(() => finishGeneration([generated(id)]));
+	const finish = (recap: string) => settle(() => finishGeneration(recap));
 	const recapsIn = (step: Step) =>
 		step.sent
 			.at(-1)
@@ -257,7 +254,7 @@ describe("generations that finish", () => {
 		await finish("cat");
 
 		expect(steps).toHaveLength(2);
-		expect(recapsIn(steps[1])).toEqual([[generated("cat")]]);
+		expect(recapsIn(steps[1])).toEqual(["cat"]);
 		expect(sloppy.loading).toBe(true);
 	});
 
@@ -270,10 +267,7 @@ describe("generations that finish", () => {
 		await reply(steps[0], "a1");
 
 		expect(steps).toHaveLength(2);
-		expect(recapsIn(steps[1])).toEqual([
-			[generated("cat")],
-			[generated("dog")],
-		]);
+		expect(recapsIn(steps[1])).toEqual(["cat", "dog"]);
 	});
 
 	it("wait for the user once they stop Sloppy", async () => {

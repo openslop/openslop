@@ -1,22 +1,18 @@
-import { z } from "zod";
 import type { ElementGeneration } from "@/lib/generation/element-generation";
 
-export const ElementStateSchema = z.object({
-	id: z.string(),
-	state: z.enum([
-		"ungenerated",
-		"queued",
-		"generating",
-		"generated",
-		"stale",
-		"failed",
-		"uploaded",
-	]),
+export type ElementState = {
+	id: string;
+	state:
+		| "ungenerated"
+		| "queued"
+		| "generating"
+		| "generated"
+		| "stale"
+		| "failed"
+		| "uploaded";
 	/** The stale reason or the failure error, in the words the canvas shows. */
-	detail: z.string().optional(),
-});
-
-export type ElementState = z.infer<typeof ElementStateSchema>;
+	detail?: string;
+};
 
 export const describeStates = (states: ElementState[]): string =>
 	states
