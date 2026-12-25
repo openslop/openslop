@@ -66,6 +66,7 @@ const context = (over: Partial<AgentToolContext> = {}): AgentToolContext => ({
 	captionMedia: async () => {},
 	setElementResult: async () => {},
 	viewMedia: async () => ({ durationSec: 0, images: [], words: [] }),
+	searchVoices: async () => [],
 	...over,
 });
 

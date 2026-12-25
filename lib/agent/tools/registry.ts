@@ -20,6 +20,7 @@ import { readScriptSettings } from "./read-script-settings";
 import { readTemplate } from "./read-template";
 import { readTitle } from "./read-title";
 import { readVideoSettings } from "./read-video-settings";
+import { searchVoices } from "./search-voices";
 import { viewMedia } from "./view-media";
 import { setDefaultModel } from "./set-default-model";
 import { setElementResult } from "./set-element-result";
@@ -55,6 +56,7 @@ export const SLOPPY_TOOLS = {
 	estimate_speech_lengths: estimateSpeechLengths,
 	fit_durations: fitDurations,
 	set_title: setTitle,
+	search_voices: searchVoices,
 	list_models: listModels,
 	read_model_attributes: readModelAttributes,
 	set_default_model: setDefaultModel,
