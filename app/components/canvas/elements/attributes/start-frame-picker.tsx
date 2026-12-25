@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/thumbnail";
 import { mergeAttrs } from "@/lib/canvas/editor-ops";
 import { isContentElement } from "@/lib/canvas/guards";
-import type { GeneratedElement } from "@/lib/canvas/types";
+import type { GeneratableElement } from "@/lib/canvas/types";
 import { MediaWithSkeleton } from "@/lib/components/media-with-skeleton";
 import {
 	type FrameSource,
@@ -121,7 +121,7 @@ function PreviousFrameTile({
 	element,
 	onSelect,
 }: {
-	element: GeneratedElement;
+	element: GeneratableElement;
 	onSelect: () => void;
 }) {
 	const previous = usePreviousPictures(element, [START_FRAME]);

@@ -3,7 +3,7 @@ import {
 	draftedType,
 	MEDIA_DRAFT_TYPES,
 	type ContentType,
-	type GeneratedType,
+	type GeneratableType,
 } from "@/lib/canvas/types";
 import { fromKeys } from "@/lib/utils";
 import { createArtStylePlugin } from "./image/plugins/art-style";
@@ -17,8 +17,8 @@ import { createPreviousVisualPlugin } from "./video/plugins/previous-visual";
 import type { ConnectorConfig, ConnectorPlugin } from "./types";
 import { HttpVoiceConnector } from "./voice/connector";
 
-/** What each generated type adds to its connector: all a type does that another does not. */
-export type ConnectorRegistry = Record<GeneratedType, ConnectorConfig>;
+/** What each generatable type adds to its connector: all a type does that another does not. */
+export type ConnectorRegistry = Record<GeneratableType, ConnectorConfig>;
 
 const visualPlugins = (type: "image" | "video"): ConnectorPlugin[] => [
 	createArtStylePlugin(),

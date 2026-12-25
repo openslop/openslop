@@ -4,7 +4,7 @@ import { getCanvasElements } from "@/lib/canvas/assets";
 import { element } from "@/lib/canvas/__tests__/_assets";
 import { createCanvasElement } from "@/lib/canvas/create-canvas-element";
 import {
-	isGenerated,
+	isGeneratable,
 	SCENE_TYPE,
 	type AssetElement,
 	type ContentElement,
@@ -39,7 +39,7 @@ const UNBUILDABLE: ConnectorRegistry = {
 				dependencies: [
 					(self, { canvas }) => ({
 						self: canvas
-							.filter(isGenerated)
+							.filter(isGeneratable)
 							.find((element) => element.id === self.id),
 					}),
 				],

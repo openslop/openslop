@@ -9,7 +9,7 @@ import { findElementById, requireElement } from "@/lib/canvas/editor-ops";
 import { serializeOSMLWithScenes } from "@/lib/canvas/osml-serializer";
 import { getContentElements } from "@/lib/canvas/scenes";
 import { estimateSpeechLengths } from "@/lib/canvas/spoken-words";
-import { isGenerated } from "@/lib/canvas/types";
+import { isGeneratable } from "@/lib/canvas/types";
 import { estimateRuntime } from "@/lib/render/estimate-runtime";
 import { estimateVisualSpans } from "@/lib/render/visual-spans";
 import {
@@ -81,7 +81,7 @@ export function useAgentTools() {
 				},
 				elementStates: () => {
 					const context = buildContext();
-					return buildNodes(context.canvas.filter(isGenerated), context).map(
+					return buildNodes(context.canvas.filter(isGeneratable), context).map(
 						(node) =>
 							elementState(
 								node.id,
@@ -91,14 +91,14 @@ export function useAgentTools() {
 					);
 				},
 				generate: (ids) => {
-					const requireGenerated = (id: string) => {
+					const requireGeneratable = (id: string) => {
 						const [element] = requireElement(editor, id);
-						if (!isGenerated(element))
+						if (!isGeneratable(element))
 							throw new Error(`${id} is not an element that generates media.`);
 						return element;
 					};
 					const elements =
-						ids?.map(requireGenerated) ?? getContentElements(editor.children);
+						ids?.map(requireGeneratable) ?? getContentElements(editor.children);
 					const nodes = buildNodes(elements, buildContext()).filter(
 						(node) => ids || needsGeneration(node, queue),
 					);

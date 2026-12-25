@@ -6,7 +6,7 @@ import { defineTool } from "./define-tool";
 
 export const readGeneration = defineTool({
 	description: dedent`
-	  Read where each generated element stands: ungenerated, queued, generating, generated,
+	  Read where each generatable element stands: ungenerated, queued, generating, generated,
 	  stale (and why), failed (and the error), or uploaded, and whether YOLO mode is on. It
 	  changes as elements generate, so don't rely on an earlier read.
 	`,

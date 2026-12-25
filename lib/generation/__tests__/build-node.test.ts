@@ -7,7 +7,7 @@ import {
 import { createCanvasElement } from "@/lib/canvas/create-canvas-element";
 import {
 	type ElementType,
-	type GeneratedElement,
+	type GeneratableElement,
 	type CanvasElement,
 } from "@/lib/canvas/types";
 import { createProjectStore, type ProjectStore } from "@/lib/project/store";
@@ -39,12 +39,12 @@ const element = (
 	attributes?: Record<string, string>,
 ) => elementWithText(id, type, "a sunset", attributes);
 
-const resolveOn = (el: GeneratedElement, canvas: CanvasElement[]) =>
+const resolveOn = (el: GeneratableElement, canvas: CanvasElement[]) =>
 	buildNode(el, storeCtx(store, [...assets, ...canvas]));
 
-const resolve = (el: GeneratedElement) => resolveOn(el, []);
+const resolve = (el: GeneratableElement) => resolveOn(el, []);
 
-const idsOf = (el: GeneratedElement) =>
+const idsOf = (el: GeneratableElement) =>
 	flattenGraph([resolve(el)]).map((node) => node.id);
 
 const edgesOf = (node: GenerationNode) =>

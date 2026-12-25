@@ -8,7 +8,7 @@ import {
 	isToggleOn,
 	TOGGLE_OFF,
 	TOGGLE_ON,
-	type GeneratedElement,
+	type GeneratableElement,
 } from "@/lib/canvas/types";
 import { continuityDef } from "@/lib/connectors/video/start-frame";
 import { ContinuityReferencesPopover } from "./attributes/continuity-references-popover";
@@ -36,7 +36,7 @@ export function AttributeBadge({
 	element,
 	def,
 }: {
-	element: GeneratedElement;
+	element: GeneratableElement;
 	def: AttributeDef;
 }) {
 	const editor = useSlateStatic();
