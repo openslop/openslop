@@ -128,7 +128,7 @@ describe("OpenAILLM", () => {
 		);
 	});
 
-	it.each(["svg", "gif"])(
+	it.each(["svg", "gif", "avif"])(
 		"sends a %s image as a raster copy, since the API reads none",
 		async (extension) => {
 			const { request } = await turn(looked(extension));
