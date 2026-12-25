@@ -1,15 +1,11 @@
 import { describe, expect, it } from "vitest";
 import without from "lodash/without";
-import { imageAttributesFor } from "@/lib/connectors/image/attributes";
 import { DEFAULT_IMAGE_MODEL } from "@/lib/connectors/image/models";
 import { DEFAULT_MODELS } from "@/lib/connectors/models";
-import { TTS_ATTRIBUTES } from "@/lib/connectors/tts/attributes";
 import { DEFAULT_CONNECTOR_REGISTRY } from "@/lib/connectors/registry";
-import { videoAttributesFor } from "@/lib/connectors/video/attributes";
 import { createCanvasElement } from "../create-canvas-element";
 import {
 	attributeSchemaFor,
-	elementSchema,
 	resolveElementConnector,
 } from "../element-connector";
 import { ElementTypeSchema, type ContentElement } from "../types";
@@ -108,19 +104,7 @@ describe("resolveElementConnector for an avatar", () => {
 	});
 });
 
-describe("elementSchema", () => {
-	it("resolves the connector type's schema from the element's own attributes", () => {
-		expect(elementSchema(el("image")).keys).toEqual(
-			expect.arrayContaining(imageAttributesFor(DEFAULT_MODELS.image).keys),
-		);
-		expect(elementSchema(el("video")).keys).toEqual(
-			expect.arrayContaining(videoAttributesFor(DEFAULT_MODELS.video).keys),
-		);
-		expect(elementSchema(el("speech")).keys).toEqual(
-			expect.arrayContaining(TTS_ATTRIBUTES.keys),
-		);
-	});
-
+describe("attributeSchemaFor", () => {
 	it("offers every attribute an element is created with, and no made-up key", () => {
 		for (const type of ElementTypeSchema.options) {
 			const created = flatAttributes(createCanvasElement(type));

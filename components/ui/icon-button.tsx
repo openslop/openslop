@@ -12,6 +12,8 @@ const VARIANTS = {
 	panel: "text-panel-label",
 	destructive:
 		"text-destructive hover:bg-destructive/10 dark:hover:bg-destructive/20",
+	/** The YOLO toggle, lit while `aria-pressed`. */
+	turbo: "turbo",
 	onMedia: "bg-on-media/70 text-on-media-foreground hover:bg-on-media/80",
 } as const;
 

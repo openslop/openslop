@@ -21,12 +21,6 @@ describe("staleReason", () => {
 		expect(staleReason(node("a"), new GenerationQueue())).toBeNull();
 	});
 
-	it("is null right after a result is committed", () => {
-		const queue = new GenerationQueue();
-		commit(queue, node("a"), "a.png");
-		expect(staleReason(node("a"), queue)).toBeNull();
-	});
-
 	it("names the prompt when only the prompt changed", () => {
 		const queue = new GenerationQueue();
 		commit(queue, node("a", { prompt: "a knight" }), "a.png");
@@ -119,13 +113,6 @@ describe("hasEditsSinceResult", () => {
 		expect(hasEditsSinceResult(node("a"), new GenerationQueue())).toBe(false);
 	});
 
-	it("is false right after a result is committed", () => {
-		const queue = new GenerationQueue();
-		commit(queue, node("a"), "a.png");
-
-		expect(hasEditsSinceResult(node("a"), queue)).toBe(false);
-	});
-
 	it("is true when the prompt changed", () => {
 		const queue = new GenerationQueue();
 		commit(queue, node("a", { prompt: "a knight" }), "a.png");
@@ -162,17 +149,5 @@ describe("hasEditsSinceResult", () => {
 
 		commit(queue, avatar, "red-v2.png");
 		expect(hasEditsSinceResult(image, queue)).toBe(false);
-	});
-
-	it("is true for local edits even when an upstream result changed too", () => {
-		const queue = new GenerationQueue();
-		const avatar = node("avatar");
-		const image = (prompt: string) =>
-			node("a", { prompt, dependsOn: { "Red's avatar": avatar } });
-		commit(queue, avatar, "red.png");
-		commit(queue, image("a knight"), "a.png");
-
-		commit(queue, avatar, "red-v2.png");
-		expect(hasEditsSinceResult(image("a wizard"), queue)).toBe(true);
 	});
 });

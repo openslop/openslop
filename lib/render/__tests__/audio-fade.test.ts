@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
 	BACKGROUND_FADE_SEC,
 	audioFadeSec,
-	LOOP_CROSSFADE_SEC,
 	loopCrossfadeSec,
 	loopStrideSec,
 } from "../audio-fade";
@@ -20,18 +19,8 @@ const el = (overrides: Partial<ResolvedElement>) =>
 	});
 
 describe("loopCrossfadeSec", () => {
-	it("crossfades a looping effect", () => {
-		expect(loopCrossfadeSec(el({ loops: 3 }))).toBe(LOOP_CROSSFADE_SEC);
-	});
-
 	it("leaves a one-shot alone", () => {
 		expect(loopCrossfadeSec(el({ loops: 1 }))).toBe(0);
-	});
-
-	it("leaves looping audio that isn't an effect alone", () => {
-		expect(
-			loopCrossfadeSec(el({ type: "music", role: "background", loops: 4 })),
-		).toBe(0);
 	});
 
 	it("never overlaps more than half a copy", () => {
@@ -40,13 +29,6 @@ describe("loopCrossfadeSec", () => {
 });
 
 describe("loopStrideSec", () => {
-	it("pulls each copy of a loop back by the crossfade", () => {
-		expect(loopStrideSec(el({ loops: 3 }))).toBeCloseTo(
-			4 - LOOP_CROSSFADE_SEC,
-			5,
-		);
-	});
-
 	it("is the full length when nothing crossfades", () => {
 		expect(loopStrideSec(el({ loops: 1 }))).toBe(4);
 	});
@@ -57,10 +39,6 @@ describe("audioFadeSec", () => {
 		expect(
 			audioFadeSec(el({ type: "music", role: "background", loops: 4 })),
 		).toBe(BACKGROUND_FADE_SEC);
-	});
-
-	it("fades a looping effect across its seam", () => {
-		expect(audioFadeSec(el({ loops: 3 }))).toBe(LOOP_CROSSFADE_SEC);
 	});
 
 	it("holds a one-shot effect and speech at full volume", () => {

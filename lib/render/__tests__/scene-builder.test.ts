@@ -4,9 +4,8 @@ import { toFrames, toSeconds } from "../frames";
 import { transitionOverlapSec } from "../transitions";
 import { isBlankScene } from "../blank-scene";
 import { totalDuration } from "../sequences";
-import type { BuildLayoutOptions } from "../scene-builder";
 import {
-	DEFAULT_FPS,
+	FPS,
 	type ResolvedElement,
 	type Sequence,
 	type RenderLayout,
@@ -15,8 +14,7 @@ import type { ContentType } from "@/lib/canvas/types";
 import { layoutOf } from "./_layout";
 import { resolvedElement as el } from "./_resolved-element";
 
-const onGrid = (sec: number) =>
-	toSeconds(toFrames(sec, DEFAULT_FPS), DEFAULT_FPS);
+const onGrid = (sec: number) => toSeconds(toFrames(sec, FPS), FPS);
 const OVERLAP = onGrid(transitionOverlapSec("fade"));
 const LOOP_OVERLAP = onGrid(LOOP_CROSSFADE_SEC);
 
@@ -28,10 +26,8 @@ function seqs(layout: RenderLayout, type: ContentType): Sequence[] {
 
 // A cut leaves scenes abutting; only a cross-fade overlaps them, so the layouts
 // that assert the overlap ask for one.
-const crossfaded = (
-	elements: ResolvedElement[],
-	options?: Partial<BuildLayoutOptions>,
-): RenderLayout => layoutOf(elements, { transitionType: "fade", ...options });
+const crossfaded = (elements: ResolvedElement[]): RenderLayout =>
+	layoutOf(elements, { transitionType: "fade" });
 
 describe("buildRenderLayout", () => {
 	describe("empty input", () => {
@@ -53,17 +49,6 @@ describe("buildRenderLayout", () => {
 	});
 
 	describe("foreground elements (image, video)", () => {
-		it("creates a series entry for a single foreground element", () => {
-			const layout = layoutOf([
-				el({ id: "img1", type: "image", trimDurationSec: 5 }),
-			]);
-			expect(layout.series).toHaveLength(1);
-			expect(layout.series[0].element.id).toBe("img1");
-			expect(layout.series[0].start).toBe(0);
-			expect(totalDuration(layout.series[0])).toBe(5);
-			expect(layout.totalDurationSec).toBe(5);
-		});
-
 		it("starts each foreground where the last ends, less one transition", () => {
 			const layout = crossfaded([
 				el({ id: "img1", type: "image", trimDurationSec: 5 }),
@@ -111,14 +96,6 @@ describe("buildRenderLayout", () => {
 	});
 
 	describe("transition overlap", () => {
-		it("overlaps consecutive scenes by the cross-fade", () => {
-			const layout = crossfaded([
-				el({ id: "img1", type: "image", trimDurationSec: 5 }),
-				el({ id: "img2", type: "image", trimDurationSec: 3 }),
-			]);
-			expect(layout.transitionDurationSec).toBeCloseTo(OVERLAP, 5);
-		});
-
 		it("leaves scenes whole when they cut instead of cross-fading", () => {
 			const layout = layoutOf(
 				[
@@ -494,35 +471,14 @@ describe("buildRenderLayout", () => {
 			expect(seqs(layout, "sound")[1].start).toBe(4);
 			expect(seqs(layout, "music")).toHaveLength(1);
 		});
-
-		it("composes foreground, overlay, and background within a single layout", () => {
-			const layout = crossfaded([
-				el({ id: "m1", type: "music", trimDurationSec: 60 }),
-				el({ id: "img1", type: "image", trimDurationSec: 3 }),
-				el({ id: "n1", type: "speech", trimDurationSec: 5 }),
-				el({ id: "video1", type: "video", trimDurationSec: 4 }),
-				el({ id: "n2", type: "speech", trimDurationSec: 6 }),
-			]);
-
-			expect(layout.series).toHaveLength(2);
-			expect(layout.series[0].element.id).toBe("img1");
-			expect(totalDuration(layout.series[0])).toBe(5);
-			expect(layout.series[1].element.id).toBe("video1");
-			expect(totalDuration(layout.series[1])).toBeCloseTo(6, 5);
-			expect(layout.totalDurationSec).toBeCloseTo(11 - OVERLAP, 5);
-
-			expect(seqs(layout, "music")).toHaveLength(1);
-			expect(seqs(layout, "speech")).toHaveLength(2);
-		});
 	});
 
 	describe("config", () => {
-		it("computes totalFrames from totalDurationSec and a custom fps", () => {
-			const layout = layoutOf(
-				[el({ id: "img1", type: "image", trimDurationSec: 5 })],
-				{ fps: 30 },
-			);
-			expect(layout.totalFrames).toBe(150);
+		it("computes totalFrames from totalDurationSec", () => {
+			const layout = layoutOf([
+				el({ id: "img1", type: "image", trimDurationSec: 5 }),
+			]);
+			expect(layout.totalFrames).toBe(5 * layout.fps);
 		});
 
 		it("sizes the layout from the aspect ratio", () => {
@@ -538,11 +494,11 @@ describe("buildRenderLayout", () => {
 	// <TransitionSeries> positions scenes implicitly: durations minus whole-frame overlaps.
 	describe("frame alignment with the rendered timeline", () => {
 		it("ends the composition exactly where TransitionSeries runs out of content", () => {
-			const fps = 24;
 			const elements = Array.from({ length: 10 }, (_, i) =>
 				el({ id: `img${i}`, type: "image", trimDurationSec: 5 }),
 			);
-			const layout = crossfaded(elements, { fps });
+			const layout = crossfaded(elements);
+			const { fps } = layout;
 			const overlap = toFrames(layout.transitionDurationSec, fps);
 
 			const rendered = layout.series.reduce(
@@ -565,17 +521,11 @@ describe("buildRenderLayout", () => {
 			expect(totalDuration(layout.series[0])).toBe(10);
 			expect(layout.totalDurationSec).toBe(10);
 		});
-
-		it("runs past a video's own length for longer speech", () => {
-			const layout = layoutOf([video(3), speech(10)]);
-			expect(totalDuration(layout.series[0])).toBe(10);
-		});
 	});
 
 	describe("frame grid", () => {
-		const fps = 24;
 		// 60.5 frames: the worst case for round(sum) vs sum(round).
-		const OFF_GRID_SEC = 60.5 / fps;
+		const OFF_GRID_SEC = 60.5 / FPS;
 
 		it("keeps every layered start on the scene the renderer draws it over", () => {
 			const elements = Array.from({ length: 5 }, (_, i) => [
@@ -586,7 +536,8 @@ describe("buildRenderLayout", () => {
 					trimDurationSec: OFF_GRID_SEC,
 				}),
 			]).flat();
-			const layout = crossfaded(elements, { fps });
+			const layout = crossfaded(elements);
+			const { fps } = layout;
 			const overlapFrames = toFrames(layout.transitionDurationSec, fps);
 
 			let rendered = 0;

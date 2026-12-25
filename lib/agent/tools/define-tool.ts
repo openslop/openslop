@@ -5,7 +5,7 @@ import type { AgentToolContext } from "./context";
 
 export type Retention = "always" | "turn" | "latest";
 
-/** A tool's spec plus its executor; specs have no execute because the editor in the browser answers every call. */
+/** An AI SDK tool plus what the editor needs. The executor is `run`, since the server would call an `execute` itself. */
 export function defineTool<Input, Output>(def: {
 	description: string;
 	input: z.ZodType<Input>;
@@ -54,9 +54,9 @@ export function defineTool<Input, Output>(def: {
 			: { ok: false as const, error: parsed.error };
 	};
 	return {
+		...spec,
 		input,
 		run,
-		spec,
 		retention,
 		draftsScript,
 		scriptStreamField,

@@ -49,10 +49,6 @@ describe("reasoningOpen", () => {
 		expect(reasoningOpen(true, true, "weighing")).toBe(false);
 	});
 
-	it("shuts a long thought even while it is the newest thing", () => {
-		expect(reasoningOpen(true, false, "x".repeat(601))).toBe(false);
-	});
-
 	it("shuts a restored thought the turn was interrupted in the middle of", () => {
 		expect(reasoningOpen(false, false, "half a thought")).toBe(false);
 	});

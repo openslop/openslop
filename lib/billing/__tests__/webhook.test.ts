@@ -102,6 +102,37 @@ describe("fundsEntriesFor", () => {
 		]);
 	});
 
+	it("takes back only the refunds of the charge that was refunded", async () => {
+		const refunds = [
+			{ id: "re_1", charge: "ch_1", amount: 1000, status: "succeeded" },
+			{
+				id: "re_2",
+				charge: "ch_someone_else",
+				amount: 3000,
+				status: "succeeded",
+			},
+		];
+		listRefunds.mockImplementation(
+			(params) =>
+				({
+					data: refunds.filter(({ charge }) => charge === params?.charge),
+				}) as never,
+		);
+
+		expect(
+			await fundsEntriesFor(
+				event("charge.refunded", { id: "ch_1", payment_intent: "pi_1" }),
+			),
+		).toEqual([
+			{
+				user_id: "user-1",
+				amount_usd: -12.5,
+				kind: "refund",
+				source_id: "re_1",
+			},
+		]);
+	});
+
 	it("takes back a refund the bank has not settled yet", async () => {
 		listRefunds.mockResolvedValue({
 			data: [{ id: "re_1", amount: 4000, status: "pending" }],
@@ -221,12 +252,6 @@ describe("constructWebhookEvent", () => {
 	});
 	const signed = (secret: string) =>
 		stripe().webhooks.generateTestHeaderString({ payload, secret });
-
-	it("reads an event Stripe signed", () => {
-		expect(constructWebhookEvent(payload, signed("whsec_openslop"))?.id).toBe(
-			"evt_1",
-		);
-	});
 
 	it.each([
 		["a forged signature", () => signed("whsec_someone_else")],

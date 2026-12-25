@@ -8,8 +8,9 @@ import type { SloppyMessage } from "@/lib/agent/types";
 import type { ToolOutcome } from "@/lib/agent/tools/registry";
 import { SloppyProvider, useSloppy } from "../sloppy-provider";
 
-const { runTool, fetchOrThrow } = vi.hoisted(() => ({
+const { runTool, textModel, fetchOrThrow } = vi.hoisted(() => ({
 	runTool: vi.fn(),
+	textModel: vi.fn(),
 	fetchOrThrow: vi.fn(),
 }));
 
@@ -25,7 +26,7 @@ vi.mock("@/lib/agent/tools/use-agent-tools", () => ({
 vi.mock("slate-react", () => ({ useSlateStatic: () => ({}) }));
 vi.mock("@/lib/project/use-project", () => ({ useProject: () => "medium" }));
 vi.mock("@/lib/connectors/use-default-models", () => ({
-	useDefaultModels: () => ({ text: { provider: "openai", model: "test" } }),
+	useDefaultModels: () => ({ text: textModel() }),
 }));
 
 type Step = {
@@ -83,10 +84,14 @@ const reply = (step: Step, id: string) =>
 const textsOf = (message: SloppyMessage | undefined) =>
 	message?.parts.flatMap((part) => (part.type === "text" ? [part.text] : []));
 
+const requests = () =>
+	fetchOrThrow.mock.calls.map(([url, init]) => [url, JSON.parse(init.body)]);
+
 const queuedTexts = () => sloppy.queued.map((message) => message.text);
 
 beforeEach(async () => {
 	steps = [];
+	textModel.mockReturnValue({ provider: "openai", model: "test" });
 	fetchOrThrow.mockImplementation(async (_url: string, init: RequestInit) => {
 		const { readable, writable } = new TransformStream<
 			UIMessageChunk,
@@ -130,6 +135,55 @@ it("stops working once the user leaves the project", async () => {
 	await settle(() => tool.resolve({ ok: true, output: "the script" }));
 
 	expect(steps).toHaveLength(1);
+});
+
+it("carries on with what a tool returned, without another message", async () => {
+	runTool.mockResolvedValueOnce({ ok: true, output: "the script" });
+	await settle(() => {
+		steps[0].stream(...begin("a1"), readScript, ...end("tool-calls"));
+		steps[0].close();
+	});
+
+	expect(steps).toHaveLength(2);
+	expect(steps[1].sent.at(-1)?.parts).toContainEqual(
+		expect.objectContaining({
+			state: "output-available",
+			output: "the script",
+		}),
+	);
+	expect(sloppy.loading).toBe(true);
+});
+
+it("tells Sloppy why a tool failed", async () => {
+	runTool.mockResolvedValueOnce({ ok: false, errorText: "no element n1" });
+	await settle(() => {
+		steps[0].stream(...begin("a1"), readScript, ...end("tool-calls"));
+		steps[0].close();
+	});
+
+	expect(steps[1]?.sent.at(-1)?.parts).toContainEqual(
+		expect.objectContaining({
+			state: "output-error",
+			errorText: "no element n1",
+		}),
+	);
+});
+
+it("finishes a turn on the model it began with, and starts the next on the one picked since", async () => {
+	runTool.mockResolvedValueOnce({ ok: true, output: "the script" });
+	textModel.mockReturnValue({ provider: "openslop", model: "newer" });
+	await settle(() => {
+		steps[0].stream(...begin("a1"), readScript, ...end("tool-calls"));
+		steps[0].close();
+	});
+	await reply(steps[1], "a2");
+	await settle(() => sloppy.send("add a cat"));
+
+	expect(requests()).toMatchObject([
+		["/api/third-party/agent", { projectId: "project-1", model: "test" }],
+		["/api/third-party/agent", { projectId: "project-1", model: "test" }],
+		["/api/v1/agent", { projectId: "project-1", model: "newer" }],
+	]);
 });
 
 describe("messages sent while Sloppy works", () => {
@@ -176,6 +230,27 @@ describe("messages sent while Sloppy works", () => {
 			}),
 		);
 		expect(textsOf(added)).toEqual(["add a cat"]);
+	});
+
+	it("cuts a tool's wait short, whether they come during it or before", async () => {
+		runTool.mockImplementation(async (_call, interrupted) => {
+			await interrupted();
+			return { ok: true, output: "still generating" };
+		});
+		const wait = (step: Step, id: string) =>
+			settle(() => {
+				step.stream(...begin(id), readScript, ...end("tool-calls"));
+				step.close();
+			});
+
+		await wait(steps[0], "a1");
+		expect(steps).toHaveLength(1);
+		await settle(() => sloppy.send("add a cat"));
+		expect(textsOf(steps[1].sent.at(-1))).toEqual(["add a cat"]);
+
+		await settle(() => sloppy.send("add a dog"));
+		await wait(steps[1], "a2");
+		expect(textsOf(steps[2].sent.at(-1))).toEqual(["add a dog"]);
 	});
 
 	it("hands them over when the tools finish before the step's stream does", async () => {

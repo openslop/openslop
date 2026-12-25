@@ -72,21 +72,19 @@ function DialogOverlay({
 const SURFACES = {
 	default: "grain bg-popover p-6 shadow-elevation-10",
 	elevated: "elevated-surface p-3 shadow-elevation-5",
+	recessed: "grain bg-surface-recessed p-4 shadow-elevation-10",
 } as const;
 
 function DialogContent({
 	className,
 	children,
 	showCloseButton = true,
-	glow = true,
 	surface = "default",
 	onOpenAutoFocus,
 	onCloseAutoFocus,
 	...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
 	showCloseButton?: boolean;
-	/** The light from above. Off for dialogs that carry their own surface. */
-	glow?: boolean;
 	surface?: keyof typeof SURFACES;
 }) {
 	const returnFocus = useReturnFocus({ onOpenAutoFocus, onCloseAutoFocus });
@@ -103,7 +101,7 @@ function DialogContent({
 				{...props}
 				{...returnFocus}
 			>
-				{glow && surface === "default" && (
+				{surface === "default" && (
 					<div
 						aria-hidden
 						className="pointer-events-none absolute inset-x-0 top-0 z-0 h-40"

@@ -48,16 +48,16 @@ type ClipProps<T> = {
 
 /** Each clip stacks as one, a later clip over an earlier, the selected one over both. */
 function ClipSlot({
-	start,
+	left,
 	width,
 	className,
 	...props
-}: { start: number; width: number } & ComponentProps<"li">) {
+}: { left: number; width: number } & ComponentProps<"li">) {
 	return (
 		<li
 			{...props}
 			className={cn("group/clip absolute inset-y-0.5 isolate", className)}
-			style={{ left: start, width }}
+			style={{ left, width }}
 		/>
 	);
 }
@@ -103,7 +103,7 @@ function Clip({
 	return (
 		<>
 			<ClipSlot
-				start={clip.start * pxPerSec}
+				left={clip.start * pxPerSec}
 				width={width}
 				className={selected && !trimming ? "z-10" : undefined}
 			>
@@ -121,7 +121,7 @@ function Clip({
 			</ClipSlot>
 			{trimming ? (
 				<ClipSlot
-					start={clip.start * pxPerSec}
+					left={clip.start * pxPerSec}
 					width={width}
 					aria-hidden="true"
 					className="pointer-events-none z-10"
@@ -130,7 +130,7 @@ function Clip({
 				</ClipSlot>
 			) : null}
 			{extensionWidth >= MIN_CLIP_WIDTH_PX ? (
-				<ClipSlot start={extensionStart * pxPerSec} width={extensionWidth}>
+				<ClipSlot left={extensionStart * pxPerSec} width={extensionWidth}>
 					{/* The clip before it is already the keyboard target. */}
 					<SelectButton
 						selected={selected}
@@ -165,7 +165,7 @@ function CaptionClip({
 }: ClipProps<CaptionClipData>) {
 	const width = Math.max(clip.duration * pxPerSec, MIN_CLIP_WIDTH_PX);
 	return (
-		<ClipSlot start={clip.start * pxPerSec} width={width}>
+		<ClipSlot left={clip.start * pxPerSec} width={width}>
 			<SelectButton selected={selected} onClick={() => onSelect(clip)}>
 				<TimelineCaptionClip clip={clip} width={width} selected={selected} />
 			</SelectButton>

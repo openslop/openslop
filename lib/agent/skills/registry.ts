@@ -25,10 +25,7 @@ export const SKILLS = [
 
 export type SkillName = (typeof SKILLS)[number]["name"];
 
-export const SKILL_NAMES = SKILLS.map(({ name }) => name) as [
-	SkillName,
-	...SkillName[],
-];
+export const SKILL_NAMES = SKILLS.map(({ name }) => name);
 
 export const SKILL_INDEX = SKILLS.map(
 	({ name, description }) => `- ${name}: ${description}`,

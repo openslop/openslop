@@ -60,14 +60,6 @@ describe("moveDraggedElement", () => {
 });
 
 describe("crossSceneTransfer", () => {
-	const item = (id: string, sceneId: string) => ({
-		id,
-		data: { current: { sceneId } },
-	});
-	const sceneItem = (id: string) => ({
-		id,
-		data: { current: { sceneId: id } },
-	});
 	const twoScenes = () =>
 		makeEditor([
 			scene("s1", [content("a"), content("b")]),
@@ -75,26 +67,25 @@ describe("crossSceneTransfer", () => {
 		]);
 
 	it("appends when content hovers another scene", () => {
-		expect(
-			crossSceneTransfer(twoScenes(), item("a", "s1"), sceneItem("s2")),
-		).toEqual({ sceneId: "s2", atIndex: 2 });
+		expect(crossSceneTransfer(twoScenes(), "a", "s2")).toEqual({
+			sceneId: "s2",
+			atIndex: 2,
+		});
 	});
 
 	it("takes the slot of content hovered in another scene", () => {
-		expect(
-			crossSceneTransfer(twoScenes(), item("a", "s1"), item("d", "s2")),
-		).toEqual({ sceneId: "s2", atIndex: 1 });
+		expect(crossSceneTransfer(twoScenes(), "a", "d")).toEqual({
+			sceneId: "s2",
+			atIndex: 1,
+		});
 	});
 
 	it("reports nothing while reordering within a scene", () => {
-		expect(
-			crossSceneTransfer(twoScenes(), item("a", "s1"), item("b", "s1")),
-		).toBeNull();
+		expect(crossSceneTransfer(twoScenes(), "a", "b")).toBeNull();
 	});
 
-	it("reports nothing when the hovered id is gone", () => {
-		expect(
-			crossSceneTransfer(twoScenes(), item("a", "s1"), item("gone", "s2")),
-		).toBeNull();
+	it("reports nothing when either id is gone", () => {
+		expect(crossSceneTransfer(twoScenes(), "a", "gone")).toBeNull();
+		expect(crossSceneTransfer(twoScenes(), "gone", "c")).toBeNull();
 	});
 });

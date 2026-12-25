@@ -1,10 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import {
-	runAfterGenerate,
-	runBeforeGenerate,
-	runOnError,
-	runTransformPrompt,
-} from "../plugins";
+import { runBeforeGenerate, runOnError, runTransformPrompt } from "../plugins";
 import type { ConnectorPlugin } from "../types";
 
 describe("plugins", () => {
@@ -29,20 +24,6 @@ describe("plugins", () => {
 		const result = await runBeforeGenerate(plugins, { prompt: "hi" }, {});
 		expect(order).toEqual([1, 2]);
 		expect((result as Record<string, unknown>).tag).toBe("second");
-	});
-
-	it("runs afterGenerate sequentially", async () => {
-		const plugins: ConnectorPlugin[] = [
-			{
-				name: "upper",
-				afterGenerate: (r) => ({
-					...(r as object),
-					text: ((r as Record<string, string>).text ?? "").toUpperCase(),
-				}),
-			},
-		];
-		const result = await runAfterGenerate(plugins, { text: "hello" }, {});
-		expect((result as Record<string, string>).text).toBe("HELLO");
 	});
 
 	it("runs transformPrompt sequentially", async () => {

@@ -253,6 +253,15 @@ describe("CharacterEditDialog", () => {
 		expect(voiceEditorShown()).toBe(true);
 	});
 
+	it("keeps the avatar of a character with no voice, who would be lost without it", async () => {
+		canvas = mountOnCanvas([mia("a girl")]);
+		open();
+
+		await flip("Avatar");
+
+		expect(appearanceOf("Mia")).toBe("a girl");
+	});
+
 	it("starts a name no character has with the avatar and voice off", () => {
 		canvas = mountOnCanvas([scene([content("speech", "n1", "hello")])]);
 
