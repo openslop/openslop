@@ -63,6 +63,36 @@ describe("GenerationQueue", () => {
 		});
 	});
 
+	describe("settled", () => {
+		it("resolves once every element finished, failed or was cancelled", async () => {
+			const first = Promise.withResolvers<AssetResult>();
+			const second = Promise.withResolvers<AssetResult>();
+			generateMock
+				.mockReturnValueOnce(first.promise)
+				.mockReturnValueOnce(second.promise)
+				.mockReturnValue(pending());
+			vi.spyOn(console, "error").mockImplementationOnce(() => {});
+			generationQueue.enqueueGraph(
+				["e1", "e2", "e3"].map((id) => imageNode(id)),
+			);
+			const onSettled = vi.fn();
+			void generationQueue.settled(["e1", "e2", "e3"]).then(onSettled);
+
+			first.resolve({ imageUrl: "a.png", durationSec: 0 });
+			second.reject(new Error("busy"));
+			await vi.advanceTimersByTimeAsync(0);
+			expect(onSettled).not.toHaveBeenCalled();
+
+			generationQueue.cancel("e3");
+			await vi.advanceTimersByTimeAsync(0);
+			expect(onSettled).toHaveBeenCalledOnce();
+		});
+
+		it("resolves right away for what is not generating", async () => {
+			await expect(generationQueue.settled(["e1"])).resolves.toBeUndefined();
+		});
+	});
+
 	describe("enqueue", () => {
 		it("starts generating an element under the concurrency limit", () => {
 			generateMock.mockReturnValue(pending());

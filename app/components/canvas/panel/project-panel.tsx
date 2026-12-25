@@ -7,6 +7,7 @@ import {
 	Translate,
 	type IconComponent,
 } from "@/components/ui/icon";
+import { MediaToggle } from "@/components/ui/media-toggle";
 import { SelectMenuTrigger } from "@/components/ui/select-menu";
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import { useProject } from "@/lib/project/use-project";
@@ -42,6 +43,26 @@ function ReadOnlySetting({
 	);
 }
 
+function YoloField() {
+	const yoloMode = useProject((state) => state.yoloMode);
+	const setYoloMode = useProject((state) => state.setYoloMode);
+	return (
+		<PanelField
+			label="YOLO mode"
+			info="Sloppy or your own agent generates without asking you first"
+		>
+			<MediaToggle
+				value={yoloMode ? "on" : "off"}
+				onChange={(value) => setYoloMode(value === "on")}
+				options={[
+					{ value: "on", label: "YOLO mode on", text: "On" },
+					{ value: "off", label: "YOLO mode off", text: "Off" },
+				]}
+			/>
+		</PanelField>
+	);
+}
+
 export function ProjectPanel() {
 	const { language, length, format, template } = useProject(
 		(state) => state.scriptSettings,
@@ -73,6 +94,7 @@ export function ProjectPanel() {
 				value={getTemplateById(template)?.name ?? "None"}
 				tooltip="Set when the project was created"
 			/>
+			<YoloField />
 			<PanelField label="Cost">
 				<ProjectCostBadge size="xsLabel" />
 			</PanelField>
