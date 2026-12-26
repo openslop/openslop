@@ -23,9 +23,10 @@ export const viewResult = defineTool({
 	description: dedent`
 	  Look at what an element holds, generated or uploaded, and compare it to the element's
 	  text. Look before commenting on a result. An image comes back as itself. A video
-	  comes back as frames from its ${frameNames(FRAME_KEYS)}, each with its time, and its
-	  length, ending at trimEnd if set. A voice line, sound or music comes back as its length,
-	  with every word and when it is said where there are words. Take the id from read_script.
+	  comes back as its full length, and frames from its ${frameNames(FRAME_KEYS)} (up to
+	  trimEnd, if set), each with its time. A voice line, sound or music comes back as its
+	  length, with every word and when it is said where there are words. Take the id from
+	  read_script.
 	`,
 	input: z.object({
 		id: z
