@@ -1,5 +1,6 @@
 "use client";
 
+import compact from "lodash/compact";
 import isEqual from "lodash/isEqual";
 import { useSlateSelector } from "slate-react";
 import { findImageAsset } from "@/lib/canvas/assets";
@@ -14,10 +15,12 @@ export function useTaggedImageAssets(element: GeneratableElement): string[] {
 	const names = referencedNames(getPromptText(element));
 	const assets = useSlateSelector(
 		(editor) =>
-			names.flatMap((name) => {
-				const id = findImageAsset(editor.children, name)?.id;
-				return id ? [{ name, id }] : [];
-			}),
+			compact(
+				names.map((name) => {
+					const id = findImageAsset(editor.children, name)?.id;
+					return id && { name, id };
+				}),
+			),
 		isEqual,
 	);
 	// Joined, so the selector returns a value that compares equal between reads.

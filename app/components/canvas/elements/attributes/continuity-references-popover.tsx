@@ -27,7 +27,7 @@ function caption(previous: PreviousPictures, linked: boolean) {
 	return `+${previous.pictures.length} from the previous scene`;
 }
 
-/** The previous scene's frames are decoded for the trigger only while linked, for the popover once it opens. */
+/** The trigger decodes the previous scene only while linked; the popover decodes it once open. */
 export function ContinuityReferencesPopover({
 	toggle,
 	...popover
@@ -35,16 +35,15 @@ export function ContinuityReferencesPopover({
 	const linked = isToggleOn(
 		popover.element.generationAttributes?.[CONTINUITY_ATTR],
 	);
-	const added = usePreviousPictures(
+	const linkedPictures = usePreviousPictures(
 		popover.element,
 		linked ? CONTINUITY_FRAMES : [],
 	);
+	const added =
+		linkedPictures.kind === "ready" ? linkedPictures.pictures.length : 0;
 
 	return (
-		<ReferenceImagesPopover
-			{...popover}
-			added={added.kind === "ready" ? added.pictures.length : 0}
-		>
+		<ReferenceImagesPopover {...popover} added={added}>
 			<ContinuityPictures
 				element={popover.element}
 				linked={linked}

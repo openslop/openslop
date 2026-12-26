@@ -40,6 +40,11 @@ function formatValue(value: string, unit?: string): string {
 const summaryOf = (label: string, value: string) =>
 	`${label}: ${value || UNSET}`;
 
+function useSetAttribute(element: GeneratableElement, key: string) {
+	const editor = useSlateStatic();
+	return (value: string) => mergeAttrs(editor, element.id, { [key]: value });
+}
+
 const SECONDS_FIELD = "w-20 font-numeric";
 
 export function AttributeBadge({
@@ -49,7 +54,7 @@ export function AttributeBadge({
 	element: GeneratableElement;
 	def: AttributeDef;
 }) {
-	const editor = useSlateStatic();
+	const setValue = useSetAttribute(element, def.key);
 	const { key: attrKey, label, unit, edit } = def;
 	if (!edit) return null;
 
@@ -129,7 +134,7 @@ export function AttributeBadge({
 		return (
 			<MediaToggle
 				value={isToggleOn(value) ? TOGGLE_ON : TOGGLE_OFF}
-				onChange={(next) => mergeAttrs(editor, element.id, { [attrKey]: next })}
+				onChange={setValue}
 				ariaLabel={label}
 				options={[
 					{ value: TOGGLE_OFF, ...edit.off },
@@ -159,11 +164,11 @@ function EnumMenu({
 	options: readonly string[];
 	children: React.ReactNode;
 }) {
-	const editor = useSlateStatic();
+	const setValue = useSetAttribute(element, def.key);
 	return (
 		<SelectMenu
 			value={flatAttributes(element)[def.key] ?? ""}
-			onChange={(next) => mergeAttrs(editor, element.id, { [def.key]: next })}
+			onChange={setValue}
 			options={options.map((option) => ({
 				value: option,
 				label: formatValue(option, def.unit),
@@ -184,7 +189,7 @@ export function FlatAttributeBadge({
 	element: GeneratableElement;
 	def: AttributeDef;
 }) {
-	const editor = useSlateStatic();
+	const setValue = useSetAttribute(element, def.key);
 	const { edit } = def;
 	const value = flatAttributes(element)[def.key] ?? "";
 
@@ -208,11 +213,7 @@ export function FlatAttributeBadge({
 				label={face.label}
 				ariaLabel={def.label}
 				aria-pressed={on}
-				onClick={() =>
-					mergeAttrs(editor, element.id, {
-						[def.key]: on ? TOGGLE_OFF : TOGGLE_ON,
-					})
-				}
+				onClick={() => setValue(on ? TOGGLE_OFF : TOGGLE_ON)}
 			>
 				<face.icon />
 			</HeaderIconButton>
@@ -242,7 +243,7 @@ function ScrubbedAttribute({
 	def: AttributeDef;
 	min: number;
 }) {
-	const editor = useSlateStatic();
+	const setValue = useSetAttribute(element, def.key);
 	const value = flatAttributes(element)[def.key];
 	return (
 		<NumberScrubber
@@ -252,9 +253,7 @@ function ScrubbedAttribute({
 			min={min}
 			step={1}
 			suffix={def.unit}
-			onCommit={(next) =>
-				mergeAttrs(editor, element.id, { [def.key]: String(next) })
-			}
+			onCommit={(next) => setValue(String(next))}
 		/>
 	);
 }
