@@ -1,13 +1,9 @@
 import { resolveAttributeSchema } from "@/lib/connectors/attributes/by-type";
 import { nameDef } from "@/lib/connectors/attributes/common";
 import { referenceImagesDef } from "@/lib/connectors/attributes/reference-images";
-import {
-	type AttributeDef,
-	AttributeSchema,
-} from "@/lib/connectors/attributes/schema";
+import { AttributeSchema } from "@/lib/connectors/attributes/schema";
 import { resolveModel } from "@/lib/connectors/models";
 import type { ConnectorRegistry } from "@/lib/connectors/registry";
-import { continuityDef } from "@/lib/connectors/video/start-frame";
 import { VOICE_ATTRIBUTES } from "@/lib/connectors/voice/attributes";
 import type {
 	AssetConnectorType,
@@ -73,11 +69,6 @@ const OWN_ATTRIBUTES: Partial<Record<ElementType, SchemaFor>> = {
 		]),
 } satisfies Record<ProjectAssetType, SchemaFor>;
 
-/** Offered only by a scene on the canvas, since it reads the scene before it; a draft stands alone. */
-const SCENE_DEFS: Partial<Record<ElementType, readonly AttributeDef[]>> = {
-	video: [continuityDef],
-};
-
 export function attributeSchemaFor(
 	type: ElementType,
 	attributes: Record<string, string> = {},
@@ -86,12 +77,7 @@ export function attributeSchemaFor(
 	if (own) return own(attributes);
 	const connector = connectorOf(type);
 	if (!connector) throw new Error(`"${type}" has no attributes`);
-	const schema = resolveAttributeSchema(
-		connector,
-		resolveModel(connector, attributes),
-	);
-	const scene = SCENE_DEFS[type];
-	return scene ? AttributeSchema.from([...schema.defs, ...scene]) : schema;
+	return resolveAttributeSchema(connector, resolveModel(connector, attributes));
 }
 
 export const elementSchema = (element: CanvasElement): AttributeSchema =>

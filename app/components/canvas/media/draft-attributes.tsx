@@ -9,6 +9,7 @@ import { AttributeBadge } from "../elements/attribute-badge";
 import type { LaidOutTarget } from "../elements/attributes/attribute-target";
 import { ReferenceImagesEditor } from "../elements/attributes/reference-images-popover";
 import { DraftStartFrame } from "../elements/attributes/start-frame-picker";
+import { useGenerationSettings } from "../elements/attributes/use-generation-settings";
 import { PanelField, PanelSection } from "../panel/panel-card";
 
 type EditKind = NonNullable<AttributeDef["edit"]>["kind"];
@@ -43,10 +44,9 @@ const isSlider = (def: AttributeDef) => def.edit?.kind === "range";
 
 /** Every other setting; layout belongs to a scene. */
 export function DraftSettings({ element }: { element: GeneratableElement }) {
+	const defs = useGenerationSettings(element);
 	const [sliders, chips] = partition(
-		elementSchema(element).generationSettingsDefs.filter(
-			(def) => !laidFlat(def),
-		),
+		defs.filter((def) => !laidFlat(def)),
 		isSlider,
 	);
 	return (

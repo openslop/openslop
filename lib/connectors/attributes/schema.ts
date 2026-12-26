@@ -50,6 +50,8 @@ export interface AttributeDef {
 	default?: string;
 	/** Kept out of the settings menus, for an attribute set from elsewhere. */
 	hidden?: boolean;
+	/** Offered only while a visual comes before the element, as it reads that visual. */
+	needsPreviousVisual?: boolean;
 	/** Holds for this provider and model alone. */
 	perModel?: boolean;
 }

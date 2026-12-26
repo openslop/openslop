@@ -12,7 +12,7 @@ import {
 import { imagesEdit, referenceImagesDef } from "../attributes/reference-images";
 import { modelEntry } from "../models";
 import type { ModelRef } from "../types";
-import { startFrameDef, uploadedFrameDef } from "./start-frame";
+import { continuityDef, startFrameDef, uploadedFrameDef } from "./start-frame";
 
 export const videoAttributesFor = (model: ModelRef) => {
 	const { resolutions, maxDurationSec } = modelEntry("video", model);
@@ -24,6 +24,7 @@ export const videoAttributesFor = (model: ModelRef) => {
 			...referenceImagesDef,
 			edit: { ...imagesEdit, continuity: true },
 		},
+		continuityDef,
 		resolutionDef(resolutions),
 		durationDef(maxDurationSec),
 		loopDef,

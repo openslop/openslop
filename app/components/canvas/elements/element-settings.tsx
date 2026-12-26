@@ -16,6 +16,7 @@ import {
 	type IconComponent,
 } from "@/components/ui/icon";
 import { AttributeBadge, FlatAttribute } from "./attribute-badge";
+import { useGenerationSettings } from "./attributes/use-generation-settings";
 import { HeaderIconButton } from "./header-icon-button";
 
 interface SettingsProps {
@@ -24,19 +25,20 @@ interface SettingsProps {
 
 /** The generation settings laid flat, for a header with room. */
 export function FlatGenerationSettings({ element }: SettingsProps) {
-	return elementSchema(element).generationSettingsDefs.map((def) => (
+	return useGenerationSettings(element).map((def) => (
 		<FlatAttribute key={def.key} element={element} def={def} />
 	));
 }
 
 export function GenerationSettingsMenu({ element }: SettingsProps) {
+	const defs = useGenerationSettings(element);
 	return (
 		<SettingsMenu
 			title="Generation settings"
 			note="Changing these makes the result stale until you regenerate."
 			icon={SlidersHorizontal}
 			element={element}
-			defs={elementSchema(element).generationSettingsDefs}
+			defs={defs}
 		/>
 	);
 }
