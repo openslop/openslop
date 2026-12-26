@@ -10,20 +10,20 @@ import type { Skill } from "./registry";
 export const generate = {
 	name: "generate",
 	description:
-		"What to generate at once, what to hold back until an earlier result is in, and how to check results. Load it before generating, with video-prompts if there are videos.",
+		"What to generate at once, what to hold back, and how to check results. Load it before generating, with video-prompts if there are videos.",
 	content: dedent`
-		Generating an element also generates what it uses, in the right order, so most of the script can go at once. Hold an element back only when what you write in it depends on how an earlier result comes out:
+		Generating an element also generates what it uses, in order, so most of the script can go at once. Hold an element back only when its text depends on how an earlier result turns out:
 
-		- A video joined to the visual before it, with ${START_FRAME_ATTR}="${PREVIOUS_VISUAL}" or ${CONTINUITY_ATTR}="${TOGGLE_ON}". It is made from that visual's real result, which never matches its prompt exactly.
-		- An asset that takes another asset's picture as a reference (see assets), until it has that picture's URL.
+		- A video joined to the visual before it, with ${START_FRAME_ATTR}="${PREVIOUS_VISUAL}" or ${CONTINUITY_ATTR}="${TOGGLE_ON}". It is made from that visual's actual result, which never matches its prompt exactly.
+		- An asset that uses another asset's picture as a reference (see assets), until that picture exists.
 
-		1. If anything is held back, generate by id whatever is ungenerated or stale, except the held elements and what uses them. Otherwise leave out ids.
-		2. wait_for_generation on the results the held elements depend on, then view_result on each. If one is wrong, fix its text and generate it again, or offer to outside YOLO mode.
-		3. Where a held video's text doesn't match what really came out, rewrite it to match. Then generate what is no longer held, and repeat until nothing is.
-		4. Once nothing is held, wait_for_generation on the rest, view the results you haven't seen, and fix a wrong one as in step 2.
+		1. If nothing is held back, generate without ids. Otherwise generate by id everything ungenerated or stale, except the held elements and what uses them.
+		2. wait_for_generation on the results the held elements need, then view_result on each. If one is wrong, fix its text and generate it again, or offer to outside YOLO mode.
+		3. Rewrite any held video's text that doesn't match what actually came out. Then generate what is no longer held, and repeat until nothing is.
+		4. Then wait_for_generation on the rest, view the results you haven't seen, and fix any wrong one as in step 2.
 
-		Generating a visual again makes the videos joined to it stale, so check their text the same way first.
+		Before generating a visual again, check the text of the videos joined to it the same way, since they go stale.
 
-		Once everything is generated, compare each joined video with the visual before it, and judge the video as a whole.
+		When everything is generated, compare each joined video with the visual before it, and judge the video as a whole.
 	`,
 } as const satisfies Skill;

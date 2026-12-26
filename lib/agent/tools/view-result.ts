@@ -24,9 +24,8 @@ export const viewResult = defineTool({
 	  Look at what an element holds, generated or uploaded, and compare it to the element's
 	  text. Look before commenting on a result. An image comes back as itself. A video
 	  comes back as frames from its ${frameNames(FRAME_KEYS)}, each with its time, and its
-	  length. The end is where trimEnd cuts it, if set. A voice line, sound or music comes
-	  back as its length, with every word and when it is said where there are words. Take the
-	  id from read_script.
+	  length, ending at trimEnd if set. A voice line, sound or music comes back as its length,
+	  with every word and when it is said where there are words. Take the id from read_script.
 	`,
 	input: z.object({
 		id: z
