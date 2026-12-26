@@ -137,6 +137,14 @@ describe("ReferenceImagesPopover", () => {
 		expect(tile("Vox")).toBeNull();
 	});
 
+	it("previews and counts on its trigger only the tagged assets with a picture", () => {
+		open(tagging("image", "Ned", "Mia", "Vox"));
+
+		const trigger = document.body.querySelector('[aria-label^="References:"]');
+		expect(trigger?.querySelectorAll('[data-slot="avatar"]')).toHaveLength(1);
+		expect(trigger?.textContent).toBe("1");
+	});
+
 	it("adds nothing for tagged assets when none has an avatar", () => {
 		expect(open(tagging("image", "Ned", "Vox"))).toBe(
 			"References: Project (0)",

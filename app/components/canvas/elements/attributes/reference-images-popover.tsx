@@ -154,11 +154,11 @@ function TaggedImageAssetTile({ name }: { name: string }) {
 
 function TaggedReferences({ element }: { element: GeneratableElement }) {
 	const tagged = useTaggedImageAssets(element);
-	if (tagged.count === 0) return null;
+	if (tagged.length === 0) return null;
 	return (
-		<AddedReferences caption={`+${tagged.count} from tagged assets`}>
+		<AddedReferences caption={`+${tagged.length} from tagged assets`}>
 			<ThumbnailGrid columns={2}>
-				{tagged.names.map((name) => (
+				{tagged.map((name) => (
 					<TaggedImageAssetTile key={name} name={name} />
 				))}
 			</ThumbnailGrid>
@@ -186,11 +186,7 @@ function ReferencesLead({
 		)),
 	].slice(0, LEAD_PICTURES);
 	if (lead.length === 0) return <ImageIcon size={ICON_SIZES.sm} />;
-	return (
-		<AvatarGroup className="*:data-[slot=avatar]:ring-element-card">
-			{lead}
-		</AvatarGroup>
-	);
+	return <AvatarGroup>{lead}</AvatarGroup>;
 }
 
 export function ReferenceImagesPopover({
@@ -200,7 +196,7 @@ export function ReferenceImagesPopover({
 }: ReferenceImagesPopoverProps) {
 	const references = useElementReferences(target);
 	const tagged = useTaggedImageAssets(target.element);
-	const total = added + tagged.count;
+	const total = added + tagged.length;
 	const summary = references.summary + (total > 0 ? ` + ${total}` : "");
 	const count = references.urls.length + total;
 
@@ -208,7 +204,7 @@ export function ReferenceImagesPopover({
 		<Popover>
 			<AttributeTrigger
 				tooltip={`${target.label}: ${summary}`}
-				lead={<ReferencesLead urls={references.urls} tagged={tagged.names} />}
+				lead={<ReferencesLead urls={references.urls} tagged={tagged} />}
 			>
 				{count || "None"}
 			</AttributeTrigger>

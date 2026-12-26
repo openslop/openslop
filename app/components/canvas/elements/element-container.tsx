@@ -82,11 +82,7 @@ export function ElementContainer({
 					>
 						{config.lead && <config.lead element={element} />}
 						{ownsModel(element.type) && (
-							<ModelAttribute
-								element={element}
-								label="Model"
-								className="text-label-xs"
-							/>
+							<ModelAttribute element={element} label="Model" />
 						)}
 						<span className="hidden @2xl/header:contents">
 							<GenerationSettingsBadges element={element} />

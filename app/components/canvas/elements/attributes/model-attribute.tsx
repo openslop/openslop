@@ -17,13 +17,11 @@ export function ModelAttribute({
 	element,
 	label,
 	look = "inline",
-	className,
 }: {
 	element: GeneratableElement;
 	label: string;
 	/** `panel` matches the side panel's other dropdowns. */
 	look?: "inline" | "panel";
-	className?: string;
 }) {
 	const editor = useSlateStatic();
 	const chain = useModelChain();
@@ -38,9 +36,9 @@ export function ModelAttribute({
 			onChange={(next) => mergeAttrs(editor, element.id, next)}
 		>
 			{look === "panel" ? (
-				<ModelPanelTrigger model={value} label={label} className={className} />
+				<ModelPanelTrigger model={value} label={label} />
 			) : (
-				<ModelSelectTrigger model={value} label={label} className={className} />
+				<ModelSelectTrigger model={value} label={label} />
 			)}
 		</ModelSelect>
 	);
