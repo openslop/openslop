@@ -5,6 +5,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { HOSTED_PROVIDER } from "@/lib/connectors/provider-catalog";
 import type { ModelRef } from "@/lib/connectors/types";
+import { click } from "../canvas/__tests__/_mount";
 import ComposerHero from "../composer-hero";
 
 const state = vi.hoisted(() => {
@@ -26,8 +27,10 @@ vi.mock("../sloppy/sloppy-provider", () => ({
 vi.mock("../canvas/workspace-context", () => ({
 	useOpenWorkspace: () => () => {},
 }));
-vi.mock("../leave-confirm-provider", () => ({
-	useLeaveLink: () => (href: string) => ({ href }),
+vi.mock("next/link", () => import("./_link"));
+vi.mock("next/navigation", () => ({ useRouter: () => ({}) }));
+vi.mock("@/lib/generation/generation-queue-provider", () => ({
+	useGenerationQueue: () => ({ isBusy: () => true }),
 }));
 vi.mock("@/lib/templates/use-template", () => ({
 	useTemplate: () => ({ applyTemplate: () => {} }),
@@ -71,6 +74,14 @@ const submitButton = () =>
 const addFundsDialog = () => document.body.querySelector('[role="dialog"]');
 
 describe("ComposerHero", () => {
+	it("asks before going back to My Slop while media generates", async () => {
+		renderWith(BYOK_MODEL, "0");
+
+		await click('a[href="/"]');
+
+		expect(document.querySelector("[role=alertdialog]")).not.toBeNull();
+	});
+
 	it("starts Sloppy on a model the user brings a key for, with no OpenSlop funds", async () => {
 		renderWith(BYOK_MODEL, "0");
 

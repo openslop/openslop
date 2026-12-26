@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { memo, type ReactNode } from "react";
 import {
 	FolderOpen,
@@ -34,7 +33,7 @@ import type { PanelKey } from "./panel-keys";
 import { Rail } from "./rail";
 import { ResizeHandle } from "@/app/components/resize/resize-handle";
 import { useResize } from "@/app/components/resize/use-resize";
-import { useLeaveLink } from "@/app/components/leave-confirm-provider";
+import { LeaveLink } from "@/app/components/leave-link";
 import { MediaPanel } from "../media/media-panel";
 import { AssetsPanel } from "./assets-panel";
 import { CanvasHistoryPanel } from "./canvas-history-panel";
@@ -132,7 +131,6 @@ function RailItem({
 	href?: string;
 	onClick?: () => void;
 }) {
-	const leaveLink = useLeaveLink();
 	const name = notice ? `${label}, ${notice}` : label;
 	const className = cn(
 		"flex w-full flex-col items-center gap-1 rounded-xl px-2 py-2.5 text-center text-label-xs font-medium transition-colors focus-ring focus-visible:ring-inset",
@@ -155,9 +153,9 @@ function RailItem({
 		</>
 	);
 	return href ? (
-		<Link {...leaveLink(href)} className={className} aria-label={name}>
+		<LeaveLink href={href} className={className} aria-label={name}>
 			{body}
-		</Link>
+		</LeaveLink>
 	) : (
 		<button
 			type="button"

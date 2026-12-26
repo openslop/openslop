@@ -6,7 +6,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { click } from "../canvas/__tests__/_mount";
 import { EditorToolbar } from "../editor-toolbar";
-import { LeaveConfirmProvider } from "../leave-confirm-provider";
 
 const state = vi.hoisted(() => ({
 	generating: false,
@@ -82,11 +81,9 @@ function renderToolbar(
 	act(() =>
 		root.render(
 			<TooltipProvider>
-				<LeaveConfirmProvider>
-					<EditorToolbar
-						key={`${state.generating}-${state.loading}-${state.writingScript}`}
-					/>
-				</LeaveConfirmProvider>
+				<EditorToolbar
+					key={`${state.generating}-${state.loading}-${state.writingScript}`}
+				/>
 			</TooltipProvider>,
 		),
 	);

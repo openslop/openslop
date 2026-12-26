@@ -4,32 +4,17 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { click, clickButton } from "../canvas/__tests__/_mount";
-import { LeaveConfirmProvider, useLeaveLink } from "../leave-confirm-provider";
+import { LeaveLink } from "../leave-link";
 
 const state = vi.hoisted(() => ({ generating: false, push: vi.fn() }));
 
 vi.mock("@/lib/generation/generation-queue-provider", () => ({
 	useGenerationQueue: () => ({ isBusy: () => state.generating }),
 }));
+vi.mock("next/link", () => import("./_link"));
 vi.mock("next/navigation", () => ({
 	useRouter: () => ({ push: state.push }),
 }));
-
-const navigate = vi.fn<(prevented: boolean) => void>();
-
-function Exit() {
-	const leaveLink = useLeaveLink();
-	return (
-		<button
-			id="exit"
-			type="button"
-			onClick={(event) => {
-				leaveLink("/").onNavigate?.(event);
-				navigate(event.defaultPrevented);
-			}}
-		/>
-	);
-}
 
 const container = document.body.appendChild(document.createElement("div"));
 let root: Root;
@@ -38,33 +23,27 @@ const dialog = () => document.querySelector("[role=alertdialog]");
 
 const leaveWhile = async (generating: boolean) => {
 	state.generating = generating;
-	await click("#exit");
+	await click("a");
 };
 
 beforeEach(() => {
 	root = createRoot(container);
-	act(() =>
-		root.render(
-			<LeaveConfirmProvider>
-				<Exit />
-			</LeaveConfirmProvider>,
-		),
-	);
+	act(() => root.render(<LeaveLink href="/">Home</LeaveLink>));
 });
 
 afterEach(() => act(() => root.unmount()));
 
-describe("LeaveConfirmProvider", () => {
-	it("lets a link navigate when nothing is generating", async () => {
+describe("LeaveLink", () => {
+	it("navigates without asking when nothing is generating", async () => {
 		await leaveWhile(false);
 
-		expect(navigate).toHaveBeenCalledExactlyOnceWith(false);
 		expect(dialog()).toBeNull();
+		expect(state.push).toHaveBeenCalledExactlyOnceWith("/");
 	});
 
-	it("holds the link while generating and stays when cancelled", async () => {
+	it("asks while generating and stays when cancelled", async () => {
 		await leaveWhile(true);
-		expect(navigate).toHaveBeenCalledExactlyOnceWith(true);
+		expect(dialog()).not.toBeNull();
 
 		await clickButton("Cancel", "[role=alertdialog]");
 
@@ -74,6 +53,7 @@ describe("LeaveConfirmProvider", () => {
 
 	it("goes where the link pointed once confirmed", async () => {
 		await leaveWhile(true);
+		expect(state.push).not.toHaveBeenCalled();
 
 		await clickButton("Leave", "[role=alertdialog]");
 

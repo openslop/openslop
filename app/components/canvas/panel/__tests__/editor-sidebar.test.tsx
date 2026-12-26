@@ -4,7 +4,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { LeaveConfirmProvider } from "@/app/components/leave-confirm-provider";
 import { click } from "@/app/components/canvas/__tests__/_mount";
 import { EditorPanelProvider, useEditorPanel } from "../editor-panel-context";
 import { EditorSidebar } from "../editor-sidebar";
@@ -68,9 +67,7 @@ beforeEach(() => {
 		root.render(
 			<TooltipProvider>
 				<EditorPanelProvider>
-					<LeaveConfirmProvider>
-						<EditorSidebar />
-					</LeaveConfirmProvider>
+					<EditorSidebar />
 					<Reader onRead={(read) => (panel = read)} />
 				</EditorPanelProvider>
 			</TooltipProvider>,

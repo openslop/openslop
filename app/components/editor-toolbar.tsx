@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { memo } from "react";
 import { Lock, X } from "@/components/ui/icon";
 import { Button } from "@/components/ui/button";
@@ -10,7 +9,7 @@ import {
 	useQueueSelector,
 } from "@/lib/generation/generation-queue-provider";
 import { useProject } from "@/lib/project/use-project";
-import { useLeaveLink } from "./leave-confirm-provider";
+import { LeaveLink } from "./leave-link";
 import { GenerateStatusIcon } from "./canvas/elements/generate-status-icon";
 import { useGenerateAll } from "./canvas/hooks/use-generate-all";
 import {
@@ -27,17 +26,16 @@ import editorStyles from "./editor.module.css";
 
 function Breadcrumbs() {
 	const title = useProject((state) => state.title);
-	const leaveLink = useLeaveLink();
 
 	return (
 		<nav aria-label="Breadcrumb" className="col-start-2 w-full overflow-hidden">
 			<ol className="flex min-w-0 items-center gap-1.5 text-label font-book text-foreground">
 				<li className="shrink-0">
 					<Button variant="ghost" size="xs" asChild className="font-book">
-						<Link {...leaveLink("/")}>
+						<LeaveLink href="/">
 							<Lock />
 							<span className="max-sm:sr-only">Personal</span>
-						</Link>
+						</LeaveLink>
 					</Button>
 				</li>
 				{title && (

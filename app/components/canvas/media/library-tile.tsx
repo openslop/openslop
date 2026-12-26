@@ -12,7 +12,7 @@ import {
 	ActionMenuItems,
 	type ActionMenuItem,
 } from "@/components/ui/action-menu";
-import { ConfirmDeleteDialog } from "@/components/ui/confirm-delete-dialog";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Alternative, LayersPlus, MagicCaptions } from "@/components/ui/icon";
 import { addElementReferences } from "@/lib/canvas/asset-ops";
 import { REFERENCE_IMAGES_ATTR } from "@/lib/connectors/attributes/reference-images";
@@ -130,7 +130,7 @@ function useMediaCaptions(item: MediaItem) {
 		items: captionsActions(captions, () => setRemoving(true)),
 		pending: generating ? CAPTIONS_PENDING.generating : null,
 		dialog: (
-			<ConfirmDeleteDialog
+			<ConfirmDialog
 				target={removing ? item.name : undefined}
 				onClose={() => setRemoving(false)}
 				title={(name) => `Remove ${name}'s captions?`}
@@ -170,7 +170,7 @@ function useDeleteMedia(name: string) {
 	return {
 		request: () => setConfirming(true),
 		dialog: (
-			<ConfirmDeleteDialog
+			<ConfirmDialog
 				target={confirming ? name : undefined}
 				onClose={() => setConfirming(false)}
 				title={(target) => `Delete ${target}?`}

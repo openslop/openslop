@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { ActionMenu } from "@/components/ui/action-menu";
-import { ConfirmDeleteDialog } from "@/components/ui/confirm-delete-dialog";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import {
 	CaptionsReady,
 	CaptionsAlert,
@@ -93,7 +93,7 @@ export function ElementCaptionsButton({
 					{captions.error ? <CaptionsAlert /> : <CaptionsReady />}
 				</HeaderIconButton>
 			</ActionMenu>
-			<ConfirmDeleteDialog
+			<ConfirmDialog
 				target={removing ? element : undefined}
 				onClose={() => setRemoving(false)}
 				title={() => "Remove this element's captions?"}
