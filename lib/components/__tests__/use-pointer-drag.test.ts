@@ -3,20 +3,15 @@ import type { PointerEvent } from "react";
 import { usePointerDrag } from "../use-pointer-drag";
 
 /** A pointer event over a target that tracks its own capture, like the DOM does. */
-function pointerEvent(
-	target: { captured: Set<number> },
-	{ button = 0, pointerId = 1, clientX = 0 } = {},
-) {
+function pointerEvent(target: { captured: Set<number> }, { button = 0 } = {}) {
 	const currentTarget = {
 		setPointerCapture: (id: number) => target.captured.add(id),
 		releasePointerCapture: (id: number) => target.captured.delete(id),
 		hasPointerCapture: (id: number) => target.captured.has(id),
-		getBoundingClientRect: () => ({ left: 0, width: 100 }),
 	};
 	return {
 		button,
-		pointerId,
-		clientX,
+		pointerId: 1,
 		currentTarget,
 	} as unknown as PointerEvent<HTMLElement>;
 }
@@ -53,11 +48,11 @@ describe("usePointerDrag", () => {
 		const onMove = vi.fn();
 		const props = usePointerDrag({ onMove });
 
-		props.onPointerMove(pointerEvent(target, { clientX: 10 }));
+		props.onPointerMove(pointerEvent(target));
 		expect(onMove).not.toHaveBeenCalled();
 
 		props.onPointerDown(pointerEvent(target));
-		props.onPointerMove(pointerEvent(target, { clientX: 20 }));
+		props.onPointerMove(pointerEvent(target));
 		expect(onMove).toHaveBeenCalledTimes(2);
 	});
 

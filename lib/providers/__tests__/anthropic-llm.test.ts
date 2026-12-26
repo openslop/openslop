@@ -1,4 +1,4 @@
-import { describe, expect, it, vi, beforeEach } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { LanguageModelV3CallOptions } from "@ai-sdk/provider";
 import { generateText, tool, type ModelMessage } from "ai";
 import { z } from "zod";
@@ -45,10 +45,6 @@ function respondWith(text: string) {
 }
 
 describe("AnthropicLLM", () => {
-	beforeEach(() => {
-		calls.length = 0;
-	});
-
 	describe("cost", () => {
 		const perMillion = (
 			modelId: string,
@@ -72,18 +68,10 @@ describe("AnthropicLLM", () => {
 			});
 
 		it("prices cache reads at a tenth and cache writes at a quarter more", () => {
-			const { costOf } = new AnthropicLLM("test-key").agentModel(MODEL_ID);
-
-			const costUsd = costOf({
-				inputTokens: 600_000,
-				inputTokenDetails: {
-					noCacheTokens: 100_000,
-					cacheReadTokens: 200_000,
-					cacheWriteTokens: 300_000,
-				},
-				outputTokens: 0,
-				outputTokenDetails: { textTokens: 0, reasoningTokens: 0 },
-				totalTokens: 600_000,
+			const costUsd = perMillion(MODEL_ID, {
+				noCacheTokens: 100_000,
+				cacheReadTokens: 200_000,
+				cacheWriteTokens: 300_000,
 			});
 
 			expect(costUsd).toBeCloseTo(
@@ -118,21 +106,9 @@ describe("AnthropicLLM", () => {
 		});
 
 		it("fails loudly for a model it has no price for", () => {
-			const { costOf } = new AnthropicLLM("test-key").agentModel("custom");
-
-			expect(() =>
-				costOf({
-					inputTokens: 0,
-					inputTokenDetails: {
-						noCacheTokens: 0,
-						cacheReadTokens: 0,
-						cacheWriteTokens: 0,
-					},
-					outputTokens: 0,
-					outputTokenDetails: { textTokens: 0, reasoningTokens: 0 },
-					totalTokens: 0,
-				}),
-			).toThrow('No price for Anthropic model "custom"');
+			expect(() => perMillion("custom", {})).toThrow(
+				'No price for Anthropic model "custom"',
+			);
 		});
 	});
 });
