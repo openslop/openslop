@@ -60,7 +60,7 @@ describe("ExportButton", () => {
 
 	it("renders the video and offers the finished file to download", async () => {
 		vi.mocked(runRender).mockImplementation(async function* () {
-			yield { status: "done", url: "https://cdn/out.mp4", size: 1024 };
+			yield { type: "done", url: "https://cdn/out.mp4", size: 1024 };
 		});
 		const root = createRoot(
 			document.body.appendChild(document.createElement("div")),

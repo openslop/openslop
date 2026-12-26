@@ -29,12 +29,12 @@ function BannerAction({
 /** The live region stays mounted so the warning is announced when it appears. */
 export function CanvasVersionBanner() {
 	const history = useCanvasHistory();
-	const { versions, previewId } = useCanvasHistoryState();
-	const version = versions.find((entry) => entry.id === previewId);
+	const { versions, preview } = useCanvasHistoryState();
+	const version = versions.find((entry) => entry.id === preview?.id);
 
 	return (
 		<div role="status">
-			{previewId && (
+			{preview && (
 				<div className="mx-2 mt-3 mb-2 flex items-center justify-center gap-2 rounded-md bg-caution-soft px-3 py-1.5 text-center text-caution-soft-foreground">
 					<History />
 					<p className="text-label leading-5 font-medium">

@@ -49,9 +49,9 @@ describe("runRender", () => {
 		const seen = await collect(runRender(LAYOUT, "720p"));
 
 		expect(seen).toEqual([
-			{ status: "rendering", progress: 0 },
-			{ status: "rendering", progress: 0.4 },
-			{ status: "done", url: "/out.mp4", size: 1024 },
+			{ type: "progress", progress: 0 },
+			{ type: "progress", progress: 0.4 },
+			{ type: "done", url: "/out.mp4", size: 1024 },
 		]);
 		expect(apiJsonMock).toHaveBeenNthCalledWith(
 			1,
@@ -76,7 +76,7 @@ describe("runRender", () => {
 		const seen = await collect(runRender(LAYOUT, "1080p"));
 
 		expect(seen.at(-1)).toEqual({
-			status: "done",
+			type: "done",
 			url: "/out.mp4",
 			size: 1024,
 		});
