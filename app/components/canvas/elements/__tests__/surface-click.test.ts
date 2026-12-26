@@ -35,6 +35,15 @@ describe("isSurfaceClick", () => {
 		expect(isSurfaceClick(surface, target)).toBe(false);
 	});
 
+	it.each([
+		`<div role="spinbutton"><span id="target"></span></div>`,
+		`<input id="target" />`,
+	])("leaves a number field, dragged or typed into, its own click", (html) => {
+		const { surface, target } = mount(html);
+
+		expect(isSurfaceClick(surface, target)).toBe(false);
+	});
+
 	it("ignores a click that reaches the surface only through a portal", () => {
 		const { surface } = mount("");
 		const popover = document.createElement("div");

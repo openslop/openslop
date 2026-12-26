@@ -31,7 +31,10 @@ export type NumberScrubOptions = {
 	/** Left out, the value has no ceiling. */
 	max?: number;
 	step: number;
-	onChange: (value: number) => void;
+	/** On every change, each step of a drag included. */
+	onChange?: (value: number) => void;
+	/** Once per change made: a drag on release, a key, a typed value or a reset. */
+	onCommit?: (value: number) => void;
 	resetValue?: number;
 };
 
@@ -41,17 +44,28 @@ export function useNumberScrub({
 	max,
 	step,
 	onChange,
+	onCommit,
 	resetValue,
 }: NumberScrubOptions) {
 	const [draft, setDraft] = useState<string | null>(null);
-	const drag = useRef<{ x: number; y: number; from: number; moved: boolean }>(
-		null,
-	);
+	const [dragged, setDragged] = useState<number | null>(null);
+	const shown = dragged ?? value;
+	const drag = useRef<{
+		x: number;
+		y: number;
+		from: number;
+		to: number;
+		moved: boolean;
+	}>(null);
 	const scrub = useRef<HTMLDivElement>(null);
 
+	const change = (next: number) => {
+		onChange?.(next);
+		onCommit?.(next);
+	};
 	const commit = (next: string) => {
 		const parsed = Number.parseFloat(next);
-		if (!Number.isNaN(parsed)) onChange(quantize(parsed, min, max, step));
+		if (!Number.isNaN(parsed)) change(quantize(parsed, min, max, step));
 		setDraft(null);
 	};
 	const closeToValue = () => {
@@ -59,7 +73,7 @@ export function useNumberScrub({
 		scrub.current?.focus();
 	};
 	const nudge = (steps: number) =>
-		onChange(quantize(value + steps * step, min, max, step));
+		change(quantize(value + steps * step, min, max, step));
 
 	const inputProps = {
 		autoFocus: true,
@@ -75,7 +89,7 @@ export function useNumberScrub({
 		},
 		onDoubleClick: () => {
 			if (resetValue === undefined) return;
-			onChange(resetValue);
+			change(resetValue);
 			closeToValue();
 		},
 	} satisfies ComponentProps<"input">;
@@ -83,7 +97,7 @@ export function useNumberScrub({
 	const scrubProps = {
 		ref: scrub,
 		role: "spinbutton" as const,
-		"aria-valuenow": value,
+		"aria-valuenow": shown,
 		"aria-valuemin": min,
 		"aria-valuemax": max,
 		...usePointerDrag({
@@ -92,6 +106,7 @@ export function useNumberScrub({
 					x: event.clientX,
 					y: event.clientY,
 					from: value,
+					to: value,
 					moved: false,
 				};
 			},
@@ -107,11 +122,17 @@ export function useNumberScrub({
 					max,
 					step,
 				);
-				if (next !== value) onChange(next);
+				if (next === start.to) return;
+				start.to = next;
+				setDragged(next);
+				onChange?.(next);
 			},
 			onEnd: () => {
-				if (drag.current && !drag.current.moved) setDraft(String(value));
+				const start = drag.current;
+				if (start && !start.moved) setDraft(String(value));
+				if (start && start.to !== start.from) onCommit?.(start.to);
 				drag.current = null;
+				setDragged(null);
 			},
 		}),
 		onKeyDown: (event: KeyboardEvent) => {
@@ -124,5 +145,5 @@ export function useNumberScrub({
 		},
 	};
 
-	return { editing: draft !== null, inputProps, scrubProps };
+	return { value: shown, editing: draft !== null, inputProps, scrubProps };
 }

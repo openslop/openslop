@@ -42,8 +42,8 @@ export function NumberScrubber({
 	look?: keyof typeof LOOKS;
 	className?: string;
 }) {
-	const { editing, inputProps, scrubProps } = useNumberScrub(scrub);
-	const { value, max = value } = scrub;
+	const { value, editing, inputProps, scrubProps } = useNumberScrub(scrub);
+	const { max = value } = scrub;
 	const styles = LOOKS[look];
 
 	const shell = cn(styles.shell, className);

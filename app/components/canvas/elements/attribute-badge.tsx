@@ -252,7 +252,7 @@ function ScrubbedAttribute({
 			min={min}
 			step={1}
 			suffix={def.unit}
-			onChange={(next) =>
+			onCommit={(next) =>
 				mergeAttrs(editor, element.id, { [def.key]: String(next) })
 			}
 		/>
