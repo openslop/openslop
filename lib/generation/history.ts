@@ -9,17 +9,12 @@ export interface ElementVersionStorage {
 	write(version: CommittedVersion): Promise<ElementVersion>;
 }
 
-type Load =
-	| { state: "loading"; done: Promise<void> }
-	| { state: "ready" }
-	| { state: "failed" };
-
-export type ElementHistoryStatus = Load["state"];
+export type ElementHistoryStatus = "loading" | "ready" | "failed";
 
 export class ElementHistory {
 	private readonly log = new VersionLog();
 	private readonly emitter = createEmitter();
-	private readonly loads = new Map<string, Load>();
+	private readonly statuses = new Map<string, ElementHistoryStatus>();
 
 	constructor(private readonly storage: ElementVersionStorage) {}
 
@@ -29,28 +24,26 @@ export class ElementHistory {
 		this.log.get(elementId);
 
 	status = (elementId: string): ElementHistoryStatus =>
-		this.loads.get(elementId)?.state ?? "loading";
+		this.statuses.get(elementId) ?? "loading";
 
-	load = (elementId: string): Promise<void> => {
-		const current = this.loads.get(elementId);
-		if (current?.state === "ready") return Promise.resolve();
-		if (current?.state === "loading") return current.done;
-		const done = this.storage
+	load = (elementId: string): void => {
+		const requested = this.statuses.get(elementId);
+		if (requested && requested !== "failed") return;
+		this.setStatus(elementId, "loading");
+		this.storage
 			.read(elementId)
 			.then((stored) => {
 				this.log.hydrate(elementId, stored);
-				this.setLoad(elementId, { state: "ready" });
+				this.setStatus(elementId, "ready");
 			})
 			.catch((error: unknown) => {
-				this.setLoad(elementId, { state: "failed" });
-				throw error;
+				console.error("Failed to read element history", error);
+				this.setStatus(elementId, "failed");
 			});
-		this.setLoad(elementId, { state: "loading", done });
-		return done;
 	};
 
-	private setLoad(elementId: string, load: Load) {
-		this.loads.set(elementId, load);
+	private setStatus(elementId: string, status: ElementHistoryStatus) {
+		this.statuses.set(elementId, status);
 		this.emitter.notify();
 	}
 
