@@ -19,10 +19,11 @@ const isFittable = (span: VisualSpan): span is FittableSpan =>
 	span.duration !== undefined && span.words > 0;
 
 const fit = (span: FittableSpan): DurationFit => {
+	const { minSec = 0, maxSec } = span.duration;
 	const needed = estimateSpeechSec(span.words) + DURATION_FIT_LEEWAY_SEC;
 	return {
 		span,
-		duration: snapDurationUp(needed, span.duration.maxSec),
+		duration: snapDurationUp(Math.max(needed, minSec), maxSec),
 		needed,
 	};
 };

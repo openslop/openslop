@@ -2,6 +2,7 @@ import compact from "lodash/compact";
 import { dedent } from "@/lib/dedent";
 import { z } from "zod";
 import { sceneLabel } from "@/lib/canvas/constants";
+import { trimEndDef } from "@/lib/connectors/attributes/common";
 import {
 	DURATION_FIT_LEEWAY_SEC,
 	durationFits,
@@ -64,7 +65,8 @@ export const fitDurations = defineTool({
 
 	  Images already stretch, uploaded videos keep their own length, and videos with no
 	  speech under them have nothing to fit, so all three are left alone. To change how long a
-	  video with speech runs, change its speech.
+	  video with speech runs, change its speech. Until it is edited, a generated
+	  video is only ever made longer; set its ${trimEndDef.key} to end it sooner.
 	`,
 	input: z.object({
 		element_ids: z.array(z.string()).optional(),
