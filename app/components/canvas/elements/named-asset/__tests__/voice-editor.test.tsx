@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 
-import { act, useSyncExternalStore, type ReactNode } from "react";
+import { useSyncExternalStore, type ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import { findAsset } from "@/lib/canvas/assets";
 import { useAsset } from "@/lib/canvas/use-assets";
 import { DEFAULT_MODELS } from "@/lib/connectors/models";
@@ -11,39 +12,12 @@ import type { ModelRef, VoiceInfo } from "@/lib/connectors/types";
 import { GenerationQueue } from "@/lib/generation/queue";
 import { imageNode } from "@/lib/generation/__tests__/_graph";
 import {
+	chooseMenuItem,
 	click,
 	mountOnCanvas,
+	openMenu,
 	type,
 } from "@/app/components/canvas/__tests__/_mount";
-
-vi.mock("@/components/ui/dropdown-menu", () => {
-	const Pass = ({ children }: { children: ReactNode }) => <>{children}</>;
-	return {
-		DropdownMenu: Pass,
-		DropdownMenuTrigger: Pass,
-		DropdownMenuContent: Pass,
-		DropdownMenuItem: ({
-			onSelect,
-			children,
-		}: {
-			onSelect: (event: { preventDefault: () => void }) => void;
-			children: ReactNode;
-		}) => (
-			<button role="menuitem" onClick={() => onSelect({ preventDefault() {} })}>
-				{children}
-			</button>
-		),
-	};
-});
-
-const pick = (option: string) =>
-	act(async () => {
-		const item = [
-			...document.body.querySelectorAll<HTMLElement>('[role="menuitem"]'),
-		].find((each) => each.textContent === option);
-		if (!item) throw new Error(`no option ${option}`);
-		item.click();
-	});
 
 const OTHER: ModelRef = { provider: "cartesia", model: "Sonic 3.6" };
 const ARIA: VoiceInfo = {
@@ -88,7 +62,11 @@ const { VoiceEditor } = await import("../voice-editor");
 
 function VoiceOf({ name }: { name: string }) {
 	const voice = useAsset("asset_voice", name);
-	return voice ? <VoiceEditor element={voice} /> : null;
+	return (
+		<TooltipProvider>
+			{voice && <VoiceEditor element={voice} />}
+		</TooltipProvider>
+	);
 }
 
 let canvas: ReturnType<typeof mountOnCanvas>;
@@ -112,7 +90,8 @@ describe("VoiceEditor", () => {
 		canvas = mountOnCanvas([narrator]);
 		canvas.render(<VoiceOf name={"Narrator"} />);
 
-		await pick("feminine");
+		await openMenu('button[aria-label="Gender: None"]');
+		await chooseMenuItem("feminine");
 
 		expect(canvas.editor.children).toHaveLength(1);
 		expect(voiceOn("Narrator")).toEqual({

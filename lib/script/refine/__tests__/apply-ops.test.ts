@@ -4,7 +4,6 @@ import type {
 	AssetElement,
 	CanvasElement,
 	ContentElement,
-	Scene,
 } from "@/lib/canvas/types";
 
 import { applyRefineOp, applyRefineOps } from "../apply-ops";
@@ -21,35 +20,15 @@ import {
 	makeEditor,
 	stored,
 } from "@/lib/canvas/__tests__/_assets";
-import { shape } from "@/lib/canvas/__tests__/_fixtures";
+import {
+	markedContent as content,
+	scene,
+	shape,
+} from "@/lib/canvas/__tests__/_fixtures";
 import { createCanvasElement } from "@/lib/canvas/create-canvas-element";
 import { getPromptText } from "@/lib/generation/inputs";
 import { DEFAULT_MODELS } from "@/lib/connectors/models";
-import {
-	flatAttributes,
-	splitAttributes,
-} from "@/lib/canvas/element-attributes";
-
-function content(
-	type: ContentElement["type"],
-	id: string,
-	text = "",
-	attributes: Record<string, string> = {},
-): ContentElement {
-	return {
-		id,
-		type,
-		...splitAttributes(attributes),
-		children: [
-			{ id: `${id}-m`, text: ZERO_WIDTH_SPACE },
-			{ id: `${id}-t`, text },
-		],
-	};
-}
-
-function scene(children: ContentElement[], id = "s1"): Scene {
-	return { id, type: "scene", children };
-}
+import { flatAttributes } from "@/lib/canvas/element-attributes";
 
 const contentElements = (editor: Editor): ContentElement[] =>
 	Array.from(

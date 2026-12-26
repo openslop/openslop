@@ -14,10 +14,6 @@ vi.mock("@/lib/user/balance", async (importOriginal) => ({
 }));
 vi.mock("@/lib/supabase/server", () => ({ createClient: async () => ({}) }));
 
-vi.mock("../logger", () => ({
-	logger: { warn: vi.fn(), error: vi.fn() },
-}));
-
 const mockGetUser = vi.fn();
 vi.mock("../auth", () => ({
 	getUser: () => mockGetUser(),

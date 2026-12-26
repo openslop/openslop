@@ -22,7 +22,7 @@ import {
 	type ModelEntry,
 	type ModelRef,
 } from "@/lib/connectors/types";
-import { useSettings } from "@/lib/settings/use-settings";
+import { openSettings } from "@/lib/settings/use-settings";
 import { cn } from "@/lib/utils";
 import { ModelChips } from "./model-chips";
 import { ProviderIcon } from "./provider-icon";
@@ -142,9 +142,8 @@ function ModelRows({
 }
 
 function ConfigureModelsItem() {
-	const settings = useSettings();
 	return (
-		<SelectMenuAction onSelect={() => settings.open("models")} size="chip">
+		<SelectMenuAction onSelect={() => openSettings("models")} size="chip">
 			<Settings />
 			Configure models
 		</SelectMenuAction>

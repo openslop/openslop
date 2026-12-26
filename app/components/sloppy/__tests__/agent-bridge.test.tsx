@@ -170,7 +170,6 @@ describe("AgentBridge", () => {
 		const answered = call({ ids: ["n1"] }, "wait_for_generation");
 		await vi.advanceTimersByTimeAsync(59_000);
 		await answered;
-		vi.useRealTimers();
 
 		expect(state.answers).toHaveLength(1);
 	});
@@ -191,7 +190,6 @@ describe("AgentBridge", () => {
 		state.onStatus?.("SUBSCRIBED");
 		vi.advanceTimersByTime(60_000);
 		state.onStatus?.("SUBSCRIBED");
-		vi.useRealTimers();
 
 		const [opened, reconnected] = state.tracked;
 		expect(opened).toEqual({ openedAt: expect.any(Number) });

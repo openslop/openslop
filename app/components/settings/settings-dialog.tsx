@@ -13,21 +13,25 @@ import { IconButton } from "@/components/ui/icon-button";
 import { ArrowLeft } from "@/components/ui/icon";
 import { SectionTitle } from "@/components/ui/section-title";
 import type { Provider } from "@/lib/connectors/types";
-import { useSettings, type SettingsTab } from "@/lib/settings/use-settings";
+import {
+	closeSettings,
+	openSettings,
+	useSettings,
+	type SettingsTab,
+} from "@/lib/settings/use-settings";
 import { AddProvidersView } from "./add-providers-view";
 import { McpTab } from "./mcp-tab";
 import { ModelsTab } from "./models-tab";
 import { SettingsNav } from "./settings-nav";
 
 function ModelsPanel() {
-	const settings = useSettings();
 	const [browsing, setBrowsing] = useState(false);
 
 	if (!browsing) return <ModelsTab onAddProviders={() => setBrowsing(true)} />;
 
 	const pick = (provider: Provider) => {
 		setBrowsing(false);
-		settings.open("models", provider);
+		openSettings("models", provider);
 	};
 
 	return (
@@ -47,8 +51,8 @@ function ModelsPanel() {
 }
 
 export function SettingsDialog() {
-	const settings = useSettings();
-	const tab = settings.tab ?? "models";
+	const { tab } = useSettings();
+	const active = tab ?? "models";
 
 	const panels = {
 		models: <ModelsPanel />,
@@ -57,8 +61,8 @@ export function SettingsDialog() {
 
 	return (
 		<MountedDialog
-			open={settings.tab !== null}
-			onOpenChange={(open) => !open && settings.close()}
+			open={tab !== null}
+			onOpenChange={(open) => !open && closeSettings()}
 		>
 			<DialogContent
 				surface="recessed"
@@ -79,9 +83,12 @@ export function SettingsDialog() {
 				</DialogDescription>
 
 				<div className="flex min-h-0 flex-1 flex-col gap-3 @min-2xl/dialog:flex-row">
-					<SettingsNav active={tab} onSelect={(next) => settings.open(next)} />
+					<SettingsNav
+						active={active}
+						onSelect={(next) => openSettings(next)}
+					/>
 					<div className="min-h-0 flex-1 overflow-y-auto rounded-xl bg-card p-4">
-						{panels[tab]}
+						{panels[active]}
 					</div>
 				</div>
 			</DialogContent>

@@ -2,14 +2,8 @@
 
 import { useId, type ReactNode, type Ref } from "react";
 import { useSlateStatic } from "slate-react";
-import {
-	DropdownMenu,
-	DropdownMenuContent,
-	DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { InfoTip } from "@/components/ui/info-tip";
 import { Input } from "@/components/ui/input";
-import { SelectMenuItem, SelectMenuTrigger } from "@/components/ui/select-menu";
+import { SelectMenu, SelectMenuTrigger } from "@/components/ui/select-menu";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { mergeAttrs } from "@/lib/canvas/editor-ops";
@@ -19,17 +13,10 @@ import type { AttributeDef } from "@/lib/connectors/attributes/schema";
 import { cn } from "@/lib/utils";
 import { useWriteThrough } from "@/app/components/canvas/hooks/use-write-through";
 
-export function FieldLabel({
-	info,
-	children,
-}: {
-	info?: string;
-	children: ReactNode;
-}) {
+export function FieldLabel({ children }: { children: ReactNode }) {
 	return (
-		<span className="flex items-center gap-1 text-label-xs uppercase tracking-wide text-muted-foreground">
+		<span className="flex text-label-xs uppercase tracking-wide text-muted-foreground">
 			{children}
-			{info && <InfoTip label={info} />}
 		</span>
 	);
 }
@@ -173,35 +160,25 @@ function EnumField({
 	return (
 		<div className="flex flex-col gap-1">
 			<FieldLabel>{label}</FieldLabel>
-			<DropdownMenu modal={false}>
-				<DropdownMenuTrigger asChild>
-					<SelectMenuTrigger
-						aria-label={`${label}: ${value ?? "None"}`}
-						className="w-full"
-					>
-						<span
-							className={value ? "text-foreground" : "text-muted-foreground"}
-						>
-							{value ?? "—"}
-						</span>
-					</SelectMenuTrigger>
-				</DropdownMenuTrigger>
-				<DropdownMenuContent
-					align="start"
-					className="max-h-64 min-w-(--radix-dropdown-menu-trigger-width)"
+			<SelectMenu
+				value={value ?? ""}
+				onChange={(next) => onChange(next || undefined)}
+				options={["", ...options].map((option) => ({
+					value: option,
+					label: option || "—",
+				}))}
+				contentClassName="max-h-64 min-w-(--radix-dropdown-menu-trigger-width)"
+				itemClassName="text-muted-foreground"
+			>
+				<SelectMenuTrigger
+					aria-label={`${label}: ${value ?? "None"}`}
+					className="w-full"
 				>
-					{[undefined, ...options].map((option) => (
-						<SelectMenuItem
-							key={option ?? ""}
-							selected={option === value}
-							onSelect={() => onChange(option)}
-							className="text-muted-foreground"
-						>
-							{option ?? "—"}
-						</SelectMenuItem>
-					))}
-				</DropdownMenuContent>
-			</DropdownMenu>
+					<span className={value ? "text-foreground" : "text-muted-foreground"}>
+						{value ?? "—"}
+					</span>
+				</SelectMenuTrigger>
+			</SelectMenu>
 		</div>
 	);
 }

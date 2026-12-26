@@ -1,12 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 
-const logger = vi.hoisted(() => ({ error: vi.fn() }));
-
-vi.mock("@/lib/api/logger", () => ({ logger }));
 vi.mock("@/lib/supabase/server", () => ({
 	createClient: vi.fn(),
 }));
 
+import { logger } from "@/lib/api/logger";
 import { createClient } from "@/lib/supabase/server";
 import { GET } from "../route";
 

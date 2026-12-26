@@ -1,4 +1,3 @@
-import type { Caption } from "@remotion/captions";
 import { keysOf } from "@/lib/utils";
 import {
 	DEFAULT_CAPTION_STYLE,
@@ -71,22 +70,3 @@ export const captionPresetStyle = (key: CaptionPresetKey): CaptionStyle =>
 
 export const captionPresetLabel = (key: CaptionPresetKey): string =>
 	PRESETS[key].label;
-
-export const SAMPLE_WORD_MS = 420;
-
-const sampleCaptions = (sentence: string): Caption[] =>
-	sentence.split(" ").map((word, index) => ({
-		text: word,
-		startMs: index * SAMPLE_WORD_MS,
-		endMs: (index + 1) * SAMPLE_WORD_MS,
-		timestampMs: null,
-		confidence: null,
-	}));
-
-/** Stand-in speech for the panel preview. */
-export const CAPTION_SAMPLE = sampleCaptions(
-	"Style your captions exactly how you like them",
-);
-
-/** Stand-in speech for the preset thumbnails. */
-export const CAPTION_THUMBNAIL_SAMPLE = sampleCaptions("Look at this");
