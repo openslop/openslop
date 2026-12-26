@@ -24,7 +24,7 @@ vi.mock("../conversations", () => conversations);
 
 import type { Effort } from "@/lib/connectors/types";
 import type { LLMProvider } from "@/lib/providers/llm/base";
-import { streamAgentTurn } from "../agent-turn";
+import { MAX_TOOL_CALLS, streamAgentTurn } from "../agent-turn";
 import { logger } from "../logger";
 
 const USAGE = {
@@ -376,7 +376,7 @@ describe("a turn that takes more than one step", () => {
 		await runTurn(TEXT_TURN, {
 			messages: answered(
 				spent,
-				...Array.from({ length: 60 }, (_part, index) =>
+				...Array.from({ length: MAX_TOOL_CALLS }, (_part, index) =>
 					reading(`call-${index}`, "the script"),
 				),
 			),
