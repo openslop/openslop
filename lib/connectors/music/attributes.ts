@@ -1,4 +1,4 @@
-import { Mic, MicOff } from "@/components/ui/icon";
+import { Music, UserOverdub } from "@/components/ui/icon";
 import { TOGGLE_OFF } from "@/lib/canvas/types";
 import { type AttributeDef, AttributeSchema } from "../attributes/schema";
 import {
@@ -16,8 +16,8 @@ export const lyricsDef: AttributeDef = {
 	edit: {
 		kind: "toggle",
 		value: toggleValue,
-		off: { icon: MicOff, label: "Instrumental" },
-		on: { icon: Mic, label: "With lyrics" },
+		off: { icon: Music, label: "Instrumental" },
+		on: { icon: UserOverdub, label: "With lyrics" },
 	},
 	default: TOGGLE_OFF,
 };

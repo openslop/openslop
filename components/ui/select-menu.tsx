@@ -119,7 +119,7 @@ function CheckGutter({ selected }: { selected: boolean }) {
 
 /** A control that sits inline with text: a badge on an element, a button in a composer. */
 export const inlineControlClassName =
-	"focus-ring inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2 py-1 text-label text-muted-foreground transition-colors hover:bg-button-hover hover:text-foreground disabled:pointer-events-none unavailable:opacity-40";
+	"focus-ring inline-flex cursor-pointer h-6 items-center gap-1.5 rounded-md px-2 text-label text-muted-foreground transition-colors hover:bg-button-hover hover:text-foreground disabled:pointer-events-none unavailable:opacity-40";
 
 export function InlineMenuTrigger({
 	className,
@@ -130,7 +130,7 @@ export function InlineMenuTrigger({
 		<button
 			type="button"
 			onMouseDown={keepFocus}
-			className={cn(inlineControlClassName, "max-w-[140px]", className)}
+			className={cn(inlineControlClassName, "max-w-[140px] min-w-0", className)}
 			{...props}
 		>
 			{children}

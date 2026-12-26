@@ -29,6 +29,20 @@ describe("AttributeSchema", () => {
 		});
 	});
 
+	it("splits the settings into what generates and what only plays", () => {
+		const duration = durationDef(15);
+		const volume = volumeDef("5");
+		const schema = AttributeSchema.from([
+			volume,
+			duration,
+			trimStartDef,
+			{ ...loopsDef, hidden: true },
+		]);
+
+		expect(schema.generationSettingsDefs).toEqual([duration]);
+		expect(schema.layoutSettingsDefs).toEqual([volume, trimStartDef]);
+	});
+
 	describe("resolve", () => {
 		const schema = AttributeSchema.from([
 			{

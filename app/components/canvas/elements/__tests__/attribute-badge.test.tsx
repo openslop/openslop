@@ -5,6 +5,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { createEditor } from "slate";
 import { Editable, Slate, withReact } from "slate-react";
 import {
+	durationDef,
+	loopDef,
 	loopsDef,
 	motionDef,
 	trimEndDef,
@@ -13,11 +15,12 @@ import { flatAttributes } from "@/lib/canvas/element-attributes";
 import type { AttributeDef } from "@/lib/connectors/attributes/schema";
 import { LOOPS_MIN, type ContentElement } from "@/lib/canvas/types";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { AttributeBadge } from "../attribute-badge";
+import { AttributeBadge, FlatAttribute } from "../attribute-badge";
 import { element } from "@/lib/canvas/__tests__/_assets";
 import { requireElement } from "@/lib/canvas/editor-ops";
 import {
 	chooseMenuItem,
+	click,
 	mountOnCanvas,
 	openMenu,
 } from "@/app/components/canvas/__tests__/_mount";
@@ -106,5 +109,41 @@ describe("AttributeBadge", () => {
 				trimEnd: "4",
 			});
 		});
+	});
+});
+
+describe("FlatAttribute", () => {
+	let canvas: ReturnType<typeof mountOnCanvas>;
+	afterEach(() => canvas.unmount());
+
+	const mount = (attributes: Record<string, string>, def: AttributeDef) => {
+		const mounted = elementWith(attributes);
+		canvas = mountOnCanvas([mounted]);
+		canvas.render(
+			<TooltipProvider>
+				<FlatAttribute element={mounted} def={def} />
+			</TooltipProvider>,
+		);
+	};
+
+	it("lays a range flat as a bounded number field instead of a slider", () => {
+		mount({ duration: "9" }, durationDef(15));
+
+		const field = document.querySelector('[role="spinbutton"]');
+		expect(field?.getAttribute("aria-label")).toBe("Duration");
+		expect(field?.getAttribute("aria-valuenow")).toBe("9");
+		expect(field?.getAttribute("aria-valuemax")).toBe("15");
+		expect(document.querySelector('[role="slider"]')).toBeNull();
+	});
+
+	it("lays a toggle flat as a switch that flips it", async () => {
+		mount({ loop: "true" }, loopDef);
+
+		await click(
+			'label button[role="switch"][aria-label="Loop"][aria-checked="true"]',
+		);
+
+		const [written] = requireElement(canvas.editor, "el");
+		expect(flatAttributes(written).loop).toBe("false");
 	});
 });

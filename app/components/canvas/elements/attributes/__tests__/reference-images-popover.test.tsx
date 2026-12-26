@@ -33,6 +33,7 @@ vi.mock("@/app/components/canvas/workspace-context", () => ({
 	useShowWorkspace: () => true,
 }));
 vi.mock("../use-previous-pictures", () => ({
+	usePreviousPictureCount: () => 1,
 	usePreviousPictures: () => ({
 		kind: "ready",
 		pictures: [{ name: "Last frame", url: "https://img/last.png" }],
@@ -100,7 +101,7 @@ function open(element: ContentElement, continuity = false) {
 	mount(
 		element,
 		continuity ? (
-			<ContinuityReferencesPopover {...target(element)} toggle={null} />
+			<ContinuityReferencesPopover {...target(element)} />
 		) : (
 			<ReferenceImagesPopover {...target(element)} />
 		),
@@ -137,6 +138,14 @@ describe("ReferenceImagesPopover", () => {
 		expect(tile("Vox")).toBeNull();
 	});
 
+	it("previews and counts on its trigger only the tagged assets with a picture", () => {
+		open(tagging("image", "Ned", "Mia", "Vox"));
+
+		const trigger = document.body.querySelector('[aria-label^="References:"]');
+		expect(trigger?.querySelectorAll('[data-slot="avatar"]')).toHaveLength(1);
+		expect(trigger?.textContent).toBe("1");
+	});
+
 	it("adds nothing for tagged assets when none has an avatar", () => {
 		expect(open(tagging("image", "Ned", "Vox"))).toBe(
 			"References: Project (0)",
@@ -150,6 +159,15 @@ describe("ReferenceImagesPopover", () => {
 		);
 		expect(document.body.textContent).toContain("+1 from tagged assets");
 		expect(document.body.textContent).toContain("+1 from the previous scene");
+	});
+
+	it("adds nothing from the previous scene while unlinked from it", () => {
+		const unlinked = {
+			...tagging("video"),
+			generationAttributes: { continuity: "false" },
+		} as ContentElement;
+
+		expect(open(unlinked, true)).toBe("References: Project (0)");
 	});
 
 	it.each([
