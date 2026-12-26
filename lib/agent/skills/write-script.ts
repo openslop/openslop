@@ -12,7 +12,7 @@ export const writeScript = {
 		3. Name the project with set_title, unless read_title already has a name.
 		4. read_media. If the user uploaded anything, load media-library and use it.
 		5. Add the assets the script needs with edit_script (see assets).
-		6. Work out what stays the same through each scene (see video-prompts). Every visual in the scene, images included, repeats it.
+		6. For each scene, decide what stays the same in every visual (see video-prompts for what to include). Write it into the prompt of every image and video in that scene.
 
 		## From an idea
 		- If there's a template, copy its style (tone, pacing, imagery, structure, story beats) for the user's topic.

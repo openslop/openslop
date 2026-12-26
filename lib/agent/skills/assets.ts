@@ -20,7 +20,7 @@ export const assets = {
 		## Before a new script
 		Add the assets a script needs before writing it: an asset_voice for everyone who speaks (even only inside videos), an asset_avatar for every character on screen, an asset_location or asset_prop for every place or object in more than one visual, and an art style. Keep any asset the user already set.
 
-		If a character, location or prop looks different in more than one visual, make that look its own asset with its own name. Generate the original first, then put its picture's URL in the new asset's referenceImagesOverride, with any project reference images it still needs. If it speaks, give both names an asset_voice with the same pickedVoiceId.
+		If a character, location or prop needs to look slightly different in some visuals (e.g. a different outfit), make a separate asset with a unique name for each variant. Generate the original first, then put its picture's URL in the variant's referenceImagesOverride. That replaces the project's reference images for the variant, so add the URLs of any it still needs. If a character with variants speaks, give each variant its own asset_voice with the same name as the variant and the same pickedVoiceId as the original.
 
 		## From uploads
 		- An uploaded avatar image is what gets used, not its text. Look at it with view_result and update the text to match, unless it already does.

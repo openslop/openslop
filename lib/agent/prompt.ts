@@ -16,7 +16,8 @@ const WORK = dedent`
   - After changing the script, run fit_durations (unless no video has speech after it), then
     read_generation.
   - When you change a visual, update the videos joined to it (by startFrame or continuity) in
-    the same edit_script call. Leave the visual before it alone unless it isn't generated yet.
+    the same edit_script call. Don't change the visual before it if that one is already
+    generated.
   - Before a tool call, say in one short sentence what you're changing.
   - Finish by replying to the user.
   - Ask only when the answer would change the work. Otherwise decide and say what you chose.
