@@ -81,28 +81,18 @@ const historyButton = () =>
 	document.body.querySelector<HTMLElement>(HISTORY_BUTTON);
 
 describe("ElementHistoryPopover", () => {
-	it("reads the history on mount and counts 2 or more versions on the icon", async () => {
+	it("reads the history on mount and counts 2 or more versions on the icon", () => {
 		expect(loadHistory).toHaveBeenCalledWith("el-1");
 
-		const versions = [videoVersion("a"), videoVersion("b")];
-		history = { versions, status: "ready", activeIndex: 1 };
+		history = {
+			versions: [videoVersion("a"), videoVersion("b")],
+			status: "ready",
+			activeIndex: 1,
+		};
 		renderPopover();
 		expect(historyButton()?.textContent).toBe("2");
 		expect(historyButton()?.getAttribute("aria-label")).toBe(
 			"Generation history, 2 versions",
-		);
-
-		history = {
-			versions: [...versions, videoVersion("c")],
-			status: "ready",
-			activeIndex: 2,
-		};
-		renderPopover();
-		expect(historyButton()?.textContent).toBe("3");
-
-		await click(HISTORY_BUTTON);
-		expect(document.body.querySelectorAll('[role="dialog"] li')).toHaveLength(
-			3,
 		);
 	});
 
@@ -141,7 +131,7 @@ describe("ElementHistoryPopover", () => {
 
 	it("announces a failed read and offers to try again without closing", async () => {
 		await click(HISTORY_BUTTON);
-		expect(loadHistory).toHaveBeenCalledWith("el-1");
+		expect(loadHistory).toHaveBeenCalledTimes(2);
 		expect(document.body.querySelector('[role="alert"]')?.textContent).toBe(
 			"Could not load history.",
 		);

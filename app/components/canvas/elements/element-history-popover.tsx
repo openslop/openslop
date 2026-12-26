@@ -215,7 +215,6 @@ export function ElementHistoryPopover({ elementId }: { elementId: string }) {
 					<History />
 					{showsCount && (
 						<Badge
-							aria-hidden
 							variant="muted"
 							size="count"
 							className="absolute top-0 right-0"
