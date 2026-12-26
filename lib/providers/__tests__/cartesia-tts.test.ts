@@ -61,8 +61,8 @@ const makeVoices = (count: number, offset = 0) =>
 		preview_file_url: null,
 	}));
 
-function makePage(data: object[], more = false) {
-	return { data, has_more: more, next_page: more ? "cursor" : null };
+function makePage(data: object[], nextPage: string | null = null) {
+	return { data, has_more: nextPage !== null, next_page: nextPage };
 }
 
 const stubClient = { get: mockGet } as unknown as Cartesia;
@@ -70,16 +70,8 @@ const stubClient = { get: mockGet } as unknown as Cartesia;
 describe("collectVoices", () => {
 	it("paginates past 100 using next_page cursor", async () => {
 		mockGet
-			.mockResolvedValueOnce({
-				data: makeVoices(100),
-				has_more: true,
-				next_page: "cur1",
-			})
-			.mockResolvedValueOnce({
-				data: makeVoices(100, 100),
-				has_more: true,
-				next_page: "cur2",
-			})
+			.mockResolvedValueOnce(makePage(makeVoices(100), "cur1"))
+			.mockResolvedValueOnce(makePage(makeVoices(100, 100), "cur2"))
 			.mockResolvedValueOnce(makePage(makeVoices(50, 200)));
 
 		const voices = await collectVoices(stubClient, {}, 250);
@@ -105,7 +97,7 @@ describe("collectVoices", () => {
 	});
 
 	it("stops at the limit even when has_more is true", async () => {
-		mockGet.mockResolvedValue(makePage(makeVoices(100), true));
+		mockGet.mockResolvedValue(makePage(makeVoices(100), "cur1"));
 
 		const voices = await collectVoices(stubClient, {}, 100);
 
@@ -115,7 +107,7 @@ describe("collectVoices", () => {
 
 	it("stops when has_more becomes false mid-pagination", async () => {
 		mockGet
-			.mockResolvedValueOnce(makePage(makeVoices(100), true))
+			.mockResolvedValueOnce(makePage(makeVoices(100), "cur1"))
 			.mockResolvedValueOnce(makePage(makeVoices(40, 100)));
 
 		const voices = await collectVoices(stubClient, {}, 250);
@@ -126,7 +118,7 @@ describe("collectVoices", () => {
 
 	it("passes filter params through on every page request", async () => {
 		mockGet
-			.mockResolvedValueOnce(makePage(makeVoices(100), true))
+			.mockResolvedValueOnce(makePage(makeVoices(100), "cur1"))
 			.mockResolvedValueOnce(makePage(makeVoices(10, 100)));
 
 		const params = {

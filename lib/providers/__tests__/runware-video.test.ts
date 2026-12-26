@@ -604,14 +604,7 @@ describe("RunwareVideo", () => {
 		});
 
 		it("handles array response from videoInference", async () => {
-			mockVideoInference.mockResolvedValue([
-				{
-					taskUUID: "job-arr",
-					status: "success",
-					cost: 0.18,
-					videoURL: "https://v.mp4",
-				},
-			]);
+			mockVideoInference.mockResolvedValue([{ taskUUID: "job-arr" }]);
 
 			const provider = new RunwareVideo("test-key");
 			const result = await provider.submit({ prompt: "test", model: MODEL });
@@ -728,7 +721,7 @@ describe("RunwareVideo", () => {
 				{
 					taskUUID: "job-1",
 					status: "success",
-					cost: 0.18,
+					cost: 0.31,
 					videoURL: "https://r.mp4",
 				},
 			]);
@@ -738,7 +731,7 @@ describe("RunwareVideo", () => {
 				.poll("job-1", { prompt: "test", model: MODEL })
 				.catch((e) => e);
 
-			expect(chargedUsd(error)).toBe(0.18);
+			expect(chargedUsd(error)).toBe(0.31);
 			expect(error).toMatchObject({ message: "blob unavailable" });
 		});
 
