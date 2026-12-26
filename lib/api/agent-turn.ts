@@ -29,7 +29,7 @@ import {
 import { logger } from "./logger";
 import { rowId } from "./request-schema-fields";
 
-const MAX_TOOL_CALLS = 60;
+export const MAX_TOOL_CALLS = 200;
 
 export const agentTurnSchema = <TModel extends ModelRef>(
 	model: z.ZodType<TModel>,

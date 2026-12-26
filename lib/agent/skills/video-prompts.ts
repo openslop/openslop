@@ -22,11 +22,13 @@ export const videoPrompts = {
 		- Objects: key props, where they are and what state they're in.
 		- Then any Speech, then Sound.
 
+		- The model forgets everything between shots and between videos, so repeat in every shot whatever still holds: the setting, light, positions, objects, and anything that differs from an asset's picture.
 		- Keep positions consistent between shots: someone on the left stays on the left unless they move, and eyelines match (if {{Kai}} looks up at {{Mia}}, {{Mia}} looks down at {{Kai}}).
 		- Outside spoken lines, always call a character by {{Name}}, never "he", "she" or "the boy". The model only knows who someone is from their {{Name}}.
 		- Sound: what makes the noise and how close it is ("rain drumming on a tin roof, a car passing far off"), not a mood. No music or voice-over.
 		- Speech: {{Name}} (tone): "line". Keep it natural for the moment.
 		- When the video has a ${START_FRAME_ATTR} (${PREVIOUS_VISUAL} or a picture's URL), Shot 1 must begin with exactly what that frame shows: the same place, framing, characters and action, before moving on.
+		- When the next video starts on this one's last frame, end this one on a clear, steady pose: the framing, who is there, where they stand and face, and their expression. Describe only what is sure to be in frame. Until this one is generated, open the next video's Shot 1 with the same sentence.
 		- Example, 15 seconds (for ${VIDEO_FORMAT.cinematic} type):
 		  Shot 1: Low-angle wide shot, static camera. A penthouse at midnight in a thunderstorm: a shattered glass skylight, rain pouring through onto a white marble floor, tall windows on the right glowing with city lights, cold blue flashes of lightning from above. {{Kai}} falls through the skylight in the centre of frame, back to camera, arms flung wide. Three masked assassins crouch on the broken roof frame above {{Kai}}, facing down. Sound: glass shattering close by, wind roaring overhead.
 		  Shot 2: High-angle medium shot looking up through the broken skylight, slow push-in. The same stormy midnight sky, rain falling toward camera, purple light from the assassins' blades glinting on the wet steel frame. The three assassins kneel side by side on the frame, the lead assassin in the middle facing down toward camera, a crackling purple blade in each right hand. The lead assassin (cold, muffled): "Target found. Get him before dawn." Sound: rain hissing on the blades.
