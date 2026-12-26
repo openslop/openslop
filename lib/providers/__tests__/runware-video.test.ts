@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 type Voice = { url: string; durationSec: number };
 
@@ -44,13 +44,11 @@ describe("RunwareVideo", () => {
 	const { upload } = spyBundleStore();
 
 	describe("submit", () => {
-		it("submits a video job with defaults and deliveryMethod async", async () => {
-			mockVideoInference.mockResolvedValue({
-				taskUUID: "job-1",
-				status: "processing",
-				videoURL: undefined,
-			});
+		beforeEach(() => {
+			mockVideoInference.mockResolvedValue({ taskUUID: "job-1" });
+		});
 
+		it("submits a video job with defaults and deliveryMethod async", async () => {
 			const provider = new RunwareVideo("test-key");
 			const result = await provider.submit({
 				prompt: "a sunset",
@@ -74,11 +72,6 @@ describe("RunwareVideo", () => {
 		});
 
 		it("asks for a video as long as the one requested", async () => {
-			mockVideoInference.mockResolvedValue({
-				taskUUID: "job-d",
-				status: "processing",
-			});
-
 			await new RunwareVideo("test-key").submit({
 				prompt: "a sunset",
 				model: MODEL,
@@ -91,11 +84,6 @@ describe("RunwareVideo", () => {
 		});
 
 		it("gives Seedance its start frame after its reference images, naming it", async () => {
-			mockVideoInference.mockResolvedValue({
-				taskUUID: "job-s",
-				status: "processing",
-			});
-
 			await new RunwareVideo("test-key").submit({
 				prompt: "animate this",
 				model: MODEL,
@@ -107,7 +95,6 @@ describe("RunwareVideo", () => {
 				expect.objectContaining({
 					positivePrompt: "@Image 2 as the first frame. animate this",
 					inputs: {
-						frameImages: undefined,
 						referenceImages: ["https://img/avatar.png", "https://img/last.png"],
 					},
 				}),
@@ -115,11 +102,6 @@ describe("RunwareVideo", () => {
 		});
 
 		it("names Seedance's start frame when it has no other references", async () => {
-			mockVideoInference.mockResolvedValue({
-				taskUUID: "job-s2",
-				status: "processing",
-			});
-
 			await new RunwareVideo("test-key").submit({
 				prompt: "animate this",
 				model: MODEL,
@@ -130,7 +112,6 @@ describe("RunwareVideo", () => {
 				expect.objectContaining({
 					positivePrompt: "@Image 1 as the first frame. animate this",
 					inputs: {
-						frameImages: undefined,
 						referenceImages: ["https://img/last.png"],
 					},
 				}),
@@ -156,11 +137,6 @@ describe("RunwareVideo", () => {
 		])(
 			"caps Seedance at nine reference images, keeping the first ones and any start frame",
 			async ({ frameImage, positivePrompt, sent }) => {
-				mockVideoInference.mockResolvedValue({
-					taskUUID: "job-s4",
-					status: "processing",
-				});
-
 				await new RunwareVideo("test-key").submit({
 					prompt: "animate this",
 					model: MODEL,
@@ -171,7 +147,7 @@ describe("RunwareVideo", () => {
 				expect(mockVideoInference).toHaveBeenCalledWith(
 					expect.objectContaining({
 						positivePrompt,
-						inputs: { frameImages: undefined, referenceImages: sent },
+						inputs: { referenceImages: sent },
 					}),
 				);
 			},
@@ -185,11 +161,6 @@ describe("RunwareVideo", () => {
 		const VOICES = [SOL, speaking("Mira", "https://audio/mira.mp3", 8)];
 
 		it("names each voice Seedance hears after its speaker, following the start frame", async () => {
-			mockVideoInference.mockResolvedValue({
-				taskUUID: "job-a1",
-				status: "processing",
-			});
-
 			await new RunwareVideo("test-key").submit({
 				prompt: "they talk",
 				model: MODEL,
@@ -230,11 +201,6 @@ describe("RunwareVideo", () => {
 		])(
 			"gives $model voices with no picture only when it takes audio alone",
 			async ({ model, positivePrompt, inputs }) => {
-				mockVideoInference.mockResolvedValue({
-					taskUUID: "job-a2",
-					status: "processing",
-				});
-
 				await new RunwareVideo("test-key").submit({
 					prompt: "they talk",
 					model,
@@ -248,10 +214,6 @@ describe("RunwareVideo", () => {
 		);
 
 		it("caps Seedance at three voices, keeping the first ones", async () => {
-			mockVideoInference.mockResolvedValue({
-				taskUUID: "job-a3",
-				status: "processing",
-			});
 			const voices = ["Sol", "Mira", "Ash", "Kai"].map((name) =>
 				speaking(name, `https://audio/${name}.mp3`, 4),
 			);
@@ -276,10 +238,6 @@ describe("RunwareVideo", () => {
 		});
 
 		it("cuts voices evenly so that all of them fit Seedance's 15 s together", async () => {
-			mockVideoInference.mockResolvedValue({
-				taskUUID: "job-a6",
-				status: "processing",
-			});
 			const voices = ["Sol", "Mira"].map((name) =>
 				speaking(name, `https://audio/${name}.mp3`, 10),
 			);
@@ -307,11 +265,6 @@ describe("RunwareVideo", () => {
 		});
 
 		it("drops a voice too short to hear, and does not count it", async () => {
-			mockVideoInference.mockResolvedValue({
-				taskUUID: "job-a8",
-				status: "processing",
-			});
-
 			await new RunwareVideo("test-key").submit({
 				prompt: "they talk",
 				model: MODEL,
@@ -340,10 +293,6 @@ describe("RunwareVideo", () => {
 		});
 
 		it("lets Seedance 2.5 hear ten voices sharing 30 s, and see 30 pictures", async () => {
-			mockVideoInference.mockResolvedValue({
-				taskUUID: "job-a9",
-				status: "processing",
-			});
 			const voices = Array.from({ length: 11 }, (_, i) =>
 				speaking(`V${i}`, `https://audio/v${i}.mp3`, 6),
 			);
@@ -367,11 +316,6 @@ describe("RunwareVideo", () => {
 		});
 
 		it("puts each character Seedance sees as their avatar's image, then the references, then the previous scene", async () => {
-			mockVideoInference.mockResolvedValue({
-				taskUUID: "job-s5",
-				status: "processing",
-			});
-
 			await new RunwareVideo("test-key").submit({
 				prompt: "{{Sol}} talks to {{Mira}} and {{Kai}}",
 				model: MODEL,
@@ -399,11 +343,6 @@ describe("RunwareVideo", () => {
 		});
 
 		it("ties a pictured speaker's voice to their image", async () => {
-			mockVideoInference.mockResolvedValue({
-				taskUUID: "job-s6",
-				status: "processing",
-			});
-
 			await new RunwareVideo("test-key").submit({
 				prompt: "{{Sol}} waves",
 				model: MODEL,
@@ -433,10 +372,6 @@ describe("RunwareVideo", () => {
 				params: Omit<Parameters<RunwareVideo["submit"]>[0], "model">,
 				model = OMNI,
 			) => {
-				mockVideoInference.mockResolvedValue({
-					taskUUID: "job-o",
-					status: "processing",
-				});
 				await new RunwareVideo("test-key").submit({ ...params, model });
 				return mockVideoInference.mock.calls[0]?.[0];
 			};
@@ -705,7 +640,7 @@ describe("RunwareVideo", () => {
 	});
 
 	describe("poll", () => {
-		it("stamps the completed asset with the duration that was requested", async () => {
+		beforeEach(() => {
 			mockGetResponse.mockResolvedValue([
 				{
 					taskUUID: "job-1",
@@ -714,7 +649,9 @@ describe("RunwareVideo", () => {
 					videoURL: "https://r.mp4",
 				},
 			]);
+		});
 
+		it("stamps the completed asset with the duration that was requested", async () => {
 			const provider = new RunwareVideo("test-key");
 			const poll = await provider.poll("job-1", {
 				prompt: "test",
@@ -774,14 +711,6 @@ describe("RunwareVideo", () => {
 		});
 
 		it("keeps waiting while a finished video is still served empty", async () => {
-			mockGetResponse.mockResolvedValue([
-				{
-					taskUUID: "job-1",
-					status: "success",
-					cost: 0.18,
-					videoURL: "https://r.mp4",
-				},
-			]);
 			upload.mockRejectedValueOnce(
 				new EmptyRemoteFileError("video", "runware"),
 			);

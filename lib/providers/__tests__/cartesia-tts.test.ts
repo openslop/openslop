@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mockClose = vi.fn();
 const mockGenerate = vi.fn();
@@ -80,11 +80,7 @@ describe("collectVoices", () => {
 				has_more: true,
 				next_page: "cur2",
 			})
-			.mockResolvedValueOnce({
-				data: makeVoices(50, 200),
-				has_more: false,
-				next_page: null,
-			});
+			.mockResolvedValueOnce(makePage(makeVoices(50, 200)));
 
 		const voices = await collectVoices(stubClient, {}, 250);
 
@@ -109,11 +105,7 @@ describe("collectVoices", () => {
 	});
 
 	it("stops at the limit even when has_more is true", async () => {
-		mockGet.mockResolvedValue({
-			data: makeVoices(100),
-			has_more: true,
-			next_page: "cur1",
-		});
+		mockGet.mockResolvedValue(makePage(makeVoices(100), true));
 
 		const voices = await collectVoices(stubClient, {}, 100);
 
@@ -123,16 +115,8 @@ describe("collectVoices", () => {
 
 	it("stops when has_more becomes false mid-pagination", async () => {
 		mockGet
-			.mockResolvedValueOnce({
-				data: makeVoices(100),
-				has_more: true,
-				next_page: "cur1",
-			})
-			.mockResolvedValueOnce({
-				data: makeVoices(40, 100),
-				has_more: false,
-				next_page: null,
-			});
+			.mockResolvedValueOnce(makePage(makeVoices(100), true))
+			.mockResolvedValueOnce(makePage(makeVoices(40, 100)));
 
 		const voices = await collectVoices(stubClient, {}, 250);
 
@@ -142,16 +126,8 @@ describe("collectVoices", () => {
 
 	it("passes filter params through on every page request", async () => {
 		mockGet
-			.mockResolvedValueOnce({
-				data: makeVoices(100),
-				has_more: true,
-				next_page: "cur1",
-			})
-			.mockResolvedValueOnce({
-				data: makeVoices(10, 100),
-				has_more: false,
-				next_page: null,
-			});
+			.mockResolvedValueOnce(makePage(makeVoices(100), true))
+			.mockResolvedValueOnce(makePage(makeVoices(10, 100)));
 
 		const params = {
 			q: "warm",
@@ -173,6 +149,15 @@ describe("CartesiaTTS", () => {
 	const { upload } = spyBundleStore();
 
 	describe("generate", () => {
+		beforeEach(() => {
+			mockGenerate.mockReturnValue(
+				streamOf([
+					{ type: "chunk", audio: pcmChunk(1) },
+					{ type: "done", done: true },
+				]),
+			);
+		});
+
 		it("collects audio chunks and text timestamps", async () => {
 			mockGenerate.mockReturnValue(
 				streamOf([
@@ -223,13 +208,6 @@ describe("CartesiaTTS", () => {
 		});
 
 		it("speaks the line in the voice it was given, timing each word", async () => {
-			mockGenerate.mockReturnValue(
-				streamOf([
-					{ type: "chunk", audio: pcmChunk(1) },
-					{ type: "done", done: true },
-				]),
-			);
-
 			await new CartesiaTTS("test-key").generate({
 				prompt: "Once upon a time",
 				voiceId: "voice-red",
@@ -246,13 +224,6 @@ describe("CartesiaTTS", () => {
 		});
 
 		it("prices speech by the characters sent, as Cartesia bills it", async () => {
-			mockGenerate.mockReturnValue(
-				streamOf([
-					{ type: "chunk", audio: Buffer.from([1, 2, 3, 4]) },
-					{ type: "done", done: true },
-				]),
-			);
-
 			const { costUsd } = await new CartesiaTTS("test-key").generate({
 				prompt: "x".repeat(8000),
 				voiceId: "voice-1",
@@ -408,12 +379,6 @@ describe("CartesiaTTS", () => {
 
 		it("speaks slower or faster at the speed the line asks for", async () => {
 			const speedSent = async (speed?: "slow" | "fast") => {
-				mockGenerate.mockReturnValue(
-					streamOf([
-						{ type: "chunk", audio: pcmChunk(1) },
-						{ type: "done", done: true },
-					]),
-				);
 				await new CartesiaTTS("test-key").generate({
 					prompt: "test",
 					voiceId: "v1",
@@ -680,56 +645,18 @@ describe("CartesiaTTS", () => {
 		});
 
 		it("skips embedding when no semantic descriptors provided", async () => {
-			mockGet.mockResolvedValue(
-				makePage([
-					{
-						id: "v1",
-						name: "A",
-						language: "en",
-						gender: "masculine",
-						description: "first",
-						preview_file_url: null,
-					},
-					{
-						id: "v2",
-						name: "B",
-						language: "en",
-						gender: "masculine",
-						description: "second",
-						preview_file_url: null,
-					},
-				]),
-			);
+			mockGet.mockResolvedValue(makePage(makeVoices(2)));
 
 			const provider = new CartesiaTTS("test-key");
-			const voices = await provider.search({ gender: "masculine" });
+			const voices = await provider.search({ gender: "feminine" });
 
-			expect(voices.map((voice) => voice.id)).toEqual(["v1", "v2"]);
+			expect(voices.map((voice) => voice.id)).toEqual(["v0", "v1"]);
 			expect(mockEmbed).not.toHaveBeenCalled();
 			expect(mockEmbedMany).not.toHaveBeenCalled();
 		});
 
 		it("falls back to unranked results when embedding throws", async () => {
-			mockGet.mockResolvedValue(
-				makePage([
-					{
-						id: "v1",
-						name: "A",
-						language: "en",
-						gender: "feminine",
-						description: "first",
-						preview_file_url: null,
-					},
-					{
-						id: "v2",
-						name: "B",
-						language: "en",
-						gender: "feminine",
-						description: "second",
-						preview_file_url: null,
-					},
-				]),
-			);
+			mockGet.mockResolvedValue(makePage(makeVoices(2)));
 			mockEmbed.mockRejectedValue(new Error("missing api key"));
 			mockEmbedMany.mockResolvedValue({
 				embeddings: [
@@ -741,7 +668,7 @@ describe("CartesiaTTS", () => {
 			const provider = new CartesiaTTS("test-key");
 			const voices = await provider.search({ description: "anything" });
 
-			expect(voices.map((voice) => voice.id)).toEqual(["v1", "v2"]);
+			expect(voices.map((voice) => voice.id)).toEqual(["v0", "v1"]);
 		});
 
 		it("passes language filter to the API", async () => {
