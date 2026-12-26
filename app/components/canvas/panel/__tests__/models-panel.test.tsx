@@ -18,9 +18,6 @@ const updateUser = vi.hoisted(() => vi.fn(async () => ({ error: null })));
 vi.mock("@/lib/supabase/client", () => ({
 	createClient: () => ({ auth: { updateUser } }),
 }));
-vi.mock("@/lib/settings/use-settings", () => ({
-	useSettings: () => ({ open: () => {} }),
-}));
 
 const INK_WHISPER = { provider: "cartesia", model: "Ink Whisper" };
 

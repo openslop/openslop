@@ -3,15 +3,16 @@
 import { useState } from "react";
 import { useElementWidth } from "@/lib/components/use-element-width";
 import { ASPECT_RATIO_DIMENSIONS } from "@/lib/project/aspect-ratio";
-import { CAPTION_SAMPLE } from "@/lib/captions/caption-presets";
 import {
 	captionFontSizePx,
 	type CaptionStyle,
 } from "@/lib/captions/caption-style";
 import { useVideoSetting } from "@/lib/project/use-video-setting";
-import { CaptionStage, useCaptionCycle } from "./caption-stage";
+import { CaptionStage, sampleCaptions, useCaptionCycle } from "./caption-stage";
 
 const MAX_HEIGHT = 168;
+
+const SAMPLE = sampleCaptions("Style your captions exactly how you like them");
 
 /** The caption at true scale in the project's frame; plays on hover like the presets. */
 export function CaptionPreview({ style }: { style: CaptionStyle }) {
@@ -21,7 +22,7 @@ export function CaptionPreview({ style }: { style: CaptionStyle }) {
 	const { output } = ASPECT_RATIO_DIMENSIONS[aspectRatio];
 	const scale = Math.min(available / output.width, MAX_HEIGHT / output.height);
 	const height = Math.round(output.height * scale);
-	const activeIndex = useCaptionCycle(CAPTION_SAMPLE.length, playing);
+	const activeIndex = useCaptionCycle(SAMPLE.length, playing);
 
 	return (
 		<div
@@ -32,7 +33,7 @@ export function CaptionPreview({ style }: { style: CaptionStyle }) {
 		>
 			<CaptionStage
 				style={style}
-				captions={CAPTION_SAMPLE}
+				captions={SAMPLE}
 				activeIndex={activeIndex}
 				width={Math.round(output.width * scale)}
 				height={height}

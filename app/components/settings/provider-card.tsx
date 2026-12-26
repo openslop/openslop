@@ -37,7 +37,11 @@ import { formatDate } from "@/lib/format";
 import { isLocalMode } from "@/lib/local-mode";
 import { cn } from "@/lib/utils";
 import { toastError } from "@/lib/toast-error";
-import { settingsQuery, useSettings } from "@/lib/settings/use-settings";
+import {
+	openSettings,
+	settingsQuery,
+	useSettings,
+} from "@/lib/settings/use-settings";
 import { useAccount } from "@/lib/user/use-account";
 import { balanceLevel } from "@/lib/user/balance";
 import { useBalance } from "@/lib/user/use-balance";
@@ -116,21 +120,21 @@ export function HostedProviderCard() {
 
 /** The URL holds the dialog, so the out-of-balance toast opens it the same way the button does. */
 function AddFunds() {
-	const settings = useSettings();
+	const { provider } = useSettings();
 	return (
 		<>
 			<Button
 				size="sm"
 				variant="generate"
-				onClick={() => settings.open("models", HOSTED_PROVIDER)}
+				onClick={() => openSettings("models", HOSTED_PROVIDER)}
 			>
 				<Plus />
 				Add funds
 			</Button>
 			<AddFundsDialog
-				open={settings.provider === HOSTED_PROVIDER}
+				open={provider === HOSTED_PROVIDER}
 				onOpenChange={(open) => {
-					if (!open) settings.open("models");
+					if (!open) openSettings("models");
 				}}
 				returnPath={() => {
 					const { pathname, search } = window.location;

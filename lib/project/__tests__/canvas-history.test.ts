@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
 	AUTOSAVE_DEBOUNCE_MS,
 	createAutosaver,
@@ -75,10 +75,6 @@ describe("CanvasHistory", () => {
 			onError: vi.fn(),
 		});
 		history.subscribe(autosaver.schedule);
-	});
-
-	afterEach(() => {
-		vi.useRealTimers();
 	});
 
 	describe("record", () => {

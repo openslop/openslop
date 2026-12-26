@@ -4,8 +4,18 @@ import { useEffect, useState } from "react";
 import { CaptionOverlay } from "@/components/captions/caption-overlay";
 import { groupIntoLines, wordsAt } from "@/lib/captions/caption-layout";
 import type { Caption } from "@remotion/captions";
-import { SAMPLE_WORD_MS } from "@/lib/captions/caption-presets";
 import type { CaptionStyle } from "@/lib/captions/caption-style";
+import { toCaption } from "@/lib/captions/word-captions";
+
+const SAMPLE_WORD_SEC = 0.42;
+
+/** Stand-in speech, its words evenly spaced. */
+export const sampleCaptions = (sentence: string): Caption[] =>
+	sentence
+		.split(" ")
+		.map((word, index) =>
+			toCaption(word, index * SAMPLE_WORD_SEC, (index + 1) * SAMPLE_WORD_SEC),
+		);
 
 /** Advances through `wordCount` words on a loop while `playing`. */
 export function useCaptionCycle(wordCount: number, playing: boolean): number {
@@ -26,7 +36,7 @@ export function useCaptionCycle(wordCount: number, playing: boolean): number {
 
 		const id = setInterval(
 			() => setIndex((current) => (current + 1) % wordCount),
-			SAMPLE_WORD_MS,
+			SAMPLE_WORD_SEC * 1000,
 		);
 		return () => clearInterval(id);
 	}, [playing, wordCount]);

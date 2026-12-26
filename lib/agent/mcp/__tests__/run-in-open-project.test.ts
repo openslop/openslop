@@ -1,14 +1,10 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { afterEach, expect, it, vi } from "vitest";
+import { expect, it, vi } from "vitest";
 import { ANSWER, type BridgeCall, CALL } from "../bridge";
 import { runInOpenProject } from "../run-in-open-project";
 
 type Handler = (message: { payload: unknown }) => void;
 type StatusHandler = (status: string) => void;
-
-afterEach(() => {
-	vi.useRealTimers();
-});
 
 const openTabs = (tabs: Record<string, { openedAt: number }[]>) => {
 	const handlers: Record<string, Handler> = {};

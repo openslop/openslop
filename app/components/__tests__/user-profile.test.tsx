@@ -12,7 +12,6 @@ import UserProfile from "../user-profile";
 const refresh = vi.hoisted(() => vi.fn());
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh }) }));
 vi.mock("@/lib/auth/session", () => ({ signOut: vi.fn() }));
-vi.mock("@/lib/settings/use-settings", () => ({ useSettings: () => ({}) }));
 vi.mock("../settings/settings-dialog", () => ({ SettingsDialog: () => null }));
 
 let root: Root;

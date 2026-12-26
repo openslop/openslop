@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { logger } from "@/lib/api/logger";
 import { ChargedError } from "@/lib/providers/base";
 
 const mockLoadJobForProcessing = vi.fn();
@@ -19,9 +20,6 @@ vi.mock("@/lib/api/route-families", async (importOriginal) => ({
 	...(await importOriginal<typeof import("@/lib/api/route-families")>()),
 	providerForPick: (...args: unknown[]) => mockProviderForPick(...args),
 }));
-
-const logger = vi.hoisted(() => ({ error: vi.fn(), warn: vi.fn() }));
-vi.mock("@/lib/api/logger", () => ({ logger }));
 
 const { processQueuedJob } = await import("@/lib/api/process-job");
 

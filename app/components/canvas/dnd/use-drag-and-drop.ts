@@ -1,5 +1,9 @@
 import { useState } from "react";
 import {
+	closestCorners,
+	pointerWithin,
+	type CollisionDetection,
+	type DndContextProps,
 	type DragEndEvent,
 	type DragOverEvent,
 	type DragStartEvent,
@@ -19,6 +23,9 @@ import {
 	type DragTransfer,
 } from "@/lib/canvas/drag-ops";
 
+const collisionDetection: CollisionDetection = (args) =>
+	args.pointerCoordinates ? pointerWithin(args) : closestCorners(args);
+
 export function useDragAndDrop(editor: Editor) {
 	const [activeId, setActiveId] = useState<UniqueIdentifier | null>(null);
 	const [dragTransferStore] = useState(() =>
@@ -33,18 +40,18 @@ export function useDragAndDrop(editor: Editor) {
 		}),
 	);
 
-	const handleDragStart = (event: DragStartEvent) => {
+	const onDragStart = (event: DragStartEvent) => {
 		setActiveId(event.active.id);
 	};
 
 	// Leaving every droppable arrives as `over: null`.
-	const handleDragOver = ({ active, over }: DragOverEvent) => {
+	const onDragOver = ({ active, over }: DragOverEvent) => {
 		dragTransferStore.setState(
 			over && crossSceneTransfer(editor, String(active.id), String(over.id)),
 		);
 	};
 
-	const handleDragEnd = ({ active, over }: DragEndEvent) => {
+	const onDragEnd = ({ active, over }: DragEndEvent) => {
 		setActiveId(null);
 		dragTransferStore.setState(null);
 
@@ -53,7 +60,7 @@ export function useDragAndDrop(editor: Editor) {
 		moveDraggedElement(editor, String(active.id), String(over.id));
 	};
 
-	const handleDragCancel = () => {
+	const onDragCancel = () => {
 		setActiveId(null);
 		dragTransferStore.setState(null);
 	};
@@ -61,10 +68,13 @@ export function useDragAndDrop(editor: Editor) {
 	return {
 		activeId,
 		dragTransferStore,
-		sensors,
-		handleDragStart,
-		handleDragOver,
-		handleDragEnd,
-		handleDragCancel,
+		dndContextProps: {
+			sensors,
+			collisionDetection,
+			onDragStart,
+			onDragOver,
+			onDragEnd,
+			onDragCancel,
+		} satisfies DndContextProps,
 	};
 }

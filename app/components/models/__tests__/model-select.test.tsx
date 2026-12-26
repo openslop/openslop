@@ -7,17 +7,12 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import type { ModelRef, Provider } from "@/lib/connectors/types";
 
 const keyed = new Set<Provider>();
-const openSettings = vi.fn();
 
 vi.mock("../use-provider-keys", () => {
 	const keyFor = (provider: Provider) =>
 		keyed.has(provider) ? { provider } : null;
 	return { useProviderKeyLookup: () => keyFor };
 });
-
-vi.mock("@/lib/settings/use-settings", () => ({
-	useSettings: () => ({ open: openSettings }),
-}));
 
 import { ModelSelect } from "../model-select";
 
@@ -144,7 +139,7 @@ describe("ModelSelect", () => {
 			"Configure models",
 		]);
 		act(() => menuRows()[0]?.click());
-		expect(openSettings).toHaveBeenCalledWith("models");
+		expect(window.location.search).toBe("?settings=models");
 	});
 
 	it("groups the models under their provider when only one provider is connected", () => {

@@ -62,7 +62,6 @@ beforeEach(() => {
 
 afterEach(() => {
 	act(() => root.unmount());
-	vi.useRealTimers();
 });
 
 describe("TooltipProvider", () => {

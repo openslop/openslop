@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, expect, it } from "vitest";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { element } from "@/lib/canvas/__tests__/_assets";
 import { requireElement } from "@/lib/canvas/editor-ops";
@@ -15,10 +15,6 @@ import {
 	openMenu,
 } from "@/app/components/canvas/__tests__/_mount";
 import { ModelAttribute } from "../model-attribute";
-
-vi.mock("@/lib/settings/use-settings", () => ({
-	useSettings: () => ({ open: () => {} }),
-}));
 
 let canvas: ReturnType<typeof mountOnCanvas>;
 afterEach(() => canvas.unmount());

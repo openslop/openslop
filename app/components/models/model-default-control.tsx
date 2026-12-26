@@ -2,8 +2,7 @@
 
 import {
 	defaultModelFor,
-	hasModel,
-	modelSourceFor,
+	defaultSourceFor,
 	type ConnectorModels,
 	type DefaultScope,
 	type ModelDefaults,
@@ -26,23 +25,20 @@ export function ModelDefaultControl({
 	label: string;
 }) {
 	const model = defaultModelFor(type, chain);
-	const pinnedHere = hasModel(type, chain[scope]?.[type]);
+	const source = defaultSourceFor(type, chain);
+	const inherited = source !== scope;
 
 	return (
 		<ModelSelect
 			type={type}
 			value={model}
-			tooltip={
-				pinnedHere
-					? undefined
-					: MODEL_PROVENANCE[modelSourceFor(type, model, chain)]
-			}
+			tooltip={inherited ? MODEL_PROVENANCE[source] : undefined}
 			onChange={(picked) => onChange({ [type]: picked })}
 		>
 			<ModelPanelTrigger
 				model={model}
 				label={`${label} model`}
-				inherited={!pinnedHere}
+				inherited={inherited}
 			/>
 		</ModelSelect>
 	);

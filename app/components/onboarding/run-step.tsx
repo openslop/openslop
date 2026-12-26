@@ -34,13 +34,35 @@ import { StepFrame, type StepNav } from "./step-frame";
 const PROVIDERS = byokProviders();
 const MAKERS = hostedMakers();
 
-const FEATURES: [IconComponent, string, string][] = [
-	[Heart, "Free to use forever", "The whole workflow, open source"],
-	[LightningFilled, "Picks the model", "Routes each shot to the best one"],
-	[Wand2, "Writes every prompt", "Skills tuned for each model"],
-	[Mic, "Human voices", "Top-quality, natural speech"],
-	[Music, "Music on the beat", "Scored to your video's cuts"],
-	[Volume2, "Sound effects", "For every scene"],
+type FeatureProps = { icon: IconComponent; title: string; subtitle: string };
+
+const FEATURES: FeatureProps[] = [
+	{
+		icon: Heart,
+		title: "Free to use forever",
+		subtitle: "The whole workflow, open source",
+	},
+	{
+		icon: LightningFilled,
+		title: "Picks the model",
+		subtitle: "Routes each shot to the best one",
+	},
+	{
+		icon: Wand2,
+		title: "Writes every prompt",
+		subtitle: "Skills tuned for each model",
+	},
+	{
+		icon: Mic,
+		title: "Human voices",
+		subtitle: "Top-quality, natural speech",
+	},
+	{
+		icon: Music,
+		title: "Music on the beat",
+		subtitle: "Scored to your video's cuts",
+	},
+	{ icon: Volume2, title: "Sound effects", subtitle: "For every scene" },
 ];
 
 const RUN_CHOICES: { value: RunChoice }[] = [
@@ -243,19 +265,9 @@ function EitherWay() {
 
 				<FloatingCard className="w-full flex-col p-3">
 					<ul className="grid grid-cols-2 gap-x-4 gap-y-2.5">
-						{FEATURES.map(([Icon, title, line]) => (
-							<li key={title} className="flex items-start gap-2">
-								<span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-md bg-element-input text-foreground">
-									<Icon size={14} />
-								</span>
-								<span className="flex min-w-0 flex-col">
-									<span className="text-label font-medium text-foreground">
-										{title}
-									</span>
-									<span className="text-label-xs text-muted-foreground">
-										{line}
-									</span>
-								</span>
+						{FEATURES.map((feature) => (
+							<li key={feature.title}>
+								<Feature {...feature} />
 							</li>
 						))}
 					</ul>
@@ -265,32 +277,27 @@ function EitherWay() {
 	);
 }
 
+function Feature({ icon: Icon, title, subtitle }: FeatureProps) {
+	return (
+		<div className="flex items-start gap-2">
+			<span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-md bg-element-input text-foreground">
+				<Icon size={14} />
+			</span>
+			<div className="flex min-w-0 flex-col">
+				<span className="text-label font-medium text-foreground">{title}</span>
+				<span className="text-label-xs text-muted-foreground">{subtitle}</span>
+			</div>
+		</div>
+	);
+}
+
 function DemoCard({
-	icon: Icon,
-	title,
-	subtitle,
 	children,
-}: {
-	icon: IconComponent;
-	title: string;
-	subtitle: string;
-	children: ReactNode;
-}) {
+	...feature
+}: FeatureProps & { children: ReactNode }) {
 	return (
 		<FloatingCard className="w-full flex-col gap-2.5 p-3">
-			<div className="flex items-start gap-2">
-				<span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-md bg-element-input text-foreground">
-					<Icon size={14} />
-				</span>
-				<div className="flex min-w-0 flex-col">
-					<span className="text-label font-medium text-foreground">
-						{title}
-					</span>
-					<span className="text-label-xs text-muted-foreground">
-						{subtitle}
-					</span>
-				</div>
-			</div>
+			<Feature {...feature} />
 			<div className="hidden overflow-hidden rounded-md bg-element-input p-2 xl:block">
 				{children}
 			</div>

@@ -22,9 +22,6 @@ vi.mock("@/lib/connectors/use-default-models", () => ({
 vi.mock("../use-provider-keys", () => ({
 	useProviderKeyLookup: () => () => ({ provider: "anthropic" }),
 }));
-vi.mock("@/lib/settings/use-settings", () => ({
-	useSettings: () => ({ open: vi.fn() }),
-}));
 
 import { TextModelSelect } from "../text-model-select";
 
