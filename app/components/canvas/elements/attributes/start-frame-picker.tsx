@@ -2,6 +2,7 @@
 
 import { useSlateStatic } from "slate-react";
 import { Forbidden, Image, Transition } from "@/components/ui/icon";
+import { ICON_SIZES } from "@/components/ui/icon-button";
 import { keepFocus } from "@/components/ui/keep-focus";
 import { Popover, PopoverContent } from "@/components/ui/popover";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -26,12 +27,18 @@ import {
 	UPLOADED_FRAME_ATTR,
 } from "@/lib/connectors/video/start-frame";
 import { ViewableTile } from "../asset-tiles";
+import { PictureAvatar } from "../picture-avatar";
 import { MediaPicker } from "../media-picker";
 import { AddButton } from "@/components/ui/add-button";
 import { TileActions, TileCorner, useViewLarger } from "../tile-actions";
 import { UploadedTileBadge } from "../uploaded-badge";
 import type { AttributeTarget, LaidOutTarget } from "./attribute-target";
-import { AttributePopoverSection, AttributeTrigger } from "./attribute-trigger";
+import {
+	AttributePopoverSection,
+	AttributeTrigger,
+	LEAD_AVATAR,
+	summaryOf,
+} from "./attribute-trigger";
 import { usePreviousPictures } from "./use-previous-pictures";
 
 const FRAME_SOURCE_LABEL: Record<FrameSource["kind"], string> = {
@@ -221,16 +228,43 @@ export function DraftStartFrame({
 	);
 }
 
+function PreviousFrameLead({ element }: { element: GeneratableElement }) {
+	const previous = usePreviousPictures(element, [START_FRAME]);
+	const [opening] = previous.kind === "ready" ? previous.pictures : [];
+	return (
+		<PictureAvatar
+			src={opening?.url}
+			{...LEAD_AVATAR}
+			fallback={<Transition size={ICON_SIZES.sm} />}
+		/>
+	);
+}
+
+function FrameSourceLead({
+	element,
+	source,
+}: {
+	element: GeneratableElement;
+	source: FrameSource;
+}) {
+	if (source.kind === "upload")
+		return <PictureAvatar src={source.url} {...LEAD_AVATAR} />;
+	if (source.kind === "previous")
+		return <PreviousFrameLead element={element} />;
+	return <Forbidden size={ICON_SIZES.sm} />;
+}
+
 export function StartFramePicker(target: AttributeTarget) {
-	const { kind } = frameSource(
+	const source = frameSource(
 		target.element.generationAttributes?.[target.attrKey],
 	);
-	const summary = FRAME_SOURCE_LABEL[kind];
+	const summary = FRAME_SOURCE_LABEL[source.kind];
 	return (
 		<Popover>
-			<AttributeTrigger tooltip={`${target.label}: ${summary}`}>
-				{summary}
-			</AttributeTrigger>
+			<AttributeTrigger
+				tooltip={summaryOf(target.label, summary)}
+				lead={<FrameSourceLead element={target.element} source={source} />}
+			/>
 			<PopoverContent align="end" className={THUMBNAIL_POPOVER_WIDTH}>
 				<StartFrameOptions {...target} />
 			</PopoverContent>
