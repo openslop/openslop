@@ -75,6 +75,15 @@ const SURFACES = {
 	recessed: "grain bg-surface-recessed p-4 shadow-elevation-10",
 } as const;
 
+/** Radix counts a toast as outside the dialog, so answering one would close it. */
+function keepOpenForToast(event: Event) {
+	if (
+		event.target instanceof Element &&
+		event.target.closest("[data-sonner-toaster]")
+	)
+		event.preventDefault();
+}
+
 function DialogContent({
 	className,
 	children,
@@ -93,6 +102,7 @@ function DialogContent({
 			<DialogOverlay />
 			<DialogPrimitive.Content
 				data-slot="dialog-content"
+				onPointerDownOutside={keepOpenForToast}
 				className={cn(
 					"fixed left-[50%] top-[50%] z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100vw-1rem)] max-w-lg translate-x-[-50%] translate-y-[-50%] flex-col gap-4 overflow-hidden rounded-md border border-border text-popover-foreground outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 sm:w-full",
 					SURFACES[surface],

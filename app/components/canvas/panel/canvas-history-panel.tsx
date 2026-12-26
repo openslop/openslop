@@ -1,15 +1,12 @@
 "use client";
 
 import { useEffect } from "react";
-import { useSloppy } from "@/app/components/sloppy/sloppy-provider";
-import { WAIT_FOR_SLOPPY } from "@/app/components/sloppy/turn-display";
 import { UserAvatar } from "@/app/components/user-avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { AlertCircle, Eye, RotateCcw } from "@/components/ui/icon";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatDateTime } from "@/lib/format";
-import { useQueueSelector } from "@/lib/generation/generation-queue-provider";
 import {
 	useCanvasHistory,
 	useCanvasHistoryState,
@@ -20,14 +17,9 @@ import { toastError } from "@/lib/toast-error";
 import { useAccount } from "@/lib/user/use-account";
 import { cn } from "@/lib/utils";
 import { REVEAL_ON_HOVER } from "../elements/reveal-on-hover";
+import { useCanvasVersionBlocker } from "../hooks/use-canvas-version-blocker";
 
 const SKELETON_ROWS = [0, 1, 2];
-
-function viewBlocker(sloppyBusy: boolean, generating: boolean) {
-	if (sloppyBusy) return WAIT_FOR_SLOPPY;
-	if (generating) return "Wait for generation to finish";
-	return null;
-}
 
 function CanvasVersionRow({
 	version,
@@ -43,9 +35,7 @@ function CanvasVersionRow({
 	onRestore: () => void;
 }) {
 	const user = useAccount((state) => state.user);
-	const generating = useQueueSelector((q) => q.isBusy());
-	const { loading } = useSloppy();
-	const blocker = viewBlocker(loading, generating);
+	const blocker = useCanvasVersionBlocker();
 
 	return (
 		<li
