@@ -34,6 +34,7 @@ import type { PanelKey } from "./panel-keys";
 import { Rail } from "./rail";
 import { ResizeHandle } from "@/app/components/resize/resize-handle";
 import { useResize } from "@/app/components/resize/use-resize";
+import { useLeaveLink } from "@/app/components/leave-confirm-provider";
 import { MediaPanel } from "../media/media-panel";
 import { AssetsPanel } from "./assets-panel";
 import { CanvasHistoryPanel } from "./canvas-history-panel";
@@ -131,6 +132,7 @@ function RailItem({
 	href?: string;
 	onClick?: () => void;
 }) {
+	const leaveLink = useLeaveLink();
 	const name = notice ? `${label}, ${notice}` : label;
 	const className = cn(
 		"flex w-full flex-col items-center gap-1 rounded-xl px-2 py-2.5 text-center text-label-xs font-medium transition-colors focus-ring focus-visible:ring-inset",
@@ -153,7 +155,7 @@ function RailItem({
 		</>
 	);
 	return href ? (
-		<Link href={href} className={className} aria-label={name}>
+		<Link {...leaveLink(href)} className={className} aria-label={name}>
 			{body}
 		</Link>
 	) : (

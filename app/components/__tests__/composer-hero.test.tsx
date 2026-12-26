@@ -26,6 +26,9 @@ vi.mock("../sloppy/sloppy-provider", () => ({
 vi.mock("../canvas/workspace-context", () => ({
 	useOpenWorkspace: () => () => {},
 }));
+vi.mock("../leave-confirm-provider", () => ({
+	useLeaveLink: () => (href: string) => ({ href }),
+}));
 vi.mock("@/lib/templates/use-template", () => ({
 	useTemplate: () => ({ applyTemplate: () => {} }),
 }));

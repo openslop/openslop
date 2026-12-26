@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, RobotFill } from "@/components/ui/icon";
 import { Button } from "@/components/ui/button";
 import { useOpenWorkspace } from "./canvas/workspace-context";
+import { useLeaveLink } from "./leave-confirm-provider";
 import { useTemplate } from "@/lib/templates/use-template";
 import { useSloppy } from "./sloppy/sloppy-provider";
 import ComposerCopilot from "./copilot/composer-copilot";
@@ -24,9 +25,10 @@ import { AddFundsDialog } from "./settings/add-funds-dialog";
 const localHour = () => new Date().getHours();
 
 function BackToMySlopLink() {
+	const leaveLink = useLeaveLink();
 	return (
 		<Button variant="panel" size="sm" asChild className="mb-4 self-start">
-			<Link href="/">
+			<Link {...leaveLink("/")}>
 				<ArrowLeft />
 				Back to My Slop
 			</Link>

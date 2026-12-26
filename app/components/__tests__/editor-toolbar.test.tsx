@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { click } from "../canvas/__tests__/_mount";
 import { EditorToolbar } from "../editor-toolbar";
+import { LeaveConfirmProvider } from "../leave-confirm-provider";
 
 const state = vi.hoisted(() => ({
 	generating: false,
@@ -17,7 +18,10 @@ const state = vi.hoisted(() => ({
 }));
 
 vi.mock("@/lib/generation/generation-queue-provider", () => ({
-	useGenerationQueue: () => ({ cancelAll: state.cancelAll }),
+	useGenerationQueue: () => ({
+		cancelAll: state.cancelAll,
+		isBusy: () => state.generating,
+	}),
 	useQueueSelector: (select: (queue: { isBusy: () => boolean }) => unknown) =>
 		select({ isBusy: () => state.generating }),
 }));
@@ -49,6 +53,9 @@ vi.mock("../sloppy/sloppy-provider", () => ({
 	}),
 }));
 
+vi.mock("next/link", () => import("./_link"));
+vi.mock("next/navigation", () => ({ useRouter: () => ({}) }));
+
 vi.mock("../player/export-button", () => ({ ExportButton: () => null }));
 
 vi.mock("../user-profile", () => ({ default: () => null }));
@@ -75,9 +82,11 @@ function renderToolbar(
 	act(() =>
 		root.render(
 			<TooltipProvider>
-				<EditorToolbar
-					key={`${state.generating}-${state.loading}-${state.writingScript}`}
-				/>
+				<LeaveConfirmProvider>
+					<EditorToolbar
+						key={`${state.generating}-${state.loading}-${state.writingScript}`}
+					/>
+				</LeaveConfirmProvider>
 			</TooltipProvider>,
 		),
 	);
@@ -117,6 +126,16 @@ describe("EditorToolbar cancellation", () => {
 	it("shows no cancel action when neither operation is active", () => {
 		renderToolbar();
 		expect(container.querySelector('button[aria-label^="Cancel "]')).toBeNull();
+	});
+});
+
+describe("EditorToolbar breadcrumb", () => {
+	it("asks before leaving while media generates", async () => {
+		renderToolbar({ generating: true });
+
+		await click('nav[aria-label="Breadcrumb"] a');
+
+		expect(document.querySelector("[role=alertdialog]")).not.toBeNull();
 	});
 });
 
