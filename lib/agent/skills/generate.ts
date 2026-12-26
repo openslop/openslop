@@ -20,9 +20,10 @@ export const generate = {
 		1. If anything is held back, generate by id whatever is ungenerated or stale, except the held elements and what uses them. Otherwise leave out ids.
 		2. wait_for_generation on the results the held elements depend on, then view_result on each. If one is wrong, fix its text and generate it again, or offer to outside YOLO mode.
 		3. Where a held video's text doesn't match what really came out, rewrite it to match. Then generate what is no longer held, and repeat until nothing is.
+		4. Once nothing is held, wait_for_generation on the rest, view the results you haven't seen, and fix a wrong one as in step 2.
 
 		Generating a visual again makes the videos joined to it stale, so check their text the same way first.
 
-		Once everything is generated, look at the results you haven't seen, compare each joined video with the visual before it, and judge the video as a whole.
+		Once everything is generated, compare each joined video with the visual before it, and judge the video as a whole.
 	`,
 } as const satisfies Skill;
