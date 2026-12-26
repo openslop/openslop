@@ -10,7 +10,7 @@ import { useProjectId } from "@/lib/project/project-provider";
 import { useProjectStoreHandle } from "@/lib/project/project-store-provider";
 import { mediaCaptionsNode } from "./captions-job";
 
-/** Captions a library file, joining the job already captioning it. Returns its words, or none if that was cancelled. */
+/** Captions a library file, joining the job already captioning it. Returns the words it then holds: none if its first captioning was cancelled. */
 export function useCaptionMedia() {
 	const editor = useSlateStatic();
 	const queue = useGenerationQueue();

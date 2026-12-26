@@ -22,6 +22,7 @@ export const captionMedia = defineTool({
 	label: "Captioning media",
 	execute: async ({ urls }, ctx) => {
 		const { media } = ctx.readProject();
+		const interrupted = ctx.interrupted();
 		const caption = async (url: string) => {
 			const item = requireMedia(media, url);
 			const words = item.captions ?? (await ctx.captionMedia(item));
@@ -35,7 +36,7 @@ export const captionMedia = defineTool({
 					caption(url).catch(
 						(error: unknown) => `Skipped ${url}: ${errorMessage(error)}`,
 					),
-					ctx.interrupted().then(() => `Still captioning ${url}.`),
+					interrupted.then(() => `Still captioning ${url}.`),
 				]),
 			),
 		);

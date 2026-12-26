@@ -10,6 +10,7 @@ import type { MediaItem } from "@/lib/project/media";
 import { ProjectDataSchema } from "@/lib/project/store";
 import type { DeepPartial, ScriptSettings } from "@/lib/project/types";
 import type { VideoSettings } from "@/lib/project/video-settings";
+import { sleep } from "@/lib/utils";
 import { CaptionStyleSchema } from "@/lib/captions/caption-style";
 import { listModels as catalogModels } from "@/lib/connectors/models";
 import type { Provider } from "@/lib/connectors/types";
@@ -140,7 +141,7 @@ describe("executeToolCall", () => {
 					if (name === "slow") return new Promise(() => {});
 					return name === "good" ? words : undefined;
 				},
-				{ interrupted: () => new Promise((resolve) => setTimeout(resolve)) },
+				{ interrupted: () => sleep(0) },
 			);
 
 			expect(outcome).toEqual({

@@ -153,12 +153,12 @@ describe("a library file's captions job", () => {
 		kind: "audio" as const,
 		url: "https://example.com/song.mp3",
 	};
-	const storeWith = (media = [song]) =>
-		createProjectStore(ProjectDataSchema.parse({ media }));
+	const songStore = () =>
+		createProjectStore(ProjectDataSchema.parse({ media: [song] }));
 
 	it("lands the words on the file and leaves no outcome behind", async () => {
 		queue = new GenerationQueue();
-		const store = storeWith();
+		const store = songStore();
 		generateMock = vi
 			.fn<typeof generateForElement>()
 			.mockResolvedValue({ durationSec: 2, textTimestamps: heard });
@@ -182,7 +182,7 @@ describe("a library file's captions job", () => {
 	it("refuses a picture", () => {
 		expect(() =>
 			mediaCaptionsNode(
-				storeWith(),
+				songStore(),
 				{ ...song, kind: "image" },
 				DEFAULT_MODELS.captions,
 				"project-1",

@@ -51,7 +51,6 @@ export function elementCaptionsNode(
 	);
 }
 
-/** Captions a library file, keeping the words on the file. */
 export function mediaCaptionsNode(
 	store: ProjectStore,
 	{ name, kind, url }: MediaItem,
