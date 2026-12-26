@@ -17,7 +17,7 @@ const MODEL = "eleven_text_to_sound_v3";
 describe("ElevenLabsSFX", () => {
 	spyBundleStore();
 
-	it("omits durationSeconds and computes duration from buffer when no duration provided", async () => {
+	it("stores the sound and measures its length from the bytes", async () => {
 		// 32000 bytes at 128 kbps CBR mp3 = 2 seconds
 		const audio = new Uint8Array(32000);
 		mockConvert.mockResolvedValue(new Blob([audio]).stream());
@@ -29,7 +29,6 @@ describe("ElevenLabsSFX", () => {
 		expect(result.output.metadata?.durationSec).toBe(2);
 		expect(mockConvert).toHaveBeenCalledWith({
 			text: "boom",
-			durationSeconds: undefined,
 			modelId: MODEL,
 			outputFormat: ELEVENLABS_OUTPUT_FORMAT,
 		});
@@ -53,18 +52,19 @@ describe("ElevenLabsSFX", () => {
 		expect(await billFor(10)).toBe(oneSecond);
 	});
 
-	it("passes custom duration", async () => {
+	it("leaves the length to ElevenLabs even when the caller names one", async () => {
 		mockConvert.mockResolvedValue(new Blob([new Uint8Array([0])]).stream());
 
-		const provider = new ElevenLabsSFX("test-key");
-		await provider.generate({
+		await new ElevenLabsSFX("test-key").generate({
 			prompt: "crash",
-			durationSeconds: 10,
+			durationSeconds: 30,
 			model: MODEL,
 		});
 
-		expect(mockConvert).toHaveBeenCalledWith(
-			expect.objectContaining({ durationSeconds: 10, modelId: MODEL }),
-		);
+		expect(mockConvert).toHaveBeenCalledWith({
+			text: "crash",
+			modelId: MODEL,
+			outputFormat: ELEVENLABS_OUTPUT_FORMAT,
+		});
 	});
 });
