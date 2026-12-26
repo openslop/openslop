@@ -1,5 +1,5 @@
 import compact from "lodash/compact";
-import { Editor, Path, Transforms } from "slate";
+import { Editor, Node, Path, Transforms } from "slate";
 import { setAsset } from "@/lib/canvas/asset-ops";
 import { findAsset, kindOfName, kindOfType } from "@/lib/canvas/assets";
 import { flatAttributes } from "@/lib/canvas/element-attributes";
@@ -14,7 +14,8 @@ import {
 import { isAssetElement, isContentElement } from "@/lib/canvas/guards";
 import { newElementAttributes } from "@/lib/canvas/create-canvas-element";
 import { insertElement } from "@/lib/canvas/insert-element";
-import { isScene } from "@/lib/canvas/scenes";
+import { insertScene } from "@/lib/canvas/insert-scene";
+import { getContentElements } from "@/lib/canvas/scenes";
 import type { AssetType, CanvasElement, ElementType } from "@/lib/canvas/types";
 import type { RefineOp } from "./types";
 
@@ -115,15 +116,13 @@ function resolveInsertPath(
 	editor: Editor,
 	op: Pick<Extract<RefineOp, { op: "insert" }>, "anchor_id" | "position">,
 ): Path | null {
-	if (!op.anchor_id) {
-		const firstScene = editor.children.findIndex(isScene);
-		return op.position === "before" && firstScene >= 0
-			? [firstScene, 0]
-			: [editor.children.length];
-	}
-	const entry = findElementById(editor, op.anchor_id);
+	const before = op.position === "before";
+	const anchorId =
+		op.anchor_id || getContentElements(editor.children).at(before ? 0 : -1)?.id;
+	if (!anchorId) return [editor.children.length, 0];
+	const entry = findElementById(editor, anchorId);
 	if (!entry || !isContentElement(entry[0])) return null;
-	return op.position === "before" ? entry[1] : Path.next(entry[1]);
+	return before ? entry[1] : Path.next(entry[1]);
 }
 
 function applyInsert(
@@ -145,6 +144,9 @@ function applyInsert(
 	if (!at) {
 		return { ok: false, reason: `no element "${op.anchor_id}" to anchor on` };
 	}
+
+	const sceneAt = Path.parent(at);
+	if (!Node.has(editor, sceneAt)) insertScene(editor, sceneAt, []);
 
 	let path = at;
 	const inserted: string[] = [];
