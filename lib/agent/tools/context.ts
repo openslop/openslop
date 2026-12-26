@@ -35,6 +35,10 @@ export type AgentToolContext = Pick<
 	elementResult: (id: string) => Promise<ElementResult | undefined>;
 	elementStates: () => ElementState[];
 	generate: (ids?: string[]) => { queued: string[]; skipped: string[] };
+	cancelGeneration: (ids?: string[]) => {
+		cancelled: string[];
+		notRunning: string[];
+	};
 	generationSettled: (ids: string[]) => Promise<void>;
 	/** Resolves when whoever made the call needs an answer now. */
 	interrupted: () => Promise<void>;

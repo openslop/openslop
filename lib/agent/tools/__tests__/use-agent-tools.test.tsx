@@ -264,3 +264,39 @@ describe("generate", () => {
 		expect(queue.getJob("video")).toBeNull();
 	});
 });
+
+describe("cancel_generation", () => {
+	const generate = (ids?: string[]) =>
+		runTool({ toolName: "generate", input: { ids } });
+	const cancel = (ids?: string[]) =>
+		runTool({ toolName: "cancel_generation", input: { ids } });
+
+	it("cancels only the named jobs and reports ids that are not running", async () => {
+		await generate();
+
+		expect(await cancel(["video", "missing", "video"])).toEqual({
+			ok: true,
+			output: { cancelled: ["video"], notRunning: ["missing"] },
+		});
+		expect(queue.getJob("video")).toBeNull();
+		expect(queue.getJob("line")).not.toBeNull();
+	});
+
+	it("cancels every active job when no ids are named", async () => {
+		await generate();
+
+		expect(await cancel()).toEqual({
+			ok: true,
+			output: { cancelled: ["video", "line"], notRunning: [] },
+		});
+		expect(queue.getJob("video")).toBeNull();
+		expect(queue.getJob("line")).toBeNull();
+	});
+
+	it("returns empty lists when cancelling all with nothing running", async () => {
+		expect(await cancel()).toEqual({
+			ok: true,
+			output: { cancelled: [], notRunning: [] },
+		});
+	});
+});

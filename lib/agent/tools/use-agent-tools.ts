@@ -112,6 +112,24 @@ export function useAgentTools() {
 					queue.enqueueGraph(ready);
 					return { queued: map(ready, "id"), skipped: map(skipped, "id") };
 				},
+				cancelGeneration: (ids) => {
+					if (!ids) {
+						const cancelled = queue.getJobIds();
+						queue.cancelAll();
+						return { cancelled, notRunning: [] };
+					}
+					const cancelled: string[] = [];
+					const notRunning: string[] = [];
+					for (const id of new Set(ids)) {
+						if (queue.getJob(id) === null) {
+							notRunning.push(id);
+							continue;
+						}
+						queue.cancel(id);
+						cancelled.push(id);
+					}
+					return { cancelled, notRunning };
+				},
 				generationSettled: queue.settled,
 				interrupted,
 				readProject: () => store.getState(),
