@@ -83,10 +83,7 @@ export function SettingsDialog() {
 				</DialogDescription>
 
 				<div className="flex min-h-0 flex-1 flex-col gap-3 @min-2xl/dialog:flex-row">
-					<SettingsNav
-						active={active}
-						onSelect={(next) => openSettings(next)}
-					/>
+					<SettingsNav active={active} onSelect={openSettings} />
 					<div className="min-h-0 flex-1 overflow-y-auto rounded-xl bg-card p-4">
 						{panels[active]}
 					</div>
