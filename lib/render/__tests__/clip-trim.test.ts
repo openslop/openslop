@@ -232,6 +232,19 @@ describe("trimCaptions", () => {
 			words: [toCaption("first", 0, 0.5), toCaption("last", 0.6, 1)],
 		});
 	});
+
+	it("drops a word shorter than a frame just outside the clip", () => {
+		expect(
+			trimCaptions(
+				[
+					toCaption("a", 0.97, 1),
+					toCaption("kept", 1.25, 1.5),
+					toCaption("I", 2, 2.03),
+				],
+				{ trimStartSec: 1, trimDurationSec: 1 },
+			),
+		).toEqual({ firstWordIndex: 1, words: [toCaption("kept", 0.25, 0.5)] });
+	});
 });
 
 describe("playedTrim", () => {
