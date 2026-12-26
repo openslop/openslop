@@ -2,31 +2,34 @@
 
 import { useCallback } from "react";
 import { useSlateStatic } from "slate-react";
-import { isKindCaptionable } from "@/lib/canvas/types";
 import { resolveModel } from "@/lib/connectors/models";
-import { useCreateConnector } from "@/lib/connectors/use-create-connector";
-import type { MediaItem } from "@/lib/project/media";
+import { errorOf } from "@/lib/generation/element-generation";
+import { useGenerationQueue } from "@/lib/generation/generation-queue-provider";
+import { requireMedia, type MediaItem } from "@/lib/project/media";
+import { useProjectId } from "@/lib/project/project-provider";
 import { useProjectStoreHandle } from "@/lib/project/project-store-provider";
+import { mediaCaptionsNode } from "./captions-job";
 
-/** Transcribes a library file and keeps its timed words on the file. */
+/** Captions a library file, joining the job already captioning it. Returns its words, or none if that was cancelled. */
 export function useCaptionMedia() {
 	const editor = useSlateStatic();
-	const createConnector = useCreateConnector();
+	const queue = useGenerationQueue();
 	const store = useProjectStoreHandle();
+	const projectId = useProjectId();
 	return useCallback(
 		async (item: MediaItem) => {
-			if (!isKindCaptionable(item.kind))
-				throw new Error(`${item.name} has no audio to caption.`);
-			const model = resolveModel("captions", editor.defaultModels().captions);
-			const { textTimestamps } = await createConnector(
-				"captions",
-				model,
-			).generate({
-				prompt: "",
-				mediaUrl: item.url,
-			});
-			store.getState().setMediaCaptions(item.url, textTimestamps);
+			const node = mediaCaptionsNode(
+				store,
+				item,
+				resolveModel("captions", editor.defaultModels().captions),
+				projectId,
+			);
+			queue.enqueueGraph([node]);
+			await queue.settled([node.id]);
+			const error = errorOf(queue.getGeneration(node.id));
+			if (error) throw new Error(error);
+			return requireMedia(store.getState().media, item.url).captions;
 		},
-		[editor, createConnector, store],
+		[editor, queue, store, projectId],
 	);
 }

@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
-import type { GenerationNode } from "../graph";
+import type { ElementNode } from "../graph";
 import { GenerationQueue } from "../queue";
 import { failedOutcome } from "../element-generation";
 import { generationInputs, isNodeStale, needsGeneration } from "../staleness";
 import { imageNode as node } from "./_graph";
 
-const commit = (queue: GenerationQueue, target: GenerationNode, url: string) =>
+const commit = (queue: GenerationQueue, target: ElementNode, url: string) =>
 	queue.commitResult(target, { imageUrl: url, durationSec: 0 });
 
 const framed = (aspectRatio: string) =>
@@ -123,7 +123,7 @@ describe("isNodeStale", () => {
 
 	it("judges a chain once, not once per dependent", () => {
 		const queue = new GenerationQueue();
-		const chain: GenerationNode[] = [];
+		const chain: ElementNode[] = [];
 		for (let i = 0; i < 50; i++) chain.push(node(`shot-${i}`, chain.slice(-1)));
 		for (const shot of chain) commit(queue, shot, `${shot.id}.png`);
 		const read = vi.spyOn(queue, "getVersion");

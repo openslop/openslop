@@ -504,35 +504,26 @@ describe("GenerationQueue", () => {
 	});
 
 	describe("a node that lands", () => {
-		const landing = (revise: (current: AssetResult) => AssetResult) => ({
+		const landing = (lands: (result: AssetResult) => void) => ({
 			...imageNode("pass"),
-			lands: { on: { id: "lr1", type: "image" as const }, revise },
+			lands,
 		});
 
-		beforeEach(async () => {
+		it("hands its result on and keeps nothing of its own", async () => {
+			const result = { imageUrl: "a.png", durationSec: 0 };
+			const lands = vi.fn();
+			generateMock.mockResolvedValue(result);
+			generationQueue.enqueueGraph([landing(lands)]);
+			await vi.runAllTimersAsync();
+
+			expect(lands).toHaveBeenCalledExactlyOnceWith(result);
+			expect(generationQueue.outcomes()).toEqual({});
+			expect(generationQueue.isBusy()).toBe(false);
+			expect(committed).not.toHaveBeenCalled();
+		});
+
+		it("fails when its result can't be handed on", async () => {
 			generateMock.mockResolvedValue({ imageUrl: "a.png", durationSec: 0 });
-			generationQueue.enqueueGraph([imageNode("lr1")]);
-			await vi.runAllTimersAsync();
-			committed.mockClear();
-		});
-
-		it("revises its target under the target's inputs and keeps nothing of its own", async () => {
-			const made = versionOf(generationQueue.getGeneration("lr1"))?.inputs;
-			generateMock.mockResolvedValue({ imageUrl: "b.png", durationSec: 0 });
-			generationQueue.enqueueGraph([
-				landing((current) => ({ ...current, imageUrl: "c.png" })),
-			]);
-			await vi.runAllTimersAsync();
-
-			expect(versionOf(generationQueue.getGeneration("lr1"))).toMatchObject({
-				result: { imageUrl: "c.png" },
-				inputs: made,
-			});
-			expect(generationQueue.getJob("pass")).toBeNull();
-			expect(committed.mock.calls.map(([v]) => v.elementId)).toEqual(["lr1"]);
-		});
-
-		it("puts a revise that throws on itself, leaving the target alone", async () => {
 			generationQueue.enqueueGraph([
 				landing(() => {
 					throw new Error("moved on");
@@ -540,11 +531,8 @@ describe("GenerationQueue", () => {
 			]);
 			await vi.runAllTimersAsync();
 
-			expect(generationQueue.getResult("lr1")).toMatchObject({
-				imageUrl: "a.png",
-			});
+			expect(generationQueue.getJob("pass")).toBeNull();
 			expect(errorOf(generationQueue.getGeneration("pass"))).toBe("moved on");
-			expect(committed).not.toHaveBeenCalled();
 		});
 	});
 

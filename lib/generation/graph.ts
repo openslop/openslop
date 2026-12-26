@@ -1,8 +1,4 @@
-import type {
-	ElementRef,
-	ElementType,
-	CanvasElement,
-} from "@/lib/canvas/types";
+import type { CanvasElement, ElementType } from "@/lib/canvas/types";
 import type { ConnectorRegistry } from "@/lib/connectors/registry";
 import type {
 	AssetConnectorType,
@@ -16,27 +12,27 @@ import type { NodeInputs } from "./inputs";
 export type NodeId = string;
 
 export type GenerationRequest = {
-	elementType: ElementType;
 	connectorType: AssetConnectorType;
 	model: ModelRef;
 	config: ConnectorConfig;
 	projectId: string;
 };
 
-/** A node that lands keeps no result of its own. */
-export type Landing = {
-	on: ElementRef;
-	revise: (current: AssetResult, result: AssetResult) => AssetResult;
-};
-
-export type GenerationNode = {
+type NodeBase = {
 	id: NodeId;
 	inputs: NodeInputs;
 	/** Keyed by the label the declaring plugin gave the dependency, which is how its result reaches that plugin. */
-	dependsOn: Record<string, GenerationNode>;
+	dependsOn: Record<string, ElementNode>;
 	request: GenerationRequest;
-	lands?: Landing;
 };
+
+/** Its result is a version of the element. */
+export type ElementNode = NodeBase & { elementType: ElementType };
+
+/** Hands its result on and keeps none of its own. */
+export type LandingNode = NodeBase & { lands: (result: AssetResult) => void };
+
+export type GenerationNode = ElementNode | LandingNode;
 
 /** The project settings a plugin can read; the live graph watches exactly these. */
 export const buildSettings = ({ videoSettings }: ProjectData) => ({

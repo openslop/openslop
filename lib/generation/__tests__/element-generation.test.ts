@@ -54,8 +54,7 @@ describe("GenerationStore", () => {
 		expect(store.getResultRevision()).toBe(2);
 
 		commit(store, "a", "b.png");
-		store.remove("a");
-		expect(store.getResultRevision()).toBe(4);
+		expect(store.getResultRevision()).toBe(3);
 	});
 
 	it("keeps a settled outcome on reset but forgets an untouched element", () => {

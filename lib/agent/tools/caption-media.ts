@@ -8,7 +8,8 @@ import { defineTool } from "./define-tool";
 export const captionMedia = defineTool({
 	description: dedent`
 	  Transcribe video and audio files from read_media into timed words, saved on each file so
-	  it is only done once. Read the words with view_media.
+	  it is only done once. Read the words with view_media. If some are still going when it
+	  answers, call it again for those.
 	`,
 	input: z.object({
 		urls: z
@@ -20,19 +21,24 @@ export const captionMedia = defineTool({
 	icon: MagicCaptions,
 	label: "Captioning media",
 	execute: async ({ urls }, ctx) => {
-		const media = ctx.readProject().media;
-		const outcomes = await Promise.allSettled(
-			urls.map(async (url) => {
-				const item = requireMedia(media, url);
-				if (!item.captions) await ctx.captionMedia(item);
-			}),
+		const { media } = ctx.readProject();
+		const caption = async (url: string) => {
+			const item = requireMedia(media, url);
+			const words = item.captions ?? (await ctx.captionMedia(item));
+			return words
+				? `Captioned ${url}.`
+				: `Skipped ${url}: it was cancelled. Leave it unless the user asks.`;
+		};
+		const outcomes = await Promise.all(
+			urls.map((url) =>
+				Promise.race([
+					caption(url).catch(
+						(error: unknown) => `Skipped ${url}: ${errorMessage(error)}`,
+					),
+					ctx.interrupted().then(() => `Still captioning ${url}.`),
+				]),
+			),
 		);
-		return outcomes
-			.map((outcome, index) =>
-				outcome.status === "fulfilled"
-					? `Captioned ${urls[index]}.`
-					: `Skipped ${urls[index]}: ${errorMessage(outcome.reason)}`,
-			)
-			.join("\n");
+		return outcomes.join("\n");
 	},
 });
