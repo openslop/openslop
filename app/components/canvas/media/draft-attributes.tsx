@@ -2,10 +2,10 @@
 
 import partition from "lodash/partition";
 import type { ComponentType } from "react";
-import { isLayoutAttribute } from "@/lib/canvas/element-attributes";
 import { elementSchema } from "@/lib/canvas/element-connector";
 import type { GeneratableElement } from "@/lib/canvas/types";
 import type { AttributeDef } from "@/lib/connectors/attributes/schema";
+import { CONTINUITY_ATTR } from "@/lib/connectors/video/start-frame";
 import { AttributeBadge } from "../elements/attribute-badge";
 import type { LaidOutTarget } from "../elements/attributes/attribute-target";
 import { ReferenceImagesEditor } from "../elements/attributes/reference-images-popover";
@@ -22,14 +22,9 @@ const LAID_FLAT: Partial<Record<EditKind, ComponentType<LaidOutTarget>>> = {
 
 const laidFlat = (def: AttributeDef) => def.edit && LAID_FLAT[def.edit.kind];
 
-const generationDefs = (element: GeneratableElement) =>
-	elementSchema(element).settingsDefs.filter(
-		(def) => !isLayoutAttribute(def.key),
-	);
-
 /** The pictures the generation starts from, each under its label. */
 export function DraftPictures({ element }: { element: GeneratableElement }) {
-	return generationDefs(element).map((def) => {
+	return elementSchema(element).generationSettingsDefs.map((def) => {
 		const Flat = laidFlat(def);
 		return (
 			Flat && (
@@ -47,10 +42,12 @@ export function DraftPictures({ element }: { element: GeneratableElement }) {
 
 const isSlider = (def: AttributeDef) => def.edit?.kind === "range";
 
-/** Every other setting; layout belongs to a scene. */
+/** Every other setting; layout and continuity belong to a scene. */
 export function DraftSettings({ element }: { element: GeneratableElement }) {
 	const [sliders, chips] = partition(
-		generationDefs(element).filter((def) => !laidFlat(def)),
+		elementSchema(element).generationSettingsDefs.filter(
+			(def) => !laidFlat(def) && def.key !== CONTINUITY_ATTR,
+		),
 		isSlider,
 	);
 	return (

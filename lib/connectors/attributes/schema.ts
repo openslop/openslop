@@ -1,6 +1,7 @@
 import pickBy from "lodash/pickBy";
 import type { z } from "zod";
 import type { IconComponent } from "@/components/ui/icon";
+import { isLayoutAttribute } from "@/lib/canvas/element-attributes";
 import type { toggleValue } from "./common";
 
 /** One face of a toggle: what it shows and says while in that state. */
@@ -13,12 +14,13 @@ type AttributeEdit =
 			value: z.ZodEnum<Record<string, string>>;
 			icon: IconComponent;
 	  }
-	/** A whole number from `min` to `max`, dragged along a slider. `value` holds every one of them. */
+	/** A whole number from `min` to `max`; `value` holds every one of them. */
 	| {
 			kind: "range";
 			value: z.ZodEnum<Record<string, string>>;
 			min: number;
 			max: number;
+			icon: IconComponent;
 	  }
 	/** A boolean stored as "true" or "false", switched between two iconed faces. */
 	| {
@@ -32,7 +34,7 @@ type AttributeEdit =
 	| { kind: "seconds"; value: z.ZodType<string>; min: number }
 	/** A whole number, at least `min` and with no ceiling, typed in or scrubbed. */
 	| { kind: "count"; value: z.ZodType<string>; min: number }
-	/** Image URLs as tiles; `continuity` adds the previous visual's pictures and their link toggle. */
+	/** Image URLs as tiles; `continuity` adds the previous visual's pictures. */
 	| { kind: "images"; value: z.ZodType<string>; continuity?: true }
 	/** One picture to open on: the visual before, or an image URL. */
 	| { kind: "frame"; value: z.ZodType<string> };
@@ -46,7 +48,7 @@ export interface AttributeDef {
 	edit?: AttributeEdit;
 	/** Value seeded into the element's attributes when it is created. */
 	default?: string;
-	/** Kept out of the settings popover, for an attribute set from elsewhere. */
+	/** Kept out of the settings menus, for an attribute set from elsewhere. */
 	hidden?: boolean;
 	/** Holds for this provider and model alone. */
 	perModel?: boolean;
@@ -72,6 +74,14 @@ export class AttributeSchema {
 
 	get settingsDefs(): AttributeDef[] {
 		return this.defs.filter((def) => def.edit && !def.hidden);
+	}
+
+	get generationSettingsDefs(): AttributeDef[] {
+		return this.settingsDefs.filter((def) => !isLayoutAttribute(def.key));
+	}
+
+	get layoutSettingsDefs(): AttributeDef[] {
+		return this.settingsDefs.filter((def) => isLayoutAttribute(def.key));
 	}
 
 	get baseDefs(): AttributeDef[] {

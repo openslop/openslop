@@ -5,14 +5,12 @@ import {
 	type ContentType,
 } from "@/lib/canvas/types";
 import { Separator } from "@/components/ui/separator";
-import { IconButton } from "@/components/ui/icon-button";
 import { MoreVertical } from "@/components/ui/icon";
 import {
 	Popover,
 	PopoverContent,
 	PopoverTrigger,
 } from "@/components/ui/popover";
-import { SimpleTooltip } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { useIsPlayingElement } from "@/app/components/scene-selection/playing-elements-context";
 import { useLayout } from "@/app/components/player/render-layout-context";
@@ -30,9 +28,14 @@ import {
 	ElementStaleIndicator,
 } from "./generate-button";
 import { ElementHistoryPopover } from "./element-history-popover";
-import { ResetEditsButton } from "./reset-edits-button";
+import { HeaderIconButton } from "./header-icon-button";
+import { HeaderResetEditsButton } from "./reset-edits-button";
 import { GenerateControlsProvider } from "./generate-controls-context";
-import { ElementSettings } from "./element-settings";
+import {
+	FlatGenerationSettings,
+	GenerationSettingsMenu,
+	LayoutSettingsMenu,
+} from "./element-settings";
 import { ElementPrompt } from "./element-input";
 import { ELEMENT_CONFIGS } from "./element-configs";
 import { AddMediaButton } from "./element-media-picker";
@@ -45,6 +48,18 @@ interface ElementContainerProps {
 	element: ContentElement;
 	children: React.ReactNode;
 }
+
+/** The header lays the generation settings flat from 672px; below, a menu holds them. */
+const SETTINGS_FOLD = {
+	flat: "hidden @2xl/header:contents",
+	folded: "contents @2xl/header:hidden",
+};
+
+/** Below 768px the header's tools move behind More actions, leaving the settings room. */
+const TOOLS_FOLD = {
+	out: "@max-3xl/header:hidden",
+	folded: "hidden @max-3xl/header:flex",
+};
 
 export function ElementContainer({
 	attributes,
@@ -72,29 +87,31 @@ export function ElementContainer({
 					<OutputPreview outputKind={config.outputKind} name={config.label} />
 					<TileOverlay type={element.type} />
 				</SeekSurface>
-				<div className="flex min-w-0 flex-1 flex-col gap-1">
+				<div className="@container/header flex min-w-0 flex-1 flex-col gap-1">
 					<SeekSurface
 						elementId={element.id}
-						className="flex min-h-7 shrink-0 flex-wrap items-center gap-1.5 select-none"
+						className="flex min-h-7 shrink-0 items-center gap-1.5 select-none"
 					>
 						{config.lead && <config.lead element={element} />}
 						{ownsModel(element.type) && (
-							<ModelAttribute
-								element={element}
-								label="Model"
-								className="text-label-xs"
-							/>
+							<ModelAttribute element={element} label="Model" />
 						)}
+						<span className={SETTINGS_FOLD.flat}>
+							<FlatGenerationSettings element={element} />
+						</span>
 						<ElementStaleIndicator />
+						<HeaderResetEditsButton />
 						<div
 							className={cn(
 								"ml-auto flex h-7 items-center gap-0.5",
 								REVEAL_ON_HOVER.card,
 							)}
 						>
+							<span className={SETTINGS_FOLD.folded}>
+								<GenerationSettingsMenu element={element} />
+							</span>
 							<ElementTools element={element} />
 							<Separator orientation="vertical" className="mx-1 h-4" />
-							<ResetEditsButton look="icon" />
 							<AddMediaButton look="icon" />
 							{config.actions?.map((Action, index) => (
 								<Action key={index} element={element} />
@@ -147,7 +164,7 @@ function SeekSurface({
 function ElementTools({ element }: { element: ContentElement }) {
 	const tools = (
 		<>
-			<ElementSettings element={element} />
+			<LayoutSettingsMenu element={element} />
 			{ELEMENT_CONFIGS[element.type].tools?.map((Tool, index) => (
 				<Tool key={index} element={element} />
 			))}
@@ -158,21 +175,15 @@ function ElementTools({ element }: { element: ContentElement }) {
 	);
 	return (
 		<>
-			<div className="flex items-center gap-0.5 @max-xs/element:hidden">
+			<div className={cn("flex items-center gap-0.5", TOOLS_FOLD.out)}>
 				{tools}
 			</div>
 			<Popover>
-				<SimpleTooltip label="More actions">
-					<PopoverTrigger asChild>
-						<IconButton
-							ariaLabel="More actions"
-							size="sm"
-							className="hidden @max-xs/element:flex"
-						>
-							<MoreVertical />
-						</IconButton>
-					</PopoverTrigger>
-				</SimpleTooltip>
+				<PopoverTrigger asChild>
+					<HeaderIconButton label="More actions" className={TOOLS_FOLD.folded}>
+						<MoreVertical />
+					</HeaderIconButton>
+				</PopoverTrigger>
 				<PopoverContent
 					align="end"
 					className="flex w-auto min-w-0 items-center gap-0.5 p-1"

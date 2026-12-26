@@ -44,11 +44,10 @@ export const continuityDef: AttributeDef = {
 	edit: {
 		kind: "toggle",
 		value: toggleValue,
-		off: { icon: LinkedOff, label: "Unlink for a fresh look" },
-		on: { icon: LinkedOn, label: "Link the previous scene's look" },
+		off: { icon: LinkedOff, label: "Unlinked from the previous scene" },
+		on: { icon: LinkedOn, label: "Linked to the previous scene's look" },
 	},
 	default: TOGGLE_OFF,
-	hidden: true,
 };
 
 /** `at` is how far through the video the frame sits. */
