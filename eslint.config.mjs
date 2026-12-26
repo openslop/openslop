@@ -27,14 +27,7 @@ const restrictImports = (...patterns) => ({
 const eslintConfig = defineConfig([
 	...nextVitals,
 	...nextTs,
-	// Override default ignores of eslint-config-next.
-	globalIgnores([
-		".next/**",
-		"out/**",
-		"build/**",
-		"next-env.d.ts",
-		".remotion/**",
-	]),
+	globalIgnores([".remotion/**"]),
 	{ rules: restrictImports() },
 	{
 		files: ["lib/**/*.{ts,tsx}"],

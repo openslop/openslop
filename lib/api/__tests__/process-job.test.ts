@@ -60,7 +60,6 @@ const VIDEO_VENDOR_PARAMS = {
 describe("processQueuedJob", () => {
 	beforeEach(() => {
 		mockClaimJob.mockResolvedValue(true);
-		mockUpdateJob.mockResolvedValue(undefined);
 		mockProviderForPick.mockResolvedValue({
 			generate: mockGenerate,
 			submit: mockSubmit,

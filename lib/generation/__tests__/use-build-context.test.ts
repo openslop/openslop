@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { createEditor, type Descendant } from "slate";
+import type { Descendant } from "slate";
 import { createCanvasElement } from "@/lib/canvas/create-canvas-element";
 import { splitAttributes } from "@/lib/canvas/element-attributes";
 import {
@@ -33,18 +33,8 @@ vi.mock("react", () => ({
 }));
 
 // One editor per test, as in Slate: a document edit swaps only `children`.
-const editor = createEditor();
-editor.defaultModels = () => ({});
-let children: Descendant[] = [];
-Object.defineProperty(editor, "children", {
-	get: () => children,
-	set: (next: Descendant[]) => {
-		children = next;
-	},
-});
-vi.mock("slate-react", () => ({
-	useSlateStatic: () => editor,
-}));
+const editor = { children: [] as Descendant[] };
+vi.mock("slate-react", () => ({ useSlateStatic: () => editor }));
 
 let store: ProjectStore;
 vi.mock("@/lib/project/project-store-provider", () => ({
@@ -75,19 +65,19 @@ beforeEach(() => {
 
 describe("useBuildContext", () => {
 	it("keeps its identity while the document is edited", () => {
-		children = document(video("vid-1", "shot one"));
+		editor.children = document(video("vid-1", "shot one"));
 		const before = render(useBuildContext);
 
-		children = document(video("vid-1", "shot one, rewritten"));
+		editor.children = document(video("vid-1", "shot one, rewritten"));
 
 		expect(render(useBuildContext)).toBe(before);
 	});
 
 	it("reads the canvas when called, not when rendered", () => {
-		children = document(video("vid-1", "shot one"));
+		editor.children = document(video("vid-1", "shot one"));
 		const context = render(useBuildContext);
 
-		children = document(video("vid-1", "shot one, rewritten"));
+		editor.children = document(video("vid-1", "shot one, rewritten"));
 
 		expect(context().canvas[0]?.children[0]).toMatchObject({
 			text: "shot one, rewritten",
@@ -112,7 +102,7 @@ describe("useBuildContext", () => {
 
 	it("reads every element of the document, assets first", () => {
 		const style = createCanvasElement("asset_style", { text: "noir" });
-		children = [style, ...document(video("vid-1", "shot one"))];
+		editor.children = [style, ...document(video("vid-1", "shot one"))];
 
 		const { canvas } = render(useBuildContext)();
 

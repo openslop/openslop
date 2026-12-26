@@ -86,14 +86,10 @@ export type ImageAssetType = (typeof ASSET_KIND_SPECS)[AssetKind]["types"][0];
 export const imageAssetTypeOf = (kind: AssetKind): ImageAssetType =>
 	ASSET_KIND_SPECS[kind].types[0];
 
-const KIND_OF_TYPE: Partial<Record<AssetType, AssetKind>> = Object.fromEntries(
-	ASSET_KINDS.flatMap((kind) =>
-		ASSET_KIND_SPECS[kind].types.map((type) => [type, kind]),
-	),
-);
-
 export const kindOfType = (type: AssetType): AssetKind | undefined =>
-	KIND_OF_TYPE[type];
+	ASSET_KINDS.find((kind) =>
+		ASSET_KIND_SPECS[kind].types.some((held) => held === type),
+	);
 
 const IMAGE_ASSET_TYPES: readonly AssetType[] =
 	ASSET_KINDS.map(imageAssetTypeOf);

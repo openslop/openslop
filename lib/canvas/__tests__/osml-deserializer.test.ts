@@ -6,26 +6,11 @@ import { scene } from "./_fixtures";
 import { isAssetElement } from "../guards";
 import { isScene } from "../scenes";
 import { getPromptText } from "@/lib/generation/inputs";
-import { deserializeWithScenes, splitScenes } from "../osml-deserializer";
+import { deserializeWithScenes } from "../osml-deserializer";
 import { flatAttributes } from "../element-attributes";
 
 const scenesOf = (...args: Parameters<typeof deserializeWithScenes>) =>
 	deserializeWithScenes(...args).filter(isScene);
-
-describe("splitScenes", () => {
-	it("returns empty for empty input", () => {
-		expect(splitScenes("")).toEqual([]);
-		expect(splitScenes("   ")).toEqual([]);
-	});
-
-	it("splits a multi-scene OSML string", () => {
-		const osml = `--- Scene 1 ---\n<image id="a"></image>\n--- Scene 2 ---\n<speech id="b">hi</speech>`;
-		const parts = splitScenes(osml);
-		expect(parts).toHaveLength(2);
-		expect(parts[0]).toContain('<image id="a"></image>');
-		expect(parts[1]).toContain("<speech");
-	});
-});
 
 describe("deserializeWithScenes", () => {
 	it("returns [] for empty input", () => {
