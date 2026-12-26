@@ -87,7 +87,7 @@ export function useEditorSession() {
 	useEffect(
 		() =>
 			warnBeforeUnload(
-				() => history.getState().previewId !== null || !autosaver.isSaved(),
+				() => history.getState().preview !== null || !autosaver.isSaved(),
 			),
 		[autosaver, history],
 	);

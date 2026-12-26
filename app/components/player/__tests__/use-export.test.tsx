@@ -79,22 +79,22 @@ afterEach(() =>
 describe("useExport", () => {
 	it("follows the render from start to output", async () => {
 		renderReports([
-			{ status: "rendering", progress: 0.4 },
-			{ status: "done", url: "/out.mp4", size: 1024 },
+			{ type: "progress", progress: 0.4 },
+			{ type: "done", url: "/out.mp4", size: 1024 },
 		]);
 
 		await startExport();
 
 		expect(runRender).toHaveBeenCalledWith(LAYOUT, "4K");
 		expect(hook.state).toEqual({
-			status: "done",
+			type: "done",
 			url: "/out.mp4",
 			size: 1024,
 		});
 	});
 
 	it("shows progress in a toast while the popover is closed", async () => {
-		renderReports([{ status: "rendering", progress: 0.4 }]);
+		renderReports([{ type: "progress", progress: 0.4 }]);
 
 		await startExport();
 
@@ -106,7 +106,7 @@ describe("useExport", () => {
 	});
 
 	it("shows the output in a toast while the popover is closed", async () => {
-		renderReports([{ status: "done", url: "/out.mp4", size: 1024 }]);
+		renderReports([{ type: "done", url: "/out.mp4", size: 1024 }]);
 
 		await startExport();
 
@@ -114,7 +114,7 @@ describe("useExport", () => {
 	});
 
 	it("opens the popover from the toast, which then leaves", async () => {
-		renderReports([{ status: "rendering", progress: 0.4 }]);
+		renderReports([{ type: "progress", progress: 0.4 }]);
 		await startExport();
 		vi.mocked(toast.dismiss).mockClear();
 
@@ -126,7 +126,7 @@ describe("useExport", () => {
 	});
 
 	it("raises no toast while the popover is open", async () => {
-		renderReports([{ status: "done", url: "/out.mp4", size: 1024 }]);
+		renderReports([{ type: "done", url: "/out.mp4", size: 1024 }]);
 		act(() => hook.setOpen(true));
 
 		await startExport();
@@ -141,7 +141,7 @@ describe("useExport", () => {
 		await startExport();
 
 		expect(hook.state).toEqual({
-			status: "error",
+			type: "error",
 			message: "Lambda timed out",
 		});
 		expect(toast.error).toHaveBeenCalledWith(
@@ -152,7 +152,7 @@ describe("useExport", () => {
 
 	it("swaps the progress toast for the error toast, leaving no card behind", async () => {
 		vi.mocked(runRender).mockImplementation(async function* () {
-			yield { status: "rendering", progress: 0.4 };
+			yield { type: "progress", progress: 0.4 };
 			throw new Error("Lambda timed out");
 		});
 		vi.mocked(toast.dismiss).mockClear();
@@ -171,7 +171,7 @@ describe("useExport", () => {
 		renderReports([], new Error("Lambda timed out"));
 		await startExport();
 		vi.mocked(toast.dismiss).mockClear();
-		renderReports([{ status: "rendering", progress: 0.2 }]);
+		renderReports([{ type: "progress", progress: 0.2 }]);
 
 		await startExport();
 
@@ -179,18 +179,18 @@ describe("useExport", () => {
 	});
 
 	it("returns to idle on reset and drops the toast", async () => {
-		renderReports([{ status: "done", url: "/out.mp4", size: 1024 }]);
+		renderReports([{ type: "done", url: "/out.mp4", size: 1024 }]);
 		await startExport();
 		vi.mocked(toast.dismiss).mockClear();
 
 		act(() => hook.reset());
 
-		expect(hook.state).toEqual({ status: "idle" });
+		expect(hook.state).toEqual({ type: "idle" });
 		expect(toast.dismiss).toHaveBeenCalledWith("export");
 	});
 
 	it("drops the toast on unmount", async () => {
-		renderReports([{ status: "rendering", progress: 0.4 }]);
+		renderReports([{ type: "progress", progress: 0.4 }]);
 		await startExport();
 		vi.mocked(toast.dismiss).mockClear();
 
