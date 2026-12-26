@@ -2,7 +2,6 @@
 
 import { useSlateSelector } from "slate-react";
 import { elementSchema } from "@/lib/canvas/element-connector";
-import { isContentElement } from "@/lib/canvas/guards";
 import { getContentElements, previousVisual } from "@/lib/canvas/scenes";
 import type { GeneratableElement } from "@/lib/canvas/types";
 import type { AttributeDef } from "@/lib/connectors/attributes/schema";
@@ -15,7 +14,6 @@ export function useGenerationSettings(
 	const hasPrevious = useSlateSelector(
 		(editor) =>
 			needsPrevious &&
-			isContentElement(element) &&
 			previousVisual(getContentElements(editor.children), element.id) !==
 				undefined,
 	);

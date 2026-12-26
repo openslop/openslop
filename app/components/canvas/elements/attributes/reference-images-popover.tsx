@@ -204,7 +204,7 @@ export function ReferenceImagesPopover({
 				tooltip={summaryOf(target.label, summary)}
 				lead={<ReferencesLead urls={references.urls} tagged={tagged} />}
 			>
-				{count || "None"}
+				{count ? <span className="font-numeric">{count}</span> : "None"}
 			</AttributeTrigger>
 			<PopoverContent align="end" className={THUMBNAIL_POPOVER_WIDTH}>
 				<ReferenceImagesEditor
