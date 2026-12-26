@@ -74,7 +74,21 @@ describe("elementResult", () => {
 				words: [],
 			},
 		});
-		expect(captureFrames).toHaveBeenCalledWith(videoUrl, expect.anything());
+		expect(captureFrames).toHaveBeenCalledWith(videoUrl, expect.anything(), 6);
+	});
+
+	it("shows a trimmed video up to its cut, where the next video opens", async () => {
+		const video = createCanvasElement("video", {
+			attrs: { trimEnd: "4" },
+		});
+		const videoUrl = "https://example.com/fox.mp4";
+
+		await expect(
+			elementResult(video, readyGeneration({ videoUrl, durationSec: 6 })),
+		).resolves.toMatchObject({
+			view: { durationSec: 6, images: [{ at: 0 }, { at: 2 }, { at: 4 }] },
+		});
+		expect(captureFrames).toHaveBeenCalledWith(videoUrl, expect.anything(), 4);
 	});
 
 	it.each([

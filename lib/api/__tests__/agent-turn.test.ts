@@ -376,7 +376,7 @@ describe("a turn that takes more than one step", () => {
 		await runTurn(TEXT_TURN, {
 			messages: answered(
 				spent,
-				...Array.from({ length: 60 }, (_part, index) =>
+				...Array.from({ length: 200 }, (_part, index) =>
 					reading(`call-${index}`, "the script"),
 				),
 			),
