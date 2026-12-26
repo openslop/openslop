@@ -19,12 +19,12 @@ export const videoAttributesFor = (model: ModelRef) => {
 	return AttributeSchema.from([
 		...OWN_MODEL_DEFS,
 		startFrameDef,
-		continuityDef,
 		uploadedFrameDef,
 		{
 			...referenceImagesDef,
 			edit: { ...imagesEdit, continuity: true },
 		},
+		continuityDef,
 		resolutionDef(resolutions),
 		durationDef(maxDurationSec),
 		loopDef,
