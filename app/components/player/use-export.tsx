@@ -3,17 +3,14 @@
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { errorMessage } from "@/lib/errors";
-import { runRender, type RenderUpdate } from "@/lib/render/render-client";
+import type { RenderProgress } from "@/lib/render/render-api";
+import { runRender } from "@/lib/render/render-client";
 import type { Resolution } from "@/lib/render/resolutions";
 import type { RenderLayout } from "@/lib/render/types";
 import { toastError } from "@/lib/toast-error";
 import { ExportDoneToast, ExportProgressToast } from "./export-toast";
 
-type ExportState =
-	| { type: "idle" }
-	| { type: "starting" }
-	| RenderUpdate
-	| { type: "error"; message: string };
+type ExportState = { type: "idle" } | { type: "starting" } | RenderProgress;
 
 const TOAST_ID = "export";
 const TOAST_ERROR_ID = "export-error";
