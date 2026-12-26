@@ -20,7 +20,7 @@ function ProjectTitle() {
 	const setTitle = useProject((state) => state.setTitle);
 
 	return (
-		<h1 className="mb-3">
+		<h1 className="mb-2">
 			<Input
 				variant="bare"
 				size="heading"
@@ -53,7 +53,7 @@ export default function PostPromptView() {
 							<div className="flex-1 overflow-y-auto scrollbar-gutter-stable">
 								<div
 									className={cn(
-										"@container/canvas mx-auto max-w-6xl px-4 py-4",
+										"@container/canvas mx-auto max-w-6xl px-4 pt-2 pb-4",
 										placement === "right" && "pr-0.5",
 									)}
 								>
