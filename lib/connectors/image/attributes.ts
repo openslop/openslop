@@ -3,7 +3,7 @@ import { Image } from "@/components/ui/icon";
 import { AttributeSchema, type AttributeDef } from "../attributes/schema";
 import {
 	motionDef,
-	OWN_MODEL_DEFS,
+	modelRefDefs,
 	resolutionDef,
 	trimEndDef,
 } from "../attributes/common";
@@ -26,7 +26,7 @@ const formatDef = (
 export function imageAttributesFor(model: ModelRef) {
 	const entry = modelEntry("image", model);
 	return AttributeSchema.from([
-		...OWN_MODEL_DEFS,
+		...modelRefDefs(model),
 		referenceImagesDef,
 		resolutionDef(entry.resolutions),
 		formatDef(imageFormats(entry)),

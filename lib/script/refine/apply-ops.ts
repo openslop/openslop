@@ -16,15 +16,7 @@ import { newElementAttributes } from "@/lib/canvas/create-canvas-element";
 import { insertElement } from "@/lib/canvas/insert-element";
 import { insertScene } from "@/lib/canvas/insert-scene";
 import { getContentElements } from "@/lib/canvas/scenes";
-import {
-	connectorOf,
-	ownsModel,
-	type AssetType,
-	type CanvasElement,
-	type ElementType,
-} from "@/lib/canvas/types";
-import { hasModel } from "@/lib/connectors/models";
-import { MODEL_REF_KEYS } from "@/lib/connectors/types";
+import type { AssetType, CanvasElement, ElementType } from "@/lib/canvas/types";
 import type { RefineOp } from "./types";
 
 export type RefineOpResult =
@@ -52,20 +44,6 @@ function attributeProblem(
 	return misses.length > 0
 		? `${type} offers no ${misses.join(", ")}`
 		: undefined;
-}
-
-/** Provider and model only mean something as a pair, so naming either checks both. */
-function modelProblem(
-	type: ElementType,
-	edits: AttributeChanges,
-	attributes: Record<string, string>,
-): string | undefined {
-	const connector = connectorOf(type);
-	const namesModel = MODEL_REF_KEYS.some((key) => key in edits);
-	if (!connector || !ownsModel(type) || !namesModel) return undefined;
-	return hasModel(connector, attributes)
-		? undefined
-		: `no such ${type} model; set provider and model to a pair from list_models`;
 }
 
 /** A named asset needs a name no other kind already holds. */
@@ -152,14 +130,13 @@ function applyInsert(
 	op: Extract<RefineOp, { op: "insert" }>,
 ): RefineOpResult {
 	const refused = refusal(
-		op.elements.flatMap(({ type, attrs = {} }) => [
+		op.elements.map(({ type, attrs }) =>
 			attributeProblem(
 				type,
-				attrs,
+				attrs ?? {},
 				newElementAttributes(type, attrs, editor.defaultModels()),
 			),
-			modelProblem(type, attrs, attrs),
-		]),
+		),
 	);
 	if (refused) return refused;
 
@@ -182,20 +159,19 @@ function applyInsert(
 
 function applyAsset(
 	editor: Editor,
-	{ type, attrs = {}, text }: Extract<RefineOp, { op: "asset" }>,
+	{ type, attrs, text }: Extract<RefineOp, { op: "asset" }>,
 ): RefineOpResult {
-	const existing = findAsset(editor.children, type, attrs.name);
+	const existing = findAsset(editor.children, type, attrs?.name);
 	const attributes = existing
-		? withAttrs(flatAttributes(existing), attrs)
+		? withAttrs(flatAttributes(existing), attrs ?? {})
 		: newElementAttributes(type, attrs, editor.defaultModels());
 	const refused = refusal([
-		attributeProblem(type, attrs, attributes),
-		modelProblem(type, attrs, existing ? attributes : attrs),
-		nameProblem(editor, type, attrs.name),
+		attributeProblem(type, attrs ?? {}, attributes),
+		nameProblem(editor, type, attrs?.name),
 	]);
 	if (refused) return refused;
 
-	setAsset(editor, type, attrs.name, { attrs, text: text || undefined });
+	setAsset(editor, type, attrs?.name, { attrs, text: text || undefined });
 	return OK;
 }
 
@@ -238,11 +214,13 @@ function applySet(
 	if (!entry) return { ok: false, reason: `no element "${op.id}"` };
 	const [found] = entry;
 	const edits = op.attrs ?? {};
-	const attributes = withAttrs(flatAttributes(found), edits);
 	const refused = refusal([
 		renameProblem(found, edits.name),
-		attributeProblem(found.type, edits, attributes),
-		modelProblem(found.type, edits, attributes),
+		attributeProblem(
+			found.type,
+			edits,
+			withAttrs(flatAttributes(found), edits),
+		),
 	]);
 	if (refused) return refused;
 	if (op.attrs) mergeAttrs(editor, op.id, op.attrs);

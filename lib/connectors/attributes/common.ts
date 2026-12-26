@@ -17,6 +17,7 @@ import {
 	MOTION_EFFECTS,
 } from "@/lib/render/motion-effect-names";
 import type { AttributeDef } from "./schema";
+import type { ModelRef } from "../types";
 
 /** A slider over consecutive whole-number options, which stay the only values it accepts. */
 const rangeEdit = (options: readonly string[]) => ({
@@ -51,9 +52,15 @@ export const nameDef: AttributeDef = {
 	hidden: true,
 };
 
-export const OWN_MODEL_DEFS: readonly AttributeDef[] = [
-	{ key: "provider", label: "Provider" },
-	{ key: "model", label: "Model" },
+/** A schema resolves for a pair the catalog has, so a pair it lacks is never offered. */
+export const modelRefDefs = ({ provider, model }: ModelRef): AttributeDef[] => [
+	{
+		key: "provider",
+		label: "Provider",
+		value: z.literal(provider),
+		default: provider,
+	},
+	{ key: "model", label: "Model", value: z.literal(model), default: model },
 ];
 
 export const volumeDef = (defaultValue: string): AttributeDef => ({

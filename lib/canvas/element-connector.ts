@@ -4,7 +4,7 @@ import { referenceImagesDef } from "@/lib/connectors/attributes/reference-images
 import { AttributeSchema } from "@/lib/connectors/attributes/schema";
 import { resolveModel } from "@/lib/connectors/models";
 import type { ConnectorRegistry } from "@/lib/connectors/registry";
-import { VOICE_ATTRIBUTES } from "@/lib/connectors/voice/attributes";
+import { voiceAttributesFor } from "@/lib/connectors/voice/attributes";
 import type {
 	AssetConnectorType,
 	ConnectorConfig,
@@ -61,7 +61,8 @@ const OWN_ATTRIBUTES: Partial<Record<ElementType, SchemaFor>> = {
 	asset_avatar: imageAssetSchema,
 	asset_location: imageAssetSchema,
 	asset_prop: imageAssetSchema,
-	asset_voice: () => VOICE_ATTRIBUTES,
+	asset_voice: (attributes) =>
+		voiceAttributesFor(resolveModel("speech", attributes)),
 	asset_style: () => AttributeSchema.from([]),
 	asset_references: () =>
 		AttributeSchema.from([

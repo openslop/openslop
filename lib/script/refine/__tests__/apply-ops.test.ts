@@ -455,13 +455,12 @@ describe("applyRefineOp — set", () => {
 		const result = applyRefineOp(editor, {
 			op: "set",
 			id: "n1",
-			attrs: { provider: "cartesia", model: "Slop Voice v9" },
+			attrs: { provider: "cartesia", model: "Sonic 3.6" },
 		});
 
 		expect(result).toEqual({
 			ok: false,
-			reason:
-				'set: speech offers no provider "cartesia", model "Slop Voice v9"',
+			reason: 'set: speech offers no provider "cartesia", model "Sonic 3.6"',
 		});
 	});
 
@@ -882,25 +881,28 @@ describe("applyRefineOp — models", () => {
 
 	it.each<[string, RefineOp]>([
 		[
-			"an insert",
+			"an insert of a model",
 			{ op: "insert", elements: [{ type: "video", attrs: UNSERVED }] },
 		],
 		[
-			"an asset",
+			"an asset on a model",
 			{ op: "asset", type: "asset_voice", attrs: { name: "Mia", ...UNSERVED } },
 		],
-		["a set", { op: "set", id: "v1", attrs: UNSERVED }],
+		["a set to a model", { op: "set", id: "v1", attrs: UNSERVED }],
 		[
-			"an insert with no provider",
-			{ op: "insert", elements: [{ type: "video", attrs: { model } }] },
+			"an insert on a provider",
+			{
+				op: "insert",
+				elements: [{ type: "video", attrs: { provider: "cartesia", model } }],
+			},
 		],
-	])("refuses %s on a model the catalog lacks, changing nothing", (_, op) => {
+	])("refuses %s the catalog lacks, changing nothing", (_, op) => {
 		const editor = videoEditor();
 		const before = editor.children;
 
 		expect(applyRefineOp(editor, op)).toMatchObject({
 			ok: false,
-			reason: expect.stringContaining("list_models"),
+			reason: expect.stringContaining("offers no"),
 		});
 		expect(editor.children).toBe(before);
 	});
@@ -918,6 +920,20 @@ describe("applyRefineOp — models", () => {
 			provider,
 			model: "Kling 4 Omni",
 		});
+	});
+
+	it("puts an element whose model is cleared on the default model", () => {
+		const editor = makeEditor([
+			scene([
+				content("video", "v1", "a city", { provider, model: "Kling 4 Omni" }),
+			]),
+		]);
+
+		applyRefineOp(editor, { op: "set", id: "v1", attrs: { model: null } });
+
+		expect(flatAttributes(getNode(editor, "v1"))).toMatchObject(
+			DEFAULT_MODELS.video,
+		);
 	});
 });
 
