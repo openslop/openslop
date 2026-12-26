@@ -5,10 +5,8 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { element } from "@/lib/canvas/__tests__/_assets";
 import { scene } from "@/lib/canvas/__tests__/_fixtures";
 import { requireElement } from "@/lib/canvas/editor-ops";
-import { buildCtx } from "@/lib/generation/__tests__/_context";
 import { readyOutcome } from "@/lib/generation/__tests__/_generations";
 import { inputsFor } from "@/lib/generation/__tests__/_graph";
-import { buildNode } from "@/lib/generation/generation-graph";
 import { GenerationQueueProvider } from "@/lib/generation/generation-queue-provider";
 import { getPromptText } from "@/lib/generation/inputs";
 import {
@@ -20,10 +18,7 @@ import { ResetEditsButton } from "../reset-edits-button";
 
 const edited = element("fox", "image", "a blue fox", { resolution: "1080p" });
 vi.mock("../generate-controls-context", () => ({
-	useGenerateControls: () => ({
-		element: edited,
-		node: buildNode(edited, buildCtx([edited])),
-	}),
+	useGenerateControls: () => ({ element: edited }),
 }));
 
 let canvas: ReturnType<typeof mountOnCanvas>;
