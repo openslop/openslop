@@ -155,14 +155,14 @@ function EnumField({
 	label: string;
 	options: readonly string[];
 	value: string | undefined;
-	onChange: (value: string | undefined) => void;
+	onChange: (value: string) => void;
 }) {
 	return (
 		<div className="flex flex-col gap-1">
 			<FieldLabel>{label}</FieldLabel>
 			<SelectMenu
 				value={value ?? ""}
-				onChange={(next) => onChange(next || undefined)}
+				onChange={onChange}
 				options={["", ...options].map((option) => ({
 					value: option,
 					label: option || "—",
@@ -197,8 +197,8 @@ export function AttributeFields({
 	return (
 		<div className="grid grid-cols-2 content-start gap-2">
 			{defs.map(({ key, label, edit }) => {
-				const set = (next: string | undefined) =>
-					mergeAttrs(editor, element.id, { [key]: next });
+				const set = (next: string) =>
+					mergeAttrs(editor, element.id, { [key]: next || undefined });
 				return edit?.kind === "enum" ? (
 					<EnumField
 						key={key}
@@ -212,7 +212,7 @@ export function AttributeFields({
 						key={key}
 						label={label}
 						value={attrs[key]}
-						onChange={(next) => set(next || undefined)}
+						onChange={set}
 						placeholder={edit?.kind === "text" ? edit.placeholder : undefined}
 					/>
 				);

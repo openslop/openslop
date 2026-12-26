@@ -8,7 +8,6 @@ import {
 	sceneVisuals,
 } from "../scenes";
 import { element, makeEditor } from "./_assets";
-import { markedContent } from "./_fixtures";
 
 const scene = (id: string, children: ContentElement[] = []): Scene => ({
 	id,
@@ -16,7 +15,7 @@ const scene = (id: string, children: ContentElement[] = []): Scene => ({
 	children,
 });
 
-const speech = (id: string, body = "") => markedContent("speech", id, body);
+const speech = (id: string) => element(id, "speech");
 
 describe("isScriptEmpty", () => {
 	it("treats a canvas with no scenes as empty", () => {
@@ -24,7 +23,7 @@ describe("isScriptEmpty", () => {
 	});
 
 	it("counts any scene as a script, even one still blank", () => {
-		expect(isScriptEmpty([scene("s1", [speech("n1", "")])])).toBe(false);
+		expect(isScriptEmpty([scene("s1", [speech("n1")])])).toBe(false);
 	});
 });
 

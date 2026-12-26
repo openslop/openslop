@@ -8,14 +8,12 @@ import {
 } from "@/lib/captions/caption-presets";
 import type { CaptionStyle } from "@/lib/captions/caption-style";
 import { cn } from "@/lib/utils";
-import { CaptionStage, sampleCaptions, useCaptionCycle } from "./caption-stage";
+import { CaptionStage } from "./caption-stage";
 
 const WIDTH = 96;
 const HEIGHT = 54;
 // Thumbnails preview the look, so they use a legible fixed size, not the preset's share of the frame.
 const FONT_PX = 11;
-
-const SAMPLE = sampleCaptions("Look at this");
 
 function PresetCard({
 	preset,
@@ -27,7 +25,6 @@ function PresetCard({
 	onSelect: () => void;
 }) {
 	const [active, setActive] = useState(false);
-	const activeIndex = useCaptionCycle(SAMPLE.length, active);
 
 	return (
 		<button
@@ -45,8 +42,8 @@ function PresetCard({
 		>
 			<CaptionStage
 				style={preset.style}
-				captions={SAMPLE}
-				activeIndex={activeIndex}
+				sentence="Look at this"
+				playing={active}
 				width={WIDTH}
 				height={HEIGHT}
 				fontSizePx={FONT_PX}
