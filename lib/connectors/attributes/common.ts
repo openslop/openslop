@@ -4,7 +4,7 @@ import {
 	Monitor,
 	Motion,
 	Repeat,
-	Timer,
+	Clock,
 	Volume2,
 	type IconComponent,
 } from "@/components/ui/icon";
@@ -83,7 +83,7 @@ export const durationDef = (maxSec: number): AttributeDef => ({
 	key: "duration",
 	label: "Duration",
 	unit: "s",
-	edit: rangeEdit(durationOptions(maxSec), Timer),
+	edit: rangeEdit(durationOptions(maxSec), Clock),
 	default: DEFAULT_DURATION,
 	perModel: true,
 });

@@ -1,5 +1,6 @@
 "use client";
 
+import type { ComponentProps } from "react";
 import { getImageProps } from "next/image";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
@@ -12,18 +13,20 @@ export function PictureAvatar({
 	src,
 	alt = "",
 	size = "sm",
+	shape,
 	className,
 	fallback,
 }: {
 	src?: string;
 	alt?: string;
 	size?: PictureAvatarSize;
+	shape?: ComponentProps<typeof Avatar>["shape"];
 	className?: string;
 	fallback?: React.ReactNode;
 }) {
 	return (
 		// Radix keeps its "loaded" status after the image unmounts, so a new url remounts it.
-		<Avatar key={src} size={size} className={className}>
+		<Avatar key={src} size={size} shape={shape} className={className}>
 			{/* Radix preloads whatever `src` it gets, so hand it the optimizer's size, not the original. */}
 			{src && (
 				<AvatarImage

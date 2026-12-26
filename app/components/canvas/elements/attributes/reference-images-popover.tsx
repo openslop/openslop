@@ -167,6 +167,7 @@ function TaggedReferences({ element }: { element: GeneratableElement }) {
 }
 
 const LEAD_PICTURES = 3;
+const LEAD_AVATAR = { size: "xs", shape: "square" } as const;
 
 /** The first few pictures the generation is sent, the element's before its tagged assets'. */
 function ReferencesLead({
@@ -176,21 +177,18 @@ function ReferencesLead({
 	urls: string[];
 	tagged: string[];
 }) {
-	if (urls.length + tagged.length === 0)
-		return <ImageIcon size={ICON_SIZES.sm} />;
+	const lead = [
+		...urls.map((url) => (
+			<PictureAvatar key={url} src={url} {...LEAD_AVATAR} />
+		)),
+		...tagged.map((name) => (
+			<NamedAssetImage key={name} name={name} {...LEAD_AVATAR} />
+		)),
+	].slice(0, LEAD_PICTURES);
+	if (lead.length === 0) return <ImageIcon size={ICON_SIZES.sm} />;
 	return (
 		<AvatarGroup className="*:data-[slot=avatar]:ring-element-card">
-			{urls.slice(0, LEAD_PICTURES).map((url) => (
-				<PictureAvatar key={url} src={url} size="xs" className="rounded-sm" />
-			))}
-			{tagged.slice(0, Math.max(0, LEAD_PICTURES - urls.length)).map((name) => (
-				<NamedAssetImage
-					key={name}
-					name={name}
-					size="xs"
-					className="rounded-sm"
-				/>
-			))}
+			{lead}
 		</AvatarGroup>
 	);
 }

@@ -2,6 +2,7 @@
 
 import type { IconComponent } from "@/components/ui/icon";
 import { ICON_SIZES } from "@/components/ui/icon-button";
+import { inlineControlClassName } from "@/components/ui/select-menu";
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import {
 	useNumberScrub,
@@ -10,16 +11,15 @@ import {
 import { cn } from "@/lib/utils";
 
 const LOOKS = {
-	/** On the panel's toggle pill. */
 	pill: {
-		shell: "h-8 bg-media-toggle-bg text-media-toggle-fg",
-		hover: "hover:bg-media-toggle-hover-bg",
+		shell:
+			"focus-ring flex h-8 items-center gap-1.5 rounded-md bg-media-toggle-bg px-2 text-media-toggle-fg transition-colors hover:bg-media-toggle-hover-bg",
+		value: "text-right text-label-xs",
 		iconSize: ICON_SIZES.default,
 	},
-	/** Quiet among the inline controls of a header. */
 	inline: {
-		shell: "h-7 text-muted-foreground",
-		hover: "hover:bg-button-hover hover:text-foreground",
+		shell: inlineControlClassName,
+		value: "text-left",
 		iconSize: ICON_SIZES.sm,
 	},
 };
@@ -44,21 +44,18 @@ export function NumberScrubber({
 }) {
 	const { editing, inputProps, scrubProps } = useNumberScrub(scrub);
 	const { value, max = value } = scrub;
+	const styles = LOOKS[look];
 
-	const shell = cn(
-		"focus-ring flex items-center gap-1.5 rounded-md px-2 transition-colors",
-		LOOKS[look].shell,
-		className,
-	);
+	const shell = cn(styles.shell, className);
 	// Reserving the widest value keeps a bounded box one size, whether it is
 	// showing three digits, one, or an input.
 	const valueWidth = `${String(max).length + suffix.length}ch`;
-	const valueClassName = "text-right font-numeric text-label-xs";
+	const valueClassName = cn("font-numeric", styles.value);
 
 	if (editing) {
 		return (
 			<div className={cn(shell, "ring-2 ring-ring")}>
-				{Icon && <Icon size={LOOKS[look].iconSize} />}
+				{Icon && <Icon size={styles.iconSize} />}
 				<input
 					{...inputProps}
 					aria-label={label}
@@ -76,13 +73,9 @@ export function NumberScrubber({
 				tabIndex={0}
 				aria-label={label}
 				aria-valuetext={`${value}${suffix}`}
-				className={cn(
-					shell,
-					"cursor-ew-resize touch-none select-none",
-					LOOKS[look].hover,
-				)}
+				className={cn(shell, "cursor-ew-resize touch-none select-none")}
 			>
-				{Icon && <Icon size={LOOKS[look].iconSize} />}
+				{Icon && <Icon size={styles.iconSize} />}
 				<span className={valueClassName} style={{ minWidth: valueWidth }}>
 					{value}
 					{suffix}

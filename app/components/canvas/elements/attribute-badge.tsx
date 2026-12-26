@@ -2,7 +2,6 @@ import type { ComponentProps } from "react";
 import { useSlateStatic } from "slate-react";
 import { MediaToggle } from "@/components/ui/media-toggle";
 import { NumberScrubber } from "@/components/ui/number-scrubber";
-import type { IconComponent } from "@/components/ui/icon";
 import { ICON_SIZES } from "@/components/ui/icon-button";
 import {
 	ButtonMenuTrigger,
@@ -38,6 +37,9 @@ function formatValue(value: string, unit?: string): string {
 	return unit ? `${value}${unit}` : value;
 }
 
+const summaryOf = (label: string, value: string) =>
+	`${label}: ${value || UNSET}`;
+
 const SECONDS_FIELD = "w-20 font-numeric";
 
 export function AttributeBadge({
@@ -52,7 +54,7 @@ export function AttributeBadge({
 	if (!edit) return null;
 
 	const value = flatAttributes(element)[attrKey] ?? "";
-	const summary = `${label}: ${value || UNSET}`;
+	const summary = summaryOf(label, value);
 
 	if (edit.kind === "images") {
 		const target = { element, attrKey, label };
@@ -120,25 +122,14 @@ export function AttributeBadge({
 	}
 
 	if (edit.kind === "count") {
-		return (
-			<ScrubbedAttribute
-				element={element}
-				def={def}
-				min={edit.min}
-				value={value}
-			/>
-		);
+		return <ScrubbedAttribute element={element} def={def} min={edit.min} />;
 	}
-
-	const handleSelect = (next: string) => {
-		mergeAttrs(editor, element.id, { [attrKey]: next });
-	};
 
 	if (edit.kind === "toggle") {
 		return (
 			<MediaToggle
 				value={isToggleOn(value) ? TOGGLE_ON : TOGGLE_OFF}
-				onChange={handleSelect}
+				onChange={(next) => mergeAttrs(editor, element.id, { [attrKey]: next })}
 				ariaLabel={label}
 				options={[
 					{ value: TOGGLE_OFF, ...edit.off },
@@ -185,7 +176,7 @@ function EnumMenu({
 	);
 }
 
-/** A setting laid flat among the header's quiet controls, a range as a value dragged sideways. */
+/** A setting laid flat among the header's quiet controls. */
 export function FlatAttributeBadge({
 	element,
 	def,
@@ -193,8 +184,10 @@ export function FlatAttributeBadge({
 	element: GeneratableElement;
 	def: AttributeDef;
 }) {
+	const editor = useSlateStatic();
 	const { edit } = def;
 	const value = flatAttributes(element)[def.key] ?? "";
+
 	if (edit?.kind === "range")
 		return (
 			<ScrubbedAttribute
@@ -202,93 +195,66 @@ export function FlatAttributeBadge({
 				def={def}
 				min={edit.min}
 				max={edit.max}
-				value={value}
 				icon={edit.icon}
 				look="inline"
 			/>
 		);
-	if (edit?.kind === "toggle")
+
+	if (edit?.kind === "toggle") {
+		const on = isToggleOn(value);
+		const face = on ? edit.on : edit.off;
 		return (
-			<FlatToggle
-				element={element}
-				def={def}
-				on={isToggleOn(value)}
-				faces={edit}
-			/>
+			<HeaderIconButton
+				label={face.label}
+				ariaLabel={def.label}
+				aria-pressed={on}
+				onClick={() =>
+					mergeAttrs(editor, element.id, {
+						[def.key]: on ? TOGGLE_OFF : TOGGLE_ON,
+					})
+				}
+			>
+				<face.icon />
+			</HeaderIconButton>
 		);
+	}
+
 	if (edit?.kind === "enum")
 		return (
 			<EnumMenu element={element} def={def} options={edit.value.options}>
-				<InlineMenuTrigger aria-label={`${def.label}: ${value || UNSET}`}>
+				<InlineMenuTrigger aria-label={summaryOf(def.label, value)}>
 					<edit.icon size={ICON_SIZES.sm} />
 					{formatValue(value, def.unit)}
 				</InlineMenuTrigger>
 			</EnumMenu>
 		);
+
 	return <AttributeBadge element={element} def={def} />;
 }
 
 function ScrubbedAttribute({
 	element,
 	def,
-	value,
 	min,
-	max,
-	icon,
-	look,
-}: {
+	...field
+}: Pick<ComponentProps<typeof NumberScrubber>, "max" | "icon" | "look"> & {
 	element: GeneratableElement;
 	def: AttributeDef;
-	value: string;
 	min: number;
-	max?: number;
-	icon?: IconComponent;
-	look?: ComponentProps<typeof NumberScrubber>["look"];
 }) {
 	const editor = useSlateStatic();
+	const value = flatAttributes(element)[def.key];
 	return (
 		<NumberScrubber
+			{...field}
 			label={def.label}
 			value={parseNumber(value) ?? parseNumber(def.default) ?? min}
 			min={min}
-			max={max}
 			step={1}
 			suffix={def.unit}
-			icon={icon}
-			look={look}
 			onChange={(next) =>
 				mergeAttrs(editor, element.id, { [def.key]: String(next) })
 			}
 		/>
-	);
-}
-
-/** A toggle laid flat: its current face, flipped by a click. */
-function FlatToggle({
-	element,
-	def,
-	on,
-	faces,
-}: {
-	element: GeneratableElement;
-	def: AttributeDef;
-	on: boolean;
-	faces: Record<"on" | "off", { icon: IconComponent; label: string }>;
-}) {
-	const editor = useSlateStatic();
-	const face = on ? faces.on : faces.off;
-	return (
-		<HeaderIconButton
-			label={face.label}
-			ariaLabel={def.label}
-			aria-pressed={on}
-			onClick={() =>
-				mergeAttrs(editor, element.id, {
-					[def.key]: on ? TOGGLE_OFF : TOGGLE_ON,
-				})
-			}
-		>
-			<face.icon />
-		</HeaderIconButton>
 	);
 }

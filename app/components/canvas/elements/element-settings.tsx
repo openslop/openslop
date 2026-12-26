@@ -22,19 +22,17 @@ interface SettingsProps {
 	element: GeneratableElement;
 }
 
-/** Every generation setting, laid flat while the header has room. */
+/** The generation settings laid flat, for a header with room. */
 export function GenerationSettingsBadges({ element }: SettingsProps) {
-	return (
-		<span className="hidden @min-[39rem]/header:contents">
-			{elementSchema(element).generationSettingsDefs.map((def) => (
-				<FlatAttributeBadge key={def.key} element={element} def={def} />
-			))}
-		</span>
-	);
+	return elementSchema(element).generationSettingsDefs.map((def) => (
+		<FlatAttributeBadge key={def.key} element={element} def={def} />
+	));
 }
 
-/** The generation settings folded away once the header is too narrow to lay them flat. */
-export function GenerationSettingsMenu({ element }: SettingsProps) {
+export function GenerationSettingsMenu({
+	element,
+	className,
+}: SettingsProps & { className?: string }) {
 	return (
 		<SettingsMenu
 			title="Generation settings"
@@ -42,7 +40,7 @@ export function GenerationSettingsMenu({ element }: SettingsProps) {
 			icon={SlidersHorizontal}
 			element={element}
 			defs={elementSchema(element).generationSettingsDefs}
-			className="@min-[39rem]/header:hidden"
+			className={className}
 		/>
 	);
 }

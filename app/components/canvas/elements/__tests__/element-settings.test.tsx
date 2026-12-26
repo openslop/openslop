@@ -36,7 +36,7 @@ const listedLabels = () =>
 
 afterEach(() => canvas.unmount());
 
-describe("ElementSettings", () => {
+describe("settings menus", () => {
 	const { generationSettingsDefs, layoutSettingsDefs } =
 		attributeSchemaFor("speech");
 

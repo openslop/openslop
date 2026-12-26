@@ -8,16 +8,20 @@ import { cn } from "@/lib/utils";
 function Avatar({
 	className,
 	size = "default",
+	shape = "circle",
 	...props
 }: React.ComponentProps<typeof AvatarPrimitive.Root> & {
 	size?: "default" | "sm" | "xs" | "lg";
+	/** `square` is a media face, for a picture rather than a person. */
+	shape?: "circle" | "square";
 }) {
 	return (
 		<AvatarPrimitive.Root
 			data-slot="avatar"
 			data-size={size}
+			data-shape={shape}
 			className={cn(
-				"group/avatar relative flex size-8 shrink-0 overflow-hidden rounded-full select-none data-[size=lg]:size-10 data-[size=sm]:size-6 data-[size=xs]:size-4.5",
+				"group/avatar relative flex size-8 shrink-0 overflow-hidden rounded-full select-none data-[shape=square]:rounded-sm data-[size=lg]:size-10 data-[size=sm]:size-6 data-[size=xs]:size-4.5",
 				className,
 			)}
 			{...props}

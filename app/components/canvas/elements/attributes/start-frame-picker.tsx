@@ -223,8 +223,6 @@ export function DraftStartFrame({
 	);
 }
 
-const leadAvatar = "rounded-sm";
-
 function PreviousFrameLead({ element }: { element: GeneratableElement }) {
 	const previous = usePreviousPictures(element, [START_FRAME]);
 	const [opening] = previous.kind === "ready" ? previous.pictures : [];
@@ -232,7 +230,7 @@ function PreviousFrameLead({ element }: { element: GeneratableElement }) {
 		<PictureAvatar
 			src={opening?.url}
 			size="xs"
-			className={leadAvatar}
+			shape="square"
 			fallback={<Transition size={ICON_SIZES.sm} />}
 		/>
 	);
@@ -246,7 +244,7 @@ function FrameSourceLead({
 	source: FrameSource;
 }) {
 	if (source.kind === "upload")
-		return <PictureAvatar src={source.url} size="xs" className={leadAvatar} />;
+		return <PictureAvatar src={source.url} size="xs" shape="square" />;
 	if (source.kind === "previous")
 		return <PreviousFrameLead element={element} />;
 	return <Forbidden size={ICON_SIZES.sm} />;

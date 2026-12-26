@@ -5,14 +5,12 @@ import {
 	type ContentType,
 } from "@/lib/canvas/types";
 import { Separator } from "@/components/ui/separator";
-import { IconButton } from "@/components/ui/icon-button";
 import { MoreVertical } from "@/components/ui/icon";
 import {
 	Popover,
 	PopoverContent,
 	PopoverTrigger,
 } from "@/components/ui/popover";
-import { SimpleTooltip } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { useIsPlayingElement } from "@/app/components/scene-selection/playing-elements-context";
 import { useLayout } from "@/app/components/player/render-layout-context";
@@ -30,6 +28,7 @@ import {
 	ElementStaleIndicator,
 } from "./generate-button";
 import { ElementHistoryPopover } from "./element-history-popover";
+import { HeaderIconButton } from "./header-icon-button";
 import { ResetEditsButton } from "./reset-edits-button";
 import { GenerateControlsProvider } from "./generate-controls-context";
 import {
@@ -89,7 +88,9 @@ export function ElementContainer({
 								className="text-label-xs"
 							/>
 						)}
-						<GenerationSettingsBadges element={element} />
+						<span className="hidden @2xl/header:contents">
+							<GenerationSettingsBadges element={element} />
+						</span>
 						<ElementStaleIndicator />
 						<div
 							className={cn(
@@ -97,7 +98,10 @@ export function ElementContainer({
 								REVEAL_ON_HOVER.card,
 							)}
 						>
-							<GenerationSettingsMenu element={element} />
+							<GenerationSettingsMenu
+								element={element}
+								className="@2xl/header:hidden"
+							/>
 							<ElementTools element={element} />
 							<Separator orientation="vertical" className="mx-1 h-4" />
 							<ResetEditsButton look="icon" />
@@ -168,17 +172,14 @@ function ElementTools({ element }: { element: ContentElement }) {
 				{tools}
 			</div>
 			<Popover>
-				<SimpleTooltip label="More actions">
-					<PopoverTrigger asChild>
-						<IconButton
-							ariaLabel="More actions"
-							size="sm"
-							className="hidden @max-3xl/header:flex"
-						>
-							<MoreVertical />
-						</IconButton>
-					</PopoverTrigger>
-				</SimpleTooltip>
+				<PopoverTrigger asChild>
+					<HeaderIconButton
+						label="More actions"
+						className="hidden @max-3xl/header:flex"
+					>
+						<MoreVertical />
+					</HeaderIconButton>
+				</PopoverTrigger>
 				<PopoverContent
 					align="end"
 					className="flex w-auto min-w-0 items-center gap-0.5 p-1"
