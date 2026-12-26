@@ -22,7 +22,7 @@ export const videoPrompts = {
 		- Objects: key props, where they are and what state they're in.
 		- Then any Speech, then Sound.
 
-		- The model forgets everything between shots and between videos, so repeat in every shot whatever still holds: time of day, light, weather, props in hand, injuries, and clothes that differ from the character's picture.
+		- The model forgets everything between shots and between videos, so repeat in every shot whatever still holds: the setting, light, positions, objects, and anything that differs from an asset's picture.
 		- Keep positions consistent between shots: someone on the left stays on the left unless they move, and eyelines match (if {{Kai}} looks up at {{Mia}}, {{Mia}} looks down at {{Kai}}).
 		- Outside spoken lines, always call a character by {{Name}}, never "he", "she" or "the boy". The model only knows who someone is from their {{Name}}.
 		- Sound: what makes the noise and how close it is ("rain drumming on a tin roof, a car passing far off"), not a mood. No music or voice-over.
