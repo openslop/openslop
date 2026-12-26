@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
+import { element } from "@/lib/canvas/__tests__/_assets";
 import type { GenerationNode } from "../graph";
 import type { NodeInputs } from "../inputs";
 import { GenerationQueue } from "../queue";
 import { hasEditsSinceResult, staleReason } from "../stale-reason";
-import { imageNode } from "./_graph";
+import { versionWith } from "./_generations";
+import { imageNode, inputsFor } from "./_graph";
 
 const node = (
 	id: string,
@@ -109,45 +111,22 @@ describe("staleReason", () => {
 });
 
 describe("hasEditsSinceResult", () => {
-	it("is false for a node that has never generated", () => {
-		expect(hasEditsSinceResult(node("a"), new GenerationQueue())).toBe(false);
+	const image = (prompt: string, model: string) =>
+		element("a", "image", prompt, { model });
+	const version = versionWith(
+		{ imageUrl: "a.png", durationSec: 0 },
+		{ inputs: inputsFor("a knight", { model: "fast" }) },
+	);
+
+	it("is false for the prompt and attributes that produced the result", () => {
+		expect(hasEditsSinceResult(image("a knight", "fast"), version)).toBe(false);
 	});
 
 	it("is true when the prompt changed", () => {
-		const queue = new GenerationQueue();
-		commit(queue, node("a", { prompt: "a knight" }), "a.png");
-
-		expect(hasEditsSinceResult(node("a", { prompt: "a wizard" }), queue)).toBe(
-			true,
-		);
+		expect(hasEditsSinceResult(image("a wizard", "fast"), version)).toBe(true);
 	});
 
 	it("is true when an attribute changed", () => {
-		const queue = new GenerationQueue();
-		commit(queue, node("a", { attributes: { model: "fast" } }), "a.png");
-
-		expect(
-			hasEditsSinceResult(node("a", { attributes: { model: "slow" } }), queue),
-		).toBe(true);
-	});
-
-	it("is false when only a read changed", () => {
-		const queue = new GenerationQueue();
-		const withStyle = (style: string) =>
-			node("a", { reads: { "the art style": style } });
-		commit(queue, withStyle("noir"), "a.png");
-
-		expect(hasEditsSinceResult(withStyle("watercolor"), queue)).toBe(false);
-	});
-
-	it("is false when only an upstream result changed", () => {
-		const queue = new GenerationQueue();
-		const avatar = node("avatar");
-		const image = node("a", { dependsOn: { "Red's avatar": avatar } });
-		commit(queue, avatar, "red.png");
-		commit(queue, image, "a.png");
-
-		commit(queue, avatar, "red-v2.png");
-		expect(hasEditsSinceResult(image, queue)).toBe(false);
+		expect(hasEditsSinceResult(image("a knight", "slow"), version)).toBe(true);
 	});
 });

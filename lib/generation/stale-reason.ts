@@ -3,8 +3,11 @@ import lowerCase from "lodash/lowerCase";
 import union from "lodash/union";
 import uniq from "lodash/uniq";
 import upperFirst from "lodash/upperFirst";
+import type { CanvasElement } from "@/lib/canvas/types";
 import { namedList } from "@/lib/format";
+import type { Version } from "./element-generation";
 import type { GenerationNode } from "./graph";
+import { getPromptText } from "./inputs";
 import type { GenerationQueue } from "./queue";
 import { generationInputs, isNodeStale, needsGeneration } from "./staleness";
 
@@ -32,18 +35,13 @@ function changedInputs(node: GenerationNode, queue: GenerationQueue): string[] {
 	]);
 }
 
-/** The prompt or attributes moved off the ones that produced the current result. */
-export function hasEditsSinceResult(
-	{ id, inputs }: GenerationNode,
-	queue: GenerationQueue,
-): boolean {
-	const previous = queue.getVersion(id)?.inputs;
-	if (!previous) return false;
-	return (
-		inputs.prompt !== previous.prompt ||
-		!isEqual(inputs.attributes, previous.attributes)
-	);
-}
+/** The prompt or attributes moved off the ones that produced `version`. */
+export const hasEditsSinceResult = (
+	element: CanvasElement,
+	{ inputs }: Version,
+): boolean =>
+	getPromptText(element) !== inputs.prompt ||
+	!isEqual(element.generationAttributes ?? {}, inputs.attributes);
 
 /**
  * Why the badge is lit, in the user's terms. A dependency has no visible locus

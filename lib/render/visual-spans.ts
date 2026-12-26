@@ -1,4 +1,3 @@
-import isEqual from "lodash/isEqual";
 import type { Descendant } from "slate";
 import { isSpeech } from "@/lib/canvas/guards";
 import { isScene } from "@/lib/canvas/scenes";
@@ -9,7 +8,7 @@ import {
 	type ContentType,
 } from "@/lib/canvas/types";
 import type { Version } from "@/lib/generation/element-generation";
-import { getPromptText } from "@/lib/generation/inputs";
+import { hasEditsSinceResult } from "@/lib/generation/stale-reason";
 import { getMaxDuration } from "../canvas/element-attributes";
 import { getDuration } from "../canvas/element-playback";
 
@@ -31,9 +30,17 @@ export type VisualSpan = {
 	duration?: DurationSetting;
 };
 
-const isUnedited = (element: ContentElement, version: Version | null) =>
-	version?.inputs.prompt === getPromptText(element) &&
-	isEqual(version.inputs.attributes, element.generationAttributes ?? {});
+const durationSetting = (
+	element: ContentElement,
+	version: Version | null,
+): DurationSetting => {
+	const sec = getDuration(element);
+	return {
+		sec,
+		maxSec: getMaxDuration(element),
+		minSec: !version || hasEditsSinceResult(element, version) ? undefined : sec,
+	};
+};
 
 /** Speech before the first visual belongs to no visual. */
 export const estimateVisualSpans = (
@@ -45,8 +52,8 @@ export const estimateVisualSpans = (
 	for (const [sceneIndex, scene] of descendants.filter(isScene).entries()) {
 		for (const element of scene.children) {
 			const { role, outputKind } = CONTENT_TYPES[element.type];
-			const version = getVersion(element.id);
 			if (role === "foreground") {
+				const version = getVersion(element.id);
 				spans.push({
 					id: element.id,
 					type: element.type,
@@ -54,13 +61,7 @@ export const estimateVisualSpans = (
 					words: 0,
 					...(outputKind === "video" &&
 						!version?.pinned && {
-							duration: {
-								sec: getDuration(element),
-								maxSec: getMaxDuration(element),
-								minSec: isUnedited(element, version)
-									? getDuration(element)
-									: undefined,
-							},
+							duration: durationSetting(element, version),
 						}),
 				});
 				continue;
