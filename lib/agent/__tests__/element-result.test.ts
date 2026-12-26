@@ -74,7 +74,11 @@ describe("elementResult", () => {
 				words: [],
 			},
 		});
-		expect(captureFrames).toHaveBeenCalledWith(videoUrl, expect.anything(), 6);
+		expect(captureFrames).toHaveBeenCalledWith(
+			videoUrl,
+			expect.anything(),
+			undefined,
+		);
 	});
 
 	it("shows a trimmed video up to its cut, where the next video opens", async () => {
@@ -89,6 +93,22 @@ describe("elementResult", () => {
 			view: { durationSec: 6, images: [{ at: 0 }, { at: 2 }, { at: 4 }] },
 		});
 		expect(captureFrames).toHaveBeenCalledWith(videoUrl, expect.anything(), 4);
+	});
+
+	it("times frames within a video shorter than its trim", async () => {
+		const video = createCanvasElement("video", { attrs: { trimEnd: "10" } });
+
+		await expect(
+			elementResult(
+				video,
+				readyGeneration({
+					videoUrl: "https://example.com/owl.mp4",
+					durationSec: 6,
+				}),
+			),
+		).resolves.toMatchObject({
+			view: { images: [{ at: 0 }, { at: 3 }, { at: 6 }] },
+		});
 	});
 
 	it.each([

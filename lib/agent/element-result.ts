@@ -44,14 +44,15 @@ const holdsMedia = (result: AssetResult) =>
 /** Browser only for a video, whose frames are decoded and hosted for the model to fetch. */
 async function resultImages(
 	result: AssetResult,
-	endSec = result.durationSec,
+	endSec?: number,
 ): Promise<ResultView["images"]> {
 	if (result.imageUrl) return [{ url: result.imageUrl }];
 	if (!result.videoUrl) return [];
 	const urls = await captureFrames(result.videoUrl, FRAME_KEYS, endSec);
+	const lastSec = Math.min(endSec ?? Infinity, result.durationSec);
 	return FRAME_KEYS.map((key, index) => ({
 		url: urls[index],
-		at: FRAMES[key].at * endSec,
+		at: FRAMES[key].at * lastSec,
 	}));
 }
 
