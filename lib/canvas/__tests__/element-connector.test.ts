@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import without from "lodash/without";
 import { DEFAULT_IMAGE_MODEL } from "@/lib/connectors/image/models";
 import { DEFAULT_MODELS } from "@/lib/connectors/models";
+import { CONTINUITY_ATTR } from "@/lib/connectors/video/start-frame";
 import { DEFAULT_CONNECTOR_REGISTRY } from "@/lib/connectors/registry";
 import { createCanvasElement } from "../create-canvas-element";
 import {
@@ -153,8 +154,13 @@ describe("media drafts", () => {
 		expect(attributeSchemaFor("asset_media_image", attrs).keys).toEqual(
 			attributeSchemaFor("image", attrs).keys,
 		);
+	});
+
+	it("leave out continuity on video, with no scene before them", () => {
+		const video = attributeSchemaFor("video").keys;
+		expect(video).toContain(CONTINUITY_ATTR);
 		expect(attributeSchemaFor("asset_media_video").keys).toEqual(
-			attributeSchemaFor("video").keys,
+			without(video, CONTINUITY_ATTR),
 		);
 	});
 

@@ -4,6 +4,7 @@ import { referenceImagesDef } from "@/lib/connectors/attributes/reference-images
 import { AttributeSchema } from "@/lib/connectors/attributes/schema";
 import { resolveModel } from "@/lib/connectors/models";
 import type { ConnectorRegistry } from "@/lib/connectors/registry";
+import { CONTINUITY_ATTR } from "@/lib/connectors/video/start-frame";
 import { VOICE_ATTRIBUTES } from "@/lib/connectors/voice/attributes";
 import type {
 	AssetConnectorType,
@@ -56,8 +57,17 @@ const imageAssetSchema: SchemaFor = (attributes) =>
 		),
 	]);
 
-/** A project asset's attributes are its own; content and drafts take their connector's. */
+/** A draft stands alone, with no scene before it to continue from. */
+const videoDraftSchema: SchemaFor = (attributes) =>
+	AttributeSchema.from(
+		attributeSchemaFor("video", attributes).defs.filter(
+			(def) => def.key !== CONTINUITY_ATTR,
+		),
+	);
+
+/** A project asset's attributes are its own, as is a video draft's; content and other drafts take their connector's. */
 const OWN_ATTRIBUTES: Partial<Record<ElementType, SchemaFor>> = {
+	asset_media_video: videoDraftSchema,
 	asset_avatar: imageAssetSchema,
 	asset_location: imageAssetSchema,
 	asset_prop: imageAssetSchema,
@@ -67,7 +77,8 @@ const OWN_ATTRIBUTES: Partial<Record<ElementType, SchemaFor>> = {
 		AttributeSchema.from([
 			{ ...referenceImagesDef, key: REFERENCE_URLS_ATTR, hidden: true },
 		]),
-} satisfies Record<ProjectAssetType, SchemaFor>;
+} satisfies Record<ProjectAssetType, SchemaFor> &
+	Partial<Record<ElementType, SchemaFor>>;
 
 export function attributeSchemaFor(
 	type: ElementType,
