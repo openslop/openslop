@@ -17,7 +17,7 @@ const LOOKS = {
 	},
 	inline: {
 		root: "border-current data-[state=checked]:bg-current",
-		thumb: "border-current",
+		thumb: "border-current data-[state=unchecked]:bg-transparent",
 	},
 };
 
@@ -49,7 +49,7 @@ function Switch({
 	);
 }
 
-/** A switch beside its icon, quiet among a row's inline controls. */
+/** A switch after its icon, quiet among a row's inline controls. */
 function InlineSwitch({
 	icon: Icon,
 	tooltip,
@@ -61,8 +61,8 @@ function InlineSwitch({
 	return (
 		<SimpleTooltip label={tooltip}>
 			<label onMouseDown={keepFocus} className={inlineControlClassName}>
-				<Switch look="inline" {...props} />
 				<Icon size={ICON_SIZES.sm} />
+				<Switch look="inline" {...props} />
 			</label>
 		</SimpleTooltip>
 	);
