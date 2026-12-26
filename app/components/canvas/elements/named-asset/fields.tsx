@@ -12,6 +12,7 @@ import type { CanvasElement } from "@/lib/canvas/types";
 import type { AttributeDef } from "@/lib/connectors/attributes/schema";
 import { cn } from "@/lib/utils";
 import { useWriteThrough } from "@/app/components/canvas/hooks/use-write-through";
+import { UNSET } from "../attributes/attribute-trigger";
 
 export function FieldLabel({ children }: { children: ReactNode }) {
 	return (
@@ -128,11 +129,11 @@ function TextField({
 	placeholder,
 }: {
 	label: string;
-	value: string | undefined;
+	value: string;
 	onChange: (value: string) => void;
 	placeholder?: string;
 }) {
-	const [draft, setDraft] = useWriteThrough(value ?? "", onChange);
+	const [draft, setDraft] = useWriteThrough(value, onChange);
 	return (
 		<label className="flex flex-col gap-1">
 			<FieldLabel>{label}</FieldLabel>
@@ -154,28 +155,28 @@ function EnumField({
 }: {
 	label: string;
 	options: readonly string[];
-	value: string | undefined;
+	value: string;
 	onChange: (value: string) => void;
 }) {
 	return (
 		<div className="flex flex-col gap-1">
 			<FieldLabel>{label}</FieldLabel>
 			<SelectMenu
-				value={value ?? ""}
+				value={value}
 				onChange={onChange}
 				options={["", ...options].map((option) => ({
 					value: option,
-					label: option || "—",
+					label: option || UNSET,
 				}))}
 				contentClassName="max-h-64 min-w-(--radix-dropdown-menu-trigger-width)"
 				itemClassName="text-muted-foreground"
 			>
 				<SelectMenuTrigger
-					aria-label={`${label}: ${value ?? "None"}`}
+					aria-label={`${label}: ${value || "None"}`}
 					className="w-full"
 				>
 					<span className={value ? "text-foreground" : "text-muted-foreground"}>
-						{value ?? "—"}
+						{value || UNSET}
 					</span>
 				</SelectMenuTrigger>
 			</SelectMenu>
@@ -197,6 +198,7 @@ export function AttributeFields({
 	return (
 		<div className="grid grid-cols-2 content-start gap-2">
 			{defs.map(({ key, label, edit }) => {
+				const value = attrs[key] ?? "";
 				const set = (next: string) =>
 					mergeAttrs(editor, element.id, { [key]: next || undefined });
 				return edit?.kind === "enum" ? (
@@ -204,14 +206,14 @@ export function AttributeFields({
 						key={key}
 						label={label}
 						options={edit.value.options}
-						value={attrs[key]}
+						value={value}
 						onChange={set}
 					/>
 				) : (
 					<TextField
 						key={key}
 						label={label}
-						value={attrs[key]}
+						value={value}
 						onChange={set}
 						placeholder={edit?.kind === "text" ? edit.placeholder : undefined}
 					/>
