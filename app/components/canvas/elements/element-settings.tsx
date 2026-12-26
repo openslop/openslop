@@ -22,10 +22,16 @@ interface SettingsProps {
 	element: GeneratableElement;
 }
 
+/** A setting still at its default, like a start frame of none, waits in the menu. */
+const laidFlat = (element: GeneratableElement) => (def: AttributeDef) =>
+	def.onHeader &&
+	(def.default === undefined ||
+		(element.generationAttributes?.[def.key] ?? def.default) !== def.default);
+
 /** The generation settings changed often, laid flat while the header has room. */
 export function GenerationSettingsBadges({ element }: SettingsProps) {
 	const defs = elementSchema(element).generationSettingsDefs.filter(
-		(def) => def.onHeader,
+		laidFlat(element),
 	);
 	return (
 		<span className="hidden @3xl/header:contents">
@@ -39,6 +45,7 @@ export function GenerationSettingsBadges({ element }: SettingsProps) {
 /** Every generation setting while the header is narrow, the rest once its badges are laid flat. */
 export function GenerationSettingsMenu({ element }: SettingsProps) {
 	const defs = elementSchema(element).generationSettingsDefs;
+	const flat = laidFlat(element);
 	const menu = {
 		title: "Generation settings",
 		note: "Changing these makes the result stale until you regenerate.",
@@ -50,7 +57,7 @@ export function GenerationSettingsMenu({ element }: SettingsProps) {
 			<SettingsMenu {...menu} defs={defs} className="@3xl/header:hidden" />
 			<SettingsMenu
 				{...menu}
-				defs={defs.filter((def) => !def.onHeader)}
+				defs={defs.filter((def) => !flat(def))}
 				className="hidden @3xl/header:inline-flex"
 			/>
 		</>

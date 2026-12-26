@@ -223,10 +223,32 @@ export function DraftStartFrame({
 	);
 }
 
-function FrameSourceLead({ source }: { source: FrameSource }) {
+const leadAvatar = "rounded-sm";
+
+function PreviousFrameLead({ element }: { element: GeneratableElement }) {
+	const previous = usePreviousPictures(element, [START_FRAME]);
+	const [opening] = previous.kind === "ready" ? previous.pictures : [];
+	return (
+		<PictureAvatar
+			src={opening?.url}
+			size="xs"
+			className={leadAvatar}
+			fallback={<Transition size={ICON_SIZES.sm} />}
+		/>
+	);
+}
+
+function FrameSourceLead({
+	element,
+	source,
+}: {
+	element: GeneratableElement;
+	source: FrameSource;
+}) {
 	if (source.kind === "upload")
-		return <PictureAvatar src={source.url} size="xs" className="rounded-sm" />;
-	if (source.kind === "previous") return <Transition size={ICON_SIZES.sm} />;
+		return <PictureAvatar src={source.url} size="xs" className={leadAvatar} />;
+	if (source.kind === "previous")
+		return <PreviousFrameLead element={element} />;
 	return <Forbidden size={ICON_SIZES.sm} />;
 }
 
@@ -239,7 +261,7 @@ export function StartFramePicker(target: AttributeTarget) {
 		<Popover>
 			<AttributeTrigger
 				tooltip={`${target.label}: ${summary}`}
-				lead={<FrameSourceLead source={source} />}
+				lead={<FrameSourceLead element={target.element} source={source} />}
 			>
 				{summary}
 			</AttributeTrigger>
