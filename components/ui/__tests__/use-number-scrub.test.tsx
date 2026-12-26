@@ -3,16 +3,18 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { useNumberScrub } from "../use-number-scrub";
+import { useNumberScrub, type NumberScrubOptions } from "../use-number-scrub";
 
-function Harness({ onChange }: { onChange: (value: number) => void }) {
+type Callbacks = Pick<NumberScrubOptions, "onChange" | "onCommit">;
+
+function Harness(callbacks: Callbacks) {
 	const { editing, inputProps, scrubProps } = useNumberScrub({
 		value: 400,
 		min: 100,
 		max: 6400,
 		step: 25,
 		resetValue: 100,
-		onChange,
+		...callbacks,
 	});
 	return (
 		<>
@@ -33,12 +35,17 @@ afterEach(() => {
 	document.body.replaceChildren();
 });
 
-function mount(onChange: (value: number) => void) {
+function mount(
+	onChange: Callbacks["onChange"],
+	onCommit?: Callbacks["onCommit"],
+) {
 	const container = document.createElement("div");
 	document.body.append(container);
 	const created = createRoot(container);
 	root = created;
-	act(() => created.render(<Harness onChange={onChange} />));
+	act(() =>
+		created.render(<Harness onChange={onChange} onCommit={onCommit} />),
+	);
 	return container;
 }
 
@@ -111,6 +118,31 @@ describe("useNumberScrub", () => {
 		expect(container.querySelector("input")).toBeNull();
 	});
 
+	it("commits a drag once, on release, at the value it ended on", () => {
+		const onChange = vi.fn();
+		const onCommit = vi.fn();
+		const spinbutton = spinbuttonIn(mount(onChange, onCommit));
+		const pointer = (type: string, clientX: number) =>
+			spinbutton?.dispatchEvent(
+				new PointerEvent(type, { clientX, bubbles: true }),
+			);
+
+		act(() => {
+			pointer("pointerdown", 0);
+			pointer("pointermove", 15);
+			pointer("pointermove", 30);
+		});
+		expect(onCommit).not.toHaveBeenCalled();
+		expect(spinbutton?.getAttribute("aria-valuenow")).toBe(
+			String(onChange.mock.lastCall?.[0]),
+		);
+
+		act(() => pointer("pointerup", 30));
+
+		expect(onCommit).toHaveBeenCalledOnce();
+		expect(onCommit).toHaveBeenCalledWith(onChange.mock.lastCall?.[0]);
+	});
+
 	it("returns to resetValue on double-click and keeps focus on the value", () => {
 		const onChange = vi.fn();
 		const container = mount(onChange);
@@ -145,6 +177,15 @@ describe("useNumberScrub", () => {
 		expect(onChange).toHaveBeenCalledWith(300);
 		expect(container.querySelector("input")).toBeNull();
 		expect(document.activeElement).toBe(spinbuttonIn(container));
+	});
+
+	it("commits nothing when the value is closed unchanged", () => {
+		const onChange = vi.fn();
+		const onCommit = vi.fn();
+		press(openInput(mount(onChange, onCommit)), "Enter");
+
+		expect(onChange).not.toHaveBeenCalled();
+		expect(onCommit).not.toHaveBeenCalled();
 	});
 
 	it("keeps a typed value inside its range", () => {

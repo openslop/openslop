@@ -3,12 +3,13 @@
 import { useSlateStatic } from "slate-react";
 import { addElementReferences } from "@/lib/canvas/asset-ops";
 import { mergeAttrs } from "@/lib/canvas/editor-ops";
-import { RotateCcw } from "@/components/ui/icon";
+import { Image as ImageIcon, RotateCcw } from "@/components/ui/icon";
 import {
 	ASSET_KIND_SPECS,
 	resolveElementReferences,
 } from "@/lib/canvas/assets";
-import { TooltipIconButton } from "@/components/ui/icon-button";
+import { AvatarGroup } from "@/components/ui/avatar";
+import { ICON_SIZES, TooltipIconButton } from "@/components/ui/icon-button";
 import { Popover, PopoverContent } from "@/components/ui/popover";
 import {
 	THUMBNAIL_POPOVER_WIDTH,
@@ -21,10 +22,17 @@ import { MediaPicker } from "../media-picker";
 import { AddButton } from "@/components/ui/add-button";
 import { ASSET_KIND_ICONS } from "../asset-kinds";
 import { ReferenceTile, ViewableTile } from "../asset-tiles";
+import { NamedAssetImage } from "../named-asset-image";
+import { PictureAvatar } from "../picture-avatar";
 import { NoReferenceImages } from "../reference-images";
 import type { GeneratableElement } from "@/lib/canvas/types";
 import type { AttributeTarget, LaidOutTarget } from "./attribute-target";
-import { AttributePopoverSection, AttributeTrigger } from "./attribute-trigger";
+import {
+	AttributePopoverSection,
+	AttributeTrigger,
+	LEAD_AVATAR,
+	summaryOf,
+} from "./attribute-trigger";
 import { useTaggedImageAssets } from "./use-tagged-image-assets";
 
 export type ReferenceImagesPopoverProps = AttributeTarget & {
@@ -118,19 +126,14 @@ export function ReferenceImagesEditor({
 /** References generation adds on its own, under the element's: read-only. */
 export function AddedReferences({
 	caption,
-	action,
 	children,
 }: {
 	caption: string;
-	action?: React.ReactNode;
 	children?: React.ReactNode;
 }) {
 	return (
 		<section className="mt-3 border-t border-border pt-3">
-			<div className="mb-2 flex items-center justify-between gap-2">
-				<p className="text-label">{caption}</p>
-				{action}
-			</div>
+			<p className="mb-2 text-label">{caption}</p>
 			{children}
 		</section>
 	);
@@ -151,16 +154,37 @@ function TaggedImageAssetTile({ name }: { name: string }) {
 
 function TaggedReferences({ element }: { element: GeneratableElement }) {
 	const tagged = useTaggedImageAssets(element);
-	if (tagged.count === 0) return null;
+	if (tagged.length === 0) return null;
 	return (
-		<AddedReferences caption={`+${tagged.count} from tagged assets`}>
+		<AddedReferences caption={`+${tagged.length} from tagged assets`}>
 			<ThumbnailGrid columns={2}>
-				{tagged.names.map((name) => (
+				{tagged.map((name) => (
 					<TaggedImageAssetTile key={name} name={name} />
 				))}
 			</ThumbnailGrid>
 		</AddedReferences>
 	);
+}
+
+const LEAD_PICTURES = 2;
+
+function ReferencesLead({
+	urls,
+	tagged,
+}: {
+	urls: string[];
+	tagged: string[];
+}) {
+	const lead = [
+		...urls.map((url) => (
+			<PictureAvatar key={url} src={url} {...LEAD_AVATAR} />
+		)),
+		...tagged.map((name) => (
+			<NamedAssetImage key={name} name={name} {...LEAD_AVATAR} />
+		)),
+	].slice(0, LEAD_PICTURES);
+	if (lead.length === 0) return <ImageIcon size={ICON_SIZES.sm} />;
+	return <AvatarGroup>{lead}</AvatarGroup>;
 }
 
 export function ReferenceImagesPopover({
@@ -170,13 +194,17 @@ export function ReferenceImagesPopover({
 }: ReferenceImagesPopoverProps) {
 	const references = useElementReferences(target);
 	const tagged = useTaggedImageAssets(target.element);
-	const total = added + tagged.count;
+	const total = added + tagged.length;
 	const summary = references.summary + (total > 0 ? ` + ${total}` : "");
+	const count = references.urls.length + total;
 
 	return (
 		<Popover>
-			<AttributeTrigger tooltip={`${target.label}: ${summary}`}>
-				{summary}
+			<AttributeTrigger
+				tooltip={summaryOf(target.label, summary)}
+				lead={<ReferencesLead urls={references.urls} tagged={tagged} />}
+			>
+				{count ? <span className="font-numeric">{count}</span> : "None"}
 			</AttributeTrigger>
 			<PopoverContent align="end" className={THUMBNAIL_POPOVER_WIDTH}>
 				<ReferenceImagesEditor

@@ -136,8 +136,8 @@ export default function Loading() {
 					<div className="flex min-h-0 flex-1 overflow-hidden">
 						{/* Scene list */}
 						<div className="flex-1 overflow-y-auto scrollbar-gutter-stable">
-							<div className="mx-auto max-w-6xl py-4 pr-0.5 pl-4">
-								<div className="mb-3 flex h-8 items-center">
+							<div className="mx-auto max-w-6xl pt-2 pb-4 pr-0.5 pl-4">
+								<div className="mb-2 flex h-8 items-center">
 									<Skeleton className="h-7 w-48 rounded-md" />
 								</div>
 								<div className="flex flex-col">
