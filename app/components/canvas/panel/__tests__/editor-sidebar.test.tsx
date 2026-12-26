@@ -4,6 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { LeaveConfirmProvider } from "@/app/components/leave-confirm-provider";
+import { click } from "@/app/components/canvas/__tests__/_mount";
 import { EditorPanelProvider, useEditorPanel } from "../editor-panel-context";
 import { EditorSidebar } from "../editor-sidebar";
 import {
@@ -14,6 +16,11 @@ import {
 
 vi.mock("@/app/components/canvas/workspace-context", () => ({
 	useShowWorkspace: () => true,
+}));
+vi.mock("next/link", () => import("@/app/components/__tests__/_link"));
+vi.mock("next/navigation", () => ({ useRouter: () => ({}) }));
+vi.mock("@/lib/generation/generation-queue-provider", () => ({
+	useGenerationQueue: () => ({ isBusy: () => true }),
 }));
 vi.mock("../assets-panel", () => ({ AssetsPanel: () => null }));
 vi.mock("../canvas-history-panel", () => ({ CanvasHistoryPanel: () => null }));
@@ -61,7 +68,9 @@ beforeEach(() => {
 		root.render(
 			<TooltipProvider>
 				<EditorPanelProvider>
-					<EditorSidebar />
+					<LeaveConfirmProvider>
+						<EditorSidebar />
+					</LeaveConfirmProvider>
 					<Reader onRead={(read) => (panel = read)} />
 				</EditorPanelProvider>
 			</TooltipProvider>,
@@ -81,5 +90,13 @@ describe("EditorSidebar close button", () => {
 		expect(panel.active).toBeNull();
 		expect(container.querySelector("h2")).toBeNull();
 		expect(pressedRailItems()).toHaveLength(0);
+	});
+});
+
+describe("EditorSidebar Home", () => {
+	it("asks before leaving while media generates", async () => {
+		await click('a[aria-label="Home"]');
+
+		expect(document.querySelector("[role=alertdialog]")).not.toBeNull();
 	});
 });

@@ -5,6 +5,7 @@ import { Slate } from "slate-react";
 import { composeProviders } from "@/lib/components/compose-providers";
 import { LiveGraphProvider } from "@/lib/generation/live-graph-provider";
 import { CanvasHistoryProvider } from "@/lib/project/canvas-history-provider";
+import { LeaveConfirmProvider } from "../leave-confirm-provider";
 import { RenderLayoutProvider } from "../player/render-layout-context";
 import { BottomViewProvider } from "../player/bottom-view-context";
 import { PlayerPlacementProvider } from "../player/player-placement-context";
@@ -24,6 +25,7 @@ import { useEditorSession } from "./hooks/use-editor-session";
 import { useProjectHistoryHotkeys } from "./project-history-keymap";
 
 const CanvasScopedProviders = composeProviders(
+	LeaveConfirmProvider,
 	WorkspaceProvider,
 	LiveGraphProvider,
 	RenderLayoutProvider,
