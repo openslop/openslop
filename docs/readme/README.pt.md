@@ -40,7 +40,7 @@
 
 ## Visão geral
 
-O OpenSlop conecta todas as suas ferramentas de IA favoritas em um só fluxo de trabalho, para você fazer vídeos bonitos em minutos, sem pular entre dez abas. Você traz suas contas de IA, o OpenSlop traz o fluxo de trabalho. Só isso.
+O OpenSlop conecta todos os seus modelos favoritos em um só fluxo de trabalho, de qualquer provedor, onde quer que rodem, para você fazer vídeos bonitos em minutos, sem pular entre dez abas. Você traz suas contas de IA, o OpenSlop traz o fluxo de trabalho. Só isso.
 
 Roda no seu navegador, sem nada para instalar. Código aberto, gratuito para sempre. Feito por engenheiros da Meta, Google, Stripe e Dropbox.
 
