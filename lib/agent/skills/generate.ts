@@ -1,6 +1,4 @@
-import { TOGGLE_ON } from "@/lib/canvas/types";
 import {
-	CONTINUITY_ATTR,
 	PREVIOUS_VISUAL,
 	START_FRAME_ATTR,
 } from "@/lib/connectors/video/start-frame";
@@ -12,18 +10,13 @@ export const generate = {
 	description:
 		"Which elements to generate together, which to generate later, and how to check the results. Load it before generating, with video-prompts if there are videos.",
 	content: dedent`
-		Generating an element also automatically generates all its stale or ungenerated dependencies first (like the previous visual or a character's avatar), so you can generate most elements in one generate call. Wait to generate an element only when you need to see another element's result before you can write its prompt or generation attributes. There are two cases:
+		Generating an element also automatically generates all its stale or ungenerated dependencies first (like the previous visual or a character's avatar), so generate as many elements as you can in one call. Wait to generate an element only when you need to see another element's result before you can write its prompt or generation attributes:
 
-		- A video with ${START_FRAME_ATTR}="${PREVIOUS_VISUAL}". Its Shot 1 has to describe the previous visual's last frame, and you only know what that shows once the previous visual is generated.
-		- An asset that uses another asset's picture as a reference (see assets). You need that picture's URL first.
+		- A video with ${START_FRAME_ATTR}="${PREVIOUS_VISUAL}". Its Shot 1 has to describe the previous visual's last frame.
+		- An asset that uses another asset's picture as a reference (see assets).
 
-		A video with only ${CONTINUITY_ATTR}="${TOGGLE_ON}" doesn't have to wait. The previous visual is generated first and sent as a reference automatically.
-
-		1. If no element has to wait, call generate without ids. Otherwise call generate with the ids of every ungenerated or stale element, except the waiting elements and any element that depends on one.
-		2. Call wait_for_generation for the elements that the waiting elements depend on, then view_result on each. Fix a result's prompt and generate it again only if it has a mistake the viewer would notice. Outside YOLO mode, offer to generate it again instead.
-		3. Update each waiting element whose dependencies you have now checked: rewrite a video's Shot 1 to match the previous visual's last frame, or add the picture's URL to an asset. Then generate those elements, along with any element that was only waiting for them. Repeat steps 2 and 3 until every element has been generated.
-		4. Call wait_for_generation for every element still generating, then view_result on each picture and video you haven't viewed. Follow the same rule as in step 2.
-
-		If you generate a visual again and the next video has ${START_FRAME_ATTR}="${PREVIOUS_VISUAL}", view the new result and update that video's Shot 1 to match it before you generate that video again.
+		1. If no element has to wait, call generate without ids. Otherwise pass the ids of every ungenerated or stale element, except the waiting elements and any that depend on them.
+		2. Call wait_for_generation, starting with the elements that the waiting elements depend on, then view_result on each new picture and video. Fix a result's prompt and generate it again only if it has a mistake the viewer would notice. Outside YOLO mode, offer to generate it again instead.
+		3. Rewrite each waiting video's Shot 1 to match the previous visual's last frame, or add the picture's URL to the waiting asset. Then generate it and the elements that depend on it. Repeat steps 2 and 3 until every element is generated.
 	`,
 } as const satisfies Skill;
