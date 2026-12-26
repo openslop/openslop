@@ -13,14 +13,14 @@ export function AttributeTrigger({
 	tooltip: string;
 	/** Before the summary: an icon, or a preview of the pictures it holds. */
 	lead?: React.ReactNode;
-	children: React.ReactNode;
+	children?: React.ReactNode;
 }) {
 	return (
 		<SimpleTooltip label={tooltip}>
 			<PopoverTrigger asChild>
 				<InlineMenuTrigger aria-label={tooltip}>
 					{lead}
-					<span className="min-w-0 truncate">{children}</span>
+					{children && <span className="min-w-0 truncate">{children}</span>}
 				</InlineMenuTrigger>
 			</PopoverTrigger>
 		</SimpleTooltip>

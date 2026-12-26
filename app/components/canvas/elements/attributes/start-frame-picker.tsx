@@ -263,7 +263,7 @@ export function StartFramePicker(target: AttributeTarget) {
 				tooltip={`${target.label}: ${summary}`}
 				lead={<FrameSourceLead element={target.element} source={source} />}
 			>
-				{summary}
+				{source.kind !== "none" && summary}
 			</AttributeTrigger>
 			<PopoverContent align="end" className={THUMBNAIL_POPOVER_WIDTH}>
 				<StartFrameOptions {...target} />

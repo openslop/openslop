@@ -5,10 +5,6 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { element } from "@/lib/canvas/__tests__/_assets";
 import { attributeSchemaFor } from "@/lib/canvas/element-connector";
 import type { ContentType } from "@/lib/canvas/types";
-import {
-	PREVIOUS_VISUAL,
-	START_FRAME_ATTR,
-} from "@/lib/connectors/video/start-frame";
 import { click, mountOnCanvas } from "@/app/components/canvas/__tests__/_mount";
 import {
 	GenerationSettingsMenu,
@@ -19,8 +15,8 @@ const trigger = (title: string) => `button[aria-label="${title}"]`;
 
 let canvas: ReturnType<typeof mountOnCanvas>;
 
-const mount = (type: ContentType, attributes?: Record<string, string>) => {
-	const mounted = element("el", type, "", attributes);
+const mount = (type: ContentType) => {
+	const mounted = element("el", type);
 	canvas = mountOnCanvas([mounted]);
 	canvas.render(
 		<TooltipProvider>
@@ -55,28 +51,14 @@ describe("ElementSettings", () => {
 		expect(listedLabels()).toEqual(defs.map(({ label }) => label));
 	});
 
-	const roomyMenu = () => click(`${trigger("Generation settings")}.hidden`);
-	const videoLabels = attributeSchemaFor("video").generationSettingsDefs.map(
-		({ label }) => label,
-	);
-
 	it("keeps out of the roomy header's menu what the header lays flat", async () => {
-		mount("video", { [START_FRAME_ATTR]: PREVIOUS_VISUAL });
-		await roomyMenu();
-
-		expect(listedLabels()).toEqual(
-			videoLabels.filter(
-				(label) => !["Start frame", "References"].includes(label),
-			),
-		);
-	});
-
-	it("keeps a start frame of none in the roomy header's menu", async () => {
 		mount("video");
-		await roomyMenu();
+		await click(`${trigger("Generation settings")}.hidden`);
 
 		expect(listedLabels()).toEqual(
-			videoLabels.filter((label) => label !== "References"),
+			attributeSchemaFor("video")
+				.generationSettingsDefs.filter((def) => !def.onHeader)
+				.map(({ label }) => label),
 		);
 	});
 
