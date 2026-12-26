@@ -6,12 +6,12 @@ import { useShallow } from "zustand/react/shallow";
 import { createRequiredContext } from "@/lib/components/create-required-context";
 import type { GeneratableElement } from "@/lib/canvas/types";
 import { useProject } from "@/lib/project/use-project";
-import { buildSettings, type GenerationNode } from "./graph";
+import { buildSettings, type ElementNode } from "./graph";
 import { createGraphFor } from "./generation-graph";
 import { useBuildContext } from "./use-build-context";
 
 const [LiveGraphContext, useResolveNode] =
-	createRequiredContext<(element: GeneratableElement) => GenerationNode>(
+	createRequiredContext<(element: GeneratableElement) => ElementNode>(
 		"LiveGraphContext",
 	);
 export { useResolveNode };

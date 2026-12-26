@@ -11,13 +11,13 @@ import { useLiveNode } from "@/lib/generation/use-live-nodes";
 import type { AssetResult } from "@/lib/connectors/types";
 import type { GeneratableElement } from "@/lib/canvas/types";
 import type { GenerationJob } from "@/lib/generation/element-generation";
-import type { GenerationNode } from "@/lib/generation/graph";
+import type { ElementNode } from "@/lib/generation/graph";
 import { useGenerationJob } from "./use-generation-job";
 import { useQueuedReason } from "./use-queued-reason";
 
 export type GenerateControls = {
 	element: GeneratableElement;
-	node: GenerationNode;
+	node: ElementNode;
 	job: GenerationJob | null;
 	queuedReason: string | null;
 	result: AssetResult | null;

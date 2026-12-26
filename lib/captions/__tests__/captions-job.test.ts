@@ -18,7 +18,12 @@ import {
 } from "@/lib/generation/element-generation";
 import { imageNode } from "@/lib/generation/__tests__/_graph";
 import type { CommittedVersion } from "@/lib/generation/versions";
-import { captionsNode, captionsNodeId } from "../captions-job";
+import { createProjectStore, ProjectDataSchema } from "@/lib/project/store";
+import {
+	captionsNodeId,
+	elementCaptionsNode,
+	mediaCaptionsNode,
+} from "../captions-job";
 import { toCaption } from "../word-captions";
 
 let generateMock: Mock<typeof generateForElement>;
@@ -31,11 +36,12 @@ vi.mock("@/lib/generation/generate-for-element", () => ({
 const spoken = { audioUrl: "https://example.com/a.wav", durationSec: 2 };
 const heard = [toCaption("hi", 0, 1)];
 const element = { id: "speech", type: "speech" } as const;
-const stt = (result: AssetResult = spoken) =>
-	captionsNode(element, result, DEFAULT_MODELS.captions, "project-1");
 
-describe("captions jobs", () => {
-	let queue: GenerationQueue;
+let queue: GenerationQueue;
+const stt = () =>
+	elementCaptionsNode(queue, element, DEFAULT_MODELS.captions, "project-1");
+
+describe("an element's captions job", () => {
 	let stopRecording: () => void;
 	let record: Mock<(version: CommittedVersion) => void>;
 
@@ -128,13 +134,59 @@ describe("captions jobs", () => {
 		const footage = { videoUrl: "https://example.com/v.mp4", durationSec: 2 };
 		queue.commitResult(imageNode("speech"), footage);
 		generateMock.mockResolvedValue({ durationSec: 2, textTimestamps: heard });
-		queue.enqueueGraph([stt(footage)]);
+		queue.enqueueGraph([stt()]);
 		await vi.runAllTimersAsync();
 
 		expect(queue.getResult("speech")?.textTimestamps).toEqual(heard);
 	});
 
 	it("refuses a result with no sound", () => {
-		expect(() => stt({ durationSec: 0 })).toThrow(/no sound/);
+		queue.commitResult(imageNode("speech"), { durationSec: 0 });
+
+		expect(stt).toThrow(/no sound/);
+	});
+});
+
+describe("a library file's captions job", () => {
+	const song = {
+		name: "song",
+		kind: "audio" as const,
+		url: "https://example.com/song.mp3",
+	};
+	const storeWith = (media = [song]) =>
+		createProjectStore(ProjectDataSchema.parse({ media }));
+
+	it("lands the words on the file and leaves no outcome behind", async () => {
+		queue = new GenerationQueue();
+		const store = storeWith();
+		generateMock = vi
+			.fn<typeof generateForElement>()
+			.mockResolvedValue({ durationSec: 2, textTimestamps: heard });
+		const node = mediaCaptionsNode(
+			store,
+			song,
+			DEFAULT_MODELS.captions,
+			"project-1",
+		);
+
+		queue.enqueueGraph([node]);
+		await queue.settled([node.id]);
+
+		expect(generateMock.mock.calls[0][0].inputs.attributes).toEqual({
+			mediaUrl: song.url,
+		});
+		expect(store.getState().media[0].captions).toEqual(heard);
+		expect(queue.outcomes()).toEqual({});
+	});
+
+	it("refuses a picture", () => {
+		expect(() =>
+			mediaCaptionsNode(
+				storeWith(),
+				{ ...song, kind: "image" },
+				DEFAULT_MODELS.captions,
+				"project-1",
+			),
+		).toThrow(/no audio/);
 	});
 });

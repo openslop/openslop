@@ -1,3 +1,4 @@
+import map from "lodash/map";
 import { describe, expect, it, vi } from "vitest";
 import { cartesiaSonic } from "@/lib/agent/skills/cartesia-sonic";
 import { seedance } from "@/lib/agent/skills/seedance";
@@ -5,6 +6,7 @@ import type { ElementState } from "@/lib/agent/element-state";
 import type { AgentToolContext } from "../context";
 import { executeToolCall } from "../registry";
 import { BLOB_BASE_URL } from "@/lib/blob";
+import type { MediaItem } from "@/lib/project/media";
 import { ProjectDataSchema } from "@/lib/project/store";
 import type { DeepPartial, ScriptSettings } from "@/lib/project/types";
 import type { VideoSettings } from "@/lib/project/video-settings";
@@ -63,7 +65,7 @@ const context = (over: Partial<AgentToolContext> = {}): AgentToolContext => ({
 	updateModels: () => {},
 	isConnected: () => true,
 	generateCaptions: () => ({ queued: [], skipped: [] }),
-	captionMedia: async () => {},
+	captionMedia: async () => undefined,
 	setElementResult: async () => {},
 	viewMedia: async () => ({ durationSec: 0, images: [], words: [] }),
 	searchVoices: async () => [],
@@ -89,50 +91,67 @@ describe("executeToolCall", () => {
 		});
 	});
 
-	it("captions library files that have no captions yet", async () => {
-		const url = `${BLOB_BASE_URL}/assets/upload/user/song.mp3`;
-		const song = { name: "song", kind: "audio" as const, url };
-		const done = {
-			name: "done",
-			kind: "audio" as const,
-			url: `${BLOB_BASE_URL}/assets/upload/user/done.mp3`,
-			captions: [toCaption("hi", 0, 1)],
-		};
-		const captionMedia = vi.fn(async () => {});
-
-		const outcome = await executeToolCall(
-			{ toolName: "caption_media", input: { urls: [url, done.url] } },
-			context({
-				readProject: () => ProjectDataSchema.parse({ media: [song, done] }),
-				captionMedia,
-			}),
-		);
-
-		expect(captionMedia).toHaveBeenCalledOnce();
-		expect(captionMedia).toHaveBeenCalledWith(song);
-		expect(outcome.ok).toBe(true);
-	});
-
-	it("names the library file it could not caption, and still captions the rest", async () => {
-		const [good, bad] = ["good", "bad"].map((name) => ({
+	describe("caption_media", () => {
+		const words = [toCaption("hi", 0, 1)];
+		const file = (name: string): MediaItem => ({
 			name,
-			kind: "audio" as const,
+			kind: "audio",
 			url: `${BLOB_BASE_URL}/assets/upload/user/${name}.mp3`,
-		}));
+		});
+		const caption = (
+			media: MediaItem[],
+			captionMedia: AgentToolContext["captionMedia"],
+			over: Partial<AgentToolContext> = {},
+		) =>
+			executeToolCall(
+				{ toolName: "caption_media", input: { urls: map(media, "url") } },
+				context({
+					readProject: () => ProjectDataSchema.parse({ media }),
+					captionMedia,
+					...over,
+				}),
+			);
 
-		const outcome = await executeToolCall(
-			{ toolName: "caption_media", input: { urls: [good.url, bad.url] } },
-			context({
-				readProject: () => ProjectDataSchema.parse({ media: [good, bad] }),
-				captionMedia: async (item) => {
-					if (item.url === bad.url) throw new Error("no words");
+		it("captions library files that have no captions yet", async () => {
+			const song = file("song");
+			const captionMedia = vi.fn(async () => words);
+
+			const { ok } = await caption(
+				[song, { ...file("done"), captions: words }],
+				captionMedia,
+			);
+
+			expect(ok).toBe(true);
+			expect(captionMedia).toHaveBeenCalledExactlyOnceWith(song);
+		});
+
+		it("tells what it captioned from what failed, was cancelled or is still going", async () => {
+			const [good, bad, cancelled, slow] = [
+				file("good"),
+				file("bad"),
+				file("cancelled"),
+				file("slow"),
+			];
+
+			const outcome = await caption(
+				[good, bad, cancelled, slow],
+				async ({ name }) => {
+					if (name === "bad") throw new Error("no words");
+					if (name === "slow") return new Promise(() => {});
+					return name === "good" ? words : undefined;
 				},
-			}),
-		);
+				{ interrupted: () => new Promise((resolve) => setTimeout(resolve)) },
+			);
 
-		expect(outcome).toEqual({
-			ok: true,
-			output: `Captioned ${good.url}.\nSkipped ${bad.url}: no words`,
+			expect(outcome).toEqual({
+				ok: true,
+				output: [
+					`Captioned ${good.url}.`,
+					`Skipped ${bad.url}: no words`,
+					`Skipped ${cancelled.url}: it was cancelled. Leave it unless the user asks.`,
+					`Still captioning ${slow.url}.`,
+				].join("\n"),
+			});
 		});
 	});
 
