@@ -51,28 +51,30 @@ describe("ElementHistory", () => {
 		const history = new ElementHistory(storageOf(read));
 
 		expect(history.status("a")).toBe("loading");
-		await Promise.all([history.load("a"), history.load("a")]);
-		await history.load("a");
+		history.load("a");
+		history.load("a");
+		await vi.waitFor(() => expect(history.status("a")).toBe("ready"));
+		history.load("a");
 
 		expect(read).toHaveBeenCalledTimes(1);
-		expect(history.status("a")).toBe("ready");
 		expect(history.get("a")).toEqual([stored]);
 	});
 
 	it("reports a failed read and retries it on the next call", async () => {
+		vi.spyOn(console, "error").mockImplementation(() => {});
 		const read = vi
 			.fn()
 			.mockRejectedValueOnce(new Error("offline"))
 			.mockResolvedValue([stored]);
 		const history = new ElementHistory(storageOf(read));
 
-		await expect(history.load("a")).rejects.toThrow("offline");
-		expect(history.status("a")).toBe("failed");
+		history.load("a");
+		await vi.waitFor(() => expect(history.status("a")).toBe("failed"));
 
 		const statuses: string[] = [];
 		history.subscribe(() => statuses.push(history.status("a")));
-		await history.load("a");
-		expect(statuses).toEqual(["loading", "ready"]);
+		history.load("a");
+		await vi.waitFor(() => expect(statuses).toEqual(["loading", "ready"]));
 		expect(history.get("a")).toEqual([stored]);
 	});
 });
