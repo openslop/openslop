@@ -23,6 +23,7 @@ let history: ElementVersionHistory;
 vi.mock("@/app/components/canvas/hooks/use-element-history", () => ({
 	useElementHistory: () => history,
 	useElementHistoryCostUsd: () => totalCostUsd(history.versions),
+	useElementVersionCount: () => history.versions.length,
 	useLoadElementHistory: () => loadHistory,
 }));
 vi.mock("@/lib/components/waveform-bars", () => ({
@@ -36,6 +37,8 @@ const restoreVersion = vi.fn();
 vi.mock("@/lib/generation/generation-queue-provider", () => ({
 	useGenerationQueue: () => ({ restoreVersion }),
 }));
+
+const HISTORY_BUTTON = 'button[aria-label^="Generation history"]';
 
 let canvas: ReturnType<typeof mountOnCanvas>;
 
@@ -74,7 +77,38 @@ const videoVersion = (prompt: string): ElementVersion => ({
 
 afterEach(() => canvas.unmount());
 
+const historyButton = () =>
+	document.body.querySelector<HTMLElement>(HISTORY_BUTTON);
+
 describe("ElementHistoryPopover", () => {
+	it("reads the history on mount and counts 2 or more versions on the icon", () => {
+		expect(loadHistory).toHaveBeenCalledWith("el-1");
+
+		history = {
+			versions: [videoVersion("a"), videoVersion("b")],
+			status: "ready",
+			activeIndex: 1,
+		};
+		renderPopover();
+		expect(historyButton()?.textContent).toBe("2");
+		expect(historyButton()?.getAttribute("aria-label")).toBe(
+			"Generation history, 2 versions",
+		);
+	});
+
+	it.each([0, 1])("shows the plain icon for %i versions", (count) => {
+		history = {
+			versions: [videoVersion("a")].slice(0, count),
+			status: "ready",
+			activeIndex: count - 1,
+		};
+		renderPopover();
+		expect(historyButton()?.textContent).toBe("");
+		expect(historyButton()?.getAttribute("aria-label")).toBe(
+			"Generation history",
+		);
+	});
+
 	it("shows each version's cost and the total in the header", async () => {
 		const costing = (prompt: string, costUsd?: number): ElementVersion => {
 			const version = videoVersion(prompt);
@@ -86,24 +120,24 @@ describe("ElementHistoryPopover", () => {
 			activeIndex: 2,
 		};
 		renderPopover();
-		await click('button[aria-label="Generation history"]');
+		await click(HISTORY_BUTTON);
 
 		const badges = Array.from(
-			document.body.querySelectorAll('[data-slot="badge"]'),
+			document.body.querySelectorAll('[role="dialog"] [data-slot="badge"]'),
 			(badge) => badge.textContent,
 		);
 		expect(badges).toEqual(["Total$0.37", "Cost$0.12", "Cost$0.25"]);
 	});
 
 	it("announces a failed read and offers to try again without closing", async () => {
-		await click('button[aria-label="Generation history"]');
-		expect(loadHistory).toHaveBeenCalledWith("el-1");
+		await click(HISTORY_BUTTON);
+		expect(loadHistory).toHaveBeenCalledTimes(2);
 		expect(document.body.querySelector('[role="alert"]')?.textContent).toBe(
 			"Could not load history.",
 		);
 
 		await clickButton("Try again");
-		expect(loadHistory).toHaveBeenCalledTimes(2);
+		expect(loadHistory).toHaveBeenCalledTimes(3);
 		expect(document.body.querySelector('[role="dialog"]')).not.toBeNull();
 	});
 
@@ -118,7 +152,7 @@ describe("ElementHistoryPopover", () => {
 			activeIndex: 1,
 		};
 		renderPopover();
-		await click('button[aria-label="Generation history"]');
+		await click(HISTORY_BUTTON);
 
 		await click('button[aria-label="Use this version"]');
 
@@ -137,7 +171,7 @@ describe("ElementHistoryPopover", () => {
 			activeIndex: 1,
 		};
 		renderPopover();
-		await click('button[aria-label="Generation history"]');
+		await click(HISTORY_BUTTON);
 
 		const players = () => Array.from(document.body.querySelectorAll("audio"));
 		expect(players().map((audio) => audio.volume)).toEqual([
@@ -163,7 +197,7 @@ describe("ElementHistoryPopover", () => {
 			activeIndex: 1,
 		};
 		renderPopover();
-		await click('button[aria-label="Generation history"]');
+		await click(HISTORY_BUTTON);
 		await click('button[aria-label="View version 1 larger"]');
 
 		const [popover, viewer] = Array.from(
@@ -182,7 +216,7 @@ describe("ElementHistoryPopover", () => {
 			activeIndex: 0,
 		};
 		renderPopover();
-		await click('button[aria-label="Generation history"]');
+		await click(HISTORY_BUTTON);
 		const view = 'button[aria-label="View version 1 larger"]';
 		document.body.querySelector<HTMLElement>(view)?.focus();
 		await click(view);
