@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { GenerationNode } from "../graph";
+import type { ElementNode } from "../graph";
 import type { NodeInputs } from "../inputs";
 import { GenerationQueue } from "../queue";
 import { hasEditsSinceResult, staleReason } from "../stale-reason";
@@ -10,10 +10,10 @@ const node = (
 	{
 		dependsOn = {},
 		...inputs
-	}: Partial<NodeInputs> & { dependsOn?: Record<string, GenerationNode> } = {},
-): GenerationNode => ({ ...imageNode(id, [], inputs), dependsOn });
+	}: Partial<NodeInputs> & { dependsOn?: Record<string, ElementNode> } = {},
+): ElementNode => ({ ...imageNode(id, [], inputs), dependsOn });
 
-const commit = (queue: GenerationQueue, target: GenerationNode, url: string) =>
+const commit = (queue: GenerationQueue, target: ElementNode, url: string) =>
 	queue.commitResult(target, { imageUrl: url, durationSec: 0 });
 
 describe("staleReason", () => {
