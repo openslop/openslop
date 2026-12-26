@@ -16,7 +16,7 @@ export const reviewScript = {
 		- Each part in the right language.
 
 		Then read it as a whole for what the rules can't cover:
-		- Continuity: characters, places, light and props stay consistent between scenes, and each video's startFrame and continuity fit what it shows. If a video and the visual it's joined to are both generated, use view_result on both and check that they match.
+		- Continuity: characters, places, light and props stay consistent between scenes, and each video's startFrame and continuity fit what it shows. If a video uses startFrame or continuity to follow the visual before it, and both are generated, use view_result on both and check that they match.
 		- Dialogue: natural, simple, fits the speaker and the moment.
 		- Pacing: no abrupt cuts and no scenes that drag.
 		- Prompts: clear and specific enough to get the intended result.
