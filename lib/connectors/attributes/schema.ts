@@ -14,12 +14,13 @@ type AttributeEdit =
 			value: z.ZodEnum<Record<string, string>>;
 			icon: IconComponent;
 	  }
-	/** A whole number from `min` to `max`, dragged along a slider. `value` holds every one of them. */
+	/** A whole number from `min` to `max`, dragged along a slider. `value` holds every one of them; `icon` marks it where the label is left out. */
 	| {
 			kind: "range";
 			value: z.ZodEnum<Record<string, string>>;
 			min: number;
 			max: number;
+			icon: IconComponent;
 	  }
 	/** A boolean stored as "true" or "false", switched between two iconed faces. */
 	| {
@@ -49,8 +50,6 @@ export interface AttributeDef {
 	default?: string;
 	/** Kept out of the settings menus, for an attribute set from elsewhere. */
 	hidden?: boolean;
-	/** Laid flat on the element card's header when it has room, for a setting changed often. */
-	onHeader?: true;
 	/** Holds for this provider and model alone. */
 	perModel?: boolean;
 }

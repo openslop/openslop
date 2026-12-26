@@ -1,7 +1,14 @@
+import type { ComponentProps } from "react";
 import { useSlateStatic } from "slate-react";
 import { MediaToggle } from "@/components/ui/media-toggle";
 import { NumberScrubber } from "@/components/ui/number-scrubber";
-import { ButtonMenuTrigger, SelectMenu } from "@/components/ui/select-menu";
+import type { IconComponent } from "@/components/ui/icon";
+import { ICON_SIZES } from "@/components/ui/icon-button";
+import {
+	ButtonMenuTrigger,
+	InlineMenuTrigger,
+	SelectMenu,
+} from "@/components/ui/select-menu";
 import { mergeAttrs } from "@/lib/canvas/editor-ops";
 import type { AttributeDef } from "@/lib/connectors/attributes/schema";
 import {
@@ -17,6 +24,7 @@ import { StartFramePicker } from "./attributes/start-frame-picker";
 import { TextAttributePopover } from "./attributes/text-attribute-popover";
 import { InputAttributeField } from "./attributes/input-attribute-field";
 import { RangeAttributeField } from "./attributes/range-attribute-field";
+import { HeaderIconButton } from "./header-icon-button";
 import {
 	clampedNumber,
 	flatAttributes,
@@ -113,15 +121,11 @@ export function AttributeBadge({
 
 	if (edit.kind === "count") {
 		return (
-			<NumberScrubber
-				label={label}
-				value={parseNumber(value) ?? parseNumber(def.default) ?? edit.min}
+			<ScrubbedAttribute
+				element={element}
+				def={def}
 				min={edit.min}
-				step={1}
-				suffix={unit}
-				onChange={(next) =>
-					mergeAttrs(editor, element.id, { [attrKey]: String(next) })
-				}
+				value={value}
 			/>
 		);
 	}
@@ -145,19 +149,146 @@ export function AttributeBadge({
 	}
 
 	return (
-		<SelectMenu
-			value={value}
-			onChange={handleSelect}
-			options={edit.value.options.map((option) => ({
-				value: option,
-				label: formatValue(option, unit),
-			}))}
-			tooltip={label}
-			contentClassName="max-h-64 min-w-24"
-		>
+		<EnumMenu element={element} def={def} options={edit.value.options}>
 			<ButtonMenuTrigger icon={<edit.icon />} aria-label={summary}>
 				{formatValue(value, unit)}
 			</ButtonMenuTrigger>
+		</EnumMenu>
+	);
+}
+
+function EnumMenu({
+	element,
+	def,
+	options,
+	children,
+}: {
+	element: GeneratableElement;
+	def: AttributeDef;
+	options: readonly string[];
+	children: React.ReactNode;
+}) {
+	const editor = useSlateStatic();
+	return (
+		<SelectMenu
+			value={flatAttributes(element)[def.key] ?? ""}
+			onChange={(next) => mergeAttrs(editor, element.id, { [def.key]: next })}
+			options={options.map((option) => ({
+				value: option,
+				label: formatValue(option, def.unit),
+			}))}
+			tooltip={def.label}
+			contentClassName="max-h-64 min-w-24"
+		>
+			{children}
 		</SelectMenu>
+	);
+}
+
+/** A setting laid flat among the header's quiet controls, a range as a value dragged sideways. */
+export function FlatAttributeBadge({
+	element,
+	def,
+}: {
+	element: GeneratableElement;
+	def: AttributeDef;
+}) {
+	const { edit } = def;
+	const value = flatAttributes(element)[def.key] ?? "";
+	if (edit?.kind === "range")
+		return (
+			<ScrubbedAttribute
+				element={element}
+				def={def}
+				min={edit.min}
+				max={edit.max}
+				value={value}
+				icon={edit.icon}
+				look="inline"
+			/>
+		);
+	if (edit?.kind === "toggle")
+		return (
+			<FlatToggle
+				element={element}
+				def={def}
+				on={isToggleOn(value)}
+				faces={edit}
+			/>
+		);
+	if (edit?.kind === "enum")
+		return (
+			<EnumMenu element={element} def={def} options={edit.value.options}>
+				<InlineMenuTrigger aria-label={`${def.label}: ${value || UNSET}`}>
+					<edit.icon size={ICON_SIZES.sm} />
+					{formatValue(value, def.unit)}
+				</InlineMenuTrigger>
+			</EnumMenu>
+		);
+	return <AttributeBadge element={element} def={def} />;
+}
+
+function ScrubbedAttribute({
+	element,
+	def,
+	value,
+	min,
+	max,
+	icon,
+	look,
+}: {
+	element: GeneratableElement;
+	def: AttributeDef;
+	value: string;
+	min: number;
+	max?: number;
+	icon?: IconComponent;
+	look?: ComponentProps<typeof NumberScrubber>["look"];
+}) {
+	const editor = useSlateStatic();
+	return (
+		<NumberScrubber
+			label={def.label}
+			value={parseNumber(value) ?? parseNumber(def.default) ?? min}
+			min={min}
+			max={max}
+			step={1}
+			suffix={def.unit}
+			icon={icon}
+			look={look}
+			onChange={(next) =>
+				mergeAttrs(editor, element.id, { [def.key]: String(next) })
+			}
+		/>
+	);
+}
+
+/** A toggle laid flat: its current face, flipped by a click. */
+function FlatToggle({
+	element,
+	def,
+	on,
+	faces,
+}: {
+	element: GeneratableElement;
+	def: AttributeDef;
+	on: boolean;
+	faces: Record<"on" | "off", { icon: IconComponent; label: string }>;
+}) {
+	const editor = useSlateStatic();
+	const face = on ? faces.on : faces.off;
+	return (
+		<HeaderIconButton
+			label={face.label}
+			ariaLabel={def.label}
+			aria-pressed={on}
+			onClick={() =>
+				mergeAttrs(editor, element.id, {
+					[def.key]: on ? TOGGLE_OFF : TOGGLE_ON,
+				})
+			}
+		>
+			<face.icon />
+		</HeaderIconButton>
 	);
 }

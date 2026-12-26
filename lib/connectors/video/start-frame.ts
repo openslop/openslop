@@ -34,7 +34,6 @@ export const startFrameDef: AttributeDef = {
 		]),
 	},
 	default: NO_FRAME,
-	onHeader: true,
 };
 
 export const CONTINUITY_ATTR = "continuity";

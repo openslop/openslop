@@ -51,17 +51,6 @@ describe("ElementSettings", () => {
 		expect(listedLabels()).toEqual(defs.map(({ label }) => label));
 	});
 
-	it("keeps out of the roomy header's menu what the header lays flat", async () => {
-		mount("video");
-		await click(`${trigger("Generation settings")}.hidden`);
-
-		expect(listedLabels()).toEqual(
-			attributeSchemaFor("video")
-				.generationSettingsDefs.filter((def) => !def.onHeader)
-				.map(({ label }) => label),
-		);
-	});
-
 	it("leaves out a menu with nothing in it", () => {
 		mount("sound");
 

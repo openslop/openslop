@@ -9,12 +9,28 @@ import {
 } from "@/components/ui/use-number-scrub";
 import { cn } from "@/lib/utils";
 
-/** Compact numeric field on the panel's toggle pill; see useNumberScrub. */
+const LOOKS = {
+	/** On the panel's toggle pill. */
+	pill: {
+		shell: "h-8 bg-media-toggle-bg text-media-toggle-fg",
+		hover: "hover:bg-media-toggle-hover-bg",
+		iconSize: ICON_SIZES.default,
+	},
+	/** Quiet among the inline controls of a header. */
+	inline: {
+		shell: "h-7 text-muted-foreground",
+		hover: "hover:bg-button-hover hover:text-foreground",
+		iconSize: ICON_SIZES.sm,
+	},
+};
+
+/** Compact numeric field, dragged sideways or typed into; see useNumberScrub. */
 export function NumberScrubber({
 	label,
 	tooltip,
 	suffix = "",
 	icon: Icon,
+	look = "pill",
 	className,
 	...scrub
 }: NumberScrubOptions & {
@@ -23,13 +39,15 @@ export function NumberScrubber({
 	tooltip?: string;
 	suffix?: string;
 	icon?: IconComponent;
+	look?: keyof typeof LOOKS;
 	className?: string;
 }) {
 	const { editing, inputProps, scrubProps } = useNumberScrub(scrub);
 	const { value, max = value } = scrub;
 
 	const shell = cn(
-		"focus-ring flex h-8 items-center gap-1.5 rounded-md bg-media-toggle-bg px-2 text-media-toggle-fg transition-colors",
+		"focus-ring flex items-center gap-1.5 rounded-md px-2 transition-colors",
+		LOOKS[look].shell,
 		className,
 	);
 	// Reserving the widest value keeps a bounded box one size, whether it is
@@ -40,7 +58,7 @@ export function NumberScrubber({
 	if (editing) {
 		return (
 			<div className={cn(shell, "ring-2 ring-ring")}>
-				{Icon && <Icon size={ICON_SIZES.default} />}
+				{Icon && <Icon size={LOOKS[look].iconSize} />}
 				<input
 					{...inputProps}
 					aria-label={label}
@@ -60,10 +78,11 @@ export function NumberScrubber({
 				aria-valuetext={`${value}${suffix}`}
 				className={cn(
 					shell,
-					"cursor-ew-resize touch-none select-none hover:bg-media-toggle-hover-bg",
+					"cursor-ew-resize touch-none select-none",
+					LOOKS[look].hover,
 				)}
 			>
-				{Icon && <Icon size={ICON_SIZES.default} />}
+				{Icon && <Icon size={LOOKS[look].iconSize} />}
 				<span className={valueClassName} style={{ minWidth: valueWidth }}>
 					{value}
 					{suffix}

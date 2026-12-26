@@ -97,6 +97,7 @@ export function ElementContainer({
 								REVEAL_ON_HOVER.card,
 							)}
 						>
+							<GenerationSettingsMenu element={element} />
 							<ElementTools element={element} />
 							<Separator orientation="vertical" className="mx-1 h-4" />
 							<ResetEditsButton look="icon" />
@@ -152,7 +153,6 @@ function SeekSurface({
 function ElementTools({ element }: { element: ContentElement }) {
 	const tools = (
 		<>
-			<GenerationSettingsMenu element={element} />
 			<PlaybackSettingsMenu element={element} />
 			{ELEMENT_CONFIGS[element.type].tools?.map((Tool, index) => (
 				<Tool key={index} element={element} />
@@ -164,7 +164,7 @@ function ElementTools({ element }: { element: ContentElement }) {
 	);
 	return (
 		<>
-			<div className="flex items-center gap-0.5 @max-sm/header:hidden">
+			<div className="flex items-center gap-0.5 @max-3xl/header:hidden">
 				{tools}
 			</div>
 			<Popover>
@@ -173,7 +173,7 @@ function ElementTools({ element }: { element: ContentElement }) {
 						<IconButton
 							ariaLabel="More actions"
 							size="sm"
-							className="hidden @max-sm/header:flex"
+							className="hidden @max-3xl/header:flex"
 						>
 							<MoreVertical />
 						</IconButton>

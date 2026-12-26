@@ -39,5 +39,4 @@ export const referenceImagesDef: AttributeDef = {
 	key: REFERENCE_IMAGES_ATTR,
 	label: "References",
 	edit: imagesEdit,
-	onHeader: true,
 };

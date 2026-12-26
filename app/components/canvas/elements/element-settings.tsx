@@ -15,45 +15,35 @@ import {
 	SlidersHorizontal,
 	type IconComponent,
 } from "@/components/ui/icon";
-import { AttributeBadge } from "./attribute-badge";
+import { AttributeBadge, FlatAttributeBadge } from "./attribute-badge";
 import { HeaderIconButton } from "./header-icon-button";
 
 interface SettingsProps {
 	element: GeneratableElement;
 }
 
-/** The generation settings changed often, laid flat while the header has room. */
+/** Every generation setting, laid flat while the header has room. */
 export function GenerationSettingsBadges({ element }: SettingsProps) {
-	const defs = elementSchema(element).generationSettingsDefs.filter(
-		(def) => def.onHeader,
-	);
 	return (
-		<span className="hidden @3xl/header:contents">
-			{defs.map((def) => (
-				<AttributeBadge key={def.key} element={element} def={def} />
+		<span className="hidden @min-[39rem]/header:contents">
+			{elementSchema(element).generationSettingsDefs.map((def) => (
+				<FlatAttributeBadge key={def.key} element={element} def={def} />
 			))}
 		</span>
 	);
 }
 
-/** Every generation setting while the header is narrow, the rest once its badges are laid flat. */
+/** The generation settings folded away once the header is too narrow to lay them flat. */
 export function GenerationSettingsMenu({ element }: SettingsProps) {
-	const defs = elementSchema(element).generationSettingsDefs;
-	const menu = {
-		title: "Generation settings",
-		note: "Changing these makes the result stale until you regenerate.",
-		icon: SlidersHorizontal,
-		element,
-	};
 	return (
-		<>
-			<SettingsMenu {...menu} defs={defs} className="@3xl/header:hidden" />
-			<SettingsMenu
-				{...menu}
-				defs={defs.filter((def) => !def.onHeader)}
-				className="hidden @3xl/header:inline-flex"
-			/>
-		</>
+		<SettingsMenu
+			title="Generation settings"
+			note="Changing these makes the result stale until you regenerate."
+			icon={SlidersHorizontal}
+			element={element}
+			defs={elementSchema(element).generationSettingsDefs}
+			className="@min-[39rem]/header:hidden"
+		/>
 	);
 }
 

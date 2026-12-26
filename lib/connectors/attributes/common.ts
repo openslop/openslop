@@ -1,5 +1,13 @@
 import { z } from "zod";
-import { Freeze, Monitor, Motion, Repeat } from "@/components/ui/icon";
+import {
+	Freeze,
+	Monitor,
+	Motion,
+	Repeat,
+	Timer,
+	Volume2,
+	type IconComponent,
+} from "@/components/ui/icon";
 import { boundsOf, parseNumber } from "@/lib/canvas/element-attributes";
 import {
 	DEFAULT_DURATION,
@@ -19,13 +27,14 @@ import {
 import type { AttributeDef } from "./schema";
 
 /** A slider over consecutive whole-number options, which stay the only values it accepts. */
-const rangeEdit = (options: readonly string[]) => ({
+const rangeEdit = (options: readonly string[], icon: IconComponent) => ({
 	kind: "range" as const,
 	value: z.enum(options),
+	icon,
 	...boundsOf(options),
 });
 
-const volumeRange = rangeEdit(VOLUME_OPTIONS);
+const volumeRange = rangeEdit(VOLUME_OPTIONS, Volume2);
 
 export const toggleValue = z.enum([TOGGLE_OFF, TOGGLE_ON]);
 
@@ -74,7 +83,7 @@ export const durationDef = (maxSec: number): AttributeDef => ({
 	key: "duration",
 	label: "Duration",
 	unit: "s",
-	edit: rangeEdit(durationOptions(maxSec)),
+	edit: rangeEdit(durationOptions(maxSec), Timer),
 	default: DEFAULT_DURATION,
 	perModel: true,
 });
