@@ -48,7 +48,6 @@ export const continuityDef: AttributeDef = {
 		on: { icon: LinkedOn, label: "Linked to the previous scene's look" },
 	},
 	default: TOGGLE_OFF,
-	needsPreviousVisual: true,
 };
 
 /** `at` is how far through the video the frame sits. */

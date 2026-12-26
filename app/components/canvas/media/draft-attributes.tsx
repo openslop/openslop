@@ -5,11 +5,11 @@ import type { ComponentType } from "react";
 import { elementSchema } from "@/lib/canvas/element-connector";
 import type { GeneratableElement } from "@/lib/canvas/types";
 import type { AttributeDef } from "@/lib/connectors/attributes/schema";
+import { CONTINUITY_ATTR } from "@/lib/connectors/video/start-frame";
 import { AttributeBadge } from "../elements/attribute-badge";
 import type { LaidOutTarget } from "../elements/attributes/attribute-target";
 import { ReferenceImagesEditor } from "../elements/attributes/reference-images-popover";
 import { DraftStartFrame } from "../elements/attributes/start-frame-picker";
-import { useGenerationSettings } from "../elements/attributes/use-generation-settings";
 import { PanelField, PanelSection } from "../panel/panel-card";
 
 type EditKind = NonNullable<AttributeDef["edit"]>["kind"];
@@ -42,11 +42,12 @@ export function DraftPictures({ element }: { element: GeneratableElement }) {
 
 const isSlider = (def: AttributeDef) => def.edit?.kind === "range";
 
-/** Every other setting; layout belongs to a scene. */
+/** Every other setting; layout and continuity belong to a scene. */
 export function DraftSettings({ element }: { element: GeneratableElement }) {
-	const defs = useGenerationSettings(element);
 	const [sliders, chips] = partition(
-		defs.filter((def) => !laidFlat(def)),
+		elementSchema(element).generationSettingsDefs.filter(
+			(def) => !laidFlat(def) && def.key !== CONTINUITY_ATTR,
+		),
 		isSlider,
 	);
 	return (
