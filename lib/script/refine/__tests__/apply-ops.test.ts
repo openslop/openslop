@@ -455,12 +455,13 @@ describe("applyRefineOp — set", () => {
 		const result = applyRefineOp(editor, {
 			op: "set",
 			id: "n1",
-			attrs: { provider: "cartesia", model: "Sonic 3.6" },
+			attrs: { provider: "cartesia", model: "Slop Voice v9" },
 		});
 
 		expect(result).toEqual({
 			ok: false,
-			reason: 'set: speech offers no provider "cartesia", model "Sonic 3.6"',
+			reason:
+				'set: speech offers no provider "cartesia", model "Slop Voice v9"',
 		});
 	});
 
@@ -867,6 +868,56 @@ describe("applyRefineOp — assets", () => {
 			"sound",
 			"speech",
 		]);
+	});
+});
+
+describe("applyRefineOp — models", () => {
+	const { provider, model } = DEFAULT_MODELS.video;
+	const UNSERVED = { provider, model: "Slop Video v9" };
+
+	const videoEditor = () =>
+		makeEditor([
+			scene([content("video", "v1", "a city", { provider, model })]),
+		]);
+
+	it.each<[string, RefineOp]>([
+		[
+			"an insert",
+			{ op: "insert", elements: [{ type: "video", attrs: UNSERVED }] },
+		],
+		[
+			"an asset",
+			{ op: "asset", type: "asset_voice", attrs: { name: "Mia", ...UNSERVED } },
+		],
+		["a set", { op: "set", id: "v1", attrs: UNSERVED }],
+		[
+			"an insert with no provider",
+			{ op: "insert", elements: [{ type: "video", attrs: { model } }] },
+		],
+	])("refuses %s on a model the catalog lacks, changing nothing", (_, op) => {
+		const editor = videoEditor();
+		const before = editor.children;
+
+		expect(applyRefineOp(editor, op)).toMatchObject({
+			ok: false,
+			reason: expect.stringContaining("list_models"),
+		});
+		expect(editor.children).toBe(before);
+	});
+
+	it("takes a model by name alone from the provider the element is on", () => {
+		const editor = videoEditor();
+
+		applyRefineOp(editor, {
+			op: "set",
+			id: "v1",
+			attrs: { model: "Kling 4 Omni" },
+		});
+
+		expect(flatAttributes(getNode(editor, "v1"))).toMatchObject({
+			provider,
+			model: "Kling 4 Omni",
+		});
 	});
 });
 
