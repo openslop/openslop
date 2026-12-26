@@ -6,8 +6,9 @@ import { defineTool } from "./define-tool";
 
 export const cancelGeneration = defineTool({
 	description: dedent`
-	  Cancel queued or running generations. Omit ids to stop every active generation.
-	  Ids that are not currently generating are reported in notRunning.
+	  Cancel elements that are queued or generating, along with any queued element left without
+	  one it needs. Omit ids to cancel everything. Ids with nothing to cancel come back in
+	  notRunning.
 	`,
 	input: z.object({
 		ids: z
