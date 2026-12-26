@@ -4,7 +4,7 @@ import type { Skill } from "./registry";
 export const reviewScript = {
 	name: "review-script",
 	description:
-		"Reviewing the script on the canvas against the rules it was written to, then fixing what breaks them. Load it with osml, video-formats, video-prompts and music-prompts after every write_script or edit_script, and when the user asks for a review.",
+		"Reviewing the script on the canvas against the rules it was written to, then fixing what breaks them. Load it with osml, video-formats, video-prompts and music-prompts after write_script, after an edit_script that changes scenes, and when the user asks for a review.",
 	content: dedent`
 		## Reading
 		Run read_script and read_script_settings. Review only the scenes, not the assets. After an edit, review the scenes it changed and the ones next to them. If a format is set, review against it.

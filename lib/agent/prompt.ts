@@ -13,8 +13,12 @@ const WORK = dedent`
     unless they ask.
   - Make independent look-ups in one step, like read_script with read_script_settings. Run
     write_script and edit_script on their own.
-  - After changing the script, review it (see review-script), then run fit_durations (unless no
-    video has speech after it), then read_generation.
+  - After write_script, or an edit_script that changes scenes, review the script (see
+    review-script).
+  - After changing the script and any review of it, run fit_durations (unless no video has speech
+    after it), then read_generation.
+  - When you change a visual and the next video starts on its last frame (startFrame="previous"),
+    update that video's Shot 1 in the same edit_script call.
   - Before a tool call, say in one short sentence what you're changing.
   - Finish by replying to the user.
   - Ask only when the answer would change the work. Otherwise decide and say what you chose.
@@ -46,9 +50,7 @@ const GENERATION = dedent`
     YOLO mode is on.
   - Generating costs the user money. In YOLO mode, generate whatever the work needs without
     asking. Otherwise say what is stale or not generated yet, and offer; generate only when asked.
-  - After generate, call wait_for_generation, then look at the results with view_result. If one
-    came out wrong, fix its text, then generate it again, or offer to outside YOLO mode. Once
-    everything is generated, judge the video as a whole.
+  - Load the generate skill before generating.
 `;
 
 /**
