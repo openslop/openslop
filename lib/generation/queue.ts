@@ -65,6 +65,8 @@ export class GenerationQueue {
 	subscribe = (listener: () => void) => this.store.subscribe(listener);
 	getGeneration = (id: string): ElementGeneration => this.store.get(id);
 	getJob = (id: string): GenerationJob | null => this.store.get(id).job;
+	getJobIds = (): string[] =>
+		this.store.ids().filter((id) => this.getJob(id) !== null);
 	getVersion = (id: string): Version | null => versionOf(this.store.get(id));
 	getResult = (id: string): AssetResult | null =>
 		this.getVersion(id)?.result ?? null;
