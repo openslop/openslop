@@ -74,7 +74,6 @@ export function usePreviousPictures(
 		};
 	if (!result?.videoUrl)
 		return { kind: "empty", reason: "The previous scene hasn't generated" };
-	if (frames.length === 0) return { kind: "ready", pictures: [] };
 	if (decoded.kind === "decoding") return { kind: "loading" };
 	if (decoded.kind === "failed")
 		return { kind: "empty", reason: "Couldn't preview the previous scene" };

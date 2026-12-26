@@ -160,6 +160,15 @@ describe("ReferenceImagesPopover", () => {
 		expect(document.body.textContent).toContain("+1 from the previous scene");
 	});
 
+	it("adds nothing from the previous scene while unlinked from it", () => {
+		const unlinked = {
+			...tagging("video"),
+			generationAttributes: { continuity: "false" },
+		} as ContentElement;
+
+		expect(open(unlinked, true)).toBe("References: Project (0)");
+	});
+
 	it.each([
 		["one of its own", "https://img/own.png"],
 		["emptied", ""],

@@ -40,7 +40,9 @@ export function ContinuityReferencesPopover({
 		linked ? CONTINUITY_FRAMES : [],
 	);
 	const added =
-		linkedPictures.kind === "ready" ? linkedPictures.pictures.length : 0;
+		linked && linkedPictures.kind === "ready"
+			? linkedPictures.pictures.length
+			: 0;
 
 	return (
 		<ReferenceImagesPopover {...popover} added={added}>

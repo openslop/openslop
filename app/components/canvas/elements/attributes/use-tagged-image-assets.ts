@@ -3,6 +3,7 @@
 import compact from "lodash/compact";
 import isEqual from "lodash/isEqual";
 import { useSlateSelector } from "slate-react";
+import { useShallow } from "zustand/react/shallow";
 import { findImageAsset } from "@/lib/canvas/assets";
 import type { GeneratableElement } from "@/lib/canvas/types";
 import { getPrimaryUrl } from "@/lib/connectors/asset-url";
@@ -23,12 +24,11 @@ export function useTaggedImageAssets(element: GeneratableElement): string[] {
 			),
 		isEqual,
 	);
-	// Joined, so the selector returns a value that compares equal between reads.
-	const withImage = useQueueSelector((q) =>
-		assets
-			.filter(({ id }) => getPrimaryUrl(q.getResult(id), "image"))
-			.map(({ name }) => name)
-			.join("\n"),
+	return useQueueSelector(
+		useShallow((q) =>
+			assets
+				.filter(({ id }) => getPrimaryUrl(q.getResult(id), "image"))
+				.map(({ name }) => name),
+		),
 	);
-	return withImage ? withImage.split("\n") : [];
 }

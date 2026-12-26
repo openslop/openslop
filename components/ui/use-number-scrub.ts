@@ -60,6 +60,7 @@ export function useNumberScrub({
 	const scrub = useRef<HTMLDivElement>(null);
 
 	const change = (next: number) => {
+		if (next === value) return;
 		onChange?.(next);
 		onCommit?.(next);
 	};

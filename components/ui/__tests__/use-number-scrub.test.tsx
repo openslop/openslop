@@ -179,6 +179,15 @@ describe("useNumberScrub", () => {
 		expect(document.activeElement).toBe(spinbuttonIn(container));
 	});
 
+	it("commits nothing when the value is closed unchanged", () => {
+		const onChange = vi.fn();
+		const onCommit = vi.fn();
+		press(openInput(mount(onChange, onCommit)), "Enter");
+
+		expect(onChange).not.toHaveBeenCalled();
+		expect(onCommit).not.toHaveBeenCalled();
+	});
+
 	it("keeps a typed value inside its range", () => {
 		const onChange = vi.fn();
 		const input = openInput(mount(onChange));
