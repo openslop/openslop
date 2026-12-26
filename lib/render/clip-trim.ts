@@ -2,6 +2,7 @@ import type { Caption } from "@remotion/captions";
 import { clamp } from "@/lib/utils";
 import { isBlankScene } from "./blank-scene";
 import {
+	FPS,
 	MIN_DURATION_SEC,
 	type ResolvedElement,
 	type Sequence,
@@ -56,23 +57,29 @@ export const playedTrim = ({ element, duration }: Sequence): Trim => ({
 	trimDurationSec: duration,
 });
 
+/** Clip lengths snap to a frame, so a cut on a word's edge can land just inside it. */
+const WORD_EDGE_SLACK_MS = 1000 / FPS;
+
 /** The words spoken whole inside the clip, timed from its trim start, and where they sit among the element's own. */
 export function trimCaptions(
 	captions: Caption[],
 	{ trimStartSec, trimDurationSec }: Trim,
 ): TrimmedCaptions {
 	const trimStartMs = trimStartSec * 1000;
-	const trimEndMs = trimStartMs + trimDurationSec * 1000;
+	const durationMs = trimDurationSec * 1000;
+	const earliestStartMs = trimStartMs - WORD_EDGE_SLACK_MS;
+	const latestEndMs = trimStartMs + durationMs + WORD_EDGE_SLACK_MS;
 	const firstWordIndex = captions.filter(
-		(caption) => caption.startMs < trimStartMs,
+		(caption) => caption.startMs < earliestStartMs,
 	).length;
-	const end = captions.filter((caption) => caption.endMs <= trimEndMs).length;
+	const end = captions.filter((caption) => caption.endMs <= latestEndMs).length;
+	const inClip = (ms: number) => clamp(ms - trimStartMs, 0, durationMs);
 	return {
 		firstWordIndex,
 		words: captions.slice(firstWordIndex, end).map((caption) => ({
 			...caption,
-			startMs: caption.startMs - trimStartMs,
-			endMs: caption.endMs - trimStartMs,
+			startMs: inClip(caption.startMs),
+			endMs: inClip(caption.endMs),
 		})),
 	};
 }

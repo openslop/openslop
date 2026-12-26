@@ -39,15 +39,16 @@ export function NewNamedAssetDialog({
 	const [kind, setKind] = useState(preset.kind ?? "character");
 	const [name, setName] = useState(preset.name ?? "");
 
-	const normalized = normalizeAssetName(name);
-	const collision = names.includes(normalized);
-	const canSubmit = !!normalized && !collision;
+	// A `{{Name}}` finds its asset by exact name, so one it presets stays as written.
+	const assetName = name === preset.name ? name : normalizeAssetName(name);
+	const collision = names.includes(assetName);
+	const canSubmit = !!assetName && !collision;
 	const label = ASSET_KIND_SPECS[kind].label;
 
 	const handleSubmit = (event: React.FormEvent) => {
 		event.preventDefault();
 		if (!canSubmit) return;
-		onCreated(kind, normalized);
+		onCreated(kind, assetName);
 	};
 
 	return (
@@ -80,7 +81,7 @@ export function NewNamedAssetDialog({
 
 				{collision && (
 					<FieldError>
-						“{normalized}” is already taken. Pick another name.
+						“{assetName}” is already taken. Pick another name.
 					</FieldError>
 				)}
 

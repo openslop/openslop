@@ -119,14 +119,14 @@ describe("NewNamedAssetDialog", () => {
 		expect(canvas.editor.children).toEqual([]);
 	});
 
-	it("hands on the kind picked", async () => {
+	it("hands on the kind picked, and the name a reference presets as it is written", async () => {
 		canvas = mountOnCanvas();
-		open({ name: "old mill" });
+		open({ name: "Isle of Skye" });
 
 		await click('button[role="radio"]:nth-child(2)');
 		await click('button[type="submit"]');
 
-		expect(onCreated).toHaveBeenCalledWith("location", "Old Mill");
+		expect(onCreated).toHaveBeenCalledWith("location", "Isle of Skye");
 	});
 
 	it.each([

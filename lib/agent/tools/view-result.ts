@@ -8,8 +8,11 @@ import { defineTool, imageOutput, seconds } from "./define-tool";
 const imageLine = ({ url, at }: ResultView["images"][number]) =>
 	at === undefined ? `image: ${url}` : `frame at ${seconds(at)}: ${url}`;
 
+/** Fine enough to cut a clip on a word without clipping it. */
+const wordTime = (ms: number) => `${(ms / 1000).toFixed(2)}s`;
+
 const wordLine = ({ text, startMs, endMs }: ResultView["words"][number]) =>
-	`[${seconds(startMs / 1000)}-${seconds(endMs / 1000)}] ${text}`;
+	`[${wordTime(startMs)}-${wordTime(endMs)}] ${text}`;
 
 /** What the model is about to see, URL by URL, then every word with its time. */
 export const describeResult = ({ durationSec, images, words }: ResultView) =>
