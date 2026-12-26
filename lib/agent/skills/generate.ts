@@ -20,7 +20,7 @@ export const generate = {
 		A video with only ${CONTINUITY_ATTR}="${TOGGLE_ON}" doesn't have to wait. The previous visual is generated first and sent as a reference automatically.
 
 		1. If no element has to wait, call generate without ids. Otherwise call generate with the ids of every ungenerated or stale element, except the waiting elements and any element that depends on one.
-		2. Call wait_for_generation for the elements that the waiting elements depend on, then view_result on each. Fix a result's prompt and generate it again only if it has a mistake the viewer would notice, like the wrong character or a missing action. If it only differs from its prompt in small ways, keep it. Outside YOLO mode, offer to generate it again instead.
+		2. Call wait_for_generation for the elements that the waiting elements depend on, then view_result on each. Fix a result's prompt and generate it again only if it has a mistake the viewer would notice. Outside YOLO mode, offer to generate it again instead.
 		3. Update each waiting element whose dependencies you have now checked: rewrite a video's Shot 1 to match the previous visual's last frame, or add the picture's URL to an asset. Then generate those elements, along with any element that was only waiting for them. Repeat steps 2 and 3 until every element has been generated.
 		4. Call wait_for_generation for every element still generating, then view_result on each picture and video you haven't viewed. Follow the same rule as in step 2.
 
