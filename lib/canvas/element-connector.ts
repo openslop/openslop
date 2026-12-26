@@ -1,10 +1,13 @@
 import { resolveAttributeSchema } from "@/lib/connectors/attributes/by-type";
 import { nameDef } from "@/lib/connectors/attributes/common";
 import { referenceImagesDef } from "@/lib/connectors/attributes/reference-images";
-import { AttributeSchema } from "@/lib/connectors/attributes/schema";
+import {
+	type AttributeDef,
+	AttributeSchema,
+} from "@/lib/connectors/attributes/schema";
 import { resolveModel } from "@/lib/connectors/models";
 import type { ConnectorRegistry } from "@/lib/connectors/registry";
-import { CONTINUITY_ATTR } from "@/lib/connectors/video/start-frame";
+import { continuityDef } from "@/lib/connectors/video/start-frame";
 import { VOICE_ATTRIBUTES } from "@/lib/connectors/voice/attributes";
 import type {
 	AssetConnectorType,
@@ -57,17 +60,8 @@ const imageAssetSchema: SchemaFor = (attributes) =>
 		),
 	]);
 
-/** A draft stands alone, with no scene before it to continue from. */
-const videoDraftSchema: SchemaFor = (attributes) =>
-	AttributeSchema.from(
-		attributeSchemaFor("video", attributes).defs.filter(
-			(def) => def.key !== CONTINUITY_ATTR,
-		),
-	);
-
-/** A project asset's attributes are its own, as is a video draft's; content and other drafts take their connector's. */
+/** A project asset's attributes are its own; content and drafts take their connector's. */
 const OWN_ATTRIBUTES: Partial<Record<ElementType, SchemaFor>> = {
-	asset_media_video: videoDraftSchema,
 	asset_avatar: imageAssetSchema,
 	asset_location: imageAssetSchema,
 	asset_prop: imageAssetSchema,
@@ -77,8 +71,12 @@ const OWN_ATTRIBUTES: Partial<Record<ElementType, SchemaFor>> = {
 		AttributeSchema.from([
 			{ ...referenceImagesDef, key: REFERENCE_URLS_ATTR, hidden: true },
 		]),
-} satisfies Record<ProjectAssetType, SchemaFor> &
-	Partial<Record<ElementType, SchemaFor>>;
+} satisfies Record<ProjectAssetType, SchemaFor>;
+
+/** Offered only by a scene on the canvas, since it reads the scene before it; a draft stands alone. */
+const SCENE_DEFS: Partial<Record<ElementType, readonly AttributeDef[]>> = {
+	video: [continuityDef],
+};
 
 export function attributeSchemaFor(
 	type: ElementType,
@@ -88,7 +86,12 @@ export function attributeSchemaFor(
 	if (own) return own(attributes);
 	const connector = connectorOf(type);
 	if (!connector) throw new Error(`"${type}" has no attributes`);
-	return resolveAttributeSchema(connector, resolveModel(connector, attributes));
+	const schema = resolveAttributeSchema(
+		connector,
+		resolveModel(connector, attributes),
+	);
+	const scene = SCENE_DEFS[type];
+	return scene ? AttributeSchema.from([...schema.defs, ...scene]) : schema;
 }
 
 export const elementSchema = (element: CanvasElement): AttributeSchema =>
