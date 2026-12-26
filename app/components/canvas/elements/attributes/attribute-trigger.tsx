@@ -4,7 +4,14 @@ import { InlineMenuTrigger } from "@/components/ui/select-menu";
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import { PopoverHeader, PopoverTrigger } from "@/components/ui/popover";
 
-/** The quiet button that opens an attribute's editor, matching the model's. */
+export const UNSET = "—";
+
+export const summaryOf = (label: string, value: string) =>
+	`${label}: ${value || UNSET}`;
+
+export const LEAD_AVATAR = { size: "xs", shape: "square" } as const;
+
+/** The quiet button that opens an attribute's editor. */
 export function AttributeTrigger({
 	tooltip,
 	lead,

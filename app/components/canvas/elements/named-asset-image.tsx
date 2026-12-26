@@ -4,7 +4,7 @@ import type { ComponentProps } from "react";
 import { ICON_SIZES } from "@/components/ui/icon-button";
 import { useImageAsset } from "../hooks/use-image-asset";
 import { ASSET_KIND_ICONS } from "./asset-kinds";
-import { PictureAvatar, type PictureAvatarSize } from "./picture-avatar";
+import { PictureAvatar } from "./picture-avatar";
 
 const FALLBACK_ICON_PX = { sm: ICON_SIZES.header, xs: ICON_SIZES.sm };
 
@@ -14,12 +14,10 @@ export function NamedAssetImage({
 	size = "sm",
 	shape,
 	className,
-}: {
-	name?: string;
-	size?: PictureAvatarSize;
-	shape?: ComponentProps<typeof PictureAvatar>["shape"];
-	className?: string;
-}) {
+}: { name?: string } & Pick<
+	ComponentProps<typeof PictureAvatar>,
+	"size" | "shape" | "className"
+>) {
 	const { url, kind = "character" } = useImageAsset(name);
 	const Icon = ASSET_KIND_ICONS[kind];
 	return (

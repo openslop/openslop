@@ -44,6 +44,14 @@ describe("isSurfaceClick", () => {
 		expect(isSurfaceClick(surface, target)).toBe(false);
 	});
 
+	it("leaves a label its own click, which goes to its control", () => {
+		const { surface, target } = mount(
+			`<label><span id="target"></span></label>`,
+		);
+
+		expect(isSurfaceClick(surface, target)).toBe(false);
+	});
+
 	it("ignores a click that reaches the surface only through a portal", () => {
 		const { surface } = mount("");
 		const popover = document.createElement("div");

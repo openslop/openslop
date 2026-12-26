@@ -27,7 +27,12 @@ import { PictureAvatar } from "../picture-avatar";
 import { NoReferenceImages } from "../reference-images";
 import type { GeneratableElement } from "@/lib/canvas/types";
 import type { AttributeTarget, LaidOutTarget } from "./attribute-target";
-import { AttributePopoverSection, AttributeTrigger } from "./attribute-trigger";
+import {
+	AttributePopoverSection,
+	AttributeTrigger,
+	LEAD_AVATAR,
+	summaryOf,
+} from "./attribute-trigger";
 import { useTaggedImageAssets } from "./use-tagged-image-assets";
 
 export type ReferenceImagesPopoverProps = AttributeTarget & {
@@ -121,19 +126,14 @@ export function ReferenceImagesEditor({
 /** References generation adds on its own, under the element's: read-only. */
 export function AddedReferences({
 	caption,
-	action,
 	children,
 }: {
 	caption: string;
-	action?: React.ReactNode;
 	children?: React.ReactNode;
 }) {
 	return (
 		<section className="mt-3 border-t border-border pt-3">
-			<div className="mb-2 flex items-center justify-between gap-2">
-				<p className="text-label">{caption}</p>
-				{action}
-			</div>
+			<p className="mb-2 text-label">{caption}</p>
 			{children}
 		</section>
 	);
@@ -166,10 +166,8 @@ function TaggedReferences({ element }: { element: GeneratableElement }) {
 	);
 }
 
-const LEAD_PICTURES = 3;
-const LEAD_AVATAR = { size: "xs", shape: "square" } as const;
+const LEAD_PICTURES = 2;
 
-/** The first few pictures the generation is sent, the element's before its tagged assets'. */
 function ReferencesLead({
 	urls,
 	tagged,
@@ -203,7 +201,7 @@ export function ReferenceImagesPopover({
 	return (
 		<Popover>
 			<AttributeTrigger
-				tooltip={`${target.label}: ${summary}`}
+				tooltip={summaryOf(target.label, summary)}
 				lead={<ReferencesLead urls={references.urls} tagged={tagged} />}
 			>
 				{count || "None"}

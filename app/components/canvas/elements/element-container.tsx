@@ -29,12 +29,12 @@ import {
 } from "./generate-button";
 import { ElementHistoryPopover } from "./element-history-popover";
 import { HeaderIconButton } from "./header-icon-button";
-import { ResetEditsButton } from "./reset-edits-button";
+import { HeaderResetEditsButton } from "./reset-edits-button";
 import { GenerateControlsProvider } from "./generate-controls-context";
 import {
-	GenerationSettingsBadges,
+	FlatGenerationSettings,
 	GenerationSettingsMenu,
-	PlaybackSettingsMenu,
+	LayoutSettingsMenu,
 } from "./element-settings";
 import { ElementPrompt } from "./element-input";
 import { ELEMENT_CONFIGS } from "./element-configs";
@@ -48,6 +48,18 @@ interface ElementContainerProps {
 	element: ContentElement;
 	children: React.ReactNode;
 }
+
+/** The header lays the generation settings flat from 672px; below, a menu holds them. */
+const SETTINGS_FOLD = {
+	flat: "hidden @2xl/header:contents",
+	folded: "contents @2xl/header:hidden",
+};
+
+/** Below 768px the header's tools move behind More actions, leaving the settings room. */
+const TOOLS_FOLD = {
+	out: "@max-3xl/header:hidden",
+	folded: "hidden @max-3xl/header:flex",
+};
 
 export function ElementContainer({
 	attributes,
@@ -78,29 +90,28 @@ export function ElementContainer({
 				<div className="@container/header flex min-w-0 flex-1 flex-col gap-1">
 					<SeekSurface
 						elementId={element.id}
-						className="flex min-h-7 shrink-0 flex-wrap items-center gap-1.5 select-none"
+						className="flex min-h-7 shrink-0 items-center gap-1.5 select-none"
 					>
 						{config.lead && <config.lead element={element} />}
 						{ownsModel(element.type) && (
 							<ModelAttribute element={element} label="Model" />
 						)}
-						<span className="hidden @2xl/header:contents">
-							<GenerationSettingsBadges element={element} />
+						<span className={SETTINGS_FOLD.flat}>
+							<FlatGenerationSettings element={element} />
 						</span>
 						<ElementStaleIndicator />
+						<HeaderResetEditsButton />
 						<div
 							className={cn(
 								"ml-auto flex h-7 items-center gap-0.5",
 								REVEAL_ON_HOVER.card,
 							)}
 						>
-							<GenerationSettingsMenu
-								element={element}
-								className="@2xl/header:hidden"
-							/>
+							<span className={SETTINGS_FOLD.folded}>
+								<GenerationSettingsMenu element={element} />
+							</span>
 							<ElementTools element={element} />
 							<Separator orientation="vertical" className="mx-1 h-4" />
-							<ResetEditsButton look="icon" />
 							<AddMediaButton look="icon" />
 							{config.actions?.map((Action, index) => (
 								<Action key={index} element={element} />
@@ -153,7 +164,7 @@ function SeekSurface({
 function ElementTools({ element }: { element: ContentElement }) {
 	const tools = (
 		<>
-			<PlaybackSettingsMenu element={element} />
+			<LayoutSettingsMenu element={element} />
 			{ELEMENT_CONFIGS[element.type].tools?.map((Tool, index) => (
 				<Tool key={index} element={element} />
 			))}
@@ -164,15 +175,12 @@ function ElementTools({ element }: { element: ContentElement }) {
 	);
 	return (
 		<>
-			<div className="flex items-center gap-0.5 @max-3xl/header:hidden">
+			<div className={cn("flex items-center gap-0.5", TOOLS_FOLD.out)}>
 				{tools}
 			</div>
 			<Popover>
 				<PopoverTrigger asChild>
-					<HeaderIconButton
-						label="More actions"
-						className="hidden @max-3xl/header:flex"
-					>
+					<HeaderIconButton label="More actions" className={TOOLS_FOLD.folded}>
 						<MoreVertical />
 					</HeaderIconButton>
 				</PopoverTrigger>

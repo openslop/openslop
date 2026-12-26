@@ -33,7 +33,12 @@ import { AddButton } from "@/components/ui/add-button";
 import { TileActions, TileCorner, useViewLarger } from "../tile-actions";
 import { UploadedTileBadge } from "../uploaded-badge";
 import type { AttributeTarget, LaidOutTarget } from "./attribute-target";
-import { AttributePopoverSection, AttributeTrigger } from "./attribute-trigger";
+import {
+	AttributePopoverSection,
+	AttributeTrigger,
+	LEAD_AVATAR,
+	summaryOf,
+} from "./attribute-trigger";
 import { usePreviousPictures } from "./use-previous-pictures";
 
 const FRAME_SOURCE_LABEL: Record<FrameSource["kind"], string> = {
@@ -229,8 +234,7 @@ function PreviousFrameLead({ element }: { element: GeneratableElement }) {
 	return (
 		<PictureAvatar
 			src={opening?.url}
-			size="xs"
-			shape="square"
+			{...LEAD_AVATAR}
 			fallback={<Transition size={ICON_SIZES.sm} />}
 		/>
 	);
@@ -244,7 +248,7 @@ function FrameSourceLead({
 	source: FrameSource;
 }) {
 	if (source.kind === "upload")
-		return <PictureAvatar src={source.url} size="xs" shape="square" />;
+		return <PictureAvatar src={source.url} {...LEAD_AVATAR} />;
 	if (source.kind === "previous")
 		return <PreviousFrameLead element={element} />;
 	return <Forbidden size={ICON_SIZES.sm} />;
@@ -258,7 +262,7 @@ export function StartFramePicker(target: AttributeTarget) {
 	return (
 		<Popover>
 			<AttributeTrigger
-				tooltip={`${target.label}: ${summary}`}
+				tooltip={summaryOf(target.label, summary)}
 				lead={<FrameSourceLead element={target.element} source={source} />}
 			/>
 			<PopoverContent align="end" className={THUMBNAIL_POPOVER_WIDTH}>

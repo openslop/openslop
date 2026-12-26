@@ -130,7 +130,7 @@ export function InlineMenuTrigger({
 		<button
 			type="button"
 			onMouseDown={keepFocus}
-			className={cn(inlineControlClassName, "max-w-[140px]", className)}
+			className={cn(inlineControlClassName, "max-w-[140px] min-w-0", className)}
 			{...props}
 		>
 			{children}

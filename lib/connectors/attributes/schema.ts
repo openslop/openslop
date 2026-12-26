@@ -14,7 +14,7 @@ type AttributeEdit =
 			value: z.ZodEnum<Record<string, string>>;
 			icon: IconComponent;
 	  }
-	/** A whole number from `min` to `max`, dragged along a slider. `value` holds every one of them; `icon` marks it where the label is left out. */
+	/** A whole number from `min` to `max`; `value` holds every one of them. */
 	| {
 			kind: "range";
 			value: z.ZodEnum<Record<string, string>>;

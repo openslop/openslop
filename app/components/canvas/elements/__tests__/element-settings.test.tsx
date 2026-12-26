@@ -3,12 +3,11 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { element } from "@/lib/canvas/__tests__/_assets";
-import { attributeSchemaFor } from "@/lib/canvas/element-connector";
 import type { ContentType } from "@/lib/canvas/types";
 import { click, mountOnCanvas } from "@/app/components/canvas/__tests__/_mount";
 import {
 	GenerationSettingsMenu,
-	PlaybackSettingsMenu,
+	LayoutSettingsMenu,
 } from "../element-settings";
 
 const trigger = (title: string) => `button[aria-label="${title}"]`;
@@ -21,7 +20,7 @@ const mount = (type: ContentType) => {
 	canvas.render(
 		<TooltipProvider>
 			<GenerationSettingsMenu element={mounted} />
-			<PlaybackSettingsMenu element={mounted} />
+			<LayoutSettingsMenu element={mounted} />
 		</TooltipProvider>,
 	);
 };
@@ -37,19 +36,22 @@ const listedLabels = () =>
 afterEach(() => canvas.unmount());
 
 describe("settings menus", () => {
-	const { generationSettingsDefs, layoutSettingsDefs } =
-		attributeSchemaFor("speech");
-
 	it.each([
-		{ title: "Generation settings", defs: generationSettingsDefs },
-		{ title: "Playback settings", defs: layoutSettingsDefs },
-	])("lists only its own attributes under $title", async ({ title, defs }) => {
-		mount("speech");
+		{ title: "Generation settings", labels: ["Emotion", "Speed"] },
+		{
+			title: "Playback settings",
+			labels: ["Volume", "Trim start", "Trim end"],
+		},
+	])(
+		"lists only its own attributes under $title",
+		async ({ title, labels }) => {
+			mount("speech");
 
-		await click(trigger(title));
+			await click(trigger(title));
 
-		expect(listedLabels()).toEqual(defs.map(({ label }) => label));
-	});
+			expect(listedLabels()).toEqual(labels);
+		},
+	);
 
 	it("leaves out a menu with nothing in it", () => {
 		mount("sound");

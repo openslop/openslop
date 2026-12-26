@@ -6,8 +6,6 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 const IMAGE_PX = { sm: 24, xs: 18 };
 
-export type PictureAvatarSize = keyof typeof IMAGE_PX;
-
 /** A picture as an avatar, showing `fallback` until it loads. */
 export function PictureAvatar({
 	src,
@@ -19,7 +17,7 @@ export function PictureAvatar({
 }: {
 	src?: string;
 	alt?: string;
-	size?: PictureAvatarSize;
+	size?: keyof typeof IMAGE_PX;
 	shape?: ComponentProps<typeof Avatar>["shape"];
 	className?: string;
 	fallback?: React.ReactNode;

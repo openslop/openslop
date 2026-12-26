@@ -15,7 +15,7 @@ import {
 	SlidersHorizontal,
 	type IconComponent,
 } from "@/components/ui/icon";
-import { AttributeBadge, FlatAttributeBadge } from "./attribute-badge";
+import { AttributeBadge, FlatAttribute } from "./attribute-badge";
 import { HeaderIconButton } from "./header-icon-button";
 
 interface SettingsProps {
@@ -23,16 +23,13 @@ interface SettingsProps {
 }
 
 /** The generation settings laid flat, for a header with room. */
-export function GenerationSettingsBadges({ element }: SettingsProps) {
+export function FlatGenerationSettings({ element }: SettingsProps) {
 	return elementSchema(element).generationSettingsDefs.map((def) => (
-		<FlatAttributeBadge key={def.key} element={element} def={def} />
+		<FlatAttribute key={def.key} element={element} def={def} />
 	));
 }
 
-export function GenerationSettingsMenu({
-	element,
-	className,
-}: SettingsProps & { className?: string }) {
+export function GenerationSettingsMenu({ element }: SettingsProps) {
 	return (
 		<SettingsMenu
 			title="Generation settings"
@@ -40,12 +37,11 @@ export function GenerationSettingsMenu({
 			icon={SlidersHorizontal}
 			element={element}
 			defs={elementSchema(element).generationSettingsDefs}
-			className={className}
 		/>
 	);
 }
 
-export function PlaybackSettingsMenu({ element }: SettingsProps) {
+export function LayoutSettingsMenu({ element }: SettingsProps) {
 	return (
 		<SettingsMenu
 			title="Playback settings"
@@ -63,19 +59,17 @@ function SettingsMenu({
 	icon: Icon,
 	element,
 	defs,
-	className,
 }: SettingsProps & {
 	title: string;
 	note: string;
 	icon: IconComponent;
 	defs: AttributeDef[];
-	className?: string;
 }) {
 	if (defs.length === 0) return null;
 	return (
 		<Popover>
 			<PopoverTrigger asChild>
-				<HeaderIconButton label={title} className={className}>
+				<HeaderIconButton label={title}>
 					<Icon />
 				</HeaderIconButton>
 			</PopoverTrigger>

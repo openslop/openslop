@@ -8,6 +8,7 @@ import {
 	InlineMenuTrigger,
 	SelectMenu,
 } from "@/components/ui/select-menu";
+import { InlineSwitch } from "@/components/ui/switch";
 import { mergeAttrs } from "@/lib/canvas/editor-ops";
 import type { AttributeDef } from "@/lib/connectors/attributes/schema";
 import {
@@ -16,29 +17,23 @@ import {
 	TOGGLE_ON,
 	type GeneratableElement,
 } from "@/lib/canvas/types";
-import { continuityDef } from "@/lib/connectors/video/start-frame";
 import { ContinuityReferencesPopover } from "./attributes/continuity-references-popover";
 import { ReferenceImagesPopover } from "./attributes/reference-images-popover";
 import { StartFramePicker } from "./attributes/start-frame-picker";
+import { summaryOf, UNSET } from "./attributes/attribute-trigger";
 import { TextAttributePopover } from "./attributes/text-attribute-popover";
 import { InputAttributeField } from "./attributes/input-attribute-field";
 import { RangeAttributeField } from "./attributes/range-attribute-field";
-import { HeaderIconButton } from "./header-icon-button";
 import {
 	clampedNumber,
 	flatAttributes,
 	parseNumber,
 } from "@/lib/canvas/element-attributes";
 
-const UNSET = "—";
-
 function formatValue(value: string, unit?: string): string {
 	if (!value) return UNSET;
 	return unit ? `${value}${unit}` : value;
 }
-
-const summaryOf = (label: string, value: string) =>
-	`${label}: ${value || UNSET}`;
 
 function useSetAttribute(element: GeneratableElement, key: string) {
 	const editor = useSlateStatic();
@@ -64,10 +59,7 @@ export function AttributeBadge({
 	if (edit.kind === "images") {
 		const target = { element, attrKey, label };
 		return edit.continuity ? (
-			<ContinuityReferencesPopover
-				{...target}
-				toggle={<AttributeBadge element={element} def={continuityDef} />}
-			/>
+			<ContinuityReferencesPopover {...target} />
 		) : (
 			<ReferenceImagesPopover {...target} />
 		);
@@ -182,7 +174,7 @@ function EnumMenu({
 }
 
 /** A setting laid flat among the header's quiet controls. */
-export function FlatAttributeBadge({
+export function FlatAttribute({
 	element,
 	def,
 }: {
@@ -191,9 +183,10 @@ export function FlatAttributeBadge({
 }) {
 	const setValue = useSetAttribute(element, def.key);
 	const { edit } = def;
+	if (!edit) return null;
 	const value = flatAttributes(element)[def.key] ?? "";
 
-	if (edit?.kind === "range")
+	if (edit.kind === "range")
 		return (
 			<ScrubbedAttribute
 				element={element}
@@ -205,22 +198,20 @@ export function FlatAttributeBadge({
 			/>
 		);
 
-	if (edit?.kind === "toggle") {
+	if (edit.kind === "toggle") {
 		const on = isToggleOn(value);
-		const face = on ? edit.on : edit.off;
 		return (
-			<HeaderIconButton
-				label={face.label}
-				ariaLabel={def.label}
-				aria-pressed={on}
-				onClick={() => setValue(on ? TOGGLE_OFF : TOGGLE_ON)}
-			>
-				<face.icon />
-			</HeaderIconButton>
+			<InlineSwitch
+				icon={edit.on.icon}
+				tooltip={summaryOf(def.label, (on ? edit.on : edit.off).label)}
+				aria-label={def.label}
+				checked={on}
+				onCheckedChange={(next) => setValue(next ? TOGGLE_ON : TOGGLE_OFF)}
+			/>
 		);
 	}
 
-	if (edit?.kind === "enum")
+	if (edit.kind === "enum")
 		return (
 			<EnumMenu element={element} def={def} options={edit.value.options}>
 				<InlineMenuTrigger aria-label={summaryOf(def.label, value)}>

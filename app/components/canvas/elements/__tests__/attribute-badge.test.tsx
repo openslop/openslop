@@ -15,7 +15,7 @@ import { flatAttributes } from "@/lib/canvas/element-attributes";
 import type { AttributeDef } from "@/lib/connectors/attributes/schema";
 import { LOOPS_MIN, type ContentElement } from "@/lib/canvas/types";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { AttributeBadge, FlatAttributeBadge } from "../attribute-badge";
+import { AttributeBadge, FlatAttribute } from "../attribute-badge";
 import { element } from "@/lib/canvas/__tests__/_assets";
 import { requireElement } from "@/lib/canvas/editor-ops";
 import {
@@ -112,7 +112,7 @@ describe("AttributeBadge", () => {
 	});
 });
 
-describe("FlatAttributeBadge", () => {
+describe("FlatAttribute", () => {
 	let canvas: ReturnType<typeof mountOnCanvas>;
 	afterEach(() => canvas.unmount());
 
@@ -121,7 +121,7 @@ describe("FlatAttributeBadge", () => {
 		canvas = mountOnCanvas([mounted]);
 		canvas.render(
 			<TooltipProvider>
-				<FlatAttributeBadge element={mounted} def={def} />
+				<FlatAttribute element={mounted} def={def} />
 			</TooltipProvider>,
 		);
 	};
@@ -136,10 +136,12 @@ describe("FlatAttributeBadge", () => {
 		expect(document.querySelector('[role="slider"]')).toBeNull();
 	});
 
-	it("lays a toggle flat as one button that flips it", async () => {
+	it("lays a toggle flat as a switch that flips it", async () => {
 		mount({ loop: "true" }, loopDef);
 
-		await click('button[aria-label="Loop"][aria-pressed="true"]');
+		await click(
+			'label button[role="switch"][aria-label="Loop"][aria-checked="true"]',
+		);
 
 		const [written] = requireElement(canvas.editor, "el");
 		expect(flatAttributes(written).loop).toBe("false");

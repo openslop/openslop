@@ -50,18 +50,33 @@ function useDecodedFrames(
 	return decoded;
 }
 
-export function usePreviousPictures(
-	element: GeneratableElement,
-	frames: readonly FrameKey[],
-): PreviousPictures {
+function usePreviousResult(element: GeneratableElement) {
 	const source = useSlateSelector((editor) =>
 		previousVisual(getContentElements(editor.children), element.id),
 	);
 	const result = useQueueSelector((q) =>
 		source ? q.getResult(source.id) : undefined,
 	);
+	return { source, result };
+}
+
+/** How many pictures the previous scene gives for `frames`, known without decoding them. */
+export function usePreviousPictureCount(
+	element: GeneratableElement,
+	frames: readonly FrameKey[],
+): number {
+	const { result } = usePreviousResult(element);
+	if (result?.imageUrl) return 1;
+	return result?.videoUrl ? frames.length : 0;
+}
+
+export function usePreviousPictures(
+	element: GeneratableElement,
+	frames: readonly FrameKey[],
+): PreviousPictures {
+	const { source, result } = usePreviousResult(element);
 	const decoded = useDecodedFrames(
-		frames.length > 0 ? result?.videoUrl : undefined,
+		result?.videoUrl,
 		source && getTrimEnd(source),
 	);
 

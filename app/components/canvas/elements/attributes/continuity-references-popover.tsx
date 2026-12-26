@@ -1,6 +1,5 @@
 "use client";
 
-import type { ReactNode } from "react";
 import { Image } from "@/components/ui/icon";
 import { isToggleOn, type GeneratableElement } from "@/lib/canvas/types";
 import {
@@ -16,6 +15,7 @@ import {
 	type ReferenceImagesPopoverProps,
 } from "./reference-images-popover";
 import {
+	usePreviousPictureCount,
 	usePreviousPictures,
 	type PreviousPictures,
 } from "./use-previous-pictures";
@@ -27,30 +27,17 @@ function caption(previous: PreviousPictures, linked: boolean) {
 	return `+${previous.pictures.length} from the previous scene`;
 }
 
-/** The trigger decodes the previous scene only while linked; the popover decodes it once open. */
-export function ContinuityReferencesPopover({
-	toggle,
-	...popover
-}: ReferenceImagesPopoverProps & { toggle: ReactNode }) {
+export function ContinuityReferencesPopover(
+	popover: ReferenceImagesPopoverProps,
+) {
 	const linked = isToggleOn(
 		popover.element.generationAttributes?.[CONTINUITY_ATTR],
 	);
-	const linkedPictures = usePreviousPictures(
-		popover.element,
-		linked ? CONTINUITY_FRAMES : [],
-	);
-	const added =
-		linked && linkedPictures.kind === "ready"
-			? linkedPictures.pictures.length
-			: 0;
+	const count = usePreviousPictureCount(popover.element, CONTINUITY_FRAMES);
 
 	return (
-		<ReferenceImagesPopover {...popover} added={added}>
-			<ContinuityPictures
-				element={popover.element}
-				linked={linked}
-				toggle={toggle}
-			/>
+		<ReferenceImagesPopover {...popover} added={linked ? count : 0}>
+			<ContinuityPictures element={popover.element} linked={linked} />
 		</ReferenceImagesPopover>
 	);
 }
@@ -58,16 +45,14 @@ export function ContinuityReferencesPopover({
 function ContinuityPictures({
 	element,
 	linked,
-	toggle,
 }: {
 	element: GeneratableElement;
 	linked: boolean;
-	toggle: ReactNode;
 }) {
 	const previous = usePreviousPictures(element, CONTINUITY_FRAMES);
 	const pictures = previous.kind === "ready" ? previous.pictures : [];
 	return (
-		<AddedReferences caption={caption(previous, linked)} action={toggle}>
+		<AddedReferences caption={caption(previous, linked)}>
 			{pictures.length > 0 && (
 				<div className={cn("transition-opacity", !linked && "opacity-40")}>
 					<ThumbnailGrid columns={2}>

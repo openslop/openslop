@@ -1,10 +1,10 @@
 import { z } from "zod";
 import {
+	Clock,
 	Freeze,
 	Monitor,
 	Motion,
 	Repeat,
-	Clock,
 	Volume2,
 	type IconComponent,
 } from "@/components/ui/icon";

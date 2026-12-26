@@ -33,6 +33,7 @@ vi.mock("@/app/components/canvas/workspace-context", () => ({
 	useShowWorkspace: () => true,
 }));
 vi.mock("../use-previous-pictures", () => ({
+	usePreviousPictureCount: () => 1,
 	usePreviousPictures: () => ({
 		kind: "ready",
 		pictures: [{ name: "Last frame", url: "https://img/last.png" }],
@@ -100,7 +101,7 @@ function open(element: ContentElement, continuity = false) {
 	mount(
 		element,
 		continuity ? (
-			<ContinuityReferencesPopover {...target(element)} toggle={null} />
+			<ContinuityReferencesPopover {...target(element)} />
 		) : (
 			<ReferenceImagesPopover {...target(element)} />
 		),
