@@ -1,7 +1,7 @@
 "use client";
 
 import { renderPrompt } from "@/lib/connectors/name-refs";
-import { useState, type ReactNode } from "react";
+import { useEffect, useEffectEvent, useState, type ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { TooltipIconButton } from "@/components/ui/icon-button";
@@ -30,6 +30,7 @@ import { cn } from "@/lib/utils";
 import {
 	useElementHistory,
 	useElementHistoryCostUsd,
+	useElementVersionCount,
 	useLoadElementHistory,
 } from "../hooks/use-element-history";
 import { AudioPlayer } from "./audio-player";
@@ -187,11 +188,15 @@ function LoadingRows() {
 }
 
 /**
- * Versions are read on open, and the list that subscribes to them only mounts
- * while the popover is open, so no card watches versions it never shows.
+ * Versions are read on mount for the count on the icon. A closed card watches
+ * only that number: the list that subscribes to the versions mounts on open.
  */
 export function ElementHistoryPopover({ elementId }: { elementId: string }) {
 	const loadHistory = useLoadElementHistory();
+	const loadOnMount = useEffectEvent(loadHistory);
+	useEffect(() => loadOnMount(elementId), [elementId]);
+	const count = useElementVersionCount(elementId);
+	const showsCount = count > 1;
 	const [open, setOpen] = useState(false);
 
 	return (
@@ -203,8 +208,25 @@ export function ElementHistoryPopover({ elementId }: { elementId: string }) {
 			}}
 		>
 			<PopoverTrigger asChild>
-				<HeaderIconButton label="Generation history">
-					<History />
+				<HeaderIconButton
+					label="Generation history"
+					ariaLabel={
+						showsCount ? `Generation history, ${count} versions` : undefined
+					}
+				>
+					<span className="relative flex">
+						<History />
+						{showsCount && (
+							<Badge
+								aria-hidden
+								variant="muted"
+								size="sm"
+								className="pointer-events-none absolute -top-2 left-2 font-numeric"
+							>
+								{count}
+							</Badge>
+						)}
+					</span>
 				</HeaderIconButton>
 			</PopoverTrigger>
 			<PopoverContent
