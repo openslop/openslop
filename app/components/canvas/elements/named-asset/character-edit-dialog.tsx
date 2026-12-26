@@ -4,6 +4,7 @@ import { useSlateStatic } from "slate-react";
 import { ensureAsset, removeAsset } from "@/lib/canvas/asset-ops";
 import { useAsset } from "@/lib/canvas/use-assets";
 import type { AssetType } from "@/lib/canvas/types";
+import { toastWithUndo } from "@/lib/toast-with-undo";
 import { AppearanceEditor } from "./appearance-editor";
 import { AssetDialog } from "./asset-dialog";
 import { DeleteNamedAssetButton } from "../delete-asset";
@@ -20,8 +21,13 @@ export function CharacterEditDialog({
 	const editor = useSlateStatic();
 	const avatar = useAsset("asset_avatar", name);
 	const voice = useAsset("asset_voice", name);
-	const toggle = (type: AssetType) => (on: boolean) =>
-		on ? ensureAsset(editor, type, name) : removeAsset(editor, type, name);
+	const toggle = (type: AssetType, label: string) => (on: boolean) =>
+		on
+			? ensureAsset(editor, type, name)
+			: toastWithUndo(
+					`Removed ${name}'s ${label}`,
+					removeAsset(editor, type, name),
+				);
 
 	return (
 		<AssetDialog
@@ -38,7 +44,7 @@ export function CharacterEditDialog({
 				label="Avatar"
 				checked={avatar !== undefined}
 				disabled={!voice}
-				onCheckedChange={toggle("asset_avatar")}
+				onCheckedChange={toggle("asset_avatar", "avatar")}
 			/>
 			{avatar && (
 				<AppearanceEditor
@@ -51,7 +57,7 @@ export function CharacterEditDialog({
 				label="Voice"
 				checked={voice !== undefined}
 				disabled={!avatar}
-				onCheckedChange={toggle("asset_voice")}
+				onCheckedChange={toggle("asset_voice", "voice")}
 			/>
 			{voice && <VoiceEditor element={voice} />}
 		</AssetDialog>

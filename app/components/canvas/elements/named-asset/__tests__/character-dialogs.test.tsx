@@ -7,6 +7,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import type { AssetResult } from "@/lib/connectors/types";
 import { namesOfKind, findAsset } from "@/lib/canvas/assets";
 import { asset } from "@/lib/canvas/__tests__/_assets";
+import { withAssets } from "@/lib/canvas/editor/with-assets";
 import { getElementBodyText } from "@/lib/canvas/osml-serializer";
 import { content, scene } from "@/lib/canvas/__tests__/_fixtures";
 import {
@@ -251,6 +252,22 @@ describe("CharacterEditDialog", () => {
 		await flip("Voice");
 		expect(has("asset_voice")).toBe(true);
 		expect(voiceEditorShown()).toBe(true);
+	});
+
+	it("brings a look switched off back from the toast's undo, in place of the blank one switched on since", async () => {
+		canvas = mountOnCanvas([mia("a girl"), miaVoice()]);
+		withAssets(canvas.editor);
+		open();
+
+		await flip("Avatar");
+		const [message, { action }] = toast.mock.lastCall ?? [];
+		await flip("Avatar");
+		expect(appearanceOf("Mia")).toBe("");
+		act(() => action.props.onClick());
+
+		expect(message).toBe("Removed Mia's avatar");
+		expect(appearanceOf("Mia")).toBe("a girl");
+		expect(canvas.editor.children).toHaveLength(2);
 	});
 
 	it("keeps the avatar of a character with no voice, who would be lost without it", async () => {

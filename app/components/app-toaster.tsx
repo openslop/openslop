@@ -21,7 +21,7 @@ export function AppToaster() {
 			style={popoverSurface}
 			toastOptions={{
 				classNames: {
-					toast: "data-[styled=true]:shadow-elevation-5!",
+					toast: "pointer-events-auto data-[styled=true]:shadow-elevation-5!",
 					content: "max-h-[40vh] flex-1 overflow-y-auto",
 				},
 			}}
