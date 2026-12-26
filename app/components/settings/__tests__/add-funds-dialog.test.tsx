@@ -73,15 +73,7 @@ describe("AddFundsDialog", () => {
 			.mockResolvedValue(Response.json({ url: CHECKOUT_URL }));
 		vi.spyOn(window.location, "assign").mockImplementation(() => {});
 		const root = createRoot(document.createElement("div"));
-		act(() =>
-			root.render(
-				<AddFundsDialog
-					open
-					onOpenChange={() => {}}
-					returnPath={() => "/projects/p1"}
-				/>,
-			),
-		);
+		act(() => root.render(dialog));
 		const custom = document.body.querySelector<HTMLInputElement>(
 			'input[name="amount"]',
 		);

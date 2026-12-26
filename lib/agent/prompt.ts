@@ -13,8 +13,10 @@ const WORK = dedent`
     unless they ask.
   - Make independent look-ups in one step, like read_script with read_script_settings. Run
     write_script and edit_script on their own.
-  - After changing the script, run fit_durations (unless no video has speech after it), then
-    read_generation.
+  - After write_script, or an edit_script that changes scenes, review the script (see
+    review-script).
+  - After changing the script and any review of it, run fit_durations (unless no video has speech
+    after it), then read_generation.
   - When you change a visual and the next video starts on its last frame (startFrame="previous"),
     update that video's Shot 1 in the same edit_script call.
   - Before a tool call, say in one short sentence what you're changing.
