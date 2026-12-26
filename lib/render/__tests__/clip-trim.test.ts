@@ -215,6 +215,23 @@ describe("trimCaptions", () => {
 			),
 		).toEqual({ firstWordIndex: 0, words: [toCaption("kept", 0, 1)] });
 	});
+
+	it("keeps a word the cut clips by less than a frame, held inside the clip", () => {
+		expect(
+			trimCaptions(
+				[
+					toCaption("before", 0.5, 0.96),
+					toCaption("first", 0.98, 1.5),
+					toCaption("last", 1.6, 2.02),
+					toCaption("after", 2.04, 2.5),
+				],
+				{ trimStartSec: 1, trimDurationSec: 1 },
+			),
+		).toEqual({
+			firstWordIndex: 1,
+			words: [toCaption("first", 0, 0.5), toCaption("last", 0.6, 1)],
+		});
+	});
 });
 
 describe("playedTrim", () => {
