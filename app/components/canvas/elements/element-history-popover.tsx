@@ -187,10 +187,7 @@ function LoadingRows() {
 	);
 }
 
-/**
- * Versions are read on mount for the count on the icon. A closed card watches
- * only that number: the list that subscribes to the versions mounts on open.
- */
+/** A closed card watches only the count; the list that watches the versions mounts on open. */
 export function ElementHistoryPopover({ elementId }: { elementId: string }) {
 	const loadHistory = useLoadElementHistory();
 	const loadOnMount = useEffectEvent(loadHistory);
@@ -210,23 +207,22 @@ export function ElementHistoryPopover({ elementId }: { elementId: string }) {
 			<PopoverTrigger asChild>
 				<HeaderIconButton
 					label="Generation history"
+					className="relative"
 					ariaLabel={
 						showsCount ? `Generation history, ${count} versions` : undefined
 					}
 				>
-					<span className="relative flex">
-						<History />
-						{showsCount && (
-							<Badge
-								aria-hidden
-								variant="muted"
-								size="sm"
-								className="pointer-events-none absolute -top-2 left-2 font-numeric"
-							>
-								{count}
-							</Badge>
-						)}
-					</span>
+					<History />
+					{showsCount && (
+						<Badge
+							aria-hidden
+							variant="muted"
+							size="count"
+							className="absolute top-0 right-0"
+						>
+							{count}
+						</Badge>
+					)}
 				</HeaderIconButton>
 			</PopoverTrigger>
 			<PopoverContent
