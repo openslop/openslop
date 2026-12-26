@@ -27,7 +27,7 @@ import {
 	UPLOADED_FRAME_ATTR,
 } from "@/lib/connectors/video/start-frame";
 import { ViewableTile } from "../asset-tiles";
-import { PictureAvatar } from "../named-asset-image";
+import { PictureAvatar } from "../picture-avatar";
 import { MediaPicker } from "../media-picker";
 import { AddButton } from "@/components/ui/add-button";
 import { TileActions, TileCorner, useViewLarger } from "../tile-actions";

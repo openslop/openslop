@@ -22,7 +22,8 @@ import { MediaPicker } from "../media-picker";
 import { AddButton } from "@/components/ui/add-button";
 import { ASSET_KIND_ICONS } from "../asset-kinds";
 import { ReferenceTile, ViewableTile } from "../asset-tiles";
-import { NamedAssetImage, PictureAvatar } from "../named-asset-image";
+import { NamedAssetImage } from "../named-asset-image";
+import { PictureAvatar } from "../picture-avatar";
 import { NoReferenceImages } from "../reference-images";
 import type { GeneratableElement } from "@/lib/canvas/types";
 import type { AttributeTarget, LaidOutTarget } from "./attribute-target";
@@ -177,14 +178,18 @@ function ReferencesLead({
 }) {
 	if (urls.length + tagged.length === 0)
 		return <ImageIcon size={ICON_SIZES.sm} />;
-	const avatar = "rounded-sm";
 	return (
-		<AvatarGroup className="-space-x-1.5 *:data-[slot=avatar]:ring-1 *:data-[slot=avatar]:ring-element-card">
+		<AvatarGroup className="*:data-[slot=avatar]:ring-element-card">
 			{urls.slice(0, LEAD_PICTURES).map((url) => (
-				<PictureAvatar key={url} src={url} size="xs" className={avatar} />
+				<PictureAvatar key={url} src={url} size="xs" className="rounded-sm" />
 			))}
 			{tagged.slice(0, Math.max(0, LEAD_PICTURES - urls.length)).map((name) => (
-				<NamedAssetImage key={name} name={name} size="xs" className={avatar} />
+				<NamedAssetImage
+					key={name}
+					name={name}
+					size="xs"
+					className="rounded-sm"
+				/>
 			))}
 		</AvatarGroup>
 	);

@@ -20,19 +20,20 @@ import { HeaderIconButton } from "./header-icon-button";
 
 interface SettingsProps {
 	element: GeneratableElement;
-	className?: string;
 }
-
-const onHeader = (def: AttributeDef) => def.onHeader === true;
 
 /** The generation settings changed often, laid flat while the header has room. */
 export function GenerationSettingsBadges({ element }: SettingsProps) {
-	const defs = elementSchema(element).generationSettingsDefs.filter(onHeader);
-	return defs.map((def) => (
-		<span key={def.key} className="hidden @3xl/header:contents">
-			<AttributeBadge element={element} def={def} />
+	const defs = elementSchema(element).generationSettingsDefs.filter(
+		(def) => def.onHeader,
+	);
+	return (
+		<span className="hidden @3xl/header:contents">
+			{defs.map((def) => (
+				<AttributeBadge key={def.key} element={element} def={def} />
+			))}
 		</span>
-	));
+	);
 }
 
 /** Every generation setting while the header is narrow, the rest once its badges are laid flat. */
@@ -49,7 +50,7 @@ export function GenerationSettingsMenu({ element }: SettingsProps) {
 			<SettingsMenu {...menu} defs={defs} className="@3xl/header:hidden" />
 			<SettingsMenu
 				{...menu}
-				defs={defs.filter((def) => !onHeader(def))}
+				defs={defs.filter((def) => !def.onHeader)}
 				className="hidden @3xl/header:inline-flex"
 			/>
 		</>
@@ -80,6 +81,7 @@ function SettingsMenu({
 	note: string;
 	icon: IconComponent;
 	defs: AttributeDef[];
+	className?: string;
 }) {
 	if (defs.length === 0) return null;
 	return (
