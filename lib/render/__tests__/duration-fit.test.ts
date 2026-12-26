@@ -1,4 +1,8 @@
 import { describe, expect, it } from "vitest";
+import type { ContentElement } from "@/lib/canvas/types";
+import { buildCtx } from "@/lib/generation/__tests__/_context";
+import { versionWith } from "@/lib/generation/__tests__/_generations";
+import { buildNode } from "@/lib/generation/generation-graph";
 import { estimateVisualSpans, type VisualSpan } from "../visual-spans";
 import {
 	DURATION_FIT_LEEWAY_SEC,
@@ -68,6 +72,26 @@ describe("durationFits over an estimated canvas", () => {
 
 		expect(fit.span.id).toBe(video.id);
 		expect(fit.duration).toBe(11);
+	});
+
+	it("never shortens a generated video until it is edited", () => {
+		const video = (prompt: string) =>
+			element("video", prompt, { duration: "10" });
+		const generated = video("A pan.");
+		const { inputs } = buildNode(generated, buildCtx([generated]));
+		const version = versionWith(
+			{ videoUrl: "pan.mp4", durationSec: 10 },
+			{ inputs: { ...inputs, dependencies: {} } },
+		);
+		const fitted = (visual: ContentElement, spoken: number) => {
+			const script = [scene(visual, element("speech", words(spoken)))];
+			return durationFits(estimateVisualSpans(script, () => version))[0]
+				.duration;
+		};
+
+		expect(fitted(generated, 12)).toBe(10);
+		expect(fitted(generated, 36)).toBe(13);
+		expect(fitted(video("A tilt."), 12)).toBe(5);
 	});
 
 	it("caps a video at the longest its own model generates", () => {
