@@ -3,10 +3,8 @@ import { NextRequest } from "next/server";
 
 const mockCreateJob = vi.fn();
 const mockEnqueueJob = vi.fn();
-const mockUpdateJob = vi.fn();
 vi.mock("@/lib/api/jobs", () => ({
 	createJob: (...args: unknown[]) => mockCreateJob(...args),
-	updateJob: (...args: unknown[]) => mockUpdateJob(...args),
 }));
 vi.mock("@/lib/api/job-queue", () => ({
 	enqueueJob: (...args: unknown[]) => mockEnqueueJob(...args),

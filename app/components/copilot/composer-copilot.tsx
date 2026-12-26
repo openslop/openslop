@@ -308,7 +308,6 @@ export default function ComposerCopilot({
 						{template && (
 							<SettingPill
 								name="Template"
-								className="relative overflow-hidden"
 								style={{ backgroundColor: template.color }}
 								value={template.id}
 								options={TEMPLATE_OPTIONS}

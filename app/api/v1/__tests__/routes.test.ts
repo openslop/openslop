@@ -265,34 +265,20 @@ describe("API routes", () => {
 		});
 	});
 
-	describe("POST /api/v1/music", () => {
-		it("enqueues a music job", async () => {
-			const { POST } = await assetRoute("music");
-			const res = await POST(makeRequest("/api/v1/music", { prompt: "jazz" }));
-			const json = await res.json();
-			expect(res.status).toBe(200);
-			expect(json.jobId).toBe("job-abc");
-			expect(mockCreateJob).toHaveBeenCalledWith(
-				expect.objectContaining({ connectorType: "music" }),
-			);
-			expect(mockEnqueueJob).toHaveBeenCalledWith("job-abc");
-		});
-	});
+	it.each([
+		["music", { prompt: "jazz" }],
+		["sound", { prompt: "explosion" }],
+		["speech", { prompt: "hi", voiceId: "v1" }],
+	])("enqueues a %s job", async (type, body) => {
+		const { POST } = await assetRoute(type);
+		const res = await POST(makeRequest(`/api/v1/${type}`, body));
 
-	describe("POST /api/v1/sound", () => {
-		it("enqueues a sound job", async () => {
-			const { POST } = await assetRoute("sound");
-			const res = await POST(
-				makeRequest("/api/v1/sound", { prompt: "explosion" }),
-			);
-			const json = await res.json();
-			expect(res.status).toBe(200);
-			expect(json.jobId).toBe("job-abc");
-			expect(mockCreateJob).toHaveBeenCalledWith(
-				expect.objectContaining({ connectorType: "sound" }),
-			);
-			expect(mockEnqueueJob).toHaveBeenCalledWith("job-abc");
-		});
+		expect(res.status).toBe(200);
+		expect((await res.json()).jobId).toBe("job-abc");
+		expect(mockCreateJob).toHaveBeenCalledWith(
+			expect.objectContaining({ connectorType: type }),
+		);
+		expect(mockEnqueueJob).toHaveBeenCalledWith("job-abc");
 	});
 
 	it("answers 404 for a type no asset route serves", async () => {
@@ -414,20 +400,6 @@ describe("API routes", () => {
 	});
 
 	describe("POST /api/v1/speech", () => {
-		it("enqueues a speech job", async () => {
-			const { POST } = await assetRoute("speech");
-			const res = await POST(
-				makeRequest("/api/v1/speech", { prompt: "hi", voiceId: "v1" }),
-			);
-			const json = await res.json();
-			expect(res.status).toBe(200);
-			expect(json.jobId).toBe("job-abc");
-			expect(mockCreateJob).toHaveBeenCalledWith(
-				expect.objectContaining({ connectorType: "speech" }),
-			);
-			expect(mockEnqueueJob).toHaveBeenCalledWith("job-abc");
-		});
-
 		it("returns 400 when voiceId missing", async () => {
 			const { POST } = await assetRoute("speech");
 			const res = await POST(

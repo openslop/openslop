@@ -29,12 +29,8 @@ vi.mock("@/app/components/canvas/elements/media-picker", () => ({
 vi.mock("@/app/components/canvas/elements/asset-tiles", () => ({
 	LibraryMediaTile: () => null,
 }));
-vi.mock("@/lib/connectors/use-default-models", () => ({
-	useDefaultModels: () => ({ text: "claude-opus-5-5" }),
-}));
 vi.mock("@/lib/project/use-project", () => ({
-	useProject: (select: (state: object) => unknown) =>
-		select({ media: [CAT], updateModels: vi.fn() }),
+	useProject: (select: (state: object) => unknown) => select({ media: [CAT] }),
 }));
 
 const container = document.body.appendChild(document.createElement("div"));
@@ -71,7 +67,6 @@ function render() {
 }
 
 beforeEach(() => {
-	send.mockReset();
 	loading = false;
 	root = createRoot(container);
 	render();

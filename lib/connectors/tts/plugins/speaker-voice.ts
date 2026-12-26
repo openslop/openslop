@@ -1,10 +1,8 @@
 import compact from "lodash/compact";
-import pick from "lodash/pick";
 import { voiceOf } from "@/lib/canvas/assets";
-import {
-	type ConnectorPlugin,
-	MODEL_REF_KEYS,
-	type TTSGenerateParams,
+import type {
+	ConnectorPlugin,
+	TTSGenerateParams,
 } from "@/lib/connectors/types";
 import { foundVoice, speakerVoices } from "@/lib/connectors/voice/voices";
 
@@ -13,7 +11,7 @@ export function createSpeakerVoicePlugin(): ConnectorPlugin<TTSGenerateParams> {
 	return {
 		name: "speaker-voice",
 		model: ({ generationAttributes: attrs }, canvas) =>
-			attrs?.name ? pick(voiceOf(canvas, attrs.name), MODEL_REF_KEYS) : {},
+			attrs?.name ? voiceOf(canvas, attrs.name) : {},
 		dependencies: [
 			speakerVoices(({ generationAttributes: attrs }) =>
 				compact([attrs?.name]),

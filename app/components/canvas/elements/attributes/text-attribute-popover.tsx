@@ -31,14 +31,10 @@ export function TextAttributePopover({
 	const cancelRef = useRef(false);
 	const saveKeys = useIsMac() ? "⌘↵" : "Ctrl+Enter";
 
-	const commit = (next: string) => {
-		if (next === value) return;
-		mergeAttrs(editor, element.id, { [attrKey]: next });
-	};
-
 	const handleOpenChange = (next: boolean) => {
 		if (next || cancelRef.current) setDraft(value);
-		else commit(draft);
+		else if (draft !== value)
+			mergeAttrs(editor, element.id, { [attrKey]: draft });
 		cancelRef.current = false;
 		setOpen(next);
 	};
@@ -50,7 +46,6 @@ export function TextAttributePopover({
 			</AttributeTrigger>
 			<PopoverContent
 				align="start"
-				sideOffset={4}
 				onEscapeKeyDown={() => {
 					cancelRef.current = true;
 				}}
@@ -65,10 +60,8 @@ export function TextAttributePopover({
 					placeholder={placeholder}
 					onChange={(e) => setDraft(e.target.value)}
 					onKeyDown={(e) => {
-						if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
-							commit(draft);
-							setOpen(false);
-						}
+						if (e.key === "Enter" && (e.metaKey || e.ctrlKey))
+							handleOpenChange(false);
 					}}
 					className="resize-none"
 				/>
