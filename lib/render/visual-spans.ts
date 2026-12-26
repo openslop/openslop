@@ -38,7 +38,7 @@ const durationSetting = (
 	return {
 		sec,
 		maxSec: getMaxDuration(element),
-		minSec: !version || hasEditsSinceResult(element, version) ? undefined : sec,
+		minSec: version && !hasEditsSinceResult(element, version) ? sec : undefined,
 	};
 };
 
