@@ -13,8 +13,8 @@ import {
 	type MediaContentType,
 } from "@/lib/canvas/types";
 import type { UploadKind } from "@/lib/upload/upload-files";
-import { useLoadElementHistory } from "../hooks/use-element-history";
 import { createRequiredContext } from "@/lib/components/create-required-context";
+import { useElementHistoryStore } from "@/lib/generation/generation-queue-provider";
 import type { ElementVersion } from "@/lib/generation/versions";
 import { useEditorPanel } from "../panel/editor-panel-context";
 import { useAddDraftVersionsToMedia } from "./use-add-draft-versions-to-media";
@@ -46,7 +46,7 @@ export function MediaPanelProvider({ children }: { children: ReactNode }) {
 	const { setActive } = useEditorPanel();
 	const [type, setType] = useState<MediaContentType>("image");
 	const draftIds = useSlateSelector(draftIdsOf, shallow);
-	const loadHistory = useLoadElementHistory();
+	const { load: loadHistory } = useElementHistoryStore();
 	useEffect(() => draftIds.forEach(loadHistory), [draftIds, loadHistory]);
 	useAddDraftVersionsToMedia();
 	const reuse = (version: ElementVersion) => {

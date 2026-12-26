@@ -1,7 +1,6 @@
 "use client";
 
 import {
-	useElementHistoryStore,
 	useElementHistorySelector,
 	useQueueSelector,
 } from "@/lib/generation/generation-queue-provider";
@@ -35,8 +34,4 @@ export function useElementHistoryCostUsd(
 	return useElementHistorySelector((history) =>
 		totalCostUsd(history.get(elementId)),
 	);
-}
-
-export function useLoadElementHistory(): (elementId: string) => void {
-	return useElementHistoryStore().load;
 }
