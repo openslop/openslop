@@ -127,8 +127,8 @@ export interface PluginContext {
 	signal?: AbortSignal;
 }
 
-/** A project asset whose text a plugin adds to the prompt. */
-export type PromptAddition = {
+/** Lets a draft switch the whole plugin off; `asset` is the project asset it draws on. */
+export type PluginToggle = {
 	label: string;
 	icon: IconComponent;
 	asset: EditableAssetType;
@@ -136,7 +136,7 @@ export type PromptAddition = {
 
 export interface ConnectorPlugin<TParams = unknown, TResult = unknown> {
 	name: string;
-	promptAddition?: PromptAddition;
+	toggle?: PluginToggle;
 	dependencies?: readonly Dependency[];
 	/** The model the element generates on, when it is picked somewhere other than the element. */
 	model?(element: CanvasElement, canvas: CanvasElement[]): ModelPick;

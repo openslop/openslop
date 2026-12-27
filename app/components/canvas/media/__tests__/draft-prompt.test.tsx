@@ -106,7 +106,7 @@ afterEach(() => {
 });
 
 describe("DraftPrompt", () => {
-	it("shows the art style in the box and leaves it out of the draft on the canvas", async () => {
+	it("shows the art style in the box and switches it off on the canvas draft", async () => {
 		const chip = 'button[aria-label^="Art style"]';
 		await act(async () =>
 			Transforms.insertNodes(
@@ -122,7 +122,7 @@ describe("DraftPrompt", () => {
 
 		expect(
 			findAsset(canvas.editor.children, DRAFT)?.generationAttributes,
-		).toMatchObject({ excludedAdditions: "art-style" });
+		).toMatchObject({ disabledPlugins: "art-style" });
 	});
 
 	it("keeps the box and its focus while every keystroke lands in the draft", async () => {

@@ -25,7 +25,7 @@ import { useNamedAssetNames } from "@/lib/canvas/use-assets";
 import { useWriteThrough } from "../hooks/use-write-through";
 import { ElementInput } from "../elements/element-input";
 import { MentionEditable } from "../elements/mention-editable";
-import { useDraftPromptAdditions } from "./draft-prompt-additions";
+import { useDraftPluginToggles } from "./draft-plugin-toggles";
 import { withCanvas } from "@/lib/canvas/editor/with-canvas";
 import {
 	CANVAS_TEXT_CLASS,
@@ -122,9 +122,9 @@ export function DraftPrompt({ draft }: { draft: Draft }) {
 				updateElementText(canvas, draft.id, text),
 			),
 	);
-	const additions = useDraftPromptAdditions(draft);
+	const toggles = useDraftPluginToggles(draft);
 	return (
-		<DraftFooterContext value={additions}>
+		<DraftFooterContext value={toggles}>
 			<ScratchPrompt
 				key={`${draft.id}:${names.join("|")}:${replaced}`}
 				draft={draft}

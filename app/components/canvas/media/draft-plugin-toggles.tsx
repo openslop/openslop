@@ -17,23 +17,23 @@ import { SimpleTooltip } from "@/components/ui/tooltip";
 import { mergeAttrs } from "@/lib/canvas/editor-ops";
 import type { GeneratableElement } from "@/lib/canvas/types";
 import {
-	promptAdditions,
-	toggleExcluded,
-	type ShownAddition,
-} from "@/lib/connectors/prompt-additions";
+	pluginToggles,
+	togglePlugin,
+	type ShownToggle,
+} from "@/lib/connectors/plugin-toggles";
 import { DEFAULT_CONNECTOR_REGISTRY } from "@/lib/connectors/registry";
 import { useAssetEditors } from "../elements/asset-edit-context";
 import { AttributePopoverSection } from "../elements/attributes/attribute-trigger";
 
-function AdditionPopover({
-	addition: { label, icon: Icon, text, asset, included },
+function TogglePopover({
+	toggle: { label, icon: Icon, text, asset, enabled },
 	onToggle,
 }: {
-	addition: ShownAddition;
+	toggle: ShownToggle;
 	onToggle: () => void;
 }) {
 	const { editAsset } = useAssetEditors();
-	const name = `${label}: ${included ? "added to the prompt" : "left out of the prompt"}`;
+	const name = `${label}: ${enabled ? "on" : "off"}`;
 	return (
 		<Popover>
 			<SimpleTooltip label={name}>
@@ -44,7 +44,7 @@ function AdditionPopover({
 						icon={<Icon size={ICON_SIZES.sm} />}
 						aria-label={name}
 					>
-						{included ? label : <s>{label}</s>}
+						{enabled ? label : <s>{label}</s>}
 					</ButtonMenuTrigger>
 				</PopoverTrigger>
 			</SimpleTooltip>
@@ -53,8 +53,8 @@ function AdditionPopover({
 					title={label}
 					action={
 						<Switch
-							aria-label="Add to prompt"
-							checked={included}
+							aria-label={`Use ${label.toLowerCase()}`}
+							checked={enabled}
 							onCheckedChange={onToggle}
 						/>
 					}
@@ -75,24 +75,24 @@ function AdditionPopover({
 }
 
 /** Reads the canvas, so call it outside the scratch editor the prompt is typed in. */
-export function useDraftPromptAdditions(draft: GeneratableElement): ReactNode {
+export function useDraftPluginToggles(draft: GeneratableElement): ReactNode {
 	const canvas = useSlateStatic();
-	const additions = useSlateSelector(
+	const toggles = useSlateSelector(
 		({ children }) =>
-			promptAdditions(
+			pluginToggles(
 				DEFAULT_CONNECTOR_REGISTRY[draft.type].plugins ?? [],
 				draft,
 				children,
 			),
 		isEqual,
 	);
-	if (additions.length === 0) return null;
-	return additions.map((addition) => (
-		<AdditionPopover
-			key={addition.name}
-			addition={addition}
+	if (toggles.length === 0) return null;
+	return toggles.map((toggle) => (
+		<TogglePopover
+			key={toggle.name}
+			toggle={toggle}
 			onToggle={() =>
-				mergeAttrs(canvas, draft.id, toggleExcluded(addition.name, draft))
+				mergeAttrs(canvas, draft.id, togglePlugin(toggle.name, draft))
 			}
 		/>
 	));

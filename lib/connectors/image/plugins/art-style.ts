@@ -1,10 +1,10 @@
 import { Palette } from "@/components/ui/icon";
 import { assetText } from "@/lib/canvas/assets";
-import type { ConnectorPlugin, PromptAddition } from "@/lib/connectors/types";
+import type { ConnectorPlugin, PluginToggle } from "@/lib/connectors/types";
 
 const ART_STYLE = "the art style";
 
-const promptAddition: PromptAddition = {
+const toggle: PluginToggle = {
 	label: "Art style",
 	icon: Palette,
 	asset: "asset_style",
@@ -13,10 +13,10 @@ const promptAddition: PromptAddition = {
 export function createArtStylePlugin(): ConnectorPlugin<{ prompt: string }> {
 	return {
 		name: "art-style",
-		promptAddition,
+		toggle,
 		reads: [
 			(_, { canvas }) => ({
-				[ART_STYLE]: assetText(canvas, promptAddition.asset),
+				[ART_STYLE]: assetText(canvas, toggle.asset),
 			}),
 		],
 		transformPrompt(prompt, ctx) {

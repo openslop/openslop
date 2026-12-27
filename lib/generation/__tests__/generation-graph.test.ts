@@ -213,15 +213,15 @@ describe("what the plugins declare", () => {
 	});
 });
 
-describe("a prompt addition the element excludes", () => {
-	const EXCLUDED = { excludedAdditions: "art-style" };
+describe("a plugin the element switched off", () => {
+	const OFF = { disabledPlugins: "art-style" };
 	const styled = (text: string) => {
 		assets = [asset("asset_style", { text })];
 	};
 
 	it("is not read, so a new art style leaves the element as it was", () => {
 		styled("noir");
-		const image = element("img", "image", "a cat", EXCLUDED);
+		const image = element("img", "image", "a cat", OFF);
 		edit(image);
 		const before = nodeOf(image);
 
@@ -232,14 +232,26 @@ describe("a prompt addition the element excludes", () => {
 		expect(nodeOf(image)).toBe(before);
 	});
 
-	it("stales the element when it is excluded", () => {
+	it("is left out of what the element is sent with", () => {
+		styled("noir");
+		const image = element("img", "image", "a cat", OFF);
+		edit(image);
+
+		const sent = (nodeOf(image).request.config.plugins ?? []).map(
+			({ name }) => name,
+		);
+
+		expect(sent).not.toContain("art-style");
+	});
+
+	it("stales the element when it is switched off", () => {
 		styled("noir");
 		edit(element("img", "image", "a cat"));
 		const before = nodeOf(element("img", "image", "a cat"));
 
-		const excluded = element("img", "image", "a cat", EXCLUDED);
-		edit(excluded);
+		const off = element("img", "image", "a cat", OFF);
+		edit(off);
 
-		expect(nodeOf(excluded)).not.toBe(before);
+		expect(nodeOf(off)).not.toBe(before);
 	});
 });

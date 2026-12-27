@@ -5,7 +5,6 @@ import memoizeOne from "memoize-one";
 import { shallow } from "zustand/shallow";
 import { resolveElementConnector } from "@/lib/canvas/element-connector";
 import { isGeneratable, type GeneratableElement } from "@/lib/canvas/types";
-import { isExcluded } from "@/lib/connectors/prompt-additions";
 import type { ConnectorPlugin } from "@/lib/connectors/types";
 import { getPromptText } from "./inputs";
 import type { BuildContext, ElementNode, NodeId } from "./graph";
@@ -63,9 +62,7 @@ export class GenerationGraph {
 		try {
 			const { registry, canvas } = this.ctx;
 			const connector = resolveElementConnector(element, registry, canvas);
-			const plugins = (connector.config.plugins ?? []).filter(
-				({ name }) => !isExcluded(name, element),
-			);
+			const { plugins } = connector.config;
 			return this.intern({
 				id,
 				inputs: {
