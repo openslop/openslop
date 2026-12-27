@@ -9,7 +9,7 @@ import { QueueReader } from "@/lib/generation/__tests__/_queue-reader";
 import type { generateForElement } from "@/lib/generation/generate-for-element";
 import type { GenerationQueue } from "@/lib/generation/queue";
 import { resultQueue } from "@/lib/project/__tests__/_canvas";
-import { ProjectProvider } from "@/lib/project/project-provider";
+import { EmptyProject } from "@/lib/project/__tests__/_empty-project";
 import { content, scene } from "@/lib/canvas/__tests__/_fixtures";
 import {
 	clickButton,
@@ -51,18 +51,14 @@ it("captions only the lines that have no captions yet, on the project's Captions
 		},
 	}).outcomes();
 	canvas.render(
-		<ProjectProvider
-			projectId="project-1"
-			initialScript=""
-			initialTranscript={[]}
-		>
+		<EmptyProject>
 			<GenerationQueueProvider initialState={outcomes} storage={noHistory}>
 				<TooltipProvider>
 					<AutoCaptionsButton />
 					<QueueReader onRead={(read) => (queue = read)} />
 				</TooltipProvider>
 			</GenerationQueueProvider>
-		</ProjectProvider>,
+		</EmptyProject>,
 	);
 
 	await clickButton("Auto captions");

@@ -13,7 +13,7 @@ import { DEFAULT_TTS_MODEL } from "@/lib/connectors/tts/models";
 import type { VoiceInfo, VoiceSearchParams } from "@/lib/connectors/types";
 import { GenerationQueueProvider } from "@/lib/generation/generation-queue-provider";
 import { LiveGraphProvider } from "@/lib/generation/live-graph-provider";
-import { ProjectProvider } from "@/lib/project/project-provider";
+import { EmptyProject } from "@/lib/project/__tests__/_empty-project";
 import { ProjectStoreProvider } from "@/lib/project/project-store-provider";
 import { createProjectStore } from "@/lib/project/store";
 import { account } from "@/lib/user/__tests__/_account";
@@ -178,11 +178,7 @@ describe("VoicePicker", () => {
 		act(() =>
 			root.render(
 				<TooltipProvider>
-					<ProjectProvider
-						projectId="project-1"
-						initialScript=""
-						initialTranscript={[]}
-					>
+					<EmptyProject>
 						<VoicePicker
 							filters={filters}
 							model={DEFAULT_TTS_MODEL}
@@ -190,7 +186,7 @@ describe("VoicePicker", () => {
 							onSelect={onSelect}
 							onModelChange={vi.fn()}
 						/>
-					</ProjectProvider>
+					</EmptyProject>
 				</TooltipProvider>,
 			),
 		);
@@ -253,11 +249,7 @@ describe("VoiceEditor", () => {
 		const mia = asset("asset_voice", { name: "Mia" });
 		canvas = mountOnCanvas([mia, scene([])]);
 		canvas.render(
-			<ProjectProvider
-				projectId="project-1"
-				initialScript=""
-				initialTranscript={[]}
-			>
+			<EmptyProject>
 				<ProjectStoreProvider store={createProjectStore()}>
 					<AccountStoreProvider account={account}>
 						<GenerationQueueProvider initialState={{}} storage={noHistory}>
@@ -269,7 +261,7 @@ describe("VoiceEditor", () => {
 						</GenerationQueueProvider>
 					</AccountStoreProvider>
 				</ProjectStoreProvider>
-			</ProjectProvider>,
+			</EmptyProject>,
 		);
 		await act(() => vi.runAllTimersAsync());
 
