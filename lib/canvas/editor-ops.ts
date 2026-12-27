@@ -9,7 +9,7 @@ import type { GenerationInputs } from "@/lib/generation/inputs";
 import type { TrimEdge } from "@/lib/render/clip-trim";
 import { flatAttributes, splitAttributes } from "./element-attributes";
 import { withoutCaretMarker, ZERO_WIDTH_SPACE } from "./constants";
-import { newElementAttributes } from "./create-canvas-element";
+import { attributesOnModel } from "./create-canvas-element";
 import { attributeSchemaFor } from "./element-connector";
 import { isCanvasElement } from "./guards";
 import { getElementText } from "./osml-serializer";
@@ -126,7 +126,7 @@ export const mergedAttributes = (
 	element: CanvasElement,
 	changes: AttributeChanges,
 ): Record<string, string> =>
-	newElementAttributes(
+	attributesOnModel(
 		element.type,
 		withAttrs(flatAttributes(element), changes),
 		editor.defaultModels(),

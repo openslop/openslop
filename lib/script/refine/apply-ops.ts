@@ -1,5 +1,7 @@
 import compact from "lodash/compact";
+import includes from "lodash/includes";
 import isString from "lodash/isString";
+import partition from "lodash/partition";
 import pick from "lodash/pick";
 import { Editor, Node, Path, Transforms } from "slate";
 import { setAsset } from "@/lib/canvas/asset-ops";
@@ -15,7 +17,7 @@ import {
 	type AttributeChanges,
 } from "@/lib/canvas/editor-ops";
 import { isAssetElement, isContentElement } from "@/lib/canvas/guards";
-import { newElementAttributes } from "@/lib/canvas/create-canvas-element";
+import { attributesOnModel } from "@/lib/canvas/create-canvas-element";
 import { insertElement } from "@/lib/canvas/insert-element";
 import { insertScene } from "@/lib/canvas/insert-scene";
 import { getContentElements } from "@/lib/canvas/scenes";
@@ -42,9 +44,18 @@ function attributeProblem(
 	attributes: Record<string, string>,
 ): string | undefined {
 	const schema = attributeSchemaFor(type, attributes);
-	const misses = Object.entries(withAttrs({}, edits))
-		.filter(([key, value]) => !schema.offers(key, value))
-		.map(([key, value]) => `${key} "${value}"`);
+	const named = withAttrs({}, edits);
+	const [pairMisses, keyMisses] = partition(
+		Object.entries(named).filter(([key, value]) => !schema.offers(key, value)),
+		([key]) => includes(MODEL_REF_KEYS, key) && schema.keys.includes(key),
+	);
+	const pair =
+		pairMisses.length > 0 &&
+		`"${named.model ?? attributes.model}" on ${named.provider ?? attributes.provider}`;
+	const misses = compact([
+		pair,
+		...keyMisses.map(([key, value]) => `${key} "${value}"`),
+	]);
 	return misses.length > 0
 		? `${type} offers no ${misses.join(", ")}`
 		: undefined;
@@ -147,7 +158,7 @@ function applyInsert(
 			attributeProblem(
 				type,
 				attrs ?? {},
-				newElementAttributes(type, attrs, editor.defaultModels()),
+				attributesOnModel(type, attrs, editor.defaultModels()),
 			),
 		),
 	);
@@ -186,7 +197,7 @@ function applyAsset(
 			: attributeProblem(
 					type,
 					edits,
-					newElementAttributes(type, attrs, editor.defaultModels()),
+					attributesOnModel(type, attrs, editor.defaultModels()),
 				),
 		nameProblem(editor, type, attrs?.name),
 	]);

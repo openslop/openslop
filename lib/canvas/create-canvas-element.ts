@@ -18,8 +18,8 @@ export type CreateElementOptions = {
 	defaultModels?: ConnectorModels;
 };
 
-/** `attrs` on the model a new element is created on, before its schema resolves them. */
-export const newElementAttributes = (
+/** `attrs` on the model they name, else the scope's default, before the schema resolves them. */
+export const attributesOnModel = (
 	type: ElementType,
 	attrs: Record<string, string> | undefined,
 	defaultModels: ConnectorModels,
@@ -35,7 +35,7 @@ export function createCanvasElement<T extends ElementType>(
 	options: CreateElementOptions = {},
 ): ElementOf<T> {
 	const { id = makeNodeId(), attrs, text = "", defaultModels = {} } = options;
-	const given = newElementAttributes(type, attrs, defaultModels);
+	const given = attributesOnModel(type, attrs, defaultModels);
 	const attributes = attributeSchemaFor(type, given).resolve(given);
 	return {
 		id,

@@ -922,27 +922,31 @@ describe("applyRefineOp — models", () => {
 		});
 	});
 
-	it.each<[string, Record<string, string>]>([
-		["model", { model: "Kling 3 Omni" }],
-		["provider", { provider: "openslop" }],
-	])("refuses a %s alone that leaves a pair the catalog lacks", (_, attrs) => {
-		const editor = makeEditor([
-			scene([
-				content("video", "v1", "a city", {
-					provider: "fal",
-					model: "Seedance 2.5",
-				}),
-			]),
-		]);
+	it.each<[string, Record<string, string>, string]>([
+		["model", { model: "Kling 3 Omni" }, '"Kling 3 Omni" on fal'],
+		["provider", { provider: "openslop" }, '"Seedance 2.5" on openslop'],
+	])(
+		"refuses a %s alone that leaves a pair the catalog lacks",
+		(_, attrs, pair) => {
+			const editor = makeEditor([
+				scene([
+					content("video", "v1", "a city", {
+						provider: "fal",
+						model: "Seedance 2.5",
+					}),
+				]),
+			]);
 
-		expect(applyRefineOp(editor, { op: "set", id: "v1", attrs })).toMatchObject(
-			{ ok: false },
-		);
-		expect(flatAttributes(getNode(editor, "v1"))).toMatchObject({
-			provider: "fal",
-			model: "Seedance 2.5",
-		});
-	});
+			expect(applyRefineOp(editor, { op: "set", id: "v1", attrs })).toEqual({
+				ok: false,
+				reason: `set: video offers no ${pair}`,
+			});
+			expect(flatAttributes(getNode(editor, "v1"))).toMatchObject({
+				provider: "fal",
+				model: "Seedance 2.5",
+			});
+		},
+	);
 
 	it("puts an element whose model is cleared on the project's model", () => {
 		const projectModel = { provider: "fal", model: "Kling 4 Omni" } as const;
