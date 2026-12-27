@@ -29,7 +29,10 @@ const insert = vi.fn(() => ({
 		}),
 	}),
 }));
-const supabase = { from: () => ({ insert }) } as unknown as SupabaseClient;
+vi.mock("@/lib/supabase/service", () => ({
+	createServiceClient: () => ({ from: () => ({ insert }) }),
+}));
+const supabase = {} as SupabaseClient;
 
 const rpc = async (method: string, params: object = {}) => {
 	const response = await handleMcp(
