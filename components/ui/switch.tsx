@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 const LOOKS = {
 	default: {
 		root: "border-switch data-[state=checked]:bg-switch",
-		thumb: "border-switch",
+		thumb: "border-switch data-[state=unchecked]:bg-transparent",
 	},
 	inline: {
 		root: "border-current data-[state=checked]:bg-current",

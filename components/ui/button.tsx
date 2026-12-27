@@ -34,7 +34,7 @@ const buttonVariants = cva(
 					"bg-indicator text-indicator-foreground shadow-elevation-1 hover:brightness-110 active:brightness-95",
 				generate:
 					"bg-generate text-generate-foreground hover:bg-generate-hover unavailable:bg-generate-disabled unavailable:text-generate-disabled-foreground unavailable:opacity-100",
-				link: "text-accent underline-offset-4 hover:underline",
+				link: "text-link underline-offset-4 hover:underline",
 			},
 			size: {
 				"2xs": "h-5 gap-1 px-1.5 text-label-xs",

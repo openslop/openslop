@@ -48,7 +48,7 @@ const COMPONENTS: Components = {
 			{...props}
 			target="_blank"
 			rel="noreferrer"
-			className="focus-ring rounded-sm text-accent underline underline-offset-2 hover:decoration-2"
+			className="focus-ring rounded-sm text-link underline underline-offset-2 hover:decoration-2"
 		/>
 	),
 };
