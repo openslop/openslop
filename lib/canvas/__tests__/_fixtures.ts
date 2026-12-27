@@ -54,3 +54,15 @@ export function shape(editor: Editor): string[][] {
 		isScene(s) ? s.children.map((c) => c.type) : [`!${(s as Element).type}`],
 	);
 }
+
+export function fakeDataTransfer(
+	initial: Record<string, string> = {},
+): DataTransfer {
+	const store = { ...initial };
+	return {
+		getData: (format: string) => store[format] ?? "",
+		setData: (format: string, value: string) => {
+			store[format] = value;
+		},
+	} as unknown as DataTransfer;
+}
