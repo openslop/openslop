@@ -2,15 +2,25 @@
 
 import { useRef } from "react";
 
-/** Where focus belongs once a dialog opened from the focused element closes: a menu item's menu button, else the element itself. */
-function returnTarget(): HTMLElement | null {
-	const active = document.activeElement;
-	const menu = active?.closest("[role=menu][aria-labelledby]");
+/** The button that opened the menu or popover an element is in. */
+function layerButton(element: Element): HTMLElement | null {
+	const menu = element.closest("[role=menu][aria-labelledby]");
 	const buttonId = menu?.getAttribute("aria-labelledby");
 	if (buttonId) return document.getElementById(buttonId);
-	return active instanceof HTMLElement && active !== document.body
-		? active
-		: null;
+	const popover = element.closest("[data-slot=popover-content]");
+	return (
+		popover &&
+		document.querySelector<HTMLElement>(`[aria-controls="${popover.id}"]`)
+	);
+}
+
+/** Where focus can go once a dialog opened from the focused element closes, best first: a menu or popover may be gone by then, and so may its button when it only shows while its text field is in use. */
+function returnTargets(): HTMLElement[] {
+	const active = document.activeElement;
+	if (!(active instanceof HTMLElement) || active === document.body) return [];
+	const button = layerButton(active);
+	const field = button?.closest<HTMLElement>("[contenteditable=true]");
+	return [active, button, field].filter((target) => target != null);
 }
 
 type AutoFocusHandlers = {
@@ -23,17 +33,18 @@ export function useReturnFocus({
 	onOpenAutoFocus,
 	onCloseAutoFocus,
 }: AutoFocusHandlers): Required<AutoFocusHandlers> {
-	const opener = useRef<HTMLElement | null>(null);
+	const targets = useRef<HTMLElement[]>([]);
 	return {
 		onOpenAutoFocus: (event) => {
-			opener.current = returnTarget();
+			targets.current = returnTargets();
 			onOpenAutoFocus?.(event);
 		},
 		onCloseAutoFocus: (event) => {
 			onCloseAutoFocus?.(event);
-			if (event.defaultPrevented || !opener.current?.isConnected) return;
+			const target = targets.current.find(({ isConnected }) => isConnected);
+			if (event.defaultPrevented || !target) return;
 			event.preventDefault();
-			opener.current.focus();
+			target.focus();
 		},
 	};
 }

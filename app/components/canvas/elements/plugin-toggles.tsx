@@ -86,12 +86,7 @@ function TogglePopover({
 					}
 				>
 					<PopoverText>{text}</PopoverText>
-					<Button
-						variant="link"
-						size="inline"
-						onClick={() => editAsset(asset)}
-						className="self-start"
-					>
+					<Button variant="link" size="inline" onClick={() => editAsset(asset)}>
 						Edit {label.toLowerCase()}
 					</Button>
 				</AttributePopoverSection>
