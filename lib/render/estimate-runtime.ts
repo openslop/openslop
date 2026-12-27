@@ -18,7 +18,7 @@ const scriptedLengthSec = (element: ContentElement): number => {
 	return 0;
 };
 
-// resolveElements lays down only what has media to play.
+// Without a URL, resolveElements would drop an element or hold a placeholder for it.
 const STAND_IN_URL = "estimate";
 
 const scriptedResult = (element: ContentElement): AssetResult => ({

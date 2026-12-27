@@ -31,6 +31,10 @@ const MIN_CHARS = 4;
 
 const FRAME =
 	"relative flex h-full w-full flex-col overflow-hidden rounded-sm border transition-[border-color] duration-(--duration-faster) ease-productive motion-reduce:transition-none";
+const LOOKS = {
+	solid: "timeline-clip-surface",
+	dashed: "timeline-preview-surface border-dashed",
+};
 const edge = (selected: boolean) =>
 	selected
 		? "border-current/60"
@@ -172,20 +176,22 @@ function ClipFrame({
 	label,
 	colorClass,
 	selected,
+	look,
 	className,
 	children,
 }: {
 	label: string;
 	colorClass: string;
 	selected: boolean;
-	className: string;
+	look: keyof typeof LOOKS;
+	className?: string;
 	children: ReactNode;
 }) {
 	return (
 		<div
 			role="img"
 			aria-label={label}
-			className={cn(FRAME, className, colorClass, edge(selected))}
+			className={cn(FRAME, LOOKS[look], className, colorClass, edge(selected))}
 		>
 			{children}
 			{selected ? <SelectedWash /> : null}
@@ -286,11 +292,7 @@ export function TimelineClip({
 			label={accessibleLabel}
 			colorClass={config.colorClass}
 			selected={selected}
-			className={
-				placeholder
-					? "timeline-preview-surface border-dashed"
-					: "timeline-clip-surface"
-			}
+			look={placeholder ? "dashed" : "solid"}
 		>
 			<ClipHeader
 				icon={config.Icon}
@@ -347,7 +349,7 @@ export function TimelineExtension({
 			label={`${face.label}, ${formatTimeRange(start, duration)}`}
 			colorClass={config.colorClass}
 			selected={selected}
-			className="timeline-preview-surface border-dashed"
+			look="dashed"
 		>
 			<ClipHeader icon={face.icon} label={face.label} width={width} />
 			<div className="flex min-h-0 flex-1 opacity-60">
@@ -386,7 +388,8 @@ export function TimelineCaptionClip({
 			label={`Caption, ${formatTimeRange(clip.start, clip.duration)}: ${text}`}
 			colorClass={ELEMENT_CONFIGS[clip.element.type].colorClass}
 			selected={selected}
-			className="timeline-clip-surface justify-center"
+			look="solid"
+			className="justify-center"
 		>
 			<ClipHeader icon={Captions} label={text} width={width} />
 		</ClipFrame>
