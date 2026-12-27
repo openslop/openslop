@@ -15,7 +15,9 @@ let durationSec: number;
 
 const answer = (url: string): Response => {
 	if (url === AUDIO_URL)
-		return new Response(wav(durationSec), { headers: { "Content-Type": "audio/wav" } });
+		return new Response(wav(durationSec), {
+			headers: { "Content-Type": "audio/wav" },
+		});
 	if (url.includes("/status")) return Response.json(status);
 	if (url.endsWith("/requests/req-1")) return Response.json(output);
 	return Response.json({ request_id: "req-1", status: "IN_QUEUE" });
