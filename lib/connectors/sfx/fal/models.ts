@@ -10,19 +10,22 @@ export const FAL_SFX_MODELS = {
 		id: "fal-ai/mmaudio-v2/text-to-audio",
 		cost: "low",
 		speed: "high",
-		description: "Quick, cheap sound effects, eight seconds long.",
+		maxDurationSec: 30,
+		description: "Quick, cheap sound effects, up to 30 seconds.",
 	},
 	"Mirelo SFX 2.0": {
 		id: "mirelo-ai/sfx2.0/text-to-audio",
 		cost: "high",
 		speed: "medium",
-		description: "Sound effects and ambience, thirty seconds long.",
+		maxDurationSec: 60,
+		description: "Sound effects and ambience, up to a minute.",
 	},
 	"Stable Audio 3 Small SFX": {
 		id: "fal-ai/stable-audio-3/small/sfx/text-to-audio",
 		cost: "medium",
 		speed: "high",
+		maxDurationSec: 120,
 		description:
-			"Stability AI's sound effects, thirty seconds long, at one price per clip.",
+			"Stability AI's sound effects, up to two minutes, at one price per clip.",
 	},
 } as const;

@@ -81,9 +81,11 @@ export const ContentTypeSchema = z.enum(keysOf(CONTENT_TYPES));
 
 export const DURATION_MIN = 4;
 
-/** Every whole second from DURATION_MIN up to the longest a model generates. */
-export const durationOptions = (maxSec: number): string[] =>
-	range(DURATION_MIN, maxSec + 1).map(String);
+/** Every whole second up to the longest a model generates. */
+export const durationOptions = (
+	maxSec: number,
+	minSec = DURATION_MIN,
+): string[] => range(minSec, maxSec + 1).map(String);
 
 /** The longest most video models generate in one go. */
 export const STANDARD_MAX_DURATION_SEC = 15;

@@ -15,7 +15,7 @@ import {
 	coercedPositiveNumber,
 	imageUrlOrDataUri,
 	optionalResolution,
-	optionalVideoDuration,
+	optionalDuration,
 	positiveNumber,
 	requiredVoiceId,
 	rowId,
@@ -86,7 +86,7 @@ export const IMAGE_FIELDS = {
 
 export const VIDEO_FIELDS = {
 	...VISUAL_FIELDS,
-	...optionalVideoDuration,
+	...optionalDuration,
 	frameImage: imageUrlOrDataUri.optional(),
 	continuityFrames: z.array(imageUrlOrDataUri).optional(),
 } as const;
@@ -99,12 +99,10 @@ export const TTS_FIELDS = {
 	format: z.string().optional(),
 } as const;
 
-export const AUDIO_FIELDS = {
-	durationSeconds: positiveNumber.optional(),
-} as const;
+export const SOUND_FIELDS = optionalDuration;
 
 export const MUSIC_FIELDS = {
-	...AUDIO_FIELDS,
+	durationSeconds: positiveNumber.optional(),
 	vocals: z.enum([TOGGLE_OFF, TOGGLE_ON]).optional(),
 	lyrics: z.string().optional(),
 } as const;

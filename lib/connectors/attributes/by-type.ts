@@ -1,6 +1,6 @@
 import { imageAttributesFor } from "../image/attributes";
 import { musicAttributesFor } from "../music/attributes";
-import { SFX_ATTRIBUTES } from "../sfx/attributes";
+import { sfxAttributesFor } from "../sfx/attributes";
 import { TTS_ATTRIBUTES } from "../tts/attributes";
 import type { AssetConnectorType, ModelRef } from "../types";
 import { videoAttributesFor } from "../video/attributes";
@@ -11,7 +11,7 @@ const ATTRIBUTES: Record<
 	(model: ModelRef) => AttributeSchema
 > = {
 	music: musicAttributesFor,
-	sound: () => SFX_ATTRIBUTES,
+	sound: sfxAttributesFor,
 	image: imageAttributesFor,
 	speech: () => TTS_ATTRIBUTES,
 	video: videoAttributesFor,

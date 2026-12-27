@@ -70,14 +70,6 @@ describe("FalSFX", () => {
 
 	it.each([
 		[
-			"elevenlabs/sound-effects/v3",
-			{
-				text: "a heavy wooden door creaks shut",
-				duration_seconds: 4,
-				output_format: "mp3_44100_128",
-			},
-		],
-		[
 			"fal-ai/mmaudio-v2/text-to-audio",
 			{ prompt: "a heavy wooden door creaks shut", duration: 4 },
 		],
@@ -99,15 +91,18 @@ describe("FalSFX", () => {
 			},
 		],
 	])("asks %s for the requested duration", async (model, body) => {
-		await generate(model, { durationSeconds: 4 });
+		await generate(model, { duration: 4 });
 
 		expect(calls[0]).toEqual({ url: `https://queue.fal.run/${model}`, body });
 	});
 
-	it("leaves the length to the model when none is asked for", async () => {
+	it("leaves the length to Eleven v3", async () => {
 		await generate("elevenlabs/sound-effects/v3");
 
-		expect(calls[0]?.body).not.toHaveProperty("duration_seconds");
+		expect(calls[0]?.body).toEqual({
+			text: "a heavy wooden door creaks shut",
+			output_format: "mp3_44100_128",
+		});
 	});
 
 	it("keeps Mirelo's one sample from the list it returns", async () => {

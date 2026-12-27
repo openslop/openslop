@@ -2,11 +2,11 @@ import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { blobStore } from "@/lib/blob";
 import {
-	AUDIO_FIELDS,
 	bodySchema,
 	byokModel,
 	hostedModel,
 	MUSIC_FIELDS,
+	SOUND_FIELDS,
 	STT_FIELDS,
 	VIDEO_FIELDS,
 } from "../generation-schema";
@@ -155,7 +155,7 @@ describe("sized request fields", () => {
 });
 
 describe("durationSeconds", () => {
-	const schema = z.object(AUDIO_FIELDS);
+	const schema = z.object(MUSIC_FIELDS);
 
 	it("takes a positive number", () => {
 		expect(schema.parse({ durationSeconds: 30 })).toEqual({
@@ -169,6 +169,14 @@ describe("durationSeconds", () => {
 		["string", "30"],
 	])("refuses a %s", (_label, value) => {
 		expect(schema.safeParse({ durationSeconds: value }).success).toBe(false);
+	});
+});
+
+describe("sound fields", () => {
+	it("reads the duration an attribute holds as text", () => {
+		expect(z.object(SOUND_FIELDS).parse({ duration: "4" })).toEqual({
+			duration: 4,
+		});
 	});
 });
 
