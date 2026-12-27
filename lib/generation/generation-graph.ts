@@ -4,18 +4,18 @@ import pickBy from "lodash/pickBy";
 import memoizeOne from "memoize-one";
 import { shallow } from "zustand/shallow";
 import { resolveElementConnector } from "@/lib/canvas/element-connector";
-import { isGenerated, type GeneratedElement } from "@/lib/canvas/types";
+import { isGeneratable, type GeneratableElement } from "@/lib/canvas/types";
 import type { ConnectorPlugin } from "@/lib/connectors/types";
 import { getPromptText } from "./inputs";
-import type { BuildContext, GenerationNode, NodeId } from "./graph";
+import type { BuildContext, ElementNode, NodeId } from "./graph";
 
-type Declared = { reads: string; dependencies: GeneratedElement };
+type Declared = { reads: string; dependencies: GeneratableElement };
 
 /** What the plugins declare of one kind, by label; a label two plugins share is refused, an empty value left out. */
 export const pluginRecords = <K extends keyof Declared>(
 	plugins: ConnectorPlugin[],
 	kind: K,
-	element: GeneratedElement,
+	element: GeneratableElement,
 	ctx: BuildContext,
 ): Record<string, Declared[K]> => {
 	const records = plugins.flatMap((plugin) =>
@@ -28,30 +28,30 @@ export const pluginRecords = <K extends keyof Declared>(
 };
 
 /** `request` is not compared: it is how a node is sent, not what it reads. */
-const isUnchanged = (before: GenerationNode, after: GenerationNode) =>
+const isUnchanged = (before: ElementNode, after: ElementNode) =>
 	shallow(before.dependsOn, after.dependsOn) &&
 	isEqual(before.inputs, after.inputs);
 
 export class GenerationGraph {
-	private readonly nodes = new Map<NodeId, GenerationNode>();
-	private readonly previousNodes: Map<NodeId, GenerationNode>;
+	private readonly nodes = new Map<NodeId, ElementNode>();
+	private readonly previousNodes: Map<NodeId, ElementNode>;
 	private readonly visiting = new Set<NodeId>();
-	private readonly generated: Map<NodeId, GeneratedElement>;
+	private readonly generatable: Map<NodeId, GeneratableElement>;
 
 	constructor(
 		private readonly ctx: BuildContext,
 		previous?: GenerationGraph,
 	) {
 		this.previousNodes = previous?.nodes ?? new Map();
-		this.generated = new Map(
-			ctx.canvas.filter(isGenerated).map((element) => [element.id, element]),
+		this.generatable = new Map(
+			ctx.canvas.filter(isGeneratable).map((element) => [element.id, element]),
 		);
 	}
 
-	resolve = (element: GeneratedElement): GenerationNode =>
-		this.build(this.generated.get(element.id) ?? element);
+	resolve = (element: GeneratableElement): ElementNode =>
+		this.build(this.generatable.get(element.id) ?? element);
 
-	private build(element: GeneratedElement): GenerationNode {
+	private build(element: GeneratableElement): ElementNode {
 		const { id } = element;
 		const cached = this.nodes.get(id);
 		if (cached) return cached;
@@ -71,8 +71,8 @@ export class GenerationGraph {
 					reads: pluginRecords(plugins, "reads", element, this.ctx),
 				},
 				dependsOn: this.dependenciesOf(element, plugins),
+				elementType: element.type,
 				request: {
-					elementType: element.type,
 					connectorType: connector.type,
 					model: connector.model,
 					config: connector.config,
@@ -85,7 +85,7 @@ export class GenerationGraph {
 	}
 
 	private dependenciesOf(
-		element: GeneratedElement,
+		element: GeneratableElement,
 		plugins: ConnectorPlugin[],
 	) {
 		return mapValues(
@@ -94,7 +94,7 @@ export class GenerationGraph {
 		);
 	}
 
-	private intern(node: GenerationNode) {
+	private intern(node: ElementNode) {
 		const previous = this.previousNodes.get(node.id);
 		const kept = previous && isUnchanged(previous, node) ? previous : node;
 		this.nodes.set(node.id, kept);
@@ -113,11 +113,11 @@ export const createGraphFor = () => {
 };
 
 export const buildNode = (
-	element: GeneratedElement,
+	element: GeneratableElement,
 	ctx: BuildContext,
-): GenerationNode => new GenerationGraph(ctx).resolve(element);
+): ElementNode => new GenerationGraph(ctx).resolve(element);
 
 export const buildNodes = (
-	elements: GeneratedElement[],
+	elements: GeneratableElement[],
 	ctx: BuildContext,
-): GenerationNode[] => elements.map(new GenerationGraph(ctx).resolve);
+): ElementNode[] => elements.map(new GenerationGraph(ctx).resolve);

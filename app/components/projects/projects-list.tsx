@@ -9,23 +9,15 @@ import { createProject, deleteProject } from "@/lib/project/api";
 import type { ProjectRow } from "@/lib/project/api";
 import UserProfile from "@/app/components/user-profile";
 import { Button } from "@/components/ui/button";
-import { ConfirmDeleteDialog } from "@/components/ui/confirm-delete-dialog";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { DotGrid } from "@/components/ui/dot-grid";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ProjectCard } from "./project-card";
 
-const withoutProject = (list: ProjectRow[], id: string) =>
-	list.filter((project) => project.id !== id);
-
-export default function ProjectsList({
-	initialProjects,
-}: {
-	initialProjects: ProjectRow[];
-}) {
-	const [projects, setProjects] = useState(initialProjects);
+export default function ProjectsList({ projects }: { projects: ProjectRow[] }) {
 	const [visibleProjects, hideProject] = useOptimistic(
 		projects,
-		withoutProject,
+		(list, id: string) => list.filter((project) => project.id !== id),
 	);
 	const [deleting, setDeleting] = useState<ProjectRow>();
 	const [creating, startCreating] = useTransition();
@@ -47,7 +39,7 @@ export default function ProjectsList({
 			hideProject(id);
 			try {
 				await deleteProject(id);
-				setProjects((list) => withoutProject(list, id));
+				router.refresh();
 			} catch (cause) {
 				toastError(cause, "Could not delete project");
 			}
@@ -90,7 +82,7 @@ export default function ProjectsList({
 					</ul>
 				</div>
 			</div>
-			<ConfirmDeleteDialog
+			<ConfirmDialog
 				target={deleting}
 				onClose={() => setDeleting(undefined)}
 				title={(project) => `Delete ${project.name}?`}

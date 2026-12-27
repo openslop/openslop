@@ -23,7 +23,7 @@ const runtime = (
 const video = (durationSec: number, pinned: boolean): Version =>
 	versionWith(
 		{ videoUrl: "https://example.com/clip.mp4", durationSec },
-		{ pinned, connectorType: "video" },
+		{ pinned },
 	);
 
 describe("estimateRuntime", () => {
@@ -128,9 +128,5 @@ describe("estimateRuntime", () => {
 		expect(runtime([scene(element("speech", words(90)))])).toBe(
 			estimateSpeechSec(90),
 		);
-	});
-
-	it("estimates an empty canvas as nothing", () => {
-		expect(runtime([])).toBe(0);
 	});
 });

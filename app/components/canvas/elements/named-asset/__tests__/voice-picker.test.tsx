@@ -4,8 +4,27 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import type { VoiceInfo } from "@/lib/connectors/types";
-import { VoiceRow } from "../voice-picker";
+import { asset } from "@/lib/canvas/__tests__/_assets";
+import { scene } from "@/lib/canvas/__tests__/_fixtures";
+import { requireElement } from "@/lib/canvas/editor-ops";
+import { flatAttributes } from "@/lib/canvas/element-attributes";
+import { mockGatewaySequence } from "@/lib/connectors/__tests__/_gateway-mock";
+import { DEFAULT_TTS_MODEL } from "@/lib/connectors/tts/models";
+import type { VoiceInfo, VoiceSearchParams } from "@/lib/connectors/types";
+import { GenerationQueueProvider } from "@/lib/generation/generation-queue-provider";
+import { LiveGraphProvider } from "@/lib/generation/live-graph-provider";
+import { ProjectProvider } from "@/lib/project/project-provider";
+import { ProjectStoreProvider } from "@/lib/project/project-store-provider";
+import { createProjectStore } from "@/lib/project/store";
+import { account } from "@/lib/user/__tests__/_account";
+import { AccountStoreProvider } from "@/lib/user/account-store-provider";
+import {
+	click,
+	mountOnCanvas,
+	noHistory,
+} from "@/app/components/canvas/__tests__/_mount";
+import { VoiceEditor } from "../voice-editor";
+import { VoicePicker, VoiceRow } from "../voice-picker";
 
 const toastError = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/toast-error", () => ({ toastError }));
@@ -143,5 +162,109 @@ describe("VoiceRow", () => {
 			"the file stopped loading",
 			"Could not play audio",
 		);
+	});
+});
+
+describe("VoicePicker", () => {
+	const answers = new Map<string | null, (voices: VoiceInfo[]) => void>();
+
+	beforeEach(() => {
+		vi.useFakeTimers();
+		answers.clear();
+		vi.stubGlobal(
+			"fetch",
+			(url: string) =>
+				new Promise<Response>((resolve) => {
+					const { searchParams } = new URL(url, "http://localhost");
+					answers.set(searchParams.get("gender"), (voices) =>
+						resolve(Response.json({ voices })),
+					);
+				}),
+		);
+	});
+
+	afterEach(() => {
+		vi.useRealTimers();
+	});
+
+	const search = async (filters: VoiceSearchParams) => {
+		act(() =>
+			root.render(
+				<TooltipProvider>
+					<ProjectProvider
+						projectId="project-1"
+						initialScript=""
+						initialTranscript={[]}
+					>
+						<VoicePicker
+							filters={filters}
+							model={DEFAULT_TTS_MODEL}
+							onSelect={onSelect}
+							onModelChange={vi.fn()}
+						/>
+					</ProjectProvider>
+				</TooltipProvider>,
+			),
+		);
+		await act(() => vi.advanceTimersByTimeAsync(1000));
+	};
+
+	const answer = (gender: string, voices: VoiceInfo[]) =>
+		act(async () => {
+			answers.get(gender)?.(voices);
+			await vi.advanceTimersByTimeAsync(0);
+		});
+
+	it("lists the voices of the latest filters, even when an earlier search answers last", async () => {
+		await search({ gender: "masculine" });
+		await search({ gender: "feminine" });
+
+		await answer("feminine", [{ ...VOICE, name: "Aria" }]);
+		await answer("masculine", [{ ...VOICE, name: "Rex" }]);
+
+		expect(container.textContent).toContain("Aria");
+		expect(container.textContent).not.toContain("Rex");
+	});
+});
+
+describe("VoiceEditor", () => {
+	let canvas: ReturnType<typeof mountOnCanvas>;
+	beforeEach(() => void vi.useFakeTimers());
+	afterEach(() => {
+		canvas.unmount();
+		vi.useRealTimers();
+	});
+
+	it("gives the character the voice picked from those found", async () => {
+		mockGatewaySequence([
+			{ payload: { voices: [VOICE, { ...VOICE, id: "v2", name: "Bram" }] } },
+		]);
+		const mia = asset("asset_voice", { name: "Mia" });
+		canvas = mountOnCanvas([mia, scene([])]);
+		canvas.render(
+			<ProjectProvider
+				projectId="project-1"
+				initialScript=""
+				initialTranscript={[]}
+			>
+				<ProjectStoreProvider store={createProjectStore()}>
+					<AccountStoreProvider account={account}>
+						<GenerationQueueProvider initialState={{}} storage={noHistory}>
+							<LiveGraphProvider>
+								<TooltipProvider>
+									<VoiceEditor element={mia} />
+								</TooltipProvider>
+							</LiveGraphProvider>
+						</GenerationQueueProvider>
+					</AccountStoreProvider>
+				</ProjectStoreProvider>
+			</ProjectProvider>,
+		);
+		await act(() => vi.runAllTimersAsync());
+
+		await click('[aria-label="Bram"] button[aria-pressed]');
+
+		const [voice] = requireElement(canvas.editor, mia.id);
+		expect(flatAttributes(voice).pickedVoiceId).toBe("v2");
 	});
 });

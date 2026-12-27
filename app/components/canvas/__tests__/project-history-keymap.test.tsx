@@ -6,6 +6,7 @@ import { createEditor } from "slate";
 import { withHistory } from "slate-history";
 import { Editable, Slate, withReact } from "slate-react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { content, scene } from "@/lib/canvas/__tests__/_fixtures";
 import type { CanvasEditor } from "@/lib/canvas/types";
 import { useProjectHistoryHotkeys } from "../project-history-keymap";
 
@@ -25,19 +26,7 @@ function ProjectHistoryHotkeys({ editor }: { editor: CanvasEditor }) {
 function mountHistoryKeymap() {
 	const editor = withHistory(withReact(createEditor()));
 	editor.defaultModels = () => ({});
-	editor.children = [
-		{
-			id: "scene-1",
-			type: "scene",
-			children: [
-				{
-					id: "speech-1",
-					type: "speech",
-					children: [{ id: "text-1", text: "" }],
-				},
-			],
-		},
-	];
+	editor.children = [scene([content("speech")])];
 	const undo = vi.spyOn(editor, "undo").mockImplementation(() => {});
 	const redo = vi.spyOn(editor, "redo").mockImplementation(() => {});
 	const container = document.body.appendChild(document.createElement("div"));

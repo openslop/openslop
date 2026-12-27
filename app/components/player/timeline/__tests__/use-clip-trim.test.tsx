@@ -7,29 +7,18 @@ import { mountOnCanvas } from "@/app/components/canvas/__tests__/_mount";
 import { findElementById } from "@/lib/canvas/editor-ops";
 import { getTrimEnd, getTrimStart } from "@/lib/canvas/element-attributes";
 import { isContentElement } from "@/lib/canvas/guards";
-import type { ResolvedElement } from "@/lib/render/types";
+import { resolvedElement } from "@/lib/render/__tests__/_resolved-element";
 import type { TimelineClip } from "../timeline-rows";
 import { useClipTrim } from "../use-clip-trim";
 
 const PX_PER_SEC = 10;
 
-const video: ResolvedElement = {
+const video = resolvedElement({
 	id: "video",
 	type: "video",
-	role: "foreground",
-	layer: "visual",
-	sceneId: "s",
-	sceneNumber: 1,
-	prompt: "",
-	url: "https://example.com/video.mp4",
 	trimDurationSec: 10,
 	mediaDurationSec: 10,
-	trimStartSec: 0,
-	loops: 1,
-	loop: false,
-	volume: 5,
-	motion: "none",
-};
+});
 
 const clip: TimelineClip = {
 	key: "video-0",
@@ -39,17 +28,23 @@ const clip: TimelineClip = {
 	minDuration: 0,
 };
 
-const noSnap = { targets: () => [], onSnap: () => {} };
+const NEARBY_SEC = 9.5;
+const snapTargetsFor = () => [NEARBY_SEC];
 
-function EndHandle() {
-	const { handleProps } = useClipTrim(clip, PX_PER_SEC, noSnap);
-	return <div data-testid="end" {...handleProps.end} />;
+function Handles() {
+	const { handleProps } = useClipTrim(clip, PX_PER_SEC, snapTargetsFor);
+	return (
+		<>
+			<div data-testid="start" {...handleProps.start} />
+			<div data-testid="end" {...handleProps.end} />
+		</>
+	);
 }
 
 let canvas: ReturnType<typeof mountOnCanvas>;
 beforeEach(() => {
 	canvas = mountOnCanvas([scene([content("video")])]);
-	canvas.render(<EndHandle />);
+	canvas.render(<Handles />);
 });
 afterEach(() => canvas.unmount());
 
@@ -59,9 +54,9 @@ const stored = () => {
 	return element;
 };
 
-function dragEndHandle(fromX: number, toX: number) {
-	const handle = document.querySelector('[data-testid="end"]');
-	if (!handle) throw new Error("no end handle");
+function dragHandle(edge: "start" | "end", fromX: number, toX: number) {
+	const handle = document.querySelector(`[data-testid="${edge}"]`);
+	if (!handle) throw new Error(`no ${edge} handle`);
 	const pointer = (type: string, clientX: number) =>
 		act(() => {
 			handle.dispatchEvent(
@@ -79,14 +74,27 @@ function dragEndHandle(fromX: number, toX: number) {
 }
 
 it("stores the dragged end as the element's out-point, leaving its in-point", () => {
-	dragEndHandle(100, 70);
+	dragHandle("end", 100, 70);
 
 	expect(getTrimEnd(stored())).toBe(7);
 	expect(getTrimStart(stored())).toBe(0);
 });
 
+it("stores the dragged start as the element's in-point, leaving its out-point", () => {
+	dragHandle("start", 0, 30);
+
+	expect(getTrimStart(stored())).toBe(3);
+	expect(getTrimEnd(stored())).toBeUndefined();
+});
+
 it("stores nothing for a press that never moves the edge", () => {
-	dragEndHandle(100, 100);
+	dragHandle("end", 100, 100);
 
 	expect(getTrimEnd(stored())).toBeUndefined();
+});
+
+it("snaps a dragged edge to a target within reach", () => {
+	dragHandle("end", 100, 98);
+
+	expect(getTrimEnd(stored())).toBe(NEARBY_SEC);
 });

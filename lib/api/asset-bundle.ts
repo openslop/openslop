@@ -48,8 +48,12 @@ export class AssetBundle {
 		return schema.parse(await response.json());
 	}
 
+	static pathOf(type: string, provider: string, id: string): string {
+		return `assets/${type}/${provider}/${id}`;
+	}
+
 	static buildUrl(type: string, provider: string, id: string): string {
-		return `${blobStore.url}/assets/${type}/${provider}/${id}`;
+		return `${blobStore.url}/${AssetBundle.pathOf(type, provider, id)}`;
 	}
 
 	static fromResponse(response: BundleResponse): AssetBundle {

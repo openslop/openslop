@@ -1,10 +1,10 @@
 "use client";
 
 import { useRef, useState } from "react";
-import Link from "next/link";
 import { ArrowLeft, RobotFill } from "@/components/ui/icon";
 import { Button } from "@/components/ui/button";
 import { useOpenWorkspace } from "./canvas/workspace-context";
+import { LeaveLink } from "./leave-link";
 import { useTemplate } from "@/lib/templates/use-template";
 import { useSloppy } from "./sloppy/sloppy-provider";
 import ComposerCopilot from "./copilot/composer-copilot";
@@ -26,10 +26,10 @@ const localHour = () => new Date().getHours();
 function BackToMySlopLink() {
 	return (
 		<Button variant="panel" size="sm" asChild className="mb-4 self-start">
-			<Link href="/">
+			<LeaveLink href="/">
 				<ArrowLeft />
 				Back to My Slop
-			</Link>
+			</LeaveLink>
 		</Button>
 	);
 }
@@ -43,7 +43,7 @@ export default function ComposerHero() {
 	const projectId = useProjectId();
 	const [addingFunds, setAddingFunds] = useState(false);
 	const submittingRef = useRef(false);
-	const textModel = useDefaultModels().llm;
+	const textModel = useDefaultModels().text;
 
 	// Sloppy writes on the hosted text model, which an empty balance cannot pay for.
 	const outOfHostedFunds = async () =>

@@ -17,13 +17,11 @@ export type STTProvider = AssetProvider<STTRequest>;
 
 /** What a server-side provider promises, by the modality it serves. Any vendor's class is one of these. */
 export type Providers = {
-	llm: LLMProvider;
-	tts: TTSProvider;
+	text: LLMProvider;
+	speech: TTSProvider;
 	image: ImageProvider;
 	video: VideoProvider;
-	sfx: SFXProvider;
+	sound: SFXProvider;
 	music: MusicProvider;
-	stt: STTProvider;
+	captions: STTProvider;
 };
-
-export type ProviderType = keyof Providers;

@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { seekKeyStep } from "@/lib/components/slider-keys";
 import { clamp } from "@/lib/utils";
 import { toFrames, toSeconds } from "@/lib/render/frames";
-import { findSegmentIndexAtFrame } from "@/lib/render/scene-segments";
+import { findSegmentAtFrame } from "@/lib/render/scene-segments";
 import { formatTime } from "@/lib/render/timestamps";
 import { usePlayerControl } from "./player-control-context";
 import { usePlayerFrame } from "./use-player-state";
@@ -47,11 +47,7 @@ export function SegmentedSeekBar() {
 	);
 
 	const segmentAt = (at: ScrubHover | null) =>
-		at
-			? (segments[
-					findSegmentIndexAtFrame(segments, toScrubFrame(at.ratio), layout.fps)
-				] ?? null)
-			: null;
+		at && findSegmentAtFrame(segments, toScrubFrame(at.ratio), layout.fps);
 
 	const hoverSegment = segmentAt(hover);
 	const thumbnailSegment = segmentAt(settled);

@@ -1,7 +1,7 @@
 import { Transforms, type Editor } from "slate";
 import { createCanvasElement } from "@/lib/canvas/create-canvas-element";
 import { findElementById, updateElementText } from "@/lib/canvas/editor-ops";
-import { isContentType } from "@/lib/canvas/guards";
+import { isContentType } from "@/lib/canvas/types";
 import {
 	OSMLStreamParser,
 	type OSMLElement,

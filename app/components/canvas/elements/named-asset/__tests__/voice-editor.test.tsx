@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 
-import { act, useSyncExternalStore, type ReactNode } from "react";
+import { useSyncExternalStore, type ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import { findAsset } from "@/lib/canvas/assets";
 import { useAsset } from "@/lib/canvas/use-assets";
 import { DEFAULT_MODELS } from "@/lib/connectors/models";
@@ -10,36 +11,13 @@ import { flatAttributes } from "@/lib/canvas/element-attributes";
 import type { ModelRef, VoiceInfo } from "@/lib/connectors/types";
 import { GenerationQueue } from "@/lib/generation/queue";
 import { imageNode } from "@/lib/generation/__tests__/_graph";
-import { click, mountOnCanvas } from "@/app/components/canvas/__tests__/_mount";
-
-vi.mock("@/components/ui/dropdown-menu", () => {
-	const Pass = ({ children }: { children: ReactNode }) => <>{children}</>;
-	return {
-		DropdownMenu: Pass,
-		DropdownMenuTrigger: Pass,
-		DropdownMenuContent: Pass,
-		DropdownMenuItem: ({
-			onSelect,
-			children,
-		}: {
-			onSelect: (event: { preventDefault: () => void }) => void;
-			children: ReactNode;
-		}) => (
-			<button role="menuitem" onClick={() => onSelect({ preventDefault() {} })}>
-				{children}
-			</button>
-		),
-	};
-});
-
-const pick = (option: string) =>
-	act(async () => {
-		const item = [
-			...document.body.querySelectorAll<HTMLElement>('[role="menuitem"]'),
-		].find((each) => each.textContent === option);
-		if (!item) throw new Error(`no option ${option}`);
-		item.click();
-	});
+import {
+	chooseMenuItem,
+	click,
+	mountOnCanvas,
+	openMenu,
+	type,
+} from "@/app/components/canvas/__tests__/_mount";
 
 const OTHER: ModelRef = { provider: "cartesia", model: "Sonic 3.6" };
 const ARIA: VoiceInfo = {
@@ -68,9 +46,6 @@ vi.mock("../voice-picker", () => ({
 }));
 
 let queue: GenerationQueue;
-vi.mock("@/lib/generation/generation-queue-provider", () => ({
-	useGenerationQueue: () => queue,
-}));
 vi.mock("@/app/components/canvas/elements/generate-controls-context", () => ({
 	GenerateControlsProvider: ({ children }: { children: ReactNode }) => children,
 	useGenerateControls: () => {
@@ -87,7 +62,11 @@ const { VoiceEditor } = await import("../voice-editor");
 
 function VoiceOf({ name }: { name: string }) {
 	const voice = useAsset("asset_voice", name);
-	return voice ? <VoiceEditor element={voice} /> : null;
+	return (
+		<TooltipProvider>
+			{voice && <VoiceEditor element={voice} />}
+		</TooltipProvider>
+	);
 }
 
 let canvas: ReturnType<typeof mountOnCanvas>;
@@ -111,16 +90,33 @@ describe("VoiceEditor", () => {
 		canvas = mountOnCanvas([narrator]);
 		canvas.render(<VoiceOf name={"Narrator"} />);
 
-		await pick("feminine");
+		await openMenu('button[aria-label="Gender: None"]');
+		await chooseMenuItem("feminine");
 
 		expect(canvas.editor.children).toHaveLength(1);
 		expect(voiceOn("Narrator")).toEqual({
 			name: "Narrator",
-			...DEFAULT_MODELS.voice,
+			...DEFAULT_MODELS.speech,
 			age: "child",
 			gender: "feminine",
 		});
 		expect(picker.filters).toEqual({ gender: "feminine", age: "child" });
+	});
+
+	it("forgets a description the user clears", async () => {
+		const narrator = voice("Narrator");
+		editing = narrator.id;
+		canvas = mountOnCanvas([narrator]);
+		canvas.render(<VoiceOf name="Narrator" />);
+		const before = voiceOn("Narrator");
+		const description = document.querySelector("input");
+		if (!description) throw new Error("no description field");
+
+		await type(description, "warm");
+		expect(voiceOn("Narrator")).toEqual({ ...before, description: "warm" });
+
+		await type(description, "");
+		expect(voiceOn("Narrator")).toEqual(before);
 	});
 
 	it("shows the voice its traits found", () => {
@@ -150,12 +146,12 @@ describe("VoiceEditor", () => {
 
 		expect(voiceOn("Mia")).toEqual({
 			name: "Mia",
-			...DEFAULT_MODELS.voice,
+			...DEFAULT_MODELS.speech,
 			pickedVoiceId: "aria",
 		});
 		expect(voiceOn("Narrator")).toEqual({
 			name: "Narrator",
-			...DEFAULT_MODELS.voice,
+			...DEFAULT_MODELS.speech,
 		});
 		expect(picker.selectedVoiceId).toBe("aria");
 	});

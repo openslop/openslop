@@ -45,9 +45,6 @@ interface ScrubBarProps {
 	children?: ReactNode;
 }
 
-/** Height of the interactive track; callers reserve this to avoid layout shift. */
-export const SCRUB_BAR_HEIGHT = "h-5";
-
 const NO_BREAKS: readonly number[] = [];
 const BREAK_HALF_WIDTH_PX = 1;
 // Chrome misplaces hard stops in a gradient with more than ~128 stops (4 per break).
@@ -172,8 +169,7 @@ export function ScrubBar({
 			aria-valuetext={ariaValueText}
 			aria-disabled={disabled || undefined}
 			className={cn(
-				"group relative flex cursor-pointer touch-none select-none items-center rounded-md focus-ring unavailable:pointer-events-none unavailable:opacity-50",
-				SCRUB_BAR_HEIGHT,
+				"group relative flex h-5 cursor-pointer touch-none select-none items-center rounded-md focus-ring unavailable:pointer-events-none unavailable:opacity-50",
 				className,
 			)}
 			style={{

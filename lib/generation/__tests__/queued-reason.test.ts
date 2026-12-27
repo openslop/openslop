@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import type { AssetConnectorType, AssetResult } from "@/lib/connectors/types";
 import type { generateForElement } from "../generate-for-element";
-import type { GenerationNode } from "../graph";
+import type { ElementNode } from "../graph";
 import { GenerationQueue } from "../queue";
 import { queuedReason } from "../queued-reason";
 import { imageNode } from "./_graph";
@@ -18,9 +18,9 @@ const settle = new Map<string, () => void>();
 
 const node = (
 	id: string,
-	dependsOn: Record<string, GenerationNode> = {},
+	dependsOn: Record<string, ElementNode> = {},
 	connectorType: AssetConnectorType = "image",
-): GenerationNode => ({ ...imageNode(id, [], { connectorType }), dependsOn });
+): ElementNode => ({ ...imageNode(id, [], { connectorType }), dependsOn });
 
 async function finish(id: string) {
 	settle.get(id)?.();
@@ -80,18 +80,21 @@ describe("queuedReason", () => {
 
 	it("says it is on hold while others of its media type finish", () => {
 		const queue = new GenerationQueue();
-		queue.enqueueGraph([node("line-1", {}, "tts"), node("line-2", {}, "tts")]);
+		queue.enqueueGraph([
+			node("line-1", {}, "speech"),
+			node("line-2", {}, "speech"),
+		]);
 
 		expect(queuedReason("line-2", queue)).toBe(
-			"On hold, waiting for other voice lines to finish",
+			"On hold, waiting for other speech to finish",
 		);
 	});
 
 	it("moves from a dependency to on hold to generating as the queue drains", async () => {
-		const queue = new GenerationQueue({ limits: { image: 1, tts: 1 } });
+		const queue = new GenerationQueue({ limits: { image: 1, speech: 1 } });
 		queue.enqueueGraph([node("busy")]);
 		queue.enqueueGraph([
-			node("scene", { "Red's voice": node("voice", {}, "tts") }),
+			node("scene", { "Red's voice": node("voice", {}, "speech") }),
 		]);
 		expect(queuedReason("scene", queue)).toBe("Waiting for Red's voice");
 

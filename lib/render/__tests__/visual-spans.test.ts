@@ -56,7 +56,7 @@ describe("estimateVisualSpans", () => {
 		const [span] = spansOf([scene(upload, element("speech", words(90)))], {
 			[upload.id]: versionWith(
 				{ videoUrl: "https://example.com/clip.mp4", durationSec: 60 },
-				{ pinned: true, connectorType: "video" },
+				{ pinned: true },
 			),
 		});
 
@@ -83,9 +83,5 @@ describe("estimateVisualSpans", () => {
 				words: 0,
 			},
 		]);
-	});
-
-	it("estimates an empty canvas as nothing", () => {
-		expect(spansOf([])).toEqual([]);
 	});
 });

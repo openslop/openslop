@@ -21,12 +21,12 @@ import {
 	type CaptionAlignX,
 	type CaptionAlignY,
 	type CaptionCasing,
+	type CaptionStyle,
 } from "@/lib/captions/caption-style";
-import { useCaptionStyle } from "@/lib/captions/use-caption-style";
 import { useProject } from "@/lib/project/use-project";
 import { useVideoSetting } from "@/lib/project/use-video-setting";
 import { ModelDefaultControl } from "@/app/components/models/model-default-control";
-import { groupFor } from "@/lib/connectors/model-groups";
+import { CONNECTOR_PRESENTATION } from "@/lib/connectors/presentation";
 import { useModelChain } from "@/lib/connectors/use-default-models";
 import { CaptionPresetFonts } from "../caption-fonts";
 import { AutoCaptionsButton } from "./auto-captions-button";
@@ -36,7 +36,7 @@ import { CaptionPreview } from "./caption-preview";
 import { CaptionTextStyleFields } from "./caption-text-style-fields";
 import { PanelCard, PanelField } from "./panel-card";
 
-const CAPTIONS_GROUP = groupFor("stt");
+const { label: CAPTIONS_LABEL } = CONNECTOR_PRESENTATION.captions;
 
 const CASE_OPTIONS: MediaToggleOption<CaptionCasing>[] = [
 	{ value: "none", label: "Standard case", text: "Ab" },
@@ -59,7 +59,9 @@ const ALIGN_Y_OPTIONS: MediaToggleOption<CaptionAlignY>[] = [
 export function CaptionsPanel() {
 	const captionsEnabled = useVideoSetting("captions");
 	const updateVideoSettings = useProject((state) => state.updateVideoSettings);
-	const [style, setStyle] = useCaptionStyle();
+	const style = useVideoSetting("captionStyle");
+	const setStyle = (captionStyle: Partial<CaptionStyle>) =>
+		updateVideoSettings({ captionStyle });
 	const chain = useModelChain();
 	const updateModels = useProject((state) => state.updateModels);
 
@@ -81,14 +83,14 @@ export function CaptionsPanel() {
 				{captionsEnabled && (
 					<>
 						<PanelField
-							label={CAPTIONS_GROUP.label}
+							label={CAPTIONS_LABEL}
 							info="Existing captions are unaffected."
 						>
 							<ModelDefaultControl
-								types={CAPTIONS_GROUP.types}
+								type="captions"
 								scope="project"
 								chain={chain}
-								label={CAPTIONS_GROUP.label}
+								label={CAPTIONS_LABEL}
 								onChange={updateModels}
 							/>
 						</PanelField>

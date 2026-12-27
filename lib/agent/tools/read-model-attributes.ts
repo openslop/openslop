@@ -2,7 +2,7 @@ import compact from "lodash/compact";
 import { dedent } from "@/lib/dedent";
 import { z } from "zod";
 import { Eye } from "@/components/ui/icon";
-import { connectorOf, ContentTypeSchema } from "@/lib/canvas/types";
+import { ContentTypeSchema } from "@/lib/canvas/types";
 import { hasModel, modelRefSchema } from "@/lib/connectors/models";
 import { attributeSchemaFor } from "@/lib/canvas/element-connector";
 import {
@@ -26,7 +26,7 @@ export const readModelAttributes = defineTool({
 	`,
 	input: modelRefSchema
 		.extend({ type: ContentTypeSchema })
-		.refine(({ type, ...model }) => hasModel(connectorOf(type), model), {
+		.refine(({ type, ...model }) => hasModel(type, model), {
 			error: "Not a model of that type. Pick a pair from list_models.",
 		}),
 	output: z.string(),

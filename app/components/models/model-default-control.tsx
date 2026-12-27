@@ -2,50 +2,43 @@
 
 import {
 	defaultModelFor,
-	hasModel,
-	modelSourceFor,
+	defaultSourceFor,
 	type ConnectorModels,
 	type DefaultScope,
 	type ModelDefaults,
 } from "@/lib/connectors/models";
-import { groupModels } from "@/lib/connectors/model-groups";
 import type { ConnectorType } from "@/lib/connectors/types";
 import { ModelPanelTrigger, ModelSelect } from "./model-select";
 import { MODEL_PROVENANCE } from "./provenance";
 
 export function ModelDefaultControl({
-	types,
+	type,
 	scope,
 	chain,
 	onChange,
 	label,
 }: {
-	/** Every type this control sets; the first decides what it shows. */
-	types: ConnectorType[];
+	type: ConnectorType;
 	scope: DefaultScope;
 	chain: ModelDefaults;
 	onChange: (models: ConnectorModels) => void;
 	label: string;
 }) {
-	const [type] = types;
 	const model = defaultModelFor(type, chain);
-	const pinnedHere = hasModel(type, chain[scope]?.[type]);
+	const source = defaultSourceFor(type, chain);
+	const inherited = source !== scope;
 
 	return (
 		<ModelSelect
 			type={type}
 			value={model}
-			tooltip={
-				pinnedHere
-					? undefined
-					: MODEL_PROVENANCE[modelSourceFor(type, model, chain)]
-			}
-			onChange={(picked) => onChange(groupModels(types, picked))}
+			tooltip={inherited ? MODEL_PROVENANCE[source] : undefined}
+			onChange={(picked) => onChange({ [type]: picked })}
 		>
 			<ModelPanelTrigger
 				model={model}
 				label={`${label} model`}
-				inherited={!pinnedHere}
+				inherited={inherited}
 			/>
 		</ModelSelect>
 	);

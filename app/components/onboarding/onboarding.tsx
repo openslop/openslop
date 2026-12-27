@@ -17,7 +17,6 @@ import {
 	stepAfter,
 	stepBefore,
 	stepsFor,
-	hasStudio,
 	type Kind,
 	type OnboardingMode,
 	type RunChoice,
@@ -30,7 +29,7 @@ import { createProject } from "@/lib/project/api";
 import { toastError } from "@/lib/toast-error";
 import { useAccount } from "@/lib/user/use-account";
 import UserProfile from "../user-profile";
-import { AnimatedMark } from "./animated-mark";
+import { MarkStatus } from "../animated-mark";
 import { FundsStep } from "./funds-step";
 import { KeysStep } from "./keys-step";
 import { LookStep } from "./look-step";
@@ -84,19 +83,18 @@ export function Onboarding({ mode }: { mode: OnboardingMode }) {
 		...answers,
 		hasKeys: setup.providers.length > 0,
 	});
-	const byok = mode === "local" || answers.run === "byok";
 
 	const answer = (patch: Partial<Answers>) =>
 		setAnswers((current) => ({ ...current, ...patch }));
 
 	// Persist models before stamping completedAt so a partial failure never skips BYOK setup on reload.
 	const saveAnswers = async () => {
-		if (byok) await setModels(setupModels(setup));
+		if (steps.includes("setup")) await setModels(setupModels(setup));
 		await saveOnboarding({
 			completedAt: new Date().toISOString(),
 			formatTypes: answers.formatTypes,
 			kind: answers.kind,
-			studio: hasStudio(answers.kind) ? answers.studio : undefined,
+			studio: steps.includes("studio") ? answers.studio : undefined,
 		});
 	};
 
@@ -131,7 +129,7 @@ export function Onboarding({ mode }: { mode: OnboardingMode }) {
 	if (flow.at === "finishing")
 		return (
 			<OnboardingShell>
-				<Finishing />
+				<MarkStatus>Setting up your first slop…</MarkStatus>
 			</OnboardingShell>
 		);
 
@@ -207,13 +205,7 @@ export function Onboarding({ mode }: { mode: OnboardingMode }) {
 					/>
 				);
 			case "funds":
-				return (
-					<FundsStep
-						nav={nav}
-						returnPath={complete}
-						onLater={() => void finish(step)}
-					/>
-				);
+				return <FundsStep nav={nav} returnPath={complete} />;
 		}
 	})();
 
@@ -243,17 +235,5 @@ function OnboardingShell({ children }: { children: ReactNode }) {
 				<WelcomeIntro />
 			</div>
 		</TooltipProvider>
-	);
-}
-
-function Finishing() {
-	return (
-		<div
-			role="status"
-			className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-background text-body text-muted-foreground"
-		>
-			<AnimatedMark />
-			Setting up your first slop…
-		</div>
 	);
 }

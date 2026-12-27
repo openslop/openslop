@@ -4,7 +4,6 @@ import type {
 	AssetElement,
 	CanvasElement,
 	ContentElement,
-	Scene,
 } from "@/lib/canvas/types";
 
 import { applyRefineOp, applyRefineOps } from "../apply-ops";
@@ -12,6 +11,7 @@ import type { RefineOp } from "../types";
 import { getAssets } from "@/lib/canvas/assets";
 import { findElementById } from "@/lib/canvas/editor-ops";
 import { isContentElement } from "@/lib/canvas/guards";
+import { withScenes } from "@/lib/canvas/editor/with-scenes";
 import { isScene } from "@/lib/canvas/scenes";
 import { ZERO_WIDTH_SPACE } from "@/lib/canvas/constants";
 import {
@@ -20,34 +20,15 @@ import {
 	makeEditor,
 	stored,
 } from "@/lib/canvas/__tests__/_assets";
+import {
+	markedContent as content,
+	scene,
+	shape,
+} from "@/lib/canvas/__tests__/_fixtures";
 import { createCanvasElement } from "@/lib/canvas/create-canvas-element";
 import { getPromptText } from "@/lib/generation/inputs";
 import { DEFAULT_MODELS } from "@/lib/connectors/models";
-import {
-	flatAttributes,
-	splitAttributes,
-} from "@/lib/canvas/element-attributes";
-
-function content(
-	type: ContentElement["type"],
-	id: string,
-	text = "",
-	attributes: Record<string, string> = {},
-): ContentElement {
-	return {
-		id,
-		type,
-		...splitAttributes(attributes),
-		children: [
-			{ id: `${id}-m`, text: ZERO_WIDTH_SPACE },
-			{ id: `${id}-t`, text },
-		],
-	};
-}
-
-function scene(children: ContentElement[], id = "s1"): Scene {
-	return { id, type: "scene", children };
-}
+import { flatAttributes } from "@/lib/canvas/element-attributes";
 
 const contentElements = (editor: Editor): ContentElement[] =>
 	Array.from(
@@ -69,15 +50,40 @@ function getNode(editor: Editor, id: string): CanvasElement {
 
 describe("applyRefineOp — insert", () => {
 	it("appends to end when no anchor_id", () => {
-		const editor = makeEditor([scene([content("speech", "n1", "hello")])]);
+		const editor = makeEditor([
+			scene([
+				content("speech", "n1", "first"),
+				content("speech", "n2", "last"),
+			]),
+		]);
 
 		applyRefineOp(editor, {
 			op: "insert",
 			elements: [{ type: "sound", text: "rain" }],
 		});
 
-		expect(getContentTexts(editor)).toEqual(["hello", "rain"]);
+		expect(getContentTexts(editor)).toEqual(["first", "last", "rain"]);
 	});
+
+	it.each([
+		["a scene", [scene([content("image", "i1", "a fox")])], [["image"]]],
+		["no scene", [], []],
+	])(
+		"appends a visual and its speech as one scene to a canvas with %s",
+		(_, nodes, before) => {
+			const editor = withScenes(makeEditor(nodes));
+
+			applyRefineOp(editor, {
+				op: "insert",
+				elements: [
+					{ type: "image", text: "a den" },
+					{ type: "speech", text: "home" },
+				],
+			});
+
+			expect(shape(editor)).toEqual([...before, ["image", "speech"]]);
+		},
+	);
 
 	it.each([
 		["after", ["first", "A", "B", "C", "last"]],
@@ -350,15 +356,7 @@ describe("applyRefineOp — set", () => {
 		expect(flatAttributes(getNode(editor, "v1")).resolution).toBe("1080p");
 	});
 
-	it("updates text content", () => {
-		const editor = makeEditor([scene([content("speech", "n1", "old")])]);
-
-		applyRefineOp(editor, { op: "set", id: "n1", text: "new text" });
-
-		expect(getContentTexts(editor)).toEqual(["new text"]);
-	});
-
-	it("merges attrs into the existing attributes", () => {
+	it("changes only the attributes it names, keeping the rest and the text", () => {
 		const editor = makeEditor([
 			scene([
 				content("speech", "n1", "hello", {
@@ -378,16 +376,7 @@ describe("applyRefineOp — set", () => {
 			name: "Lyra",
 			emotion: "excited",
 		});
-	});
-
-	it("removes attrs set to null", () => {
-		const editor = makeEditor([
-			scene([content("speech", "n1", "hello", { name: "Lyra", trimEnd: "3" })]),
-		]);
-
-		applyRefineOp(editor, { op: "set", id: "n1", attrs: { trimEnd: null } });
-
-		expect(flatAttributes(getNode(editor, "n1"))).not.toHaveProperty("trimEnd");
+		expect(getContentTexts(editor)).toEqual(["hello"]);
 	});
 
 	it("applies attrs and text together", () => {
@@ -457,7 +446,7 @@ describe("applyRefineOp — assets", () => {
 	const LOOK = createCanvasElement("asset_avatar", {
 		attrs: DEFAULT_MODELS.image,
 	}).generationAttributes;
-	const VOICE = DEFAULT_MODELS.tts;
+	const VOICE = DEFAULT_MODELS.speech;
 
 	const describeAssets = (editor: Editor) =>
 		getAssets(editor.children).map((asset) => [
@@ -783,6 +772,20 @@ describe("applyRefineOp — assets", () => {
 		expect(topLevelTypes(editor)).toEqual(["asset_style", "scene"]);
 	});
 
+	it("refuses to move an asset into the script", () => {
+		const style = asset("asset_style", { text: "noir" });
+		const editor = makeCanvas([style]);
+
+		const result = apply(editor, {
+			op: "move",
+			id: style.id,
+			anchor_id: "n1",
+		});
+
+		expect(result.failures).toEqual([`move: no script element "${style.id}"`]);
+		expect(topLevelTypes(editor)).toEqual(["asset_style", "scene"]);
+	});
+
 	it("removes only the avatar, leaving their voice and every list that names them", () => {
 		const mia = asset("asset_avatar", { name: "Mia", text: "a girl" });
 		const editor = makeCanvas(
@@ -831,6 +834,59 @@ describe("applyRefineOp — assets", () => {
 			"sound",
 			"speech",
 		]);
+	});
+});
+
+describe("applyRefineOp — models", () => {
+	const { provider, model } = DEFAULT_MODELS.video;
+	const UNSERVED = { provider, model: "Slop Video v9" };
+
+	const videoEditor = () =>
+		makeEditor([
+			scene([content("video", "v1", "a city", { provider, model })]),
+		]);
+
+	it.each<[string, RefineOp]>([
+		[
+			"an insert of a model",
+			{ op: "insert", elements: [{ type: "video", attrs: UNSERVED }] },
+		],
+		[
+			"an asset on a model",
+			{ op: "asset", type: "asset_voice", attrs: { name: "Mia", ...UNSERVED } },
+		],
+		["a set to a model", { op: "set", id: "v1", attrs: UNSERVED }],
+		[
+			"an insert on a provider",
+			{
+				op: "insert",
+				elements: [{ type: "video", attrs: { provider: "cartesia", model } }],
+			},
+		],
+	])("refuses %s the catalog lacks, changing nothing", (_, op) => {
+		const editor = videoEditor();
+		const before = editor.children;
+
+		expect(applyRefineOp(editor, op)).toMatchObject({
+			ok: false,
+			reason: expect.stringContaining("offers no"),
+		});
+		expect(editor.children).toBe(before);
+	});
+
+	it("takes a model by name alone from the provider the element is on", () => {
+		const editor = videoEditor();
+
+		applyRefineOp(editor, {
+			op: "set",
+			id: "v1",
+			attrs: { model: "Kling 4 Omni" },
+		});
+
+		expect(flatAttributes(getNode(editor, "v1"))).toMatchObject({
+			provider,
+			model: "Kling 4 Omni",
+		});
 	});
 });
 

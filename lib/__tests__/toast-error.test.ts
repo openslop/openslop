@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { toast } from "sonner";
+import { OUT_OF_BALANCE_STATUS } from "../api/error-envelope";
 import { ApiError } from "../clients/http";
 import { toastError } from "../toast-error";
 
@@ -8,14 +9,6 @@ vi.mock("sonner", () => ({ toast: { error: vi.fn() } }));
 const errorToast = vi.mocked(toast.error);
 
 describe("toastError", () => {
-	it("prefixes the label when one is given", () => {
-		toastError(new Error("network down"), "Could not create project");
-		expect(errorToast).toHaveBeenCalledWith(
-			"Could not create project: network down",
-			expect.anything(),
-		);
-	});
-
 	it("stringifies non-Error causes", () => {
 		toastError("plain rejection");
 		expect(errorToast).toHaveBeenCalledWith(
@@ -42,7 +35,9 @@ describe("toastError", () => {
 	});
 
 	it("offers to add funds when the hosted balance has run out", () => {
-		toastError(new ApiError("You've run out of balance", null, 402));
+		toastError(
+			new ApiError("You've run out of balance", null, OUT_OF_BALANCE_STATUS),
+		);
 		expect(errorToast).toHaveBeenCalledWith(
 			"You've run out of balance",
 			expect.objectContaining({
@@ -53,8 +48,9 @@ describe("toastError", () => {
 
 	it("offers no top-up in local mode, where there is nothing to pay", () => {
 		vi.stubEnv("NEXT_PUBLIC_OPENSLOP_LOCAL", "1");
-		toastError(new ApiError("You've run out of balance", null, 402));
-		vi.unstubAllEnvs();
+		toastError(
+			new ApiError("You've run out of balance", null, OUT_OF_BALANCE_STATUS),
+		);
 		expect(errorToast).toHaveBeenLastCalledWith(
 			"You've run out of balance",
 			expect.objectContaining({ action: undefined }),

@@ -6,7 +6,10 @@ import { SectionTitle } from "@/components/ui/section-title";
 import { Separator } from "@/components/ui/separator";
 import { ModelChips } from "@/app/components/models/model-chips";
 import { ModelDefaultControl } from "@/app/components/models/model-default-control";
-import { MODEL_GROUPS } from "@/lib/connectors/model-groups";
+import {
+	CONNECTOR_PRESENTATION,
+	LISTED_CONNECTOR_TYPES,
+} from "@/lib/connectors/presentation";
 import {
 	defaultModelFor,
 	differsFromRecommended,
@@ -14,7 +17,7 @@ import {
 } from "@/lib/connectors/models";
 import { HOSTED_PROVIDER } from "@/lib/connectors/provider-catalog";
 import { toastError } from "@/lib/toast-error";
-import { useSettings } from "@/lib/settings/use-settings";
+import { openSettings, useSettings } from "@/lib/settings/use-settings";
 import { useAccount } from "@/lib/user/use-account";
 import { ProviderCard, HostedProviderCard } from "./provider-card";
 import { SettingsList, SettingsRow, SettingsSection } from "./settings-section";
@@ -24,8 +27,7 @@ export function ModelsTab({ onAddProviders }: { onAddProviders: () => void }) {
 	const setModels = useAccount((state) => state.setModels);
 	const resetModels = useAccount((state) => state.resetModels);
 	const providerKeys = useAccount((state) => state.providerKeys);
-	const settings = useSettings();
-	const selected = settings.provider;
+	const { provider: selected } = useSettings();
 
 	const stored = providerKeys.map((row) => row.provider);
 	// A link that named a provider leads here: it goes first, so what the link
@@ -56,7 +58,7 @@ export function ModelsTab({ onAddProviders }: { onAddProviders: () => void }) {
 								provider={provider}
 								selected={provider === selected}
 								// A link pointing at a row that is gone has nothing to open.
-								onDismissed={() => settings.open("models")}
+								onDismissed={() => openSettings("models")}
 							/>
 						),
 					)}
@@ -80,12 +82,12 @@ export function ModelsTab({ onAddProviders }: { onAddProviders: () => void }) {
 				}
 			>
 				<SettingsList>
-					{MODEL_GROUPS.map(({ key, label, Icon, types }) => {
-						const [type] = types;
+					{LISTED_CONNECTOR_TYPES.map((type) => {
+						const { label, Icon } = CONNECTOR_PRESENTATION[type];
 						const model = defaultModelFor(type, { account: models });
 						return (
 							<SettingsRow
-								key={key}
+								key={type}
 								label={
 									<>
 										<span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-secondary text-foreground">
@@ -97,7 +99,7 @@ export function ModelsTab({ onAddProviders }: { onAddProviders: () => void }) {
 							>
 								<ModelChips meta={modelEntry(type, model)} />
 								<ModelDefaultControl
-									types={types}
+									type={type}
 									scope="account"
 									chain={{ account: models }}
 									label={label}

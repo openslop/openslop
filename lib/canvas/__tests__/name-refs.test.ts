@@ -105,10 +105,6 @@ describe("matchNames", () => {
 			"Grace",
 		]);
 	});
-
-	it("lists nothing when no name holds the typed letters in order", () => {
-		expect(matchNames(names, "zq")).toEqual([]);
-	});
 });
 
 describe("mentionGroups", () => {

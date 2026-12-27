@@ -3,14 +3,17 @@
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Check, Link } from "@/components/ui/icon";
+import { Link } from "@/components/ui/icon";
 import { SearchField } from "@/components/ui/search-field";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Tile } from "@/components/ui/tile";
 import { ModalityPills } from "@/app/components/models/modality-pills";
 import { ProviderIcon } from "@/app/components/models/provider-icon";
 import { useProviderKeyLookup } from "@/app/components/models/use-provider-keys";
-import { MODEL_GROUPS } from "@/lib/connectors/model-groups";
+import {
+	CONNECTOR_PRESENTATION,
+	LISTED_CONNECTOR_TYPES,
+} from "@/lib/connectors/presentation";
 import {
 	HOSTED_PROVIDER,
 	PROVIDER_CATALOG,
@@ -18,6 +21,8 @@ import {
 } from "@/lib/connectors/provider-catalog";
 import { modalitiesFor } from "@/lib/connectors/models";
 import { searchProviders } from "@/lib/connectors/provider-search";
+import type { ConnectorType } from "@/lib/connectors/types";
+import { KEY_STATUS } from "./provider-card";
 
 const ALL = "all";
 
@@ -27,12 +32,13 @@ export function AddProvidersView({
 	onPick: (provider: BYOKProvider) => void;
 }) {
 	const [query, setQuery] = useState("");
-	const [groupKey, setGroupKey] = useState(ALL);
+	const [capability, setCapability] = useState<ConnectorType | typeof ALL>(ALL);
 	const keyFor = useProviderKeyLookup();
 
-	const capabilities =
-		MODEL_GROUPS.find((group) => group.key === groupKey)?.types ?? null;
-	const matches = searchProviders(query, capabilities);
+	const matches = searchProviders(
+		query,
+		capability === ALL ? null : capability,
+	);
 
 	return (
 		<div className="flex flex-col gap-3">
@@ -46,11 +52,14 @@ export function AddProvidersView({
 
 			<SegmentedControl
 				ariaLabel="Filter providers by capability"
-				value={groupKey}
-				onChange={setGroupKey}
+				value={capability}
+				onChange={setCapability}
 				options={[
 					{ value: ALL, label: "All" },
-					...MODEL_GROUPS.map(({ key, label }) => ({ value: key, label })),
+					...LISTED_CONNECTOR_TYPES.map((value) => ({
+						value,
+						label: CONNECTOR_PRESENTATION[value].label,
+					})),
 				]}
 				className="flex-wrap"
 			/>
@@ -65,7 +74,10 @@ export function AddProvidersView({
 				<ul className="flex flex-col gap-2">
 					{matches.map(({ provider, models }) => {
 						const meta = PROVIDER_CATALOG[provider];
-						const connected = keyFor(provider) !== null;
+						const key = keyFor(provider);
+						const { Icon, label } = key
+							? KEY_STATUS[key.status]
+							: { Icon: Link, label: "Connect" };
 						return (
 							<Tile
 								key={provider}
@@ -91,17 +103,17 @@ export function AddProvidersView({
 									{provider === HOSTED_PROVIDER ? (
 										// Everyone generates on the hosted provider, so there is no key to bring.
 										<Badge variant="muted" size="lg">
-											<Check />
-											Connected
+											<Icon />
+											{label}
 										</Badge>
 									) : (
 										<Button
 											size="sm"
-											variant={connected ? "secondary" : "generate"}
+											variant={key ? "secondary" : "generate"}
 											onClick={() => onPick(provider)}
 										>
-											{connected ? <Check /> : <Link />}
-											{connected ? "Connected" : "Connect"}
+											<Icon />
+											{label}
 										</Button>
 									)}
 								</li>

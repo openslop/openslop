@@ -19,6 +19,7 @@ describe("DEFAULT_CONNECTOR_REGISTRY", () => {
 		["a character sheet", "asset_avatar"],
 		["a location", "asset_location"],
 		["a prop", "asset_prop"],
+		["an image drafted in the media library", "asset_media_image"],
 	] as const)("draws %s upright in a portrait project", async (_, type) => {
 		const fetch = mockGatewaySuccess({
 			id: "drawn",
@@ -39,5 +40,45 @@ describe("DEFAULT_CONNECTOR_REGISTRY", () => {
 			String(fetch.mock.calls[0]?.[1]?.body),
 		);
 		expect(height).toBeGreaterThan(width);
+	});
+
+	it.each([
+		["an image", element("drawn", "image", "a lighthouse")],
+		["a video", element("drawn", "video", "a lighthouse")],
+		["a location", asset("asset_location", { name: "Bay", text: "cliffs" })],
+	])("draws %s in the project's art style", async (_, drawn) => {
+		const fetch = mockGatewaySuccess({
+			id: "drawn",
+			type: "image",
+			provider: "openslop",
+			result: { image: "output.png", video: "output.mp4" },
+		});
+		const style = asset("asset_style", { text: "cinematic anime" });
+		const queue = new GenerationQueue();
+
+		queue.enqueueGraph([buildNode(drawn, buildCtx([style, drawn]))]);
+
+		await vi.waitFor(() => expect(queue.getResult(drawn.id)).toBeTruthy());
+		expect(JSON.parse(String(fetch.mock.calls[0]?.[1]?.body)).prompt).toContain(
+			"cinematic anime",
+		);
+	});
+
+	it("draws a character by name, as a turnaround sheet of their description", async () => {
+		const fetch = mockGatewaySuccess({
+			id: "drawn",
+			type: "image",
+			provider: "openslop",
+			result: { image: "output.png" },
+		});
+		const red = asset("asset_avatar", { name: "Red", text: "red hood" });
+		const queue = new GenerationQueue();
+
+		queue.enqueueGraph([buildNode(red, buildCtx([red]))]);
+
+		await vi.waitFor(() => expect(queue.getResult(red.id)).toBeTruthy());
+		expect(JSON.parse(String(fetch.mock.calls[0]?.[1]?.body)).prompt).toMatch(
+			/turnaround.*Red.*red hood/,
+		);
 	});
 });

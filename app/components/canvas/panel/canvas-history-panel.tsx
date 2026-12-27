@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import { AlertCircle, Eye, RotateCcw } from "@/components/ui/icon";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatDateTime } from "@/lib/format";
-import { useQueueSelector } from "@/lib/generation/generation-queue-provider";
 import {
 	useCanvasHistory,
 	useCanvasHistoryState,
@@ -18,6 +17,7 @@ import { toastError } from "@/lib/toast-error";
 import { useAccount } from "@/lib/user/use-account";
 import { cn } from "@/lib/utils";
 import { REVEAL_ON_HOVER } from "../elements/reveal-on-hover";
+import { useCanvasVersionBlocker } from "../hooks/use-canvas-version-blocker";
 
 const SKELETON_ROWS = [0, 1, 2];
 
@@ -35,7 +35,7 @@ function CanvasVersionRow({
 	onRestore: () => void;
 }) {
 	const user = useAccount((state) => state.user);
-	const generating = useQueueSelector((q) => q.isBusy());
+	const blocker = useCanvasVersionBlocker();
 
 	return (
 		<li
@@ -75,12 +75,8 @@ function CanvasVersionRow({
 						type="button"
 						variant="secondary"
 						size="sm"
-						tooltip={
-							generating
-								? "Wait for generation to finish"
-								: "Show this version on the canvas"
-						}
-						unavailable={generating}
+						tooltip={blocker ?? "Show this version on the canvas"}
+						unavailable={blocker !== null}
 						onClick={onView}
 						className={REVEAL_ON_HOVER.version}
 					>
@@ -106,7 +102,7 @@ function LoadingRows() {
 
 export function CanvasHistoryPanel() {
 	const history = useCanvasHistory();
-	const { versions, status, previewId } = useCanvasHistoryState();
+	const { versions, status, preview } = useCanvasHistoryState();
 
 	useEffect(() => {
 		void history.load();
@@ -148,8 +144,8 @@ export function CanvasHistoryPanel() {
 				<CanvasVersionRow
 					key={version.id}
 					version={version}
-					previewing={version.id === previewId}
-					isCurrent={index === 0 && previewId === null}
+					previewing={version.id === preview?.id}
+					isCurrent={index === 0 && preview === null}
 					onView={() =>
 						history.preview(version.id).catch((error: unknown) => {
 							toastError(error, "Opening this version failed");

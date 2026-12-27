@@ -1,6 +1,6 @@
 import { Editor, Transforms } from "slate";
 import type { CanvasEditor } from "@/lib/canvas/types";
-import { deserializeWithScenes } from "./serialize";
+import { deserializeWithScenes } from "@/lib/canvas/osml-deserializer";
 
 export function applyScriptToEditor(
 	editor: CanvasEditor,

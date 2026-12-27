@@ -1,34 +1,23 @@
 "use client";
 
 import { useCallback } from "react";
-import { Check, Sparkles } from "@/components/ui/icon";
-import { Spinner } from "@/components/ui/spinner";
 import type { Scene } from "@/lib/canvas/types";
-import {
-	useGenerateScope,
-	type GenerateCounts,
-} from "../hooks/use-generate-scope";
+import { useGenerateScope } from "../hooks/use-generate-scope";
 import { ElementActionButton } from "./element-action-button";
-
-function SceneGenerateIcon({ empty, busy, pending }: GenerateCounts) {
-	if (busy) return <Spinner />;
-	if (!empty && pending === 0) return <Check />;
-	return <Sparkles />;
-}
+import { GenerateStatusIcon } from "./generate-status-icon";
 
 export function SceneGenerateButton({ scene }: { scene: Scene }) {
 	const select = useCallback(() => scene.children, [scene.children]);
-	const scope = useGenerateScope(select, "scene");
-	const unavailable = scope.busy || scope.pending === 0;
+	const { status, run, description } = useGenerateScope(select, "scene");
 
 	return (
 		<ElementActionButton
-			icon={<SceneGenerateIcon {...scope} />}
-			label={scope.description}
+			icon={<GenerateStatusIcon state={status.state} />}
+			label={description}
 			look="icon"
 			variant="generate"
-			unavailable={unavailable}
-			onClick={scope.run}
+			unavailable={status.state !== "pending"}
+			onClick={run}
 		/>
 	);
 }

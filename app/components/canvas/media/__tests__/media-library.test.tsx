@@ -7,33 +7,37 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { ProjectStoreProvider } from "@/lib/project/project-store-provider";
 import { createProjectStore, type ProjectStore } from "@/lib/project/store";
 import type { SavedOutcomes } from "@/lib/generation/element-generation";
-import {
-	GenerationQueueProvider,
-	useGenerationQueue,
-} from "@/lib/generation/generation-queue-provider";
+import type { generateForElement } from "@/lib/generation/generate-for-element";
+import { GenerationQueueProvider } from "@/lib/generation/generation-queue-provider";
+import { buildNode } from "@/lib/generation/generation-graph";
+import { buildCtx } from "@/lib/generation/__tests__/_context";
+import { imageNode } from "@/lib/generation/__tests__/_graph";
+import { QueueReader } from "@/lib/generation/__tests__/_queue-reader";
 import type { GenerationQueue } from "@/lib/generation/queue";
 import { EditorPanelProvider } from "@/app/components/canvas/panel/editor-panel-context";
 import {
 	chooseTileMenuItem,
 	click,
+	clickButton,
+	menuItems,
 	mountOnCanvas,
 	noHistory,
+	openMenu,
 } from "@/app/components/canvas/__tests__/_mount";
 import { asset, element, stored } from "@/lib/canvas/__tests__/_assets";
 import { findElementById } from "@/lib/canvas/editor-ops";
 import { flatAttributes } from "@/lib/canvas/element-attributes";
-import {
-	SCENE_TYPE,
-	type ContentElement,
-	type Scene,
-} from "@/lib/canvas/types";
+import { scene } from "@/lib/canvas/__tests__/_fixtures";
+import type { ContentElement } from "@/lib/canvas/types";
 import { toCaption } from "@/lib/captions/word-captions";
 import { MediaPanelProvider } from "../media-panel-context";
 import { MediaLibrary } from "../media-library";
 
-const { transcribe } = vi.hoisted(() => ({ transcribe: vi.fn() }));
-vi.mock("@/lib/connectors/use-create-connector", () => ({
-	useCreateConnector: () => () => ({ generate: transcribe }),
+const { generate } = vi.hoisted(() => ({
+	generate: vi.fn<typeof generateForElement>(() => new Promise(() => {})),
+}));
+vi.mock("@/lib/generation/generate-for-element", () => ({
+	generateForElement: generate,
 }));
 
 vi.mock("@/lib/project/project-provider", () => ({
@@ -52,11 +56,6 @@ let store: ProjectStore;
 let queue: GenerationQueue;
 afterEach(() => canvas.unmount());
 
-function ReadQueue({ onRead }: { onRead: (read: GenerationQueue) => void }) {
-	onRead(useGenerationQueue());
-	return null;
-}
-
 const open = (
 	draft = asset("asset_media_image"),
 	outcomes: SavedOutcomes = {},
@@ -67,7 +66,7 @@ const open = (
 	canvas.render(
 		<ProjectStoreProvider store={store}>
 			<GenerationQueueProvider initialState={outcomes} storage={noHistory}>
-				<ReadQueue onRead={(read) => (queue = read)} />
+				<QueueReader onRead={(read) => (queue = read)} />
 				<TooltipProvider>
 					<EditorPanelProvider>
 						<MediaPanelProvider>
@@ -80,12 +79,16 @@ const open = (
 	);
 };
 
-const confirm = (label: string) =>
-	act(async () =>
-		Array.from(document.querySelectorAll("[role=alertdialog] button"))
-			.find((button) => button.textContent === label)
-			?.dispatchEvent(new MouseEvent("click", { bubbles: true })),
-	);
+const SONG = {
+	kind: "audio" as const,
+	name: "song.mp3",
+	url: "https://blob/song.mp3",
+};
+const openWithSong = async () => {
+	open();
+	await click('[role=radio][aria-label="Audio"]');
+	await act(async () => store.getState().addMedia([SONG]));
+};
 
 const chooseCaptions = (action: string) =>
 	chooseTileMenuItem("song", "Captions", action);
@@ -100,6 +103,39 @@ describe("MediaLibrary", () => {
 		await click('button[aria-label="Generation failed: show error"]');
 
 		expect(document.body.textContent).toContain("Out of credits");
+	});
+
+	it.each([
+		["Images", asset("asset_media_image")],
+		["Audio", asset("asset_media_music")],
+	])("cancels a draft generating in %s", async (kind, draft) => {
+		open(asset("asset_media_image"), {}, [draft]);
+		await click(`[role=radio][aria-label="${kind}"]`);
+		await act(async () => queue.enqueueGraph([imageNode(draft.id)]));
+
+		await click('button[aria-label="Cancel generation"]');
+
+		expect(queue.getJob(draft.id)).toBeNull();
+		expect(document.body.textContent).toContain(`No ${kind.toLowerCase()} yet`);
+	});
+
+	it("adds what a draft generates to the library", async () => {
+		const draft = asset("asset_media_image", { text: "a red fox" });
+		open(draft);
+
+		await act(async () =>
+			queue.commitResult(buildNode(draft, buildCtx([draft])), {
+				imageUrl: "https://a/fox",
+				durationSec: 0,
+			}),
+		);
+
+		expect(store.getState().media).toMatchObject([
+			{ kind: "image", url: "https://a/fox" },
+		]);
+		expect(
+			document.querySelector('button[aria-label="More actions for image"]'),
+		).not.toBeNull();
 	});
 
 	it("lists the media of the kind shown and deletes an item once confirmed", async () => {
@@ -121,7 +157,7 @@ describe("MediaLibrary", () => {
 			"Delete theme?",
 		);
 
-		await confirm("Delete");
+		await clickButton("Delete");
 
 		expect(store.getState().media).toEqual([]);
 	});
@@ -141,40 +177,40 @@ describe("MediaLibrary", () => {
 			"Delete pic?",
 		);
 
-		await confirm("Delete");
+		await clickButton("Delete");
 
 		expect(store.getState().media).toEqual([]);
 	});
 
 	it("generates, regenerates and removes a file's captions from its Captions submenu", async () => {
 		const words = [toCaption("hello", 0, 0.4)];
-		transcribe.mockResolvedValue({ durationSec: 2, textTimestamps: words });
-		open();
-		await click('[role=radio][aria-label="Audio"]');
-		await act(async () =>
-			store
-				.getState()
-				.addMedia([
-					{ kind: "audio", name: "song.mp3", url: "https://blob/song.mp3" },
-				]),
-		);
+		generate.mockResolvedValue({ durationSec: 2, textTimestamps: words });
+		await openWithSong();
 
 		await chooseCaptions("Generate captions");
 
-		expect(transcribe).toHaveBeenCalledWith({
-			prompt: "",
-			mediaUrl: "https://blob/song.mp3",
-		});
 		expect(store.getState().media[0]?.captions).toEqual(words);
 
 		await chooseCaptions("Regenerate captions");
 
-		expect(transcribe).toHaveBeenCalledTimes(2);
+		expect(generate).toHaveBeenCalledTimes(2);
 
 		await chooseCaptions("Remove captions");
-		await confirm("Remove captions");
+		await clickButton("Remove captions");
 
 		expect(store.getState().media[0]?.captions).toBeUndefined();
+	});
+
+	it("still shows a file being captioned after leaving its tile and coming back", async () => {
+		await openWithSong();
+		await chooseCaptions("Generate captions");
+
+		await click('[role=radio][aria-label="Images"]');
+		await click('[role=radio][aria-label="Audio"]');
+		await openMenu('button[aria-label="More actions for song"]');
+
+		expect(menuItems()).toContain("Generating captions…");
+		expect(menuItems()).not.toContain("Captions");
 	});
 
 	it("shows what a generated version cost in its larger view, not on the tile", async () => {
@@ -218,15 +254,13 @@ describe("MediaLibrary", () => {
 
 		await click('button[aria-label="View uploaded larger"]');
 		expect(document.querySelector("[role=dialog]")?.textContent).not.toContain(
-			"$",
+			"Cost",
 		);
 	});
 
 	const PIC = stored("pic.png");
 	const openWithPicture = async (visual: ContentElement) => {
-		open(asset("asset_media_image"), {}, [
-			{ id: "s1", type: SCENE_TYPE, children: [visual] } satisfies Scene,
-		]);
+		open(asset("asset_media_image"), {}, [scene([visual])]);
 		await act(async () =>
 			store.getState().addMedia([{ kind: "image", name: "pic.png", url: PIC }]),
 		);

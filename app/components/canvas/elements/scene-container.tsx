@@ -5,7 +5,6 @@ import {
 	verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { RenderElementProps } from "slate-react";
-import type { DragData } from "@/lib/canvas/drag-ops";
 import type { Scene } from "@/lib/canvas/types";
 import { useSceneSegment } from "@/app/components/player/render-layout-context";
 import { sceneLabel } from "@/lib/canvas/constants";
@@ -47,7 +46,7 @@ function SceneHeader({
 				<SceneTimestamp start={segment.start} duration={segment.duration} />
 			)}
 			<div
-				className={`ml-auto flex items-center gap-1 p-1 ${REVEAL_ON_HOVER.scene}`}
+				className={`ml-auto flex items-center gap-1 p-1 [content-visibility:auto] ${REVEAL_ON_HOVER.scene}`}
 			>
 				<SceneDeleteButton scene={scene} />
 				<PlayFromHereButton scene={scene} />
@@ -72,10 +71,7 @@ export function SceneContainer({
 		() => scene.children.map((card) => card.id),
 		[scene.children],
 	);
-	const { setNodeRef } = useDroppable({
-		id: scene.id,
-		data: { sceneId: scene.id } satisfies DragData,
-	});
+	const { setNodeRef } = useDroppable({ id: scene.id });
 	return (
 		<div
 			{...attributes}

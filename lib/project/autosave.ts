@@ -1,17 +1,15 @@
 import debounce from "lodash/debounce";
 import isEqual from "lodash/isEqual";
 import PQueue from "p-queue";
-import { createEmitter } from "@/lib/store/emitter";
 import { saveProject, type SaveProjectInput } from "./api";
-import type { ProjectDocument } from "./project-document";
 
 export const AUTOSAVE_DEBOUNCE_MS = 2000;
 
 interface AutosaverOptions {
 	projectId: string;
 	/** Read lazily, so serializing stays off the per-keystroke path. */
-	document: Pick<ProjectDocument, "read" | "meta">;
-	onSaved: () => void;
+	read: () => SaveProjectInput;
+	onSaved: (input: SaveProjectInput) => void;
 	onError: (error: unknown) => void;
 }
 
@@ -22,45 +20,31 @@ export interface Autosaver {
 	flush: () => void;
 	/** True once the current state has landed. */
 	isSaved: () => boolean;
-	/** Persist any pending edit, then hold every later save until {@link resume}. */
-	suspend: () => void;
-	/** Resume saving, with one save for whatever was dropped while suspended. */
-	resume: () => void;
-	onProjectSaved: (listener: (input: SaveProjectInput) => void) => () => void;
 }
 
 /**
  * Debounces edits into one save at a time. The queue keeps a slow save from
  * overlapping the next one, so the last scheduled state always lands last.
  *
- * The document it is built from counts as saved, and a save whose payload
- * matches the last one is dropped, so an untouched project never saves itself
- * on open or reports "Saved" for an echo of what it loaded.
+ * What it first reads counts as saved, and a save whose payload matches the
+ * last one is dropped, so an untouched project never saves itself on open or
+ * reports "Saved" for an echo of what it loaded.
  */
 export function createAutosaver({
 	projectId,
-	document,
+	read,
 	onSaved,
 	onError,
 }: AutosaverOptions): Autosaver {
 	const queue = new PQueue({ concurrency: 1 });
-	const projectSaved = createEmitter<SaveProjectInput>();
-
-	const buildInput = (): SaveProjectInput => ({
-		...document.read(),
-		...document.meta(),
-	});
-
-	let lastSaved = buildInput();
-	let suspended = false;
+	let lastSaved = read();
 
 	const persist = async (input: SaveProjectInput) => {
 		if (isEqual(input, lastSaved)) return;
 		try {
 			await saveProject(projectId, input);
 			lastSaved = input;
-			onSaved();
-			projectSaved.notify(input);
+			onSaved(input);
 		} catch (error) {
 			console.error("Autosave failed", error);
 			onError(error);
@@ -72,8 +56,7 @@ export function createAutosaver({
 	 * queued behind a slow one still writes the state it was scheduled for.
 	 */
 	const schedule = debounce(() => {
-		if (suspended) return;
-		const input = buildInput();
+		const input = read();
 		queue.clear();
 		void queue.add(() => persist(input));
 	}, AUTOSAVE_DEBOUNCE_MS);
@@ -86,15 +69,6 @@ export function createAutosaver({
 	return {
 		schedule,
 		flush,
-		isSaved: () => isEqual(buildInput(), lastSaved),
-		suspend: () => {
-			flush();
-			suspended = true;
-		},
-		resume: () => {
-			suspended = false;
-			schedule();
-		},
-		onProjectSaved: projectSaved.subscribe,
+		isSaved: () => isEqual(read(), lastSaved),
 	};
 }

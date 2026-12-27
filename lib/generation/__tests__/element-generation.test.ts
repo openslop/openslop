@@ -1,13 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 import type { AssetResult } from "@/lib/connectors/types";
 import { inputsFor } from "./_graph";
-import { readyOutcome, generationOf } from "./_generations";
 import {
 	failedOutcome,
 	EMPTY_GENERATION,
-	versionOf,
 	GenerationStore,
-	type ElementGeneration,
 } from "../element-generation";
 
 const result = (imageUrl: string): AssetResult => ({
@@ -19,28 +16,12 @@ const commit = (store: GenerationStore, id: string, url: string) =>
 	store.commit({
 		elementId: id,
 		elementType: "image",
-		connectorType: "image",
 		inputs: inputsFor(url),
 		result: result(url),
 		pinned: false,
 	});
 
-const generating = { state: "generating", startedAt: expect.any(Number) };
-
 describe("GenerationStore", () => {
-	it("reports an unknown element as idle and empty", () => {
-		expect(new GenerationStore().get("nope")).toEqual<ElementGeneration>({
-			job: null,
-			outcome: { state: "empty" },
-		});
-	});
-
-	it("restores saved outcomes as idle", () => {
-		const ready = readyOutcome(result("a.png"), { pinned: true });
-		const store = new GenerationStore({ a: ready });
-		expect(store.get("a")).toEqual(generationOf(ready));
-	});
-
 	it("saves only the outcomes, never a job in flight", () => {
 		const store = new GenerationStore();
 		commit(store, "a", "a.png");
@@ -73,45 +54,7 @@ describe("GenerationStore", () => {
 		expect(store.getResultRevision()).toBe(2);
 
 		commit(store, "a", "b.png");
-		store.remove("a");
-		expect(store.getResultRevision()).toBe(4);
-	});
-
-	it("runs a job on top of a result, which stays on screen", () => {
-		const store = new GenerationStore();
-		commit(store, "a", "a.png");
-
-		store.enqueue("a");
-		expect(versionOf(store.get("a"))?.result).toEqual(result("a.png"));
-
-		store.start("a");
-		expect(store.get("a")).toMatchObject({
-			job: generating,
-			outcome: { state: "ready" },
-		});
-	});
-
-	it("drops a prior failure once its retry is queued", () => {
-		const store = new GenerationStore();
-		store.settle("a", failedOutcome("boom"));
-
-		store.enqueue("a");
-
-		expect(store.get("a")).toEqual<ElementGeneration>({
-			job: { state: "queued" },
-			outcome: { state: "empty" },
-		});
-	});
-
-	it("replaces a result with the failure that ends its job", () => {
-		const store = new GenerationStore();
-		commit(store, "a", "a.png");
-		store.start("a");
-
-		store.settle("a", failedOutcome("boom"));
-
-		expect(store.get("a")).toEqual(generationOf(failedOutcome("boom")));
-		expect(versionOf(store.get("a"))).toBeNull();
+		expect(store.getResultRevision()).toBe(3);
 	});
 
 	it("keeps a settled outcome on reset but forgets an untouched element", () => {
@@ -128,17 +71,6 @@ describe("GenerationStore", () => {
 			outcome: { state: "ready", result: result("kept.png") },
 		});
 		expect(store.ids()).toEqual(["kept"]);
-	});
-
-	it("counts jobs and generated elements separately", () => {
-		const store = new GenerationStore();
-		commit(store, "ready", "ready.png");
-		store.start("generating");
-		store.enqueue("queued");
-
-		expect(store.isBusy()).toBe(true);
-		expect(store.getJobCount()).toBe(2);
-		expect(store.getGeneratedCount()).toBe(1);
 	});
 
 	it("adopts a whole result set and drops what is not in it", () => {

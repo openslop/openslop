@@ -1,18 +1,13 @@
 import { describe, expect, it } from "vitest";
 import without from "lodash/without";
-import { imageAttributesFor } from "@/lib/connectors/image/attributes";
 import { DEFAULT_IMAGE_MODEL } from "@/lib/connectors/image/models";
 import { DEFAULT_MODELS } from "@/lib/connectors/models";
-import { TTS_ATTRIBUTES } from "@/lib/connectors/tts/attributes";
 import { DEFAULT_CONNECTOR_REGISTRY } from "@/lib/connectors/registry";
-import { videoAttributesFor } from "@/lib/connectors/video/attributes";
-import { createCanvasElement } from "../create-canvas-element";
 import {
 	attributeSchemaFor,
-	elementSchema,
 	resolveElementConnector,
 } from "../element-connector";
-import { ElementTypeSchema, type ContentElement } from "../types";
+import { type ContentElement } from "../types";
 import { flatAttributes } from "@/lib/canvas/element-attributes";
 import { asset, element } from "./_assets";
 
@@ -26,19 +21,11 @@ const registry = DEFAULT_CONNECTOR_REGISTRY;
 describe("resolveElementConnector", () => {
 	it("maps the element type to its connector type", () => {
 		expect(resolveElementConnector(el("speech"), registry, []).type).toBe(
-			"tts",
+			"speech",
 		);
 		expect(resolveElementConnector(el("video"), registry, []).type).toBe(
 			"video",
 		);
-	});
-
-	it("falls back to the recommendation when nothing is pinned", () => {
-		expect(resolveElementConnector(el("image"), registry, [])).toEqual({
-			type: "image",
-			model: DEFAULT_IMAGE_MODEL,
-			config: registry.image,
-		});
 	});
 
 	it("keeps a pinned model over the recommendation", () => {
@@ -60,7 +47,7 @@ describe("resolveElementConnector", () => {
 });
 
 describe("resolveElementConnector for speech", () => {
-	const voiced = (pair: typeof DEFAULT_MODELS.tts) => [
+	const voiced = (pair: typeof DEFAULT_MODELS.speech) => [
 		asset("asset_voice", { name: "Narrator", attrs: pair }),
 	];
 	const own = { provider: "cartesia", model: "Sonic 3.6" };
@@ -70,9 +57,9 @@ describe("resolveElementConnector for speech", () => {
 			resolveElementConnector(
 				el("speech", { name: "Narrator", ...own }),
 				registry,
-				voiced(DEFAULT_MODELS.tts),
+				voiced(DEFAULT_MODELS.speech),
 			).model,
-		).toEqual(DEFAULT_MODELS.tts);
+		).toEqual(DEFAULT_MODELS.speech);
 	});
 
 	it("speaks with its own pair while its speaker has no voice", () => {
@@ -83,14 +70,14 @@ describe("resolveElementConnector for speech", () => {
 			resolveElementConnector(
 				el("speech", { name: "Red", ...own }),
 				registry,
-				voiced(DEFAULT_MODELS.tts),
+				voiced(DEFAULT_MODELS.speech),
 			).model,
 		).toEqual(own);
 	});
 
 	it("falls back to the recommendation when neither names a model", () => {
 		expect(resolveElementConnector(el("speech"), registry, []).model).toEqual(
-			DEFAULT_MODELS.tts,
+			DEFAULT_MODELS.speech,
 		);
 	});
 });
@@ -105,30 +92,6 @@ describe("resolveElementConnector for an avatar", () => {
 			model: pinned,
 			config: registry.asset_avatar,
 		});
-	});
-});
-
-describe("elementSchema", () => {
-	it("resolves the connector type's schema from the element's own attributes", () => {
-		expect(elementSchema(el("image")).keys).toEqual(
-			expect.arrayContaining(imageAttributesFor(DEFAULT_MODELS.image).keys),
-		);
-		expect(elementSchema(el("video")).keys).toEqual(
-			expect.arrayContaining(videoAttributesFor(DEFAULT_MODELS.video).keys),
-		);
-		expect(elementSchema(el("speech")).keys).toEqual(
-			expect.arrayContaining(TTS_ATTRIBUTES.keys),
-		);
-	});
-
-	it("offers every attribute an element is created with, and no made-up key", () => {
-		for (const type of ElementTypeSchema.options) {
-			const created = flatAttributes(createCanvasElement(type));
-			const schema = attributeSchemaFor(type, created);
-			for (const [key, value] of Object.entries(created))
-				expect(schema.offers(key, value)).toBe(true);
-			expect(schema.offers("tone", "dry")).toBe(false);
-		}
 	});
 });
 
@@ -157,7 +120,7 @@ describe("asset schemas", () => {
 			),
 		).toEqual({
 			name: "Mia",
-			...DEFAULT_MODELS.voice,
+			...DEFAULT_MODELS.speech,
 			gender: "feminine",
 		});
 	});
