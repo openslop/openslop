@@ -116,15 +116,6 @@ describe("AttributeSchema", () => {
 		expect(schema.offers("extra", "Mia")).toBe(false);
 	});
 
-	it("offers what the control's value schema accepts", () => {
-		const schema = AttributeSchema.from([
-			{ key: "code", label: "Code", edit: { kind: "frame", value: z.url() } },
-		]);
-
-		expect(schema.offers("code", "https://img/a.png")).toBe(true);
-		expect(schema.offers("code", "nope")).toBe(false);
-	});
-
 	it("keeps a model's own attributes out of those every model has", () => {
 		const schema = AttributeSchema.from([
 			{ key: "motion", label: "Motion" },

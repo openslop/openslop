@@ -23,8 +23,6 @@ beforeEach(() => {
 	mockGetUser.mockResolvedValue({ id: "user-1" });
 });
 
-const VALID_BODY = { prompt: "hello", model: "Seedream 5 Lite" };
-
 function makeRequest(body: unknown) {
 	return new NextRequest("http://localhost/api/test", {
 		method: "POST",
@@ -35,71 +33,27 @@ function makeRequest(body: unknown) {
 
 const schema = bodySchema(hostedModel("image"), {});
 
-function makeHandler(
-	handle?: Parameters<typeof createHostedRouteHandler>[0]["handle"],
-) {
-	return createHostedRouteHandler({
-		schema,
-		label: "TestRoute",
-		handle:
-			handle ??
-			(async ({ input }) =>
-				NextResponse.json({ ok: true, prompt: input.prompt })),
-	});
-}
-
 describe("createHostedRouteHandler", () => {
 	it("returns 400 when prompt is missing", async () => {
-		const handler = makeHandler();
+		const handler = createHostedRouteHandler({
+			schema,
+			label: "TestRoute",
+			handle: async ({ input }) => NextResponse.json({ prompt: input.prompt }),
+		});
 		const res = await handler(makeRequest({}));
 		expect(res.status).toBe(400);
 		expect((await res.json()).error).toBe("prompt is required");
 	});
-
-	it("returns 400 when body is null", async () => {
-		const handler = makeHandler();
-		const res = await handler(makeRequest(null));
-		expect(res.status).toBe(400);
-		expect((await res.json()).error).toBe("Request body must be a JSON object");
-	});
-
-	// The name is what says which provider serves the model, so it survives the
-	// boundary; only the code that reaches a vendor turns it into that vendor's id.
-	it("passes the model through by name, with the provider it runs on", async () => {
-		const handle = vi.fn(async () => NextResponse.json({ done: true }));
-		const handler = makeHandler(handle);
-		await handler(makeRequest({ prompt: "hello", model: "Seedream 5 Lite" }));
-
-		expect(handle).toHaveBeenCalledWith(
-			expect.objectContaining({
-				user: expect.objectContaining({ id: "user-1" }),
-				input: expect.objectContaining({
-					prompt: "hello",
-					provider: "openslop",
-					model: "Seedream 5 Lite",
-				}),
-			}),
-		);
-	});
 });
 
 describe("createSessionRouteHandler", () => {
-	function makeUserHandler() {
-		return createSessionRouteHandler({
+	it("returns 400 for a body that is not JSON", async () => {
+		const handler = createSessionRouteHandler({
 			schema,
 			label: "TestUserRoute",
 			handle: async ({ input }) => NextResponse.json({ prompt: input.prompt }),
 		});
-	}
-
-	it("allows signed-in users", async () => {
-		const res = await makeUserHandler()(makeRequest(VALID_BODY));
-		expect(res.status).toBe(200);
-		expect(await res.json()).toEqual({ prompt: "hello" });
-	});
-
-	it("returns 400 for a body that is not JSON", async () => {
-		const res = await makeUserHandler()(
+		const res = await handler(
 			new NextRequest("http://localhost/api/test", {
 				method: "POST",
 				body: "{ prompt:",

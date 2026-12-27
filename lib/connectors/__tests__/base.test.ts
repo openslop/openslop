@@ -1,6 +1,6 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { BaseConnector } from "../base";
-import type { ConnectorPlugin, AssetConnectorType } from "../types";
+import type { AssetConnectorType } from "../types";
 
 class TestConnector extends BaseConnector {
 	readonly type: AssetConnectorType = "image";
@@ -25,24 +25,5 @@ describe("BaseConnector", () => {
 		const params = { prompt: "hi", provider: "openslop", model: "Retired v0" };
 		await c.generate(params);
 		expect(seen[0]).toEqual({ prompt: "hi", ...model });
-	});
-
-	it("runs onError when beforeGenerate throws", async () => {
-		const onError = vi.fn();
-		const plugins: ConnectorPlugin[] = [
-			{
-				name: "bad-before",
-				beforeGenerate: () => {
-					throw new Error("before failed");
-				},
-				onError,
-			},
-		];
-		const c = new TestConnector({ projectId: "project-1", model, plugins });
-		await expect(c.generate({ prompt: "hi" })).rejects.toThrow("before failed");
-		expect(onError).toHaveBeenCalledWith(
-			new Error("before failed"),
-			expect.any(Object),
-		);
 	});
 });

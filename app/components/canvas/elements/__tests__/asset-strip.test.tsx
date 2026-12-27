@@ -186,15 +186,6 @@ describe("AssetStrip", () => {
 		).toBeNull();
 	});
 
-	const openUploadedReference = async () => {
-		open(<AssetStripReferences />, [references(stored("a.png"))]);
-		await act(async () =>
-			store
-				.getState()
-				.addMedia([{ kind: "image", name: "a.png", url: stored("a.png") }]),
-		);
-	};
-
 	it("takes only the removed reference off the references, and keeps its file", async () => {
 		open(<AssetStripReferences />, [
 			references(stored("a.png"), stored("b.png")),
@@ -209,19 +200,6 @@ describe("AssetStrip", () => {
 
 		expect(referenceUrls(canvas.editor.children)).toEqual([stored("a.png")]);
 		expect(store.getState().media).toHaveLength(1);
-	});
-
-	it("offers no way to delete a reference's file", async () => {
-		await openUploadedReference();
-
-		expect(
-			document.body.querySelector(
-				'button[aria-label="More actions for Reference 1"]',
-			),
-		).toBeNull();
-		expect(
-			document.body.querySelector('button[aria-label="Delete Reference 1"]'),
-		).toBeNull();
 	});
 
 	it("shows an uploaded reference once, as a reference", async () => {

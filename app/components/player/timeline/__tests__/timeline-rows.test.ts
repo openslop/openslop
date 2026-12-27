@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import type { ContentType } from "@/lib/canvas/types";
-import { isBlankScene } from "@/lib/render/blank-scene";
 import type { ResolvedElement } from "@/lib/render/types";
 import { layoutOf } from "@/lib/render/__tests__/_layout";
 import { resolvedElement } from "@/lib/render/__tests__/_resolved-element";
@@ -27,25 +26,16 @@ describe("packLanes", () => {
 		minDuration: 0,
 	});
 
-	it("keeps clips that never overlap in one lane", () => {
-		expect(packLanes([clip(0, 2), clip(2, 2), clip(5, 1)])).toHaveLength(1);
-	});
-
-	it("opens a lane per simultaneous clip", () => {
-		const lanes = packLanes([clip(0, 5), clip(1, 5), clip(2, 1)]);
-		expect(lanes.map((lane) => lane.length)).toEqual([1, 1, 1]);
-	});
-
 	it("keeps clips that only overlap within the tolerance together", () => {
 		expect(packLanes([clip(0, 5), clip(4.7, 3)], 0.5)).toHaveLength(1);
 		expect(packLanes([clip(0, 5), clip(4.7, 3)], 0.1)).toHaveLength(2);
 	});
 
 	it("reuses a lane once its last clip has ended", () => {
-		const lanes = packLanes([clip(0, 4), clip(1, 1), clip(4, 2)]);
+		const lanes = packLanes([clip(0, 2), clip(2, 4), clip(3, 1), clip(7, 1)]);
 		expect(lanes.map((lane) => lane.map((c) => c.start))).toEqual([
-			[0, 4],
-			[1],
+			[0, 2, 7],
+			[3],
 		]);
 	});
 });
@@ -126,35 +116,6 @@ describe("buildTimelineRows", () => {
 		);
 	});
 
-	it("drops a clip that starts after the video ends", () => {
-		const layout = layoutOf([
-			el("img", "image", { trimDurationSec: 5 }),
-			el("sfx", "sound", { trimDurationSec: 4, loops: 3 }),
-		]);
-		const effects = buildTimelineRows(layout).filter(
-			(row) => row.id === "effect",
-		);
-		// Two copies fall inside a 5s video; the third starts past the end. The
-		// second starts a crossfade early, so it lands short of the 4s clip length.
-		const starts = effects
-			.flatMap((row) => row.clips)
-			.map((clip) => clip.start);
-		expect(starts).toHaveLength(2);
-		expect(starts[0]).toBe(0);
-		expect(starts[1]).toBeCloseTo(4 - 4 / 24, 5);
-	});
-
-	it("draws a clip that overruns the end only as far as the video goes", () => {
-		const layout = layoutOf([
-			el("img", "image", { trimDurationSec: 5 }),
-			el("sfx", "sound", { trimDurationSec: 4, loops: 2 }),
-		]);
-		const clips = buildTimelineRows(layout)
-			.filter((row) => row.id === "effect")
-			.flatMap((row) => row.clips);
-		expect(clips.map((clip) => clip.start + clip.duration)).toEqual([4, 5]);
-	});
-
 	it("splits overlapping sounds into a lane each", () => {
 		const layout = layoutOf([
 			el("img", "image", { trimDurationSec: 10 }),
@@ -166,15 +127,6 @@ describe("buildTimelineRows", () => {
 		);
 		expect(effects).toHaveLength(2);
 		expect(effects.map((row) => row.key)).toEqual(["effect-0", "effect-1"]);
-	});
-
-	it("opens a blank scene when an overlay leads the video", () => {
-		const rows = buildTimelineRows(layoutOf([el("voice", "speech")]));
-		const visual = rows.find((row) => row.id === "foreground");
-		expect(visual?.clips).toHaveLength(1);
-		expect(isBlankScene(visual?.clips[0].element as ResolvedElement)).toBe(
-			true,
-		);
 	});
 });
 

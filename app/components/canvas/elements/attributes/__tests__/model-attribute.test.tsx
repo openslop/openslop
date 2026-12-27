@@ -20,9 +20,9 @@ let canvas: ReturnType<typeof mountOnCanvas>;
 afterEach(() => canvas.unmount());
 
 it("puts the model picked on its own element, leaving the others on theirs", async () => {
-	const onSeedream = { provider: "openslop", model: "Seedream 5 Lite" };
-	const fox = element("fox", "image", "a red fox", onSeedream);
-	const owl = element("owl", "image", "a snowy owl", onSeedream);
+	const onMuse = { provider: "openslop", model: "Muse Image" };
+	const fox = element("fox", "image", "a red fox", onMuse);
+	const owl = element("owl", "image", "a snowy owl", onMuse);
 	canvas = mountOnCanvas([fox, owl]);
 	canvas.render(
 		<ProjectStoreProvider store={createProjectStore()}>
@@ -36,7 +36,7 @@ it("puts the model picked on its own element, leaving the others on theirs", asy
 		</ProjectStoreProvider>,
 	);
 
-	await openMenu('button[aria-label="Model: Seedream 5 Lite (OpenSlop)"]');
+	await openMenu('button[aria-label="Model: Muse Image (OpenSlop)"]');
 	await chooseModel("Runware", "Grok Imagine 2.0");
 
 	const [picked] = requireElement(canvas.editor, "fox");
@@ -45,5 +45,5 @@ it("puts the model picked on its own element, leaving the others on theirs", asy
 		provider: "runware",
 		model: "Grok Imagine 2.0",
 	});
-	expect(flatAttributes(other)).toMatchObject(onSeedream);
+	expect(flatAttributes(other)).toMatchObject(onMuse);
 });

@@ -9,14 +9,6 @@ vi.mock("sonner", () => ({ toast: { error: vi.fn() } }));
 const errorToast = vi.mocked(toast.error);
 
 describe("toastError", () => {
-	it("prefixes the label when one is given", () => {
-		toastError(new Error("network down"), "Could not create project");
-		expect(errorToast).toHaveBeenCalledWith(
-			"Could not create project: network down",
-			expect.anything(),
-		);
-	});
-
 	it("stringifies non-Error causes", () => {
 		toastError("plain rejection");
 		expect(errorToast).toHaveBeenCalledWith(

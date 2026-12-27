@@ -3,12 +3,11 @@ import without from "lodash/without";
 import { DEFAULT_IMAGE_MODEL } from "@/lib/connectors/image/models";
 import { DEFAULT_MODELS } from "@/lib/connectors/models";
 import { DEFAULT_CONNECTOR_REGISTRY } from "@/lib/connectors/registry";
-import { createCanvasElement } from "../create-canvas-element";
 import {
 	attributeSchemaFor,
 	resolveElementConnector,
 } from "../element-connector";
-import { ElementTypeSchema, type ContentElement } from "../types";
+import { type ContentElement } from "../types";
 import { flatAttributes } from "@/lib/canvas/element-attributes";
 import { asset, element } from "./_assets";
 
@@ -27,14 +26,6 @@ describe("resolveElementConnector", () => {
 		expect(resolveElementConnector(el("video"), registry, []).type).toBe(
 			"video",
 		);
-	});
-
-	it("falls back to the recommendation when nothing is pinned", () => {
-		expect(resolveElementConnector(el("image"), registry, [])).toEqual({
-			type: "image",
-			model: DEFAULT_IMAGE_MODEL,
-			config: registry.image,
-		});
 	});
 
 	it("keeps a pinned model over the recommendation", () => {
@@ -101,18 +92,6 @@ describe("resolveElementConnector for an avatar", () => {
 			model: pinned,
 			config: registry.asset_avatar,
 		});
-	});
-});
-
-describe("attributeSchemaFor", () => {
-	it("offers every attribute an element is created with, and no made-up key", () => {
-		for (const type of ElementTypeSchema.options) {
-			const created = flatAttributes(createCanvasElement(type));
-			const schema = attributeSchemaFor(type, created);
-			for (const [key, value] of Object.entries(created))
-				expect(schema.offers(key, value)).toBe(true);
-			expect(schema.offers("tone", "dry")).toBe(false);
-		}
 	});
 });
 

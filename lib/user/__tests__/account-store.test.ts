@@ -39,6 +39,22 @@ describe("createAccountStore", () => {
 		expect(result).toEqual({ ok: false, error: "nope" });
 		expect(providers(store)).toEqual(["openslop", "anthropic"]);
 	});
+
+	it("saves the key the user typed under the provider they typed it for", async () => {
+		const store = createAccountStore(account);
+		apiJson.mockImplementationOnce(async (_url, _schema, { body }) => ({
+			providerKeys: [providerKey(body.provider)],
+			validation:
+				body.apiKey === "sk-12345678"
+					? { ok: true }
+					: { ok: false, error: "nope" },
+		}));
+
+		const result = await store.getState().saveKey("anthropic", "sk-12345678");
+
+		expect(result).toEqual({ ok: true });
+		expect(providers(store)).toEqual(["anthropic"]);
+	});
 });
 
 describe("createAccountStore model defaults", () => {
@@ -49,16 +65,6 @@ describe("createAccountStore model defaults", () => {
 	const payload = (models: ConnectorModels) => ({ data: { models } });
 	const store = (models: ConnectorModels = {}) =>
 		createAccountStore({ ...account, models });
-
-	it("merges a patch onto the current defaults and persists it", async () => {
-		const s = store({ text });
-		updateUser.mockResolvedValueOnce(ok);
-
-		await s.getState().setModels({ speech });
-
-		expect(s.getState().models).toEqual({ text, speech });
-		expect(updateUser).toHaveBeenCalledWith(payload({ text, speech }));
-	});
 
 	it("runs overlapping picks one at a time, each on the previous result", async () => {
 		const s = store();

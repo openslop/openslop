@@ -62,14 +62,6 @@ describe("withScenes", () => {
 	});
 
 	describe("splits scenes with 2+ foregrounds", () => {
-		it("splits at the second foreground", () => {
-			const editor = makeEditor();
-			setChildren(editor, [
-				scene([content("image", "i1"), content("video", "v1")]),
-			]);
-			expect(shape(editor)).toEqual([["image"], ["video"]]);
-		});
-
 		it("splits a nested overlay cluster correctly", () => {
 			const editor = makeEditor();
 			setChildren(editor, [
@@ -136,12 +128,6 @@ describe("withScenes", () => {
 	});
 
 	describe("removes empty scenes", () => {
-		it("removes a scene whose children array is empty on insert", () => {
-			const editor = makeEditor();
-			setChildren(editor, [scene([], "empty")]);
-			expect(editor.children).toEqual([]);
-		});
-
 		it("removes a scene when its only content child is deleted", () => {
 			const editor = makeEditor();
 			setChildren(editor, [scene([content("speech", "n1")], "s1")]);

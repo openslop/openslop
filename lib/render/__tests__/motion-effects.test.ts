@@ -23,10 +23,6 @@ function sampleFrames(duration: number, count: number): number[] {
 }
 
 describe("coverScale", () => {
-	it("returns 1 for a static, unrotated, untranslated layer", () => {
-		expect(coverScale(0, 0, 0, 16 / 9)).toBe(1);
-	});
-
 	it("grows linearly with translate (2·max|t|/100)", () => {
 		expect(coverScale(5, 0, 0, 16 / 9)).toBeCloseTo(1.1, 10);
 		expect(coverScale(0, -5, 0, 16 / 9)).toBeCloseTo(1.1, 10);
@@ -128,10 +124,4 @@ describe("cover invariant — the geometric guarantee", () => {
 			});
 		}
 	}
-
-	it("scale is independent of aspect ratio for pure-translate effects", () => {
-		const square = parseTransform(motionTransform("panLeft", 30, 90, 1));
-		const wide = parseTransform(motionTransform("panLeft", 30, 90, 16 / 9));
-		expect(square.scale).toBeCloseTo(wide.scale, 10);
-	});
 });

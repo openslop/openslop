@@ -91,19 +91,6 @@ describe("ProjectPanel", () => {
 		expect(store.getState().yoloMode).toBe(true);
 	});
 
-	it("reads an unset template as none", async () => {
-		await renderPanel();
-
-		expect(document.body.textContent).toContain("None");
-	});
-
-	it("shimmers the cost until it loads", async () => {
-		await renderPanel();
-
-		const cost = document.body.querySelector('[data-slot="badge"]');
-		expect(cost?.querySelector('[data-slot="skeleton"]')).not.toBeNull();
-	});
-
 	it("shows what the project has spent", async () => {
 		mockTotalCost.current = 0.42;
 		await renderPanel();

@@ -51,8 +51,10 @@ describe("jobPollHandler", () => {
 		};
 	}
 
-	it("returns the job view when the job exists", async () => {
-		mockGetJob.mockResolvedValue(storedJob(0));
+	it("returns the job view to the user whose job it is", async () => {
+		mockGetJob.mockImplementation(async (_jobId: string, userId: string) =>
+			userId === "user-1" ? storedJob(0) : null,
+		);
 		const res = await poll("00000000-0000-0000-0000-000000000000");
 		expect(res.status).toBe(200);
 		expect(await res.json()).toEqual({

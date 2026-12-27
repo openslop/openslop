@@ -4,17 +4,18 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { type } from "@/app/components/canvas/__tests__/_mount";
+import { click, type } from "@/app/components/canvas/__tests__/_mount";
 import { SloppyComposer } from "../sloppy-composer";
 
 const send = vi.fn();
+const stop = vi.fn();
 let loading = false;
 let attach: (urls: string[]) => void;
 
 const CAT = { name: "cat", kind: "image", url: "https://blob/cat.png" };
 
 vi.mock("../sloppy-provider", () => ({
-	useSloppy: () => ({ send, stop: vi.fn(), loading }),
+	useSloppy: () => ({ send, stop, loading }),
 }));
 vi.mock("@/app/components/models/text-model-select", () => ({
 	TextModelSelect: () => null,
@@ -108,5 +109,14 @@ describe("SloppyComposer", () => {
 
 		expect(send).toHaveBeenCalledWith("make it shorter");
 		expect(textarea()?.value).toBe("");
+	});
+
+	it("stops the turn Sloppy is on", async () => {
+		loading = true;
+		render();
+
+		await click('button[aria-label="Stop Sloppy"]');
+
+		expect(stop).toHaveBeenCalledOnce();
 	});
 });

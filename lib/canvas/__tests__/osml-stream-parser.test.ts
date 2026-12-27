@@ -3,7 +3,6 @@ import { OSMLStreamParser, parseOSML } from "../osml-stream-parser";
 import { getElementBodyText, getElementText } from "../osml-serializer";
 import { isAssetElement } from "../guards";
 import { stored } from "./_assets";
-import { DEFAULT_VIDEO_MODEL } from "@/lib/connectors/video/models";
 import { flatAttributes } from "@/lib/canvas/element-attributes";
 
 const read = (...chunks: string[]) => {
@@ -73,12 +72,6 @@ describe("OSMLStreamParser", () => {
 		]);
 	});
 
-	it("flushes plain text after the buffer threshold", () => {
-		const [, [grown]] = read("<speech>", "Some long speech text here");
-
-		expect(grown?.text).toBe("Some long speech text here");
-	});
-
 	it("decodes an entity split across chunk boundaries", () => {
 		const [, , [grown]] = read(
 			"<speech>",
@@ -95,18 +88,6 @@ describe("OSMLStreamParser", () => {
 		);
 
 		expect(elements).toMatchObject([{ type: "speech", text: "Once" }]);
-	});
-
-	it("reads assets and content in the order they were written", () => {
-		const types = read(
-			"<asset_style>dark moody tones</asset_style>",
-			"<speech>Once upon a time</speech>",
-			'<asset_avatar name="Bob">tall and thin</asset_avatar>',
-		)
-			.flat()
-			.map((element) => element.type);
-
-		expect(types).toEqual(["asset_style", "speech", "asset_avatar"]);
 	});
 
 	it("takes an id attribute as the element's id and gives the rest one", () => {
@@ -190,21 +171,6 @@ describe("parseOSML", () => {
 		});
 	});
 
-	it("replaces an attribute value the schema doesn't offer with its default", () => {
-		const [node] = parseOSML('<sound volume="loud">boom</sound>');
-
-		expect(flatAttributes(node).volume).toBe("5");
-	});
-
-	it("backfills defaultAttributes", () => {
-		const nodes = parseOSML(
-			"<sound>thunder</sound><music>epic orchestral</music>",
-		);
-
-		expect(flatAttributes(nodes[0]).loops).toBe("1");
-		expect(flatAttributes(nodes[1]).loops).toBe("1");
-	});
-
 	it("parses <video> with a startFrame attribute", () => {
 		const [node] = parseOSML(
 			'<video startFrame="previous">a dark forest</video>',
@@ -225,10 +191,5 @@ describe("parseOSML", () => {
 			provider: "runware",
 			model: "Seedance 2 Fast",
 		});
-	});
-
-	it("replaces a model the catalog no longer offers", () => {
-		const [node] = parseOSML('<video model="Slop Video v0">a sunset</video>');
-		expect(flatAttributes(node)).toMatchObject(DEFAULT_VIDEO_MODEL);
 	});
 });

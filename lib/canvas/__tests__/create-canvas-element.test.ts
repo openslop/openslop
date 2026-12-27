@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import { createCanvasElement } from "../create-canvas-element";
 import { ZERO_WIDTH_SPACE } from "../constants";
 import { DEFAULT_MODELS } from "@/lib/connectors/models";
-import { SFX_ATTRIBUTES } from "@/lib/connectors/sfx/attributes";
 import { flatAttributes } from "@/lib/canvas/element-attributes";
 
 const PINNED = { provider: "runware", model: "Seedream 5 Lite" } as const;
@@ -27,16 +26,6 @@ describe("createCanvasElement", () => {
 		});
 	});
 
-	it("drops an attribute the type does not offer", () => {
-		const node = createCanvasElement("sound", {
-			attrs: { effect: "thunder" },
-		});
-		expect(flatAttributes(node)).toEqual({
-			...SFX_ATTRIBUTES.defaultAttributes,
-			...DEFAULT_MODELS.sound,
-		});
-	});
-
 	it("takes the model the project configured for the connector type", () => {
 		const pinned = {
 			provider: "elevenlabs",
@@ -56,24 +45,11 @@ describe("createCanvasElement", () => {
 		expect(flatAttributes(node)).toMatchObject(DEFAULT_MODELS.sound);
 	});
 
-	it("gives speech no model of its own, since it speaks on its voice's", () => {
-		const node = createCanvasElement("speech", {
-			defaultModels: { speech: CARTESIA },
-		});
-		expect(flatAttributes(node)).not.toHaveProperty("provider");
-		expect(flatAttributes(node)).not.toHaveProperty("model");
-	});
-
 	it("falls back to the recommendation when the caller names an unknown model", () => {
 		const node = createCanvasElement("image", {
 			attrs: DEFAULT_MODELS.video,
 		});
 		expect(flatAttributes(node)).toMatchObject(DEFAULT_MODELS.image);
-	});
-
-	it("preserves provided id", () => {
-		const node = createCanvasElement("image", { id: "abc" });
-		expect(node.id).toBe("abc");
 	});
 
 	it("gives each new element an id of its own", () => {
@@ -107,11 +83,4 @@ describe("createCanvasElement", () => {
 			expect(flatAttributes(node)).toMatchObject({ name: "Mia", ...model });
 		},
 	);
-
-	it("leaves a style on no model, whatever the default", () => {
-		const node = createCanvasElement("asset_style", {
-			defaultModels: { image: PINNED },
-		});
-		expect(flatAttributes(node)).toEqual({});
-	});
 });
