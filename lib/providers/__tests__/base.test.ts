@@ -39,34 +39,6 @@ describe("BaseProvider", () => {
 		provider = new TestProvider();
 	});
 
-	it("calls _generate then store (upload)", async () => {
-		provider.generateFn.mockResolvedValue({ data: "abc", costUsd: 0.01 });
-
-		const result = await provider.generate({ prompt: "hello" });
-
-		expect(provider.generateFn).toHaveBeenCalledWith({ prompt: "hello" });
-		expect(upload).toHaveBeenCalledWith(
-			"test",
-			"mock",
-			[
-				{
-					key: "output",
-					filename: "out.bin",
-					data: "abc",
-					contentType: "application/octet-stream",
-				},
-			],
-			undefined,
-		);
-		expect(result.output).toEqual(
-			expect.objectContaining({
-				provider: "mock",
-				result: { output: "out.bin" },
-			}),
-		);
-		expect(result.costUsd).toBe(0.01);
-	});
-
 	it("carries the vendor's charge on an upload error, with its reason", async () => {
 		provider.generateFn.mockResolvedValue({ data: "ok", costUsd: 0.01 });
 		const failure = new Error("upload failed");

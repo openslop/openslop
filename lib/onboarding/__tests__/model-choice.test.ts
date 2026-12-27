@@ -29,8 +29,8 @@ describe("defaultProvider", () => {
 	});
 
 	it("breaks a tie on the provider with more models", () => {
-		expect(defaultProvider("text", { active: ["text"], connected: [] })).toBe(
-			"anthropic",
+		expect(defaultProvider("video", { active: ["video"], connected: [] })).toBe(
+			"runware",
 		);
 	});
 });

@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
 	AUTOSAVE_DEBOUNCE_MS,
 	createAutosaver,
@@ -10,19 +10,11 @@ import {
 	type CanvasVersion,
 	type CanvasVersionStorage,
 } from "../canvas-history";
-import type { ProjectDocument } from "../project-document";
 import type { SavedProject } from "../saved-project";
-import { ProjectDataSchema } from "../store";
+import { content, fakeDocument } from "./_document";
 
 const saveProject = vi.hoisted(() => vi.fn());
 vi.mock("../api", () => ({ saveProject }));
-
-/** A version is identified by its script here; the other fields ride along. */
-const content = (script: string): SavedProject => ({
-	script,
-	store: ProjectDataSchema.parse({}),
-	generation: {},
-});
 
 function fakeStorage() {
 	const rows = new Map<string, SavedProject>();
@@ -53,18 +45,6 @@ function fakeStorage() {
 	return storage;
 }
 
-function fakeDocument() {
-	let live = content("live");
-	const document: ProjectDocument & { current: () => SavedProject } = {
-		current: () => live,
-		read: () => ({ ...live, name: "Untitled", thumbnail_url: null }),
-		write: (next) => {
-			live = next;
-		},
-	};
-	return document;
-}
-
 const ids = (history: CanvasHistory) =>
 	history.getState().versions.map((version) => version.id);
 
@@ -86,7 +66,7 @@ describe("CanvasHistory", () => {
 	beforeEach(() => {
 		vi.useFakeTimers();
 		storage = fakeStorage();
-		document = fakeDocument();
+		document = fakeDocument("live");
 		history = new CanvasHistory(storage, document);
 		autosaver = createAutosaver({
 			projectId: "p1",
@@ -95,10 +75,6 @@ describe("CanvasHistory", () => {
 			onError: vi.fn(),
 		});
 		history.subscribe(autosaver.schedule);
-	});
-
-	afterEach(() => {
-		vi.useRealTimers();
 	});
 
 	describe("record", () => {
@@ -174,7 +150,7 @@ describe("CanvasHistory", () => {
 
 			expect(savedScripts()).toEqual(["typed since"]);
 			expect(document.current()).toEqual(content("saved"));
-			expect(history.getState().previewId).toBe("v1");
+			expect(history.getState().preview?.id).toBe("v1");
 		});
 
 		it("never saves the version on screen or edits made to it", async () => {
@@ -197,7 +173,21 @@ describe("CanvasHistory", () => {
 			history.backToLatest();
 
 			expect(document.current()).toMatchObject(content("typed since"));
-			expect(history.getState().previewId).toBeNull();
+			expect(history.getState().preview).toBeNull();
+		});
+
+		it("puts back what was typed while the version was still opening", async () => {
+			await history.record(content("saved"));
+			const opened = Promise.withResolvers<SavedProject>();
+			vi.spyOn(storage, "read").mockReturnValue(opened.promise);
+
+			const opening = history.preview("v1");
+			document.write(content("typed while opening"));
+			opened.resolve(content("saved"));
+			await opening;
+			history.backToLatest();
+
+			expect(document.current()).toMatchObject(content("typed while opening"));
 		});
 
 		it("keeps the pre-preview state while switching between versions", async () => {
@@ -233,7 +223,7 @@ describe("CanvasHistory", () => {
 			await waitForAutosave();
 
 			expect(document.current()).toEqual(content("old"));
-			expect(history.getState().previewId).toBeNull();
+			expect(history.getState().preview).toBeNull();
 			expect(savedScripts()).toEqual(["old"]);
 		});
 

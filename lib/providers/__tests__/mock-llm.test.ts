@@ -3,7 +3,7 @@ import type {
 	LanguageModelV3StreamPart,
 } from "@ai-sdk/provider";
 import { MockLanguageModelV3 } from "ai/test";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { attributeSchemaFor } from "@/lib/canvas/element-connector";
 import { OSMLStreamParser } from "@/lib/canvas/osml-stream-parser";
 import type { RefineOp } from "@/lib/script/refine/types";
@@ -122,10 +122,6 @@ describe("the mock agent model", () => {
 		random(0.99);
 	});
 
-	afterEach(() => {
-		vi.useRealTimers();
-	});
-
 	it("names a new project, sets up its assets, then writes the script", async () => {
 		const prompt = user("a story about a girl in a red cloak");
 
@@ -165,6 +161,9 @@ describe("the mock agent model", () => {
 		expect((await step(prompt)).toolName).toBe("fit_durations");
 		prompt.push(...ran("fit_durations", "Every video fits its speech."));
 
+		expect((await step(prompt)).toolName).toBe("read_generation");
+		prompt.push(...ran("read_generation", "YOLO mode is off."));
+
 		const done = await step(prompt);
 		expect(done.toolName).toBeUndefined();
 		expect(done.text).not.toBe("");
@@ -178,6 +177,7 @@ describe("the mock agent model", () => {
 			["edit_script", "Applied 3 operations."],
 			["write_script", "The script is on the canvas."],
 			["fit_durations", "Every video fits its speech."],
+			["read_generation", "YOLO mode is off."],
 		] as const;
 
 		for (const [toolName, result] of steps) {
@@ -204,9 +204,41 @@ describe("the mock agent model", () => {
 		expect((await step(prompt)).toolName).toBe("fit_durations");
 		prompt.push(...ran("fit_durations", "Every video fits its speech."));
 
+		expect((await step(prompt)).toolName).toBe("read_generation");
+		prompt.push(...ran("read_generation", "YOLO mode is off."));
+
 		const done = await step(prompt);
 		expect(done.toolName).toBeUndefined();
 		expect(done.text).not.toBe("");
+	});
+
+	const inYoloMode = (queued: string[]): LanguageModelV3Prompt => [
+		...laterTurn("make the opening warmer"),
+		...ran("read_script", WRITTEN_CANVAS),
+		...ran("edit_script", "Applied 1 operation."),
+		...ran("fit_durations", "Every video fits its speech."),
+		...ran("read_generation", "YOLO mode is on.\n- n1: stale"),
+		...ran("generate", JSON.stringify({ queued, skipped: [] })),
+	];
+
+	it("generates in YOLO mode, and waits for what it queued", async () => {
+		const prompt = inYoloMode(["n1"]);
+
+		expect(await step(prompt.slice(0, -2))).toMatchObject({
+			toolName: "generate",
+			input: {},
+		});
+		expect(await step(prompt)).toMatchObject({
+			toolName: "wait_for_generation",
+			input: { ids: ["n1"] },
+		});
+		prompt.push(...ran("wait_for_generation", "- n1: generated"));
+
+		expect((await step(prompt)).toolName).toBeUndefined();
+	});
+
+	it("finishes when there was nothing to generate", async () => {
+		expect((await step(inYoloMode([]))).toolName).toBeUndefined();
 	});
 
 	it("gives every call in a turn its own id", async () => {

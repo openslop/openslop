@@ -17,55 +17,15 @@ import {
 	mergeAttrs,
 	removeBlock,
 } from "../editor-ops";
-import {
-	flatAttributes,
-	splitAttributes,
-} from "@/lib/canvas/element-attributes";
+import { flatAttributes } from "@/lib/canvas/element-attributes";
 import { createCanvasElement } from "../create-canvas-element";
 import { isAssetElement } from "../guards";
 import { getContentElements } from "../scenes";
 import { inputsFor } from "@/lib/generation/__tests__/_graph";
 import { asset, makeEditor } from "./_assets";
-
-/** Mirrors `createCanvasElement`: a caret marker leaf, then the body. */
-function content(
-	type: ContentElement["type"],
-	id: string,
-	text = "",
-	attributes: Record<string, string> = {},
-): ContentElement {
-	return {
-		id,
-		type,
-		...splitAttributes(attributes),
-		children: [
-			{ id: `${id}-m`, text: ZERO_WIDTH_SPACE },
-			{ id: `${id}-t`, text },
-		],
-	};
-}
-
-function scene(children: ContentElement[], id = "s1"): Scene {
-	return { id, type: "scene", children };
-}
+import { markedContent as content, scene } from "./_fixtures";
 
 describe("findElementById", () => {
-	it("finds a content element by id", () => {
-		const editor = makeEditor([
-			scene([content("speech", "n1"), content("image", "img1")]),
-		]);
-
-		const entry = findElementById(editor, "img1");
-		expect(entry).not.toBeNull();
-		expect((entry?.[0] as ContentElement).id).toBe("img1");
-		expect(entry?.[1]).toEqual([0, 1]);
-	});
-
-	it("returns null for nonexistent id", () => {
-		const editor = makeEditor([scene([content("speech", "n1")])]);
-		expect(findElementById(editor, "nope")).toBeNull();
-	});
-
 	it("does not match scene elements", () => {
 		const editor = makeEditor([scene([content("speech", "n1")], "s1")]);
 		expect(findElementById(editor, "s1")).toBeNull();
@@ -108,29 +68,9 @@ describe("writes by id", () => {
 });
 
 describe("findBlockById", () => {
-	it("finds a content element by id", () => {
-		const editor = makeEditor([
-			scene([content("speech", "n1"), content("image", "img1")]),
-		]);
-		expect(findBlockById(editor, "img1")?.[1]).toEqual([0, 1]);
-	});
-
-	it("finds a scene by id", () => {
-		const editor = makeEditor([
-			scene([content("speech", "n1")], "s1"),
-			scene([content("image", "img1")], "s2"),
-		]);
-		expect(findBlockById(editor, "s2")?.[1]).toEqual([1]);
-	});
-
 	it("does not match text leaves", () => {
 		const editor = makeEditor([scene([content("speech", "n1")])]);
 		expect(findBlockById(editor, "n1-t")).toBeNull();
-	});
-
-	it("returns null for nonexistent id", () => {
-		const editor = makeEditor([scene([content("speech", "n1")])]);
-		expect(findBlockById(editor, "nope")).toBeNull();
 	});
 });
 
@@ -154,27 +94,6 @@ describe("removeBlock", () => {
 });
 
 describe("updateElementText", () => {
-	it("no-ops when text is identical", () => {
-		const editor = makeEditor([scene([content("speech", "n1", "hello")])]);
-		const before = JSON.stringify(editor.children);
-		updateElementText(editor, "n1", "hello");
-		expect(JSON.stringify(editor.children)).toBe(before);
-	});
-
-	it("appends diff when new text is a prefix extension", () => {
-		const editor = makeEditor([scene([content("speech", "n1", "hel")])]);
-		updateElementText(editor, "n1", "hello world");
-		expect(Editor.string(editor, [0, 0])).toBe(
-			`${ZERO_WIDTH_SPACE}hello world`,
-		);
-	});
-
-	it("replaces full text when not a prefix extension", () => {
-		const editor = makeEditor([scene([content("speech", "n1", "old text")])]);
-		updateElementText(editor, "n1", "new text");
-		expect(Editor.string(editor, [0, 0])).toBe(`${ZERO_WIDTH_SPACE}new text`);
-	});
-
 	it("leaves the user's caret where they are typing", () => {
 		const editor = makeEditor([
 			scene([

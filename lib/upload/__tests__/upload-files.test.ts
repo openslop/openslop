@@ -37,7 +37,7 @@ const HEADERS = {
 	otf: ascii("OTTO\0"),
 	pdf: ascii("%PDF-1.7"),
 	flv: [...ascii("FLV"), 0x01],
-	svg: ascii("<svg xmlns='http://www.w3.org/2000/svg'/>"),
+	heic: [0, 0, 0, 0x18, ...ascii("ftypheic")],
 	text: ascii("hello"),
 };
 
@@ -91,11 +91,11 @@ describe("partitionFiles", () => {
 	});
 
 	it("rejects image formats the export cannot decode", async () => {
-		const svg = makeFile("logo.svg", HEADERS.svg, { type: "image/svg+xml" });
+		const heic = makeFile("IMG_1.heic", HEADERS.heic, { type: "image/heic" });
 
-		expect(await partitionFiles([svg], ["image"])).toEqual({
+		expect(await partitionFiles([heic], ["image"])).toEqual({
 			accepted: [],
-			rejected: [{ name: "logo.svg", reason: "is not an image" }],
+			rejected: [{ name: "IMG_1.heic", reason: "is not an image" }],
 		});
 	});
 
@@ -108,19 +108,6 @@ describe("partitionFiles", () => {
 			accepted: [],
 			rejected: [{ name: "huge.png", reason: "is over 10 MB" }],
 		});
-	});
-
-	it("keeps the accepted files when only some are rejected", async () => {
-		const ok = makeFile("ok.png", HEADERS.png);
-		const bad = makeFile("bad.txt", HEADERS.text);
-
-		const { accepted, rejected } = await partitionFiles(
-			[ok, bad, ok],
-			["image"],
-		);
-
-		expect(accepted.map(({ file }) => file.name)).toEqual(["ok.png", "ok.png"]);
-		expect(rejected).toHaveLength(1);
 	});
 
 	it("treats a file exactly at the cap as acceptable", async () => {

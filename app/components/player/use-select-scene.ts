@@ -2,7 +2,6 @@
 
 import { scrollToScene } from "@/app/components/canvas/utils/scroll-to";
 import { useSetActiveSceneId } from "@/app/components/scene-selection/active-scene-context";
-import { clamp } from "@/lib/utils";
 import { toFrames } from "@/lib/render/frames";
 import { usePlayerControl } from "./player-control-context";
 import { useLayout } from "./render-layout-context";
@@ -17,6 +16,6 @@ export function useSelectScene() {
 		setActiveSceneId(sceneId);
 		scrollToScene(sceneId);
 		if (startSec === null) return;
-		jumpTo(toFrames(clamp(startSec, 0, layout.totalDurationSec), layout.fps));
+		jumpTo(toFrames(startSec, layout.fps));
 	};
 }

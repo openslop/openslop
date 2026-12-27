@@ -4,7 +4,9 @@ import type { AssetConnectorType, AssetResult } from "../connectors/types";
 import { errorMessage } from "../errors";
 import { JOB_CANCELLED } from "../gateway/base";
 import { createEmitter } from "../store/emitter";
+import { until } from "../store/until";
 import { awaitElementJob, generateForElement } from "./generate-for-element";
+import type { JobElement } from "./inputs";
 import type { ElementJob } from "./recorded-job";
 import {
 	errorOf,
@@ -19,12 +21,7 @@ import {
 } from "./element-generation";
 import { generationInputs, needsGeneration } from "./staleness";
 import { generatedVersion, type CommittedVersion } from "./versions";
-import {
-	flattenGraph,
-	type GenerationNode,
-	type Landing,
-	type NodeId,
-} from "./graph";
+import { flattenGraph, type ElementNode, type GenerationNode } from "./graph";
 
 type ConcurrencyLimits = Record<AssetConnectorType, number>;
 
@@ -66,6 +63,8 @@ export class GenerationQueue {
 	subscribe = (listener: () => void) => this.store.subscribe(listener);
 	getGeneration = (id: string): ElementGeneration => this.store.get(id);
 	getJob = (id: string): GenerationJob | null => this.store.get(id).job;
+	getJobIds = (): string[] =>
+		this.store.ids().filter((id) => this.getJob(id) !== null);
 	getVersion = (id: string): Version | null => versionOf(this.store.get(id));
 	getResult = (id: string): AssetResult | null =>
 		this.getVersion(id)?.result ?? null;
@@ -74,6 +73,10 @@ export class GenerationQueue {
 	getGeneratedCount = () => this.store.getGeneratedCount();
 	isBusy = () => this.store.isBusy();
 	outcomes = () => this.store.outcomes();
+
+	/** Resolves once none of `ids` has a job. */
+	settled = (ids: string[]): Promise<void> =>
+		until(this, (queue) => ids.every((id) => queue.getJob(id) === null));
 
 	/** Roots are always queued: asking to generate something means regenerating it. */
 	enqueueGraph(roots: GenerationNode[]) {
@@ -141,14 +144,14 @@ export class GenerationQueue {
 	 * make, so drifting project state cannot let Generate All overwrite it.
 	 */
 	commitResult(
-		node: GenerationNode,
+		node: ElementNode,
 		result: AssetResult,
 		{ pinned = false }: { pinned?: boolean } = {},
 	): void {
 		this.abortJob(node.id);
 		this.commit({
 			elementId: node.id,
-			elementType: node.request.elementType,
+			elementType: node.elementType,
 			inputs: generationInputs(node, this),
 			result,
 			pinned,
@@ -182,11 +185,6 @@ export class GenerationQueue {
 		this.store.commit(version);
 		this.store.notify();
 		this.committed.notify(version);
-	}
-
-	private land(id: NodeId, { on, revise }: Landing, result: AssetResult) {
-		this.store.remove(id);
-		this.reviseResult(on, (current) => revise(current, result));
 	}
 
 	private abortJob(id: string) {
@@ -280,30 +278,29 @@ export class GenerationQueue {
 		}
 	}
 
-	/** A node that lands on another element has no result of its own for a job to outlive the tab with. */
 	private runJob(node: GenerationNode) {
 		const {
-			id: elementId,
-			request: { elementType, connectorType },
-			lands,
+			id,
+			request: { connectorType },
 		} = node;
+		const generate = (element?: JobElement) => (signal: AbortSignal) =>
+			generateForElement(node, this.dependencyResults(node), {
+				signal,
+				element,
+			});
+		if ("lands" in node)
+			return this.track(id, connectorType, generate(), (result) => {
+				node.lands(result);
+				this.store.dropJob(id);
+				this.store.notify();
+			});
 		const element = {
-			id: elementId,
-			type: elementType,
+			id,
+			type: node.elementType,
 			inputs: generationInputs(node, this),
 		};
-		return this.track(
-			elementId,
-			connectorType,
-			(signal) =>
-				generateForElement(node, this.dependencyResults(node), {
-					signal,
-					element: lands ? undefined : element,
-				}),
-			(result) =>
-				lands
-					? this.land(elementId, lands, result)
-					: this.commit(generatedVersion(element, result)),
+		return this.track(id, connectorType, generate(element), (result) =>
+			this.commit(generatedVersion(element, result)),
 		);
 	}
 

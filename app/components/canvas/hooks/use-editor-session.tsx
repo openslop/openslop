@@ -19,7 +19,19 @@ import { useAccountStoreHandle } from "@/lib/user/account-store-provider";
 import { withCanvas } from "@/lib/canvas/editor/with-canvas";
 import { withMediaDrafts } from "@/lib/canvas/editor/with-media-drafts";
 
-const AUTOSAVE_TOAST = { id: "autosave", position: "bottom-right" as const };
+const SAVED_TOAST = {
+	id: "saved",
+	position: "bottom-right",
+	duration: 1500,
+} as const;
+const SAVE_FAILED_TOAST = {
+	id: "save-failed",
+	position: "bottom-right",
+} as const;
+
+// Sonner holds a dismiss until the tab is visible, where it would clear a failure that came after it.
+const isSaveFailedShowing = () =>
+	toast.getToasts().some(({ id }) => id === SAVE_FAILED_TOAST.id);
 
 function SavedToast() {
 	return (
@@ -58,17 +70,15 @@ export function useEditorSession() {
 			projectId,
 			read: history.latest,
 			onSaved: ({ script, store, generation }) => {
-				toast.custom(() => <SavedToast />, {
-					...AUTOSAVE_TOAST,
-					duration: 1500,
-				});
+				if (isSaveFailedShowing()) toast.dismiss(SAVE_FAILED_TOAST.id);
+				toast.custom(() => <SavedToast />, SAVED_TOAST);
 				history
 					.record({ script, store, generation })
 					.catch((error: unknown) =>
 						toastError(error, "Saving this version failed"),
 					);
 			},
-			onError: (error) => toastError(error, "Save failed", AUTOSAVE_TOAST),
+			onError: (error) => toastError(error, "Save failed", SAVE_FAILED_TOAST),
 		});
 		return { editor, autosaver, history };
 	});
@@ -87,7 +97,7 @@ export function useEditorSession() {
 	useEffect(
 		() =>
 			warnBeforeUnload(
-				() => history.getState().previewId !== null || !autosaver.isSaved(),
+				() => history.getState().preview !== null || !autosaver.isSaved(),
 			),
 		[autosaver, history],
 	);

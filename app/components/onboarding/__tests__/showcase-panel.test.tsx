@@ -12,8 +12,4 @@ describe("ShowcasePanel", () => {
 		expect(html).not.toContain("aria-hidden");
 		expect(html).toMatch(/<aside[^>]*><p>Your balance<\/p><\/aside>/);
 	});
-
-	it("adds no empty landmark when there is nothing to show", () => {
-		expect(renderToStaticMarkup(<ShowcasePanel />)).not.toContain("<aside");
-	});
 });

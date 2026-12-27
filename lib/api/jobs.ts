@@ -135,7 +135,7 @@ export async function claimJob(jobId: string): Promise<boolean> {
 export async function updateJob(
 	jobId: string,
 	patch: {
-		status?: JobStatus;
+		status: JobStatus;
 		result?: BundleResponse;
 		error?: string;
 		metadata?: Record<string, unknown>;
@@ -143,7 +143,6 @@ export async function updateJob(
 	},
 ): Promise<void> {
 	const update = omitBy(patch, isUndefined);
-	if (Object.keys(update).length === 0) return;
 	const supabase = createServiceClient();
 	const { error } = await supabase
 		.from("jobs")

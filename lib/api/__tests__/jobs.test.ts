@@ -1,4 +1,4 @@
-import { claimJob } from "../jobs";
+import { claimJob, createJob } from "../jobs";
 import pick from "lodash/pick";
 import { updateJob } from "../jobs";
 import { describe, expect, it, vi } from "vitest";
@@ -25,6 +25,8 @@ const table = {
 	order: vi.fn(() => table),
 	maybeSingle: vi.fn(() => table),
 	update: vi.fn(() => table),
+	insert: vi.fn(() => table),
+	single: vi.fn(() => table),
 	then: (resolve: (answer: Answer) => void) => resolve(table.answer),
 };
 
@@ -70,11 +72,52 @@ describe("updateJob", () => {
 		expect(table.in).toHaveBeenCalledExactlyOnceWith("status", LIVE_STATUSES);
 	});
 
+	it("stores what a finished job made and what it cost", async () => {
+		const result = {
+			id: "b1",
+			type: "image",
+			provider: "runware",
+			result: { image: "output.png" },
+		};
+		answerWith({ data: null, error: null });
+
+		await updateJob(JOB_ID, { status: "completed", result, cost_usd: 0.05 });
+		expect(table.update).toHaveBeenCalledExactlyOnceWith({
+			status: "completed",
+			result,
+			cost_usd: 0.05,
+		});
+	});
+
 	it("throws when the write fails", async () => {
 		answerWith({ data: null, error: { message: "db down" } });
 
 		await expect(updateJob(JOB_ID, { status: "failed" })).rejects.toThrow(
 			"Failed to update job: db down",
+		);
+	});
+});
+
+describe("createJob", () => {
+	it("stores whose job it is, its project, and the request that says who pays", async () => {
+		const request = { provider: "openslop", model: "Muse Image" } as const;
+		answerWith({ data: { id: JOB_ID }, error: null });
+
+		await expect(
+			createJob({
+				userId: "u1",
+				projectId: "p1",
+				connectorType: "image",
+				request,
+			}),
+		).resolves.toEqual({ id: JOB_ID });
+		expect(table.insert).toHaveBeenCalledExactlyOnceWith(
+			expect.objectContaining({
+				user_id: "u1",
+				project_id: "p1",
+				connector_type: "image",
+				request,
+			}),
 		);
 	});
 });

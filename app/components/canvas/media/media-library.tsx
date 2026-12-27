@@ -19,7 +19,10 @@ import {
 	errorOf,
 	type ElementGeneration,
 } from "@/lib/generation/element-generation";
-import { useQueueSelector } from "@/lib/generation/generation-queue-provider";
+import {
+	useGenerationQueue,
+	useQueueSelector,
+} from "@/lib/generation/generation-queue-provider";
 import { findMedia } from "@/lib/project/media";
 import { useMediaUpload } from "@/lib/project/use-media-upload";
 import { useProject } from "@/lib/project/use-project";
@@ -28,7 +31,7 @@ import { AssetTile } from "../elements/asset-tile";
 import { AudioCard } from "../elements/audio-card";
 import { ELEMENT_CONFIGS } from "../elements/element-configs";
 import { GenerationIndicator } from "../elements/generation-indicator";
-import { ErrorMessage } from "../elements/generation-overlays";
+import { CancelButton, ErrorMessage } from "../elements/generation-overlays";
 import {
 	EmptyLibrary,
 	MEDIA_KINDS,
@@ -45,6 +48,7 @@ const showsDraft = (generation: ElementGeneration) =>
 	generation.job !== null || errorOf(generation) !== null;
 
 function DraftTile({ id, kind }: { id: string; kind: UploadKind }) {
+	const queue = useGenerationQueue();
 	const type = useSlateSelector(
 		(editor) =>
 			getAssets(editor.children).find((asset) => asset.id === id)?.type,
@@ -56,6 +60,7 @@ function DraftTile({ id, kind }: { id: string; kind: UploadKind }) {
 	const error = errorOf(generation);
 	const failure = error && <ErrorMessage message={error} />;
 	const { label, Icon } = ELEMENT_CONFIGS[draftedType(type)];
+	const cancel = () => queue.cancel(id);
 	if (kind === "audio")
 		return (
 			<AudioCard name={label}>
@@ -63,6 +68,7 @@ function DraftTile({ id, kind }: { id: string; kind: UploadKind }) {
 					<>
 						<GenerationIndicator job={job} queuedReason={queuedReason} />
 						<Skeleton className="h-5 flex-1 rounded-md" />
+						<CancelButton onClick={cancel} />
 					</>
 				)}
 				{failure}
@@ -75,6 +81,7 @@ function DraftTile({ id, kind }: { id: string; kind: UploadKind }) {
 			fallback="icon"
 			job={job}
 			queuedReason={queuedReason}
+			onCancel={cancel}
 		>
 			{failure}
 		</AssetTile>

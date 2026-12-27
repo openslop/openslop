@@ -1,7 +1,7 @@
 import {
 	connectorOf,
 	type ContentType,
-	type GeneratedType,
+	type GeneratableType,
 } from "@/lib/canvas/types";
 
 const MEDIA_TINT: Record<ContentType, string> = {
@@ -13,5 +13,5 @@ const MEDIA_TINT: Record<ContentType, string> = {
 };
 
 /** Text color keyed to the media color of what `type` generates. */
-export const mediaTint = (type: GeneratedType): string =>
+export const mediaTint = (type: GeneratableType): string =>
 	MEDIA_TINT[connectorOf(type)];
