@@ -23,21 +23,11 @@ type FalRequest = {
 
 type AudioResult = AudioBytes & { filename: string } & RawResult;
 
-const MINIMAX_MAX_SEC = 300;
-
 // Prices from each model's page on fal.ai.
 const REQUESTS: Record<ModelId, (params: MusicRequest) => FalRequest> = {
-	"elevenlabs/music/v2.5": ({ prompt, vocals, durationSeconds }) => ({
-		input: {
-			prompt,
-			music_length_ms:
-				durationSeconds != null
-					? Math.round(durationSeconds * 1000)
-					: undefined,
-			force_instrumental: !isToggleOn(vocals),
-			output_format: "mp3_44100_128",
-		},
-		// An MP3 runs a few hundredths over the length asked for.
+	"elevenlabs/music/v2.5": ({ prompt, vocals }) => ({
+		input: { prompt, force_instrumental: !isToggleOn(vocals) },
+		// A minute-long MP3 measures a few hundredths over it.
 		costUsd: (durationSec) => Math.ceil(Math.round(durationSec) / 60) * 0.6,
 	}),
 	"google/lyria-3.5": ({ prompt, vocals }) => ({
@@ -48,12 +38,12 @@ const REQUESTS: Record<ModelId, (params: MusicRequest) => FalRequest> = {
 		},
 		costUsd: () => 0.1,
 	}),
-	"minimax/music-3": ({ prompt, lyrics, durationSeconds }) => ({
+	"minimax/music-3": ({ prompt, lyrics }) => ({
 		input: {
 			prompt,
 			lyrics: lyrics || "[instrumental]",
-			// fal reads duration as a ceiling that defaults to 60s, which would cut long cues short.
-			duration: durationSeconds ?? MINIMAX_MAX_SEC,
+			// A ceiling that defaults to 60s, which would cut long cues short.
+			duration: 300,
 		},
 		costUsd: (durationSec) => durationSec * 0.002,
 	}),
@@ -66,12 +56,6 @@ const REQUESTS: Record<ModelId, (params: MusicRequest) => FalRequest> = {
 };
 
 const Output = z.object({ audio: z.object({ url: z.string() }) });
-
-function modelIdOf(model: string): ModelId {
-	const entry = Object.values(FAL_MUSIC_MODELS).find(({ id }) => id === model);
-	if (!entry) throw new Error(`fal.ai has no music model "${model}"`);
-	return entry.id;
-}
 
 export class FalMusic
 	extends BaseProvider<MusicRequest, AudioResult>
@@ -96,12 +80,15 @@ export class FalMusic
 	}
 
 	protected async _generate(params: MusicRequest): Promise<AudioResult> {
-		const id = modelIdOf(params.model);
-		const { task, input, costUsd } = REQUESTS[id](params);
+		const { model } = params;
+		const { task, input, costUsd } = REQUESTS[model as ModelId](params);
 		const { url } = Output.parse(
-			await falSubscribe(this.apiKey, task ? `${id}/${task}` : id, input),
+			await falSubscribe(this.apiKey, task ? `${model}/${task}` : model, input),
 		).audio;
-		const audio = await audioOf(await fetch(url), "fal.ai music download");
+		const audio = await audioOf(
+			await fetch(url),
+			"fal.ai music download failed",
+		);
 		const durationSec = await audioDurationSec(audio.data);
 		return {
 			...audio,

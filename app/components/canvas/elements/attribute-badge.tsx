@@ -54,7 +54,6 @@ export function AttributeBadge({
 	if (!edit) return null;
 
 	const value = flatAttributes(element)[attrKey] ?? "";
-	const summary = summaryOf(label, value);
 
 	if (edit.kind === "images") {
 		const target = { element, attrKey, label };
@@ -137,7 +136,10 @@ export function AttributeBadge({
 
 	return (
 		<EnumMenu element={element} def={def} options={edit.value.options}>
-			<ButtonMenuTrigger icon={<edit.icon />} aria-label={summary}>
+			<ButtonMenuTrigger
+				icon={<edit.icon />}
+				aria-label={summaryOf(label, value)}
+			>
 				{formatValue(value, unit)}
 			</ButtonMenuTrigger>
 		</EnumMenu>
