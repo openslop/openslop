@@ -9,7 +9,6 @@ import type { GenerationInputs } from "@/lib/generation/inputs";
 import type { TrimEdge } from "@/lib/render/clip-trim";
 import { flatAttributes, splitAttributes } from "./element-attributes";
 import { withoutCaretMarker, ZERO_WIDTH_SPACE } from "./constants";
-import { attributesOnModel } from "./create-canvas-element";
 import { attributeSchemaFor } from "./element-connector";
 import { isCanvasElement } from "./guards";
 import { getElementText } from "./osml-serializer";
@@ -120,18 +119,6 @@ export const withAttrs = (
 	changes: AttributeChanges,
 ): Record<string, string> => pickBy({ ...attributes, ...changes }, isString);
 
-/** `changes` over the element's attributes, on the project's model when they leave it none. */
-export const mergedAttributes = (
-	editor: Editor,
-	element: CanvasElement,
-	changes: AttributeChanges,
-): Record<string, string> =>
-	attributesOnModel(
-		element.type,
-		withAttrs(flatAttributes(element), changes),
-		editor.defaultModels(),
-	);
-
 /** Resolved as a reload resolves them, so a dropped key plays at its default. */
 export function mergeAttrs(
 	editor: Editor,
@@ -139,7 +126,7 @@ export function mergeAttrs(
 	attrs: AttributeChanges,
 ): void {
 	const [element, path] = requireElement(editor, id);
-	const merged = mergedAttributes(editor, element, attrs);
+	const merged = withAttrs(flatAttributes(element), attrs);
 	const resolved = attributeSchemaFor(element.type, merged).resolve(merged);
 	Transforms.setNodes(editor, splitAttributes(resolved), { at: path });
 }
