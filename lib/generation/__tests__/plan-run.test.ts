@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { GenerationNode } from "../graph";
+import type { ElementNode, GenerationNode } from "../graph";
 import { planRun } from "../plan-run";
 import { GenerationQueue } from "../queue";
 import { imageNode as node } from "./_graph";
@@ -8,7 +8,7 @@ vi.mock("../generate-for-element", () => ({
 	generateForElement: () => new Promise(() => {}),
 }));
 
-const commit = (queue: GenerationQueue, target: GenerationNode) =>
+const commit = (queue: GenerationQueue, target: ElementNode) =>
 	queue.commitResult(target, {
 		imageUrl: `${target.id}-${target.inputs.prompt}.png`,
 		durationSec: 0,

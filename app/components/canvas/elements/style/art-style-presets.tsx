@@ -35,8 +35,8 @@ function PresetTile({
 					look="muted"
 					selected={selected}
 					className={cn(
-						"transition-colors",
-						!selected && "hover:outline-accent/40",
+						"after:transition-colors",
+						!selected && "hover:after:outline-accent/40",
 					)}
 				>
 					{broken ? (

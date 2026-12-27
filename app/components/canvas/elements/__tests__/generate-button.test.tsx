@@ -1,9 +1,11 @@
 // @vitest-environment happy-dom
 
+import { act } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { content, scene } from "@/lib/canvas/__tests__/_fixtures";
+import type { AssetResult } from "@/lib/connectors/types";
 import { GenerationQueueProvider } from "@/lib/generation/generation-queue-provider";
 import { LiveGraphProvider } from "@/lib/generation/live-graph-provider";
 import { storageOf } from "@/lib/generation/__tests__/_history";
@@ -15,11 +17,9 @@ import { RunConfirmProvider } from "@/app/components/canvas/run-confirm/run-conf
 import { ElementGenerateButton, StaleIndicator } from "../generate-button";
 import { GenerateControlsProvider } from "../generate-controls-context";
 
+const generated = vi.hoisted(() => Promise.withResolvers<AssetResult>());
 vi.mock("@/lib/generation/generate-for-element", () => ({
-	generateForElement: async () => ({
-		imageUrl: "https://cdn.example/fox.png",
-		durationSec: 0,
-	}),
+	generateForElement: () => generated.promise,
 }));
 
 const spokenText = (node: React.ReactNode) => {
@@ -48,7 +48,7 @@ describe("ElementGenerateButton", () => {
 
 	afterEach(() => canvas.unmount());
 
-	it("generates its element, then offers to regenerate it", async () => {
+	it("generates its element, saying so while it runs, then offers to regenerate it", async () => {
 		canvas = mountOnCanvas([scene([fox])]);
 		canvas.render(
 			<ProjectProvider
@@ -73,6 +73,18 @@ describe("ElementGenerateButton", () => {
 		);
 
 		await click('button[aria-label="Generate"]');
+		act(() => document.body.querySelector("button")?.focus());
+
+		expect(document.body.querySelector('[role="tooltip"]')?.textContent).toBe(
+			"Generating…",
+		);
+
+		await act(async () =>
+			generated.resolve({
+				imageUrl: "https://cdn.example/fox.png",
+				durationSec: 0,
+			}),
+		);
 
 		expect(
 			document.body.querySelector('button[aria-label="Regenerate"]'),

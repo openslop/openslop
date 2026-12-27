@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { asset } from "@/lib/canvas/__tests__/_assets";
 import { createCanvasElement } from "@/lib/canvas/create-canvas-element";
-import { isGenerated, type CanvasElement } from "@/lib/canvas/types";
+import { isGeneratable, type CanvasElement } from "@/lib/canvas/types";
 import type { AssetResult, PluginContext } from "@/lib/connectors/types";
 import { buildNode } from "../generation-graph";
 import { GenerationQueue } from "../queue";
@@ -18,7 +18,9 @@ vi.mock("@/lib/connectors/factory", async (importOriginal) => ({
 let canvas: CanvasElement[];
 
 const byId = (id: string) => {
-	const found = canvas.filter(isGenerated).find((element) => element.id === id);
+	const found = canvas
+		.filter(isGeneratable)
+		.find((element) => element.id === id);
 	if (!found) throw new Error(`no element ${id}`);
 	return found;
 };

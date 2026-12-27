@@ -19,7 +19,7 @@ export function BottomDock() {
 
 function ResizableDock() {
 	const { view } = useBottomView();
-	const { size, handleProps, resizing } = useResize({
+	const { size, handle } = useResize({
 		axis: "vertical",
 		handleEdge: "start",
 		defaultSize: DOCK_DEFAULT_HEIGHT,
@@ -35,12 +35,7 @@ function ResizableDock() {
 			style={fillsDock ? { height: size } : undefined}
 		>
 			{fillsDock ? (
-				<ResizeHandle
-					axis="vertical"
-					label="Resize bottom panel"
-					resizing={resizing}
-					handleProps={handleProps}
-				/>
+				<ResizeHandle {...handle} label="Resize bottom panel" />
 			) : null}
 			<BottomTransportBar />
 			{fillsDock ? (

@@ -20,8 +20,12 @@ vi.mock("../player-seek", () => ({
 	seekAndPlay: spies.seekAndPlay,
 }));
 
-const fakePlayer = (frame: number) =>
-	({ getCurrentFrame: () => frame, seekTo: vi.fn() }) as unknown as PlayerRef;
+const fakePlayer = (frame: number, { playing = false } = {}) =>
+	({
+		getCurrentFrame: () => frame,
+		isPlaying: () => playing,
+		seekTo: vi.fn(),
+	}) as unknown as PlayerRef;
 
 let control: ReturnType<typeof usePlayerControl>;
 function Reader({ onRead }: { onRead: (value: typeof control) => void }) {
@@ -78,4 +82,29 @@ it("play from here with a mounted player plays at once", async () => {
 	await register(player);
 	await act(() => control.playFromFrame(7));
 	expect(spies.seekAndPlay).toHaveBeenCalledWith(player, 7);
+});
+
+it("the last seek before a player mounts is where it opens, still paused", async () => {
+	await act(() => control.jumpTo(7));
+	await act(() => control.seekTo(12));
+
+	const next = fakePlayer(0);
+	await register(next);
+	expect(next.seekTo).toHaveBeenCalledExactlyOnceWith(12);
+	expect(spies.seekAndPlay).not.toHaveBeenCalled();
+});
+
+it("a jump only seeks a paused player", async () => {
+	const player = fakePlayer(0);
+	await register(player);
+	await act(() => control.jumpTo(7));
+	expect(player.seekTo).toHaveBeenCalledExactlyOnceWith(7);
+	expect(spies.seekAndPlay).not.toHaveBeenCalled();
+});
+
+it("a jump keeps a playing player playing", async () => {
+	const player = fakePlayer(0, { playing: true });
+	await register(player);
+	await act(() => control.jumpTo(7));
+	expect(spies.seekAndPlay).toHaveBeenCalledExactlyOnceWith(player, 7);
 });

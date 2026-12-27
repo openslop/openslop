@@ -9,16 +9,16 @@ import { buildNode } from "@/lib/generation/generation-graph";
 import { useBuildContext } from "@/lib/generation/use-build-context";
 import { useLiveNode } from "@/lib/generation/use-live-nodes";
 import type { AssetResult } from "@/lib/connectors/types";
-import type { GeneratedElement } from "@/lib/canvas/types";
+import type { GeneratableElement } from "@/lib/canvas/types";
 import type { GenerationJob } from "@/lib/generation/element-generation";
-import type { GenerationNode } from "@/lib/generation/graph";
+import type { ElementNode } from "@/lib/generation/graph";
 import { useGenerationJob } from "./use-generation-job";
 import { useQueuedReason } from "./use-queued-reason";
 import { useConfirmRun } from "../run-confirm/confirm-run-context";
 
 export type GenerateControls = {
-	element: GeneratedElement;
-	node: GenerationNode;
+	element: GeneratableElement;
+	node: ElementNode;
 	job: GenerationJob | null;
 	queuedReason: string | null;
 	result: AssetResult | null;
@@ -29,7 +29,7 @@ export type GenerateControls = {
 	cancel: () => void;
 };
 
-export function useGenerate(element: GeneratedElement): GenerateControls {
+export function useGenerate(element: GeneratableElement): GenerateControls {
 	const queue = useGenerationQueue();
 	const buildContext = useBuildContext();
 	const confirmRun = useConfirmRun();

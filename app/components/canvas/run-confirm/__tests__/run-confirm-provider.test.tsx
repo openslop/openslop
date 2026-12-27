@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { GenerationNode } from "@/lib/generation/graph";
+import type { ElementNode, GenerationNode } from "@/lib/generation/graph";
 import { GenerationQueue } from "@/lib/generation/queue";
 import { imageNode as node } from "@/lib/generation/__tests__/_graph";
 import { asset } from "@/lib/canvas/__tests__/_assets";
@@ -24,7 +24,7 @@ vi.mock("@/lib/generation/generate-for-element", () => ({
 	generateForElement: () => new Promise(() => {}),
 }));
 
-const commit = (target: GenerationNode) =>
+const commit = (target: ElementNode) =>
 	queue.commitResult(target, {
 		imageUrl: `${target.id}-${target.inputs.prompt}.png`,
 		durationSec: 0,
