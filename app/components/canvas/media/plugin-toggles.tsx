@@ -35,7 +35,7 @@ function TogglePopover({
 	const name = `${label}: ${enabled ? "on" : "off"}`;
 	const Icon = enabled ? icon : offIcon;
 	return (
-		// Slate ignores focus moving to a chip inside it, so it would pull focus back from the popover.
+		// Slate ignores focus moving to a button inside it, so it would pull focus back from the popover.
 		<Popover onOpenChange={(open) => open && ReactEditor.blur(editor)}>
 			<SimpleTooltip label={name}>
 				<PopoverTrigger asChild>

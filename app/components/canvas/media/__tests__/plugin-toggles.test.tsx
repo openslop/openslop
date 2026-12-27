@@ -15,7 +15,7 @@ import { AssetEditProvider } from "@/app/components/canvas/elements/named-asset/
 import { usePluginToggles } from "../plugin-toggles";
 
 const STYLE = asset("asset_style", { text: "cinematic anime" });
-const CHIP = 'button[aria-label^="Art style"]';
+const BUTTON = 'button[aria-label^="Art style"]';
 
 let canvas: ReturnType<typeof mountOnCanvas>;
 afterEach(() => canvas.unmount());
@@ -62,20 +62,20 @@ async function mount(assets: Descendant[] = [STYLE]) {
 	);
 }
 
-const chip = () => document.body.querySelector<HTMLElement>(CHIP);
+const button = () => document.body.querySelector<HTMLElement>(BUTTON);
 
 describe("usePluginToggles", () => {
 	it("shows nothing when no plugin would add anything", async () => {
 		await mount([]);
 
-		expect(chip()).toBeNull();
+		expect(button()).toBeNull();
 	});
 
 	it("lets go of the prompt's focus when its popover opens", async () => {
 		await mount();
-		await act(async () => chip()?.focus());
+		await act(async () => button()?.focus());
 
-		await click(CHIP);
+		await click(BUTTON);
 
 		expect(ReactEditor.isFocused(canvas.editor)).toBe(false);
 	});

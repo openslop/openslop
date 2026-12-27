@@ -13,11 +13,11 @@ import { cn } from "@/lib/utils";
 const LOOKS = {
 	default: {
 		root: "border-switch data-[state=checked]:bg-switch",
-		thumb: "border-switch data-[state=unchecked]:bg-transparent",
+		thumb: "border-switch",
 	},
 	inline: {
 		root: "border-current data-[state=checked]:bg-current",
-		thumb: "border-current data-[state=unchecked]:bg-transparent",
+		thumb: "border-current",
 	},
 };
 
@@ -41,7 +41,7 @@ function Switch({
 			<SwitchPrimitive.Thumb
 				data-slot="switch-thumb"
 				className={cn(
-					"pointer-events-none block size-3 rounded-full border bg-element-card transition-transform data-[state=unchecked]:-translate-x-px data-[state=checked]:translate-x-2.25",
+					"pointer-events-none block size-3 rounded-full border transition-transform data-[state=checked]:bg-element-card data-[state=unchecked]:-translate-x-px data-[state=checked]:translate-x-2.25",
 					LOOKS[look].thumb,
 				)}
 			/>
