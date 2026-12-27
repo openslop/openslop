@@ -105,28 +105,28 @@ describe("NewNamedAssetDialog", () => {
 			</Dialog>,
 		);
 
-	it("hands on a character's name, normalized, and adds nothing itself", async () => {
+	it("hands on a character's name as written, minus braces and edge spaces, and adds nothing itself", async () => {
 		canvas = mountOnCanvas();
 		open();
 
 		await type(
 			field<HTMLInputElement>('input[aria-label="Character name"]'),
-			"narrator",
+			" DJ {Kai} ",
 		);
 		await click('button[type="submit"]');
 
-		expect(onCreated).toHaveBeenCalledWith("character", "Narrator");
+		expect(onCreated).toHaveBeenCalledWith("character", "DJ Kai");
 		expect(canvas.editor.children).toEqual([]);
 	});
 
 	it("hands on the kind picked", async () => {
 		canvas = mountOnCanvas();
-		open({ name: "old mill" });
+		open({ name: "Isle of Skye" });
 
 		await click('button[role="radio"]:nth-child(2)');
 		await click('button[type="submit"]');
 
-		expect(onCreated).toHaveBeenCalledWith("location", "Old Mill");
+		expect(onCreated).toHaveBeenCalledWith("location", "Isle of Skye");
 	});
 
 	it.each([

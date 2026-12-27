@@ -25,9 +25,9 @@ describe("describeResult", () => {
 			}),
 		).toBe(
 			[
-				"6.0s long",
-				"frame at 0.0s: https://example.com/first.jpg",
-				"frame at 6.0s: https://example.com/last.jpg",
+				"6.00s long",
+				"frame at 0.00s: https://example.com/first.jpg",
+				"frame at 6.00s: https://example.com/last.jpg",
 			].join("\n"),
 		);
 	});
@@ -37,8 +37,10 @@ describe("describeResult", () => {
 			describeResult({
 				durationSec: 1.2,
 				images: [],
-				words: [toCaption("hello", 0, 0.4), toCaption("there", 0.5, 1.1)],
+				words: [toCaption("hello", 0, 0.44), toCaption("there", 0.46, 1.1)],
 			}),
-		).toBe(["1.2s long", "[0.0s-0.4s] hello", "[0.5s-1.1s] there"].join("\n"));
+		).toBe(
+			["1.20s long", "[0.00s-0.44s] hello", "[0.46s-1.10s] there"].join("\n"),
+		);
 	});
 });

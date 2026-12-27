@@ -518,7 +518,7 @@ describe("executeToolCall", () => {
 		);
 
 		// The fixture project targets 3-5m: 180s to 300s.
-		expect(outcome.ok && outcome.output).toContain("240.0s of video");
+		expect(outcome.ok && outcome.output).toContain("240.00s of video");
 		expect(outcome.ok && outcome.output).toContain("700 spoken words");
 		expect(outcome.ok && outcome.output).toContain("within the target range");
 	});
@@ -528,13 +528,13 @@ describe("executeToolCall", () => {
 			{ toolName: "estimate_total_length", input: {} },
 			context({ estimateRuntime: () => 400 }),
 		);
-		expect(over.ok && over.output).toContain("over by 100.0s");
+		expect(over.ok && over.output).toContain("over by 100.00s");
 
 		const under = await executeToolCall(
 			{ toolName: "estimate_total_length", input: {} },
 			context({ estimateRuntime: () => 100 }),
 		);
-		expect(under.ok && under.output).toContain("under by 80.0s");
+		expect(under.ok && under.output).toContain("under by 80.00s");
 	});
 
 	it("estimates without a verdict when the length is auto", async () => {
@@ -563,7 +563,7 @@ describe("executeToolCall", () => {
 		);
 
 		expect(outcome.ok && outcome.output).toBe(
-			"speech s1: 90 words, about 30.0s\nspeech s2: 6 words, about 2.0s",
+			"speech s1: 90 words, about 30.00s\nspeech s2: 6 words, about 2.00s",
 		);
 	});
 
@@ -596,7 +596,7 @@ describe("executeToolCall", () => {
 
 		expect(ops).toEqual([[{ op: "set", id: "ai1", attrs: { duration: "5" } }]]);
 		expect(outcome.ok && outcome.output).toContain(
-			"Scene 1 video ai1: 10s to 5s, for about 5.0s of estimated speech and leeway.",
+			"Scene 1 video ai1: 10s to 5s, for about 5.00s of estimated speech and leeway.",
 		);
 		expect(outcome.ok && outcome.output).toContain("Fitted 1 of 1.");
 		expect(outcome.ok && outcome.output).toContain(
