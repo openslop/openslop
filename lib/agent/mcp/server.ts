@@ -1,4 +1,5 @@
 import { asSchema, type ToolSet } from "ai";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { fetchOk } from "@/lib/api/asset-bundle";
 import { blobStore } from "@/lib/blob";
 import { resizedImage } from "@/lib/providers/resized-image";
@@ -12,12 +13,16 @@ import { OPENSLOP_INSTRUCTIONS } from "../prompt";
 import { SLOPPY_TOOLS } from "../tools/registry";
 import type { BridgeOutcome } from "./bridge";
 import { runInOpenProject } from "./run-in-open-project";
-import type { McpContext, McpUser } from "./server-tools/define-server-tool";
+import type { ServerToolContext } from "./server-tools/define-server-tool";
 import { SERVER_TOOLS } from "./server-tools/registry";
 
 type AiTool = ToolSet[string];
 
 type ToModelOutput = AiTool["toModelOutput"];
+
+type McpUser = { supabase: SupabaseClient; userId: string };
+
+type McpContext = McpUser & ServerToolContext;
 
 type McpTool = {
 	description: AiTool["description"];

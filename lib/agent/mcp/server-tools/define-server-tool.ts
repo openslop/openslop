@@ -1,14 +1,9 @@
 import { asSchema } from "ai";
-import type { SupabaseClient } from "@supabase/supabase-js";
 import type { z } from "zod";
 import type { BridgeOutcome } from "../bridge";
 
-export type McpUser = { supabase: SupabaseClient; userId: string };
-
-export type McpContext = McpUser & { origin: string };
-
 /** No Supabase client: an agent's own reaches no table. */
-type ServerToolContext = Omit<McpContext, "supabase">;
+export type ServerToolContext = { userId: string; origin: string };
 
 /** A tool only the user's own agent gets over MCP. It runs on the server, so it works with no project open. */
 export function defineServerTool<Input>({
