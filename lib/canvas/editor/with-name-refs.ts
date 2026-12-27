@@ -1,4 +1,4 @@
-import { Editor, Path, Text, Transforms } from "slate";
+import { Editor, Text, Transforms, type Path } from "slate";
 import { createNameRef } from "@/lib/canvas/name-refs";
 import {
 	takesNameRefs,
@@ -19,21 +19,11 @@ export const withNameRefs = (editor: CanvasEditor): CanvasEditor => {
 		for (const [index, child] of children.entries()) {
 			const found = Text.isText(child) && findNameRef(child.text);
 			if (!found) continue;
-			const textPath = [...path, index];
-			const start = { path: textPath, offset: found.start };
-			const end = { path: textPath, offset: found.end };
-			// Splitting carries a caret after the braces past where the chip goes.
-			Transforms.splitNodes(editor, {
-				at: end,
-				match: Text.isText,
-				always: true,
-			});
-			Transforms.insertNodes(editor, createNameRef(found.name), {
-				at: Path.next(textPath),
-			});
+			const at = { path: [...path, index], offset: found.start };
 			Transforms.delete(editor, {
-				at: { anchor: start, focus: end },
+				at: { anchor: at, focus: { ...at, offset: found.end } },
 			});
+			Transforms.insertNodes(editor, createNameRef(found.name), { at });
 			return true;
 		}
 		return false;
