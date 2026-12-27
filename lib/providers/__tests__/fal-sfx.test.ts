@@ -63,7 +63,7 @@ describe("FalSFX", () => {
 
 	it("fails loudly on a model fal does not serve", async () => {
 		await expect(generate("fal/unknown")).rejects.toThrow(
-			'fal.ai has no sound effects model "fal/unknown"',
+			'fal.ai has no model "fal/unknown"',
 		);
 		expect(calls).toEqual([]);
 	});
