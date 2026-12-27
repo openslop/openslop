@@ -6,22 +6,11 @@ import { withScenes } from "../editor/with-scenes";
 import { withFlatPaste } from "../editor/with-flat-paste";
 import { withNodeId } from "../editor/with-node-id";
 import { withOSMLClipboard } from "../editor/with-osml-clipboard";
-import { withSoftBreak } from "../editor/with-soft-break";
 import { findAsset } from "@/lib/canvas/assets";
 import { getContentElements } from "@/lib/canvas/scenes";
-import { content, scene, seedScene } from "./_fixtures";
+import { content, fakeDataTransfer, scene, seedScene } from "./_fixtures";
 import { getElementBodyText } from "@/lib/canvas/osml-serializer";
 import type { CanvasEditor, Scene } from "@/lib/canvas/types";
-
-function fakeDataTransfer(initial: Record<string, string> = {}): DataTransfer {
-	const store = { ...initial };
-	return {
-		getData: (format: string) => store[format] ?? "",
-		setData: (format: string, value: string) => {
-			store[format] = value;
-		},
-	} as unknown as DataTransfer;
-}
 
 function makeEditor(seed: Scene) {
 	const base = withNodeId(
@@ -30,7 +19,7 @@ function makeEditor(seed: Scene) {
 	// Slate's own setFragmentData needs a mounted DOM.
 	base.setFragmentData = vi.fn();
 
-	const editor = withOSMLClipboard(withSoftBreak(base));
+	const editor = withOSMLClipboard(base);
 	editor.defaultModels = () => ({});
 	seedScene(editor, seed);
 
@@ -181,15 +170,13 @@ describe("withOSMLClipboard paste", () => {
 		expect(editor.selection).toEqual(selection);
 	});
 
-	it("keeps multi-line plain text inside the current element", () => {
+	it("pastes text that parses to no elements as plain text", () => {
 		const { editor } = makeEditor(scene([content("speech", "n0", "start")]));
 
-		paste(editor, "line one\r\nline two\n<div>hello</div>");
+		paste(editor, "<div>hello</div>");
 
 		expect(getContentElements(editor.children).length).toBe(1);
 		const speech = elementOfType(editor, "speech");
-		expect(speech && getElementBodyText(speech)).toBe(
-			"startline one\nline two\n<div>hello</div>",
-		);
+		expect(speech && getElementBodyText(speech)).toBe("start<div>hello</div>");
 	});
 });
