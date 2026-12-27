@@ -36,6 +36,7 @@ export const ProjectDataSchema = z.object({
 	/** The effort Sloppy thinks at, for a text model that takes it. */
 	effort: EffortSchema.default(DEFAULT_EFFORT),
 	media: z.array(MediaItemSchema).default([]),
+	yoloMode: z.boolean().default(true),
 });
 
 export type ProjectData = z.infer<typeof ProjectDataSchema>;
@@ -46,6 +47,7 @@ export type ProjectContext = ProjectData & {
 	updateScriptSettings: (settings: Partial<ScriptSettings>) => void;
 	updateModels: (models: ConnectorModels) => void;
 	setEffort: (effort: Effort) => void;
+	setYoloMode: (yoloMode: boolean) => void;
 	addMedia: (uploads: NewMedia[]) => void;
 	setMediaCaptions: (url: string, captions: Caption[] | undefined) => void;
 	removeMedia: (name: string) => void;
@@ -79,6 +81,7 @@ export function createProjectStore(
 					Object.assign(state.models, models);
 				}),
 			setEffort: (effort) => set({ effort }),
+			setYoloMode: (yoloMode) => set({ yoloMode }),
 			addMedia: (uploads) =>
 				set((state) => {
 					state.media.push(...toMediaItems(state.media, uploads));

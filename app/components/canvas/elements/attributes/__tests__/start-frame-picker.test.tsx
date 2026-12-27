@@ -10,8 +10,12 @@ import { ProjectStoreProvider } from "@/lib/project/project-store-provider";
 import { createProjectStore } from "@/lib/project/store";
 import {
 	chooseTileMenuItem,
+	click,
 	mountOnCanvas,
+	noHistory,
 } from "@/app/components/canvas/__tests__/_mount";
+import { GenerationQueueProvider } from "@/lib/generation/generation-queue-provider";
+import { MediaPanelProvider } from "@/app/components/canvas/media/media-panel-context";
 import { EditorPanelProvider } from "@/app/components/canvas/panel/editor-panel-context";
 import { StartFramePicker } from "../start-frame-picker";
 
@@ -47,13 +51,17 @@ function openPicker(startFrame: string, uploadedFrame?: string) {
 	canvas.render(
 		<ProjectStoreProvider store={store}>
 			<TooltipProvider>
-				<EditorPanelProvider>
-					<StartFramePicker
-						element={video}
-						attrKey="startFrame"
-						label="Start frame"
-					/>
-				</EditorPanelProvider>
+				<GenerationQueueProvider initialState={{}} storage={noHistory}>
+					<EditorPanelProvider>
+						<MediaPanelProvider>
+							<StartFramePicker
+								element={video}
+								attrKey="startFrame"
+								label="Start frame"
+							/>
+						</MediaPanelProvider>
+					</EditorPanelProvider>
+				</GenerationQueueProvider>
 			</TooltipProvider>
 		</ProjectStoreProvider>,
 	);
@@ -171,12 +179,21 @@ describe("StartFramePicker", () => {
 		).not.toBeNull();
 	});
 
-	it("offers the media library when the start frame is not a picture", () => {
+	it("opens the video on the picture picked from the media library", async () => {
 		openPicker("previous");
+		act(() =>
+			store
+				.getState()
+				.addMedia([{ kind: "image", name: "frame.png", url: PICTURE }]),
+		);
 
-		expect(tile("Uploaded picture")).toBeNull();
-		expect(
-			document.body.querySelector('[aria-label="Add start frame"]'),
-		).not.toBeNull();
+		await click('button[aria-label="Add start frame"]');
+		await click('button[aria-label="Use this"]');
+
+		const [video] = findElementById(canvas.editor, "v1") ?? [];
+		expect(video && flatAttributes(video)).toMatchObject({
+			startFrame: PICTURE,
+			uploadedFrame: PICTURE,
+		});
 	});
 });

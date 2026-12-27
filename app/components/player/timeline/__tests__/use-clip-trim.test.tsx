@@ -29,17 +29,22 @@ const clip: TimelineClip = {
 };
 
 const NEARBY_SEC = 9.5;
-const snap = { targets: () => [NEARBY_SEC], onSnap: () => {} };
+const snapTargetsFor = () => [NEARBY_SEC];
 
-function EndHandle() {
-	const { handleProps } = useClipTrim(clip, PX_PER_SEC, snap);
-	return <div data-testid="end" {...handleProps.end} />;
+function Handles() {
+	const { handleProps } = useClipTrim(clip, PX_PER_SEC, snapTargetsFor);
+	return (
+		<>
+			<div data-testid="start" {...handleProps.start} />
+			<div data-testid="end" {...handleProps.end} />
+		</>
+	);
 }
 
 let canvas: ReturnType<typeof mountOnCanvas>;
 beforeEach(() => {
 	canvas = mountOnCanvas([scene([content("video")])]);
-	canvas.render(<EndHandle />);
+	canvas.render(<Handles />);
 });
 afterEach(() => canvas.unmount());
 
@@ -49,9 +54,9 @@ const stored = () => {
 	return element;
 };
 
-function dragEndHandle(fromX: number, toX: number) {
-	const handle = document.querySelector('[data-testid="end"]');
-	if (!handle) throw new Error("no end handle");
+function dragHandle(edge: "start" | "end", fromX: number, toX: number) {
+	const handle = document.querySelector(`[data-testid="${edge}"]`);
+	if (!handle) throw new Error(`no ${edge} handle`);
 	const pointer = (type: string, clientX: number) =>
 		act(() => {
 			handle.dispatchEvent(
@@ -69,20 +74,27 @@ function dragEndHandle(fromX: number, toX: number) {
 }
 
 it("stores the dragged end as the element's out-point, leaving its in-point", () => {
-	dragEndHandle(100, 70);
+	dragHandle("end", 100, 70);
 
 	expect(getTrimEnd(stored())).toBe(7);
 	expect(getTrimStart(stored())).toBe(0);
 });
 
+it("stores the dragged start as the element's in-point, leaving its out-point", () => {
+	dragHandle("start", 0, 30);
+
+	expect(getTrimStart(stored())).toBe(3);
+	expect(getTrimEnd(stored())).toBeUndefined();
+});
+
 it("stores nothing for a press that never moves the edge", () => {
-	dragEndHandle(100, 100);
+	dragHandle("end", 100, 100);
 
 	expect(getTrimEnd(stored())).toBeUndefined();
 });
 
 it("snaps a dragged edge to a target within reach", () => {
-	dragEndHandle(100, 98);
+	dragHandle("end", 100, 98);
 
 	expect(getTrimEnd(stored())).toBe(NEARBY_SEC);
 });

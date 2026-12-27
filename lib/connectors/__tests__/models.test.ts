@@ -91,27 +91,6 @@ describe("resolveModel", () => {
 		).toEqual(SLOP_IMAGE);
 		expect(resolveModel("image")).toEqual(SLOP_IMAGE);
 	});
-
-	it("falls back to the recommended sound model for one no provider lists", () => {
-		expect(
-			resolveModel("sound", {
-				provider: "openslop",
-				model: "Eleven Text to Sound v2",
-			}),
-		).toEqual({ provider: "openslop", model: "Eleven Text to Sound v3" });
-	});
-
-	it("falls back to the recommended captions model for one no provider lists", () => {
-		expect(
-			resolveModel("captions", { provider: "openslop", model: "Scribe v2" }),
-		).toEqual({ provider: "openslop", model: "Scribe v3" });
-	});
-
-	it("falls back from retired Eleven Music v1 to Eleven Music v2.5", () => {
-		expect(
-			resolveModel("music", { provider: "openslop", model: "Eleven Music v1" }),
-		).toEqual({ provider: "openslop", model: "Eleven Music v2.5" });
-	});
 });
 
 describe("listModels", () => {

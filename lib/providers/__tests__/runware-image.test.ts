@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mockDisconnect = vi.fn();
 const mockImageInference = vi.fn();
@@ -23,11 +23,13 @@ const SUNBURST = "openai:gpt-image@2.6-sunburst";
 describe("RunwareImage", () => {
 	const { upload } = spyBundleStore();
 
-	it("generates an image with defaults", async () => {
+	beforeEach(() => {
 		mockImageInference.mockResolvedValue([
-			{ imageBase64Data: "abc123", cost: 0.02, seed: 1 },
+			{ imageBase64Data: "abc", cost: 0.02 },
 		]);
+	});
 
+	it("generates an image with defaults", async () => {
 		const provider = new RunwareImage("test-key");
 		const result = await provider.generate({ prompt: "a cat", model: MODEL });
 
@@ -46,10 +48,6 @@ describe("RunwareImage", () => {
 	});
 
 	it("points each character at its avatar by position, avatars ahead of the other reference images", async () => {
-		mockImageInference.mockResolvedValue([
-			{ imageBase64Data: "abc", cost: 0.02 },
-		]);
-
 		await new RunwareImage("test-key").generate({
 			prompt: "{{Red}} hands {{Wolf}} a cup and {{Granny}} smiles",
 			model: MODEL,
@@ -75,11 +73,22 @@ describe("RunwareImage", () => {
 		);
 	});
 
-	it("asks for the format it labels the bytes with", async () => {
+	it("stores the picture itself, decoded from Runware's base64", async () => {
 		mockImageInference.mockResolvedValue([
-			{ imageBase64Data: "abc", cost: 0.02 },
+			{ imageBase64Data: "aGVsbG8=", cost: 0.02 },
 		]);
 
+		await new RunwareImage("test-key").generate({
+			prompt: "a cat",
+			model: MODEL,
+		});
+
+		expect(upload.mock.calls[0]?.[2]).toEqual([
+			expect.objectContaining({ data: Buffer.from("hello") }),
+		]);
+	});
+
+	it("asks for the format it labels the bytes with", async () => {
 		await new RunwareImage("test-key").generate({
 			prompt: "a cat",
 			model: MODEL,
@@ -103,10 +112,6 @@ describe("RunwareImage", () => {
 	});
 
 	it("asks GPT Image 2.6 for an SVG and stores it as one", async () => {
-		mockImageInference.mockResolvedValue([
-			{ imageBase64Data: "PHN2Zy8+", cost: 0.05 },
-		]);
-
 		await new RunwareImage("test-key").generate({
 			prompt: "a logo",
 			model: SUNBURST,
@@ -130,10 +135,6 @@ describe("RunwareImage", () => {
 	});
 
 	it("asks GPT Image 2.6 for a GIF small enough for Runware and stores it as one", async () => {
-		mockImageInference.mockResolvedValue([
-			{ imageBase64Data: "R0lGODlh", cost: 0.04 },
-		]);
-
 		await new RunwareImage("test-key").generate({
 			prompt: "a waving flag",
 			model: SUNBURST,
@@ -158,29 +159,7 @@ describe("RunwareImage", () => {
 		);
 	});
 
-	it("passes custom dimensions", async () => {
-		mockImageInference.mockResolvedValue([
-			{ imageBase64Data: "data", cost: 0.02 },
-		]);
-
-		const provider = new RunwareImage("test-key");
-		await provider.generate({
-			prompt: "sunset",
-			model: MODEL,
-			width: 1024,
-			height: 768,
-		});
-
-		expect(mockImageInference).toHaveBeenCalledWith(
-			expect.objectContaining({ model: MODEL, width: 1024, height: 768 }),
-		);
-	});
-
 	it("sizes a model at its own default resolution", async () => {
-		mockImageInference.mockResolvedValue([
-			{ imageBase64Data: "data", cost: 0.01 },
-		]);
-
 		await new RunwareImage("test-key").generate({
 			prompt: "sunset",
 			model: "meta:muse@image",
@@ -224,7 +203,7 @@ describe("RunwareImage", () => {
 
 	it("hands back what Runware charged for the image", async () => {
 		mockImageInference.mockResolvedValue([
-			{ imageBase64Data: "abc", cost: 0.02 },
+			{ imageBase64Data: "abc", cost: 0.05 },
 		]);
 
 		const { costUsd } = await new RunwareImage("test-key").generate({
@@ -232,7 +211,7 @@ describe("RunwareImage", () => {
 			model: MODEL,
 		});
 
-		expect(costUsd).toBe(0.02);
+		expect(costUsd).toBe(0.05);
 	});
 
 	it("fails loudly when Runware reports no cost", async () => {

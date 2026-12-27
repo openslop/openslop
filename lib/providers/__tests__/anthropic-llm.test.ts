@@ -1,4 +1,4 @@
-import { describe, expect, it, vi, beforeEach } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { LanguageModelV3CallOptions } from "@ai-sdk/provider";
 import { generateText, tool } from "ai";
 import { z } from "zod";
@@ -46,10 +46,6 @@ function respondWith(text: string) {
 }
 
 describe("AnthropicLLM", () => {
-	beforeEach(() => {
-		calls.length = 0;
-	});
-
 	describe("cost", () => {
 		const perMillion = (
 			modelId: string,
@@ -73,18 +69,10 @@ describe("AnthropicLLM", () => {
 			});
 
 		it("prices cache reads at a tenth and cache writes at a quarter more", () => {
-			const { costOf } = new AnthropicLLM("test-key").agentModel(MODEL_ID);
-
-			const costUsd = costOf({
-				inputTokens: 600_000,
-				inputTokenDetails: {
-					noCacheTokens: 100_000,
-					cacheReadTokens: 200_000,
-					cacheWriteTokens: 300_000,
-				},
-				outputTokens: 0,
-				outputTokenDetails: { textTokens: 0, reasoningTokens: 0 },
-				totalTokens: 600_000,
+			const costUsd = perMillion(MODEL_ID, {
+				noCacheTokens: 100_000,
+				cacheReadTokens: 200_000,
+				cacheWriteTokens: 300_000,
 			});
 
 			expect(costUsd).toBeCloseTo(
@@ -119,21 +107,9 @@ describe("AnthropicLLM", () => {
 		});
 
 		it("fails loudly for a model it has no price for", () => {
-			const { costOf } = new AnthropicLLM("test-key").agentModel("custom");
-
-			expect(() =>
-				costOf({
-					inputTokens: 0,
-					inputTokenDetails: {
-						noCacheTokens: 0,
-						cacheReadTokens: 0,
-						cacheWriteTokens: 0,
-					},
-					outputTokens: 0,
-					outputTokenDetails: { textTokens: 0, reasoningTokens: 0 },
-					totalTokens: 0,
-				}),
-			).toThrow('No price for Anthropic model "custom"');
+			expect(() => perMillion("custom", {})).toThrow(
+				'No price for Anthropic model "custom"',
+			);
 		});
 	});
 });
@@ -203,22 +179,25 @@ describe("agentModel", () => {
 		expect(sent.match(new RegExp(`https://${host}/`, "g"))).toHaveLength(count);
 	});
 
-	it("sends Claude an SVG as a raster copy, since it reads none", async () => {
-		respondWith("ok");
-		const { model } = new AnthropicLLM("test-key").agentModel(MODEL_ID);
-		await generateText({
-			model,
-			messages: [
-				{ role: "user", content: "look at the logo" },
-				...lookAt("0.svg"),
-				...lookAt("1.png"),
-			],
-		});
-		const sent = JSON.stringify(calls.at(-1)?.prompt);
+	it.each(["svg", "avif"])(
+		"sends Claude a %s image as a raster copy, since it reads none",
+		async (extension) => {
+			respondWith("ok");
+			const { model } = new AnthropicLLM("test-key").agentModel(MODEL_ID);
+			await generateText({
+				model,
+				messages: [
+					{ role: "user", content: "look at the logo" },
+					...lookAt(`0.${extension}`),
+					...lookAt("1.png"),
+				],
+			});
+			const sent = JSON.stringify(calls.at(-1)?.prompt);
 
-		expect(sent).toContain("https://small.test/0.svg");
-		expect(sent).toContain("https://cdn.test/1.png");
-	});
+			expect(sent).toContain(`https://small.test/0.${extension}`);
+			expect(sent).toContain("https://cdn.test/1.png");
+		},
+	);
 
 	it("drops the oldest images a batch at a time past the model's limit", async () => {
 		const sent = await sendLooks("claude-haiku-4-5-20251001", 101);

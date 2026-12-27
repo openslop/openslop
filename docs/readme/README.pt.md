@@ -40,7 +40,7 @@
 
 ## Visão geral
 
-O OpenSlop conecta todas as suas ferramentas de IA favoritas em um só fluxo de trabalho, para você fazer vídeos bonitos em minutos, sem pular entre dez abas. Você traz suas contas de IA, o OpenSlop traz o fluxo de trabalho. Só isso.
+O OpenSlop conecta todos os seus modelos favoritos em um só fluxo de trabalho, de qualquer provedor, onde quer que rodem, para você fazer vídeos bonitos em minutos, sem pular entre dez abas. Você traz suas contas de IA, o OpenSlop traz o fluxo de trabalho. Só isso.
 
 Roda no seu navegador, sem nada para instalar. Código aberto, gratuito para sempre. Feito por engenheiros da Meta, Google, Stripe e Dropbox.
 
@@ -117,13 +117,13 @@ Cada cena é uma pilha de cartões: fala, imagem, vídeo, som, música. Edite qu
 
 ### Player e linha do tempo
 
-Assista ao corte enquanto ele vai sendo preenchido, com legendas palavra por palavra. Quatro faixas embaixo: visuais, voz, efeitos, música. Arraste pela régua, pule por cena ou troque para a tira do storyboard.
+Assista ao corte enquanto ele vai sendo preenchido, com legendas palavra por palavra. Cinco faixas embaixo: legendas, visuais, voz, efeitos, música. Arraste pela régua, pule por cena ou troque para a tira do storyboard.
 
 [O player →](../../app/components/player)
 
 </td>
 <td width="50%">
-  <img src="../../assets/features/timeline-dark.svg" alt="O player toca com legendas palavra por palavra enquanto o cursor de reprodução percorre uma linha do tempo de quatro faixas" width="100%">
+  <img src="../../assets/features/timeline-dark.svg" alt="O player toca com legendas palavra por palavra enquanto o cursor de reprodução percorre uma linha do tempo de cinco faixas" width="100%">
 </td>
 </tr>
 <tr>

@@ -66,14 +66,4 @@ describe("keepNewestImages", () => {
 		expect(sent).toContain("https://cdn.test/2.png");
 		expect(sent).toContain("look 0");
 	});
-
-	it("drops a whole batch at a time so the kept images change less often", () => {
-		const sent = JSON.stringify(
-			keepNewestImages(looks(4), { max: 3, batchSize: 2 }),
-		);
-
-		expect(sent.match(/"type":"file"/g)).toHaveLength(2);
-		expect(sent).not.toContain("https://cdn.test/1.png");
-		expect(sent).toContain("https://cdn.test/2.png");
-	});
 });

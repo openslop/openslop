@@ -2,7 +2,7 @@ import { createOpenRouter } from "@openrouter/ai-sdk-provider";
 import type { SharedV3ProviderOptions } from "@ai-sdk/provider";
 import type { LanguageModelMiddleware } from "ai";
 import { z } from "zod";
-import { isGifUrl, isSvgUrl } from "@/lib/connectors/image/enums";
+import { isAvifUrl, isGifUrl, isSvgUrl } from "@/lib/connectors/image/enums";
 import { validateByProbe } from "../validate";
 import type { AgentModel } from "./agent-model";
 import { aiSdkAgentModel, type AiSdkVendor } from "./ai-sdk-llm";
@@ -43,7 +43,7 @@ const OPENROUTER: AiSdkVendor = {
 		maxImages: 100,
 		maxFullSize: 20,
 		maxEdgePx: 2048,
-		unreadable: (url) => isSvgUrl(url) || isGifUrl(url),
+		unreadable: (url) => isSvgUrl(url) || isGifUrl(url) || isAvifUrl(url),
 	}),
 	middleware: [reasoningEffort],
 };

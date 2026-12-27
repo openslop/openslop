@@ -161,6 +161,7 @@ describe("OpenRouterLLM", () => {
 		["png", "https://cdn.test/frame.png"],
 		["svg", "https://small.test/frame.svg"],
 		["gif", "https://small.test/frame.gif"],
+		["avif", "https://small.test/frame.avif"],
 	])("shows the model a %s image from a tool", async (extension, url) => {
 		const { request } = await turn(lookAt(`frame.${extension}`));
 

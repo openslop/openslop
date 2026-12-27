@@ -14,20 +14,15 @@ export type TimelineRow = {
 	id: ElementRole;
 	label: string;
 	kind: LayerType;
-	/** Only the scene lane carries scene numbers; the rest sit under it unlabelled. */
-	numbered: boolean;
 	clips: TimelineClip[];
 };
 
-/** One lane per role, in stacking order, mirroring `buildRenderLayout`'s cases. */
-const ROWS: Record<
-	ElementRole,
-	{ label: string; kind: LayerType; numbered: boolean }
-> = {
-	foreground: { label: "Visuals", kind: "visual", numbered: true },
-	overlay: { label: "Speech", kind: "audio", numbered: false },
-	effect: { label: "Effects", kind: "audio", numbered: false },
-	background: { label: "Music", kind: "audio", numbered: false },
+/** In stacking order, top row first. */
+const ROW_LABELS: Record<ElementRole, string> = {
+	foreground: "Visuals",
+	overlay: "Speech",
+	effect: "Effects",
+	background: "Music",
 };
 
 // Clips accumulated on the frame grid land a few ULPs apart, so a hair of
@@ -68,7 +63,7 @@ export function packLanes<
 
 /** Roles with nothing to show are dropped. */
 export function buildTimelineRows(layout: RenderLayout): TimelineRow[] {
-	return keysOf(ROWS).flatMap((role) => {
+	return keysOf(ROW_LABELS).flatMap((role) => {
 		const lanes = packLanes(
 			sequencesForRole(layout, role),
 			layout.transitionDurationSec,
@@ -76,7 +71,8 @@ export function buildTimelineRows(layout: RenderLayout): TimelineRow[] {
 		return lanes.map((lane, index) => ({
 			key: `${role}-${index}`,
 			id: role,
-			...ROWS[role],
+			label: ROW_LABELS[role],
+			kind: lane[0].element.layer,
 			clips: lane.map((sequence) => ({
 				...sequence,
 				key: `${sequence.element.id}-${sequence.start}`,

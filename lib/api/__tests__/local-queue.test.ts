@@ -1,12 +1,10 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { logger } from "@/lib/api/logger";
 
 const mockProcessQueuedJob = vi.fn();
 vi.mock("@/lib/api/process-job", () => ({
 	processQueuedJob: (...args: unknown[]) => mockProcessQueuedJob(...args),
 }));
-
-const logger = vi.hoisted(() => ({ error: vi.fn() }));
-vi.mock("@/lib/api/logger", () => ({ logger }));
 
 const { enqueueLocal } = await import("@/lib/api/local-queue");
 
@@ -14,7 +12,6 @@ const JOB_ID = "job-1";
 
 describe("enqueueLocal", () => {
 	beforeEach(() => vi.useFakeTimers());
-	afterEach(() => vi.useRealTimers());
 
 	it("processes the job after the delay", async () => {
 		mockProcessQueuedJob.mockResolvedValue(null);
