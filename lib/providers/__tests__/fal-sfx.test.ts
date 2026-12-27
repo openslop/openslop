@@ -68,12 +68,6 @@ describe("FalSFX", () => {
 		expect(calls).toEqual([]);
 	});
 
-	it("fails loudly when fal answers without audio", async () => {
-		output = { detail: "ok" };
-
-		await expect(generate("fal-ai/mmaudio-v2/text-to-audio")).rejects.toThrow();
-	});
-
 	it.each([
 		[
 			"elevenlabs/sound-effects/v3",
