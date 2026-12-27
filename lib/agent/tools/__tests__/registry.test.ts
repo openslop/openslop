@@ -568,7 +568,7 @@ describe("executeToolCall", () => {
 		);
 	});
 
-	it("fits each video element to the speech under it", async () => {
+	it("lengthens each video element too short for the speech under it", async () => {
 		const ops: RefineOp[][] = [];
 		const outcome = await executeToolCall(
 			{ toolName: "fit_durations", input: {} },
@@ -579,7 +579,7 @@ describe("executeToolCall", () => {
 						type: "video",
 						sceneNumber: 1,
 						words: 12,
-						duration: { sec: 10, maxSec: 15 },
+						duration: { sec: 4, maxSec: 15 },
 					},
 					{
 						id: "img1",
@@ -597,7 +597,7 @@ describe("executeToolCall", () => {
 
 		expect(ops).toEqual([[{ op: "set", id: "ai1", attrs: { duration: "5" } }]]);
 		expect(outcome.ok && outcome.output).toContain(
-			"Scene 1 video ai1: 10s to 5s, for about 5.00s of estimated speech and leeway.",
+			"Scene 1 video ai1: 4s to 5s, for about 5.00s of estimated speech and leeway.",
 		);
 		expect(outcome.ok && outcome.output).toContain("Fitted 1 of 1.");
 		expect(outcome.ok && outcome.output).toContain(
@@ -685,7 +685,7 @@ describe("executeToolCall", () => {
 						type: "video",
 						sceneNumber: 1,
 						words: 12,
-						duration: { sec: 10, maxSec: 15 },
+						duration: { sec: 4, maxSec: 15 },
 					},
 				],
 				editScript: (applied) => {
