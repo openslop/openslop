@@ -23,14 +23,16 @@ import { useSlateStatic } from "slate-react";
 import { applyElementVersion } from "@/lib/canvas/editor-ops";
 import { getVolumeGain } from "@/lib/canvas/element-playback";
 import { formatCost, truncateMiddle } from "@/lib/format";
-import { useGenerationQueue } from "@/lib/generation/generation-queue-provider";
+import {
+	useElementHistoryStore,
+	useGenerationQueue,
+} from "@/lib/generation/generation-queue-provider";
 import { versionKey, type ElementVersion } from "@/lib/generation/versions";
 import { relativeTime } from "@/lib/project/relative-time";
 import { cn } from "@/lib/utils";
 import {
 	useElementHistory,
 	useElementHistoryCostUsd,
-	useLoadElementHistory,
 } from "../hooks/use-element-history";
 import { AudioPlayer } from "./audio-player";
 import { useGenerateControls } from "./generate-controls-context";
@@ -191,7 +193,7 @@ function LoadingRows() {
  * while the popover is open, so no card watches versions it never shows.
  */
 export function ElementHistoryPopover({ elementId }: { elementId: string }) {
-	const loadHistory = useLoadElementHistory();
+	const { load: loadHistory } = useElementHistoryStore();
 	const [open, setOpen] = useState(false);
 
 	return (
@@ -238,7 +240,7 @@ function ElementVersionList({
 	onClose: () => void;
 }) {
 	const { versions, status, activeIndex } = useElementHistory(elementId);
-	const loadHistory = useLoadElementHistory();
+	const { load: loadHistory } = useElementHistoryStore();
 	const queue = useGenerationQueue();
 	const editor = useSlateStatic();
 	const restore = (version: ElementVersion) => {
