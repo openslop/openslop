@@ -1,6 +1,12 @@
 import { openAudio } from "./audio-containers";
-import { readDurationSec } from "./media-duration";
 
 export async function audioDurationSec(bytes: ArrayBuffer): Promise<number> {
-	return readDurationSec(openAudio(await import("mediabunny"), bytes));
+	const input = openAudio(await import("mediabunny"), bytes);
+	try {
+		return (
+			(await input.getDurationFromMetadata()) ?? (await input.computeDuration())
+		);
+	} finally {
+		input.dispose();
+	}
 }

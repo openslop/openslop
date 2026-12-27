@@ -1,12 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { spyBundleStore } from "./_bundle-store";
+import { wav } from "./_wav";
 
 const mockConvert = vi.fn();
 const mockTranscribe = vi.fn();
-const { mockFalRun, mockDuration } = vi.hoisted(() => ({
-	mockFalRun: vi.fn(),
-	mockDuration: vi.fn(),
-}));
+const mockFalRun = vi.hoisted(() => vi.fn());
 
 vi.mock("@elevenlabs/elevenlabs-js", () => ({
 	ElevenLabsClient: class {
@@ -22,9 +20,8 @@ vi.mock("@cartesia/cartesia-js", () => ({
 
 vi.mock("../fal", () => ({ falRun: mockFalRun }));
 
-vi.mock("../media-duration", () => ({ mediaDurationSec: mockDuration }));
-
 import { toCaption } from "@/lib/captions/word-captions";
+import { audioDurationSec } from "../audio-duration";
 import { CartesiaSTT } from "../stt/cartesia";
 import { ElevenLabsSTT } from "../stt/elevenlabs";
 import { FalSTT } from "../stt/fal";
@@ -174,9 +171,15 @@ describe("CartesiaSTT", () => {
 describe("FalSTT", () => {
 	const SCRIBE = "fal-ai/elevenlabs/speech-to-text/scribe-v2";
 
+	const serveClip = (response: () => Response) =>
+		vi.stubGlobal(
+			"fetch",
+			vi.fn(async () => response()),
+		);
+
 	beforeEach(() => {
-		mockDuration.mockResolvedValue(90);
-		mockFalRun.mockResolvedValue({ words: [] });
+		mockFalRun.mockReset().mockResolvedValue({ words: [] });
+		serveClip(() => new Response(wav(3)));
 	});
 
 	const transcribe = () =>
@@ -186,14 +189,17 @@ describe("FalSTT", () => {
 			model: SCRIBE,
 		});
 
-	it("asks fal's Scribe for the stored clip without sound tags or speakers", async () => {
+	it("sends fal's Scribe the clip's sound, since it takes no video", async () => {
 		await transcribe();
 
 		expect(mockFalRun).toHaveBeenCalledWith("fal-key", SCRIBE, {
-			audio_url: MEDIA_URL,
+			audio_url: expect.any(File),
 			tag_audio_events: false,
 			diarize: false,
 		});
+		const sound: File = mockFalRun.mock.calls[0]?.[2].audio_url;
+		expect(sound.name).toBe("sound.m4a");
+		expect(await audioDurationSec(await sound.arrayBuffer())).toBeCloseTo(3);
 	});
 
 	it("keeps only timed spoken words, as ElevenLabs's Scribe does", async () => {
@@ -219,7 +225,7 @@ describe("FalSTT", () => {
 
 	it("bills fal's per-minute rate for the clip's length", async () => {
 		const billFor = async (durationSec: number) => {
-			mockDuration.mockResolvedValue(durationSec);
+			serveClip(() => new Response(wav(durationSec)));
 			const { costUsd } = await transcribe();
 			return costUsd;
 		};
@@ -230,10 +236,10 @@ describe("FalSTT", () => {
 		expect(await billFor(120)).toBeCloseTo(oneMinute * 2, 8);
 	});
 
-	it("fails before asking fal when the clip can't be measured", async () => {
-		mockDuration.mockRejectedValue(new Error("Error fetching clip: 404"));
+	it("fails before asking fal when the clip can't be read", async () => {
+		serveClip(() => new Response("not media"));
 
-		await expect(transcribe()).rejects.toThrow("Error fetching clip: 404");
+		await expect(transcribe()).rejects.toThrow();
 		expect(mockFalRun).not.toHaveBeenCalled();
 	});
 });
