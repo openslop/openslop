@@ -3,13 +3,12 @@ import { TOGGLE_OFF } from "@/lib/canvas/types";
 import { type AttributeDef, AttributeSchema } from "../attributes/schema";
 import {
 	loopsDef,
-	modelRefDefs,
+	OWN_MODEL_DEFS,
 	toggleValue,
 	trimEndDef,
 	trimStartDef,
 	volumeDef,
 } from "../attributes/common";
-import type { ModelRef } from "../types";
 
 export const lyricsDef: AttributeDef = {
 	key: "lyrics",
@@ -23,12 +22,11 @@ export const lyricsDef: AttributeDef = {
 	default: TOGGLE_OFF,
 };
 
-export const musicAttributesFor = (model: ModelRef) =>
-	AttributeSchema.from([
-		...modelRefDefs(model),
-		lyricsDef,
-		loopsDef,
-		volumeDef("10"),
-		trimStartDef,
-		trimEndDef,
-	]);
+export const MUSIC_ATTRIBUTES = AttributeSchema.from([
+	...OWN_MODEL_DEFS,
+	lyricsDef,
+	loopsDef,
+	volumeDef("10"),
+	trimStartDef,
+	trimEndDef,
+]);

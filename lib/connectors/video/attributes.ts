@@ -3,7 +3,7 @@ import {
 	durationDef,
 	loopDef,
 	motionDef,
-	modelRefDefs,
+	OWN_MODEL_DEFS,
 	resolutionDef,
 	trimEndDef,
 	trimStartDef,
@@ -17,7 +17,7 @@ import { continuityDef, startFrameDef, uploadedFrameDef } from "./start-frame";
 export const videoAttributesFor = (model: ModelRef) => {
 	const { resolutions, maxDurationSec } = modelEntry("video", model);
 	return AttributeSchema.from([
-		...modelRefDefs(model),
+		...OWN_MODEL_DEFS,
 		startFrameDef,
 		continuityDef,
 		uploadedFrameDef,

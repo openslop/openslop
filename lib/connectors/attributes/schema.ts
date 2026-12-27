@@ -44,8 +44,6 @@ export interface AttributeDef {
 	unit?: string;
 	/** What sets it. Left out, nothing on screen does. */
 	edit?: AttributeEdit;
-	/** What it can hold with no edit to say: any text if left out. Checked on apply, not in tool input. */
-	value?: z.ZodType<string>;
 	/** Value seeded into the element's attributes when it is created. */
 	default?: string;
 	/** Kept out of the settings popover, for an attribute set from elsewhere. */
@@ -87,10 +85,7 @@ export class AttributeSchema {
 	/** Whether the element can carry this value: a key outside the schema never can. */
 	offers(key: string, value: string): boolean {
 		const def = this.defs.find((candidate) => candidate.key === key);
-		return (
-			!!def &&
-			((def.edit?.value ?? def.value)?.safeParse(value).success ?? true)
-		);
+		return !!def && (def.edit?.value?.safeParse(value).success ?? true);
 	}
 
 	/** The offered attributes over the defaults: pasted OSML and saved projects can hold anything. */

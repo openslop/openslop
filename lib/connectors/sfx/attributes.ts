@@ -1,18 +1,16 @@
 import { AttributeSchema } from "../attributes/schema";
 import {
 	loopsDef,
-	modelRefDefs,
+	OWN_MODEL_DEFS,
 	trimEndDef,
 	trimStartDef,
 	volumeDef,
 } from "../attributes/common";
-import type { ModelRef } from "../types";
 
-export const soundAttributesFor = (model: ModelRef) =>
-	AttributeSchema.from([
-		...modelRefDefs(model),
-		loopsDef,
-		volumeDef("5"),
-		trimStartDef,
-		trimEndDef,
-	]);
+export const SFX_ATTRIBUTES = AttributeSchema.from([
+	...OWN_MODEL_DEFS,
+	loopsDef,
+	volumeDef("5"),
+	trimStartDef,
+	trimEndDef,
+]);

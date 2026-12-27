@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { createCanvasElement } from "../create-canvas-element";
 import { ZERO_WIDTH_SPACE } from "../constants";
 import { DEFAULT_MODELS } from "@/lib/connectors/models";
-import { soundAttributesFor } from "@/lib/connectors/sfx/attributes";
+import { SFX_ATTRIBUTES } from "@/lib/connectors/sfx/attributes";
 import { flatAttributes } from "@/lib/canvas/element-attributes";
 
 const PINNED = { provider: "runware", model: "Seedream 5 Lite" } as const;
@@ -32,7 +32,8 @@ describe("createCanvasElement", () => {
 			attrs: { effect: "thunder" },
 		});
 		expect(flatAttributes(node)).toEqual({
-			...soundAttributesFor(DEFAULT_MODELS.sound).defaultAttributes,
+			...SFX_ATTRIBUTES.defaultAttributes,
+			...DEFAULT_MODELS.sound,
 		});
 	});
 

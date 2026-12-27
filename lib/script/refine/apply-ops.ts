@@ -38,8 +38,11 @@ function attributeProblem(
 	attributes: Record<string, string>,
 ): string | undefined {
 	const schema = attributeSchemaFor(type, attributes);
+	const onModel = newElementAttributes(type, attributes, {});
 	const misses = Object.entries(withAttrs({}, edits))
-		.filter(([key, value]) => !schema.offers(key, value))
+		.filter(
+			([key, value]) => !schema.offers(key, value) || onModel[key] !== value,
+		)
 		.map(([key, value]) => `${key} "${value}"`);
 	return misses.length > 0
 		? `${type} offers no ${misses.join(", ")}`
