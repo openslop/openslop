@@ -1,8 +1,9 @@
 // @vitest-environment happy-dom
 
 import { afterEach, describe, expect, it } from "vitest";
-import { act } from "react";
+import { act, type ComponentProps } from "react";
 import { createRoot, type Root } from "react-dom/client";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import { MediaWithSkeleton } from "../media-with-skeleton";
 
 // happy-dom leaves out the standard readyState constants.
@@ -11,15 +12,18 @@ Object.assign(HTMLMediaElement, { HAVE_NOTHING: 0, HAVE_METADATA: 1 });
 const container = document.body.appendChild(document.createElement("div"));
 let root: Root;
 
-function render(alt = "") {
+function render(props: Partial<ComponentProps<typeof MediaWithSkeleton>> = {}) {
 	root = createRoot(container);
 	act(() =>
 		root.render(
-			<MediaWithSkeleton
-				outputKind="video"
-				src="https://vid/a.mp4"
-				alt={alt}
-			/>,
+			<TooltipProvider>
+				<MediaWithSkeleton
+					outputKind="video"
+					src="https://vid/a.mp4"
+					alt=""
+					{...props}
+				/>
+			</TooltipProvider>,
 		),
 	);
 }
@@ -44,7 +48,7 @@ function settle(media: HTMLMediaElement, state: Partial<HTMLMediaElement>) {
 
 describe("MediaWithSkeleton video", () => {
 	it("names the video with its alt text", () => {
-		render("Scene preview");
+		render({ alt: "Scene preview" });
 		expect(video().getAttribute("aria-label")).toBe("Scene preview");
 	});
 
@@ -56,6 +60,22 @@ describe("MediaWithSkeleton video", () => {
 		act(() => video().dispatchEvent(new Event("loadedmetadata")));
 
 		expect(shimmering()).toBe(false);
+	});
+
+	it("plays and pauses from its button once it has loaded", () => {
+		const button = () => container.querySelector("button");
+		render({ videoControls: "play" });
+		expect(button()).toBeNull();
+
+		settle(video(), { readyState: HTMLMediaElement.HAVE_METADATA });
+		act(() => video().dispatchEvent(new Event("loadedmetadata")));
+		act(() => button()?.click());
+		expect(video().paused).toBe(false);
+		expect(button()?.getAttribute("aria-label")).toBe("Pause");
+
+		act(() => button()?.click());
+		expect(video().paused).toBe(true);
+		expect(button()?.getAttribute("aria-label")).toBe("Play");
 	});
 
 	it("stops shimmering when the video fails to load", () => {

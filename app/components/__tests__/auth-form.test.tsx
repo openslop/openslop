@@ -26,6 +26,7 @@ let container: HTMLElement;
 let root: Root;
 
 beforeEach(() => {
+	outbox.length = 0;
 	container = document.body.appendChild(document.createElement("div"));
 	root = createRoot(container);
 	act(() =>
@@ -42,14 +43,14 @@ beforeEach(() => {
 
 afterEach(() => act(() => root.unmount()));
 
-it("emails a link to the typed address, and to the corrected one after a typo", async () => {
-	const requestLink = async (email: string) => {
-		const field = container.querySelector("input");
-		if (!field) throw new Error("no email field");
-		await type(field, email);
-		await click('button[type="submit"]');
-	};
+const requestLink = async (email: string) => {
+	const field = container.querySelector("input");
+	if (!field) throw new Error("no email field");
+	await type(field, email);
+	await click('button[type="submit"]');
+};
 
+it("emails a link to the typed address, and to the corrected one after a typo", async () => {
 	await requestLink("ada@exmaple.com");
 	expect(container.textContent).toContain("ada@exmaple.com");
 
@@ -59,6 +60,17 @@ it("emails a link to the typed address, and to the corrected one after a typo", 
 
 	expect(outbox).toEqual([
 		{ email: "ada@exmaple.com", data: { full_name: "Ada" } },
+		{ email: "ada@example.com", data: { full_name: "Ada" } },
+	]);
+});
+
+it("sends another link to the same address when asked", async () => {
+	await requestLink("ada@example.com");
+
+	await clickButton("Send another login link");
+
+	expect(outbox).toEqual([
+		{ email: "ada@example.com", data: { full_name: "Ada" } },
 		{ email: "ada@example.com", data: { full_name: "Ada" } },
 	]);
 });

@@ -165,7 +165,7 @@ export function VoicePicker({
 			<div className="flex max-h-64 min-w-0 flex-col gap-0.5 overflow-y-auto">
 				{search.status === "loading" &&
 					Array.from({ length: SKELETON_ROWS }).map((_, i) => (
-						<Skeleton key={`skel-${i}`} className="h-12 shrink-0 rounded-md" />
+						<Skeleton key={`skel-${i}`} className="h-12 shrink-0" />
 					))}
 				{search.status === "ready" && search.voices.length === 0 && (
 					<span className="px-2 py-3 text-center text-label-xs text-muted-foreground">

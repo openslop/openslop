@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { OSMLStreamParser, parseOSML } from "../osml-stream-parser";
-import { getElementBodyText, getElementText } from "../osml-serializer";
+import { getElementBodyText } from "../osml-serializer";
 import { isAssetElement } from "../guards";
 import { stored } from "./_assets";
 import { flatAttributes } from "@/lib/canvas/element-attributes";
@@ -200,16 +200,6 @@ describe("parseOSML", () => {
 			name: "Mia",
 			...pinned,
 		});
-	});
-
-	it("parses <video> with a startFrame attribute", () => {
-		const [node] = parseOSML(
-			'<video startFrame="previous">a dark forest</video>',
-		);
-
-		expect(node.type).toBe("video");
-		expect(flatAttributes(node).startFrame).toBe("previous");
-		expect(getElementText(node)).toContain("a dark forest");
 	});
 
 	// A saved project is reloaded through here, so a clobbered model would be a

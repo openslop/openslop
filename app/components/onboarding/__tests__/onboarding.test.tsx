@@ -3,7 +3,12 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { click, clickButton } from "@/app/components/canvas/__tests__/_mount";
+import {
+	chooseModel,
+	click,
+	clickButton,
+	openMenu,
+} from "@/app/components/canvas/__tests__/_mount";
 import { SUGGESTED_TOP_UPS_USD } from "@/lib/billing/top-up";
 import type { OnboardingMode } from "@/lib/onboarding/steps";
 import { createProject } from "@/lib/project/api";
@@ -88,6 +93,20 @@ it("asks again when the chosen models could not be saved, then opens the one pro
 	});
 	expect(push).toHaveBeenCalledExactlyOnceWith("/projects/p1");
 	expect(createProject).toHaveBeenCalledOnce();
+});
+
+it("saves the model the user picked over the suggested one", async () => {
+	start("local");
+	await press("Skip");
+	await press("Skip");
+	await openMenu('button[aria-label^="Text model:"]');
+	await chooseModel("Anthropic", "Claude Haiku 4.5");
+	await press("Continue");
+	await press("Skip");
+
+	expect(server.account).toMatchObject({
+		models: { text: { provider: "anthropic", model: "Claude Haiku 4.5" } },
+	});
 });
 
 it("finishes setting up before checkout, which comes back to the new project", async () => {

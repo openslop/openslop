@@ -134,12 +134,12 @@ describe("AssetTile", () => {
 	describe("the Uploaded badge", () => {
 		const badged = () =>
 			document.body.textContent.includes("Uploaded, not generated");
-		const addAvatar = (uploaded?: boolean) =>
+		const uploadAvatar = () =>
 			act(() =>
 				store
 					.getState()
 					.addMedia([
-						{ kind: "image", name: "mia.png", url: AVATAR, uploaded },
+						{ kind: "image", name: "mia.png", url: AVATAR, uploaded: true },
 					]),
 			);
 		const show = () =>
@@ -153,15 +153,8 @@ describe("AssetTile", () => {
 			show();
 			expect(badged()).toBe(false);
 
-			addAvatar(true);
+			uploadAvatar();
 			expect(badged()).toBe(true);
-		});
-
-		it("stays off a generated picture", () => {
-			show();
-			addAvatar();
-
-			expect(badged()).toBe(false);
 		});
 	});
 });

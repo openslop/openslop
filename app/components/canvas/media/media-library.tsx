@@ -67,7 +67,7 @@ function DraftTile({ id, kind }: { id: string; kind: UploadKind }) {
 				{job && (
 					<>
 						<GenerationIndicator job={job} queuedReason={queuedReason} />
-						<Skeleton className="h-5 flex-1 rounded-md" />
+						<Skeleton className="h-5 flex-1" />
 						<CancelButton onClick={cancel} />
 					</>
 				)}

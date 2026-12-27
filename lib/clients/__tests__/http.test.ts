@@ -206,9 +206,7 @@ describe("query params", () => {
 	});
 
 	it("drops undefined values and an empty query string", async () => {
-		const params = { age: undefined } as unknown as Record<string, string>;
-
-		await apiFetch("/api/v1/speech/voices", { params });
+		await apiFetch("/api/v1/speech/voices", { params: { age: undefined } });
 
 		expect(fetchMock).toHaveBeenCalledWith(
 			"/api/v1/speech/voices",

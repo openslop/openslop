@@ -120,15 +120,19 @@ function NestedZones() {
 
 const transferOf = { drop: "dataTransfer", paste: "clipboardData" } as const;
 
-function fireOnInnerZone(type: keyof typeof transferOf) {
+function fireOnInnerZone(
+	type: keyof typeof transferOf,
+	files = [pngFile("pic.png")],
+) {
 	act(() => root.render(<NestedZones />));
 	const inner = container.querySelector('[data-testid="inner"]');
 	if (!inner) throw new Error("no inner zone rendered");
 	const event = new Event(type, { bubbles: true, cancelable: true });
 	Object.defineProperty(event, transferOf[type], {
-		value: { types: ["Files"], files: [pngFile("pic.png")] },
+		value: { types: ["Files"], files },
 	});
 	act(() => inner.dispatchEvent(event));
+	return event;
 }
 
 it.each(["drop", "paste"] as const)(
@@ -141,3 +145,7 @@ it.each(["drop", "paste"] as const)(
 		expect(uploadFile).toHaveBeenCalledTimes(1);
 	},
 );
+
+it("leaves a paste without files to the browser", () => {
+	expect(fireOnInnerZone("paste", []).defaultPrevented).toBe(false);
+});

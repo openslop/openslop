@@ -24,9 +24,6 @@ import ComposerCopilot from "../composer-copilot";
 
 const uploadFile = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/upload/upload-file", () => ({ uploadFile }));
-vi.mock("@/lib/connectors/use-default-models", () => ({
-	useDefaultModels: () => ({ text: {} }),
-}));
 vi.mock("@/app/components/canvas/elements/asset-edit-context", () => ({
 	useAssetEditors: () => ({}),
 }));
