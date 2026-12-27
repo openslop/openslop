@@ -150,7 +150,7 @@ describe("CanvasHistory", () => {
 
 			expect(savedScripts()).toEqual(["typed since"]);
 			expect(document.current()).toEqual(content("saved"));
-			expect(history.getState().previewId).toBe("v1");
+			expect(history.getState().preview?.id).toBe("v1");
 		});
 
 		it("never saves the version on screen or edits made to it", async () => {
@@ -173,7 +173,7 @@ describe("CanvasHistory", () => {
 			history.backToLatest();
 
 			expect(document.current()).toMatchObject(content("typed since"));
-			expect(history.getState().previewId).toBeNull();
+			expect(history.getState().preview).toBeNull();
 		});
 
 		it("keeps the pre-preview state while switching between versions", async () => {
@@ -209,7 +209,7 @@ describe("CanvasHistory", () => {
 			await waitForAutosave();
 
 			expect(document.current()).toEqual(content("old"));
-			expect(history.getState().previewId).toBeNull();
+			expect(history.getState().preview).toBeNull();
 			expect(savedScripts()).toEqual(["old"]);
 		});
 
