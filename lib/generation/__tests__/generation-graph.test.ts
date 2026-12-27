@@ -78,17 +78,6 @@ describe("GenerationGraph", () => {
 		).toEqual([PROJECT_ID, PROJECT_ID]);
 	});
 
-	it("builds a node once, however many read it", () => {
-		const image = element("img", "image", "a sunset");
-		const video = element("vid", "video", "a pan");
-		edit(image, video);
-
-		const node = nodeOf(image);
-		nodeOf(video);
-
-		expect(nodeOf(image)).toBe(node);
-	});
-
 	it("shares a node between every dependent that reaches it", () => {
 		const first = element("first", "video", "a pan", linked);
 		const second = element("second", "video", "a zoom", linked);

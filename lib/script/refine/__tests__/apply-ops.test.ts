@@ -895,6 +895,7 @@ describe("applyRefineOps", () => {
 		const editor = makeEditor([scene([content("speech", "n1", "hello")])]);
 
 		const result = applyRefineOps(editor, [
+			{ op: "set", id: "n1", text: "farewell" },
 			{ op: "set", id: "n1", text: "goodbye" },
 			{
 				op: "insert",
@@ -904,7 +905,7 @@ describe("applyRefineOps", () => {
 		]);
 
 		expect(result).toEqual({
-			applied: 2,
+			applied: 3,
 			failures: [],
 			inserted: [contentElements(editor)[1]?.id],
 		});

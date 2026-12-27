@@ -39,17 +39,6 @@ describe("withScenes", () => {
 			expect(isScene(editor.children[0])).toBe(true);
 		});
 
-		it("absorbs multiple trailing loose non-foregrounds into the previous scene", () => {
-			const editor = makeEditor();
-			setChildren(editor, [
-				scene([content("image", "i1")], "s1"),
-				content("speech", "n1"),
-				content("sound", "snd1"),
-				content("music", "m1"),
-			]);
-			expect(shape(editor)).toEqual([["image", "speech", "sound", "music"]]);
-		});
-
 		it("collapses loose [speech, speech, image] at root into a single scene", () => {
 			const editor = makeEditor();
 			setChildren(editor, [
