@@ -1,14 +1,10 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import type { MessageMetadata } from "@vercel/queue";
+import { logger } from "@/lib/api/logger";
 import {
 	parseAssetQueueCallback,
 	retryWithBackoff,
 } from "@/lib/api/queue-callback";
-
-const mockLogError = vi.fn();
-vi.mock("@/lib/api/logger", () => ({
-	logger: { error: (...args: unknown[]) => mockLogError(...args) },
-}));
 
 const JOB_ID = "1f5b0d1e-6c4a-4f0e-9a2b-8e7c3d5a1b90";
 
@@ -47,7 +43,7 @@ describe("retryWithBackoff", () => {
 		expect(
 			retryWithBackoff(new Error("db down"), delivery(deliveryCount)),
 		).toEqual({ afterSeconds: seconds });
-		expect(mockLogError).not.toHaveBeenCalled();
+		expect(logger.error).not.toHaveBeenCalled();
 	});
 
 	it.each([15, 16, 40])(
@@ -58,7 +54,7 @@ describe("retryWithBackoff", () => {
 			expect(retryWithBackoff(error, delivery(deliveryCount))).toEqual({
 				acknowledge: true,
 			});
-			expect(mockLogError).toHaveBeenCalledWith(
+			expect(logger.error).toHaveBeenCalledWith(
 				error,
 				`Dropped a queue message after ${deliveryCount} deliveries`,
 			);

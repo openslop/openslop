@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Outcome } from "@/lib/generation/element-generation";
 import { readyOutcome } from "@/lib/generation/__tests__/_generations";
 import type { SaveProjectInput } from "../api";
@@ -49,10 +49,6 @@ describe("createAutosaver", () => {
 		edits = 0;
 		name = "Moon Rabbit";
 		thumbnailUrl = null;
-	});
-
-	afterEach(() => {
-		vi.useRealTimers();
 	});
 
 	const edit = () => {

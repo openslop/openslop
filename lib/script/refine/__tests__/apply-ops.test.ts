@@ -4,7 +4,6 @@ import type {
 	AssetElement,
 	CanvasElement,
 	ContentElement,
-	Scene,
 } from "@/lib/canvas/types";
 
 import { applyRefineOp, applyRefineOps } from "../apply-ops";
@@ -21,35 +20,15 @@ import {
 	makeEditor,
 	stored,
 } from "@/lib/canvas/__tests__/_assets";
-import { shape } from "@/lib/canvas/__tests__/_fixtures";
+import {
+	markedContent as content,
+	scene,
+	shape,
+} from "@/lib/canvas/__tests__/_fixtures";
 import { createCanvasElement } from "@/lib/canvas/create-canvas-element";
 import { getPromptText } from "@/lib/generation/inputs";
 import { DEFAULT_MODELS } from "@/lib/connectors/models";
-import {
-	flatAttributes,
-	splitAttributes,
-} from "@/lib/canvas/element-attributes";
-
-function content(
-	type: ContentElement["type"],
-	id: string,
-	text = "",
-	attributes: Record<string, string> = {},
-): ContentElement {
-	return {
-		id,
-		type,
-		...splitAttributes(attributes),
-		children: [
-			{ id: `${id}-m`, text: ZERO_WIDTH_SPACE },
-			{ id: `${id}-t`, text },
-		],
-	};
-}
-
-function scene(children: ContentElement[], id = "s1"): Scene {
-	return { id, type: "scene", children };
-}
+import { flatAttributes } from "@/lib/canvas/element-attributes";
 
 const contentElements = (editor: Editor): ContentElement[] =>
 	Array.from(
@@ -867,6 +846,59 @@ describe("applyRefineOp — assets", () => {
 			"sound",
 			"speech",
 		]);
+	});
+});
+
+describe("applyRefineOp — models", () => {
+	const { provider, model } = DEFAULT_MODELS.video;
+	const UNSERVED = { provider, model: "Slop Video v9" };
+
+	const videoEditor = () =>
+		makeEditor([
+			scene([content("video", "v1", "a city", { provider, model })]),
+		]);
+
+	it.each<[string, RefineOp]>([
+		[
+			"an insert of a model",
+			{ op: "insert", elements: [{ type: "video", attrs: UNSERVED }] },
+		],
+		[
+			"an asset on a model",
+			{ op: "asset", type: "asset_voice", attrs: { name: "Mia", ...UNSERVED } },
+		],
+		["a set to a model", { op: "set", id: "v1", attrs: UNSERVED }],
+		[
+			"an insert on a provider",
+			{
+				op: "insert",
+				elements: [{ type: "video", attrs: { provider: "cartesia", model } }],
+			},
+		],
+	])("refuses %s the catalog lacks, changing nothing", (_, op) => {
+		const editor = videoEditor();
+		const before = editor.children;
+
+		expect(applyRefineOp(editor, op)).toMatchObject({
+			ok: false,
+			reason: expect.stringContaining("offers no"),
+		});
+		expect(editor.children).toBe(before);
+	});
+
+	it("takes a model by name alone from the provider the element is on", () => {
+		const editor = videoEditor();
+
+		applyRefineOp(editor, {
+			op: "set",
+			id: "v1",
+			attrs: { model: "Kling 4 Omni" },
+		});
+
+		expect(flatAttributes(getNode(editor, "v1"))).toMatchObject({
+			provider,
+			model: "Kling 4 Omni",
+		});
 	});
 });
 

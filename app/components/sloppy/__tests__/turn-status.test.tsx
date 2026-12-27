@@ -36,7 +36,6 @@ describe("StepRun while live", () => {
 
 	afterEach(() => {
 		act(() => root.unmount());
-		vi.useRealTimers();
 	});
 
 	it("reads the time since it appeared, even when ticks were held back", async () => {

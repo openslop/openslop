@@ -1,7 +1,7 @@
 "use client";
 
 import { renderPrompt } from "@/lib/connectors/name-refs";
-import { useEffect, useEffectEvent, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { TooltipIconButton } from "@/components/ui/icon-button";
@@ -23,7 +23,10 @@ import { useSlateStatic } from "slate-react";
 import { applyElementVersion } from "@/lib/canvas/editor-ops";
 import { getVolumeGain } from "@/lib/canvas/element-playback";
 import { formatCost, truncateMiddle } from "@/lib/format";
-import { useGenerationQueue } from "@/lib/generation/generation-queue-provider";
+import {
+	useElementHistoryStore,
+	useGenerationQueue,
+} from "@/lib/generation/generation-queue-provider";
 import { versionKey, type ElementVersion } from "@/lib/generation/versions";
 import { relativeTime } from "@/lib/project/relative-time";
 import { cn } from "@/lib/utils";
@@ -31,7 +34,6 @@ import {
 	useElementHistory,
 	useElementHistoryCostUsd,
 	useElementVersionCount,
-	useLoadElementHistory,
 } from "../hooks/use-element-history";
 import { AudioPlayer } from "./audio-player";
 import { useGenerateControls } from "./generate-controls-context";
@@ -189,9 +191,8 @@ function LoadingRows() {
 
 /** A closed card watches only the count; the list that watches the versions mounts on open. */
 export function ElementHistoryPopover({ elementId }: { elementId: string }) {
-	const loadHistory = useLoadElementHistory();
-	const loadOnMount = useEffectEvent(loadHistory);
-	useEffect(() => loadOnMount(elementId), [elementId]);
+	const { load: loadHistory } = useElementHistoryStore();
+	useEffect(() => loadHistory(elementId), [loadHistory, elementId]);
 	const count = useElementVersionCount(elementId);
 	const showsCount = count > 1;
 	const [open, setOpen] = useState(false);
@@ -255,7 +256,7 @@ function ElementVersionList({
 	onClose: () => void;
 }) {
 	const { versions, status, activeIndex } = useElementHistory(elementId);
-	const loadHistory = useLoadElementHistory();
+	const { load: loadHistory } = useElementHistoryStore();
 	const queue = useGenerationQueue();
 	const editor = useSlateStatic();
 	const restore = (version: ElementVersion) => {

@@ -11,10 +11,6 @@ vi.mock("../jobs", () => ({
 }));
 vi.mock("../job-queue", () => ({ enqueueJob: vi.fn() }));
 
-vi.mock("../logger", () => ({
-	logger: { warn: vi.fn(), error: vi.fn() },
-}));
-
 const mockGetUser = vi.fn();
 vi.mock("../auth", () => ({
 	getUser: () => mockGetUser(),
@@ -80,7 +76,6 @@ describe("jobPollHandler", () => {
 
 	it("fails a job past its deadline before reporting it", async () => {
 		mockGetJob.mockResolvedValue(storedJob(60 * 60_000));
-		mockUpdateJob.mockResolvedValue(undefined);
 		const res = await poll("00000000-0000-0000-0000-000000000000");
 		expect(await res.json()).toMatchObject({
 			status: "failed",

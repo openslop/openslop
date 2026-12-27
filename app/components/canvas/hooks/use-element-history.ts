@@ -1,7 +1,6 @@
 "use client";
 
 import {
-	useElementHistoryStore,
 	useElementHistorySelector,
 	useQueueSelector,
 } from "@/lib/generation/generation-queue-provider";
@@ -39,16 +38,4 @@ export function useElementHistoryCostUsd(
 
 export function useElementVersionCount(elementId: string): number {
 	return useElementHistorySelector((history) => history.get(elementId).length);
-}
-
-export function useLoadElementHistory(): (elementId: string) => void {
-	const history = useElementHistoryStore();
-	return (elementId) => {
-		// A failure shows in the list itself; a toast on top would be noise.
-		history
-			.load(elementId)
-			.catch((error: unknown) =>
-				console.error("Failed to read element history", error),
-			);
-	};
 }

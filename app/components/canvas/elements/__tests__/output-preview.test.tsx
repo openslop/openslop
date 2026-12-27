@@ -35,7 +35,9 @@ vi.mock("@/app/components/canvas/hooks/use-element-history", () => ({
 		versions: [{ createdAt: CREATED_AT }],
 		activeIndex: 0,
 	}),
-	useLoadElementHistory: () => loadHistory,
+}));
+vi.mock("@/lib/generation/generation-queue-provider", () => ({
+	useElementHistoryStore: () => ({ load: loadHistory }),
 }));
 
 const FOX = "https://cdn.example/fox.png";

@@ -24,7 +24,6 @@ vi.mock("@/app/components/canvas/hooks/use-element-history", () => ({
 	useElementHistory: () => history,
 	useElementHistoryCostUsd: () => totalCostUsd(history.versions),
 	useElementVersionCount: () => history.versions.length,
-	useLoadElementHistory: () => loadHistory,
 }));
 vi.mock("@/lib/components/waveform-bars", () => ({
 	WaveformBars: () => null,
@@ -36,6 +35,7 @@ vi.mock("../generate-controls-context", () => ({
 const restoreVersion = vi.fn();
 vi.mock("@/lib/generation/generation-queue-provider", () => ({
 	useGenerationQueue: () => ({ restoreVersion }),
+	useElementHistoryStore: () => ({ load: loadHistory }),
 }));
 
 const HISTORY_BUTTON = 'button[aria-label^="Generation history"]';

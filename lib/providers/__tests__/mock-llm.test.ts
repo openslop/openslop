@@ -3,7 +3,7 @@ import type {
 	LanguageModelV3StreamPart,
 } from "@ai-sdk/provider";
 import { MockLanguageModelV3 } from "ai/test";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { attributeSchemaFor } from "@/lib/canvas/element-connector";
 import { OSMLStreamParser } from "@/lib/canvas/osml-stream-parser";
 import type { RefineOp } from "@/lib/script/refine/types";
@@ -120,10 +120,6 @@ describe("the mock agent model", () => {
 	beforeEach(() => {
 		vi.useFakeTimers();
 		random(0.99);
-	});
-
-	afterEach(() => {
-		vi.useRealTimers();
 	});
 
 	it("names a new project, sets up its assets, then writes the script", async () => {

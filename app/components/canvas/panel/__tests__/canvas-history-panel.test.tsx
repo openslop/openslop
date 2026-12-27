@@ -89,7 +89,7 @@ describe("CanvasHistoryPanel", () => {
 		await open(history);
 		await press(0, "View");
 		expect(onCanvas()).toBe("v3");
-		expect(history.getState().previewId).toBe("v3");
+		expect(history.getState().preview?.id).toBe("v3");
 	});
 
 	it("offers Restore on the previewed version only", async () => {
@@ -109,7 +109,7 @@ describe("CanvasHistoryPanel", () => {
 		await press(2, "View");
 		await press(2, "Restore");
 		expect(onCanvas()).toBe("v1");
-		expect(history.getState().previewId).toBeNull();
+		expect(history.getState().preview).toBeNull();
 	});
 
 	it("holds View while a generation runs, since a preview would abort it", async () => {
@@ -118,7 +118,7 @@ describe("CanvasHistoryPanel", () => {
 		await open(history);
 		await press(0, "View");
 		expect(onCanvas()).toBe("unsaved edits");
-		expect(history.getState().previewId).toBeNull();
+		expect(history.getState().preview).toBeNull();
 	});
 
 	it("holds View while Sloppy works, since a preview would take the rest of its edits", async () => {
@@ -127,7 +127,7 @@ describe("CanvasHistoryPanel", () => {
 		await open(history);
 		await press(0, "View");
 		expect(onCanvas()).toBe("unsaved edits");
-		expect(history.getState().previewId).toBeNull();
+		expect(history.getState().preview).toBeNull();
 	});
 
 	it("marks the top version Current, hiding it while another version is previewed", async () => {

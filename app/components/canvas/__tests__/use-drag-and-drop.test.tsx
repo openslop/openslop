@@ -10,7 +10,6 @@ import {
 import { createEditor, type Editor } from "slate";
 import { Slate, withReact, type RenderElementProps } from "slate-react";
 import { afterEach, expect, it } from "vitest";
-import { canvasCollisionDetection } from "../dnd/collision-detection";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { DragHandle } from "../dnd/sortable-actions";
 import { SortableItem } from "../dnd/sortable-content";
@@ -44,22 +43,9 @@ function KeyboardSortingProbe({
 }: {
 	leadingControl?: boolean;
 }) {
-	const {
-		sensors,
-		handleDragStart,
-		handleDragOver,
-		handleDragEnd,
-		handleDragCancel,
-	} = useDragAndDrop(editor);
+	const { dndContextProps } = useDragAndDrop(editor);
 	return (
-		<DndContext
-			sensors={sensors}
-			collisionDetection={canvasCollisionDetection}
-			onDragStart={handleDragStart}
-			onDragOver={handleDragOver}
-			onDragEnd={handleDragEnd}
-			onDragCancel={handleDragCancel}
-		>
+		<DndContext {...dndContextProps}>
 			<SortableContext items={CARDS} strategy={verticalListSortingStrategy}>
 				{CARDS.map((id) => (
 					<SortableCard key={id} id={id} leadingControl={leadingControl} />
