@@ -17,15 +17,6 @@ const onOpenChange = vi.fn();
 
 beforeEach(() => {
 	root = createRoot(container);
-	act(() =>
-		root.render(
-			<Popover open onOpenChange={onOpenChange}>
-				<PopoverContent>
-					<PopoverHeader title="Export" />
-				</PopoverContent>
-			</Popover>,
-		),
-	);
 });
 
 afterEach(() => {
@@ -33,6 +24,18 @@ afterEach(() => {
 });
 
 describe("PopoverHeader", () => {
+	beforeEach(() => {
+		act(() =>
+			root.render(
+				<Popover open onOpenChange={onOpenChange}>
+					<PopoverContent>
+						<PopoverHeader title="Export" />
+					</PopoverContent>
+				</Popover>,
+			),
+		);
+	});
+
 	it("closes the popover from its Close button", () => {
 		const close = document.body.querySelector<HTMLButtonElement>(
 			'button[aria-label="Close"]',

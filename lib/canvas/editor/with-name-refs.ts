@@ -19,8 +19,9 @@ export const withNameRefs = (editor: CanvasEditor): CanvasEditor => {
 		for (const [index, child] of children.entries()) {
 			const found = Text.isText(child) && findNameRef(child.text);
 			if (!found) continue;
-			const typed = [...path, index];
-			const end = { path: typed, offset: found.end };
+			const textPath = [...path, index];
+			const start = { path: textPath, offset: found.start };
+			const end = { path: textPath, offset: found.end };
 			// Splitting carries a caret after the braces past where the chip goes.
 			Transforms.splitNodes(editor, {
 				at: end,
@@ -28,10 +29,10 @@ export const withNameRefs = (editor: CanvasEditor): CanvasEditor => {
 				always: true,
 			});
 			Transforms.insertNodes(editor, createNameRef(found.name), {
-				at: Path.next(typed),
+				at: Path.next(textPath),
 			});
 			Transforms.delete(editor, {
-				at: { anchor: { path: typed, offset: found.start }, focus: end },
+				at: { anchor: start, focus: end },
 			});
 			return true;
 		}

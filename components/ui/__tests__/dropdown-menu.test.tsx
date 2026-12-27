@@ -16,9 +16,9 @@ import {
 	DropdownMenuTrigger,
 } from "../dropdown-menu";
 
-it("scrolls over an open dialog", async () => {
+it.each(["wheel", "touchmove"])("scrolls over an open dialog: %s", (type) => {
 	const root = createRoot(document.createElement("div"));
-	await act(async () =>
+	act(() =>
 		root.render(
 			<Dialog open>
 				<DialogContent>
@@ -34,15 +34,15 @@ it("scrolls over an open dialog", async () => {
 			</Dialog>,
 		),
 	);
+	const item = document.querySelector('[role="menuitem"]');
+	if (!item) throw new Error("no menu item");
+	const scroll = Object.assign(
+		new Event(type, { bubbles: true, cancelable: true }),
+		{ changedTouches: [{ clientX: 0, clientY: 0 }] },
+	);
 
-	const wheel = new WheelEvent("wheel", {
-		deltaY: 100,
-		bubbles: true,
-		cancelable: true,
-	});
-	document.querySelector('[role="menuitem"]')?.dispatchEvent(wheel);
+	act(() => item.dispatchEvent(scroll));
 
-	expect(document.querySelector('[role="menuitem"]')).not.toBeNull();
-	expect(wheel.defaultPrevented).toBe(false);
+	expect(scroll.defaultPrevented).toBe(false);
 	act(() => root.unmount());
 });
