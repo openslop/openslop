@@ -29,6 +29,10 @@ const SAVE_FAILED_TOAST = {
 	position: "bottom-right",
 } as const;
 
+// Sonner holds a dismiss until the tab is visible, where it would clear a failure that came after it.
+const isSaveFailedShowing = () =>
+	toast.getToasts().some(({ id }) => id === SAVE_FAILED_TOAST.id);
+
 function SavedToast() {
 	return (
 		<div className="rounded-md border border-border bg-muted px-2.5 py-1.5 text-label text-muted-foreground">
@@ -66,7 +70,7 @@ export function useEditorSession() {
 			projectId,
 			read: history.latest,
 			onSaved: ({ script, store, generation }) => {
-				toast.dismiss(SAVE_FAILED_TOAST.id);
+				if (isSaveFailedShowing()) toast.dismiss(SAVE_FAILED_TOAST.id);
 				toast.custom(() => <SavedToast />, SAVED_TOAST);
 				history
 					.record({ script, store, generation })

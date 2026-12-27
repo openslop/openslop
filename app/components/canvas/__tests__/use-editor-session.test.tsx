@@ -219,14 +219,18 @@ describe("useEditorSession", () => {
 			expect(leave()).toBe(false);
 		});
 
+		const letToastsSettle = async () => {
+			await act(() => vi.advanceTimersByTimeAsync(100));
+			await act(() => vi.advanceTimersByTimeAsync(400));
+		};
+		const save = async (text: string) => {
+			await rewriteImage(text);
+			await waitForAutosave();
+			await letToastsSettle();
+		};
+
 		it("says a save failed after an earlier one landed, until the next one lands", async () => {
 			await open(createProjectStore());
-			const save = async (text: string) => {
-				await rewriteImage(text);
-				await waitForAutosave();
-				await act(() => vi.advanceTimersByTimeAsync(100));
-				await act(() => vi.advanceTimersByTimeAsync(400));
-			};
 
 			await save("a lynx");
 			expect(page.textContent).toBe("Saved");
@@ -238,6 +242,24 @@ describe("useEditorSession", () => {
 
 			await save("a marten");
 			expect(page.textContent).toBe("Saved");
+		});
+
+		it("still says a save failed on coming back to a tab where an earlier one landed", async () => {
+			await open(createProjectStore());
+			const heldFrames: FrameRequestCallback[] = [];
+			const frames = vi
+				.spyOn(globalThis, "requestAnimationFrame")
+				.mockImplementation((frame) => heldFrames.push(frame));
+			await save("a lynx");
+			vi.spyOn(console, "error").mockImplementation(() => {});
+			saveProject.mockRejectedValueOnce(new Error("offline"));
+			await save("a stoat");
+
+			frames.mockRestore();
+			act(() => heldFrames.forEach((frame) => frame(0)));
+			await letToastsSettle();
+
+			expect(page.textContent).toBe("Save failed: offline");
 		});
 
 		it("saves a changed project setting", async () => {
