@@ -32,9 +32,7 @@ describe("insertScene", () => {
 	it("starts the scene's element on the editor's default model", () => {
 		const pinned = { provider: "runware", model: "Seedream 5 Lite" } as const;
 		const editor = seededEditor({ image: pinned });
-		Editor.withoutNormalizing(editor, () => {
-			insertScene(editor, [0]);
-		});
+		insertScene(editor, [0]);
 
 		const inserted = editor.children[0];
 		if (!isScene(inserted)) throw new Error("expected a scene");
@@ -43,10 +41,7 @@ describe("insertScene", () => {
 
 	it("inserts at the given path", () => {
 		const editor = seededEditor();
-		let id = "";
-		Editor.withoutNormalizing(editor, () => {
-			id = insertScene(editor, [1]);
-		});
+		const id = insertScene(editor, [1]);
 
 		expect(editor.children).toHaveLength(2);
 		const inserted = editor.children[1];

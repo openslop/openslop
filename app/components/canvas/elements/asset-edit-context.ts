@@ -1,8 +1,6 @@
 import { createRequiredContext } from "@/lib/components/create-required-context";
 import type { AssetKind } from "@/lib/canvas/assets";
-import type { ProjectAssetType } from "@/lib/canvas/types";
-
-export type EditableAssetType = Exclude<ProjectAssetType, "asset_references">;
+import type { EditableAssetType } from "@/lib/canvas/types";
 
 export type NewNamedAsset = { kind?: AssetKind; name?: string };
 

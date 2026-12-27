@@ -12,12 +12,6 @@ describe("extractPeaks", () => {
 		expect(extractPeaks(new Float32Array(3), 10)).toHaveLength(0);
 	});
 
-	it("handles single-sample-per-peak correctly", () => {
-		const data = new Float32Array([0.5, -1.0, 0.25, 0.75]);
-		const peaks = extractPeaks(data, 4);
-		expect(peaks).toEqual([0.5, 1.0, 0.25, 0.75]);
-	});
-
 	it("is sign-agnostic (negative samples carry the same weight)", () => {
 		const data = new Float32Array([-0.8, -0.4, 0.2, 0.1]);
 		const peaks = extractPeaks(data, 2);

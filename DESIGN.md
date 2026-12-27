@@ -32,7 +32,7 @@ Read before UI work. Flag code that deviates.
 - **Neutrals:** warm, red-tinted greys. Hierarchy comes from `foreground` against `muted-foreground` before size or weight.
 - **Surfaces:** recessed (`surface-recessed`), page (`background`), raised (`card`, `element-card`, `surface-elevated`), separated by a hairline `border`. Inside a menu the hairline fades out near its ends (`MenuSeparator`, which every menu uses).
 - **Primary:** `generate`, for the main action.
-- **Accent:** blurple `accent` / `ring`, for focus, selection, links, and entry-page calls to action only.
+- **Accent:** blurple `accent` / `ring`, for focus, selection, and entry-page calls to action only. Link text uses `link`, a lighter step in dark mode so it stays legible on raised surfaces.
 - **State:** `destructive`, `success`, `caution`, `tertiary`, each with a `-foreground` for solid fills. `caution` also has a soft form for banners.
 - **Indicator:** berry, for caution and failure on content. Reads as status. Its one button opens that status's details.
 - **Media tints:** one per media type, only to tell types apart.
@@ -63,7 +63,7 @@ Read before UI work. Flag code that deviates.
 ## Buttons
 
 - `variant` sets color, `size` sets dimensions. Never hand-size with `h-*`, `px-*`, or `text-*`; add a named size.
-- Loudest to quietest: `generate` (primary, one per context), `accent` (entry-page calls to action), `secondary`, `outline`, `panel` / `ghost` (quiet chrome), `link` (in running text). `destructive` removes things. `indicator` opens a status's details.
+- Loudest to quietest: `generate` (primary, one per context), `accent` (entry-page calls to action), `secondary`, `outline`, `panel` / `ghost` (quiet chrome), `link` (in running text). `inset` sits inside a prompt box: the card's surface with a hairline border, raised off the input. `destructive` removes things. `indicator` opens a status's details.
 - `turbo` is the YOLO toggle only: a plain icon button with a struck-through bolt while off, the composer's beam on hover, a grainy ember fill while on.
 - `toggle` is one choice among a few separate buttons: a `secondary` button that inverts to `foreground` on `background` while `aria-pressed`.
 - Icon buttons follow the same ladder and name their action in a tooltip and an accessible label.

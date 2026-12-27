@@ -31,6 +31,12 @@ describe("bodySchema with a hosted model", () => {
 		expect(schema.safeParse({ prompt: "a cat" }).success).toBe(false);
 	});
 
+	it("refuses an empty prompt", () => {
+		expect(
+			schema.safeParse({ prompt: "", model: "Seedream 5 Lite" }).success,
+		).toBe(false);
+	});
+
 	it("refuses a model only another provider serves", () => {
 		expect(
 			bodySchema(hostedModel("video"), {}).safeParse({

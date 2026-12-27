@@ -80,6 +80,15 @@ it("opens the project New slop creates", async () => {
 	expect(router.push).toHaveBeenCalledExactlyOnceWith("/projects/id-C");
 });
 
+it("says so when a new project could not be created", async () => {
+	vi.mocked(createProject).mockRejectedValue(new Error("Network down"));
+
+	await clickButton("New slop");
+
+	expect(toastError).toHaveBeenCalledOnce();
+	expect(router.push).not.toHaveBeenCalled();
+});
+
 it("shows a project made since the page was cached once the list refreshes", () => {
 	render("C", "A", "B");
 
