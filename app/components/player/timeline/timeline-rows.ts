@@ -61,11 +61,25 @@ export function packLanes<
 	return lanes;
 }
 
+/** Numbers each element's clips in turn, so a clip that moves keeps its key and its loaded media. */
+function withKeys<T extends Pick<Sequence, "element">>(
+	clips: T[],
+	prefix: string,
+) {
+	const counts = new Map<string, number>();
+	return clips.map((clip) => {
+		const { id } = clip.element;
+		const index = counts.get(id) ?? 0;
+		counts.set(id, index + 1);
+		return { ...clip, key: `${prefix}-${id}-${index}` };
+	});
+}
+
 /** Roles with nothing to show are dropped. */
 export function buildTimelineRows(layout: RenderLayout): TimelineRow[] {
 	return keysOf(ROW_LABELS).flatMap((role) => {
 		const lanes = packLanes(
-			sequencesForRole(layout, role),
+			withKeys(sequencesForRole(layout, role), role),
 			layout.transitionDurationSec,
 		);
 		return lanes.map((lane, index) => ({
@@ -73,10 +87,7 @@ export function buildTimelineRows(layout: RenderLayout): TimelineRow[] {
 			id: role,
 			label: ROW_LABELS[role],
 			kind: lane[0].element.layer,
-			clips: lane.map((sequence) => ({
-				...sequence,
-				key: `${sequence.element.id}-${sequence.start}`,
-			})),
+			clips: lane,
 		}));
 	});
 }
@@ -91,10 +102,7 @@ export type CaptionRow = {
 };
 
 export function buildCaptionRows(layout: RenderLayout): CaptionRow[] {
-	const clips = layoutCaptions(layout).map((caption) => ({
-		...caption,
-		key: `caption-${caption.element.id}-${caption.start}`,
-	}));
+	const clips = withKeys(layoutCaptions(layout), "caption");
 	return packLanes(clips).map((lane, index) => ({
 		key: `captions-${index}`,
 		label: "Captions",

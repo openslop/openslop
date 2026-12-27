@@ -93,10 +93,22 @@ describe("buildTimelineRows", () => {
 		);
 		expect(music?.clips).toHaveLength(3);
 		expect(music?.clips.map((clip) => clip.key)).toEqual([
-			"bgm-0",
-			"bgm-3",
-			"bgm-6",
+			"background-bgm-0",
+			"background-bgm-1",
+			"background-bgm-2",
 		]);
+	});
+
+	it("keeps a clip's key when an earlier clip changes length", () => {
+		const keysAfter = (openingSec: number) =>
+			buildTimelineRows(
+				layoutOf([
+					el("opening", "video", { trimDurationSec: openingSec }),
+					el("closing", "video"),
+					el("voice", "speech"),
+				]),
+			).flatMap((row) => row.clips.map((clip) => clip.key));
+		expect(keysAfter(2)).toEqual(keysAfter(4));
 	});
 
 	it("keeps scenes on one lane, overlapping by the cross-fade", () => {
@@ -156,6 +168,18 @@ describe("buildCaptionRows", () => {
 			{ start: 0, duration: 2, text: "one two" },
 			{ start: 2, duration: 1, text: "three" },
 		]);
+	});
+
+	it("keeps a line's key when an earlier clip changes length", () => {
+		const keysAfter = (openingSec: number) =>
+			buildCaptionRows(
+				twoPerLine(
+					el("opening", "image", { trimDurationSec: openingSec }),
+					el("a", "image"),
+					speech,
+				),
+			).flatMap((row) => row.clips.map((clip) => clip.key));
+		expect(keysAfter(2)).toEqual(keysAfter(4));
 	});
 
 	it("keys a caption line apart from the clip it captions", () => {
