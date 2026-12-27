@@ -73,7 +73,7 @@ export const pointer = (
 const itemsIn = (menu: ParentNode) =>
 	Array.from(menu.querySelectorAll<HTMLElement>('[role^="menuitem"]'));
 
-export const openMenuItems = () => itemsIn(document.body);
+export const menuRows = () => itemsIn(document.body);
 
 export const openMenu = (selector: string) =>
 	act(async () => {
@@ -86,7 +86,7 @@ export const openMenu = (selector: string) =>
 
 /** The open menu's row that leads to the submenu `name`. */
 export function submenuRow(name: string) {
-	const row = openMenuItems().find(
+	const row = menuRows().find(
 		(item) =>
 			item.hasAttribute("aria-haspopup") && item.textContent?.startsWith(name),
 	);
@@ -113,7 +113,7 @@ export async function openSubmenu(name: string) {
 /** Chooses the open menu's item that reads `item`, whatever badges sit beside it. */
 export const chooseMenuItem = (item: string) =>
 	act(async () => {
-		const found = openMenuItems().find((row) =>
+		const found = menuRows().find((row) =>
 			[row, ...row.querySelectorAll("*")].some(
 				({ textContent }) => textContent === item,
 			),
@@ -129,7 +129,7 @@ export async function chooseTileMenuItem(tile: string, ...path: string[]) {
 }
 
 /** The labels of the items in the open menu. */
-export const menuItems = () => openMenuItems().map((item) => item.textContent);
+export const menuItems = () => menuRows().map((item) => item.textContent);
 
 /** Picks a model from the open model menu, through its provider's submenu. */
 export async function chooseModel(provider: string, model: string) {

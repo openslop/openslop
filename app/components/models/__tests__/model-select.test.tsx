@@ -6,8 +6,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
 	chooseMenuItem,
 	menuItems,
+	menuRows,
 	openMenu,
-	openMenuItems,
 	openSubmenu,
 	submenuRow,
 } from "@/app/components/canvas/__tests__/_mount";
@@ -104,7 +104,7 @@ describe("ModelSelect", () => {
 		await openPicker({ provider: "openslop", model: "Scribe v3" });
 
 		expect(
-			openMenuItems()
+			menuRows()
 				.filter((row) => row.hasAttribute("aria-haspopup"))
 				.map((row) => row.textContent),
 		).toEqual(["OpenSlop", "Cartesia"]);
@@ -126,7 +126,7 @@ describe("ModelSelect", () => {
 			model: "Scribe v3",
 		});
 
-		const rows = openMenuItems();
+		const rows = menuRows();
 		expect(rows.map((row) => row.textContent)).toEqual([
 			"OpenSlop",
 			"Configure models",
