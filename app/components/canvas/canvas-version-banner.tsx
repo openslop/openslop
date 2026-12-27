@@ -1,28 +1,36 @@
 "use client";
 
-import type { ReactNode } from "react";
+import type { ComponentProps } from "react";
 import { History } from "@/components/ui/icon";
+import { SimpleTooltip } from "@/components/ui/tooltip";
 import {
 	useCanvasHistory,
 	useCanvasHistoryState,
 } from "@/lib/project/canvas-history-provider";
 import { relativeTime } from "@/lib/project/relative-time";
+import { useCanvasVersionBlocker } from "./hooks/use-canvas-version-blocker";
 
-function BannerAction({
-	onClick,
-	children,
-}: {
-	onClick: () => void;
-	children: ReactNode;
-}) {
+function BannerAction(props: Omit<ComponentProps<"button">, "className">) {
 	return (
 		<button
 			type="button"
-			onClick={onClick}
-			className="focus-ring rounded-md underline decoration-1 underline-offset-2 hover:decoration-2"
-		>
-			{children}
-		</button>
+			className="focus-ring rounded-md underline decoration-1 underline-offset-2 hover:decoration-2 aria-disabled:cursor-default unavailable:opacity-50"
+			{...props}
+		/>
+	);
+}
+
+function ReturnToLatest({ onReturn }: { onReturn: () => void }) {
+	const blocker = useCanvasVersionBlocker();
+	return (
+		<SimpleTooltip label={blocker ?? "Discard the edits you made here"}>
+			<BannerAction
+				aria-disabled={blocker !== null || undefined}
+				onClick={blocker ? undefined : onReturn}
+			>
+				return to latest
+			</BannerAction>
+		</SimpleTooltip>
 	);
 }
 
@@ -45,10 +53,7 @@ export function CanvasVersionBanner() {
 							Restore this version
 						</BannerAction>{" "}
 						to keep it and the edits you made here, or{" "}
-						<BannerAction onClick={history.backToLatest}>
-							return to latest
-						</BannerAction>{" "}
-						without them.
+						<ReturnToLatest onReturn={history.backToLatest} /> without them.
 					</p>
 				</div>
 			)}
