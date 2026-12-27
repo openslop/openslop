@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { isPlaceholder } from "../placeholder";
 import { resolveElements } from "../resolve";
 import type { ContentElement } from "@/lib/canvas/types";
 import type { AssetResult } from "@/lib/connectors/types";
@@ -88,6 +89,30 @@ describe("resolveElements", () => {
 		);
 		expect(resolved).toHaveLength(1);
 		expect(resolved[0].id).toBe("img1");
+	});
+
+	it.each<[string, ContentElement["type"][], string[]]>([
+		[
+			"under speech",
+			["video", "sound", "speech"],
+			["video", "sound", "speech"],
+		],
+		["after the speech", ["speech", "video"], ["speech"]],
+		["with no speech", ["video", "music"], ["music"]],
+	])("keeps a visual with no result only %s", (_, types, kept) => {
+		const resolved = resolveElements(
+			[scene(types.map((type) => makeElement(type, type)))],
+			(id) => (id === "video" ? null : ASSET),
+		);
+		expect(resolved.map(({ id }) => id)).toEqual(kept);
+		expect(resolved.filter(isPlaceholder).map(({ id }) => id)).toEqual(
+			kept.filter((id) => id === "video"),
+		);
+	});
+
+	it("drops a visual with no result when its speech has none either", () => {
+		const elements = [makeElement("v1", "video"), makeElement("n1", "speech")];
+		expect(resolveElements([scene(elements)], () => null)).toEqual([]);
 	});
 
 	it("keeps the motion, looping and scene a video was given", () => {

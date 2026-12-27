@@ -2,6 +2,7 @@ import { sceneLabel } from "@/lib/canvas/constants";
 import { CONTENT_TYPES, type VisualKind } from "@/lib/canvas/types";
 import { mediaUrlAt } from "./clip-trim";
 import { toFrames } from "./frames";
+import { isPlaceholder } from "./placeholder";
 import { totalDuration } from "./sequences";
 import type { ResolvedElement, RenderLayout } from "./types";
 
@@ -42,7 +43,7 @@ export function findAdjacentSegmentStart(
 
 function toThumbnail(element: ResolvedElement): SeekThumbnail | null {
 	const { outputKind } = CONTENT_TYPES[element.type];
-	if (outputKind === "audio") return null;
+	if (outputKind === "audio" || isPlaceholder(element)) return null;
 	return {
 		url: mediaUrlAt(element.url, element.trimStartSec),
 		kind: outputKind,

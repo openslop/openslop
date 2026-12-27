@@ -7,6 +7,7 @@ import { useCurrentFrame, useVideoConfig, type VolumeProp } from "remotion";
 import { expect, it, vi } from "vitest";
 import { layoutOf } from "@/lib/render/__tests__/_layout";
 import { resolvedElement } from "@/lib/render/__tests__/_resolved-element";
+import { PLACEHOLDER_MEDIA } from "@/lib/render/placeholder";
 import type { ResolvedElement } from "@/lib/render/types";
 import { VideoComposition } from "../video-composition";
 
@@ -89,6 +90,13 @@ it("plays a trimmed video from its in-point, then holds its last frame in silenc
 	const held = playedAt(5, elements)["clip.mp4"];
 	expect(held?.sec).toBeCloseTo(5, 1);
 	expect(held?.muted).toBe(true);
+});
+
+it("plays only the speech over a video with nothing generated", () => {
+	const missing = clip({ ...PLACEHOLDER_MEDIA, id: "missing" });
+	expect(Object.keys(playedAt(5, [clip({}), missing, voice()]))).toEqual([
+		"voice.mp3",
+	]);
 });
 
 it("restarts a looping video at its in-point, still audible", () => {

@@ -1,5 +1,4 @@
 import remove from "lodash/remove";
-import { CONTENT_TYPES } from "@/lib/canvas/types";
 import {
 	FPS,
 	MIN_DURATION_SEC,
@@ -9,7 +8,7 @@ import {
 } from "./types";
 import { ASPECT_RATIO_DIMENSIONS } from "../project/aspect-ratio";
 import type { VideoSettings } from "../project/video-settings";
-import { blankScene } from "./blank-scene";
+import { blankScene, isStill } from "./placeholder";
 import { totalDuration } from "./sequences";
 import { loopStrideSec } from "./audio-fade";
 import { toFrames, toSeconds } from "./frames";
@@ -58,9 +57,6 @@ function cutAt(list: Sequence[] = [], cutoff: number) {
 		}
 	}
 }
-
-const isStill = ({ element }: Sequence) =>
-	CONTENT_TYPES[element.type].outputKind === "image";
 
 /** A foreground starts a scene, an overlay extends it, a background replaces its type's layer, and an effect starts with its visual or where the speech before it ends. */
 export function buildRenderLayout(
@@ -124,8 +120,8 @@ export function buildRenderLayout(
 
 	for (const list of Object.values(sequences)) cutAt(list, totalDurationSec);
 
-	// Cosmetic only: draws image clips on the timeline across their whole slot
-	for (const still of series.filter(isStill))
+	// Cosmetic only: draws stills on the timeline across their whole slot
+	for (const still of series.filter(({ element }) => isStill(element)))
 		still.duration = totalDuration(still);
 
 	return {

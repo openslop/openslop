@@ -7,7 +7,7 @@ import {
 	findSegmentAtFrame,
 	type SceneSegment,
 } from "../scene-segments";
-import { blankScene } from "../blank-scene";
+import { blankScene } from "../placeholder";
 import { layoutOf } from "./_layout";
 import { resolvedElement } from "./_resolved-element";
 
@@ -181,6 +181,7 @@ describe("buildSceneSegments", () => {
 			label: "Scene 2",
 			start: 0,
 			duration: 2,
+			thumbnail: null,
 		});
 	});
 });

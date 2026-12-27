@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { LOOP_CROSSFADE_SEC } from "../audio-fade";
 import { toFrames, toSeconds } from "../frames";
 import { transitionOverlapSec } from "../transitions";
-import { isBlankScene } from "../blank-scene";
+import { isPlaceholder, PLACEHOLDER_MEDIA } from "../placeholder";
+import { buildSceneSegments } from "../scene-segments";
 import { totalDuration } from "../sequences";
 import {
 	FPS,
@@ -117,7 +118,7 @@ describe("buildRenderLayout", () => {
 				el({ id: "n2", type: "speech", trimDurationSec: 4 }),
 			]);
 			expect(layout.series).toHaveLength(1);
-			expect(isBlankScene(layout.series[0].element)).toBe(true);
+			expect(isPlaceholder(layout.series[0].element)).toBe(true);
 			expect(totalDuration(layout.series[0])).toBe(7);
 			expect(layout.series[0].minDuration).toBe(7);
 			expect(seqs(layout, "speech")).toHaveLength(2);
@@ -162,7 +163,7 @@ describe("buildRenderLayout", () => {
 				el({ id: "img1", type: "image", trimDurationSec: 5 }),
 			]);
 			expect(layout.series).toHaveLength(2);
-			expect(isBlankScene(layout.series[0].element)).toBe(true);
+			expect(isPlaceholder(layout.series[0].element)).toBe(true);
 			expect(totalDuration(layout.series[0])).toBe(9);
 			expect(layout.series[1].element.id).toBe("img1");
 			expect(layout.series[1].start).toBeCloseTo(9 - OVERLAP, 5);
@@ -203,7 +204,7 @@ describe("buildRenderLayout", () => {
 				el({ id: "n3", type: "speech", trimDurationSec: 3 }),
 			]);
 			expect(layout.series).toHaveLength(2);
-			expect(isBlankScene(layout.series[0].element)).toBe(true);
+			expect(isPlaceholder(layout.series[0].element)).toBe(true);
 			expect(totalDuration(layout.series[0])).toBe(12);
 			expect(layout.series[1].element.id).toBe("img1");
 			expect(totalDuration(layout.series[1])).toBeCloseTo(5, 5);
@@ -212,6 +213,30 @@ describe("buildRenderLayout", () => {
 			expect(starts[1]).toBe(9);
 			expect(starts[2]).toBeCloseTo(12 - OVERLAP, 5);
 			expect(starts[3]).toBeCloseTo(14 - OVERLAP, 5);
+		});
+	});
+
+	describe("placeholders", () => {
+		it("holds a video with nothing generated for its own speech, not the scene before it", () => {
+			const layout = crossfaded([
+				el({ id: "video1", type: "video", trimDurationSec: 5 }),
+				el({
+					...PLACEHOLDER_MEDIA,
+					id: "video2",
+					type: "video",
+					sceneId: "s2",
+				}),
+				el({ id: "n1", type: "speech", sceneId: "s2", trimDurationSec: 4 }),
+				el({ id: "video3", type: "video", sceneId: "s3", trimDurationSec: 6 }),
+			]);
+			expect(layout.series.map(({ duration }) => duration)).toEqual([5, 4, 6]);
+			expect(layout.series.map(totalDuration)).toEqual([5, 4, 6]);
+			expect(seqs(layout, "speech")[0].start).toBe(layout.series[1].start);
+			expect(buildSceneSegments(layout).map(({ sceneId }) => sceneId)).toEqual([
+				"s1",
+				"s2",
+				"s3",
+			]);
 		});
 	});
 
@@ -403,7 +428,7 @@ describe("buildRenderLayout", () => {
 				el({ id: "m2", type: "music", trimDurationSec: 4 }),
 			]);
 			expect(layout.series).toHaveLength(2);
-			expect(isBlankScene(layout.series[0].element)).toBe(true);
+			expect(isPlaceholder(layout.series[0].element)).toBe(true);
 			expect(totalDuration(layout.series[0])).toBe(11);
 			expect(layout.series[1].element.id).toBe("video1");
 			expect(totalDuration(layout.series[1])).toBe(2);

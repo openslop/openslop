@@ -8,7 +8,7 @@ import {
 	trimCaptions,
 } from "../clip-trim";
 import { toCaption } from "@/lib/captions/word-captions";
-import { blankScene } from "../blank-scene";
+import { PLACEHOLDER_MEDIA } from "../placeholder";
 import { MIN_DURATION_SEC, type ResolvedElement } from "../types";
 import { resolvedElement } from "./_resolved-element";
 
@@ -22,14 +22,14 @@ const el = (over: Partial<ResolvedElement>) =>
 	});
 
 describe("trimmableEdges", () => {
-	it("trims both edges of media, only the end of a still, and nothing of the blank scene", () => {
+	it("trims both edges of media, only the end of a still, and nothing of a placeholder", () => {
 		expect(trimmableEdges(el({ mediaDurationSec: 5 }))).toEqual([
 			"start",
 			"end",
 		]);
 		const still = el({ type: "image", mediaDurationSec: 0 });
 		expect(trimmableEdges(still)).toEqual(["end"]);
-		expect(trimmableEdges(blankScene(still))).toEqual([]);
+		expect(trimmableEdges({ ...still, ...PLACEHOLDER_MEDIA })).toEqual([]);
 	});
 });
 

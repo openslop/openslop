@@ -15,8 +15,8 @@ import { DitherLoader } from "@/app/components/canvas/elements/dither-loader";
 import { GenerationIndicator } from "@/app/components/canvas/elements/generation-indicator";
 import { useGenerationJob } from "@/app/components/canvas/hooks/use-generation-job";
 import { useQueuedReason } from "@/app/components/canvas/hooks/use-queued-reason";
-import type { GenerationJob } from "@/lib/generation/element-generation";
 import { mediaUrlAt } from "@/lib/render/clip-trim";
+import { isPlaceholder } from "@/lib/render/placeholder";
 import { formatTimeRange } from "@/lib/render/timestamps";
 import type { ResolvedElement, Trim } from "@/lib/render/types";
 import { cn } from "@/lib/utils";
@@ -214,20 +214,20 @@ export function ClipOutline({
 
 function ClipPreview({
 	element,
-	regenerating,
+	generating,
 	pxPerSec,
 	trim,
 }: {
 	element: ResolvedElement;
-	regenerating: boolean;
+	generating: boolean;
 	pxPerSec: number;
 	trim: Trim;
 }) {
 	const { layer, outputKind } = ELEMENT_CONFIGS[element.type];
-	if (regenerating)
+	if (generating || isPlaceholder(element))
 		return (
 			<Preview>
-				<DitherLoader type={element.type} generating />
+				<DitherLoader type={element.type} generating={generating} />
 			</Preview>
 		);
 	if (layer === "audio")
@@ -245,11 +245,6 @@ function ClipPreview({
 		/>
 	);
 }
-
-const JOB_LABELS: Record<GenerationJob["state"], string> = {
-	queued: "queued",
-	generating: "regenerating",
-};
 
 export function TimelineClip({
 	clip,
@@ -272,14 +267,15 @@ export function TimelineClip({
 	const range = formatTimeRange(clip.start, clip.duration);
 	const job = useGenerationJob(element.id);
 	const queuedReason = useQueuedReason(element.id);
-	const regenerating = job?.state === "generating";
+	const placeholder = isPlaceholder(element);
 	const scene =
 		element.role === "foreground" ? sceneLabel(element.sceneNumber) : null;
 	const accessibleLabel = [
 		scene,
 		config.label,
+		placeholder && "nothing generated",
 		element.captions && "captioned",
-		job && JOB_LABELS[job.state],
+		job?.state,
 		range,
 	]
 		.filter(Boolean)
@@ -290,7 +286,11 @@ export function TimelineClip({
 			label={accessibleLabel}
 			colorClass={config.colorClass}
 			selected={selected}
-			className="timeline-clip-surface"
+			className={
+				placeholder
+					? "timeline-preview-surface border-dashed"
+					: "timeline-clip-surface"
+			}
 		>
 			<ClipHeader
 				icon={config.Icon}
@@ -300,7 +300,7 @@ export function TimelineClip({
 			<div className="flex min-h-0 flex-1">
 				<ClipPreview
 					element={element}
-					regenerating={regenerating}
+					generating={job?.state === "generating"}
 					pxPerSec={pxPerSec}
 					trim={trim}
 				/>

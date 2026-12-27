@@ -1,3 +1,4 @@
+import { isForeground, isSpeech } from "@/lib/canvas/guards";
 import { CONTENT_TYPES, type Scene } from "@/lib/canvas/types";
 import { getPromptText } from "@/lib/generation/inputs";
 import { getPrimaryUrl } from "@/lib/connectors/asset-url";
@@ -11,7 +12,9 @@ import {
 	getVolume,
 } from "../canvas/element-playback";
 import { trimClip } from "./clip-trim";
+import { PLACEHOLDER_MEDIA } from "./placeholder";
 
+/** What has a result, plus a placeholder for a visual still missing under generated speech. */
 export function resolveElements(
 	scenes: Scene[],
 	getResult: (id: string) => AssetResult | null,
@@ -19,17 +22,9 @@ export function resolveElements(
 	const resolved: ResolvedElement[] = [];
 
 	for (const [sceneIndex, scene] of scenes.entries()) {
-		for (const element of scene.children) {
-			const result = getResult(element.id);
-			if (!result) continue;
-
+		for (const [index, element] of scene.children.entries()) {
 			const spec = CONTENT_TYPES[element.type];
-			const url = getPrimaryUrl(result, spec.outputKind);
-			if (!url) continue;
-
-			const { durationSec: mediaDurationSec, textTimestamps } = result;
-
-			resolved.push({
+			const identity = {
 				id: element.id,
 				type: element.type,
 				role: spec.role,
@@ -37,6 +32,22 @@ export function resolveElements(
 				sceneId: scene.id,
 				sceneNumber: sceneIndex + 1,
 				prompt: getPromptText(element),
+			};
+			const result = getResult(element.id);
+			const url = getPrimaryUrl(result, spec.outputKind);
+			if (!result || !url) {
+				const holdsSpeech = scene.children
+					.slice(index + 1)
+					.some((after) => isSpeech(after) && getResult(after.id));
+				if (isForeground(element) && holdsSpeech)
+					resolved.push({ ...identity, ...PLACEHOLDER_MEDIA });
+				continue;
+			}
+
+			const { durationSec: mediaDurationSec, textTimestamps } = result;
+
+			resolved.push({
+				...identity,
 				url,
 				...trimClip(
 					mediaDurationSec,
