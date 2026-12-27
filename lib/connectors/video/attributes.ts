@@ -1,3 +1,4 @@
+import { disabledPluginsDef } from "../plugin-toggles";
 import { AttributeSchema } from "../attributes/schema";
 import {
 	durationDef,
@@ -25,6 +26,7 @@ export const videoAttributesFor = (model: ModelRef) => {
 			edit: { ...imagesEdit, continuity: true },
 		},
 		continuityDef,
+		disabledPluginsDef,
 		resolutionDef(resolutions),
 		durationDef(maxDurationSec),
 		loopDef,
