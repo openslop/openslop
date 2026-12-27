@@ -3,11 +3,18 @@ import { parseXmlTag } from "./parse-xml-tag";
 import type { ConnectorModels } from "@/lib/connectors/models";
 import { createCanvasElement } from "./create-canvas-element";
 import { makeNodeId } from "./node-utils";
-import type { CanvasElement, ElementType } from "./types";
+import {
+	ElementTypeSchema,
+	type CanvasElement,
+	type ElementType,
+} from "./types";
 import { unescapeXml } from "./xml-escape";
 
 const MIN_BUFFER_LENGTH = 5;
-const TAG_PATTERN = /<(\/?)([^<>/][^<>]*?)>/g;
+const TAG_PATTERN = new RegExp(
+	`<(/?)((?:${ElementTypeSchema.options.join("|")})(?=[\\s/>])[^<>]*)>`,
+	"g",
+);
 // A chunk can end mid-entity ("&am"); flushing it would decode the two halves
 // separately and lose the character.
 const PARTIAL_ENTITY = /&[a-z]*$/i;
@@ -47,17 +54,11 @@ export class OSMLStreamParser {
 		let lastIndex = 0;
 		for (const match of this.buffer.matchAll(TAG_PATTERN)) {
 			const [matched, closing, openTag] = match;
-			const { tag, attributes } = parseXmlTag(openTag);
-			const end = match.index + matched.length;
-			if (isElementType(tag)) {
-				const text = this.buffer.slice(lastIndex, match.index);
-				if (text.trim()) this.grow(text);
-				if (closing) this.current = undefined;
-				else this.open(tag, attributes);
-			} else {
-				this.grow(this.buffer.slice(lastIndex, end));
-			}
-			lastIndex = end;
+			const text = this.buffer.slice(lastIndex, match.index);
+			if (text.trim()) this.grow(text);
+			if (closing) this.current = undefined;
+			else this.open(openTag);
+			lastIndex = match.index + matched.length;
 		}
 		this.buffer = this.buffer.slice(lastIndex);
 	}
@@ -68,9 +69,11 @@ export class OSMLStreamParser {
 		this.changed.add(this.current);
 	}
 
-	private open(type: ElementType, attributes: Record<string, string>): void {
+	private open(openTag: string): void {
+		const { tag, attributes } = parseXmlTag(openTag);
+		if (!isElementType(tag)) return;
 		const { id = makeNodeId(), ...attrs } = attributes;
-		this.current = { id, type, attrs, text: "" };
+		this.current = { id, type: tag, attrs, text: "" };
 		this.changed.add(this.current);
 	}
 
