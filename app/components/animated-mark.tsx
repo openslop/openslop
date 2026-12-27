@@ -6,7 +6,7 @@ const MARK = {
 	dark: "/openslop-mark-animated-dark.svg",
 };
 
-/** The README lockup's own mark, folding once from its O into the logo, risen out of a blur. */
+/** The README lockup's own mark and loop, risen out of a blur as it folds from its O into the logo. */
 export function AnimatedMark() {
 	return (
 		<LogoImage

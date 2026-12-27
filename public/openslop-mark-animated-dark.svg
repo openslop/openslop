@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" overflow="visible">
 <style>
   .spinA, .markA, .blA { transform-box: view-box; transform-origin: 128px 128px; }
-  .spinA { animation: os-spinA 5.8s -3.277s 1 both; }
-  .rimA  { animation: os-ringA 5.8s -3.277s 1 both; }
-  .holeA { animation: os-holeA 5.8s -3.277s 1 both; }
-  .blA   { animation: os-foldA 5.8s -3.277s 1 both; }
+  .spinA { animation: os-spinA 5.8s -3.277s infinite; }
+  .rimA  { animation: os-ringA 5.8s -3.277s infinite; }
+  .holeA { animation: os-holeA 5.8s -3.277s infinite; }
+  .blA   { animation: os-foldA 5.8s -3.277s infinite; }
   @keyframes os-spinA {
     0%, 20%      { transform: rotate(0deg);            animation-timing-function: cubic-bezier(.5,0,.18,1); }
     43.5%, 56.5%   { transform: rotate(360deg);   animation-timing-function: cubic-bezier(.5,0,.18,1); }
