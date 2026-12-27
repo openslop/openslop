@@ -8,6 +8,7 @@ import { ICON_SIZES } from "@/components/ui/icon-button";
 import {
 	Popover,
 	PopoverContent,
+	PopoverText,
 	PopoverTrigger,
 } from "@/components/ui/popover";
 import { ButtonMenuTrigger } from "@/components/ui/select-menu";
@@ -58,9 +59,7 @@ function AdditionPopover({
 						/>
 					}
 				>
-					<p className="max-h-60 overflow-y-auto text-label wrap-break-word whitespace-pre-wrap text-muted-foreground">
-						{text}
-					</p>
+					<PopoverText>{text}</PopoverText>
 					<Button
 						variant="link"
 						size="inline"
