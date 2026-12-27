@@ -3,6 +3,7 @@
 import { act, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { Slate } from "slate-react";
+import { Toaster } from "sonner";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { insertElement } from "@/lib/canvas/insert-element";
 import { updateElementText } from "@/lib/canvas/editor-ops";
@@ -51,7 +52,7 @@ vi.mock("@/lib/project/canvas-version-storage", () => ({
 		list: async () => [],
 		read: async () => content("<image>an owl</image>"),
 		create: createVersion,
-		update: async () => {},
+		update: async (id: string) => ({ id, updatedAt: "2026-12-01" }),
 	}),
 }));
 
@@ -130,7 +131,8 @@ describe("useEditorSession", () => {
 	});
 
 	describe("while the project stays open", () => {
-		const root = createRoot(document.createElement("div"));
+		const page = document.createElement("div");
+		const root = createRoot(page);
 
 		afterEach(() => {
 			act(() => root.render(null));
@@ -156,6 +158,7 @@ describe("useEditorSession", () => {
 									storage={storageOf()}
 								>
 									<Session />
+									<Toaster />
 								</GenerationQueueProvider>
 							</AccountStoreProvider>
 						</ProjectStoreProvider>
@@ -214,6 +217,49 @@ describe("useEditorSession", () => {
 
 			await waitForAutosave();
 			expect(leave()).toBe(false);
+		});
+
+		const letToastsSettle = async () => {
+			await act(() => vi.advanceTimersByTimeAsync(100));
+			await act(() => vi.advanceTimersByTimeAsync(400));
+		};
+		const save = async (text: string) => {
+			await rewriteImage(text);
+			await waitForAutosave();
+			await letToastsSettle();
+		};
+
+		it("says a save failed after an earlier one landed, until the next one lands", async () => {
+			await open(createProjectStore());
+
+			await save("a lynx");
+			expect(page.textContent).toBe("Saved");
+
+			vi.spyOn(console, "error").mockImplementation(() => {});
+			saveProject.mockRejectedValueOnce(new Error("offline"));
+			await save("a stoat");
+			expect(page.textContent).toBe("Save failed: offline");
+
+			await save("a marten");
+			expect(page.textContent).toBe("Saved");
+		});
+
+		it("still says a save failed on coming back to a tab where an earlier one landed", async () => {
+			await open(createProjectStore());
+			const heldFrames: FrameRequestCallback[] = [];
+			const frames = vi
+				.spyOn(globalThis, "requestAnimationFrame")
+				.mockImplementation((frame) => heldFrames.push(frame));
+			await save("a lynx");
+			vi.spyOn(console, "error").mockImplementation(() => {});
+			saveProject.mockRejectedValueOnce(new Error("offline"));
+			await save("a stoat");
+
+			frames.mockRestore();
+			act(() => heldFrames.forEach((frame) => frame(0)));
+			await letToastsSettle();
+
+			expect(page.textContent).toBe("Save failed: offline");
 		});
 
 		it("saves a changed project setting", async () => {
