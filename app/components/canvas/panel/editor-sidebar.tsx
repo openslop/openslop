@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { Fragment, memo, type ReactNode } from "react";
 import {
 	FolderOpen,
@@ -38,6 +37,7 @@ import {
 } from "./panel-keys";
 import { ResizeHandle } from "@/app/components/resize/resize-handle";
 import { useResize } from "@/app/components/resize/use-resize";
+import { LeaveLink } from "@/app/components/leave-link";
 import { MediaPanel } from "../media/media-panel";
 import { AssetsPanel } from "./assets-panel";
 import { CanvasHistoryPanel } from "./canvas-history-panel";
@@ -157,9 +157,9 @@ function RailItem({
 		</>
 	);
 	return href ? (
-		<Link href={href} className={className} aria-label={name}>
+		<LeaveLink href={href} className={className} aria-label={name}>
 			{body}
-		</Link>
+		</LeaveLink>
 	) : (
 		<button
 			type="button"
@@ -220,7 +220,7 @@ function Rail() {
 
 /** The open panel at the width its handle is dragged to; a drag re-renders only this frame. */
 function ResizablePanel({ children }: { children: ReactNode }) {
-	const { size, handleProps, resizing } = useResize({
+	const { size, handle } = useResize({
 		axis: "horizontal",
 		defaultSize: PANEL_WIDTH.default,
 		minSize: PANEL_WIDTH.min,
@@ -235,13 +235,7 @@ function ResizablePanel({ children }: { children: ReactNode }) {
 			>
 				{children}
 			</div>
-			<ResizeHandle
-				axis="horizontal"
-				label="Resize side panel"
-				look="quiet"
-				resizing={resizing}
-				handleProps={handleProps}
-			/>
+			<ResizeHandle {...handle} label="Resize side panel" look="quiet" />
 		</>
 	);
 }

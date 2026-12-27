@@ -10,8 +10,8 @@ import {
 	restoreDraft,
 	ensureAsset,
 	removeAsset,
-	removeAssets,
 	removeNamedAsset,
+	removeProjectAssets,
 	setAsset,
 	setReferenceImages,
 } from "../asset-ops";
@@ -189,20 +189,22 @@ describe("setReferenceImages", () => {
 	});
 });
 
-describe("removeAssets", () => {
-	it("removes every asset and keeps the scenes", () => {
+describe("removeProjectAssets", () => {
+	it("removes the project's assets and keeps the media drafts and scenes", () => {
+		const draft = asset("asset_media_image", { text: "A wizard" });
 		const first = scene("s1", speech("n1"));
 		const editor = makeEditor([
 			asset("asset_style", { text: "ink wash" }),
 			asset("asset_avatar", { name: "Mia" }),
 			asset("asset_voice", { name: "Mia" }),
 			asset("asset_voice", { name: "Narrator" }),
+			draft,
 			first,
 		]);
 
-		removeAssets(editor);
+		removeProjectAssets(editor);
 
-		expect(editor.children).toEqual([first]);
+		expect(editor.children).toEqual([draft, first]);
 	});
 });
 

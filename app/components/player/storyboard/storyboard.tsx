@@ -2,7 +2,7 @@
 
 import { Fragment, useState } from "react";
 import { useSlateStatic } from "slate-react";
-import { ConfirmDeleteDialog } from "@/components/ui/confirm-delete-dialog";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Plus } from "@/components/ui/icon";
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import { findBlockById, removeBlock } from "@/lib/canvas/editor-ops";
@@ -65,7 +65,7 @@ export function Storyboard() {
 			<SceneInsertHandle
 				onInsert={() => insertScene(editor, [editor.children.length])}
 			/>
-			<ConfirmDeleteDialog
+			<ConfirmDialog
 				target={deleting}
 				onClose={() => setDeleting(undefined)}
 				title={(item) => `Delete scene ${item.sceneNumber}?`}

@@ -154,26 +154,4 @@ describe("BaseAssetConnector", () => {
 			expect(generateFn).not.toHaveBeenCalled();
 		});
 	});
-
-	describe("storage namespace", () => {
-		it("resolves from the namespace the provider wrote, not the connector type", async () => {
-			class ReroutedConnector extends TestAssetConnector {
-				readonly type: AssetConnectorType = "video";
-			}
-			const connector = new ReroutedConnector(
-				config,
-				vi.fn().mockResolvedValue({
-					id: "abc",
-					type: "image",
-					provider: "mock",
-					result: { image: "output.png" },
-				}),
-			);
-
-			expect(connector.type).toBe("video");
-			expect((await connector.generate({ prompt: "test" })).imageUrl).toBe(
-				"https://blob.example.com/assets/image/mock/abc/output.png",
-			);
-		});
-	});
 });

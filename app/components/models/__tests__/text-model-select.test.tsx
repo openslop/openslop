@@ -2,29 +2,17 @@
 
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import type { ModelRef, Effort } from "@/lib/connectors/types";
-
-const project = {
-	effort: "high" as Effort,
-	setEffort: vi.fn(),
-	updateModels: vi.fn(),
-};
-let model: ModelRef;
-
-vi.mock("@/lib/project/use-project", () => ({
-	useProject: (select: (state: typeof project) => unknown) => select(project),
-}));
-vi.mock("@/lib/connectors/use-default-models", () => ({
-	useDefaultModels: () => ({ text: model }),
-}));
-vi.mock("../use-provider-keys", () => ({
-	useProviderKeyLookup: () => () => ({ provider: "anthropic" }),
-}));
-vi.mock("@/lib/settings/use-settings", () => ({
-	useSettings: () => ({ open: vi.fn() }),
-}));
+import {
+	chooseModel,
+	openMenu,
+} from "@/app/components/canvas/__tests__/_mount";
+import type { ModelRef } from "@/lib/connectors/types";
+import { ProjectStoreProvider } from "@/lib/project/project-store-provider";
+import { createProjectStore, type ProjectStore } from "@/lib/project/store";
+import { account, providerKey } from "@/lib/user/__tests__/_account";
+import { AccountStoreProvider } from "@/lib/user/account-store-provider";
 
 import { TextModelSelect } from "../text-model-select";
 
@@ -32,22 +20,33 @@ const OPUS = { provider: "anthropic", model: "Claude Opus 5.5" } as const;
 const HAIKU = { provider: "anthropic", model: "Claude Haiku 4.5" } as const;
 
 let root: Root | undefined;
+let store: ProjectStore;
+
+beforeEach(() => {
+	store = createProjectStore();
+	store.getState().setEffort("high");
+});
 
 afterEach(() => {
 	act(() => root?.unmount());
 	document.body.innerHTML = "";
-	project.effort = "high";
 });
 
 function render(picked: ModelRef) {
-	model = picked;
+	store.getState().updateModels({ text: picked });
 	const container = document.body.appendChild(document.createElement("div"));
 	root = createRoot(container);
 	act(() =>
 		root?.render(
-			<TooltipProvider>
-				<TextModelSelect />
-			</TooltipProvider>,
+			<ProjectStoreProvider store={store}>
+				<AccountStoreProvider
+					account={{ ...account, providerKeys: [providerKey("anthropic")] }}
+				>
+					<TooltipProvider>
+						<TextModelSelect />
+					</TooltipProvider>
+				</AccountStoreProvider>
+			</ProjectStoreProvider>,
 		),
 	);
 	const trigger = container.querySelector("button");
@@ -90,7 +89,7 @@ describe("TextModelSelect", () => {
 	});
 
 	it("shows medium when the model doesn't take the project's effort", () => {
-		project.effort = "minimal";
+		store.getState().setEffort("minimal");
 
 		expect(render(OPUS).textContent).toBe("Claude Opus 5.5 · Medium");
 	});
@@ -116,7 +115,16 @@ describe("TextModelSelect", () => {
 		);
 		act(() => low?.click());
 
-		expect(project.setEffort).toHaveBeenCalledWith("low");
-		expect(project.updateModels).not.toHaveBeenCalled();
+		expect(store.getState().effort).toBe("low");
+		expect(store.getState().models).toEqual({ text: OPUS });
+	});
+
+	it("moves the project to the model picked", async () => {
+		render(OPUS);
+
+		await openMenu("button");
+		await chooseModel("Anthropic", "Claude Haiku 4.5");
+
+		expect(store.getState().models).toEqual({ text: HAIKU });
 	});
 });

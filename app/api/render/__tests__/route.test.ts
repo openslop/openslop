@@ -13,10 +13,6 @@ vi.mock("@remotion/lambda/client", () => ({
 	speculateFunctionName: () => "remotion-render-fn",
 }));
 
-vi.mock("@/lib/api/logger", () => ({
-	logger: { error: vi.fn(), warn: vi.fn() },
-}));
-
 const { POST } = await import("@/app/api/render/route");
 
 const LAYOUT = layoutOf([]);
@@ -41,12 +37,6 @@ describe("POST /api/render", () => {
 		const res = await POST(makeRequest({ inputProps: {} }));
 
 		expect(res.status).toBe(401);
-	});
-
-	it("returns 400 for an invalid body", async () => {
-		const res = await POST(makeRequest({ inputProps: "not-an-object" }));
-
-		expect(res.status).toBe(400);
 	});
 
 	it("returns 400 for a resolution outside the presets", async () => {

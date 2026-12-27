@@ -3,7 +3,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { ConfirmDeleteDialog } from "../confirm-delete-dialog";
+import { ConfirmDialog } from "../confirm-dialog";
 
 const container = document.body.appendChild(document.createElement("div"));
 let root: Root;
@@ -21,7 +21,7 @@ afterEach(() => {
 const render = (target: string | undefined) =>
 	act(() =>
 		root.render(
-			<ConfirmDeleteDialog
+			<ConfirmDialog
 				target={target}
 				onClose={onClose}
 				title={(name) => `Delete ${name}?`}
@@ -38,7 +38,7 @@ const button = (label: string) =>
 		(b) => b.textContent === label,
 	);
 
-describe("ConfirmDeleteDialog", () => {
+describe("ConfirmDialog", () => {
 	it("closes once the caller clears its target", () => {
 		render("Ada");
 		render(undefined);

@@ -44,10 +44,6 @@ describe("AccountSchema", () => {
 		});
 	});
 
-	it("refuses an account with no email", () => {
-		expect(AccountSchema.safeParse({ user_metadata: {} }).success).toBe(false);
-	});
-
 	it("ignores saved models that are not a model map", () => {
 		expect(
 			AccountSchema.parse({

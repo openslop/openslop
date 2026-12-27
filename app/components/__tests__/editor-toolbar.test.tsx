@@ -17,7 +17,10 @@ const state = vi.hoisted(() => ({
 }));
 
 vi.mock("@/lib/generation/generation-queue-provider", () => ({
-	useGenerationQueue: () => ({ cancelAll: state.cancelAll }),
+	useGenerationQueue: () => ({
+		cancelAll: state.cancelAll,
+		isBusy: () => state.generating,
+	}),
 	useQueueSelector: (select: (queue: { isBusy: () => boolean }) => unknown) =>
 		select({ isBusy: () => state.generating }),
 }));
@@ -49,6 +52,9 @@ vi.mock("../sloppy/sloppy-provider", () => ({
 	}),
 }));
 
+vi.mock("next/link", () => import("./_link"));
+vi.mock("next/navigation", () => ({ useRouter: () => ({}) }));
+
 vi.mock("../player/export-button", () => ({ ExportButton: () => null }));
 
 vi.mock("../user-profile", () => ({ default: () => null }));
@@ -60,10 +66,7 @@ beforeEach(() => {
 	root = createRoot(container);
 });
 
-afterEach(() => {
-	act(() => root.unmount());
-	container.replaceChildren();
-});
+afterEach(() => act(() => root.unmount()));
 
 function renderToolbar(
 	options: {
@@ -123,7 +126,25 @@ describe("EditorToolbar cancellation", () => {
 	});
 });
 
+describe("EditorToolbar breadcrumb", () => {
+	it("asks before leaving while media generates", async () => {
+		renderToolbar({ generating: true });
+
+		await click('nav[aria-label="Breadcrumb"] a');
+
+		expect(document.querySelector("[role=alertdialog]")).not.toBeNull();
+	});
+});
+
 describe("EditorToolbar generate all", () => {
+	it("generates the pending elements when pressed", async () => {
+		renderToolbar();
+
+		await click('button[aria-label="Generate pending"]');
+
+		expect(state.run).toHaveBeenCalledTimes(1);
+	});
+
 	it("generates nothing while Sloppy writes", async () => {
 		renderToolbar({ loading: true });
 

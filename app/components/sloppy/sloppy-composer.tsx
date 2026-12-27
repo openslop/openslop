@@ -26,6 +26,7 @@ import {
 import { LibraryMediaTile } from "../canvas/elements/asset-tiles";
 import { TooltipIconButton } from "@/components/ui/icon-button";
 import { useSloppy } from "./sloppy-provider";
+import { YoloToggle } from "./yolo-toggle";
 
 /** Each must be answerable by a tool in the registry, in under ~9 plain words. */
 const SUGGESTIONS = [
@@ -145,6 +146,7 @@ export function SloppyComposer() {
 						</TooltipIconButton>
 					</MediaPickerPopover>
 					<TextModelSelect side="top" />
+					<YoloToggle />
 					<SuggestionButton
 						onPick={suggest}
 						blocker={
