@@ -12,14 +12,7 @@ function makeEditor() {
 }
 
 function setChildren(editor: Editor, children: Element[]) {
-	Editor.withoutNormalizing(editor, () => {
-		while (editor.children.length) {
-			Transforms.removeNodes(editor, { at: [0] });
-		}
-		for (let i = 0; i < children.length; i++) {
-			Transforms.insertNodes(editor, children[i], { at: [i] });
-		}
-	});
+	editor.children = children;
 	Editor.normalize(editor, { force: true });
 }
 

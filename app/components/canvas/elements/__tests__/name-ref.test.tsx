@@ -33,11 +33,7 @@ vi.mock("../style/art-style-dialog", () => ({
 	ArtStyleDialog: () => null,
 }));
 
-const text = (id: string, value = "") => ({
-	id,
-	type: "image" as const,
-	text: value,
-});
+const text = (id: string, value = "") => ({ id, text: value });
 
 const image: ContentElement = {
 	id: "i",

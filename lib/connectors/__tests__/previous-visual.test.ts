@@ -1,10 +1,10 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { ContentElement } from "@/lib/canvas/types";
 import {
 	createPreviousVisualPlugin,
 	type ParamsWithPreviousVisual,
 } from "../video/plugins/previous-visual";
-import type { AssetResult, ConnectorPlugin } from "../types";
+import type { AssetResult } from "../types";
 import { dependenciesOf, readsOf } from "./_plugin-ctx";
 
 const captureFrames = vi.hoisted(() =>
@@ -16,10 +16,12 @@ vi.mock("@/lib/connectors/video/capture-frames", () => ({
 	captureFrames,
 }));
 
+const plugin = createPreviousVisualPlugin();
+
 const declaredOn = (
 	element: ContentElement,
 	canvas: ContentElement[] = [image, element],
-) => dependenciesOf(createPreviousVisualPlugin(), element, canvas);
+) => dependenciesOf(plugin, element, canvas);
 
 const video = (attrs: Record<string, string> = {}): ContentElement => ({
 	id: "video-1",
@@ -47,8 +49,6 @@ const PREVIOUS_IMAGE_RESULT: Record<string, AssetResult> = {
 };
 
 describe("previous-visual plugin", () => {
-	let plugin: ConnectorPlugin<ParamsWithPreviousVisual>;
-
 	const before = (
 		params: ParamsWithPreviousVisual,
 		dependencies: Record<string, AssetResult> = {},
@@ -59,10 +59,6 @@ describe("previous-visual plugin", () => {
 
 	const afterVideo = (params: ParamsWithPreviousVisual) =>
 		before(params, PREVIOUS_VIDEO_RESULT);
-
-	beforeEach(() => {
-		plugin = createPreviousVisualPlugin();
-	});
 
 	describe("dependencies", () => {
 		it("declares none when unlinked without a previous start frame", () => {
