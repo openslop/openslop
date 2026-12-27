@@ -11,7 +11,7 @@ import {
 	MOTION_EFFECTS,
 } from "@/lib/render/motion-effect-names";
 import { loopDef, trimEndDef } from "@/lib/connectors/attributes/common";
-import { lyricsDef } from "@/lib/connectors/music/attributes";
+import { lyricsDef, vocalsDef } from "@/lib/connectors/music/attributes";
 import {
 	CONTINUITY_ATTR,
 	START_FRAME_ATTR,
@@ -77,6 +77,8 @@ export const osml = {
 		- The body is a music prompt (see music-prompts).
 		- Put it right before the visual it starts with. Placed between two <speech>, it waits for the visual before it to run its own length.
 		- loops: how many times it repeats (default ${DEFAULT_LOOPS}). ${LOOPS_RULE} Music written to its runtime plays once; repeat only a short loop.
-		- ${lyricsDef.key}: "${TOGGLE_ON}" makes it a song with vocals (default "${lyricsDef.default}", instrumental). Use it only when the story needs a song, like a music video or a character singing, and never under speech.
+		- It is instrumental by default. Make a song only when the story needs one, like a music video or a character singing, and never under speech. The model has one of these for it:
+		  - ${vocalsDef.key}: "${TOGGLE_ON}" makes it a song, with the lyrics in the prompt.
+		  - ${lyricsDef.key}: every line to sing makes it a song.
 	`,
 } as const satisfies Skill;

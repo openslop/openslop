@@ -76,6 +76,11 @@ export type LlmModelEntry = ModelEntry & {
 	efforts: readonly [Effort, ...Effort[]];
 };
 
+/** A music model says when it sings lyrics written apart from its prompt. */
+export type MusicModelEntry = ModelEntry & {
+	takesLyrics?: true;
+};
+
 /** What each connector type's catalog entries carry. */
 export type ModelEntries = {
 	text: LlmModelEntry;
@@ -83,7 +88,7 @@ export type ModelEntries = {
 	image: ImageModelEntry;
 	video: VideoModelEntry;
 	sound: ModelEntry;
-	music: ModelEntry;
+	music: MusicModelEntry;
 	captions: ModelEntry;
 };
 
@@ -205,6 +210,7 @@ export interface Connector {
 
 export type MusicGenerateParams = ConnectorGenerateParams & {
 	durationSeconds?: number;
+	vocals?: string;
 	lyrics?: string;
 };
 

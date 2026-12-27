@@ -3,11 +3,7 @@ import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { stored } from "@/lib/canvas/__tests__/_assets";
 import { attributeSchemaFor } from "@/lib/canvas/element-connector";
-import {
-	connectorOf,
-	ContentTypeSchema,
-	ElementTypeSchema,
-} from "@/lib/canvas/types";
+import { connectorOf, ElementTypeSchema } from "@/lib/canvas/types";
 import { resolveAttributeSchema } from "@/lib/connectors/attributes/by-type";
 import { listModels } from "@/lib/connectors/models";
 import { TTS_GENDERS, TTS_LANGUAGES } from "@/lib/connectors/tts/enums";
@@ -68,7 +64,7 @@ describe("refine op attributes", () => {
 
 	it("takes what each type offers, in seconds, frames and a model's own options", () => {
 		expect(
-			insertMusic({ loops: "2", volume: "4", lyrics: "true" }).success,
+			insertMusic({ loops: "2", volume: "4", vocals: "true" }).success,
 		).toBe(true);
 		expect(
 			setAttrs({
@@ -120,21 +116,20 @@ describe("refine op attributes", () => {
 		expect(voice({ name: null }).success).toBe(false);
 	});
 
-	it("takes every key a type's models carry, from its default model", () => {
-		for (const type of ContentTypeSchema.options) {
-			const connector = connectorOf(type);
-			const keys = attributeSchemaFor(type).keys;
-			for (const model of listModels(connector))
-				expect(keys).toEqual(
-					expect.arrayContaining(resolveAttributeSchema(connector, model).keys),
-				);
-		}
+	it("takes a key only some of the type's models carry", () => {
+		expect(insertMusic({ lyrics: "Morning light" }).success).toBe(true);
+		expect(setAttrs({ lyrics: "Morning light" }).success).toBe(true);
 	});
 
 	it("gives a key one shape on every type that carries it", () => {
-		const defs = ElementTypeSchema.options.flatMap(
-			(type) => attributeSchemaFor(type).defs,
-		);
+		const defs = ElementTypeSchema.options.flatMap((type) => {
+			const connector = connectorOf(type);
+			return connector
+				? listModels(connector).flatMap(
+						(model) => resolveAttributeSchema(connector, model).defs,
+					)
+				: attributeSchemaFor(type).defs;
+		});
 
 		for (const shared of Object.values(groupBy(defs, ({ key }) => key))) {
 			const shapes = new Set(

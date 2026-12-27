@@ -14,10 +14,11 @@ import { modelSkillOf } from "../skills/model-skills";
 import { providerSkillOf } from "../skills/provider-skills";
 import { defineTool } from "./define-tool";
 
-const allowedValues = (def: AttributeDef): string =>
-	def.edit?.kind === "range"
-		? `${def.edit.min} to ${def.edit.max}`
-		: disjunction(optionsOf(def));
+function allowedValues(def: AttributeDef): string {
+	if (def.edit?.kind === "range") return `${def.edit.min} to ${def.edit.max}`;
+	if (def.edit?.kind === "text") return "as text";
+	return disjunction(optionsOf(def));
+}
 
 export const readModelAttributes = defineTool({
 	description: dedent`
