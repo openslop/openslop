@@ -1,7 +1,7 @@
 "use client";
 
 import { renderPrompt } from "@/lib/connectors/name-refs";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { TooltipIconButton } from "@/components/ui/icon-button";
@@ -33,6 +33,7 @@ import { cn } from "@/lib/utils";
 import {
 	useElementHistory,
 	useElementHistoryCostUsd,
+	useElementVersionCount,
 } from "../hooks/use-element-history";
 import { AudioPlayer } from "./audio-player";
 import { useGenerateControls } from "./generate-controls-context";
@@ -188,12 +189,12 @@ function LoadingRows() {
 	);
 }
 
-/**
- * Versions are read on open, and the list that subscribes to them only mounts
- * while the popover is open, so no card watches versions it never shows.
- */
+/** A closed card watches only the count; the list that watches the versions mounts on open. */
 export function ElementHistoryPopover({ elementId }: { elementId: string }) {
 	const { load: loadHistory } = useElementHistoryStore();
+	useEffect(() => loadHistory(elementId), [loadHistory, elementId]);
+	const count = useElementVersionCount(elementId);
+	const showsCount = count > 1;
 	const [open, setOpen] = useState(false);
 
 	return (
@@ -205,8 +206,23 @@ export function ElementHistoryPopover({ elementId }: { elementId: string }) {
 			}}
 		>
 			<PopoverTrigger asChild>
-				<HeaderIconButton label="Generation history">
+				<HeaderIconButton
+					label="Generation history"
+					className="relative"
+					ariaLabel={
+						showsCount ? `Generation history, ${count} versions` : undefined
+					}
+				>
 					<History />
+					{showsCount && (
+						<Badge
+							variant="muted"
+							size="count"
+							className="absolute top-0 right-0"
+						>
+							{count}
+						</Badge>
+					)}
 				</HeaderIconButton>
 			</PopoverTrigger>
 			<PopoverContent

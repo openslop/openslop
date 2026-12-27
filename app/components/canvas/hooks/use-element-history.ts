@@ -35,3 +35,7 @@ export function useElementHistoryCostUsd(
 		totalCostUsd(history.get(elementId)),
 	);
 }
+
+export function useElementVersionCount(elementId: string): number {
+	return useElementHistorySelector((history) => history.get(elementId).length);
+}
