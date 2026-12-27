@@ -51,7 +51,6 @@ beforeEach(() => {
 
 afterEach(() => {
 	act(() => root.unmount());
-	vi.useRealTimers();
 });
 
 const start = (mode: OnboardingMode) =>

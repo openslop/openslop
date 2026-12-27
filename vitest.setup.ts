@@ -1,4 +1,4 @@
-import { vi } from "vitest";
+import { afterEach, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 
@@ -21,5 +21,9 @@ vi.mock("next/headers", async (importOriginal) => ({
 	...(await importOriginal<typeof import("next/headers")>()),
 	headers: async () => new Headers(),
 }));
+
+afterEach(() => {
+	vi.useRealTimers();
+});
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });

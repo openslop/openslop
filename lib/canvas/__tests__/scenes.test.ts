@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { ZERO_WIDTH_SPACE } from "../constants";
 import type { ContentElement, Scene } from "../types";
 import {
 	isScriptEmpty,
@@ -16,14 +15,7 @@ const scene = (id: string, children: ContentElement[] = []): Scene => ({
 	children,
 });
 
-const speech = (id: string, body = ""): ContentElement => ({
-	id,
-	type: "speech",
-	children: [
-		{ id: `${id}-marker`, text: ZERO_WIDTH_SPACE },
-		{ id: `${id}-body`, text: body },
-	],
-});
+const speech = (id: string) => element(id, "speech");
 
 describe("isScriptEmpty", () => {
 	it("treats a canvas with no scenes as empty", () => {
@@ -31,7 +23,7 @@ describe("isScriptEmpty", () => {
 	});
 
 	it("counts any scene as a script, even one still blank", () => {
-		expect(isScriptEmpty([scene("s1", [speech("n1", "")])])).toBe(false);
+		expect(isScriptEmpty([scene("s1", [speech("n1")])])).toBe(false);
 	});
 });
 

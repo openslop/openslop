@@ -61,13 +61,6 @@ const IMAGE_ID = /<image[^>]*\bid="([^"]+)"/;
 const sceneSection = (script: string, scene: number): string =>
 	script.split(SCENE_MARKER_PATTERN)[scene] ?? "";
 
-function textOf(message: LanguageModelV3Prompt[number]): string {
-	if (typeof message.content === "string") return message.content;
-	return message.content
-		.map((part) => (part.type === "text" ? part.text : ""))
-		.join("");
-}
-
 function outputText(output: { type: string; value?: unknown }): string {
 	return typeof output.value === "string"
 		? output.value
@@ -90,7 +83,9 @@ function turnToolResults(prompt: LanguageModelV3Prompt): ToolResult[] {
 /** What the user actually asked for, apart from the prompt around it. */
 function lastUserText(prompt: LanguageModelV3Prompt): string {
 	const user = prompt.findLast((message) => message.role === "user");
-	return user ? textOf(user) : "";
+	return (user?.content ?? [])
+		.map((part) => (part.type === "text" ? part.text : ""))
+		.join("");
 }
 
 const isFirstTurn = (prompt: LanguageModelV3Prompt): boolean =>

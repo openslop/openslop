@@ -840,7 +840,8 @@
 
 .turbo[aria-pressed="true"]::before {
 	opacity: 1;
-	animation: turbo-drift 5s ease-in-out infinite;
+	/* Stepped, since each frame of a moving background repaints on the main thread */
+	animation: turbo-drift 5s steps(16) infinite;
 }
 
 .turbo[aria-pressed="true"]::after {

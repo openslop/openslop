@@ -18,12 +18,7 @@ import {
 } from "./element-generation";
 import { generationInputs, needsGeneration } from "./staleness";
 import type { CommittedVersion } from "./versions";
-import {
-	flattenGraph,
-	type GenerationNode,
-	type Landing,
-	type NodeId,
-} from "./graph";
+import { flattenGraph, type ElementNode, type GenerationNode } from "./graph";
 
 type ConcurrencyLimits = Record<AssetConnectorType, number>;
 
@@ -65,6 +60,8 @@ export class GenerationQueue {
 	subscribe = (listener: () => void) => this.store.subscribe(listener);
 	getGeneration = (id: string): ElementGeneration => this.store.get(id);
 	getJob = (id: string): GenerationJob | null => this.store.get(id).job;
+	getJobIds = (): string[] =>
+		this.store.ids().filter((id) => this.getJob(id) !== null);
 	getVersion = (id: string): Version | null => versionOf(this.store.get(id));
 	getResult = (id: string): AssetResult | null =>
 		this.getVersion(id)?.result ?? null;
@@ -134,14 +131,14 @@ export class GenerationQueue {
 	 * make, so drifting project state cannot let Generate All overwrite it.
 	 */
 	commitResult(
-		node: GenerationNode,
+		node: ElementNode,
 		result: AssetResult,
 		{ pinned = false }: { pinned?: boolean } = {},
 	): void {
 		this.abortJob(node.id);
 		this.commit({
 			elementId: node.id,
-			elementType: node.request.elementType,
+			elementType: node.elementType,
 			inputs: generationInputs(node, this),
 			result,
 			pinned,
@@ -175,11 +172,6 @@ export class GenerationQueue {
 		this.store.commit(version);
 		this.store.notify();
 		this.committed.notify(version);
-	}
-
-	private land(id: NodeId, { on, revise }: Landing, result: AssetResult) {
-		this.store.remove(id);
-		this.reviseResult(on, (current) => revise(current, result));
 	}
 
 	private abortJob(id: string) {
@@ -246,7 +238,7 @@ export class GenerationQueue {
 	private async runJob(node: GenerationNode) {
 		const {
 			id: elementId,
-			request: { elementType, connectorType },
+			request: { connectorType },
 		} = node;
 		const controller = new AbortController();
 		const { signal } = controller;
@@ -263,10 +255,15 @@ export class GenerationQueue {
 				signal,
 			);
 			if (signal.aborted) return;
-			if (node.lands) return this.land(elementId, node.lands, result);
+			if ("lands" in node) {
+				node.lands(result);
+				this.store.dropJob(elementId);
+				this.store.notify();
+				return;
+			}
 			this.commit({
 				elementId,
-				elementType,
+				elementType: node.elementType,
 				inputs,
 				result,
 				pinned: false,

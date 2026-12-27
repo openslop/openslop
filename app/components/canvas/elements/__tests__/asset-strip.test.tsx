@@ -21,7 +21,6 @@ import {
 	chooseTileMenuItem,
 	click,
 	clickButton,
-	menuItems,
 	mountOnCanvas,
 	noHistory,
 } from "@/app/components/canvas/__tests__/_mount";
@@ -135,17 +134,19 @@ describe("AssetStrip", () => {
 	};
 	const video = () => document.body.querySelector("video[autoplay]");
 
-	it("shows the project's media without offering to delete it", async () => {
+	it("deletes a file from the project once confirmed", async () => {
 		await openVideo();
 
-		expect(document.body.textContent).toContain("intro");
+		await chooseTileMenuItem("intro", "Delete");
 
-		await chooseTileMenuItem("intro");
+		expect(store.getState().media).toHaveLength(1);
+		expect(document.querySelector("[role=alertdialog]")?.textContent).toContain(
+			"Delete intro?",
+		);
 
-		expect(menuItems()).not.toContain("Delete");
-		expect(
-			document.body.querySelector('button[aria-label="Delete intro"]'),
-		).toBeNull();
+		await clickButton("Delete");
+
+		expect(store.getState().media).toEqual([]);
 	});
 
 	it("plays a video in place from its face, and stops it", async () => {

@@ -17,37 +17,13 @@ import {
 	mergeAttrs,
 	removeBlock,
 } from "../editor-ops";
-import {
-	flatAttributes,
-	splitAttributes,
-} from "@/lib/canvas/element-attributes";
+import { flatAttributes } from "@/lib/canvas/element-attributes";
 import { createCanvasElement } from "../create-canvas-element";
 import { isAssetElement } from "../guards";
 import { getContentElements } from "../scenes";
 import { inputsFor } from "@/lib/generation/__tests__/_graph";
 import { asset, makeEditor } from "./_assets";
-
-/** Mirrors `createCanvasElement`: a caret marker leaf, then the body. */
-function content(
-	type: ContentElement["type"],
-	id: string,
-	text = "",
-	attributes: Record<string, string> = {},
-): ContentElement {
-	return {
-		id,
-		type,
-		...splitAttributes(attributes),
-		children: [
-			{ id: `${id}-m`, text: ZERO_WIDTH_SPACE },
-			{ id: `${id}-t`, text },
-		],
-	};
-}
-
-function scene(children: ContentElement[], id = "s1"): Scene {
-	return { id, type: "scene", children };
-}
+import { markedContent as content, scene } from "./_fixtures";
 
 describe("findElementById", () => {
 	it("does not match scene elements", () => {

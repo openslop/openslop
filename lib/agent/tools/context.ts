@@ -1,3 +1,4 @@
+import type { Caption } from "@remotion/captions";
 import type { ElementResult, ResultView } from "../element-result";
 import type { ElementState } from "../element-state";
 import type { SpeechEstimate } from "@/lib/canvas/spoken-words";
@@ -35,6 +36,10 @@ export type AgentToolContext = Pick<
 	elementResult: (id: string) => Promise<ElementResult | undefined>;
 	elementStates: () => ElementState[];
 	generate: (ids?: string[]) => { queued: string[]; skipped: string[] };
+	cancelGeneration: (ids?: string[]) => {
+		cancelled: string[];
+		notRunning: string[];
+	};
 	generationSettled: (ids: string[]) => Promise<void>;
 	/** Resolves when whoever made the call needs an answer now. */
 	interrupted: () => Promise<void>;
@@ -43,7 +48,7 @@ export type AgentToolContext = Pick<
 	editScript: (ops: RefineOp[]) => RefineReport;
 	isConnected: (provider: Provider) => boolean;
 	generateCaptions: (ids?: string[]) => CaptionsReport;
-	captionMedia: (item: MediaItem) => Promise<void>;
+	captionMedia: (item: MediaItem) => Promise<Caption[] | undefined>;
 	setElementResult: (id: string, url: string) => Promise<void>;
 	viewMedia: (item: MediaItem) => Promise<ResultView>;
 	/** Searches the model the named voice speaks on, since a voice id only works there. */

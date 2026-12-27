@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { useSlateStatic } from "slate-react";
 import {
 	DropdownMenuItem,
@@ -17,8 +17,13 @@ import { Alternative, LayersPlus, MagicCaptions } from "@/components/ui/icon";
 import { addElementReferences } from "@/lib/canvas/asset-ops";
 import { REFERENCE_IMAGES_ATTR } from "@/lib/connectors/attributes/reference-images";
 import { isKindCaptionable, type GeneratableElement } from "@/lib/canvas/types";
-import { useGenerationQueue } from "@/lib/generation/generation-queue-provider";
+import { errorOf } from "@/lib/generation/element-generation";
+import {
+	useGenerationQueue,
+	useQueueSelector,
+} from "@/lib/generation/generation-queue-provider";
 import { useBuildContext } from "@/lib/generation/use-build-context";
+import { captionsNodeId } from "@/lib/captions/captions-job";
 import { useCaptionMedia } from "@/lib/captions/use-caption-media";
 import type { MediaItem } from "@/lib/project/media";
 import { useProject } from "@/lib/project/use-project";
@@ -31,6 +36,7 @@ import {
 } from "../elements/captions-menu";
 import { TileMenuItem } from "../elements/tile-actions";
 import { usesFor, type MediaUse } from "./media-uses";
+import { useDeleteMedia } from "./use-delete-media";
 
 /** Mounted as the menu opens, so the targets are read from the canvas as it is then. */
 function UseAsItems({ item, uses }: { item: MediaItem; uses: MediaUse[] }) {
@@ -113,22 +119,21 @@ function AddReferenceItem({
 function useMediaCaptions(item: MediaItem) {
 	const captionMedia = useCaptionMedia();
 	const setMediaCaptions = useProject((state) => state.setMediaCaptions);
-	const [generating, startGenerating] = useTransition();
+	const generation = useQueueSelector((q) =>
+		q.getGeneration(captionsNodeId(item.url)),
+	);
 	const [removing, setRemoving] = useState(false);
 	const captions = {
 		captioned: item.captions !== undefined,
+		error: errorOf(generation),
 		generate: () =>
-			startGenerating(async () => {
-				try {
-					await captionMedia(item);
-				} catch (error) {
-					toastError(error, `Couldn't generate captions for ${item.name}`);
-				}
-			}),
+			void captionMedia(item).catch((error: unknown) =>
+				toastError(error, `Couldn't generate captions for ${item.name}`),
+			),
 	};
 	return {
 		items: captionsActions(captions, () => setRemoving(true)),
-		pending: generating ? CAPTIONS_PENDING.generating : null,
+		pending: generation.job && CAPTIONS_PENDING[generation.job.state],
 		dialog: (
 			<ConfirmDialog
 				target={removing ? item.name : undefined}
@@ -161,25 +166,6 @@ function CaptionsItem({
 			</DropdownMenuSubContent>
 		</DropdownMenuSub>
 	);
-}
-
-/** Asks before taking a piece of media out of the project. */
-function useDeleteMedia(name: string) {
-	const removeMedia = useProject((state) => state.removeMedia);
-	const [confirming, setConfirming] = useState(false);
-	return {
-		request: () => setConfirming(true),
-		dialog: (
-			<ConfirmDialog
-				target={confirming ? name : undefined}
-				onClose={() => setConfirming(false)}
-				title={(target) => `Delete ${target}?`}
-				description="This deletes it from the project's media. It can't be undone. Elements already using it keep it."
-				actionLabel="Delete"
-				onConfirm={removeMedia}
-			/>
-		),
-	};
 }
 
 /** A piece of the project's media, with what the Media panel can do with it. */
