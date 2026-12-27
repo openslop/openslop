@@ -13,6 +13,8 @@ import { content, scene } from "@/lib/canvas/__tests__/_fixtures";
 import { withScenes } from "@/lib/canvas/editor/with-scenes";
 import { getElementBodyText } from "@/lib/canvas/osml-serializer";
 import { getContentElements } from "@/lib/canvas/scenes";
+import { ProjectStoreProvider } from "@/lib/project/project-store-provider";
+import { createProjectStore, ProjectDataSchema } from "@/lib/project/store";
 import { SloppyProvider, useSloppy } from "../sloppy-provider";
 
 const { runTool, textModel, fetchOrThrow } = vi.hoisted(() => ({
@@ -35,7 +37,6 @@ vi.mock("@/lib/agent/tools/use-agent-tools", () => ({
 }));
 let editor: Editor;
 vi.mock("slate-react", () => ({ useSlateStatic: () => editor }));
-vi.mock("@/lib/project/use-project", () => ({ useProject: () => "medium" }));
 vi.mock("@/lib/connectors/use-default-models", () => ({
 	useDefaultModels: () => ({ text: textModel() }),
 }));
@@ -125,9 +126,13 @@ beforeEach(async () => {
 	root = createRoot(container);
 	await settle(() =>
 		root.render(
-			<SloppyProvider>
-				<Probe onRender={(control) => (sloppy = control)} />
-			</SloppyProvider>,
+			<ProjectStoreProvider
+				store={createProjectStore(ProjectDataSchema.parse({ effort: "high" }))}
+			>
+				<SloppyProvider>
+					<Probe onRender={(control) => (sloppy = control)} />
+				</SloppyProvider>
+			</ProjectStoreProvider>,
 		),
 	);
 	await settle(() => sloppy.send("write a script"));
@@ -214,6 +219,12 @@ it("tells Sloppy why a tool failed", async () => {
 			errorText: "no element n1",
 		}),
 	);
+});
+
+it("runs a turn at the effort the project picked", () => {
+	expect(requests()).toMatchObject([
+		["/api/third-party/agent", { effort: "high" }],
+	]);
 });
 
 it("finishes a turn on the model it began with, and starts the next on the one picked since", async () => {

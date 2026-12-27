@@ -1,11 +1,12 @@
 // @vitest-environment happy-dom
 
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { act } from "react";
+import { act, type ReactNode } from "react";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { element, stored } from "@/lib/canvas/__tests__/_assets";
+import { asset, element, stored } from "@/lib/canvas/__tests__/_assets";
+import type { GeneratableElement } from "@/lib/canvas/types";
 import { flatAttributes } from "@/lib/canvas/element-attributes";
-import { findElementById } from "@/lib/canvas/editor-ops";
+import { findElementById, requireElement } from "@/lib/canvas/editor-ops";
 import { ProjectStoreProvider } from "@/lib/project/project-store-provider";
 import { createProjectStore } from "@/lib/project/store";
 import {
@@ -17,7 +18,8 @@ import {
 import { GenerationQueueProvider } from "@/lib/generation/generation-queue-provider";
 import { MediaPanelProvider } from "@/app/components/canvas/media/media-panel-context";
 import { EditorPanelProvider } from "@/app/components/canvas/panel/editor-panel-context";
-import { StartFramePicker } from "../start-frame-picker";
+import { PanelSection } from "@/app/components/canvas/panel/panel-card";
+import { DraftStartFrame, StartFramePicker } from "../start-frame-picker";
 
 vi.mock("@/app/components/canvas/workspace-context", () => ({
 	useShowWorkspace: () => true,
@@ -41,11 +43,7 @@ let store: ReturnType<typeof createProjectStore>;
 
 afterEach(() => canvas.unmount());
 
-function openPicker(startFrame: string, uploadedFrame?: string) {
-	const video = element("v1", "video", "", {
-		startFrame,
-		...(uploadedFrame && { uploadedFrame }),
-	});
+function mount(video: GeneratableElement, picker: ReactNode) {
 	canvas = mountOnCanvas([video]);
 	store = createProjectStore();
 	canvas.render(
@@ -53,17 +51,26 @@ function openPicker(startFrame: string, uploadedFrame?: string) {
 			<TooltipProvider>
 				<GenerationQueueProvider initialState={{}} storage={noHistory}>
 					<EditorPanelProvider>
-						<MediaPanelProvider>
-							<StartFramePicker
-								element={video}
-								attrKey="startFrame"
-								label="Start frame"
-							/>
-						</MediaPanelProvider>
+						<MediaPanelProvider>{picker}</MediaPanelProvider>
 					</EditorPanelProvider>
 				</GenerationQueueProvider>
 			</TooltipProvider>
 		</ProjectStoreProvider>,
+	);
+}
+
+function openPicker(startFrame: string, uploadedFrame?: string) {
+	const video = element("v1", "video", "", {
+		startFrame,
+		...(uploadedFrame && { uploadedFrame }),
+	});
+	mount(
+		video,
+		<StartFramePicker
+			element={video}
+			attrKey="startFrame"
+			label="Start frame"
+		/>,
 	);
 	const trigger = document.body.querySelector<HTMLButtonElement>(
 		'[aria-label^="Start frame:"]',
@@ -114,6 +121,27 @@ describe("StartFramePicker", () => {
 			startFrame: "previous",
 			uploadedFrame: PICTURE,
 		});
+	});
+
+	it("opens the video on nothing once None is picked, keeping the upload", async () => {
+		openPicker(PICTURE);
+
+		await click('[role="radio"][aria-label="None"]');
+
+		const [video] = requireElement(canvas.editor, "v1");
+		expect(flatAttributes(video)).toMatchObject({
+			startFrame: "none",
+			uploadedFrame: PICTURE,
+		});
+	});
+
+	it("opens the video on the kept upload once it is picked again", async () => {
+		openPicker("previous", PICTURE);
+
+		await click('[role="radio"][aria-label="Uploaded picture"]');
+
+		const [video] = requireElement(canvas.editor, "v1");
+		expect(flatAttributes(video)).toMatchObject({ startFrame: PICTURE });
 	});
 
 	it("moves the choice with the arrow keys", async () => {
@@ -192,6 +220,35 @@ describe("StartFramePicker", () => {
 
 		const [video] = findElementById(canvas.editor, "v1") ?? [];
 		expect(video && flatAttributes(video)).toMatchObject({
+			startFrame: PICTURE,
+			uploadedFrame: PICTURE,
+		});
+	});
+});
+
+describe("DraftStartFrame", () => {
+	it("opens the draft on the picture picked from the media library", async () => {
+		const draft = asset("asset_media_video");
+		mount(
+			draft,
+			<DraftStartFrame
+				element={draft}
+				attrKey="startFrame"
+				label="Start frame"
+				Section={PanelSection}
+			/>,
+		);
+		act(() =>
+			store
+				.getState()
+				.addMedia([{ kind: "image", name: "frame.png", url: PICTURE }]),
+		);
+
+		await click('button[aria-label="Add start frame"]');
+		await click('button[aria-label="Use this"]');
+
+		const [video] = requireElement(canvas.editor, draft.id);
+		expect(flatAttributes(video)).toMatchObject({
 			startFrame: PICTURE,
 			uploadedFrame: PICTURE,
 		});

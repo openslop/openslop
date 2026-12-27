@@ -24,7 +24,7 @@ class RealtimeWithNoTabOpen {
 			this.onmessage({
 				data: JSON.stringify([joinRef, ref, topic, name, body]),
 			});
-		if (payload.access_token !== "ada-token")
+		if (payload.access_token !== "ada-token" || topic !== "realtime:agent:ada")
 			return answer("phx_reply", { status: "error", response: {} });
 		answer("phx_reply", { status: "ok", response: {} });
 		answer("presence_state", {});

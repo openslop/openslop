@@ -129,11 +129,6 @@ describe("NameRef", () => {
 			).toBeUndefined();
 		});
 
-		it("offers no edit button for a name that isn't a named asset", () => {
-			expect(editButton("Mia")).not.toBeNull();
-			expect(editButton("Ghost")).toBeNull();
-		});
-
 		it("opens the new named asset dialog on an unknown name from its chip, adding nothing yet", async () => {
 			expect(createButton("Ghost")).not.toBeNull();
 

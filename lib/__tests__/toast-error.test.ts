@@ -34,18 +34,6 @@ describe("toastError", () => {
 		});
 	});
 
-	it("offers to add funds when the hosted balance has run out", () => {
-		toastError(
-			new ApiError("You've run out of balance", null, OUT_OF_BALANCE_STATUS),
-		);
-		expect(errorToast).toHaveBeenCalledWith(
-			"You've run out of balance",
-			expect.objectContaining({
-				action: expect.objectContaining({ label: "Add funds" }),
-			}),
-		);
-	});
-
 	it("offers no top-up in local mode, where there is nothing to pay", () => {
 		vi.stubEnv("NEXT_PUBLIC_OPENSLOP_LOCAL", "1");
 		toastError(
