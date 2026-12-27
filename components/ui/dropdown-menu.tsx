@@ -4,7 +4,6 @@ import * as React from "react";
 import { Check, ChevronRight, Circle } from "@/components/ui/icon";
 import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui";
 
-import { scrollOverDialog } from "@/components/ui/scroll-over-dialog";
 import { MenuSeparator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
 
@@ -43,7 +42,9 @@ function DropdownMenuContent({
 			<DropdownMenuPrimitive.Content
 				data-slot="dropdown-menu-content"
 				sideOffset={sideOffset}
-				{...scrollOverDialog}
+				// An open dialog's scroll lock cancels scrolling in portaled content.
+				onWheel={(event) => event.stopPropagation()}
+				onTouchMove={(event) => event.stopPropagation()}
 				className={cn(
 					"z-50 max-h-(--radix-dropdown-menu-content-available-height) min-w-32 origin-(--radix-dropdown-menu-content-transform-origin) overflow-x-hidden overflow-y-auto rounded-md border border-border elevated-surface p-1 font-body text-popover-foreground shadow-elevation-3 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",
 					className,
