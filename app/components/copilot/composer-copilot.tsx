@@ -337,7 +337,7 @@ export default function ComposerCopilot({
 				</div>
 			</div>
 			{media.isDraggingOver && (
-				<div className="pointer-events-none absolute inset-0 flex items-center justify-center rounded-xl bg-card/90 font-body text-body text-accent">
+				<div className="pointer-events-none absolute inset-0 flex items-center justify-center rounded-xl bg-card/90 font-body text-body text-foreground">
 					Drop files to add them to your media
 				</div>
 			)}
