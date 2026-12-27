@@ -8,14 +8,15 @@ const { load, upload } = spyBundleStore();
 
 const ours = new URL("https://assets.test/assets/upload/user/a/photo.png");
 
-const serveImage = async (width: number, height: number) => {
-	const png = await sharp({
+const serveImage = async (width: number, height: number, orientation = 1) => {
+	const jpeg = await sharp({
 		create: { width, height, channels: 3, background: "#808080" },
 	})
-		.png()
+		.withMetadata({ orientation })
+		.jpeg()
 		.toBuffer();
 	vi.spyOn(globalThis, "fetch").mockResolvedValue(
-		new Response(new Uint8Array(png)),
+		new Response(new Uint8Array(jpeg)),
 	);
 };
 
@@ -43,6 +44,15 @@ describe("resizedImage", () => {
 		await resizedImage("anthropic", ours, 3000);
 
 		expect(await uploadedSize()).toEqual({ width: 400, height: 300 });
+	});
+
+	it("keeps a phone photo upright", async () => {
+		const turnedOnItsSide = 6;
+		await serveImage(400, 300, turnedOnItsSide);
+
+		await resizedImage("anthropic", ours, 3000);
+
+		expect(await uploadedSize()).toEqual({ width: 300, height: 400 });
 	});
 
 	it("hosts each image's copy apart from the others", async () => {

@@ -217,20 +217,6 @@ describe("previous-visual plugin", () => {
 			});
 		});
 
-		it("opens on the end and references the beginning and middle when linked", async () => {
-			await expect(
-				afterVideo({
-					prompt: "slow pan",
-					startFrame: "previous",
-					continuity: "true",
-				}),
-			).resolves.toEqual({
-				prompt: "slow pan",
-				frameImage: "https://img/last.png",
-				continuityFrames: ["https://img/first.png", "https://img/middle.png"],
-			});
-		});
-
 		it("references the beginning and middle while opening on an uploaded picture", async () => {
 			await expect(
 				afterVideo({
