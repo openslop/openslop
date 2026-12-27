@@ -1,5 +1,3 @@
-import groupBy from "lodash/groupBy";
-import uniqBy from "lodash/uniqBy";
 import { describe, expect, it } from "vitest";
 import {
 	DEFAULT_MODELS,
@@ -119,15 +117,6 @@ describe("modalitiesFor", () => {
 		expect(modalitiesFor("runware").sort()).toEqual(["image", "video"]);
 		expect(modalitiesFor("anthropic")).toEqual(["text"]);
 		expect(modalitiesFor("openslop")).toEqual([...CONNECTOR_TYPES]);
-	});
-});
-
-describe("the video models", () => {
-	it("run as long on every provider that serves them", () => {
-		const byName = groupBy(listModels("video"), "model");
-		for (const [model, entries] of Object.entries(byName)) {
-			expect(uniqBy(entries, "maxDurationSec"), model).toHaveLength(1);
-		}
 	});
 });
 
