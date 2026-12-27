@@ -11,10 +11,11 @@ const AUDIO_URL = "https://v3b.fal.media/files/b/abc/song.wav";
 let calls: Call[] = [];
 let status: unknown;
 let output: unknown;
+let durationSec: number;
 
 const answer = (url: string): Response => {
 	if (url === AUDIO_URL)
-		return new Response(wav(90), { headers: { "Content-Type": "audio/wav" } });
+		return new Response(wav(durationSec), { headers: { "Content-Type": "audio/wav" } });
 	if (url.includes("/status")) return Response.json(status);
 	if (url.endsWith("/requests/req-1")) return Response.json(output);
 	return Response.json({ request_id: "req-1", status: "IN_QUEUE" });
@@ -22,6 +23,7 @@ const answer = (url: string): Response => {
 
 beforeEach(() => {
 	calls = [];
+	durationSec = 90;
 	status = { status: "COMPLETED" };
 	output = { audio: { url: AUDIO_URL } };
 	vi.stubGlobal(
@@ -122,6 +124,14 @@ describe("FalMusic", () => {
 			});
 			expect(costUsd).toBeCloseTo(1.2);
 		});
+	});
+
+	it("doesn't bill Eleven Music's MP3 padding as another minute", async () => {
+		durationSec = 60.05;
+
+		const { costUsd } = await generate("elevenlabs/music/v2.5");
+
+		expect(costUsd).toBeCloseTo(0.6);
 	});
 
 	describe("Lyria 3.5", () => {

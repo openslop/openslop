@@ -49,7 +49,8 @@ const REQUESTS: Record<ModelId, (cue: Cue) => FalAudioRequest> = {
 			force_instrumental: cue.kind === "instrumental",
 			output_format: "mp3_44100_128",
 		},
-		costUsd: (durationSec) => Math.ceil(durationSec / 60) * 0.6,
+		// An MP3 runs a few hundredths over the length asked for.
+		costUsd: (durationSec) => Math.ceil(Math.round(durationSec) / 60) * 0.6,
 	}),
 	"google/lyria-3.5": (cue) => ({
 		input: {
