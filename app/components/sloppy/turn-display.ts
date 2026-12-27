@@ -2,20 +2,22 @@ import compact from "lodash/compact";
 import { plural } from "@/lib/format";
 import type { StepPart } from "@/lib/agent/step-runs";
 import type { SloppyMetadata } from "@/lib/agent/types";
-import { stepPresentation } from "./tool-presentation";
 
 export const WAIT_FOR_SLOPPY = "Wait for Sloppy to finish";
 
-/** A run is named for its latest call; a thought only names a run of thoughts. */
-export const namingStep = (steps: StepPart[]): StepPart | undefined =>
-	steps.findLast((step) => step.type !== "reasoning") ?? steps.at(-1);
+/** "1m 12s", or "12s" under a minute. */
+export function workedTime(seconds: number): string {
+	const minutes = Math.floor(seconds / 60);
+	const rest = seconds % 60;
+	return minutes > 0 ? `${minutes}m ${rest}s` : `${rest}s`;
+}
 
 export function runLabel(steps: StepPart[], seconds?: number): string {
-	const latest = namingStep(steps);
 	return compact([
-		latest && stepPresentation(latest).label,
+		seconds === undefined
+			? "Worked"
+			: `Worked ${workedTime(Math.ceil(seconds))}`,
 		`${steps.length} ${plural(steps.length, "step")}`,
-		seconds !== undefined && `${Math.ceil(seconds)}s`,
 		steps.some((step) => step.state === "output-error") && "failed",
 	]).join(" · ");
 }

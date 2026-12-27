@@ -5,6 +5,7 @@ import {
 	runLabel,
 	runSeconds,
 	workedSeconds,
+	workedTime,
 } from "../turn-display";
 
 const thinking: StepPart = {
@@ -21,8 +22,28 @@ const reading: StepPart = {
 };
 
 describe("runLabel", () => {
-	it("names a run for its latest call, not the thought after it", () => {
-		expect(runLabel([reading, thinking])).toBe("Reading script · 2 steps");
+	it("sums a run up by its time and steps", () => {
+		expect(runLabel([reading, thinking], 11.2)).toBe("Worked 12s · 2 steps");
+	});
+
+	it("counts minutes for a run over a minute", () => {
+		expect(runLabel(Array(6).fill(reading), 71.2)).toBe(
+			"Worked 1m 12s · 6 steps",
+		);
+	});
+
+	it("still reads without a recorded time", () => {
+		expect(runLabel([reading, thinking])).toBe("Worked · 2 steps");
+	});
+});
+
+describe("workedTime", () => {
+	it("shows only seconds under a minute", () => {
+		expect(workedTime(12)).toBe("12s");
+	});
+
+	it("shows minutes and seconds from a minute on", () => {
+		expect(workedTime(72)).toBe("1m 12s");
 	});
 });
 

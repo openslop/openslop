@@ -24,6 +24,10 @@ function toggle() {
 }
 
 describe("Disclosure", () => {
+	it("leads with the label, the chevron after it", () => {
+		expect(toggle().firstElementChild?.textContent).toBe("Details");
+	});
+
 	it("points at no body while closed", () => {
 		expect(toggle().getAttribute("aria-expanded")).toBe("false");
 		expect(toggle().hasAttribute("aria-controls")).toBe(false);
