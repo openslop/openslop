@@ -36,6 +36,7 @@ import {
 } from "../elements/captions-menu";
 import { TileMenuItem } from "../elements/tile-actions";
 import { usesFor, type MediaUse } from "./media-uses";
+import { useDeleteMedia } from "./use-delete-media";
 
 /** Mounted as the menu opens, so the targets are read from the canvas as it is then. */
 function UseAsItems({ item, uses }: { item: MediaItem; uses: MediaUse[] }) {
@@ -165,25 +166,6 @@ function CaptionsItem({
 			</DropdownMenuSubContent>
 		</DropdownMenuSub>
 	);
-}
-
-/** Asks before taking a piece of media out of the project. */
-function useDeleteMedia(name: string) {
-	const removeMedia = useProject((state) => state.removeMedia);
-	const [confirming, setConfirming] = useState(false);
-	return {
-		request: () => setConfirming(true),
-		dialog: (
-			<ConfirmDeleteDialog
-				target={confirming ? name : undefined}
-				onClose={() => setConfirming(false)}
-				title={(target) => `Delete ${target}?`}
-				description="This deletes it from the project's media. It can't be undone. Elements already using it keep it."
-				actionLabel="Delete"
-				onConfirm={removeMedia}
-			/>
-		),
-	};
 }
 
 /** A piece of the project's media, with what the Media panel can do with it. */

@@ -15,6 +15,7 @@ import type { MediaItem } from "@/lib/project/media";
 import { useProject } from "@/lib/project/use-project";
 import { cn } from "@/lib/utils";
 import { useReferenceImages } from "../hooks/use-reference-images";
+import { useDeleteMedia } from "../media/use-delete-media";
 import { useEditorPanel } from "../panel/editor-panel-context";
 import { UploadingTile } from "./uploading-tile";
 import {
@@ -129,10 +130,12 @@ function useShownAsAsset(url: string): boolean {
 }
 
 function AssetStripMediaItem({ item }: { item: MediaItem }) {
+	const remove = useDeleteMedia(item.name);
 	if (useShownAsAsset(item.url)) return null;
 	return (
 		<li>
-			<LibraryMediaTile item={item} />
+			<LibraryMediaTile item={item} onDelete={remove.request} />
+			{remove.dialog}
 		</li>
 	);
 }
