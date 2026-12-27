@@ -14,7 +14,7 @@ function DialogFromPopover() {
 	return (
 		<>
 			<Popover>
-				<PopoverTrigger>Art style</PopoverTrigger>
+				<PopoverTrigger>Options</PopoverTrigger>
 				<PopoverContent>
 					<button type="button" onClick={() => setOpen(true)}>
 						Edit
@@ -23,7 +23,7 @@ function DialogFromPopover() {
 			</Popover>
 			<Dialog open={open} onOpenChange={setOpen}>
 				<DialogContent aria-describedby={undefined}>
-					<DialogTitle>Edit art style</DialogTitle>
+					<DialogTitle>Edit</DialogTitle>
 					<button type="button" onClick={() => setOpen(false)}>
 						Done
 					</button>
@@ -61,10 +61,10 @@ const press = async (name: string) => {
 
 it("returns focus to the popover's button when the popover closed under the dialog", async () => {
 	await render();
-	await press("Art style");
+	await press("Options");
 	await press("Edit");
 	expect(document.querySelector("[data-slot=popover-content]")).toBeNull();
 	await press("Done");
 
-	expect(document.activeElement).toBe(buttonNamed("Art style"));
+	expect(document.activeElement).toBe(buttonNamed("Options"));
 });
