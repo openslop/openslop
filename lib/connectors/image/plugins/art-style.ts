@@ -1,4 +1,4 @@
-import { Palette } from "@/components/ui/icon";
+import { Palette, PaletteOff } from "@/components/ui/icon";
 import { assetText } from "@/lib/canvas/assets";
 import type { ConnectorPlugin, PluginToggle } from "@/lib/connectors/types";
 
@@ -7,6 +7,7 @@ const ART_STYLE = "the art style";
 const toggle: PluginToggle = {
 	label: "Art style",
 	icon: Palette,
+	offIcon: PaletteOff,
 	asset: "asset_style",
 };
 

@@ -1,13 +1,17 @@
 // @vitest-environment happy-dom
 
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { Editable, type RenderElementProps } from "slate-react";
-import type { ContentElement } from "@/lib/canvas/types";
+import { act } from "react";
+import { Editor, Transforms, type Descendant } from "slate";
+import { Editable, ReactEditor, type RenderElementProps } from "slate-react";
+import { asset } from "@/lib/canvas/__tests__/_assets";
+import { isContentElement } from "@/lib/canvas/guards";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { content } from "@/lib/canvas/__tests__/_fixtures";
 import { click, mountOnCanvas } from "@/app/components/canvas/__tests__/_mount";
 import type { AssetResult } from "@/lib/connectors/types";
 import { ElementPrompt } from "../element-input";
+import { AssetEditProvider } from "../named-asset/asset-edit-provider";
 
 let result: AssetResult | null = null;
 vi.mock("../generate-controls-context", () => ({
@@ -24,8 +28,8 @@ const UNLOCK = "button";
 
 let canvas: ReturnType<typeof mountOnCanvas>;
 
-function mount(shown: AssetResult | null = null) {
-	canvas = mountOnCanvas([content("image", "i", "a red fox")]);
+function mount(shown: AssetResult | null = null, assets: Descendant[] = []) {
+	canvas = mountOnCanvas([...assets, content("image", "i", "a red fox")]);
 	return show(shown);
 }
 
@@ -37,14 +41,18 @@ function show(shown: AssetResult | null) {
 		element,
 	}: RenderElementProps) => (
 		<div {...attributes}>
-			<ElementPrompt element={element as ContentElement}>
-				{children}
-			</ElementPrompt>
+			{isContentElement(element) ? (
+				<ElementPrompt element={element}>{children}</ElementPrompt>
+			) : (
+				children
+			)}
 		</div>
 	);
 	return canvas.render(
 		<TooltipProvider>
-			<Editable renderElement={renderElement} />
+			<AssetEditProvider>
+				<Editable renderElement={renderElement} />
+			</AssetEditProvider>
 		</TooltipProvider>,
 	);
 }
@@ -104,5 +112,71 @@ describe("ElementPrompt", () => {
 
 		expect(lockedPrompt()).not.toBeNull();
 		expect(unlockButton()).toBeDefined();
+	});
+});
+
+describe("ElementPrompt's plugin toggles", () => {
+	const STYLE = asset("asset_style", { text: "cinematic anime" });
+	const CHIP = 'button[aria-label^="Art style"]';
+	const chip = () => document.body.querySelector<HTMLElement>(CHIP);
+	const editable = () =>
+		document.body.querySelector<HTMLElement>("[data-slate-editor]");
+	const openPrompt = () =>
+		act(async () => {
+			const { editor } = canvas;
+			Transforms.select(
+				editor,
+				Editor.end(editor, [editor.children.length - 1]),
+			);
+			editable()?.focus();
+		});
+
+	it("hides the art style while the prompt is collapsed", async () => {
+		await mount(null, [STYLE]);
+
+		expect(chip()).toBeNull();
+	});
+
+	it("shows the art style in the box once the prompt is open", async () => {
+		await mount(null, [STYLE]);
+
+		await openPrompt();
+
+		expect(chip()?.getAttribute("aria-label")).toBe("Art style: on");
+	});
+
+	it("shows nothing when no plugin would add anything", async () => {
+		await mount();
+
+		await openPrompt();
+
+		expect(chip()).toBeNull();
+	});
+
+	it("hides the art style again once the prompt loses focus", async () => {
+		await mount(null, [STYLE]);
+		await openPrompt();
+
+		await act(async () => editable()?.blur());
+
+		expect(chip()).toBeNull();
+	});
+
+	it("lets go of the prompt's focus when its popover opens", async () => {
+		await mount(null, [STYLE]);
+		await openPrompt();
+		await act(async () => chip()?.focus());
+
+		await click(CHIP);
+
+		expect(ReactEditor.isFocused(canvas.editor)).toBe(false);
+	});
+
+	it("shows nothing under the lock of an upload, which no prompt made", async () => {
+		await mount(upload("fox.png"), [STYLE]);
+
+		await openPrompt();
+
+		expect(chip()).toBeNull();
 	});
 });

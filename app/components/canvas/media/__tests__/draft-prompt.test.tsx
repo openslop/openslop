@@ -106,7 +106,7 @@ afterEach(() => {
 });
 
 describe("DraftPrompt", () => {
-	it("shows the art style in the box and switches it off on the canvas draft", async () => {
+	it("shows the art style in the box and switches it off and on for the canvas draft", async () => {
 		const chip = 'button[aria-label^="Art style"]';
 		await act(async () =>
 			Transforms.insertNodes(
@@ -115,14 +115,19 @@ describe("DraftPrompt", () => {
 				{ at: [0] },
 			),
 		);
-		expect(box().querySelector(chip)).not.toBeNull();
+		const label = () => box().querySelector(chip)?.getAttribute("aria-label");
+		const attributes = () =>
+			findAsset(canvas.editor.children, DRAFT)?.generationAttributes;
+		expect(label()).toBe("Art style: on");
 
 		await click(chip);
+		expect(document.body.textContent).toContain("cinematic anime");
 		await click('[role="switch"]');
+		expect(attributes()).toMatchObject({ disabledPlugins: "art-style" });
+		expect(label()).toBe("Art style: off");
 
-		expect(
-			findAsset(canvas.editor.children, DRAFT)?.generationAttributes,
-		).toMatchObject({ disabledPlugins: "art-style" });
+		await click('[role="switch"]');
+		expect(attributes()).not.toHaveProperty("disabledPlugins");
 	});
 
 	it("keeps the box and its focus while every keystroke lands in the draft", async () => {

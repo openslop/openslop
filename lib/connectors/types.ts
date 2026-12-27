@@ -127,10 +127,11 @@ export interface PluginContext {
 	signal?: AbortSignal;
 }
 
-/** Lets a draft switch the whole plugin off; `asset` is the project asset it draws on. */
+/** Lets an element switch the whole plugin off; `asset` is the project asset it draws on. */
 export type PluginToggle = {
 	label: string;
 	icon: IconComponent;
+	offIcon: IconComponent;
 	asset: EditableAssetType;
 };
 
