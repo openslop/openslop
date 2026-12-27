@@ -105,8 +105,8 @@ export function ElementPrompt({
 	const editor = useSlateStatic();
 	const selected = useSelected();
 	const focused = useFocused();
-	const open = selected && focused;
-	const toggles = usePluginToggles(element, open);
+	const toggles = usePluginToggles(element, selected && focused);
+	const open = (selected && focused) || toggles.popoverOpen;
 	const unlockButton = useUploadLock(() => {
 		Transforms.select(
 			editor,
@@ -120,7 +120,7 @@ export function ElementPrompt({
 			fold={open ? "open" : "clamped"}
 			dir={dir}
 			lock={unlockButton}
-			footer={toggles}
+			footer={toggles.chips}
 			className="flex-1"
 		>
 			{children}

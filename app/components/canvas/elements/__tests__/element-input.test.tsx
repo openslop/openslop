@@ -172,6 +172,31 @@ describe("ElementPrompt's plugin toggles", () => {
 		expect(ReactEditor.isFocused(canvas.editor)).toBe(false);
 	});
 
+	it("keeps the prompt open while its popover is", async () => {
+		await mount(null, [STYLE]);
+		await openPrompt();
+
+		await click(CHIP);
+
+		expect(document.body.querySelector(".line-clamp-2")).toBeNull();
+	});
+
+	it("hands focus back to the prompt when the chip closes its popover", async () => {
+		await mount(null, [STYLE]);
+		await openPrompt();
+		await click(CHIP);
+
+		await act(async () => {
+			chip()?.dispatchEvent(
+				new PointerEvent("pointerdown", { bubbles: true, button: 0 }),
+			);
+			chip()?.click();
+		});
+		await act(async () => new Promise((resolve) => setTimeout(resolve, 10)));
+
+		expect(ReactEditor.isFocused(canvas.editor)).toBe(true);
+	});
+
 	it("shows nothing under the lock of an upload, which no prompt made", async () => {
 		await mount(upload("fox.png"), [STYLE]);
 

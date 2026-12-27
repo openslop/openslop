@@ -38,6 +38,7 @@ function TogglePopover({
 	const { editAsset } = useAssetEditors();
 	const editor = useSlateStatic();
 	const focusLeft = useRef(false);
+	const trigger = useRef<HTMLButtonElement>(null);
 	const name = `${label}: ${enabled ? "on" : "off"}`;
 	const Icon = enabled ? icon : offIcon;
 	const changeOpen = (next: boolean) => {
@@ -53,6 +54,7 @@ function TogglePopover({
 			<SimpleTooltip label={name}>
 				<PopoverTrigger asChild>
 					<Button
+						ref={trigger}
 						variant="inset"
 						size="icon"
 						aria-label={name}
@@ -65,8 +67,8 @@ function TogglePopover({
 			<PopoverContent
 				align="start"
 				className="w-72"
-				onInteractOutside={() => {
-					focusLeft.current = true;
+				onInteractOutside={({ target }) => {
+					focusLeft.current = !trigger.current?.contains(target as Node);
 				}}
 				onCloseAutoFocus={(event) => {
 					event.preventDefault();
@@ -104,7 +106,7 @@ const NONE: ShownToggle[] = [];
 export function usePluginToggles(
 	element: GeneratableElement,
 	shown: boolean,
-): ReactNode {
+): { chips: ReactNode; popoverOpen: boolean } {
 	const canvas = useSlateStatic();
 	const [openName, setOpenName] = useState<string>();
 	const visible = shown || openName !== undefined;
@@ -119,7 +121,7 @@ export function usePluginToggles(
 				: NONE,
 		isEqual,
 	);
-	return (
+	const chips =
 		toggles.length > 0 &&
 		toggles.map((toggle) => (
 			<TogglePopover
@@ -131,6 +133,6 @@ export function usePluginToggles(
 					mergeAttrs(canvas, element.id, togglePlugin(toggle.name, element))
 				}
 			/>
-		))
-	);
+		));
+	return { chips, popoverOpen: openName !== undefined };
 }

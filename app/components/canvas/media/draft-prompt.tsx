@@ -122,9 +122,9 @@ export function DraftPrompt({ draft }: { draft: Draft }) {
 				updateElementText(canvas, draft.id, text),
 			),
 	);
-	const toggles = usePluginToggles(draft, true);
+	const { chips } = usePluginToggles(draft, true);
 	return (
-		<DraftFooterContext value={toggles}>
+		<DraftFooterContext value={chips}>
 			<ScratchPrompt
 				key={`${draft.id}:${names.join("|")}:${replaced}`}
 				draft={draft}
