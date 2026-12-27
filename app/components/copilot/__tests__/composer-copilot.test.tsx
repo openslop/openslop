@@ -169,7 +169,7 @@ it("holds the brief while an attached file uploads, then names the file in it", 
 
 it.each([
 	["Aspect ratio", "9:16", { aspectRatio: "9:16" }],
-	["Format", "Explainer", { format: "explainer" }],
+	["Format", "Faceless", { format: "faceless" }],
 	["Language", "Spanish", { language: "es" }],
 	["Length", "1-3 min", { length: "1-3m" }],
 ])("sets the project's %s to the one picked", async (name, pick, setting) => {
