@@ -3,6 +3,7 @@
 import { act, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { Slate } from "slate-react";
+import { Toaster } from "sonner";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { updateElementText } from "@/lib/canvas/editor-ops";
 import { getContentElements } from "@/lib/canvas/scenes";
@@ -49,7 +50,7 @@ vi.mock("@/lib/project/canvas-version-storage", () => ({
 		list: async () => [],
 		read: async () => content("<image>an owl</image>"),
 		create: createVersion,
-		update: async () => {},
+		update: async (id: string) => ({ id, updatedAt: "2026-12-01" }),
 	}),
 }));
 
@@ -202,6 +203,31 @@ describe("useEditorSession", () => {
 
 			await waitForAutosave();
 			expect(leave()).toBe(false);
+		});
+
+		it("says a save failed after an earlier one landed, until the next one lands", async () => {
+			const page = document.createElement("div");
+			const toaster = createRoot(page);
+			act(() => toaster.render(<Toaster />));
+			open(createProjectStore());
+			const save = async (text: string) => {
+				await rewriteImage(text);
+				await waitForAutosave();
+				await act(() => vi.advanceTimersByTimeAsync(100));
+				await act(() => vi.advanceTimersByTimeAsync(400));
+			};
+
+			await save("a lynx");
+			expect(page.textContent).toBe("Saved");
+
+			vi.spyOn(console, "error").mockImplementation(() => {});
+			saveProject.mockRejectedValueOnce(new Error("offline"));
+			await save("a stoat");
+			expect(page.textContent).toBe("Save failed: offline");
+
+			await save("a marten");
+			expect(page.textContent).toBe("Saved");
+			act(() => toaster.unmount());
 		});
 
 		it("saves a changed project setting", async () => {
