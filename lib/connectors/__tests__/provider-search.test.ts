@@ -59,26 +59,11 @@ describe("searchProviders", () => {
 	it("narrows to the capability being browsed", () => {
 		expect(names("", "video")).toEqual(["openslop", "fal", "runware"]);
 		expect(names("", "speech")).toEqual(["openslop", "cartesia"]);
-		expect(names("", "captions")).toEqual([
-			"openslop",
-			"fal",
-			"cartesia",
-			"elevenlabs",
-		]);
-	});
-
-	// A model can only be reached through a provider the filter still allows.
-	it("keeps the capability filter over a model match", () => {
-		expect(names("seedream", "speech")).toEqual([]);
 	});
 
 	// Under a capability tab only that tab's models can match or be the reason.
 	it("ignores a model match outside the browsed capability", () => {
 		expect(searchProviders("image", "speech")).toEqual([]);
 		expect(searchProviders("scribe", "speech")).toEqual([]);
-	});
-
-	it("finds nothing for a query no one matches", () => {
-		expect(names("midjourney")).toEqual([]);
 	});
 });

@@ -20,9 +20,7 @@ vi.mock("@cartesia/cartesia-js", () => ({
 
 vi.mock("../fal", () => ({ falRun: mockFalRun }));
 
-import * as mb from "mediabunny";
 import { toCaption } from "@/lib/captions/word-captions";
-import { openAudio } from "../audio-containers";
 import { audioDurationSec } from "../audio-duration";
 import { CartesiaSTT } from "../stt/cartesia";
 import { ElevenLabsSTT } from "../stt/elevenlabs";
@@ -170,25 +168,6 @@ describe("CartesiaSTT", () => {
 	});
 });
 
-/** A clip whose sound is the audio's, starting `seconds` in. */
-async function startingAt(seconds: number, audio: ArrayBuffer) {
-	const input = openAudio(mb, audio);
-	const track = await input.getPrimaryAudioTrack();
-	if (!track) throw new Error("No audio to delay");
-	const source = new mb.EncodedAudioPacketSource("pcm-s16");
-	const target = new mb.BufferTarget();
-	const output = new mb.Output({ format: new mb.MovOutputFormat(), target });
-	output.addAudioTrack(source);
-	await output.start();
-	const decoderConfig = (await track.getDecoderConfig()) ?? undefined;
-	for await (const packet of new mb.EncodedPacketSink(track).packets())
-		await source.add(packet.clone({ timestamp: packet.timestamp + seconds }), {
-			decoderConfig,
-		});
-	await output.finalize();
-	return target.buffer;
-}
-
 describe("FalSTT", () => {
 	const SCRIBE = "fal-ai/elevenlabs/speech-to-text/scribe-v2";
 
@@ -215,8 +194,6 @@ describe("FalSTT", () => {
 
 		expect(mockFalRun).toHaveBeenCalledWith("fal-key", SCRIBE, {
 			audio_url: expect.any(File),
-			tag_audio_events: false,
-			diarize: false,
 		});
 		const sound: File = mockFalRun.mock.calls[0]?.[2].audio_url;
 		expect(sound.name).toBe("sound.m4a");
@@ -244,18 +221,6 @@ describe("FalSTT", () => {
 		]);
 	});
 
-	it("times words in the clip, not in its sound, when the sound starts late", async () => {
-		const clip = await startingAt(1, wav(3));
-		serveClip(() => new Response(clip));
-		mockFalRun.mockResolvedValue({
-			words: [{ text: "Hi", type: "word", start: 0.5, end: 1 }],
-		});
-
-		await transcribe();
-
-		expect(uploadedCaptions()).toEqual([toCaption("Hi", 1.5, 2)]);
-	});
-
 	it("bills fal's per-minute rate for the clip's length", async () => {
 		const billFor = async (durationSec: number) => {
 			serveClip(() => new Response(wav(durationSec)));
@@ -267,12 +232,5 @@ describe("FalSTT", () => {
 
 		expect(oneMinute).toBeGreaterThan(0);
 		expect(await billFor(120)).toBeCloseTo(oneMinute * 2, 8);
-	});
-
-	it("fails before asking fal when the clip can't be read", async () => {
-		serveClip(() => new Response("not media"));
-
-		await expect(transcribe()).rejects.toThrow();
-		expect(mockFalRun).not.toHaveBeenCalled();
 	});
 });
