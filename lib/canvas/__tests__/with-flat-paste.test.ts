@@ -14,7 +14,13 @@ import {
 	getElementBodyText,
 	serializeOSMLWithScenes,
 } from "@/lib/canvas/osml-serializer";
-import { content, scene, seedScene, shape } from "./_fixtures";
+import {
+	content,
+	fakeDataTransfer,
+	scene,
+	seedScene,
+	shape,
+} from "./_fixtures";
 
 function makeEditor(): CanvasEditor {
 	const editor = withNodeId(
@@ -29,9 +35,7 @@ function pasteFragment(editor: CanvasEditor, fragment: unknown[]) {
 	vi.stubGlobal("window", { atob });
 	const encoded = btoa(encodeURIComponent(JSON.stringify(fragment)));
 	const html = `<span data-slate-fragment="${encoded}"></span>`;
-	editor.insertFragmentData({
-		getData: (format: string) => (format === "text/html" ? html : ""),
-	} as DataTransfer);
+	editor.insertFragmentData(fakeDataTransfer({ "text/html": html }));
 }
 
 describe("withFlatPaste", () => {
@@ -82,8 +86,21 @@ describe("withFlatPaste", () => {
 	});
 });
 
+describe("withFlatPaste plain text from the clipboard", () => {
+	it("keeps newlines inside the current element", () => {
+		const editor = makeEditor();
+		seedScene(editor, scene([content("speech", "n0", "hello")]));
+
+		editor.insertTextData(fakeDataTransfer({ "text/plain": "a\r\nb\rc" }));
+
+		const elements = getContentElements(editor.children);
+		expect(elements).toHaveLength(1);
+		expect(getElementBodyText(elements[0])).toBe("helloa\nb\nc");
+	});
+});
+
 describe("withFlatPaste fragment from the clipboard", () => {
-	it("keeps an element's attributes and text", () => {
+	it("keeps an element's attributes and text, under an id of its own", () => {
 		const editor = makeEditor();
 		seedScene(editor, scene([content("image", "i0")]));
 
@@ -97,6 +114,7 @@ describe("withFlatPaste fragment from the clipboard", () => {
 		]);
 
 		const [speech] = getContentElements(editor.children);
+		expect(speech.id).not.toBe("c1");
 		expect(speech.generationAttributes?.name).toBe("Lyra");
 		expect(getElementBodyText(speech)).toBe("Hi there");
 	});

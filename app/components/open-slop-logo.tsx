@@ -1,8 +1,4 @@
-export default function OpenSlopLogo({
-	className = "w-14 h-auto",
-}: {
-	className?: string;
-}) {
+export default function OpenSlopLogo({ className }: { className: string }) {
 	return (
 		<svg
 			xmlns="http://www.w3.org/2000/svg"

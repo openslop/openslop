@@ -143,11 +143,6 @@ export class GenerationStore {
 		this.setOutcome(id, outcome);
 	}
 
-	remove(id: string) {
-		if (versionOf(this.get(id))) this.resultRevision++;
-		this.generations.delete(id);
-	}
-
 	dropJob(id: string) {
 		if (this.get(id).outcome.state === "empty") this.generations.delete(id);
 		else this.setJob(id, null);

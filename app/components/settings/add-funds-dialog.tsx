@@ -1,7 +1,6 @@
 "use client";
 
 import { useId, useState, useTransition } from "react";
-import { usePathname, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import {
 	DialogContent,
@@ -25,7 +24,6 @@ import {
 	TopUpAmountUsd,
 } from "@/lib/billing/top-up";
 import { ApiError, apiJson } from "@/lib/clients/http";
-import { settingsQuery } from "@/lib/settings/use-settings";
 import { toastError } from "@/lib/toast-error";
 
 type CustomAmount = { kind: "custom"; input: string; touched: boolean };
@@ -50,7 +48,7 @@ export function AddFundsDialog({
 }: {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
-	returnPath?: ReturnPath;
+	returnPath: ReturnPath;
 }) {
 	return (
 		<MountedDialog open={open} onOpenChange={onOpenChange}>
@@ -68,12 +66,10 @@ export function AddFundsDialog({
 export const ADD_FUNDS_DESCRIPTION =
 	"Top up your balance for OpenSlop models. Funds never expire.";
 
-/** Where checkout comes back to, worked out just before leaving. Settings by default. */
+/** Where checkout comes back to, worked out just before leaving. */
 type ReturnPath = () => string | Promise<string>;
 
-export function AddFundsForm({ returnPath }: { returnPath?: ReturnPath }) {
-	const pathname = usePathname();
-	const params = useSearchParams();
+export function AddFundsForm({ returnPath }: { returnPath: ReturnPath }) {
 	const amountLabelId = useId();
 	const customId = useId();
 	const customErrorId = useId();
@@ -133,9 +129,7 @@ export function AddFundsForm({ returnPath }: { returnPath?: ReturnPath }) {
 						body: {
 							amountUsd,
 							promotionCode: code || undefined,
-							returnPath: returnPath
-								? await returnPath()
-								: `${pathname}?${settingsQuery(params, "models")}`,
+							returnPath: await returnPath(),
 						},
 					},
 				);

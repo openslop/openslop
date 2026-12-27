@@ -1,7 +1,7 @@
+import { resolveAttributeSchema } from "@/lib/connectors/attributes/by-type";
 import { nameDef } from "@/lib/connectors/attributes/common";
 import { referenceImagesDef } from "@/lib/connectors/attributes/reference-images";
 import { AttributeSchema } from "@/lib/connectors/attributes/schema";
-import { resolveAttributeSchema } from "@/lib/connectors/factory";
 import { resolveModel } from "@/lib/connectors/models";
 import type { ConnectorRegistry } from "@/lib/connectors/registry";
 import { VOICE_ATTRIBUTES } from "@/lib/connectors/voice/attributes";
@@ -16,7 +16,7 @@ import {
 	connectorOf,
 	type ElementType,
 	type ProjectAssetType,
-	type GeneratedElement,
+	type GeneratableElement,
 	type CanvasElement,
 } from "./types";
 
@@ -28,7 +28,7 @@ type ElementConnector = {
 
 /** The connector, model and plugins an element generates with. */
 export function resolveElementConnector(
-	element: GeneratedElement,
+	element: GeneratableElement,
 	registry: ConnectorRegistry,
 	canvas: CanvasElement[],
 ): ElementConnector {

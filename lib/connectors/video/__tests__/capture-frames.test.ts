@@ -155,4 +155,13 @@ describe("a video cut short", () => {
 			[0.5, 4.5, 8.5],
 		]);
 	});
+
+	it("gives the last frame of the new cut after a trim, not the one uploaded before it", async () => {
+		await expect(
+			captureFrames("https://vid/trimmed.mp4", ["last"]),
+		).resolves.toEqual(["https://img/frame@8.5"]);
+		await expect(
+			captureFrames("https://vid/trimmed.mp4", ["last"], 4),
+		).resolves.toEqual(["https://img/frame@4.5"]);
+	});
 });

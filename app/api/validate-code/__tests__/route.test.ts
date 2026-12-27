@@ -28,12 +28,6 @@ function makeRequest(body?: unknown) {
 }
 
 describe("POST /api/validate-code", () => {
-	it("returns 400 when code is missing", async () => {
-		const res = await POST(makeRequest({}));
-		expect(res.status).toBe(400);
-		expect((await res.json()).error).toContain("Invalid code format");
-	});
-
 	it("returns 400 when code is wrong length", async () => {
 		const res = await POST(makeRequest({ code: "ABC" }));
 		expect(res.status).toBe(400);

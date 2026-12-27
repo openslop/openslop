@@ -12,7 +12,7 @@ import { sceneVisuals } from "@/lib/canvas/scenes";
 import {
 	CONTENT_TYPES,
 	type ContentElement,
-	type GeneratedElement,
+	type GeneratableElement,
 } from "@/lib/canvas/types";
 import { REFERENCE_IMAGES_ATTR } from "@/lib/connectors/attributes/reference-images";
 import {
@@ -26,7 +26,7 @@ import type { MediaItem } from "@/lib/project/media";
 import type { UploadKind } from "@/lib/upload/upload-files";
 import { commitUploaded } from "@/lib/upload/uploaded-result";
 
-type UseTarget = { label: string; element: GeneratedElement };
+type UseTarget = { label: string; element: GeneratableElement };
 
 type ApplyDeps = {
 	editor: Editor;
@@ -40,7 +40,7 @@ export type MediaUse = {
 	targets: (nodes: Descendant[], kind: UploadKind) => UseTarget[];
 	apply: (
 		deps: ApplyDeps,
-		element: GeneratedElement,
+		element: GeneratableElement,
 		item: MediaItem,
 	) => void | Promise<void>;
 };
