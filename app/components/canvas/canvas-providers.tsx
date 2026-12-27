@@ -15,7 +15,6 @@ import { AutoScrollProvider } from "../scene-selection/auto-scroll-context";
 import { WorkspaceProvider } from "./workspace-context";
 import { ActiveCaptionFont } from "./caption-fonts";
 import { SloppyProvider } from "../sloppy/sloppy-provider";
-import { UnsentMessageProvider } from "../sloppy/unsent-message-provider";
 import { SloppyUnread } from "../sloppy/sloppy-unread";
 import { AgentBridge } from "../sloppy/agent-bridge";
 import { EditorPanelProvider } from "./panel/editor-panel-context";
@@ -35,7 +34,6 @@ const CanvasScopedProviders = composeProviders(
 	PlayingElementsProvider,
 	AutoScrollProvider,
 	SloppyProvider,
-	UnsentMessageProvider,
 	EditorPanelProvider,
 	MediaPanelProvider,
 	AssetEditProvider,

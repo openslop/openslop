@@ -1,7 +1,7 @@
 "use client";
 
 import TextareaAutosize from "react-textarea-autosize";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import {
 	CornerDownLeft,
 	Lightbulb,
@@ -26,7 +26,6 @@ import {
 import { LibraryMediaTile } from "../canvas/elements/asset-tiles";
 import { TooltipIconButton } from "@/components/ui/icon-button";
 import { useSloppy } from "./sloppy-provider";
-import { useUnsentMessage } from "./unsent-message-provider";
 import { YoloToggle } from "./yolo-toggle";
 
 /** Each must be answerable by a tool in the registry, in under ~9 plain words. */
@@ -67,16 +66,17 @@ function SuggestionButton({
 
 export function SloppyComposer() {
 	const { send, stop, loading } = useSloppy();
-	const { text, setText, attached, setAttached } = useUnsentMessage();
+	const [attached, setAttached] = useState<string[]>([]);
 	const attachedMedia = useProject((state) => state.media).filter((item) =>
 		attached.includes(item.url),
 	);
+	const [value, setValue] = useState("");
 	const textareaRef = useRef<HTMLTextAreaElement>(null);
-	const hasText = text.trim().length > 0;
-	const showsSuggestion = SUGGESTIONS.includes(text);
+	const hasText = value.trim().length > 0;
+	const showsSuggestion = SUGGESTIONS.includes(value);
 
 	const suggest = () => {
-		setText(pickOther(SUGGESTIONS, text));
+		setValue(pickOther(SUGGESTIONS, value));
 		textareaRef.current?.focus();
 	};
 	const picker = useMediaPicker({
@@ -94,8 +94,8 @@ export function SloppyComposer() {
 
 	const submit = () => {
 		if (blocker) return;
-		setText("");
-		send(withMediaNudge(text, attachedMedia));
+		setValue("");
+		send(withMediaNudge(value, attachedMedia));
 		setAttached([]);
 		textareaRef.current?.focus();
 	};
@@ -123,8 +123,8 @@ export function SloppyComposer() {
 				name="message"
 				autoComplete="off"
 				aria-label="Message Sloppy"
-				value={text}
-				onChange={(event) => setText(event.target.value)}
+				value={value}
+				onChange={(event) => setValue(event.target.value)}
 				onKeyDown={(event) => {
 					if (
 						event.key === "Enter" &&
