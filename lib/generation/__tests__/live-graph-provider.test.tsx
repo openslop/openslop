@@ -9,7 +9,7 @@ import { createCanvasElement } from "@/lib/canvas/create-canvas-element";
 import {
 	SCENE_TYPE,
 	type ContentElement,
-	type GeneratedElement,
+	type GeneratableElement,
 } from "@/lib/canvas/types";
 import { createProjectStore, type ProjectContext } from "@/lib/project/store";
 import type { GenerationNode } from "../graph";
@@ -34,7 +34,7 @@ vi.mock("@/lib/project/use-project", async () => {
 	};
 });
 
-type Resolve = (element: GeneratedElement) => GenerationNode;
+type Resolve = (element: GeneratableElement) => GenerationNode;
 let resolve: Resolve;
 function Reader({ onRead }: { onRead: (resolve: Resolve) => void }) {
 	onRead(useResolveNode());

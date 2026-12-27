@@ -1,7 +1,6 @@
 "use client";
 
 import { Mic } from "@/components/ui/icon";
-import { SimpleTooltip } from "@/components/ui/tooltip";
 import type { ContentElement } from "@/lib/canvas/types";
 import { useAssetEditors } from "./asset-edit-context";
 import { HeaderIconButton } from "./header-icon-button";
@@ -13,13 +12,11 @@ export function ElementVoiceButton({ element }: { element: ContentElement }) {
 	if (!name) return null;
 
 	return (
-		<SimpleTooltip label="Edit voice">
-			<HeaderIconButton
-				ariaLabel="Edit voice"
-				onClick={() => editAsset("asset_voice", name)}
-			>
-				<Mic />
-			</HeaderIconButton>
-		</SimpleTooltip>
+		<HeaderIconButton
+			label="Edit voice"
+			onClick={() => editAsset("asset_voice", name)}
+		>
+			<Mic />
+		</HeaderIconButton>
 	);
 }

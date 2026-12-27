@@ -1,32 +1,23 @@
 import type { LanguageModelV4CallOptions } from "@ai-sdk/provider";
 import type { Caption } from "@remotion/captions";
 import { z } from "zod";
-import type { CanvasElement } from "@/lib/canvas/types";
+import { ContentTypeSchema, type CanvasElement } from "@/lib/canvas/types";
 import type { Dependency, Read } from "@/lib/generation/declare";
 import type { MediaResolution } from "@/lib/project/aspect-ratio";
+import type { voiceSearchParamsSchema } from "@/lib/project/types";
 import type { CharacterSchema } from "@/lib/api/request-schema-fields";
-import type { AttributeSchema } from "./attributes/schema";
 import type { ImageFormat } from "./image/enums";
-import {
-	TTS_GENDERS,
-	type TTSEmotion,
-	type TTSGender,
-	type TTSSpeed,
-} from "./tts/enums";
+import { TTS_GENDERS, type TTSEmotion, type TTSSpeed } from "./tts/enums";
 
+/** Every content type, and captions, which are read off its sound. */
 export const ASSET_CONNECTOR_TYPES = [
-	"music",
-	"sfx",
-	"image",
-	"tts",
-	"video",
-	"voice",
-	"stt",
+	...ContentTypeSchema.options,
+	"captions",
 ] as const;
 
 export type AssetConnectorType = (typeof ASSET_CONNECTOR_TYPES)[number];
 
-export const CONNECTOR_TYPES = [...ASSET_CONNECTOR_TYPES, "llm"] as const;
+export const CONNECTOR_TYPES = [...ASSET_CONNECTOR_TYPES, "text"] as const;
 
 export type ConnectorType = (typeof CONNECTOR_TYPES)[number];
 
@@ -87,14 +78,13 @@ export type LlmModelEntry = ModelEntry & {
 
 /** What each connector type's catalog entries carry. */
 export type ModelEntries = {
-	llm: LlmModelEntry;
-	tts: ModelEntry;
-	voice: ModelEntry;
+	text: LlmModelEntry;
+	speech: ModelEntry;
 	image: ImageModelEntry;
 	video: VideoModelEntry;
-	sfx: ModelEntry;
+	sound: ModelEntry;
 	music: ModelEntry;
-	stt: ModelEntry;
+	captions: ModelEntry;
 };
 
 export type ModelTable = Record<string, ModelEntry>;
@@ -155,9 +145,15 @@ export interface ConnectorPlugin<TParams = unknown, TResult = unknown> {
 
 export interface ConnectorConfig {
 	plugins?: ConnectorPlugin[];
+	/** Generates in place of the connector type's own class. */
+	Connector?: ConnectorConstructor;
 }
 
-export type ResolvedConnectorConfig = ConnectorConfig & {
+export type ConnectorConstructor = new (
+	config: ResolvedConnectorConfig,
+) => Connector;
+
+export type ResolvedConnectorConfig = Pick<ConnectorConfig, "plugins"> & {
 	model: ModelRef;
 	projectId: string;
 };
@@ -201,7 +197,10 @@ export type AssetResult = z.infer<typeof AssetResultSchema>;
 
 export interface Connector {
 	readonly type: AssetConnectorType;
-	generate(params: ConnectorGenerateParams): Promise<unknown>;
+	generate(
+		params: ConnectorGenerateParams,
+		ctx?: PluginContext,
+	): Promise<unknown>;
 }
 
 export type MusicGenerateParams = ConnectorGenerateParams & {
@@ -276,20 +275,10 @@ export const VoicePreviewResponseSchema = z.object({
 
 export type VoicePreviewResponse = z.infer<typeof VoicePreviewResponseSchema>;
 
-export type VoiceSearchParams = {
-	query?: string;
-	gender?: TTSGender;
-	age?: string;
-	pitch?: string;
-	accent?: string;
-	description?: string;
-	name?: string;
-	language?: string;
-	limit?: number;
-};
+export type VoiceSearchParams = z.infer<typeof voiceSearchParamsSchema>;
 
 export interface TTSConnector extends Connector {
-	readonly type: "tts";
+	readonly type: "speech";
 	generate(params: TTSGenerateParams): Promise<TTSResult>;
 	searchVoices(params: VoiceSearchParams): Promise<VoiceInfo[]>;
 	voicePreview(voiceId: string): Promise<HostedVoicePreview>;
@@ -306,8 +295,3 @@ export type VideoGenerateParams = ConnectorGenerateParams & {
 	width?: number;
 	height?: number;
 };
-
-export interface ConnectorConstructor<T extends Connector = Connector> {
-	new (config: ResolvedConnectorConfig): T;
-	attributesFor(model: ModelRef): AttributeSchema;
-}

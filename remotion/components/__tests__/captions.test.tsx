@@ -6,27 +6,16 @@ import { Thumbnail } from "@remotion/player";
 import { describe, expect, it } from "vitest";
 import { CaptionLineContext } from "@/components/captions/caption-line";
 import { toCaption } from "@/lib/captions/word-captions";
-import { layoutCaptions } from "@/lib/render/caption-rule";
-import type { ResolvedElement } from "@/lib/render/types";
+import { layoutCaptions } from "@/lib/render/caption-sequences";
 import { layoutOf } from "@/lib/render/__tests__/_layout";
+import { resolvedElement } from "@/lib/render/__tests__/_resolved-element";
 import { Captions } from "../captions";
 
-const speech: ResolvedElement = {
+const speech = resolvedElement({
 	id: "nar",
 	type: "speech",
-	role: "overlay",
-	layer: "audio",
-	sceneId: "s1",
-	sceneNumber: 1,
-	prompt: "",
-	url: "https://example.com/nar.mp3",
 	trimDurationSec: 4,
 	mediaDurationSec: 4,
-	trimStartSec: 0,
-	loops: 1,
-	loop: false,
-	volume: 10,
-	motion: "none",
 	captions: [
 		toCaption("Hello", 0, 0.5),
 		toCaption("world", 0.5, 1),
@@ -34,7 +23,7 @@ const speech: ResolvedElement = {
 		toCaption("are", 2.5, 3),
 		toCaption("you", 3, 3.5),
 	],
-};
+});
 
 const layout = layoutOf([speech]);
 const captions = layoutCaptions(layout);

@@ -13,7 +13,7 @@ describe("openSettings", () => {
 		openSettings("models", HOSTED_PROVIDER);
 
 		expect(window.location.search).toBe(
-			"?view=canvas&settings=models&provider=openslop",
+			`?view=canvas&settings=models&provider=${HOSTED_PROVIDER}`,
 		);
 	});
 

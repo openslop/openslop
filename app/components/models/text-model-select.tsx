@@ -19,10 +19,10 @@ import { ProviderIcon } from "./provider-icon";
 export function TextModelSelect(
 	props: Pick<ComponentProps<typeof ModelSelect>, "side" | "tooltip">,
 ) {
-	const model = useDefaultModels().llm;
+	const model = useDefaultModels().text;
 	const updateModels = useProject((state) => state.updateModels);
 	const setEffort = useProject((state) => state.setEffort);
-	const levels = modelEntry("llm", model).efforts;
+	const levels = modelEntry("text", model).efforts;
 	const effort = effortFor(
 		levels,
 		useProject((state) => state.effort),
@@ -31,9 +31,9 @@ export function TextModelSelect(
 
 	return (
 		<ModelSelect
-			type="llm"
+			type="text"
 			value={model}
-			onChange={(llm) => updateModels({ llm })}
+			onChange={(text) => updateModels({ text })}
 			footer={
 				<EffortMenu levels={levels} value={effort} onChange={setEffort} />
 			}

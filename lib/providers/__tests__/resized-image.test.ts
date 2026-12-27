@@ -45,6 +45,19 @@ describe("resizedImage", () => {
 		expect(await uploadedSize()).toEqual({ width: 400, height: 300 });
 	});
 
+	it("hosts each image's copy apart from the others", async () => {
+		await serveImage(400, 300);
+		const photo = await resizedImage("anthropic", ours, 3000);
+		await serveImage(400, 300);
+		const other = await resizedImage(
+			"anthropic",
+			new URL("https://assets.test/assets/upload/user/a/other.png"),
+			3000,
+		);
+
+		expect(other.href).not.toBe(photo.href);
+	});
+
 	it("reuses a copy already made", async () => {
 		load.mockResolvedValue({
 			id: "made",

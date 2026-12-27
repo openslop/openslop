@@ -7,7 +7,7 @@ import {
 	type CaptionStyle,
 } from "@/lib/captions/caption-style";
 import { frameSpan, toSeconds } from "@/lib/render/frames";
-import type { CaptionSequence } from "@/lib/render/caption-rule";
+import type { CaptionSequence } from "@/lib/render/caption-sequences";
 
 export function Captions({
 	captions,

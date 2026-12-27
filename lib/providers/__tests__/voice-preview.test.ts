@@ -183,6 +183,7 @@ describe("voicePreview for a voice the vendor has no preview of", () => {
 		expect(generate).toHaveBeenCalledWith(
 			expect.objectContaining({
 				voiceId: "v-sol",
+				model: "sonic-3.6",
 				prompt: PREVIEW_LINES.en,
 			}),
 		);

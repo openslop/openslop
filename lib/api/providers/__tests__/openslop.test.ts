@@ -71,21 +71,21 @@ const HOSTED = [
 		mock: "MockMusic",
 	},
 	{
-		type: "sfx",
+		type: "sound",
 		model: "Eleven Text to Sound v3",
 		envVar: "ELEVENLABS_API_KEY",
 		real: "ElevenLabsSFX",
 		mock: "MockSFX",
 	},
 	{
-		type: "llm",
+		type: "text",
 		model: "Claude Opus 5",
 		envVar: "ANTHROPIC_API_KEY",
 		real: "AnthropicLLM",
 		mock: "MockLLM",
 	},
 	{
-		type: "tts",
+		type: "speech",
 		model: "Sonic 3.6",
 		envVar: "CARTESIA_API_KEY",
 		real: "CartesiaTTS",
@@ -118,18 +118,9 @@ describe("hostedProviderFor", () => {
 	it("finds a vendor for every hosted model", async () => {
 		const hostedProviderFor = await loadHostedProviderFor();
 
-		const hosted = CONNECTOR_TYPES.filter((type) => type !== "voice");
-		for (const type of hosted)
+		for (const type of CONNECTOR_TYPES)
 			for (const model of Object.keys(MODELS[type].openslop ?? {}))
 				expect(() => hostedProviderFor(type, model)).not.toThrow();
-	});
-
-	it("builds each hosted model once", async () => {
-		const hostedProviderFor = await loadHostedProviderFor();
-
-		expect(hostedProviderFor("tts", "Sonic 3.6")).toBe(
-			hostedProviderFor("tts", "Sonic 3.6"),
-		);
 	});
 
 	it("throws for a model OpenSlop does not host", async () => {

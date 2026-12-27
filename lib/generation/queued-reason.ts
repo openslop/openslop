@@ -1,18 +1,8 @@
 import uniq from "lodash/uniq";
 import { namedList } from "@/lib/format";
-import type { AssetConnectorType } from "../connectors/types";
+import { CONNECTOR_PRESENTATION } from "../connectors/presentation";
 import type { GenerationNode } from "./graph";
 import type { GenerationQueue } from "./queue";
-
-const MEDIA_NAMES: Record<AssetConnectorType, string> = {
-	image: "images",
-	video: "videos",
-	tts: "voice lines",
-	voice: "voices",
-	music: "music tracks",
-	sfx: "sound effects",
-	stt: "transcriptions",
-};
 
 /** The blockers at the bottom of `node`'s chain, past any still queued behind their own. */
 function waitingFor(node: GenerationNode, queue: GenerationQueue): string[] {
@@ -35,5 +25,6 @@ export function queuedReason(
 	if (blockers.length > 0) return `Waiting for ${namedList(blockers)}`;
 	const { connectorType } = node.request;
 	if (queue.hasCapacity(connectorType)) return null;
-	return `On hold, waiting for other ${MEDIA_NAMES[connectorType]} to finish`;
+	const media = CONNECTOR_PRESENTATION[connectorType].label.toLowerCase();
+	return `On hold, waiting for other ${media} to finish`;
 }

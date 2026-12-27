@@ -12,7 +12,7 @@ import {
 	type ElementGeneration,
 } from "@/lib/generation/element-generation";
 import { captionsEdited } from "./caption-edits";
-import { captionsNode, captionsNodeId } from "./captions-job";
+import { captionsNodeId, elementCaptionsNode } from "./captions-job";
 
 type ContentRef = Pick<ContentElement, "id" | "type">;
 
@@ -69,16 +69,13 @@ export function enqueueCaptions(
 	projectId: string,
 ) {
 	queue.enqueueGraph(
-		elements.map((element) => {
-			const result = queue.getResult(element.id);
-			if (!result)
-				throw new Error(`Element "${element.id}" has nothing to caption`);
-			return captionsNode(element, result, model, projectId);
-		}),
+		elements.map((element) =>
+			elementCaptionsNode(queue, element, model, projectId),
+		),
 	);
 }
 
-/** Queues speech to text on every element it can run on now, and says why it skipped the rest. */
+/** Queues captions for every element that can take them now, and says why it skipped the rest. */
 export function captionElements(
 	queue: GenerationQueue,
 	elements: ContentRef[],

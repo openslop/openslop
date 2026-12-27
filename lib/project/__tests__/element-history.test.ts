@@ -1,22 +1,26 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { upsert, single } = vi.hoisted(() => ({
+const { upsert, single, select } = vi.hoisted(() => ({
 	upsert: vi.fn(),
 	single: vi.fn(),
+	select: vi.fn(),
 }));
 
 vi.mock("@/lib/supabase/client", () => ({
-	createClient: () => ({ from: () => ({ upsert }) }),
+	createClient: () => ({ from: () => ({ upsert, select }) }),
 }));
 
 import type { CommittedVersion } from "@/lib/generation/versions";
-import { parseElementVersions, saveElementVersion } from "../element-history";
+import {
+	elementHistoryStorage,
+	parseElementVersions,
+	saveElementVersion,
+} from "../element-history";
 
 const row = (overrides: Record<string, unknown> = {}) => ({
 	id: "11111111-1111-1111-1111-111111111111",
 	element_id: "el-1",
 	created_at: "2026-01-01T00:00:00.000Z",
-	connector_type: "image",
 	element_type: "image",
 	inputs: {
 		prompt: "a fox",
@@ -35,7 +39,6 @@ describe("parseElementVersions", () => {
 			{
 				elementId: "el-1",
 				createdAt: "2026-01-01T00:00:00.000Z",
-				connectorType: "image",
 				elementType: "image",
 				inputs: {
 					prompt: "a fox",
@@ -60,9 +63,6 @@ describe("parseElementVersions", () => {
 	});
 
 	it("throws on a row it cannot trust", () => {
-		expect(() =>
-			parseElementVersions([row({ connector_type: "gif" })]),
-		).toThrow();
 		expect(() => parseElementVersions([row({ result: {} })])).toThrow();
 		expect(() => parseElementVersions([row({ element_type: null })])).toThrow();
 	});
@@ -73,7 +73,6 @@ const makeVersion = (
 ): CommittedVersion => ({
 	elementId: "el-1",
 	elementType: "image",
-	connectorType: "image",
 	inputs: { prompt: "a fox", attributes: {}, reads: {}, dependencies: {} },
 	result: { durationSec: 0, imageUrl: "https://cdn/a.png" },
 	pinned: false,
@@ -162,10 +161,64 @@ describe("saveElementVersion", () => {
 		expect(saved.element_type).toBe("video");
 	});
 
+	it("reads back the version it wrote", async () => {
+		const version = makeVersion({
+			inputs: {
+				prompt: "a fox",
+				attributes: { style: "ink" },
+				reads: { "the aspect ratio": "16:9" },
+				dependencies: { avatar: "avatar.png" },
+			},
+			pinned: true,
+		});
+
+		const saved = await savedRow("p1", version);
+
+		expect(
+			parseElementVersions([
+				{ ...saved, created_at: "2026-01-01T00:00:00.000Z" },
+			]),
+		).toEqual([{ ...version, createdAt: "2026-01-01T00:00:00.000Z" }]);
+	});
+
 	it("throws when the write fails", async () => {
 		single.mockResolvedValue({ data: null, error: new Error("denied") });
 		await expect(saveElementVersion("p1", makeVersion())).rejects.toThrow(
 			"denied",
 		);
+	});
+});
+
+describe("elementHistoryStorage", () => {
+	type Row = Record<string, unknown>;
+
+	const query = (rows: Row[]) => ({
+		eq: (column: string, value: string) =>
+			query(rows.filter((row) => row[column] === value)),
+		not: (column: string, _operator: "is", value: null) =>
+			query(rows.filter((row) => row[column] !== value)),
+		order: async () => ({ data: rows, error: null }),
+	});
+
+	it("reads back an element's own versions, though others hold the same result", async () => {
+		const table = new Map<unknown, Row>();
+		upsert.mockImplementation((values: Row) => {
+			const saved = { created_at: "2026-01-01T00:00:00.000Z", ...values };
+			table.set(values.id, saved);
+			return {
+				select: () => ({ single: async () => ({ data: saved, error: null }) }),
+			};
+		});
+		select.mockImplementation(() => query([...table.values()]));
+		const storage = elementHistoryStorage("p1");
+		const version = makeVersion();
+
+		await storage.write(version);
+		await storage.write(makeVersion({ elementId: "el-2" }));
+		await elementHistoryStorage("p2").write(version);
+
+		expect(await storage.read("el-1")).toEqual([
+			{ ...version, createdAt: "2026-01-01T00:00:00.000Z" },
+		]);
 	});
 });

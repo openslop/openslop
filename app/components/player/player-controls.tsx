@@ -14,7 +14,7 @@ import {
 	usePlayerValue,
 	usePlayerVolume,
 } from "./use-player-state";
-import { useActiveSegmentIndex } from "./use-active-segment-index";
+import { useActiveSegment } from "./use-active-segment";
 import { useLayout } from "./render-layout-context";
 import { ScrubBar } from "./scrub-bar";
 
@@ -34,9 +34,7 @@ export function TimeDisplay() {
 }
 
 export function ScenePill() {
-	const { segments } = useLayout();
-	const activeIndex = useActiveSegmentIndex();
-	const active = segments[activeIndex];
+	const active = useActiveSegment();
 	if (!active) return null;
 	return (
 		<Button

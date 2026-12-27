@@ -13,11 +13,7 @@ import {
 	type SetupMedia,
 } from "@/lib/onboarding/media-needs";
 import type { MediaSetup } from "@/lib/onboarding/media-setup";
-import {
-	byokModels,
-	primaryType,
-	type ByokModel,
-} from "@/lib/onboarding/model-choice";
+import { byokModels, type ByokModel } from "@/lib/onboarding/model-choice";
 import { ModelSelect, ModelSelectTrigger } from "../models/model-select";
 import { ProviderIcon } from "../models/provider-icon";
 import { AnswerCard, AnswerStack } from "./answer-card";
@@ -31,7 +27,7 @@ const NEED_BADGE: Record<NeedLevel, ComponentProps<typeof Badge>["variant"]> = {
 };
 
 const describeModel = (media: SetupMedia, model: ModelRef) =>
-	modelEntry(primaryType(media), model).description;
+	modelEntry(media, model).description;
 
 export function SetupStep({
 	nav,
@@ -71,7 +67,7 @@ export function SetupStep({
 								<MediaPill media={media} />
 								{on ? (
 									<ModelSelect
-										type={primaryType(media)}
+										type={media}
 										value={choice}
 										models={byokModels(media)}
 										tooltip={describeModel(media, choice)}

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { HOSTED_PROVIDER } from "@/lib/connectors/provider-catalog";
 import { SETUP_MEDIA } from "../media-needs";
 import {
 	byokModels,
@@ -11,7 +12,7 @@ import {
 describe("byokModels", () => {
 	it("never offers the hosted provider", () => {
 		for (const media of SETUP_MEDIA)
-			expect(byokProvidersFor(media)).not.toContain("openslop");
+			expect(byokProvidersFor(media)).not.toContain(HOSTED_PROVIDER);
 	});
 
 	it("offers at least one model for every media", () => {
@@ -28,8 +29,8 @@ describe("defaultProvider", () => {
 	});
 
 	it("breaks a tie on the provider with more models", () => {
-		expect(defaultProvider("text", { active: ["text"], connected: [] })).toBe(
-			"anthropic",
+		expect(defaultProvider("video", { active: ["video"], connected: [] })).toBe(
+			"runware",
 		);
 	});
 });

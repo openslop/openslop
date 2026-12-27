@@ -3,7 +3,7 @@ import {
 	draftedType,
 	MEDIA_DRAFT_TYPES,
 	type ContentType,
-	type GeneratedType,
+	type GeneratableType,
 } from "@/lib/canvas/types";
 import { fromKeys } from "@/lib/utils";
 import { createArtStylePlugin } from "./image/plugins/art-style";
@@ -15,9 +15,10 @@ import { createSpeakerVoicePlugin } from "./tts/plugins/speaker-voice";
 import { createVideoOutputRulesPlugin } from "./video/plugins/output-rules";
 import { createPreviousVisualPlugin } from "./video/plugins/previous-visual";
 import type { ConnectorConfig, ConnectorPlugin } from "./types";
+import { HttpVoiceConnector } from "./voice/connector";
 
-/** The plugins each generated type installs: all a type does that another does not. */
-export type ConnectorRegistry = Record<GeneratedType, ConnectorConfig>;
+/** What each generatable type adds to its connector: all a type does that another does not. */
+export type ConnectorRegistry = Record<GeneratableType, ConnectorConfig>;
 
 const visualPlugins = (type: "image" | "video"): ConnectorPlugin[] => [
 	createArtStylePlugin(),
@@ -61,5 +62,5 @@ export const DEFAULT_CONNECTOR_REGISTRY: ConnectorRegistry = {
 	asset_avatar: imageAsset("character"),
 	asset_location: imageAsset("location"),
 	asset_prop: imageAsset("prop"),
-	asset_voice: {},
+	asset_voice: { Connector: HttpVoiceConnector },
 };

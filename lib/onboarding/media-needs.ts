@@ -1,16 +1,16 @@
 import upperFirst from "lodash/upperFirst";
-import type { ModelGroupKey } from "@/lib/connectors/model-groups";
+import type { ConnectorType } from "@/lib/connectors/types";
 import { fromKeys } from "@/lib/utils";
 
-/** The model groups a video is made of, in the order setup lists them. */
+/** The connector types a video is made of, in the order setup lists them. */
 export const SETUP_MEDIA = [
 	"text",
-	"images",
-	"videos",
+	"image",
+	"video",
 	"speech",
 	"music",
 	"sound",
-] as const satisfies readonly ModelGroupKey[];
+] as const satisfies readonly ConnectorType[];
 
 export type SetupMedia = (typeof SETUP_MEDIA)[number];
 

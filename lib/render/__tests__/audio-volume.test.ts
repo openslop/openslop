@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { audioVolume } from "../audio-volume";
+import { audioVolume, fadeRamp } from "../audio-volume";
+
+describe("fadeRamp", () => {
+	it("collapses to a triangle when duration only fits a single-frame fade", () => {
+		expect(fadeRamp(2, 10)).toEqual({ input: [0, 1, 2], output: [0, 1, 0] });
+	});
+});
 
 describe("audioVolume", () => {
 	it("returns the scalar multiplier when no fade is needed", () => {

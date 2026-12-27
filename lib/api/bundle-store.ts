@@ -93,6 +93,9 @@ async function sourceOf(
 	return { body, multipart: true };
 }
 
+// Supabase Storage answers 400 for a missing object
+const missingStatus = () => (isLocalMode() ? 400 : 404);
+
 export const BundleStore = {
 	async load(
 		type: string,
@@ -101,7 +104,7 @@ export const BundleStore = {
 	): Promise<BundleResponse | null> {
 		const url = AssetBundle.buildUrl(type, provider, id);
 		const response = await fetch(`${url}/manifest.json`);
-		if (response.status === 404) return null;
+		if (response.status === missingStatus()) return null;
 		if (!response.ok) throw httpError(response, "Failed to load asset bundle");
 		return {
 			id,
@@ -121,7 +124,7 @@ export const BundleStore = {
 		// Two callers naming the same bundle write the same bytes, so the second may overwrite.
 		const named = id !== undefined;
 		const bundleId = id ?? nanoid();
-		const basePath = `assets/${type}/${provider}/${bundleId}`;
+		const basePath = AssetBundle.pathOf(type, provider, bundleId);
 
 		await Promise.all(
 			files.map(async (file) => {
