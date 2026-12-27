@@ -15,6 +15,7 @@ import type { MediaItem } from "@/lib/project/media";
 import { useProject } from "@/lib/project/use-project";
 import { cn } from "@/lib/utils";
 import { useReferenceImages } from "../hooks/use-reference-images";
+import { useDeleteMedia } from "../media/use-delete-media";
 import { useEditorPanel } from "../panel/editor-panel-context";
 import { UploadingTile } from "./uploading-tile";
 import {
@@ -128,34 +129,22 @@ function useShownAsAsset(url: string): boolean {
 	return urls.includes(url) || shownByImageAsset;
 }
 
-function AssetStripMediaItem({
-	item,
-	onRemove,
-}: {
-	item: MediaItem;
-	onRemove: () => void;
-}) {
+function AssetStripMediaItem({ item }: { item: MediaItem }) {
+	const remove = useDeleteMedia(item.name);
 	if (useShownAsAsset(item.url)) return null;
 	return (
 		<li>
-			<LibraryMediaTile item={item} onRemove={onRemove} />
+			<LibraryMediaTile item={item} onDelete={remove.request} />
+			{remove.dialog}
 		</li>
 	);
 }
 
 /** The project's media, each file once: what a reference or image asset's tile shows isn't listed again. */
-export function AssetStripMedia({
-	onRemove,
-}: {
-	onRemove: (item: MediaItem) => void;
-}) {
+export function AssetStripMedia() {
 	const media = useProject((state) => state.media);
 	return media.map((item) => (
-		<AssetStripMediaItem
-			key={item.name}
-			item={item}
-			onRemove={() => onRemove(item)}
-		/>
+		<AssetStripMediaItem key={item.name} item={item} />
 	));
 }
 

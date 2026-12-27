@@ -21,7 +21,6 @@ import {
 	chooseTileMenuItem,
 	click,
 	clickButton,
-	menuItems,
 	mountOnCanvas,
 	noHistory,
 } from "@/app/components/canvas/__tests__/_mount";
@@ -126,7 +125,7 @@ describe("AssetStrip", () => {
 	});
 
 	const openVideo = async () => {
-		open(<AssetStripMedia onRemove={vi.fn()} />);
+		open(<AssetStripMedia />);
 		await act(async () =>
 			store
 				.getState()
@@ -135,38 +134,19 @@ describe("AssetStrip", () => {
 	};
 	const video = () => document.body.querySelector("video[autoplay]");
 
-	it("shows the project's media without offering to delete it", async () => {
+	it("deletes a file from the project once confirmed", async () => {
 		await openVideo();
 
-		expect(document.body.textContent).toContain("intro");
+		await chooseTileMenuItem("intro", "Delete");
 
-		await chooseTileMenuItem("intro");
-
-		expect(menuItems()).not.toContain("Delete");
-		expect(
-			document.body.querySelector('button[aria-label="Delete intro"]'),
-		).toBeNull();
-	});
-
-	it("hands the caller the file whose Remove button was clicked", async () => {
-		const onRemove = vi.fn();
-		open(<AssetStripMedia onRemove={onRemove} />);
-		await act(async () =>
-			store.getState().addMedia([
-				{
-					kind: "image",
-					name: "photo.png",
-					url: "https://i/photo.png",
-					uploaded: true,
-				},
-			]),
+		expect(store.getState().media).toHaveLength(1);
+		expect(document.querySelector("[role=alertdialog]")?.textContent).toContain(
+			"Delete intro?",
 		);
 
-		await click('button[aria-label="Remove photo"]');
+		await clickButton("Delete");
 
-		expect(onRemove).toHaveBeenCalledExactlyOnceWith(
-			expect.objectContaining({ name: "photo", url: "https://i/photo.png" }),
-		);
+		expect(store.getState().media).toEqual([]);
 	});
 
 	it("plays a video in place from its face, and stops it", async () => {
@@ -193,7 +173,7 @@ describe("AssetStrip", () => {
 	});
 
 	it("shows no ⋮ on media with nothing in its menu", async () => {
-		open(<AssetStripMedia onRemove={vi.fn()} />);
+		open(<AssetStripMedia />);
 		await act(async () =>
 			store
 				.getState()
@@ -248,7 +228,7 @@ describe("AssetStrip", () => {
 		open(
 			<>
 				<AssetStripReferences />
-				<AssetStripMedia onRemove={vi.fn()} />
+				<AssetStripMedia />
 			</>,
 			[references(stored("a.png"))],
 		);

@@ -46,7 +46,6 @@ import {
 	type VideoFormat,
 } from "@/lib/project/video-format";
 import { useMediaUpload } from "@/lib/project/use-media-upload";
-import type { MediaItem } from "@/lib/project/media";
 import { withMediaNudge } from "@/lib/project/media-nudge";
 import { UploadKindSchema } from "@/lib/upload/upload-files";
 import { pickOther } from "@/lib/utils";
@@ -240,16 +239,6 @@ export default function ComposerCopilot({
 		textareaRef.current?.focus();
 	};
 
-	const removeMedia = (item: MediaItem) => {
-		const index = store.getState().media.indexOf(item);
-		store.getState().removeMedia(item.name);
-		toastWithUndo(`Removed ${item.name}`, () => {
-			const current = store.getState().media;
-			if (current.some((candidate) => candidate.name === item.name)) return;
-			store.setState({ media: current.toSpliced(index, 0, item) });
-		});
-	};
-
 	return (
 		<div
 			{...media.dropZoneProps}
@@ -262,7 +251,7 @@ export default function ComposerCopilot({
 						<AssetStripArtStyle />
 						<AssetStripNamedAssets />
 						<AssetStripReferences />
-						<AssetStripMedia onRemove={removeMedia} />
+						<AssetStripMedia />
 						<AssetStripUploading count={uploadingCount} />
 					</AssetStrip>
 					<div className="flex flex-col gap-1 sm:flex-row sm:items-baseline">
