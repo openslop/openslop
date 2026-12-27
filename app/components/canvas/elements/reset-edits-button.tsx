@@ -33,9 +33,10 @@ const RESET_EDITS = "Reset any edits made to this element";
 
 function useResetEdits() {
 	const editor = useSlateStatic();
-	const { element } = useGenerateControls();
-	const version = useQueueSelector((q) => q.getVersion(element.id));
-	if (!version || !hasEditsSinceResult(element, version)) return null;
+	const { element, node } = useGenerateControls();
+	const edited = useQueueSelector((q) => hasEditsSinceResult(node, q));
+	const version = useQueueSelector((q) => q.getVersion(node.id));
+	if (!version || !edited) return null;
 	return () =>
 		applyElementVersion(editor, element.id, { inputs: version.inputs });
 }

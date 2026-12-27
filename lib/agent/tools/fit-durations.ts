@@ -23,8 +23,8 @@ const changeLine = ({ span, duration, needed }: DurationFit) =>
 const shortLine = ({ span, needed }: DurationFit) =>
 	`${where(span)} needs about ${seconds(needed)} but ${span.duration.maxSec}s is the longest its model generates; split the speech after it across more visuals.`;
 
-const isUnfitted = ({ span, duration }: DurationFit) =>
-	span.duration.sec !== duration;
+const lengthens = ({ span, duration }: DurationFit) =>
+	duration > span.duration.sec;
 
 const toSetOp = ({ span, duration }: DurationFit) => ({
 	op: "set" as const,
@@ -54,10 +54,10 @@ const headline = ({ fits, changes, short, applied }: Counts) => {
 
 export const fitDurations = defineTool({
 	description: dedent`
-	  Fit every video element to the speech that runs under it: set each one's
-	  \`duration\` to just cover the estimated speech that follows it, up to the next visual, plus
-	  ${DURATION_FIT_LEEWAY_SEC}s of leeway. Shorter ones freeze or loop under long speech;
-	  longer ones hold the next line back until they finish.
+	  Lengthen every video element that is too short for the speech that runs under it: raise
+	  its \`duration\` to just cover the estimated speech that follows it, up to the next visual,
+	  plus ${DURATION_FIT_LEEWAY_SEC}s of leeway, since a shorter one freezes or loops under long
+	  speech.
 
 	  The speech under a visual is every line between it and the next visual, whether or
 	  not a scene boundary falls between them, so this is scoped by element, never by scene.
@@ -65,8 +65,7 @@ export const fitDurations = defineTool({
 
 	  Images already stretch, uploaded videos keep their own length, and videos with no
 	  speech under them have nothing to fit, so all three are left alone. To change how long a
-	  video with speech runs, change its speech. Until it is edited, a generated
-	  video is only ever made longer; set its ${trimEndDef.key} to end it sooner.
+	  video with speech runs, change its speech, or set its ${trimEndDef.key} to end it sooner.
 	`,
 	input: z.object({
 		element_ids: z.array(z.string()).optional(),
@@ -77,7 +76,7 @@ export const fitDurations = defineTool({
 	execute: async ({ element_ids }, ctx) => {
 		const { scoped, unknown } = scopeTo(ctx.estimateVisualSpans(), element_ids);
 		const fits = durationFits(scoped);
-		const changes = fits.filter(isUnfitted);
+		const changes = fits.filter(lengthens);
 		const short = fits.filter(fallsShort);
 		const leftAlone = scoped.length - fits.length;
 
