@@ -30,7 +30,7 @@ const REQUESTS: Record<ModelId, (params: SFXRequest) => FalAudioRequest> = {
 			num_samples: 1,
 			upload_audio_format: "mp3",
 		},
-		costUsd: (durationSec) => durationSec * 0.01,
+		costUsd: (durationSec) => durationSec * 0.015,
 	}),
 	"fal-ai/stable-audio-3/small/sfx/text-to-audio": ({
 		prompt,
