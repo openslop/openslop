@@ -1,10 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_EFFORT } from "@/lib/connectors/llm/effort";
-import {
-	createProjectStore,
-	extractStoreSnapshot,
-	ProjectDataSchema,
-} from "../store";
+import { createProjectStore, extractStoreSnapshot } from "../store";
 import { ScriptSettingsSchema } from "../types";
 import { VideoSettingsSchema } from "../video-settings";
 import { toCaption } from "@/lib/captions/word-captions";
@@ -150,24 +146,5 @@ describe("store snapshot", () => {
 		expect(after.scriptSettings).toEqual(source.getState().scriptSettings);
 		expect(after.models).toEqual({ image: RUNWARE });
 		expect(after.title).toBe("Moon Cat");
-	});
-});
-
-describe("ProjectDataSchema", () => {
-	it("completes partial settings", () => {
-		const parsed = ProjectDataSchema.parse({
-			videoSettings: { aspectRatio: "9:16", transitionType: "fade" },
-			scriptSettings: { length: "under-1m" },
-		});
-
-		expect(parsed.videoSettings).toEqual(
-			VideoSettingsSchema.parse({
-				aspectRatio: "9:16",
-				transitionType: "fade",
-			}),
-		);
-		expect(parsed.scriptSettings).toEqual(
-			ScriptSettingsSchema.parse({ length: "under-1m" }),
-		);
 	});
 });

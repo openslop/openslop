@@ -176,6 +176,20 @@ describe("CanvasHistory", () => {
 			expect(history.getState().preview).toBeNull();
 		});
 
+		it("puts back what was typed while the version was still opening", async () => {
+			await history.record(content("saved"));
+			const opened = Promise.withResolvers<SavedProject>();
+			vi.spyOn(storage, "read").mockReturnValue(opened.promise);
+
+			const opening = history.preview("v1");
+			document.write(content("typed while opening"));
+			opened.resolve(content("saved"));
+			await opening;
+			history.backToLatest();
+
+			expect(document.current()).toMatchObject(content("typed while opening"));
+		});
+
 		it("keeps the pre-preview state while switching between versions", async () => {
 			await history.record(content("first"));
 			vi.advanceTimersByTime(FOLD_WINDOW_MS);

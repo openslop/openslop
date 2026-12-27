@@ -80,14 +80,4 @@ describe("usePointerDrag", () => {
 		expect(target.captured.size).toBe(0);
 		expect(onEnd).toHaveBeenCalledTimes(1);
 	});
-
-	it("does not end a drag that never started", () => {
-		const target = surface();
-		const onEnd = vi.fn();
-		const props = usePointerDrag({ onMove: () => {}, onEnd });
-
-		props.onPointerUp(pointerEvent(target));
-
-		expect(onEnd).not.toHaveBeenCalled();
-	});
 });

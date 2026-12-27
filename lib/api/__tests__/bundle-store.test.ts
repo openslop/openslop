@@ -2,6 +2,20 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { blobStore } from "@/lib/blob";
 import { BundleStore, EmptyRemoteFileError } from "../bundle-store";
 
+const localStorage = new Map<string, unknown>();
+vi.mock("@/lib/supabase/service", () => ({
+	createServiceClient: () => ({
+		storage: {
+			from: () => ({
+				upload: async (pathname: string, body: unknown) => {
+					localStorage.set(pathname, body);
+					return { error: null };
+				},
+			}),
+		},
+	}),
+}));
+
 describe("upload", () => {
 	const putMock = vi.fn();
 
@@ -58,6 +72,35 @@ describe("upload", () => {
 			expect.stringContaining('"durationSec":6'),
 			expect.objectContaining({ allowOverwrite: true }),
 		);
+	});
+
+	it("keeps a bundle in local storage in local mode", async () => {
+		vi.stubEnv("NEXT_PUBLIC_OPENSLOP_LOCAL", "1");
+		vi.stubEnv("NEXT_PUBLIC_LOCAL_BUCKET", "openslop");
+		vi.stubEnv("NEXT_PUBLIC_BLOB_URL", "http://localhost:54321/openslop");
+
+		await BundleStore.upload(
+			"preview",
+			"voice",
+			[
+				{
+					key: "audio",
+					filename: "preview.mp3",
+					data: "bytes",
+					contentType: "audio/mpeg",
+				},
+			],
+			{},
+			{ id: "abc123" },
+		);
+
+		expect(localStorage.get("assets/preview/voice/abc123/preview.mp3")).toBe(
+			"bytes",
+		);
+		expect([...localStorage.keys()]).toContain(
+			"assets/preview/voice/abc123/manifest.json",
+		);
+		expect(putMock).not.toHaveBeenCalled();
 	});
 
 	const remoteVideo = {

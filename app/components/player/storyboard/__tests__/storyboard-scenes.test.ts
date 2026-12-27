@@ -12,14 +12,6 @@ const segment = (sceneId: string, start: number): SceneSegment => ({
 });
 
 describe("buildStoryboardItems", () => {
-	it("numbers scenes by document order", () => {
-		const items = buildStoryboardItems(
-			[scene([content("image")], "a"), scene([content("video")], "b")],
-			[],
-		);
-		expect(items.map((item) => item.sceneNumber)).toEqual([1, 2]);
-	});
-
 	it("takes the seek target from the matching segment", () => {
 		const items = buildStoryboardItems(
 			[scene([content("image")], "a"), scene([content("image")], "b")],

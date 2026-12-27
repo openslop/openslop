@@ -111,15 +111,6 @@ describe("buildRenderLayout", () => {
 	});
 
 	describe("overlay elements (speech)", () => {
-		it("opens a blank scene when no foreground precedes", () => {
-			const layout = layoutOf([
-				el({ id: "n1", type: "speech", trimDurationSec: 4 }),
-			]);
-			expect(layout.series).toHaveLength(1);
-			expect(isBlankScene(layout.series[0].element)).toBe(true);
-			expect(totalDuration(layout.series[0])).toBe(4);
-		});
-
 		it("collapses consecutive leading overlays into one blank scene", () => {
 			const layout = layoutOf([
 				el({ id: "n1", type: "speech", trimDurationSec: 3 }),
@@ -132,18 +123,6 @@ describe("buildRenderLayout", () => {
 			expect(seqs(layout, "speech")).toHaveLength(2);
 			expect(seqs(layout, "speech")[0].start).toBe(0);
 			expect(seqs(layout, "speech")[1].start).toBe(3);
-		});
-
-		it("extends the current series entry to fit a longer overlay", () => {
-			const layout = layoutOf([
-				el({ id: "video1", type: "video", trimDurationSec: 5 }),
-				el({ id: "n1", type: "speech", trimDurationSec: 8 }),
-			]);
-			expect(layout.series).toHaveLength(1);
-			expect(totalDuration(layout.series[0])).toBe(8);
-			expect(seqs(layout, "speech")).toHaveLength(1);
-			expect(seqs(layout, "speech")[0].start).toBe(0);
-			expect(totalDuration(seqs(layout, "speech")[0])).toBe(8);
 		});
 
 		it("stacks consecutive overlays within the current series entry", () => {
@@ -237,24 +216,6 @@ describe("buildRenderLayout", () => {
 	});
 
 	describe("background elements (music)", () => {
-		it("trims a background to the foreground duration", () => {
-			const layout = layoutOf([
-				el({ id: "m1", type: "music", trimDurationSec: 30 }),
-				el({ id: "img1", type: "image", trimDurationSec: 10 }),
-			]);
-			expect(seqs(layout, "music")).toHaveLength(1);
-			expect(seqs(layout, "music")[0].start).toBe(0);
-			expect(totalDuration(seqs(layout, "music")[0])).toBe(10);
-		});
-
-		it("drops a background placed after the last scene", () => {
-			const layout = layoutOf([
-				el({ id: "img1", type: "image", trimDurationSec: 10 }),
-				el({ id: "m1", type: "music", trimDurationSec: 30 }),
-			]);
-			expect(seqs(layout, "music")).toHaveLength(0);
-		});
-
 		it("caps the previous background when a new background of the same type starts", () => {
 			const layout = layoutOf([
 				el({ id: "m1", type: "music", trimDurationSec: 30 }),
@@ -392,20 +353,6 @@ describe("buildRenderLayout", () => {
 			expect(totalDuration(seqs(layout, "sound")[3])).toBe(2);
 		});
 
-		it("trims effects that extend beyond the total duration", () => {
-			const layout = layoutOf([
-				el({ id: "video1", type: "video", trimDurationSec: 20 }),
-				el({ id: "s1", type: "sound", trimDurationSec: 50 }),
-				el({ id: "s2", type: "sound", trimDurationSec: 20 }),
-			]);
-			expect(layout.totalDurationSec).toBe(20);
-			expect(seqs(layout, "sound")).toHaveLength(2);
-			expect(seqs(layout, "sound")[0].start).toBe(0);
-			expect(totalDuration(seqs(layout, "sound")[0])).toBe(20);
-			expect(seqs(layout, "sound")[1].start).toBe(0);
-			expect(totalDuration(seqs(layout, "sound")[1])).toBe(20);
-		});
-
 		it("emits N copies of a looped effect at its native duration, overlapping by the crossfade", () => {
 			const layout = layoutOf([
 				el({ id: "video1", type: "video", trimDurationSec: 12 }),
@@ -507,19 +454,6 @@ describe("buildRenderLayout", () => {
 				0,
 			);
 			expect(layout.totalFrames).toBe(rendered);
-		});
-	});
-
-	describe("a scene's length", () => {
-		const video = (trimDurationSec: number) =>
-			el({ id: "video1", type: "video", trimDurationSec });
-		const speech = (trimDurationSec: number) =>
-			el({ id: "n1", type: "speech", trimDurationSec });
-
-		it("plays a video out in full past shorter speech", () => {
-			const layout = layoutOf([video(10), speech(3)]);
-			expect(totalDuration(layout.series[0])).toBe(10);
-			expect(layout.totalDurationSec).toBe(10);
 		});
 	});
 

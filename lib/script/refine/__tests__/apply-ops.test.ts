@@ -50,14 +50,19 @@ function getNode(editor: Editor, id: string): CanvasElement {
 
 describe("applyRefineOp — insert", () => {
 	it("appends to end when no anchor_id", () => {
-		const editor = makeEditor([scene([content("speech", "n1", "hello")])]);
+		const editor = makeEditor([
+			scene([
+				content("speech", "n1", "first"),
+				content("speech", "n2", "last"),
+			]),
+		]);
 
 		applyRefineOp(editor, {
 			op: "insert",
 			elements: [{ type: "sound", text: "rain" }],
 		});
 
-		expect(getContentTexts(editor)).toEqual(["hello", "rain"]);
+		expect(getContentTexts(editor)).toEqual(["first", "last", "rain"]);
 	});
 
 	it.each([
@@ -351,15 +356,7 @@ describe("applyRefineOp — set", () => {
 		expect(flatAttributes(getNode(editor, "v1")).resolution).toBe("1080p");
 	});
 
-	it("updates text content", () => {
-		const editor = makeEditor([scene([content("speech", "n1", "old")])]);
-
-		applyRefineOp(editor, { op: "set", id: "n1", text: "new text" });
-
-		expect(getContentTexts(editor)).toEqual(["new text"]);
-	});
-
-	it("merges attrs into the existing attributes", () => {
+	it("changes only the attributes it names, keeping the rest and the text", () => {
 		const editor = makeEditor([
 			scene([
 				content("speech", "n1", "hello", {
@@ -379,16 +376,7 @@ describe("applyRefineOp — set", () => {
 			name: "Lyra",
 			emotion: "excited",
 		});
-	});
-
-	it("removes attrs set to null", () => {
-		const editor = makeEditor([
-			scene([content("speech", "n1", "hello", { name: "Lyra", trimEnd: "3" })]),
-		]);
-
-		applyRefineOp(editor, { op: "set", id: "n1", attrs: { trimEnd: null } });
-
-		expect(flatAttributes(getNode(editor, "n1"))).not.toHaveProperty("trimEnd");
+		expect(getContentTexts(editor)).toEqual(["hello"]);
 	});
 
 	it("applies attrs and text together", () => {

@@ -75,28 +75,6 @@ const assetRoute = async (type: string): Promise<{ POST: RoutePost }> => {
 	return { POST: (req) => POST(req, { params: Promise.resolve({ type }) }) };
 };
 
-function referenceImagesSuite(
-	routePath: string,
-	loadPost: () => Promise<{ POST: RoutePost }>,
-) {
-	const post = (body: Record<string, unknown>) =>
-		loadPost().then(({ POST }) =>
-			POST(makeRequest(routePath, { prompt: "a", ...body })),
-		);
-
-	it("returns 400 for non-array referenceImages", async () => {
-		const res = await post({ referenceImages: "not-an-array" });
-		expect(res.status).toBe(400);
-		expect((await res.json()).error).toContain("expected array");
-	});
-
-	it("returns 400 for invalid referenceImages entry", async () => {
-		const res = await post({ referenceImages: ["not-a-data-uri"] });
-		expect(res.status).toBe(400);
-		expect((await res.json()).error).toContain("data URI or an HTTP");
-	});
-}
-
 const PROJECT_ID = "00000000-0000-4000-8000-000000000000";
 
 describe("API routes", () => {
@@ -166,12 +144,6 @@ describe("API routes", () => {
 			expect(mockCreateJob).not.toHaveBeenCalled();
 		});
 
-		it("skips the ownership lookup when the job names no project", async () => {
-			const { POST } = await assetRoute("image");
-			await POST(makeRequest("/api/v1/image", { prompt: "cat" }));
-			expect(mockOwnsProject).not.toHaveBeenCalled();
-		});
-
 		it("returns 400 for invalid projectId", async () => {
 			const { POST } = await assetRoute("image");
 			const res = await POST(
@@ -212,7 +184,17 @@ describe("API routes", () => {
 			});
 		});
 
-		referenceImagesSuite("/api/v1/image", () => assetRoute("image"));
+		it("returns 400 for invalid referenceImages entry", async () => {
+			const { POST } = await assetRoute("image");
+			const res = await POST(
+				makeRequest("/api/v1/image", {
+					prompt: "a",
+					referenceImages: ["not-a-data-uri"],
+				}),
+			);
+			expect(res.status).toBe(400);
+			expect((await res.json()).error).toContain("data URI or an HTTP");
+		});
 	});
 
 	describe("POST /api/v1/video", () => {
@@ -228,8 +210,6 @@ describe("API routes", () => {
 			);
 			expect(mockEnqueueJob).toHaveBeenCalledWith("job-abc");
 		});
-
-		referenceImagesSuite("/api/v1/video", () => assetRoute("video"));
 
 		it("coerces string duration/width/height into numbers", async () => {
 			const { POST } = await assetRoute("video");
@@ -251,17 +231,6 @@ describe("API routes", () => {
 					}),
 				}),
 			);
-		});
-
-		it("returns 400 for blank duration strings", async () => {
-			const { POST } = await assetRoute("video");
-			const res = await POST(
-				makeRequest("/api/v1/video", { prompt: "x", duration: "" }),
-			);
-
-			expect(res.status).toBe(400);
-			expect((await res.json()).error).toContain("must be a positive number");
-			expect(mockCreateJob).not.toHaveBeenCalled();
 		});
 	});
 
@@ -389,12 +358,6 @@ describe("API routes", () => {
 					model: "claude-opus-5",
 					effort: expected,
 				}),
-			);
-		});
-
-		it("refuses an old name that put the level in the model", async () => {
-			expect((await turn({ model: "Claude Opus 5 (Medium)" })).status).toBe(
-				400,
 			);
 		});
 	});

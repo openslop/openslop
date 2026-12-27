@@ -171,6 +171,20 @@ describe("processQueuedJob", () => {
 			});
 		});
 
+		it("runs on the account of the user who asked for it", async () => {
+			mockLoadJobForProcessing.mockResolvedValue(videoJob());
+			mockProviderForPick.mockImplementation(async (userId: string) => ({
+				submit: async () => `submitted by ${userId}`,
+			}));
+
+			await processQueuedJob(JOB_ID);
+
+			expect(mockUpdateJob).toHaveBeenCalledExactlyOnceWith(JOB_ID, {
+				status: "pending",
+				metadata: { providerJobId: "submitted by user-1" },
+			});
+		});
+
 		it("advances the recorded upstream job without resubmitting", async () => {
 			mockLoadJobForProcessing.mockResolvedValue(
 				videoJob({ providerJobId: "upstream-1" }),

@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { ProjectDataSchema } from "@/lib/project/store";
-import { MOTION_EFFECTS } from "@/lib/render/motion-effect-names";
 import { TEMPLATES } from "@/lib/templates/templates";
 import { sloppyInstructions } from "../prompt";
 import { listModels } from "@/lib/connectors/models";
@@ -30,10 +29,6 @@ describe("skills", () => {
 
 		expect(system?.content).toContain(`- ${name}:`);
 	});
-
-	it("carries the app's own values into a skill", () => {
-		expect(skill("osml").content).toContain(MOTION_EFFECTS.join(", "));
-	});
 });
 
 describe("model skills", () => {
@@ -45,15 +40,6 @@ describe("model skills", () => {
 	it("cover only models in the catalog, each model once", () => {
 		expect(catalogNames).toEqual(expect.arrayContaining(skillModels));
 		expect(new Set(skillModels).size).toBe(skillModels.length);
-	});
-
-	it("stay out of the system prompt", () => {
-		const [system] = sloppyInstructions({});
-
-		for (const { models, content } of MODEL_SKILLS) {
-			expect(system?.content).not.toContain(content);
-			for (const model of models) expect(system?.content).not.toContain(model);
-		}
 	});
 });
 

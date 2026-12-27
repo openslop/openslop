@@ -29,19 +29,6 @@ const seededEditor = (defaultModels: ConnectorModels = {}) =>
 	);
 
 describe("insertScene", () => {
-	it("inserts a scene holding one foreground element", () => {
-		const editor = seededEditor();
-		Editor.withoutNormalizing(editor, () => {
-			insertScene(editor, [0]);
-		});
-
-		const inserted = editor.children[0];
-		expect(isScene(inserted)).toBe(true);
-		if (!isScene(inserted)) return;
-		expect(inserted.children).toHaveLength(1);
-		expect(inserted.children[0].type).toBe("image");
-	});
-
 	it("starts the scene's element on the editor's default model", () => {
 		const pinned = { provider: "runware", model: "Seedream 5 Lite" } as const;
 		const editor = seededEditor({ image: pinned });

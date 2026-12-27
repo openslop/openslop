@@ -9,7 +9,6 @@ import { namesOfKind, findAsset } from "@/lib/canvas/assets";
 import { asset } from "@/lib/canvas/__tests__/_assets";
 import { withAssets } from "@/lib/canvas/editor/with-assets";
 import { getElementBodyText } from "@/lib/canvas/osml-serializer";
-import { content, scene } from "@/lib/canvas/__tests__/_fixtures";
 import {
 	click,
 	clickButton,
@@ -279,15 +278,13 @@ describe("CharacterEditDialog", () => {
 		expect(appearanceOf("Mia")).toBe("a girl");
 	});
 
-	it("starts a name no character has with the avatar and voice off", () => {
-		canvas = mountOnCanvas([scene([content("speech", "n1", "hello")])]);
-
+	it("keeps the voice of a character with no avatar, who would be lost without it", async () => {
+		canvas = mountOnCanvas([miaVoice()]);
 		open();
 
-		expect(isOn("Avatar")).toBe(false);
-		expect(isOn("Voice")).toBe(false);
-		expect(document.body.querySelector("textarea")).toBeNull();
-		expect(voiceEditorShown()).toBe(false);
+		await flip("Voice");
+
+		expect(has("asset_voice")).toBe(true);
 	});
 
 	it("deletes the character's look and voice at once, closes, and brings them back from the toast's undo", async () => {

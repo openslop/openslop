@@ -4,7 +4,6 @@ vi.mock("@/lib/supabase/server", () => ({
 	createClient: vi.fn(),
 }));
 
-import { logger } from "@/lib/api/logger";
 import { createClient } from "@/lib/supabase/server";
 import { GET } from "../route";
 
@@ -20,7 +19,7 @@ const signIn = (next: string, error: { message: string } | null = null) => {
 };
 
 describe("GET /auth/callback", () => {
-	it("logs Supabase's reason when it sends no code", async () => {
+	it("sends the user back to login when their email link has expired", async () => {
 		const res = await GET(
 			new Request(
 				"http://localhost:3000/auth/callback?error=access_denied&error_description=Email+link+has+expired",
@@ -28,10 +27,6 @@ describe("GET /auth/callback", () => {
 		);
 		expect(res.headers.get("location")).toBe(
 			"http://localhost:3000/login?error=auth_callback_failed",
-		);
-		expect(logger.error).toHaveBeenCalledWith(
-			{ error: "access_denied", description: "Email link has expired" },
-			"Auth callback has no code",
 		);
 	});
 

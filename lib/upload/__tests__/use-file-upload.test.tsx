@@ -4,6 +4,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useFileUpload } from "../use-file-upload";
+import { chooseFiles, pngFile } from "./_files";
 
 const { uploadFile, landings } = vi.hoisted(() => {
 	const landings: (() => void)[] = [];
@@ -19,10 +20,6 @@ vi.mock("../upload-file", () => ({ uploadFile }));
 const toastError = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/toast-error", () => ({ toastError }));
 
-const PNG_HEADER = new Uint8Array([
-	0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0x0d, 0x49, 0x48,
-	0x44, 0x52,
-]);
 const onUpload = vi.fn();
 const container = document.body.appendChild(document.createElement("div"));
 let root: Root;
@@ -53,19 +50,11 @@ afterEach(() => {
 
 const uploading = () => container.querySelector("output")?.textContent;
 
-async function choose(...files: File[]) {
-	const input = container.querySelector("input");
-	if (!input) throw new Error("no file input rendered");
-	Object.defineProperty(input, "files", { value: files, configurable: true });
-	await act(async () =>
-		input.dispatchEvent(new Event("change", { bubbles: true })),
-	);
-}
-
 it("names the kind of each file still uploading until it lands", async () => {
-	await choose(
+	await chooseFiles(
+		container,
 		new File([new TextEncoder().encode("RIFF\0\0\0\0WAVE")], "theme.wav"),
-		new File([PNG_HEADER], "pic.png"),
+		pngFile("pic.png"),
 	);
 
 	expect(uploading()).toBe("audio,image");
@@ -84,10 +73,7 @@ it("keeps the files that landed when another one fails", async () => {
 		Promise.reject(new Error("Vercel Blob: too large")),
 	);
 
-	await choose(
-		new File([PNG_HEADER], "bad.png"),
-		new File([PNG_HEADER], "good.png"),
-	);
+	await chooseFiles(container, pngFile("bad.png"), pngFile("good.png"));
 	await act(async () => landings.forEach((land) => land()));
 
 	expect(onUpload).toHaveBeenLastCalledWith([
@@ -96,7 +82,10 @@ it("keeps the files that landed when another one fails", async () => {
 });
 
 it("tells the user which file it refused and why, and uploads nothing", async () => {
-	await choose(new File([new TextEncoder().encode("%PDF-1.7")], "script.pdf"));
+	await chooseFiles(
+		container,
+		new File([new TextEncoder().encode("%PDF-1.7")], "script.pdf"),
+	);
 
 	expect(toastError).toHaveBeenCalledWith(
 		expect.stringContaining("script.pdf"),
@@ -137,7 +126,7 @@ function fireOnInnerZone(type: keyof typeof transferOf) {
 	if (!inner) throw new Error("no inner zone rendered");
 	const event = new Event(type, { bubbles: true, cancelable: true });
 	Object.defineProperty(event, transferOf[type], {
-		value: { types: ["Files"], files: [new File([PNG_HEADER], "pic.png")] },
+		value: { types: ["Files"], files: [pngFile("pic.png")] },
 	});
 	act(() => inner.dispatchEvent(event));
 }

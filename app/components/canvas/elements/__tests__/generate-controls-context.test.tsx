@@ -21,17 +21,19 @@ import {
 import { GenerateControlsProvider } from "../generate-controls-context";
 import { OutputPreview } from "../output-preview";
 
+const generateForElement = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/generation/generate-for-element", () => ({
-	generateForElement: () => new Promise(() => {}),
+	generateForElement,
 }));
 
 let queue: GenerationQueue;
 let canvas: ReturnType<typeof mountOnCanvas>;
 afterEach(() => canvas.unmount());
 
-it("cancels its own element's generation and leaves the others running", async () => {
-	const fox = content("image", "fox", "a red fox");
-	const owl = content("image", "owl", "a snowy owl");
+const fox = content("image", "fox", "a red fox");
+const owl = content("image", "owl", "a snowy owl");
+
+function openFox() {
 	canvas = mountOnCanvas([scene([fox, owl])]);
 	canvas.render(
 		<ProjectProvider
@@ -53,6 +55,11 @@ it("cancels its own element's generation and leaves the others running", async (
 			</ProjectStoreProvider>
 		</ProjectProvider>,
 	);
+}
+
+it("cancels its own element's generation and leaves the others running", async () => {
+	generateForElement.mockReturnValue(new Promise(() => {}));
+	openFox();
 	const context = buildCtx([fox, owl]);
 	act(() =>
 		queue.enqueueGraph([buildNode(fox, context), buildNode(owl, context)]),
@@ -62,4 +69,18 @@ it("cancels its own element's generation and leaves the others running", async (
 
 	expect(queue.getJob("fox")).toBeNull();
 	expect(queue.getJob("owl")).toMatchObject({ state: "generating" });
+});
+
+it("says why its element's generation failed", async () => {
+	generateForElement.mockRejectedValue(
+		new Error("The model refused the prompt"),
+	);
+	openFox();
+	await act(async () =>
+		queue.enqueueGraph([buildNode(fox, buildCtx([fox, owl]))]),
+	);
+
+	await click('button[aria-label="Generation failed: show error"]');
+
+	expect(document.body.textContent).toContain("The model refused the prompt");
 });

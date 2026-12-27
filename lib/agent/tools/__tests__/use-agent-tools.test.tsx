@@ -4,13 +4,20 @@ import { act, useEffect } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { Transforms, type Editor } from "slate";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { asset, element, makeEditor } from "@/lib/canvas/__tests__/_assets";
+import {
+	asset,
+	element,
+	makeEditor,
+	stored,
+} from "@/lib/canvas/__tests__/_assets";
 import { getCanvasElements } from "@/lib/canvas/assets";
 import { requireElement } from "@/lib/canvas/editor-ops";
 import { getElementBodyText } from "@/lib/canvas/osml-serializer";
+import type { GeneratableElement } from "@/lib/canvas/types";
 import { captionsNodeId } from "@/lib/captions/captions-job";
 import { toCaption } from "@/lib/captions/word-captions";
 import { buildCtx } from "@/lib/generation/__tests__/_context";
+import { buildNode } from "@/lib/generation/generation-graph";
 import { GenerationQueue } from "@/lib/generation/queue";
 import { resultQueue } from "@/lib/project/__tests__/_canvas";
 import { createProjectStore } from "@/lib/project/store";
@@ -209,6 +216,28 @@ describe("search_voices", () => {
 	});
 });
 
+it("puts the user's own file on an element, where Generate All leaves it", async () => {
+	editor = makeEditor([
+		{
+			type: "scene",
+			id: "scene-1",
+			children: [element("photo", "image", "A cat")],
+		},
+	]);
+	act(() => root.render(<Probe />));
+
+	const outcome = await runTool({
+		toolName: "set_element_result",
+		input: { results: [{ id: "photo", url: stored("cat.png") }] },
+	});
+
+	expect(outcome).toEqual({ ok: true, output: "Set photo." });
+	expect(queue.getVersion("photo")).toMatchObject({
+		result: { imageUrl: stored("cat.png"), uploaded: true },
+		pinned: true,
+	});
+});
+
 it("captions only what has no captions yet when no ids are named", async () => {
 	const captions = [toCaption("meow", 0, 1)];
 	queue = resultQueue({
@@ -240,9 +269,27 @@ describe("generate", () => {
 		expect(queue.getJob("line")).not.toBeNull();
 	});
 
-	it("generates a named element again even when it has a result", async () => {
-		queue = resultQueue({ video: { videoUrl: "cat.mp4" } });
-		act(() => root.render(<Probe />));
+	const generatedVideo = () =>
+		queue.commitResult(
+			buildNode(
+				requireElement(editor, "video")[0] as GeneratableElement,
+				buildCtx(getCanvasElements(editor.children)),
+			),
+			{ videoUrl: "cat.mp4", durationSec: 15 },
+		);
+
+	it("pays for nothing already up to date when no ids are named", async () => {
+		generatedVideo();
+
+		expect(await generate()).toEqual({
+			ok: true,
+			output: { queued: ["line"], skipped: [] },
+		});
+		expect(queue.getJob("video")).toBeNull();
+	});
+
+	it("generates a named element again even when it is up to date", async () => {
+		generatedVideo();
 
 		await generate(["video"]);
 

@@ -33,7 +33,7 @@ describe("AddFundsDialog", () => {
 		await clickButton(`Top up $${PICKED_USD}`);
 
 		const [, init] = fetch.mock.calls[0] ?? [];
-		expect(JSON.parse(String(init?.body))).toMatchObject({
+		expect(JSON.parse(String(init?.body))).toEqual({
 			amountUsd: PICKED_USD,
 			returnPath: "/projects/p1",
 		});

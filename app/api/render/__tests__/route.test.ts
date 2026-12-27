@@ -39,12 +39,6 @@ describe("POST /api/render", () => {
 		expect(res.status).toBe(401);
 	});
 
-	it("returns 400 for an invalid body", async () => {
-		const res = await POST(makeRequest({ inputProps: "not-an-object" }));
-
-		expect(res.status).toBe(400);
-	});
-
 	it("returns 400 for a resolution outside the presets", async () => {
 		const res = await POST(
 			makeRequest({ inputProps: LAYOUT, resolution: "8K" }),

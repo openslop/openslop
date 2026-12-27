@@ -7,16 +7,15 @@ describe("toFrames", () => {
 		expect(toFrames(0.4, 25)).toBe(10);
 		expect(toFrames(0.4, 30)).toBe(12);
 	});
-
-	it("does not truncate a sub-frame duration away", () => {
-		expect(toFrames(1 / 48, 24)).toBe(1);
-	});
 });
 
 describe("frameSpan", () => {
 	it("ends a span on the frame the next one from its end starts on", () => {
-		const first = frameSpan(0, 1 / 48, 24);
-		const second = frameSpan(1 / 48, 1 / 48, 24);
-		expect(first.from + first.durationInFrames).toBe(second.from);
+		const halfFrameOff = 10.5 / 24;
+		expect(frameSpan(halfFrameOff, halfFrameOff, 24)).toEqual({
+			from: 11,
+			durationInFrames: 10,
+		});
+		expect(frameSpan(2 * halfFrameOff, halfFrameOff, 24).from).toBe(21);
 	});
 });

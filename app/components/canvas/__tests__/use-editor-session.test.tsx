@@ -5,8 +5,10 @@ import { createRoot } from "react-dom/client";
 import { Slate } from "slate-react";
 import { Toaster } from "sonner";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { insertElement } from "@/lib/canvas/insert-element";
 import { updateElementText } from "@/lib/canvas/editor-ops";
 import { getContentElements } from "@/lib/canvas/scenes";
+import { DEFAULT_MODELS, listModels } from "@/lib/connectors/models";
 import { leave } from "@/lib/components/__tests__/_leave";
 import type { CanvasEditor } from "@/lib/canvas/types";
 import { buildNode } from "@/lib/generation/generation-graph";
@@ -55,6 +57,13 @@ vi.mock("@/lib/project/canvas-version-storage", () => ({
 }));
 
 const FOX = "https://cdn.example/fox.png";
+
+const pickedModel = (type: "image" | "music") => {
+	const [{ provider, model }] = listModels(type).filter(
+		(entry) => entry.provider !== DEFAULT_MODELS[type].provider,
+	);
+	return { provider, model };
+};
 
 let session:
 	| { editor: CanvasEditor; queue: GenerationQueue; history: CanvasHistory }
@@ -128,7 +137,11 @@ describe("useEditorSession", () => {
 			act(() => root.render(null));
 		});
 
-		const open = (store: ProjectStore) => {
+		const waitForAutosave = () =>
+			act(() => vi.advanceTimersByTimeAsync(AUTOSAVE_DEBOUNCE_MS));
+
+		/** Opens the project and lets the save that opening schedules pass, so only what a test does can save. */
+		const open = async (store: ProjectStore, user = account) => {
 			vi.useFakeTimers();
 			act(() =>
 				root.render(
@@ -138,7 +151,7 @@ describe("useEditorSession", () => {
 						initialTranscript={[]}
 					>
 						<ProjectStoreProvider store={store}>
-							<AccountStoreProvider account={account}>
+							<AccountStoreProvider account={user}>
 								<GenerationQueueProvider
 									initialState={{}}
 									storage={storageOf()}
@@ -150,12 +163,11 @@ describe("useEditorSession", () => {
 					</ProjectProvider>,
 				),
 			);
+			await waitForAutosave();
 		};
-		const waitForAutosave = () =>
-			act(() => vi.advanceTimersByTimeAsync(AUTOSAVE_DEBOUNCE_MS));
 
 		it("saves a result as it lands", async () => {
-			open(createProjectStore());
+			await open(createProjectStore());
 			const image = openedImage();
 
 			act(() =>
@@ -178,7 +190,7 @@ describe("useEditorSession", () => {
 			});
 
 		it("saves an edit to the script", async () => {
-			open(createProjectStore());
+			await open(createProjectStore());
 
 			await rewriteImage("an owl");
 			await waitForAutosave();
@@ -187,7 +199,7 @@ describe("useEditorSession", () => {
 		});
 
 		it("saves an edit at once when the page is hidden", async () => {
-			open(createProjectStore());
+			await open(createProjectStore());
 
 			await rewriteImage("a heron");
 			await act(async () => window.dispatchEvent(new Event("pagehide")));
@@ -196,7 +208,7 @@ describe("useEditorSession", () => {
 		});
 
 		it("asks before leaving until an edit is saved", async () => {
-			open(createProjectStore());
+			await open(createProjectStore());
 
 			await rewriteImage("a badger");
 			expect(leave()).toBe(true);
@@ -232,7 +244,7 @@ describe("useEditorSession", () => {
 
 		it("saves a changed project setting", async () => {
 			const store = createProjectStore();
-			open(store);
+			await open(store);
 
 			act(() => store.getState().updateVideoSettings({ filmGrain: true }));
 			await waitForAutosave();
@@ -244,7 +256,7 @@ describe("useEditorSession", () => {
 
 		it("keeps what it saves as a version to go back to", async () => {
 			const store = createProjectStore();
-			open(store);
+			await open(store);
 
 			act(() => store.getState().updateVideoSettings({ filmGrain: true }));
 			await waitForAutosave();
@@ -252,8 +264,38 @@ describe("useEditorSession", () => {
 			expect(session?.history.getState().versions).toHaveLength(1);
 		});
 
+		it("saves an old version once it is restored", async () => {
+			await open(createProjectStore());
+			await act(async () => session?.history.preview("v1"));
+			await waitForAutosave();
+			expect(saveProject).not.toHaveBeenCalled();
+
+			act(() => session?.history.restore());
+			await waitForAutosave();
+
+			expect(saveProject.mock.lastCall?.[1].script).toContain("an owl");
+		});
+
+		it("puts new elements on the project's model, or the account's where it sets none", async () => {
+			const projectImage = pickedModel("image");
+			const accountMusic = pickedModel("music");
+			const store = createProjectStore();
+			await open(store, { ...account, models: { music: accountMusic } });
+			act(() => store.getState().updateModels({ image: projectImage }));
+
+			await act(async () => {
+				if (!session) throw new Error("no project is open");
+				insertElement(session.editor, "music", [0]);
+				insertElement(session.editor, "image", [0]);
+			});
+
+			const [image, music] = getContentElements(session?.editor.children ?? []);
+			expect(image?.generationAttributes).toMatchObject(projectImage);
+			expect(music?.generationAttributes).toMatchObject(accountMusic);
+		});
+
 		it("asks before leaving while an old version is on screen", async () => {
-			open(createProjectStore());
+			await open(createProjectStore());
 			expect(leave()).toBe(false);
 
 			await act(async () => session?.history.preview("v1"));

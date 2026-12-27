@@ -1,3 +1,4 @@
+import orderBy from "lodash/orderBy";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { failedOutcome } from "@/lib/generation/element-generation";
 import { canvasVersionStorage } from "../canvas-version-storage";
@@ -28,7 +29,19 @@ vi.mock("@/lib/supabase/client", () => {
 					},
 				}),
 				select: () => ({
-					eq: (column: string, value: string) => first(where(column, value)),
+					eq: (column: string, value: string) => ({
+						...first(where(column, value)),
+						order: (by: string, { ascending }: { ascending: boolean }) => ({
+							limit: async (count: number) => ({
+								data: orderBy(
+									where(column, value),
+									by,
+									ascending ? "asc" : "desc",
+								).slice(0, count),
+								error: null,
+							}),
+						}),
+					}),
 				}),
 			}),
 		}),
@@ -53,6 +66,34 @@ describe("canvasVersionStorage", () => {
 		expect(version).toEqual({ id: "new", updatedAt: "2026-01-02" });
 		expect(await storage.read("new")).toEqual(saved("first draft"));
 		expect(rows[0]?.project_id).toBe("p1");
+	});
+
+	it("lists its own project's versions, newest first", async () => {
+		rows.push(
+			{
+				id: "older",
+				project_id: "p1",
+				created_at: "2026-01-01",
+				updated_at: "2026-01-05",
+			},
+			{
+				id: "newer",
+				project_id: "p1",
+				created_at: "2026-01-02",
+				updated_at: "2026-01-03",
+			},
+			{
+				id: "theirs",
+				project_id: "p2",
+				created_at: "2026-01-03",
+				updated_at: "2026-01-04",
+			},
+		);
+
+		expect(await storage.list()).toEqual([
+			{ id: "newer", updatedAt: "2026-01-03" },
+			{ id: "older", updatedAt: "2026-01-05" },
+		]);
 	});
 
 	it("overwrites only the version it updates", async () => {

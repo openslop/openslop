@@ -1,17 +1,29 @@
 // @vitest-environment happy-dom
 
 import { afterEach, expect, it, vi } from "vitest";
-import type { ReactNode } from "react";
+import { act, useState, type ReactNode } from "react";
+import { Toaster } from "sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { asset, stored } from "@/lib/canvas/__tests__/_assets";
+import { findAsset } from "@/lib/canvas/assets";
+import { GenerationQueueProvider } from "@/lib/generation/generation-queue-provider";
+import { ProjectProvider } from "@/lib/project/project-provider";
 import { ProjectStoreProvider } from "@/lib/project/project-store-provider";
 import { createProjectStore } from "@/lib/project/store";
-import { click, mountOnCanvas } from "@/app/components/canvas/__tests__/_mount";
+import { chooseFiles, pngFile } from "@/lib/upload/__tests__/_files";
+import {
+	chooseMenuItem,
+	click,
+	clickButton,
+	mountOnCanvas,
+	noHistory,
+	openMenu,
+	type,
+} from "@/app/components/canvas/__tests__/_mount";
 import ComposerCopilot from "../composer-copilot";
 
-vi.mock("@/lib/project/use-media-upload", () => ({
-	useMediaUpload: () => ({ uploading: [], dropZoneProps: {} }),
-}));
-vi.mock("@/lib/templates/use-template", () => ({ useTemplate: () => ({}) }));
+const uploadFile = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/upload/upload-file", () => ({ uploadFile }));
 vi.mock("@/lib/connectors/use-default-models", () => ({
 	useDefaultModels: () => ({ text: {} }),
 }));
@@ -29,32 +41,78 @@ vi.mock("@/app/components/canvas/elements/asset-strip", () => ({
 vi.mock("@/app/components/models/text-model-select", () => ({
 	TextModelSelect: () => null,
 }));
-vi.mock("../setting-pill", () => ({ SettingPill: () => null }));
-
 let canvas: ReturnType<typeof mountOnCanvas>;
 
-function mount(value: string) {
-	const onValueChange = vi.fn();
+function Composer({
+	prompt,
+	onSubmit,
+}: {
+	prompt: string;
+	onSubmit: (brief: string) => void;
+}) {
+	const [value, setValue] = useState(prompt);
+	return (
+		<ComposerCopilot
+			value={value}
+			onValueChange={setValue}
+			onSubmit={onSubmit}
+		/>
+	);
+}
+
+function mount(
+	prompt: string,
+	children: Parameters<typeof mountOnCanvas>[0] = [],
+) {
 	const onSubmit = vi.fn();
 	const store = createProjectStore();
-	canvas = mountOnCanvas();
+	canvas = mountOnCanvas(children);
 	canvas.render(
-		<ProjectStoreProvider store={store}>
-			<TooltipProvider>
-				<ComposerCopilot
-					value={value}
-					onValueChange={onValueChange}
-					onSubmit={onSubmit}
-				/>
-			</TooltipProvider>
-		</ProjectStoreProvider>,
+		<ProjectProvider
+			projectId="project-1"
+			initialScript=""
+			initialTranscript={[]}
+		>
+			<ProjectStoreProvider store={store}>
+				<GenerationQueueProvider initialState={{}} storage={noHistory}>
+					<TooltipProvider>
+						<Composer prompt={prompt} onSubmit={onSubmit} />
+						<Toaster />
+					</TooltipProvider>
+				</GenerationQueueProvider>
+			</ProjectStoreProvider>
+		</ProjectProvider>,
 	);
-	return { store, onValueChange, onSubmit };
+	return { store, onSubmit };
 }
 
 const selector = (name: string) => `button[aria-label="${name}"]`;
 const button = (name: string) =>
 	document.body.querySelector<HTMLButtonElement>(selector(name));
+
+function promptField() {
+	const field = document.body.querySelector<HTMLTextAreaElement>(
+		"textarea:not([aria-hidden])",
+	);
+	if (!field) throw new Error("the composer has no prompt field");
+	return field;
+}
+
+const pressSubmitShortcut = () =>
+	act(async () =>
+		promptField().dispatchEvent(
+			new KeyboardEvent("keydown", {
+				key: "Enter",
+				ctrlKey: true,
+				bubbles: true,
+			}),
+		),
+	);
+
+async function attach(name: string) {
+	await chooseFiles(document.body, pngFile(name));
+	await vi.waitFor(() => expect(uploadFile).toHaveBeenCalled());
+}
 
 afterEach(() => canvas.unmount());
 
@@ -75,11 +133,11 @@ it("submits the prompt the user typed", async () => {
 });
 
 it("keeps Suggest reachable over the user's own prompt, and leaves the prompt alone", async () => {
-	const { onValueChange } = mount("a cat learns to surf");
+	mount("a cat learns to surf");
 
 	expect(button("Suggest an idea")?.disabled).toBe(false);
 	await click(selector("Suggest an idea"));
-	expect(onValueChange).not.toHaveBeenCalled();
+	expect(promptField().value).toBe("a cat learns to surf");
 });
 
 it("turns YOLO mode off and on for the project before the first prompt", async () => {
@@ -93,4 +151,58 @@ it("turns YOLO mode off and on for the project before the first prompt", async (
 	await click(selector("YOLO mode"));
 
 	expect(store.getState().yoloMode).toBe(true);
+});
+
+it("holds the brief while an attached file uploads, then names the file in it", async () => {
+	const upload = Promise.withResolvers<string>();
+	uploadFile.mockReturnValueOnce(upload.promise);
+	const { onSubmit } = mount("");
+
+	await type(promptField(), "make a trailer");
+	await attach("fox.png");
+	await pressSubmitShortcut();
+	expect(onSubmit).not.toHaveBeenCalled();
+
+	await act(async () => upload.resolve(stored("fox.png")));
+	await pressSubmitShortcut();
+	expect(onSubmit).toHaveBeenCalledExactlyOnceWith(
+		"make a trailer\n[Attached: fox]",
+	);
+});
+
+it.each([
+	["Aspect ratio", "9:16", { aspectRatio: "9:16" }],
+	["Format", "Explainer", { format: "explainer" }],
+	["Language", "Spanish", { language: "es" }],
+	["Length", "1-3 min", { length: "1-3m" }],
+])("sets the project's %s to the one picked", async (name, pick, setting) => {
+	const { store } = mount("");
+
+	await openMenu(`button[aria-label^="${name}:"]`);
+	await chooseMenuItem(pick);
+
+	const { videoSettings, scriptSettings } = store.getState();
+	expect({ ...videoSettings, ...scriptSettings }).toMatchObject(setting);
+});
+
+it("brings back the prompt, assets and settings when Reset is undone", async () => {
+	const { store } = mount("a cat learns to surf", [
+		asset("asset_avatar", { name: "Mia" }),
+	]);
+	act(() => store.getState().updateVideoSettings({ aspectRatio: "9:16" }));
+
+	await click(selector("Reset"));
+	expect(promptField().value).toBe("");
+	expect(
+		findAsset(canvas.editor.children, "asset_avatar", "Mia"),
+	).toBeUndefined();
+
+	await act(() => new Promise((resolve) => setTimeout(resolve)));
+	await clickButton("Undo");
+
+	expect(promptField().value).toBe("a cat learns to surf");
+	expect(
+		findAsset(canvas.editor.children, "asset_avatar", "Mia"),
+	).toBeDefined();
+	expect(store.getState().videoSettings.aspectRatio).toBe("9:16");
 });

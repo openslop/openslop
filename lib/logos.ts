@@ -1,4 +1,4 @@
-/** A third-party logo in `public/logos/`, with a white copy where the dark theme would hide it. */
+/** A brand's logo, ours or a third party's, with a dark theme copy where the light one would vanish. */
 export type Logo = { light: string; dark?: string };
 
 /** Every brand in `public/logos/`, and whether it has a `-white` copy for dark mode. */

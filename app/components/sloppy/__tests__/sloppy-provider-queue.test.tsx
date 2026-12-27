@@ -4,8 +4,15 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createUIMessageStreamResponse, type UIMessageChunk } from "ai";
+import { toast } from "sonner";
+import type { Editor } from "slate";
 import type { SloppyMessage } from "@/lib/agent/types";
 import type { ToolOutcome } from "@/lib/agent/tools/registry";
+import { makeEditor } from "@/lib/canvas/__tests__/_assets";
+import { content, scene } from "@/lib/canvas/__tests__/_fixtures";
+import { withScenes } from "@/lib/canvas/editor/with-scenes";
+import { getElementBodyText } from "@/lib/canvas/osml-serializer";
+import { getContentElements } from "@/lib/canvas/scenes";
 import { SloppyProvider, useSloppy } from "../sloppy-provider";
 
 const { runTool, textModel, fetchOrThrow } = vi.hoisted(() => ({
@@ -14,8 +21,11 @@ const { runTool, textModel, fetchOrThrow } = vi.hoisted(() => ({
 	fetchOrThrow: vi.fn(),
 }));
 
-vi.mock("@/lib/clients/http", () => ({ fetchOrThrow }));
-vi.mock("@/lib/toast-error", () => ({ toastError: vi.fn() }));
+vi.mock("@/lib/clients/http", async (importOriginal) => ({
+	...(await importOriginal<typeof import("@/lib/clients/http")>()),
+	fetchOrThrow,
+}));
+vi.mock("sonner", () => ({ toast: { error: vi.fn() } }));
 vi.mock("@/lib/project/project-provider", () => ({
 	useProjectId: () => "project-1",
 	useInitialTranscript: () => [],
@@ -23,7 +33,8 @@ vi.mock("@/lib/project/project-provider", () => ({
 vi.mock("@/lib/agent/tools/use-agent-tools", () => ({
 	useAgentTools: () => runTool,
 }));
-vi.mock("slate-react", () => ({ useSlateStatic: () => ({}) }));
+let editor: Editor;
+vi.mock("slate-react", () => ({ useSlateStatic: () => editor }));
 vi.mock("@/lib/project/use-project", () => ({ useProject: () => "medium" }));
 vi.mock("@/lib/connectors/use-default-models", () => ({
 	useDefaultModels: () => ({ text: textModel() }),
@@ -91,6 +102,7 @@ const queuedTexts = () => sloppy.queued.map((message) => message.text);
 
 beforeEach(async () => {
 	steps = [];
+	editor = withScenes(makeEditor([scene([content("speech", "old", "Old")])]));
 	textModel.mockReturnValue({ provider: "openai", model: "test" });
 	fetchOrThrow.mockImplementation(async (_url: string, init: RequestInit) => {
 		const { readable, writable } = new TransformStream<
@@ -122,6 +134,41 @@ beforeEach(async () => {
 });
 
 afterEach(() => act(() => root.unmount()));
+
+it("writes the script onto the canvas while Sloppy is still writing it", async () => {
+	await settle(() =>
+		steps[0].stream(
+			...begin("a1"),
+			{
+				type: "tool-input-start",
+				toolCallId: "write-1",
+				toolName: "write_script",
+			},
+			{
+				type: "tool-input-delta",
+				toolCallId: "write-1",
+				inputTextDelta: '{"osml":"<speech>A cat learns to surf</speech><image>',
+			},
+		),
+	);
+
+	expect(getContentElements(editor.children).map(getElementBodyText)).toEqual([
+		"A cat learns to surf",
+	]);
+});
+
+it("says why when a turn fails", async () => {
+	await reply(steps[0], "a1");
+	fetchOrThrow.mockRejectedValueOnce(new Error("Your balance is empty"));
+
+	await settle(() => sloppy.send("add a cat"));
+
+	expect(toast.error).toHaveBeenCalledExactlyOnceWith(
+		expect.stringContaining("Your balance is empty"),
+		expect.anything(),
+	);
+	expect(sloppy.loading).toBe(false);
+});
 
 it("stops working once the user leaves the project", async () => {
 	const tool = Promise.withResolvers<ToolOutcome>();

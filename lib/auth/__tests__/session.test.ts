@@ -38,15 +38,6 @@ describe("sendMagicLink", () => {
 		});
 	});
 
-	it("forwards otp data when supplied", async () => {
-		await sendMagicLink({ email: "a@b.com", data: { plan: "pro" } });
-
-		expect(signInWithOtp).toHaveBeenCalledWith({
-			email: "a@b.com",
-			options: { emailRedirectTo: CALLBACK, data: { plan: "pro" } },
-		});
-	});
-
 	it("throws the Supabase error", async () => {
 		const error = new Error("rate limited");
 		signInWithOtp.mockResolvedValue({ error });

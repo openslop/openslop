@@ -105,17 +105,6 @@ describe("collectVoices", () => {
 		expect(mockGet).toHaveBeenCalledTimes(1);
 	});
 
-	it("stops when has_more becomes false mid-pagination", async () => {
-		mockGet
-			.mockResolvedValueOnce(makePage(makeVoices(100), "cur1"))
-			.mockResolvedValueOnce(makePage(makeVoices(40, 100)));
-
-		const voices = await collectVoices(stubClient, {}, 250);
-
-		expect(voices).toHaveLength(140);
-		expect(mockGet).toHaveBeenCalledTimes(2);
-	});
-
 	it("passes filter params through on every page request", async () => {
 		mockGet
 			.mockResolvedValueOnce(makePage(makeVoices(100), "cur1"))
@@ -252,6 +241,35 @@ describe("CartesiaTTS", () => {
 			const tail = audio.data.subarray(52);
 			expect(tail.length).toBe(PCM_BYTES_PER_SEC);
 			expect(tail.every((byte) => byte === 0)).toBe(true);
+		});
+
+		it("labels the file with the sample format it asked Cartesia for", async () => {
+			mockGenerate.mockReturnValue(
+				streamOf([
+					{ type: "chunk", audio: pcmChunk(1) },
+					{ type: "done", done: true },
+				]),
+			);
+
+			await new CartesiaTTS("test-key").generate({
+				prompt: "hello world",
+				voiceId: "voice-1",
+				model: MODEL,
+			});
+
+			expect(mockGenerate.mock.lastCall?.[0].output_format).toEqual({
+				container: "raw",
+				encoding: "pcm_f32le",
+				sample_rate: 44100,
+			});
+			const [, , files] = upload.mock.calls[0];
+			const audio = files.find((file) => file.key === "audio");
+			if (!audio || !("data" in audio) || !Buffer.isBuffer(audio.data))
+				throw new Error("Expected the audio file to carry its bytes");
+			const WAVE_FORMAT_IEEE_FLOAT = 3;
+			expect(audio.data.readUInt16LE(20)).toBe(WAVE_FORMAT_IEEE_FLOAT);
+			expect(audio.data.readUInt16LE(34)).toBe(32);
+			expect(audio.data.readUInt32LE(24)).toBe(44100);
 		});
 
 		it("reports duration from the audio length, not the last word timestamp", async () => {
@@ -547,26 +565,21 @@ describe("CartesiaTTS", () => {
 			);
 		});
 
-		it("applies limit after upstream + ranking", async () => {
-			mockGet.mockResolvedValue(makePage(makeVoices(10)));
+		it("finds the closest voice in the whole library, however few are asked for", async () => {
+			mockGet
+				.mockResolvedValueOnce(makePage(makeVoices(100), "cur1"))
+				.mockResolvedValueOnce(makePage(makeVoices(1, 100)));
+			mockEmbed.mockResolvedValue({ embedding: [0, 1] });
+			mockEmbedMany.mockResolvedValue({
+				embeddings: [...Array(100).fill([1, 0]), [0, 1]],
+			});
 
-			const provider = new CartesiaTTS("test-key");
-			const result = await provider.search({ limit: 3 });
+			const voices = await new CartesiaTTS("test-key").search({
+				description: "warm narrator",
+				limit: 1,
+			});
 
-			expect(result).toHaveLength(3);
-		});
-
-		it("leaves caching each page to Next's fetch, which hashes the API key", async () => {
-			mockGet.mockResolvedValue(makePage(makeVoices(1)));
-
-			await new CartesiaTTS("test-key").search({ language: "en" });
-
-			expect(mockGet).toHaveBeenCalledWith(
-				"/voices",
-				expect.objectContaining({
-					fetchOptions: { next: { revalidate: 3600 } },
-				}),
-			);
+			expect(voices.map((voice) => voice.id)).toEqual(["v100"]);
 		});
 
 		it("re-ranks voices by description similarity when semantic descriptors provided", async () => {

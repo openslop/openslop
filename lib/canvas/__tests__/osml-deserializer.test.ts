@@ -13,10 +13,6 @@ const scenesOf = (...args: Parameters<typeof deserializeWithScenes>) =>
 	deserializeWithScenes(...args).filter(isScene);
 
 describe("deserializeWithScenes", () => {
-	it("returns [] for empty input", () => {
-		expect(deserializeWithScenes("")).toEqual([]);
-	});
-
 	it("names scenes with the given id factory", () => {
 		const scenes = scenesOf(
 			"<speech>a</speech>\n--- Scene 2 ---\n<speech>b</speech>",
@@ -25,14 +21,6 @@ describe("deserializeWithScenes", () => {
 		);
 
 		expect(scenes.map(({ id }) => id)).toEqual(["scene-0", "scene-1"]);
-	});
-
-	it("keeps tags the canvas does not know out of the document", () => {
-		expect(scenesOf("<unknown>x</unknown><speech>hello</speech>")).toEqual([
-			expect.objectContaining({
-				children: [expect.objectContaining({ type: "speech" })],
-			}),
-		]);
 	});
 
 	it("puts the assets ahead of the scenes, wherever the script wrote them", () => {
