@@ -1,3 +1,4 @@
+import type { Caption } from "@remotion/captions";
 import { z } from "zod";
 import type { BundleFile } from "@/lib/api/bundle-store";
 import { audioDurationSec } from "../audio-duration";
@@ -13,14 +14,17 @@ const USD_PER_MINUTE = 0.008;
 
 const Transcript = z.object({ words: z.array(ScribeToken) });
 
-/** The clip's sound alone, copied as it is: fal's Scribe takes no video. */
-async function soundOf(url: string): Promise<ArrayBuffer> {
+/** The clip's sound alone, copied as it is, and when in the clip it starts: fal's Scribe takes no video. */
+async function soundOf(url: string) {
 	const mb = await import("mediabunny");
 	const input = new mb.Input({
 		source: new mb.UrlSource(url),
 		formats: mb.ALL_FORMATS,
 	});
 	try {
+		const track = await input.getPrimaryAudioTrack();
+		if (!track) throw new Error("This clip has no sound to caption");
+		const startSec = Math.max(await track.getFirstTimestamp(), 0);
 		const target = new mb.BufferTarget();
 		const conversion = await mb.Conversion.init({
 			input,
@@ -28,12 +32,20 @@ async function soundOf(url: string): Promise<ArrayBuffer> {
 			video: { discard: true },
 		});
 		await conversion.execute();
-		if (!target.buffer) throw new Error("The clip gave no sound");
-		return target.buffer;
+		if (!target.buffer)
+			throw new Error("Copying the clip's sound produced nothing");
+		return { data: target.buffer, startSec };
 	} finally {
 		input.dispose();
 	}
 }
+
+const delayed = (captions: Caption[], bySec: number): Caption[] =>
+	captions.map((caption) => ({
+		...caption,
+		startMs: caption.startMs + bySec * 1000,
+		endMs: caption.endMs + bySec * 1000,
+	}));
 
 export class FalSTT
 	extends BaseProvider<STTRequest, RawSTT>
@@ -54,15 +66,18 @@ export class FalSTT
 	}
 
 	protected async _generate({ mediaUrl, model }: STTRequest) {
-		const sound = await soundOf(mediaUrl);
-		const durationSec = await audioDurationSec(sound);
+		const { data, startSec } = await soundOf(mediaUrl);
+		const durationSec = await audioDurationSec(data);
 		const output = await falRun(this.apiKey, model, {
-			audio_url: new File([sound], "sound.m4a", { type: "audio/mp4" }),
+			audio_url: new File([data], "sound.m4a", { type: "audio/mp4" }),
 			tag_audio_events: false,
 			diarize: false,
 		});
 		return {
-			textTimestamps: scribeWords(Transcript.parse(output).words),
+			textTimestamps: delayed(
+				scribeWords(Transcript.parse(output).words),
+				startSec,
+			),
 			costUsd: (durationSec / 60) * USD_PER_MINUTE,
 			metadata: { durationSec },
 		};
