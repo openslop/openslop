@@ -84,15 +84,26 @@ const placeholder = () => document.querySelector('[role="status"]');
 const openPanel = () =>
 	document.querySelector("[data-open-panel]")?.getAttribute("data-open-panel");
 
+const newAssetDialog = () => document.body.querySelector('[role="dialog"]');
+
 describe("AssetStrip", () => {
-	it("opens the Assets panel from the + button, and keeps it open", async () => {
+	it("opens the New asset dialog from the + button without opening the panel", async () => {
 		openCanvasStrip();
 
 		expect(openPanel()).toBe("none");
+		expect(newAssetDialog()).toBeNull();
 		await click(ADD);
-		expect(openPanel()).toBe("assets");
+		expect(openPanel()).toBe("none");
+		expect(newAssetDialog()?.textContent).toContain("New asset");
+	});
+
+	it("opens the New asset dialog from the + button when the strip has assets", async () => {
+		openCanvasStrip([references(stored("a.png"))]);
+
+		expect(openPanel()).toBe("none");
 		await click(ADD);
-		expect(openPanel()).toBe("assets");
+		expect(openPanel()).toBe("none");
+		expect(newAssetDialog()?.textContent).toContain("New asset");
 	});
 
 	it("puts the + button after the last asset", () => {
