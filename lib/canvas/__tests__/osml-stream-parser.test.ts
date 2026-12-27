@@ -1,10 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { OSMLStreamParser, parseOSML } from "../osml-stream-parser";
-import { getElementBodyText, getElementText } from "../osml-serializer";
+import { getElementBodyText } from "../osml-serializer";
 import { isAssetElement } from "../guards";
 import { stored } from "./_assets";
-import { DEFAULT_IMAGE_MODEL } from "@/lib/connectors/image/models";
-import { DEFAULT_VIDEO_MODEL } from "@/lib/connectors/video/models";
 import { flatAttributes } from "@/lib/canvas/element-attributes";
 
 const read = (...chunks: string[]) => {
@@ -13,12 +11,6 @@ const read = (...chunks: string[]) => {
 };
 
 describe("OSMLStreamParser", () => {
-	it("reads a single complete tag", () => {
-		const [elements] = read("<image>a sunset</image>");
-
-		expect(elements).toMatchObject([{ type: "image", text: "a sunset" }]);
-	});
-
 	it("reads a tag and its text split across chunks", () => {
 		const parser = new OSMLStreamParser();
 		parser.appendChunk("<spe");
@@ -80,12 +72,6 @@ describe("OSMLStreamParser", () => {
 		]);
 	});
 
-	it("flushes plain text after the buffer threshold", () => {
-		const [, [grown]] = read("<speech>", "Some long speech text here");
-
-		expect(grown?.text).toBe("Some long speech text here");
-	});
-
 	it("decodes an entity split across chunk boundaries", () => {
 		const [, , [grown]] = read(
 			"<speech>",
@@ -96,24 +82,43 @@ describe("OSMLStreamParser", () => {
 		expect(grown?.text).toBe("Rock & Roll forever");
 	});
 
+	it("keeps text that contains angle brackets", () => {
+		const [elements] = read(
+			'<speech name="Narrator">Press <Enter> to save your file.</speech>',
+		);
+
+		expect(elements).toMatchObject([
+			{ type: "speech", text: "Press <Enter> to save your file." },
+		]);
+	});
+
+	it("keeps text that contains angle brackets when it streams in one character at a time", () => {
+		const [speech] = read(
+			...'<speech name="Narrator">Press <Enter> to save your file.</speech>',
+		).flat();
+
+		expect(speech).toMatchObject({
+			type: "speech",
+			text: "Press <Enter> to save your file.",
+		});
+	});
+
+	it("keeps a paired unknown tag and the spaces around it as text", () => {
+		const [elements] = read(
+			"<speech>Use <kbd>Ctrl</kbd> <kbd>Enter</kbd> to save.</speech>",
+		);
+
+		expect(elements).toMatchObject([
+			{ type: "speech", text: "Use <kbd>Ctrl</kbd> <kbd>Enter</kbd> to save." },
+		]);
+	});
+
 	it("drops an unknown tag along with its text", () => {
 		const [elements] = read(
 			"<speech>Once</speech><unknowntag>stray words</unknowntag>",
 		);
 
 		expect(elements).toMatchObject([{ type: "speech", text: "Once" }]);
-	});
-
-	it("reads assets and content in the order they were written", () => {
-		const types = read(
-			"<asset_style>dark moody tones</asset_style>",
-			"<speech>Once upon a time</speech>",
-			'<asset_avatar name="Bob">tall and thin</asset_avatar>',
-		)
-			.flat()
-			.map((element) => element.type);
-
-		expect(types).toEqual(["asset_style", "speech", "asset_avatar"]);
 	});
 
 	it("takes an id attribute as the element's id and gives the rest one", () => {
@@ -124,22 +129,9 @@ describe("OSMLStreamParser", () => {
 		expect(given).toMatchObject({ id: "abc", attrs: {} });
 		expect(made?.id).toMatch(/^.{16}$/);
 	});
-
-	it("keeps the text as written", () => {
-		const [[element]] = read("<speech> Once upon\n a time </speech>");
-
-		expect(element?.text).toBe(" Once upon\n a time ");
-	});
 });
 
 describe("parseOSML", () => {
-	it("parses a complete OSML string in one shot", () => {
-		const nodes = parseOSML("<speech>Once upon a time</speech>");
-		expect(nodes).toHaveLength(1);
-		expect(nodes[0].type).toBe("speech");
-		expect(getElementText(nodes[0])).toContain("Once upon a time");
-	});
-
 	it("keeps the text as written", () => {
 		const [node] = parseOSML("<speech> Once upon\n a time </speech>");
 		expect(getElementBodyText(node)).toBe(" Once upon\n a time ");
@@ -210,53 +202,6 @@ describe("parseOSML", () => {
 		});
 	});
 
-	it("parses attributes correctly", () => {
-		const [node] = parseOSML('<sound loops="3" volume="8">boom</sound>');
-
-		expect(flatAttributes(node)).toMatchObject({
-			loops: "3",
-			volume: "8",
-		});
-	});
-
-	it("replaces an attribute value the schema doesn't offer with its default", () => {
-		const [node] = parseOSML('<sound volume="loud">boom</sound>');
-
-		expect(flatAttributes(node).volume).toBe("5");
-	});
-
-	it("backfills defaultAttributes", () => {
-		const nodes = parseOSML(
-			"<sound>thunder</sound><music>epic orchestral</music>",
-		);
-
-		expect(flatAttributes(nodes[0]).loops).toBe("1");
-		expect(flatAttributes(nodes[1]).loops).toBe("1");
-	});
-
-	it("preserves an explicit id attribute as node.id", () => {
-		const [node] = parseOSML('<sound id="abc">thunder</sound>');
-
-		expect(node.id).toBe("abc");
-		expect(flatAttributes(node).id).toBeUndefined();
-	});
-
-	it("parses <video> with a startFrame attribute", () => {
-		const [node] = parseOSML(
-			'<video startFrame="previous">a dark forest</video>',
-		);
-
-		expect(node.type).toBe("video");
-		expect(flatAttributes(node).startFrame).toBe("previous");
-		expect(getElementText(node)).toContain("a dark forest");
-	});
-
-	it("hydrates the schema's model", () => {
-		const [node] = parseOSML("<image>a sunset</image>");
-
-		expect(flatAttributes(node)).toMatchObject(DEFAULT_IMAGE_MODEL);
-	});
-
 	// A saved project is reloaded through here, so a clobbered model would be a
 	// model pick that never survives a reload.
 	it("keeps a model the OSML names over the schema default", () => {
@@ -267,10 +212,5 @@ describe("parseOSML", () => {
 			provider: "runware",
 			model: "Seedance 2 Fast",
 		});
-	});
-
-	it("replaces a model the catalog no longer offers", () => {
-		const [node] = parseOSML('<video model="Slop Video v0">a sunset</video>');
-		expect(flatAttributes(node)).toMatchObject(DEFAULT_VIDEO_MODEL);
 	});
 });

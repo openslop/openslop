@@ -5,17 +5,19 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { HOSTED_PROVIDER } from "@/lib/connectors/provider-catalog";
 import type { ModelRef } from "@/lib/connectors/types";
+import { click } from "../canvas/__tests__/_mount";
 import ComposerHero from "../composer-hero";
 
 const state = vi.hoisted(() => {
 	const textModel: ModelRef = { provider: "anthropic", model: "" };
-	return { send: vi.fn(), balanceUsd: "0", textModel };
+	return {
+		send: vi.fn(),
+		openWorkspace: vi.fn(),
+		balanceUsd: "0",
+		textModel,
+	};
 });
 
-vi.mock("next/navigation", () => ({
-	usePathname: () => "/projects/p1",
-	useSearchParams: () => new URLSearchParams(),
-}));
 vi.mock("@/lib/supabase/client", () => ({
 	createClient: () => ({
 		rpc: async () => ({ data: state.balanceUsd, error: null }),
@@ -28,7 +30,12 @@ vi.mock("../sloppy/sloppy-provider", () => ({
 	useSloppy: () => ({ send: state.send }),
 }));
 vi.mock("../canvas/workspace-context", () => ({
-	useOpenWorkspace: () => () => {},
+	useOpenWorkspace: () => state.openWorkspace,
+}));
+vi.mock("next/link", () => import("./_link"));
+vi.mock("next/navigation", () => ({ useRouter: () => ({}) }));
+vi.mock("@/lib/generation/generation-queue-provider", () => ({
+	useGenerationQueue: () => ({ isBusy: () => true }),
 }));
 vi.mock("@/lib/templates/use-template", () => ({
 	useTemplate: () => ({ applyTemplate: () => {} }),
@@ -69,9 +76,22 @@ function renderWith(textModel: ModelRef, balanceUsd: string) {
 const submitButton = () =>
 	document.body.querySelector<HTMLButtonElement>('button[aria-label="Submit"]');
 
+const skipButton = () =>
+	Array.from(document.body.querySelectorAll("button")).find(
+		({ textContent }) => textContent === "Skip to a blank canvas",
+	);
+
 const addFundsDialog = () => document.body.querySelector('[role="dialog"]');
 
 describe("ComposerHero", () => {
+	it("asks before going back to My Slop while media generates", async () => {
+		renderWith(BYOK_MODEL, "0");
+
+		await click('a[href="/"]');
+
+		expect(document.querySelector("[role=alertdialog]")).not.toBeNull();
+	});
+
 	it("starts Sloppy on a model the user brings a key for, with no OpenSlop funds", async () => {
 		renderWith(BYOK_MODEL, "0");
 
@@ -97,6 +117,23 @@ describe("ComposerHero", () => {
 
 		expect(state.send).toHaveBeenCalledExactlyOnceWith("a cat learns to surf");
 		expect(addFundsDialog()).toBeNull();
+	});
+
+	it("leaves the composer for the canvas Sloppy writes on", async () => {
+		renderWith(BYOK_MODEL, "0");
+
+		await act(async () => submitButton()?.click());
+
+		expect(state.openWorkspace).toHaveBeenCalledOnce();
+	});
+
+	it("skips to a blank canvas without starting Sloppy", async () => {
+		renderWith(BYOK_MODEL, "0");
+
+		await act(async () => skipButton()?.click());
+
+		expect(state.openWorkspace).toHaveBeenCalledOnce();
+		expect(state.send).not.toHaveBeenCalled();
 	});
 
 	it("starts Sloppy once for a brief submitted twice while the balance is read", async () => {

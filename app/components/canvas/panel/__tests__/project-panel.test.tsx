@@ -11,7 +11,7 @@ vi.mock("@/lib/project/project-cost", () => ({
 }));
 
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { mountOnCanvas } from "@/app/components/canvas/__tests__/_mount";
+import { click, mountOnCanvas } from "@/app/components/canvas/__tests__/_mount";
 import { languageLabel } from "@/lib/project/language";
 import { ProjectProvider } from "@/lib/project/project-provider";
 import { ProjectStoreProvider } from "@/lib/project/project-store-provider";
@@ -43,7 +43,18 @@ const renderPanel = (store = createProjectStore()) => {
 };
 
 const triggers = () =>
-	Array.from(document.body.querySelectorAll<HTMLButtonElement>("button"));
+	Array.from(
+		document.body.querySelectorAll<HTMLButtonElement>(
+			"button:not([role=radio])",
+		),
+	);
+
+const YOLO_ON = '[aria-label="YOLO mode on"]';
+const YOLO_OFF = '[aria-label="YOLO mode off"]';
+
+const isPicked = (selector: string) =>
+	document.body.querySelector(selector)?.getAttribute("aria-checked") ===
+	"true";
 
 describe("ProjectPanel", () => {
 	it("shows the script settings, none of them changeable here", async () => {
@@ -68,17 +79,16 @@ describe("ProjectPanel", () => {
 		).toBe(true);
 	});
 
-	it("reads an unset template as none", async () => {
-		await renderPanel();
+	it("turns YOLO mode off and on for the project, starting on", async () => {
+		const store = createProjectStore();
+		await renderPanel(store);
 
-		expect(document.body.textContent).toContain("None");
-	});
-
-	it("shimmers the cost until it loads", async () => {
-		await renderPanel();
-
-		const cost = document.body.querySelector('[data-slot="badge"]');
-		expect(cost?.querySelector('[data-slot="skeleton"]')).not.toBeNull();
+		expect(isPicked(YOLO_ON)).toBe(true);
+		await click(YOLO_OFF);
+		expect(store.getState().yoloMode).toBe(false);
+		expect(isPicked(YOLO_OFF)).toBe(true);
+		await click(YOLO_ON);
+		expect(store.getState().yoloMode).toBe(true);
 	});
 
 	it("shows what the project has spent", async () => {

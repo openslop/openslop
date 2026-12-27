@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import type { AssetConnectorType, AssetResult } from "@/lib/connectors/types";
 import type { generateForElement } from "../generate-for-element";
-import type { GenerationNode } from "../graph";
+import type { ElementNode } from "../graph";
 import { GenerationQueue } from "../queue";
 import { queuedReason } from "../queued-reason";
 import { imageNode } from "./_graph";
@@ -18,9 +18,9 @@ const settle = new Map<string, () => void>();
 
 const node = (
 	id: string,
-	dependsOn: Record<string, GenerationNode> = {},
+	dependsOn: Record<string, ElementNode> = {},
 	connectorType: AssetConnectorType = "image",
-): GenerationNode => ({ ...imageNode(id, [], { connectorType }), dependsOn });
+): ElementNode => ({ ...imageNode(id, [], { connectorType }), dependsOn });
 
 async function finish(id: string) {
 	settle.get(id)?.();

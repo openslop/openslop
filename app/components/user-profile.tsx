@@ -24,7 +24,7 @@ import { SelectMenuItem } from "@/components/ui/select-menu";
 import ImpersonateDialog from "./impersonate-dialog";
 import { THEME_MODES } from "./theme-modes";
 import { SettingsDialog } from "./settings/settings-dialog";
-import { useSettings } from "@/lib/settings/use-settings";
+import { openSettings } from "@/lib/settings/use-settings";
 
 const IS_DEV = process.env.NODE_ENV !== "production";
 
@@ -33,7 +33,6 @@ function UserProfile() {
 	const { theme, setTheme } = useTheme();
 	const [impersonateOpen, setImpersonateOpen] = useState(false);
 	const user = useAccount((state) => state.user);
-	const settings = useSettings();
 
 	const handleLogout = async () => {
 		try {
@@ -81,7 +80,7 @@ function UserProfile() {
 							))}
 						</DropdownMenuSubContent>
 					</DropdownMenuSub>
-					<DropdownMenuItem onClick={() => settings.open("models")}>
+					<DropdownMenuItem onClick={() => openSettings("models")}>
 						<Settings />
 						Settings
 					</DropdownMenuItem>

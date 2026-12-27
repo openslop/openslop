@@ -6,7 +6,7 @@ import {
 	replaceCaptions,
 	resetCaptions,
 } from "@/lib/captions/caption-edits";
-import type { ElementRef, GeneratedElement } from "@/lib/canvas/types";
+import type { ElementRef, GeneratableElement } from "@/lib/canvas/types";
 import { resolveModel } from "@/lib/connectors/models";
 import type { AssetResult } from "@/lib/connectors/types";
 import { useProjectId } from "@/lib/project/project-provider";
@@ -31,7 +31,7 @@ export function useGenerateCaptions() {
 }
 
 export function useElementCaptions(
-	element: GeneratedElement,
+	element: GeneratableElement,
 	result: AssetResult | null,
 ) {
 	const queue = useGenerationQueue();

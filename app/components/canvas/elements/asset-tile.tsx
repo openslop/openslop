@@ -10,9 +10,8 @@ import {
 import type { GenerationJob } from "@/lib/generation/element-generation";
 import type { VisualKind } from "@/lib/canvas/types";
 import { MediaWithSkeleton } from "@/lib/components/media-with-skeleton";
-import { GenerationIndicator } from "./generation-indicator";
+import { GenerationStatus } from "./generation-status";
 import { DitherLoader } from "./dither-loader";
-import { CancelButton } from "./generation-overlays";
 import {
 	TileActions,
 	TileCorner,
@@ -140,14 +139,12 @@ export function AssetTile({
 				{primary && <TilePrimaryAction {...primary} />}
 				<TileCorner>
 					{job ? (
-						<>
-							<GenerationIndicator
-								job={job}
-								queuedReason={queuedReason}
-								size={indicatorSize}
-							/>
-							{onCancel && <CancelButton onClick={onCancel} />}
-						</>
+						<GenerationStatus
+							job={job}
+							queuedReason={queuedReason}
+							size={indicatorSize}
+							onCancel={onCancel}
+						/>
 					) : (
 						<TileActions
 							name={name}

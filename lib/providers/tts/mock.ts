@@ -127,10 +127,9 @@ export class MockTTS extends MockProvider<TTSRequest> implements TTSProvider {
 	}
 
 	async search(params: VoiceSearchParams): Promise<VoiceInfo[]> {
-		const found = this.voices.filter(
-			(voice) => !params.gender || voice.gender === params.gender,
-		);
-		return params.limit ? found.slice(0, params.limit) : found;
+		return this.voices
+			.filter((voice) => !params.gender || voice.gender === params.gender)
+			.slice(0, params.limit);
 	}
 
 	async fetchVoicePreview(url: string): Promise<Response> {

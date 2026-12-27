@@ -18,6 +18,8 @@ const state = vi.hoisted(() => ({
 	runTool: vi.fn(),
 	answers: [] as unknown[],
 	onCall: undefined as Broadcast | undefined,
+	onStatus: undefined as ((status: string) => void) | undefined,
+	tracked: [] as unknown[],
 	tab: "",
 }));
 
@@ -45,7 +47,11 @@ vi.mock("@/lib/supabase/client", () => ({
 				return channel;
 			},
 			presenceState: () => ({ [state.tab]: [{ openedAt: 1 }] }),
-			subscribe: () => channel,
+			subscribe: (onStatus: (status: string) => void) => {
+				state.onStatus = onStatus;
+				return channel;
+			},
+			track: async (presence: unknown) => void state.tracked.push(presence),
 			send: async ({ payload }: { payload: unknown }) =>
 				void state.answers.push(payload),
 		};
@@ -57,7 +63,7 @@ vi.mock("@/lib/supabase/client", () => ({
 				state.tab = config.presence.key;
 				return channel;
 			},
-			realtime: { setAuth: () => new Promise(() => {}) },
+			realtime: { setAuth: async () => {} },
 			removeChannel: async () => {},
 		};
 	},
@@ -70,6 +76,7 @@ beforeEach(() => {
 	state.runTool.mockReset();
 	editor = withScenes(makeEditor([scene([content("speech", "old", "Old")])]));
 	state.answers = [];
+	state.tracked = [];
 	container = document.createElement("div");
 	root = createRoot(container);
 	act(() => root.render(<AgentBridge />));
@@ -82,11 +89,15 @@ afterEach(() => {
 const script = () =>
 	getContentElements(editor.children).map(getElementBodyText);
 
-const call = (input: unknown, toolName = "write_script") =>
+const call = (
+	input: unknown,
+	toolName = "write_script",
+	id: string = crypto.randomUUID(),
+) =>
 	act(() =>
 		state.onCall?.({
 			payload: {
-				id: crypto.randomUUID(),
+				id,
 				toolName,
 				input,
 			},
@@ -94,6 +105,34 @@ const call = (input: unknown, toolName = "write_script") =>
 	);
 
 describe("AgentBridge", () => {
+	it("answers the call it was sent with what the tool returned", async () => {
+		const id = "3f0c2f3e-8a53-4c55-9d0e-0a6f5b1c7d21";
+		state.runTool.mockResolvedValue({
+			ok: true,
+			output: "My slop",
+		} satisfies ToolOutcome);
+
+		await call({}, "read_title", id);
+
+		expect(state.answers).toEqual([
+			{ id, outcome: { ok: true, output: "My slop" } },
+		]);
+	});
+
+	it("leaves a call to the project tab opened after it", async () => {
+		state.runTool.mockResolvedValue({
+			ok: true,
+			output: "Wrote a new script",
+		} satisfies ToolOutcome);
+		state.tab = "a newer tab";
+
+		await call({ osml: "<speech>New</speech>" });
+
+		expect(state.runTool).not.toHaveBeenCalled();
+		expect(script()).toEqual(["Old"]);
+		expect(state.answers).toEqual([]);
+	});
+
 	it("replaces the script with a write_script call's OSML", async () => {
 		state.runTool.mockResolvedValue({
 			ok: true,
@@ -121,6 +160,20 @@ describe("AgentBridge", () => {
 		]);
 	});
 
+	it("answers a wait before the agent's client gives up on it", async () => {
+		vi.useFakeTimers();
+		state.runTool.mockImplementation(async (_call, interrupted) => {
+			await interrupted();
+			return { ok: true, output: "- n1: generating" };
+		});
+
+		const answered = call({ ids: ["n1"] }, "wait_for_generation");
+		await vi.advanceTimersByTimeAsync(59_000);
+		await answered;
+
+		expect(state.answers).toHaveLength(1);
+	});
+
 	it("keeps the script on a call to a tool that writes none", async () => {
 		state.runTool.mockResolvedValue({
 			ok: true,
@@ -130,5 +183,16 @@ describe("AgentBridge", () => {
 		await call({}, "read_title");
 
 		expect(script()).toEqual(["Old"]);
+	});
+
+	it("keeps the time its tab opened when it reconnects", () => {
+		vi.useFakeTimers();
+		state.onStatus?.("SUBSCRIBED");
+		vi.advanceTimersByTime(60_000);
+		state.onStatus?.("SUBSCRIBED");
+
+		const [opened, reconnected] = state.tracked;
+		expect(opened).toEqual({ openedAt: expect.any(Number) });
+		expect(reconnected).toEqual(opened);
 	});
 });

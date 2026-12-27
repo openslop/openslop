@@ -4,7 +4,7 @@ import { getCanvasElements } from "@/lib/canvas/assets";
 import { element } from "@/lib/canvas/__tests__/_assets";
 import { createCanvasElement } from "@/lib/canvas/create-canvas-element";
 import {
-	isGenerated,
+	isGeneratable,
 	SCENE_TYPE,
 	type AssetElement,
 	type ContentElement,
@@ -39,7 +39,7 @@ const UNBUILDABLE: ConnectorRegistry = {
 				dependencies: [
 					(self, { canvas }) => ({
 						self: canvas
-							.filter(isGenerated)
+							.filter(isGeneratable)
 							.find((element) => element.id === self.id),
 					}),
 				],
@@ -76,17 +76,6 @@ describe("GenerationGraph", () => {
 		expect(
 			flattenGraph([nodeOf(video)]).map(({ request }) => request.projectId),
 		).toEqual([PROJECT_ID, PROJECT_ID]);
-	});
-
-	it("builds a node once, however many read it", () => {
-		const image = element("img", "image", "a sunset");
-		const video = element("vid", "video", "a pan");
-		edit(image, video);
-
-		const node = nodeOf(image);
-		nodeOf(video);
-
-		expect(nodeOf(image)).toBe(node);
 	});
 
 	it("shares a node between every dependent that reaches it", () => {

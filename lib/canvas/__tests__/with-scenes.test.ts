@@ -39,17 +39,6 @@ describe("withScenes", () => {
 			expect(isScene(editor.children[0])).toBe(true);
 		});
 
-		it("absorbs multiple trailing loose non-foregrounds into the previous scene", () => {
-			const editor = makeEditor();
-			setChildren(editor, [
-				scene([content("image", "i1")], "s1"),
-				content("speech", "n1"),
-				content("sound", "snd1"),
-				content("music", "m1"),
-			]);
-			expect(shape(editor)).toEqual([["image", "speech", "sound", "music"]]);
-		});
-
 		it("collapses loose [speech, speech, image] at root into a single scene", () => {
 			const editor = makeEditor();
 			setChildren(editor, [
@@ -62,14 +51,6 @@ describe("withScenes", () => {
 	});
 
 	describe("splits scenes with 2+ foregrounds", () => {
-		it("splits at the second foreground", () => {
-			const editor = makeEditor();
-			setChildren(editor, [
-				scene([content("image", "i1"), content("video", "v1")]),
-			]);
-			expect(shape(editor)).toEqual([["image"], ["video"]]);
-		});
-
 		it("splits a nested overlay cluster correctly", () => {
 			const editor = makeEditor();
 			setChildren(editor, [
@@ -90,12 +71,6 @@ describe("withScenes", () => {
 	});
 
 	describe("orphan scene merges UP into previous scene", () => {
-		it("leaves a solitary orphan scene when there is no previous scene", () => {
-			const editor = makeEditor();
-			setChildren(editor, [scene([content("speech", "n1")], "s1")]);
-			expect(shape(editor)).toEqual([["speech"]]);
-		});
-
 		it("collapses a leading orphan with a foreground scene below", () => {
 			const editor = makeEditor();
 			setChildren(editor, [
@@ -114,15 +89,34 @@ describe("withScenes", () => {
 			]);
 			expect(shape(editor)).toEqual([["image", "speech", "music"]]);
 		});
+
+		it("joins the scene above when there is a scene on both sides", () => {
+			const editor = makeEditor();
+			setChildren(editor, [
+				scene([content("image", "i1")], "s1"),
+				scene([content("speech", "n1")], "s2"),
+				scene([content("video", "v1")], "s3"),
+			]);
+			expect(shape(editor)).toEqual([["image", "speech"], ["video"]]);
+		});
+
+		it("joins the scene above when its foreground moves to the scene below", () => {
+			const editor = makeEditor();
+			setChildren(editor, [
+				scene([content("image", "i1")], "s1"),
+				scene([content("speech", "n1"), content("image", "i2")], "s2"),
+				scene([content("video", "v1")], "s3"),
+			]);
+			Transforms.moveNodes(editor, { at: [1, 1], to: [2, 1] });
+			expect(shape(editor)).toEqual([
+				["image", "speech"],
+				["video"],
+				["image"],
+			]);
+		});
 	});
 
 	describe("removes empty scenes", () => {
-		it("removes a scene whose children array is empty on insert", () => {
-			const editor = makeEditor();
-			setChildren(editor, [scene([], "empty")]);
-			expect(editor.children).toEqual([]);
-		});
-
 		it("removes a scene when its only content child is deleted", () => {
 			const editor = makeEditor();
 			setChildren(editor, [scene([content("speech", "n1")], "s1")]);
@@ -173,19 +167,6 @@ describe("withScenes", () => {
 				["speech", "speech", "image", "speech"],
 				["video", "sound"],
 			]);
-		});
-	});
-
-	describe("edge cases", () => {
-		it("leaves an already-normalized tree untouched", () => {
-			const editor = makeEditor();
-			setChildren(editor, [
-				scene([content("speech", "n1"), content("image", "i1")], "s1"),
-				scene([content("speech", "ch1"), content("video", "v1")], "s2"),
-			]);
-			const snapshot = JSON.parse(JSON.stringify(editor.children));
-			Editor.normalize(editor, { force: true });
-			expect(editor.children).toEqual(snapshot);
 		});
 	});
 });

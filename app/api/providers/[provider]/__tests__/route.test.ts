@@ -8,10 +8,6 @@ vi.mock("@/lib/api/auth", () => ({
 	getUser: () => mockGetUser(),
 }));
 
-vi.mock("@/lib/api/logger", () => ({
-	logger: { error: vi.fn(), warn: vi.fn() },
-}));
-
 const mockVerify = vi.fn();
 vi.mock("@/lib/api/providers/byok", () => ({
 	verifyProviderKey: (...args: unknown[]) => mockVerify(...args),

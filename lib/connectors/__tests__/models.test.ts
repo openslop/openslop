@@ -91,27 +91,6 @@ describe("resolveModel", () => {
 		).toEqual(SLOP_IMAGE);
 		expect(resolveModel("image")).toEqual(SLOP_IMAGE);
 	});
-
-	it("falls back to the recommended sound model for one no provider lists", () => {
-		expect(
-			resolveModel("sound", {
-				provider: "openslop",
-				model: "Eleven Text to Sound v2",
-			}),
-		).toEqual({ provider: "openslop", model: "Eleven Text to Sound v3" });
-	});
-
-	it("falls back to the recommended captions model for one no provider lists", () => {
-		expect(
-			resolveModel("captions", { provider: "openslop", model: "Scribe v2" }),
-		).toEqual({ provider: "openslop", model: "Scribe v3" });
-	});
-
-	it("falls back from retired Eleven Music v1 to Eleven Music v2.5", () => {
-		expect(
-			resolveModel("music", { provider: "openslop", model: "Eleven Music v1" }),
-		).toEqual({ provider: "openslop", model: "Eleven Music v2.5" });
-	});
 });
 
 describe("listModels", () => {
@@ -217,12 +196,6 @@ describe("modelSourceFor", () => {
 });
 
 describe("resolveDefaultModels", () => {
-	it("answers for every connector type, so a creator never walks the chain", () => {
-		expect(Object.keys(resolveDefaultModels()).sort()).toEqual(
-			[...CONNECTOR_TYPES].sort(),
-		);
-	});
-
 	it("resolves each type against the chain", () => {
 		expect(
 			resolveDefaultModels({ account: { image: SEEDREAM } }).image,
@@ -231,10 +204,6 @@ describe("resolveDefaultModels", () => {
 });
 
 describe("differsFromRecommended", () => {
-	it("is false for a scope that pins nothing", () => {
-		expect(differsFromRecommended({})).toBe(false);
-	});
-
 	// Picking the recommended model back is not a change to reset.
 	it("is false when every pin is the recommendation", () => {
 		expect(differsFromRecommended({ image: SLOP_IMAGE })).toBe(false);

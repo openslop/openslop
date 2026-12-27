@@ -117,6 +117,20 @@ describe("CartesiaSTT", () => {
 		]);
 	});
 
+	it("sends Ink the stored clip and asks for its word timings", async () => {
+		mockTranscribe.mockResolvedValue({ duration: 1, words: [] });
+
+		await transcribe();
+
+		expect(fetch).toHaveBeenCalledWith(MEDIA_URL);
+		const [request] = mockTranscribe.mock.calls[0];
+		expect(request).toMatchObject({
+			model: "ink-whisper",
+			timestamp_granularities: ["word"],
+		});
+		expect(await request.file.text()).toBe("audio");
+	});
+
 	it("transcribes nothing when the clip fails to load", async () => {
 		vi.mocked(fetch).mockResolvedValue(new Response("gone", { status: 404 }));
 

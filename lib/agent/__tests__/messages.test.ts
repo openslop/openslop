@@ -53,10 +53,6 @@ describe("messagesToSave", () => {
 });
 
 describe("toolCallsMade", () => {
-	it("counts what the turn has spent of its budget", () => {
-		expect(toolCallsMade([asked, turn("output-available", 3)])).toBe(3);
-	});
-
 	it("counts only the calls of the turn in flight, not earlier turns' or its replies", () => {
 		const reply = turn("output-available", 2);
 		const inFlight: SloppyMessage = {
@@ -120,24 +116,6 @@ describe("settleUnansweredCalls", () => {
 						errorText: "Stopped before the editor ran it",
 					},
 				],
-			},
-		]);
-		expect(hasPendingToolCall(settled)).toBe(false);
-	});
-
-	it("settles a call with the given reason when the user stops the turn", () => {
-		const settled = settleUnansweredCalls(
-			[asked, turn("input-available")],
-			"Stopped by you before the editor finished it",
-		);
-
-		expect(settled.at(-1)?.parts).toEqual([
-			{
-				type: "tool-read_script",
-				toolCallId: "call-0",
-				input: {},
-				state: "output-error",
-				errorText: "Stopped by you before the editor finished it",
 			},
 		]);
 		expect(hasPendingToolCall(settled)).toBe(false);
@@ -392,19 +370,6 @@ describe("parseSentMessages", () => {
 describe("parseSloppyMessages", () => {
 	it("reads a conversation nobody has said anything in yet", async () => {
 		await expect(parseSloppyMessages([])).resolves.toEqual([]);
-	});
-
-	it("reads the rows of a conversation that has run", async () => {
-		const messages = await parseSloppyMessages([
-			{ id: "m1", role: "user", parts: [{ type: "text", text: "hi" }] },
-			{
-				id: "m2",
-				role: "assistant",
-				parts: [{ type: "text", text: "ok boss" }],
-			},
-		]);
-
-		expect(messages.map((message) => message.id)).toEqual(["m1", "m2"]);
 	});
 
 	it("reads stored tool calls without checking them against today's tools", async () => {

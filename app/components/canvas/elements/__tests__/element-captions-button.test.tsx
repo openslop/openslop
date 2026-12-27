@@ -2,6 +2,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { captionsNodeId } from "@/lib/captions/captions-job";
 import { toCaption } from "@/lib/captions/word-captions";
 import type { GenerationQueue } from "@/lib/generation/queue";
 import { ProjectProvider } from "@/lib/project/project-provider";
@@ -9,6 +10,7 @@ import { resultQueue } from "@/lib/project/__tests__/_canvas";
 import { content } from "@/lib/canvas/__tests__/_fixtures";
 import {
 	chooseMenuItem,
+	click,
 	clickButton,
 	mountOnCanvas,
 	openMenu,
@@ -19,6 +21,9 @@ const LINE = content("speech", "line");
 const ORIGINAL = [toCaption("hello", 0, 0.4)];
 const EDITED = [toCaption("hullo", 0, 0.4)];
 
+vi.mock("@/lib/generation/generate-for-element", () => ({
+	generateForElement: () => new Promise(() => {}),
+}));
 let queue: GenerationQueue;
 vi.mock("@/lib/generation/generation-queue-provider", () => ({
 	useGenerationQueue: () => queue,
@@ -30,15 +35,21 @@ vi.mock("../generate-controls-context", () => ({
 
 let canvas: ReturnType<typeof mountOnCanvas>;
 
+const SPOKEN = { audioUrl: "https://audio/line.mp3" };
+
 beforeEach(() => {
 	queue = resultQueue({
 		[LINE.id]: {
-			audioUrl: "https://audio/line.mp3",
+			...SPOKEN,
 			textTimestamps: EDITED,
 			originalTextTimestamps: ORIGINAL,
 		},
 	});
 	canvas = mountOnCanvas();
+	renderButton();
+});
+
+const renderButton = () =>
 	canvas.render(
 		<ProjectProvider
 			projectId="project-1"
@@ -50,7 +61,6 @@ beforeEach(() => {
 			</TooltipProvider>
 		</ProjectProvider>,
 	);
-});
 
 afterEach(() => canvas.unmount());
 
@@ -62,6 +72,15 @@ const choose = async (item: string) => {
 const words = () => queue.getResult(LINE.id)?.textTimestamps;
 
 describe("ElementCaptionsButton", () => {
+	it("generates captions for a line that has none", async () => {
+		queue = resultQueue({ [LINE.id]: SPOKEN });
+		renderButton();
+
+		await click('button[aria-label="Generate captions"]');
+
+		expect(queue.getJob(captionsNodeId(LINE.id))).not.toBeNull();
+	});
+
 	it("puts back the generated words on Reset edits, keeping the captions", async () => {
 		await choose("Reset edits");
 

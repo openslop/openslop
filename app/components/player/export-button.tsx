@@ -54,7 +54,7 @@ export function ExportButton() {
 		hasContent: layout.series.length > 0,
 		generating,
 	});
-	const isRendering = state.status === "rendering";
+	const isRendering = state.type === "progress";
 
 	return (
 		<Popover open={open} onOpenChange={setOpen}>
@@ -82,7 +82,7 @@ export function ExportButton() {
 			>
 				<PopoverHeader title="Export" />
 
-				{(state.status === "starting" || state.status === "rendering") && (
+				{(state.type === "starting" || state.type === "progress") && (
 					<div className="animate-fadeInUp flex flex-col gap-2">
 						<div className="flex items-center justify-between text-label font-medium">
 							<span className="flex items-center gap-2">
@@ -103,7 +103,7 @@ export function ExportButton() {
 					</div>
 				)}
 
-				{state.status === "done" && (
+				{state.type === "done" && (
 					<div className="flex animate-in flex-col gap-3 fade-in">
 						<div className="flex items-center justify-between text-label">
 							<span>Size</span>
@@ -127,7 +127,7 @@ export function ExportButton() {
 					</div>
 				)}
 
-				{(state.status === "idle" || state.status === "error") && (
+				{(state.type === "idle" || state.type === "error") && (
 					<>
 						<div className="flex items-center justify-between gap-3">
 							<span className="text-label">Resolution</span>
@@ -138,7 +138,7 @@ export function ExportButton() {
 								ariaLabel="Resolution"
 							/>
 						</div>
-						{state.status === "error" && (
+						{state.type === "error" && (
 							<p role="alert" className="mt-3 text-label text-destructive">
 								{state.message}
 							</p>

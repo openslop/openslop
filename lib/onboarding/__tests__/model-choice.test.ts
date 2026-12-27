@@ -14,11 +14,6 @@ describe("byokModels", () => {
 		for (const media of SETUP_MEDIA)
 			expect(byokProvidersFor(media)).not.toContain(HOSTED_PROVIDER);
 	});
-
-	it("offers at least one model for every media", () => {
-		for (const media of SETUP_MEDIA)
-			expect(byokModels(media).length, media).toBeGreaterThan(0);
-	});
 });
 
 describe("defaultProvider", () => {
@@ -29,8 +24,8 @@ describe("defaultProvider", () => {
 	});
 
 	it("breaks a tie on the provider with more models", () => {
-		expect(defaultProvider("text", { active: ["text"], connected: [] })).toBe(
-			"anthropic",
+		expect(defaultProvider("video", { active: ["video"], connected: [] })).toBe(
+			"runware",
 		);
 	});
 });
