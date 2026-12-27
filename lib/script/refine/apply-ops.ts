@@ -1,6 +1,4 @@
 import compact from "lodash/compact";
-import isString from "lodash/isString";
-import pick from "lodash/pick";
 import { Editor, Node, Path, Transforms } from "slate";
 import { setAsset } from "@/lib/canvas/asset-ops";
 import { findAsset, kindOfName, kindOfType } from "@/lib/canvas/assets";
@@ -19,7 +17,6 @@ import { insertElement } from "@/lib/canvas/insert-element";
 import { insertScene } from "@/lib/canvas/insert-scene";
 import { getContentElements } from "@/lib/canvas/scenes";
 import type { AssetType, CanvasElement, ElementType } from "@/lib/canvas/types";
-import { MODEL_REF_KEYS } from "@/lib/connectors/types";
 import type { RefineOp } from "./types";
 
 export type RefineOpResult =
@@ -48,15 +45,6 @@ function attributeProblem(
 		? `${type} offers no ${misses.join(", ")}`
 		: undefined;
 }
-
-/** Provider and model only mean something together, so naming either checks the element's pair. */
-const withModelRef = (
-	edits: AttributeChanges,
-	element: CanvasElement,
-): AttributeChanges =>
-	MODEL_REF_KEYS.some((key) => isString(edits[key]))
-		? { ...pick(flatAttributes(element), MODEL_REF_KEYS), ...edits }
-		: edits;
 
 /** A named asset needs a name no other kind already holds. */
 function nameProblem(
@@ -178,11 +166,7 @@ function applyAsset(
 		? withAttrs(flatAttributes(existing), attrs ?? {})
 		: newElementAttributes(type, attrs, editor.defaultModels());
 	const refused = refusal([
-		attributeProblem(
-			type,
-			existing ? withModelRef(attrs ?? {}, existing) : (attrs ?? {}),
-			attributes,
-		),
+		attributeProblem(type, attrs ?? {}, attributes),
 		nameProblem(editor, type, attrs?.name),
 	]);
 	if (refused) return refused;
@@ -234,7 +218,7 @@ function applySet(
 		renameProblem(found, edits.name),
 		attributeProblem(
 			found.type,
-			withModelRef(edits, found),
+			edits,
 			withAttrs(flatAttributes(found), edits),
 		),
 	]);

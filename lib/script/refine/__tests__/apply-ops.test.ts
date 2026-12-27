@@ -921,32 +921,6 @@ describe("applyRefineOp — models", () => {
 			model: "Kling 4 Omni",
 		});
 	});
-
-	it.each<[string, Record<string, string>, string]>([
-		["model", { model: "Kling 3 Omni" }, 'provider "fal"'],
-		["provider", { provider: "openslop" }, 'model "Seedance 2.5"'],
-	])(
-		"refuses a %s alone that leaves a pair the catalog lacks",
-		(_, attrs, miss) => {
-			const editor = makeEditor([
-				scene([
-					content("video", "v1", "a city", {
-						provider: "fal",
-						model: "Seedance 2.5",
-					}),
-				]),
-			]);
-
-			expect(applyRefineOp(editor, { op: "set", id: "v1", attrs })).toEqual({
-				ok: false,
-				reason: `set: video offers no ${miss}`,
-			});
-			expect(flatAttributes(getNode(editor, "v1"))).toMatchObject({
-				provider: "fal",
-				model: "Seedance 2.5",
-			});
-		},
-	);
 });
 
 describe("applyRefineOps", () => {
