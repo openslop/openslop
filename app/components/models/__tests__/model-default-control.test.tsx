@@ -15,9 +15,6 @@ vi.mock("../use-provider-keys", () => ({
 	useProviderKeyLookup: () => (provider: string) =>
 		provider === "cartesia" ? { provider } : null,
 }));
-vi.mock("@/lib/settings/use-settings", () => ({
-	useSettings: () => ({ open: vi.fn() }),
-}));
 
 it("sets the picked model for its type", async () => {
 	const onChange = vi.fn();

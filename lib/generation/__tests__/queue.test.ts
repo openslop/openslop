@@ -1,12 +1,4 @@
-import {
-	describe,
-	expect,
-	it,
-	vi,
-	beforeEach,
-	afterEach,
-	type Mock,
-} from "vitest";
+import { describe, expect, it, vi, beforeEach, type Mock } from "vitest";
 import type { AssetResult } from "@/lib/connectors/types";
 import type { generateForElement } from "../generate-for-element";
 import { GenerationQueue } from "../queue";
@@ -41,10 +33,6 @@ describe("GenerationQueue", () => {
 		committed = vi.fn();
 		generationQueue = new GenerationQueue({ limits: { image: 3 } });
 		generationQueue.onCommitted(committed);
-	});
-
-	afterEach(() => {
-		vi.useRealTimers();
 	});
 
 	describe("subscribe", () => {

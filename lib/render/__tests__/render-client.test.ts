@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { apiJson, UnreachableError } from "@/lib/clients/http";
 import { RenderHandle, RenderProgress } from "../render-api";
 import type { RenderLayout } from "../types";
@@ -33,10 +33,6 @@ async function collect(
 
 beforeEach(() => {
 	vi.useFakeTimers();
-});
-
-afterEach(() => {
-	vi.useRealTimers();
 });
 
 describe("runRender", () => {

@@ -58,7 +58,6 @@ describe("an element's captions job", () => {
 
 	afterEach(() => {
 		stopRecording();
-		vi.useRealTimers();
 	});
 
 	it("lands the words on the element, under its inputs, and records no version of their own", async () => {

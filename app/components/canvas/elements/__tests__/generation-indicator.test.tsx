@@ -38,7 +38,6 @@ describe("GenerationIndicator clock", () => {
 
 	afterEach(() => {
 		act(() => root.unmount());
-		vi.useRealTimers();
 	});
 
 	const label = () =>
