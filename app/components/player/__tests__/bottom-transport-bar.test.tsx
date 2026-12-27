@@ -23,7 +23,14 @@ import { PlayerPlacementToggle } from "../player-placement-toggle";
 import { TimelineZoomProvider } from "../timeline/timeline-zoom-context";
 
 const layout = layoutOf([
-	resolvedElement({ id: "opening", type: "video", trimDurationSec: 10 }),
+	resolvedElement({ id: "opening", type: "video", trimDurationSec: 5 }),
+	resolvedElement({
+		id: "closing",
+		type: "video",
+		sceneId: "s2",
+		sceneNumber: 2,
+		trimDurationSec: 5,
+	}),
 ]);
 vi.mock("../render-layout-context", () => ({
 	useLayout: () => ({
@@ -108,6 +115,16 @@ describe("BottomTransportBar", () => {
 		await click('button[aria-label="Play"]');
 
 		expect(document.querySelector('[data-testid="preview"]')).not.toBeNull();
+	});
+
+	it("steps scenes with the player hidden, and shows where it is", async () => {
+		await click('[aria-label="Hidden"]');
+
+		await click('button[aria-label="Next scene"]');
+
+		expect(
+			document.querySelector('button[aria-label="Scroll to Scene 2"]'),
+		).not.toBeNull();
 	});
 
 	it("seeks to the point of the video the seek bar is pressed at", () => {

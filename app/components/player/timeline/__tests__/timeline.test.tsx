@@ -2,6 +2,7 @@
 
 import { act } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { createStore } from "zustand/vanilla";
 import {
 	click,
 	mountOnCanvas,
@@ -43,7 +44,11 @@ const layout = layoutOf([
 
 const { jumpTo } = vi.hoisted(() => ({ jumpTo: vi.fn() }));
 vi.mock("../../player-control-context", () => ({
-	usePlayerControl: () => ({ player: null, jumpTo }),
+	usePlayerControl: () => ({
+		player: null,
+		playhead: createStore(() => 0),
+		jumpTo,
+	}),
 }));
 vi.mock("../../render-layout-context", () => ({
 	useLayout: () => ({ layout }),

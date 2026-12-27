@@ -2,7 +2,7 @@
 
 import { toSeconds } from "@/lib/render/frames";
 import { snapTargets } from "@/lib/render/snap";
-import { usePlayerControl } from "../player-control-context";
+import { useReadPlayhead } from "../use-playhead";
 import type { TimelineRow } from "./timeline-rows";
 
 export type SnapTargetsFor = (elementId: string) => number[];
@@ -11,9 +11,9 @@ export function useSnapTargets(
 	rows: TimelineRow[],
 	fps: number,
 ): SnapTargetsFor {
-	const { player } = usePlayerControl();
+	const readPlayhead = useReadPlayhead();
 	return (elementId) => [
-		...(player ? [toSeconds(player.getCurrentFrame(), fps)] : []),
+		toSeconds(readPlayhead(), fps),
 		...snapTargets(
 			rows.flatMap((row) => row.clips),
 			elementId,

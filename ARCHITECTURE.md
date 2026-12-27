@@ -150,6 +150,7 @@ The harness is client-side, so Sloppy works through the same canvas, queue and s
 | **Captions**    | `lib/captions/`          | Word timings from a speech clip's own job, or a captions job for clips and library files without them, styled by the video settings.                                                  |
 | **Composition** | `remotion/`              | One Remotion composition that draws the timeline as React.                                                                                                                            |
 | **Player**      | `app/components/player/` | Plays the composition in the editor, so the preview is the export.                                                                                                                    |
+| **Playhead**    | `use-playhead.ts`        | The frame playback is at. The player moves it while mounted, and a player that mounts opens at it.                                                                                    |
 | **Render**      | `/api/render`            | Remotion Lambdas render the same composition in parallel chunks to an MP4 in S3, or this machine renders it in local mode.                                                            |
 
 ## Models and keys
