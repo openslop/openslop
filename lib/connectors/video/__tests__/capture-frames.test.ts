@@ -15,9 +15,7 @@ const media = vi.hoisted(() => ({
 
 vi.mock("mediabunny", () => ({
 	ALL_FORMATS: [],
-	UrlSource: class {
-		constructor(readonly url: string) {}
-	},
+	UrlSource: class {},
 	Input: class {
 		constructor() {
 			media.inputs++;
@@ -32,7 +30,6 @@ vi.mock("mediabunny", () => ({
 				yield media.missing
 					? null
 					: {
-							timestamp,
 							canvas: {
 								toBlob: (done: (blob: Blob | null) => void) =>
 									done(

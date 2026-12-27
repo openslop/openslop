@@ -52,11 +52,7 @@ const mia = asset("asset_avatar", { name: "Mia" });
 const ned = asset("asset_avatar", { name: "Ned" });
 const vox = asset("asset_voice", { name: "Vox" });
 
-const text = (id: string, value = "") => ({
-	id,
-	type: "image" as const,
-	text: value,
-});
+const text = (id: string, value = "") => ({ id, text: value });
 
 /** An element whose prompt tags each of `names`, as typing @Name does. */
 function tagging(type: "image" | "video", ...names: string[]): ContentElement {

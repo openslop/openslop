@@ -25,7 +25,6 @@ function ProjectHistoryHotkeys({ editor }: { editor: CanvasEditor }) {
 
 function mountHistoryKeymap() {
 	const editor = withHistory(withReact(createEditor()));
-	editor.defaultModels = () => ({});
 	editor.children = [scene([content("speech")])];
 	const undo = vi.spyOn(editor, "undo").mockImplementation(() => {});
 	const redo = vi.spyOn(editor, "redo").mockImplementation(() => {});
@@ -41,7 +40,7 @@ function mountHistoryKeymap() {
 			</Slate>,
 		),
 	);
-	return { container, editor, undo, redo };
+	return { container, undo, redo };
 }
 
 function platformModifier() {
