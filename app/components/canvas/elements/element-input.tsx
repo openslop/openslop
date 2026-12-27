@@ -13,7 +13,6 @@ import { getElementText } from "@/lib/canvas/osml-serializer";
 import type { ContentElement } from "@/lib/canvas/types";
 import { cn } from "@/lib/utils";
 import { ELEMENT_CONFIGS } from "./element-configs";
-import { usePluginToggles } from "./plugin-toggles";
 import { useUploadLock } from "./upload-lock";
 
 const LOOKS = {
@@ -73,7 +72,7 @@ export function ElementInput({
 			>
 				{children}
 			</div>
-			{footer && !locked && (
+			{footer && (
 				<div
 					contentEditable={false}
 					className="mt-2 flex flex-wrap gap-2 select-none"
@@ -105,8 +104,6 @@ export function ElementPrompt({
 	const editor = useSlateStatic();
 	const selected = useSelected();
 	const focused = useFocused();
-	const toggles = usePluginToggles(element, selected && focused);
-	const open = (selected && focused) || toggles.popoverOpen;
 	const unlockButton = useUploadLock(() => {
 		Transforms.select(
 			editor,
@@ -117,10 +114,9 @@ export function ElementPrompt({
 	return (
 		<ElementInput
 			element={element}
-			fold={open ? "open" : "clamped"}
+			fold={selected && focused ? "open" : "clamped"}
 			dir={dir}
 			lock={unlockButton}
-			footer={toggles.chips}
 			className="flex-1"
 		>
 			{children}

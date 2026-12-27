@@ -9,15 +9,12 @@ import { Popover, PopoverContent, PopoverTrigger } from "../popover";
 const container = document.body.appendChild(document.createElement("div"));
 let root: Root;
 
-function DialogFromPopover({ hidesButton }: { hidesButton: boolean }) {
+function DialogFromPopover() {
 	const [open, setOpen] = useState(false);
-	const [buttonHidden, setButtonHidden] = useState(false);
 	return (
 		<>
-			<Popover onOpenChange={(next) => setButtonHidden(hidesButton && !next)}>
-				<div contentEditable suppressContentEditableWarning>
-					{!buttonHidden && <PopoverTrigger>Art style</PopoverTrigger>}
-				</div>
+			<Popover>
+				<PopoverTrigger>Art style</PopoverTrigger>
 				<PopoverContent>
 					<button type="button" onClick={() => setOpen(true)}>
 						Edit
@@ -36,8 +33,7 @@ function DialogFromPopover({ hidesButton }: { hidesButton: boolean }) {
 	);
 }
 
-const render = (hidesButton: boolean) =>
-	act(async () => root.render(<DialogFromPopover hidesButton={hidesButton} />));
+const render = () => act(async () => root.render(<DialogFromPopover />));
 
 beforeEach(() => {
 	root = createRoot(container);
@@ -64,22 +60,11 @@ const press = async (name: string) => {
 };
 
 it("returns focus to the popover's button when the popover closed under the dialog", async () => {
-	await render(false);
+	await render();
 	await press("Art style");
 	await press("Edit");
 	expect(document.querySelector("[data-slot=popover-content]")).toBeNull();
 	await press("Done");
 
 	expect(document.activeElement).toBe(buttonNamed("Art style"));
-});
-
-it("returns focus to the text field the popover's button was in when the button is gone too", async () => {
-	await render(true);
-	await press("Art style");
-	await press("Edit");
-	await press("Done");
-
-	expect(document.activeElement).toBe(
-		document.querySelector("[contenteditable]"),
-	);
 });

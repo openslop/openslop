@@ -14,13 +14,11 @@ function layerButton(element: Element): HTMLElement | null {
 	);
 }
 
-/** Where focus can go once a dialog opened from the focused element closes, best first: a menu or popover may be gone by then, and so may its button when it only shows while its text field is in use. */
+/** Where focus can go once a dialog opened from the focused element closes, best first: a menu or popover may be gone by then. */
 function returnTargets(): HTMLElement[] {
 	const active = document.activeElement;
 	if (!(active instanceof HTMLElement) || active === document.body) return [];
-	const button = layerButton(active);
-	const field = button?.closest<HTMLElement>("[contenteditable=true]");
-	return [active, button, field].filter((target) => target != null);
+	return [active, layerButton(active)].filter((target) => target != null);
 }
 
 type AutoFocusHandlers = {
