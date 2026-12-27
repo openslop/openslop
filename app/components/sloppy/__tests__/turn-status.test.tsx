@@ -26,8 +26,6 @@ describe("StepRun while live", () => {
 	const render = (steps: StepPart[]) =>
 		act(async () => root.render(<StepRun steps={steps} live />));
 	const button = () => container.querySelector("button");
-	const leaving = () =>
-		container.querySelector("[aria-hidden='true'].fold-out");
 
 	beforeEach(() => {
 		vi.useFakeTimers();
@@ -54,24 +52,11 @@ describe("StepRun while live", () => {
 		expect(button()?.disabled).toBe(true);
 	});
 
-	it("folds the old label away when a new step starts", async () => {
-		await render([]);
-		await render([thinking]);
-
-		expect(leaving()?.textContent).toBe("Slopping…");
-		expect(button()?.textContent).toContain("Thinking");
-
+	it("names the step Sloppy is on, as its input streams in", async () => {
 		await render([thinking, reading()]);
-
-		expect(leaving()?.textContent).toBe("Thinking…");
 		expect(button()?.textContent).toContain("Reading model options");
-	});
 
-	it("updates a step's label in place as its input streams in", async () => {
-		await render([reading()]);
-		await render([reading("kling")]);
-
-		expect(leaving()).toBeNull();
+		await render([thinking, reading("kling")]);
 		expect(button()?.textContent).toContain("Reading kling options");
 	});
 

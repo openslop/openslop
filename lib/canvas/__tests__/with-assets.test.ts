@@ -98,6 +98,7 @@ describe("withAssets", () => {
 	it("takes the assets along in a selection of the whole canvas", () => {
 		const editor = bare([STYLE, AVATAR, script()]);
 		Transforms.select(editor, Editor.range(editor, []));
+		editor.onChange();
 
 		expect(labels(editor.getFragment())).toEqual([
 			"asset_style",

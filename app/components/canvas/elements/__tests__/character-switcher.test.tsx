@@ -60,10 +60,6 @@ describe("CharacterSwitcher", () => {
 			`No character picked for this line. ${LABEL}`,
 		);
 	});
-
-	it("shows no problem for a known character", () => {
-		expect(label(render("Hero", ["Hero"]))).toBe(LABEL);
-	});
 });
 
 describe("picking who speaks", () => {

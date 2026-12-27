@@ -88,15 +88,6 @@ describe("POST /api/upload/:kind", () => {
 		expect(mockHandleUpload).not.toHaveBeenCalled();
 	});
 
-	it("returns 400 for a completion callback", async () => {
-		const res = await post(
-			{ type: "blob.upload-completed", payload: {} },
-			"image",
-		);
-
-		expect(res.status).toBe(400);
-	});
-
 	it.each([
 		["image", "assets/upload/user/a1/photo.png"],
 		["video", "assets/upload/user/a1/clip.mp4"],

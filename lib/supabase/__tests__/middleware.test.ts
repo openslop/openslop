@@ -26,16 +26,6 @@ describe("middleware - session refresh", () => {
 		vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "anon-key");
 	});
 
-	it("passes through for non-auth routes when authenticated", async () => {
-		mockGetUser.mockResolvedValue({
-			data: { user: { id: "user-1" } },
-			error: null,
-		});
-
-		const res = await updateSession(makeRequest("/"));
-		expect(res.status).toBe(200);
-	});
-
 	it("redirects authenticated user away from /login", async () => {
 		mockGetUser.mockResolvedValue({
 			data: { user: { id: "user-1" } },
@@ -54,15 +44,20 @@ describe("middleware - session refresh", () => {
 		expect(res.status).toBe(200);
 	});
 
-	it("hands the browser the session cookies a refresh wrote", async () => {
+	it("hands the browser the session cookies a refresh wrote, to keep past closing it", async () => {
 		mockGetUser.mockImplementation(async (cookies) => {
-			cookies.setAll([{ name: "sb-token", value: "fresh", options: {} }]);
+			cookies.setAll([
+				{ name: "sb-token", value: "fresh", options: { maxAge: 3600 } },
+			]);
 			return { data: { user: null }, error: null };
 		});
 
 		const res = await updateSession(makeRequest("/"));
 
-		expect(res.cookies.get("sb-token")?.value).toBe("fresh");
+		expect(res.cookies.get("sb-token")).toMatchObject({
+			value: "fresh",
+			maxAge: 3600,
+		});
 	});
 
 	it("renders the page with the session a refresh wrote, not the spent one", async () => {

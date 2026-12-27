@@ -73,6 +73,7 @@ async function startTurn(
 		model?: string;
 		effort?: Effort;
 		cachedPrefix?: SharedV3ProviderOptions;
+		providerOptions?: SharedV3ProviderOptions;
 	} = {},
 ) {
 	provider.agentModel.mockReturnValue({
@@ -84,7 +85,7 @@ async function startTurn(
 				};
 			},
 		}),
-		providerOptions: {},
+		providerOptions: options.providerOptions ?? {},
 		cachedPrefix: options.cachedPrefix ?? {},
 		costOf: () => 0.42,
 	});
@@ -195,6 +196,14 @@ describe("streamAgentTurn", () => {
 			role: "assistant",
 			parts: [{ type: "step-start" }, { type: "text", text: "on it" }],
 		});
+	});
+
+	it("saves each reply under an id of its own, so none overwrites another", async () => {
+		await runTurn(TEXT_TURN);
+		await runTurn(TEXT_TURN);
+
+		expect(saved(1).id).not.toBe("");
+		expect(saved(3).id).not.toBe(saved(1).id);
 	});
 
 	// A call answered with an error is what sends the model back round to retry.
@@ -343,6 +352,21 @@ describe("a turn that takes more than one step", () => {
 		expect(sent).toContain("and add a cat");
 	});
 
+	it("saves the step into the reply it carries on, not as another message", async () => {
+		await runTurn(TEXT_TURN, {
+			messages: answered(spent, reading("call-1", "the script")),
+		});
+
+		expect(saved(1)).toMatchObject({
+			id: "m-agent",
+			parts: [
+				{ type: "tool-read_script" },
+				{ type: "step-start" },
+				{ type: "text", text: "on it" },
+			],
+		});
+	});
+
 	it("runs the model the step was sent with", async () => {
 		await runTurn(TEXT_TURN, {
 			messages: answered(spent, reading("call-1", "the script")),
@@ -385,22 +409,6 @@ describe("a turn that takes more than one step", () => {
 		expect(calls[0].toolChoice).toEqual({ type: "none" });
 	});
 
-	it("keeps every reading the turn in flight has taken", async () => {
-		await runTurn(TEXT_TURN, {
-			messages: answered(
-				spent,
-				{ type: "step-start" },
-				reading("call-1", "the script as it was"),
-				{ type: "step-start" },
-				reading("call-2", "the script as it stands"),
-			),
-		});
-
-		const sent = JSON.stringify(calls[0].prompt);
-		expect(sent).toContain("the script as it was");
-		expect(sent).toContain("the script as it stands");
-	});
-
 	it("keeps only the latest reading of turns that have already finished", async () => {
 		await runTurn(TEXT_TURN, {
 			messages: [
@@ -430,5 +438,11 @@ describe("prompt caching", () => {
 		const [standing, next] = calls[0].prompt;
 		expect(standing).toMatchObject({ role: "system", providerOptions: MARK });
 		expect(next?.role).toBe("user");
+	});
+
+	it("keeps the transcript cached between a turn's steps", async () => {
+		await runTurn(TEXT_TURN, { providerOptions: MARK });
+
+		expect(calls[0]).toMatchObject({ providerOptions: MARK });
 	});
 });

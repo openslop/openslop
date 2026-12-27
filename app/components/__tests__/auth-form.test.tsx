@@ -1,14 +1,15 @@
 // @vitest-environment happy-dom
 
 import { act } from "react";
-import { createRoot } from "react-dom/client";
-import { expect, it, vi } from "vitest";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { click, clickButton, type } from "../canvas/__tests__/_mount";
 import AuthForm from "../auth-form";
 
 type Otp = { email: string; options: { data?: Record<string, unknown> } };
 
 const outbox = vi.hoisted(() => [] as unknown[]);
+const signInWithOAuth = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/supabase/client", () => ({
 	createClient: () => ({
 		auth: {
@@ -16,13 +17,17 @@ vi.mock("@/lib/supabase/client", () => ({
 				outbox.push({ email, data: options.data });
 				return { error: null };
 			},
+			signInWithOAuth,
 		},
 	}),
 }));
 
-it("emails a link to the typed address, and to the corrected one after a typo", async () => {
-	const container = document.body.appendChild(document.createElement("div"));
-	const root = createRoot(container);
+let container: HTMLElement;
+let root: Root;
+
+beforeEach(() => {
+	container = document.body.appendChild(document.createElement("div"));
+	root = createRoot(container);
 	act(() =>
 		root.render(
 			<AuthForm
@@ -33,6 +38,11 @@ it("emails a link to the typed address, and to the corrected one after a typo", 
 			/>,
 		),
 	);
+});
+
+afterEach(() => act(() => root.unmount()));
+
+it("emails a link to the typed address, and to the corrected one after a typo", async () => {
 	const requestLink = async (email: string) => {
 		const field = container.querySelector("input");
 		if (!field) throw new Error("no email field");
@@ -51,5 +61,14 @@ it("emails a link to the typed address, and to the corrected one after a typo", 
 		{ email: "ada@exmaple.com", data: { full_name: "Ada" } },
 		{ email: "ada@example.com", data: { full_name: "Ada" } },
 	]);
-	act(() => root.unmount());
+});
+
+it("signs in with Google", async () => {
+	signInWithOAuth.mockResolvedValue({ error: null });
+
+	await clickButton("Continue with Google");
+
+	expect(signInWithOAuth).toHaveBeenCalledExactlyOnceWith(
+		expect.objectContaining({ provider: "google" }),
+	);
 });

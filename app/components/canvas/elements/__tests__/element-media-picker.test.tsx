@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { chooseFiles, pngFile } from "@/lib/upload/__tests__/_files";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { createCanvasElement } from "@/lib/canvas/create-canvas-element";
 import type { GenerationJob } from "@/lib/generation/element-generation";
@@ -25,6 +26,10 @@ const FOX = "https://cdn.example/fox.png";
 
 vi.mock("@/app/components/canvas/workspace-context", () => ({
 	useShowWorkspace: () => true,
+}));
+const UPLOADED = "https://cdn.example/owl.png";
+vi.mock("@vercel/blob/client", () => ({
+	upload: async () => ({ url: UPLOADED }),
 }));
 let job: GenerationJob | null;
 vi.mock("../generate-controls-context", () => ({
@@ -70,6 +75,18 @@ describe("AddMediaButton", () => {
 
 		expect(queue.getResult(element.id)).toMatchObject({
 			imageUrl: FOX,
+			uploaded: true,
+		});
+	});
+
+	it("pins a file uploaded from the computer as the element's result", async () => {
+		renderButton();
+		await click('button[aria-label="Add image"]');
+		await chooseFiles(document.body, pngFile("owl.png"));
+		await vi.waitUntil(() => queue.getResult(element.id));
+
+		expect(queue.getResult(element.id)).toMatchObject({
+			imageUrl: UPLOADED,
 			uploaded: true,
 		});
 	});

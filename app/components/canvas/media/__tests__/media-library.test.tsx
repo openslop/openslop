@@ -9,6 +9,8 @@ import { createProjectStore, type ProjectStore } from "@/lib/project/store";
 import type { SavedOutcomes } from "@/lib/generation/element-generation";
 import type { generateForElement } from "@/lib/generation/generate-for-element";
 import { GenerationQueueProvider } from "@/lib/generation/generation-queue-provider";
+import { buildNode } from "@/lib/generation/generation-graph";
+import { buildCtx } from "@/lib/generation/__tests__/_context";
 import { imageNode } from "@/lib/generation/__tests__/_graph";
 import { QueueReader } from "@/lib/generation/__tests__/_queue-reader";
 import type { GenerationQueue } from "@/lib/generation/queue";
@@ -115,6 +117,25 @@ describe("MediaLibrary", () => {
 
 		expect(queue.getJob(draft.id)).toBeNull();
 		expect(document.body.textContent).toContain(`No ${kind.toLowerCase()} yet`);
+	});
+
+	it("adds what a draft generates to the library", async () => {
+		const draft = asset("asset_media_image", { text: "a red fox" });
+		open(draft);
+
+		await act(async () =>
+			queue.commitResult(buildNode(draft, buildCtx([draft])), {
+				imageUrl: "https://a/fox",
+				durationSec: 0,
+			}),
+		);
+
+		expect(store.getState().media).toMatchObject([
+			{ kind: "image", url: "https://a/fox" },
+		]);
+		expect(
+			document.querySelector('button[aria-label="More actions for image"]'),
+		).not.toBeNull();
 	});
 
 	it("lists the media of the kind shown and deletes an item once confirmed", async () => {

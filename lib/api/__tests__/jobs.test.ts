@@ -59,6 +59,23 @@ describe("updateJob", () => {
 		expect(table.in).toHaveBeenCalledExactlyOnceWith("status", LIVE_STATUSES);
 	});
 
+	it("stores what a finished job made and what it cost", async () => {
+		const result = {
+			id: "b1",
+			type: "image",
+			provider: "runware",
+			result: { image: "output.png" },
+		};
+		answerWith({ data: null, error: null });
+
+		await updateJob(JOB_ID, { status: "completed", result, cost_usd: 0.05 });
+		expect(table.update).toHaveBeenCalledExactlyOnceWith({
+			status: "completed",
+			result,
+			cost_usd: 0.05,
+		});
+	});
+
 	it("throws when the write fails", async () => {
 		answerWith({ data: null, error: { message: "db down" } });
 

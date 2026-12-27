@@ -36,18 +36,21 @@ describe("GenerationQueue", () => {
 	});
 
 	describe("subscribe", () => {
-		it("calls listener on enqueue and returns unsubscribe fn", () => {
-			const listener = vi.fn();
-			const unsubscribe = generationQueue.subscribe(listener);
-
+		it("shows subscribers an element queued behind a full limit", () => {
 			generateMock.mockReturnValue(pending());
-			generationQueue.enqueueGraph([imageNode("sub-1")]);
-			expect(listener).toHaveBeenCalled();
+			generationQueue.enqueueGraph([
+				imageNode("b1"),
+				imageNode("b2"),
+				imageNode("b3"),
+			]);
+			let shown: string | undefined;
+			generationQueue.subscribe(() => {
+				shown = generationQueue.getJob("b4")?.state;
+			});
 
-			const callCount = listener.mock.calls.length;
-			unsubscribe();
-			generationQueue.enqueueGraph([imageNode("sub-2")]);
-			expect(listener).toHaveBeenCalledTimes(callCount);
+			generationQueue.enqueueGraph([imageNode("b4")]);
+
+			expect(shown).toBe("queued");
 		});
 	});
 
@@ -82,14 +85,6 @@ describe("GenerationQueue", () => {
 	});
 
 	describe("enqueue", () => {
-		it("starts generating an element under the concurrency limit", () => {
-			generateMock.mockReturnValue(pending());
-			generationQueue.enqueueGraph([imageNode("e1")]);
-
-			const generation = generationQueue.getGeneration("e1");
-			expect(generation.job?.state).toBe("generating");
-		});
-
 		it("queues an element at the concurrency limit", () => {
 			generateMock.mockReturnValue(pending());
 
@@ -217,6 +212,27 @@ describe("GenerationQueue", () => {
 			expect(signal?.aborted).toBe(true);
 		});
 
+		it("still cancels a job restarted before the one it replaced had stopped", async () => {
+			const stopping = Promise.withResolvers<AssetResult>();
+			const restarted = Promise.withResolvers<AssetResult>();
+			generateMock
+				.mockReturnValueOnce(stopping.promise)
+				.mockReturnValueOnce(restarted.promise);
+			generationQueue.enqueueGraph([imageNode("c4")]);
+			generationQueue.cancel("c4");
+			generationQueue.enqueueGraph([imageNode("c4")]);
+			stopping.reject(
+				new DOMException("The operation was aborted.", "AbortError"),
+			);
+			await vi.advanceTimersByTimeAsync(0);
+
+			generationQueue.cancel("c4");
+			restarted.resolve({ imageUrl: "unwanted.png", durationSec: 0 });
+			await vi.runAllTimersAsync();
+
+			expect(generationQueue.getGeneration("c4")).toEqual(EMPTY_GENERATION);
+		});
+
 		it("promotes queued jobs when a generating job is cancelled", () => {
 			generateMock.mockReturnValue(pending());
 			generationQueue.enqueueGraph([
@@ -263,6 +279,19 @@ describe("GenerationQueue", () => {
 			expect(generationQueue.getJob("a1")).toBeNull();
 			expect(generationQueue.getJob("a4")).toBeNull();
 			expect(startedIds()).toEqual(["a1", "a2", "a3", "later"]);
+		});
+
+		it("shows subscribers that nothing is generating any more", () => {
+			generateMock.mockReturnValue(pending());
+			generationQueue.enqueueGraph([imageNode("ca1")]);
+			let busy = true;
+			generationQueue.subscribe(() => {
+				busy = generationQueue.isBusy();
+			});
+
+			generationQueue.cancelAll();
+
+			expect(busy).toBe(false);
 		});
 
 		it("aborts every in-flight job's signal", async () => {

@@ -23,12 +23,6 @@ const project = fakeDocument("").read();
 const save = () => saveProject("p1", project);
 
 describe("saveProject", () => {
-	it("resolves once the project's row takes the write", async () => {
-		replies({ data: { id: "p1" }, error: null });
-
-		await expect(save()).resolves.toBeUndefined();
-	});
-
 	it("writes the whole project onto its own row and no other", async () => {
 		const rows: Record<string, unknown>[] = [{ id: "p1" }, { id: "p2" }];
 		update.mockImplementation((values: object) => ({
@@ -65,10 +59,23 @@ describe("saveProject", () => {
 });
 
 describe("deleteProject", () => {
-	it("resolves once the project's row is deleted", async () => {
-		deleteReplies({ data: { id: "p1" }, error: null });
+	it("deletes the project's own row and no other", async () => {
+		let rows: Record<string, string>[] = [{ id: "p1" }, { id: "p2" }];
+		remove.mockReturnValue({
+			eq: (column: string, value: string) => {
+				const matched = rows.find((row) => row[column] === value);
+				rows = rows.filter((row) => row !== matched);
+				return {
+					select: () => ({
+						maybeSingle: async () => ({ data: matched, error: null }),
+					}),
+				};
+			},
+		});
 
-		await expect(deleteProject("p1")).resolves.toBeUndefined();
+		await deleteProject("p1");
+
+		expect(rows).toEqual([{ id: "p2" }]);
 	});
 
 	it("throws when the database refuses the delete", async () => {

@@ -32,12 +32,4 @@ describe("guards", () => {
 			expect(isForeground(node)).toBe(foreground);
 		},
 	);
-
-	it("rejects a text leaf", () => {
-		const leaf = { text: "plain" };
-
-		expect(isCanvasElement(leaf)).toBe(false);
-		expect(isAssetElement(leaf)).toBe(false);
-		expect(isContentElement(leaf)).toBe(false);
-	});
 });

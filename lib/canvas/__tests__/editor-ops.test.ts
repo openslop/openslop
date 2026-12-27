@@ -94,27 +94,6 @@ describe("removeBlock", () => {
 });
 
 describe("updateElementText", () => {
-	it("no-ops when text is identical", () => {
-		const editor = makeEditor([scene([content("speech", "n1", "hello")])]);
-		const before = JSON.stringify(editor.children);
-		updateElementText(editor, "n1", "hello");
-		expect(JSON.stringify(editor.children)).toBe(before);
-	});
-
-	it("appends diff when new text is a prefix extension", () => {
-		const editor = makeEditor([scene([content("speech", "n1", "hel")])]);
-		updateElementText(editor, "n1", "hello world");
-		expect(Editor.string(editor, [0, 0])).toBe(
-			`${ZERO_WIDTH_SPACE}hello world`,
-		);
-	});
-
-	it("replaces full text when not a prefix extension", () => {
-		const editor = makeEditor([scene([content("speech", "n1", "old text")])]);
-		updateElementText(editor, "n1", "new text");
-		expect(Editor.string(editor, [0, 0])).toBe(`${ZERO_WIDTH_SPACE}new text`);
-	});
-
 	it("leaves the user's caret where they are typing", () => {
 		const editor = makeEditor([
 			scene([

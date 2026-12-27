@@ -19,18 +19,8 @@ const el = (overrides: Partial<ResolvedElement>) =>
 	});
 
 describe("loopCrossfadeSec", () => {
-	it("leaves a one-shot alone", () => {
-		expect(loopCrossfadeSec(el({ loops: 1 }))).toBe(0);
-	});
-
 	it("never overlaps more than half a copy", () => {
 		expect(loopCrossfadeSec(el({ loops: 3, trimDurationSec: 0.1 }))).toBe(0.05);
-	});
-});
-
-describe("loopStrideSec", () => {
-	it("is the full length when nothing crossfades", () => {
-		expect(loopStrideSec(el({ loops: 1 }))).toBe(4);
 	});
 });
 

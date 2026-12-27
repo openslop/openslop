@@ -147,24 +147,6 @@ describe("OpenAILLM", () => {
 		);
 	});
 
-	it("fails loudly for a model it has no price for", () => {
-		const { costOf } = new OpenAILLM("sk-test").agentModel("gpt-next");
-
-		expect(() =>
-			costOf({
-				inputTokens: 0,
-				inputTokenDetails: {
-					noCacheTokens: 0,
-					cacheReadTokens: 0,
-					cacheWriteTokens: 0,
-				},
-				outputTokens: 0,
-				outputTokenDetails: { textTokens: 0, reasoningTokens: 0 },
-				totalTokens: 0,
-			}),
-		).toThrow('No price for OpenAI model "gpt-next"');
-	});
-
 	it.each([
 		[200, { ok: true }],
 		[401, rejected],

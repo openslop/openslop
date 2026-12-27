@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 
+import { act } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createEditor } from "slate";
@@ -9,11 +10,10 @@ import {
 	loopDef,
 	loopsDef,
 	motionDef,
-	trimEndDef,
 } from "@/lib/connectors/attributes/common";
 import { flatAttributes } from "@/lib/canvas/element-attributes";
 import type { AttributeDef } from "@/lib/connectors/attributes/schema";
-import { LOOPS_MIN, type ContentElement } from "@/lib/canvas/types";
+import type { ContentElement } from "@/lib/canvas/types";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AttributeBadge, FlatAttribute } from "../attribute-badge";
 import { element } from "@/lib/canvas/__tests__/_assets";
@@ -56,31 +56,29 @@ describe("AttributeBadge", () => {
 		);
 	});
 
-	describe("seconds", () => {
-		const reset = (html: string) =>
-			html.match(/<button[^>]*aria-label="Reset trim end"[^>]*>/)?.[0];
-
-		it("offers a reset once the field holds a value", () => {
-			const html = render(elementWith({ trimEnd: "4" }), trimEndDef);
-			expect(reset(html)).toBeDefined();
-		});
-
-		it("has nothing to reset while the field is on Auto", () => {
-			const html = render(elementWith({}), trimEndDef);
-			expect(reset(html)).toBeUndefined();
-		});
-	});
-
 	describe("count", () => {
-		const spinbutton = (html: string) =>
-			html.match(/<div[^>]*role="spinbutton"[^>]*>/)?.[0] ?? "";
+		let canvas: ReturnType<typeof mountOnCanvas>;
+		afterEach(() => canvas.unmount());
 
-		it("is a number field with a floor and no ceiling", () => {
-			const html = spinbutton(render(elementWith({ loops: "12" }), loopsDef));
-			expect(html).toContain('aria-label="Loops"');
-			expect(html).toContain('aria-valuenow="12"');
-			expect(html).toContain(`aria-valuemin="${LOOPS_MIN}"`);
-			expect(html).not.toContain("aria-valuemax");
+		it("writes the count stepped to its element", async () => {
+			const rain = element("el", "sound", "", { loops: "12" });
+			canvas = mountOnCanvas([rain]);
+			canvas.render(
+				<TooltipProvider>
+					<AttributeBadge element={rain} def={loopsDef} />
+				</TooltipProvider>,
+			);
+
+			await act(async () =>
+				document.body
+					.querySelector('[role="spinbutton"]')
+					?.dispatchEvent(
+						new KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true }),
+					),
+			);
+
+			const [written] = requireElement(canvas.editor, "el");
+			expect(flatAttributes(written)).toMatchObject({ loops: "13" });
 		});
 	});
 

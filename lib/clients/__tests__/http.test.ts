@@ -97,6 +97,16 @@ describe("apiFetch", () => {
 		);
 	});
 
+	it("tells a refused request from a failed one by its status", async () => {
+		fetchMock.mockResolvedValue(
+			Response.json({ error: "Not found" }, { status: 404 }),
+		);
+
+		await expect(apiFetch("/api/jobs/job-1")).rejects.toMatchObject({
+			status: 404,
+		});
+	});
+
 	it("carries the platform request id on the thrown error", async () => {
 		fetchMock.mockResolvedValue({
 			ok: false,
