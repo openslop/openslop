@@ -85,7 +85,8 @@ export function ColorField({
 					<Swatch color={value} />
 				</PopoverTrigger>
 			</SimpleTooltip>
-			<PopoverContent align="end" className="w-60 p-3">
+			{/* react-colorful follows a finger from window, so its touch moves have to get there. */}
+			<PopoverContent align="end" className="w-60 p-3" onTouchMove={undefined}>
 				<PopoverHeader title={label} />
 
 				<HexAlphaColorPicker color={color} onChange={onChange} />

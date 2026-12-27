@@ -3,6 +3,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
+import {
+	Dialog,
+	DialogContent,
+	DialogDescription,
+	DialogTitle,
+} from "../dialog";
 import { Popover, PopoverContent, PopoverHeader } from "../popover";
 
 const container = document.body.appendChild(document.createElement("div"));
@@ -35,4 +41,32 @@ describe("PopoverHeader", () => {
 		act(() => close.click());
 		expect(onOpenChange).toHaveBeenCalledWith(false);
 	});
+});
+
+it.each(["wheel", "touchmove"])("scrolls over an open dialog: %s", (type) => {
+	act(() =>
+		root.render(
+			<Dialog open>
+				<DialogContent>
+					<DialogTitle>Asset</DialogTitle>
+					<DialogDescription>Pick a version.</DialogDescription>
+					<Popover open>
+						<PopoverContent>
+							<ul aria-label="Versions" />
+						</PopoverContent>
+					</Popover>
+				</DialogContent>
+			</Dialog>,
+		),
+	);
+	const list = document.querySelector('[aria-label="Versions"]');
+	if (!list) throw new Error("no list");
+	const scroll = Object.assign(
+		new Event(type, { bubbles: true, cancelable: true }),
+		{ changedTouches: [{ clientX: 0, clientY: 0 }] },
+	);
+
+	act(() => list.dispatchEvent(scroll));
+
+	expect(scroll.defaultPrevented).toBe(false);
 });

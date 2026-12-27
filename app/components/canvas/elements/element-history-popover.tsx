@@ -41,7 +41,6 @@ import { HeaderIconButton } from "./header-icon-button";
 import { TilePrimaryAction, useViewLarger } from "./tile-actions";
 import { MediaWithSkeleton } from "@/lib/components/media-with-skeleton";
 import { ThumbnailFace } from "@/components/ui/thumbnail";
-import { scrollOverDialog } from "@/components/ui/scroll-over-dialog";
 import type { MediaViewerProps } from "./media-viewer";
 import { REVEAL_ON_HOVER } from "./reveal-on-hover";
 
@@ -237,7 +236,6 @@ export function ElementHistoryPopover({ elementId }: { elementId: string }) {
 				/>
 				<div
 					aria-live="polite"
-					{...scrollOverDialog}
 					className="-mx-1 flex max-h-80 flex-col overflow-y-auto overscroll-contain"
 				>
 					<ElementVersionList
