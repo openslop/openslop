@@ -849,6 +849,59 @@ describe("applyRefineOp — assets", () => {
 	});
 });
 
+describe("applyRefineOp — models", () => {
+	const { provider, model } = DEFAULT_MODELS.video;
+	const UNSERVED = { provider, model: "Slop Video v9" };
+
+	const videoEditor = () =>
+		makeEditor([
+			scene([content("video", "v1", "a city", { provider, model })]),
+		]);
+
+	it.each<[string, RefineOp]>([
+		[
+			"an insert of a model",
+			{ op: "insert", elements: [{ type: "video", attrs: UNSERVED }] },
+		],
+		[
+			"an asset on a model",
+			{ op: "asset", type: "asset_voice", attrs: { name: "Mia", ...UNSERVED } },
+		],
+		["a set to a model", { op: "set", id: "v1", attrs: UNSERVED }],
+		[
+			"an insert on a provider",
+			{
+				op: "insert",
+				elements: [{ type: "video", attrs: { provider: "cartesia", model } }],
+			},
+		],
+	])("refuses %s the catalog lacks, changing nothing", (_, op) => {
+		const editor = videoEditor();
+		const before = editor.children;
+
+		expect(applyRefineOp(editor, op)).toMatchObject({
+			ok: false,
+			reason: expect.stringContaining("offers no"),
+		});
+		expect(editor.children).toBe(before);
+	});
+
+	it("takes a model by name alone from the provider the element is on", () => {
+		const editor = videoEditor();
+
+		applyRefineOp(editor, {
+			op: "set",
+			id: "v1",
+			attrs: { model: "Kling 4 Omni" },
+		});
+
+		expect(flatAttributes(getNode(editor, "v1"))).toMatchObject({
+			provider,
+			model: "Kling 4 Omni",
+		});
+	});
+});
+
 describe("applyRefineOps", () => {
 	it("applies a turn's ops in order and counts them", () => {
 		const editor = makeEditor([scene([content("speech", "n1", "hello")])]);
