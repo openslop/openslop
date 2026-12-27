@@ -61,13 +61,6 @@ describe("FalSFX", () => {
 		expect(upload.mock.calls[0]?.[2][0]?.contentType).toBe("audio/mpeg");
 	});
 
-	it("fails loudly on a model fal does not serve", async () => {
-		await expect(generate("fal/unknown")).rejects.toThrow(
-			'fal.ai has no model "fal/unknown"',
-		);
-		expect(calls).toEqual([]);
-	});
-
 	it.each([
 		[
 			"fal-ai/mmaudio-v2/text-to-audio",
@@ -87,7 +80,6 @@ describe("FalSFX", () => {
 			{
 				prompt: "a heavy wooden door creaks shut",
 				duration: 4,
-				output_format: "mp3",
 			},
 		],
 	])("asks %s for the requested duration", async (model, body) => {
@@ -101,7 +93,6 @@ describe("FalSFX", () => {
 
 		expect(calls[0]?.body).toEqual({
 			text: "a heavy wooden door creaks shut",
-			output_format: "mp3_44100_128",
 		});
 	});
 

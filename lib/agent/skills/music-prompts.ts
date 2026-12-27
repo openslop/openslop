@@ -1,6 +1,5 @@
 import { dedent } from "@/lib/dedent";
-import { TOGGLE_ON } from "@/lib/canvas/types";
-import { lyricsDef, vocalsDef } from "@/lib/connectors/music/attributes";
+import { lyricsDef } from "@/lib/connectors/music/attributes";
 import type { Skill } from "./registry";
 import { VIDEO_FORMAT } from "./video-formats";
 
@@ -10,8 +9,8 @@ export const musicPrompts = {
 		"How to write a <music> prompt as a film cue: genre, runtime, arc, mood, key and tempo, and lyrics for a song. Load it before writing or reviewing music prompts.",
 	content: dedent`
 		A <music> prompt is written like a film score cue. The music model sees only the prompt and gets the length from it, so include:
-		- Genre, instruments and production style. For a song, also the vocal style.
-		- For a song with ${vocalsDef.key}="${TOGGLE_ON}", every line to sing, after Lyrics: at the end. If the model has ${lyricsDef.key}, put the lines there and not in the prompt.
+		- Genre, instruments and production style, and the vocal style for a song.
+		- Every line to sing, for a song: in ${lyricsDef.key} if the model has it, otherwise at the end after Lyrics:.
 		- Runtime as m:ss: the total of the scenes it covers. Each scene lasts its visual or its speech (estimate_speech_lengths), whichever is longer.
 		- How it opens, how it changes at timestamps that match the story, and how it ends.
 		- Mood, key, tempo in BPM and meter.

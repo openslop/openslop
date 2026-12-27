@@ -1,4 +1,5 @@
 import { posix } from "node:path";
+import castArray from "lodash/castArray";
 import { z } from "zod";
 import type { BundleFile } from "@/lib/api/bundle-store";
 import { audioDurationSec } from "./audio-duration";
@@ -15,17 +16,12 @@ export type FalAudioRequest = {
 	costUsd: (durationSec: number) => number;
 };
 
-const AudioFile = z.object({ url: z.string() });
-
-/** Some models answer with a list of samples, the others with the one file. */
+/** Mirelo answers with a list of samples, the others with the one file. */
 const Output = z.object({
-	audio: z.union([
-		AudioFile,
-		z
-			.array(AudioFile)
-			.nonempty()
-			.transform(([first]) => first),
-	]),
+	audio: z.preprocess(
+		(audio) => castArray(audio)[0],
+		z.object({ url: z.string() }),
+	),
 });
 
 /** Shared base for fal.ai providers that make a single audio asset. */
@@ -56,7 +52,10 @@ export abstract class BaseFalAudio<
 		const { url } = Output.parse(
 			await falSubscribe(this.apiKey, endpoint, input),
 		).audio;
-		const audio = await audioOf(await fetch(url), "fal.ai audio download");
+		const audio = await audioOf(
+			await fetch(url),
+			"fal.ai audio download failed",
+		);
 		const durationSec = await audioDurationSec(audio.data);
 		return {
 			...audio,

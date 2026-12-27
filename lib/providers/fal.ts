@@ -34,16 +34,6 @@ async function withFal<T>(call: () => Promise<T>): Promise<T> {
 	}
 }
 
-/** The entry in a table of fal's models that has this id. */
-export function falModel<Model extends { id: string }>(
-	models: Record<string, Model>,
-	id: string,
-): Model {
-	const entry = Object.values(models).find((model) => model.id === id);
-	if (!entry) throw new Error(`fal.ai has no model "${id}"`);
-	return entry;
-}
-
 /** Queues a request and resolves to fal's id for it. */
 export const falSubmit = (
 	apiKey: string,

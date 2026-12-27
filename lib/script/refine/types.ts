@@ -1,6 +1,5 @@
 import compact from "lodash/compact";
 import mapValues from "lodash/mapValues";
-import uniqBy from "lodash/uniqBy";
 import { z } from "zod";
 import { attributeSchemaFor } from "@/lib/canvas/element-connector";
 import {
@@ -38,13 +37,12 @@ const shapeOf = (defs: readonly AttributeDef[]) =>
 	Object.fromEntries(defs.map((def) => [def.key, attributeValue(def)]));
 
 /** Every attribute a type can carry, whichever model it is on. */
-function defsOf(type: ElementType): AttributeDef[] {
+function defsOf(type: ElementType): readonly AttributeDef[] {
 	const connector = connectorOf(type);
-	if (!connector) return [...attributeSchemaFor(type).defs];
-	const defs = listModels(connector).flatMap(
+	if (!connector) return attributeSchemaFor(type).defs;
+	return listModels(connector).flatMap(
 		({ provider, model }) => attributeSchemaFor(type, { provider, model }).defs,
 	);
-	return uniqBy(defs, "key");
 }
 
 // A generated key infers as possibly undefined, which parsed JSON never holds.

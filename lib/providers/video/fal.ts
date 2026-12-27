@@ -3,7 +3,7 @@ import type { Pictured } from "@/lib/connectors/characters";
 import { FAL_VIDEO_MODELS } from "@/lib/connectors/video/fal/models";
 import { DEFAULT_DURATION_SEC } from "@/lib/canvas/types";
 import type { AspectRatio, MediaResolution } from "@/lib/project/aspect-ratio";
-import { falModel, falPoll, falRun, falSubmit, validateFalKey } from "../fal";
+import { falPoll, falRun, falSubmit, validateFalKey } from "../fal";
 import { requestedSize } from "../requested-size";
 import { BaseVideoProvider, type VideoJob, type VideoRequest } from "./base";
 import { directionOf, type Direction } from "./direction";
@@ -120,9 +120,15 @@ const USD_PER_SEC: {
 
 const Output = z.object({ video: z.object({ url: z.string() }) });
 
+function falModel(model: string): FalModel {
+	const entry = Object.values(FAL_VIDEO_MODELS).find(({ id }) => id === model);
+	if (!entry) throw new Error(`fal.ai has no video model "${model}"`);
+	return entry;
+}
+
 function shotOf(params: VideoRequest): Shot {
 	const { resolution, width, height } = requestedSize(
-		falModel(FAL_VIDEO_MODELS, params.model),
+		falModel(params.model),
 		params,
 	);
 	return {
@@ -153,7 +159,7 @@ export class FalVideo extends BaseVideoProvider {
 	}
 
 	async submit(params: VideoRequest): Promise<string> {
-		const { id } = falModel(FAL_VIDEO_MODELS, params.model);
+		const { id } = falModel(params.model);
 		const { task, input } = await REQUESTS[id](shotOf(params), this.apiKey);
 		return falSubmit(this.apiKey, `${id}/${task}`, input);
 	}
@@ -162,7 +168,7 @@ export class FalVideo extends BaseVideoProvider {
 		jobId: string,
 		request: VideoRequest,
 	): Promise<VideoJob> {
-		const { id } = falModel(FAL_VIDEO_MODELS, request.model);
+		const { id } = falModel(request.model);
 		const job = await falPoll(this.apiKey, id, jobId);
 		if (job.kind !== "completed") return job;
 		return {

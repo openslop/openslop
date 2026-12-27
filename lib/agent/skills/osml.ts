@@ -71,15 +71,13 @@ export const osml = {
 		- loops: how many times it repeats (default ${DEFAULT_LOOPS}). ${LOOPS_RULE} Use more for background sounds like rain or wind, and 1 for a one-off like a door. Example:
 		  <sound loops="4">Wind</sound>
 		  <speech name="Narrator" emotion="peaceful">They walked through the windy forest.</speech>
-		- duration: seconds to generate, on the models that have it. Fit it to the sound: a door takes 2, rain more.
+		- duration: seconds to generate, on the models that have it.
 		- No voices: no sighs, gasps, laughter or crying.
 
 		## <music>
 		- The body is a music prompt (see music-prompts).
 		- Put it right before the visual it starts with. Placed between two <speech>, it waits for the visual before it to run its own length.
 		- loops: how many times it repeats (default ${DEFAULT_LOOPS}). ${LOOPS_RULE} Music written to its runtime plays once; repeat only a short loop.
-		- It is instrumental by default. Make a song only when the story needs one, like a music video or a character singing, and never under speech. The model has one of these for it:
-		  - ${vocalsDef.key}: "${TOGGLE_ON}" makes it a song, with the lyrics in the prompt.
-		  - ${lyricsDef.key}: every line to sing makes it a song.
+		- Instrumental by default. Make a song only when the story needs one, like a music video or a character singing, and never under speech: write the words in ${lyricsDef.key} if the model has it, otherwise set ${vocalsDef.key}="${TOGGLE_ON}" and put them in the prompt.
 	`,
 } as const satisfies Skill;

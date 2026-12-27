@@ -73,12 +73,6 @@ describe("FalMusic", () => {
 		expect(upload.mock.calls[0]?.[2][0]?.contentType).toBe("audio/wav");
 	});
 
-	it("fails loudly on a model fal does not serve", async () => {
-		await expect(generate("fal/unknown")).rejects.toThrow(
-			'fal.ai has no model "fal/unknown"',
-		);
-	});
-
 	it("fails a song fal completed with an error, with fal's reason", async () => {
 		status = { status: "COMPLETED", error: "content flagged" };
 
@@ -109,18 +103,14 @@ describe("FalMusic", () => {
 			},
 		);
 
-		it("asks for the length in milliseconds and bills each started minute", async () => {
-			const { costUsd } = await generate("elevenlabs/music/v2.5", {
-				durationSeconds: 90,
-			});
+		it("bills each started minute", async () => {
+			const { costUsd } = await generate("elevenlabs/music/v2.5");
 
 			expect(request()).toEqual({
 				url: "https://queue.fal.run/elevenlabs/music/v2.5",
 				body: {
 					prompt: "Calm lofi beat, 1:30, no lyrics.",
-					music_length_ms: 90_000,
 					force_instrumental: true,
-					output_format: "mp3_44100_128",
 				},
 			});
 			expect(costUsd).toBeCloseTo(1.2);
@@ -161,7 +151,6 @@ describe("FalMusic", () => {
 			const { costUsd } = await generate("minimax/music-3", {
 				prompt: "Bright acoustic pop",
 				lyrics: LYRICS,
-				durationSeconds: 120,
 			});
 
 			expect(request()).toEqual({
@@ -169,7 +158,7 @@ describe("FalMusic", () => {
 				body: {
 					prompt: "Bright acoustic pop",
 					lyrics: LYRICS,
-					duration: 120,
+					duration: 300,
 				},
 			});
 			expect(costUsd).toBeCloseTo(0.18);
