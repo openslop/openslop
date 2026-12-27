@@ -27,6 +27,18 @@ describe("estimateSpeechLengths", () => {
 		]);
 	});
 
+	it("counts the words of a line written without spaces", () => {
+		const [unspaced, spaced] = estimateSpeechLengths([
+			scene(
+				element("n", "speech", "我们今天去学校"),
+				element("c", "speech", "我们 今天 去 学校"),
+			),
+		]);
+
+		expect(spaced.words).toBeGreaterThan(1);
+		expect(unspaced.words).toBe(spaced.words);
+	});
+
 	it("counts a blank line as no words", () => {
 		expect(
 			estimateSpeechLengths([scene(element("n", "speech", "  "))]),

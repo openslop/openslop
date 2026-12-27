@@ -67,7 +67,7 @@ export function NamedAssetTile({ name, ...tile }: NamedTileProps) {
 	const editor = useSlateStatic();
 	const onDelete = () => deleteNamedAsset(editor, name);
 	const { editAsset } = useAssetEditors();
-	const { type, kind, url, job, queuedReason } = useImageAsset(name);
+	const { type, kind, url, job, queuedReason, cancel } = useImageAsset(name);
 	return type && kind ? (
 		<AssetTile
 			name={name}
@@ -75,6 +75,7 @@ export function NamedAssetTile({ name, ...tile }: NamedTileProps) {
 			Icon={ASSET_KIND_ICONS[kind]}
 			job={job}
 			queuedReason={queuedReason}
+			onCancel={cancel}
 			primary={opensEditor(name, () => editAsset(type, name))}
 			onDelete={onDelete}
 			{...tile}
@@ -107,11 +108,10 @@ export function ReferenceTile({ url, index, onRemove }: ReferenceTileProps) {
 	);
 }
 
-type MediaTileProps = Pick<AssetTileProps, "onRemove" | "removeFrom"> & {
-	item: MediaItem;
-	menu?: ReactNode;
-	onDelete?: () => void;
-};
+type MediaTileProps = Pick<
+	AssetTileProps,
+	"menu" | "onRemove" | "removeFrom" | "onDelete"
+> & { item: MediaItem };
 
 type MediaAssetTileProps = MediaTileProps &
 	TileProps & { primary?: TilePrimary };
@@ -121,10 +121,7 @@ function VisualMediaTile({
 	item: { name, kind, url, createdAt, costUsd },
 	primary,
 	menu,
-	onDelete,
-	onRemove,
-	removeFrom,
-	children,
+	...tile
 }: MediaAssetTileProps & { item: { kind: VisualKind } }) {
 	const largeView = useViewLarger({
 		src: url,
@@ -153,12 +150,8 @@ function VisualMediaTile({
 						menu
 					)
 				}
-				onDelete={onDelete}
-				onRemove={onRemove}
-				removeFrom={removeFrom}
-			>
-				{children}
-			</AssetTile>
+				{...tile}
+			/>
 			{largeView.dialog}
 		</>
 	);
@@ -169,8 +162,7 @@ export function MediaAssetTile({
 	item,
 	primary,
 	menu,
-	children,
-	...actions
+	...tile
 }: MediaAssetTileProps) {
 	const request = useLoadRequest(item);
 	const face = primary ?? request;
@@ -191,19 +183,15 @@ export function MediaAssetTile({
 			fallback="icon"
 			primary={face}
 			menu={tileMenu}
-			{...actions}
-		>
-			{children}
-		</AssetTile>
+			{...tile}
+		/>
 	) : (
 		<VisualMediaTile
 			item={{ ...item, kind }}
 			primary={face}
 			menu={tileMenu}
-			{...actions}
-		>
-			{children}
-		</VisualMediaTile>
+			{...tile}
+		/>
 	);
 }
 

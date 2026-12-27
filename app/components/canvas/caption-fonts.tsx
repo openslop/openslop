@@ -3,7 +3,6 @@
 import { useEffect } from "react";
 import { CAPTION_PRESETS } from "@/lib/captions/caption-presets";
 import { loadCaptionFont } from "@/lib/captions/load-caption-font";
-import { useCaptionStyle } from "@/lib/captions/use-caption-style";
 import { useVideoSetting } from "@/lib/project/use-video-setting";
 import { toastError } from "@/lib/toast-error";
 
@@ -13,7 +12,7 @@ const reportFailure = (error: unknown) =>
 /** The one font the project captions with, so the preview draws what it exports. */
 export function ActiveCaptionFont() {
 	const enabled = useVideoSetting("captions");
-	const [style] = useCaptionStyle();
+	const style = useVideoSetting("captionStyle");
 	const font = enabled ? style.font : null;
 
 	useEffect(() => {

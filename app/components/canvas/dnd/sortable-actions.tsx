@@ -23,7 +23,7 @@ export function DragHandle() {
 			label="Drag to reorder"
 			variant="quiet"
 			size="sm"
-			className="cursor-grab active:cursor-grabbing"
+			className="cursor-grab touch-none active:cursor-grabbing"
 			{...attributes}
 			{...listeners}
 		>

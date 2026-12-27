@@ -3,9 +3,13 @@
 import { act } from "react";
 import { Transforms } from "slate";
 import { Editable } from "slate-react";
-import { expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { content, scene } from "@/lib/canvas/__tests__/_fixtures";
-import { mountOnCanvas } from "@/app/components/canvas/__tests__/_mount";
+import {
+	clickButton,
+	mountOnCanvas,
+} from "@/app/components/canvas/__tests__/_mount";
+import { ActiveSceneProvider } from "@/app/components/scene-selection/active-scene-context";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { setAsset } from "@/lib/canvas/asset-ops";
 import { isScene } from "@/lib/canvas/scenes";
@@ -19,21 +23,27 @@ vi.mock("@/app/components/player/render-layout-context", () => ({
 vi.mock("@/app/components/player/use-select-scene", () => ({
 	useSelectScene: () => () => {},
 }));
-vi.mock("../storyboard-scene", () => ({ StoryboardScene: () => null }));
 
-it("adds the scene before the one clicked after an edit and a new asset", () => {
-	const canvas = mountOnCanvas([
+let canvas: ReturnType<typeof mountOnCanvas>;
+beforeEach(() => {
+	canvas = mountOnCanvas([
 		scene([content("speech", "a")], "first"),
 		scene([content("speech", "b")], "second"),
 	]);
-	const { editor } = canvas;
-	scenes = editor.children.filter(isScene);
+	scenes = canvas.editor.children.filter(isScene);
 	canvas.render(
 		<TooltipProvider>
-			<Editable />
-			<Storyboard />
+			<ActiveSceneProvider>
+				<Editable />
+				<Storyboard />
+			</ActiveSceneProvider>
 		</TooltipProvider>,
 	);
+});
+afterEach(() => canvas.unmount());
+
+it("adds the scene before the one clicked after an edit and a new asset", () => {
+	const { editor } = canvas;
 
 	act(() => {
 		Transforms.insertText(editor, "typed", { at: [1, 0, 0] });
@@ -50,5 +60,20 @@ it("adds the scene before the one clicked after an edit and a new asset", () => 
 		expect.any(String),
 		"second",
 	]);
-	canvas.unmount();
+});
+
+it("deletes the scene the user picked once they confirm, and no other", async () => {
+	const { editor } = canvas;
+
+	act(() => {
+		document
+			.querySelector('button[aria-label="Scene 2"]')
+			?.dispatchEvent(
+				new KeyboardEvent("keydown", { key: "Delete", bubbles: true }),
+			);
+	});
+	expect(editor.children.map((node) => node.id)).toEqual(["first", "second"]);
+
+	await clickButton("Delete scene");
+	expect(editor.children.map((node) => node.id)).toEqual(["first"]);
 });

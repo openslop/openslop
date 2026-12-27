@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { parseSavedProject } from "../saved-project";
+import { createProjectStore } from "../store";
 
 const failed = { state: "failed", error: "The provider refused" };
 
 describe("parseSavedProject", () => {
-	it("types the JSON columns of a saved row", () => {
+	it("fills in the settings a saved row never stored", () => {
 		const content = parseSavedProject({
 			script: "<scene />",
 			store: { videoSettings: { aspectRatio: "9:16" } },
@@ -12,7 +13,10 @@ describe("parseSavedProject", () => {
 		});
 
 		expect(content.script).toBe("<scene />");
-		expect(content.store.videoSettings.aspectRatio).toBe("9:16");
+		expect(content.store.videoSettings).toEqual({
+			...createProjectStore().getState().videoSettings,
+			aspectRatio: "9:16",
+		});
 		expect(content.generation.el1).toEqual(failed);
 	});
 

@@ -104,9 +104,20 @@ describe("createProjectDocument.read", () => {
 		document.write(contentWith(script));
 		expect(document.read().script).toBe(script);
 	});
-});
 
-describe("createProjectDocument.meta", () => {
+	it("pictures the project with an image of its script, not of an asset", () => {
+		const { document } = setup();
+		document.write({
+			...contentWith(`${ASSETS}\n${SCENE}`),
+			generation: {
+				avatar: readyOutcome({ durationSec: 0, imageUrl: "ada.png" }),
+				shot: readyOutcome({ durationSec: 0, imageUrl: "sunset.png" }),
+			},
+		});
+
+		expect(document.read().thumbnail_url).toBe("sunset.png");
+	});
+
 	it.each([
 		["the trimmed title", "  Moon  ", "Moon"],
 		["Untitled for a blank title", "   ", "Untitled"],
@@ -115,6 +126,6 @@ describe("createProjectDocument.meta", () => {
 		const content = contentWith(SCENE);
 		document.write({ ...content, store: { ...content.store, title } });
 
-		expect(document.meta().name).toBe(name);
+		expect(document.read().name).toBe(name);
 	});
 });

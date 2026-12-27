@@ -1,6 +1,5 @@
 // @vitest-environment happy-dom
 
-import { act } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import {
@@ -36,7 +35,9 @@ vi.mock("@/app/components/canvas/hooks/use-element-history", () => ({
 		versions: [{ createdAt: CREATED_AT }],
 		activeIndex: 0,
 	}),
-	useLoadElementHistory: () => loadHistory,
+}));
+vi.mock("@/lib/generation/generation-queue-provider", () => ({
+	useElementHistoryStore: () => ({ load: loadHistory }),
 }));
 
 const FOX = "https://cdn.example/fox.png";
@@ -103,13 +104,7 @@ describe("OutputPreview", () => {
 			"The model refused the prompt",
 		);
 
-		await act(async () =>
-			document.body
-				.querySelector<HTMLButtonElement>(
-					'button[aria-label="Generation failed: show error"]',
-				)
-				?.click(),
-		);
+		await click('button[aria-label="Generation failed: show error"]');
 
 		expect(document.body.textContent).toContain("The model refused the prompt");
 	});

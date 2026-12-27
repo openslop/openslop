@@ -11,13 +11,6 @@ export type SettingsTab = z.infer<typeof tabSchema>;
 const TAB_PARAM = "settings";
 const PROVIDER_PARAM = "provider";
 
-export type SettingsRoute = {
-	tab: SettingsTab | null;
-	provider: Provider | null;
-	open: (tab: SettingsTab, provider?: Provider) => void;
-	close: () => void;
-};
-
 export function settingsQuery(
 	params: URLSearchParams,
 	tab: SettingsTab,
@@ -43,7 +36,7 @@ export function openSettings(tab: SettingsTab, provider?: Provider): void {
 	replaceQuery(settingsQuery(currentParams(), tab, provider));
 }
 
-function closeSettings(): void {
+export function closeSettings(): void {
 	const params = currentParams();
 	params.delete(TAB_PARAM);
 	params.delete(PROVIDER_PARAM);
@@ -57,13 +50,11 @@ const parse = <T>(schema: z.ZodType<T>, value: string | null): T | null =>
  * Settings live in the URL, so every way in is the same way: a menu item and a
  * pasted link both just navigate.
  */
-export function useSettings(): SettingsRoute {
+export function useSettings() {
 	const params = useSearchParams();
 
 	return {
 		tab: parse(tabSchema, params.get(TAB_PARAM)),
 		provider: parse(ProviderSchema, params.get(PROVIDER_PARAM)),
-		open: openSettings,
-		close: closeSettings,
 	};
 }

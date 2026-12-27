@@ -7,17 +7,12 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import type { ModelRef, Provider } from "@/lib/connectors/types";
 
 const keyed = new Set<Provider>();
-const openSettings = vi.fn();
 
 vi.mock("../use-provider-keys", () => {
 	const keyFor = (provider: Provider) =>
 		keyed.has(provider) ? { provider } : null;
 	return { useProviderKeyLookup: () => keyFor };
 });
-
-vi.mock("@/lib/settings/use-settings", () => ({
-	useSettings: () => ({ open: openSettings }),
-}));
 
 import { ModelSelect } from "../model-select";
 
@@ -97,15 +92,15 @@ describe("ModelSelect", () => {
 		expect(isChecked(providerRow("OpenSlop"))).toBe(false);
 	});
 
-	it("opens a provider into its models, each read out with its provider", () => {
+	it("opens a provider into its models, each read out whole", () => {
 		keyed.add("openslop");
 		keyed.add("cartesia");
 		const onChange = openPicker({ provider: "openslop", model: "Scribe v3" });
 
 		const rows = openProvider("Cartesia");
-		expect(rows.map((row) => row.getAttribute("aria-label"))).toEqual([
-			"Ink Whisper (Cartesia)",
-		]);
+		expect(rows).toHaveLength(1);
+		expect(rows[0]?.textContent).toContain("Ink Whisper");
+		expect(rows[0]?.hasAttribute("aria-label")).toBe(false);
 
 		act(() => rows[0]?.click());
 		expect(onChange).toHaveBeenCalledWith({
@@ -144,7 +139,7 @@ describe("ModelSelect", () => {
 			"Configure models",
 		]);
 		act(() => menuRows()[0]?.click());
-		expect(openSettings).toHaveBeenCalledWith("models");
+		expect(window.location.search).toBe("?settings=models");
 	});
 
 	it("groups the models under their provider when only one provider is connected", () => {
@@ -162,9 +157,6 @@ describe("ModelSelect", () => {
 		expect(rows.map(isChecked)).toEqual([true, false]);
 
 		const models = openProvider("OpenSlop");
-		expect(models.map((row) => row.getAttribute("aria-label"))).toEqual([
-			"Scribe v3 (OpenSlop)",
-		]);
 		expect(models.map((row) => row.getAttribute("aria-checked"))).toEqual([
 			"true",
 		]);

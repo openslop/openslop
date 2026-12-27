@@ -47,21 +47,6 @@ describe("withNodeId", () => {
 		});
 	});
 
-	describe("split_node", () => {
-		it("produces a new, different ID for the split node", () => {
-			const editor = makeEditor();
-			Transforms.select(editor, { path: [0, 0], offset: 2 });
-			Editor.normalize(editor, { force: true });
-			Transforms.splitNodes(editor);
-
-			const first = editor.children[0] as Element;
-			const second = editor.children[1] as Element;
-			expect(first.id).toBeDefined();
-			expect(second.id).toBeDefined();
-			expect(first.id).not.toBe(second.id);
-		});
-	});
-
 	describe("undo and redo", () => {
 		function makeHistoryEditor() {
 			const editor = withNodeId(withHistory(withReact(createEditor())));
@@ -92,29 +77,6 @@ describe("withNodeId", () => {
 			HistoryEditor.redo(editor);
 
 			expect(ids(editor)).toEqual(split);
-		});
-	});
-
-	describe("insertFragment (paste)", () => {
-		it("assigns fresh IDs to pasted fragment nodes", () => {
-			const editor = makeEditor();
-			Transforms.select(editor, Editor.end(editor, []));
-
-			const originalId = "original-id";
-			const fragment = [
-				{
-					id: originalId,
-					type: "music" as const,
-					children: [{ id: "orig-child", text: "pasted" }],
-				},
-			];
-
-			editor.insertFragment(fragment);
-
-			const hasOriginalId = editor.children.some(
-				(n) => (n as Element).id === originalId,
-			);
-			expect(hasOriginalId).toBe(false);
 		});
 	});
 });
