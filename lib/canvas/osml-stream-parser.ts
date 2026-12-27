@@ -3,11 +3,18 @@ import { parseXmlTag } from "./parse-xml-tag";
 import type { ConnectorModels } from "@/lib/connectors/models";
 import { createCanvasElement } from "./create-canvas-element";
 import { makeNodeId } from "./node-utils";
-import type { CanvasElement, ElementType } from "./types";
+import {
+	ElementTypeSchema,
+	type CanvasElement,
+	type ElementType,
+} from "./types";
 import { unescapeXml } from "./xml-escape";
 
 const MIN_BUFFER_LENGTH = 5;
-const TAG_PATTERN = /<(\/?)([^<>/][^<>]*?)>/g;
+const TAG_PATTERN = new RegExp(
+	`<(/?)((?:${ElementTypeSchema.options.join("|")})(?=[\\s/>])[^<>]*)>`,
+	"g",
+);
 // A chunk can end mid-entity ("&am"); flushing it would decode the two halves
 // separately and lose the character.
 const PARTIAL_ENTITY = /&[a-z]*$/i;
@@ -23,8 +30,8 @@ export type OSMLElement<T extends ElementType = ElementType> = {
 /**
  * Incrementally reads a stream of OSML text. Each `appendChunk` returns the
  * elements that chunk opened or added text to, in document order. A tag the
- * canvas does not know is dropped along with its text, and so is any text
- * outside a tag (a scene marker, or a model's chatter around the XML).
+ * canvas does not know is text, and any text outside an element is dropped (a
+ * scene marker, or a model's chatter around the XML).
  */
 export class OSMLStreamParser {
 	private buffer = "";
@@ -64,10 +71,7 @@ export class OSMLStreamParser {
 
 	private open(openTag: string): void {
 		const { tag, attributes } = parseXmlTag(openTag);
-		if (!isElementType(tag)) {
-			this.current = undefined;
-			return;
-		}
+		if (!isElementType(tag)) return;
 		const { id = makeNodeId(), ...attrs } = attributes;
 		this.current = { id, type: tag, attrs, text: "" };
 		this.changed.add(this.current);
