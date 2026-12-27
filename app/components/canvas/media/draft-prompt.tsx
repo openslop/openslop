@@ -1,15 +1,10 @@
 "use client";
 
-import {
-	createContext,
-	use,
-	useState,
-	type KeyboardEvent,
-	type ReactNode,
-} from "react";
+import { useState, type KeyboardEvent, type ReactNode } from "react";
 import { createEditor, Editor, type Descendant } from "slate";
 import { HistoryEditor, withHistory } from "slate-history";
 import { Slate, useSlateStatic } from "slate-react";
+import { createRequiredContext } from "@/lib/components/create-required-context";
 import { getAssets } from "@/lib/canvas/assets";
 import { isProjectAsset } from "@/lib/canvas/guards";
 import { createCanvasElement } from "@/lib/canvas/create-canvas-element";
@@ -25,7 +20,7 @@ import { useNamedAssetNames } from "@/lib/canvas/use-assets";
 import { useWriteThrough } from "../hooks/use-write-through";
 import { ElementInput } from "../elements/element-input";
 import { MentionEditable } from "../elements/mention-editable";
-import { usePluginToggles } from "../elements/plugin-toggles";
+import { usePluginToggles } from "./plugin-toggles";
 import { withCanvas } from "@/lib/canvas/editor/with-canvas";
 import {
 	CANVAS_TEXT_CLASS,
@@ -34,18 +29,15 @@ import {
 
 type Draft = AssetElement<MediaDraftType>;
 
-const DraftFooterContext = createContext<ReactNode>(null);
+const [DraftFooterContext, useDraftFooter] =
+	createRequiredContext<ReactNode>("DraftFooterContext");
 
 const renderElement = renderCanvasElement({
 	Scene: ({ attributes, children }) => <div {...attributes}>{children}</div>,
 	Content: function DraftContent({ attributes, element, children }) {
 		return (
 			<div {...attributes}>
-				<ElementInput
-					element={element}
-					look="panel"
-					footer={use(DraftFooterContext)}
-				>
+				<ElementInput element={element} look="panel" footer={useDraftFooter()}>
 					{children}
 				</ElementInput>
 			</div>

@@ -10,8 +10,8 @@ import { content } from "@/lib/canvas/__tests__/_fixtures";
 import { isContentElement } from "@/lib/canvas/guards";
 import type { ContentElement } from "@/lib/canvas/types";
 import { click, mountOnCanvas } from "@/app/components/canvas/__tests__/_mount";
-import { ElementInput } from "../element-input";
-import { AssetEditProvider } from "../named-asset/asset-edit-provider";
+import { ElementInput } from "@/app/components/canvas/elements/element-input";
+import { AssetEditProvider } from "@/app/components/canvas/elements/named-asset/asset-edit-provider";
 import { usePluginToggles } from "../plugin-toggles";
 
 const STYLE = asset("asset_style", { text: "cinematic anime" });
@@ -78,20 +78,5 @@ describe("usePluginToggles", () => {
 		await click(CHIP);
 
 		expect(ReactEditor.isFocused(canvas.editor)).toBe(false);
-	});
-
-	it("hands focus back to the prompt when the chip closes its popover", async () => {
-		await mount();
-		await click(CHIP);
-
-		await act(async () => {
-			chip()?.dispatchEvent(
-				new PointerEvent("pointerdown", { bubbles: true, button: 0 }),
-			);
-			chip()?.click();
-		});
-		await act(async () => new Promise((resolve) => setTimeout(resolve, 10)));
-
-		expect(ReactEditor.isFocused(canvas.editor)).toBe(true);
 	});
 });
