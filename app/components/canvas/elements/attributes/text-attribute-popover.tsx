@@ -42,7 +42,7 @@ export function TextAttributePopover({
 	return (
 		<Popover open={open} onOpenChange={handleOpenChange}>
 			<AttributeTrigger tooltip={tooltip}>
-				{value || <span className="opacity-50">— add</span>}
+				{value || <span className="opacity-50">Add {label.toLowerCase()}</span>}
 			</AttributeTrigger>
 			<PopoverContent
 				align="start"

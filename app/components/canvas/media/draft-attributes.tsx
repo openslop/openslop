@@ -40,17 +40,15 @@ export function DraftPictures({ element }: { element: GeneratableElement }) {
 	});
 }
 
-/** A slider or text doesn't say what it sets, so its label stands beside it. */
-const isLabelled = (def: AttributeDef) =>
-	def.edit?.kind === "range" || def.edit?.kind === "text";
+const isSlider = (def: AttributeDef) => def.edit?.kind === "range";
 
 /** Every other setting; layout and continuity belong to a scene. */
 export function DraftSettings({ element }: { element: GeneratableElement }) {
-	const [labelled, chips] = partition(
+	const [sliders, chips] = partition(
 		elementSchema(element).generationSettingsDefs.filter(
 			(def) => !laidFlat(def) && def.key !== CONTINUITY_ATTR,
 		),
-		isLabelled,
+		isSlider,
 	);
 	return (
 		<>
@@ -61,7 +59,7 @@ export function DraftSettings({ element }: { element: GeneratableElement }) {
 					))}
 				</div>
 			)}
-			{labelled.map((def) => (
+			{sliders.map((def) => (
 				<PanelField key={def.key} label={def.label}>
 					<AttributeBadge element={element} def={def} />
 				</PanelField>

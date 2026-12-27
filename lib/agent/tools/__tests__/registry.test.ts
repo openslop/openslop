@@ -804,11 +804,11 @@ describe("model tools", () => {
 		const outcome = await run("read_model_attributes", {
 			type: "music",
 			provider: "fal",
-			model: "Mureka 9.5",
+			model: "MiniMax Music 3",
 		});
 
 		expect(outcome.ok && outcome.output).toBe(
-			'- <music> with model="Mureka 9.5": lyrics as text.',
+			'- <music> with model="MiniMax Music 3": lyrics as text.',
 		);
 	});
 
