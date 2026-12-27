@@ -1,10 +1,15 @@
 "use client";
 
-import { useState, type KeyboardEvent, type ReactNode } from "react";
+import {
+	createContext,
+	use,
+	useState,
+	type KeyboardEvent,
+	type ReactNode,
+} from "react";
 import { createEditor, Editor, type Descendant } from "slate";
 import { HistoryEditor, withHistory } from "slate-history";
 import { Slate, useSlateStatic } from "slate-react";
-import { createRequiredContext } from "@/lib/components/create-required-context";
 import { getAssets } from "@/lib/canvas/assets";
 import { isProjectAsset } from "@/lib/canvas/guards";
 import { createCanvasElement } from "@/lib/canvas/create-canvas-element";
@@ -19,8 +24,8 @@ import {
 import { useNamedAssetNames } from "@/lib/canvas/use-assets";
 import { useWriteThrough } from "../hooks/use-write-through";
 import { ElementInput } from "../elements/element-input";
-import { usePromptAdditions } from "../elements/prompt-additions";
 import { MentionEditable } from "../elements/mention-editable";
+import { useDraftPromptAdditions } from "./draft-prompt-additions";
 import { withCanvas } from "@/lib/canvas/editor/with-canvas";
 import {
 	CANVAS_TEXT_CLASS,
@@ -29,9 +34,7 @@ import {
 
 type Draft = AssetElement<MediaDraftType>;
 
-/** Read on the canvas, since the prompt's own editor is a scratch copy. */
-const [DraftAdditionsContext, useDraftAdditions] =
-	createRequiredContext<ReactNode>("DraftAdditionsContext");
+const DraftFooterContext = createContext<ReactNode>(null);
 
 const renderElement = renderCanvasElement({
 	Scene: ({ attributes, children }) => <div {...attributes}>{children}</div>,
@@ -41,7 +44,7 @@ const renderElement = renderCanvasElement({
 				<ElementInput
 					element={element}
 					look="panel"
-					additions={useDraftAdditions()}
+					footer={use(DraftFooterContext)}
 				>
 					{children}
 				</ElementInput>
@@ -111,7 +114,6 @@ function ScratchPrompt({
 export function DraftPrompt({ draft }: { draft: Draft }) {
 	const canvas = useSlateStatic();
 	const names = useNamedAssetNames();
-	const additions = usePromptAdditions(draft);
 	const [, write, replaced] = useWriteThrough(
 		getElementBodyText(draft),
 		(text) =>
@@ -120,13 +122,14 @@ export function DraftPrompt({ draft }: { draft: Draft }) {
 				updateElementText(canvas, draft.id, text),
 			),
 	);
+	const additions = useDraftPromptAdditions(draft);
 	return (
-		<DraftAdditionsContext value={additions}>
+		<DraftFooterContext value={additions}>
 			<ScratchPrompt
 				key={`${draft.id}:${names.join("|")}:${replaced}`}
 				draft={draft}
 				onWrite={write}
 			/>
-		</DraftAdditionsContext>
+		</DraftFooterContext>
 	);
 }

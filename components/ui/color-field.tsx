@@ -79,7 +79,7 @@ export function ColorField({
 		<Popover open={open} onOpenChange={setOpen}>
 			<SimpleTooltip label={label}>
 				<PopoverTrigger
-					aria-label={label}
+					aria-label={`${label}: ${value ?? "None"}`}
 					className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md transition-colors hover:bg-media-toggle-hover-bg focus-ring"
 				>
 					<Swatch color={value} />

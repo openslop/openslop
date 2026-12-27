@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { ASPECT_RATIO_DIMENSIONS } from "@/lib/project/aspect-ratio";
 import { RESOLUTIONS } from "./resolutions";
-import { DEFAULT_FPS } from "./types";
+import { FPS } from "./types";
 
 const LONGEST_RENDER_HOURS = 4;
 
@@ -9,13 +9,13 @@ const LONGEST_RENDER_HOURS = 4;
 const RenderInputProps = z.union(
 	Object.values(ASPECT_RATIO_DIMENSIONS).map(({ output }) =>
 		z.looseObject({
-			fps: z.literal(DEFAULT_FPS),
+			fps: z.literal(FPS),
 			width: z.literal(output.width),
 			height: z.literal(output.height),
 			totalFrames: z
 				.int()
 				.positive()
-				.max(LONGEST_RENDER_HOURS * 60 * 60 * DEFAULT_FPS, {
+				.max(LONGEST_RENDER_HOURS * 60 * 60 * FPS, {
 					error: `Videos over ${LONGEST_RENDER_HOURS} hours can't be exported`,
 				}),
 		}),

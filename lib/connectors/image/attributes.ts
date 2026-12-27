@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { Image } from "@/components/ui/icon";
 import { AttributeSchema, type AttributeDef } from "../attributes/schema";
-import { excludedAdditionsDef } from "../attributes/prompt-additions";
+import { excludedAdditionsDef } from "../prompt-additions";
 import {
 	motionDef,
 	OWN_MODEL_DEFS,

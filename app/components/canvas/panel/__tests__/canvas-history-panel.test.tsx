@@ -4,15 +4,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import type { Autosaver } from "@/lib/project/autosave";
+import { content, fakeDocument } from "@/lib/project/__tests__/_document";
 import {
 	CanvasHistory,
 	type CanvasVersionStorage,
 } from "@/lib/project/canvas-history";
 import { CanvasHistoryProvider } from "@/lib/project/canvas-history-provider";
-import type { ProjectDocument } from "@/lib/project/project-document";
-import type { SavedProject } from "@/lib/project/saved-project";
-import { ProjectDataSchema } from "@/lib/project/store";
 import { CanvasHistoryPanel } from "../canvas-history-panel";
 
 vi.mock("@/app/components/user-avatar", () => ({ UserAvatar: () => null }));
@@ -29,12 +26,6 @@ vi.mock("@/app/components/sloppy/sloppy-provider", () => ({
 	useSloppy: () => ({ loading: sloppyBusy }),
 }));
 
-const content = (script: string): SavedProject => ({
-	script,
-	store: ProjectDataSchema.parse({}),
-	generation: {},
-});
-
 /** Three saved versions, newest first; the canvas holds edits not saved yet. */
 function setUp() {
 	const storage: CanvasVersionStorage = {
@@ -46,25 +37,10 @@ function setUp() {
 		create: () => Promise.reject(new Error("not saved in this test")),
 		update: () => Promise.reject(new Error("not saved in this test")),
 	};
-	let live = content("unsaved edits");
-	const document: ProjectDocument = {
-		read: () => live,
-		write: (next) => {
-			live = next;
-		},
-		meta: () => ({ name: "Untitled", thumbnail_url: null }),
-	};
-	const autosaver: Autosaver = {
-		schedule: vi.fn(),
-		flush: vi.fn(),
-		isSaved: vi.fn(() => true),
-		suspend: vi.fn(),
-		resume: vi.fn(),
-		onProjectSaved: vi.fn(() => () => {}),
-	};
+	const document = fakeDocument("unsaved edits");
 	return {
-		history: new CanvasHistory(storage, document, autosaver),
-		onCanvas: () => live.script,
+		history: new CanvasHistory(storage, document),
+		onCanvas: () => document.current().script,
 	};
 }
 
@@ -113,7 +89,7 @@ describe("CanvasHistoryPanel", () => {
 		await open(history);
 		await press(0, "View");
 		expect(onCanvas()).toBe("v3");
-		expect(history.getState().previewId).toBe("v3");
+		expect(history.getState().preview?.id).toBe("v3");
 	});
 
 	it("offers Restore on the previewed version only", async () => {
@@ -133,7 +109,7 @@ describe("CanvasHistoryPanel", () => {
 		await press(2, "View");
 		await press(2, "Restore");
 		expect(onCanvas()).toBe("v1");
-		expect(history.getState().previewId).toBeNull();
+		expect(history.getState().preview).toBeNull();
 	});
 
 	it("holds View while a generation runs, since a preview would abort it", async () => {
@@ -142,7 +118,7 @@ describe("CanvasHistoryPanel", () => {
 		await open(history);
 		await press(0, "View");
 		expect(onCanvas()).toBe("unsaved edits");
-		expect(history.getState().previewId).toBeNull();
+		expect(history.getState().preview).toBeNull();
 	});
 
 	it("holds View while Sloppy works, since a preview would take the rest of its edits", async () => {
@@ -151,7 +127,7 @@ describe("CanvasHistoryPanel", () => {
 		await open(history);
 		await press(0, "View");
 		expect(onCanvas()).toBe("unsaved edits");
-		expect(history.getState().previewId).toBeNull();
+		expect(history.getState().preview).toBeNull();
 	});
 
 	it("marks the top version Current, hiding it while another version is previewed", async () => {

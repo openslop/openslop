@@ -35,9 +35,7 @@ function MediaChoices({
 	onPick: (url: string) => void;
 }) {
 	const [query, setQuery] = useState("");
-	const [selectedKind, setSelectedKind] = useState<UploadKind>(
-		kinds[0] ?? "image",
-	);
+	const [selectedKind, setSelectedKind] = useState(kinds[0]);
 	const media = useProject((state) => state.media);
 	const items = findMedia(media, selectedKind, query);
 	return (

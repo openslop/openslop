@@ -54,18 +54,18 @@ it("lists Sloppy's tools and new_slop with their input schemas", async () => {
 	expect(tools[0].inputSchema.type).toBe("object");
 });
 
-it("hands a call to the tab and returns its output as text", async () => {
+it("hands a call and its input to the tab, and returns its output as text", async () => {
 	runInOpenProject.mockResolvedValueOnce({
 		ok: true,
 		output: { title: "Rain Cat" },
 	});
-	const result = await rpc("tools/call", { name: "read_title", arguments: {} });
-	expect(runInOpenProject).toHaveBeenCalledWith(
-		supabase,
-		"u1",
-		"read_title",
-		{},
-	);
+	const result = await rpc("tools/call", {
+		name: "set_title",
+		arguments: { title: "Rain Cat" },
+	});
+	expect(runInOpenProject).toHaveBeenCalledWith(supabase, "u1", "set_title", {
+		title: "Rain Cat",
+	});
 	expect(result).toEqual({
 		content: [{ type: "text", text: '{"title":"Rain Cat"}' }],
 	});

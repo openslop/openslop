@@ -2,13 +2,14 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act } from "react";
+import { Transforms } from "slate";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { asset } from "@/lib/canvas/__tests__/_assets";
 import { findAsset } from "@/lib/canvas/assets";
 import { updateElementText } from "@/lib/canvas/editor-ops";
 import { getElementBodyText } from "@/lib/canvas/osml-serializer";
 import { useAsset } from "@/lib/canvas/use-assets";
-import { mountOnCanvas } from "@/app/components/canvas/__tests__/_mount";
+import { click, mountOnCanvas } from "@/app/components/canvas/__tests__/_mount";
 import { AssetEditProvider } from "@/app/components/canvas/elements/named-asset/asset-edit-provider";
 import { DraftPrompt } from "../draft-prompt";
 
@@ -87,10 +88,7 @@ async function typeKey(data: string) {
 }
 
 beforeEach(async () => {
-	canvas = mountOnCanvas([
-		asset("asset_style", { text: "cinematic anime" }),
-		asset(DRAFT),
-	]);
+	canvas = mountOnCanvas([asset(DRAFT)]);
 	canvas.render(
 		<TooltipProvider>
 			<AssetEditProvider>
@@ -108,6 +106,25 @@ afterEach(() => {
 });
 
 describe("DraftPrompt", () => {
+	it("shows the art style in the box and leaves it out of the draft on the canvas", async () => {
+		const chip = 'button[aria-label^="Art style"]';
+		await act(async () =>
+			Transforms.insertNodes(
+				canvas.editor,
+				asset("asset_style", { text: "cinematic anime" }),
+				{ at: [0] },
+			),
+		);
+		expect(box().querySelector(chip)).not.toBeNull();
+
+		await click(chip);
+		await click('[role="switch"]');
+
+		expect(
+			findAsset(canvas.editor.children, DRAFT)?.generationAttributes,
+		).toMatchObject({ excludedAdditions: "art-style" });
+	});
+
 	it("keeps the box and its focus while every keystroke lands in the draft", async () => {
 		const typedInto = box();
 
@@ -116,14 +133,6 @@ describe("DraftPrompt", () => {
 		expect(draftText()).toBe("abc");
 		expect(box()).toBe(typedInto);
 		expect(document.activeElement).toBe(typedInto);
-	});
-
-	it("shows the prompt additions the canvas gives the draft", () => {
-		expect(
-			document.body.querySelector(
-				'button[aria-label="Art style, added to the prompt"]',
-			),
-		).not.toBeNull();
 	});
 
 	it("starts a new line on Enter", async () => {

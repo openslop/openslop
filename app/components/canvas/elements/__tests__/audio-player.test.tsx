@@ -30,11 +30,11 @@ const find = <T extends HTMLElement>(selector: string) => {
 const slider = () => find('[role="slider"]');
 const button = () => find("button");
 
-function render(volume?: number) {
+function render() {
 	act(() =>
 		root.render(
 			<TooltipProvider>
-				<AudioPlayer src="https://audio/a.mp3" volume={volume} />
+				<AudioPlayer src="https://audio/a.mp3" />
 			</TooltipProvider>,
 		),
 	);
@@ -119,14 +119,6 @@ describe("AudioPlayer", () => {
 		expect(audio.currentTime).toBe(0);
 		expect(container.textContent).toContain("0:00/0:12");
 		expect(slider().getAttribute("aria-valuenow")).toBe("0");
-	});
-
-	it("plays at the gain it is given, and follows a change", () => {
-		const audio = render(0.3);
-		expect(audio.volume).toBe(0.3);
-
-		expect(render(0.7)).toBe(audio);
-		expect(audio.volume).toBe(0.7);
 	});
 
 	it("plays at full gain when given none", () => {

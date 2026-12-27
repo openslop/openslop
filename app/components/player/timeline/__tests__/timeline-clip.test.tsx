@@ -39,11 +39,9 @@ const markup = (
 	{
 		trim = el,
 		job = null,
-		sceneNumber,
 	}: {
 		trim?: Trim;
 		job?: GenerationJob | null;
-		sceneNumber?: number;
 	} = {},
 ) =>
 	renderToStaticMarkup(
@@ -61,7 +59,6 @@ const markup = (
 					width={duration * PX_PER_SEC}
 					label="slow pan"
 					selected={false}
-					sceneNumber={sceneNumber}
 					pxPerSec={PX_PER_SEC}
 					trim={trim}
 				/>
@@ -119,20 +116,12 @@ describe("TimelineClip regeneration", () => {
 			const job = state === "generating" ? { state, startedAt: 0 } : { state };
 			const html = markup(element(), 5, { job });
 			expect(html).toContain(`role="status" aria-label="${label}"`);
-			expect(html).toContain(`aria-label="Video, ${named}, 0:00–0:05"`);
+			expect(html).toContain(
+				`aria-label="Scene 1, Video, ${named}, 0:00–0:05"`,
+			);
 			expect(DITHER.test(html)).toBe(dithers);
 		},
 	);
-
-	it("names the scene before the regenerating clip", () => {
-		const html = markup(element(), 5, {
-			job: { state: "generating", startedAt: 0 },
-			sceneNumber: 1,
-		});
-		expect(html).toContain(
-			'aria-label="Scene 1, Video, regenerating, 0:00–0:05"',
-		);
-	});
 });
 
 const extension = (el: ResolvedElement, start: number, duration: number) =>

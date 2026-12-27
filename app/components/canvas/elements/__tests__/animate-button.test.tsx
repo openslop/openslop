@@ -41,7 +41,6 @@ function renderElement({ attributes, children, element }: RenderElementProps) {
 let canvas: ReturnType<typeof mountOnCanvas>;
 
 beforeEach(() => {
-	send.mockClear();
 	sloppyBusy = false;
 });
 

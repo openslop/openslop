@@ -21,6 +21,9 @@ const buttonVariants = cva(
 				toggle:
 					"border border-border bg-secondary text-secondary-foreground hover:not-aria-pressed:bg-button-hover aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background",
 				ghost: "hover:bg-button-hover hover:text-foreground",
+				/** Set into a prompt box: the card's surface, raised off the input. */
+				inset:
+					"border border-border bg-element-card text-foreground hover:bg-button-hover",
 				/** The side panel's quiet look, for chrome next to a primary action. */
 				panel:
 					"text-muted-foreground hover:bg-secondary/60 hover:text-foreground",

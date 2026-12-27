@@ -4,6 +4,7 @@ import { ImageWithShimmer } from "@/lib/components/image-with-shimmer";
 import { DeleteButton } from "@/components/ui/delete-button";
 import { relativeTime } from "@/lib/project/relative-time";
 import { isVideoThumbnailUrl } from "@/lib/project/thumbnail";
+import { REVEAL_ON_HOVER } from "../canvas/elements/reveal-on-hover";
 
 export function ProjectCard({
 	project,
@@ -15,7 +16,7 @@ export function ProjectCard({
 	const href = `/projects/${project.id}`;
 
 	return (
-		<li className="group relative">
+		<li className="group/project relative">
 			<Link href={href} className="block rounded-lg focus-ring">
 				<div
 					aria-hidden
@@ -33,7 +34,7 @@ export function ProjectCard({
 					Edited {relativeTime(project.updated_at)}
 				</div>
 			</Link>
-			<div className="absolute top-2 right-2 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+			<div className={`absolute top-2 right-2 ${REVEAL_ON_HOVER.project}`}>
 				<DeleteButton
 					ariaLabel={`Delete ${project.name}`}
 					chip
@@ -46,7 +47,7 @@ export function ProjectCard({
 
 function ProjectThumbnail({ url }: { url: string | null }) {
 	const className =
-		"object-cover transition-transform duration-500 ease-out group-hover:scale-105";
+		"object-cover transition-transform duration-500 ease-out group-hover/project:scale-105";
 	if (!url) {
 		return (
 			<div className="absolute inset-0 flex items-center justify-center text-label text-muted-foreground">

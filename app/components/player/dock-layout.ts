@@ -1,6 +1,6 @@
 import type { LayerType } from "@/lib/canvas/types";
 
-/** The player's resting geometry, plain so the route's loading skeleton can draw it too. */
+/** The player's resting geometry and the timeline's row sizes. */
 export const DOCK_DEFAULT_HEIGHT = 260;
 export const SIDE_PLAYER_DEFAULT_WIDTH = 560;
 export const RULER_HEIGHT = "h-7";

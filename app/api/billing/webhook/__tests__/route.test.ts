@@ -24,24 +24,28 @@ const paidTopUp = JSON.stringify({
 	},
 });
 
+const deliverPaidTopUp = () => {
+	vi.stubEnv("STRIPE_SECRET_KEY", "sk_test_openslop");
+	vi.stubEnv("STRIPE_WEBHOOK_SECRET", SECRET);
+	return POST(
+		new NextRequest("http://localhost:3000/api/billing/webhook", {
+			method: "POST",
+			body: paidTopUp,
+			headers: {
+				"stripe-signature": stripe().webhooks.generateTestHeaderString({
+					payload: paidTopUp,
+					secret: SECRET,
+				}),
+			},
+		}),
+	);
+};
+
 describe("POST /api/billing/webhook", () => {
 	it("credits the top-up a signed Stripe event reports", async () => {
-		vi.stubEnv("STRIPE_SECRET_KEY", "sk_test_openslop");
-		vi.stubEnv("STRIPE_WEBHOOK_SECRET", SECRET);
 		upsert.mockResolvedValue({ error: null });
 
-		const res = await POST(
-			new NextRequest("http://localhost:3000/api/billing/webhook", {
-				method: "POST",
-				body: paidTopUp,
-				headers: {
-					"stripe-signature": stripe().webhooks.generateTestHeaderString({
-						payload: paidTopUp,
-						secret: SECRET,
-					}),
-				},
-			}),
-		);
+		const res = await deliverPaidTopUp();
 
 		expect(res.status).toBe(200);
 		expect(upsert.mock.lastCall?.[0]).toEqual([
@@ -52,5 +56,11 @@ describe("POST /api/billing/webhook", () => {
 				source_id: "cs_1",
 			},
 		]);
+	});
+
+	it("answers 500 when the credit doesn't land, so Stripe sends it again", async () => {
+		upsert.mockResolvedValue({ error: { message: "db down" } });
+
+		expect((await deliverPaidTopUp()).status).toBe(500);
 	});
 });
