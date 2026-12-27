@@ -148,10 +148,10 @@ function PreviousFrameTile({
 function StartFrameOptions({ element, attrKey, label }: AttributeTarget) {
 	const editor = useSlateStatic();
 	const source = frameSource(element.generationAttributes?.[attrKey]);
-	// Sloppy sets a picture as the start frame without remembering it as the upload.
 	const uploaded =
-		element.layoutAttributes?.[UPLOADED_FRAME_ATTR] ??
-		(source.kind === "upload" ? source.url : undefined);
+		source.kind === "upload"
+			? source.url
+			: element.layoutAttributes?.[UPLOADED_FRAME_ATTR];
 	const setFrame = (next: string, upload = uploaded ?? null) =>
 		mergeAttrs(editor, element.id, {
 			[attrKey]: next,

@@ -6,6 +6,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { click, type } from "@/app/components/canvas/__tests__/_mount";
 import { SloppyComposer } from "../sloppy-composer";
+import { UnsentMessageProvider } from "../unsent-message-provider";
 
 const send = vi.fn();
 const stop = vi.fn();
@@ -57,11 +58,13 @@ async function typeAndPressEnter(text: string, isComposing: boolean) {
 	});
 }
 
-function render() {
+function render({ open = true } = {}) {
 	act(() =>
 		root.render(
 			<TooltipProvider>
-				<SloppyComposer />
+				<UnsentMessageProvider>
+					{open && <SloppyComposer />}
+				</UnsentMessageProvider>
 			</TooltipProvider>,
 		),
 	);
@@ -92,6 +95,19 @@ describe("SloppyComposer", () => {
 			["make him the hero\n[Attached: cat]"],
 			["now shorter"],
 		]);
+	});
+
+	it("keeps an unsent message and its files while another panel is open", async () => {
+		const input = textarea();
+		if (!input) throw new Error("No composer");
+		await type(input, "make him the hero");
+		act(() => attach([CAT.url]));
+
+		render({ open: false });
+		render();
+		await click('button[aria-label="Send to Sloppy"]');
+
+		expect(send).toHaveBeenCalledWith("make him the hero\n[Attached: cat]");
 	});
 
 	it("keeps the message while Enter confirms an input method's word", async () => {

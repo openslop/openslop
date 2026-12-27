@@ -89,6 +89,12 @@ describe("StartFramePicker", () => {
 		expect(tile("Uploaded picture")?.querySelector("img")?.src).toBe(PICTURE);
 	});
 
+	it("shows the picture the video opens on, not another one uploaded for it", () => {
+		openPicker(PICTURE, stored("other.png"));
+
+		expect(tile("Uploaded picture")?.querySelector("img")?.src).toBe(PICTURE);
+	});
+
 	it("marks the picture as Uploaded only when the user uploaded it", () => {
 		openPicker(PICTURE);
 		const face = () => tile("Uploaded picture")?.textContent;

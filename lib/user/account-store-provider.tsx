@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { createRequiredContext } from "@/lib/components/create-required-context";
 import {
 	createAccountStore,
@@ -20,5 +20,7 @@ export function AccountStoreProvider({
 	children: ReactNode;
 }) {
 	const [store] = useState(() => createAccountStore(account));
+	// Back reopens the page Next cached, then a refresh brings the account as it is now.
+	useEffect(() => store.setState(account), [store, account]);
 	return <AccountStoreContext value={store}>{children}</AccountStoreContext>;
 }

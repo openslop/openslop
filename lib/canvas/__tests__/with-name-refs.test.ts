@@ -75,6 +75,19 @@ describe("withNameRefs", () => {
 		expect(getElementBodyText(only(editor))).toBe("Shot 1: {{Red}} runs");
 	});
 
+	it("leaves the caret past a chip made at the end of the prompt", () => {
+		const editor = editorWith(content("image", "i", "A field with "));
+		Transforms.select(editor, Editor.end(editor, []));
+
+		editor.insertText("{{Red}}");
+		editor.insertText(" waving");
+
+		expect(refNames(editor)).toEqual(["Red"]);
+		expect(getElementBodyText(only(editor))).toBe(
+			"A field with {{Red}} waving",
+		);
+	});
+
 	it("keeps the chips when the prompt is rewritten as text", () => {
 		const editor = editorWith(content("image", "i", "{{Red}} waves"));
 

@@ -13,6 +13,7 @@ import {
 	ThumbnailGrid,
 	THUMBNAIL_POPOVER_WIDTH,
 } from "@/components/ui/thumbnail";
+import { scrollOverDialog } from "@/components/ui/scroll-over-dialog";
 import { findMedia } from "@/lib/project/media";
 import { useMediaUpload } from "@/lib/project/use-media-upload";
 import { useProject } from "@/lib/project/use-project";
@@ -57,6 +58,7 @@ function MediaChoices({
 				</TooltipIconButton>
 			</MediaLibraryFilter>
 			<div
+				{...scrollOverDialog}
 				className="-mx-1 mt-2 max-h-80 overflow-y-auto overscroll-contain px-1"
 				{...upload.dropZoneProps}
 			>
