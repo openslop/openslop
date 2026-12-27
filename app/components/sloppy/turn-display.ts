@@ -6,17 +6,16 @@ import type { SloppyMetadata } from "@/lib/agent/types";
 export const WAIT_FOR_SLOPPY = "Wait for Sloppy to finish";
 
 /** "1m 12s", or "12s" under a minute. */
-export function workedTime(seconds: number): string {
-	const minutes = Math.floor(seconds / 60);
-	const rest = seconds % 60;
+export function formatDuration(seconds: number): string {
+	const whole = Math.ceil(seconds);
+	const minutes = Math.floor(whole / 60);
+	const rest = whole % 60;
 	return minutes > 0 ? `${minutes}m ${rest}s` : `${rest}s`;
 }
 
 export function runLabel(steps: StepPart[], seconds?: number): string {
 	return compact([
-		seconds === undefined
-			? "Worked"
-			: `Worked ${workedTime(Math.ceil(seconds))}`,
+		seconds === undefined ? "Worked" : `Worked ${formatDuration(seconds)}`,
 		`${steps.length} ${plural(steps.length, "step")}`,
 		steps.some((step) => step.state === "output-error") && "failed",
 	]).join(" · ");

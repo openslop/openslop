@@ -9,7 +9,7 @@ import OrbLoader from "../orb-loader";
 import { Reasoning } from "./reasoning";
 import { Tool } from "./tool";
 import { stepPresentation } from "./tool-presentation";
-import { reasoningOpen, runLabel, workedTime } from "./turn-display";
+import { formatDuration, reasoningOpen, runLabel } from "./turn-display";
 
 function StepList({ steps, live }: { steps: StepPart[]; live: boolean }) {
 	return (
@@ -109,7 +109,7 @@ export function WorkedStatus({ seconds }: { seconds: number | undefined }) {
 			<span>
 				{seconds === undefined
 					? "Worked"
-					: `Worked for ${workedTime(Math.round(seconds))}`}
+					: `Worked for ${formatDuration(seconds)}`}
 			</span>
 		</div>
 	);

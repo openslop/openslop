@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { StepPart } from "@/lib/agent/step-runs";
 import {
+	formatDuration,
 	reasoningOpen,
 	runLabel,
 	runSeconds,
 	workedSeconds,
-	workedTime,
 } from "../turn-display";
 
 const thinking: StepPart = {
@@ -26,24 +26,18 @@ describe("runLabel", () => {
 		expect(runLabel([reading, thinking], 11.2)).toBe("Worked 12s · 2 steps");
 	});
 
-	it("counts minutes for a run over a minute", () => {
-		expect(runLabel(Array(6).fill(reading), 71.2)).toBe(
-			"Worked 1m 12s · 6 steps",
-		);
-	});
-
 	it("still reads without a recorded time", () => {
 		expect(runLabel([reading, thinking])).toBe("Worked · 2 steps");
 	});
 });
 
-describe("workedTime", () => {
+describe("formatDuration", () => {
 	it("shows only seconds under a minute", () => {
-		expect(workedTime(12)).toBe("12s");
+		expect(formatDuration(11.2)).toBe("12s");
 	});
 
 	it("shows minutes and seconds from a minute on", () => {
-		expect(workedTime(72)).toBe("1m 12s");
+		expect(formatDuration(71.2)).toBe("1m 12s");
 	});
 });
 
