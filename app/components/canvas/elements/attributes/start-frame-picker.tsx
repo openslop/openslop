@@ -68,7 +68,7 @@ function FramePictureActions({
 				<TileActions
 					name={label}
 					onRemove={onRemove}
-					menu={largeView.menuItem}
+					menuActions={[largeView.action]}
 				/>
 			</TileCorner>
 			{largeView.dialog}

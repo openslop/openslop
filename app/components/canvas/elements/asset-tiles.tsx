@@ -4,7 +4,6 @@ import { useState, type ReactNode } from "react";
 import { useSlateStatic } from "slate-react";
 import { Image, Mic, Palette, Pencil, Play, Stop } from "@/components/ui/icon";
 import { toastError } from "@/lib/toast-error";
-import type { VisualKind } from "@/lib/canvas/types";
 import type { MediaItem } from "@/lib/project/media";
 import { useImageAsset } from "../hooks/use-image-asset";
 import { ASSET_KIND_ICONS } from "./asset-kinds";
@@ -12,10 +11,15 @@ import { AssetTile, type AssetTileProps } from "./asset-tile";
 import { AudioCard } from "./audio-card";
 import { AudioPlayer } from "./audio-player";
 import { MEDIA_KINDS } from "./media-kinds";
-import { useViewLarger, type TilePrimary } from "./tile-actions";
+import type { MediaViewerProps } from "./media-viewer";
+import {
+	TileActionItem,
+	useViewLarger,
+	type TilePrimary,
+} from "./tile-actions";
 import { useAssetEditors } from "./asset-edit-context";
 import { deleteArtStyle, deleteNamedAsset } from "./delete-asset";
-import { LoadRequestItem, useLoadRequest } from "../media/load-request";
+import { useLoadRequest } from "../media/load-request";
 
 type TileProps = { children?: ReactNode };
 
@@ -26,20 +30,29 @@ const opensEditor = (name: string, onSelect: () => void): TilePrimary => ({
 	onSelect,
 });
 
-/** A picture whose face shows it larger. */
+/** A picture or video that can be shown larger. */
 export function ViewableTile({
 	context,
+	createdAt,
+	costUsd,
+	actions = [],
 	...tile
-}: AssetTileProps & { previewUrl: string; context: string }) {
+}: AssetTileProps &
+	Pick<MediaViewerProps, "createdAt" | "costUsd"> & {
+		previewUrl: string;
+		context: string;
+	}) {
 	const largeView = useViewLarger({
 		src: tile.previewUrl,
 		kind: tile.previewKind ?? "image",
 		name: tile.name,
 		context,
+		createdAt,
+		costUsd,
 	});
 	return (
 		<>
-			<AssetTile {...tile} primary={largeView.primary} />
+			<AssetTile {...tile} actions={[largeView.action, ...actions]} />
 			{largeView.dialog}
 		</>
 	);
@@ -116,87 +129,33 @@ type MediaTileProps = Pick<
 type MediaAssetTileProps = MediaTileProps &
 	TileProps & { primary?: TilePrimary };
 
-/** A picture or video whose face shows it larger unless the caller gives the face a job, which moves View larger to the ⋮. */
-function VisualMediaTile({
-	item: { name, kind, url, createdAt, costUsd },
-	primary,
-	menu,
-	...tile
-}: MediaAssetTileProps & { item: { kind: VisualKind } }) {
-	const largeView = useViewLarger({
-		src: url,
-		kind,
-		name,
-		context: "Media",
-		createdAt,
-		costUsd,
-	});
-	return (
-		<>
-			<AssetTile
-				name={name}
-				previewUrl={url}
-				previewKind={kind}
-				Icon={MEDIA_KINDS[kind].Icon}
-				fallback="icon"
-				primary={primary ?? largeView.primary}
-				menu={
-					primary ? (
-						<>
-							{largeView.menuItem}
-							{menu}
-						</>
-					) : (
-						menu
-					)
-				}
-				{...tile}
-			/>
-			{largeView.dialog}
-		</>
-	);
-}
-
-/** A piece of the project's media as a small tile; audio has no picture, so only its icon. Its request takes the face unless the caller gave the face a job, which moves the request to the ⋮. */
-export function MediaAssetTile({
-	item,
-	primary,
-	menu,
-	...tile
-}: MediaAssetTileProps) {
+/** A piece of the project's media as a small tile; audio has no picture, so only its icon. */
+export function MediaAssetTile({ item, ...rest }: MediaAssetTileProps) {
+	const { name, kind, url, createdAt, costUsd } = item;
 	const request = useLoadRequest(item);
-	const face = primary ?? request;
-	const tileMenu =
-		primary && request ? (
-			<>
-				<LoadRequestItem {...request} />
-				{menu}
-			</>
-		) : (
-			menu
-		);
-	const { kind } = item;
+	const tile = {
+		name,
+		Icon: MEDIA_KINDS[kind].Icon,
+		fallback: "icon",
+		actions: request && [request],
+		...rest,
+	} satisfies AssetTileProps;
 	return kind === "audio" ? (
-		<AssetTile
-			name={item.name}
-			Icon={MEDIA_KINDS.audio.Icon}
-			fallback="icon"
-			primary={face}
-			menu={tileMenu}
-			{...tile}
-		/>
+		<AssetTile {...tile} />
 	) : (
-		<VisualMediaTile
-			item={{ ...item, kind }}
-			primary={face}
-			menu={tileMenu}
+		<ViewableTile
 			{...tile}
+			previewUrl={url}
+			previewKind={kind}
+			context="Media"
+			createdAt={createdAt}
+			costUsd={costUsd}
 		/>
 	);
 }
 
 /** Media as a library shows it: a video's face plays it in place. */
-export function LibraryMediaTile({ item, ...actions }: MediaTileProps) {
+export function LibraryMediaTile({ item, ...tile }: MediaTileProps) {
 	const [playing, setPlaying] = useState(false);
 	const play: TilePrimary | undefined =
 		item.kind === "video"
@@ -207,7 +166,7 @@ export function LibraryMediaTile({ item, ...actions }: MediaTileProps) {
 				}
 			: undefined;
 	return (
-		<MediaAssetTile item={item} primary={play} {...actions}>
+		<MediaAssetTile item={item} primary={play} {...tile}>
 			{playing && (
 				<video
 					src={item.url}
@@ -235,7 +194,7 @@ function MediaAudioRow({ item, menu, onDelete }: MediaTileProps) {
 			name={item.name}
 			menu={
 				<>
-					{request && <LoadRequestItem {...request} />}
+					{request && <TileActionItem {...request} />}
 					{menu}
 				</>
 			}
