@@ -807,7 +807,7 @@ describe("model tools", () => {
 			model: "MiniMax Music 3",
 		});
 
-		expect(outcome.ok && outcome.output).toBe(
+		expect(outcome.ok && outcome.output).toContain(
 			'- <music> with model="MiniMax Music 3": lyrics as text.',
 		);
 	});

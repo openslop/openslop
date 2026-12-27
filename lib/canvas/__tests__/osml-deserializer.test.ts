@@ -82,6 +82,20 @@ describe("deserializeWithScenes", () => {
 		);
 	});
 
+	it("keeps the line breaks of lyrics", () => {
+		const osml =
+			'<music id="m1" provider="fal" model="Mureka 9.5" lyrics="Morning light\nSoftly the world begins">pop</music>';
+
+		const [song] = scenesOf(osml).flatMap(({ children }) => children);
+
+		expect(song?.generationAttributes?.lyrics).toBe(
+			"Morning light\nSoftly the world begins",
+		);
+		expect(serializeOSMLWithScenes(deserializeWithScenes(osml))).toContain(
+			'lyrics="Morning light\nSoftly the world begins"',
+		);
+	});
+
 	it("round-trips through serializeOSMLWithScenes, keeping the attributes", () => {
 		const original = [
 			scene([
