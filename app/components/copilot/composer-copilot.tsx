@@ -24,7 +24,6 @@ import { useProjectStoreHandle } from "@/lib/project/project-store-provider";
 import { hasResettableAssets, resetProject } from "@/lib/project/reset-project";
 import { toastWithUndo } from "@/lib/toast-with-undo";
 import { TEMPLATES, type Template } from "@/lib/templates/templates";
-import { templateMessage } from "@/lib/templates/template-message";
 import { useTemplate } from "@/lib/templates/use-template";
 import { useProject } from "@/lib/project/use-project";
 import {
@@ -78,7 +77,7 @@ const VIDEO_FORMAT_OPTIONS: SettingPillOption<VideoFormat>[] =
 const LANGUAGE_OPTIONS: SettingPillOption<LanguageChoice>[] =
 	LANGUAGE_CHOICES.map((value) => ({ value, label: languageLabel(value) }));
 
-const PROMPT_LABEL = "Describe your slop or paste a script";
+const BRIEF_LABEL = "Describe your slop or paste a script";
 
 const TEMPLATE_OPTIONS: SettingPillOption<string>[] = TEMPLATES.map(
 	({ id, name }) => ({ value: id, label: name }),
@@ -207,16 +206,17 @@ export default function ComposerCopilot({
 	const hasText = brief.trim().length > 0;
 	const ideaBlocker =
 		hasText && !IDEAS.includes(brief)
-			? "Clear your prompt to get an idea"
+			? "Clear your brief to get an idea"
 			: null;
 	const blocker = submitBlocker(hasText, uploading);
 	const textareaRef = useRef<HTMLTextAreaElement>(null);
 
 	const handleSubmit = () => {
 		if (blocker) return;
-		onSubmit(
-			withMediaNudge(templateMessage(template, brief), store.getState().media),
-		);
+		const message = template
+			? `${template.promptPrefix} ${brief.trim()}`
+			: brief;
+		onSubmit(withMediaNudge(message, store.getState().media));
 	};
 
 	const suggestIdea = () => {
@@ -245,8 +245,8 @@ export default function ComposerCopilot({
 						)}
 						<TextareaAutosize
 							ref={textareaRef}
-							aria-label={PROMPT_LABEL}
-							placeholder={template ? undefined : PROMPT_LABEL}
+							aria-label={BRIEF_LABEL}
+							placeholder={template ? undefined : BRIEF_LABEL}
 							value={brief}
 							onChange={(e) => setBrief(e.target.value)}
 							onKeyDown={(e) => {

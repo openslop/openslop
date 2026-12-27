@@ -14,6 +14,7 @@ import {
 	extractStoreSnapshot,
 	ProjectDataSchema,
 } from "@/lib/project/store";
+import { getTemplate } from "@/lib/templates/templates";
 import { chooseFiles, pngFile } from "@/lib/upload/__tests__/_files";
 import {
 	chooseMenuItem,
@@ -77,17 +78,17 @@ const selector = (name: string) => `button[aria-label="${name}"]`;
 const button = (name: string) =>
 	document.body.querySelector<HTMLButtonElement>(selector(name));
 
-function promptField() {
+function briefField() {
 	const field = document.body.querySelector<HTMLTextAreaElement>(
 		"textarea:not([aria-hidden])",
 	);
-	if (!field) throw new Error("the composer has no prompt field");
+	if (!field) throw new Error("the composer has no brief field");
 	return field;
 }
 
 const pressSubmitShortcut = () =>
 	act(async () =>
-		promptField().dispatchEvent(
+		briefField().dispatchEvent(
 			new KeyboardEvent("keydown", {
 				key: "Enter",
 				ctrlKey: true,
@@ -103,7 +104,7 @@ async function attach(name: string) {
 
 afterEach(() => canvas.unmount());
 
-it("keeps Submit reachable while there is no prompt, and does nothing on click", async () => {
+it("keeps Submit reachable while there is no brief, and does nothing on click", async () => {
 	const { onSubmit } = mount("");
 
 	expect(button("Submit")?.disabled).toBe(false);
@@ -112,30 +113,41 @@ it("keeps Submit reachable while there is no prompt, and does nothing on click",
 	expect(onSubmit).not.toHaveBeenCalled();
 });
 
-it("submits the prompt the user typed", async () => {
+it("submits the brief the user typed", async () => {
 	const { onSubmit } = mount("a cat learns to surf");
 
 	await click(selector("Submit"));
 	expect(onSubmit).toHaveBeenCalledExactlyOnceWith("a cat learns to surf");
 });
 
+it("submits the brief behind the picked template's prefix", async () => {
+	const { store, onSubmit } = mount("  greatest footballer  ");
+	const template = getTemplate("celebrity-death");
+	act(() => store.getState().updateScriptSettings({ template: template.id }));
+
+	await click(selector("Submit"));
+	expect(onSubmit).toHaveBeenCalledExactlyOnceWith(
+		`${template.promptPrefix} greatest footballer`,
+	);
+});
+
 it("saves the brief with the project as the user types it", async () => {
 	const { store } = mount("");
 
-	await type(promptField(), "a cat learns to surf");
+	await type(briefField(), "a cat learns to surf");
 
 	expect(extractStoreSnapshot(store).brief).toBe("a cat learns to surf");
 });
 
-it("keeps Suggest reachable over the user's own prompt, and leaves the prompt alone", async () => {
+it("keeps Suggest reachable over the user's own brief, and leaves the brief alone", async () => {
 	mount("a cat learns to surf");
 
 	expect(button("Suggest an idea")?.disabled).toBe(false);
 	await click(selector("Suggest an idea"));
-	expect(promptField().value).toBe("a cat learns to surf");
+	expect(briefField().value).toBe("a cat learns to surf");
 });
 
-it("turns YOLO mode off and on for the project before the first prompt", async () => {
+it("turns YOLO mode off and on for the project before the brief is sent", async () => {
 	const { store } = mount("");
 
 	await click(selector("YOLO mode"));
@@ -153,7 +165,7 @@ it("holds the brief while an attached file uploads, then names the file in the m
 	uploadFile.mockReturnValueOnce(upload.promise);
 	const { onSubmit } = mount("");
 
-	await type(promptField(), "make a trailer");
+	await type(briefField(), "make a trailer");
 	await attach("fox.png");
 	await pressSubmitShortcut();
 	expect(onSubmit).not.toHaveBeenCalled();
@@ -180,14 +192,14 @@ it.each([
 	expect({ ...videoSettings, ...scriptSettings }).toMatchObject(setting);
 });
 
-it("brings back the prompt, assets and settings when Reset is undone", async () => {
+it("brings back the brief, assets and settings when Reset is undone", async () => {
 	const { store } = mount("a cat learns to surf", [
 		asset("asset_avatar", { name: "Mia" }),
 	]);
 	act(() => store.getState().updateVideoSettings({ aspectRatio: "9:16" }));
 
 	await click(selector("Reset"));
-	expect(promptField().value).toBe("");
+	expect(briefField().value).toBe("");
 	expect(
 		findAsset(canvas.editor.children, "asset_avatar", "Mia"),
 	).toBeUndefined();
@@ -195,7 +207,7 @@ it("brings back the prompt, assets and settings when Reset is undone", async () 
 	await act(() => new Promise((resolve) => setTimeout(resolve)));
 	await clickButton("Undo");
 
-	expect(promptField().value).toBe("a cat learns to surf");
+	expect(briefField().value).toBe("a cat learns to surf");
 	expect(
 		findAsset(canvas.editor.children, "asset_avatar", "Mia"),
 	).toBeDefined();
