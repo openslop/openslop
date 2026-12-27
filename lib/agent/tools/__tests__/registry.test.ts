@@ -798,6 +798,18 @@ describe("model tools", () => {
 			expect(output).toContain(`- ${model} from ${provider}`);
 	});
 
+	it("says a model takes its lyrics as text", async () => {
+		const outcome = await run("read_model_attributes", {
+			type: "music",
+			provider: "fal",
+			model: "Mureka 9.5",
+		});
+
+		expect(outcome.ok && outcome.output).toBe(
+			'- <music> with model="Mureka 9.5": lyrics as text.',
+		);
+	});
+
 	it("reads the values a model allows for its own attributes", async () => {
 		const outcome = await run("read_model_attributes", {
 			type: "video",

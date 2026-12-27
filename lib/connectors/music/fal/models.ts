@@ -17,6 +17,7 @@ export const FAL_MUSIC_MODELS = {
 		id: "minimax/music-3",
 		cost: "low",
 		speed: "medium",
+		takesLyrics: true,
 		description:
 			"Songs up to five minutes that sing exactly the lyrics you write, or instrumentals.",
 	},
@@ -24,7 +25,7 @@ export const FAL_MUSIC_MODELS = {
 		id: "mureka/v9.5",
 		cost: "medium",
 		speed: "medium",
-		description:
-			"Complete songs from your lyrics or a description, and instrumental tracks.",
+		takesLyrics: true,
+		description: "Complete songs from your lyrics, and instrumental tracks.",
 	},
 } as const;

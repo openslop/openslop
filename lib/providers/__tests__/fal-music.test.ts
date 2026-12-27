@@ -41,8 +41,7 @@ beforeEach(() => {
 	);
 });
 
-const SONG =
-	"Bright acoustic pop, 2:00, warm female vocals.\nLyrics:\nMorning light\nSoftly the world begins";
+const LYRICS = "Morning light\nSoftly the world begins";
 
 const generate = (model: string, params: Record<string, unknown> = {}) =>
 	new FalMusic("fal-key").generate({
@@ -100,9 +99,9 @@ describe("FalMusic", () => {
 			["off", TOGGLE_OFF, true],
 			["on", TOGGLE_ON, false],
 		])(
-			"forces an instrumental with lyrics %s",
-			async (_label, lyrics, force) => {
-				await generate("elevenlabs/music/v2.5", { lyrics });
+			"forces an instrumental with vocals %s",
+			async (_label, vocals, force) => {
+				await generate("elevenlabs/music/v2.5", { vocals });
 
 				expect(request()?.body).toMatchObject({
 					force_instrumental: force,
@@ -146,30 +145,30 @@ describe("FalMusic", () => {
 			});
 		});
 
-		it("sings the lyrics in the prompt as written, at a flat price", async () => {
+		it("sends a song's prompt as written, at a flat price", async () => {
 			const { costUsd } = await generate("google/lyria-3.5", {
-				prompt: SONG,
-				lyrics: TOGGLE_ON,
+				prompt: "A ballad about the sea",
+				vocals: TOGGLE_ON,
 			});
 
-			expect(request()?.body).toEqual({ prompt: SONG });
+			expect(request()?.body).toEqual({ prompt: "A ballad about the sea" });
 			expect(costUsd).toBe(0.1);
 		});
 	});
 
 	describe("MiniMax Music 3", () => {
-		it("sends the lyrics apart from the style, billed by the second", async () => {
+		it("sings the lyrics, billed by the second", async () => {
 			const { costUsd } = await generate("minimax/music-3", {
-				prompt: SONG,
-				lyrics: TOGGLE_ON,
+				prompt: "Bright acoustic pop",
+				lyrics: LYRICS,
 				durationSeconds: 120,
 			});
 
 			expect(request()).toEqual({
 				url: "https://queue.fal.run/minimax/music-3",
 				body: {
-					prompt: "Bright acoustic pop, 2:00, warm female vocals.",
-					lyrics: "Morning light\nSoftly the world begins",
+					prompt: "Bright acoustic pop",
+					lyrics: LYRICS,
 					duration: 120,
 				},
 			});
@@ -185,16 +184,6 @@ describe("FalMusic", () => {
 				duration: 300,
 			});
 		});
-
-		it("refuses a song with no lyrics written, before calling fal", async () => {
-			await expect(
-				generate("minimax/music-3", {
-					prompt: "A ballad about the sea",
-					lyrics: TOGGLE_ON,
-				}),
-			).rejects.toThrow("MiniMax Music 3 sings only written lyrics");
-			expect(calls).toEqual([]);
-		});
 	});
 
 	describe("Mureka 9.5", () => {
@@ -208,42 +197,20 @@ describe("FalMusic", () => {
 			expect(costUsd).toBe(0.15);
 		});
 
-		it("sings written lyrics to the style before them", async () => {
+		it("sings the lyrics on its song endpoint", async () => {
 			const { costUsd } = await generate("mureka/v9.5", {
-				prompt: SONG,
-				lyrics: TOGGLE_ON,
+				prompt: "Bright acoustic pop",
+				lyrics: LYRICS,
 			});
 
 			expect(request()).toEqual({
 				url: "https://queue.fal.run/mureka/v9.5/generate/song",
 				body: {
-					prompt: "Bright acoustic pop, 2:00, warm female vocals.",
-					lyrics: "Morning light\nSoftly the world begins",
+					prompt: "Bright acoustic pop",
+					lyrics: LYRICS,
 				},
 			});
 			expect(costUsd).toBe(0.15);
-		});
-
-		it("sings a later Lyrics: line as written", async () => {
-			await generate("mureka/v9.5", {
-				prompt: "Spoken word.\nLyrics:\nShe wrote\nLYRICS:\non the page",
-				lyrics: TOGGLE_ON,
-			});
-
-			expect(request()?.body).toEqual({
-				prompt: "Spoken word.",
-				lyrics: "She wrote\nLYRICS:\non the page",
-			});
-		});
-
-		it("writes its own song from a description, at fal's higher price", async () => {
-			const { costUsd } = await generate("mureka/v9.5", {
-				prompt: "A ballad about the sea",
-				lyrics: TOGGLE_ON,
-			});
-
-			expect(request()?.body).toEqual({ prompt: "A ballad about the sea" });
-			expect(costUsd).toBe(0.5);
 		});
 	});
 });
