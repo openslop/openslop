@@ -131,7 +131,8 @@ describe("useEditorSession", () => {
 	});
 
 	describe("while the project stays open", () => {
-		const root = createRoot(document.createElement("div"));
+		const page = document.createElement("div");
+		const root = createRoot(page);
 
 		afterEach(() => {
 			act(() => root.render(null));
@@ -157,6 +158,7 @@ describe("useEditorSession", () => {
 									storage={storageOf()}
 								>
 									<Session />
+									<Toaster />
 								</GenerationQueueProvider>
 							</AccountStoreProvider>
 						</ProjectStoreProvider>
@@ -218,10 +220,7 @@ describe("useEditorSession", () => {
 		});
 
 		it("says a save failed after an earlier one landed, until the next one lands", async () => {
-			const page = document.createElement("div");
-			const toaster = createRoot(page);
-			act(() => toaster.render(<Toaster />));
-			open(createProjectStore());
+			await open(createProjectStore());
 			const save = async (text: string) => {
 				await rewriteImage(text);
 				await waitForAutosave();
@@ -239,7 +238,6 @@ describe("useEditorSession", () => {
 
 			await save("a marten");
 			expect(page.textContent).toBe("Saved");
-			act(() => toaster.unmount());
 		});
 
 		it("saves a changed project setting", async () => {
