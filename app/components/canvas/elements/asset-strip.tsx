@@ -16,7 +16,7 @@ import { useProject } from "@/lib/project/use-project";
 import { cn } from "@/lib/utils";
 import { useReferenceImages } from "../hooks/use-reference-images";
 import { useDeleteMedia } from "../media/use-delete-media";
-import { useEditorPanel } from "../panel/editor-panel-context";
+import { useAssetEditors } from "./asset-edit-context";
 import { UploadingTile } from "./uploading-tile";
 import {
 	ArtStyleAssetTile,
@@ -53,13 +53,13 @@ export function AssetStrip({
 }
 
 export function AssetCanvasStrip() {
-	const { setActive } = useEditorPanel();
+	const { openCreateNamedAsset } = useAssetEditors();
 	const hasArtStyle = useHasAsset("asset_style");
 	const names = useNamedAssetNames();
 	const { urls } = useReferenceImages();
 	const hasAssets = hasArtStyle || names.length > 0 || urls.length > 0;
 	const addButton = (
-		<AddButton label="Add asset" onClick={() => setActive("assets")} />
+		<AddButton label="Add asset" onClick={() => openCreateNamedAsset()} />
 	);
 	if (!hasAssets) {
 		return (
