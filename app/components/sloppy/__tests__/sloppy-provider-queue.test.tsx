@@ -3,7 +3,11 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createUIMessageStreamResponse, type UIMessageChunk } from "ai";
+import {
+	createUIMessageStreamResponse,
+	type FinishReason,
+	type UIMessageChunk,
+} from "ai";
 import { toast } from "sonner";
 import type { Editor } from "slate";
 import type { SloppyMessage } from "@/lib/agent/types";
@@ -75,7 +79,7 @@ const begin = (messageId: string): UIMessageChunk[] => [
 	{ type: "start-step" },
 ];
 
-const end = (finishReason: "stop" | "tool-calls"): UIMessageChunk[] => [
+const end = (finishReason: FinishReason): UIMessageChunk[] => [
 	{ type: "finish-step" },
 	{ type: "finish", finishReason },
 ];
@@ -169,6 +173,22 @@ it("says why when a turn fails", async () => {
 	);
 	expect(sloppy.loading).toBe(false);
 });
+
+it.each<FinishReason>(["content-filter", "length"])(
+	"says so, and goes no further, when the model ends a turn early with %s",
+	async (finishReason) => {
+		runTool.mockResolvedValueOnce({ ok: true, output: "the script" });
+
+		await settle(() => {
+			steps[0].stream(...begin("a1"), readScript, ...end(finishReason));
+			steps[0].close();
+		});
+
+		expect(toast.error).toHaveBeenCalledOnce();
+		expect(sloppy.loading).toBe(false);
+		expect(steps).toHaveLength(1);
+	},
+);
 
 it("stops working once the user leaves the project", async () => {
 	const tool = Promise.withResolvers<ToolOutcome>();

@@ -90,6 +90,22 @@ describe("partitionFiles", () => {
 		});
 	});
 
+	it("turns away a folder dropped among files, and keeps the files", async () => {
+		const folder = makeFile("holiday", []);
+		folder.slice = () => {
+			throw new DOMException("not found", "NotFoundError");
+		};
+		const png = makeFile("a.png", HEADERS.png);
+
+		const { accepted, rejected } = await partitionFiles(
+			[folder, png],
+			["image"],
+		);
+
+		expect(accepted.map(({ file }) => file.name)).toEqual(["a.png"]);
+		expect(rejected).toEqual([{ name: "holiday", reason: "can't be read" }]);
+	});
+
 	it("rejects image formats the export cannot decode", async () => {
 		const heic = makeFile("IMG_1.heic", HEADERS.heic, { type: "image/heic" });
 

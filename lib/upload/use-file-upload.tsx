@@ -54,18 +54,18 @@ export function useFileUpload<K extends FileKind>({
 
 		setUploading((current) => [...current, ...files]);
 		try {
-			const results = await Promise.allSettled(
-				files.map(async ({ file, kind }) => ({
-					kind,
-					name: file.name,
-					url: await uploadFile(kind, file),
-				})),
+			const landed = await Promise.all(
+				files.map(async ({ file, kind }): Promise<Upload<K>[]> => {
+					try {
+						const url = await uploadFile(kind, file);
+						return [{ kind, name: file.name, url }];
+					} catch (error) {
+						toastError(error, `${file.name} not uploaded`);
+						return [];
+					}
+				}),
 			);
-			const uploads: Upload<K>[] = [];
-			for (const result of results) {
-				if (result.status === "fulfilled") uploads.push(result.value);
-				else toastError(result.reason);
-			}
+			const uploads = landed.flat();
 			// Store and state updates render in separate passes; one commit keeps placeholders from showing beside what replaced them.
 			await flushSync(() => {
 				setUploading((current) => current.filter((f) => !files.includes(f)));
