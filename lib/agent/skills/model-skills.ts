@@ -2,6 +2,7 @@ import { cartesiaSonic } from "./cartesia-sonic";
 import { gptImage } from "./gpt-image";
 import { grokImagine } from "./grok-imagine";
 import { klingOmni } from "./kling-omni";
+import { minimaxMusic } from "./minimax-music";
 import { mureka } from "./mureka";
 import { seedance } from "./seedance";
 
@@ -13,6 +14,7 @@ export const MODEL_SKILLS: readonly ModelSkill[] = [
 	seedance,
 	grokImagine,
 	gptImage,
+	minimaxMusic,
 	mureka,
 ];
 

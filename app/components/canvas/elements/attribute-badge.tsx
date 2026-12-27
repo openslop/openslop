@@ -1,4 +1,3 @@
-import truncate from "lodash/truncate";
 import type { ComponentProps } from "react";
 import { useSlateStatic } from "slate-react";
 import { MediaToggle } from "@/components/ui/media-toggle";
@@ -79,7 +78,6 @@ export function AttributeBadge({
 				attrKey={attrKey}
 				value={value}
 				label={label}
-				tooltip={summaryOf(label, truncate(value))}
 				placeholder={edit.placeholder}
 				rows={edit.rows}
 			/>

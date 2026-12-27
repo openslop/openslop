@@ -1,5 +1,6 @@
 "use client";
 
+import truncate from "lodash/truncate";
 import { useRef, useState } from "react";
 import { useSlateStatic } from "slate-react";
 import { Popover, PopoverContent } from "@/components/ui/popover";
@@ -7,11 +8,10 @@ import { Textarea } from "@/components/ui/textarea";
 import { mergeAttrs } from "@/lib/canvas/editor-ops";
 import { useIsMac } from "@/lib/components/use-is-mac";
 import type { AttributeTarget } from "./attribute-target";
-import { AttributeTrigger } from "./attribute-trigger";
+import { AttributeTrigger, summaryOf } from "./attribute-trigger";
 
 type TextAttributePopoverProps = AttributeTarget & {
 	value: string;
-	tooltip: string;
 	placeholder?: string;
 	rows?: number;
 };
@@ -21,13 +21,13 @@ export function TextAttributePopover({
 	attrKey,
 	value,
 	label,
-	tooltip,
 	placeholder,
 	rows = 3,
 }: TextAttributePopoverProps) {
 	const editor = useSlateStatic();
 	const [open, setOpen] = useState(false);
 	const [draft, setDraft] = useState(value);
+	const addLabel = `Add ${label.toLowerCase()}`;
 	const cancelRef = useRef(false);
 	const saveKeys = useIsMac() ? "⌘↵" : "Ctrl+Enter";
 
@@ -41,8 +41,10 @@ export function TextAttributePopover({
 
 	return (
 		<Popover open={open} onOpenChange={handleOpenChange}>
-			<AttributeTrigger tooltip={tooltip}>
-				{value || <span className="opacity-50">Add {label.toLowerCase()}</span>}
+			<AttributeTrigger
+				tooltip={value ? summaryOf(label, truncate(value)) : addLabel}
+			>
+				{value || <span className="opacity-50">{addLabel}</span>}
 			</AttributeTrigger>
 			<PopoverContent
 				align="start"
