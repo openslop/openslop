@@ -148,7 +148,7 @@ it("turns YOLO mode off and on for the project before the first prompt", async (
 	expect(store.getState().yoloMode).toBe(true);
 });
 
-it("holds the brief while an attached file uploads, then names the file in it", async () => {
+it("holds the brief while an attached file uploads, then names the file in the message", async () => {
 	const upload = Promise.withResolvers<string>();
 	uploadFile.mockReturnValueOnce(upload.promise);
 	const { onSubmit } = mount("");

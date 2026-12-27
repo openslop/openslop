@@ -24,7 +24,7 @@ import { useProjectStoreHandle } from "@/lib/project/project-store-provider";
 import { hasResettableAssets, resetProject } from "@/lib/project/reset-project";
 import { toastWithUndo } from "@/lib/toast-with-undo";
 import { TEMPLATES, type Template } from "@/lib/templates/templates";
-import { templateBrief } from "@/lib/templates/template-brief";
+import { templateMessage } from "@/lib/templates/template-message";
 import { useTemplate } from "@/lib/templates/use-template";
 import { useProject } from "@/lib/project/use-project";
 import {
@@ -215,7 +215,7 @@ export default function ComposerCopilot({
 	const handleSubmit = () => {
 		if (blocker) return;
 		onSubmit(
-			withMediaNudge(templateBrief(template, brief), store.getState().media),
+			withMediaNudge(templateMessage(template, brief), store.getState().media),
 		);
 	};
 
