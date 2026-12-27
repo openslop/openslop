@@ -6,6 +6,8 @@ import {
 	type Scene,
 } from "@/lib/canvas/types";
 import { isScene } from "@/lib/canvas/scenes";
+import { ZERO_WIDTH_SPACE } from "../constants";
+import { element } from "./_assets";
 
 export const content = (
 	type: ContentElement["type"],
@@ -16,6 +18,20 @@ export const content = (
 	type,
 	children: [{ id: `${id}-t`, text }],
 });
+
+/** Mirrors `createCanvasElement`: a caret marker leaf, then the body. */
+export const markedContent = (
+	type: ContentElement["type"],
+	id: string,
+	text = "",
+	attributes: Record<string, string> = {},
+): ContentElement => {
+	const unmarked = element(id, type, text, attributes);
+	return {
+		...unmarked,
+		children: [{ id: `${id}-m`, text: ZERO_WIDTH_SPACE }, ...unmarked.children],
+	};
+};
 
 export const scene = (children: ContentElement[], id = "s"): Scene => ({
 	id,

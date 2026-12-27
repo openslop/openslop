@@ -11,10 +11,6 @@ vi.mock("../jobs", () => ({
 }));
 vi.mock("../job-queue", () => ({ enqueueJob: vi.fn() }));
 
-vi.mock("../logger", () => ({
-	logger: { warn: vi.fn(), error: vi.fn() },
-}));
-
 const mockGetUser = vi.fn();
 vi.mock("../auth", () => ({
 	getUser: () => mockGetUser(),

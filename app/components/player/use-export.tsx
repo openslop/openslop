@@ -3,17 +3,14 @@
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { errorMessage } from "@/lib/errors";
-import { runRender, type RenderUpdate } from "@/lib/render/render-client";
+import type { RenderProgress } from "@/lib/render/render-api";
+import { runRender } from "@/lib/render/render-client";
 import type { Resolution } from "@/lib/render/resolutions";
 import type { RenderLayout } from "@/lib/render/types";
 import { toastError } from "@/lib/toast-error";
 import { ExportDoneToast, ExportProgressToast } from "./export-toast";
 
-type ExportState =
-	| { status: "idle" }
-	| { status: "starting" }
-	| RenderUpdate
-	| { status: "error"; message: string };
+type ExportState = { type: "idle" } | { type: "starting" } | RenderProgress;
 
 const TOAST_ID = "export";
 const TOAST_ERROR_ID = "export-error";
@@ -25,7 +22,7 @@ const TOAST_OPTIONS = {
 
 /** The export the popover shows. A toast stands in while the popover is closed. */
 export function useExport() {
-	const [state, setState] = useState<ExportState>({ status: "idle" });
+	const [state, setState] = useState<ExportState>({ type: "idle" });
 	const [open, setOpenState] = useState(false);
 
 	// Sonner restores focus when it leaves the toast list, and Radix treats that
@@ -38,12 +35,12 @@ export function useExport() {
 	}, []);
 
 	useEffect(() => {
-		if (open || state.status === "idle") {
+		if (open || state.type === "idle") {
 			toast.dismiss(TOAST_ID);
 			toast.dismiss(TOAST_ERROR_ID);
 			return;
 		}
-		if (state.status === "error") {
+		if (state.type === "error") {
 			toast.dismiss(TOAST_ID);
 			toastError(state.message, "Export failed", {
 				id: TOAST_ERROR_ID,
@@ -55,7 +52,7 @@ export function useExport() {
 		const view = () => setOpen(true);
 		toast.custom(
 			(id) =>
-				state.status === "done" ? (
+				state.type === "done" ? (
 					<ExportDoneToast
 						url={state.url}
 						size={state.size}
@@ -64,7 +61,7 @@ export function useExport() {
 					/>
 				) : (
 					<ExportProgressToast
-						progress={state.status === "rendering" ? state.progress : 0}
+						progress={state.type === "progress" ? state.progress : 0}
 						onView={view}
 					/>
 				),
@@ -80,19 +77,19 @@ export function useExport() {
 	}, []);
 
 	const exportVideo = async (layout: RenderLayout, resolution: Resolution) => {
-		setState({ status: "starting" });
+		setState({ type: "starting" });
 		try {
 			for await (const update of runRender(layout, resolution))
 				setState(update);
 		} catch (error) {
-			setState({ status: "error", message: errorMessage(error) });
+			setState({ type: "error", message: errorMessage(error) });
 		}
 	};
 
 	return {
 		state,
 		exportVideo,
-		reset: () => setState({ status: "idle" }),
+		reset: () => setState({ type: "idle" }),
 		open,
 		setOpen,
 	};

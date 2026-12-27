@@ -125,7 +125,6 @@ describe("useEditorSession", () => {
 
 		afterEach(() => {
 			act(() => root.render(null));
-			vi.useRealTimers();
 		});
 
 		const open = (store: ProjectStore) => {
