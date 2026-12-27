@@ -129,11 +129,12 @@ describe("FalMusic", () => {
 	});
 
 	it("doesn't bill Eleven Music's MP3 padding as another minute", async () => {
+		durationSec = 60;
+		const exact = await generate("elevenlabs/music/v2.5");
 		durationSec = 60.05;
+		const padded = await generate("elevenlabs/music/v2.5");
 
-		const { costUsd } = await generate("elevenlabs/music/v2.5");
-
-		expect(costUsd).toBeCloseTo(0.6);
+		expect(padded.costUsd).toBe(exact.costUsd);
 	});
 
 	describe("Lyria 3.5", () => {
