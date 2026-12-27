@@ -50,8 +50,6 @@ function cueOf(params: MusicRequest): Cue {
 	};
 }
 
-const perTrack = (usd: number) => () => usd;
-
 // Prices from each model's page on fal.ai.
 const REQUESTS: Record<ModelId, (cue: Cue) => FalRequest> = {
 	"elevenlabs/music/v2.5": (cue) => ({
@@ -73,7 +71,7 @@ const REQUESTS: Record<ModelId, (cue: Cue) => FalRequest> = {
 					? `${cue.prompt}\n\nInstrumental, no vocals.`
 					: cue.prompt,
 		},
-		costUsd: perTrack(0.1),
+		costUsd: () => 0.1,
 	}),
 	"minimax/music-3": (cue) => {
 		if (cue.kind === "description")
@@ -97,19 +95,19 @@ const REQUESTS: Record<ModelId, (cue: Cue) => FalRequest> = {
 				return {
 					task: "generate/instrumental",
 					input: { prompt: cue.prompt },
-					costUsd: perTrack(0.15),
+					costUsd: () => 0.15,
 				};
 			case "lyrics":
 				return {
 					task: "generate/song",
 					input: { prompt: cue.style, lyrics: cue.lyrics },
-					costUsd: perTrack(0.15),
+					costUsd: () => 0.15,
 				};
 			case "description":
 				return {
 					task: "generate/song",
 					input: { prompt: cue.prompt },
-					costUsd: perTrack(0.5),
+					costUsd: () => 0.5,
 				};
 		}
 	},
