@@ -1,10 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Editor, Transforms } from "slate";
-import {
-	DEFAULT_DURATION,
-	type ContentElement,
-	type Scene,
-} from "@/lib/canvas/types";
+import { DEFAULT_DURATION, type Scene } from "@/lib/canvas/types";
 import { ZERO_WIDTH_SPACE } from "../constants";
 import {
 	applyElementVersion,
@@ -22,7 +18,7 @@ import { createCanvasElement } from "../create-canvas-element";
 import { isAssetElement } from "../guards";
 import { getContentElements } from "../scenes";
 import { inputsFor } from "@/lib/generation/__tests__/_graph";
-import { asset, makeEditor } from "./_assets";
+import { asset, element, makeEditor } from "./_assets";
 import { markedContent as content, scene } from "./_fixtures";
 
 describe("findElementById", () => {
@@ -126,12 +122,7 @@ describe("updateElementText", () => {
 	});
 
 	it("restores the marker on an element that lost it", () => {
-		const stripped: ContentElement = {
-			id: "n1",
-			type: "speech",
-			children: [{ id: "n1-t", text: "hello" }],
-		};
-		const editor = makeEditor([scene([stripped])]);
+		const editor = makeEditor([scene([element("n1", "speech", "hello")])]);
 		updateElementText(editor, "n1", "hello there");
 		expect(Editor.string(editor, [0, 0])).toBe(
 			`${ZERO_WIDTH_SPACE}hello there`,

@@ -159,13 +159,12 @@ describe("streamAgentTurn", () => {
 	});
 
 	it("logs a cost it could not record", async () => {
-		const error = vi.spyOn(logger, "error").mockImplementation(() => {});
 		recordSpend.mockRejectedValueOnce(new Error("insert failed"));
 
 		await runTurn(TEXT_TURN);
 
 		await vi.waitFor(() =>
-			expect(error).toHaveBeenCalledWith(
+			expect(logger.error).toHaveBeenCalledWith(
 				new Error("insert failed"),
 				"Sloppy turn spend",
 			),
@@ -173,7 +172,6 @@ describe("streamAgentTurn", () => {
 	});
 
 	it("hands the editor a model failure as its message, and logs the whole error", async () => {
-		const error = vi.spyOn(logger, "error").mockImplementation(() => {});
 		const failure = new Error("model overloaded");
 
 		const chunks = await runTurn([
@@ -185,8 +183,8 @@ describe("streamAgentTurn", () => {
 			type: "error",
 			errorText: "model overloaded",
 		});
-		expect(error).toHaveBeenCalledOnce();
-		expect(error).toHaveBeenCalledWith(failure, "Sloppy turn");
+		expect(logger.error).toHaveBeenCalledOnce();
+		expect(logger.error).toHaveBeenCalledWith(failure, "Sloppy turn");
 	});
 
 	it("stores the assistant message the step produced", async () => {
@@ -252,9 +250,6 @@ describe("streamAgentTurn", () => {
 	});
 
 	it("logs input the model will retry as a warning naming the tool", async () => {
-		const warn = vi.spyOn(logger, "warn").mockImplementation(() => {});
-		const error = vi.spyOn(logger, "error").mockImplementation(() => {});
-
 		await runTurn([
 			{ type: "stream-start", warnings: [] },
 			{
@@ -266,11 +261,11 @@ describe("streamAgentTurn", () => {
 			{ ...finish, finishReason: { unified: "tool-calls", raw: "tool_use" } },
 		]);
 
-		expect(warn).toHaveBeenCalledWith(
+		expect(logger.warn).toHaveBeenCalledWith(
 			expect.objectContaining({ toolName: "set_title" }),
 			"Sloppy made an invalid set_title call",
 		);
-		expect(error).not.toHaveBeenCalled();
+		expect(logger.error).not.toHaveBeenCalled();
 	});
 
 	it("surfaces a tool call for the editor to run", async () => {

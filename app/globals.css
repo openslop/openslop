@@ -233,6 +233,7 @@
 	--accent: var(--blurple-500);
 	--accent-foreground: #fff;
 	--accent-soft: var(--blurple-500-a);
+	--link: var(--blurple-500);
 	--destructive: var(--red-500);
 	--destructive-foreground: #fff;
 	--success: var(--green-500);
@@ -377,6 +378,7 @@
 	--tertiary: #772a4d;
 	--tertiary-foreground: #d29cb8;
 	--accent-foreground: #fff;
+	--link: var(--blurple-700);
 	--destructive-foreground: #fff;
 
 	--indicator: #4f273a;
@@ -451,6 +453,7 @@
 	--color-accent: var(--accent);
 	--color-accent-foreground: var(--accent-foreground);
 	--color-accent-soft: var(--accent-soft);
+	--color-link: var(--link);
 	--color-destructive: var(--destructive);
 	--color-destructive-foreground: var(--destructive-foreground);
 	--color-success: var(--success);

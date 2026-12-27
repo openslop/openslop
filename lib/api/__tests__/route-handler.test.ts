@@ -23,14 +23,6 @@ beforeEach(() => {
 	mockGetUser.mockResolvedValue({ id: "user-1" });
 });
 
-function makeRequest(body: unknown) {
-	return new NextRequest("http://localhost/api/test", {
-		method: "POST",
-		body: JSON.stringify(body),
-		headers: { "Content-Type": "application/json" },
-	});
-}
-
 const schema = bodySchema(hostedModel("image"), {});
 
 describe("createHostedRouteHandler", () => {
@@ -40,7 +32,12 @@ describe("createHostedRouteHandler", () => {
 			label: "TestRoute",
 			handle: async ({ input }) => NextResponse.json({ prompt: input.prompt }),
 		});
-		const res = await handler(makeRequest({}));
+		const res = await handler(
+			new NextRequest("http://localhost/api/test", {
+				method: "POST",
+				body: "{}",
+			}),
+		);
 		expect(res.status).toBe(400);
 		expect((await res.json()).error).toBe("prompt is required");
 	});

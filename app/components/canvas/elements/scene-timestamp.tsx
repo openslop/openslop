@@ -10,9 +10,7 @@ export function SceneTimestamp({
 }) {
 	return (
 		<span className="ml-1.5 flex items-center gap-2 font-normal font-numeric">
-			<span className="text-muted-foreground">
-				{formatTimeRange(start, duration)}
-			</span>
+			{formatTimeRange(start, duration)}
 			<Badge variant="muted" size="inlineSm">
 				{formatRangeDuration(start, duration)}
 			</Badge>

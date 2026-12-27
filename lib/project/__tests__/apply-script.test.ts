@@ -9,11 +9,9 @@ import { applyScriptToEditor } from "../apply-script";
 const sceneWithId = (id: string) =>
 	scene([content("speech", `${id}-speech`, "hello")], id);
 
-const historyEditor = () => withHistory(makeEditor());
-
 describe("applyScriptToEditor", () => {
 	it("drops undo entries that point into the replaced document", () => {
-		const editor = historyEditor();
+		const editor = withHistory(makeEditor());
 		const two = serializeOSMLWithScenes([sceneWithId("a"), sceneWithId("b")]);
 		applyScriptToEditor(editor, two);
 
