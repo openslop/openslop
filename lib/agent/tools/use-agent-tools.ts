@@ -2,6 +2,7 @@
 
 import { useCallback, useRef } from "react";
 import { useSlateStatic } from "slate-react";
+import difference from "lodash/difference";
 import map from "lodash/map";
 import partition from "lodash/partition";
 import pick from "lodash/pick";
@@ -111,6 +112,15 @@ export function useAgentTools() {
 					);
 					queue.enqueueGraph(ready);
 					return { queued: map(ready, "id"), skipped: map(skipped, "id") };
+				},
+				cancelGeneration: (ids) => {
+					const running = queue.getJobIds();
+					if (ids) ids.forEach((id) => queue.cancel(id));
+					else queue.cancelAll();
+					return {
+						cancelled: running.filter((id) => queue.getJob(id) === null),
+						notRunning: difference(ids, running),
+					};
 				},
 				generationSettled: queue.settled,
 				interrupted,

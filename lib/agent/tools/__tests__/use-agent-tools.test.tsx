@@ -15,6 +15,7 @@ import { GenerationQueue } from "@/lib/generation/queue";
 import { resultQueue } from "@/lib/project/__tests__/_canvas";
 import { createProjectStore } from "@/lib/project/store";
 import { mockGatewaySequence } from "@/lib/connectors/__tests__/_gateway-mock";
+import { PREVIOUS_VISUAL } from "@/lib/connectors/video/start-frame";
 import { useAgentTools } from "../use-agent-tools";
 
 let editor: Editor;
@@ -262,5 +263,65 @@ describe("generate", () => {
 			output: { queued: [], skipped: ["video"] },
 		});
 		expect(queue.getJob("video")).toBeNull();
+	});
+});
+
+describe("cancel_generation", () => {
+	const generate = () => runTool({ toolName: "generate", input: {} });
+	const cancel = (ids?: string[]) =>
+		runTool({ toolName: "cancel_generation", input: { ids } });
+
+	it("cancels only the named jobs and reports ids that are not running", async () => {
+		await generate();
+
+		expect(await cancel(["video", "missing", "video"])).toEqual({
+			ok: true,
+			output: { cancelled: ["video"], notRunning: ["missing"] },
+		});
+		expect(queue.getJob("video")).toBeNull();
+		expect(queue.getJob("line")).not.toBeNull();
+	});
+
+	it.each([{ ids: ["first"] }, { ids: ["first", "second"] }])(
+		"reports a queued video that goes with the visual it opens on, cancelling $ids",
+		async ({ ids }) => {
+			editor = makeEditor([
+				{
+					type: "scene",
+					id: "scene-1",
+					children: [
+						element("first", "video", "A cat"),
+						element("second", "video", "A dog", {
+							startFrame: PREVIOUS_VISUAL,
+						}),
+					],
+				},
+			]);
+			act(() => root.render(<Probe />));
+			await generate();
+
+			expect(await cancel(ids)).toEqual({
+				ok: true,
+				output: { cancelled: ["first", "second"], notRunning: [] },
+			});
+			expect(queue.isBusy()).toBe(false);
+		},
+	);
+
+	it("cancels every active job when no ids are named", async () => {
+		await generate();
+
+		expect(await cancel()).toEqual({
+			ok: true,
+			output: { cancelled: ["video", "line"], notRunning: [] },
+		});
+		expect(queue.isBusy()).toBe(false);
+	});
+
+	it("returns empty lists when cancelling all with nothing running", async () => {
+		expect(await cancel()).toEqual({
+			ok: true,
+			output: { cancelled: [], notRunning: [] },
+		});
 	});
 });

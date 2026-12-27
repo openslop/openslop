@@ -3,6 +3,7 @@ import { errorMessage } from "@/lib/errors";
 import type { SloppyTools } from "../types";
 import type { AgentToolContext } from "./context";
 import type { Retention } from "./define-tool";
+import { cancelGeneration } from "./cancel-generation";
 import { captionMedia } from "./caption-media";
 import { estimateSpeechLengths } from "./estimate-speech-lengths";
 import { estimateTotalLength } from "./estimate-total-length";
@@ -45,6 +46,7 @@ export const SLOPPY_TOOLS = {
 	update_script_settings: updateScriptSettings,
 	update_video_settings: updateVideoSettings,
 	generate,
+	cancel_generation: cancelGeneration,
 	wait_for_generation: waitForGeneration,
 	generate_captions: generateCaptions,
 	caption_media: captionMedia,
