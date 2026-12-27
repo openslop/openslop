@@ -17,7 +17,6 @@ import type {
 	VoiceSearchParams,
 } from "@/lib/connectors/types";
 import { useCreateConnector } from "@/lib/connectors/use-create-connector";
-import { useVoiceSearch } from "@/lib/connectors/tts/use-voice-search";
 import {
 	startPlayback,
 	stopFailedPlayback,
@@ -25,6 +24,7 @@ import {
 import { toastError } from "@/lib/toast-error";
 import { cn } from "@/lib/utils";
 import { FieldHeader, FieldLabel } from "./fields";
+import { useVoiceSearch } from "./use-voice-search";
 
 function PreviewPlayButton({ load }: { load: () => Promise<string> }) {
 	const audioRef = useRef<HTMLAudioElement>(null);

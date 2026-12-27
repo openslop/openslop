@@ -1,18 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { Editor, Element } from "slate";
-import type {
-	AssetElement,
-	CanvasElement,
-	ContentElement,
-} from "@/lib/canvas/types";
+import type { AssetElement, ContentElement } from "@/lib/canvas/types";
 
 import { applyRefineOp, applyRefineOps } from "../apply-ops";
 import type { RefineOp } from "../types";
 import { getAssets } from "@/lib/canvas/assets";
-import { findElementById } from "@/lib/canvas/editor-ops";
-import { isContentElement } from "@/lib/canvas/guards";
+import { requireElement } from "@/lib/canvas/editor-ops";
 import { withScenes } from "@/lib/canvas/editor/with-scenes";
-import { isScene } from "@/lib/canvas/scenes";
+import { getContentElements, isScene } from "@/lib/canvas/scenes";
 import { ZERO_WIDTH_SPACE } from "@/lib/canvas/constants";
 import {
 	asset,
@@ -30,11 +25,7 @@ import { getPromptText } from "@/lib/generation/inputs";
 import { DEFAULT_MODELS } from "@/lib/connectors/models";
 import { flatAttributes } from "@/lib/canvas/element-attributes";
 
-const contentElements = (editor: Editor): ContentElement[] =>
-	Array.from(
-		Editor.nodes(editor, { at: [], match: isContentElement }),
-		([node]) => node,
-	);
+const contentElements = (editor: Editor) => getContentElements(editor.children);
 
 const getContentIds = (editor: Editor) =>
 	contentElements(editor).map(({ id }) => id);
@@ -42,11 +33,7 @@ const getContentIds = (editor: Editor) =>
 const getContentTexts = (editor: Editor) =>
 	contentElements(editor).map(getPromptText);
 
-function getNode(editor: Editor, id: string): CanvasElement {
-	const entry = findElementById(editor, id);
-	if (!entry) throw new Error(`no element "${id}"`);
-	return entry[0];
-}
+const getNode = (editor: Editor, id: string) => requireElement(editor, id)[0];
 
 describe("applyRefineOp — insert", () => {
 	it("appends to end when no anchor_id", () => {

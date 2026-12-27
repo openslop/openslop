@@ -173,9 +173,11 @@ export const ELEMENT_TYPES: Record<ElementType, ElementSpec> = {
 
 type Specs = typeof CONTENT_TYPES & typeof ASSET_TYPES;
 
-type NonGeneratableType = "asset_style" | "asset_references";
-
-export type GeneratableType = Exclude<ElementType, NonGeneratableType>;
+export type GeneratableType =
+	| ContentType
+	| {
+			[T in AssetType]: Specs[T] extends { connector: ContentType } ? T : never;
+	  }[AssetType];
 
 /** Whether a new element of this type stores a model of its own. */
 export const ownsModel = (type: ElementType): boolean =>

@@ -53,8 +53,27 @@ export const clickButton = (name: string, within = "body") =>
 		button.click();
 	});
 
-const openMenuItems = () =>
-	Array.from(document.body.querySelectorAll<HTMLElement>('[role^="menuitem"]'));
+/** Presses, drags or releases the primary button at `clientX`. */
+export const pointer = (
+	target: Element,
+	type: "pointerdown" | "pointermove" | "pointerup",
+	clientX: number,
+) =>
+	act(() => {
+		target.dispatchEvent(
+			new PointerEvent(type, {
+				bubbles: true,
+				button: 0,
+				pointerId: 1,
+				clientX,
+			}),
+		);
+	});
+
+const itemsIn = (menu: ParentNode) =>
+	Array.from(menu.querySelectorAll<HTMLElement>('[role^="menuitem"]'));
+
+export const openMenuItems = () => itemsIn(document.body);
 
 export const openMenu = (selector: string) =>
 	act(async () => {
@@ -64,6 +83,32 @@ export const openMenu = (selector: string) =>
 			new PointerEvent("pointerdown", { bubbles: true, button: 0 }),
 		);
 	});
+
+/** The open menu's row that leads to the submenu `name`. */
+export function submenuRow(name: string) {
+	const row = openMenuItems().find(
+		(item) =>
+			item.hasAttribute("aria-haspopup") && item.textContent?.startsWith(name),
+	);
+	if (!row) throw new Error(`no submenu row starts with ${name}`);
+	return row;
+}
+
+/** Opens a submenu the way the keyboard does, and returns its items. */
+export async function openSubmenu(name: string) {
+	const row = submenuRow(name);
+	await act(async () => {
+		row.focus();
+		row.dispatchEvent(
+			new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }),
+		);
+	});
+	const submenu = document.getElementById(
+		row.getAttribute("aria-controls") ?? "",
+	);
+	if (!submenu) throw new Error(`${name} opened no submenu`);
+	return itemsIn(submenu);
+}
 
 /** Chooses the open menu's item that reads `item`, whatever badges sit beside it. */
 export const chooseMenuItem = (item: string) =>

@@ -11,37 +11,31 @@ import {
 	type ConnectorConfig,
 	type ConnectorConstructor,
 	type ModelRef,
-	type TTSConnector,
 } from "./types";
 
-type ConnectorTypeMap = {
-	music: HttpMusicConnector;
-	sound: HttpSFXConnector;
-	image: HttpImageConnector;
-	speech: TTSConnector;
-	video: HttpVideoConnector;
-	captions: HttpSTTConnector;
-};
-
 /** One connector class per type, whatever provider serves it. */
-const CONNECTORS: Record<AssetConnectorType, ConnectorConstructor> = {
+const CONNECTORS = {
 	music: HttpMusicConnector,
 	sound: HttpSFXConnector,
 	image: HttpImageConnector,
 	speech: HttpTTSConnector,
 	video: HttpVideoConnector,
 	captions: HttpSTTConnector,
-};
+} satisfies Record<AssetConnectorType, ConnectorConstructor>;
+
+type ConnectorInstance<T extends AssetConnectorType> = InstanceType<
+	(typeof CONNECTORS)[T]
+>;
 
 export function createConnector<T extends AssetConnectorType>(
 	type: T,
 	model: ModelRef,
 	projectId: string,
 	{ Connector = CONNECTORS[type], plugins }: ConnectorConfig = {},
-): ConnectorTypeMap[T] {
+): ConnectorInstance<T> {
 	return new Connector({
 		model: pick(model, MODEL_REF_KEYS),
 		projectId,
 		plugins,
-	}) as ConnectorTypeMap[T];
+	}) as ConnectorInstance<T>;
 }

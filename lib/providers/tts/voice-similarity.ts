@@ -1,8 +1,14 @@
-import { cosineSimilarity } from "ai";
+import "server-only";
+import { openai } from "@ai-sdk/openai";
+import { cosineSimilarity, embed, embedMany } from "ai";
 import compact from "lodash/compact";
 import sortBy from "lodash/sortBy";
 import type { VoiceInfo, VoiceSearchParams } from "@/lib/connectors/types";
-import { embedText, embedTexts } from "../embed";
+
+const EMBEDDING = {
+	model: openai.embedding("text-embedding-3-small"),
+	providerOptions: { openai: { dimensions: 512 } },
+};
 
 const SEMANTIC_FIELDS = [
 	"query",
@@ -24,14 +30,17 @@ export async function rankBySimilarity(
 ): Promise<VoiceInfo[]> {
 	if (voices.length === 0) return [];
 
-	const [queryEmbedding, voiceEmbeddings] = await Promise.all([
-		embedText(queryText),
-		embedTexts(voices.map((v) => `${v.name} ${v.description}`)),
+	const [{ embedding }, { embeddings }] = await Promise.all([
+		embed({ ...EMBEDDING, value: queryText }),
+		embedMany({
+			...EMBEDDING,
+			values: voices.map((v) => `${v.name} ${v.description}`),
+		}),
 	]);
 
 	const scored = voices.map((voice, i) => ({
 		voice,
-		score: cosineSimilarity(queryEmbedding, voiceEmbeddings[i]),
+		score: cosineSimilarity(embedding, embeddings[i]),
 	}));
 	return sortBy(scored, ({ score }) => -score).map(({ voice }) => voice);
 }
