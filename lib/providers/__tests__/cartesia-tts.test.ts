@@ -244,13 +244,6 @@ describe("CartesiaTTS", () => {
 		});
 
 		it("labels the file with the sample format it asked Cartesia for", async () => {
-			mockGenerate.mockReturnValue(
-				streamOf([
-					{ type: "chunk", audio: pcmChunk(1) },
-					{ type: "done", done: true },
-				]),
-			);
-
 			await new CartesiaTTS("test-key").generate({
 				prompt: "hello world",
 				voiceId: "voice-1",

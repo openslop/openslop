@@ -10,7 +10,12 @@ import ComposerHero from "../composer-hero";
 
 const state = vi.hoisted(() => {
 	const textModel: ModelRef = { provider: "anthropic", model: "" };
-	return { send: vi.fn(), balanceUsd: "0", textModel };
+	return {
+		send: vi.fn(),
+		openWorkspace: vi.fn(),
+		balanceUsd: "0",
+		textModel,
+	};
 });
 
 vi.mock("@/lib/supabase/client", () => ({
@@ -25,7 +30,7 @@ vi.mock("../sloppy/sloppy-provider", () => ({
 	useSloppy: () => ({ send: state.send }),
 }));
 vi.mock("../canvas/workspace-context", () => ({
-	useOpenWorkspace: () => () => {},
+	useOpenWorkspace: () => state.openWorkspace,
 }));
 vi.mock("next/link", () => import("./_link"));
 vi.mock("next/navigation", () => ({ useRouter: () => ({}) }));
@@ -71,6 +76,11 @@ function renderWith(textModel: ModelRef, balanceUsd: string) {
 const submitButton = () =>
 	document.body.querySelector<HTMLButtonElement>('button[aria-label="Submit"]');
 
+const skipButton = () =>
+	Array.from(document.body.querySelectorAll("button")).find(
+		({ textContent }) => textContent === "Skip to a blank canvas",
+	);
+
 const addFundsDialog = () => document.body.querySelector('[role="dialog"]');
 
 describe("ComposerHero", () => {
@@ -107,6 +117,23 @@ describe("ComposerHero", () => {
 
 		expect(state.send).toHaveBeenCalledExactlyOnceWith("a cat learns to surf");
 		expect(addFundsDialog()).toBeNull();
+	});
+
+	it("leaves the composer for the canvas Sloppy writes on", async () => {
+		renderWith(BYOK_MODEL, "0");
+
+		await act(async () => submitButton()?.click());
+
+		expect(state.openWorkspace).toHaveBeenCalledOnce();
+	});
+
+	it("skips to a blank canvas without starting Sloppy", async () => {
+		renderWith(BYOK_MODEL, "0");
+
+		await act(async () => skipButton()?.click());
+
+		expect(state.openWorkspace).toHaveBeenCalledOnce();
+		expect(state.send).not.toHaveBeenCalled();
 	});
 
 	it("starts Sloppy once for a brief submitted twice while the balance is read", async () => {

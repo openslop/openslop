@@ -6,16 +6,10 @@ vi.mock("@/lib/api/logger", () => ({
 	logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
 }));
 
-vi.mock(
-	"@/app/components/canvas/elements/dither-renderer",
-	async (importOriginal) => ({
-		...(await importOriginal<
-			typeof import("@/app/components/canvas/elements/dither-renderer")
-		>()),
-		animateDither: () => () => {},
-		stillDither: () => () => {},
-	}),
-);
+vi.mock("@/app/components/canvas/elements/dither-renderer", () => ({
+	animateDither: () => () => {},
+	stillDither: () => () => {},
+}));
 
 vi.mock("next/headers", async (importOriginal) => ({
 	...(await importOriginal<typeof import("next/headers")>()),

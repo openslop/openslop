@@ -5,12 +5,15 @@ import { GenerationQueue } from "@/lib/generation/queue";
 import { needsGeneration } from "@/lib/generation/staleness";
 import { commitUploaded, uploadedResult } from "../uploaded-result";
 
+const statedDuration = vi.hoisted(() =>
+	vi.fn(async (): Promise<number | null> => 7.5),
+);
 vi.mock("mediabunny", () => ({
 	ALL_FORMATS: [],
 	UrlSource: class {},
 	Input: class {
-		getDurationFromMetadata = async () => 7.5;
-		computeDuration = async () => 0;
+		getDurationFromMetadata = statedDuration;
+		computeDuration = async () => 12;
 		dispose() {}
 	},
 }));
@@ -34,6 +37,14 @@ describe("uploadedResult", () => {
 			durationSec: 7.5,
 			uploaded: true,
 		});
+	});
+
+	it("measures a recording that doesn't state its length", async () => {
+		statedDuration.mockResolvedValue(null);
+
+		await expect(
+			uploadedResult({ kind: "video", url: "https://blob/screen.webm" }),
+		).resolves.toMatchObject({ durationSec: 12 });
 	});
 
 	it("plays audio for its own length", async () => {

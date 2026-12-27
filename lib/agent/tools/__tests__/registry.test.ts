@@ -11,7 +11,9 @@ import { ProjectDataSchema } from "@/lib/project/store";
 import type { DeepPartial, ScriptSettings } from "@/lib/project/types";
 import type { VideoSettings } from "@/lib/project/video-settings";
 import { sleep } from "@/lib/utils";
+import { attributeSchemaFor } from "@/lib/canvas/element-connector";
 import { CaptionStyleSchema } from "@/lib/captions/caption-style";
+import { optionsOf } from "@/lib/connectors/attributes/schema";
 import { listModels as catalogModels } from "@/lib/connectors/models";
 import type { Provider } from "@/lib/connectors/types";
 import type { RefineOp } from "@/lib/script/refine/types";
@@ -811,13 +813,17 @@ describe("model tools", () => {
 	});
 
 	it("reads the values a model allows for its own attributes", async () => {
+		const durations = attributeSchemaFor("video", KLING)
+			.modelDefs.filter(({ key }) => key === "duration")
+			.flatMap(optionsOf);
+
 		const outcome = await run("read_model_attributes", {
 			type: "video",
 			...KLING,
 		});
 
-		expect(outcome.ok && outcome.output).toMatch(
-			/^- <video> with model="Kling 3 Omni": .*duration/,
+		expect(outcome.ok && outcome.output).toContain(
+			`duration ${durations[0]} to ${durations.at(-1)}`,
 		);
 	});
 
