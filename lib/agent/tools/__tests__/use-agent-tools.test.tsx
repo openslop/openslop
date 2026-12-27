@@ -263,7 +263,7 @@ describe("generate", () => {
 	it("starts everything missing in the scenes when no ids are named", async () => {
 		expect(await generate()).toEqual({
 			ok: true,
-			output: { queued: ["video", "line"], skipped: [] },
+			output: { queued: ["video", "line"], pulledIn: [], skipped: [] },
 		});
 		expect(queue.getJob("video")).not.toBeNull();
 		expect(queue.getJob("line")).not.toBeNull();
@@ -283,7 +283,7 @@ describe("generate", () => {
 
 		expect(await generate()).toEqual({
 			ok: true,
-			output: { queued: ["line"], skipped: [] },
+			output: { queued: ["line"], pulledIn: [], skipped: [] },
 		});
 		expect(queue.getJob("video")).toBeNull();
 	});
@@ -307,9 +307,55 @@ describe("generate", () => {
 
 		expect(await generate(["video"])).toEqual({
 			ok: true,
-			output: { queued: [], skipped: ["video"] },
+			output: { queued: [], pulledIn: [], skipped: ["video"] },
 		});
 		expect(queue.getJob("video")).toBeNull();
+	});
+
+	const chainedVideos = () => {
+		editor = makeEditor([
+			{
+				type: "scene",
+				id: "scene-1",
+				children: [
+					element("first", "video", "A cat"),
+					element("second", "video", "A dog", {
+						startFrame: PREVIOUS_VISUAL,
+					}),
+				],
+			},
+		]);
+		queue = resultQueue({ first: { videoUrl: "cat.mp4" } });
+		act(() => root.render(<Probe />));
+	};
+
+	it("reports the stale result it also replaces, and why", async () => {
+		chainedVideos();
+
+		expect(await generate(["second"])).toEqual({
+			ok: true,
+			output: {
+				queued: ["second"],
+				pulledIn: [{ id: "first", cause: expect.stringContaining("changed") }],
+				skipped: [],
+			},
+		});
+		expect(queue.getJob("first")).not.toBeNull();
+	});
+
+	it("leaves a kept result alone until it is named", async () => {
+		chainedVideos();
+		queue.enqueuePlan({ nodes: [], pulledIn: [], kept: new Set(["first"]) });
+
+		expect(await generate(["second"])).toMatchObject({
+			output: { queued: ["second"], pulledIn: [] },
+		});
+		expect(queue.getJob("first")).toBeNull();
+
+		expect(await generate(["first"])).toMatchObject({
+			output: { queued: ["first"], skipped: [] },
+		});
+		expect(queue.getJob("first")).not.toBeNull();
 	});
 });
 

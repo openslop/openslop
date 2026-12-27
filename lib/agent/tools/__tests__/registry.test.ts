@@ -54,7 +54,7 @@ const context = (over: Partial<AgentToolContext> = {}): AgentToolContext => ({
 	estimateRuntime: () => 0,
 	elementResult: async () => undefined,
 	elementStates: () => [],
-	generate: () => ({ queued: [], skipped: [] }),
+	generate: () => ({ queued: [], pulledIn: [], skipped: [] }),
 	cancelGeneration: () => ({ cancelled: [], notRunning: [] }),
 	generationSettled: async () => {},
 	interrupted: () => new Promise(() => {}),

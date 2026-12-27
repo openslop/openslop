@@ -27,6 +27,7 @@ import { useProjectId } from "@/lib/project/project-provider";
 import { useGenerationQueue } from "@/lib/generation/generation-queue-provider";
 import { buildNode, buildNodes } from "@/lib/generation/generation-graph";
 import { hasPrompt } from "@/lib/generation/graph";
+import { planRun } from "@/lib/generation/plan-run";
 import { needsGeneration } from "@/lib/generation/staleness";
 import { staleReason } from "@/lib/generation/stale-reason";
 import { useBuildContext } from "@/lib/generation/use-build-context";
@@ -108,10 +109,18 @@ export function useAgentTools() {
 					);
 					const [ready, skipped] = partition(
 						nodes,
-						(node) => hasPrompt(node) && !queue.getVersion(node.id)?.pinned,
+						(node) => hasPrompt(node) && !queue.getResult(node.id)?.uploaded,
 					);
-					queue.enqueueGraph(ready);
-					return { queued: map(ready, "id"), skipped: map(skipped, "id") };
+					const plan = planRun(ready, queue);
+					queue.enqueuePlan(plan);
+					return {
+						queued: map(ready, "id"),
+						pulledIn: plan.pulledIn.map(({ node, cause }) => ({
+							id: node.id,
+							cause,
+						})),
+						skipped: map(skipped, "id"),
+					};
 				},
 				cancelGeneration: (ids) => {
 					const running = queue.getJobIds();
