@@ -118,7 +118,7 @@ The canvas is the project. Each term means one thing everywhere in the code:
 | **Result**                | `AssetResult`                        | The media a job makes or the user uploads: its URL, length, word timings and cost.                                                                                                                                      |
 | **Version**               | `versions.ts`                        | A result with the inputs it came from. An element's history lists its versions and restores any. Not a canvas version.                                                                                                  |
 | **Revision**              | `getResultRevision`                  | A number that rises whenever any element's result changes, so autosave, staleness and the layout know to rederive. Not a version.                                                                                       |
-| **Pinned**                | `pinned` on a version                | A result the user supplied, such as an upload, or kept when a run would replace it. It never goes stale, so it regenerates only when the user generates that element itself.                                            |
+| **Pinned**                | `pinned` on a version                | A result the user supplied, such as an upload, or kept when a run would replace it. It never goes stale, so no run regenerates it until it is asked for by name.                                                        |
 
 ## Project
 
