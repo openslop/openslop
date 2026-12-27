@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ConfirmDeleteDialog } from "@/components/ui/confirm-delete-dialog";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useProject } from "@/lib/project/use-project";
 
 /** Asks before taking a piece of media out of the project. */
@@ -11,7 +11,7 @@ export function useDeleteMedia(name: string) {
 	return {
 		request: () => setConfirming(true),
 		dialog: (
-			<ConfirmDeleteDialog
+			<ConfirmDialog
 				target={confirming ? name : undefined}
 				onClose={() => setConfirming(false)}
 				title={(target) => `Delete ${target}?`}

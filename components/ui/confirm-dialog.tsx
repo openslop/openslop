@@ -16,7 +16,7 @@ import {
  * target, and confirming hands that target back, so the caller never has to
  * guard against confirming nothing.
  */
-export function ConfirmDeleteDialog<T>({
+export function ConfirmDialog<T>({
 	target,
 	onClose,
 	title,

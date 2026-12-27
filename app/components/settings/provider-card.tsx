@@ -9,7 +9,7 @@ import {
 } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ConfirmDeleteDialog } from "@/components/ui/confirm-delete-dialog";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import {
 	AlertCircle,
 	AlertCircleFilled,
@@ -227,7 +227,7 @@ export function ProviderCard({
 				</div>
 			)}
 
-			<ConfirmDeleteDialog
+			<ConfirmDialog
 				target={removing}
 				onClose={() => setRemoving(undefined)}
 				title={() => `Delete your ${meta.name} key?`}

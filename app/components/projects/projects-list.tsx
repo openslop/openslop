@@ -9,7 +9,7 @@ import { createProject, deleteProject } from "@/lib/project/api";
 import type { ProjectRow } from "@/lib/project/api";
 import UserProfile from "@/app/components/user-profile";
 import { Button } from "@/components/ui/button";
-import { ConfirmDeleteDialog } from "@/components/ui/confirm-delete-dialog";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { DotGrid } from "@/components/ui/dot-grid";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ProjectCard } from "./project-card";
@@ -82,7 +82,7 @@ export default function ProjectsList({ projects }: { projects: ProjectRow[] }) {
 					</ul>
 				</div>
 			</div>
-			<ConfirmDeleteDialog
+			<ConfirmDialog
 				target={deleting}
 				onClose={() => setDeleting(undefined)}
 				title={(project) => `Delete ${project.name}?`}

@@ -17,7 +17,10 @@ const state = vi.hoisted(() => ({
 }));
 
 vi.mock("@/lib/generation/generation-queue-provider", () => ({
-	useGenerationQueue: () => ({ cancelAll: state.cancelAll }),
+	useGenerationQueue: () => ({
+		cancelAll: state.cancelAll,
+		isBusy: () => state.generating,
+	}),
 	useQueueSelector: (select: (queue: { isBusy: () => boolean }) => unknown) =>
 		select({ isBusy: () => state.generating }),
 }));
@@ -48,6 +51,9 @@ vi.mock("../sloppy/sloppy-provider", () => ({
 		stop: state.stop,
 	}),
 }));
+
+vi.mock("next/link", () => import("./_link"));
+vi.mock("next/navigation", () => ({ useRouter: () => ({}) }));
 
 vi.mock("../player/export-button", () => ({ ExportButton: () => null }));
 
@@ -117,6 +123,16 @@ describe("EditorToolbar cancellation", () => {
 	it("shows no cancel action when neither operation is active", () => {
 		renderToolbar();
 		expect(container.querySelector('button[aria-label^="Cancel "]')).toBeNull();
+	});
+});
+
+describe("EditorToolbar breadcrumb", () => {
+	it("asks before leaving while media generates", async () => {
+		renderToolbar({ generating: true });
+
+		await click('nav[aria-label="Breadcrumb"] a');
+
+		expect(document.querySelector("[role=alertdialog]")).not.toBeNull();
 	});
 });
 

@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { memo, type ReactNode } from "react";
 import {
 	FolderOpen,
@@ -34,6 +33,7 @@ import type { PanelKey } from "./panel-keys";
 import { Rail } from "./rail";
 import { ResizeHandle } from "@/app/components/resize/resize-handle";
 import { useResize } from "@/app/components/resize/use-resize";
+import { LeaveLink } from "@/app/components/leave-link";
 import { MediaPanel } from "../media/media-panel";
 import { AssetsPanel } from "./assets-panel";
 import { CanvasHistoryPanel } from "./canvas-history-panel";
@@ -153,9 +153,9 @@ function RailItem({
 		</>
 	);
 	return href ? (
-		<Link href={href} className={className} aria-label={name}>
+		<LeaveLink href={href} className={className} aria-label={name}>
 			{body}
-		</Link>
+		</LeaveLink>
 	) : (
 		<button
 			type="button"
