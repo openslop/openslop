@@ -150,28 +150,17 @@ function TemplatePill({
 	);
 }
 
-function ResetButton({
-	prompt,
-	onPromptChange,
-}: {
-	prompt: string;
-	onPromptChange: (value: string) => void;
-}) {
+function ResetButton() {
 	const editor = useSlateStatic();
 	const store = useProjectStoreHandle();
 	const hasAssets = useSlateSelector(({ children }) =>
 		hasResettableAssets(children),
 	);
+	const hasBrief = useProject((state) => state.brief.trim().length > 0);
 	const hasMedia = useProject((state) => state.media.length > 0);
-	if (!prompt.trim() && !hasAssets && !hasMedia) return null;
-	const reset = () => {
-		const restore = resetProject(editor, store);
-		onPromptChange("");
-		toastWithUndo("Reset the composer", () => {
-			restore();
-			onPromptChange(prompt);
-		});
-	};
+	if (!hasBrief && !hasAssets && !hasMedia) return null;
+	const reset = () =>
+		toastWithUndo("Reset the composer", resetProject(editor, store));
 	return (
 		<TooltipIconButton
 			label="Reset"
@@ -189,17 +178,13 @@ function submitBlocker(hasText: boolean, uploading: boolean) {
 	return null;
 }
 
-interface ComposerCopilotProps {
-	value: string;
-	onValueChange: (value: string) => void;
-	onSubmit: (brief: string) => void;
-}
-
 export default function ComposerCopilot({
-	value,
-	onValueChange,
 	onSubmit,
-}: ComposerCopilotProps) {
+}: {
+	onSubmit: (message: string) => void;
+}) {
+	const brief = useProject((state) => state.brief);
+	const setBrief = useProject((state) => state.setBrief);
 	const { template, applyTemplate, clearTemplate } = useTemplate();
 	const aspectRatio = useVideoSetting("aspectRatio");
 	const updateVideoSettings = useProject((state) => state.updateVideoSettings);
@@ -219,9 +204,9 @@ export default function ComposerCopilot({
 	});
 	const uploadingCount = media.uploading.length;
 	const uploading = uploadingCount > 0;
-	const hasText = value.trim().length > 0;
+	const hasText = brief.trim().length > 0;
 	const ideaBlocker =
-		hasText && !IDEAS.includes(value)
+		hasText && !IDEAS.includes(brief)
 			? "Clear your prompt to get an idea"
 			: null;
 	const blocker = submitBlocker(hasText, uploading);
@@ -230,12 +215,12 @@ export default function ComposerCopilot({
 	const handleSubmit = () => {
 		if (blocker) return;
 		onSubmit(
-			withMediaNudge(templateBrief(template, value), store.getState().media),
+			withMediaNudge(templateBrief(template, brief), store.getState().media),
 		);
 	};
 
 	const suggestIdea = () => {
-		onValueChange(pickOther(IDEAS, value));
+		setBrief(pickOther(IDEAS, brief));
 		textareaRef.current?.focus();
 	};
 
@@ -245,7 +230,7 @@ export default function ComposerCopilot({
 			className="composer-beam relative w-full rounded-xl bg-card transition-shadow focus-within:shadow-elevation-5"
 		>
 			<div className="relative px-4 py-3">
-				<ResetButton prompt={value} onPromptChange={onValueChange} />
+				<ResetButton />
 				<div className="pr-10">
 					<AssetStrip>
 						<AssetStripArtStyle />
@@ -262,8 +247,8 @@ export default function ComposerCopilot({
 							ref={textareaRef}
 							aria-label={PROMPT_LABEL}
 							placeholder={template ? undefined : PROMPT_LABEL}
-							value={value}
-							onChange={(e) => onValueChange(e.target.value)}
+							value={brief}
+							onChange={(e) => setBrief(e.target.value)}
 							onKeyDown={(e) => {
 								if ((e.metaKey || e.ctrlKey) && e.key === "Enter")
 									handleSubmit();

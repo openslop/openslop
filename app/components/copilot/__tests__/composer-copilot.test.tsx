@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
 import { afterEach, expect, it, vi } from "vitest";
-import { act, useState, type ReactNode } from "react";
+import { act, type ReactNode } from "react";
 import { Toaster } from "sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { asset, stored } from "@/lib/canvas/__tests__/_assets";
@@ -9,7 +9,11 @@ import { findAsset } from "@/lib/canvas/assets";
 import { GenerationQueueProvider } from "@/lib/generation/generation-queue-provider";
 import { ProjectProvider } from "@/lib/project/project-provider";
 import { ProjectStoreProvider } from "@/lib/project/project-store-provider";
-import { createProjectStore } from "@/lib/project/store";
+import {
+	createProjectStore,
+	extractStoreSnapshot,
+	ProjectDataSchema,
+} from "@/lib/project/store";
 import { chooseFiles, pngFile } from "@/lib/upload/__tests__/_files";
 import {
 	chooseMenuItem,
@@ -43,29 +47,12 @@ vi.mock("@/app/components/models/text-model-select", () => ({
 }));
 let canvas: ReturnType<typeof mountOnCanvas>;
 
-function Composer({
-	prompt,
-	onSubmit,
-}: {
-	prompt: string;
-	onSubmit: (brief: string) => void;
-}) {
-	const [value, setValue] = useState(prompt);
-	return (
-		<ComposerCopilot
-			value={value}
-			onValueChange={setValue}
-			onSubmit={onSubmit}
-		/>
-	);
-}
-
 function mount(
-	prompt: string,
+	brief: string,
 	children: Parameters<typeof mountOnCanvas>[0] = [],
 ) {
 	const onSubmit = vi.fn();
-	const store = createProjectStore();
+	const store = createProjectStore(ProjectDataSchema.parse({ brief }));
 	canvas = mountOnCanvas(children);
 	canvas.render(
 		<ProjectProvider
@@ -76,7 +63,7 @@ function mount(
 			<ProjectStoreProvider store={store}>
 				<GenerationQueueProvider initialState={{}} storage={noHistory}>
 					<TooltipProvider>
-						<Composer prompt={prompt} onSubmit={onSubmit} />
+						<ComposerCopilot onSubmit={onSubmit} />
 						<Toaster />
 					</TooltipProvider>
 				</GenerationQueueProvider>
@@ -130,6 +117,14 @@ it("submits the prompt the user typed", async () => {
 
 	await click(selector("Submit"));
 	expect(onSubmit).toHaveBeenCalledExactlyOnceWith("a cat learns to surf");
+});
+
+it("saves the brief with the project as the user types it", async () => {
+	const { store } = mount("");
+
+	await type(promptField(), "a cat learns to surf");
+
+	expect(extractStoreSnapshot(store).brief).toBe("a cat learns to surf");
 });
 
 it("keeps Suggest reachable over the user's own prompt, and leaves the prompt alone", async () => {

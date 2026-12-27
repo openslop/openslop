@@ -123,7 +123,8 @@ The canvas is the project. Each term means one thing everywhere in the code:
 
 | Term                | Where                  | Means                                                                                                                                                                               |
 | ------------------- | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Project store**   | `lib/project/store.ts` | A Zustand store for what is not on the canvas: title, settings, pinned models, media. Saving and version history live beside it in `autosave.ts` and `canvas-history.ts`.           |
+| **Project store**   | `lib/project/store.ts` | A Zustand store for what is not on the canvas: title, brief, settings, pinned models, media. Saving and version history live beside it in `autosave.ts` and `canvas-history.ts`.    |
+| **Brief**           | `brief`                | What the user asks Sloppy for in the composer. The typed text is saved with the project until it is sent; a template puts its prefix in front.                                      |
 | **Script settings** | `ScriptSettings`       | Language, length, format and template, read by Sloppy.                                                                                                                              |
 | **Format**          | `video-format.ts`      | Who speaks: cinematic (characters on screen), faceless (voices over pictures), explainer (a voice, nobody speaks on screen) or audiobook (voices, sound and music, no visuals).     |
 | **Video settings**  | `VideoSettings`        | Aspect ratio, captions, caption style, transition, film grain, RGB split. Layout only, except the aspect ratio, which images and videos are generated at.                           |
