@@ -45,9 +45,10 @@ describe("snapTrimEdge", () => {
 	});
 
 	it("cuts the in-point so the start handle rests on the target", () => {
-		const { trim, snappedSec } = snapTrimEdge(clip, "start", 1.1, [3], 0.15);
+		const trimmed = { ...clip, element: el({ trimStartSec: 2 }) };
+		const { trim, snappedSec } = snapTrimEdge(trimmed, "start", 1.1, [3], 0.15);
 		expect(snappedSec).toBe(3);
-		expect(trim).toEqual({ trimStartSec: 1, trimDurationSec: 3 });
+		expect(trim).toEqual({ trimStartSec: 3, trimDurationSec: 3 });
 	});
 
 	it("snaps a cut clip's end from where it's drawn", () => {

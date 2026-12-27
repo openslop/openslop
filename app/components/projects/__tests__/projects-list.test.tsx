@@ -12,10 +12,10 @@ import { toastError } from "@/lib/toast-error";
 import { click, clickButton } from "@/app/components/canvas/__tests__/_mount";
 import ProjectsList from "../projects-list";
 
-const push = vi.hoisted(() => vi.fn());
+const router = vi.hoisted(() => ({ push: vi.fn(), refresh: vi.fn() }));
 
 vi.mock("next/navigation", () => ({
-	useRouter: () => ({ push }),
+	useRouter: () => router,
 }));
 vi.mock("@/lib/project/api", () => ({
 	createProject: vi.fn(),
@@ -34,13 +34,12 @@ const project = (name: string): ProjectRow => ({
 const container = document.body.appendChild(document.createElement("div"));
 let root: Root;
 
+const render = (...names: string[]) =>
+	act(() => root.render(<ProjectsList projects={names.map(project)} />));
+
 beforeEach(() => {
 	root = createRoot(container);
-	act(() =>
-		root.render(
-			<ProjectsList initialProjects={[project("A"), project("B")]} />,
-		),
-	);
+	render("A", "B");
 });
 
 afterEach(() => {
@@ -55,13 +54,7 @@ const cardNames = () =>
 
 const confirmDelete = async (name: string) => {
 	await click(`[aria-label="Delete ${name}"]`);
-	await act(async () => {
-		Array.from(
-			document.querySelectorAll<HTMLButtonElement>("[role=alertdialog] button"),
-		)
-			.findLast((button) => button.textContent === "Delete project")
-			?.click();
-	});
+	await clickButton("Delete project");
 };
 
 const pendingDelete = () => {
@@ -84,7 +77,13 @@ it("opens the project New slop creates", async () => {
 
 	await clickButton("New slop");
 
-	expect(push).toHaveBeenCalledExactlyOnceWith("/projects/id-C");
+	expect(router.push).toHaveBeenCalledExactlyOnceWith("/projects/id-C");
+});
+
+it("shows a project made since the page was cached once the list refreshes", () => {
+	render("C", "A", "B");
+
+	expect(cardNames()).toEqual(["C", "A", "B"]);
 });
 
 describe("ProjectsList delete", () => {
@@ -96,6 +95,7 @@ describe("ProjectsList delete", () => {
 
 	it("hides the card while the delete is in flight and keeps it gone on success", async () => {
 		const request = pendingDelete();
+		router.refresh.mockImplementationOnce(() => render("B"));
 
 		await confirmDelete("A");
 		expect(cardNames()).toEqual(["B"]);
@@ -124,6 +124,7 @@ describe("ProjectsList delete", () => {
 	it("restores only the failed delete when two overlap", async () => {
 		const first = pendingDelete();
 		const second = pendingDelete();
+		router.refresh.mockImplementationOnce(() => render("A"));
 
 		await confirmDelete("A");
 		await confirmDelete("B");

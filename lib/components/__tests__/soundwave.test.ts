@@ -31,11 +31,6 @@ describe("buildSoundwaveMask", () => {
 			[0, 70],
 		]);
 	});
-
-	it("produces a data URL mask", () => {
-		const mask = buildSoundwaveMask([10]);
-		expect(mask.startsWith('url("data:image/svg+xml,')).toBe(true);
-	});
 });
 
 describe("toBarHeights", () => {

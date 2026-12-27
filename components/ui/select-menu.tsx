@@ -119,7 +119,7 @@ function CheckGutter({ selected }: { selected: boolean }) {
 
 /** A control that sits inline with text: a badge on an element, a button in a composer. */
 export const inlineControlClassName =
-	"focus-ring inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2 py-1 text-label text-muted-foreground transition-colors hover:bg-button-hover hover:text-foreground disabled:pointer-events-none unavailable:opacity-40";
+	"focus-ring inline-flex cursor-pointer h-6 items-center gap-1.5 rounded-md px-2 text-label text-muted-foreground transition-colors hover:bg-button-hover hover:text-foreground disabled:pointer-events-none unavailable:opacity-40";
 
 export function InlineMenuTrigger({
 	className,
@@ -130,7 +130,7 @@ export function InlineMenuTrigger({
 		<button
 			type="button"
 			onMouseDown={keepFocus}
-			className={cn(inlineControlClassName, "max-w-[140px]", className)}
+			className={cn(inlineControlClassName, "max-w-[140px] min-w-0", className)}
 			{...props}
 		>
 			{children}
@@ -185,62 +185,40 @@ export function SelectMenuTrigger({
 	);
 }
 
-/**
- * Picker hung off a trigger you supply as `children`, with menu semantics.
- * Use where the trigger is part of the surface (a badge, a toolbar button).
- *
- * For a standalone form field that renders its own trigger, use `SelectField`.
- */
-export function SelectMenu<T extends string>({
-	value,
-	onChange,
-	options,
-	children,
+/** How a picker opens, and what its trigger says on hover. */
+export type PickerMenuOptions = {
+	side?: "top" | "bottom";
+	tooltip?: ReactNode;
+};
+
+/** A menu hung off a trigger you supply, with its rows as `children`. */
+export function PickerMenu({
+	trigger,
 	side = "bottom",
-	align = "start",
 	tooltip,
 	contentClassName,
-	itemClassName,
-	footer,
-}: {
-	value: T;
-	onChange: (value: T) => void;
-	options: SelectMenuOption<T>[];
-	children: ReactNode;
-	side?: "top" | "bottom";
-	align?: "start" | "center" | "end";
-	tooltip?: ReactNode;
+	children,
+}: PickerMenuOptions & {
+	trigger: ReactNode;
 	contentClassName?: string;
-	itemClassName?: string;
-	footer?: ReactNode;
+	children: ReactNode;
 }) {
 	return (
 		<Tooltip>
 			<DropdownMenu modal={false}>
 				<DropdownMenuTrigger asChild>
 					{tooltip ? (
-						<TooltipTrigger asChild>{children}</TooltipTrigger>
+						<TooltipTrigger asChild>{trigger}</TooltipTrigger>
 					) : (
-						children
+						trigger
 					)}
 				</DropdownMenuTrigger>
 				<DropdownMenuContent
 					side={side}
-					align={align}
+					align="start"
 					className={contentClassName}
 				>
-					{options.map((option) => (
-						<SelectMenuItem
-							key={option.value}
-							selected={option.value === value}
-							onSelect={() => onChange(option.value)}
-							className={itemClassName}
-						>
-							{option.icon}
-							{option.label}
-						</SelectMenuItem>
-					))}
-					{footer}
+					{children}
 				</DropdownMenuContent>
 			</DropdownMenu>
 			{tooltip && (
@@ -249,5 +227,41 @@ export function SelectMenu<T extends string>({
 				</TooltipContent>
 			)}
 		</Tooltip>
+	);
+}
+
+/** For a standalone form field that renders its own trigger, use `SelectField`. */
+export function SelectMenu<T extends string>({
+	value,
+	onChange,
+	options,
+	children,
+	itemClassName,
+	footer,
+	...menu
+}: PickerMenuOptions & {
+	value: T;
+	onChange: (value: T) => void;
+	options: SelectMenuOption<T>[];
+	children: ReactNode;
+	contentClassName?: string;
+	itemClassName?: string;
+	footer?: ReactNode;
+}) {
+	return (
+		<PickerMenu trigger={children} {...menu}>
+			{options.map((option) => (
+				<SelectMenuItem
+					key={option.value}
+					selected={option.value === value}
+					onSelect={() => onChange(option.value)}
+					className={itemClassName}
+				>
+					{option.icon}
+					{option.label}
+				</SelectMenuItem>
+			))}
+			{footer}
+		</PickerMenu>
 	);
 }

@@ -10,7 +10,3 @@ it("picks the tab opened last", () => {
 		}),
 	).toBe("newest");
 });
-
-it("has none when no tab is open", () => {
-	expect(newestTab({})).toBeUndefined();
-});

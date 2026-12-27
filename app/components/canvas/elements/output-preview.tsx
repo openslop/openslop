@@ -1,10 +1,8 @@
-import { memo, useEffect, useEffectEvent } from "react";
+import { memo, useEffect } from "react";
 import type { ResultKind, VisualKind } from "@/lib/canvas/types";
 import { getPrimaryUrl } from "@/lib/connectors/asset-url";
-import {
-	useElementHistory,
-	useLoadElementHistory,
-} from "../hooks/use-element-history";
+import { useElementHistoryStore } from "@/lib/generation/generation-queue-provider";
+import { useElementHistory } from "../hooks/use-element-history";
 import { AssetTile, type AssetTileProps } from "./asset-tile";
 import { MediaViewerDetails } from "./media-viewer";
 import { useViewLarger } from "./tile-actions";
@@ -17,8 +15,8 @@ import { useGenerateControls } from "./generate-controls-context";
 /** Mounts only while the viewer is open, so no tile watches the history it shows. */
 function OutputDetails() {
 	const { element, result } = useGenerateControls();
-	const loadHistory = useEffectEvent(useLoadElementHistory());
-	useEffect(() => loadHistory(element.id), [element.id]);
+	const { load: loadHistory } = useElementHistoryStore();
+	useEffect(() => loadHistory(element.id), [element.id, loadHistory]);
 	const { versions, activeIndex } = useElementHistory(element.id);
 	return (
 		<MediaViewerDetails

@@ -8,7 +8,7 @@ import {
 	ContentTypeSchema,
 	ElementTypeSchema,
 } from "@/lib/canvas/types";
-import { resolveAttributeSchema } from "@/lib/connectors/factory";
+import { resolveAttributeSchema } from "@/lib/connectors/attributes/by-type";
 import { listModels } from "@/lib/connectors/models";
 import { TTS_GENDERS, TTS_LANGUAGES } from "@/lib/connectors/tts/enums";
 import { refineOpSchema } from "../types";

@@ -1,3 +1,4 @@
+import { useRouter } from "next/navigation";
 import { useEffect, useId, useState } from "react";
 import { createEditor } from "slate";
 import { withHistory } from "slate-history";
@@ -18,7 +19,19 @@ import { useAccountStoreHandle } from "@/lib/user/account-store-provider";
 import { withCanvas } from "@/lib/canvas/editor/with-canvas";
 import { withMediaDrafts } from "@/lib/canvas/editor/with-media-drafts";
 
-const AUTOSAVE_TOAST = { id: "autosave", position: "bottom-right" as const };
+const SAVED_TOAST = {
+	id: "saved",
+	position: "bottom-right",
+	duration: 1500,
+} as const;
+const SAVE_FAILED_TOAST = {
+	id: "save-failed",
+	position: "bottom-right",
+} as const;
+
+// Sonner holds a dismiss until the tab is visible, where it would clear a failure that came after it.
+const isSaveFailedShowing = () =>
+	toast.getToasts().some(({ id }) => id === SAVE_FAILED_TOAST.id);
 
 function SavedToast() {
 	return (
@@ -35,6 +48,7 @@ export function useEditorSession() {
 	const store = useProjectStoreHandle();
 	const account = useAccountStoreHandle();
 	const queue = useGenerationQueue();
+	const router = useRouter();
 	// Scene ids render as data-scene-id, so the server render and hydration must mint the same ones.
 	const idPrefix = useId();
 
@@ -48,31 +62,49 @@ export function useEditorSession() {
 		applyScriptToEditor(editor, script, (index) => `${idPrefix}${index}`);
 
 		const document = createProjectDocument({ editor, store, queue });
-		const autosaver = createAutosaver({
-			projectId,
-			document,
-			onSaved: () =>
-				toast.custom(() => <SavedToast />, {
-					...AUTOSAVE_TOAST,
-					duration: 1500,
-				}),
-			onError: (error) => toastError(error, "Save failed", AUTOSAVE_TOAST),
-		});
 		const history = new CanvasHistory(
 			canvasVersionStorage(projectId),
 			document,
-			autosaver,
 		);
+		const autosaver = createAutosaver({
+			projectId,
+			read: history.latest,
+			onSaved: ({ script, store, generation }) => {
+				if (isSaveFailedShowing()) toast.dismiss(SAVE_FAILED_TOAST.id);
+				toast.custom(() => <SavedToast />, SAVED_TOAST);
+				history
+					.record({ script, store, generation })
+					.catch((error: unknown) =>
+						toastError(error, "Saving this version failed"),
+					);
+			},
+			onError: (error) => toastError(error, "Save failed", SAVE_FAILED_TOAST),
+		});
 		return { editor, autosaver, history };
 	});
 
-	useEffect(() => () => autosaver.flush(), [autosaver]);
+	useEffect(
+		() => () => {
+			autosaver.flush();
+			// Back and forward reopen the page Next cached, which holds the project as it was first opened.
+			router.refresh();
+		},
+		[autosaver, router],
+	);
 
 	useEffect(() => onPageHidden(autosaver.flush), [autosaver]);
 
-	useEffect(() => warnBeforeUnload(() => !autosaver.isSaved()), [autosaver]);
+	useEffect(
+		() =>
+			warnBeforeUnload(
+				() => history.getState().preview !== null || !autosaver.isSaved(),
+			),
+		[autosaver, history],
+	);
 
 	useEffect(() => store.subscribe(autosaver.schedule), [store, autosaver]);
+
+	useEffect(() => history.subscribe(autosaver.schedule), [history, autosaver]);
 
 	useEffect(() => {
 		let lastRevision = queue.getResultRevision();
@@ -83,22 +115,6 @@ export function useEditorSession() {
 			autosaver.schedule();
 		});
 	}, [queue, autosaver]);
-
-	useEffect(
-		() =>
-			autosaver.onProjectSaved((saved) => {
-				history
-					.record({
-						script: saved.script,
-						store: saved.store,
-						generation: saved.generation,
-					})
-					.catch((error: unknown) =>
-						toastError(error, "Saving this version failed"),
-					);
-			}),
-		[autosaver, history],
-	);
 
 	return { editor, history, onDocumentChange: autosaver.schedule };
 }

@@ -1,3 +1,4 @@
+import { Transforms } from "slate";
 import { withHistory } from "slate-history";
 import { describe, expect, it } from "vitest";
 import {
@@ -52,6 +53,7 @@ describe("resetProject", () => {
 	it("leaves nothing for the editor's undo to bring back by halves", () => {
 		const { store } = filledProject();
 		const editor = withHistory(filledProject().editor);
+		Transforms.insertText(editor, "dark ", { at: { path: [1, 0], offset: 0 } });
 
 		const restore = resetProject(editor, store);
 		expect(editor.history.undos).toEqual([]);
