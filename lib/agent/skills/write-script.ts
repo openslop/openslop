@@ -26,6 +26,6 @@ export const writeScript = {
 		- Apply any setting they state with its tool: set_title, update_script_settings, update_video_settings, or the assets for a character, voice or art style. Do requests about the text ("make this shorter") with edit_script after write_script.
 
 		## Writing
-		Call write_script once, with the assets the canvas lacks first (see assets) and then the whole script. When you're done, offer a review.
+		Call write_script once, with the assets the canvas lacks first (see assets) and then the whole script.
 	`,
 } as const satisfies Skill;

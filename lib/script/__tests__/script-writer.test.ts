@@ -72,6 +72,18 @@ describe("createScriptWriter", () => {
 		).toMatchObject([pinned]);
 	});
 
+	it("keeps the speaker and delivery the script gives a line", () => {
+		const editor = makeEditor();
+
+		createScriptWriter(editor)(
+			'<speech name="Ayla" emotion="excited">Snow!</speech>',
+		);
+
+		expect(
+			editor.children.filter(isContentElement).map(flatAttributes),
+		).toMatchObject([{ name: "Ayla", emotion: "excited" }]);
+	});
+
 	it("writes later text through the editor, never into the node it inserted", () => {
 		const editor = makeEditor();
 		const write = createScriptWriter(editor);

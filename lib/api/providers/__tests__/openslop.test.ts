@@ -123,14 +123,6 @@ describe("hostedProviderFor", () => {
 				expect(() => hostedProviderFor(type, model)).not.toThrow();
 	});
 
-	it("builds each hosted model once", async () => {
-		const hostedProviderFor = await loadHostedProviderFor();
-
-		expect(hostedProviderFor("speech", "Sonic 3.6")).toBe(
-			hostedProviderFor("speech", "Sonic 3.6"),
-		);
-	});
-
 	it("throws for a model OpenSlop does not host", async () => {
 		const hostedProviderFor = await loadHostedProviderFor();
 

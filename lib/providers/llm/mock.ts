@@ -44,15 +44,10 @@ const IMAGE_ID = /<image[^>]*\bid="([^"]+)"/;
 const sceneSection = (script: string, scene: number): string =>
 	script.split(SCENE_MARKER_PATTERN)[scene] ?? "";
 
-function textOf(message: LanguageModelV3Prompt[number]): string {
-	if (typeof message.content === "string") return message.content;
-	return message.content
-		.map((part) => (part.type === "text" ? part.text : ""))
-		.join("");
-}
-
 function outputText(output: { type: string; value?: unknown }): string {
-	return typeof output.value === "string" ? output.value : "";
+	return typeof output.value === "string"
+		? output.value
+		: JSON.stringify(output.value);
 }
 
 function turnToolResults(prompt: LanguageModelV3Prompt): ToolResult[] {
@@ -71,7 +66,9 @@ function turnToolResults(prompt: LanguageModelV3Prompt): ToolResult[] {
 /** What the user actually asked for, apart from the prompt around it. */
 function lastUserText(prompt: LanguageModelV3Prompt): string {
 	const user = prompt.findLast((message) => message.role === "user");
-	return user ? textOf(user) : "";
+	return (user?.content ?? [])
+		.map((part) => (part.type === "text" ? part.text : ""))
+		.join("");
 }
 
 const isFirstTurn = (prompt: LanguageModelV3Prompt): boolean =>
@@ -102,7 +99,6 @@ const NO_INPUT = () => ({});
 /** Read-only calls a real turn makes to look around before it acts. */
 const LOOKS: { toolName: AgentToolName; input: () => unknown }[] = [
 	{ toolName: "read_media", input: NO_INPUT },
-	{ toolName: "read_generation", input: NO_INPUT },
 	{ toolName: "read_script_settings", input: NO_INPUT },
 	{ toolName: "read_video_settings", input: NO_INPUT },
 	{ toolName: "read_title", input: NO_INPUT },
@@ -173,18 +169,36 @@ function afterReading(
 	return { toolName: "edit_script", input: { ops } };
 }
 
+type NextStep = (last: ToolResult) => MockStep;
+
 const FIT_DURATIONS: MockStep = { toolName: "fit_durations", input: {} };
 
-const NEXT_STEP: Record<string, MockStep> = {
-	set_title: {
+const FINISH: MockStep = { say: MOCK_DONE };
+
+const waitForQueued = ({ text }: ToolResult): MockStep => {
+	const { queued } = JSON.parse(text);
+	return queued.length > 0
+		? { toolName: "wait_for_generation", input: { ids: queued } }
+		: FINISH;
+};
+
+/** A new project is named, then written with its assets; a written or edited script is fitted, then generated in YOLO mode. */
+const NEXT_STEP: Record<string, NextStep> = {
+	set_title: () => ({
 		say: "Writing the cast and the script now.",
 		toolName: "write_script",
 		input: { osml: MOCK_SCRIPT },
-	},
-	write_script: FIT_DURATIONS,
-	edit_script: FIT_DURATIONS,
-	fit_durations: { say: MOCK_DONE },
-} satisfies Partial<Record<AgentToolName, MockStep>>;
+	}),
+	write_script: () => FIT_DURATIONS,
+	edit_script: () => FIT_DURATIONS,
+	fit_durations: () => ({ toolName: "read_generation", input: {} }),
+	read_generation: ({ text }) =>
+		text.includes("YOLO mode is on")
+			? { toolName: "generate", input: {} }
+			: FINISH,
+	generate: waitForQueued,
+	wait_for_generation: () => FINISH,
+} satisfies Partial<Record<AgentToolName, NextStep>>;
 
 function mockCall(
 	prompt: LanguageModelV3Prompt,
@@ -195,7 +209,7 @@ function mockCall(
 	const last = results.findLast(({ toolName }) => !LOOK_NAMES.has(toolName));
 	// The canvas is never in the prompt, so a turn reads it before anything else.
 	if (!last) return READ_SCRIPT;
-	return NEXT_STEP[last.toolName] ?? afterReading(prompt, last);
+	return NEXT_STEP[last.toolName]?.(last) ?? afterReading(prompt, last);
 }
 
 /** A turn thinks hard before its first step, and only now and then after that. */

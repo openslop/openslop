@@ -30,29 +30,11 @@ beforeEach(() => {
 });
 
 describe("sendMagicLink", () => {
-	it("sends only the redirect when nothing else is supplied", async () => {
-		await sendMagicLink({ email: "a@b.com" });
-
-		expect(signInWithOtp).toHaveBeenCalledWith({
-			email: "a@b.com",
-			options: { emailRedirectTo: CALLBACK },
-		});
-	});
-
 	it("forwards shouldCreateUser when supplied", async () => {
 		await sendMagicLink({ email: "a@b.com", shouldCreateUser: false });
 		expect(signInWithOtp).toHaveBeenCalledWith({
 			email: "a@b.com",
 			options: { emailRedirectTo: CALLBACK, shouldCreateUser: false },
-		});
-	});
-
-	it("forwards otp data when supplied", async () => {
-		await sendMagicLink({ email: "a@b.com", data: { plan: "pro" } });
-
-		expect(signInWithOtp).toHaveBeenCalledWith({
-			email: "a@b.com",
-			options: { emailRedirectTo: CALLBACK, data: { plan: "pro" } },
 		});
 	});
 

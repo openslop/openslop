@@ -16,18 +16,18 @@ export type SceneSegment = {
 };
 
 /** Compared in whole frames, rounded like a seek, so seeking to a segment's start always lands in it. */
-export function findSegmentIndexAtFrame(
+export function findSegmentAtFrame(
 	segments: SceneSegment[],
 	frame: number,
 	fps: number,
-): number {
-	const index = segments.findIndex(
+): SceneSegment | undefined {
+	const current = segments.find(
 		({ start, duration }) => frame < toFrames(start + duration, fps),
 	);
-	return index === -1 ? segments.length - 1 : index;
+	return current ?? segments.at(-1);
 }
 
-/** The frame of the next (1) or previous (-1) scene start, rounded like {@link findSegmentIndexAtFrame}. */
+/** The frame of the next (1) or previous (-1) scene start, rounded like {@link findSegmentAtFrame}. */
 export function findAdjacentSegmentStart(
 	segments: SceneSegment[],
 	frame: number,

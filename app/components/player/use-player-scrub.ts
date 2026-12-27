@@ -2,10 +2,10 @@
 
 import { useRef } from "react";
 import { usePlayerControl } from "./player-control-context";
-import { resumeAfterSeek, seekAndPlay, silenceMedia } from "./player-seek";
+import { resumeAfterSeek, silenceMedia } from "./player-seek";
 
 export function usePlayerScrub() {
-	const { player } = usePlayerControl();
+	const { player, seekTo } = usePlayerControl();
 	const wasPlaying = useRef(false);
 
 	return {
@@ -17,18 +17,12 @@ export function usePlayerScrub() {
 			silenceMedia(player);
 		},
 		seekTo(frame: number) {
-			if (!player) return;
-			player.seekTo(frame);
-			if (wasPlaying.current) silenceMedia(player);
+			seekTo(frame);
+			if (player && wasPlaying.current) silenceMedia(player);
 		},
 		end() {
 			if (wasPlaying.current && player) resumeAfterSeek(player);
 			wasPlaying.current = false;
-		},
-		jumpTo(frame: number) {
-			if (!player) return;
-			if (player.isPlaying()) seekAndPlay(player, frame);
-			else player.seekTo(frame);
 		},
 	};
 }
