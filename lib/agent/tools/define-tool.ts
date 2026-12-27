@@ -77,4 +77,4 @@ export const imageOutput = (text: string, ...urls: string[]) => ({
 	value: [{ type: "text" as const, text }, ...urls.map(imagePart)],
 });
 
-export const seconds = (value: number) => `${value.toFixed(1)}s`;
+export const seconds = (value: number) => `${value.toFixed(2)}s`;

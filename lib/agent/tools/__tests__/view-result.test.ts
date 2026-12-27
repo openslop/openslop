@@ -25,14 +25,14 @@ describe("describeResult", () => {
 			}),
 		).toBe(
 			[
-				"6.0s long",
-				"frame at 0.0s: https://example.com/first.jpg",
-				"frame at 6.0s: https://example.com/last.jpg",
+				"6.00s long",
+				"frame at 0.00s: https://example.com/first.jpg",
+				"frame at 6.00s: https://example.com/last.jpg",
 			].join("\n"),
 		);
 	});
 
-	it("lists every word with when it is said, to the hundredth", () => {
+	it("lists every word with when it is said", () => {
 		expect(
 			describeResult({
 				durationSec: 1.2,
@@ -40,7 +40,7 @@ describe("describeResult", () => {
 				words: [toCaption("hello", 0, 0.44), toCaption("there", 0.46, 1.1)],
 			}),
 		).toBe(
-			["1.2s long", "[0.00s-0.44s] hello", "[0.46s-1.10s] there"].join("\n"),
+			["1.20s long", "[0.00s-0.44s] hello", "[0.46s-1.10s] there"].join("\n"),
 		);
 	});
 });
