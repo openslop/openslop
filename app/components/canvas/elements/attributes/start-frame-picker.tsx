@@ -24,7 +24,6 @@ import {
 	NO_FRAME,
 	PREVIOUS_VISUAL,
 	START_FRAME,
-	UPLOADED_FRAME_ATTR,
 } from "@/lib/connectors/video/start-frame";
 import { ViewableTile } from "../asset-tiles";
 import { PictureAvatar } from "../picture-avatar";
@@ -144,25 +143,17 @@ function PreviousFrameTile({
 	);
 }
 
-/** An upload is kept while another choice is made so it can be chosen again. */
 function StartFrameOptions({ element, attrKey, label }: AttributeTarget) {
 	const editor = useSlateStatic();
 	const source = frameSource(element.generationAttributes?.[attrKey]);
-	const uploaded =
-		source.kind === "upload"
-			? source.url
-			: element.layoutAttributes?.[UPLOADED_FRAME_ATTR];
-	const setFrame = (next: string, upload = uploaded ?? null) =>
-		mergeAttrs(editor, element.id, {
-			[attrKey]: next,
-			[UPLOADED_FRAME_ATTR]: upload,
-		});
+	const setFrame = (next: string) =>
+		mergeAttrs(editor, element.id, { [attrKey]: next });
 
 	return (
 		<AttributePopoverSection
 			title={label}
 			action={
-				<MediaPicker kinds={["image"]} onPick={(url) => setFrame(url, url)}>
+				<MediaPicker kinds={["image"]} onPick={setFrame}>
 					<AddButton label="Add start frame" />
 				</MediaPicker>
 			}
@@ -177,12 +168,12 @@ function StartFrameOptions({ element, attrKey, label }: AttributeTarget) {
 						onSelect={() => setFrame(PREVIOUS_VISUAL)}
 					/>
 				)}
-				{uploaded && (
+				{source.kind === "upload" && (
 					<FrameTile
 						kind="upload"
-						onSelect={() => setFrame(uploaded)}
-						picture={uploaded}
-						onRemove={() => setFrame(NO_FRAME, null)}
+						onSelect={() => setFrame(source.url)}
+						picture={source.url}
+						onRemove={() => setFrame(NO_FRAME)}
 					/>
 				)}
 			</ThumbnailRadioGrid>
@@ -199,11 +190,8 @@ export function DraftStartFrame({
 }: LaidOutTarget) {
 	const editor = useSlateStatic();
 	const source = frameSource(element.generationAttributes?.[attrKey]);
-	const setFrame = (url: string | null) =>
-		mergeAttrs(editor, element.id, {
-			[attrKey]: url ?? NO_FRAME,
-			[UPLOADED_FRAME_ATTR]: url,
-		});
+	const setFrame = (next: string) =>
+		mergeAttrs(editor, element.id, { [attrKey]: next });
 	return (
 		<Section
 			title={label}
@@ -220,7 +208,7 @@ export function DraftStartFrame({
 						previewUrl={source.url}
 						context="Start frame"
 						Icon={Image}
-						onRemove={() => setFrame(null)}
+						onRemove={() => setFrame(NO_FRAME)}
 					/>
 				</ThumbnailGrid>
 			)}
