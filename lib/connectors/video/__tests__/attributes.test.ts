@@ -14,4 +14,15 @@ describe("videoAttributesFor", () => {
 			).toBe(resolution);
 		},
 	);
+
+	it("offers a resolution only to a model that renders it", () => {
+		const offers1080p = (model: string) =>
+			videoAttributesFor({ provider: "runware", model }).offers(
+				"resolution",
+				"1080p",
+			);
+
+		expect(offers1080p("Seedance 2.5")).toBe(true);
+		expect(offers1080p("Seedance 2 Fast")).toBe(false);
+	});
 });

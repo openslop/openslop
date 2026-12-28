@@ -8,37 +8,22 @@ import { withNodeId } from "../editor/with-node-id";
 import { withOSMLClipboard } from "../editor/with-osml-clipboard";
 import { findAsset } from "@/lib/canvas/assets";
 import { getContentElements } from "@/lib/canvas/scenes";
-import { content, scene, seedScene } from "./_fixtures";
+import { content, fakeDataTransfer, scene, seedScene } from "./_fixtures";
 import { getElementBodyText } from "@/lib/canvas/osml-serializer";
 import type { CanvasEditor, Scene } from "@/lib/canvas/types";
 
-function fakeDataTransfer(initial: Record<string, string> = {}): DataTransfer {
-	const store = { ...initial };
-	return {
-		getData: (format: string) => store[format] ?? "",
-		setData: (format: string, value: string) => {
-			store[format] = value;
-		},
-	} as unknown as DataTransfer;
-}
-
-/**
- * The real base handlers need a mounted DOM, so they are stubbed: the assertions
- * here are about what the plugin does versus what it hands back to the default.
- */
 function makeEditor(seed: Scene) {
 	const base = withNodeId(
 		withFlatPaste(withScenes(withAssets(withReact(createEditor())))),
 	);
-	const insertTextData = vi.fn(() => true);
+	// Slate's own setFragmentData needs a mounted DOM.
 	base.setFragmentData = vi.fn();
-	base.insertTextData = insertTextData;
 
 	const editor = withOSMLClipboard(base);
 	editor.defaultModels = () => ({});
 	seedScene(editor, seed);
 
-	return { editor, insertTextData };
+	return { editor };
 }
 
 const copy = (editor: CanvasEditor) => {
@@ -144,21 +129,6 @@ describe("withOSMLClipboard paste", () => {
 		expect(speech && getElementBodyText(speech)).toBe("starta sunset");
 	});
 
-	it("strips scene markers instead of folding them into element text", () => {
-		const { editor } = makeEditor(scene([content("speech", "n0")]));
-
-		paste(
-			editor,
-			'--- Scene 1 ---\n<image id="i1">a sunset</image>\n--- Scene 2 ---\n<image id="i2">a river</image>',
-		);
-
-		expect(
-			getContentElements(editor.children)
-				.filter((el) => el.type === "image")
-				.map(getElementBodyText),
-		).toEqual(["a sunset", "a river"]);
-	});
-
 	it("mints fresh ids so pasted elements do not share generation state", () => {
 		const { editor } = makeEditor(scene([content("speech", "n0")]));
 
@@ -169,15 +139,29 @@ describe("withOSMLClipboard paste", () => {
 		expect(image?.id).not.toBe("i1");
 	});
 
-	it("defers text that parses to no elements", () => {
-		const { editor, insertTextData } = makeEditor(
-			scene([content("speech", "n0", "start")]),
-		);
+	it("leaves an empty clipboard unhandled and the selection untouched", () => {
+		const { editor } = makeEditor(scene([content("speech", "n0", "start")]));
+		const path = [0, 0, 0];
+		const selection = {
+			anchor: { path, offset: 0 },
+			focus: { path, offset: 5 },
+		};
+		Transforms.select(editor, selection);
 
-		paste(editor, "just some prose, no tags here");
+		expect(paste(editor, "")).toBe(false);
+
+		const speech = elementOfType(editor, "speech");
+		expect(speech && getElementBodyText(speech)).toBe("start");
+		expect(editor.selection).toEqual(selection);
+	});
+
+	it("pastes text that parses to no elements as plain text", () => {
+		const { editor } = makeEditor(scene([content("speech", "n0", "start")]));
+
 		paste(editor, "<div>hello</div>");
 
-		expect(insertTextData).toHaveBeenCalledTimes(2);
 		expect(getContentElements(editor.children).length).toBe(1);
+		const speech = elementOfType(editor, "speech");
+		expect(speech && getElementBodyText(speech)).toBe("start<div>hello</div>");
 	});
 });

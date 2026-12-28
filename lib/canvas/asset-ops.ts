@@ -116,17 +116,19 @@ export function clearDraft(editor: Editor, draft: AssetElement): void {
 	);
 }
 
-/** Returns what puts it back. */
-export function removeAsset(
+/** Returns what puts them back, at the top. */
+function removeMatching(
 	editor: Editor,
-	type: AssetType,
-	name?: string,
+	match: (node: unknown) => boolean,
 ): () => void {
-	const match = (node: unknown) => isAsset(node, type, name);
 	const removed = editor.children.filter(match);
 	Transforms.removeNodes(editor, { at: [], match });
 	return () => Transforms.insertNodes(editor, removed, { at: [0] });
 }
+
+/** Returns what puts it back. */
+export const removeAsset = (editor: Editor, type: AssetType, name?: string) =>
+	removeMatching(editor, (node) => isAsset(node, type, name));
 
 export function addNamedAsset(
 	editor: Editor,
@@ -150,9 +152,5 @@ export function removeProjectAssets(editor: Editor): () => void {
 }
 
 /** Removes everything named `name`, returning what puts it back. */
-export function removeNamedAsset(editor: Editor, name: string): () => void {
-	const theirs = (node: unknown) => isNamedAsset(node, name);
-	const removed = editor.children.filter(theirs);
-	Transforms.removeNodes(editor, { at: [], match: theirs });
-	return () => Transforms.insertNodes(editor, removed, { at: [0] });
-}
+export const removeNamedAsset = (editor: Editor, name: string) =>
+	removeMatching(editor, (node) => isNamedAsset(node, name));

@@ -69,16 +69,13 @@ vi.mock("@/lib/supabase/client", () => ({
 	},
 }));
 
-let container: HTMLDivElement;
 let root: Root;
 
 beforeEach(() => {
-	state.runTool.mockReset();
 	editor = withScenes(makeEditor([scene([content("speech", "old", "Old")])]));
 	state.answers = [];
 	state.tracked = [];
-	container = document.createElement("div");
-	root = createRoot(container);
+	root = createRoot(document.createElement("div"));
 	act(() => root.render(<AgentBridge />));
 });
 

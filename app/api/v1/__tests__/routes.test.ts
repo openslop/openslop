@@ -1,3 +1,4 @@
+import { BLOB_BASE_URL } from "@/lib/blob";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import { inputsFor } from "@/lib/generation/__tests__/_graph";
@@ -304,6 +305,22 @@ describe("API routes", () => {
 			expect.objectContaining({ connectorType: type }),
 		);
 		expect(mockEnqueueJob).toHaveBeenCalledWith("job-abc");
+	});
+
+	it.each([
+		[
+			"captions",
+			{
+				model: "Scribe v3",
+				mediaUrl: `${BLOB_BASE_URL}/assets/upload/user/a1/clip.mp4`,
+			},
+		],
+		["music", { prompt: "jazz", lyrics: "true", durationSeconds: 30 }],
+	])("keeps everything a %s request asked for", async (type, body) => {
+		const { POST } = await assetRoute(type);
+		await POST(makeRequest(`/api/v1/${type}`, body));
+
+		expect(mockCreateJob.mock.lastCall?.[0].request).toMatchObject(body);
 	});
 
 	it("answers 404 for a type no asset route serves", async () => {

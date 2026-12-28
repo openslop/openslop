@@ -55,6 +55,19 @@ describe("ProviderCard", () => {
 		},
 	);
 
+	it("asks for a new key when the user replaces the stored one", async () => {
+		const root = createRoot(
+			document.body.appendChild(document.createElement("div")),
+		);
+		act(() => root.render(storedKeyCard()));
+		expect(document.querySelector("[data-provider-key-form]")).toBeNull();
+
+		await clickButton("Replace key");
+
+		expect(document.querySelector("[data-provider-key-form]")).not.toBeNull();
+		act(() => root.unmount());
+	});
+
 	it("deletes the provider's key once the user confirms, then asks for a new one", async () => {
 		vi.mocked(apiJson).mockResolvedValue({ providerKeys: [] });
 		const root = createRoot(

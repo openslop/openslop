@@ -2,9 +2,11 @@ import { describe, expect, it } from "vitest";
 import { Editor, Transforms } from "slate";
 import { withHistory } from "slate-history";
 import { applyScriptToEditor } from "@/lib/project/apply-script";
+import { ZERO_WIDTH_SPACE } from "../constants";
 import { withCanvas } from "../editor/with-canvas";
 import { flatAttributes } from "../element-attributes";
 import { isNameRef } from "../guards";
+import { getElementText } from "../osml-serializer";
 import { getContentElements } from "../scenes";
 import type { CanvasEditor } from "../types";
 import { element, makeEditor } from "./_assets";
@@ -68,6 +70,18 @@ describe("withCanvas", () => {
 
 		const [image] = getContentElements(editor.children);
 		expect(image.children.filter(isNameRef)).toMatchObject([{ name: "Red" }]);
+	});
+
+	it("keeps a soft break inside its element", () => {
+		const editor = open("<speech>hello</speech>");
+		Transforms.select(editor, Editor.end(editor, []));
+
+		editor.insertSoftBreak();
+		editor.insertText("world");
+
+		expect(getContentElements(editor.children).map(getElementText)).toEqual([
+			`${ZERO_WIDTH_SPACE}hello\n${ZERO_WIDTH_SPACE}world`,
+		]);
 	});
 
 	it("keeps the project's assets on backspace at the start of the script", () => {

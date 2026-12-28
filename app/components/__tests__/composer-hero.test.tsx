@@ -5,12 +5,23 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { HOSTED_PROVIDER } from "@/lib/connectors/provider-catalog";
 import type { ModelRef } from "@/lib/connectors/types";
+import { ProjectStoreProvider } from "@/lib/project/project-store-provider";
+import {
+	createProjectStore,
+	ProjectDataSchema,
+	type ProjectStore,
+} from "@/lib/project/store";
 import { click } from "../canvas/__tests__/_mount";
 import ComposerHero from "../composer-hero";
 
 const state = vi.hoisted(() => {
 	const textModel: ModelRef = { provider: "anthropic", model: "" };
-	return { send: vi.fn(), balanceUsd: "0", textModel };
+	return {
+		send: vi.fn(),
+		openWorkspace: vi.fn(),
+		balanceUsd: "0",
+		textModel,
+	};
 });
 
 vi.mock("@/lib/supabase/client", () => ({
@@ -25,7 +36,7 @@ vi.mock("../sloppy/sloppy-provider", () => ({
 	useSloppy: () => ({ send: state.send }),
 }));
 vi.mock("../canvas/workspace-context", () => ({
-	useOpenWorkspace: () => () => {},
+	useOpenWorkspace: () => state.openWorkspace,
 }));
 vi.mock("next/link", () => import("./_link"));
 vi.mock("next/navigation", () => ({ useRouter: () => ({}) }));
@@ -39,7 +50,7 @@ vi.mock("@/lib/project/project-provider", () => ({
 	useProjectId: () => "project-1",
 }));
 vi.mock("../copilot/composer-copilot", () => ({
-	default: ({ onSubmit }: { onSubmit: (brief: string) => void }) => (
+	default: ({ onSubmit }: { onSubmit: (message: string) => void }) => (
 		<button
 			type="button"
 			aria-label="Submit"
@@ -50,8 +61,12 @@ vi.mock("../copilot/composer-copilot", () => ({
 
 const container = document.body.appendChild(document.createElement("div"));
 let root: Root;
+let store: ProjectStore;
 
 beforeEach(() => {
+	store = createProjectStore(
+		ProjectDataSchema.parse({ brief: "a cat learns to surf" }),
+	);
 	root = createRoot(container);
 });
 
@@ -65,11 +80,22 @@ const BYOK_MODEL: ModelRef = {
 function renderWith(textModel: ModelRef, balanceUsd: string) {
 	state.textModel = textModel;
 	state.balanceUsd = balanceUsd;
-	act(() => root.render(<ComposerHero />));
+	act(() =>
+		root.render(
+			<ProjectStoreProvider store={store}>
+				<ComposerHero />
+			</ProjectStoreProvider>,
+		),
+	);
 }
 
 const submitButton = () =>
 	document.body.querySelector<HTMLButtonElement>('button[aria-label="Submit"]');
+
+const skipButton = () =>
+	Array.from(document.body.querySelectorAll("button")).find(
+		({ textContent }) => textContent === "Skip to a blank canvas",
+	);
 
 const addFundsDialog = () => document.body.querySelector('[role="dialog"]');
 
@@ -88,15 +114,17 @@ describe("ComposerHero", () => {
 		await act(async () => submitButton()?.click());
 
 		expect(state.send).toHaveBeenCalledExactlyOnceWith("a cat learns to surf");
+		expect(store.getState().brief).toBe("");
 		expect(addFundsDialog()).toBeNull();
 	});
 
-	it("offers to add funds instead of starting Sloppy on an OpenSlop model it cannot pay for", async () => {
+	it("offers to add funds and keeps the brief instead of starting Sloppy on an OpenSlop model it cannot pay for", async () => {
 		renderWith({ provider: HOSTED_PROVIDER, model: "Claude Opus 5.5" }, "0");
 
 		await act(async () => submitButton()?.click());
 
 		expect(state.send).not.toHaveBeenCalled();
+		expect(store.getState().brief).toBe("a cat learns to surf");
 		expect(addFundsDialog()).not.toBeNull();
 	});
 
@@ -107,6 +135,23 @@ describe("ComposerHero", () => {
 
 		expect(state.send).toHaveBeenCalledExactlyOnceWith("a cat learns to surf");
 		expect(addFundsDialog()).toBeNull();
+	});
+
+	it("leaves the composer for the canvas Sloppy writes on", async () => {
+		renderWith(BYOK_MODEL, "0");
+
+		await act(async () => submitButton()?.click());
+
+		expect(state.openWorkspace).toHaveBeenCalledOnce();
+	});
+
+	it("skips to a blank canvas without starting Sloppy", async () => {
+		renderWith(BYOK_MODEL, "0");
+
+		await act(async () => skipButton()?.click());
+
+		expect(state.openWorkspace).toHaveBeenCalledOnce();
+		expect(state.send).not.toHaveBeenCalled();
 	});
 
 	it("starts Sloppy once for a brief submitted twice while the balance is read", async () => {

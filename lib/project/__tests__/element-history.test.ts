@@ -24,7 +24,6 @@ import {
 } from "../element-history";
 
 const row = (overrides: Record<string, unknown> = {}) => ({
-	id: "11111111-1111-1111-1111-111111111111",
 	element_id: "el-1",
 	created_at: "2026-01-01T00:00:00.000Z",
 	element_type: "image",

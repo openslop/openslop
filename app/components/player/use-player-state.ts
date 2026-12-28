@@ -4,19 +4,13 @@ import type { PlayerRef } from "@remotion/player";
 import { useCallback, useSyncExternalStore } from "react";
 import { usePlayerControl } from "./player-control-context";
 
-type PlayerEvent =
-	| "frameupdate"
-	| "play"
-	| "pause"
-	| "volumechange"
-	| "mutechange";
+type PlayerEvent = "play" | "pause" | "volumechange" | "mutechange";
 
-export const FRAME_EVENTS: readonly PlayerEvent[] = ["frameupdate"];
 const PLAY_EVENTS: readonly PlayerEvent[] = ["play", "pause"];
 const VOLUME_EVENTS: readonly PlayerEvent[] = ["volumechange"];
 const MUTE_EVENTS: readonly PlayerEvent[] = ["mutechange"];
 
-export function usePlayerValue<T>(
+function usePlayerValue<T>(
 	events: readonly PlayerEvent[],
 	read: (player: PlayerRef) => T,
 	fallback: T,
@@ -37,10 +31,6 @@ export function usePlayerValue<T>(
 		() => (player ? read(player) : fallback),
 		() => fallback,
 	);
-}
-
-export function usePlayerFrame() {
-	return usePlayerValue(FRAME_EVENTS, (player) => player.getCurrentFrame(), 0);
 }
 
 export function usePlayerPlaying() {

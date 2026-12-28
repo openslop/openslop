@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { MODELS } from "@/lib/connectors/models";
 import { CONNECTOR_TYPES } from "@/lib/connectors/types";
+import { hostedProviderFor } from "../openslop";
 
 const classes = vi.hoisted(() => ({
 	RunwareImage: vi.fn(),
@@ -41,12 +42,6 @@ vi.mock("@/lib/providers/tts/cartesia", () => ({
 	CartesiaTTS: classes.CartesiaTTS,
 }));
 vi.mock("@/lib/providers/tts/mock", () => ({ MockTTS: classes.MockTTS }));
-
-/** The hosted table caches each provider for the life of its module, so every case loads a fresh one. */
-async function loadHostedProviderFor() {
-	vi.resetModules();
-	return (await import("../openslop")).hostedProviderFor;
-}
 
 const HOSTED = [
 	{
@@ -97,17 +92,15 @@ describe("hostedProviderFor", () => {
 	describe.each(HOSTED)(
 		"$type $model",
 		({ type, model, envVar, real, mock }) => {
-			it(`builds ${real} with ${envVar}`, async () => {
+			it(`builds ${real} with ${envVar}`, () => {
 				vi.stubEnv(envVar, "secret");
-				const hostedProviderFor = await loadHostedProviderFor();
 
 				expect(hostedProviderFor(type, model)).toBeInstanceOf(classes[real]);
 				expect(classes[real]).toHaveBeenCalledWith("secret");
 			});
 
-			it(`falls back to ${mock} without ${envVar}`, async () => {
+			it(`falls back to ${mock} without ${envVar}`, () => {
 				vi.stubEnv(envVar, undefined);
-				const hostedProviderFor = await loadHostedProviderFor();
 
 				expect(hostedProviderFor(type, model)).toBeInstanceOf(classes[mock]);
 				expect(classes[real]).not.toHaveBeenCalled();
@@ -115,17 +108,13 @@ describe("hostedProviderFor", () => {
 		},
 	);
 
-	it("finds a vendor for every hosted model", async () => {
-		const hostedProviderFor = await loadHostedProviderFor();
-
+	it("finds a vendor for every hosted model", () => {
 		for (const type of CONNECTOR_TYPES)
 			for (const model of Object.keys(MODELS[type].openslop ?? {}))
 				expect(() => hostedProviderFor(type, model)).not.toThrow();
 	});
 
-	it("throws for a model OpenSlop does not host", async () => {
-		const hostedProviderFor = await loadHostedProviderFor();
-
+	it("throws for a model OpenSlop does not host", () => {
 		expect(() => hostedProviderFor("video", "Seedance 2.5")).toThrow(
 			'"openslop" has no video model "Seedance 2.5"',
 		);
