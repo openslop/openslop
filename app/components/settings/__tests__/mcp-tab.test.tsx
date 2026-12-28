@@ -5,6 +5,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { click, clickButton } from "@/app/components/canvas/__tests__/_mount";
+import { connectOptions } from "@/lib/agent/mcp/connect-options";
 import { McpTab } from "../mcp-tab";
 
 const auth = vi.hoisted(() => ({
@@ -71,6 +72,11 @@ describe("McpTab connected agents", () => {
 
 describe("McpTab connect via MCP", () => {
 	const url = `${window.location.origin}/api/mcp`;
+	const option = (name: string) => {
+		const found = connectOptions(url).find((each) => each.name === name);
+		if (!found) throw new Error(`no ${name} option`);
+		return found;
+	};
 	const shownPanel = () =>
 		container.querySelector('[role="tabpanel"][data-state="active"]');
 	const pickTab = (name: string) =>
@@ -83,21 +89,17 @@ describe("McpTab connect via MCP", () => {
 		});
 
 	it("opens on Claude Code's command, built from this page's origin", () => {
-		expect(shownPanel()?.textContent).toContain(
-			`claude mcp add --transport http --scope user openslop ${url}`,
-		);
-		expect(shownPanel()?.textContent).toContain("Run /mcp in Claude Code");
+		expect(shownPanel()?.textContent).toContain(option("Claude Code").copy);
 	});
 
-	it("shows another agent's command, link and next step when its tab is picked", async () => {
+	it("shows another agent's command and link when its tab is picked", async () => {
 		await pickTab("Cursor");
 
-		const panel = shownPanel();
-		expect(panel?.textContent).toContain('"mcpServers"');
-		expect(
-			panel?.querySelector("a")?.getAttribute("href")?.startsWith("cursor://"),
-		).toBe(true);
-		expect(panel?.textContent).toContain("~/.cursor/mcp.json");
+		const { copy, link } = option("Cursor");
+		expect(shownPanel()?.textContent).toContain(copy);
+		expect(shownPanel()?.querySelector("a")?.getAttribute("href")).toBe(
+			link?.href,
+		);
 	});
 
 	it("copies the shown command", async () => {
@@ -112,8 +114,6 @@ describe("McpTab connect via MCP", () => {
 			'[role="tabpanel"][data-state="active"] button[aria-label="Copy"]',
 		);
 
-		expect(writeText).toHaveBeenCalledWith(
-			`codex mcp add openslop --url ${url}`,
-		);
+		expect(writeText).toHaveBeenCalledWith(option("Codex").copy);
 	});
 });

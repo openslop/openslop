@@ -9,7 +9,7 @@ Your own coding agent can work in OpenSlop: Claude Code, Codex, Cursor or any ot
 
 ## Connect
 
-Add OpenSlop as an MCP server in your agent. **Settings > MCP** has a **Connect via MCP** section with a tab for each agent: Claude Code, Codex, Cursor, Claude, ChatGPT, VS Code, Gemini CLI and Grok. Each tab gives you the command or URL to copy, a one-click link where the agent has one, and what to do next. For example, in Claude Code:
+Add OpenSlop as an MCP server in your agent. **Settings > MCP** has a **Connect via MCP** section with a tab for each [supported agent](../README.md#supported-agents). Each tab gives you the command, URL or config to copy, a one-click link where the agent has one, and what to do next. For example, in Claude Code:
 
 ```bash
 claude mcp add --transport http --scope user openslop https://app.openslop.ai/api/mcp

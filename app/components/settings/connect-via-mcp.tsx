@@ -65,7 +65,7 @@ function OptionCard({ label, copy, link, next }: ConnectOption) {
 						<CopyButton text={copy} />
 					</div>
 				</div>
-				<pre className="overflow-x-auto px-3 py-2 font-mono text-label whitespace-pre-wrap break-all text-foreground">
+				<pre className="px-3 py-2 font-mono text-label whitespace-pre-wrap break-all text-foreground">
 					{copy}
 				</pre>
 			</div>
@@ -81,7 +81,7 @@ export function ConnectViaMcp({ url }: { url: string }) {
 		<Tabs defaultValue={options[0]?.id} className="min-w-0 gap-3">
 			<TabsList
 				aria-label="Agent"
-				className="w-full max-w-full justify-start overflow-x-auto"
+				className="scroll-fade-r w-full justify-start overflow-x-auto"
 			>
 				{options.map((option) => (
 					<TabsTrigger key={option.id} value={option.id}>
