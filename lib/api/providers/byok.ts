@@ -1,6 +1,7 @@
 import "server-only";
 import type { ValidationResult } from "@/lib/connectors/provider-key";
 import type { BYOKProvider } from "@/lib/connectors/provider-catalog";
+import { OpenAIImage } from "@/lib/providers/image/openai";
 import { RunwareImage } from "@/lib/providers/image/runware";
 import { AnthropicLLM } from "@/lib/providers/llm/anthropic";
 import { OpenAILLM } from "@/lib/providers/llm/openai";
@@ -25,7 +26,7 @@ const VENDORS: Record<
 	Partial<{ [K in ConnectorType]: VendorClass<K> }>
 > = {
 	anthropic: { text: AnthropicLLM },
-	openai: { text: OpenAILLM },
+	openai: { text: OpenAILLM, image: OpenAIImage },
 	fal: { video: FalVideo },
 	runware: { image: RunwareImage, video: RunwareVideo },
 	cartesia: { speech: CartesiaTTS, captions: CartesiaSTT },

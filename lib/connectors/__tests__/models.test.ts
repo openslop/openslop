@@ -104,6 +104,8 @@ describe("listModels", () => {
 			row({ provider: "openslop", model: "Seedream 5 Lite" }),
 			row({ provider: "openslop", model: "Grok Imagine 2.0" }),
 			row({ provider: "openslop", model: "GPT Image 2.6 Sunburst" }),
+			row({ provider: "openai", model: "GPT Image 2.6 Sunburst" }),
+			row({ provider: "openai", model: "GPT Image 2.6 Flare" }),
 			row({ provider: "runware", model: "Muse Image" }),
 			row(SEEDREAM),
 			row({ provider: "runware", model: "Grok Imagine 2.0" }),
@@ -116,6 +118,7 @@ describe("modalitiesFor", () => {
 	it("names every type a provider has models for", () => {
 		expect(modalitiesFor("runware").sort()).toEqual(["image", "video"]);
 		expect(modalitiesFor("anthropic")).toEqual(["text"]);
+		expect(modalitiesFor("openai").sort()).toEqual(["image", "text"]);
 		expect(modalitiesFor("openslop")).toEqual([...CONNECTOR_TYPES]);
 	});
 });

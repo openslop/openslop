@@ -2,7 +2,7 @@ import { createOpenAI } from "@ai-sdk/openai";
 import type { SharedV3ProviderOptions } from "@ai-sdk/provider";
 import { OPENAI_LLM_MODELS } from "@/lib/connectors/llm/openai/models";
 import { isAvifUrl, isGifUrl, isSvgUrl } from "@/lib/connectors/image/enums";
-import { validateByProbe } from "../validate";
+import { validateOpenAIKey } from "../openai";
 import type { AgentModel } from "./agent-model";
 import {
 	aiSdkAgentModel,
@@ -43,11 +43,8 @@ const OPENAI: AiSdkVendor = {
 export class OpenAILLM implements LLMProvider {
 	constructor(private readonly apiKey: string) {}
 
-	/** Listing models is the cheapest call the API authenticates. */
 	async validate() {
-		return validateByProbe("https://api.openai.com/v1/models", {
-			headers: { Authorization: `Bearer ${this.apiKey}` },
-		});
+		return validateOpenAIKey(this.apiKey);
 	}
 
 	agentModel(modelId: string): AgentModel {
