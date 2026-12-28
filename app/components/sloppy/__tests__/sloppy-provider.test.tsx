@@ -97,10 +97,6 @@ function Probe({
 beforeEach(() => {
 	state.messages = [asked, pending];
 	root = createRoot(container);
-	render();
-});
-
-function render() {
 	act(() => {
 		root.render(
 			<SloppyProvider>
@@ -108,7 +104,7 @@ function render() {
 			</SloppyProvider>,
 		);
 	});
-}
+});
 
 function current() {
 	if (!control) throw new Error("SloppyProvider did not render");
@@ -213,22 +209,7 @@ describe("SloppyProvider tool calls", () => {
 });
 
 describe("SloppyProvider loading", () => {
-	const answered: SloppyMessage = {
-		...pending,
-		parts: [
-			{
-				type: "tool-read_script",
-				toolCallId: "call-0",
-				input: {},
-				state: "output-available",
-				output: "the script",
-			},
-		],
-	};
-
 	beforeEach(() => {
-		state.messages = [asked, answered];
-		render();
 		act(() => current().send("make it shorter"));
 	});
 

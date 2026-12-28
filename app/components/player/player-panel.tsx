@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { getAspectRatioValue } from "@/lib/project/aspect-ratio";
 import { useVideoSetting } from "@/lib/project/use-video-setting";
 import { SIDE_PLAYER_DEFAULT_WIDTH } from "./dock-layout";
@@ -28,7 +28,7 @@ function FitToAspectRatio({ children }: { children: ReactNode }) {
 	);
 }
 
-function TopPlayerPanelComponent() {
+export function TopPlayerPanel() {
 	const { size, handle } = useResize({
 		axis: "vertical",
 		handleEdge: "end",
@@ -49,7 +49,7 @@ function TopPlayerPanelComponent() {
 	);
 }
 
-function SidePlayerPanelComponent() {
+export function SidePlayerPanel() {
 	const { size, handle } = useResize({
 		axis: "horizontal",
 		handleEdge: "start",
@@ -70,6 +70,3 @@ function SidePlayerPanelComponent() {
 		</div>
 	);
 }
-
-export const TopPlayerPanel = memo(TopPlayerPanelComponent);
-export const SidePlayerPanel = memo(SidePlayerPanelComponent);

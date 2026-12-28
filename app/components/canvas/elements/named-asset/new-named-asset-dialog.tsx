@@ -46,7 +46,6 @@ export function NewNamedAssetDialog({
 
 	const handleSubmit = (event: React.FormEvent) => {
 		event.preventDefault();
-		if (!canSubmit) return;
 		onCreated(kind, assetName);
 	};
 

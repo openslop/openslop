@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { createRequiredContext } from "@/lib/components/create-required-context";
 import type { BottomView } from "./bottom-views";
 
@@ -12,6 +12,7 @@ export { useBottomView };
 
 export function BottomViewProvider({ children }: { children: ReactNode }) {
 	const [view, setView] = useState<BottomView>("timeline");
-	const value = useMemo(() => ({ view, setView }), [view]);
-	return <BottomViewContext value={value}>{children}</BottomViewContext>;
+	return (
+		<BottomViewContext value={{ view, setView }}>{children}</BottomViewContext>
+	);
 }

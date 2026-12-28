@@ -40,15 +40,8 @@ export function mergeNeeds(
 /** The person's own switches, over where each level starts. */
 export type MediaSwitches = Partial<Record<SetupMedia, boolean>>;
 
-export function isMediaOn(
-	level: NeedLevel,
-	switched: boolean | undefined,
-): boolean {
-	return switched ?? level !== "optional";
-}
-
 export const activeMedia = (
 	needs: Record<SetupMedia, NeedLevel>,
 	switches: MediaSwitches,
 ): SetupMedia[] =>
-	SETUP_MEDIA.filter((media) => isMediaOn(needs[media], switches[media]));
+	SETUP_MEDIA.filter((media) => switches[media] ?? needs[media] !== "optional");

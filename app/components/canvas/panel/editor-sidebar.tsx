@@ -194,7 +194,7 @@ function PanelRailItem({ panelKey }: { panelKey: PanelKey }) {
 }
 
 /** Room for a panel card of about 280px, up to about twice that. */
-const PANEL_WIDTH = { default: 300, min: 300, max: 490 };
+const PANEL_WIDTH = { defaultSize: 300, minSize: 300, maxSize: 490 };
 
 function Rail() {
 	return (
@@ -227,9 +227,7 @@ function Rail() {
 function ResizablePanel({ children }: { children: ReactNode }) {
 	const { size, handle } = useResize({
 		axis: "horizontal",
-		defaultSize: PANEL_WIDTH.default,
-		minSize: PANEL_WIDTH.min,
-		maxSize: PANEL_WIDTH.max,
+		...PANEL_WIDTH,
 		handleEdge: "end",
 	});
 	return (

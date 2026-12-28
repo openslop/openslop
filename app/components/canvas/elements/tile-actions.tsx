@@ -75,19 +75,15 @@ export function TileCorner({
 	);
 }
 
-type TileAction = {
-	text: string;
-	ariaLabel: string;
-	icon: IconComponent;
-	onSelect: () => void;
-	destructive?: boolean;
-};
+/** What a tile can do from its face or its ⋮, where `text` is enough because the menu names the tile. */
+export type TileAction = TilePrimary & { text: string; destructive?: boolean };
 
 export function TileActions({
 	name,
 	onRemove,
 	removeFrom,
 	onDelete,
+	menuActions = [],
 	menu,
 }: {
 	name: string;
@@ -95,32 +91,35 @@ export function TileActions({
 	/** What Remove takes the tile off, when its label should say. */
 	removeFrom?: string;
 	onDelete?: () => void;
+	/** Always in the ⋮, even alone. */
+	menuActions?: TileAction[];
 	menu?: ReactNode;
 }) {
 	const from = removeFrom ? ` from ${removeFrom}` : "";
 	const actions = compact<TileAction>([
 		onRemove && {
 			text: `Remove${from}`,
-			ariaLabel: `Remove ${name}${from}`,
+			label: `Remove ${name}${from}`,
 			icon: X,
 			onSelect: onRemove,
 		},
 		onDelete && {
 			text: "Delete",
-			ariaLabel: `Delete ${name}`,
+			label: `Delete ${name}`,
 			icon: Trash2,
 			onSelect: onDelete,
 			destructive: true,
 		},
 	]);
-	if (!menu && actions.length === 0) return null;
+	const needsMenu = Boolean(menu) || menuActions.length > 0;
+	if (!needsMenu && actions.length === 0) return null;
 	const [onlyAction] = actions;
-	const showsSingleButton = !menu && actions.length === 1;
+	const showsSingleButton = !needsMenu && actions.length === 1;
 	return (
 		<Toolbar variant="tile" className={REVEAL_ON_HOVER.tile}>
 			{showsSingleButton ? (
 				<TileToolbarButton
-					label={onlyAction.ariaLabel}
+					label={onlyAction.label}
 					tooltip={onlyAction.text}
 					tone={onlyAction.destructive ? "destructive" : undefined}
 					onClick={onlyAction.onSelect}
@@ -138,16 +137,12 @@ export function TileActions({
 						</TileToolbarButton>
 					</DropdownMenuTrigger>
 					<DropdownMenuContent align="end" className="min-w-40">
+						{menuActions.map((action) => (
+							<TileActionItem key={action.text} {...action} />
+						))}
 						{menu}
 						{actions.map((action) => (
-							<TileMenuItem
-								key={action.text}
-								icon={action.icon}
-								variant={action.destructive ? "destructive" : undefined}
-								onSelect={action.onSelect}
-							>
-								{action.text}
-							</TileMenuItem>
+							<TileActionItem key={action.text} {...action} />
 						))}
 					</DropdownMenuContent>
 				</DropdownMenu>
@@ -169,6 +164,23 @@ export function TileMenuItem({
 	);
 }
 
+export function TileActionItem({
+	text,
+	icon,
+	onSelect,
+	destructive,
+}: TileAction) {
+	return (
+		<TileMenuItem
+			icon={icon}
+			variant={destructive ? "destructive" : undefined}
+			onSelect={onSelect}
+		>
+			{text}
+		</TileMenuItem>
+	);
+}
+
 function TileToolbarButton({
 	label,
 	tooltip,
@@ -181,21 +193,16 @@ function TileToolbarButton({
 	);
 }
 
-/** The large view of `viewed`: its face action, its menu item, and the dialog that outlives the menu closing. */
+/** The large view of `viewed`: the action that opens it, and the dialog that outlives the menu closing. */
 export function useViewLarger(viewed: MediaViewerProps) {
 	const [open, setOpen] = useState(false);
-	const show = () => setOpen(true);
 	return {
-		primary: {
+		action: {
+			text: "View larger",
 			label: `View ${viewed.name} larger`,
 			icon: Maximize2,
-			onSelect: show,
-		} satisfies TilePrimary,
-		menuItem: (
-			<TileMenuItem icon={Maximize2} onSelect={show}>
-				View larger
-			</TileMenuItem>
-		),
+			onSelect: () => setOpen(true),
+		} satisfies TileAction,
 		dialog: (
 			<MediaViewerDialog {...viewed} open={open} onOpenChange={setOpen} />
 		),

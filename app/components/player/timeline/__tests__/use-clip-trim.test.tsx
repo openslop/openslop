@@ -1,9 +1,11 @@
 // @vitest-environment happy-dom
 
-import { act } from "react";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { content, scene } from "@/lib/canvas/__tests__/_fixtures";
-import { mountOnCanvas } from "@/app/components/canvas/__tests__/_mount";
+import {
+	mountOnCanvas,
+	pointer,
+} from "@/app/components/canvas/__tests__/_mount";
 import { findElementById } from "@/lib/canvas/editor-ops";
 import { getTrimEnd, getTrimStart } from "@/lib/canvas/element-attributes";
 import { isContentElement } from "@/lib/canvas/guards";
@@ -57,20 +59,9 @@ const stored = () => {
 function dragHandle(edge: "start" | "end", fromX: number, toX: number) {
 	const handle = document.querySelector(`[data-testid="${edge}"]`);
 	if (!handle) throw new Error(`no ${edge} handle`);
-	const pointer = (type: string, clientX: number) =>
-		act(() => {
-			handle.dispatchEvent(
-				new PointerEvent(type, {
-					bubbles: true,
-					button: 0,
-					pointerId: 1,
-					clientX,
-				}),
-			);
-		});
-	pointer("pointerdown", fromX);
-	pointer("pointermove", toX);
-	pointer("pointerup", toX);
+	pointer(handle, "pointerdown", fromX);
+	pointer(handle, "pointermove", toX);
+	pointer(handle, "pointerup", toX);
 }
 
 it("stores the dragged end as the element's out-point, leaving its in-point", () => {

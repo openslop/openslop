@@ -5,13 +5,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import type { GenerationJob } from "@/lib/generation/element-generation";
 import { GenerationIndicator } from "../generation-indicator";
-
-const generating = (startedAt = Date.now()): GenerationJob => ({
-	state: "generating",
-	startedAt,
-});
 
 const render = (node: React.ReactNode) =>
 	renderToStaticMarkup(<TooltipProvider>{node}</TooltipProvider>);
@@ -51,7 +45,10 @@ describe("GenerationIndicator clock", () => {
 		await act(async () =>
 			root.render(
 				<TooltipProvider>
-					<GenerationIndicator job={generating(7_000)} queuedReason={null} />
+					<GenerationIndicator
+						job={{ state: "generating", startedAt: 7_000 }}
+						queuedReason={null}
+					/>
 				</TooltipProvider>,
 			),
 		);

@@ -86,6 +86,7 @@ describe("store snapshot", () => {
 
 		expect(snapshot).toEqual({
 			title: "",
+			brief: "",
 			videoSettings: VideoSettingsSchema.parse({}),
 			scriptSettings: ScriptSettingsSchema.parse({}),
 			models: {},

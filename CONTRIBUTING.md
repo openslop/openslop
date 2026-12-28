@@ -100,6 +100,7 @@ e2e needs a browser: `npx playwright install --with-deps chromium`
 
 Read [CONVENTIONS.md](CONVENTIONS.md). It's strict on purpose, and [PHILOSOPHY.md](PHILOSOPHY.md) explains why. Stuff that gets PRs bounced most:
 
+- Costs more than it gives. Working isn't enough
 - One way to do a thing. No one-off wiring
 - No `!` non-null assertions (lint fails)
 - Fail loudly, don't swallow errors

@@ -2,13 +2,12 @@ import { describe, expect, it } from "vitest";
 import { Editor, Transforms } from "slate";
 import { matchNames, mentionAt, mentionGroups } from "../name-refs";
 import { ZERO_WIDTH_SPACE } from "../constants";
-import { SCENE_TYPE, type ContentElement } from "../types";
+import type { ContentElement } from "../types";
 import { element, makeEditor } from "./_assets";
+import { scene } from "./_fixtures";
 
 const caretAtEnd = (content: ContentElement) => {
-	const editor = makeEditor([
-		{ id: "s", type: SCENE_TYPE, children: [content] },
-	]);
+	const editor = makeEditor([scene([content])]);
 	Transforms.select(editor, Editor.end(editor, []));
 	return editor;
 };

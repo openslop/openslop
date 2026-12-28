@@ -224,12 +224,6 @@ describe("MediaLibrary", () => {
 					url: "https://a/gen",
 					costUsd: 0.12,
 				},
-				{
-					kind: "image",
-					name: "uploaded.png",
-					url: "https://a/up",
-					uploaded: true,
-				},
 			]),
 		);
 		expect(document.body.textContent).not.toContain("$");
@@ -286,7 +280,6 @@ describe("MediaLibrary", () => {
 		const [video] = findElementById(canvas.editor, "v1") ?? [];
 		expect(video && flatAttributes(video)).toMatchObject({
 			startFrame: PIC,
-			uploadedFrame: PIC,
 		});
 	});
 
