@@ -11,6 +11,7 @@ import { getContentElements } from "@/lib/canvas/scenes";
 import { DEFAULT_MODELS, listModels } from "@/lib/connectors/models";
 import { leave } from "@/lib/components/__tests__/_leave";
 import type { CanvasEditor } from "@/lib/canvas/types";
+import { failedOutcome } from "@/lib/generation/element-generation";
 import { buildNode } from "@/lib/generation/generation-graph";
 import {
 	GenerationQueueProvider,
@@ -18,6 +19,7 @@ import {
 } from "@/lib/generation/generation-queue-provider";
 import type { GenerationQueue } from "@/lib/generation/queue";
 import { buildCtx } from "@/lib/generation/__tests__/_context";
+import { imageNode } from "@/lib/generation/__tests__/_graph";
 import { storageOf } from "@/lib/generation/__tests__/_history";
 import { content } from "@/lib/project/__tests__/_document";
 import type { SaveProjectInput } from "@/lib/project/api";
@@ -185,6 +187,19 @@ describe("useEditorSession", () => {
 			});
 		});
 
+		it("saves a first generation that failed, so leaving does not ask", async () => {
+			await open(createProjectStore());
+			const { id } = openedImage();
+
+			act(() => session?.queue.setError(id, "No credits left"));
+			await waitForAutosave();
+
+			expect(saveProject.mock.lastCall?.[1].generation).toEqual({
+				[id]: failedOutcome("No credits left"),
+			});
+			expect(leave()).toBe(false);
+		});
+
 		const rewriteImage = (text: string) =>
 			act(async () => {
 				if (!session) throw new Error("no project is open");
@@ -216,6 +231,19 @@ describe("useEditorSession", () => {
 			expect(leave()).toBe(true);
 
 			await waitForAutosave();
+			expect(leave()).toBe(false);
+		});
+
+		it("does not ask before leaving once a first generation is cancelled", async () => {
+			await open(createProjectStore());
+			vi.stubGlobal("fetch", () => new Promise(() => {}));
+			const { id } = openedImage();
+			act(() => session?.queue.enqueueGraph([imageNode(id)]));
+			await rewriteImage("a mole");
+			await waitForAutosave();
+
+			act(() => session?.queue.cancel(id));
+
 			expect(leave()).toBe(false);
 		});
 

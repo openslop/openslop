@@ -75,12 +75,6 @@ describe("FalVideo", () => {
 			);
 		});
 
-		it("asks for portrait when the shot is taller than wide", async () => {
-			await submit({ prompt: "a sunset", width: 720, height: 1280 });
-
-			expect(submitted()?.body?.aspect_ratio).toBe("9:16");
-		});
-
 		it("opens on a start frame through reference-to-video, its aspect from the frame", async () => {
 			await submit({ prompt: "it moves", frameImage: "https://img/frame.png" });
 
@@ -92,6 +86,18 @@ describe("FalVideo", () => {
 					image_urls: [],
 					elements: [],
 				},
+			});
+		});
+
+		it("shows Kling the reference images of a shot with no characters", async () => {
+			await submit({
+				prompt: "a sunset",
+				referenceImages: ["https://img/ref.png"],
+			});
+
+			expect(submitted()).toMatchObject({
+				url: "https://queue.fal.run/kling/v4/reference-to-video",
+				body: { image_urls: ["https://img/ref.png"], aspect_ratio: "16:9" },
 			});
 		});
 
@@ -191,6 +197,15 @@ describe("FalVideo", () => {
 			});
 		});
 	});
+
+	it.each(["kling/v4", "bytedance/seedance-2.5"])(
+		"asks %s for portrait when the shot is taller than wide",
+		async (model) => {
+			await submit({ prompt: "a sunset", model, width: 720, height: 1280 });
+
+			expect(submitted()?.body?.aspect_ratio).toBe("9:16");
+		},
+	);
 
 	it("names fal's own complaint when it refuses the request", async () => {
 		answer = () =>

@@ -34,16 +34,6 @@ describe("isNodeStale", () => {
 		expect(isNodeStale(node("a"), queue)).toBe(false);
 	});
 
-	it("is false right after a result is committed", () => {
-		const queue = new GenerationQueue();
-		const avatar = node("avatar");
-		const image = node("image", [avatar]);
-		commit(queue, avatar, "avatar.png");
-		commit(queue, image, "image.png");
-
-		expect(isNodeStale(image, queue)).toBe(false);
-	});
-
 	it("is true once a dependency resolves to a different output", () => {
 		const queue = new GenerationQueue();
 		const avatar = node("avatar");

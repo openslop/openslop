@@ -11,6 +11,7 @@ import {
 	ProjectDataSchema,
 	type ProjectStore,
 } from "@/lib/project/store";
+import { TEMPLATES } from "@/lib/templates/templates";
 import { click } from "../canvas/__tests__/_mount";
 import ComposerHero from "../composer-hero";
 
@@ -19,6 +20,7 @@ const state = vi.hoisted(() => {
 	return {
 		send: vi.fn(),
 		openWorkspace: vi.fn(),
+		applyTemplate: vi.fn(),
 		balanceUsd: "0",
 		textModel,
 	};
@@ -44,7 +46,7 @@ vi.mock("@/lib/generation/generation-queue-provider", () => ({
 	useGenerationQueue: () => ({ isBusy: () => true }),
 }));
 vi.mock("@/lib/templates/use-template", () => ({
-	useTemplate: () => ({ applyTemplate: () => {} }),
+	useTemplate: () => ({ applyTemplate: state.applyTemplate }),
 }));
 vi.mock("@/lib/project/project-provider", () => ({
 	useProjectId: () => "project-1",
@@ -97,6 +99,11 @@ const skipButton = () =>
 		({ textContent }) => textContent === "Skip to a blank canvas",
 	);
 
+const templateCard = (title: string) =>
+	Array.from(document.body.querySelectorAll("button")).find(({ textContent }) =>
+		textContent?.startsWith(title),
+	);
+
 const addFundsDialog = () => document.body.querySelector('[role="dialog"]');
 
 describe("ComposerHero", () => {
@@ -135,6 +142,27 @@ describe("ComposerHero", () => {
 
 		expect(state.send).toHaveBeenCalledExactlyOnceWith("a cat learns to surf");
 		expect(addFundsDialog()).toBeNull();
+	});
+
+	it("starts Sloppy after the user closes Add funds and picks a model they hold a key for", async () => {
+		renderWith({ provider: HOSTED_PROVIDER, model: "Claude Opus 5.5" }, "0");
+		await act(async () => submitButton()?.click());
+		await click('[role="dialog"] button[aria-label="Close"]');
+
+		renderWith(BYOK_MODEL, "0");
+		await act(async () => submitButton()?.click());
+
+		expect(state.send).toHaveBeenCalledExactlyOnceWith("a cat learns to surf");
+	});
+
+	it("sets the project up from the template picked, with its example prompt as the brief", async () => {
+		const [, template] = TEMPLATES;
+		renderWith(BYOK_MODEL, "0");
+
+		await act(async () => templateCard(template.showcase.title)?.click());
+
+		expect(state.applyTemplate).toHaveBeenCalledExactlyOnceWith(template.id);
+		expect(store.getState().brief).toBe(template.showcase.examplePrompt);
 	});
 
 	it("leaves the composer for the canvas Sloppy writes on", async () => {

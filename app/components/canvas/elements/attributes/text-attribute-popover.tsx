@@ -42,6 +42,7 @@ export function TextAttributePopover({
 			</AttributeTrigger>
 			<PopoverContent
 				align="start"
+				aria-label={label}
 				onEscapeKeyDown={() => {
 					cancelRef.current = true;
 				}}

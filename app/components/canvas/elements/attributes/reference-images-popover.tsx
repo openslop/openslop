@@ -206,7 +206,11 @@ export function ReferenceImagesPopover({
 			>
 				{count ? <span className="font-numeric">{count}</span> : "None"}
 			</AttributeTrigger>
-			<PopoverContent align="end" className={THUMBNAIL_POPOVER_WIDTH}>
+			<PopoverContent
+				align="end"
+				aria-label={target.label}
+				className={THUMBNAIL_POPOVER_WIDTH}
+			>
 				<ReferenceImagesEditor
 					{...target}
 					Section={AttributePopoverSection}

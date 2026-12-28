@@ -1,4 +1,4 @@
-import type { LanguageModelV4 } from "@ai-sdk/provider";
+import type { LanguageModelV4, SharedV4FileData } from "@ai-sdk/provider";
 import {
 	type LanguageModelMiddleware,
 	type LanguageModelUsage,
@@ -8,13 +8,11 @@ import {
 	type BYOKProvider,
 	PROVIDER_CATALOG,
 } from "@/lib/connectors/provider-catalog";
-import { resizedImage } from "../resized-image";
+import { fetchOk } from "@/lib/api/asset-bundle";
+import { blobStore } from "@/lib/blob";
+import { isLocalMode } from "@/lib/local-mode";
 import type { AgentModel } from "./agent-model";
-import {
-	keepNewestImages,
-	replaceImageUrls,
-	toolResultImages,
-} from "./tool-result-images";
+import { keepNewestImages, replaceImageUrls } from "./tool-result-images";
 
 /** USD per million tokens. */
 type TokenRates = {
@@ -29,13 +27,10 @@ export type TokenPrice = TokenRates & {
 	longPrompt?: TokenRates & { overTokens: number };
 };
 
-export type ImageLimits = {
+export type ImageRules = {
 	maxImages: number;
-	/** Past this many images, every one is sent at most `maxEdgePx` a side. */
-	maxFullSize: number;
-	maxEdgePx: number;
-	/** An image the model can't read as it is, sent as a raster copy instead. */
-	unreadable: (url: string) => boolean;
+	/** The URL the vendor is sent for an image. */
+	sentUrl: (url: URL) => Promise<URL>;
 };
 
 /** What sets one vendor apart on the AI SDK; everything else is shared. */
@@ -46,7 +41,7 @@ export type AiSdkVendor = Pick<
 	provider: BYOKProvider;
 	model: (apiKey: string, modelId: string) => LanguageModelV4;
 	prices: Readonly<Record<string, TokenPrice>>;
-	images: (modelId: string) => ImageLimits;
+	images: (modelId: string) => ImageRules;
 	middleware?: LanguageModelMiddleware[];
 };
 
@@ -81,23 +76,23 @@ function costOf(
 
 const IMAGES_DROPPED_PER_BATCH = 10;
 
-const fitImages = (
-	provider: BYOKProvider,
-	{ maxImages, maxFullSize, maxEdgePx, unreadable }: ImageLimits,
-) =>
+/** In local mode our store is on the user's machine, where no vendor can fetch from. */
+const imageData = async (url: URL): Promise<SharedV4FileData> =>
+	isLocalMode() && blobStore.holds(url.href)
+		? { type: "data", data: await (await fetchOk(url.href, "image")).bytes() }
+		: { type: "url", url };
+
+const fitImages = ({ maxImages, sentUrl }: ImageRules) =>
 	({
 		transformParams: async ({ params }) => {
 			const prompt = keepNewestImages(params.prompt, {
 				max: maxImages,
 				batchSize: IMAGES_DROPPED_PER_BATCH,
 			});
-			const resizeAll = toolResultImages(prompt).length > maxFullSize;
 			return {
 				...params,
 				prompt: await replaceImageUrls(prompt, async (url) =>
-					resizeAll || unreadable(url.href)
-						? resizedImage(provider, url, maxEdgePx)
-						: url,
+					imageData(await sentUrl(url)),
 				),
 			};
 		},
@@ -112,7 +107,7 @@ export function aiSdkAgentModel(
 		model: wrapLanguageModel({
 			model: vendor.model(apiKey, modelId),
 			middleware: [
-				fitImages(vendor.provider, vendor.images(modelId)),
+				fitImages(vendor.images(modelId)),
 				...(vendor.middleware ?? []),
 			],
 		}),
