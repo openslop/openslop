@@ -24,7 +24,7 @@ const ImageSchema = z.object({
 export const ResultViewSchema = z.object({
 	durationSec: z.number(),
 	images: z.array(ImageSchema),
-	/** A video's, on its own to open another video on. */
+	/** A video's last played frame, the URL to open another video on. */
 	lastFrameUrl: z.string().optional(),
 	words: z.array(CaptionSchema),
 });

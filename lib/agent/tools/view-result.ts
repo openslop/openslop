@@ -2,7 +2,8 @@ import { dedent } from "@/lib/dedent";
 import { z } from "zod";
 import { Eye } from "@/components/ui/icon";
 import { ResultViewSchema, type ResultView } from "../element-result";
-import { defineTool, imageOutput, seconds } from "./define-tool";
+import { seconds } from "@/lib/format";
+import { defineTool, imageOutput } from "./define-tool";
 
 const imageLine = ({ url, times }: ResultView["images"][number]) =>
 	times
@@ -31,9 +32,9 @@ export const viewResult = defineTool({
 	  Look at what an element holds, generated or uploaded, and compare it to the element's
 	  text. Look before commenting on a result. An image comes back as itself. A video
 	  comes back as its full length, the URL of its last frame, and contact sheets of a frame a
-	  second (further apart in a long video) from trimStart to trimEnd, in reading order with each
-	  frame's time on it. A voice line, sound or music comes back as its length, with every word
-	  and when it is said where there are words. Take the id from read_script.
+	  second from trimStart to trimEnd, in reading order with each frame's time on it. A voice
+	  line, sound or music comes back as its length, with every word and when it is said where
+	  there are words. Take the id from read_script.
 	`,
 	input: z.object({
 		id: z

@@ -63,14 +63,17 @@ export async function decodeFrames(
 			track,
 			edgePx ? await longEdge(track, edgePx) : undefined,
 		);
-		const canvases: HTMLCanvasElement[] = [];
+		const frames: DecodedFrame[] = [];
 		for await (const frame of sink.canvasesAtTimestamps(
 			times.map((at) => start + at),
 		)) {
 			if (!frame) throw new Error("Could not decode the video's frames");
-			canvases.push(frame.canvas as HTMLCanvasElement);
+			frames.push({
+				at: times[frames.length],
+				canvas: frame.canvas as HTMLCanvasElement,
+			});
 		}
-		return canvases.map((canvas, index) => ({ at: times[index], canvas }));
+		return frames;
 	} finally {
 		input.dispose();
 	}

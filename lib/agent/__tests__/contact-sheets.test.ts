@@ -4,7 +4,7 @@ import { contactSheets } from "../contact-sheets";
 
 type Drawn = { width: number; height: number; labels: string[] };
 
-const frame = vi.hoisted(() => ({ width: 500, height: 281 }));
+const frame = vi.hoisted(() => ({ width: 280, height: 158 }));
 const sheets: Drawn[] = [];
 
 vi.mock("@/lib/connectors/video/capture-frames", async (importActual) => ({
@@ -37,7 +37,7 @@ const blankSheet = () => {
 
 beforeEach(() => {
 	sheets.length = 0;
-	Object.assign(frame, { width: 500, height: 281 });
+	Object.assign(frame, { width: 280, height: 158 });
 	vi.stubGlobal("document", { createElement: blankSheet });
 });
 
@@ -69,41 +69,41 @@ describe("contactSheets", () => {
 	});
 
 	it.each([
-		["landscape", { width: 500, height: 281 }],
-		["portrait", { width: 281, height: 500 }],
-	])("fits half a minute of %s video on two sheets", async (shape, size) => {
+		["landscape", { width: 280, height: 158 }],
+		["portrait", { width: 158, height: 280 }],
+	])("fits half a minute of %s video on one sheet", async (shape, size) => {
 		Object.assign(frame, size);
 
-		const [first, second, ...rest] = await contactSheets(
+		const [first, ...rest] = await contactSheets(
 			`https://vid/${shape}.mp4`,
 			whole(30),
 		);
 
 		expect(rest).toEqual([]);
-		expect([...first.times, ...second.times]).toEqual([
+		expect(first.times).toEqual([
 			...Array.from({ length: 30 }, (_, sec) => sec),
 			lastFrameSec(30),
 		]);
 		for (const { width, height } of sheets)
-			expect(Math.max(width, height)).toBeLessThanOrEqual(2048);
+			expect(Math.max(width, height)).toBeLessThanOrEqual(1932);
 	});
 
-	it("never leaves over a second between frames of a length that isn't whole", async () => {
+	it("keeps whole seconds for a length that isn't whole, then its last frame", async () => {
 		const [{ times }] = await contactSheets(
 			"https://vid/fraction.mp4",
 			whole(5.04),
 		);
 
-		expect(times.at(-1)).toBe(lastFrameSec(5.04));
-		times
-			.slice(1)
-			.forEach((at, index) => expect(at - times[index]).toBeLessThanOrEqual(1));
+		expect(times).toEqual([0, 1, 2, 3, 4, 5, lastFrameSec(5.04)]);
 	});
 
-	it("spreads the frames of a long video instead of adding sheets without end", async () => {
-		const long = await contactSheets("https://vid/long.mp4", whole(1200));
+	it("keeps a frame a second however long the video is", async () => {
+		const long = await contactSheets("https://vid/long.mp4", whole(600));
+		const times = long.flatMap((sheet) => sheet.times);
 
-		expect(long.length).toBeLessThanOrEqual(3);
-		expect(long.at(-1)?.times.at(-1)).toBe(lastFrameSec(1200));
+		expect(times).toEqual([
+			...Array.from({ length: 600 }, (_, sec) => sec),
+			lastFrameSec(600),
+		]);
 	});
 });

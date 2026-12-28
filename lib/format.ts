@@ -48,6 +48,8 @@ const USD = new Intl.NumberFormat("en-US", {
 	roundingPriority: "morePrecision",
 });
 
+export const seconds = (value: number) => `${value.toFixed(2)}s`;
+
 export const formatCost = (usd: number): string =>
 	usd === 0 ? "Free" : USD.format(usd);
 

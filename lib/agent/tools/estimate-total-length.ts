@@ -7,7 +7,8 @@ import {
 } from "@/lib/project/video-length";
 import { trimEndDef } from "@/lib/connectors/attributes/common";
 import { Hourglass } from "@/components/ui/icon";
-import { defineTool, seconds } from "./define-tool";
+import { seconds } from "@/lib/format";
+import { defineTool } from "./define-tool";
 
 const minutes = (sec: number) => (sec / 60).toFixed(1);
 
