@@ -102,9 +102,13 @@ describe("canvasVersionStorage", () => {
 			{ id: "v2", updated_at: "2026-01-01", ...saved("two") },
 		);
 
-		await storage.update("v2", saved("two, edited"));
+		const edited = {
+			...content("two, edited"),
+			generation: { "el-2": failedOutcome("timed out") },
+		};
+		await storage.update("v2", edited);
 
 		expect(await storage.read("v1")).toEqual(saved("one"));
-		expect(await storage.read("v2")).toEqual(saved("two, edited"));
+		expect(await storage.read("v2")).toEqual(edited);
 	});
 });

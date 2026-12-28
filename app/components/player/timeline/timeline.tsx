@@ -9,6 +9,7 @@ import {
 } from "react";
 import { scrollToElement } from "@/app/components/canvas/utils/scroll-to";
 import { Timeline as TimelineIcon } from "@/components/ui/icon";
+import type { LayerType } from "@/lib/canvas/types";
 import { renderPrompt } from "@/lib/connectors/name-refs";
 import { toFrames } from "@/lib/render/frames";
 import { clamp, cn } from "@/lib/utils";
@@ -24,7 +25,6 @@ import {
 import { TimelineHoverHead, type HoverHeadHandle } from "./timeline-hover-head";
 import { TimelinePlayhead } from "./timeline-playhead";
 import { TimelineSnapGuide } from "./timeline-snap-guide";
-import { LANE_HEIGHT } from "../dock-layout";
 import { TimelineRuler } from "./timeline-ruler";
 import {
 	buildCaptionRows,
@@ -38,6 +38,12 @@ import { useClipTrim } from "./use-clip-trim";
 import { useSnapTargets, type SnapTargetsFor } from "./use-snap-targets";
 
 const MIN_CLIP_WIDTH_PX = 2;
+
+const LANE_HEIGHT: Record<LayerType | "captions", string> = {
+	visual: "h-20",
+	audio: "h-16",
+	captions: "h-7",
+};
 
 type ClipProps<T> = {
 	clip: T;

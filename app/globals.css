@@ -46,7 +46,6 @@
 		background-color: color-mix(in oklab, var(--scrollbar) 65%, transparent);
 		background-clip: content-box;
 		border: 2px solid transparent;
-		border-radius: 9999px;
 	}
 }
 
@@ -600,7 +599,6 @@
 	border-radius: inherit;
 	background-image: url("/grain.png");
 	background-size: 50px 50px;
-	background-repeat: repeat;
 	opacity: var(--grain-opacity);
 	pointer-events: none;
 	z-index: 1;
@@ -756,10 +754,6 @@
 	padding: 1px;
 	border-radius: inherit;
 	pointer-events: none;
-	-webkit-mask:
-		linear-gradient(#000 0 0) content-box,
-		linear-gradient(#000 0 0);
-	-webkit-mask-composite: xor;
 	mask:
 		linear-gradient(#000 0 0) content-box,
 		linear-gradient(#000 0 0);
@@ -1034,7 +1028,6 @@
 	);
 	background-size: 200% auto;
 	background-clip: text;
-	-webkit-background-clip: text;
 	-webkit-text-fill-color: transparent;
 	animation: shimmer 2s linear infinite;
 }

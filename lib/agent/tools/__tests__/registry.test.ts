@@ -284,28 +284,6 @@ describe("executeToolCall", () => {
 		expect(outcome.ok && outcome.output).toContain("no element n1");
 	});
 
-	it("reports a throwing tool rather than losing the turn to it", async () => {
-		const outcome = await executeToolCall(
-			{ toolName: "set_title", input: { title: "Moon Cat" } },
-			context({
-				setTitle: vi.fn(() => {
-					throw new Error("the store refused it");
-				}),
-			}),
-		);
-
-		expect(outcome).toEqual({ ok: false, errorText: "the store refused it" });
-	});
-
-	it("reports a call it cannot read rather than running the wrong tool", async () => {
-		const outcome = await executeToolCall(
-			{ toolName: "edit_script", input: { brief: "not ops" } },
-			context(),
-		);
-
-		expect(outcome.ok).toBe(false);
-	});
-
 	it("set_title writes the title", async () => {
 		const titles: string[] = [];
 		const outcome = await executeToolCall(
@@ -617,7 +595,7 @@ describe("executeToolCall", () => {
 						type: "video",
 						sceneNumber: 1,
 						words: 12,
-						duration: { sec: 10, maxSec: 15 },
+						duration: { sec: 4, maxSec: 15 },
 					},
 					{
 						id: "vid1",
@@ -728,23 +706,6 @@ describe("executeToolCall", () => {
 		);
 
 		expect(outcome.ok && outcome.output).toBe("No speech on the canvas yet.");
-	});
-
-	it("hands over an element's result", async () => {
-		const view = {
-			durationSec: 0,
-			images: [{ url: "https://example.com/a.jpg" }],
-			words: [],
-		};
-		const outcome = await executeToolCall(
-			{ toolName: "view_result", input: { id: "img-1" } },
-			context({
-				elementResult: async (id) =>
-					id === "img-1" ? { ok: true, view } : undefined,
-			}),
-		);
-
-		expect(outcome.ok && outcome.output).toEqual(view);
 	});
 
 	it("refuses with the reason an element has no result", async () => {

@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
 
 import { act } from "react";
-import { createRoot } from "react-dom/client";
-import { describe, expect, it, vi } from "vitest";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { click, clickButton } from "@/app/components/canvas/__tests__/_mount";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -57,18 +57,27 @@ describe("ExportButton", () => {
 	it("waits for Sloppy to finish, even with every element generated", () => {
 		expect(render({ sloppyBusy: true })).toContain('aria-disabled="true"');
 	});
+});
+
+describe("the export popover", () => {
+	let root: Root;
+
+	beforeEach(async () => {
+		root = createRoot(document.body.appendChild(document.createElement("div")));
+		act(() => root.render(exportButton()));
+		await click('button[aria-label="Export"]');
+	});
+
+	afterEach(() => act(() => root.unmount()));
+
+	const startExport = () => clickButton("Export", '[role="dialog"]');
 
 	it("renders the video and offers the finished file to download", async () => {
 		vi.mocked(runRender).mockImplementation(async function* () {
 			yield { type: "done", url: "https://cdn/out.mp4", size: 1024 };
 		});
-		const root = createRoot(
-			document.body.appendChild(document.createElement("div")),
-		);
-		act(() => root.render(exportButton()));
 
-		await click('button[aria-label="Export"]');
-		await clickButton("Export", '[role="dialog"]');
+		await startExport();
 
 		expect(runRender).toHaveBeenCalledExactlyOnceWith(
 			{ series: [{}] },
@@ -77,6 +86,32 @@ describe("ExportButton", () => {
 		expect(document.querySelector<HTMLAnchorElement>("a[download]")?.href).toBe(
 			"https://cdn/out.mp4",
 		);
-		act(() => root.unmount());
+	});
+
+	it("renders the video at the resolution picked", async () => {
+		await click('[aria-label="Resolution"]');
+		const option = [
+			...document.querySelectorAll<HTMLElement>('[role="option"]'),
+		].find(({ textContent }) => textContent === "4K");
+		await act(async () => option?.click());
+
+		await startExport();
+
+		expect(runRender).toHaveBeenCalledExactlyOnceWith({ series: [{}] }, "4K");
+	});
+
+	it("says why an export failed, and can start it again", async () => {
+		vi.mocked(runRender).mockImplementation(async function* () {
+			yield { type: "progress", progress: 0.4 };
+			throw new Error("Lambda timed out");
+		});
+
+		await startExport();
+		expect(document.querySelector('[role="alert"]')?.textContent).toBe(
+			"Lambda timed out",
+		);
+
+		await startExport();
+		expect(runRender).toHaveBeenCalledTimes(2);
 	});
 });

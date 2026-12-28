@@ -73,7 +73,7 @@ function SettingsMenu({
 					<Icon />
 				</HeaderIconButton>
 			</PopoverTrigger>
-			<PopoverContent align="start" className="w-64">
+			<PopoverContent align="start" aria-label={title} className="w-64">
 				<SectionTitle>{title}</SectionTitle>
 				<p className="mb-2 text-label-xs text-muted-foreground">{note}</p>
 				<div className="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-2">
