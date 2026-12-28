@@ -12,7 +12,6 @@ const toolbarVariants = cva("group/toolbar inline-flex items-center", {
 			tile: "rounded-md bg-media-toggle-bg",
 		},
 	},
-	defaultVariants: { variant: "default" },
 });
 
 /** One tab stop; arrow keys move between its buttons. */

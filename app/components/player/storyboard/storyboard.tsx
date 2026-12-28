@@ -8,8 +8,6 @@ import { SimpleTooltip } from "@/components/ui/tooltip";
 import { findBlockById, removeBlock } from "@/lib/canvas/editor-ops";
 import { insertScene } from "@/lib/canvas/insert-scene";
 import { useLayout } from "../render-layout-context";
-import { useSelectScene } from "../use-select-scene";
-import { buildStoryboardItems, type StoryboardItem } from "./storyboard-scenes";
 import { StoryboardScene } from "./storyboard-scene";
 
 function SceneInsertHandle({ onInsert }: { onInsert: () => void }) {
@@ -32,13 +30,11 @@ function SceneInsertHandle({ onInsert }: { onInsert: () => void }) {
 
 export function Storyboard() {
 	const editor = useSlateStatic();
-	const { layout, segments, scenes } = useLayout();
-	const selectScene = useSelectScene();
-	const [deleting, setDeleting] = useState<StoryboardItem>();
-
-	const items = buildStoryboardItems(scenes, segments);
-
-	const aspectRatio = `${layout.width} / ${layout.height}`;
+	const { scenes } = useLayout();
+	const [deleting, setDeleting] = useState<{
+		sceneId: string;
+		sceneNumber: number;
+	}>();
 
 	const addSceneBefore = (sceneId: string) => {
 		const found = findBlockById(editor, sceneId);
@@ -51,14 +47,15 @@ export function Storyboard() {
 			aria-label="Storyboard"
 			className="scrollbar-overlay flex shrink-0 items-start overflow-x-auto border-t border-border px-3 py-4"
 		>
-			{items.map((item) => (
-				<Fragment key={item.scene.id}>
-					<SceneInsertHandle onInsert={() => addSceneBefore(item.scene.id)} />
+			{scenes.map((scene, index) => (
+				<Fragment key={scene.id}>
+					<SceneInsertHandle onInsert={() => addSceneBefore(scene.id)} />
 					<StoryboardScene
-						item={item}
-						aspectRatio={aspectRatio}
-						onSelect={() => selectScene(item.scene.id, item.start)}
-						onRequestDelete={() => setDeleting(item)}
+						scene={scene}
+						sceneNumber={index + 1}
+						onRequestDelete={() =>
+							setDeleting({ sceneId: scene.id, sceneNumber: index + 1 })
+						}
 					/>
 				</Fragment>
 			))}
@@ -68,10 +65,10 @@ export function Storyboard() {
 			<ConfirmDialog
 				target={deleting}
 				onClose={() => setDeleting(undefined)}
-				title={(item) => `Delete scene ${item.sceneNumber}?`}
+				title={({ sceneNumber }) => `Delete scene ${sceneNumber}?`}
 				description="This removes the scene and everything in it. Undo from the canvas to bring it back."
 				actionLabel="Delete scene"
-				onConfirm={(item) => removeBlock(editor, item.scene.id)}
+				onConfirm={({ sceneId }) => removeBlock(editor, sceneId)}
 			/>
 		</section>
 	);

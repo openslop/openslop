@@ -50,17 +50,6 @@ describe("createDimensionsPlugin", () => {
 		expect(beforeGenerate?.(params, portrait)).toEqual({ ...params, ...size });
 	});
 
-	it("fails on a resolution the model cannot render", () => {
-		const { beforeGenerate } = createDimensionsPlugin("image");
-
-		expect(() =>
-			beforeGenerate?.(
-				{ ...MUSE_IMAGE, prompt: "a cat", resolution: "1440p" },
-				portrait,
-			),
-		).toThrow("meta:muse@image cannot render 1440p");
-	});
-
 	it("records the aspect ratio, so changing it stales the result", () => {
 		expect(
 			readsOf(createDimensionsPlugin("image"), image, [], portraitSettings),

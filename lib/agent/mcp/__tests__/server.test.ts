@@ -140,7 +140,7 @@ it("reports a failed call as a tool error", async () => {
 });
 
 it("makes a new slop for the user without a project tab", async () => {
-	const result = await rpc("tools/call", { name: "new_slop", arguments: {} });
+	const result = await rpc("tools/call", { name: "new_slop" });
 	expect(runInOpenProject).not.toHaveBeenCalled();
 	expect(insert).toHaveBeenCalledWith({ user_id: "u1" });
 	expect(JSON.parse(result.content[0].text)).toEqual({

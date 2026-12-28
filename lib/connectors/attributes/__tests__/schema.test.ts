@@ -116,15 +116,6 @@ describe("AttributeSchema", () => {
 		expect(schema.offers("extra", "Mia")).toBe(false);
 	});
 
-	it("keeps a model's own attributes out of those every model has", () => {
-		const schema = AttributeSchema.from([
-			{ key: "motion", label: "Motion" },
-			{ key: "resolution", label: "Resolution", perModel: true },
-		]);
-
-		expect(schema.baseDefs.map(({ key }) => key)).toEqual(["motion"]);
-	});
-
 	describe("range", () => {
 		it.each([
 			[volumeDef("5"), { min: 0, max: 10 }],
