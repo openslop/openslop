@@ -84,14 +84,10 @@ const bodyText = (id = "line") =>
 
 beforeEach(() => {
 	editor = makeEditor([
-		{
-			type: "scene",
-			id: "scene-1",
-			children: [
-				element("video", "video", "A cat", { duration: "15" }),
-				element("line", "speech", "The cat is on the mat."),
-			],
-		},
+		scene([
+			element("video", "video", "A cat", { duration: "15" }),
+			element("line", "speech", "The cat is on the mat."),
+		]),
 	]);
 	queue = new GenerationQueue();
 	root = createRoot(container);
@@ -224,13 +220,7 @@ describe("search_voices", () => {
 });
 
 it("puts the user's own file on an element, where Generate All leaves it", async () => {
-	editor = makeEditor([
-		{
-			type: "scene",
-			id: "scene-1",
-			children: [element("photo", "image", "A cat")],
-		},
-	]);
+	editor = makeEditor([scene([element("photo", "image", "A cat")])]);
 	act(() => root.render(<Probe />));
 
 	const outcome = await runTool({
@@ -400,16 +390,12 @@ describe("cancel_generation", () => {
 		"reports a queued video that goes with the visual it opens on, cancelling $ids",
 		async ({ ids }) => {
 			editor = makeEditor([
-				{
-					type: "scene",
-					id: "scene-1",
-					children: [
-						element("first", "video", "A cat"),
-						element("second", "video", "A dog", {
-							startFrame: PREVIOUS_VISUAL,
-						}),
-					],
-				},
+				scene([
+					element("first", "video", "A cat"),
+					element("second", "video", "A dog", {
+						startFrame: PREVIOUS_VISUAL,
+					}),
+				]),
 			]);
 			act(() => root.render(<Probe />));
 			await generate();

@@ -11,7 +11,6 @@ const BLEED = "-mx-3 my-2 data-[orientation=horizontal]:w-[calc(100%+1.5rem)]";
 function Separator({
 	className,
 	bleed = false,
-	orientation = "horizontal",
 	decorative = true,
 	...props
 }: React.ComponentProps<typeof SeparatorPrimitive.Root> & {
@@ -21,7 +20,6 @@ function Separator({
 		<SeparatorPrimitive.Root
 			data-slot="separator"
 			decorative={decorative}
-			orientation={orientation}
 			className={cn(
 				"shrink-0 bg-border data-[orientation=horizontal]:h-px data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-full data-[orientation=vertical]:w-px",
 				bleed && BLEED,
