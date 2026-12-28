@@ -72,4 +72,31 @@ describe("Waveform bars", () => {
 		expect(bars()).toHaveLength(0);
 		expect(container.querySelector('[role="slider"]')).not.toBeNull();
 	});
+
+	it("draw the next source after one that failed to decode", async () => {
+		vi.spyOn(console, "error").mockImplementation(() => {});
+		const failed = Promise.reject(new Error("no audio"));
+		failed.catch(() => {});
+		loadPeaks.mockReturnValueOnce(failed);
+		await render("https://audio/broken.mp3");
+		expect(bars()).toHaveLength(0);
+
+		loadPeaks.mockReturnValue(Promise.resolve([0.5, 1]));
+		await render("https://audio/a.mp3");
+
+		expect(bars()).toHaveLength(2);
+	});
+
+	it("ask for a source that fails to load once, not in a loop", async () => {
+		vi.spyOn(console, "error").mockImplementation(() => {});
+		const fetch = vi.fn(async () => new Response(null, { status: 404 }));
+		vi.stubGlobal("fetch", fetch);
+		const peaks = await vi.importActual<typeof import("../peaks")>("../peaks");
+		loadPeaks.mockImplementation(peaks.loadPeaks);
+
+		await render("https://audio/missing.mp3");
+
+		await vi.waitFor(() => expect(skeleton()).toBeNull());
+		expect(fetch).toHaveBeenCalledOnce();
+	});
 });

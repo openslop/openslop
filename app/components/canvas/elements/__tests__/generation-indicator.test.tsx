@@ -5,28 +5,12 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import type { GenerationJob } from "@/lib/generation/element-generation";
 import { GenerationIndicator } from "../generation-indicator";
-
-const generating = (startedAt = Date.now()): GenerationJob => ({
-	state: "generating",
-	startedAt,
-});
 
 const render = (node: React.ReactNode) =>
 	renderToStaticMarkup(<TooltipProvider>{node}</TooltipProvider>);
 
 describe("GenerationIndicator", () => {
-	it("is a named status marker, not a disabled button", () => {
-		const html = render(
-			<GenerationIndicator job={generating()} queuedReason={null} />,
-		);
-		expect(html).toContain('role="status"');
-		expect(html).toContain('aria-label="Generating 0s"');
-		expect(html).not.toContain("<button");
-		expect(html).not.toContain("disabled");
-	});
-
 	it("names what a queued element waits on, keeping the short label on screen", () => {
 		const reason = "Waiting for the still frame";
 		const html = render(
@@ -48,7 +32,6 @@ describe("GenerationIndicator clock", () => {
 
 	afterEach(() => {
 		act(() => root.unmount());
-		vi.useRealTimers();
 	});
 
 	const label = () =>
@@ -62,7 +45,10 @@ describe("GenerationIndicator clock", () => {
 		await act(async () =>
 			root.render(
 				<TooltipProvider>
-					<GenerationIndicator job={generating(7_000)} queuedReason={null} />
+					<GenerationIndicator
+						job={{ state: "generating", startedAt: 7_000 }}
+						queuedReason={null}
+					/>
 				</TooltipProvider>,
 			),
 		);

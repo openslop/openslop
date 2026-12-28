@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import AuthForm from "../components/auth-form";
-import { AuthFooterLink } from "../components/auth-footer-link";
+import { LoginLink } from "../components/login-link";
 import { Input } from "@/components/ui/input";
 
 export default function SignupPage() {
@@ -15,13 +15,7 @@ export default function SignupPage() {
 			submitLabel="Send signup link"
 			sentKind="sign-up"
 			otpData={{ full_name: fullName }}
-			footer={
-				<AuthFooterLink
-					prompt="Already have an account?"
-					href="/login"
-					label="Login"
-				/>
-			}
+			footer={<LoginLink />}
 		>
 			<Input
 				type="text"

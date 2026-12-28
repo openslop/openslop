@@ -87,7 +87,8 @@ describe("estimateUsd", () => {
 		expect(
 			estimateUsd({
 				...node,
-				request: { ...node.request, elementType: "asset_voice", model },
+				elementType: "asset_voice",
+				request: { ...node.request, model },
 			}),
 		).toBe(0);
 	});

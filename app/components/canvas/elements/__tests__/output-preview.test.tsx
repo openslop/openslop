@@ -1,6 +1,5 @@
 // @vitest-environment happy-dom
 
-import { act } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import {
@@ -14,7 +13,7 @@ import { formatDateTime } from "@/lib/format";
 import { OutputPreview } from "../output-preview";
 
 const cancel = vi.fn();
-let controls: Pick<GenerateControls, "job" | "result" | "error">;
+let controls: Pick<GenerateControls, "job" | "result">;
 const ELEMENT_ID = "image-1";
 const IMAGE: ContentElement = {
 	id: ELEMENT_ID,
@@ -36,7 +35,9 @@ vi.mock("@/app/components/canvas/hooks/use-element-history", () => ({
 		versions: [{ createdAt: CREATED_AT }],
 		activeIndex: 0,
 	}),
-	useLoadElementHistory: () => loadHistory,
+}));
+vi.mock("@/lib/generation/generation-queue-provider", () => ({
+	useElementHistoryStore: () => ({ load: loadHistory }),
 }));
 
 const FOX = "https://cdn.example/fox.png";
@@ -48,7 +49,6 @@ function show(shown: Partial<typeof controls>) {
 	controls = {
 		job: null,
 		result: null,
-		error: null,
 		...shown,
 	};
 	canvas = mountOnCanvas();
@@ -95,22 +95,5 @@ describe("OutputPreview", () => {
 		await click('button[aria-label="Cancel generation"]');
 
 		expect(cancel).toHaveBeenCalledOnce();
-	});
-
-	it("says what went wrong when its mark is opened", async () => {
-		await show({ error: "The model refused the prompt" });
-		expect(document.body.textContent).not.toContain(
-			"The model refused the prompt",
-		);
-
-		await act(async () =>
-			document.body
-				.querySelector<HTMLButtonElement>(
-					'button[aria-label="Generation failed: show error"]',
-				)
-				?.click(),
-		);
-
-		expect(document.body.textContent).toContain("The model refused the prompt");
 	});
 });

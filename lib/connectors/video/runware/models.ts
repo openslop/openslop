@@ -52,7 +52,7 @@ export const RUNWARE_VIDEO_MODELS = {
 		cost: "high",
 		speed: "low",
 		resolutions: ["720p", "1080p"],
-		maxDurationSec: STANDARD_MAX_DURATION_SEC,
+		maxDurationSec: 30,
 		description: ANY_STYLE,
 		usdPerSec: { "720p": 0.157, "1080p": 0.235 },
 	},

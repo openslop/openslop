@@ -10,7 +10,6 @@ import {
 import { createEditor, type Editor } from "slate";
 import { Slate, withReact, type RenderElementProps } from "slate-react";
 import { afterEach, expect, it } from "vitest";
-import { canvasCollisionDetection } from "../dnd/collision-detection";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { DragHandle } from "../dnd/sortable-actions";
 import { SortableItem } from "../dnd/sortable-content";
@@ -23,50 +22,25 @@ const container = document.body.appendChild(document.createElement("div"));
 
 const CARDS = ["image-1", "image-2"];
 
-function SortableCard({
-	id,
-	leadingControl = false,
-}: {
-	id: string;
-	leadingControl?: boolean;
-}) {
-	return (
-		<SortableItem
-			id={id}
-			sceneId="scene-1"
-			attributes={{} as RenderElementProps["attributes"]}
-		>
-			{leadingControl && <button type="button">+</button>}
-			<DragHandle />
-			{id}
-		</SortableItem>
-	);
-}
-
 function KeyboardSortingProbe({
 	leadingControl = false,
 }: {
 	leadingControl?: boolean;
 }) {
-	const {
-		sensors,
-		handleDragStart,
-		handleDragOver,
-		handleDragEnd,
-		handleDragCancel,
-	} = useDragAndDrop(editor);
+	const { dndContextProps } = useDragAndDrop(editor);
 	return (
-		<DndContext
-			sensors={sensors}
-			collisionDetection={canvasCollisionDetection}
-			onDragStart={handleDragStart}
-			onDragOver={handleDragOver}
-			onDragEnd={handleDragEnd}
-			onDragCancel={handleDragCancel}
-		>
+		<DndContext {...dndContextProps}>
 			<SortableContext items={CARDS} strategy={verticalListSortingStrategy}>
 				{CARDS.map((id) => (
-					<SortableCard key={id} id={id} leadingControl={leadingControl} />
+					<SortableItem
+						key={id}
+						id={id}
+						attributes={{} as RenderElementProps["attributes"]}
+					>
+						{leadingControl && <button type="button">+</button>}
+						<DragHandle />
+						{id}
+					</SortableItem>
 				))}
 			</SortableContext>
 		</DndContext>
@@ -172,7 +146,9 @@ it("preserves drag-handle focus when another control precedes it", async () => {
 	firstHandle.focus();
 	await pressKey(firstHandle, "Space", " ");
 	await pressKey(document, "ArrowDown", "ArrowDown");
+	firstHandle.blur();
 	await pressKey(document, "Space", " ");
+	await act(() => new Promise((resolve) => requestAnimationFrame(resolve)));
 
 	expect(document.activeElement).toBe(firstHandle);
 });

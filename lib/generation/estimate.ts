@@ -41,12 +41,10 @@ const vendorEstimate = <T extends AssetConnectorType>(
 	inputs: NodeInputs,
 ) => VENDOR_ESTIMATES[type](modelEntry(type, model), inputs);
 
-export function estimateUsd({
-	request: { elementType, connectorType, model },
-	inputs,
-}: GenerationNode): number | undefined {
+export function estimateUsd(node: GenerationNode): number | undefined {
 	// Finding a voice makes no job, though it runs on a speech model.
-	if (elementType === "asset_voice") return 0;
-	const usd = vendorEstimate(connectorType, model, inputs);
+	if ("elementType" in node && node.elementType === "asset_voice") return 0;
+	const { connectorType, model } = node.request;
+	const usd = vendorEstimate(connectorType, model, node.inputs);
 	return usd === undefined ? undefined : priceUsd(model.provider, usd);
 }

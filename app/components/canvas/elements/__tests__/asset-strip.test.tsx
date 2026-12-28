@@ -6,9 +6,8 @@ import type { Descendant } from "slate";
 import { Toaster } from "sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { asset, references, stored } from "@/lib/canvas/__tests__/_assets";
-import { findAsset, REFERENCE_URLS_ATTR } from "@/lib/canvas/assets";
+import { findAsset, referenceUrls } from "@/lib/canvas/assets";
 import { getElementBodyText } from "@/lib/canvas/osml-serializer";
-import { parseReferenceImages } from "@/lib/connectors/attributes/reference-images";
 import { ProjectStoreProvider } from "@/lib/project/project-store-provider";
 import { createProjectStore, type ProjectStore } from "@/lib/project/store";
 import { AssetEditProvider } from "@/app/components/canvas/elements/named-asset/asset-edit-provider";
@@ -21,7 +20,7 @@ import {
 import {
 	chooseTileMenuItem,
 	click,
-	menuItems,
+	clickButton,
 	mountOnCanvas,
 	noHistory,
 } from "@/app/components/canvas/__tests__/_mount";
@@ -85,15 +84,26 @@ const placeholder = () => document.querySelector('[role="status"]');
 const openPanel = () =>
 	document.querySelector("[data-open-panel]")?.getAttribute("data-open-panel");
 
+const newAssetDialog = () => document.body.querySelector('[role="dialog"]');
+
 describe("AssetStrip", () => {
-	it("opens the Assets panel from the + button, and keeps it open", async () => {
+	it("opens the New asset dialog from the + button without opening the panel", async () => {
 		openCanvasStrip();
 
 		expect(openPanel()).toBe("none");
+		expect(newAssetDialog()).toBeNull();
 		await click(ADD);
-		expect(openPanel()).toBe("assets");
+		expect(openPanel()).toBe("none");
+		expect(newAssetDialog()?.textContent).toContain("New asset");
+	});
+
+	it("opens the New asset dialog from the + button when the strip has assets", async () => {
+		openCanvasStrip([references(stored("a.png"))]);
+
+		expect(openPanel()).toBe("none");
 		await click(ADD);
-		expect(openPanel()).toBe("assets");
+		expect(openPanel()).toBe("none");
+		expect(newAssetDialog()?.textContent).toContain("New asset");
 	});
 
 	it("puts the + button after the last asset", () => {
@@ -119,11 +129,7 @@ describe("AssetStrip", () => {
 		expect(findAsset(canvas.editor.children, "asset_style")).toBeUndefined();
 
 		await act(() => new Promise((resolve) => setTimeout(resolve)));
-		const undo = Array.from(document.body.querySelectorAll("button")).find(
-			(button) => button.textContent === "Undo",
-		);
-		if (!undo) throw new Error("no Undo on the toast");
-		await act(async () => undo.click());
+		await clickButton("Undo");
 
 		const style = findAsset(canvas.editor.children, "asset_style");
 		expect(style && getElementBodyText(style)).toBe("noir");
@@ -139,17 +145,19 @@ describe("AssetStrip", () => {
 	};
 	const video = () => document.body.querySelector("video[autoplay]");
 
-	it("shows the project's media without offering to delete it", async () => {
+	it("deletes a file from the project once confirmed", async () => {
 		await openVideo();
 
-		expect(document.body.textContent).toContain("intro");
+		await chooseTileMenuItem("intro", "Delete");
 
-		await chooseTileMenuItem("intro");
+		expect(store.getState().media).toHaveLength(1);
+		expect(document.querySelector("[role=alertdialog]")?.textContent).toContain(
+			"Delete intro?",
+		);
 
-		expect(menuItems()).not.toContain("Delete");
-		expect(
-			document.body.querySelector('button[aria-label="Delete intro"]'),
-		).toBeNull();
+		await clickButton("Delete");
+
+		expect(store.getState().media).toEqual([]);
 	});
 
 	it("plays a video in place from its face, and stops it", async () => {
@@ -175,35 +183,6 @@ describe("AssetStrip", () => {
 		);
 	});
 
-	it("shows no ⋮ on media with nothing in its menu", async () => {
-		open(<AssetStripMedia />);
-		await act(async () =>
-			store
-				.getState()
-				.addMedia([{ kind: "audio", name: "voice.mp3", url: "https://a/v" }]),
-		);
-
-		expect(document.body.textContent).toContain("voice");
-		expect(
-			document.body.querySelector('button[aria-label^="More actions"]'),
-		).toBeNull();
-	});
-
-	const openUploadedReference = async () => {
-		open(<AssetStripReferences />, [references(stored("a.png"))]);
-		await act(async () =>
-			store
-				.getState()
-				.addMedia([{ kind: "image", name: "a.png", url: stored("a.png") }]),
-		);
-	};
-
-	const referenceUrls = () =>
-		parseReferenceImages(
-			findAsset(canvas.editor.children, "asset_references")
-				?.generationAttributes?.[REFERENCE_URLS_ATTR],
-		) ?? [];
-
 	it("takes only the removed reference off the references, and keeps its file", async () => {
 		open(<AssetStripReferences />, [
 			references(stored("a.png"), stored("b.png")),
@@ -216,21 +195,8 @@ describe("AssetStrip", () => {
 
 		await click('button[aria-label="Remove Reference 2 from references"]');
 
-		expect(referenceUrls()).toEqual([stored("a.png")]);
+		expect(referenceUrls(canvas.editor.children)).toEqual([stored("a.png")]);
 		expect(store.getState().media).toHaveLength(1);
-	});
-
-	it("does not offer to delete a reference's file, nor view it larger off the references editor", async () => {
-		await openUploadedReference();
-
-		expect(
-			document.body.querySelector(
-				'button[aria-label="More actions for Reference 1"]',
-			),
-		).toBeNull();
-		expect(
-			document.body.querySelector('button[aria-label="Delete Reference 1"]'),
-		).toBeNull();
 	});
 
 	it("shows an uploaded reference once, as a reference", async () => {

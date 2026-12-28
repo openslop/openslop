@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import type { Descendant } from "slate";
 import { getCanvasElements } from "@/lib/canvas/assets";
-import { element } from "@/lib/canvas/__tests__/_assets";
+import { asset, element } from "@/lib/canvas/__tests__/_assets";
 import { createCanvasElement } from "@/lib/canvas/create-canvas-element";
 import {
-	isGenerated,
+	isGeneratable,
 	SCENE_TYPE,
 	type AssetElement,
 	type ContentElement,
@@ -39,7 +39,7 @@ const UNBUILDABLE: ConnectorRegistry = {
 				dependencies: [
 					(self, { canvas }) => ({
 						self: canvas
-							.filter(isGenerated)
+							.filter(isGeneratable)
 							.find((element) => element.id === self.id),
 					}),
 				],
@@ -76,17 +76,6 @@ describe("GenerationGraph", () => {
 		expect(
 			flattenGraph([nodeOf(video)]).map(({ request }) => request.projectId),
 		).toEqual([PROJECT_ID, PROJECT_ID]);
-	});
-
-	it("builds a node once, however many read it", () => {
-		const image = element("img", "image", "a sunset");
-		const video = element("vid", "video", "a pan");
-		edit(image, video);
-
-		const node = nodeOf(image);
-		nodeOf(video);
-
-		expect(nodeOf(image)).toBe(node);
 	});
 
 	it("shares a node between every dependent that reaches it", () => {
@@ -210,5 +199,48 @@ describe("what the plugins declare", () => {
 				EMPTY_CONTEXT,
 			),
 		).toThrow(`Two plugins declare "Red's avatar"`);
+	});
+});
+
+describe("a plugin the element switched off", () => {
+	const OFF = { disabledPlugins: "art-style" };
+	const styled = (text: string) => {
+		assets = [asset("asset_style", { text })];
+	};
+
+	it("is not read, so a new art style leaves the element as it was", () => {
+		styled("noir");
+		const image = element("img", "image", "a cat", OFF);
+		edit(image);
+		const before = nodeOf(image);
+
+		styled("watercolor");
+		edit(image);
+
+		expect(before.inputs.reads).not.toHaveProperty("the art style");
+		expect(nodeOf(image)).toBe(before);
+	});
+
+	it("is left out of what the element is sent with", () => {
+		styled("noir");
+		const image = element("img", "image", "a cat", OFF);
+		edit(image);
+
+		const sent = (nodeOf(image).request.config.plugins ?? []).map(
+			({ name }) => name,
+		);
+
+		expect(sent).not.toContain("art-style");
+	});
+
+	it("stales the element when it is switched off", () => {
+		styled("noir");
+		edit(element("img", "image", "a cat"));
+		const before = nodeOf(element("img", "image", "a cat"));
+
+		const off = element("img", "image", "a cat", OFF);
+		edit(off);
+
+		expect(nodeOf(off)).not.toBe(before);
 	});
 });

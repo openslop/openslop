@@ -44,32 +44,98 @@ export const click = (selector: string) =>
 		target.click();
 	});
 
-const openMenuItems = () =>
-	Array.from(document.body.querySelectorAll<HTMLElement>('[role="menuitem"]'));
+export const clickButton = (name: string, within = "body") =>
+	act(async () => {
+		const button = Array.from(
+			document.querySelectorAll<HTMLElement>(`${within} button`),
+		).find(({ textContent }) => textContent === name);
+		if (!button) throw new Error(`no button in ${within} reads ${name}`);
+		button.click();
+	});
 
-/** Opens the ⋮ menu of the tile named `tile` and chooses each item in `path` in turn, through its submenus. */
-export async function chooseTileMenuItem(tile: string, ...path: string[]) {
-	await act(async () => {
-		const trigger = document.body.querySelector(
-			`button[aria-label="More actions for ${tile}"]`,
+/** Presses, drags or releases the primary button at `clientX`. */
+export const pointer = (
+	target: Element,
+	type: "pointerdown" | "pointermove" | "pointerup",
+	clientX: number,
+) =>
+	act(() => {
+		target.dispatchEvent(
+			new PointerEvent(type, {
+				bubbles: true,
+				button: 0,
+				pointerId: 1,
+				clientX,
+			}),
 		);
-		if (!trigger) throw new Error(`no menu for ${tile}`);
+	});
+
+const itemsIn = (menu: ParentNode) =>
+	Array.from(menu.querySelectorAll<HTMLElement>('[role^="menuitem"]'));
+
+export const menuRows = () => itemsIn(document.body);
+
+export const openMenu = (selector: string) =>
+	act(async () => {
+		const trigger = document.body.querySelector(selector);
+		if (!trigger) throw new Error(`no menu opens from ${selector}`);
 		trigger.dispatchEvent(
 			new PointerEvent("pointerdown", { bubbles: true, button: 0 }),
 		);
 	});
-	for (const item of path)
-		await act(async () => {
-			const found = openMenuItems().find(
-				(element) => element.textContent === item,
-			);
-			if (!found) throw new Error(`no menu item reads ${item}`);
-			found.click();
-		});
+
+/** The open menu's row that leads to the submenu `name`. */
+export function submenuRow(name: string) {
+	const row = menuRows().find(
+		(item) =>
+			item.hasAttribute("aria-haspopup") && item.textContent?.startsWith(name),
+	);
+	if (!row) throw new Error(`no submenu row starts with ${name}`);
+	return row;
+}
+
+/** Opens a submenu the way the keyboard does, and returns its items. */
+export async function openSubmenu(name: string) {
+	const row = submenuRow(name);
+	await act(async () => {
+		row.focus();
+		row.dispatchEvent(
+			new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }),
+		);
+	});
+	const submenu = document.getElementById(
+		row.getAttribute("aria-controls") ?? "",
+	);
+	if (!submenu) throw new Error(`${name} opened no submenu`);
+	return itemsIn(submenu);
+}
+
+/** Chooses the open menu's item that reads `item`, whatever badges sit beside it. */
+export const chooseMenuItem = (item: string) =>
+	act(async () => {
+		const found = menuRows().find((row) =>
+			[row, ...row.querySelectorAll("*")].some(
+				({ textContent }) => textContent === item,
+			),
+		);
+		if (!found) throw new Error(`no menu item reads ${item}`);
+		found.click();
+	});
+
+/** Opens the ⋮ menu of the tile named `tile` and chooses each item in `path` in turn, through its submenus. */
+export async function chooseTileMenuItem(tile: string, ...path: string[]) {
+	await openMenu(`button[aria-label="More actions for ${tile}"]`);
+	for (const item of path) await chooseMenuItem(item);
 }
 
 /** The labels of the items in the open menu. */
-export const menuItems = () => openMenuItems().map((item) => item.textContent);
+export const menuItems = () => menuRows().map((item) => item.textContent);
+
+/** Picks a model from the open model menu, through its provider's submenu. */
+export async function chooseModel(provider: string, model: string) {
+	await chooseMenuItem(provider);
+	await chooseMenuItem(model);
+}
 
 /** Types into a controlled field the way a browser reports it to React. */
 export const type = (
