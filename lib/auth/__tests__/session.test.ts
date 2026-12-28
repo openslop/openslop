@@ -80,6 +80,14 @@ describe("signInWithGoogle", () => {
 });
 
 describe("signOut", () => {
+	it("leaves the user's other devices and agents signed in", async () => {
+		signOutFn.mockResolvedValue({ error: null });
+
+		await signOut();
+
+		expect(signOutFn).toHaveBeenCalledWith({ scope: "local" });
+	});
+
 	it("throws when the session cannot be cleared", async () => {
 		signOutFn.mockResolvedValue({ error: new Error("network") });
 

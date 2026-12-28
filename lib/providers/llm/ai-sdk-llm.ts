@@ -8,6 +8,7 @@ import {
 	type BYOKProvider,
 	PROVIDER_CATALOG,
 } from "@/lib/connectors/provider-catalog";
+import { isLocalMode } from "@/lib/local-mode";
 import { resizedImage } from "../resized-image";
 import type { AgentModel } from "./agent-model";
 import {
@@ -91,7 +92,9 @@ const fitImages = (
 				max: maxImages,
 				batchSize: IMAGES_DROPPED_PER_BATCH,
 			});
-			const resizeAll = toolResultImages(prompt).length > maxFullSize;
+			// In local mode a copy sits on the user's machine, where no vendor can fetch it.
+			const resizeAll =
+				!isLocalMode() && toolResultImages(prompt).length > maxFullSize;
 			return {
 				...params,
 				prompt: await replaceImageUrls(prompt, async (url) =>

@@ -206,13 +206,20 @@ describe("agentModel", () => {
 		return JSON.stringify(calls.at(-1)?.prompt);
 	};
 
-	it.each([
-		[20, "cdn.test"],
-		[21, "small.test"],
-	])("sends %i images from %s", async (count, host) => {
-		const sent = await sendLooks(MODEL_ID, count);
+	it.each([1, 21])(
+		"sends the first of %i images as the same copy, so Claude's thinking about it stays valid",
+		async (count) => {
+			const sent = await sendLooks(MODEL_ID, count);
 
-		expect(sent.match(new RegExp(`https://${host}/`, "g"))).toHaveLength(count);
+			expect(sent).toContain("https://small.test/0.png");
+			expect(sent).not.toContain("cdn.test");
+		},
+	);
+
+	it("sends the image itself in local mode, where a copy would be out of Claude's reach", async () => {
+		vi.stubEnv("NEXT_PUBLIC_OPENSLOP_LOCAL", "1");
+
+		expect(await sendLooks(MODEL_ID, 21)).not.toContain("small.test");
 	});
 
 	it.each(["svg", "avif"])(
@@ -231,7 +238,7 @@ describe("agentModel", () => {
 			const sent = JSON.stringify(calls.at(-1)?.prompt);
 
 			expect(sent).toContain(`https://small.test/0.${extension}`);
-			expect(sent).toContain("https://cdn.test/1.png");
+			expect(sent).toContain("https://small.test/1.png");
 		},
 	);
 
