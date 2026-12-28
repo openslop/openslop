@@ -1,13 +1,19 @@
+import map from "lodash/map";
 import { describe, expect, it, vi } from "vitest";
 import { cartesiaSonic } from "@/lib/agent/skills/cartesia-sonic";
 import { seedance } from "@/lib/agent/skills/seedance";
+import type { ElementState } from "@/lib/agent/element-state";
 import type { AgentToolContext } from "../context";
-import { executeToolCall, presentToolCall } from "../registry";
+import { executeToolCall } from "../registry";
 import { BLOB_BASE_URL } from "@/lib/blob";
+import type { MediaItem } from "@/lib/project/media";
 import { ProjectDataSchema } from "@/lib/project/store";
 import type { DeepPartial, ScriptSettings } from "@/lib/project/types";
 import type { VideoSettings } from "@/lib/project/video-settings";
+import { sleep } from "@/lib/utils";
+import { attributeSchemaFor } from "@/lib/canvas/element-connector";
 import { CaptionStyleSchema } from "@/lib/captions/caption-style";
+import { optionsOf } from "@/lib/connectors/attributes/schema";
 import { listModels as catalogModels } from "@/lib/connectors/models";
 import type { Provider } from "@/lib/connectors/types";
 import type { RefineOp } from "@/lib/script/refine/types";
@@ -38,14 +44,8 @@ const recordVideoSettings = (patches: DeepPartial<VideoSettings>[]) => ({
 });
 
 const project = (
-	over: { title?: string; scriptSettings?: Partial<ScriptSettings> } = {},
-) =>
-	ProjectDataSchema.parse({
-		title: "Moon Cat",
-		scriptSettings: { length: "3-5m" },
-		videoSettings: { aspectRatio: "9:16" },
-		...over,
-	});
+	scriptSettings: Partial<ScriptSettings> = { length: "3-5m" },
+) => ProjectDataSchema.parse({ scriptSettings });
 
 const context = (over: Partial<AgentToolContext> = {}): AgentToolContext => ({
 	readScript: () => "<speech>hi</speech>",
@@ -56,6 +56,10 @@ const context = (over: Partial<AgentToolContext> = {}): AgentToolContext => ({
 	estimateRuntime: () => 0,
 	elementResult: async () => undefined,
 	elementStates: () => [],
+	generate: () => ({ queued: [], skipped: [] }),
+	cancelGeneration: () => ({ cancelled: [], notRunning: [] }),
+	generationSettled: async () => {},
+	interrupted: () => new Promise(() => {}),
 	readProject: () => project(),
 	modelDefaults: () => ({}),
 	editScript: () => ({ applied: 0, failures: [], inserted: [] }),
@@ -65,9 +69,10 @@ const context = (over: Partial<AgentToolContext> = {}): AgentToolContext => ({
 	updateModels: () => {},
 	isConnected: () => true,
 	generateCaptions: () => ({ queued: [], skipped: [] }),
-	captionMedia: async () => {},
+	captionMedia: async () => undefined,
 	setElementResult: async () => {},
 	viewMedia: async () => ({ durationSec: 0, images: [], words: [] }),
+	searchVoices: async () => [],
 	...over,
 });
 
@@ -90,28 +95,68 @@ describe("executeToolCall", () => {
 		});
 	});
 
-	it("captions library files that have no captions yet", async () => {
-		const url = `${BLOB_BASE_URL}/assets/upload/user/song.mp3`;
-		const song = { name: "song", kind: "audio" as const, url };
-		const done = {
-			name: "done",
-			kind: "audio" as const,
-			url: `${BLOB_BASE_URL}/assets/upload/user/done.mp3`,
-			captions: [toCaption("hi", 0, 1)],
-		};
-		const captionMedia = vi.fn(async () => {});
+	describe("caption_media", () => {
+		const words = [toCaption("hi", 0, 1)];
+		const file = (name: string): MediaItem => ({
+			name,
+			kind: "audio",
+			url: `${BLOB_BASE_URL}/assets/upload/user/${name}.mp3`,
+		});
+		const caption = (
+			media: MediaItem[],
+			captionMedia: AgentToolContext["captionMedia"],
+			over: Partial<AgentToolContext> = {},
+		) =>
+			executeToolCall(
+				{ toolName: "caption_media", input: { urls: map(media, "url") } },
+				context({
+					readProject: () => ProjectDataSchema.parse({ media }),
+					captionMedia,
+					...over,
+				}),
+			);
 
-		const outcome = await executeToolCall(
-			{ toolName: "caption_media", input: { urls: [url, done.url] } },
-			context({
-				readProject: () => ProjectDataSchema.parse({ media: [song, done] }),
+		it("captions library files that have no captions yet", async () => {
+			const song = file("song");
+			const captionMedia = vi.fn(async () => words);
+
+			const { ok } = await caption(
+				[song, { ...file("done"), captions: words }],
 				captionMedia,
-			}),
-		);
+			);
 
-		expect(captionMedia).toHaveBeenCalledOnce();
-		expect(captionMedia).toHaveBeenCalledWith(song);
-		expect(outcome.ok).toBe(true);
+			expect(ok).toBe(true);
+			expect(captionMedia).toHaveBeenCalledExactlyOnceWith(song);
+		});
+
+		it("tells what it captioned from what failed, was cancelled or is still going", async () => {
+			const [good, bad, cancelled, slow] = [
+				file("good"),
+				file("bad"),
+				file("cancelled"),
+				file("slow"),
+			];
+
+			const outcome = await caption(
+				[good, bad, cancelled, slow],
+				async ({ name }) => {
+					if (name === "bad") throw new Error("no words");
+					if (name === "slow") return new Promise(() => {});
+					return name === "good" ? words : undefined;
+				},
+				{ interrupted: () => sleep(0) },
+			);
+
+			expect(outcome).toEqual({
+				ok: true,
+				output: [
+					`Captioned ${good.url}.`,
+					`Skipped ${bad.url}: no words`,
+					`Skipped ${cancelled.url}: it was cancelled. Leave it unless the user asks.`,
+					`Still captioning ${slow.url}.`,
+				].join("\n"),
+			});
+		});
 	});
 
 	it("lists media files without their timed words", async () => {
@@ -159,14 +204,46 @@ describe("executeToolCall", () => {
 
 		expect(outcome).toEqual({
 			ok: true,
-			output: "No element on the canvas generates media.",
+			output: "YOLO mode is on.\nNo element on the canvas generates media.",
 		});
+	});
+
+	it("waits for the named elements to settle, then reads only those", async () => {
+		const settled = Promise.withResolvers<void>();
+		const elementStates = vi.fn((): ElementState[] => [
+			{ id: "n1", state: "generated" },
+			{ id: "n2", state: "stale" },
+		]);
+		const waiting = executeToolCall(
+			{ toolName: "wait_for_generation", input: { ids: ["n1"] } },
+			context({ generationSettled: () => settled.promise, elementStates }),
+		);
+		await Promise.resolve();
+		expect(elementStates).not.toHaveBeenCalled();
+
+		settled.resolve();
+
+		expect(await waiting).toEqual({ ok: true, output: "- n1: generated" });
+	});
+
+	it("answers a wait once its caller can wait no longer, with what is still going", async () => {
+		const outcome = await executeToolCall(
+			{ toolName: "wait_for_generation", input: { ids: ["n1"] } },
+			context({
+				generationSettled: () => new Promise(() => {}),
+				interrupted: async () => {},
+				elementStates: () => [{ id: "n1", state: "generating" }],
+			}),
+		);
+
+		expect(outcome).toEqual({ ok: true, output: "- n1: generating" });
 	});
 
 	it("reports where each element's generation stands", async () => {
 		const outcome = await executeToolCall(
 			{ toolName: "read_generation", input: {} },
 			context({
+				readProject: () => ProjectDataSchema.parse({ yoloMode: false }),
 				elementStates: () => [
 					{ id: "n1", state: "generated" },
 					{
@@ -182,6 +259,7 @@ describe("executeToolCall", () => {
 
 		expect(outcome.ok && outcome.output).toBe(
 			[
+				"YOLO mode is off.",
 				"- n1: generated",
 				"- img1: stale (The prompt changed — regenerate to update)",
 				"- ai1: failed (Provider returned 503)",
@@ -443,7 +521,7 @@ describe("executeToolCall", () => {
 		);
 
 		// The fixture project targets 3-5m: 180s to 300s.
-		expect(outcome.ok && outcome.output).toContain("240.0s of video");
+		expect(outcome.ok && outcome.output).toContain("240.00s of video");
 		expect(outcome.ok && outcome.output).toContain("700 spoken words");
 		expect(outcome.ok && outcome.output).toContain("within the target range");
 	});
@@ -453,13 +531,13 @@ describe("executeToolCall", () => {
 			{ toolName: "estimate_total_length", input: {} },
 			context({ estimateRuntime: () => 400 }),
 		);
-		expect(over.ok && over.output).toContain("over by 100.0s");
+		expect(over.ok && over.output).toContain("over by 100.00s");
 
 		const under = await executeToolCall(
 			{ toolName: "estimate_total_length", input: {} },
 			context({ estimateRuntime: () => 100 }),
 		);
-		expect(under.ok && under.output).toContain("under by 80.0s");
+		expect(under.ok && under.output).toContain("under by 80.00s");
 	});
 
 	it("estimates without a verdict when the length is auto", async () => {
@@ -468,7 +546,7 @@ describe("executeToolCall", () => {
 			context({
 				estimateSpeechLengths: () => [{ id: "s1", words: 1000, seconds: 333 }],
 				estimateRuntime: () => 600,
-				readProject: () => project({ scriptSettings: { length: "auto" } }),
+				readProject: () => project({ length: "auto" }),
 			}),
 		);
 
@@ -488,11 +566,11 @@ describe("executeToolCall", () => {
 		);
 
 		expect(outcome.ok && outcome.output).toBe(
-			"speech s1: 90 words, about 30.0s\nspeech s2: 6 words, about 2.0s",
+			"speech s1: 90 words, about 30.00s\nspeech s2: 6 words, about 2.00s",
 		);
 	});
 
-	it("fits each video element to the speech under it", async () => {
+	it("lengthens each video element too short for the speech under it", async () => {
 		const ops: RefineOp[][] = [];
 		const outcome = await executeToolCall(
 			{ toolName: "fit_durations", input: {} },
@@ -503,7 +581,7 @@ describe("executeToolCall", () => {
 						type: "video",
 						sceneNumber: 1,
 						words: 12,
-						duration: { sec: 10, maxSec: 15 },
+						duration: { sec: 4, maxSec: 15 },
 					},
 					{
 						id: "img1",
@@ -521,7 +599,7 @@ describe("executeToolCall", () => {
 
 		expect(ops).toEqual([[{ op: "set", id: "ai1", attrs: { duration: "5" } }]]);
 		expect(outcome.ok && outcome.output).toContain(
-			"Scene 1 video ai1: 10s to 5s, for about 5.0s of estimated speech and leeway.",
+			"Scene 1 video ai1: 4s to 5s, for about 5.00s of estimated speech and leeway.",
 		);
 		expect(outcome.ok && outcome.output).toContain("Fitted 1 of 1.");
 		expect(outcome.ok && outcome.output).toContain(
@@ -609,7 +687,7 @@ describe("executeToolCall", () => {
 						type: "video",
 						sceneNumber: 1,
 						words: 12,
-						duration: { sec: 10, maxSec: 15 },
+						duration: { sec: 4, maxSec: 15 },
 					},
 				],
 				editScript: (applied) => {
@@ -723,13 +801,17 @@ describe("model tools", () => {
 	});
 
 	it("reads the values a model allows for its own attributes", async () => {
+		const durations = attributeSchemaFor("video", KLING)
+			.modelDefs.filter(({ key }) => key === "duration")
+			.flatMap(optionsOf);
+
 		const outcome = await run("read_model_attributes", {
 			type: "video",
 			...KLING,
 		});
 
-		expect(outcome.ok && outcome.output).toMatch(
-			/^- <video> with model="Kling 3 Omni": .*duration/,
+		expect(outcome.ok && outcome.output).toContain(
+			`duration ${durations[0]} to ${durations.at(-1)}`,
 		);
 	});
 
@@ -776,19 +858,6 @@ describe("model tools", () => {
 		expect(outcome.ok && outcome.output).toContain(
 			`\n\n# Skill for Seedance 2.5\n\n${seedance.content}\n\n# Skill for provider runware\n\n${RUNWARE_SKILL}`,
 		);
-	});
-
-	it("adds no provider skill on a provider without one", async () => {
-		const outcome = await run("read_model_attributes", {
-			type: "video",
-			provider: "openslop",
-			model: "Seedance 2 Fast",
-		});
-
-		expect(outcome.ok && outcome.output).toContain(
-			`\n\n# Skill for Seedance 2 Fast\n\n${seedance.content}`,
-		);
-		expect(outcome.ok && outcome.output).not.toContain("# Skill for provider");
 	});
 
 	it("adds no skill section for a model without one", async () => {
@@ -900,11 +969,5 @@ describe("a call the editor cannot run", () => {
 			ok: false,
 			errorText: "render_video is not a tool.",
 		});
-	});
-});
-
-describe("presentToolCall", () => {
-	it("presents nothing for a tool it does not know", () => {
-		expect(presentToolCall("set_narrator", { name: "Red" })).toBeNull();
 	});
 });

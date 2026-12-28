@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { JobRow } from "@/lib/api/jobs";
 
 const mockUpdateJob = vi.fn();
@@ -30,10 +30,6 @@ function job(overrides: Partial<JobRow> & { ageMs: number }): JobRow {
 }
 
 describe("failIfExpired", () => {
-	beforeEach(() => {
-		mockUpdateJob.mockResolvedValue(undefined);
-	});
-
 	it("leaves a job inside its deadline alone", async () => {
 		const live = job({ ageMs: 10 * MINUTE });
 		await expect(failIfExpired(live)).resolves.toBe(live);

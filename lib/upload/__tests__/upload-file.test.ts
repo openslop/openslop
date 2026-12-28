@@ -7,6 +7,15 @@ vi.mock("@vercel/blob/client", () => ({
 	upload: (...args: unknown[]) => mockUpload(...args),
 }));
 
+const store = vi.fn(async (_path: string, _token: string, _file: File) => ({
+	error: null as Error | null,
+}));
+vi.mock("@/lib/supabase/client", () => ({
+	createClient: () => ({
+		storage: { from: () => ({ uploadToSignedUrl: store }) },
+	}),
+}));
+
 const file = new File(["x"], "my clip.mp4", { type: "video/mp4" });
 
 describe("uploadFile", () => {
@@ -48,5 +57,30 @@ describe("uploadFile", () => {
 		await expect(uploadFile("video", file)).rejects.toThrow(
 			"Vercel Blob: too large",
 		);
+	});
+});
+
+describe("uploadFile in local mode", () => {
+	beforeEach(() => {
+		vi.stubEnv("NEXT_PUBLIC_OPENSLOP_LOCAL", "1");
+		vi.stubEnv("NEXT_PUBLIC_LOCAL_BUCKET", "openslop");
+		vi.stubEnv("NEXT_PUBLIC_BLOB_URL", "http://localhost:54321/openslop");
+		vi.stubGlobal("fetch", async () => Response.json({ token: "token-1" }));
+	});
+
+	it("stores the file in local storage and returns where it is", async () => {
+		const url = await uploadFile("video", file);
+
+		const [pathname, token, stored] = store.mock.calls[0];
+		expect(url).toBe(`http://localhost:54321/openslop/${pathname}`);
+		expect(token).toBe("token-1");
+		expect(stored).toBe(file);
+		expect(mockUpload).not.toHaveBeenCalled();
+	});
+
+	it("fails when local storage refuses the file", async () => {
+		store.mockResolvedValue({ error: new Error("bucket not found") });
+
+		await expect(uploadFile("video", file)).rejects.toThrow("bucket not found");
 	});
 });

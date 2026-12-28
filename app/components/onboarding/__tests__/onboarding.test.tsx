@@ -3,11 +3,16 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { click, clickButton } from "@/app/components/canvas/__tests__/_mount";
+import {
+	chooseModel,
+	click,
+	clickButton,
+	openMenu,
+} from "@/app/components/canvas/__tests__/_mount";
 import { SUGGESTED_TOP_UPS_USD } from "@/lib/billing/top-up";
 import type { OnboardingMode } from "@/lib/onboarding/steps";
 import { createProject } from "@/lib/project/api";
-import { AccountSchema } from "@/lib/user/account";
+import { account } from "@/lib/user/__tests__/_account";
 import { AccountStoreProvider } from "@/lib/user/account-store-provider";
 import { Onboarding } from "../onboarding";
 
@@ -19,7 +24,6 @@ const push = vi.hoisted(() => vi.fn());
 
 vi.mock("next/navigation", () => ({
 	useRouter: () => ({ push }),
-	usePathname: () => "/onboarding",
 	useSearchParams: () => new URLSearchParams(),
 }));
 vi.mock("@/lib/supabase/client", () => ({
@@ -52,22 +56,12 @@ beforeEach(() => {
 
 afterEach(() => {
 	act(() => root.unmount());
-	vi.useRealTimers();
 });
 
 const start = (mode: OnboardingMode) =>
 	act(() =>
 		root.render(
-			<AccountStoreProvider
-				account={{
-					...AccountSchema.parse({
-						id: "ada",
-						email: "ada@example.com",
-						user_metadata: {},
-					}),
-					providerKeys: [],
-				}}
-			>
+			<AccountStoreProvider account={account}>
 				<Onboarding mode={mode} />
 			</AccountStoreProvider>,
 		),
@@ -99,6 +93,20 @@ it("asks again when the chosen models could not be saved, then opens the one pro
 	});
 	expect(push).toHaveBeenCalledExactlyOnceWith("/projects/p1");
 	expect(createProject).toHaveBeenCalledOnce();
+});
+
+it("saves the model the user picked over the suggested one", async () => {
+	start("local");
+	await press("Skip");
+	await press("Skip");
+	await openMenu('button[aria-label^="Text model:"]');
+	await chooseModel("Anthropic", "Claude Haiku 4.5");
+	await press("Continue");
+	await press("Skip");
+
+	expect(server.account).toMatchObject({
+		models: { text: { provider: "anthropic", model: "Claude Haiku 4.5" } },
+	});
 });
 
 it("finishes setting up before checkout, which comes back to the new project", async () => {

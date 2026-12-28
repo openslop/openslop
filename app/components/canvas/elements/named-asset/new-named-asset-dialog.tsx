@@ -18,7 +18,6 @@ import {
 	type AssetKind,
 } from "@/lib/canvas/assets";
 import { useNamedAssetNames } from "@/lib/canvas/use-assets";
-import { normalizeAssetName } from "@/lib/project/asset-name";
 import { ASSET_KIND_ICONS } from "../asset-kinds";
 import type { NewNamedAsset } from "../asset-edit-context";
 
@@ -39,15 +38,15 @@ export function NewNamedAssetDialog({
 	const [kind, setKind] = useState(preset.kind ?? "character");
 	const [name, setName] = useState(preset.name ?? "");
 
-	const normalized = normalizeAssetName(name);
-	const collision = names.includes(normalized);
-	const canSubmit = !!normalized && !collision;
+	// Braces would end a `{{Name}}` reference early.
+	const assetName = name.replace(/[{}]/g, "").trim();
+	const collision = names.includes(assetName);
+	const canSubmit = !!assetName && !collision;
 	const label = ASSET_KIND_SPECS[kind].label;
 
 	const handleSubmit = (event: React.FormEvent) => {
 		event.preventDefault();
-		if (!canSubmit) return;
-		onCreated(kind, normalized);
+		onCreated(kind, assetName);
 	};
 
 	return (
@@ -80,7 +79,7 @@ export function NewNamedAssetDialog({
 
 				{collision && (
 					<FieldError>
-						“{normalized}” is already taken. Pick another name.
+						“{assetName}” is already taken. Pick another name.
 					</FieldError>
 				)}
 

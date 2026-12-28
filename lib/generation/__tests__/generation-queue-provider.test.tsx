@@ -3,6 +3,7 @@
 import { act, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { describe, expect, it, vi } from "vitest";
+import { leave } from "@/lib/components/__tests__/_leave";
 import {
 	GenerationQueueProvider,
 	useElementHistoryStore,
@@ -13,8 +14,7 @@ import type { GenerationQueue } from "../queue";
 import { imageNode } from "./_graph";
 import { storageOf } from "./_history";
 
-vi.mock("@/lib/connectors/factory", async (importOriginal) => ({
-	...(await importOriginal<typeof import("@/lib/connectors/factory")>()),
+vi.mock("@/lib/connectors/factory", () => ({
 	createConnector: () => ({ generate: () => new Promise(() => {}) }),
 }));
 
@@ -40,12 +40,6 @@ const openProject = async () => {
 		),
 	);
 	return root;
-};
-
-const leave = () => {
-	const event = new Event("beforeunload", { cancelable: true });
-	window.dispatchEvent(event);
-	return event.defaultPrevented;
 };
 
 describe("GenerationQueueProvider", () => {

@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { getAspectRatioValue } from "@/lib/project/aspect-ratio";
 import { useVideoSetting } from "@/lib/project/use-video-setting";
 import { SIDE_PLAYER_DEFAULT_WIDTH } from "./dock-layout";
@@ -28,8 +28,8 @@ function FitToAspectRatio({ children }: { children: ReactNode }) {
 	);
 }
 
-function TopPlayerPanelComponent() {
-	const { size, handleProps, resizing } = useResize({
+export function TopPlayerPanel() {
+	const { size, handle } = useResize({
 		axis: "vertical",
 		handleEdge: "end",
 		defaultSize: TOP_DEFAULT,
@@ -44,18 +44,13 @@ function TopPlayerPanelComponent() {
 					<PreviewPanel />
 				</FitToAspectRatio>
 			</div>
-			<ResizeHandle
-				axis="vertical"
-				label="Resize player"
-				resizing={resizing}
-				handleProps={handleProps}
-			/>
+			<ResizeHandle {...handle} label="Resize player" />
 		</div>
 	);
 }
 
-function SidePlayerPanelComponent() {
-	const { size, handleProps, resizing } = useResize({
+export function SidePlayerPanel() {
+	const { size, handle } = useResize({
 		axis: "horizontal",
 		handleEdge: "start",
 		defaultSize: SIDE_PLAYER_DEFAULT_WIDTH,
@@ -66,12 +61,7 @@ function SidePlayerPanelComponent() {
 
 	return (
 		<div className="flex shrink-0" style={{ width: size }}>
-			<ResizeHandle
-				axis="horizontal"
-				label="Resize player"
-				resizing={resizing}
-				handleProps={handleProps}
-			/>
+			<ResizeHandle {...handle} label="Resize player" />
 			<div className="flex flex-1 flex-col justify-center overflow-hidden p-2">
 				<FitToAspectRatio>
 					<PreviewPanel />
@@ -80,6 +70,3 @@ function SidePlayerPanelComponent() {
 		</div>
 	);
 }
-
-export const TopPlayerPanel = memo(TopPlayerPanelComponent);
-export const SidePlayerPanel = memo(SidePlayerPanelComponent);

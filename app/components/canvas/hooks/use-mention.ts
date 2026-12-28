@@ -2,7 +2,7 @@
 
 import isEqual from "lodash/isEqual";
 import { useId, useState, type KeyboardEvent } from "react";
-import { Range, type Editor } from "slate";
+import type { Editor } from "slate";
 import { useSlateSelector, useSlateStatic } from "slate-react";
 import { imageAssetNamesByKind } from "@/lib/canvas/assets";
 import {
@@ -12,17 +12,14 @@ import {
 	type Mention,
 } from "@/lib/canvas/name-refs";
 
-const sameMention = (a: Mention | null | undefined, b: Mention | undefined) =>
-	a && b ? a.query === b.query && Range.equals(a.range, b.range) : !a && !b;
-
 const selectNames = (editor: Editor) => imageAssetNamesByKind(editor.children);
 
-/** `useSlateSelector` keeps the same `Mention` object until `sameMention` sees a change, so it keys the state below. */
+/** `useSlateSelector` keeps the same `Mention` object until its value changes, so it keys the state below. */
 export function useMention() {
 	const editor = useSlateStatic();
 	const listboxId = useId();
 	const names = useSlateSelector(selectNames, isEqual);
-	const typed = useSlateSelector(mentionAt, sameMention);
+	const typed = useSlateSelector(mentionAt, isEqual);
 	const [dismissed, setDismissed] = useState<Mention>();
 	const [highlighted, setHighlighted] = useState<{
 		for?: Mention;

@@ -97,6 +97,15 @@ function PopoverHeader({
 	);
 }
 
+/** Read-only text a popover quotes, scrolling once it runs long. */
+function PopoverText({ children }: { children: string }) {
+	return (
+		<p className="max-h-60 overflow-y-auto text-label wrap-break-word whitespace-pre-wrap text-muted-foreground">
+			{children}
+		</p>
+	);
+}
+
 export {
 	Popover,
 	PopoverTrigger,
@@ -104,4 +113,5 @@ export {
 	PopoverAnchor,
 	PopoverClose,
 	PopoverHeader,
+	PopoverText,
 };

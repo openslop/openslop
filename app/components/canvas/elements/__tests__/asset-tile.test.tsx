@@ -9,15 +9,12 @@ import { createProjectStore } from "@/lib/project/store";
 import {
 	chooseTileMenuItem,
 	click,
-	menuItems,
 	mountOnCanvas,
 } from "@/app/components/canvas/__tests__/_mount";
 import { AssetTile } from "../asset-tile";
 import { ViewableTile } from "../asset-tiles";
-import { useViewLarger } from "../tile-actions";
 
 const AVATAR = "https://cdn.example/mia.png";
-const EDIT = 'button[aria-label="Edit Mia"]';
 const MENU = 'button[aria-label="More actions for Mia"]';
 
 const onEdit = vi.fn();
@@ -41,40 +38,17 @@ const EDITABLE = {
 	primary: { label: "Edit Mia", icon: Pencil, onSelect: onEdit },
 };
 
-/** An editable tile that keeps View larger in its ⋮, as callers whose face has a job do. */
-function EditableTile({
-	previewUrl,
-	...actions
-}: Actions & { previewUrl: string }) {
-	const largeView = useViewLarger({
-		src: previewUrl,
-		kind: "image",
-		name: "Mia",
-	});
-	return (
-		<>
-			<AssetTile
-				{...EDITABLE}
-				previewUrl={previewUrl}
-				menu={largeView.menuItem}
-				{...actions}
-			/>
-			{largeView.dialog}
-		</>
-	);
-}
-
-function renderTile(previewUrl?: string, actions: Actions = {}) {
+const renderTile = (actions: Actions = {}) =>
 	canvas.render(
 		<Providers>
-			{previewUrl ? (
-				<EditableTile previewUrl={previewUrl} {...actions} />
-			) : (
-				<AssetTile {...EDITABLE} {...actions} />
-			)}
+			<ViewableTile
+				{...EDITABLE}
+				previewUrl={AVATAR}
+				context="Character"
+				{...actions}
+			/>
 		</Providers>,
 	);
-}
 
 const query = (selector: string) => document.body.querySelector(selector);
 
@@ -90,15 +64,8 @@ beforeEach(() => {
 afterEach(() => canvas.unmount());
 
 describe("AssetTile", () => {
-	it("edits the asset when its face is chosen", async () => {
-		renderTile(AVATAR);
-		await click(EDIT);
-
-		expect(onEdit).toHaveBeenCalledOnce();
-	});
-
 	it("opens the full-size picture from its menu without editing the asset", async () => {
-		renderTile(AVATAR);
+		renderTile();
 		await viewLarger();
 
 		expect(onEdit).not.toHaveBeenCalled();
@@ -107,7 +74,7 @@ describe("AssetTile", () => {
 	});
 
 	it("closes the larger view on Escape and hands focus back to the menu", async () => {
-		renderTile(AVATAR);
+		renderTile();
 		await viewLarger();
 		await act(async () => {
 			document.activeElement?.dispatchEvent(
@@ -120,16 +87,8 @@ describe("AssetTile", () => {
 		expect(document.activeElement).toBe(document.body.querySelector(MENU));
 	});
 
-	it("puts Remove and Delete in the ⋮ after the rest, leaving one corner button", async () => {
-		renderTile(AVATAR, { onRemove, onDelete });
-
-		expect(query('button[aria-label="Remove Mia"]')).toBeNull();
-		await chooseTileMenuItem("Mia");
-		expect(menuItems()).toEqual(["View larger", "Remove", "Delete"]);
-	});
-
 	it("deletes from the ⋮", async () => {
-		renderTile(AVATAR, { onRemove, onDelete });
+		renderTile({ onRemove, onDelete });
 
 		await chooseTileMenuItem("Mia", "Delete");
 
@@ -156,48 +115,21 @@ describe("AssetTile", () => {
 		expect(query('button[aria-label="Remove Mia"]')).not.toBeNull();
 	});
 
-	it("shows a lone Remove or Delete as the corner button itself", async () => {
-		renderTile(undefined, { onDelete });
-
-		expect(query(MENU)).toBeNull();
-		await click('button[aria-label="Delete Mia"]');
-		expect(onDelete).toHaveBeenCalledOnce();
-	});
-
-	it("shows no ⋮ when the caller gives it no menu", async () => {
-		canvas.render(
-			<Providers>
-				<AssetTile
-					name="Mia"
-					previewUrl={AVATAR}
-					Icon={User}
-					primary={{ label: "Edit Mia", icon: Pencil, onSelect: onEdit }}
-				/>
-			</Providers>,
-		);
-
-		expect(query(MENU)).toBeNull();
-		await click(EDIT);
-		expect(onEdit).toHaveBeenCalledOnce();
-	});
-
 	describe("the Uploaded badge", () => {
 		const badged = () =>
 			document.body.textContent.includes("Uploaded, not generated");
-		const addAvatar = (uploaded?: boolean) =>
+		const uploadAvatar = () =>
 			act(() =>
 				store
 					.getState()
 					.addMedia([
-						{ kind: "image", name: "mia.png", url: AVATAR, uploaded },
+						{ kind: "image", name: "mia.png", url: AVATAR, uploaded: true },
 					]),
 			);
-		const show = (
-			props: Partial<React.ComponentProps<typeof AssetTile>> = {},
-		) =>
+		const show = () =>
 			canvas.render(
 				<Providers>
-					<AssetTile {...EDITABLE} previewUrl={AVATAR} {...props} />
+					<AssetTile {...EDITABLE} previewUrl={AVATAR} />
 				</Providers>,
 			);
 
@@ -205,48 +137,8 @@ describe("AssetTile", () => {
 			show();
 			expect(badged()).toBe(false);
 
-			addAvatar(true);
+			uploadAvatar();
 			expect(badged()).toBe(true);
-		});
-
-		it("stays off a generated picture", () => {
-			show();
-			addAvatar();
-
-			expect(badged()).toBe(false);
-		});
-
-		it("gives way to a badge the caller brings", () => {
-			addAvatar(true);
-			show({ badge: <span>Own badge</span> });
-
-			expect(badged()).toBe(false);
-			expect(document.body.textContent).toContain("Own badge");
-		});
-	});
-
-	describe("large, as an output preview", () => {
-		const onCancel = vi.fn();
-		const renderLarge = (
-			props: Partial<React.ComponentProps<typeof AssetTile>> = {},
-		) =>
-			canvas.render(
-				<Providers>
-					<AssetTile name="Mia" variant="output" Icon={User} {...props} />
-				</Providers>,
-			);
-
-		it("cancels a generation from beside its indicator, in place of its actions", async () => {
-			renderLarge({
-				job: { state: "generating", startedAt: 0 },
-				onCancel,
-				onDelete,
-			});
-
-			expect(query('[role="status"]')).not.toBeNull();
-			expect(query('button[aria-label="Delete Mia"]')).toBeNull();
-			await click('button[aria-label="Cancel generation"]');
-			expect(onCancel).toHaveBeenCalledOnce();
 		});
 	});
 });

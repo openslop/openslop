@@ -100,7 +100,7 @@ npm run local
 
 - **全部功能**：全部 7 类（Text、Speech、Images、Videos、Music、Sound 和 Captions）。
 - **不露脸的配音视频**：Text、Speech 和 Images。
-- **电影感视频**：Text 和 Videos。
+- **电影感视频**：Text、Videos 和 Music。
 
 </td>
 <td width="50%">

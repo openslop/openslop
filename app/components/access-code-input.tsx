@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { apiJson } from "@/lib/clients/http";
 import { errorMessage } from "@/lib/errors";
 import { Button } from "@/components/ui/button";
+import { FieldError } from "@/components/ui/field-error";
 import { fieldClassName } from "@/components/ui/input";
 import {
 	ACCESS_CODE_LENGTH,
@@ -128,13 +129,9 @@ export default function AccessCodeInput() {
 					))}
 				</div>
 				{error && (
-					<p
-						id={errorId}
-						role="alert"
-						className="mt-3 text-center text-body text-destructive"
-					>
+					<FieldError id={errorId} size="cta" className="mt-3">
 						{error}
-					</p>
+					</FieldError>
 				)}
 				<div role="status">
 					{validating && (

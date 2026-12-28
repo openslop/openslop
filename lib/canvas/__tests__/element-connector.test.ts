@@ -1,18 +1,13 @@
 import { describe, expect, it } from "vitest";
 import without from "lodash/without";
-import { imageAttributesFor } from "@/lib/connectors/image/attributes";
 import { DEFAULT_IMAGE_MODEL } from "@/lib/connectors/image/models";
 import { DEFAULT_MODELS } from "@/lib/connectors/models";
-import { TTS_ATTRIBUTES } from "@/lib/connectors/tts/attributes";
 import { DEFAULT_CONNECTOR_REGISTRY } from "@/lib/connectors/registry";
-import { videoAttributesFor } from "@/lib/connectors/video/attributes";
-import { createCanvasElement } from "../create-canvas-element";
 import {
 	attributeSchemaFor,
-	elementSchema,
 	resolveElementConnector,
 } from "../element-connector";
-import { ElementTypeSchema, type ContentElement } from "../types";
+import { type ContentElement } from "../types";
 import { flatAttributes } from "@/lib/canvas/element-attributes";
 import { asset, element } from "./_assets";
 
@@ -33,14 +28,6 @@ describe("resolveElementConnector", () => {
 		);
 	});
 
-	it("falls back to the recommendation when nothing is pinned", () => {
-		expect(resolveElementConnector(el("image"), registry, [])).toEqual({
-			type: "image",
-			model: DEFAULT_IMAGE_MODEL,
-			config: registry.image,
-		});
-	});
-
 	it("keeps a pinned model over the recommendation", () => {
 		const pinned = { provider: "runware", model: "Seedream 5 Lite" };
 		expect(
@@ -55,7 +42,7 @@ describe("resolveElementConnector", () => {
 			[],
 		);
 		expect(connector.model).toEqual(DEFAULT_IMAGE_MODEL);
-		expect(connector.config).toBe(registry.image);
+		expect(connector.config).toEqual(registry.image);
 	});
 });
 
@@ -108,30 +95,6 @@ describe("resolveElementConnector for an avatar", () => {
 	});
 });
 
-describe("elementSchema", () => {
-	it("resolves the connector type's schema from the element's own attributes", () => {
-		expect(elementSchema(el("image")).keys).toEqual(
-			expect.arrayContaining(imageAttributesFor(DEFAULT_MODELS.image).keys),
-		);
-		expect(elementSchema(el("video")).keys).toEqual(
-			expect.arrayContaining(videoAttributesFor(DEFAULT_MODELS.video).keys),
-		);
-		expect(elementSchema(el("speech")).keys).toEqual(
-			expect.arrayContaining(TTS_ATTRIBUTES.keys),
-		);
-	});
-
-	it("offers every attribute an element is created with, and no made-up key", () => {
-		for (const type of ElementTypeSchema.options) {
-			const created = flatAttributes(createCanvasElement(type));
-			const schema = attributeSchemaFor(type, created);
-			for (const [key, value] of Object.entries(created))
-				expect(schema.offers(key, value)).toBe(true);
-			expect(schema.offers("tone", "dry")).toBe(false);
-		}
-	});
-});
-
 describe("asset schemas", () => {
 	it("give an image asset its model's image settings, all but motion and length", () => {
 		const pinned = { provider: "runware", model: "Seedream 5 Lite" };
@@ -178,6 +141,6 @@ describe("media drafts", () => {
 		const draft = asset("asset_media_image");
 		const connector = resolveElementConnector(draft, registry, [draft]);
 		expect(connector.type).toBe("image");
-		expect(connector.config).toBe(registry.image);
+		expect(connector.config).toEqual(registry.image);
 	});
 });

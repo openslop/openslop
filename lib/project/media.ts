@@ -79,6 +79,6 @@ export const findMedia = (
 ): MediaItem[] =>
 	matchSorter(
 		media.filter((item) => item.kind === kind).toReversed(),
-		query.trim(),
+		kebabCase(query),
 		{ keys: ["name"], baseSort: (a, b) => a.index - b.index },
 	);

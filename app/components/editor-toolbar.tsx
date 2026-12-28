@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { memo } from "react";
 import { Lock, X } from "@/components/ui/icon";
 import { Button } from "@/components/ui/button";
@@ -10,6 +9,7 @@ import {
 	useQueueSelector,
 } from "@/lib/generation/generation-queue-provider";
 import { useProject } from "@/lib/project/use-project";
+import { LeaveLink } from "./leave-link";
 import { GenerateStatusIcon } from "./canvas/elements/generate-status-icon";
 import { useGenerateAll } from "./canvas/hooks/use-generate-all";
 import {
@@ -20,7 +20,6 @@ import { useSloppy } from "./sloppy/sloppy-provider";
 import { WAIT_FOR_SLOPPY } from "./sloppy/turn-display";
 import { ExportButton } from "./player/export-button";
 import { ToolbarProjectCost } from "./project-cost-badge";
-import { EditorToolbarRow } from "./editor-toolbar-row";
 import UserProfile from "./user-profile";
 import editorStyles from "./editor.module.css";
 
@@ -32,10 +31,10 @@ function Breadcrumbs() {
 			<ol className="flex min-w-0 items-center gap-1.5 text-label font-book text-foreground">
 				<li className="shrink-0">
 					<Button variant="ghost" size="xs" asChild className="font-book">
-						<Link href="/">
+						<LeaveLink href="/">
 							<Lock />
 							<span className="max-sm:sr-only">Personal</span>
-						</Link>
+						</LeaveLink>
 					</Button>
 				</li>
 				{title && (
@@ -82,44 +81,44 @@ function EditorToolbarComponent() {
 	];
 
 	return (
-		<EditorToolbarRow
-			className={editorStyles.toolbarEnter}
-			avatar={<UserProfile />}
-			title={<Breadcrumbs />}
-			actions={
-				<>
-					<ToolbarProjectCost />
-					{cancelActions.map(({ label, onClick }) => (
-						<TooltipIconButton
-							key={label}
-							label={label}
-							variant="quiet"
-							size="sm"
-							chip
-							className="self-center"
-							onClick={onClick}
-						>
-							<X />
-						</TooltipIconButton>
-					))}
-					<Button
-						type="button"
-						variant="generate"
+		<div
+			className={`relative z-40 grid w-full shrink-0 grid-cols-[minmax(max-content,1fr)_minmax(0,auto)_minmax(max-content,1fr)] items-center justify-items-start gap-3 py-1.5 pr-4 pl-0 ${editorStyles.toolbarEnter}`}
+		>
+			<div className="flex w-14 shrink-0 justify-center pl-1 lg:w-[72px]">
+				<UserProfile />
+			</div>
+			<Breadcrumbs />
+			<div className="flex items-center justify-end gap-2 justify-self-end">
+				<ToolbarProjectCost />
+				{cancelActions.map(({ label, onClick }) => (
+					<TooltipIconButton
+						key={label}
+						label={label}
+						variant="quiet"
 						size="sm"
-						className="shrink-0"
-						aria-label={label}
-						tooltip={loading ? WAIT_FOR_SLOPPY : description}
-						tooltipSide="bottom"
-						unavailable={shown.state !== "pending"}
-						onClick={run}
+						chip
+						onClick={onClick}
 					>
-						<GenerateStatusIcon state={shown.state} />
-						<span className="hidden sm:inline">{label}</span>
-					</Button>
-					<ExportButton />
-				</>
-			}
-		/>
+						<X />
+					</TooltipIconButton>
+				))}
+				<Button
+					type="button"
+					variant="generate"
+					size="sm"
+					className="shrink-0"
+					aria-label={label}
+					tooltip={loading ? WAIT_FOR_SLOPPY : description}
+					tooltipSide="bottom"
+					unavailable={shown.state !== "pending"}
+					onClick={run}
+				>
+					<GenerateStatusIcon state={shown.state} />
+					<span className="hidden sm:inline">{label}</span>
+				</Button>
+				<ExportButton />
+			</div>
+		</div>
 	);
 }
 

@@ -12,10 +12,6 @@ vi.mock("@remotion/lambda/client", () => ({
 	speculateFunctionName: () => "remotion-render-fn",
 }));
 
-vi.mock("@/lib/api/logger", () => ({
-	logger: { error: vi.fn(), warn: vi.fn() },
-}));
-
 const { POST } = await import("@/app/api/render/progress/route");
 
 function makeRequest(body: unknown) {

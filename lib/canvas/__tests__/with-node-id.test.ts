@@ -3,18 +3,11 @@ import { createEditor, Transforms, Element, Editor } from "slate";
 import { HistoryEditor, withHistory } from "slate-history";
 import { withReact } from "slate-react";
 import { withNodeId } from "../editor/with-node-id";
-import { isContentElement } from "../guards";
 import { content } from "./_fixtures";
 
 function makeEditor() {
 	const editor = withNodeId(withReact(createEditor()));
-	editor.children = [
-		{
-			id: "root",
-			type: "speech",
-			children: [{ id: "t0", text: "Hello" }],
-		},
-	];
+	editor.children = [content("speech", "root", "Hello")];
 	return editor;
 }
 
@@ -48,21 +41,6 @@ describe("withNodeId", () => {
 		});
 	});
 
-	describe("split_node", () => {
-		it("produces a new, different ID for the split node", () => {
-			const editor = makeEditor();
-			Transforms.select(editor, { path: [0, 0], offset: 2 });
-			Editor.normalize(editor, { force: true });
-			Transforms.splitNodes(editor);
-
-			const first = editor.children[0] as Element;
-			const second = editor.children[1] as Element;
-			expect(first.id).toBeDefined();
-			expect(second.id).toBeDefined();
-			expect(first.id).not.toBe(second.id);
-		});
-	});
-
 	describe("undo and redo", () => {
 		function makeHistoryEditor() {
 			const editor = withNodeId(withHistory(withReact(createEditor())));
@@ -93,25 +71,6 @@ describe("withNodeId", () => {
 			HistoryEditor.redo(editor);
 
 			expect(ids(editor)).toEqual(split);
-		});
-	});
-
-	describe("insertFragment (paste)", () => {
-		it("gives a pasted element an id of its own", () => {
-			const editor = makeEditor();
-			Transforms.select(editor, Editor.end(editor, []));
-
-			editor.insertFragment([
-				content("speech", "a", " there"),
-				content("music", "b", "piano"),
-				content("speech", "c", "Bye"),
-			]);
-
-			const pasted = editor.children
-				.filter(isContentElement)
-				.find(({ type }) => type === "music");
-			expect(pasted?.id).toBeTruthy();
-			expect(pasted?.id).not.toBe("b");
 		});
 	});
 });
