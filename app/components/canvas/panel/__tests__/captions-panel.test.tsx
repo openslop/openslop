@@ -3,6 +3,7 @@
 import { act } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { CAPTION_PRESETS } from "@/lib/captions/caption-presets";
 import { GenerationQueueProvider } from "@/lib/generation/generation-queue-provider";
 import { EmptyProject } from "@/lib/project/__tests__/_empty-project";
 import { ProjectStoreProvider } from "@/lib/project/project-store-provider";
@@ -11,6 +12,7 @@ import { account } from "@/lib/user/__tests__/_account";
 import { AccountStoreProvider } from "@/lib/user/account-store-provider";
 import {
 	click,
+	clickButton,
 	mountOnCanvas,
 	noHistory,
 } from "@/app/components/canvas/__tests__/_mount";
@@ -18,6 +20,10 @@ import { CaptionsPanel } from "../captions-panel";
 
 vi.mock("@/lib/captions/load-caption-font", () => ({
 	loadCaptionFont: async () => {},
+}));
+vi.mock("@/lib/captions/caption-fonts", async (original) => ({
+	...(await original<typeof import("@/lib/captions/caption-fonts")>()),
+	CAPTION_FONT_PREVIEW_STYLESHEETS: [],
 }));
 
 let store: ProjectStore;
@@ -54,6 +60,28 @@ describe("CaptionsPanel", () => {
 
 		await click('[aria-label="Show captions"]');
 		expect(store.getState().videoSettings.captions).toBe(true);
+	});
+
+	it("captions in the look of the preset picked", async () => {
+		const [, preset] = CAPTION_PRESETS;
+
+		await act(async () =>
+			card("Presets")?.querySelectorAll("button")[1]?.click(),
+		);
+
+		expect(store.getState().videoSettings.captionStyle).toEqual(preset.style);
+	});
+
+	it("captions in the font picked, keeping the rest of the look", async () => {
+		const style = store.getState().videoSettings.captionStyle;
+
+		await click('button[aria-label^="Caption font:"]');
+		await clickButton("Bangers");
+
+		expect(store.getState().videoSettings.captionStyle).toEqual({
+			...style,
+			font: "Bangers",
+		});
 	});
 
 	it("restyles the spoken word and leaves the other words as they were", async () => {

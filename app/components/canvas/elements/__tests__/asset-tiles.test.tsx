@@ -4,7 +4,7 @@ import { act, type ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PlusCircle } from "@/components/ui/icon";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { asset } from "@/lib/canvas/__tests__/_assets";
+import { asset, labels } from "@/lib/canvas/__tests__/_assets";
 import { inputsFor } from "@/lib/generation/__tests__/_graph";
 import { QueueReader } from "@/lib/generation/__tests__/_queue-reader";
 import {
@@ -33,6 +33,11 @@ import type { TilePrimary } from "../tile-actions";
 vi.mock("@/app/components/canvas/workspace-context", () => ({
 	useShowWorkspace: () => true,
 }));
+vi.mock("../named-asset/character-edit-dialog", () => ({
+	CharacterEditDialog: ({ name }: { name: string }) => (
+		<div data-editing={name} />
+	),
+}));
 
 const SHOT: MediaItem = {
 	name: "shot",
@@ -53,6 +58,7 @@ const LOAD_REQUEST = 'button[aria-label="Load the request that made shot"]';
 
 const draft = asset("asset_media_image");
 const red = asset("asset_avatar", { name: "Red" });
+const vox = asset("asset_voice", { name: "Vox" });
 const madeTheShot: ElementVersionStorage = {
 	...noHistory,
 	read: async () => [
@@ -69,7 +75,7 @@ const madeTheShot: ElementVersionStorage = {
 
 let canvas: ReturnType<typeof mountOnCanvas>;
 beforeEach(() => {
-	canvas = mountOnCanvas([draft, red]);
+	canvas = mountOnCanvas([draft, red, vox]);
 });
 afterEach(() => canvas.unmount());
 
@@ -162,5 +168,28 @@ describe("NamedAssetTile", () => {
 		await click('button[aria-label="Generation failed: show error"]');
 
 		expect(document.body.textContent).toContain("the model is overloaded");
+	});
+
+	it.each(["Red", "Vox"])(
+		"opens the editor of %s, drawn or only voiced, adding nothing",
+		async (name) => {
+			await renderInProject(<NamedAssetTile name={name} />);
+
+			await click(`button[aria-label="Edit ${name}"]`);
+
+			expect(document.querySelector(`[data-editing="${name}"]`)).not.toBeNull();
+			expect(canvas.editor.children).toEqual([draft, red, vox]);
+		},
+	);
+
+	it("deletes its character and no other", async () => {
+		await renderInProject(<NamedAssetTile name="Red" />);
+
+		await click('button[aria-label="Delete Red"]');
+
+		expect(labels(canvas.editor.children)).toEqual([
+			"asset_media_image",
+			"asset_voice:Vox",
+		]);
 	});
 });

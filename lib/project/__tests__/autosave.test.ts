@@ -62,13 +62,13 @@ describe("createAutosaver", () => {
 		const autosaver = build();
 		edit();
 		autosaver.schedule();
+		await vi.advanceTimersByTimeAsync(AUTOSAVE_DEBOUNCE_MS - 1);
 		edit();
 		autosaver.schedule();
-		edit();
-		autosaver.schedule();
+		await vi.advanceTimersByTimeAsync(AUTOSAVE_DEBOUNCE_MS - 1);
 
 		expect(saveProject).not.toHaveBeenCalled();
-		await vi.advanceTimersByTimeAsync(AUTOSAVE_DEBOUNCE_MS);
+		await vi.advanceTimersByTimeAsync(1);
 
 		expect(saveProject).toHaveBeenCalledTimes(1);
 		expect(saveProject).toHaveBeenCalledWith(

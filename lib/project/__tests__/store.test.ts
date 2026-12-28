@@ -141,11 +141,22 @@ describe("store snapshot", () => {
 			.getState()
 			.updateScriptSettings({ language: "fr", template: "pov-life" });
 		source.getState().setTitle("Moon Cat");
+		const url = "https://blob/interview.mp4";
+		const captions = [toCaption("hello", 0, 0.4)];
+		source
+			.getState()
+			.addMedia([
+				{ kind: "video", name: "interview.mp4", url, uploaded: true },
+			]);
+		source.getState().setMediaCaptions(url, captions);
 
 		const after = createProjectStore(extractStoreSnapshot(source)).getState();
 		expect(after.videoSettings).toEqual(source.getState().videoSettings);
 		expect(after.scriptSettings).toEqual(source.getState().scriptSettings);
 		expect(after.models).toEqual({ image: RUNWARE });
 		expect(after.title).toBe("Moon Cat");
+		expect(after.media).toMatchObject([
+			{ name: "interview", kind: "video", url, captions, uploaded: true },
+		]);
 	});
 });

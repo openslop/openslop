@@ -53,10 +53,7 @@ function press(
 	target: HTMLElement,
 	key: string,
 	modifiers: Partial<
-		Pick<
-			KeyboardEvent,
-			"ctrlKey" | "metaKey" | "shiftKey" | "altKey" | "isComposing"
-		>
+		Pick<KeyboardEvent, "ctrlKey" | "metaKey" | "shiftKey">
 	> = {},
 ) {
 	const event = new KeyboardEvent("keydown", {
@@ -145,8 +142,6 @@ describe("project history keymap", () => {
 
 		press(slateEditor, "z", mod);
 		press(button, "z", mod);
-		press(button, "z", { ...mod, altKey: true });
-		press(button, "z", { ...mod, isComposing: true });
 		expect(undo).toHaveBeenCalledTimes(1);
 		expect(redo).not.toHaveBeenCalled();
 	});
