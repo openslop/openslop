@@ -53,10 +53,10 @@ export const clickButton = (name: string, within = "body") =>
 		button.click();
 	});
 
-/** Presses, drags or releases the primary button at `clientX`. */
+/** Sends an event from the primary pointer at `clientX`. */
 export const pointer = (
 	target: Element,
-	type: "pointerdown" | "pointermove" | "pointerup",
+	type: "pointerdown" | "pointermove" | "pointerup" | "pointerout",
 	clientX: number,
 ) =>
 	act(() => {

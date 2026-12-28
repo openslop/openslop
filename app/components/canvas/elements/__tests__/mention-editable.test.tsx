@@ -61,4 +61,13 @@ describe("MentionEditable", () => {
 
 		expect(prompt()).toBe("a portrait of {{Mia}}");
 	});
+
+	it("closes the @ menu on Escape, leaving what was typed", async () => {
+		expect(document.querySelector('[role="option"]')).not.toBeNull();
+
+		await press("Escape");
+
+		expect(document.querySelector('[role="option"]')).toBeNull();
+		expect(prompt()).toBe("a portrait of @mi");
+	});
 });

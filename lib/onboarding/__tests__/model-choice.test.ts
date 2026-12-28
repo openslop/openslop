@@ -48,4 +48,14 @@ describe("defaultModel", () => {
 				?.model,
 		});
 	});
+
+	it("suggests the recommended model over the provider's first one", () => {
+		const [{ provider, model }] = byokModels("text").filter((option) =>
+			isRecommended("text", option),
+		);
+
+		expect(
+			defaultModel("text", { active: ["text"], connected: [provider] }),
+		).toEqual({ provider, model });
+	});
 });

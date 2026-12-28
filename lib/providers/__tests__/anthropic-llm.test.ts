@@ -170,34 +170,13 @@ describe("agentModel", () => {
 		return JSON.stringify(calls.at(-1)?.prompt);
 	};
 
-	it.each([
-		[20, "cdn.test"],
-		[21, "small.test"],
-	])("sends %i images from %s", async (count, host) => {
-		const sent = await sendLooks(MODEL_ID, count);
+	it("sends every image as its resized copy", async () => {
+		const sent = await sendLooks(MODEL_ID, 2);
 
-		expect(sent.match(new RegExp(`https://${host}/`, "g"))).toHaveLength(count);
+		expect(sent).toContain("https://small.test/0.png");
+		expect(sent).toContain("https://small.test/1.png");
+		expect(sent).not.toContain("cdn.test");
 	});
-
-	it.each(["svg", "avif"])(
-		"sends Claude a %s image as a raster copy, since it reads none",
-		async (extension) => {
-			respondWith("ok");
-			const { model } = new AnthropicLLM("test-key").agentModel(MODEL_ID);
-			await generateText({
-				model,
-				messages: [
-					{ role: "user", content: "look at the logo" },
-					...lookAt(`0.${extension}`),
-					...lookAt("1.png"),
-				],
-			});
-			const sent = JSON.stringify(calls.at(-1)?.prompt);
-
-			expect(sent).toContain(`https://small.test/0.${extension}`);
-			expect(sent).toContain("https://cdn.test/1.png");
-		},
-	);
 
 	it("drops the oldest images a batch at a time past the model's limit", async () => {
 		const sent = await sendLooks("claude-haiku-4-5-20251001", 101);

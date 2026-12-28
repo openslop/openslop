@@ -157,19 +157,22 @@ describe("OpenRouterLLM", () => {
 		expect(agent.costOf((await result.finalStep).usage)).toBe(USAGE.cost);
 	});
 
-	it.each([
-		["png", "https://cdn.test/frame.png"],
-		["svg", "https://small.test/frame.svg"],
-		["gif", "https://small.test/frame.gif"],
-		["avif", "https://small.test/frame.avif"],
-	])("shows the model a %s image from a tool", async (extension, url) => {
-		const { request } = await turn(lookAt(`frame.${extension}`));
+	it.each(["frame.png", "logo.svg"])(
+		"shows the model the resized copy of %s from a tool",
+		async (file) => {
+			const { request } = await turn(lookAt(file));
 
-		expect(request?.body.messages.at(-1)).toMatchObject({
-			role: "tool",
-			content: [{ type: "image_url", image_url: { url } }],
-		});
-	});
+			expect(request?.body.messages.at(-1)).toMatchObject({
+				role: "tool",
+				content: [
+					{
+						type: "image_url",
+						image_url: { url: `https://small.test/${file}` },
+					},
+				],
+			});
+		},
+	);
 
 	it("surfaces OpenRouter's own message when it refuses a turn", async () => {
 		answerWith(() =>

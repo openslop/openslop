@@ -3,6 +3,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act } from "react";
 import { Transforms } from "slate";
+import { withHistory } from "slate-history";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { asset } from "@/lib/canvas/__tests__/_assets";
 import { findAsset } from "@/lib/canvas/assets";
@@ -138,6 +139,16 @@ describe("DraftPrompt", () => {
 		expect(draftText()).toBe("abc");
 		expect(box()).toBe(typedInto);
 		expect(document.activeElement).toBe(typedInto);
+	});
+
+	it("keeps what was typed when the script's last edit is undone", async () => {
+		const script = withHistory(canvas.editor);
+		await typeKey("a");
+
+		script.undo();
+		await settle();
+
+		expect(draftText()).toBe("a");
 	});
 
 	it("starts a new line on Enter", async () => {

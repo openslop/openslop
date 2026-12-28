@@ -10,11 +10,11 @@ const onNext = vi.fn();
 const container = document.body.appendChild(document.createElement("div"));
 let root: Root;
 
-function pressEnter(isComposing: boolean) {
-	const input = container.querySelector("input");
-	if (!input) throw new Error("No input");
+function pressEnter(selector: string, isComposing = false) {
+	const target = container.querySelector(selector);
+	if (!target) throw new Error(`nothing matches ${selector}`);
 	act(() => {
-		input.dispatchEvent(
+		target.dispatchEvent(
 			new KeyboardEvent("keydown", {
 				key: "Enter",
 				isComposing,
@@ -34,6 +34,9 @@ beforeEach(() => {
 				subtitle="So we can configure your workspace."
 			>
 				<input aria-label="Studio name" />
+				<button type="button" aria-pressed={false}>
+					2–10
+				</button>
 			</StepFrame>,
 		),
 	);
@@ -43,13 +46,19 @@ afterEach(() => act(() => root.unmount()));
 
 describe("StepFrame", () => {
 	it("moves on when Enter is pressed in a field", () => {
-		pressEnter(false);
+		pressEnter("input");
 
 		expect(onNext).toHaveBeenCalledOnce();
 	});
 
+	it("leaves Enter to the button it is pressed on", () => {
+		pressEnter("button[aria-pressed]");
+
+		expect(onNext).not.toHaveBeenCalled();
+	});
+
 	it("stays while Enter confirms an input method's word", () => {
-		pressEnter(true);
+		pressEnter("input", true);
 
 		expect(onNext).not.toHaveBeenCalled();
 	});

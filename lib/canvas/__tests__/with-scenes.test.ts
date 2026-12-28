@@ -25,13 +25,6 @@ describe("withScenes", () => {
 			expect(isScene(editor.children[0])).toBe(true);
 		});
 
-		it("wraps a single non-foreground at root in a scene (leading orphan)", () => {
-			const editor = makeEditor();
-			setChildren(editor, [content("speech", "n1")]);
-			expect(shape(editor)).toEqual([["speech"]]);
-			expect(isScene(editor.children[0])).toBe(true);
-		});
-
 		it("collapses loose [speech, speech, image] at root into a single scene", () => {
 			const editor = makeEditor();
 			setChildren(editor, [

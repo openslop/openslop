@@ -2,7 +2,7 @@ import { createOpenRouter } from "@openrouter/ai-sdk-provider";
 import type { SharedV3ProviderOptions } from "@ai-sdk/provider";
 import type { LanguageModelMiddleware } from "ai";
 import { z } from "zod";
-import { isAvifUrl, isGifUrl, isSvgUrl } from "@/lib/connectors/image/enums";
+import { resizedImage } from "../resized-image";
 import { validateByProbe } from "../validate";
 import type { AgentModel } from "./agent-model";
 import { aiSdkAgentModel, type AiSdkVendor } from "./ai-sdk-llm";
@@ -30,7 +30,6 @@ const reasoningEffort = {
 } satisfies LanguageModelMiddleware;
 
 const OPENROUTER: AiSdkVendor = {
-	provider: "openrouter",
 	model: (apiKey, modelId) =>
 		createOpenRouter({ apiKey, appName: "OpenSlop" }).chat(modelId),
 	// Caching the last block too keeps a turn's transcript warm across its round trips.
@@ -38,12 +37,10 @@ const OPENROUTER: AiSdkVendor = {
 	cachedPrefix: CACHED_PREFIX,
 	// OpenRouter bills each answer in USD. A failed one reports no usage.
 	costOf: ({ raw }) => (raw ? BilledUsage.parse(raw).cost : 0),
-	// Limits vary by model, so these fit the strictest: Claude refuses over 3000 px a side past 20 images.
+	// Limits vary by model, so every image is a copy that fits the strictest and stays the same all turn.
 	images: () => ({
 		maxImages: 100,
-		maxFullSize: 20,
-		maxEdgePx: 2048,
-		unreadable: (url) => isSvgUrl(url) || isGifUrl(url) || isAvifUrl(url),
+		sentUrl: (url) => resizedImage("openrouter", url, 2048),
 	}),
 	middleware: [reasoningEffort],
 };

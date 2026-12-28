@@ -83,16 +83,14 @@ function briefField() {
 	return field;
 }
 
-const pressSubmitShortcut = () =>
+const pressEnter = (init: KeyboardEventInit = {}) =>
 	act(async () =>
 		briefField().dispatchEvent(
-			new KeyboardEvent("keydown", {
-				key: "Enter",
-				ctrlKey: true,
-				bubbles: true,
-			}),
+			new KeyboardEvent("keydown", { key: "Enter", bubbles: true, ...init }),
 		),
 	);
+
+const pressSubmitShortcut = () => pressEnter({ ctrlKey: true });
 
 async function attach(name: string) {
 	await chooseFiles(document.body, pngFile(name));
@@ -117,6 +115,14 @@ it("submits the brief the user typed", async () => {
 	expect(onSubmit).toHaveBeenCalledExactlyOnceWith("a cat learns to surf");
 });
 
+it("keeps writing on Enter alone, so a brief of several lines isn't sent early", async () => {
+	const { onSubmit } = mount("a cat learns to surf");
+
+	await pressEnter();
+
+	expect(onSubmit).not.toHaveBeenCalled();
+});
+
 it("submits the brief behind the picked template's prefix", async () => {
 	const { store, onSubmit } = mount("  greatest footballer  ");
 	const template = getTemplate("celebrity-death");
@@ -126,6 +132,18 @@ it("submits the brief behind the picked template's prefix", async () => {
 	expect(onSubmit).toHaveBeenCalledExactlyOnceWith(
 		`${template.promptPrefix} greatest footballer`,
 	);
+});
+
+it("submits the brief alone once its template is removed", async () => {
+	const { store, onSubmit } = mount("greatest footballer");
+	act(() =>
+		store.getState().updateScriptSettings({ template: "celebrity-death" }),
+	);
+
+	await click(selector("Remove template"));
+	await click(selector("Submit"));
+
+	expect(onSubmit).toHaveBeenCalledExactlyOnceWith("greatest footballer");
 });
 
 it("saves the brief with the project as the user types it", async () => {

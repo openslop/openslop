@@ -81,9 +81,7 @@ function renderToolbar(
 	act(() =>
 		root.render(
 			<TooltipProvider>
-				<EditorToolbar
-					key={`${state.generating}-${state.loading}-${state.writingScript}`}
-				/>
+				<EditorToolbar />
 			</TooltipProvider>,
 		),
 	);
