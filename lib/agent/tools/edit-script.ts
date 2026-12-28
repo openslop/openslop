@@ -26,8 +26,8 @@ export const editScript = defineTool({
 	  To change an element's type, insert the new one before it, then remove it: that is a
 	  new, ungenerated element holding only what you send.
 
-	  A video's ${START_FRAME_ATTR} can be an image's or frame's URL from view_result. Leave a
-	  URL already set alone.
+	  A video's ${START_FRAME_ATTR} can be an image's or last frame's URL from view_result. Leave
+	  a URL already set alone.
 
 	  To change a model, set provider and model to a pair from list_models. A speech element
 	  speaks on the model of the asset_voice its \`name\` names, so it always needs one.

@@ -3,7 +3,7 @@ import {
 	CanvasSink,
 	Input,
 	UrlSource,
-	type WrappedCanvas,
+	type InputVideoTrack,
 } from "mediabunny";
 import zipObject from "lodash/zipObject";
 import { memoAsync } from "@/lib/memo-async";
@@ -16,7 +16,10 @@ const PREVIEW_VIDEOS_KEPT = 40;
 
 export type Frames = Record<FrameKey, Blob>;
 
-const toJpeg = (canvas: HTMLCanvasElement): Promise<Blob> =>
+/** `at` is seconds into the video. */
+export type DecodedFrame = { at: number; canvas: HTMLCanvasElement };
+
+export const toJpeg = (canvas: HTMLCanvasElement): Promise<Blob> =>
 	new Promise((resolve, reject) =>
 		canvas.toBlob(
 			(blob) =>
@@ -26,10 +29,20 @@ const toJpeg = (canvas: HTMLCanvasElement): Promise<Blob> =>
 		),
 	);
 
-async function decodeFrames(
+async function longEdge(track: InputVideoTrack, px: number) {
+	const [width, height] = await Promise.all([
+		track.getDisplayWidth(),
+		track.getDisplayHeight(),
+	]);
+	return width > height ? { width: px } : { height: px };
+}
+
+/** Browser only. The frames at the seconds `timesIn` picks from the video's length. */
+export async function decodeFrames(
 	videoUrl: string,
-	endSec?: number,
-): Promise<Frames> {
+	timesIn: (lengthSec: number) => number[],
+	edgePx?: number,
+): Promise<DecodedFrame[]> {
 	const input = new Input({
 		source: new UrlSource(videoUrl),
 		formats: ALL_FORMATS,
@@ -41,26 +54,38 @@ async function decodeFrames(
 			track.getFirstTimestamp(),
 			track.computeDuration(),
 		]);
-		const end = Math.min(mediaEnd, start + (endSec ?? Infinity));
-		const frames: WrappedCanvas[] = [];
-		for await (const frame of new CanvasSink(track).canvasesAtTimestamps(
-			FRAME_KEYS.map((key) => start + (end - start) * FRAMES[key].at),
+		const times = timesIn(mediaEnd - start);
+		const sink = new CanvasSink(
+			track,
+			edgePx ? await longEdge(track, edgePx) : undefined,
+		);
+		const canvases: HTMLCanvasElement[] = [];
+		for await (const frame of sink.canvasesAtTimestamps(
+			times.map((at) => start + at),
 		)) {
 			if (!frame) throw new Error("Could not decode the video's frames");
-			frames.push(frame);
+			canvases.push(frame.canvas as HTMLCanvasElement);
 		}
-		const jpegs = await Promise.all(
-			frames.map(({ canvas }) => toJpeg(canvas as HTMLCanvasElement)),
-		);
-		return zipObject(FRAME_KEYS, jpegs) as Frames;
+		return canvases.map((canvas, index) => ({ at: times[index], canvas }));
 	} finally {
 		input.dispose();
 	}
 }
 
+async function decodeNamedFrames(
+	videoUrl: string,
+	endSec = Infinity,
+): Promise<Frames> {
+	const frames = await decodeFrames(videoUrl, (lengthSec) =>
+		FRAME_KEYS.map((key) => Math.min(lengthSec, endSec) * FRAMES[key].at),
+	);
+	const jpegs = await Promise.all(frames.map(({ canvas }) => toJpeg(canvas)));
+	return zipObject(FRAME_KEYS, jpegs) as Frames;
+}
+
 /** Browser only. A hosted video never changes, so each cut of it is decoded once while it is among the latest. */
 export const previewFrames = memoAsync(
-	decodeFrames,
+	decodeNamedFrames,
 	(videoUrl: string, endSec?: number) => `${endSec ?? ""}@${videoUrl}`,
 	{ max: PREVIEW_VIDEOS_KEPT },
 );

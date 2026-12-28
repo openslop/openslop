@@ -1,11 +1,13 @@
 import mapValues from "lodash/mapValues";
 import { dedent } from "@/lib/dedent";
+import { conjunction } from "@/lib/format";
 import { TOGGLE_OFF, TOGGLE_ON } from "@/lib/canvas/types";
 import { loopDef, trimEndDef } from "@/lib/connectors/attributes/common";
 import {
 	CONTINUITY_ATTR,
 	CONTINUITY_FRAMES,
-	frameNames,
+	type FrameKey,
+	FRAMES,
 	NO_FRAME,
 	PREVIOUS_VISUAL,
 	START_FRAME_ATTR,
@@ -14,6 +16,9 @@ import {
 } from "@/lib/connectors/video/start-frame";
 import { VIDEO_FORMAT_SPECS } from "@/lib/project/video-format";
 import type { Skill } from "./registry";
+
+const frameNames = (keys: readonly FrameKey[]): string =>
+	conjunction(keys.map((key) => FRAMES[key].name.toLowerCase()));
 
 export const VIDEO_FORMAT = mapValues(VIDEO_FORMAT_SPECS, (spec) => spec.label);
 

@@ -9,6 +9,11 @@ import {
 import { failedOutcome } from "@/lib/generation/element-generation";
 import { elementResult } from "../element-result";
 
+const { SHEETS, contactSheets } = vi.hoisted(() => {
+	const SHEETS = [{ url: "https://img/sheet.jpg", times: [0, 1, 2] }];
+	return { SHEETS, contactSheets: vi.fn(async () => SHEETS) };
+});
+vi.mock("../contact-sheets", () => ({ contactSheets }));
 const captureFrames = vi.hoisted(() =>
 	vi.fn(async (_url: string, frames: readonly string[]) =>
 		frames.map((frame) => `https://img/${frame}.jpg`),
@@ -56,59 +61,45 @@ describe("elementResult", () => {
 		});
 	});
 
-	it("shows a video as frames with their times across its length", async () => {
-		const video = createCanvasElement("video");
+	it("shows a video as contact sheets of all of it, and its last frame", async () => {
 		const videoUrl = "https://example.com/wolf.mp4";
 
 		await expect(
-			elementResult(video, readyGeneration({ videoUrl, durationSec: 6 })),
+			elementResult(
+				createCanvasElement("video"),
+				readyGeneration({ videoUrl, durationSec: 6 }),
+			),
 		).resolves.toEqual({
 			ok: true,
 			view: {
 				durationSec: 6,
-				images: [
-					{ url: "https://img/first.jpg", at: 0 },
-					{ url: "https://img/middle.jpg", at: 3 },
-					{ url: "https://img/last.jpg", at: 6 },
-				],
+				images: SHEETS,
+				lastFrameUrl: "https://img/last.jpg",
 				words: [],
 			},
 		});
-		expect(captureFrames).toHaveBeenCalledWith(
-			videoUrl,
-			expect.anything(),
-			undefined,
-		);
+		expect(contactSheets).toHaveBeenLastCalledWith(videoUrl, {
+			trimStartSec: 0,
+			trimDurationSec: 6,
+		});
 	});
 
-	it("shows a trimmed video up to its cut, where the next video opens", async () => {
-		const video = createCanvasElement("video", {
-			attrs: { trimEnd: "4" },
-		});
+	it("shows a clip of a long video from its trim start to its cut, where the next video opens", async () => {
 		const videoUrl = "https://example.com/fox.mp4";
 
 		await expect(
-			elementResult(video, readyGeneration({ videoUrl, durationSec: 6 })),
-		).resolves.toMatchObject({
-			view: { durationSec: 6, images: [{ at: 0 }, { at: 2 }, { at: 4 }] },
-		});
-		expect(captureFrames).toHaveBeenCalledWith(videoUrl, expect.anything(), 4);
-	});
-
-	it("times frames within a video shorter than its trim", async () => {
-		const video = createCanvasElement("video", { attrs: { trimEnd: "10" } });
-
-		await expect(
 			elementResult(
-				video,
-				readyGeneration({
-					videoUrl: "https://example.com/owl.mp4",
-					durationSec: 6,
+				createCanvasElement("video", {
+					attrs: { trimStart: "600", trimEnd: "608" },
 				}),
+				readyGeneration({ videoUrl, durationSec: 1200 }),
 			),
-		).resolves.toMatchObject({
-			view: { images: [{ at: 0 }, { at: 3 }, { at: 6 }] },
+		).resolves.toMatchObject({ view: { durationSec: 1200 } });
+		expect(contactSheets).toHaveBeenLastCalledWith(videoUrl, {
+			trimStartSec: 600,
+			trimDurationSec: 8,
 		});
+		expect(captureFrames).toHaveBeenLastCalledWith(videoUrl, ["last"], 608);
 	});
 
 	it.each([
