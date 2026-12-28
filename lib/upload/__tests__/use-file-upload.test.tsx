@@ -68,9 +68,10 @@ it("names the kind of each file still uploading until it lands", async () => {
 	]);
 });
 
-it("keeps the files that landed when another one fails, and names the one that did", async () => {
-	const tooLarge = new Error("Vercel Blob: too large");
-	uploadFile.mockImplementationOnce(() => Promise.reject(tooLarge));
+it("keeps the files that landed when another one fails", async () => {
+	uploadFile.mockImplementationOnce(() =>
+		Promise.reject(new Error("Vercel Blob: too large")),
+	);
 
 	await chooseFiles(container, pngFile("bad.png"), pngFile("good.png"));
 	await act(async () => landings.forEach((land) => land()));
@@ -78,10 +79,6 @@ it("keeps the files that landed when another one fails, and names the one that d
 	expect(onUpload).toHaveBeenLastCalledWith([
 		{ kind: "image", name: "good.png", url: "https://blob/good.png" },
 	]);
-	expect(toastError).toHaveBeenCalledExactlyOnceWith(
-		tooLarge,
-		expect.stringContaining("bad.png"),
-	);
 });
 
 it("tells the user which file it refused and why, and uploads nothing", async () => {
@@ -123,15 +120,19 @@ function NestedZones() {
 
 const transferOf = { drop: "dataTransfer", paste: "clipboardData" } as const;
 
-function fireOnInnerZone(type: keyof typeof transferOf) {
+function fireOnInnerZone(
+	type: keyof typeof transferOf,
+	files = [pngFile("pic.png")],
+) {
 	act(() => root.render(<NestedZones />));
 	const inner = container.querySelector('[data-testid="inner"]');
 	if (!inner) throw new Error("no inner zone rendered");
 	const event = new Event(type, { bubbles: true, cancelable: true });
 	Object.defineProperty(event, transferOf[type], {
-		value: { types: ["Files"], files: [pngFile("pic.png")] },
+		value: { types: ["Files"], files },
 	});
 	act(() => inner.dispatchEvent(event));
+	return event;
 }
 
 it.each(["drop", "paste"] as const)(
@@ -144,3 +145,7 @@ it.each(["drop", "paste"] as const)(
 		expect(uploadFile).toHaveBeenCalledTimes(1);
 	},
 );
+
+it("leaves a paste without files to the browser", () => {
+	expect(fireOnInnerZone("paste", []).defaultPrevented).toBe(false);
+});

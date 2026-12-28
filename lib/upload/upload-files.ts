@@ -117,13 +117,7 @@ async function classifyFile<K extends FileKind>(
 	file: File,
 	kinds: readonly K[],
 ): Promise<AcceptedFile<K> | RejectedFile> {
-	let type: string;
-	try {
-		type = (await fileTypeFromBlob(file))?.mime.split(";")[0] ?? "";
-	} catch {
-		// A dropped folder arrives as a file that can't be read.
-		return { name: file.name, reason: "can't be read" };
-	}
+	const type = (await fileTypeFromBlob(file))?.mime.split(";")[0] ?? "";
 	const kind = kindOf(type, kinds);
 	if (!kind)
 		return {
