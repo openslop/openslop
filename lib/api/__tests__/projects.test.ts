@@ -1,29 +1,33 @@
 import { describe, expect, it, vi } from "vitest";
 
-const maybeSingle = vi.fn();
+const visible = vi.fn();
 vi.mock("@/lib/supabase/server", () => ({
 	createClient: async () => ({
-		from: () => ({ select: () => ({ eq: () => ({ maybeSingle }) }) }),
+		from: () => ({
+			select: () => ({
+				eq: (column: string, value: string) => ({
+					maybeSingle: async () => visible({ [column]: value }),
+				}),
+			}),
+		}),
 	}),
 }));
 
 const { ownsProject } = await import("../projects");
 
 describe("ownsProject", () => {
-	it("is true for a project the caller's client can see", async () => {
-		maybeSingle.mockResolvedValue({ data: { id: "p1" }, error: null });
+	it("finds only the project it was asked about", async () => {
+		visible.mockImplementation(({ id }: { id?: string }) => ({
+			data: id === "p1" ? { id } : null,
+			error: null,
+		}));
 
 		expect(await ownsProject("p1")).toBe(true);
-	});
-
-	it("is false for a project the caller's client cannot see", async () => {
-		maybeSingle.mockResolvedValue({ data: null, error: null });
-
 		expect(await ownsProject("p2")).toBe(false);
 	});
 
 	it("throws when the lookup fails", async () => {
-		maybeSingle.mockResolvedValue({
+		visible.mockReturnValue({
 			data: null,
 			error: { message: "db down" },
 		});

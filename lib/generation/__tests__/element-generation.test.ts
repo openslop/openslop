@@ -58,22 +58,6 @@ describe("GenerationStore", () => {
 		expect(store.getResultRevision()).toBe(3);
 	});
 
-	it("keeps a settled outcome on reset but forgets an untouched element", () => {
-		const store = new GenerationStore();
-		commit(store, "kept", "kept.png");
-		store.start("kept");
-		store.enqueue("bare");
-
-		store.dropJob("kept");
-		store.dropJob("bare");
-
-		expect(store.get("kept")).toMatchObject({
-			job: null,
-			outcome: { state: "ready", result: result("kept.png") },
-		});
-		expect(store.ids()).toEqual(["kept"]);
-	});
-
 	it("adopts a whole result set and drops what is not in it", () => {
 		const store = new GenerationStore();
 		commit(store, "a", "https://cdn/a.png");

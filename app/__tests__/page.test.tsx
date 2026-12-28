@@ -8,8 +8,6 @@ const server = vi.hoisted(() => ({ user: null as unknown }));
 
 vi.mock("next/navigation", () => ({
 	useRouter: () => ({}),
-	usePathname: () => "/",
-	useSearchParams: () => new URLSearchParams(),
 }));
 vi.mock("@/lib/api/provider-keys", () => ({
 	listProviderKeys: async () => [],

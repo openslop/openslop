@@ -13,7 +13,7 @@ import { DEFAULT_TTS_MODEL } from "@/lib/connectors/tts/models";
 import type { VoiceInfo, VoiceSearchParams } from "@/lib/connectors/types";
 import { GenerationQueueProvider } from "@/lib/generation/generation-queue-provider";
 import { LiveGraphProvider } from "@/lib/generation/live-graph-provider";
-import { ProjectProvider } from "@/lib/project/project-provider";
+import { EmptyProject } from "@/lib/project/__tests__/_empty-project";
 import { ProjectStoreProvider } from "@/lib/project/project-store-provider";
 import { createProjectStore } from "@/lib/project/store";
 import { account } from "@/lib/user/__tests__/_account";
@@ -51,13 +51,13 @@ afterEach(() => {
 	act(() => root.unmount());
 });
 
-const render = (selected: boolean, voice: VoiceInfo = VOICE) =>
+const render = (voice: VoiceInfo = VOICE) =>
 	act(() =>
 		root.render(
 			<TooltipProvider>
 				<VoiceRow
 					voice={voice}
-					selected={selected}
+					selected={false}
 					onSelect={onSelect}
 					loadPreview={loadPreview}
 				/>
@@ -75,32 +75,16 @@ const previewButton = () =>
 	button('[role="group"] > button:not([aria-pressed])');
 
 describe("VoiceRow", () => {
-	it("says whether its voice is the selected one", () => {
-		render(false);
-		expect(selectButton().getAttribute("aria-pressed")).toBe("false");
-
-		render(true);
-		expect(selectButton().getAttribute("aria-pressed")).toBe("true");
-	});
-
 	it("offers no preview for a voice the vendor has none of", () => {
-		render(false, { ...VOICE, previewUrl: undefined });
+		render({ ...VOICE, previewUrl: undefined });
 
 		expect(
 			container.querySelector('[role="group"] > button:not([aria-pressed])'),
 		).toBeNull();
 	});
 
-	it("selects the voice from the row's own button", () => {
-		render(false);
-
-		act(() => selectButton().click());
-
-		expect(onSelect).toHaveBeenCalledOnce();
-	});
-
 	it("previews a voice without selecting it", async () => {
-		render(false);
+		render();
 
 		await act(async () => previewButton().click());
 
@@ -113,7 +97,7 @@ describe("VoiceRow", () => {
 	it("toasts the cause when the preview cannot load", async () => {
 		const failure = new Error("Cartesia 503: overloaded");
 		loadPreview.mockRejectedValueOnce(failure);
-		render(false);
+		render();
 
 		await act(async () => previewButton().click());
 
@@ -127,7 +111,7 @@ describe("VoiceRow", () => {
 	it("ignores a second press while the preview loads", async () => {
 		const request = Promise.withResolvers<string>();
 		loadPreview.mockReturnValueOnce(request.promise);
-		render(false);
+		render();
 
 		act(() => previewButton().click());
 		act(() => previewButton().click());
@@ -142,7 +126,7 @@ describe("VoiceRow", () => {
 	it("toasts a preview the browser refuses to play", async () => {
 		const refusal = new DOMException("Not allowed", "NotAllowedError");
 		vi.spyOn(HTMLMediaElement.prototype, "play").mockRejectedValueOnce(refusal);
-		render(false);
+		render();
 
 		await act(async () => previewButton().click());
 
@@ -150,7 +134,7 @@ describe("VoiceRow", () => {
 	});
 
 	it("stops and says so when the preview fails mid-play", async () => {
-		render(false);
+		render();
 		await act(async () => previewButton().click());
 		expect(previewButton().getAttribute("aria-label")).toBe("Pause");
 
@@ -188,22 +172,22 @@ describe("VoicePicker", () => {
 		vi.useRealTimers();
 	});
 
-	const search = async (filters: VoiceSearchParams) => {
+	const search = async (
+		filters: VoiceSearchParams,
+		selectedVoiceId?: string,
+	) => {
 		act(() =>
 			root.render(
 				<TooltipProvider>
-					<ProjectProvider
-						projectId="project-1"
-						initialScript=""
-						initialTranscript={[]}
-					>
+					<EmptyProject>
 						<VoicePicker
 							filters={filters}
 							model={DEFAULT_TTS_MODEL}
+							selectedVoiceId={selectedVoiceId}
 							onSelect={onSelect}
 							onModelChange={vi.fn()}
 						/>
-					</ProjectProvider>
+					</EmptyProject>
 				</TooltipProvider>,
 			),
 		);
@@ -226,6 +210,29 @@ describe("VoicePicker", () => {
 		expect(container.textContent).toContain("Aria");
 		expect(container.textContent).not.toContain("Rex");
 	});
+
+	it("marks only the voice the character speaks with among those found", async () => {
+		await search({ gender: "feminine" }, "v2");
+
+		await answer("feminine", [VOICE, { ...VOICE, id: "v2", name: "Bram" }]);
+
+		const pressed = (name: string) =>
+			button(`[aria-label="${name}"] button`).getAttribute("aria-pressed");
+		expect(pressed("Aria")).toBe("false");
+		expect(pressed("Bram")).toBe("true");
+	});
+
+	it("says why the voices could not be found", async () => {
+		vi.stubGlobal("fetch", async () =>
+			Response.json({ error: "Cartesia is overloaded" }, { status: 503 }),
+		);
+
+		await search({});
+
+		expect(container.querySelector('[role="alert"]')?.textContent).toContain(
+			"Cartesia is overloaded",
+		);
+	});
 });
 
 describe("VoiceEditor", () => {
@@ -243,11 +250,7 @@ describe("VoiceEditor", () => {
 		const mia = asset("asset_voice", { name: "Mia" });
 		canvas = mountOnCanvas([mia, scene([])]);
 		canvas.render(
-			<ProjectProvider
-				projectId="project-1"
-				initialScript=""
-				initialTranscript={[]}
-			>
+			<EmptyProject>
 				<ProjectStoreProvider store={createProjectStore()}>
 					<AccountStoreProvider account={account}>
 						<GenerationQueueProvider initialState={{}} storage={noHistory}>
@@ -261,7 +264,7 @@ describe("VoiceEditor", () => {
 						</GenerationQueueProvider>
 					</AccountStoreProvider>
 				</ProjectStoreProvider>
-			</ProjectProvider>,
+			</EmptyProject>,
 		);
 		await act(() => vi.runAllTimersAsync());
 

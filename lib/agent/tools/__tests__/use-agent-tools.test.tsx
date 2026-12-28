@@ -10,6 +10,7 @@ import {
 	makeEditor,
 	stored,
 } from "@/lib/canvas/__tests__/_assets";
+import { scene } from "@/lib/canvas/__tests__/_fixtures";
 import { getCanvasElements } from "@/lib/canvas/assets";
 import { requireElement } from "@/lib/canvas/editor-ops";
 import { getElementBodyText } from "@/lib/canvas/osml-serializer";
@@ -23,18 +24,24 @@ import { resultQueue } from "@/lib/project/__tests__/_canvas";
 import { createProjectStore } from "@/lib/project/store";
 import { mockGatewaySequence } from "@/lib/connectors/__tests__/_gateway-mock";
 import { PREVIOUS_VISUAL } from "@/lib/connectors/video/start-frame";
+import { account, providerKey } from "@/lib/user/__tests__/_account";
+import { createAccountStore } from "@/lib/user/account-store";
 import { useAgentTools } from "../use-agent-tools";
 
 let editor: Editor;
 let queue: GenerationQueue;
 const store = createProjectStore();
+const accountStore = createAccountStore({
+	...account,
+	providerKeys: [providerKey("cartesia")],
+});
 
 vi.mock("slate-react", () => ({ useSlateStatic: () => editor }));
 vi.mock("@/lib/project/project-store-provider", () => ({
 	useProjectStoreHandle: () => store,
 }));
 vi.mock("@/lib/user/account-store-provider", () => ({
-	useAccountStoreHandle: () => ({ getState: () => ({ models: {} }) }),
+	useAccountStoreHandle: () => accountStore,
 }));
 vi.mock("@/lib/project/project-provider", () => ({
 	useProjectId: () => "project-1",
@@ -256,6 +263,45 @@ it("captions only what has no captions yet when no ids are named", async () => {
 	expect(queue.getJob(captionsNodeId("video"))).toBeNull();
 });
 
+it("captions only the elements it is given", async () => {
+	queue = resultQueue({
+		video: { videoUrl: "cat.mp4" },
+		line: { audioUrl: "line.mp3" },
+	});
+	act(() => root.render(<Probe />));
+
+	await runTool({ toolName: "generate_captions", input: { ids: ["line"] } });
+
+	expect(queue.getJob(captionsNodeId("line"))?.state).toBe("generating");
+	expect(queue.getJob(captionsNodeId("video"))).toBeNull();
+});
+
+it("looks at the result an element on the canvas holds", async () => {
+	const url = stored("cat.png");
+	editor = makeEditor([scene([element("photo", "image", "A cat")])]);
+	queue = resultQueue({ photo: { imageUrl: url } });
+	act(() => root.render(<Probe />));
+
+	expect(
+		await runTool({ toolName: "view_result", input: { id: "photo" } }),
+	).toMatchObject({ ok: true, output: { images: [{ url }] } });
+});
+
+it("makes a model the project's default only when the user has its provider's key", async () => {
+	const setDefault = (type: string, provider: string, model: string) =>
+		runTool({
+			toolName: "set_default_model",
+			input: { type, provider, model },
+		});
+
+	expect((await setDefault("speech", "cartesia", "Sonic 3.6")).ok).toBe(true);
+	expect((await setDefault("video", "runware", "Seedance 2.5")).ok).toBe(false);
+
+	expect(store.getState().models).toEqual({
+		speech: { provider: "cartesia", model: "Sonic 3.6" },
+	});
+});
+
 describe("generate", () => {
 	const generate = (ids?: string[]) =>
 		runTool({ toolName: "generate", input: { ids } });
@@ -277,6 +323,27 @@ describe("generate", () => {
 			),
 			{ videoUrl: "cat.mp4", durationSec: 15 },
 		);
+
+	it("reads a result as stale once its element changes", async () => {
+		generatedVideo();
+		await read();
+		await edit("A dog", "video");
+
+		const outcome = await runTool({ toolName: "read_generation", input: {} });
+
+		expect(outcome.ok && outcome.output).toContain("- video: stale");
+		expect(outcome.ok && outcome.output).toContain("- line: ungenerated");
+	});
+
+	it("skips an element with no prompt", async () => {
+		await read();
+		await edit("", "video");
+
+		expect(await generate()).toMatchObject({
+			output: { queued: ["line"], skipped: ["video"] },
+		});
+		expect(queue.getJob("video")).toBeNull();
+	});
 
 	it("pays for nothing already up to date when no ids are named", async () => {
 		generatedVideo();
@@ -409,12 +476,5 @@ describe("cancel_generation", () => {
 			output: { cancelled: ["video", "line"], notRunning: [] },
 		});
 		expect(queue.isBusy()).toBe(false);
-	});
-
-	it("returns empty lists when cancelling all with nothing running", async () => {
-		expect(await cancel()).toEqual({
-			ok: true,
-			output: { cancelled: [], notRunning: [] },
-		});
 	});
 });

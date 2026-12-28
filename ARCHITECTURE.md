@@ -27,52 +27,24 @@ The numbers match the diagram.
 ```
 app/                 Next.js routes and the editor UI
   api/
-    v1/              Hosted model routes: the agent, voices, and one route for every media type
+    v1/              Hosted model routes
     third-party/     The same routes on the user's own key (BYOK)
     queues/          Vercel Queue worker that runs jobs
-    jobs/            Reports a job's status, for both route families
-    render/          Starts an export and reports its progress
-    billing/         Stripe Checkout for top-ups, and the webhook that adds the funds
-    upload/          Uploads, one route for every kind (image, video, audio, font)
-    providers/       Connects and removes provider keys
-    validate-code/   Private beta access codes
-    dev/             Dev-only sign-in as any user, used by local mode
     mcp/             Your own agent's MCP endpoint
   components/        Editor UI: canvas, player, Sloppy, composer, settings, projects
-  projects/[id]/     The editor page
-  login/ signup/ auth/ oauth/   Sign-in pages, the auth callback and the agent consent page
-components/
-  ui/                The design system, see DESIGN.md
-  captions/          Caption drawing shared by the player and the render
+components/ui/       The design system, see DESIGN.md
 lib/
-  agent/             Sloppy: tools, registry, prompt, skills and messages, and the MCP server for your own agent
+  agent/             Sloppy: tools, prompt, skills, and the MCP server for your own agent
   api/               Route plumbing: auth, asset routes, job queue, agent turn
-  auth/              Session and access codes
-  billing/           Stripe Checkout sessions, top-up limits and the webhook that records funds
-  canvas/            Slate document model: element types, guards, OSML parse/serialize, and the editor rules that keep it valid
-  captions/          Word timings, caption style, layout and presets
-  clients/           HTTP client and the poll loop
-  color/             Color helpers
-  components/        Shared React hooks and media components with no domain logic
+  canvas/            Slate document model and OSML
   connectors/        Editor-facing client API per media type, models and plugins
   gateway/           HTTP clients to /api/v1 and /api/third-party
-  generation/        Generation graph, staleness, element generations and queue
-  onboarding/        Getting a new account set up: format types, media needs, model picks
+  generation/        Generation graph, staleness and queue
   project/           Project store, autosave, version history, media
-  providers/         Server-side vendor adapters (Anthropic, OpenAI, fal.ai, Runware, ElevenLabs, Cartesia)
+  providers/         Server-side vendor adapters
   render/            Timeline layout, and the Lambda and local render backends
-  script/            Script writing and refinement
-  settings/          Settings dialog state in the URL
-  store/             Store context and emitter shared by the stores
-  supabase/          Browser, server and service-role Supabase clients
-  templates/         Templates offered in the composer
-  upload/            Client-side file upload
-  user/              Account and balance
-remotion/            Remotion entry point and the composition
+remotion/            The composition the player and the render share
 supabase/            Local config and database migrations
-scripts/             npm run local, Remotion deploys, dark diagram export
-e2e/                 Playwright smoke tests
-docs/                Diagrams, the local mode and agents guides, and translated READMEs
 ```
 
 ## Canvas and generation
@@ -84,114 +56,82 @@ docs/                Diagrams, the local mode and agents guides, and translated 
 
 The canvas is the project. Each term means one thing everywhere in the code:
 
-| Term                      | Where                                | Means                                                                                                                                                                                                                   |
-| ------------------------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Canvas**                | `lib/canvas/`                        | The Slate document, and the project itself. Sloppy and the user edit the same one.                                                                                                                                      |
-| **OSML**                  | `osml-serializer.ts`                 | OpenSlop Markup Language: the tag format the canvas saves as and the LLM writes, so a model's output streams straight onto the canvas.                                                                                  |
-| **Node**                  | Slate `Node`                         | Any Slate node: the editor, a block, a `{{Name}}` reference or a text leaf. Not a graph node.                                                                                                                           |
-| **Block**                 | `CanvasBlock`                        | A scene or an element.                                                                                                                                                                                                  |
-| **Scene**                 | `Scene`                              | An ordered group of content. A block, not an element.                                                                                                                                                                   |
-| **Element**               | `CanvasElement`                      | Prompt text plus attributes. Its type is declared once in `ELEMENT_TYPES`.                                                                                                                                              |
-| **Content**               | `ContentElement`                     | An element inside a scene that plays on the timeline: speech, image, video, sound, music. Its role and layer place it in the mix.                                                                                       |
-| **Asset**                 | `AssetElement`                       | An element ahead of the scenes, named `asset_*`, known by type and name. Content uses it by reference, so a character looks and sounds the same everywhere.                                                             |
-| **Named asset**           | `ASSET_KIND_SPECS`                   | A character, location or prop: what a `{{Name}}` in a prompt names. Its kind is which of the three; names are unique across kinds.                                                                                      |
-| **Image asset**           | `asset_avatar`, `_location`, `_prop` | A named asset's appearance, as text, and the image generated from it. Every visual that names it is drawn from that image. A character's is their avatar.                                                               |
-| **Character**             | `asset_avatar` + `asset_voice`       | An avatar and/or voice sharing a name. Speech names the character who says it.                                                                                                                                          |
-| **Generatable**           | `GeneratableElement`                 | An element that can generate: every content type, the image assets, the voice and media drafts.                                                                                                                         |
-| **Non-generatable**       | `asset_style`, `asset_references`    | An asset with no connector. Plugins read it; it never generates.                                                                                                                                                        |
-| **Media draft**           | `asset_media_<type>`                 | A Media panel prompt. It generates like the content type it drafts, outside the script.                                                                                                                                 |
-| **Generation attributes** | `generationAttributes`               | What a model makes: model, duration, voice. A change makes the element stale.                                                                                                                                           |
-| **Layout attributes**     | `LAYOUT_ATTRIBUTE_KEYS`              | How a result plays: volume, loop, trim, motion. Shown as **Playback settings**. A change never makes the element stale, but moving a video's end stales a video that opens on or continues from it.                     |
-| **Connector**             | `lib/connectors/`                    | Turns an element into a generation request. Its type is a content type, or captions; a voice generates on speech. Text, Sloppy's own, has models but no connector. `CONNECTOR_PRESENTATION` holds the names people see. |
-| **Plugin**                | `lib/connectors/registry.ts`         | Per-type behaviour: extra dependencies (a shot uses its named assets' images), reads of non-generatable assets (art style, references), prompt hooks. No special cases in the graph.                                    |
-| **Graph node**            | `GenerationNode`, `lib/generation/`  | What the queue runs, an element node or a landing node: its inputs, its request and edges to the elements it uses.                                                                                                      |
-| **Element node**          | `ElementNode`                        | One per generatable element. Its result becomes a version of that element.                                                                                                                                              |
-| **Landing node**          | `LandingNode`                        | Hands its result on and keeps none of its own, such as captions for an element's clip or a library file.                                                                                                                |
-| **Generation request**    | `GenerationRequest`                  | What a node is sent with: its connector, model, config and project.                                                                                                                                                     |
-| **Stale**                 | `staleness.ts`                       | A node with a result whose inputs changed, or with a dependency that was regenerated or needs generating. The stale reason names what changed.                                                                          |
-| **Queue**                 | `GenerationQueue`                    | Runs the nodes asked for and any dependency that needs generating, dependencies first, a few per media type at a time. Each node is built from the live canvas when it is queued, and runs as built.                    |
-| **Run plan**              | `planRun`                            | What generating some elements queues: them, and every dependency that needs it. A stale result outside them is confirmed before it is replaced, or reported when Sloppy runs it.                                        |
-| **Element generation**    | `element-generation.ts`              | An element's job, if one is under way, and its outcome. Separate from the canvas, so typing never churns results and results never rewrite the script.                                                                  |
-| **Generate controls**     | `GenerateControls`                   | What an element's buttons and previews read: its job, queued reason, result, error and stale reason, with generate and cancel. One per element, from `useGenerateControls`.                                             |
-| **Generation job**        | `GenerationJob`                      | Running a graph node: queued in the browser, then generating as a server job. None while idle. Lives only as long as the tab.                                                                                           |
-| **Outcome**               | `Outcome`                            | What the last generation left: nothing, a version, or the error it failed with. Saved with the project.                                                                                                                 |
-| **Result**                | `AssetResult`                        | The media a job makes or the user uploads: its URL, length, word timings and cost.                                                                                                                                      |
-| **Version**               | `versions.ts`                        | A result with the inputs it came from. An element's history lists its versions and restores any. Not a canvas version.                                                                                                  |
-| **Revision**              | `getResultRevision`                  | A number that rises whenever any element's result changes, so autosave, staleness and the layout know to rederive. Not a version.                                                                                       |
-| **Pinned**                | `pinned` on a version                | A result the user supplied, such as an upload, or kept when a run would replace it. It never goes stale, so no run regenerates it until it is asked for by name.                                                        |
+| Term                      | Where                        | Means                                                                                                                                                           |
+| ------------------------- | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Canvas**                | `lib/canvas/`                | The Slate document, and the project itself. Sloppy and the user edit the same one.                                                                              |
+| **OSML**                  | `osml-serializer.ts`         | OpenSlop Markup Language: the tag format the canvas saves as and the LLM writes, so a model's output streams straight onto the canvas.                          |
+| **Block**                 | `CanvasBlock`                | A scene or an element. A scene is an ordered group of content.                                                                                                  |
+| **Element**               | `CanvasElement`              | Prompt text plus attributes. Its type is declared once in `ELEMENT_TYPES`.                                                                                      |
+| **Content**               | `ContentElement`             | An element inside a scene that plays on the timeline: speech, image, video, sound, music.                                                                       |
+| **Asset**                 | `AssetElement`               | An element ahead of the scenes, named `asset_*`. Content uses it by reference, so a character looks and sounds the same everywhere.                             |
+| **Named asset**           | `ASSET_KIND_SPECS`           | A character, location or prop: what a `{{Name}}` in a prompt names.                                                                                             |
+| **Media draft**           | `asset_media_<type>`         | A Media panel prompt. It generates like the content type it drafts, outside the script.                                                                         |
+| **Generation attributes** | `generationAttributes`       | What a model makes: model, duration, voice. A change makes the element stale.                                                                                   |
+| **Layout attributes**     | `LAYOUT_ATTRIBUTE_KEYS`      | How a result plays: volume, loop, trim, motion. Shown as **Playback settings**. A change never makes the element itself stale.                                  |
+| **Connector**             | `lib/connectors/`            | Turns an element into a generation request. Its type is a content type, or captions.                                                                            |
+| **Plugin**                | `lib/connectors/registry.ts` | Per-type behaviour, such as a shot using its named assets' images. No special cases in the graph.                                                               |
+| **Graph node**            | `GenerationNode`             | What the queue runs. An **element node** makes a version of its element; a **landing node** hands its result on, such as captions for a clip. Not a Slate node. |
+| **Generation job**        | `GenerationJob`              | A graph node queued in the browser or generating on the server. Lives only as long as the tab.                                                                  |
+| **Outcome**               | `Outcome`                    | What the last generation left: nothing, a version, or an error. Saved with the project.                                                                         |
+| **Version**               | `versions.ts`                | A result with the inputs it came from. Not a canvas version.                                                                                                    |
+| **Stale**                 | `staleness.ts`               | A node with a result whose inputs changed, or with a dependency that was regenerated or needs generating.                                                       |
+| **Run plan**              | `planRun`                    | What generating some elements queues: them, and every dependency that needs it. Stale results outside them are confirmed, or reported when Sloppy runs it.      |
+| **Pinned**                | `pinned` on a version        | A result the user supplied, such as an upload, or kept when a run would replace it. It never goes stale.                                                        |
 
 ## Project
 
-| Term                | Where                  | Means                                                                                                                                                                               |
-| ------------------- | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Project store**   | `lib/project/store.ts` | A Zustand store for what is not on the canvas: title, settings, pinned models, media. Saving and version history live beside it in `autosave.ts` and `canvas-history.ts`.           |
-| **Script settings** | `ScriptSettings`       | Language, length, format and template, read by Sloppy.                                                                                                                              |
-| **Format**          | `video-format.ts`      | Who speaks: cinematic (characters on screen), faceless (voices over pictures), explainer (a voice, nobody speaks on screen) or audiobook (voices, sound and music, no visuals).     |
-| **Video settings**  | `VideoSettings`        | Aspect ratio, captions, caption style, transition, film grain, RGB split. Layout only, except the aspect ratio, which images and videos are generated at.                           |
-| **YOLO mode**       | `yoloMode`             | Sloppy or your own agent may generate without being asked. On by default, saved with the project.                                                                                   |
-| **Template**        | `lib/templates/`       | A starting brief with its characters, art style, references and length. Applied before a project has a script.                                                                      |
-| **Media**           | `lib/project/media.ts` | The project's own files. Uploads land there through `useMediaUpload`; Media panel versions land via `useAddDraftVersionsToMedia`. Removing one never touches the elements using it. |
+| Term                | Where                  | Means                                                                                                                                    |
+| ------------------- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| **Project store**   | `lib/project/store.ts` | What is not on the canvas: title, settings, pinned models, media.                                                                        |
+| **Script settings** | `ScriptSettings`       | Language, length, format and template, read by Sloppy.                                                                                   |
+| **Format**          | `video-format.ts`      | Who speaks: cinematic (characters on screen), faceless (voices over pictures and video, including explainers) or audiobook (no visuals). |
+| **Video settings**  | `VideoSettings`        | How the video is laid out. Only the aspect ratio affects generation.                                                                     |
+| **YOLO mode**       | `yoloMode`             | Sloppy or your own agent may generate without being asked.                                                                               |
+| **Template**        | `lib/templates/`       | A starting brief with its characters, art style, references and length. Applied before a project has a script.                           |
 
 ## Sloppy
 
-| Term             | Where                    | Means                                                                                                                                                                                                                                                                              |
-| ---------------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Sloppy**       | `app/components/sloppy/` | The agent in the editor's left panel.                                                                                                                                                                                                                                              |
-| **Turn**         | `lib/api/agent-turn.ts`  | Sloppy's whole answer to a message, in one or more steps. Queued messages can join it between steps. Each step is one model response: the server streams its text and tool calls; the tools themselves run in the browser.                                                         |
-| **Tool**         | `lib/agent/tools/`       | A `defineTool` the browser runs against the canvas, queue and stores. Its result goes back as the next request until the model answers in text.                                                                                                                                    |
-| **Agent bridge** | `lib/agent/mcp/`         | Your own agent's MCP connection. It signs in through Supabase OAuth, and each tool call runs in your newest open project tab over a private Realtime channel, except the server tools in `lib/agent/mcp/server-tools/`, which run on the server so they work with no project open. |
+| Term             | Where                   | Means                                                                                                                                 |
+| ---------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| **Turn**         | `lib/api/agent-turn.ts` | Sloppy's whole answer to a message, in one or more steps. Each step is one model response.                                            |
+| **Tool**         | `lib/agent/tools/`      | An action the browser runs against the canvas, queue and stores. Its result goes back to the model as the next request.               |
+| **Agent bridge** | `lib/agent/mcp/`        | Your own agent's MCP connection. Tool calls run in your newest open project tab, except the server tools, which need no project open. |
 
 The harness is client-side, so Sloppy works through the same canvas, queue and stores as the user, sees edits as they happen, and the client stays the one writer of the project. A new action is a new tool and new know-how is a new skill in `lib/agent/skills/`, not a new pipeline.
 
 ## Layout and render
 
-| Term            | Where                    | Means                                                                                                                                                                                 |
-| --------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Layout**      | `lib/render/`            | Resolves the canvas and results into a timeline: each visual held for the longer of its clip and speech, and transitions. The one length model, shared by preview, render and Sloppy. |
-| **Captions**    | `lib/captions/`          | Word timings from a speech clip's own job, or a captions job for clips and library files without them, styled by the video settings.                                                  |
-| **Composition** | `remotion/`              | One Remotion composition that draws the timeline as React.                                                                                                                            |
-| **Player**      | `app/components/player/` | Plays the composition in the editor, so the preview is the export.                                                                                                                    |
-| **Render**      | `/api/render`            | Remotion Lambdas render the same composition in parallel chunks to an MP4 in S3, or this machine renders it in local mode.                                                            |
+`lib/render/` resolves the canvas and results into a timeline, the one length model shared by the preview, the render and Sloppy. One Remotion composition draws it, so the preview is the export.
 
 ## Models and keys
 
-| Term             | Where                  | Means                                                                                                                                                                   |
-| ---------------- | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Model**        | `MODELS`, `models.ts`  | A `{ provider, model }` pair. An element stores its own when its type `ownsModel` (speech uses its voice's); defaults resolve element, then project, then account.      |
-| **Effort**       | `effort`, `effort.ts`  | How hard Sloppy's text model thinks, one of the `efforts` it takes. A project setting, sent beside the model on each agent turn. Medium when the model doesn't take it. |
-| **Provider**     | `lib/providers/`       | A server-side vendor adapter (Anthropic, OpenAI, fal.ai, Runware, ElevenLabs, Cartesia), shared by both route families.                                                 |
-| **Hosted**       | `/api/v1`              | Models OpenSlop serves on its own keys.                                                                                                                                 |
-| **BYOK**         | `/api/third-party`     | Models a user serves on their own key.                                                                                                                                  |
-| **Gateway**      | `lib/gateway/`         | The HTTP client from a connector to a route family.                                                                                                                     |
-| **Job**          | `jobs`                 | An asset route records a row and hands it to a Vercel Queue worker, which calls the provider and uploads the result to Blob. The client polls it until it settles.      |
-| **Provider key** | `provider_keys`, Vault | A user's key for a vendor. Read by the service role only for the request that uses it, never sent to a client.                                                          |
-| **Logo**         | `lib/logos.ts`         | A brand's logo, ours or a third party's, shared by the app and the READMEs. One that would vanish on a dark background has a dark copy, `-white` for third parties.     |
+| Term             | Where                  | Means                                                                                                                              |
+| ---------------- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| **Model**        | `models.ts`            | A `{ provider, model }` pair. Defaults resolve element, then project, then account.                                                |
+| **Provider**     | `lib/providers/`       | A server-side vendor adapter, shared by both route families.                                                                       |
+| **Hosted**       | `/api/v1`              | Models OpenSlop serves on its own keys.                                                                                            |
+| **BYOK**         | `/api/third-party`     | Models a user serves on their own key.                                                                                             |
+| **Gateway**      | `lib/gateway/`         | The HTTP client from a connector to a route family.                                                                                |
+| **Job**          | `jobs`                 | A row an asset route hands to a Vercel Queue worker, which calls the provider and uploads the result to Blob. The client polls it. |
+| **Provider key** | `provider_keys`, Vault | A user's key for a vendor. Read by the service role only for the request that uses it, never sent to a client.                     |
 
 `proxy.ts` refreshes the Supabase session; `withSession` guards the routes, and `withHostedBalance` also checks the balance on the hosted agent and asset routes.
 
 ## Onboarding
 
-| Term            | Where                            | Means                                                                                                                                                                                                                                                              |
-| --------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Onboarding**  | `app/components/onboarding/`     | Getting a new account set up, shown on the home page until it is finished or skipped. Its answers and `completedAt` live in the account's `user_metadata.onboarding`.                                                                                              |
-| **Format type** | `lib/onboarding/format-types.ts` | What someone says they will make (micro-dramas, audiobooks...): a tile, a short description, and the media it needs.                                                                                                                                               |
-| **Media need**  | `lib/onboarding/media-needs.ts`  | How much a format type needs a media type (one of the connector types: text, image, video, speech, music, sound): required (on, warns if switched off), recommended (on, can be switched off) or optional (off, can be switched on). Picks merge at the strongest. |
-| **Setup**       | `SetupStep`                      | The model each needed media runs on with BYOK keys, saved as account defaults when onboarding finishes.                                                                                                                                                            |
+A **format type** is what someone says they will make, such as micro-dramas. Each has **media needs**: how much it needs each media type (required, recommended or optional). Answers live in the account's `user_metadata.onboarding`.
 
 ## Data
 
 Supabase Postgres with row-level security. Generated files live in Vercel Blob.
 
-| Table                          | Holds                                              |
-| ------------------------------ | -------------------------------------------------- |
-| `projects`                     | The canvas (as OSML), project store and outcomes   |
-| `canvas_versions`              | Autosaved history of those columns                 |
-| `jobs`                         | Jobs, their status and what they cost              |
-| `funds`                        | Money added to a balance that hosted jobs spend    |
-| `provider_keys`                | One row per user and provider: vault id, last four |
-| `conversations` and `messages` | One Sloppy conversation per project, and its turns |
-| `element_history`              | Every version of an element: its inputs and result |
-| `access_codes`                 | Private beta access codes                          |
+| Table             | Holds                                              |
+| ----------------- | -------------------------------------------------- |
+| `projects`        | The canvas (as OSML), project store and outcomes   |
+| `canvas_versions` | Autosaved history of those columns                 |
+| `jobs`            | Jobs, their status and what they cost              |
+| `funds`           | Money added to a balance that hosted jobs spend    |
+| `element_history` | Every version of an element: its inputs and result |
 
 ## Adding things
 

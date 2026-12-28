@@ -1,6 +1,7 @@
 "use client";
 
 import { useTheme } from "next-themes";
+import { Badge } from "@/components/ui/badge";
 import { RadioGroup, RadioRow } from "@/components/ui/radio-group";
 import { useClientValue } from "@/lib/components/use-client-value";
 import { THEME_MODES } from "../theme-modes";
@@ -24,9 +25,9 @@ export function LookStep({ nav }: { nav: StepNav }) {
 			>
 				{THEME_MODES.map(({ value, title, description, Icon }) => (
 					<RadioRow key={value} value={value}>
-						<span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-foreground/10 text-foreground">
+						<Badge variant="subtle" size="icon">
 							<Icon />
-						</span>
+						</Badge>
 						<span className="flex flex-col">
 							<span className="text-label font-medium text-foreground">
 								{title}

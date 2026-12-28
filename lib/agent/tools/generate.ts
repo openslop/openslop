@@ -3,6 +3,7 @@ import { z } from "zod";
 import { plural } from "@/lib/format";
 import { Sparkles } from "@/components/ui/icon";
 import { defineTool } from "./define-tool";
+import { optionalElementIds } from "./inputs";
 
 export const generate = defineTool({
 	description: dedent`
@@ -12,13 +13,7 @@ export const generate = defineTool({
 	  uploads. pulledIn lists the stale results you didn't ask for that this also replaces, and
 	  why. Tell the user about them.
 	`,
-	input: z.object({
-		ids: z
-			.array(z.string().min(1))
-			.min(1)
-			.optional()
-			.describe("Element ids from read_script."),
-	}),
+	input: z.object({ ids: optionalElementIds }),
 	output: z.object({
 		queued: z.array(z.string()),
 		pulledIn: z.array(z.object({ id: z.string(), cause: z.string() })),

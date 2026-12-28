@@ -14,6 +14,8 @@ type Registered = {
 	component: React.FC<RenderLayout>;
 	calculateMetadata: (options: { props: RenderLayout }) => {
 		durationInFrames: number;
+		width: number;
+		height: number;
 	};
 };
 
@@ -121,4 +123,26 @@ it("captures no frame until the caption font has loaded", async () => {
 
 	await act(async () => font.resolve());
 	expect(window.remotion_renderReady).toBe(true);
+});
+
+it("exports a portrait project at a portrait size", () => {
+	const portrait = layoutOf(scenes, { aspectRatio: "9:16" });
+
+	expect(registered.calculateMetadata({ props: portrait })).toMatchObject({
+		width: 1080,
+		height: 1920,
+	});
+});
+
+it("draws film grain and RGB split only while they are on", async () => {
+	const on = await exportedFrame(
+		0,
+		layoutOf(scenes, { filmGrain: true, rgbSplit: true }),
+	);
+	const off = await exportedFrame(0, layoutOf(scenes));
+
+	expect(imagesIn(on)).toContainEqual(expect.stringContaining("grain"));
+	expect(on.querySelector("filter")).not.toBeNull();
+	expect(imagesIn(off)).toEqual(["https://img/first.png"]);
+	expect(off.querySelector("filter")).toBeNull();
 });

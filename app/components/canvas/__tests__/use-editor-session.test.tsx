@@ -300,7 +300,10 @@ describe("useEditorSession", () => {
 			const projectImage = pickedModel("image");
 			const accountMusic = pickedModel("music");
 			const store = createProjectStore();
-			await open(store, { ...account, models: { music: accountMusic } });
+			await open(store, {
+				...account,
+				models: { image: DEFAULT_MODELS.image, music: accountMusic },
+			});
 			act(() => store.getState().updateModels({ image: projectImage }));
 
 			await act(async () => {
