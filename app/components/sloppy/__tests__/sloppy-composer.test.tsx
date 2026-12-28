@@ -119,4 +119,25 @@ describe("SloppyComposer", () => {
 
 		expect(stop).toHaveBeenCalledOnce();
 	});
+
+	it("keeps YOLO, the lightbulb, send and stop in one evenly spaced group", async () => {
+		loading = true;
+		render();
+		const input = textarea();
+		if (!input) throw new Error("No composer");
+		await type(input, "make it shorter");
+
+		const parents = [
+			"YOLO mode",
+			"Suggest a prompt",
+			"Queue for Sloppy",
+			"Stop Sloppy",
+		].map(
+			(label) =>
+				container.querySelector(`button[aria-label="${label}"]`)?.parentElement,
+		);
+
+		expect(parents[0]).toBeTruthy();
+		expect(new Set(parents).size).toBe(1);
+	});
 });
