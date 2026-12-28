@@ -1,16 +1,17 @@
 "use client";
 
-import type { CallbackListener, PlayerRef } from "@remotion/player";
+import type { PlayerRef } from "@remotion/player";
 import dynamic from "next/dynamic";
-import { useEffect, useState, type Ref } from "react";
+import { useState, type Ref } from "react";
+import { Pause, Play } from "@/components/ui/icon";
 import { CaptionLineContext } from "@/components/captions/caption-line";
 import type { RenderLayout } from "@/lib/render/types";
 import { ToastErrorBoundary } from "../toast-error-boundary";
 import { ActiveSceneSync } from "./active-scene-sync";
 import { EditableCaptionLine } from "./editable-caption-line";
 import { usePlayerControl } from "./player-control-context";
-import { PlayPauseFlash, type Flash } from "./play-pause-flash";
 import { PlayingElementsSync } from "./playing-elements-sync";
+import { usePlayerFullscreen } from "./use-player-state";
 
 const fullSizeStyle = { width: "100%", height: "100%" };
 
@@ -58,17 +59,26 @@ const RemotionPlayer = dynamic(
 	{ ssr: false },
 );
 
+type Flash = { key: number; playing: boolean };
+
+function PlayPauseFlash({ flash }: { flash: Flash | null }) {
+	if (!flash) return null;
+	return (
+		<div className="pointer-events-none absolute inset-0 grid place-items-center">
+			<span
+				key={flash.key}
+				className="grid h-20 w-20 place-items-center rounded-full bg-on-media/55 text-on-media-foreground animate-[flashFade_500ms_ease-out_forwards]"
+			>
+				{flash.playing ? <Play size={28} /> : <Pause size={28} />}
+			</span>
+		</div>
+	);
+}
+
 export function ProjectPreview({ layout }: { layout: RenderLayout }) {
-	const [isFullscreen, setIsFullscreen] = useState(false);
 	const { player, registerPlayer } = usePlayerControl();
+	const isFullscreen = usePlayerFullscreen();
 	const [flash, setFlash] = useState<Flash | null>(null);
-	useEffect(() => {
-		if (!player) return;
-		const handler: CallbackListener<"fullscreenchange"> = ({ detail }) =>
-			setIsFullscreen(detail.isFullscreen);
-		player.addEventListener("fullscreenchange", handler);
-		return () => player.removeEventListener("fullscreenchange", handler);
-	}, [player]);
 	const toggleAndFlash = () => {
 		if (!player) return;
 		const willPlay = !player.isPlaying();

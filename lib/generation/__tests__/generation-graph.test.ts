@@ -2,13 +2,12 @@ import { beforeEach, describe, expect, it } from "vitest";
 import type { Descendant } from "slate";
 import { getCanvasElements } from "@/lib/canvas/assets";
 import { asset, element } from "@/lib/canvas/__tests__/_assets";
+import { scene } from "@/lib/canvas/__tests__/_fixtures";
 import { createCanvasElement } from "@/lib/canvas/create-canvas-element";
 import {
 	isGeneratable,
-	SCENE_TYPE,
 	type AssetElement,
 	type ContentElement,
-	type Scene,
 } from "@/lib/canvas/types";
 import {
 	DEFAULT_CONNECTOR_REGISTRY,
@@ -49,12 +48,7 @@ const UNBUILDABLE: ConnectorRegistry = {
 };
 
 const edit = (...elements: ContentElement[]) => {
-	const scene: Scene = {
-		id: "scene-1",
-		type: SCENE_TYPE,
-		children: elements,
-	};
-	document = [scene];
+	document = [scene(elements)];
 	graph = new GenerationGraph(contextNow(), graph);
 };
 
