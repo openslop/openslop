@@ -1,9 +1,12 @@
-import { RenderElementProps } from "slate-react";
+import { type RenderElementProps, useSlateStatic } from "slate-react";
+import { removeBlock } from "@/lib/canvas/editor-ops";
 import {
 	ownsModel,
 	type ContentElement,
 	type ContentType,
 } from "@/lib/canvas/types";
+import { DeleteButton } from "@/components/ui/delete-button";
+import { keepFocus } from "@/components/ui/keep-focus";
 import { Separator } from "@/components/ui/separator";
 import { MoreVertical } from "@/components/ui/icon";
 import {
@@ -20,7 +23,6 @@ import { findSequence } from "@/lib/render/sequences";
 import { splitTextDirection } from "../utils/text-direction";
 import { DragHandle } from "../dnd/sortable-actions";
 import { OutputPreview } from "./output-preview";
-import { DeleteButton } from "./delete-button";
 import { DuplicateButton } from "./duplicate-button";
 import { ModelAttribute } from "./attributes/model-attribute";
 import {
@@ -162,6 +164,7 @@ function SeekSurface({
 }
 
 function ElementTools({ element }: { element: ContentElement }) {
+	const editor = useSlateStatic();
 	const tools = (
 		<>
 			<LayoutSettingsMenu element={element} />
@@ -170,7 +173,12 @@ function ElementTools({ element }: { element: ContentElement }) {
 			))}
 			<ElementHistoryPopover elementId={element.id} />
 			<DuplicateButton element={element} />
-			<DeleteButton element={element} />
+			<DeleteButton
+				ariaLabel="Delete element"
+				size="sm"
+				onMouseDown={keepFocus}
+				onClick={() => removeBlock(editor, element.id)}
+			/>
 		</>
 	);
 	return (

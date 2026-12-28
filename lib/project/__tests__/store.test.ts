@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_EFFORT } from "@/lib/connectors/llm/effort";
-import { createProjectStore, extractStoreSnapshot } from "../store";
+import {
+	createProjectStore,
+	extractStoreSnapshot,
+	ProjectDataSchema,
+} from "../store";
 import { ScriptSettingsSchema } from "../types";
-import { VideoSettingsSchema } from "../video-settings";
 import { toCaption } from "@/lib/captions/word-captions";
 
 const RUNWARE = { provider: "runware", model: "Seedream 5 Lite" } as const;
@@ -65,13 +67,7 @@ describe("project store", () => {
 
 		store.getState().reset();
 
-		expect(store.getState().videoSettings).toEqual(
-			VideoSettingsSchema.parse({}),
-		);
-		expect(store.getState().scriptSettings).toEqual(
-			ScriptSettingsSchema.parse({}),
-		);
-		expect(store.getState().models).toEqual({});
+		expect(extractStoreSnapshot(store)).toEqual(ProjectDataSchema.parse({}));
 	});
 });
 
@@ -84,16 +80,7 @@ describe("store snapshot", () => {
 		store.getState().updateModels({ image: RUNWARE });
 		store.getState().updateScriptSettings({ language: "fr" });
 
-		expect(snapshot).toEqual({
-			title: "",
-			brief: "",
-			videoSettings: VideoSettingsSchema.parse({}),
-			scriptSettings: ScriptSettingsSchema.parse({}),
-			models: {},
-			effort: DEFAULT_EFFORT,
-			media: [],
-			yoloMode: true,
-		});
+		expect(snapshot).toEqual(ProjectDataSchema.parse({}));
 	});
 
 	it("adds media after what the library holds and removes only the file it names", () => {

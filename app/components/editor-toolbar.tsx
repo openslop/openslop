@@ -1,6 +1,5 @@
 "use client";
 
-import { memo } from "react";
 import { Lock, X } from "@/components/ui/icon";
 import { Button } from "@/components/ui/button";
 import { TooltipIconButton } from "@/components/ui/icon-button";
@@ -61,7 +60,7 @@ function generateLabel(status: GenerateStatus): string {
 	return countPhrase(status);
 }
 
-function EditorToolbarComponent() {
+export function EditorToolbar() {
 	const { loading, writingScript, stop } = useSloppy();
 	const { status, run, description } = useGenerateAll();
 	const queue = useGenerationQueue();
@@ -121,5 +120,3 @@ function EditorToolbarComponent() {
 		</div>
 	);
 }
-
-export const EditorToolbar = memo(EditorToolbarComponent);
