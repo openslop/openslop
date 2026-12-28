@@ -75,6 +75,7 @@ export function ExportButton() {
 			{/* Dock the popover to the viewport's bottom-right, independent of the toolbar trigger. */}
 			<PopoverAnchor className="pointer-events-none fixed right-4 bottom-4" />
 			<PopoverContent
+				aria-label="Export"
 				align="end"
 				side="top"
 				sideOffset={8}
