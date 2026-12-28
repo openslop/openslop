@@ -737,7 +737,7 @@ describe("GenerationQueue", () => {
 	describe("outcomes", () => {
 		const ready = readyOutcome({ imageUrl: "u", durationSec: 2 });
 
-		it("dumps every outcome verbatim", async () => {
+		it("includes ready outcomes", async () => {
 			generateMock.mockResolvedValue({ imageUrl: "u", durationSec: 2 });
 			generationQueue.enqueueGraph([imageNode("s1", [], inputsFor())]);
 			await vi.advanceTimersByTimeAsync(0);
