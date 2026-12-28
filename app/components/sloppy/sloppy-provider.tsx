@@ -11,6 +11,7 @@ import {
 import {
 	DefaultChatTransport,
 	lastAssistantMessageIsCompleteWithToolCalls,
+	type FinishReason,
 	type HttpChatTransportInitOptions,
 	type TextUIPart,
 } from "ai";
@@ -64,6 +65,14 @@ const [SloppyControlContext, useSloppy] =
 	createRequiredContext<SloppyControl>("SloppyProvider");
 
 export { useSloppyMessages, useSloppy };
+
+const UNFINISHED = "Sloppy could not finish that";
+
+/** Endings the SDK reports as a normal finish, though the reply is missing or incomplete. */
+const CUT_SHORT: Partial<Record<FinishReason, string>> = {
+	"content-filter": "the model declined to answer",
+	length: "the model reached its length limit",
+};
 
 /** Writes each script-streaming call onto the canvas while its OSML is still streaming in. */
 class SloppyTransport extends DefaultChatTransport<SloppyMessage> {
@@ -153,7 +162,9 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 			},
 			onFinish: ({ isAbort, isError, finishReason }) => {
 				if (isAbort) return;
-				if (isError) {
+				const cutShort = finishReason && CUT_SHORT[finishReason];
+				if (cutShort) toastError(cutShort, UNFINISHED);
+				if (isError || cutShort) {
 					turnAbort.current?.abort();
 					setMessages((current) => settleUnansweredCalls(current));
 					setLoading(false);
@@ -162,7 +173,7 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 					flushQueuedMessages();
 				}
 			},
-			onError: (error) => toastError(error, "Sloppy could not finish that"),
+			onError: (error) => toastError(error, UNFINISHED),
 			throttle: 50,
 		});
 

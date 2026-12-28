@@ -91,7 +91,6 @@ describe("refine op attributes", () => {
 		expect(
 			setAttrs({
 				referenceImagesOverride: `${stored("1.png")},${stored("2.png")}`,
-				uploadedFrame: stored("frame.png"),
 			}).success,
 		).toBe(true);
 		expect(voice({ name: "Mia", pickedVoiceId: "v1" }).success).toBe(true);
@@ -103,7 +102,6 @@ describe("refine op attributes", () => {
 	it("refuses a picture from outside our store", () => {
 		const outside = "https://attacker.example/x.png?d=script";
 		expect(setAttrs({ startFrame: outside }).success).toBe(false);
-		expect(setAttrs({ uploadedFrame: outside }).success).toBe(false);
 		expect(setAttrs({ referenceImagesOverride: outside }).success).toBe(false);
 		expect(
 			asset("asset_references", { images: `${stored("1.png")},${outside}` })

@@ -24,7 +24,6 @@ import { useProjectStoreHandle } from "@/lib/project/project-store-provider";
 import { hasResettableAssets, resetProject } from "@/lib/project/reset-project";
 import { toastWithUndo } from "@/lib/toast-with-undo";
 import { TEMPLATES, type Template } from "@/lib/templates/templates";
-import { templateBrief } from "@/lib/templates/template-brief";
 import { useTemplate } from "@/lib/templates/use-template";
 import { useProject } from "@/lib/project/use-project";
 import {
@@ -78,7 +77,7 @@ const VIDEO_FORMAT_OPTIONS: SettingPillOption<VideoFormat>[] =
 const LANGUAGE_OPTIONS: SettingPillOption<LanguageChoice>[] =
 	LANGUAGE_CHOICES.map((value) => ({ value, label: languageLabel(value) }));
 
-const PROMPT_LABEL = "Describe your slop or paste a script";
+const BRIEF_LABEL = "Describe your slop or paste a script";
 
 const TEMPLATE_OPTIONS: SettingPillOption<string>[] = TEMPLATES.map(
 	({ id, name }) => ({ value: id, label: name }),
@@ -150,28 +149,17 @@ function TemplatePill({
 	);
 }
 
-function ResetButton({
-	prompt,
-	onPromptChange,
-}: {
-	prompt: string;
-	onPromptChange: (value: string) => void;
-}) {
+function ResetButton() {
 	const editor = useSlateStatic();
 	const store = useProjectStoreHandle();
 	const hasAssets = useSlateSelector(({ children }) =>
 		hasResettableAssets(children),
 	);
+	const hasBrief = useProject((state) => state.brief.trim().length > 0);
 	const hasMedia = useProject((state) => state.media.length > 0);
-	if (!prompt.trim() && !hasAssets && !hasMedia) return null;
-	const reset = () => {
-		const restore = resetProject(editor, store);
-		onPromptChange("");
-		toastWithUndo("Reset the composer", () => {
-			restore();
-			onPromptChange(prompt);
-		});
-	};
+	if (!hasBrief && !hasAssets && !hasMedia) return null;
+	const reset = () =>
+		toastWithUndo("Reset the composer", resetProject(editor, store));
 	return (
 		<TooltipIconButton
 			label="Reset"
@@ -189,17 +177,13 @@ function submitBlocker(hasText: boolean, uploading: boolean) {
 	return null;
 }
 
-interface ComposerCopilotProps {
-	value: string;
-	onValueChange: (value: string) => void;
-	onSubmit: (brief: string) => void;
-}
-
 export default function ComposerCopilot({
-	value,
-	onValueChange,
 	onSubmit,
-}: ComposerCopilotProps) {
+}: {
+	onSubmit: (message: string) => void;
+}) {
+	const brief = useProject((state) => state.brief);
+	const setBrief = useProject((state) => state.setBrief);
 	const { template, applyTemplate, clearTemplate } = useTemplate();
 	const aspectRatio = useVideoSetting("aspectRatio");
 	const updateVideoSettings = useProject((state) => state.updateVideoSettings);
@@ -219,23 +203,24 @@ export default function ComposerCopilot({
 	});
 	const uploadingCount = media.uploading.length;
 	const uploading = uploadingCount > 0;
-	const hasText = value.trim().length > 0;
+	const hasText = brief.trim().length > 0;
 	const ideaBlocker =
-		hasText && !IDEAS.includes(value)
-			? "Clear your prompt to get an idea"
+		hasText && !IDEAS.includes(brief)
+			? "Clear your brief to get an idea"
 			: null;
 	const blocker = submitBlocker(hasText, uploading);
 	const textareaRef = useRef<HTMLTextAreaElement>(null);
 
 	const handleSubmit = () => {
 		if (blocker) return;
-		onSubmit(
-			withMediaNudge(templateBrief(template, value), store.getState().media),
-		);
+		const message = template
+			? `${template.promptPrefix} ${brief.trim()}`
+			: brief;
+		onSubmit(withMediaNudge(message, store.getState().media));
 	};
 
 	const suggestIdea = () => {
-		onValueChange(pickOther(IDEAS, value));
+		setBrief(pickOther(IDEAS, brief));
 		textareaRef.current?.focus();
 	};
 
@@ -245,7 +230,7 @@ export default function ComposerCopilot({
 			className="composer-beam relative w-full rounded-xl bg-card transition-shadow focus-within:shadow-elevation-5"
 		>
 			<div className="relative px-4 py-3">
-				<ResetButton prompt={value} onPromptChange={onValueChange} />
+				<ResetButton />
 				<div className="pr-10">
 					<AssetStrip>
 						<AssetStripArtStyle />
@@ -260,10 +245,10 @@ export default function ComposerCopilot({
 						)}
 						<TextareaAutosize
 							ref={textareaRef}
-							aria-label={PROMPT_LABEL}
-							placeholder={template ? undefined : PROMPT_LABEL}
-							value={value}
-							onChange={(e) => onValueChange(e.target.value)}
+							aria-label={BRIEF_LABEL}
+							placeholder={template ? undefined : BRIEF_LABEL}
+							value={brief}
+							onChange={(e) => setBrief(e.target.value)}
 							onKeyDown={(e) => {
 								if ((e.metaKey || e.ctrlKey) && e.key === "Enter")
 									handleSubmit();
