@@ -35,9 +35,12 @@ function formatValue(value: string, unit?: string): string {
 	return unit ? `${value}${unit}` : value;
 }
 
-function useSetAttribute(element: GeneratableElement, key: string) {
+function useAttribute(element: GeneratableElement, key: string) {
 	const editor = useSlateStatic();
-	return (value: string) => mergeAttrs(editor, element.id, { [key]: value });
+	const value = flatAttributes(element)[key] ?? "";
+	const setValue = (next: string | null) =>
+		mergeAttrs(editor, element.id, { [key]: next });
+	return [value, setValue] as const;
 }
 
 const SECONDS_FIELD = "w-20 font-numeric";
@@ -49,11 +52,9 @@ export function AttributeBadge({
 	element: GeneratableElement;
 	def: AttributeDef;
 }) {
-	const setValue = useSetAttribute(element, def.key);
 	const { key: attrKey, label, unit, edit } = def;
+	const [value, setValue] = useAttribute(element, attrKey);
 	if (!edit) return null;
-
-	const value = flatAttributes(element)[attrKey] ?? "";
 
 	if (edit.kind === "images") {
 		const target = { element, attrKey, label };
@@ -73,9 +74,8 @@ export function AttributeBadge({
 	if (edit.kind === "text") {
 		return (
 			<TextAttributePopover
-				element={element}
-				attrKey={attrKey}
 				value={value}
+				onCommit={setValue}
 				label={label}
 				placeholder={edit.placeholder}
 				rows={edit.rows}
@@ -88,9 +88,8 @@ export function AttributeBadge({
 			// Keyed on the value so a trim dragged on the timeline replaces the draft.
 			<InputAttributeField
 				key={value}
-				element={element}
-				attrKey={attrKey}
 				value={value}
+				onCommit={setValue}
 				label={label}
 				parse={(text) => clampedNumber(text, { min: edit.min })?.toString()}
 				inputMode="decimal"
@@ -104,9 +103,8 @@ export function AttributeBadge({
 	if (edit.kind === "range") {
 		return (
 			<RangeAttributeField
-				element={element}
-				attrKey={attrKey}
 				value={value}
+				onCommit={setValue}
 				label={label}
 				format={(next) => formatValue(next, unit)}
 				min={edit.min}
@@ -157,10 +155,10 @@ function EnumMenu({
 	options: readonly string[];
 	children: React.ReactNode;
 }) {
-	const setValue = useSetAttribute(element, def.key);
+	const [value, setValue] = useAttribute(element, def.key);
 	return (
 		<SelectMenu
-			value={flatAttributes(element)[def.key] ?? ""}
+			value={value}
 			onChange={setValue}
 			options={options.map((option) => ({
 				value: option,
@@ -182,10 +180,9 @@ export function FlatAttribute({
 	element: GeneratableElement;
 	def: AttributeDef;
 }) {
-	const setValue = useSetAttribute(element, def.key);
+	const [value, setValue] = useAttribute(element, def.key);
 	const { edit } = def;
 	if (!edit) return null;
-	const value = flatAttributes(element)[def.key] ?? "";
 
 	if (edit.kind === "range")
 		return (
@@ -235,8 +232,7 @@ function ScrubbedAttribute({
 	def: AttributeDef;
 	min: number;
 }) {
-	const setValue = useSetAttribute(element, def.key);
-	const value = flatAttributes(element)[def.key];
+	const [value, setValue] = useAttribute(element, def.key);
 	return (
 		<NumberScrubber
 			{...field}

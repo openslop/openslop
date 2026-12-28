@@ -2,6 +2,7 @@ import { useSlateSelector } from "slate-react";
 import { shallow } from "zustand/shallow";
 import { findImageAsset, kindOfType } from "@/lib/canvas/assets";
 import { getPrimaryUrl } from "@/lib/connectors/asset-url";
+import { errorOf } from "@/lib/generation/element-generation";
 import {
 	useGenerationQueue,
 	useQueueSelector,
@@ -20,6 +21,7 @@ export function useImageAsset(name = "") {
 		type,
 		kind: type && kindOfType(type),
 		url: useQueueSelector((q) => getPrimaryUrl(q.getResult(id), "image")),
+		error: useQueueSelector((q) => errorOf(q.getGeneration(id))),
 		job: useGenerationJob(id),
 		queuedReason: useQueuedReason(id),
 		cancel: () => queue.cancel(id),
