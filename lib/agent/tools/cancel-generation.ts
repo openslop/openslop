@@ -3,6 +3,7 @@ import { z } from "zod";
 import { plural } from "@/lib/format";
 import { Stop } from "@/components/ui/icon";
 import { defineTool } from "./define-tool";
+import { optionalElementIds } from "./inputs";
 
 export const cancelGeneration = defineTool({
 	description: dedent`
@@ -10,13 +11,7 @@ export const cancelGeneration = defineTool({
 	  one it needs. Omit ids to cancel everything. Ids with nothing to cancel come back in
 	  notRunning.
 	`,
-	input: z.object({
-		ids: z
-			.array(z.string().min(1))
-			.min(1)
-			.optional()
-			.describe("Element ids from read_script."),
-	}),
+	input: z.object({ ids: optionalElementIds }),
 	output: z.object({
 		cancelled: z.array(z.string()),
 		notRunning: z.array(z.string()),

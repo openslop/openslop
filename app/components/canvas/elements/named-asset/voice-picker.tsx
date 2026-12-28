@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { Badge } from "@/components/ui/badge";
 import { FieldError } from "@/components/ui/field-error";
 import { Check, Pause, Play } from "@/components/ui/icon";
@@ -13,11 +13,12 @@ import {
 } from "@/app/components/models/model-select";
 import type {
 	ModelRef,
+	TTSConnector,
 	VoiceInfo,
 	VoiceSearchParams,
 } from "@/lib/connectors/types";
 import { useCreateConnector } from "@/lib/connectors/use-create-connector";
-import { useVoiceSearch } from "@/lib/connectors/tts/use-voice-search";
+import { errorMessage } from "@/lib/errors";
 import {
 	startPlayback,
 	stopFailedPlayback,
@@ -25,6 +26,46 @@ import {
 import { toastError } from "@/lib/toast-error";
 import { cn } from "@/lib/utils";
 import { FieldHeader, FieldLabel } from "./fields";
+
+type VoiceSearch =
+	| { status: "loading" }
+	| { status: "ready"; voices: VoiceInfo[] }
+	| { status: "failed"; message: string };
+
+const DEBOUNCE_MS = 300;
+const VOICE_LIMIT = 50;
+const LOADING: VoiceSearch = { status: "loading" };
+
+function useVoiceSearch(
+	filters: VoiceSearchParams,
+	connector: TTSConnector,
+): VoiceSearch {
+	const [search, setSearch] = useState<VoiceSearch>(LOADING);
+
+	useEffect(() => {
+		let cancelled = false;
+		const handle = setTimeout(async () => {
+			setSearch(LOADING);
+			try {
+				const voices = await connector.searchVoices({
+					...filters,
+					limit: VOICE_LIMIT,
+				});
+				if (!cancelled) setSearch({ status: "ready", voices });
+			} catch (error) {
+				if (!cancelled)
+					setSearch({ status: "failed", message: errorMessage(error) });
+			}
+		}, DEBOUNCE_MS);
+
+		return () => {
+			cancelled = true;
+			clearTimeout(handle);
+		};
+	}, [filters, connector]);
+
+	return search;
+}
 
 function PreviewPlayButton({ load }: { load: () => Promise<string> }) {
 	const audioRef = useRef<HTMLAudioElement>(null);

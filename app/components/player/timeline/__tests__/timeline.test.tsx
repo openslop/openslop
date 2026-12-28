@@ -1,12 +1,12 @@
 // @vitest-environment happy-dom
 
-import { act } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createStore } from "zustand/vanilla";
 import {
 	click,
 	mountOnCanvas,
 	noHistory,
+	pointer,
 } from "@/app/components/canvas/__tests__/_mount";
 import { scrollToElement } from "@/app/components/canvas/utils/scroll-to";
 import { toCaption } from "@/lib/captions/word-captions";
@@ -97,28 +97,17 @@ it("draws a guide through the snap target while the dragged edge sits on it", ()
 		?.closest("li");
 	const handle = clip?.querySelector(".cursor-trim-end");
 	if (!clip || !handle) throw new Error("no end handle on the closing clip");
-	const pointer = (type: string, clientX: number) =>
-		act(() => {
-			handle.dispatchEvent(
-				new PointerEvent(type, {
-					bubbles: true,
-					button: 0,
-					pointerId: 1,
-					clientX,
-				}),
-			);
-		});
 	const endX = parseFloat(clip.style.left) + parseFloat(clip.style.width);
 	const guide = () =>
 		document.querySelector(`[style*="translateX(${endX}px)"]`);
 
-	pointer("pointerdown", 100);
+	pointer(handle, "pointerdown", 100);
 	expect(guide()).toBeNull();
-	pointer("pointermove", 97);
+	pointer(handle, "pointermove", 97);
 	expect(guide()).not.toBeNull();
-	pointer("pointermove", 60);
+	pointer(handle, "pointermove", 60);
 	expect(guide()).toBeNull();
-	pointer("pointermove", 97);
-	pointer("pointerup", 97);
+	pointer(handle, "pointermove", 97);
+	pointer(handle, "pointerup", 97);
 	expect(guide()).toBeNull();
 });
