@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import type { AssetResult } from "@/lib/connectors/types";
 import { inputsFor } from "./_graph";
 import { AT } from "./_history";
 import {
@@ -8,11 +7,6 @@ import {
 	VersionLog,
 	type ElementVersion,
 } from "../versions";
-
-const result = (imageUrl: string): AssetResult => ({
-	imageUrl,
-	durationSec: 0,
-});
 
 const LATER = "2026-02-02T00:00:00.000Z";
 
@@ -25,7 +19,7 @@ const version = (
 	createdAt,
 	elementType: "image",
 	inputs: inputsFor(prompt),
-	result: result(url),
+	result: { imageUrl: url, durationSec: 0 },
 	pinned: false,
 });
 

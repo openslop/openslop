@@ -126,12 +126,7 @@ describe("buildRenderLayout", () => {
 				el({ id: "video1", type: "video", trimDurationSec: 10 }),
 				el({ id: "n1", type: "speech", trimDurationSec: 3 }),
 				el({ id: "c1", type: "speech", trimDurationSec: 2 }),
-				el({
-					id: "video2",
-					type: "video",
-					trimDurationSec: 2,
-					mediaDurationSec: 2,
-				}),
+				el({ id: "video2", type: "video", trimDurationSec: 2 }),
 				el({ id: "n2", type: "speech", trimDurationSec: 6 }),
 				el({ id: "img1", type: "image", trimDurationSec: 4 }),
 			]);

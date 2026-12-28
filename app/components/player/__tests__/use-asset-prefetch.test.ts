@@ -73,11 +73,7 @@ describe("reconcilePrefetch", () => {
 	it("prefetches newly required urls", () => {
 		const active = new Map<string, PrefetchHandle>();
 		const prefetch = vi.fn(() => fakeHandle());
-		reconcilePrefetch(
-			new Set(["a", "b"]),
-			active,
-			prefetch as unknown as typeof PrefetchFn,
-		);
+		reconcilePrefetch(new Set(["a", "b"]), active, prefetch);
 		expect(prefetch).toHaveBeenCalledTimes(2);
 		expect([...active.keys()].sort()).toEqual(["a", "b"]);
 	});
@@ -85,11 +81,7 @@ describe("reconcilePrefetch", () => {
 	it("frees and removes handles for urls no longer desired", () => {
 		const stale = fakeHandle();
 		const active = new Map<string, PrefetchHandle>([["old", stale]]);
-		reconcilePrefetch(
-			new Set<string>(),
-			active,
-			vi.fn() as unknown as typeof PrefetchFn,
-		);
+		reconcilePrefetch(new Set<string>(), active, vi.fn());
 		expect(stale.free).toHaveBeenCalledTimes(1);
 		expect(active.has("old")).toBe(false);
 	});
@@ -98,11 +90,7 @@ describe("reconcilePrefetch", () => {
 		const existing = fakeHandle();
 		const active = new Map<string, PrefetchHandle>([["a", existing]]);
 		const prefetch = vi.fn(() => fakeHandle());
-		reconcilePrefetch(
-			new Set(["a"]),
-			active,
-			prefetch as unknown as typeof PrefetchFn,
-		);
+		reconcilePrefetch(new Set(["a"]), active, prefetch);
 		expect(prefetch).not.toHaveBeenCalled();
 		expect(existing.free).not.toHaveBeenCalled();
 		expect(active.get("a")).toBe(existing);
