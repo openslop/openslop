@@ -31,10 +31,13 @@ const QUEUED_TYPES = LISTED_CONNECTOR_TYPES.filter(
 export function ConcurrencyTab() {
 	const changed = useAccount((state) => state.concurrencyLimits);
 	const setLimits = useAccount((state) => state.setConcurrencyLimits);
+	const stepLimit = useAccount((state) => state.stepConcurrencyLimit);
 	const resetLimits = useAccount((state) => state.resetConcurrencyLimits);
 	const limits = concurrencyLimits(changed);
 	const save = (type: AssetConnectorType, limit: number) =>
 		void setLimits({ [type]: limit }).catch(toastError);
+	const step = (type: AssetConnectorType, by: number) =>
+		void stepLimit(type, by).catch(toastError);
 
 	return (
 		<div className="flex flex-col gap-6">
@@ -78,7 +81,7 @@ export function ConcurrencyTab() {
 								<Stepper aria-label={`${label} at once`}>
 									<StepperButton
 										label={`Lower the ${label.toLowerCase()} limit`}
-										onClick={() => save(type, limit - 1)}
+										onClick={() => step(type, -1)}
 										disabled={limit <= CONCURRENCY_RANGE.min}
 									>
 										<Minus />
@@ -95,7 +98,7 @@ export function ConcurrencyTab() {
 									/>
 									<StepperButton
 										label={`Raise the ${label.toLowerCase()} limit`}
-										onClick={() => save(type, limit + 1)}
+										onClick={() => step(type, 1)}
 										disabled={limit >= CONCURRENCY_RANGE.max}
 									>
 										<Plus />

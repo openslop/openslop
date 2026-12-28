@@ -149,6 +149,32 @@ describe("createAccountStore concurrency limits", () => {
 		expect(s.getState().concurrencyLimits).toEqual({ video: 4, music: 2 });
 	});
 
+	it("adds up quick steps, each from the limit the one before it saved", async () => {
+		const s = createAccountStore(account);
+		const first = Promise.withResolvers<typeof ok>();
+		updateUser.mockReturnValueOnce(first.promise).mockResolvedValue(ok);
+
+		const a = s.getState().stepConcurrencyLimit("video", 1);
+		const b = s.getState().stepConcurrencyLimit("video", 1);
+		first.resolve(ok);
+		await Promise.all([a, b]);
+
+		expect(s.getState().concurrencyLimits).toEqual({ video: 5 });
+	});
+
+	it("keeps a step inside the range", async () => {
+		const s = createAccountStore({
+			...account,
+			concurrencyLimits: { video: 10 },
+		});
+		updateUser.mockResolvedValue(ok);
+
+		await s.getState().stepConcurrencyLimit("video", 1);
+		await s.getState().stepConcurrencyLimit("speech", -1);
+
+		expect(s.getState().concurrencyLimits).toEqual({ video: 10, speech: 1 });
+	});
+
 	it("resets to the defaults by saving no changes", async () => {
 		const s = createAccountStore({
 			...account,

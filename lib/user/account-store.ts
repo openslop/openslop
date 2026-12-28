@@ -10,7 +10,13 @@ import {
 } from "@/lib/connectors/provider-key";
 import type { ConnectorModels } from "@/lib/connectors/models";
 import type { BYOKProvider } from "@/lib/connectors/provider-catalog";
-import type { ChangedConcurrencyLimits } from "@/lib/generation/concurrency";
+import type { AssetConnectorType } from "@/lib/connectors/types";
+import {
+	CONCURRENCY_RANGE,
+	concurrencyLimits,
+	type ChangedConcurrencyLimits,
+} from "@/lib/generation/concurrency";
+import { clamp } from "@/lib/utils";
 import type { Onboarding } from "@/lib/onboarding/onboarding";
 import { createClient } from "@/lib/supabase/client";
 import type { Account } from "./account";
@@ -31,6 +37,8 @@ export type AccountContext = AccountData & {
 	setModels: (patch: ConnectorModels) => Promise<void>;
 	resetModels: () => Promise<void>;
 	setConcurrencyLimits: (patch: ChangedConcurrencyLimits) => Promise<void>;
+	/** From the limit the change before it left, so quick clicks add up. */
+	stepConcurrencyLimit: (type: AssetConnectorType, by: number) => Promise<void>;
 	resetConcurrencyLimits: () => Promise<void>;
 	saveOnboarding: (onboarding: Onboarding) => Promise<void>;
 };
@@ -102,6 +110,14 @@ export function createAccountStore(initial: AccountData): AccountStore {
 					...get().concurrencyLimits,
 					...patch,
 				})),
+
+			stepConcurrencyLimit: (type, by) =>
+				apply("concurrencyLimits", () => {
+					const changed = get().concurrencyLimits;
+					const { min, max } = CONCURRENCY_RANGE;
+					const limit = concurrencyLimits(changed)[type] + by;
+					return { ...changed, [type]: clamp(limit, min, max) };
+				}),
 
 			resetConcurrencyLimits: () => apply("concurrencyLimits", () => ({})),
 
