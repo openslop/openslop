@@ -109,7 +109,7 @@ describe("McpTab connect via MCP", () => {
 		await pickTab("Codex");
 
 		await click(
-			'[role="tabpanel"][data-state="active"] button[aria-label="Copy the Codex Terminal"]',
+			'[role="tabpanel"][data-state="active"] button[aria-label="Copy"]',
 		);
 
 		expect(writeText).toHaveBeenCalledWith(

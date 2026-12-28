@@ -17,9 +17,6 @@ export type ConnectOption = {
 
 const SERVER = "openslop";
 
-const base64 = (text: string) =>
-	btoa(String.fromCharCode(...new TextEncoder().encode(text)));
-
 /** A web app can't reach these, so it's only offered a public address. */
 export const isLocalUrl = (url: string) =>
 	/^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(?=[:/]|$)/i.test(url);
@@ -51,7 +48,7 @@ export function connectOptions(url: string): ConnectOption[] {
 			copy: JSON.stringify({ mcpServers: { [SERVER]: { url } } }),
 			link: {
 				label: "Open in Cursor",
-				href: `cursor://anysphere.cursor-deeplink/mcp/install?name=${SERVER}&config=${encodeURIComponent(base64(JSON.stringify({ url })))}`,
+				href: `cursor://anysphere.cursor-deeplink/mcp/install?name=${SERVER}&config=${encodeURIComponent(btoa(JSON.stringify({ url })))}`,
 			},
 			next: "Use the link, or add this to `~/.cursor/mcp.json`, then sign in.",
 		},

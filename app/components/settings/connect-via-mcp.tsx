@@ -24,7 +24,7 @@ function NextStep({ text }: { text: string }) {
 			{text.split("`").map((part, index) => (
 				<Fragment key={index}>
 					{index % 2 ? (
-						<code className="rounded-sm bg-surface-recessed px-1 font-mono text-foreground">
+						<code className="rounded-sm bg-surface-recessed px-1 font-sans text-foreground">
 							{part}
 						</code>
 					) : (
@@ -39,8 +39,7 @@ function NextStep({ text }: { text: string }) {
 /** A link into another app opens it; a web page opens in a new tab. */
 const opensTab = (href: string) => href.startsWith("https:");
 
-function OptionCard(option: ConnectOption) {
-	const { name, label, copy, link, next } = option;
+function OptionCard({ label, copy, link, next }: ConnectOption) {
 	return (
 		<div className="flex flex-col gap-2">
 			<div className="overflow-hidden rounded-xl border border-border">
@@ -63,7 +62,7 @@ function OptionCard(option: ConnectOption) {
 								</a>
 							</Button>
 						)}
-						<CopyButton text={copy} label={`Copy the ${name} ${label}`} />
+						<CopyButton text={copy} />
 					</div>
 				</div>
 				<pre className="overflow-x-auto px-3 py-2 font-mono text-label whitespace-pre-wrap break-all text-foreground">

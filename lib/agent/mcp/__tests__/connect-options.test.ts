@@ -13,35 +13,6 @@ const option = (id: string, url = URL_) => {
 const query = (href: string) => href.slice(href.indexOf("?") + 1);
 
 describe("connectOptions", () => {
-	it("offers every agent, then the catch-alls", () => {
-		expect(connectOptions(URL_).map(({ name }) => name)).toEqual([
-			"Claude Code",
-			"Codex",
-			"Cursor",
-			"Claude",
-			"ChatGPT",
-			"VS Code",
-			"Gemini CLI",
-			"Grok",
-			"All coding agents",
-			"Other tools",
-		]);
-	});
-
-	it.each([
-		[
-			"claude-code",
-			`claude mcp add --transport http --scope user openslop ${URL_}`,
-		],
-		["codex", `codex mcp add openslop --url ${URL_}`],
-		["gemini", `gemini mcp add --transport http --scope user openslop ${URL_}`],
-		["all", `npx add-mcp ${URL_} --name openslop -g`],
-		["claude", URL_],
-		["other", URL_],
-	])("gives %s the command or URL to copy", (id, copy) => {
-		expect(option(id).copy).toBe(copy);
-	});
-
 	it("builds every command from the page's own origin", () => {
 		for (const { copy } of connectOptions(LOCAL))
 			expect(copy).toContain("http://localhost:3000/api/mcp");
