@@ -12,7 +12,7 @@ import {
 import { linearTiming, TransitionSeries } from "@remotion/transitions";
 import type { RenderLayout, ResolvedElement } from "@/lib/render/types";
 import { layoutCaptions } from "@/lib/render/caption-sequences";
-import { toFrames } from "@/lib/render/frames";
+import { frameSpan, toFrames } from "@/lib/render/frames";
 import { totalDuration } from "@/lib/render/sequences";
 import { audioFadeSec } from "@/lib/render/audio-fade";
 import { getPresentation } from "@/lib/render/transition-presentations";
@@ -102,6 +102,34 @@ function SequenceContent({ element }: { element: ResolvedElement }) {
 	}
 }
 
+/** Mounts only what is in range: Remotion re-renders every mounted sequence on each frame, even one showing nothing. */
+function LayeredSequences({ sequences }: Pick<RenderLayout, "sequences">) {
+	const frame = useCurrentFrame();
+	const { fps } = useVideoConfig();
+	const premountFor = toFrames(LAYER_PREMOUNT_SEC, fps);
+	return Object.entries(sequences).flatMap(([type, sequencesOfType]) =>
+		(sequencesOfType ?? []).map(({ element, start, ...slot }, index) => {
+			const { from, durationInFrames } = frameSpan(
+				start,
+				totalDuration(slot),
+				fps,
+			);
+			if (frame < from - premountFor || frame >= from + durationInFrames)
+				return null;
+			return (
+				<Sequence
+					key={`${type}-${element.id}-${index}`}
+					from={from}
+					durationInFrames={durationInFrames}
+					premountFor={premountFor}
+				>
+					<SequenceContent element={element} />
+				</Sequence>
+			);
+		}),
+	);
+}
+
 export const VideoComposition: React.FC<RenderLayout> = ({
 	series,
 	sequences,
@@ -136,23 +164,6 @@ export const VideoComposition: React.FC<RenderLayout> = ({
 			</Fragment>
 		));
 	}, [fps, series, transitionFrames, transitionType, width, height]);
-	const layeredSequenceNodes = useMemo(
-		() =>
-			Object.entries(sequences).flatMap(([type, sequencesOfType]) =>
-				(sequencesOfType ?? []).map(({ element, start, ...slot }, index) => (
-					<Sequence
-						key={`${type}-${element.id}-${index}`}
-						from={toFrames(start, fps)}
-						durationInFrames={toFrames(totalDuration(slot), fps)}
-						premountFor={toFrames(LAYER_PREMOUNT_SEC, fps)}
-					>
-						<SequenceContent element={element} />
-					</Sequence>
-				)),
-			),
-		[fps, sequences],
-	);
-
 	const captionSequences = useMemo(
 		() => layoutCaptions({ series, sequences, captions, captionStyle }),
 		[series, sequences, captions, captionStyle],
@@ -162,7 +173,7 @@ export const VideoComposition: React.FC<RenderLayout> = ({
 		<AbsoluteFill style={blackBg}>
 			<RgbSplit enabled={rgbSplit}>
 				<TransitionSeries>{transitionSeriesNodes}</TransitionSeries>
-				{layeredSequenceNodes}
+				<LayeredSequences sequences={sequences} />
 				<Captions captions={captionSequences} style={captionStyle} />
 			</RgbSplit>
 			{filmGrain && <FilmGrain />}

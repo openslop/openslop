@@ -105,6 +105,13 @@ it("plays a speech where it falls in the video, from its in-point", () => {
 	).toMatchObject({ sec: 3 });
 });
 
+it("readies a speech a second before it plays, and no sooner", () => {
+	const elements = [voice(), voice({ id: "second", url: "second.mp3" })];
+
+	expect(playedAt(5.5, elements)).toHaveProperty(["second.mp3"]);
+	expect(playedAt(4.5, elements)).not.toHaveProperty(["second.mp3"]);
+});
+
 it("keeps a video and a speech silent at volume zero", () => {
 	const sounds = playedAt(1, [clip({ volume: 0 }), voice({ volume: 0 })]);
 
