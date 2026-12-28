@@ -40,6 +40,11 @@ const USE_THIS: TilePrimary = {
 	icon: PlusCircle,
 	onSelect: () => {},
 };
+const UPLOAD: MediaItem = {
+	name: "upload",
+	kind: "image",
+	url: "https://cdn.example/upload.png",
+};
 const LOAD_REQUEST = 'button[aria-label="Load the request that made shot"]';
 
 const draft = asset("asset_media_image");
@@ -64,8 +69,13 @@ beforeEach(() => {
 });
 afterEach(() => canvas.unmount());
 
-const renderTile = (primary?: TilePrimary) =>
-	renderInProject(<MediaAssetTile item={SHOT} primary={primary} />);
+const renderTile = (primary?: TilePrimary, item = SHOT) =>
+	renderInProject(<MediaAssetTile item={item} primary={primary} />);
+
+const buttons = () =>
+	[...document.querySelectorAll("button")].map((button) =>
+		button.getAttribute("aria-label"),
+	);
 
 const renderInProject = (tile: ReactNode) =>
 	act(async () =>
@@ -102,6 +112,18 @@ describe("MediaAssetTile", () => {
 		).not.toBeNull();
 		await chooseTileMenuItem("shot");
 		expect(menuItems()).toEqual(["View larger", "Load request"]);
+	});
+
+	it("gives the face to View larger, and hides the ⋮, when no request made the media", async () => {
+		await renderTile(undefined, UPLOAD);
+
+		expect(buttons()).toEqual(["View upload larger"]);
+	});
+
+	it("never offers to view audio larger", async () => {
+		await renderTile(USE_THIS, { ...UPLOAD, kind: "audio" });
+
+		expect(buttons()).toEqual(["Use this"]);
 	});
 });
 
