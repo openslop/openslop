@@ -79,14 +79,14 @@ The canvas is the project. Each term means one thing everywhere in the code:
 
 ## Project
 
-| Term                | Where                  | Means                                                                                                                                                  |
-| ------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Project store**   | `lib/project/store.ts` | What is not on the canvas: title, settings, pinned models, media.                                                                                      |
-| **Script settings** | `ScriptSettings`       | Language, length, format and template, read by Sloppy.                                                                                                 |
-| **Format**          | `video-format.ts`      | Who speaks: cinematic (characters on screen), faceless (voices over pictures), explainer (a voice, nobody speaks on screen) or audiobook (no visuals). |
-| **Video settings**  | `VideoSettings`        | How the video is laid out. Only the aspect ratio affects generation.                                                                                   |
-| **YOLO mode**       | `yoloMode`             | Sloppy or your own agent may generate without being asked.                                                                                             |
-| **Template**        | `lib/templates/`       | A starting brief with its characters, art style, references and length. Applied before a project has a script.                                         |
+| Term                | Where                  | Means                                                                                                                                    |
+| ------------------- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| **Project store**   | `lib/project/store.ts` | What is not on the canvas: title, settings, pinned models, media.                                                                        |
+| **Script settings** | `ScriptSettings`       | Language, length, format and template, read by Sloppy.                                                                                   |
+| **Format**          | `video-format.ts`      | Who speaks: cinematic (characters on screen), faceless (voices over pictures and video, including explainers) or audiobook (no visuals). |
+| **Video settings**  | `VideoSettings`        | How the video is laid out. Only the aspect ratio affects generation.                                                                     |
+| **YOLO mode**       | `yoloMode`             | Sloppy or your own agent may generate without being asked.                                                                               |
+| **Template**        | `lib/templates/`       | A starting brief with its characters, art style, references and length. Applied before a project has a script.                           |
 
 ## Sloppy
 
