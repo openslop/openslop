@@ -1,6 +1,7 @@
 import type {
 	LanguageModelV4Prompt,
 	LanguageModelV4ToolResultOutput,
+	SharedV4FileData,
 } from "@ai-sdk/provider";
 
 type ContentItem = Extract<
@@ -62,10 +63,10 @@ export function keepNewestImages(
 	);
 }
 
-/** Each distinct image URL swapped for the URL or bytes `replace` gives it, called once per URL. */
+/** Each distinct image URL swapped for the data `replace` gives it, called once per URL. */
 export async function replaceImageUrls(
 	prompt: LanguageModelV4Prompt,
-	replace: (url: URL) => Promise<URL | Uint8Array>,
+	replace: (url: URL) => Promise<SharedV4FileData>,
 ): Promise<LanguageModelV4Prompt> {
 	const hrefs = new Set(
 		toolResultImages(prompt).map(({ data }) => data.url.href),
@@ -77,14 +78,8 @@ export async function replaceImageUrls(
 			),
 		),
 	);
-	return mapToolResultImages(prompt, (image) => {
-		const sent = replacements.get(image.data.url.href) ?? image.data.url;
-		return {
-			...image,
-			data:
-				sent instanceof URL
-					? { type: "url", url: sent }
-					: { type: "data", data: sent },
-		};
-	});
+	return mapToolResultImages(prompt, (image) => ({
+		...image,
+		data: replacements.get(image.data.url.href) ?? image.data,
+	}));
 }

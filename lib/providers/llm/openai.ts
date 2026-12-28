@@ -38,7 +38,7 @@ const OPENAI: AiSdkVendor = {
 	images: () => ({
 		maxImages: 1500,
 		// The API resizes large images itself, so only a format it can't read needs a copy.
-		urlFor: async (url) =>
+		sentUrl: async (url) =>
 			isUnreadable(url.href) ? resizedImage("openai", url, 2048) : url,
 	}),
 };

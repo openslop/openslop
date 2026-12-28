@@ -1,4 +1,4 @@
-import type { LanguageModelV4 } from "@ai-sdk/provider";
+import type { LanguageModelV4, SharedV4FileData } from "@ai-sdk/provider";
 import {
 	type LanguageModelMiddleware,
 	type LanguageModelUsage,
@@ -29,8 +29,8 @@ export type TokenPrice = TokenRates & {
 
 export type ImageRules = {
 	maxImages: number;
-	/** The image itself, or the copy of it this vendor should get. */
-	urlFor: (url: URL) => Promise<URL>;
+	/** The URL the vendor is sent for an image. */
+	sentUrl: (url: URL) => Promise<URL>;
 };
 
 /** What sets one vendor apart on the AI SDK; everything else is shared. */
@@ -77,12 +77,12 @@ function costOf(
 const IMAGES_DROPPED_PER_BATCH = 10;
 
 /** In local mode our store is on the user's machine, where no vendor can fetch from. */
-const reachable = async (url: URL): Promise<URL | Uint8Array> =>
+const imageData = async (url: URL): Promise<SharedV4FileData> =>
 	isLocalMode() && blobStore.holds(url.href)
-		? (await fetchOk(url.href, "image")).bytes()
-		: url;
+		? { type: "data", data: await (await fetchOk(url.href, "image")).bytes() }
+		: { type: "url", url };
 
-const fitImages = ({ maxImages, urlFor }: ImageRules) =>
+const fitImages = ({ maxImages, sentUrl }: ImageRules) =>
 	({
 		transformParams: async ({ params }) => {
 			const prompt = keepNewestImages(params.prompt, {
@@ -92,7 +92,7 @@ const fitImages = ({ maxImages, urlFor }: ImageRules) =>
 			return {
 				...params,
 				prompt: await replaceImageUrls(prompt, async (url) =>
-					reachable(await urlFor(url)),
+					imageData(await sentUrl(url)),
 				),
 			};
 		},

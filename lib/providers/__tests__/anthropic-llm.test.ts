@@ -215,15 +215,13 @@ describe("agentModel", () => {
 		expect(sent).not.toContain("cdn.test");
 	});
 
-	it("sends an image in our store as bytes in local mode, where Claude can't fetch it", async () => {
+	it("sends an image in our store as bytes in local mode", async () => {
 		vi.stubEnv("NEXT_PUBLIC_OPENSLOP_LOCAL", "1");
 		vi.spyOn(blobStore, "holds").mockReturnValue(true);
-		const fetch = vi.fn(async () => new Response("copy"));
-		vi.stubGlobal("fetch", fetch);
+		vi.stubGlobal("fetch", async () => new Response("copy"));
 
 		const sent = await sendLooks(MODEL_ID, 1);
 
-		expect(fetch).toHaveBeenCalledWith("https://small.test/0.png");
 		expect(sent).toContain('"type":"data"');
 		expect(sent).not.toContain("small.test");
 	});

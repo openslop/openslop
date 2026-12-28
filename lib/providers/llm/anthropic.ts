@@ -67,7 +67,7 @@ const imageRules = (modelId: string): ImageRules => ({
 		MAX_IMAGES_PER_REQUEST_BY_MODEL[modelId as ModelId] ??
 		MAX_IMAGES_PER_REQUEST,
 	// Always the copy: Claude Fable 5.2 refuses a turn whose earlier images change.
-	urlFor: (url) => resizedImage("anthropic", url, MAX_EDGE_PX),
+	sentUrl: (url) => resizedImage("anthropic", url, MAX_EDGE_PX),
 });
 
 type SchemaNode = Record<string, unknown>;
