@@ -29,6 +29,6 @@ export const concurrencyLimitsSchema = z
 
 export type ChangedConcurrencyLimits = z.infer<typeof concurrencyLimitsSchema>;
 
-export const concurrencyLimits = (
-	changed: ChangedConcurrencyLimits,
+export const withDefaultLimits = (
+	changed?: ChangedConcurrencyLimits,
 ): ConcurrencyLimits => ({ ...DEFAULT_CONCURRENCY_LIMITS, ...changed });

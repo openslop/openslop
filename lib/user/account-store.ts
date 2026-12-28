@@ -13,7 +13,7 @@ import type { BYOKProvider } from "@/lib/connectors/provider-catalog";
 import type { AssetConnectorType } from "@/lib/connectors/types";
 import {
 	CONCURRENCY_RANGE,
-	concurrencyLimits,
+	withDefaultLimits,
 	type ChangedConcurrencyLimits,
 } from "@/lib/generation/concurrency";
 import { clamp } from "@/lib/utils";
@@ -115,7 +115,7 @@ export function createAccountStore(initial: AccountData): AccountStore {
 				apply("concurrencyLimits", () => {
 					const changed = get().concurrencyLimits;
 					const { min, max } = CONCURRENCY_RANGE;
-					const limit = concurrencyLimits(changed)[type] + by;
+					const limit = withDefaultLimits(changed)[type] + by;
 					return { ...changed, [type]: clamp(limit, min, max) };
 				}),
 

@@ -92,6 +92,20 @@ it("resets every limit to the defaults", async () => {
 	expect(shown().Videos).toBe("3");
 });
 
+it("has nothing to reset once every limit is back at its default", async () => {
+	const reset = () =>
+		Array.from(document.querySelectorAll("button")).find(
+			({ textContent }) => textContent === "Reset to defaults",
+		);
+	await clickButton("Reset to defaults");
+	await click('button[aria-label="Raise the images limit"]');
+	expect(reset()?.disabled).toBe(false);
+
+	await click('button[aria-label="Lower the images limit"]');
+
+	expect(reset()?.disabled).toBe(true);
+});
+
 it("shows an error when a change can't be saved", async () => {
 	updateUser.mockResolvedValueOnce({ error: { message: "offline" } });
 

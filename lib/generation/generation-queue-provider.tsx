@@ -22,12 +22,10 @@ export {
 	useElementHistorySelector,
 };
 
-const DEFAULT_LIMITS: ChangedConcurrencyLimits = {};
-
 export function GenerationQueueProvider({
 	initialState,
 	storage,
-	limits = DEFAULT_LIMITS,
+	limits,
 	children,
 }: {
 	initialState: SavedOutcomes;

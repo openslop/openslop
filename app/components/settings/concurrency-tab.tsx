@@ -1,5 +1,6 @@
 "use client";
 
+import isEqual from "lodash/isEqual";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Minus, Plus, RotateCcw } from "@/components/ui/icon";
@@ -17,7 +18,7 @@ import type { AssetConnectorType } from "@/lib/connectors/types";
 import {
 	CONCURRENCY_RANGE,
 	DEFAULT_CONCURRENCY_LIMITS,
-	concurrencyLimits,
+	withDefaultLimits,
 } from "@/lib/generation/concurrency";
 import { toastError } from "@/lib/toast-error";
 import { useAccount } from "@/lib/user/use-account";
@@ -33,7 +34,7 @@ export function ConcurrencyTab() {
 	const setLimits = useAccount((state) => state.setConcurrencyLimits);
 	const stepLimit = useAccount((state) => state.stepConcurrencyLimit);
 	const resetLimits = useAccount((state) => state.resetConcurrencyLimits);
-	const limits = concurrencyLimits(changed);
+	const limits = withDefaultLimits(changed);
 	const save = (type: AssetConnectorType, limit: number) =>
 		void setLimits({ [type]: limit }).catch(toastError);
 	const step = (type: AssetConnectorType, by: number) =>
@@ -50,7 +51,7 @@ export function ConcurrencyTab() {
 						size="sm"
 						variant="secondary"
 						onClick={() => void resetLimits().catch(toastError)}
-						disabled={Object.keys(changed).length === 0}
+						disabled={isEqual(limits, DEFAULT_CONCURRENCY_LIMITS)}
 					>
 						<RotateCcw />
 						Reset to defaults

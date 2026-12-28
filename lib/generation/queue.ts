@@ -20,7 +20,7 @@ import { generationInputs, needsGeneration } from "./staleness";
 import type { CommittedVersion } from "./versions";
 import { flattenGraph, type ElementNode, type GenerationNode } from "./graph";
 import {
-	concurrencyLimits,
+	withDefaultLimits,
 	type ChangedConcurrencyLimits,
 	type ConcurrencyLimits,
 } from "./concurrency";
@@ -44,13 +44,13 @@ export class GenerationQueue {
 		limits?: ChangedConcurrencyLimits;
 		initialState?: SavedOutcomes;
 	} = {}) {
-		this.limits = concurrencyLimits(limits ?? {});
+		this.limits = withDefaultLimits(limits);
 		this.store = new GenerationStore(initialState);
 	}
 
 	/** Raising a limit starts waiting elements now; lowering one lets running ones finish. */
-	setLimits(limits: ChangedConcurrencyLimits) {
-		this.limits = concurrencyLimits(limits);
+	setLimits(limits?: ChangedConcurrencyLimits) {
+		this.limits = withDefaultLimits(limits);
 		this.processQueue();
 	}
 
