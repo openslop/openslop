@@ -35,6 +35,6 @@ export async function signInWithGoogle(): Promise<void> {
 }
 
 export async function signOut(): Promise<void> {
-	const { error } = await createClient().auth.signOut({ scope: "local" });
+	const { error } = await createClient().auth.signOut();
 	if (error) throw error;
 }

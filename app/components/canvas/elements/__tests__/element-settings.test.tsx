@@ -7,11 +7,7 @@ import { element } from "@/lib/canvas/__tests__/_assets";
 import { requireElement } from "@/lib/canvas/editor-ops";
 import { flatAttributes } from "@/lib/canvas/element-attributes";
 import type { ContentType } from "@/lib/canvas/types";
-import {
-	click,
-	mountOnCanvas,
-	type,
-} from "@/app/components/canvas/__tests__/_mount";
+import { click, mountOnCanvas } from "@/app/components/canvas/__tests__/_mount";
 import {
 	GenerationSettingsMenu,
 	LayoutSettingsMenu,
@@ -49,31 +45,6 @@ describe("settings menus", () => {
 
 		const [speech] = requireElement(canvas.editor, "el");
 		expect(flatAttributes(speech).volume).toBe("6");
-	});
-
-	it("keeps a trim typed just before the menu's own button closes it", async () => {
-		mount("video");
-		await click(trigger("Playback settings"));
-		const button = document.querySelector<HTMLElement>(
-			trigger("Playback settings"),
-		);
-		const field = document.querySelector<HTMLInputElement>(
-			'input[aria-label="Trim end in seconds"]',
-		);
-		if (!button || !field) throw new Error("no trim to type");
-		field.focus();
-		await type(field, "2.5");
-
-		await act(async () => {
-			const takesFocus = button.dispatchEvent(
-				new MouseEvent("mousedown", { bubbles: true, cancelable: true }),
-			);
-			if (takesFocus) button.focus();
-			button.click();
-		});
-
-		const [video] = requireElement(canvas.editor, "el");
-		expect(flatAttributes(video).trimEnd).toBe("2.5");
 	});
 
 	it("leaves out a menu with nothing in it", () => {

@@ -2,7 +2,6 @@ import { createAnthropic } from "@ai-sdk/anthropic";
 import type { SharedV3ProviderOptions } from "@ai-sdk/provider";
 import type { LanguageModelMiddleware } from "ai";
 import { ANTHROPIC_LLM_MODELS } from "@/lib/connectors/llm/anthropic/models";
-import { isAvifUrl, isSvgUrl } from "@/lib/connectors/image/enums";
 import { validateByProbe } from "../validate";
 import type { AgentModel } from "./agent-model";
 import {
@@ -63,11 +62,8 @@ const imageLimits = (modelId: string): ImageLimits => ({
 	maxImages:
 		MAX_IMAGES_PER_REQUEST_BY_MODEL[modelId as ModelId] ??
 		MAX_IMAGES_PER_REQUEST,
-	// Resized from the first: the API refuses Claude's thinking once an image before it changes.
-	maxFullSize: 0,
 	// Past 20 images in one request, the API refuses any over 3000 px a side.
 	maxEdgePx: 3000,
-	unreadable: (url) => isSvgUrl(url) || isAvifUrl(url),
 });
 
 type SchemaNode = Record<string, unknown>;

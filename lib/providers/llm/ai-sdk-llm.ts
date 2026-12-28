@@ -8,14 +8,9 @@ import {
 	type BYOKProvider,
 	PROVIDER_CATALOG,
 } from "@/lib/connectors/provider-catalog";
-import { isLocalMode } from "@/lib/local-mode";
 import { resizedImage } from "../resized-image";
 import type { AgentModel } from "./agent-model";
-import {
-	keepNewestImages,
-	replaceImageUrls,
-	toolResultImages,
-} from "./tool-result-images";
+import { keepNewestImages, replaceImageUrls } from "./tool-result-images";
 
 /** USD per million tokens. */
 type TokenRates = {
@@ -32,11 +27,7 @@ export type TokenPrice = TokenRates & {
 
 export type ImageLimits = {
 	maxImages: number;
-	/** Past this many images, every one is sent at most `maxEdgePx` a side. */
-	maxFullSize: number;
 	maxEdgePx: number;
-	/** An image the model can't read as it is, sent as a raster copy instead. */
-	unreadable: (url: string) => boolean;
 };
 
 /** What sets one vendor apart on the AI SDK; everything else is shared. */
@@ -84,7 +75,7 @@ const IMAGES_DROPPED_PER_BATCH = 10;
 
 const fitImages = (
 	provider: BYOKProvider,
-	{ maxImages, maxFullSize, maxEdgePx, unreadable }: ImageLimits,
+	{ maxImages, maxEdgePx }: ImageLimits,
 ) =>
 	({
 		transformParams: async ({ params }) => {
@@ -92,15 +83,11 @@ const fitImages = (
 				max: maxImages,
 				batchSize: IMAGES_DROPPED_PER_BATCH,
 			});
-			// In local mode a copy sits on the user's machine, where no vendor can fetch it.
-			const resizeAll =
-				!isLocalMode() && toolResultImages(prompt).length > maxFullSize;
 			return {
 				...params,
-				prompt: await replaceImageUrls(prompt, async (url) =>
-					resizeAll || unreadable(url.href)
-						? resizedImage(provider, url, maxEdgePx)
-						: url,
+				// Always the copy: Claude Fable 5.2 refuses a turn whose earlier images change.
+				prompt: await replaceImageUrls(prompt, (url) =>
+					resizedImage(provider, url, maxEdgePx),
 				),
 			};
 		},
