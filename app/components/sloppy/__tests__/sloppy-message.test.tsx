@@ -54,7 +54,7 @@ describe("AgentTurn", () => {
 		act(() => root.unmount());
 	});
 
-	it("folds each run of steps into one collapsed row named for its latest step", async () => {
+	it("folds each run of steps into one collapsed row that sums it up", async () => {
 		await render(
 			turn(
 				[
@@ -71,7 +71,7 @@ describe("AgentTurn", () => {
 			false,
 		);
 
-		expect(rows()).toEqual(["Reading script · 2 steps · 12s"]);
+		expect(rows()).toEqual(["Worked 12s · 2 steps"]);
 		expect(container.textContent).not.toContain("weighing");
 		expect(container.textContent).toContain("Worked for 14s");
 	});
@@ -97,10 +97,7 @@ describe("AgentTurn", () => {
 			false,
 		);
 
-		expect(rows()).toEqual([
-			"Reading script · 1 step · 1s",
-			"Thinking · 1 step · 2s",
-		]);
+		expect(rows()).toEqual(["Worked 1s · 1 step", "Worked 2s · 1 step"]);
 	});
 
 	it("shows the steps when a row is expanded", async () => {
@@ -120,7 +117,7 @@ describe("AgentTurn", () => {
 	it("says so when a step failed", async () => {
 		await render(turn([read, failed]), false);
 
-		expect(rows()).toEqual(["Reading script · 2 steps · failed"]);
+		expect(rows()).toEqual(["Worked · 2 steps · failed"]);
 	});
 
 	it("shows the run Sloppy is still on as the working status", async () => {
@@ -145,7 +142,7 @@ describe("AgentTurn", () => {
 		);
 
 		const row = container.querySelector("button[aria-expanded]");
-		expect(row?.textContent).toBe("Reading script · 1 step");
+		expect(row?.textContent).toBe("Worked · 1 step");
 		expect(row?.getAttribute("aria-expanded")).toBe("true");
 	});
 
@@ -155,6 +152,6 @@ describe("AgentTurn", () => {
 			false,
 		);
 
-		expect(rows()).toEqual(["Thinking · 1 step"]);
+		expect(rows()).toEqual(["Worked · 1 step"]);
 	});
 });
