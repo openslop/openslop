@@ -77,6 +77,24 @@ describe("TooltipProvider", () => {
 		expect(onOpenChange).toHaveBeenCalledWith(true);
 	});
 
+	it("opens a label's tooltip on keyboard focus of the switch inside it", () => {
+		act(() =>
+			root.render(
+				<TooltipProvider>
+					<Tooltip onOpenChange={onOpenChange}>
+						<TooltipTrigger asChild>
+							<label>
+								<button type="button">Lyrics</button>
+							</label>
+						</TooltipTrigger>
+					</Tooltip>
+				</TooltipProvider>,
+			),
+		);
+		act(() => trigger().focus());
+		expect(onOpenChange).toHaveBeenCalledWith(true);
+	});
+
 	it("stays closed when focus arrives without a visible focus ring, as when a popover opened by a click focuses its first button", () => {
 		render();
 		const button = trigger();

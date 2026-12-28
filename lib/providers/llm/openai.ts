@@ -1,7 +1,7 @@
 import { createOpenAI } from "@ai-sdk/openai";
 import type { SharedV3ProviderOptions } from "@ai-sdk/provider";
 import { OPENAI_LLM_MODELS } from "@/lib/connectors/llm/openai/models";
-import { OPENAI_IMAGE_INPUT, validateOpenAIKey } from "../openai";
+import { readableImage, validateOpenAIKey } from "../openai";
 import type { AgentModel } from "./agent-model";
 import {
 	aiSdkAgentModel,
@@ -30,11 +30,9 @@ const OPENAI: AiSdkVendor = {
 	// OpenAI caches a repeated prefix by itself, so there is nothing to mark.
 	cachedPrefix: {},
 	prices: PRICES,
-	// The API resizes large images itself.
 	images: () => ({
 		maxImages: 1500,
-		maxFullSize: Infinity,
-		...OPENAI_IMAGE_INPUT,
+		sentUrl: readableImage,
 	}),
 };
 

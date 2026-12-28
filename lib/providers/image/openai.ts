@@ -11,9 +11,8 @@ import type { VendorParams } from "@/lib/connectors/models";
 import { renderPrompt, seats } from "@/lib/connectors/name-refs";
 import type { ImageGenerateParams } from "@/lib/connectors/types";
 import { BaseProvider, type RawResult } from "../base";
-import { OPENAI_IMAGE_INPUT, validateOpenAIKey } from "../openai";
+import { readableImage, validateOpenAIKey } from "../openai";
 import { requestedSize } from "../requested-size";
-import { resizedImage } from "../resized-image";
 import type { ImageProvider } from "../types";
 
 type RawImageResult = { data: string; format: ImageFormat } & RawResult;
@@ -51,16 +50,6 @@ const costUsd = ({
 	1_000_000;
 
 const imageRef = (seat: number) => `Image ${seat}`;
-
-async function readableImage(url: string) {
-	if (!OPENAI_IMAGE_INPUT.unreadable(url)) return url;
-	const copy = await resizedImage(
-		"openai",
-		new URL(url),
-		OPENAI_IMAGE_INPUT.maxEdgePx,
-	);
-	return copy.href;
-}
 
 const openaiModel = (model: string) =>
 	Object.values(OPENAI_IMAGE_MODELS).find(({ id }) => id === model);
@@ -102,7 +91,7 @@ export class OpenAIImage
 				...(params.referenceImages ?? []),
 			]
 				.slice(0, MAX_INPUT_IMAGES)
-				.map(readableImage),
+				.map((url) => readableImage(new URL(url))),
 		);
 		const response = await fetch(
 			`${API}/${images.length > 0 ? "edits" : "generations"}`,
@@ -119,7 +108,7 @@ export class OpenAIImage
 					output_format: format === "jpg" ? "jpeg" : format,
 					n: 1,
 					...(images.length > 0 && {
-						images: images.map((url) => ({ image_url: url })),
+						images: images.map((url) => ({ image_url: url.href })),
 					}),
 				}),
 			},

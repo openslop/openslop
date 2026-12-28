@@ -33,4 +33,12 @@ describe("defaultModel", () => {
 		const model = defaultModel("text", ["openai", "anthropic"]);
 		expect(isRecommended("text", model)).toBe(true);
 	});
+
+	it("suggests the recommended model over the provider's first one", () => {
+		const [{ provider, model }] = byokModels("text").filter((option) =>
+			isRecommended("text", option),
+		);
+
+		expect(defaultModel("text", [provider])).toEqual({ provider, model });
+	});
 });

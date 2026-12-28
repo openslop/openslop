@@ -6,6 +6,7 @@ import { Editable } from "slate-react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { content, scene } from "@/lib/canvas/__tests__/_fixtures";
 import {
+	click,
 	clickButton,
 	mountOnCanvas,
 } from "@/app/components/canvas/__tests__/_mount";
@@ -18,10 +19,13 @@ import { Storyboard } from "../storyboard";
 
 let scenes: Scene[] = [];
 vi.mock("@/app/components/player/render-layout-context", () => ({
-	useLayout: () => ({ layout: { width: 9, height: 16 }, segments: [], scenes }),
+	useLayout: () => ({ layout: { width: 9, height: 16, fps: 30 }, scenes }),
+	useSceneSegment: ({ id }: Scene) =>
+		id === "second" ? { start: 4 } : undefined,
 }));
-vi.mock("@/app/components/player/use-select-scene", () => ({
-	useSelectScene: () => () => {},
+const { jumpTo } = vi.hoisted(() => ({ jumpTo: vi.fn() }));
+vi.mock("@/app/components/player/player-control-context", () => ({
+	usePlayerControl: () => ({ jumpTo }),
 }));
 
 let canvas: ReturnType<typeof mountOnCanvas>;
@@ -42,6 +46,9 @@ beforeEach(() => {
 });
 afterEach(() => canvas.unmount());
 
+const selectedScene = () =>
+	document.querySelector('[aria-current="true"]')?.getAttribute("aria-label");
+
 it("adds the scene before the one clicked after an edit and a new asset", () => {
 	const { editor } = canvas;
 
@@ -60,6 +67,20 @@ it("adds the scene before the one clicked after an edit and a new asset", () => 
 		expect.any(String),
 		"second",
 	]);
+});
+
+it("selects the clicked scene and jumps to its start", async () => {
+	await click('button[aria-label="Scene 2"]');
+
+	expect(selectedScene()).toBe("Scene 2");
+	expect(jumpTo).toHaveBeenCalledExactlyOnceWith(120);
+});
+
+it("selects a scene with nothing on the timeline without seeking", async () => {
+	await click('button[aria-label="Scene 1"]');
+
+	expect(selectedScene()).toBe("Scene 1");
+	expect(jumpTo).not.toHaveBeenCalled();
 });
 
 it("deletes the scene the user picked once they confirm, and no other", async () => {

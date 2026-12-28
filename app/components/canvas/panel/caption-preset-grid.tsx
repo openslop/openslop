@@ -63,9 +63,9 @@ export function CaptionPresetGrid({
 }) {
 	return (
 		<div className="grid grid-cols-2 gap-1">
-			{CAPTION_PRESETS.map((preset) => (
+			{Object.entries(CAPTION_PRESETS).map(([key, preset]) => (
 				<PresetCard
-					key={preset.key}
+					key={key}
 					preset={preset}
 					selected={isEqual(style, preset.style)}
 					onSelect={() => onSelect(preset.style)}

@@ -656,6 +656,17 @@ describe("RunwareVideo", () => {
 			expect(poll.kind === "ready" && poll.asset.metadata.durationSec).toBe(8);
 		});
 
+		it("stamps a video requested with no duration with the one it submits", async () => {
+			const poll = await new RunwareVideo("test-key").poll("job-1", {
+				prompt: "test",
+				model: MODEL,
+			});
+
+			expect(poll.kind === "ready" && poll.asset.metadata.durationSec).toBe(
+				DEFAULT_DURATION_SEC,
+			);
+		});
+
 		it("returns the stored asset when the job is completed", async () => {
 			const provider = new RunwareVideo("test-key");
 			const result = await provider.poll("job-1", {

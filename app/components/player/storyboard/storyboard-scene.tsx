@@ -1,8 +1,17 @@
 import type { KeyboardEvent } from "react";
-import { useIsActiveScene } from "@/app/components/scene-selection/active-scene-context";
+import {
+	useIsActiveScene,
+	useSetActiveSceneId,
+} from "@/app/components/scene-selection/active-scene-context";
+import { scrollToScene } from "@/app/components/canvas/utils/scroll-to";
 import { sceneLabel } from "@/lib/canvas/constants";
 import { cn } from "@/lib/utils";
-import { CONTENT_TYPES, type ContentElement } from "@/lib/canvas/types";
+import { isForeground } from "@/lib/canvas/guards";
+import {
+	CONTENT_TYPES,
+	type ContentElement,
+	type Scene,
+} from "@/lib/canvas/types";
 import { useGenerationJob } from "@/app/components/canvas/hooks/use-generation-job";
 import { DitherLoader } from "@/app/components/canvas/elements/dither-loader";
 import { MediaWithSkeleton } from "@/lib/components/media-with-skeleton";
@@ -10,20 +19,31 @@ import { getPrimaryUrl } from "@/lib/connectors/asset-url";
 import { useQueueSelector } from "@/lib/generation/generation-queue-provider";
 import { getTrimStart } from "@/lib/canvas/element-attributes";
 import { mediaUrlAt } from "@/lib/render/clip-trim";
-import type { StoryboardItem } from "./storyboard-scenes";
+import { toFrames } from "@/lib/render/frames";
+import { usePlayerControl } from "../player-control-context";
+import { useLayout, useSceneSegment } from "../render-layout-context";
 
 export function StoryboardScene({
-	item,
-	aspectRatio,
-	onSelect,
+	scene,
+	sceneNumber,
 	onRequestDelete,
 }: {
-	item: StoryboardItem;
-	aspectRatio: string;
-	onSelect: () => void;
+	scene: Scene;
+	sceneNumber: number;
 	onRequestDelete: () => void;
 }) {
-	const isActive = useIsActiveScene(item.scene.id);
+	const { layout } = useLayout();
+	const { jumpTo } = usePlayerControl();
+	const segment = useSceneSegment(scene);
+	const isActive = useIsActiveScene(scene.id);
+	const setActiveSceneId = useSetActiveSceneId();
+	const foreground = scene.children.find(isForeground);
+
+	const select = () => {
+		setActiveSceneId(scene.id);
+		scrollToScene(scene.id);
+		if (segment) jumpTo(toFrames(segment.start, layout.fps));
+	};
 
 	const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
 		if (event.key !== "Delete" && event.key !== "Backspace") return;
@@ -35,26 +55,27 @@ export function StoryboardScene({
 		<div className="flex shrink-0 flex-col items-center gap-1.5">
 			<button
 				type="button"
-				aria-label={sceneLabel(item.sceneNumber)}
+				aria-label={sceneLabel(sceneNumber)}
 				aria-current={isActive ? "true" : undefined}
-				onClick={onSelect}
+				onClick={select}
 				onKeyDown={handleKeyDown}
 				className={cn(
 					"rounded-sm p-0.5 transition-colors focus-ring",
 					isActive ? "scene-active bg-element-card" : "hover:bg-surface-hover",
 				)}
 			>
-				<div className="h-14" style={{ aspectRatio }}>
-					{item.foreground ? (
-						<ForegroundPreview element={item.foreground} />
+				<div
+					className="h-14"
+					style={{ aspectRatio: `${layout.width} / ${layout.height}` }}
+				>
+					{foreground ? (
+						<ForegroundPreview element={foreground} />
 					) : (
 						<div className="h-full w-full rounded-lg border bg-muted" />
 					)}
 				</div>
 			</button>
-			<span className="text-badge-xs text-muted-foreground">
-				{item.sceneNumber}
-			</span>
+			<span className="text-badge-xs text-muted-foreground">{sceneNumber}</span>
 		</div>
 	);
 }

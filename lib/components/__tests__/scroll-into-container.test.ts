@@ -27,6 +27,19 @@ describe("scrollIntoContainer", () => {
 		return scrollTo.mock.calls[0]?.[0];
 	}
 
+	it("scrolls the container the user can scroll, past one that hides its overflow", () => {
+		vi.stubGlobal("matchMedia", () => ({ matches: false }));
+		const scroller = document.body.appendChild(document.createElement("div"));
+		scroller.style.overflowY = "auto";
+		const card = scroller.appendChild(document.createElement("div"));
+		card.style.overflowY = "hidden";
+		const scrollTo = vi.spyOn(scroller, "scrollTo");
+
+		scrollIntoContainer(card.appendChild(document.createElement("div")));
+
+		expect(scrollTo).toHaveBeenCalledOnce();
+	});
+
 	it("scrolls smoothly by default", () => {
 		expect(scrolledBehavior(false)).toMatchObject({ behavior: "smooth" });
 	});

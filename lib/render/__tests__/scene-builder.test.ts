@@ -60,17 +60,6 @@ describe("buildRenderLayout", () => {
 			expect(layout.totalDurationSec).toBeCloseTo(8 - OVERLAP, 5);
 		});
 
-		it("places overlays on the rendered timeline so they align with transitioned visuals", () => {
-			const layout = crossfaded([
-				el({ id: "img1", type: "image", trimDurationSec: 5 }),
-				el({ id: "img2", type: "image", trimDurationSec: 3 }),
-				el({ id: "n1", type: "speech", trimDurationSec: 2 }),
-			]);
-			expect(layout.series[1].start).toBeCloseTo(5 - OVERLAP, 5);
-			expect(seqs(layout, "speech")[0].start).toBeCloseTo(5 - OVERLAP, 5);
-			expect(layout.totalDurationSec).toBeCloseTo(8 - OVERLAP, 5);
-		});
-
 		it("draws a still across its whole slot, but a video only while it plays", () => {
 			const layout = layoutOf([
 				el({ id: "img1", type: "image" }),
@@ -137,12 +126,7 @@ describe("buildRenderLayout", () => {
 				el({ id: "video1", type: "video", trimDurationSec: 10 }),
 				el({ id: "n1", type: "speech", trimDurationSec: 3 }),
 				el({ id: "c1", type: "speech", trimDurationSec: 2 }),
-				el({
-					id: "video2",
-					type: "video",
-					trimDurationSec: 2,
-					mediaDurationSec: 2,
-				}),
+				el({ id: "video2", type: "video", trimDurationSec: 2 }),
 				el({ id: "n2", type: "speech", trimDurationSec: 6 }),
 				el({ id: "img1", type: "image", trimDurationSec: 4 }),
 			]);

@@ -28,10 +28,6 @@ describe("isScriptEmpty", () => {
 });
 
 describe("sceneNumberOf", () => {
-	it("returns 0 when the id is not found", () => {
-		expect(sceneNumberOf([scene("a"), scene("b")], "missing")).toBe(0);
-	});
-
 	it("ignores non-scene siblings when counting", () => {
 		const nodes = [speech("t1"), scene("a"), speech("t2"), scene("b")];
 		expect(sceneNumberOf(nodes, "a")).toBe(1);

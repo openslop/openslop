@@ -11,6 +11,7 @@ import {
 	type,
 } from "@/app/components/canvas/__tests__/_mount";
 import { SUGGESTED_TOP_UPS_USD } from "@/lib/billing/top-up";
+import { formatTypesFor } from "@/lib/onboarding/format-types";
 import { defaultModel } from "@/lib/onboarding/model-choice";
 import type { OnboardingMode } from "@/lib/onboarding/steps";
 import { createProject } from "@/lib/project/api";
@@ -60,10 +61,10 @@ afterEach(() => {
 	act(() => root.unmount());
 });
 
-const start = (mode: OnboardingMode) =>
+const start = (mode: OnboardingMode, user = account) =>
 	act(() =>
 		root.render(
-			<AccountStoreProvider account={account}>
+			<AccountStoreProvider account={user}>
 				<Onboarding mode={mode} />
 			</AccountStoreProvider>,
 		),
@@ -95,6 +96,62 @@ it("asks again when the chosen models could not be saved, then opens the one pro
 	});
 	expect(push).toHaveBeenCalledExactlyOnceWith("/projects/p1");
 	expect(createProject).toHaveBeenCalledOnce();
+});
+
+it("asks again when the project could not be made, then makes it", async () => {
+	vi.mocked(createProject).mockRejectedValueOnce(new Error("Network down"));
+	start("local");
+	await press("Skip");
+	await press("Skip");
+	await press("Skip");
+	await press("Skip");
+	expect(push).not.toHaveBeenCalled();
+
+	await press("Skip");
+
+	expect(push).toHaveBeenCalledExactlyOnceWith("/projects/p1");
+});
+
+it("sets up only the media the picked formats need", async () => {
+	const [{ id, label, example }] = formatTypesFor(["stickman-explainers"]);
+	start("local");
+	await press("Skip");
+	await press(`${label}${example}`);
+	await press("Continue");
+	await press("Continue");
+	await press("Skip");
+
+	expect(server.account).toMatchObject({
+		models: { image: expect.anything() },
+		onboarding: { formatTypes: [id] },
+	});
+	expect(server.account.models).not.toHaveProperty("video");
+});
+
+it("suggests models that run on a key the user already has", async () => {
+	start("local", { ...account, providerKeys: [providerKey("fal")] });
+	await press("Skip");
+	await press("Skip");
+	await press("Skip");
+	await press("Skip");
+
+	expect(server.account).toMatchObject({
+		models: { video: { provider: "fal" } },
+	});
+});
+
+it("saves no model for media the user turns off", async () => {
+	start("local");
+	await press("Skip");
+	await press("Skip");
+	await click('[role="switch"][aria-label="Videos"]');
+	await press("Continue");
+	await press("Skip");
+
+	expect(server.account).toMatchObject({
+		models: { image: expect.anything() },
+	});
+	expect(server.account.models).not.toHaveProperty("video");
 });
 
 it("saves the model the user picked over the suggested one", async () => {
