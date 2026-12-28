@@ -8,6 +8,7 @@ How we write code here, for humans and agents. The codebase is deliberately rigi
 - Almost no special-case, one-off wiring. Build a feature once, decoupled from any specific caller, and reuse it everywhere. Duplicating a few lines is fine; a premature shared abstraction is not.
 - Every line earns its place. Working code is a first draft: go back over the diff and ask of each guard, helper, option, type and file when it would matter and what breaks without it. No realistic answer, delete it.
 - A fix follows directly from its bug. First check it is one: behavior that matches common UX, like a closed prompt box dropping unsent text, is not a bug. Find the root cause and make the smallest change that removes it, deleting before adding. A fix with more machinery than the problem is the wrong fix.
+- The best fix often deletes a feature. When a bug lives in something users would rarely miss, such as a remembered choice, a second copy of state or a convenience, remove it instead of patching it.
 - Prefer deep modules: a simple interface over a powerful implementation (Ousterhout). Push complexity down behind the interface instead of leaking it to callers. Deep modules, shallow call paths.
 - Separate policy from mechanism. Low-level helpers stay unopinionated and reusable. High-level code that wires them together is rigid and opinionated, and owns the policy.
 - Grow out, not down. Extend the app by adding sister modules and plugins, not by nesting helpers and conditionals like a russian doll. Flat beats nested. Deep nesting hides cruft and bugs.
