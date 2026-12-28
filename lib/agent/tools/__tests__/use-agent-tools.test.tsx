@@ -287,6 +287,16 @@ it("looks at the result an element on the canvas holds", async () => {
 	).toMatchObject({ ok: true, output: { images: [{ url }] } });
 });
 
+it("reads where an asset's picture stands, not only the scenes' elements", async () => {
+	const mia = asset("asset_avatar", { name: "Mia", text: "A girl" });
+	editor = makeEditor([mia, scene([element("photo", "image", "A cat")])]);
+	act(() => root.render(<Probe />));
+
+	const outcome = await runTool({ toolName: "read_generation", input: {} });
+
+	expect(outcome.ok && outcome.output).toContain(`- ${mia.id}: ungenerated`);
+});
+
 it("makes a model the project's default only when the user has its provider's key", async () => {
 	const setDefault = (type: string, provider: string, model: string) =>
 		runTool({

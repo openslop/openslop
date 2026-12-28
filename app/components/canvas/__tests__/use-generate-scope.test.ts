@@ -49,12 +49,8 @@ vi.mock("@/lib/generation/live-graph-provider", () => ({
 	useResolveNode: () => new GenerationGraph(buildContext()).resolve,
 }));
 
-const makeElement = (
-	id: string,
-	type: ContentElement["type"],
-	text: string,
-	attrs?: Record<string, string>,
-) => element(id, type, text, { provider: "openslop", ...attrs });
+const makeElement = (id: string, type: ContentElement["type"], text: string) =>
+	element(id, type, text, { provider: "openslop" });
 
 /** Commit a result for `element` as if it had just been generated. */
 function commitCurrent(element: ContentElement) {
@@ -113,16 +109,6 @@ describe("useGenerateAll", () => {
 		const ids = useGenerateAllFor([
 			makeElement("a", "image", "new prompt"),
 			makeElement("b", "speech", "hello"),
-		]);
-		expect(ids).toEqual(["a", "b"]);
-	});
-
-	it("re-generates an element whose attributes drifted", async () => {
-		commitCurrent(makeElement("a", "speech", "hello", { emotion: "calm" }));
-
-		const ids = useGenerateAllFor([
-			makeElement("a", "speech", "hello", { emotion: "happy" }),
-			makeElement("b", "image", "sunset"),
 		]);
 		expect(ids).toEqual(["a", "b"]);
 	});

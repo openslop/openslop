@@ -222,15 +222,14 @@ describe("a plugin the element switched off", () => {
 	});
 
 	it("is left out of what the element is sent with", () => {
-		styled("noir");
-		const image = element("img", "image", "a cat", OFF);
-		edit(image);
+		const on = element("on", "image", "a cat");
+		const off = element("off", "image", "a cat", OFF);
+		edit(on, off);
+		const sentWith = (content: ContentElement) =>
+			nodeOf(content).request.config.plugins?.map(({ name }) => name);
 
-		const sent = (nodeOf(image).request.config.plugins ?? []).map(
-			({ name }) => name,
-		);
-
-		expect(sent).not.toContain("art-style");
+		expect(sentWith(on)).toContain("art-style");
+		expect(sentWith(off)).not.toContain("art-style");
 	});
 
 	it("stales the element when it is switched off", () => {

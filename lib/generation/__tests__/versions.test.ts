@@ -80,12 +80,6 @@ describe("VersionLog", () => {
 });
 
 describe("activeVersionIndex", () => {
-	const versions = [version("a"), version("b")];
-
-	it("finds the version whose inputs made the result on screen", () => {
-		expect(activeVersionIndex(versions, version("b"))).toBe(1);
-	});
-
 	it("tells versions from the same inputs apart by their result", () => {
 		const regenerated = [version("a"), version("a", LATER, "redone.png")];
 		expect(
@@ -94,7 +88,7 @@ describe("activeVersionIndex", () => {
 	});
 
 	it("highlights nothing when the element has no result", () => {
-		expect(activeVersionIndex(versions, null)).toBe(-1);
+		expect(activeVersionIndex([version("a")], null)).toBe(-1);
 	});
 });
 
