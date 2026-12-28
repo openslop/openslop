@@ -123,13 +123,12 @@ The canvas is the project. Each term means one thing everywhere in the code:
 
 | Term                | Where                  | Means                                                                                                                                                                               |
 | ------------------- | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Project store**   | `lib/project/store.ts` | A Zustand store for what is not on the canvas: title, brief, settings, pinned models, media. Saving and version history live beside it in `autosave.ts` and `canvas-history.ts`.    |
-| **Brief**           | `brief`                | What the user types in the composer. Saved with the project until it is sent to Sloppy as a message, behind the template's prefix if one is picked.                                 |
+| **Project store**   | `lib/project/store.ts` | A Zustand store for what is not on the canvas: title, settings, pinned models, media. Saving and version history live beside it in `autosave.ts` and `canvas-history.ts`.           |
 | **Script settings** | `ScriptSettings`       | Language, length, format and template, read by Sloppy.                                                                                                                              |
 | **Format**          | `video-format.ts`      | Who speaks: cinematic (characters on screen), faceless (voices over pictures), explainer (a voice, nobody speaks on screen) or audiobook (voices, sound and music, no visuals).     |
 | **Video settings**  | `VideoSettings`        | Aspect ratio, captions, caption style, transition, film grain, RGB split. Layout only, except the aspect ratio, which images and videos are generated at.                           |
 | **YOLO mode**       | `yoloMode`             | Sloppy or your own agent may generate without being asked. On by default, saved with the project.                                                                                   |
-| **Template**        | `lib/templates/`       | A prompt prefix with its characters, art style, references and length. Applied before a project has a script.                                                                       |
+| **Template**        | `lib/templates/`       | A starting brief with its characters, art style, references and length. Applied before a project has a script.                                                                      |
 | **Media**           | `lib/project/media.ts` | The project's own files. Uploads land there through `useMediaUpload`; Media panel versions land via `useAddDraftVersionsToMedia`. Removing one never touches the elements using it. |
 
 ## Sloppy
