@@ -106,15 +106,7 @@ export function useEditorSession() {
 
 	useEffect(() => history.subscribe(autosaver.schedule), [history, autosaver]);
 
-	useEffect(() => {
-		let lastRevision = queue.getResultRevision();
-		return queue.subscribe(() => {
-			const revision = queue.getResultRevision();
-			if (revision === lastRevision) return;
-			lastRevision = revision;
-			autosaver.schedule();
-		});
-	}, [queue, autosaver]);
+	useEffect(() => queue.subscribe(autosaver.schedule), [queue, autosaver]);
 
 	return { editor, history, onDocumentChange: autosaver.schedule };
 }

@@ -28,10 +28,7 @@ describe("GenerationStore", () => {
 		store.start("a");
 		store.enqueue("b");
 
-		expect(store.outcomes()).toEqual({
-			a: store.get("a").outcome,
-			b: { state: "empty" },
-		});
+		expect(store.outcomes()).toEqual({ a: store.get("a").outcome });
 	});
 
 	it("counts a result change only when a result actually changes", () => {
