@@ -73,12 +73,10 @@ export function Onboarding({ mode }: { mode: OnboardingMode }) {
 	const [flow, setFlow] = useState<Flow>({ at: "step", step: "look" });
 	const projectRef = useRef<Promise<string> | null>(null);
 	const providerKeys = useAccount((state) => state.providerKeys);
-	const setup = mediaSetup({
-		...answers,
-		connected: providerKeys
-			.map(({ provider }) => provider)
-			.filter(isByokProvider),
-	});
+	const [connectedAtStart] = useState(() =>
+		providerKeys.map(({ provider }) => provider).filter(isByokProvider),
+	);
+	const setup = mediaSetup({ ...answers, connected: connectedAtStart });
 	const steps = stepsFor(mode, {
 		...answers,
 		hasKeys: setup.providers.length > 0,

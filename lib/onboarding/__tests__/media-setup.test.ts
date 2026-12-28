@@ -31,7 +31,7 @@ describe("mediaSetup", () => {
 			...base,
 			formatTypes: ["stickman-explainers"],
 		});
-		expect(providers).toEqual(["openai", "cartesia"]);
+		expect(providers).toEqual(["anthropic", "runware", "cartesia"]);
 	});
 });
 

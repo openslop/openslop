@@ -50,7 +50,7 @@ export function mediaSetup({
 	const active = activeMedia(needs, switches);
 	const choices = fromKeys(
 		SETUP_MEDIA,
-		(media) => picks[media] ?? defaultModel(media, { active, connected }),
+		(media) => picks[media] ?? defaultModel(media, connected),
 	);
 	return {
 		needs,

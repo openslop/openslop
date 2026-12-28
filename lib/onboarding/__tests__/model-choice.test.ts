@@ -5,7 +5,6 @@ import {
 	byokModels,
 	byokProvidersFor,
 	defaultModel,
-	defaultProvider,
 	isRecommended,
 } from "../model-choice";
 
@@ -16,36 +15,22 @@ describe("byokModels", () => {
 	});
 });
 
-describe("defaultProvider", () => {
-	it("prefers a provider already connected", () => {
-		expect(
-			defaultProvider("text", { active: ["text"], connected: ["openai"] }),
-		).toBe("openai");
-	});
-
-	it("breaks a tie on the provider with more models", () => {
-		expect(defaultProvider("video", { active: ["video"], connected: [] })).toBe(
-			"runware",
-		);
-	});
-});
-
 describe("defaultModel", () => {
-	it("picks the recommended model when the provider serves it", () => {
-		const model = defaultModel("music", { active: ["music"], connected: [] });
-		expect(model.provider).toBe("elevenlabs");
-		expect(isRecommended("music", model)).toBe(true);
+	it("starts every media on its recommended model", () => {
+		for (const media of SETUP_MEDIA)
+			expect(isRecommended(media, defaultModel(media, []))).toBe(true);
 	});
 
-	it("falls back to the provider's first model", () => {
-		const model = defaultModel("text", {
-			active: ["text"],
-			connected: ["openai"],
-		});
-		expect(model).toEqual({
+	it("prefers a provider already connected, on its first model when it lacks the recommended one", () => {
+		expect(defaultModel("text", ["openai"])).toEqual({
 			provider: "openai",
 			model: byokModels("text").find(({ provider }) => provider === "openai")
 				?.model,
 		});
+	});
+
+	it("picks the recommended model among connected providers", () => {
+		const model = defaultModel("text", ["openai", "anthropic"]);
+		expect(isRecommended("text", model)).toBe(true);
 	});
 });

@@ -1,3 +1,4 @@
+import orderBy from "lodash/orderBy";
 import uniq from "lodash/uniq";
 import { DEFAULT_MODELS, listModels } from "@/lib/connectors/models";
 import {
@@ -25,36 +26,19 @@ export const byokProvidersFor = (media: SetupMedia): BYOKProvider[] =>
 export const isRecommended = (media: SetupMedia, { model }: ModelRef) =>
 	DEFAULT_MODELS[media].model === model;
 
-/** Fewest keys: a provider already connected, then one serving more of the media in play, then more models. */
-export function defaultProvider(
-	media: SetupMedia,
-	{ active, connected }: { active: SetupMedia[]; connected: BYOKProvider[] },
-): BYOKProvider {
-	const options = byokModels(media);
-	const servedBy = active.map(byokProvidersFor);
-	const ranked = byokProvidersFor(media).map((provider) => ({
-		provider,
-		connected: Number(connected.includes(provider)),
-		serves: servedBy.filter((providers) => providers.includes(provider)).length,
-		models: options.filter((option) => option.provider === provider).length,
-	}));
-	const [best] = ranked.toSorted(
-		(a, b) =>
-			b.connected - a.connected || b.serves - a.serves || b.models - a.models,
-	);
-	if (!best) throw new Error(`No BYOK provider serves ${media}`);
-	return best.provider;
-}
-
+/** One on a provider already connected, then the recommended one. */
 export function defaultModel(
 	media: SetupMedia,
-	context: { active: SetupMedia[]; connected: BYOKProvider[] },
+	connected: BYOKProvider[],
 ): ByokModel {
-	const provider = defaultProvider(media, context);
-	const options = byokModels(media).filter(
-		(option) => option.provider === provider,
+	const [best] = orderBy(
+		byokModels(media),
+		[
+			({ provider }) => connected.includes(provider),
+			(option) => isRecommended(media, option),
+		],
+		["desc", "desc"],
 	);
-	const { model } =
-		options.find((option) => isRecommended(media, option)) ?? options[0];
-	return { provider, model };
+	if (!best) throw new Error(`No BYOK provider serves ${media}`);
+	return { provider: best.provider, model: best.model };
 }
