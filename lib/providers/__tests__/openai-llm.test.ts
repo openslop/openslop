@@ -52,7 +52,7 @@ beforeEach(() => {
 	);
 });
 
-const LOOKED: ModelMessage[] = [
+const looked = (extension: string): ModelMessage[] => [
 	{
 		role: "assistant",
 		content: [
@@ -79,7 +79,7 @@ const LOOKED: ModelMessage[] = [
 							mediaType: "image",
 							data: {
 								type: "url",
-								url: new URL("https://cdn.test/frame.png"),
+								url: new URL(`https://cdn.test/frame.${extension}`),
 							},
 						},
 					],
@@ -128,11 +128,22 @@ describe("OpenAILLM", () => {
 		);
 	});
 
-	it("sends an image as its resized copy", async () => {
-		const { request } = await turn(LOOKED);
+	it.each(["svg", "gif", "avif"])(
+		"sends a %s image as a raster copy, since the API reads none",
+		async (extension) => {
+			const { request } = await turn(looked(extension));
+
+			expect(JSON.stringify(request?.body.input)).toContain(
+				`https://small.test/frame.${extension}`,
+			);
+		},
+	);
+
+	it("sends a PNG image as it is", async () => {
+		const { request } = await turn(looked("png"));
 
 		expect(JSON.stringify(request?.body.input)).toContain(
-			"https://small.test/frame.png",
+			"https://cdn.test/frame.png",
 		);
 	});
 

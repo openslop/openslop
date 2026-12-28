@@ -8,7 +8,6 @@ import {
 	type BYOKProvider,
 	PROVIDER_CATALOG,
 } from "@/lib/connectors/provider-catalog";
-import { resizedImage } from "../resized-image";
 import type { AgentModel } from "./agent-model";
 import { keepNewestImages, replaceImageUrls } from "./tool-result-images";
 
@@ -25,9 +24,10 @@ export type TokenPrice = TokenRates & {
 	longPrompt?: TokenRates & { overTokens: number };
 };
 
-export type ImageLimits = {
+export type ImageRules = {
 	maxImages: number;
-	maxEdgePx: number;
+	/** The URL the vendor is sent for an image. */
+	sentUrl: (url: URL) => Promise<URL>;
 };
 
 /** What sets one vendor apart on the AI SDK; everything else is shared. */
@@ -38,7 +38,7 @@ export type AiSdkVendor = Pick<
 	provider: BYOKProvider;
 	model: (apiKey: string, modelId: string) => LanguageModelV4;
 	prices: Readonly<Record<string, TokenPrice>>;
-	images: (modelId: string) => ImageLimits;
+	images: (modelId: string) => ImageRules;
 	middleware?: LanguageModelMiddleware[];
 };
 
@@ -73,10 +73,7 @@ function costOf(
 
 const IMAGES_DROPPED_PER_BATCH = 10;
 
-const fitImages = (
-	provider: BYOKProvider,
-	{ maxImages, maxEdgePx }: ImageLimits,
-) =>
+const fitImages = ({ maxImages, sentUrl }: ImageRules) =>
 	({
 		transformParams: async ({ params }) => {
 			const prompt = keepNewestImages(params.prompt, {
@@ -85,10 +82,7 @@ const fitImages = (
 			});
 			return {
 				...params,
-				// Always the copy: Claude Fable 5.2 refuses a turn whose earlier images change.
-				prompt: await replaceImageUrls(prompt, (url) =>
-					resizedImage(provider, url, maxEdgePx),
-				),
+				prompt: await replaceImageUrls(prompt, sentUrl),
 			};
 		},
 	}) satisfies LanguageModelMiddleware;
@@ -102,7 +96,7 @@ export function aiSdkAgentModel(
 		model: wrapLanguageModel({
 			model: vendor.model(apiKey, modelId),
 			middleware: [
-				fitImages(vendor.provider, vendor.images(modelId)),
+				fitImages(vendor.images(modelId)),
 				...(vendor.middleware ?? []),
 			],
 		}),

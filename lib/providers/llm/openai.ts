@@ -1,6 +1,8 @@
 import { createOpenAI } from "@ai-sdk/openai";
 import type { SharedV3ProviderOptions } from "@ai-sdk/provider";
 import { OPENAI_LLM_MODELS } from "@/lib/connectors/llm/openai/models";
+import { isAvifUrl, isGifUrl, isSvgUrl } from "@/lib/connectors/image/enums";
+import { resizedImage } from "../resized-image";
 import { validateByProbe } from "../validate";
 import type { AgentModel } from "./agent-model";
 import {
@@ -23,6 +25,9 @@ const PRICES: Record<ModelId, TokenPrice> = {
 /** Each request carries the whole transcript, reasoning included, so OpenAI keeps none of it. */
 const STATELESS: SharedV3ProviderOptions = { openai: { store: false } };
 
+const isUnreadable = (url: string) =>
+	isSvgUrl(url) || isGifUrl(url) || isAvifUrl(url);
+
 const OPENAI: AiSdkVendor = {
 	provider: "openai",
 	model: (apiKey, modelId) => createOpenAI({ apiKey }).responses(modelId),
@@ -30,7 +35,12 @@ const OPENAI: AiSdkVendor = {
 	// OpenAI caches a repeated prefix by itself, so there is nothing to mark.
 	cachedPrefix: {},
 	prices: PRICES,
-	images: () => ({ maxImages: 1500, maxEdgePx: 2048 }),
+	images: () => ({
+		maxImages: 1500,
+		// The API resizes large images itself, so only a format it can't read needs a copy.
+		sentUrl: async (url) =>
+			isUnreadable(url.href) ? resizedImage("openai", url, 2048) : url,
+	}),
 };
 
 export class OpenAILLM implements LLMProvider {
