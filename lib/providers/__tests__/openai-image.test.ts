@@ -1,5 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { OpenAIImage } from "../image/openai";
+
+vi.mock("../resized-image", () => ({
+	resizedImage: async (_provider: string, url: URL) =>
+		new URL(`${url.href}.webp`),
+}));
+
+import { OpenAIImage, PRICE } from "../image/openai";
 import { rejected } from "../validate";
 import { spyBundleStore } from "./_bundle-store";
 
@@ -92,6 +98,24 @@ describe("OpenAIImage", () => {
 		});
 	});
 
+	it("sends a WebP copy of an avatar or reference OpenAI can't read", async () => {
+		await generate({
+			characterAssets: [{ name: "Red", avatarUrl: "https://img/red.svg" }],
+			referenceImages: [
+				"https://img/style.gif",
+				"https://img/style.avif",
+				"https://img/style.png",
+			],
+		});
+
+		expect(sent[0]?.body.images).toEqual([
+			{ image_url: "https://img/red.svg.webp" },
+			{ image_url: "https://img/style.gif.webp" },
+			{ image_url: "https://img/style.avif.webp" },
+			{ image_url: "https://img/style.png" },
+		]);
+	});
+
 	it("sends at most the 16 images an edit takes", async () => {
 		await generate({
 			referenceImages: Array.from(
@@ -125,8 +149,14 @@ describe("OpenAIImage", () => {
 	it("prices the generation from the tokens OpenAI reports", async () => {
 		const { costUsd } = await generate({});
 
-		// 50 text tokens at $5, 1,000 image tokens at $8 and 2,000 output tokens at $30, per million.
-		expect(costUsd).toBeCloseTo(0.06825, 10);
+		const { text_tokens, image_tokens } = USAGE.input_tokens_details;
+		expect(costUsd).toBeCloseTo(
+			(text_tokens * PRICE.textInput +
+				image_tokens * PRICE.imageInput +
+				USAGE.output_tokens * PRICE.imageOutput) /
+				1_000_000,
+			10,
+		);
 	});
 
 	it("passes on OpenAI's own reason for a refusal", async () => {

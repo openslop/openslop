@@ -1,8 +1,7 @@
 import { createOpenAI } from "@ai-sdk/openai";
 import type { SharedV3ProviderOptions } from "@ai-sdk/provider";
 import { OPENAI_LLM_MODELS } from "@/lib/connectors/llm/openai/models";
-import { isAvifUrl, isGifUrl, isSvgUrl } from "@/lib/connectors/image/enums";
-import { validateOpenAIKey } from "../openai";
+import { OPENAI_IMAGE_INPUT, validateOpenAIKey } from "../openai";
 import type { AgentModel } from "./agent-model";
 import {
 	aiSdkAgentModel,
@@ -35,8 +34,7 @@ const OPENAI: AiSdkVendor = {
 	images: () => ({
 		maxImages: 1500,
 		maxFullSize: Infinity,
-		maxEdgePx: 2048,
-		unreadable: (url) => isSvgUrl(url) || isGifUrl(url) || isAvifUrl(url),
+		...OPENAI_IMAGE_INPUT,
 	}),
 };
 
