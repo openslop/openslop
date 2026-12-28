@@ -7,6 +7,7 @@ import {
 } from "mediabunny";
 import zipObject from "lodash/zipObject";
 import { memoAsync } from "@/lib/memo-async";
+import { FPS } from "@/lib/render/types";
 import { uploadFile } from "@/lib/upload/upload-file";
 import { FRAMES, FRAME_KEYS, type FrameKey } from "./start-frame";
 
@@ -36,6 +37,9 @@ async function longEdge(track: InputVideoTrack, px: number) {
 	]);
 	return width > height ? { width: px } : { height: px };
 }
+
+/** The middle of the last frame played: the frame at the end itself is already the next shot. */
+export const lastFrameSec = (endSec: number) => endSec - 0.5 / FPS;
 
 /** Browser only. The frames at the seconds `timesIn` picks from the video's length. */
 export async function decodeFrames(
@@ -76,9 +80,12 @@ async function decodeNamedFrames(
 	videoUrl: string,
 	endSec = Infinity,
 ): Promise<Frames> {
-	const frames = await decodeFrames(videoUrl, (lengthSec) =>
-		FRAME_KEYS.map((key) => Math.min(lengthSec, endSec) * FRAMES[key].at),
-	);
+	const frames = await decodeFrames(videoUrl, (lengthSec) => {
+		const end = Math.min(lengthSec, endSec);
+		return FRAME_KEYS.map((key) =>
+			Math.min(end * FRAMES[key].at, lastFrameSec(end)),
+		);
+	});
 	const jpegs = await Promise.all(frames.map(({ canvas }) => toJpeg(canvas)));
 	return zipObject(FRAME_KEYS, jpegs) as Frames;
 }

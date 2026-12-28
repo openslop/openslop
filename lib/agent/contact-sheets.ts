@@ -2,6 +2,7 @@ import chunk from "lodash/chunk";
 import range from "lodash/range";
 import {
 	decodeFrames,
+	lastFrameSec,
 	toJpeg,
 	type DecodedFrame,
 } from "@/lib/connectors/video/capture-frames";
@@ -12,20 +13,29 @@ import { clamp } from "@/lib/utils";
 import { seconds } from "./tools/define-tool";
 
 /** Large enough to read a face or a caption on. */
-const TILE_EDGE_PX = 512;
+const TILE_EDGE_PX = 500;
 /** Most current vision models take this in without shrinking it. */
 const SHEET_EDGE_PX = 2048;
 /** Keeps an uploaded video of many minutes to a few sheets. */
 const MAX_GAPS = 60;
 const LABEL_PX = 28;
+/** Tells frames with the same background apart. */
+const GUTTER_PX = 16;
 
 /** The first frame to the last, at most a second apart until `MAX_GAPS` spreads them wider. */
 function sampleTimes({ trimStartSec, trimDurationSec }: Trim): number[] {
 	const gaps = clamp(Math.ceil(trimDurationSec), 1, MAX_GAPS);
-	return range(gaps + 1).map(
-		(index) => trimStartSec + (trimDurationSec * index) / gaps,
+	const lastSec = lastFrameSec(trimStartSec + trimDurationSec);
+	return range(gaps + 1).map((index) =>
+		Math.min(trimStartSec + (trimDurationSec * index) / gaps, lastSec),
 	);
 }
+
+const tilesAcross = (edgePx: number, tilePx: number) =>
+	Math.floor((edgePx + GUTTER_PX) / (tilePx + GUTTER_PX));
+
+const edgeAcross = (tiles: number, tilePx: number) =>
+	tiles * (tilePx + GUTTER_PX) - GUTTER_PX;
 
 function drawLabel(
 	context: CanvasRenderingContext2D,
@@ -44,13 +54,15 @@ function drawLabel(
 function drawSheet(frames: DecodedFrame[], columns: number): HTMLCanvasElement {
 	const { width, height } = frames[0].canvas;
 	const sheet = document.createElement("canvas");
-	sheet.width = Math.min(columns, frames.length) * width;
-	sheet.height = Math.ceil(frames.length / columns) * height;
+	sheet.width = edgeAcross(Math.min(columns, frames.length), width);
+	sheet.height = edgeAcross(Math.ceil(frames.length / columns), height);
 	const context = sheet.getContext("2d");
 	if (!context) throw new Error("Could not draw the video's frames");
+	context.fillStyle = "white";
+	context.fillRect(0, 0, sheet.width, sheet.height);
 	frames.forEach(({ at, canvas }, index) => {
-		const x = (index % columns) * width;
-		const y = Math.floor(index / columns) * height;
+		const x = (index % columns) * (width + GUTTER_PX);
+		const y = Math.floor(index / columns) * (height + GUTTER_PX);
 		context.drawImage(canvas, x, y);
 		drawLabel(context, seconds(at), x, y);
 	});
@@ -66,8 +78,8 @@ export const contactSheets = memoAsync(
 			TILE_EDGE_PX,
 		);
 		const { width, height } = frames[0].canvas;
-		const columns = Math.floor(SHEET_EDGE_PX / width);
-		const rows = Math.floor(SHEET_EDGE_PX / height);
+		const columns = tilesAcross(SHEET_EDGE_PX, width);
+		const rows = tilesAcross(SHEET_EDGE_PX, height);
 		return Promise.all(
 			chunk(frames, columns * rows).map(async (tiles) => {
 				const jpeg = await toJpeg(drawSheet(tiles, columns));
