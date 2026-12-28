@@ -41,7 +41,7 @@ describe("estimateVisualSpans", () => {
 	it("carries a video's duration, and none for a still", () => {
 		const [video, still] = spansOf([
 			scene(
-				element("video", "A pan.", { duration: "8", trimEnd: "5" }),
+				element("video", "A pan.", { duration: "8", trimStart: "1" }),
 				element("image", "A forest."),
 			),
 		]);
@@ -59,6 +59,17 @@ describe("estimateVisualSpans", () => {
 				{ pinned: true },
 			),
 		});
+
+		expect(span.duration).toBeUndefined();
+	});
+
+	it("carries no duration for a video with a trimEnd, which ends there however long it is", () => {
+		const [span] = spansOf([
+			scene(
+				element("video", "A pan.", { duration: "8", trimEnd: "5" }),
+				element("speech", words(90)),
+			),
+		]);
 
 		expect(span.duration).toBeUndefined();
 	});

@@ -45,7 +45,7 @@ type Counts = Record<"fits" | "changes" | "short" | "applied", number>;
 
 const headline = ({ fits, changes, short, applied }: Counts) => {
 	if (fits === 0)
-		return "No video element to generate has speech under it in scope. Images stretch to the speech under them; uploaded videos keep their own length.";
+		return `No video to fit in scope. Images stretch to the speech under them; uploaded videos and videos with a ${trimEndDef.key} keep their own length.`;
 	if (changes > 0) return `Fitted ${applied} of ${changes}.`;
 	if (short > 0)
 		return "Nothing to change: the ones that fall short are already at the longest option.";
@@ -63,9 +63,10 @@ export const fitDurations = defineTool({
 	  not a scene boundary falls between them, so this is scoped by element, never by scene.
 	  Send \`element_ids\` to fit only those, or nothing (or an empty list) for the whole canvas.
 
-	  Images already stretch, uploaded videos keep their own length, and videos with no
-	  speech under them have nothing to fit, so all three are left alone. To change how long a
-	  video with speech runs, change its speech, or set its ${trimEndDef.key} to end it sooner.
+	  Images already stretch, uploaded videos and videos with a ${trimEndDef.key} keep their own
+	  length, and videos with no speech under them have nothing to fit, so they are all left
+	  alone. To change how long a video with speech runs, change its speech, or set its
+	  ${trimEndDef.key} to end it sooner.
 	`,
 	input: z.object({
 		element_ids: z.array(z.string()).optional(),

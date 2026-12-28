@@ -716,9 +716,7 @@ describe("executeToolCall", () => {
 			}),
 		);
 
-		expect(outcome.ok && outcome.output).toContain(
-			"No video element to generate has speech under it in scope.",
-		);
+		expect(outcome.ok && outcome.output).toContain("No video to fit in scope.");
 	});
 
 	it("says the canvas has no speech rather than reporting an empty table", async () => {

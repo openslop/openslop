@@ -4,7 +4,7 @@ import { isScene } from "@/lib/canvas/scenes";
 import { spokenWords } from "@/lib/canvas/spoken-words";
 import { CONTENT_TYPES, type ContentType } from "@/lib/canvas/types";
 import type { Version } from "@/lib/generation/element-generation";
-import { getMaxDuration } from "../canvas/element-attributes";
+import { getMaxDuration, getTrimEnd } from "../canvas/element-attributes";
 import { getDuration } from "../canvas/element-playback";
 
 /** A video's `duration` attribute and the longest its model generates. */
@@ -37,7 +37,8 @@ export const estimateVisualSpans = (
 					sceneNumber: sceneIndex + 1,
 					words: 0,
 					...(outputKind === "video" &&
-						!getVersion(element.id)?.pinned && {
+						!getVersion(element.id)?.pinned &&
+						getTrimEnd(element) === undefined && {
 							duration: {
 								sec: getDuration(element),
 								maxSec: getMaxDuration(element),
