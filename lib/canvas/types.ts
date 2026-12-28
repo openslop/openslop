@@ -155,6 +155,9 @@ export type AssetType = keyof typeof ASSET_TYPES;
 /** The assets every scene draws on; a media draft feeds nothing. */
 export type ProjectAssetType = Exclude<AssetType, MediaDraftType>;
 
+/** The assets with a dialog of their own. */
+export type EditableAssetType = Exclude<ProjectAssetType, "asset_references">;
+
 export const isMediaDraftType = (type: string): type is MediaDraftType =>
 	Object.hasOwn(MEDIA_DRAFT_SPECS, type);
 
@@ -173,11 +176,9 @@ export const ELEMENT_TYPES: Record<ElementType, ElementSpec> = {
 
 type Specs = typeof CONTENT_TYPES & typeof ASSET_TYPES;
 
-export type GeneratableType =
-	| ContentType
-	| {
-			[T in AssetType]: Specs[T] extends { connector: ContentType } ? T : never;
-	  }[AssetType];
+type NonGeneratableType = "asset_style" | "asset_references";
+
+export type GeneratableType = Exclude<ElementType, NonGeneratableType>;
 
 /** Whether a new element of this type stores a model of its own. */
 export const ownsModel = (type: ElementType): boolean =>
