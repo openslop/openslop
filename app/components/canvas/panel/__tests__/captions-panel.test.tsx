@@ -63,7 +63,7 @@ describe("CaptionsPanel", () => {
 	});
 
 	it("captions in the look of the preset picked", async () => {
-		const [, preset] = CAPTION_PRESETS;
+		const [, preset] = Object.values(CAPTION_PRESETS);
 
 		await act(async () =>
 			card("Presets")?.querySelectorAll("button")[1]?.click(),
