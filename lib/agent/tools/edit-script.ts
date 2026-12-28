@@ -29,7 +29,8 @@ export const editScript = defineTool({
 	  A video's ${START_FRAME_ATTR} can be an image's or frame's URL from view_result. Leave a
 	  URL already set alone.
 
-	  To change a model, set provider and model to a pair from list_models. A speech element
+	  To change a model, when the rules allow it, set provider and model to a pair from
+	  list_models. A speech element
 	  speaks on the model of the asset_voice its \`name\` names, so it always needs one.
 	`,
 	input: z.object({
