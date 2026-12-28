@@ -186,6 +186,7 @@ function ElementTools({ element }: { element: ContentElement }) {
 				</PopoverTrigger>
 				<PopoverContent
 					align="end"
+					aria-label="More actions"
 					className="flex w-auto min-w-0 items-center gap-0.5 p-1"
 				>
 					{tools}

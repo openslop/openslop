@@ -70,7 +70,7 @@ export function CharacterSwitcher({ element }: { element: ContentElement }) {
 		>
 			<button
 				type="button"
-				aria-label={knownName ? LABEL : `${tooltip}. ${LABEL}`}
+				aria-label={`${knownName ?? tooltip}. ${LABEL}`}
 				onMouseDown={keepFocus}
 				className="inline-flex cursor-pointer items-center rounded-md focus-ring"
 			>
