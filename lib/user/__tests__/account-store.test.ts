@@ -114,3 +114,75 @@ describe("createAccountStore model defaults", () => {
 		expect(s.getState().models).toEqual({ speech });
 	});
 });
+
+describe("createAccountStore concurrency limits", () => {
+	const ok = { error: null };
+
+	it("saves a change on top of the ones already made", async () => {
+		const s = createAccountStore({
+			...account,
+			concurrencyLimits: { video: 5 },
+		});
+		updateUser.mockResolvedValue(ok);
+
+		await s.getState().setConcurrencyLimits({ image: 2 });
+
+		expect(updateUser).toHaveBeenLastCalledWith({
+			data: { concurrencyLimits: { video: 5, image: 2 } },
+		});
+		expect(s.getState().concurrencyLimits).toEqual({ video: 5, image: 2 });
+	});
+
+	it("runs quick changes one at a time, so none overwrites another", async () => {
+		const s = createAccountStore(account);
+		const first = Promise.withResolvers<typeof ok>();
+		updateUser.mockReturnValueOnce(first.promise).mockResolvedValueOnce(ok);
+
+		const a = s.getState().setConcurrencyLimits({ video: 4 });
+		const b = s.getState().setConcurrencyLimits({ music: 2 });
+		first.resolve(ok);
+		await Promise.all([a, b]);
+
+		expect(updateUser).toHaveBeenLastCalledWith({
+			data: { concurrencyLimits: { video: 4, music: 2 } },
+		});
+		expect(s.getState().concurrencyLimits).toEqual({ video: 4, music: 2 });
+	});
+
+	it("resets to the defaults by saving no changes", async () => {
+		const s = createAccountStore({
+			...account,
+			concurrencyLimits: { video: 5 },
+		});
+		updateUser.mockResolvedValue(ok);
+
+		await s.getState().resetConcurrencyLimits();
+
+		expect(updateUser).toHaveBeenLastCalledWith({
+			data: { concurrencyLimits: {} },
+		});
+		expect(s.getState().concurrencyLimits).toEqual({});
+	});
+
+	it("rejects a failed save and keeps the limits as they were", async () => {
+		const s = createAccountStore(account);
+		updateUser.mockResolvedValueOnce({ error: { message: "boom" } });
+
+		await expect(
+			s.getState().setConcurrencyLimits({ video: 4 }),
+		).rejects.toThrow("Failed to save your account: boom");
+		expect(s.getState().concurrencyLimits).toEqual({});
+	});
+
+	it("leaves the model defaults alone", async () => {
+		const models = {
+			text: { provider: "anthropic", model: "claude-opus" },
+		} as const;
+		const s = createAccountStore({ ...account, models });
+		updateUser.mockResolvedValue(ok);
+
+		await s.getState().setConcurrencyLimits({ video: 4 });
+
+		expect(s.getState().models).toEqual(models);
+	});
+});

@@ -19,18 +19,11 @@ import {
 import { generationInputs, needsGeneration } from "./staleness";
 import type { CommittedVersion } from "./versions";
 import { flattenGraph, type ElementNode, type GenerationNode } from "./graph";
-
-type ConcurrencyLimits = Record<AssetConnectorType, number>;
-
-/** Keeps our shared provider keys under their rate limits. */
-const DEFAULT_CONCURRENCY_LIMITS: ConcurrencyLimits = {
-	video: 3,
-	image: 3,
-	speech: 1,
-	music: 1,
-	sound: 1,
-	captions: 1,
-};
+import {
+	concurrencyLimits,
+	type ChangedConcurrencyLimits,
+	type ConcurrencyLimits,
+} from "./concurrency";
 
 type InFlight = {
 	controller: AbortController;
@@ -41,18 +34,24 @@ export class GenerationQueue {
 	private readonly store: GenerationStore;
 	private queued: GenerationNode[] = [];
 	private inFlight = new Map<string, InFlight>();
-	private readonly limits: ConcurrencyLimits;
+	private limits: ConcurrencyLimits;
 	private readonly committed = createEmitter<CommittedVersion>();
 
 	constructor({
 		limits,
 		initialState,
 	}: {
-		limits?: Partial<ConcurrencyLimits>;
+		limits?: ChangedConcurrencyLimits;
 		initialState?: SavedOutcomes;
 	} = {}) {
-		this.limits = { ...DEFAULT_CONCURRENCY_LIMITS, ...limits };
+		this.limits = concurrencyLimits(limits ?? {});
 		this.store = new GenerationStore(initialState);
+	}
+
+	/** Raising a limit starts waiting elements now; lowering one lets running ones finish. */
+	setLimits(limits: ChangedConcurrencyLimits) {
+		this.limits = concurrencyLimits(limits);
+		this.processQueue();
 	}
 
 	onCommitted = this.committed.subscribe;

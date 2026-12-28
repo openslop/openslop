@@ -20,6 +20,7 @@ import {
 	type SettingsTab,
 } from "@/lib/settings/use-settings";
 import { AddProvidersView } from "./add-providers-view";
+import { ConcurrencyTab } from "./concurrency-tab";
 import { McpTab } from "./mcp-tab";
 import { ModelsTab } from "./models-tab";
 import { SettingsNav } from "./settings-nav";
@@ -56,6 +57,7 @@ export function SettingsDialog() {
 
 	const panels = {
 		models: <ModelsPanel />,
+		concurrency: <ConcurrencyTab />,
 		mcp: <McpTab />,
 	} satisfies Record<SettingsTab, ReactNode>;
 
@@ -78,8 +80,8 @@ export function SettingsDialog() {
 					</DialogClose>
 				</div>
 				<DialogDescription className="sr-only">
-					Choose the models your work runs on, the keys behind them, and the
-					agents that can work in OpenSlop.
+					Choose the models your work runs on, the keys behind them, how many
+					elements generate at once, and the agents that can work in OpenSlop.
 				</DialogDescription>
 
 				<div className="flex min-h-0 flex-1 flex-col gap-3 @min-2xl/dialog:flex-row">
