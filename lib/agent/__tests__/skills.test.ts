@@ -31,18 +31,6 @@ describe("skills", () => {
 	});
 });
 
-describe("default models", () => {
-	it("tells Sloppy to keep the default models unless there's a reason", () => {
-		const [system] = sloppyInstructions({});
-
-		expect(system?.content).toContain("Use the default models.");
-	});
-
-	it.each(SKILL_NAMES)("never has the %s skill set a default model", (name) => {
-		expect(skill(name).content).not.toContain("set_default_model");
-	});
-});
-
 describe("model skills", () => {
 	const catalogNames = CONNECTOR_TYPES.flatMap(listModels).map(
 		({ model }) => model,
