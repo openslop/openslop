@@ -10,6 +10,7 @@ import { ASSET_KIND_ICONS } from "./asset-kinds";
 import { AssetTile, type AssetTileProps } from "./asset-tile";
 import { AudioCard } from "./audio-card";
 import { AudioPlayer } from "./audio-player";
+import { ErrorMessage } from "./generation-overlays";
 import { MEDIA_KINDS } from "./media-kinds";
 import type { MediaViewerProps } from "./media-viewer";
 import {
@@ -20,8 +21,6 @@ import {
 import { useAssetEditors } from "./asset-edit-context";
 import { deleteArtStyle, deleteNamedAsset } from "./delete-asset";
 import { useLoadRequest } from "../media/load-request";
-
-type TileProps = { children?: ReactNode };
 
 /** A face that opens the editor, which has View larger itself. */
 const opensEditor = (name: string, onSelect: () => void): TilePrimary => ({
@@ -58,7 +57,7 @@ export function ViewableTile({
 	);
 }
 
-export function ArtStyleAssetTile(tile: TileProps) {
+export function ArtStyleAssetTile() {
 	const editor = useSlateStatic();
 	const { editAsset } = useAssetEditors();
 	return (
@@ -68,19 +67,17 @@ export function ArtStyleAssetTile(tile: TileProps) {
 			fallback="icon"
 			primary={opensEditor("Art style", () => editAsset("asset_style"))}
 			onDelete={() => deleteArtStyle(editor)}
-			{...tile}
 		/>
 	);
 }
 
-type NamedTileProps = TileProps & { name: string };
-
 /** A named asset by its image, or a character by their voice when they have no avatar. */
-export function NamedAssetTile({ name, ...tile }: NamedTileProps) {
+export function NamedAssetTile({ name }: { name: string }) {
 	const editor = useSlateStatic();
 	const onDelete = () => deleteNamedAsset(editor, name);
 	const { editAsset } = useAssetEditors();
-	const { type, kind, url, job, queuedReason, cancel } = useImageAsset(name);
+	const { type, kind, url, error, job, queuedReason, cancel } =
+		useImageAsset(name);
 	return type && kind ? (
 		<AssetTile
 			name={name}
@@ -91,8 +88,9 @@ export function NamedAssetTile({ name, ...tile }: NamedTileProps) {
 			onCancel={cancel}
 			primary={opensEditor(name, () => editAsset(type, name))}
 			onDelete={onDelete}
-			{...tile}
-		/>
+		>
+			{error && <ErrorMessage message={error} />}
+		</AssetTile>
 	) : (
 		<AssetTile
 			name={name}
@@ -100,7 +98,6 @@ export function NamedAssetTile({ name, ...tile }: NamedTileProps) {
 			fallback="icon"
 			primary={opensEditor(name, () => editAsset("asset_voice", name))}
 			onDelete={onDelete}
-			{...tile}
 		/>
 	);
 }
@@ -126,8 +123,10 @@ type MediaTileProps = Pick<
 	"menu" | "onRemove" | "removeFrom" | "onDelete"
 > & { item: MediaItem };
 
-type MediaAssetTileProps = MediaTileProps &
-	TileProps & { primary?: TilePrimary };
+type MediaAssetTileProps = MediaTileProps & {
+	primary?: TilePrimary;
+	children?: ReactNode;
+};
 
 /** A piece of the project's media as a small tile; audio has no picture, so only its icon. */
 export function MediaAssetTile({ item, ...rest }: MediaAssetTileProps) {
