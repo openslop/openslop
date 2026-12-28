@@ -62,10 +62,10 @@ export function keepNewestImages(
 	);
 }
 
-/** Each distinct image URL swapped for what `replace` gives it, called once per URL. */
+/** Each distinct image URL swapped for the URL or bytes `replace` gives it, called once per URL. */
 export async function replaceImageUrls(
 	prompt: LanguageModelV4Prompt,
-	replace: (url: URL) => Promise<URL>,
+	replace: (url: URL) => Promise<URL | Uint8Array>,
 ): Promise<LanguageModelV4Prompt> {
 	const hrefs = new Set(
 		toolResultImages(prompt).map(({ data }) => data.url.href),
@@ -77,11 +77,14 @@ export async function replaceImageUrls(
 			),
 		),
 	);
-	return mapToolResultImages(prompt, (image) => ({
-		...image,
-		data: {
-			type: "url",
-			url: replacements.get(image.data.url.href) ?? image.data.url,
-		},
-	}));
+	return mapToolResultImages(prompt, (image) => {
+		const sent = replacements.get(image.data.url.href) ?? image.data.url;
+		return {
+			...image,
+			data:
+				sent instanceof URL
+					? { type: "url", url: sent }
+					: { type: "data", data: sent },
+		};
+	});
 }

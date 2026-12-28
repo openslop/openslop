@@ -8,6 +8,9 @@ import {
 	type BYOKProvider,
 	PROVIDER_CATALOG,
 } from "@/lib/connectors/provider-catalog";
+import { fetchOk } from "@/lib/api/asset-bundle";
+import { blobStore } from "@/lib/blob";
+import { isLocalMode } from "@/lib/local-mode";
 import type { AgentModel } from "./agent-model";
 import { keepNewestImages, replaceImageUrls } from "./tool-result-images";
 
@@ -26,7 +29,7 @@ export type TokenPrice = TokenRates & {
 
 export type ImageRules = {
 	maxImages: number;
-	/** The URL the vendor is sent for an image. */
+	/** The image itself, or the copy of it this vendor should get. */
 	sentUrl: (url: URL) => Promise<URL>;
 };
 
@@ -73,6 +76,12 @@ function costOf(
 
 const IMAGES_DROPPED_PER_BATCH = 10;
 
+/** In local mode our store is on the user's machine, where no vendor can fetch from. */
+const reachable = async (url: URL): Promise<URL | Uint8Array> =>
+	isLocalMode() && blobStore.holds(url.href)
+		? (await fetchOk(url.href, "image")).bytes()
+		: url;
+
 const fitImages = ({ maxImages, sentUrl }: ImageRules) =>
 	({
 		transformParams: async ({ params }) => {
@@ -82,7 +91,9 @@ const fitImages = ({ maxImages, sentUrl }: ImageRules) =>
 			});
 			return {
 				...params,
-				prompt: await replaceImageUrls(prompt, sentUrl),
+				prompt: await replaceImageUrls(prompt, async (url) =>
+					reachable(await sentUrl(url)),
+				),
 			};
 		},
 	}) satisfies LanguageModelMiddleware;
