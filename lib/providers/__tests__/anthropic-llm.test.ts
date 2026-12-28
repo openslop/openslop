@@ -14,6 +14,7 @@ vi.mock("../resized-image", () => ({
 		new URL(url.href.replace("cdn.test", "small.test")),
 }));
 
+import { blobStore } from "@/lib/blob";
 import { AnthropicLLM } from "../llm/anthropic";
 
 const MODEL_ID = "claude-opus-5";
@@ -212,6 +213,17 @@ describe("agentModel", () => {
 		expect(sent).toContain("https://small.test/0.png");
 		expect(sent).toContain("https://small.test/1.png");
 		expect(sent).not.toContain("cdn.test");
+	});
+
+	it("sends an image in our store as bytes in local mode", async () => {
+		vi.stubEnv("NEXT_PUBLIC_OPENSLOP_LOCAL", "1");
+		vi.spyOn(blobStore, "holds").mockReturnValue(true);
+		vi.stubGlobal("fetch", async () => new Response("copy"));
+
+		const sent = await sendLooks(MODEL_ID, 1);
+
+		expect(sent).toContain('"type":"data"');
+		expect(sent).not.toContain("small.test");
 	});
 
 	it("drops the oldest images a batch at a time past the model's limit", async () => {
