@@ -3,6 +3,7 @@ import { z } from "zod";
 import { plural } from "@/lib/format";
 import { MagicCaptions } from "@/components/ui/icon";
 import { defineTool } from "./define-tool";
+import { optionalElementIds } from "./inputs";
 
 export const generateCaptions = defineTool({
 	description: dedent`
@@ -11,13 +12,7 @@ export const generateCaptions = defineTool({
 	  output lists skipped elements with reasons. Captions show only while the captions setting
 	  is on (update_video_settings).
 	`,
-	input: z.object({
-		ids: z
-			.array(z.string().min(1))
-			.min(1)
-			.optional()
-			.describe("Element ids from read_script."),
-	}),
+	input: z.object({ ids: optionalElementIds }),
 	output: z.string(),
 	icon: MagicCaptions,
 	label: ({ ids }) =>

@@ -1,5 +1,6 @@
 "use client";
 
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Plus, RotateCcw } from "@/components/ui/icon";
 import { SectionTitle } from "@/components/ui/section-title";
@@ -90,9 +91,9 @@ export function ModelsTab({ onAddProviders }: { onAddProviders: () => void }) {
 								key={type}
 								label={
 									<>
-										<span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-secondary text-foreground">
+										<Badge size="icon">
 											<Icon />
-										</span>
+										</Badge>
 										{label}
 									</>
 								}

@@ -3,6 +3,7 @@ import { z } from "zod";
 import { plural } from "@/lib/format";
 import { Sparkles } from "@/components/ui/icon";
 import { defineTool } from "./define-tool";
+import { optionalElementIds } from "./inputs";
 
 export const generate = defineTool({
 	description: dedent`
@@ -11,13 +12,7 @@ export const generate = defineTool({
 	  up to date. Returns before they finish. Skips elements with no prompt and the user's own
 	  uploads.
 	`,
-	input: z.object({
-		ids: z
-			.array(z.string().min(1))
-			.min(1)
-			.optional()
-			.describe("Element ids from read_script."),
-	}),
+	input: z.object({ ids: optionalElementIds }),
 	output: z.object({
 		queued: z.array(z.string()),
 		skipped: z.array(z.string()),
