@@ -4,7 +4,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { clickButton } from "@/app/components/canvas/__tests__/_mount";
+import { click, clickButton } from "@/app/components/canvas/__tests__/_mount";
 import { McpTab } from "../mcp-tab";
 
 const auth = vi.hoisted(() => ({
@@ -57,7 +57,7 @@ describe("McpTab connected agents", () => {
 		await clickButton("Disconnect");
 		await refocus();
 
-		expect(container.textContent).not.toContain("Claude Code");
+		expect(container.textContent).toContain("No agents connected yet");
 	});
 
 	it("keeps listing an agent whose access could not be taken away", async () => {
@@ -65,6 +65,55 @@ describe("McpTab connected agents", () => {
 
 		await clickButton("Disconnect");
 
-		expect(container.textContent).toContain("Claude Code");
+		expect(container.textContent).toContain("Disconnect");
+	});
+});
+
+describe("McpTab connect via MCP", () => {
+	const url = `${window.location.origin}/api/mcp`;
+	const shownPanel = () =>
+		container.querySelector('[role="tabpanel"][data-state="active"]');
+	const pickTab = (name: string) =>
+		act(async () => {
+			const tab = Array.from(
+				container.querySelectorAll<HTMLElement>('[role="tab"]'),
+			).find(({ textContent }) => textContent === name);
+			if (!tab) throw new Error(`no ${name} tab`);
+			tab.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+		});
+
+	it("opens on Claude Code's command, built from this page's origin", () => {
+		expect(shownPanel()?.textContent).toContain(
+			`claude mcp add --transport http --scope user openslop ${url}`,
+		);
+		expect(shownPanel()?.textContent).toContain("Run /mcp in Claude Code");
+	});
+
+	it("shows another agent's command, link and next step when its tab is picked", async () => {
+		await pickTab("Cursor");
+
+		const panel = shownPanel();
+		expect(panel?.textContent).toContain('"mcpServers"');
+		expect(
+			panel?.querySelector("a")?.getAttribute("href")?.startsWith("cursor://"),
+		).toBe(true);
+		expect(panel?.textContent).toContain("~/.cursor/mcp.json");
+	});
+
+	it("copies the shown command", async () => {
+		const writeText = vi.fn(async () => {});
+		Object.defineProperty(navigator, "clipboard", {
+			value: { writeText },
+			configurable: true,
+		});
+		await pickTab("Codex");
+
+		await click(
+			'[role="tabpanel"][data-state="active"] button[aria-label="Copy the Codex Terminal"]',
+		);
+
+		expect(writeText).toHaveBeenCalledWith(
+			`codex mcp add openslop --url ${url}`,
+		);
 	});
 });
