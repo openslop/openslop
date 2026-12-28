@@ -1,3 +1,4 @@
+import { Badge } from "@/components/ui/badge";
 import { ICON_SIZES } from "@/components/ui/icon-button";
 import { CONNECTOR_PRESENTATION } from "@/lib/connectors/presentation";
 import type { SetupMedia } from "@/lib/onboarding/media-needs";
@@ -32,14 +33,9 @@ export function MediaTypeIcon({ media }: { media: SetupMedia }) {
 	if (media !== "text") return <ElementTypeIcon type={media} />;
 	const { Icon } = CONNECTOR_PRESENTATION[media];
 	return (
-		<span
-			className={cn(
-				"inline-flex size-6 shrink-0 items-center justify-center rounded-md text-foreground",
-				TEXT_LOOK.iconBgClass,
-			)}
-		>
-			<Icon size={ICON_SIZES.default} />
-		</span>
+		<Badge variant="subtle" size="icon">
+			<Icon />
+		</Badge>
 	);
 }
 

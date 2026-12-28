@@ -8,15 +8,14 @@ vi.mock("@/lib/supabase/client", () => ({
 	createClient: () => ({ from: () => ({ update, delete: remove }) }),
 }));
 
-const replies = (reply: { data: unknown; error: unknown }) =>
-	update.mockReturnValue({
+/** What the database answers a save or a delete. */
+function replies(reply: { data: unknown; error: unknown }) {
+	const query = {
 		eq: () => ({ select: () => ({ maybeSingle: async () => reply }) }),
-	});
-
-const deleteReplies = (reply: { data: unknown; error: unknown }) =>
-	remove.mockReturnValue({
-		eq: () => ({ select: () => ({ maybeSingle: async () => reply }) }),
-	});
+	};
+	update.mockReturnValue(query);
+	remove.mockReturnValue(query);
+}
 
 const project = fakeDocument("").read();
 
@@ -41,21 +40,6 @@ describe("saveProject", () => {
 
 		expect(rows).toEqual([{ id: "p1", ...project }, { id: "p2" }]);
 	});
-
-	it("throws when the database refuses the save", async () => {
-		const refusal = { message: "new row violates row-level security policy" };
-		replies({ data: null, error: refusal });
-
-		await expect(save()).rejects.toBe(refusal);
-	});
-
-	it("throws when the write reaches no row, as after signing out elsewhere", async () => {
-		replies({ data: null, error: null });
-
-		await expect(save()).rejects.toThrow(
-			"The project was deleted or you were signed out",
-		);
-	});
 });
 
 describe("deleteProject", () => {
@@ -77,18 +61,23 @@ describe("deleteProject", () => {
 
 		expect(rows).toEqual([{ id: "p2" }]);
 	});
+});
 
-	it("throws when the database refuses the delete", async () => {
+describe.each([
+	["saveProject", save],
+	["deleteProject", () => deleteProject("p1")],
+])("%s", (_name, write) => {
+	it("throws when the database refuses", async () => {
 		const refusal = { message: "new row violates row-level security policy" };
-		deleteReplies({ data: null, error: refusal });
+		replies({ data: null, error: refusal });
 
-		await expect(deleteProject("p1")).rejects.toBe(refusal);
+		await expect(write()).rejects.toBe(refusal);
 	});
 
-	it("throws when the delete reaches no row, as after signing out elsewhere", async () => {
-		deleteReplies({ data: null, error: null });
+	it("throws when it reaches no row, as after signing out elsewhere", async () => {
+		replies({ data: null, error: null });
 
-		await expect(deleteProject("p1")).rejects.toThrow(
+		await expect(write()).rejects.toThrow(
 			"The project was deleted or you were signed out",
 		);
 	});

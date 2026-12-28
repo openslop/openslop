@@ -2,12 +2,10 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { seekKeyStep } from "@/lib/components/slider-keys";
-import { clamp } from "@/lib/utils";
 import { toFrames, toSeconds } from "@/lib/render/frames";
 import { findSegmentAtFrame } from "@/lib/render/scene-segments";
 import { formatTime } from "@/lib/render/timestamps";
-import { usePlayerControl } from "./player-control-context";
-import { usePlayerFrame } from "./use-player-state";
+import { usePlayhead } from "./use-playhead";
 import { SeekTooltip } from "./seek-tooltip";
 import { ScrubBar, type ScrubHover } from "./scrub-bar";
 import { usePlayerScrub } from "./use-player-scrub";
@@ -16,16 +14,13 @@ import { useLayout } from "./render-layout-context";
 const HOVER_SETTLE_MS = 80;
 
 export function SegmentedSeekBar() {
-	const { player } = usePlayerControl();
 	const { layout, segments } = useLayout();
-	const { totalDurationSec, totalFrames } = layout;
+	const { totalDurationSec } = layout;
 	const toScrubFrame = (ratio: number) =>
-		Math.min(toFrames(ratio * totalDurationSec, layout.fps), totalFrames - 1);
-	const frame = usePlayerFrame();
+		toFrames(ratio * totalDurationSec, layout.fps);
+	const frame = usePlayhead((at) => at);
 	const progress =
-		totalDurationSec > 0
-			? clamp(toSeconds(frame, layout.fps) / totalDurationSec, 0, 1)
-			: 0;
+		totalDurationSec > 0 ? toSeconds(frame, layout.fps) / totalDurationSec : 0;
 
 	const [hover, setHover] = useState<ScrubHover | null>(null);
 	// Pulling a frame per segment the pointer sweeps across is wasted work, so
@@ -57,7 +52,7 @@ export function SegmentedSeekBar() {
 			className="w-full"
 			ariaLabel="Seek"
 			ariaValueText={`${formatTime(toSeconds(frame, layout.fps))} of ${formatTime(totalDurationSec)}`}
-			disabled={!player || segments.length === 0}
+			disabled={segments.length === 0}
 			value={progress}
 			breaks={breaks}
 			onScrub={(ratio) => scrub.seekTo(toScrubFrame(ratio))}

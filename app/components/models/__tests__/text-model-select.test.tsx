@@ -5,8 +5,10 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import {
+	chooseMenuItem,
 	chooseModel,
 	openMenu,
+	openSubmenu,
 } from "@/app/components/canvas/__tests__/_mount";
 import type { ModelRef } from "@/lib/connectors/types";
 import { ProjectStoreProvider } from "@/lib/project/project-store-provider";
@@ -54,28 +56,10 @@ function render(picked: ModelRef) {
 	return trigger;
 }
 
-const menuRows = (menu: ParentNode = document.body) =>
-	Array.from(menu.querySelectorAll<HTMLElement>('[role^="menuitem"]'));
-
-function openEffort(picked: ModelRef) {
-	const trigger = render(picked);
-	act(() => {
-		trigger.dispatchEvent(
-			new PointerEvent("pointerdown", { bubbles: true, button: 0 }),
-		);
-	});
-	const row = menuRows().find((item) => item.textContent?.startsWith("Effort"));
-	if (!row) throw new Error("no Effort row");
-	act(() => {
-		row.focus();
-		row.dispatchEvent(
-			new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }),
-		);
-	});
-	const id = row.getAttribute("aria-controls");
-	const submenu = id && document.getElementById(id);
-	if (!submenu) throw new Error("no Effort submenu");
-	return { row, levels: menuRows(submenu) };
+async function openEffort(picked: ModelRef) {
+	render(picked);
+	await openMenu("button");
+	return openSubmenu("Effort");
 }
 
 describe("TextModelSelect", () => {
@@ -94,8 +78,10 @@ describe("TextModelSelect", () => {
 		expect(render(OPUS).textContent).toBe("Claude Opus 5.5 · Medium");
 	});
 
-	it("offers only the levels the model takes", () => {
-		expect(openEffort(OPUS).levels.map((row) => row.textContent)).toEqual([
+	it("offers only the levels the model takes", async () => {
+		const levels = await openEffort(OPUS);
+
+		expect(levels.map((row) => row.textContent)).toEqual([
 			"Low",
 			"Medium",
 			"High",
@@ -103,17 +89,15 @@ describe("TextModelSelect", () => {
 		]);
 	});
 
-	it("offers Minimal for a model that takes it", () => {
-		expect(openEffort(HAIKU).levels.map((row) => row.textContent)).toContain(
-			"Minimal",
-		);
+	it("offers Minimal for a model that takes it", async () => {
+		const levels = await openEffort(HAIKU);
+
+		expect(levels.map((row) => row.textContent)).toContain("Minimal");
 	});
 
-	it("saves a picked effort to the project and leaves the model alone", () => {
-		const low = openEffort(OPUS).levels.find(
-			(row) => row.textContent === "Low",
-		);
-		act(() => low?.click());
+	it("saves a picked effort to the project and leaves the model alone", async () => {
+		await openEffort(OPUS);
+		await chooseMenuItem("Low");
 
 		expect(store.getState().effort).toBe("low");
 		expect(store.getState().models).toEqual({ text: OPUS });

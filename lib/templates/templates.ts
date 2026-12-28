@@ -27,7 +27,7 @@ const voice = VoiceSchema.extend({
 export const TemplateSchema = z.strictObject({
 	id: text,
 	name: text,
-	/** The sentence opener the pill shows and the user's brief starts with. */
+	/** The sentence opener the pill shows and the user's message starts with. */
 	promptPrefix: text,
 	color: z.string().regex(/^#[\da-f]{6}$/i),
 	exampleText: text,

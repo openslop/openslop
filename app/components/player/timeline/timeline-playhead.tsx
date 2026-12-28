@@ -2,14 +2,14 @@
 
 import { useEffect } from "react";
 import { toSeconds } from "@/lib/render/frames";
-import { usePlayerFrame } from "../use-player-state";
+import { usePlayhead } from "../use-playhead";
 import { useLayout } from "../render-layout-context";
 import { useTimelineZoomContext } from "./timeline-zoom-context";
 
 export function TimelinePlayhead() {
 	const { layout } = useLayout();
 	const { viewport, viewportWidth, pxPerSec } = useTimelineZoomContext();
-	const frame = usePlayerFrame();
+	const frame = usePlayhead((at) => at);
 	const x = toSeconds(frame, layout.fps) * pxPerSec;
 
 	useEffect(() => {

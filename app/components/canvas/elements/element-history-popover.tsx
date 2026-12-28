@@ -80,7 +80,7 @@ function VersionThumbnail(viewed: MediaViewerProps) {
 	return (
 		<ThumbnailFace look="muted" className="group/tile w-16 shrink-0">
 			<MediaWithSkeleton outputKind={viewed.kind} src={viewed.src} alt="" />
-			<TilePrimaryAction {...largeView.primary} />
+			<TilePrimaryAction {...largeView.action} />
 			{largeView.dialog}
 		</ThumbnailFace>
 	);

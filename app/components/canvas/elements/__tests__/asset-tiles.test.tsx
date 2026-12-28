@@ -7,7 +7,11 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { asset } from "@/lib/canvas/__tests__/_assets";
 import { inputsFor } from "@/lib/generation/__tests__/_graph";
 import { QueueReader } from "@/lib/generation/__tests__/_queue-reader";
-import type { GenerationJob } from "@/lib/generation/element-generation";
+import {
+	failedOutcome,
+	type GenerationJob,
+	type SavedOutcomes,
+} from "@/lib/generation/element-generation";
 import { GenerationQueueProvider } from "@/lib/generation/generation-queue-provider";
 import type { ElementVersionStorage } from "@/lib/generation/history";
 import type { MediaItem } from "@/lib/project/media";
@@ -40,6 +44,11 @@ const USE_THIS: TilePrimary = {
 	icon: PlusCircle,
 	onSelect: () => {},
 };
+const UPLOAD: MediaItem = {
+	name: "upload",
+	kind: "image",
+	url: "https://cdn.example/upload.png",
+};
 const LOAD_REQUEST = 'button[aria-label="Load the request that made shot"]';
 
 const draft = asset("asset_media_image");
@@ -64,14 +73,19 @@ beforeEach(() => {
 });
 afterEach(() => canvas.unmount());
 
-const renderTile = (primary?: TilePrimary) =>
-	renderInProject(<MediaAssetTile item={SHOT} primary={primary} />);
+const renderTile = (primary?: TilePrimary, item = SHOT) =>
+	renderInProject(<MediaAssetTile item={item} primary={primary} />);
 
-const renderInProject = (tile: ReactNode) =>
+const buttons = () =>
+	[...document.querySelectorAll("button")].map((button) =>
+		button.getAttribute("aria-label"),
+	);
+
+const renderInProject = (tile: ReactNode, outcomes: SavedOutcomes = {}) =>
 	act(async () =>
 		canvas.render(
 			<ProjectStoreProvider store={createProjectStore()}>
-				<GenerationQueueProvider initialState={{}} storage={madeTheShot}>
+				<GenerationQueueProvider initialState={outcomes} storage={madeTheShot}>
 					<TooltipProvider>
 						<EditorPanelProvider>
 							<MediaPanelProvider>
@@ -103,6 +117,18 @@ describe("MediaAssetTile", () => {
 		await chooseTileMenuItem("shot");
 		expect(menuItems()).toEqual(["View larger", "Load request"]);
 	});
+
+	it("gives the face to View larger, and hides the ⋮, when no request made the media", async () => {
+		await renderTile(undefined, UPLOAD);
+
+		expect(buttons()).toEqual(["View upload larger"]);
+	});
+
+	it("never offers to view audio larger", async () => {
+		await renderTile(USE_THIS, { ...UPLOAD, kind: "audio" });
+
+		expect(buttons()).toEqual(["Use this"]);
+	});
 });
 
 describe("NamedAssetTile", () => {
@@ -126,5 +152,15 @@ describe("NamedAssetTile", () => {
 		await click('button[aria-label="Cancel generation"]');
 
 		expect(cancel).toHaveBeenCalledExactlyOnceWith(red.id);
+	});
+
+	it("says why its picture could not be made", async () => {
+		await renderInProject(<NamedAssetTile name="Red" />, {
+			[red.id]: failedOutcome("the model is overloaded"),
+		});
+
+		await click('button[aria-label="Generation failed: show error"]');
+
+		expect(document.body.textContent).toContain("the model is overloaded");
 	});
 });

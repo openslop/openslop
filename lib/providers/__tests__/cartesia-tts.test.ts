@@ -4,7 +4,6 @@ const mockClose = vi.fn();
 const mockGenerate = vi.fn();
 const mockConnect = vi.fn();
 const mockGet = vi.fn();
-const mockEmbed = vi.fn();
 const mockEmbedMany = vi.fn();
 
 const { MockNotFoundError } = vi.hoisted(() => ({
@@ -26,7 +25,6 @@ vi.mock("@cartesia/cartesia-js", () => ({
 }));
 
 vi.mock("ai", () => ({
-	embed: (...args: unknown[]) => mockEmbed(...args),
 	embedMany: (...args: unknown[]) => mockEmbedMany(...args),
 	cosineSimilarity: (a: number[], b: number[]) =>
 		a.reduce((s, x, i) => s + x * b[i], 0),
@@ -562,9 +560,8 @@ describe("CartesiaTTS", () => {
 			mockGet
 				.mockResolvedValueOnce(makePage(makeVoices(100), "cur1"))
 				.mockResolvedValueOnce(makePage(makeVoices(1, 100)));
-			mockEmbed.mockResolvedValue({ embedding: [0, 1] });
 			mockEmbedMany.mockResolvedValue({
-				embeddings: [...Array(100).fill([1, 0]), [0, 1]],
+				embeddings: [[0, 1], ...Array(100).fill([1, 0]), [0, 1]],
 			});
 
 			const voices = await new CartesiaTTS("test-key").search({
@@ -596,9 +593,9 @@ describe("CartesiaTTS", () => {
 					},
 				]),
 			);
-			mockEmbed.mockResolvedValue({ embedding: [1, 0] });
 			mockEmbedMany.mockResolvedValue({
 				embeddings: [
+					[1, 0],
 					[0, 1],
 					[1, 0],
 				],
@@ -608,21 +605,22 @@ describe("CartesiaTTS", () => {
 			const voices = await provider.search({ description: "warm british" });
 
 			expect(voices.map((voice) => voice.id)).toEqual(["v2", "v1"]);
-			expect(mockEmbed).toHaveBeenCalledWith(
-				expect.objectContaining({ value: "warm british" }),
-			);
 			expect(mockEmbedMany).toHaveBeenCalledWith(
 				expect.objectContaining({
-					values: ["Cold cold robotic voice", "Warm warm british narrator"],
+					values: [
+						"warm british",
+						"Cold cold robotic voice",
+						"Warm warm british narrator",
+					],
 				}),
 			);
 		});
 
 		it("ranks voices by the accent, pitch and age asked for", async () => {
 			mockGet.mockResolvedValue(makePage(makeVoices(2)));
-			mockEmbed.mockResolvedValue({ embedding: [0, 1] });
 			mockEmbedMany.mockResolvedValue({
 				embeddings: [
+					[0, 1],
 					[1, 0],
 					[0, 1],
 				],
@@ -635,11 +633,9 @@ describe("CartesiaTTS", () => {
 			});
 
 			expect(voices.map((voice) => voice.id)).toEqual(["v1", "v0"]);
-			expect(mockEmbed.mock.lastCall?.[0].value.split(" ").sort()).toEqual([
-				"adult",
-				"british",
-				"low",
-			]);
+			expect(
+				mockEmbedMany.mock.lastCall?.[0].values[0].split(" ").sort(),
+			).toEqual(["adult", "british", "low"]);
 		});
 
 		it("skips embedding when no semantic descriptors provided", async () => {
@@ -649,19 +645,12 @@ describe("CartesiaTTS", () => {
 			const voices = await provider.search({ gender: "feminine" });
 
 			expect(voices.map((voice) => voice.id)).toEqual(["v0", "v1"]);
-			expect(mockEmbed).not.toHaveBeenCalled();
 			expect(mockEmbedMany).not.toHaveBeenCalled();
 		});
 
 		it("falls back to unranked results when embedding throws", async () => {
 			mockGet.mockResolvedValue(makePage(makeVoices(2)));
-			mockEmbed.mockRejectedValue(new Error("missing api key"));
-			mockEmbedMany.mockResolvedValue({
-				embeddings: [
-					[1, 0],
-					[0, 1],
-				],
-			});
+			mockEmbedMany.mockRejectedValue(new Error("missing api key"));
 
 			const provider = new CartesiaTTS("test-key");
 			const voices = await provider.search({ description: "anything" });

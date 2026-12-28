@@ -3,11 +3,13 @@ import { nameDef } from "@/lib/connectors/attributes/common";
 import { referenceImagesDef } from "@/lib/connectors/attributes/reference-images";
 import { AttributeSchema } from "@/lib/connectors/attributes/schema";
 import { resolveModel } from "@/lib/connectors/models";
+import { enabledPlugins } from "@/lib/connectors/plugin-toggles";
 import type { ConnectorRegistry } from "@/lib/connectors/registry";
 import { VOICE_ATTRIBUTES } from "@/lib/connectors/voice/attributes";
 import type {
 	AssetConnectorType,
 	ConnectorConfig,
+	ConnectorPlugin,
 	ModelRef,
 } from "@/lib/connectors/types";
 import { REFERENCE_URLS_ATTR } from "./assets";
@@ -23,18 +25,19 @@ import {
 type ElementConnector = {
 	type: AssetConnectorType;
 	model: ModelRef;
-	config: ConnectorConfig;
+	config: ConnectorConfig & { plugins: ConnectorPlugin[] };
 };
 
-/** The connector, model and plugins an element generates with. */
+/** The connector, model and enabled plugins an element generates with. */
 export function resolveElementConnector(
 	element: GeneratableElement,
 	registry: ConnectorRegistry,
 	canvas: CanvasElement[],
 ): ElementConnector {
 	const type = connectorOf(element.type);
-	const config = registry[element.type];
-	const supplier = config.plugins?.find((plugin) => plugin.model);
+	const { plugins = [], ...rest } = registry[element.type];
+	const config = { ...rest, plugins: enabledPlugins(plugins, element) };
+	const supplier = config.plugins.find((plugin) => plugin.model);
 	return {
 		type,
 		model: resolveModel(
