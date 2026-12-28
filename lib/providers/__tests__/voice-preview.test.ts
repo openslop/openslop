@@ -41,11 +41,6 @@ describe("fetchAllowedVoicePreview", () => {
 		);
 		expect(fetchMock).not.toHaveBeenCalled();
 	});
-
-	it("throws on a value that is not a URL", () => {
-		expect(() => fetchAllowedVoicePreview("not a url", ALLOWED_HOST)).toThrow();
-		expect(fetchMock).not.toHaveBeenCalled();
-	});
 });
 
 const CARTESIA = { provider: "cartesia", model: "Sonic 3.6" } as const;

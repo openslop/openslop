@@ -53,8 +53,27 @@ export const clickButton = (name: string, within = "body") =>
 		button.click();
 	});
 
-const openMenuItems = () =>
-	Array.from(document.body.querySelectorAll<HTMLElement>('[role^="menuitem"]'));
+/** Presses, drags or releases the primary button at `clientX`. */
+export const pointer = (
+	target: Element,
+	type: "pointerdown" | "pointermove" | "pointerup",
+	clientX: number,
+) =>
+	act(() => {
+		target.dispatchEvent(
+			new PointerEvent(type, {
+				bubbles: true,
+				button: 0,
+				pointerId: 1,
+				clientX,
+			}),
+		);
+	});
+
+const itemsIn = (menu: ParentNode) =>
+	Array.from(menu.querySelectorAll<HTMLElement>('[role^="menuitem"]'));
+
+export const menuRows = () => itemsIn(document.body);
 
 export const openMenu = (selector: string) =>
 	act(async () => {
@@ -65,10 +84,36 @@ export const openMenu = (selector: string) =>
 		);
 	});
 
+/** The open menu's row that leads to the submenu `name`. */
+export function submenuRow(name: string) {
+	const row = menuRows().find(
+		(item) =>
+			item.hasAttribute("aria-haspopup") && item.textContent?.startsWith(name),
+	);
+	if (!row) throw new Error(`no submenu row starts with ${name}`);
+	return row;
+}
+
+/** Opens a submenu the way the keyboard does, and returns its items. */
+export async function openSubmenu(name: string) {
+	const row = submenuRow(name);
+	await act(async () => {
+		row.focus();
+		row.dispatchEvent(
+			new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }),
+		);
+	});
+	const submenu = document.getElementById(
+		row.getAttribute("aria-controls") ?? "",
+	);
+	if (!submenu) throw new Error(`${name} opened no submenu`);
+	return itemsIn(submenu);
+}
+
 /** Chooses the open menu's item that reads `item`, whatever badges sit beside it. */
 export const chooseMenuItem = (item: string) =>
 	act(async () => {
-		const found = openMenuItems().find((row) =>
+		const found = menuRows().find((row) =>
 			[row, ...row.querySelectorAll("*")].some(
 				({ textContent }) => textContent === item,
 			),
@@ -84,7 +129,7 @@ export async function chooseTileMenuItem(tile: string, ...path: string[]) {
 }
 
 /** The labels of the items in the open menu. */
-export const menuItems = () => openMenuItems().map((item) => item.textContent);
+export const menuItems = () => menuRows().map((item) => item.textContent);
 
 /** Picks a model from the open model menu, through its provider's submenu. */
 export async function chooseModel(provider: string, model: string) {

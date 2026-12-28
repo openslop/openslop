@@ -22,22 +22,6 @@ const container = document.body.appendChild(document.createElement("div"));
 
 const CARDS = ["image-1", "image-2"];
 
-function SortableCard({
-	id,
-	leadingControl = false,
-}: {
-	id: string;
-	leadingControl?: boolean;
-}) {
-	return (
-		<SortableItem id={id} attributes={{} as RenderElementProps["attributes"]}>
-			{leadingControl && <button type="button">+</button>}
-			<DragHandle />
-			{id}
-		</SortableItem>
-	);
-}
-
 function KeyboardSortingProbe({
 	leadingControl = false,
 }: {
@@ -48,7 +32,15 @@ function KeyboardSortingProbe({
 		<DndContext {...dndContextProps}>
 			<SortableContext items={CARDS} strategy={verticalListSortingStrategy}>
 				{CARDS.map((id) => (
-					<SortableCard key={id} id={id} leadingControl={leadingControl} />
+					<SortableItem
+						key={id}
+						id={id}
+						attributes={{} as RenderElementProps["attributes"]}
+					>
+						{leadingControl && <button type="button">+</button>}
+						<DragHandle />
+						{id}
+					</SortableItem>
 				))}
 			</SortableContext>
 		</DndContext>

@@ -1,5 +1,4 @@
 import "server-only";
-import memoize from "lodash/memoize";
 import { MODELS, modelEntry } from "@/lib/connectors/models";
 import {
 	BYOK_PROVIDERS,
@@ -47,18 +46,11 @@ function hostedVendor(type: ConnectorType, model: string): BYOKProvider {
 	return vendor;
 }
 
-const buildHosted = memoize(
-	(type: ConnectorType, model: string): Providers[ConnectorType] => {
-		const vendor = hostedVendor(type, model);
-		const apiKey = process.env[HOSTED_KEYS[vendor]];
-		return apiKey ? new (vendorClass(vendor, type))(apiKey) : new MOCKS[type]();
-	},
-	(type, model) => `${type}:${model}`,
-);
-
 export function hostedProviderFor<K extends ConnectorType>(
 	type: K,
 	model: string,
 ): Providers[K] {
-	return buildHosted(type, model) as Providers[K];
+	const vendor = hostedVendor(type, model);
+	const apiKey = process.env[HOSTED_KEYS[vendor]];
+	return apiKey ? new (vendorClass(vendor, type))(apiKey) : new MOCKS[type]();
 }

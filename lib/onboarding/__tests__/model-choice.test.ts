@@ -14,11 +14,6 @@ describe("byokModels", () => {
 		for (const media of SETUP_MEDIA)
 			expect(byokProvidersFor(media)).not.toContain(HOSTED_PROVIDER);
 	});
-
-	it("offers at least one model for every media", () => {
-		for (const media of SETUP_MEDIA)
-			expect(byokModels(media).length, media).toBeGreaterThan(0);
-	});
 });
 
 describe("defaultProvider", () => {

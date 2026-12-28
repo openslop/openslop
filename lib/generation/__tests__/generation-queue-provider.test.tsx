@@ -14,8 +14,7 @@ import type { GenerationQueue } from "../queue";
 import { imageNode } from "./_graph";
 import { storageOf } from "./_history";
 
-vi.mock("@/lib/connectors/factory", async (importOriginal) => ({
-	...(await importOriginal<typeof import("@/lib/connectors/factory")>()),
+vi.mock("@/lib/connectors/factory", () => ({
 	createConnector: () => ({ generate: () => new Promise(() => {}) }),
 }));
 

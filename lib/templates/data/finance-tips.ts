@@ -36,7 +36,7 @@ export const financeTips = {
 	},
 	guide: dedent`
 # Important
-- This is an Explainer: every visual, including every title card, is a <video>. Nobody speaks inside the videos; the Narrator carries every word.
+- This is Faceless: every visual, including every title card, is a <video>. Nobody speaks inside the videos; the Narrator carries every word.
 - Every video is a single continuous shot labelled Shot 1, with one camera move or a static frame. Never add a Shot 2.
 - The main character is always called Ethan.
 - Ethan is already one of the characters: use him like a regular character in the story.

@@ -62,7 +62,7 @@ export class GenerationGraph {
 		try {
 			const { registry, canvas } = this.ctx;
 			const connector = resolveElementConnector(element, registry, canvas);
-			const plugins = connector.config.plugins ?? [];
+			const { plugins } = connector.config;
 			return this.intern({
 				id,
 				inputs: {

@@ -97,7 +97,6 @@ function EditorToolbarComponent() {
 						variant="quiet"
 						size="sm"
 						chip
-						className="self-center"
 						onClick={onClick}
 					>
 						<X />
