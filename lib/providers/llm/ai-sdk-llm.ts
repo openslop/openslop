@@ -30,7 +30,7 @@ export type TokenPrice = TokenRates & {
 export type ImageRules = {
 	maxImages: number;
 	/** The image itself, or the copy of it this vendor should get. */
-	sentUrl: (url: URL) => Promise<URL>;
+	urlFor: (url: URL) => Promise<URL>;
 };
 
 /** What sets one vendor apart on the AI SDK; everything else is shared. */
@@ -82,7 +82,7 @@ const reachable = async (url: URL): Promise<URL | Uint8Array> =>
 		? (await fetchOk(url.href, "image")).bytes()
 		: url;
 
-const fitImages = ({ maxImages, sentUrl }: ImageRules) =>
+const fitImages = ({ maxImages, urlFor }: ImageRules) =>
 	({
 		transformParams: async ({ params }) => {
 			const prompt = keepNewestImages(params.prompt, {
@@ -92,7 +92,7 @@ const fitImages = ({ maxImages, sentUrl }: ImageRules) =>
 			return {
 				...params,
 				prompt: await replaceImageUrls(prompt, async (url) =>
-					reachable(await sentUrl(url)),
+					reachable(await urlFor(url)),
 				),
 			};
 		},
