@@ -61,7 +61,9 @@ const player = {
 	seekTo: (next: number) => {
 		frame = next;
 	},
-} as PlayerRef;
+	addEventListener: () => {},
+	removeEventListener: () => {},
+} as unknown as PlayerRef;
 
 function Preview() {
 	const { registerPlayer } = usePlayerControl();
