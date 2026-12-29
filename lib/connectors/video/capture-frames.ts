@@ -17,8 +17,7 @@ const PREVIEW_VIDEOS_KEPT = 40;
 
 export type Frames = Record<FrameKey, Blob>;
 
-/** `at` is seconds into the video. */
-export type DecodedFrame = { at: number; canvas: HTMLCanvasElement };
+export type DecodedFrame = { atSec: number; canvas: HTMLCanvasElement };
 
 export const toJpeg = (canvas: HTMLCanvasElement): Promise<Blob> =>
 	new Promise((resolve, reject) =>
@@ -41,7 +40,7 @@ async function longEdge(track: InputVideoTrack, px: number) {
 /** The middle of the last frame played: the frame at the end itself is already the next shot. */
 export const lastFrameSec = (endSec: number) => endSec - 0.5 / FPS;
 
-/** Browser only. The frames at the seconds `timesIn` picks from the video's length. */
+/** Browser only. */
 export async function decodeFrames(
 	videoUrl: string,
 	timesIn: (lengthSec: number) => number[],
@@ -69,7 +68,7 @@ export async function decodeFrames(
 		)) {
 			if (!frame) throw new Error("Could not decode the video's frames");
 			frames.push({
-				at: times[frames.length],
+				atSec: times[frames.length],
 				canvas: frame.canvas as HTMLCanvasElement,
 			});
 		}

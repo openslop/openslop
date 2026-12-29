@@ -14,7 +14,6 @@ import {
 import { contactSheets } from "./contact-sheets";
 import { elementState, type ElementState } from "./element-state";
 
-/** `times` are the seconds into the video of a contact sheet's frames; a still has none. */
 const ImageSchema = z.object({
 	url: z.string(),
 	times: z.array(z.number()).optional(),
@@ -23,7 +22,6 @@ const ImageSchema = z.object({
 export const ResultViewSchema = z.object({
 	durationSec: z.number(),
 	images: z.array(ImageSchema),
-	/** A video's last played frame, the URL to open another video on. */
 	lastFrameUrl: z.string().optional(),
 	words: z.array(CaptionSchema),
 });
@@ -62,7 +60,7 @@ async function resultPictures(
 	return { images, lastFrameUrl };
 }
 
-/** Browser only. What a stored result shows the model: its pictures from `startSec` to `endSec`, length and words. */
+/** Browser only. */
 export const resultView = async (
 	result: AssetResult,
 	startSec = 0,

@@ -11,7 +11,7 @@ const sheets: Drawn[] = [];
 vi.mock("@/lib/connectors/video/capture-frames", async (importActual) => ({
 	...(await importActual<object>()),
 	decodeFrames: async (_url: string, timesIn: (sec: number) => number[]) =>
-		timesIn(video.lengthSec).map((at) => ({ at, canvas: { ...frame } })),
+		timesIn(video.lengthSec).map((atSec) => ({ atSec, canvas: { ...frame } })),
 }));
 vi.mock("@/lib/upload/upload-file", () => ({
 	uploadFile: (_kind: string, file: File) => file.text(),
