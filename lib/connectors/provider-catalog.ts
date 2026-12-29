@@ -18,6 +18,8 @@ export type BYOKProviderMeta = ProviderMeta & {
 	keysUrl: string;
 	/** How to paste a key that isn't one plain token. */
 	keyFormat?: string;
+	/** Shown under the key field: what to paste and where to find it. */
+	keyHint?: string;
 };
 
 /**
@@ -51,6 +53,8 @@ export const PROVIDER_CATALOG: Record<typeof HOSTED_PROVIDER, ProviderMeta> &
 		keysUrl:
 			"https://modelstudio.console.alibabacloud.com/ap-southeast-1/settings/api-key",
 		keyFormat: "workspaceId:apiKey",
+		keyHint:
+			"Paste your workspace ID, a colon, then your API key. The workspace ID is the start of the API Host on Model Studio's Workspaces page.",
 	},
 	fal: {
 		name: "fal.ai",

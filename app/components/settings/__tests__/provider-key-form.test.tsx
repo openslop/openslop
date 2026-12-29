@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { type } from "@/app/components/canvas/__tests__/_mount";
+import { PROVIDER_CATALOG } from "@/lib/connectors/provider-catalog";
 import { ProviderKeyForm } from "../provider-key-form";
 
 const saveKey = vi.fn();
@@ -79,5 +80,22 @@ describe("ProviderKeyForm", () => {
 			"sk-pasted-key-1234",
 		);
 		expect(onSaved).toHaveBeenCalledOnce();
+	});
+
+	it("describes the field with the provider's key hint, alongside a rejection", async () => {
+		act(() =>
+			root.render(<ProviderKeyForm provider="alibaba" onSaved={onSaved} />),
+		);
+		saveKey.mockResolvedValue({ ok: false, error: "The vendor refused it" });
+		await submit();
+
+		const input = container.querySelector("input");
+		const described = (input?.getAttribute("aria-describedby") ?? "")
+			.split(" ")
+			.map((id) => document.getElementById(id)?.textContent);
+		expect(described).toEqual([
+			PROVIDER_CATALOG.alibaba.keyHint,
+			"The vendor refused it",
+		]);
 	});
 });
