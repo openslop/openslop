@@ -38,7 +38,7 @@ export async function createJob(input: {
 	userId: string;
 	projectId?: string | null;
 	connectorType: ConnectorType;
-	request: AssetJobRow["request"];
+	request: z.infer<typeof JobRowSchema>["request"];
 	status?: JobStatus;
 }): Promise<{ id: string }> {
 	const supabase = createServiceClient();
