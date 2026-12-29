@@ -79,9 +79,7 @@ function AvatarGroup({ className, ...props }: React.ComponentProps<"div">) {
 		<div
 			data-slot="avatar-group"
 			className={cn(
-				"group/avatar-group flex -space-x-2 *:data-[slot=avatar]:ring-2 *:data-[slot=avatar]:ring-background has-data-[size=xs]:-space-x-1.5 has-data-[size=xs]:*:data-[slot=avatar]:ring-0",
-				// A cut instead of a ring, so the gap shows on any background.
-				"has-data-[size=xs]:*:not-last:avatar-stack-cut",
+				"group/avatar-group flex -space-x-2 *:data-[slot=avatar]:ring-2 *:data-[slot=avatar]:ring-background has-data-[size=xs]:-space-x-1.5 has-data-[size=xs]:*:data-[slot=avatar]:ring-0 has-data-[size=xs]:*:not-last:avatar-stack-cut",
 				className,
 			)}
 			{...props}

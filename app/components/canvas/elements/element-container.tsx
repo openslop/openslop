@@ -14,7 +14,7 @@ import {
 	PopoverContent,
 	PopoverTrigger,
 } from "@/components/ui/popover";
-import { clamp, cn } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { useIsPlayingElement } from "@/app/components/scene-selection/playing-elements-context";
 import { useLayout } from "@/app/components/player/render-layout-context";
 import { usePlayerControl } from "@/app/components/player/player-control-context";
@@ -53,34 +53,6 @@ const TOOLS_FOLD = {
 	folded: "hidden @max-3xl/header:flex",
 };
 
-type SidewaysRoom = Pick<
-	HTMLElement,
-	"scrollLeft" | "scrollWidth" | "clientWidth"
->;
-
-/** Where a mostly vertical wheel moves a sideways row, or null to let the page scroll. */
-export function sidewaysScrollLeft(
-	{ scrollLeft, scrollWidth, clientWidth }: SidewaysRoom,
-	{ deltaX, deltaY }: Pick<WheelEvent, "deltaX" | "deltaY">,
-): number | null {
-	if (Math.abs(deltaY) <= Math.abs(deltaX)) return null;
-	const next = clamp(scrollLeft + deltaY, 0, scrollWidth - clientWidth);
-	return Math.abs(next - scrollLeft) < 1 ? null : next;
-}
-
-/** A mouse wheel only scrolls down, so over the settings it scrolls them sideways. */
-function scrollSidewaysOnWheel(row: HTMLDivElement | null) {
-	if (!row) return;
-	const onWheel = (event: WheelEvent) => {
-		const next = sidewaysScrollLeft(row, event);
-		if (next === null) return;
-		event.preventDefault();
-		row.scrollLeft = next;
-	};
-	row.addEventListener("wheel", onWheel, { passive: false });
-	return () => row.removeEventListener("wheel", onWheel);
-}
-
 export function ElementContainer({
 	attributes,
 	children,
@@ -113,10 +85,7 @@ export function ElementContainer({
 						className="flex min-h-7 shrink-0 items-center gap-1.5 select-none"
 					>
 						{config.lead && <config.lead element={element} />}
-						<div
-							ref={scrollSidewaysOnWheel}
-							className="scrollbar-hidden scroll-fade-x -m-0.5 flex min-w-0 items-center gap-1.5 overflow-x-auto p-0.5 *:shrink-0"
-						>
+						<div className="scrollbar-hidden scroll-fade-x -m-0.5 flex min-w-0 items-center gap-1.5 overflow-x-auto p-0.5 *:shrink-0">
 							{ownsModel(element.type) && (
 								<ModelAttribute element={element} label="Model" />
 							)}
