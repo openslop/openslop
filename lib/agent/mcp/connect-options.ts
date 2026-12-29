@@ -124,7 +124,7 @@ export function connectOptions(url: string): ConnectOption[] {
 			name: "Windsurf",
 			brand: "windsurf",
 			label: "mcp_config.json",
-			copy: JSON.stringify({ mcpServers: { [SERVER]: { serverUrl: url } } }),
+			copy: JSON.stringify({ mcpServers: { [SERVER]: { url } } }),
 			next: "Add this to `~/.config/devin/mcp_config.json` (on Windows, `%APPDATA%/devin/mcp_config.json`), then open Customize > MCPs and sign in.",
 		},
 		{
