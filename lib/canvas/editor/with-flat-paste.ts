@@ -8,7 +8,7 @@ import { getElementBodyText } from "@/lib/canvas/osml-serializer";
 
 /** Any page can put a Slate fragment on the clipboard, so pasted elements are rebuilt through their schema. */
 export const withFlatPaste = (editor: CanvasEditor): CanvasEditor => {
-	const { insertFragment } = editor;
+	const { insertFragment, insertTextData } = editor;
 
 	const rebuilt = (element: CanvasElement) =>
 		createCanvasElement(element.type, {
@@ -24,6 +24,14 @@ export const withFlatPaste = (editor: CanvasEditor): CanvasEditor => {
 				.filter(isCanvasElement)
 				.map(rebuilt),
 		);
+	};
+
+	// Slate's default splits the element at every newline; a canvas element keeps them inside.
+	editor.insertTextData = (data) => {
+		const text = data.getData("text/plain");
+		if (!text) return insertTextData(data);
+		editor.insertText(text.replace(/\r\n?/g, "\n"));
+		return true;
 	};
 
 	return editor;

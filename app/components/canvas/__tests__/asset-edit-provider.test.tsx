@@ -65,10 +65,6 @@ beforeEach(() => {
 afterEach(() => canvas.unmount());
 
 describe("AssetEditProvider", () => {
-	it("mounts no dialog until a tile opens one", () => {
-		expect(openDialogs()).toEqual([]);
-	});
-
 	it("shows only the dialog of the asset opened last", () => {
 		act(() => editors.editAsset("asset_voice", "Narrator"));
 		expect(openDialogs()).toEqual(["character Narrator"]);

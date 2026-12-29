@@ -5,8 +5,13 @@ import { isSpeech } from "./guards";
 import type { ContentElement } from "./types";
 import { estimateSpeechSec } from "../project/video-length";
 
+// Chinese, Japanese and Thai put no spaces between words.
+const wordSegmenter = new Intl.Segmenter(undefined, { granularity: "word" });
+
 export const spokenWords = (element: ContentElement) =>
-	getElementBodyText(element).split(/\s+/).filter(Boolean).length;
+	[...wordSegmenter.segment(getElementBodyText(element))].filter(
+		({ isWordLike }) => isWordLike,
+	).length;
 
 export type SpeechEstimate = Pick<ContentElement, "id"> & {
 	words: number;

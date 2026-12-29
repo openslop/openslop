@@ -1,12 +1,9 @@
 "use client";
 
 import { useState, type ComponentProps } from "react";
-import { useSlateStatic } from "slate-react";
 import { RotateCcw } from "@/components/ui/icon";
 import { TooltipIconButton } from "@/components/ui/icon-button";
 import { Input } from "@/components/ui/input";
-import { mergeAttrs } from "@/lib/canvas/editor-ops";
-import type { AttributeTarget } from "./attribute-target";
 
 type InputProps = Omit<
 	ComponentProps<typeof Input>,
@@ -15,18 +12,17 @@ type InputProps = Omit<
 
 /** Kept on blur or Enter as `parse` normalizes it; empty or Reset clears it, and anything `parse` refuses reverts. */
 export function InputAttributeField({
-	element,
-	attrKey,
 	value,
+	onCommit,
 	label,
 	parse,
 	...inputProps
-}: InputProps &
-	AttributeTarget & {
-		value: string;
-		parse: (text: string) => string | undefined;
-	}) {
-	const editor = useSlateStatic();
+}: InputProps & {
+	value: string;
+	onCommit: (value: string | null) => void;
+	label: string;
+	parse: (text: string) => string | undefined;
+}) {
 	const [draft, setDraft] = useState(value);
 	const text = draft.trim();
 	const parsed = text === "" ? null : parse(text);
@@ -34,8 +30,7 @@ export function InputAttributeField({
 
 	const commit = () => {
 		if (invalid) return setDraft(value);
-		if (parsed !== (value || null))
-			mergeAttrs(editor, element.id, { [attrKey]: parsed });
+		if (parsed !== (value || null)) onCommit(parsed);
 	};
 
 	return (
@@ -44,7 +39,7 @@ export function InputAttributeField({
 				<TooltipIconButton
 					label={`Reset ${label.toLowerCase()}`}
 					variant="quiet"
-					onClick={() => mergeAttrs(editor, element.id, { [attrKey]: null })}
+					onClick={() => onCommit(null)}
 				>
 					<RotateCcw />
 				</TooltipIconButton>

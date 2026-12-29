@@ -1,5 +1,6 @@
 import { animateImage } from "./animate-image";
 import { assets } from "./assets";
+import { generate } from "./generate";
 import { mediaLibrary } from "./media-library";
 import { musicPrompts } from "./music-prompts";
 import { osml } from "./osml";
@@ -20,15 +21,13 @@ export const SKILLS = [
 	videoFormats,
 	videoPrompts,
 	musicPrompts,
+	generate,
 	mediaLibrary,
 ] as const satisfies readonly Skill[];
 
 export type SkillName = (typeof SKILLS)[number]["name"];
 
-export const SKILL_NAMES = SKILLS.map(({ name }) => name) as [
-	SkillName,
-	...SkillName[],
-];
+export const SKILL_NAMES = SKILLS.map(({ name }) => name);
 
 export const SKILL_INDEX = SKILLS.map(
 	({ name, description }) => `- ${name}: ${description}`,

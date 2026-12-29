@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { createRequiredContext } from "@/lib/components/create-required-context";
-import type { GeneratedElement } from "@/lib/canvas/types";
+import type { GeneratableElement } from "@/lib/canvas/types";
 import { useGenerate, type GenerateControls } from "../hooks/use-generate";
 
 const [GenerateControlsContext, useGenerateControls] =
@@ -13,7 +13,7 @@ export function GenerateControlsProvider({
 	element,
 	children,
 }: {
-	element: GeneratedElement;
+	element: GeneratableElement;
 	children: ReactNode;
 }) {
 	const controls = useGenerate(element);

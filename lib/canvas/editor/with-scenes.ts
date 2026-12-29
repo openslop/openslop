@@ -41,7 +41,6 @@ const removeEmptyScene: SceneRule = (editor, [node, path]) => {
 const splitExtraForeground: SceneRule = (editor, [node, path]) => {
 	if (!isScene(node)) return false;
 	const firstForeground = node.children.findIndex(isForeground);
-	if (firstForeground === -1) return false;
 	const secondForeground = node.children.findIndex(
 		(child, index) => index > firstForeground && isForeground(child),
 	);
@@ -53,21 +52,20 @@ const splitExtraForeground: SceneRule = (editor, [node, path]) => {
 	return true;
 };
 
-const mergeForegroundlessScene: SceneRule = (editor, [node, path]) => {
-	if (!isScene(node) || node.children.some(isForeground)) return false;
-	if (
-		Path.hasPrevious(path) &&
-		isScene(Node.getIf(editor, Path.previous(path)))
-	) {
-		Transforms.mergeNodes(editor, { at: path });
-		return true;
-	}
-	const nextPath = Path.next(path);
-	if (isScene(Node.getIf(editor, nextPath))) {
-		Transforms.mergeNodes(editor, { at: nextPath });
-		return true;
-	}
-	return false;
+// Slate normalizes the root last, so the direction never depends on which scene changed.
+const mergeForegroundlessScene: SceneRule = (editor, [, path]) => {
+	if (path.length > 0) return false;
+	const { children } = editor;
+	const foregroundless = children.findIndex(
+		(node) => isScene(node) && !node.children.some(isForeground),
+	);
+	if (foregroundless < 0) return false;
+	const mergeAt = isScene(children[foregroundless - 1])
+		? foregroundless
+		: foregroundless + 1;
+	if (!isScene(children[mergeAt])) return false;
+	Transforms.mergeNodes(editor, { at: [mergeAt] });
+	return true;
 };
 
 // Order is load-bearing: each rule assumes the ones above it did not apply.
@@ -84,7 +82,7 @@ export const withScenes = (editor: CanvasEditor): CanvasEditor => {
 
 	editor.normalizeNode = (entry) => {
 		const [, path] = entry;
-		if (path.length === 1 && SCENE_RULES.some((rule) => rule(editor, entry)))
+		if (path.length <= 1 && SCENE_RULES.some((rule) => rule(editor, entry)))
 			return;
 		return normalizeNode(entry);
 	};

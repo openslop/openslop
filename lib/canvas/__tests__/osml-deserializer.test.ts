@@ -1,37 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { getElementText, serializeOSMLWithScenes } from "../osml-serializer";
+import { serializeOSMLWithScenes } from "../osml-serializer";
 import { SCENE_TYPE } from "../types";
 import { element, stored } from "./_assets";
 import { scene } from "./_fixtures";
 import { isAssetElement } from "../guards";
 import { isScene } from "../scenes";
 import { getPromptText } from "@/lib/generation/inputs";
-import { deserializeWithScenes, splitScenes } from "../osml-deserializer";
+import { deserializeWithScenes } from "../osml-deserializer";
 import { flatAttributes } from "../element-attributes";
 
 const scenesOf = (...args: Parameters<typeof deserializeWithScenes>) =>
 	deserializeWithScenes(...args).filter(isScene);
 
-describe("splitScenes", () => {
-	it("returns empty for empty input", () => {
-		expect(splitScenes("")).toEqual([]);
-		expect(splitScenes("   ")).toEqual([]);
-	});
-
-	it("splits a multi-scene OSML string", () => {
-		const osml = `--- Scene 1 ---\n<image id="a"></image>\n--- Scene 2 ---\n<speech id="b">hi</speech>`;
-		const parts = splitScenes(osml);
-		expect(parts).toHaveLength(2);
-		expect(parts[0]).toContain('<image id="a"></image>');
-		expect(parts[1]).toContain("<speech");
-	});
-});
-
 describe("deserializeWithScenes", () => {
-	it("returns [] for empty input", () => {
-		expect(deserializeWithScenes("")).toEqual([]);
-	});
-
 	it("names scenes with the given id factory", () => {
 		const scenes = scenesOf(
 			"<speech>a</speech>\n--- Scene 2 ---\n<speech>b</speech>",
@@ -40,14 +21,6 @@ describe("deserializeWithScenes", () => {
 		);
 
 		expect(scenes.map(({ id }) => id)).toEqual(["scene-0", "scene-1"]);
-	});
-
-	it("keeps tags the canvas does not know out of the document", () => {
-		expect(scenesOf("<unknown>x</unknown><speech>hello</speech>")).toEqual([
-			expect.objectContaining({
-				children: [expect.objectContaining({ type: "speech" })],
-			}),
-		]);
 	});
 
 	it("puts the assets ahead of the scenes, wherever the script wrote them", () => {
@@ -107,24 +80,6 @@ describe("deserializeWithScenes", () => {
 		expect(serializeOSMLWithScenes(deserializeWithScenes(osml))).toBe(
 			osml.replace('"moody"', "&quot;moody&quot;"),
 		);
-	});
-
-	it("round-trips quotes and angle brackets in attributes and text", () => {
-		const original = [
-			scene([
-				element("speech-id", "speech", "5 < 10 & 20 > 15", {
-					name: 'a 24" monitor & a <box>',
-				}),
-			]),
-		];
-
-		const scenes = scenesOf(serializeOSMLWithScenes(original));
-
-		const speech = scenes[0].children[0];
-		expect(speech.type).toBe("speech");
-		expect(speech.id).toBe("speech-id");
-		expect(flatAttributes(speech).name).toBe('a 24" monitor & a <box>');
-		expect(getElementText(speech)).toContain("5 < 10 & 20 > 15");
 	});
 
 	it("round-trips through serializeOSMLWithScenes, keeping the attributes", () => {

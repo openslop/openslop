@@ -15,12 +15,7 @@ export const VIDEO_FORMAT_SPECS = {
 	faceless: {
 		label: "Faceless",
 		summary:
-			"Voices tell the story over pictures and video. For narrated story videos and newscasts.",
-	},
-	explainer: {
-		label: "Explainer",
-		summary:
-			"A voice over video in which nobody speaks. For explainers, essays, lessons, documentaries and product tours.",
+			"Voices tell the story over pictures and video. For narrated stories, newscasts, explainers, essays, lessons, documentaries and product tours.",
 	},
 	audiobook: {
 		label: "Audiobook",

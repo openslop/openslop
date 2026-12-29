@@ -1,4 +1,3 @@
-import { AttributeSchema } from "./attributes/schema";
 import {
 	runAfterGenerate,
 	runBeforeGenerate,
@@ -21,10 +20,6 @@ export abstract class BaseConnector<
 	abstract readonly type: AssetConnectorType;
 	protected plugins: ConnectorPlugin[];
 	protected readonly model: ModelRef;
-
-	static attributesFor(_model: ModelRef): AttributeSchema {
-		return AttributeSchema.from([]);
-	}
 
 	constructor(config: ResolvedConnectorConfig) {
 		this.plugins = config.plugins ?? [];

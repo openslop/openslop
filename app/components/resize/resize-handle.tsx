@@ -36,13 +36,10 @@ const LINES: Record<
 	},
 };
 
-type ResizeHandleProps = {
-	axis: ResizeAxis;
+type ResizeHandleProps = ReturnType<typeof useResize>["handle"] & {
 	label: string;
 	/** `quiet` takes no room and shows its line only while hovered, focused or dragged. */
 	look?: "default" | "quiet";
-	resizing: boolean;
-	handleProps: ReturnType<typeof useResize>["handleProps"];
 };
 
 export function ResizeHandle({

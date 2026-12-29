@@ -8,10 +8,6 @@ vi.mock("@/lib/api/auth", () => ({
 	getUser: () => mockGetUser(),
 }));
 
-vi.mock("@/lib/api/logger", () => ({
-	logger: { error: vi.fn(), warn: vi.fn() },
-}));
-
 const mockRpc = vi.fn();
 vi.mock("@/lib/supabase/service", () => ({
 	createServiceClient: () => ({ rpc: mockRpc }),

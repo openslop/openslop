@@ -2,7 +2,7 @@ import { Editor, Range } from "slate";
 import type { CanvasEditor } from "@/lib/canvas/types";
 import { serializeOSMLWithScenes } from "@/lib/canvas/osml-serializer";
 import { parseOSML } from "@/lib/canvas/osml-stream-parser";
-import { splitScenes } from "@/lib/canvas/osml-deserializer";
+import { SCENE_MARKER_PATTERN } from "@/lib/canvas/constants";
 import { isContentElement } from "@/lib/canvas/guards";
 
 /** A fragment keeps the ancestor chain, so a few words would still carry their tags. */
@@ -23,9 +23,10 @@ export const withOSMLClipboard = (editor: CanvasEditor): CanvasEditor => {
 	};
 
 	editor.insertTextData = (data) => {
-		const elements = splitScenes(data.getData("text/plain")).flatMap(
-			(sceneOsml) => parseOSML(sceneOsml, editor.defaultModels()),
-		);
+		const elements = data
+			.getData("text/plain")
+			.split(SCENE_MARKER_PATTERN)
+			.flatMap((sceneOsml) => parseOSML(sceneOsml, editor.defaultModels()));
 		if (elements.length === 0) return insertTextData(data);
 		editor.insertFragment(elements);
 		return true;

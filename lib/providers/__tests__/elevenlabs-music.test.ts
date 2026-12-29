@@ -55,13 +55,13 @@ describe("ElevenLabsMusic", () => {
 	it.each([
 		["unset", undefined],
 		["off", TOGGLE_OFF],
-	])("composes an instrumental with lyrics %s", async (_label, lyrics) => {
+	])("composes an instrumental with vocals %s", async (_label, vocals) => {
 		mockCompose.mockResolvedValue(new Blob([new Uint8Array([0])]).stream());
 
 		await new ElevenLabsMusic("test-key").generate({
 			prompt: "lofi beats",
 			model: MODEL,
-			lyrics,
+			vocals,
 		});
 
 		expect(mockCompose).toHaveBeenCalledWith(
@@ -69,13 +69,13 @@ describe("ElevenLabsMusic", () => {
 		);
 	});
 
-	it("lets the model sing with lyrics on", async () => {
+	it("lets the model sing with vocals on", async () => {
 		mockCompose.mockResolvedValue(new Blob([new Uint8Array([0])]).stream());
 
 		await new ElevenLabsMusic("test-key").generate({
 			prompt: "a ballad about the sea",
 			model: MODEL,
-			lyrics: TOGGLE_ON,
+			vocals: TOGGLE_ON,
 		});
 
 		expect(mockCompose).toHaveBeenCalledWith(

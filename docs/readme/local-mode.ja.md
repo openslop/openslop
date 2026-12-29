@@ -100,7 +100,7 @@ npm run local
 
 - **すべて使う**：7 種類すべて（Text、Speech、Images、Videos、Music、Sound、Captions）
 - **顔出しなしのナレーション動画**：Text、Speech、Images
-- **シネマティックな動画**：Text、Videos
+- **シネマティックな動画**：Text、Videos、Music
 
 </td>
 <td width="50%">

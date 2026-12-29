@@ -107,7 +107,9 @@ next.stdout.on("data", (chunk) => {
 	const appUrl = chunk.toString().match(/Local:\s+(http\S+)/)?.[1];
 	if (appUrl && !opened) {
 		opened = true;
-		openBrowser(`${appUrl}/api/dev/impersonate?email=${LOCAL_EMAIL}`);
+		const signInUrl = `${appUrl}/api/dev/impersonate?email=${LOCAL_EMAIL}`;
+		if (process.stdout.isTTY) openBrowser(signInUrl);
+		else console.log(`\nOpen ${signInUrl} to sign in.\n`);
 	}
 });
 

@@ -1,6 +1,5 @@
 import { Skeleton } from "@/components/ui/skeleton";
 import { Thumbnail } from "@/components/ui/thumbnail";
-import { cn } from "@/lib/utils";
 import type { UploadKind } from "@/lib/upload/upload-files";
 
 const SHAPES: Record<UploadKind, string> = {
@@ -13,7 +12,7 @@ const SHAPES: Record<UploadKind, string> = {
 export function UploadingTile({ kind = "image" }: { kind?: UploadKind }) {
 	return (
 		<Thumbnail aria-hidden>
-			<Skeleton className={cn("rounded-md", SHAPES[kind])} />
+			<Skeleton className={SHAPES[kind]} />
 		</Thumbnail>
 	);
 }

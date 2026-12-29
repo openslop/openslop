@@ -2,29 +2,19 @@
 
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import type { ModelRef, Effort } from "@/lib/connectors/types";
-
-const project = {
-	effort: "high" as Effort,
-	setEffort: vi.fn(),
-	updateModels: vi.fn(),
-};
-let model: ModelRef;
-
-vi.mock("@/lib/project/use-project", () => ({
-	useProject: (select: (state: typeof project) => unknown) => select(project),
-}));
-vi.mock("@/lib/connectors/use-default-models", () => ({
-	useDefaultModels: () => ({ text: model }),
-}));
-vi.mock("../use-provider-keys", () => ({
-	useProviderKeyLookup: () => () => ({ provider: "anthropic" }),
-}));
-vi.mock("@/lib/settings/use-settings", () => ({
-	useSettings: () => ({ open: vi.fn() }),
-}));
+import {
+	chooseMenuItem,
+	chooseModel,
+	openMenu,
+	openSubmenu,
+} from "@/app/components/canvas/__tests__/_mount";
+import type { ModelRef } from "@/lib/connectors/types";
+import { ProjectStoreProvider } from "@/lib/project/project-store-provider";
+import { createProjectStore, type ProjectStore } from "@/lib/project/store";
+import { account, providerKey } from "@/lib/user/__tests__/_account";
+import { AccountStoreProvider } from "@/lib/user/account-store-provider";
 
 import { TextModelSelect } from "../text-model-select";
 
@@ -32,23 +22,33 @@ const OPUS = { provider: "anthropic", model: "Claude Opus 5.5" } as const;
 const HAIKU = { provider: "anthropic", model: "Claude Haiku 4.5" } as const;
 
 let root: Root | undefined;
+let store: ProjectStore;
+
+beforeEach(() => {
+	store = createProjectStore();
+	store.getState().setEffort("high");
+});
 
 afterEach(() => {
 	act(() => root?.unmount());
 	document.body.innerHTML = "";
-	project.effort = "high";
-	vi.clearAllMocks();
 });
 
 function render(picked: ModelRef) {
-	model = picked;
+	store.getState().updateModels({ text: picked });
 	const container = document.body.appendChild(document.createElement("div"));
 	root = createRoot(container);
 	act(() =>
 		root?.render(
-			<TooltipProvider>
-				<TextModelSelect />
-			</TooltipProvider>,
+			<ProjectStoreProvider store={store}>
+				<AccountStoreProvider
+					account={{ ...account, providerKeys: [providerKey("anthropic")] }}
+				>
+					<TooltipProvider>
+						<TextModelSelect />
+					</TooltipProvider>
+				</AccountStoreProvider>
+			</ProjectStoreProvider>,
 		),
 	);
 	const trigger = container.querySelector("button");
@@ -56,28 +56,10 @@ function render(picked: ModelRef) {
 	return trigger;
 }
 
-const menuRows = (menu: ParentNode = document.body) =>
-	Array.from(menu.querySelectorAll<HTMLElement>('[role^="menuitem"]'));
-
-function openEffort(picked: ModelRef) {
-	const trigger = render(picked);
-	act(() => {
-		trigger.dispatchEvent(
-			new PointerEvent("pointerdown", { bubbles: true, button: 0 }),
-		);
-	});
-	const row = menuRows().find((item) => item.textContent?.startsWith("Effort"));
-	if (!row) throw new Error("no Effort row");
-	act(() => {
-		row.focus();
-		row.dispatchEvent(
-			new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }),
-		);
-	});
-	const id = row.getAttribute("aria-controls");
-	const submenu = id && document.getElementById(id);
-	if (!submenu) throw new Error("no Effort submenu");
-	return { row, levels: menuRows(submenu) };
+async function openEffort(picked: ModelRef) {
+	render(picked);
+	await openMenu("button");
+	return openSubmenu("Effort");
 }
 
 describe("TextModelSelect", () => {
@@ -91,13 +73,15 @@ describe("TextModelSelect", () => {
 	});
 
 	it("shows medium when the model doesn't take the project's effort", () => {
-		project.effort = "minimal";
+		store.getState().setEffort("minimal");
 
 		expect(render(OPUS).textContent).toBe("Claude Opus 5.5 · Medium");
 	});
 
-	it("offers only the levels the model takes", () => {
-		expect(openEffort(OPUS).levels.map((row) => row.textContent)).toEqual([
+	it("offers only the levels the model takes", async () => {
+		const levels = await openEffort(OPUS);
+
+		expect(levels.map((row) => row.textContent)).toEqual([
 			"Low",
 			"Medium",
 			"High",
@@ -105,19 +89,26 @@ describe("TextModelSelect", () => {
 		]);
 	});
 
-	it("offers Minimal for a model that takes it", () => {
-		expect(openEffort(HAIKU).levels.map((row) => row.textContent)).toContain(
-			"Minimal",
-		);
+	it("offers Minimal for a model that takes it", async () => {
+		const levels = await openEffort(HAIKU);
+
+		expect(levels.map((row) => row.textContent)).toContain("Minimal");
 	});
 
-	it("saves a picked effort to the project and leaves the model alone", () => {
-		const low = openEffort(OPUS).levels.find(
-			(row) => row.textContent === "Low",
-		);
-		act(() => low?.click());
+	it("saves a picked effort to the project and leaves the model alone", async () => {
+		await openEffort(OPUS);
+		await chooseMenuItem("Low");
 
-		expect(project.setEffort).toHaveBeenCalledWith("low");
-		expect(project.updateModels).not.toHaveBeenCalled();
+		expect(store.getState().effort).toBe("low");
+		expect(store.getState().models).toEqual({ text: OPUS });
+	});
+
+	it("moves the project to the model picked", async () => {
+		render(OPUS);
+
+		await openMenu("button");
+		await chooseModel("Anthropic", "Claude Haiku 4.5");
+
+		expect(store.getState().models).toEqual({ text: HAIKU });
 	});
 });

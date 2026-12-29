@@ -4,11 +4,21 @@ import { useEffect, useState } from "react";
 import { CaptionOverlay } from "@/components/captions/caption-overlay";
 import { groupIntoLines, wordsAt } from "@/lib/captions/caption-layout";
 import type { Caption } from "@remotion/captions";
-import { SAMPLE_WORD_MS } from "@/lib/captions/caption-presets";
 import type { CaptionStyle } from "@/lib/captions/caption-style";
+import { toCaption } from "@/lib/captions/word-captions";
+
+const SAMPLE_WORD_SEC = 0.42;
+
+/** Stand-in speech, its words evenly spaced. */
+const sampleCaptions = (sentence: string): Caption[] =>
+	sentence
+		.split(" ")
+		.map((word, index) =>
+			toCaption(word, index * SAMPLE_WORD_SEC, (index + 1) * SAMPLE_WORD_SEC),
+		);
 
 /** Advances through `wordCount` words on a loop while `playing`. */
-export function useCaptionCycle(wordCount: number, playing: boolean): number {
+function useCaptionCycle(wordCount: number, playing: boolean): number {
 	const [index, setIndex] = useState(0);
 	const [wasPlaying, setWasPlaying] = useState(playing);
 
@@ -26,7 +36,7 @@ export function useCaptionCycle(wordCount: number, playing: boolean): number {
 
 		const id = setInterval(
 			() => setIndex((current) => (current + 1) % wordCount),
-			SAMPLE_WORD_MS,
+			SAMPLE_WORD_SEC * 1000,
 		);
 		return () => clearInterval(id);
 	}, [playing, wordCount]);
@@ -37,21 +47,23 @@ export function useCaptionCycle(wordCount: number, playing: boolean): number {
 /** A small video frame with one caption line, so styling reads as it will over footage. */
 export function CaptionStage({
 	style,
-	captions,
-	activeIndex,
+	sentence,
+	playing,
 	width,
 	height,
 	fontSizePx,
 	lineMs = style.lineMs,
 }: {
 	style: CaptionStyle;
-	captions: Caption[];
-	activeIndex: number;
+	sentence: string;
+	playing: boolean;
 	width: number;
 	height: number;
 	fontSizePx: number;
 	lineMs?: number;
 }) {
+	const captions = sampleCaptions(sentence);
+	const activeIndex = useCaptionCycle(captions.length, playing);
 	const lines = groupIntoLines(captions, lineMs);
 	const seconds = captions[activeIndex].startMs / 1000;
 	const line = lines.find(

@@ -30,15 +30,8 @@ export const VoiceSchema = voiceTraitsSchema.extend({
 	model: optionalString,
 });
 
-/** What describes a voice, as opposed to identifying one, in reading order. */
-export const VOICE_TRAITS = [
-	"gender",
-	"age",
-	"pitch",
-	"accent",
-	"language",
-	"description",
-] as const satisfies readonly (keyof z.infer<typeof voiceTraitsSchema>)[];
+/** What describes a voice, as opposed to identifying one. */
+export const VOICE_TRAITS = voiceTraitsSchema.keyof().options;
 
 export const voiceSearchParamsSchema = voiceTraitsSchema.extend({
 	query: optionalString,

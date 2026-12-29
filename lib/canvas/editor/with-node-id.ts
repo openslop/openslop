@@ -1,17 +1,9 @@
 import { Node } from "slate";
 import type { CanvasEditor } from "@/lib/canvas/types";
-import {
-	assignIdRecursively,
-	makeNodeId,
-	stripIds,
-} from "@/lib/canvas/node-utils";
+import { assignIdRecursively, makeNodeId } from "@/lib/canvas/node-utils";
 
 export const withNodeId = (editor: CanvasEditor): CanvasEditor => {
-	const { apply, insertFragment } = editor;
-
-	editor.insertFragment = (fragment) => {
-		insertFragment(fragment.map(stripIds));
-	};
+	const { apply } = editor;
 
 	editor.apply = (operation) => {
 		if (operation.type === "insert_node") assignIdRecursively(operation.node);

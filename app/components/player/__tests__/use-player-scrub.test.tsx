@@ -8,7 +8,7 @@ import { usePlayerScrub } from "../use-player-scrub";
 
 let player: PlayerRef;
 vi.mock("../player-control-context", () => ({
-	usePlayerControl: () => ({ player }),
+	usePlayerControl: () => ({ player, seekTo: player.seekTo }),
 }));
 
 beforeEach(() => {

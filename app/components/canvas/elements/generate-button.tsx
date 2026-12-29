@@ -39,20 +39,7 @@ const JOB_FACE: Record<GenerationJob["state"], ButtonFace> = {
 	queued: { icon: <Hourglass />, label: "Queued" },
 };
 
-const GENERATE_FACE: ButtonFace = { icon: <Sparkles />, label: "Generate" };
-const REGENERATE_FACE: ButtonFace = { icon: <Sparkles />, label: "Regenerate" };
-
-const generateFace = (job: GenerationJob | null, hasResult: boolean) => {
-	if (job) return JOB_FACE[job.state];
-	return hasResult ? REGENERATE_FACE : GENERATE_FACE;
-};
-
-function generateTooltip(
-	hasPrompt: boolean,
-	hasResult: boolean,
-	queuedReason: string | null,
-) {
-	if (queuedReason) return queuedReason;
+function generateTooltip(hasPrompt: boolean, hasResult: boolean) {
 	if (!hasPrompt) return "Add a prompt first";
 	return hasResult ? "Regenerate this element" : "Generate this element";
 }
@@ -74,7 +61,9 @@ export function GenerateButton({
 	look?: ElementActionLook;
 	className?: string;
 }) {
-	const { icon, label } = generateFace(job, hasResult);
+	const { icon, label } = job
+		? JOB_FACE[job.state]
+		: { icon: <Sparkles />, label: hasResult ? "Regenerate" : "Generate" };
 	return (
 		<ElementActionButton
 			icon={icon}
@@ -84,7 +73,9 @@ export function GenerateButton({
 			className={className}
 			unavailable={!hasPrompt || job !== null}
 			onClick={onGenerate}
-			tooltip={generateTooltip(hasPrompt, hasResult, queuedReason)}
+			tooltip={
+				job ? (queuedReason ?? label) : generateTooltip(hasPrompt, hasResult)
+			}
 		/>
 	);
 }

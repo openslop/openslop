@@ -43,8 +43,21 @@ describe("HttpTTSConnector", () => {
 		);
 
 		expect(result.audioUrl).toBe(AUDIO_URL);
+		expect(result.textTimestamps).toMatchObject([{ text: "hello" }]);
+		expect(result.originalTextTimestamps).toEqual(result.textTimestamps);
 		expect(JSON.parse(String(fetchSpy.mock.calls[0]?.[1]?.body))).toMatchObject(
 			{ voiceId: "voice-42" },
 		);
+	});
+
+	it("searches the voices the API found", async () => {
+		const voices = [
+			{ id: "v1", name: "Voice 1", language: "en", description: "" },
+		];
+		mockGatewaySequence([{ payload: { voices } }]);
+
+		await expect(
+			new HttpTTSConnector(config).searchVoices({ query: "test" }),
+		).resolves.toMatchObject([{ id: "v1" }]);
 	});
 });

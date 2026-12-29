@@ -1,39 +1,47 @@
 // @vitest-environment happy-dom
 
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { loadCaptionFont } from "@/lib/captions/load-caption-font";
-import { toastError } from "@/lib/toast-error";
-import { CaptionPresetFonts } from "../caption-fonts";
+import { Toaster } from "sonner";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { ProjectStoreProvider } from "@/lib/project/project-store-provider";
+import { createProjectStore } from "@/lib/project/store";
+import { ActiveCaptionFont } from "../caption-fonts";
 
 vi.mock("@/lib/captions/load-caption-font", () => ({
-	loadCaptionFont: vi.fn(),
+	loadCaptionFont: async (font: string) => {
+		if (font === "Bangers") throw new Error("404 Not Found");
+	},
 }));
-vi.mock("@/lib/toast-error", () => ({ toastError: vi.fn() }));
 
-const container = document.body.appendChild(document.createElement("div"));
+const page = document.body.appendChild(document.createElement("div"));
 let root: Root;
+
+beforeEach(() => {
+	root = createRoot(page);
+});
+afterEach(() => act(() => root.unmount()));
 
 const settle = () => act(() => new Promise((resolve) => setTimeout(resolve)));
 
-beforeEach(() => {
-	root = createRoot(container);
-});
+it("tells the user when the font the project captions with fails to load", async () => {
+	const store = createProjectStore();
+	act(() =>
+		root.render(
+			<ProjectStoreProvider store={store}>
+				<ActiveCaptionFont />
+				<Toaster />
+			</ProjectStoreProvider>,
+		),
+	);
+	await settle();
+	expect(page.textContent).toBe("");
 
-afterEach(() => act(() => root.unmount()));
+	act(() =>
+		store.getState().updateVideoSettings({ captionStyle: { font: "Bangers" } }),
+	);
 
-describe("CaptionPresetFonts", () => {
-	it("tells the user when a font fails to load", async () => {
-		const failure = new Error("404 Not Found");
-		vi.mocked(loadCaptionFont).mockRejectedValue(failure);
-
-		act(() => root.render(<CaptionPresetFonts />));
-		await settle();
-
-		expect(toastError).toHaveBeenCalledWith(
-			failure,
-			"Couldn't load caption fonts",
-		);
-	});
+	await act(() =>
+		vi.waitFor(() => expect(page.textContent).toContain("404 Not Found")),
+	);
 });

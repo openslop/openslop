@@ -1,6 +1,7 @@
 "use client";
 
-import { use, useMemo } from "react";
+import { Suspense, use, useMemo, useState } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
 import { loadPeaks } from "./peaks";
 import {
 	AUDIO_SAMPLE_COUNT,
@@ -8,7 +9,6 @@ import {
 	toBarHeights,
 } from "./soundwave";
 
-/** Suspends until the audio is decoded. */
 export function WaveformBars({
 	src,
 	progress,
@@ -16,7 +16,23 @@ export function WaveformBars({
 	src: string;
 	progress: number;
 }) {
-	const peaks = use(loadPeaks(src));
+	// In state because React retries a failed render, and asking again there would refetch forever.
+	const [loading] = useState(() => loadPeaks(src));
+	return (
+		<Suspense fallback={<Skeleton className="absolute inset-0" />}>
+			<Bars loading={loading} progress={progress} />
+		</Suspense>
+	);
+}
+
+function Bars({
+	loading,
+	progress,
+}: {
+	loading: Promise<number[]>;
+	progress: number;
+}) {
+	const peaks = use(loading);
 	const maskStyle = useMemo(
 		() => soundwaveMaskStyle(toBarHeights(peaks, AUDIO_SAMPLE_COUNT)),
 		[peaks],

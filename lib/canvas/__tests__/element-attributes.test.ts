@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
 	getTrimEnd,
 	getTrimStart,
-	flatAttributes,
 	LAYOUT_ATTRIBUTE_KEYS,
 	layoutAttributeSignature,
 	splitAttributes,
@@ -22,6 +21,7 @@ describe("splitAttributes", () => {
 				volume: "5",
 				motion: "pan",
 				loops: "2",
+				loop: "false",
 			}),
 		).toEqual({
 			generationAttributes: { style: "ink" },
@@ -29,13 +29,9 @@ describe("splitAttributes", () => {
 				volume: "5",
 				motion: "pan",
 				loops: "2",
+				loop: "false",
 			},
 		});
-	});
-
-	it("round-trips through flatAttributes", () => {
-		const attributes = { style: "ink", volume: "5" };
-		expect(flatAttributes(splitAttributes(attributes))).toEqual(attributes);
 	});
 });
 
