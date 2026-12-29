@@ -2,7 +2,6 @@ import chunk from "lodash/chunk";
 import range from "lodash/range";
 import {
 	decodeFrames,
-	lastFrameSec,
 	toJpeg,
 	type DecodedFrame,
 } from "@/lib/connectors/video/capture-frames";
@@ -19,33 +18,8 @@ const LABEL_PX = 20;
 /** Tells frames with the same background apart. */
 const GUTTER_PX = 8;
 
-type Layout = { columns: number; rows: number; width: number; height: number };
-
-/** Whole seconds from the trim's start, then its last played frame. */
-function sampleTimes(
-	lengthSec: number,
-	startSec: number,
-	endSec?: number,
-): number[] {
-	const trim = trimClip(lengthSec, startSec, endSec);
-	const lastSec = lastFrameSec(trimPointSec(trim, "end"));
-	return [...range(trim.trimStartSec, lastSec), lastSec];
-}
-
 const tilesAcross = (tilePx: number) =>
-	Math.floor((SHEET_EDGE_PX + GUTTER_PX) / (tilePx + GUTTER_PX));
-
-const edgeAcross = (tiles: number, tilePx: number) =>
-	tiles * (tilePx + GUTTER_PX) - GUTTER_PX;
-
-function layoutOf({ canvas: { width, height } }: DecodedFrame): Layout {
-	return {
-		columns: tilesAcross(width),
-		rows: tilesAcross(height),
-		width,
-		height,
-	};
-}
+	Math.floor(SHEET_EDGE_PX / (tilePx + GUTTER_PX));
 
 function drawLabel(
 	context: CanvasRenderingContext2D,
@@ -61,28 +35,27 @@ function drawLabel(
 	context.fillText(text, x + 6, y + 6);
 }
 
-function drawSheet(
-	frames: DecodedFrame[],
-	{ columns, width, height }: Layout,
-): HTMLCanvasElement {
+function drawSheet(frames: DecodedFrame[], columns: number) {
+	const tileWidth = frames[0].canvas.width + GUTTER_PX;
+	const tileHeight = frames[0].canvas.height + GUTTER_PX;
 	const sheet = document.createElement("canvas");
-	sheet.width = edgeAcross(Math.min(columns, frames.length), width);
-	sheet.height = edgeAcross(Math.ceil(frames.length / columns), height);
+	sheet.width = Math.min(columns, frames.length) * tileWidth;
+	sheet.height = Math.ceil(frames.length / columns) * tileHeight;
 	const context = sheet.getContext("2d");
 	if (!context) throw new Error("Could not draw the video's frames");
 	context.fillStyle = "white";
 	context.fillRect(0, 0, sheet.width, sheet.height);
 	frames.forEach(({ at, canvas }, index) => {
-		const x = (index % columns) * (width + GUTTER_PX);
-		const y = Math.floor(index / columns) * (height + GUTTER_PX);
+		const x = (index % columns) * tileWidth;
+		const y = Math.floor(index / columns) * tileHeight;
 		context.drawImage(canvas, x, y);
 		drawLabel(context, seconds(at), x, y);
 	});
 	return sheet;
 }
 
-async function uploadSheet(frames: DecodedFrame[], layout: Layout) {
-	const jpeg = await toJpeg(drawSheet(frames, layout));
+async function uploadSheet(frames: DecodedFrame[], columns: number) {
+	const jpeg = await toJpeg(drawSheet(frames, columns));
 	const file = new File([jpeg], "contact-sheet.jpg", { type: jpeg.type });
 	return {
 		url: await uploadFile("image", file),
@@ -95,13 +68,17 @@ export const contactSheets = memoAsync(
 	async (videoUrl: string, startSec: number, endSec?: number) => {
 		const frames = await decodeFrames(
 			videoUrl,
-			(lengthSec) => sampleTimes(lengthSec, startSec, endSec),
+			(lengthSec) => {
+				const trim = trimClip(lengthSec, startSec, endSec);
+				return range(trim.trimStartSec, trimPointSec(trim, "end"));
+			},
 			TILE_EDGE_PX,
 		);
-		const layout = layoutOf(frames[0]);
+		const { width, height } = frames[0].canvas;
+		const columns = tilesAcross(width);
 		return Promise.all(
-			chunk(frames, layout.columns * layout.rows).map((sheet) =>
-				uploadSheet(sheet, layout),
+			chunk(frames, columns * tilesAcross(height)).map((sheet) =>
+				uploadSheet(sheet, columns),
 			),
 		);
 	},

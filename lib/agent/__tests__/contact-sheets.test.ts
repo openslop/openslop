@@ -1,5 +1,5 @@
+import range from "lodash/range";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { lastFrameSec } from "@/lib/connectors/video/capture-frames";
 import { contactSheets } from "../contact-sheets";
 
 type Drawn = { width: number; height: number; labels: string[] };
@@ -53,20 +53,19 @@ const sheetsOf = (
 };
 
 describe("contactSheets", () => {
-	it("tiles a short video onto one sheet, first frame to last, each with its time", async () => {
+	it("tiles a short video onto one sheet, each frame with its time", async () => {
 		await expect(sheetsOf("short", 3)).resolves.toEqual([
-			{ url: "starts at 0.00s", times: [0, 1, 2, lastFrameSec(3)] },
+			{ url: "starts at 0.00s", times: [0, 1, 2] },
 		]);
 		expect(sheets.map(({ labels }) => labels)).toEqual([
-			["0.00s", "1.00s", "2.00s", "2.98s"],
+			["0.00s", "1.00s", "2.00s"],
 		]);
 	});
 
 	it("times a clip's frames in the whole video, stopping short of the shot after its cut", async () => {
 		const [{ times }] = await sheetsOf("clip", 1200, 600, 603);
 
-		expect(times).toEqual([600, 601, 602, lastFrameSec(603)]);
-		expect(times.at(-1)).toBeLessThan(603);
+		expect(times).toEqual([600, 601, 602]);
 	});
 
 	it.each([
@@ -78,27 +77,21 @@ describe("contactSheets", () => {
 		const [first, ...rest] = await sheetsOf(shape, 30);
 
 		expect(rest).toEqual([]);
-		expect(first.times).toEqual([
-			...Array.from({ length: 30 }, (_, sec) => sec),
-			lastFrameSec(30),
-		]);
+		expect(first.times).toEqual(range(30));
 		for (const { width, height } of sheets)
 			expect(Math.max(width, height)).toBeLessThanOrEqual(1932);
 	});
 
-	it("keeps whole seconds for a length that isn't whole, then its last frame", async () => {
+	it("keeps whole seconds for a length that isn't whole", async () => {
 		const [{ times }] = await sheetsOf("fraction", 5.04);
 
-		expect(times).toEqual([0, 1, 2, 3, 4, 5, lastFrameSec(5.04)]);
+		expect(times).toEqual([0, 1, 2, 3, 4, 5]);
 	});
 
 	it("keeps a frame a second however long the video is", async () => {
 		const long = await sheetsOf("long", 600);
 		const times = long.flatMap((sheet) => sheet.times);
 
-		expect(times).toEqual([
-			...Array.from({ length: 600 }, (_, sec) => sec),
-			lastFrameSec(600),
-		]);
+		expect(times).toEqual(range(600));
 	});
 });
