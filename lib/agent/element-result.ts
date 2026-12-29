@@ -1,24 +1,32 @@
 import compact from "lodash/compact";
 import { z } from "zod";
 import { referenceUrls } from "@/lib/canvas/assets";
-import { getTrimEnd } from "@/lib/canvas/element-attributes";
+import { getTrimEnd, getTrimStart } from "@/lib/canvas/element-attributes";
 import { isGeneratable, type CanvasElement } from "@/lib/canvas/types";
 import { ASSET_URL_FIELDS } from "@/lib/connectors/asset-url";
 import { type AssetResult, CaptionSchema } from "@/lib/connectors/types";
 import { captureFrames } from "@/lib/connectors/video/capture-frames";
-import { FRAME_KEYS, FRAMES } from "@/lib/connectors/video/start-frame";
+import { START_FRAME } from "@/lib/connectors/video/start-frame";
 import {
 	versionOf,
 	type ElementGeneration,
 } from "@/lib/generation/element-generation";
+import { contactSheets } from "./contact-sheets";
 import { elementState, type ElementState } from "./element-state";
 
-/** `at` is seconds into the video a frame sits; a still has none. */
-const ImageSchema = z.object({ url: z.string(), at: z.number().optional() });
+const ImageSchema = z.object({ url: z.string() });
+
+const VideoViewSchema = z.object({
+	contactSheets: z.array(ImageSchema),
+	lastFrameUrl: z.string(),
+});
+
+export type VideoView = z.infer<typeof VideoViewSchema>;
 
 export const ResultViewSchema = z.object({
 	durationSec: z.number(),
 	images: z.array(ImageSchema),
+	video: VideoViewSchema.optional(),
 	words: z.array(CaptionSchema),
 });
 
@@ -42,27 +50,28 @@ const holdsMedia = (result: AssetResult) =>
 	ASSET_URL_FIELDS.some((field) => result[field]);
 
 /** Browser only for a video, whose frames are decoded and hosted for the model to fetch. */
-async function resultImages(
-	result: AssetResult,
+async function resultPictures(
+	{ imageUrl, videoUrl }: AssetResult,
+	startSec: number,
 	endSec?: number,
-): Promise<ResultView["images"]> {
-	if (result.imageUrl) return [{ url: result.imageUrl }];
-	if (!result.videoUrl) return [];
-	const urls = await captureFrames(result.videoUrl, FRAME_KEYS, endSec);
-	const lastSec = Math.min(endSec ?? Infinity, result.durationSec);
-	return FRAME_KEYS.map((key, index) => ({
-		url: urls[index],
-		at: FRAMES[key].at * lastSec,
-	}));
+): Promise<Pick<ResultView, "images" | "video">> {
+	if (imageUrl) return { images: [{ url: imageUrl }] };
+	if (!videoUrl) return { images: [] };
+	const [sheets, [lastFrameUrl]] = await Promise.all([
+		contactSheets(videoUrl, startSec, endSec),
+		captureFrames(videoUrl, [START_FRAME], endSec),
+	]);
+	return { images: [], video: { contactSheets: sheets, lastFrameUrl } };
 }
 
-/** Browser only. What a stored result shows the model: its images up to `endSec`, length and words. */
+/** Browser only. */
 export const resultView = async (
 	result: AssetResult,
+	startSec = 0,
 	endSec?: number,
 ): Promise<ResultView> => ({
 	durationSec: result.durationSec,
-	images: await resultImages(result, endSec),
+	...(await resultPictures(result, startSec, endSec)),
 	words: result.textTimestamps ?? [],
 });
 
@@ -96,5 +105,8 @@ export async function elementResult(
 			reason: compact([NO_RESULT[state], detail]).join(": "),
 		};
 	}
-	return { ok: true, view: await resultView(result, getTrimEnd(element)) };
+	return {
+		ok: true,
+		view: await resultView(result, getTrimStart(element), getTrimEnd(element)),
+	};
 }

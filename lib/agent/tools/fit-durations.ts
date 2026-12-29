@@ -11,8 +11,8 @@ import {
 } from "@/lib/render/duration-fit";
 import type { VisualSpan } from "@/lib/render/visual-spans";
 import { Hourglass } from "@/components/ui/icon";
-import { plural } from "@/lib/format";
-import { defineTool, seconds } from "./define-tool";
+import { plural, seconds } from "@/lib/format";
+import { defineTool } from "./define-tool";
 
 const where = ({ sceneNumber, type, id }: VisualSpan) =>
 	`${sceneLabel(sceneNumber)} ${type} ${id}`;
