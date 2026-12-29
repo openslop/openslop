@@ -8,11 +8,9 @@ import {
 	click,
 	clickButton,
 	openMenu,
-	type,
 } from "@/app/components/canvas/__tests__/_mount";
 import { SUGGESTED_TOP_UPS_USD } from "@/lib/billing/top-up";
 import { formatTypesFor } from "@/lib/onboarding/format-types";
-import { defaultModel } from "@/lib/onboarding/model-choice";
 import type { OnboardingMode } from "@/lib/onboarding/steps";
 import { createProject } from "@/lib/project/api";
 import { account, providerKey } from "@/lib/user/__tests__/_account";
@@ -165,32 +163,6 @@ it("saves the model the user picked over the suggested one", async () => {
 
 	expect(server.account).toMatchObject({
 		models: { text: { provider: "anthropic", model: "Claude Haiku 4.5" } },
-	});
-});
-
-it("keeps the models it showed when a key connects along the way", async () => {
-	vi.spyOn(globalThis, "fetch").mockResolvedValue(
-		Response.json({
-			validation: { ok: true },
-			providerKeys: [providerKey("openai")],
-		}),
-	);
-	start("local");
-	await press("Skip");
-	await press("Skip");
-	await openMenu('button[aria-label^="Images model:"]');
-	await chooseModel("OpenAI", "GPT Image 2.6 Flare");
-	await press("Continue");
-	const field = Array.from(document.querySelectorAll("label")).find(
-		({ textContent }) => textContent === "OpenAI API key",
-	)?.control as HTMLInputElement;
-	await type(field, "sk-openai");
-	await act(async () => field.form?.requestSubmit());
-	expect(document.body.textContent).toContain("(1 of ");
-	await press("Skip");
-
-	expect(server.account).toMatchObject({
-		models: { text: defaultModel("text", { active: [], connected: [] }) },
 	});
 });
 

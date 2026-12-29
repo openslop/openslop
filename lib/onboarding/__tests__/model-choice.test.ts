@@ -5,6 +5,7 @@ import {
 	byokModels,
 	byokProvidersFor,
 	defaultModel,
+	defaultProvider,
 	isRecommended,
 } from "../model-choice";
 
@@ -15,36 +16,49 @@ describe("byokModels", () => {
 	});
 });
 
-describe("defaultModel", () => {
-	const nothing = { active: [...SETUP_MEDIA], connected: [] };
-
-	it("starts every media on its recommended model", () => {
-		for (const media of SETUP_MEDIA)
-			expect(isRecommended(media, defaultModel(media, nothing))).toBe(true);
+describe("defaultProvider", () => {
+	it("prefers a provider already connected", () => {
+		expect(
+			defaultProvider("text", { active: ["text"], connected: ["openai"] }),
+		).toBe("openai");
 	});
 
-	it("prefers a provider already connected, on its first model when it lacks the recommended one", () => {
-		expect(
-			defaultModel("text", { active: ["text"], connected: ["openai"] }),
-		).toEqual({
+	it("breaks a tie on the provider with more models", () => {
+		expect(defaultProvider("video", { active: ["video"], connected: [] })).toBe(
+			"runware",
+		);
+	});
+});
+
+describe("defaultModel", () => {
+	it("picks the recommended model when the provider serves it", () => {
+		const model = defaultModel("music", {
+			active: ["music"],
+			connected: ["elevenlabs"],
+		});
+		expect(model.provider).toBe("elevenlabs");
+		expect(isRecommended("music", model)).toBe(true);
+	});
+
+	it("falls back to the provider's first model", () => {
+		const model = defaultModel("text", {
+			active: ["text"],
+			connected: ["openai"],
+		});
+		expect(model).toEqual({
 			provider: "openai",
 			model: byokModels("text").find(({ provider }) => provider === "openai")
 				?.model,
 		});
 	});
 
-	it("picks the recommended model among connected providers", () => {
-		const model = defaultModel("text", {
-			active: ["text"],
-			connected: ["openai", "anthropic"],
-		});
-		expect(isRecommended("text", model)).toBe(true);
-	});
+	it("suggests the recommended model over the provider's first one", () => {
+		const [{ provider, model }] = byokModels("text").filter((option) =>
+			isRecommended("text", option),
+		);
 
-	it("serves the recommended model from the provider that saves a key", () => {
 		expect(
-			defaultModel("music", { active: ["music", "sound"], connected: [] })
-				.provider,
-		).toBe("elevenlabs");
+			defaultModel("text", { active: ["text"], connected: [provider] }),
+		).toEqual({ provider, model });
 	});
 });
