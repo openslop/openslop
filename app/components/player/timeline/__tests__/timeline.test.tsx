@@ -42,12 +42,16 @@ const layout = layoutOf([
 	}),
 ]);
 
-const { jumpTo } = vi.hoisted(() => ({ jumpTo: vi.fn() }));
+const { jumpTo, seekTo } = vi.hoisted(() => ({
+	jumpTo: vi.fn(),
+	seekTo: vi.fn(),
+}));
 vi.mock("../../player-control-context", () => ({
 	usePlayerControl: () => ({
 		player: null,
 		playhead: createStore(() => 0),
 		jumpTo,
+		seekTo,
 	}),
 }));
 vi.mock("../../render-layout-context", () => ({
@@ -90,6 +94,18 @@ it.each([
 		expect(jumpTo).toHaveBeenCalledExactlyOnceWith(frame);
 	},
 );
+
+it("scrubs the video along the ruler, stopping at its end", () => {
+	const ruler = document.querySelector('[role="presentation"]');
+	if (!ruler) throw new Error("no ruler rendered");
+
+	pointer(ruler, "pointerdown", 250);
+	expect(seekTo).toHaveBeenLastCalledWith(60);
+	pointer(ruler, "pointermove", 400);
+	expect(seekTo).toHaveBeenLastCalledWith(96);
+	pointer(ruler, "pointermove", 5000);
+	expect(seekTo).toHaveBeenLastCalledWith(layout.totalFrames);
+});
 
 it("draws a guide through the snap target while the dragged edge sits on it", () => {
 	const clip = document

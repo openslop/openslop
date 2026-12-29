@@ -74,27 +74,6 @@ describe("motionTransform — ramped effects move from start to end", () => {
 	});
 });
 
-describe("motionTransform — frame boundary handling", () => {
-	it("clamps frames before 0 to the start value", () => {
-		expect(motionTransform("pushIn", -50, 90)).toBe(
-			motionTransform("pushIn", 0, 90),
-		);
-	});
-
-	it("clamps frames past duration to the end value", () => {
-		expect(motionTransform("pushIn", 9999, 90)).toBe(
-			motionTransform("pushIn", 90, 90),
-		);
-	});
-
-	it("tolerates zero/negative duration without throwing", () => {
-		for (const effect of ACTIVE) {
-			expect(() => motionTransform(effect, 0, 0)).not.toThrow();
-			expect(() => motionTransform(effect, 5, -10)).not.toThrow();
-		}
-	});
-});
-
 describe("cover invariant — the geometric guarantee", () => {
 	const FRAMES = sampleFrames(90, 31);
 

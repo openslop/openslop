@@ -5,14 +5,15 @@ import {
 	type CaptionTextStyle,
 } from "./caption-style";
 
-type LabeledStyle = {
+export type CaptionPreset = {
 	label: string;
 	style: CaptionStyle;
 };
 
-export type CaptionPreset = LabeledStyle & { key: CaptionPresetKey };
-
-const preset = (label: string, style: Partial<CaptionStyle>): LabeledStyle => ({
+const preset = (
+	label: string,
+	style: Partial<CaptionStyle>,
+): CaptionPreset => ({
 	label,
 	style: { ...DEFAULT_CAPTION_STYLE, ...style },
 });
@@ -22,7 +23,7 @@ const textStyle = (style: Partial<CaptionTextStyle>): CaptionTextStyle => ({
 	...style,
 });
 
-const PRESETS = {
+export const CAPTION_PRESETS = {
 	classic: preset("Classic", {}),
 	karaoke: preset("Karaoke", {
 		font: "Bangers",
@@ -58,15 +59,4 @@ const PRESETS = {
 	}),
 };
 
-export type CaptionPresetKey = keyof typeof PRESETS;
-
-export const CAPTION_PRESET_KEYS = keysOf(PRESETS);
-
-export const CAPTION_PRESETS: readonly CaptionPreset[] =
-	CAPTION_PRESET_KEYS.map((key) => ({ key, ...PRESETS[key] }));
-
-export const captionPresetStyle = (key: CaptionPresetKey): CaptionStyle =>
-	PRESETS[key].style;
-
-export const captionPresetLabel = (key: CaptionPresetKey): string =>
-	PRESETS[key].label;
+export const CAPTION_PRESET_KEYS = keysOf(CAPTION_PRESETS);

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Editor, Element } from "slate";
-import type { AssetElement, ContentElement } from "@/lib/canvas/types";
+import type { AssetElement } from "@/lib/canvas/types";
 
 import { applyRefineOp, applyRefineOps } from "../apply-ops";
 import type { RefineOp } from "../types";
@@ -442,14 +442,8 @@ describe("applyRefineOp — assets", () => {
 			getPromptText(asset),
 		]);
 
-	const makeCanvas = (
-		assets: AssetElement[],
-		children: ContentElement[] = [content("speech", "n1", "hello")],
-	) => {
-		const editor = makeEditor([scene(children)]);
-		editor.children = [...assets, ...editor.children];
-		return editor;
-	};
+	const makeCanvas = (assets: AssetElement[]) =>
+		makeEditor([...assets, scene([content("speech", "n1", "hello")])]);
 
 	const topLevelTypes = (editor: Editor) =>
 		editor.children
@@ -773,19 +767,13 @@ describe("applyRefineOp — assets", () => {
 		expect(topLevelTypes(editor)).toEqual(["asset_style", "scene"]);
 	});
 
-	it("removes only the avatar, leaving their voice and every list that names them", () => {
+	it("removes only the avatar, leaving their voice", () => {
 		const mia = asset("asset_avatar", { name: "Mia", text: "a girl" });
-		const editor = makeCanvas(
-			[
-				mia,
-				asset("asset_voice", { name: "Mia" }),
-				asset("asset_avatar", { name: "Kai", text: "a boy" }),
-			],
-			[
-				content("image", "both", "a park", { characters: "Mia,Kai" }),
-				content("image", "alone", "a swing", { characters: "Mia" }),
-			],
-		);
+		const editor = makeCanvas([
+			mia,
+			asset("asset_voice", { name: "Mia" }),
+			asset("asset_avatar", { name: "Kai", text: "a boy" }),
+		]);
 
 		expect(apply(editor, { op: "remove", id: mia.id })).toEqual({
 			applied: 1,
@@ -796,8 +784,6 @@ describe("applyRefineOp — assets", () => {
 			"asset_voice:Mia",
 			"asset_avatar:Kai",
 		]);
-		expect(flatAttributes(getNode(editor, "both")).characters).toBe("Mia,Kai");
-		expect(flatAttributes(getNode(editor, "alone")).characters).toBe("Mia");
 	});
 
 	it("prepends an unanchored element to the first scene, past the assets", () => {

@@ -43,6 +43,7 @@ it("plays and pauses the video on a click", async () => {
 	let playing = false;
 	player = {
 		isPlaying: () => playing,
+		isFullscreen: () => false,
 		toggle: () => (playing = !playing),
 		addEventListener: () => {},
 		removeEventListener: () => {},

@@ -14,6 +14,7 @@ type Registered = {
 	component: React.FC<RenderLayout>;
 	calculateMetadata: (options: { props: RenderLayout }) => {
 		durationInFrames: number;
+		fps: number;
 		width: number;
 		height: number;
 	};
@@ -123,6 +124,15 @@ it("captures no frame until the caption font has loaded", async () => {
 
 	await act(async () => font.resolve());
 	expect(window.remotion_renderReady).toBe(true);
+});
+
+it("exports the video to its end, at its own frame rate", () => {
+	const video = layoutOf(scenes);
+
+	expect(registered.calculateMetadata({ props: video })).toMatchObject({
+		durationInFrames: 4 * video.fps,
+		fps: video.fps,
+	});
 });
 
 it("exports a portrait project at a portrait size", () => {

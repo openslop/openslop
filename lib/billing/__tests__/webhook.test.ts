@@ -39,6 +39,13 @@ const PURCHASE = {
 	source_id: "cs_1",
 };
 
+const refund = (source_id: string, amount_usd: number) => ({
+	user_id: "user-1",
+	amount_usd,
+	kind: "refund",
+	source_id,
+});
+
 const event = (type: string, object: object) =>
 	({ type, data: { object } }) as unknown as Stripe.Event;
 
@@ -92,14 +99,7 @@ describe("fundsEntriesFor", () => {
 			await fundsEntriesFor(
 				event("charge.refunded", { id: "ch_1", payment_intent: "pi_1" }),
 			),
-		).toEqual([
-			{
-				user_id: "user-1",
-				amount_usd: -12.5,
-				kind: "refund",
-				source_id: "re_1",
-			},
-		]);
+		).toEqual([refund("re_1", -12.5)]);
 	});
 
 	it("takes back only the refunds of the charge that was refunded", async () => {
@@ -123,14 +123,7 @@ describe("fundsEntriesFor", () => {
 			await fundsEntriesFor(
 				event("charge.refunded", { id: "ch_1", payment_intent: "pi_1" }),
 			),
-		).toEqual([
-			{
-				user_id: "user-1",
-				amount_usd: -12.5,
-				kind: "refund",
-				source_id: "re_1",
-			},
-		]);
+		).toEqual([refund("re_1", -12.5)]);
 	});
 
 	it("takes back a refund the bank has not settled yet", async () => {
@@ -142,14 +135,7 @@ describe("fundsEntriesFor", () => {
 			await fundsEntriesFor(
 				event("charge.refunded", { id: "ch_1", payment_intent: "pi_1" }),
 			),
-		).toEqual([
-			{
-				user_id: "user-1",
-				amount_usd: -50,
-				kind: "refund",
-				source_id: "re_1",
-			},
-		]);
+		).toEqual([refund("re_1", -50)]);
 	});
 
 	it.each(["charge.dispute.created", "charge.dispute.funds_withdrawn"])(
@@ -164,14 +150,7 @@ describe("fundsEntriesFor", () => {
 						payment_intent: "pi_1",
 					}),
 				),
-			).toEqual([
-				{
-					user_id: "user-1",
-					amount_usd: -50,
-					kind: "refund",
-					source_id: "dp_1",
-				},
-			]);
+			).toEqual([refund("dp_1", -50)]);
 		},
 	);
 
@@ -198,20 +177,7 @@ describe("fundsEntriesFor", () => {
 				await fundsEntriesFor(
 					event(type, { id, amount: 1000, payment_intent: "pi_1" }),
 				),
-			).toEqual([
-				{
-					user_id: "user-1",
-					amount_usd: -12.5,
-					kind: "refund",
-					source_id: id,
-				},
-				{
-					user_id: "user-1",
-					amount_usd: 12.5,
-					kind: "refund",
-					source_id: `${id}:restored`,
-				},
-			]);
+			).toEqual([refund(id, -12.5), refund(`${id}:restored`, 12.5)]);
 		},
 	);
 

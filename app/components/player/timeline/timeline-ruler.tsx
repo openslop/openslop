@@ -4,8 +4,12 @@ import type { CSSProperties } from "react";
 import { usePointerDrag } from "@/lib/components/use-pointer-drag";
 import { formatTime } from "@/lib/render/timestamps";
 import { cn } from "@/lib/utils";
-import { RULER_HEIGHT, RULER_LABEL } from "../dock-layout";
 import { buildTicks, subdivision, tickInterval } from "./timeline-ticks";
+
+const RULER_HEIGHT = "h-7";
+export const RULER_LABEL_OFFSET = "top-3.5 -translate-y-1/2";
+export const RULER_LABEL =
+	"bg-element-card text-label-xs text-muted-foreground";
 
 const dots = (spacing: number): CSSProperties => ({
 	backgroundImage:

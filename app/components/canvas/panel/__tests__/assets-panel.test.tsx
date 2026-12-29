@@ -103,6 +103,16 @@ describe("AssetsPanel", () => {
 		).not.toBeNull();
 	});
 
+	it("names a new asset of the kind whose add button was pressed", async () => {
+		open();
+
+		await click('button[aria-label="Add location"]');
+
+		expect(
+			document.body.querySelector('[aria-label="Location name"]'),
+		).not.toBeNull();
+	});
+
 	it("shows a reference image larger instead of opening the art style", async () => {
 		open([references(stored("a.png"))]);
 
