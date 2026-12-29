@@ -16,8 +16,9 @@ const describeMedia = ({ name, ...view }: MediaView) =>
 export const viewMedia = defineTool({
 	description: dedent`
 	  Look at files from read_media, every one you need in a single call so you see them side
-	  by side. An image comes back as itself, a video as its length plus contact sheets of a
-	  frame a second, and audio as its length. If captions exist, every timed word is included.
+	  by side. An image comes back as itself, a video as its length, the URL of its last
+	  frame, and contact sheets of a frame a second, and audio as its length. If captions exist,
+	  every timed word is included.
 	`,
 	input: z.object({
 		urls: z
