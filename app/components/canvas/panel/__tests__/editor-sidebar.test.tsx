@@ -8,10 +8,6 @@ import { click } from "@/app/components/canvas/__tests__/_mount";
 import { EditorPanelProvider } from "../editor-panel-context";
 import { EditorSidebar } from "../editor-sidebar";
 
-let hasScript = true;
-vi.mock("@/app/components/canvas/workspace-context", () => ({
-	useShowWorkspace: () => hasScript,
-}));
 vi.mock("next/link", () => import("@/app/components/__tests__/_link"));
 vi.mock("next/navigation", () => ({ useRouter: () => ({}) }));
 vi.mock("@/lib/generation/generation-queue-provider", () => ({
@@ -56,7 +52,6 @@ const open = () => {
 const openPanel = () => container.querySelector("h2")?.textContent;
 
 afterEach(() => {
-	hasScript = true;
 	act(() => root.unmount());
 });
 
@@ -73,9 +68,7 @@ describe("EditorSidebar", () => {
 		expect(container.textContent).not.toContain("caption settings");
 	});
 
-	it("starts with no panel open in an empty project", async () => {
-		hasScript = false;
-
+	it("starts with no panel open", async () => {
 		await open();
 
 		expect(openPanel()).toBeUndefined();

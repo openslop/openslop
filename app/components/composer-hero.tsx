@@ -48,7 +48,7 @@ export default function ComposerHero() {
 	const submittingRef = useRef(false);
 	const textModel = useDefaultModels().text;
 
-	const openComposerWorkspace = () => {
+	const openWorkspaceWithSloppy = () => {
 		setActive("sloppy");
 		openWorkspace();
 	};
@@ -79,7 +79,7 @@ export default function ComposerHero() {
 					void outOfHostedFunds()
 						.then((empty) => {
 							if (empty) return setAddingFunds(true);
-							openComposerWorkspace();
+							openWorkspaceWithSloppy();
 							send(message);
 							setBrief("");
 						})
@@ -94,7 +94,7 @@ export default function ComposerHero() {
 				variant="panel"
 				size="sm"
 				className="relative mt-3"
-				onClick={openComposerWorkspace}
+				onClick={openWorkspaceWithSloppy}
 			>
 				Skip to a blank canvas
 			</Button>
