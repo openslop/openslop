@@ -71,6 +71,7 @@ export function CaptionFontField({
 			</SimpleTooltip>
 			<PopoverContent
 				align="start"
+				aria-label="Caption font"
 				className="w-64 min-w-(--radix-popover-trigger-width) p-1"
 			>
 				{CAPTION_FONT_PREVIEW_STYLESHEETS.map((href) => (

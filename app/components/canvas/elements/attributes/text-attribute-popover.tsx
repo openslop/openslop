@@ -2,46 +2,53 @@
 
 import { useRef, useState } from "react";
 import { Popover, PopoverContent } from "@/components/ui/popover";
+import type { IconComponent } from "@/components/ui/icon";
+import { ICON_SIZES } from "@/components/ui/icon-button";
 import { Textarea } from "@/components/ui/textarea";
 import { useIsMac } from "@/lib/components/use-is-mac";
 import { AttributeTrigger } from "./attribute-trigger";
 
 type TextAttributePopoverProps = {
 	value: string;
-	onCommit: (value: string) => void;
+	onCommit: (value: string | null) => void;
 	label: string;
-	tooltip: string;
 	placeholder?: string;
 	rows?: number;
+	icon?: IconComponent;
 };
 
 export function TextAttributePopover({
 	value,
 	onCommit,
 	label,
-	tooltip,
 	placeholder,
 	rows = 3,
+	icon: Icon,
 }: TextAttributePopoverProps) {
 	const [open, setOpen] = useState(false);
 	const [draft, setDraft] = useState(value);
+	const addLabel = `Add ${label.toLowerCase()}`;
 	const cancelRef = useRef(false);
 	const saveKeys = useIsMac() ? "⌘↵" : "Ctrl+Enter";
 
 	const handleOpenChange = (next: boolean) => {
 		if (next || cancelRef.current) setDraft(value);
-		else if (draft !== value) onCommit(draft);
+		else if (draft !== value) onCommit(draft || null);
 		cancelRef.current = false;
 		setOpen(next);
 	};
 
 	return (
 		<Popover open={open} onOpenChange={handleOpenChange}>
-			<AttributeTrigger tooltip={tooltip}>
-				{value || <span className="opacity-50">— add</span>}
+			<AttributeTrigger
+				tooltip={value ? label : addLabel}
+				lead={Icon && <Icon size={ICON_SIZES.sm} />}
+			>
+				{value || addLabel}
 			</AttributeTrigger>
 			<PopoverContent
 				align="start"
+				aria-label={label}
 				onEscapeKeyDown={() => {
 					cancelRef.current = true;
 				}}

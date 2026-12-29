@@ -3,10 +3,8 @@
 import type { OAuthGrant } from "@supabase/supabase-js";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { CopyButton } from "@/components/ui/copy-button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Mcp } from "@/components/ui/icon";
-import { Input } from "@/components/ui/input";
 import { SectionTitle } from "@/components/ui/section-title";
 import { Separator } from "@/components/ui/separator";
 import { agentLogo } from "@/lib/agent/mcp/agent-logos";
@@ -15,16 +13,8 @@ import { useClientValue } from "@/lib/components/use-client-value";
 import { createClient } from "@/lib/supabase/client";
 import { toastError } from "@/lib/toast-error";
 import { LogoImage } from "../logo-image";
+import { ConnectViaMcp } from "./connect-via-mcp";
 import { SettingsList, SettingsRow, SettingsSection } from "./settings-section";
-
-function CopyField({ label, value }: { label: string; value: string }) {
-	return (
-		<div className="flex items-center gap-2">
-			<Input readOnly value={value} aria-label={label} size="sm" />
-			<CopyButton text={value} label={`Copy ${label}`} />
-		</div>
-	);
-}
 
 function AgentLogo({ name }: { name: string }) {
 	const logo = agentLogo(name);
@@ -107,11 +97,8 @@ export function McpTab() {
 				a project open here.
 			</p>
 
-			<SettingsSection title="Paste this into your agent">
-				<CopyField
-					label="Prompt"
-					value={`Add OpenSlop as an MCP server: ${url}`}
-				/>
+			<SettingsSection title="Connect via MCP">
+				<ConnectViaMcp url={url} />
 			</SettingsSection>
 
 			<Separator />

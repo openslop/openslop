@@ -1,9 +1,12 @@
-import { RenderElementProps } from "slate-react";
+import { type RenderElementProps, useSlateStatic } from "slate-react";
+import { removeBlock } from "@/lib/canvas/editor-ops";
 import {
 	ownsModel,
 	type ContentElement,
 	type ContentType,
 } from "@/lib/canvas/types";
+import { DeleteButton } from "@/components/ui/delete-button";
+import { keepFocus } from "@/components/ui/keep-focus";
 import { Separator } from "@/components/ui/separator";
 import { MoreVertical } from "@/components/ui/icon";
 import {
@@ -20,7 +23,6 @@ import { findSequence } from "@/lib/render/sequences";
 import { splitTextDirection } from "../utils/text-direction";
 import { DragHandle } from "../dnd/sortable-actions";
 import { OutputPreview } from "./output-preview";
-import { DeleteButton } from "./delete-button";
 import { DuplicateButton } from "./duplicate-button";
 import { ModelAttribute } from "./attributes/model-attribute";
 import {
@@ -31,11 +33,7 @@ import { ElementHistoryPopover } from "./element-history-popover";
 import { HeaderIconButton } from "./header-icon-button";
 import { HeaderResetEditsButton } from "./reset-edits-button";
 import { GenerateControlsProvider } from "./generate-controls-context";
-import {
-	FlatGenerationSettings,
-	GenerationSettingsMenu,
-	LayoutSettingsMenu,
-} from "./element-settings";
+import { FlatGenerationSettings, LayoutSettingsMenu } from "./element-settings";
 import { ElementPrompt } from "./element-input";
 import { ELEMENT_CONFIGS } from "./element-configs";
 import { AddMediaButton } from "./element-media-picker";
@@ -48,12 +46,6 @@ interface ElementContainerProps {
 	element: ContentElement;
 	children: React.ReactNode;
 }
-
-/** The header lays the generation settings flat from 672px; below, a menu holds them. */
-const SETTINGS_FOLD = {
-	flat: "hidden @2xl/header:contents",
-	folded: "contents @2xl/header:hidden",
-};
 
 /** Below 768px the header's tools move behind More actions, leaving the settings room. */
 const TOOLS_FOLD = {
@@ -93,12 +85,12 @@ export function ElementContainer({
 						className="flex min-h-7 shrink-0 items-center gap-1.5 select-none"
 					>
 						{config.lead && <config.lead element={element} />}
-						{ownsModel(element.type) && (
-							<ModelAttribute element={element} label="Model" />
-						)}
-						<span className={SETTINGS_FOLD.flat}>
+						<div className="scrollbar-hidden scroll-fade-x -m-0.5 flex min-w-0 items-center gap-1.5 overflow-x-auto p-0.5 *:shrink-0">
+							{ownsModel(element.type) && (
+								<ModelAttribute element={element} label="Model" />
+							)}
 							<FlatGenerationSettings element={element} />
-						</span>
+						</div>
 						<ElementStaleIndicator />
 						<HeaderResetEditsButton />
 						<div
@@ -107,9 +99,6 @@ export function ElementContainer({
 								REVEAL_ON_HOVER.card,
 							)}
 						>
-							<span className={SETTINGS_FOLD.folded}>
-								<GenerationSettingsMenu element={element} />
-							</span>
 							<ElementTools element={element} />
 							<Separator orientation="vertical" className="mx-1 h-4" />
 							<AddMediaButton look="icon" />
@@ -162,6 +151,7 @@ function SeekSurface({
 }
 
 function ElementTools({ element }: { element: ContentElement }) {
+	const editor = useSlateStatic();
 	const tools = (
 		<>
 			<LayoutSettingsMenu element={element} />
@@ -170,7 +160,12 @@ function ElementTools({ element }: { element: ContentElement }) {
 			))}
 			<ElementHistoryPopover elementId={element.id} />
 			<DuplicateButton element={element} />
-			<DeleteButton element={element} />
+			<DeleteButton
+				ariaLabel="Delete element"
+				size="sm"
+				onMouseDown={keepFocus}
+				onClick={() => removeBlock(editor, element.id)}
+			/>
 		</>
 	);
 	return (
@@ -186,6 +181,7 @@ function ElementTools({ element }: { element: ContentElement }) {
 				</PopoverTrigger>
 				<PopoverContent
 					align="end"
+					aria-label="More actions"
 					className="flex w-auto min-w-0 items-center gap-0.5 p-1"
 				>
 					{tools}

@@ -1,12 +1,7 @@
-.scene {
-	--px: 0;
-	--py: 0;
-}
-
 .layer {
 	transform: translate3d(
-		calc(var(--px) * var(--depth) * 1px),
-		calc(var(--py) * var(--depth) * 1px),
+		calc(var(--px, 0) * var(--depth) * 1px),
+		calc(var(--py, 0) * var(--depth) * 1px),
 		0
 	);
 	transition: transform var(--duration-fast) var(--ease-casual);
@@ -23,7 +18,6 @@
 }
 
 .scan {
-	transform-box: fill-box;
 	animation: slopScan 3.6s var(--ease-casual) infinite alternate;
 }
 
