@@ -182,7 +182,7 @@ describe("agentModel", () => {
 	it("sends an image in our store as bytes in local mode", async () => {
 		vi.stubEnv("NEXT_PUBLIC_OPENSLOP_LOCAL", "1");
 		vi.spyOn(blobStore, "holds").mockReturnValue(true);
-		vi.stubGlobal("fetch", async () => new Response("copy"));
+		vi.stubGlobal("fetch", async () => new Response("RIFF\0\0\0\0WEBPVP8 "));
 
 		const sent = await sendLooks(MODEL_ID, 1);
 

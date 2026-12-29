@@ -1,4 +1,5 @@
-import type { LanguageModelV4, SharedV4FileData } from "@ai-sdk/provider";
+import type { LanguageModelV4 } from "@ai-sdk/provider";
+import { resolveFullMediaType } from "@ai-sdk/provider-utils";
 import {
 	type LanguageModelMiddleware,
 	type LanguageModelUsage,
@@ -78,10 +79,21 @@ export const priceTable =
 const IMAGES_DROPPED_PER_BATCH = 10;
 
 /** In local mode our store is on the user's machine, where no vendor can fetch from. */
-const imageData = async (url: URL): Promise<SharedV4FileData> =>
-	isLocalMode() && blobStore.holds(url.href)
-		? { type: "data", data: await (await fetchOk(url.href, "image")).bytes() }
-		: { type: "url", url };
+async function imageFile(mediaType: string, url: URL) {
+	if (!(isLocalMode() && blobStore.holds(url.href)))
+		return { mediaType, data: { type: "url" as const, url } };
+	const data = {
+		type: "data" as const,
+		data: await (await fetchOk(url.href, "image")).bytes(),
+	};
+	// Not every vendor's SDK works out the format of bytes typed only `image/*`.
+	return {
+		mediaType: resolveFullMediaType({
+			part: { type: "file", mediaType, data },
+		}),
+		data,
+	};
+}
 
 const fitImages = ({ maxImages, sentUrl }: ImageRules) =>
 	({
@@ -97,8 +109,8 @@ const fitImages = ({ maxImages, sentUrl }: ImageRules) =>
 			});
 			return {
 				...params,
-				prompt: await replaceImageUrls(prompt, async (url) =>
-					imageData(await sentUrl(url)),
+				prompt: await replaceImageUrls(prompt, async ({ mediaType, data }) =>
+					imageFile(mediaType, await sentUrl(data.url)),
 				),
 			};
 		},

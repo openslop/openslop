@@ -7,6 +7,7 @@ vi.mock("../resized-image", () => ({
 		new URL(url.href.replace("cdn.test", "small.test")),
 }));
 
+import { blobStore } from "@/lib/blob";
 import { OpenRouterLLM } from "../llm/openrouter";
 import { rejected } from "../validate";
 import { lookAt } from "./_look-at";
@@ -173,6 +174,26 @@ describe("OpenRouterLLM", () => {
 			});
 		},
 	);
+
+	it("sends an image in our store as bytes of its own type in local mode", async () => {
+		vi.stubEnv("NEXT_PUBLIC_OPENSLOP_LOCAL", "1");
+		vi.spyOn(blobStore, "holds").mockReturnValue(true);
+		const webp = new TextEncoder().encode("RIFF\0\0\0\0WEBPVP8 ");
+		const answer = vi.mocked(fetch);
+		vi.stubGlobal(
+			"fetch",
+			async (url: RequestInfo | URL, init?: RequestInit) =>
+				String(url).startsWith("https://small.test/")
+					? new Response(webp)
+					: answer(url, init),
+		);
+
+		const { request } = await turn(lookAt("frame.png"));
+
+		expect(JSON.stringify(request?.body.messages.at(-1))).toContain(
+			`"url":"data:image/webp;base64,${Buffer.from(webp).toString("base64")}"`,
+		);
+	});
 
 	it("surfaces OpenRouter's own message when it refuses a turn", async () => {
 		answerWith(() =>
