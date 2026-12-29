@@ -27,7 +27,7 @@ const restrictImports = (...patterns) => ({
 const eslintConfig = defineConfig([
 	...nextVitals,
 	...nextTs,
-	globalIgnores([".remotion/**"]),
+	globalIgnores([".remotion/**", ".claude/worktrees/**"]),
 	{ rules: restrictImports() },
 	{
 		files: ["lib/**/*.{ts,tsx}"],
