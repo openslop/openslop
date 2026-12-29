@@ -31,8 +31,7 @@ const shownImages: Dependency = (element, { canvas }) =>
 		]),
 	);
 
-/** The characters whose pictures a node's run sends. */
-export const nodeCharacterImages = ({ inputs, dependsOn }: GenerationNode) =>
+export const picturedNames = ({ inputs, dependsOn }: GenerationNode) =>
 	referencedNames(inputs.prompt).filter(
 		(name) => imageLabel(name) in dependsOn,
 	);

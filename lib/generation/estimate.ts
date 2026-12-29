@@ -4,7 +4,7 @@ import {
 	optionalVideoDuration,
 } from "@/lib/api/request-schema-fields";
 import { nodeReferenceImages } from "@/lib/connectors/image/plugins/reference-images";
-import { nodeCharacterImages } from "@/lib/connectors/plugins/character-assets";
+import { picturedNames } from "@/lib/connectors/plugins/character-assets";
 import { modelEntry, videoUsd } from "@/lib/connectors/models";
 import { priceUsd } from "@/lib/connectors/provider-catalog";
 import type {
@@ -20,7 +20,7 @@ const ClipSchema = z.object({
 });
 
 const referenceImageCount = (node: GenerationNode) =>
-	nodeReferenceImages(node.inputs).length + nodeCharacterImages(node).length;
+	nodeReferenceImages(node.inputs).length + picturedNames(node).length;
 
 const VENDOR_ESTIMATES: {
 	[T in AssetConnectorType]: (
