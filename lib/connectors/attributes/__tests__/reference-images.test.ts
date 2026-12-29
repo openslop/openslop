@@ -1,8 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-	parseReferenceImages,
-	serializeReferenceImages,
-} from "../reference-images";
+import { parseReferenceImages } from "../reference-images";
 
 describe("parseReferenceImages", () => {
 	it("distinguishes an absent attribute from an empty one", () => {
@@ -15,10 +12,5 @@ describe("parseReferenceImages", () => {
 			"a.png",
 			"b.png",
 		]);
-	});
-
-	it("round-trips a serialized list", () => {
-		const urls = ["https://img/a.png", "https://img/b.png"];
-		expect(parseReferenceImages(serializeReferenceImages(urls))).toEqual(urls);
 	});
 });

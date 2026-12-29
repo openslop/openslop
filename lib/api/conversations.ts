@@ -46,20 +46,6 @@ export async function findOrCreateConversation(
 	return created.data.id;
 }
 
-export async function listConversationMessages(
-	conversationId: string,
-): Promise<SloppyMessage[]> {
-	const supabase = await client();
-	const { data, error } = await supabase
-		.from("messages")
-		.select("message")
-		.eq("conversation_id", conversationId)
-		.order("seq", { ascending: true });
-	if (error) throw error;
-
-	return parseSloppyMessages(data.map((row) => row.message));
-}
-
 /** Keyed on the message's own id, so a step rewrites its turn rather than adding one. */
 export async function saveConversationMessage(
 	conversationId: string,

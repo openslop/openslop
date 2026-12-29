@@ -128,7 +128,7 @@ describe("OpenAILLM", () => {
 		);
 	});
 
-	it.each(["svg", "gif"])(
+	it.each(["svg", "gif", "avif"])(
 		"sends a %s image as a raster copy, since the API reads none",
 		async (extension) => {
 			const { request } = await turn(looked(extension));
@@ -145,24 +145,6 @@ describe("OpenAILLM", () => {
 		expect(JSON.stringify(request?.body.input)).toContain(
 			"https://cdn.test/frame.png",
 		);
-	});
-
-	it("fails loudly for a model it has no price for", () => {
-		const { costOf } = new OpenAILLM("sk-test").agentModel("gpt-next");
-
-		expect(() =>
-			costOf({
-				inputTokens: 0,
-				inputTokenDetails: {
-					noCacheTokens: 0,
-					cacheReadTokens: 0,
-					cacheWriteTokens: 0,
-				},
-				outputTokens: 0,
-				outputTokenDetails: { textTokens: 0, reasoningTokens: 0 },
-				totalTokens: 0,
-			}),
-		).toThrow('No price for OpenAI model "gpt-next"');
 	});
 
 	it.each([

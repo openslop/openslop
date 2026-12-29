@@ -1,27 +1,19 @@
 "use client";
 
 import type { ComponentProps, ReactNode } from "react";
-import {
-	DropdownMenu,
-	DropdownMenuContent,
-	DropdownMenuSeparator,
-	DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import { Settings } from "@/components/ui/icon";
 import { ICON_SIZES } from "@/components/ui/icon-button";
 import { InfoTip } from "@/components/ui/info-tip";
 import {
 	InlineMenuTrigger,
+	PickerMenu,
+	type PickerMenuOptions,
 	SelectMenuAction,
 	SelectMenuItem,
 	SelectMenuSub,
 	SelectMenuTrigger,
 } from "@/components/ui/select-menu";
-import {
-	Tooltip,
-	TooltipContent,
-	TooltipTrigger,
-} from "@/components/ui/tooltip";
 import { listModels, sameModel } from "@/lib/connectors/models";
 import { PROVIDER_CATALOG } from "@/lib/connectors/provider-catalog";
 import {
@@ -30,7 +22,7 @@ import {
 	type ModelEntry,
 	type ModelRef,
 } from "@/lib/connectors/types";
-import { useSettings } from "@/lib/settings/use-settings";
+import { openSettings } from "@/lib/settings/use-settings";
 import { cn } from "@/lib/utils";
 import { ModelChips } from "./model-chips";
 import { ProviderIcon } from "./provider-icon";
@@ -51,41 +43,20 @@ type ModelSelectProps = {
 };
 
 export function ModelSelect({
-	side = "bottom",
-	align = "start",
+	side,
 	tooltip,
 	children,
 	...menu
-}: ModelSelectProps & {
-	side?: "top" | "bottom";
-	align?: "start" | "center" | "end";
-	tooltip?: ReactNode;
-	children: ReactNode;
-}) {
+}: ModelSelectProps & PickerMenuOptions & { children: ReactNode }) {
 	return (
-		<Tooltip>
-			<DropdownMenu modal={false}>
-				<DropdownMenuTrigger asChild>
-					{tooltip ? (
-						<TooltipTrigger asChild>{children}</TooltipTrigger>
-					) : (
-						children
-					)}
-				</DropdownMenuTrigger>
-				<DropdownMenuContent
-					side={side}
-					align={align}
-					className={MENU_CLASS_NAME}
-				>
-					<ModelMenuItems {...menu} />
-				</DropdownMenuContent>
-			</DropdownMenu>
-			{tooltip && (
-				<TooltipContent side={side === "bottom" ? "top" : "bottom"}>
-					{tooltip}
-				</TooltipContent>
-			)}
-		</Tooltip>
+		<PickerMenu
+			trigger={children}
+			side={side}
+			tooltip={tooltip}
+			contentClassName={MENU_CLASS_NAME}
+		>
+			<ModelMenuItems {...menu} />
+		</PickerMenu>
 	);
 }
 
@@ -156,7 +127,6 @@ function ModelRows({
 		return (
 			<SelectMenuItem
 				key={`${provider}/${model}`}
-				aria-label={modelLabel({ provider, model })}
 				selected={sameModel({ provider, model }, value)}
 				onSelect={() => onChange({ provider, model })}
 				size="chip"
@@ -172,9 +142,8 @@ function ModelRows({
 }
 
 function ConfigureModelsItem() {
-	const settings = useSettings();
 	return (
-		<SelectMenuAction onSelect={() => settings.open("models")} size="chip">
+		<SelectMenuAction onSelect={() => openSettings("models")} size="chip">
 			<Settings />
 			Configure models
 		</SelectMenuAction>
@@ -224,9 +193,7 @@ export function ModelSelectTrigger({
 	return (
 		<InlineMenuTrigger aria-label={`${label}: ${modelLabel(model)}`} {...props}>
 			<ProviderIcon provider={model.provider} size={12} />
-			<span className="min-w-0 truncate @max-2xl/element:sr-only">
-				{model.model}
-			</span>
+			<span className="min-w-0 truncate">{model.model}</span>
 		</InlineMenuTrigger>
 	);
 }

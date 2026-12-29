@@ -2,7 +2,7 @@ import {
 	loadFontFromInfo,
 	loadVariableFontFromInfo,
 } from "@remotion/google-fonts/from-info";
-import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { loadCaptionFont } from "../load-caption-font";
 
 vi.mock("@remotion/google-fonts/from-info", () => {
@@ -36,8 +36,6 @@ describe("loadCaptionFont", () => {
 			fonts: { add: (face: (typeof added)[number]) => added.push(face) },
 		});
 	});
-
-	afterEach(() => vi.unstubAllGlobals());
 
 	it("loads an uploaded font from its own URL", async () => {
 		const url =

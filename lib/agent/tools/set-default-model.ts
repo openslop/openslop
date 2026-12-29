@@ -2,13 +2,12 @@ import { dedent } from "@/lib/dedent";
 import { z } from "zod";
 import { InsertElement } from "@/components/ui/icon";
 import { hasModel, modelRefSchema } from "@/lib/connectors/models";
-import { CONNECTOR_PRESENTATION } from "@/lib/connectors/presentation";
 import { CONNECTOR_TYPES } from "@/lib/connectors/types";
 import { defineTool } from "./define-tool";
 
 export const setDefaultModel = defineTool({
 	description: dedent`
-	  Set the model new elements of a type get. Pick a pair from list_models. Elements
+	  Set the project's default model for a type. Pick a pair from list_models. Elements
 	  already on the canvas keep theirs; change those with edit_script.
 	`,
 	input: modelRefSchema
@@ -26,6 +25,6 @@ export const setDefaultModel = defineTool({
 				`${model.provider} isn't connected. Pick a pair from list_models.`,
 			);
 		ctx.updateModels({ [type]: model });
-		return `New ${CONNECTOR_PRESENTATION[type].label.toLowerCase()} elements now get ${model.model} from ${model.provider}.`;
+		return `The ${type} default is now ${model.model} from ${model.provider}.`;
 	},
 });

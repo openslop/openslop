@@ -24,7 +24,6 @@ export function ArtStyleDialog({ onClose }: { onClose: () => void }) {
 		>
 			<TextAreaField
 				label="Art Style Description"
-				autoFocus
 				rows={5}
 				value={style}
 				onChange={setStyle}

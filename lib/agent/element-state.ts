@@ -14,6 +14,14 @@ export type ElementState = {
 	detail?: string;
 };
 
+export const describeStates = (states: ElementState[]): string =>
+	states
+		.map(
+			({ id, state, detail }) =>
+				`- ${id}: ${state}${detail ? ` (${detail})` : ""}`,
+		)
+		.join("\n");
+
 export function elementState(
 	id: string,
 	{ job, outcome }: ElementGeneration,

@@ -45,7 +45,7 @@ function AddMediaPicker({
 				icon={uploading ? <Spinner /> : <Plus />}
 				label={label}
 				tooltip={label}
-				disabled={job !== null || uploading}
+				unavailable={job !== null || uploading}
 				look={look}
 			/>
 		</MediaPickerPopover>

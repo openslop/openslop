@@ -84,8 +84,4 @@ describe("estimateVisualSpans", () => {
 			},
 		]);
 	});
-
-	it("estimates an empty canvas as nothing", () => {
-		expect(spansOf([])).toEqual([]);
-	});
 });

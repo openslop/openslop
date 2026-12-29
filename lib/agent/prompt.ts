@@ -13,7 +13,12 @@ const WORK = dedent`
     unless they ask.
   - Make independent look-ups in one step, like read_script with read_script_settings. Run
     write_script and edit_script on their own.
-  - After changing the script, end the turn with fit_durations, unless no video has speech after it.
+  - After write_script, or an edit_script that changes scenes, review the script (see
+    review-script).
+  - After changing the script and any review of it, run fit_durations (unless no video has speech
+    after it), then read_generation.
+  - When you change a visual and the next video starts on its last frame (startFrame="previous"),
+    update that video's Shot 1 in the same edit_script call.
   - Before a tool call, say in one short sentence what you're changing.
   - Finish by replying to the user.
   - Ask only when the answer would change the work. Otherwise decide and say what you chose.
@@ -38,6 +43,16 @@ const PERSONA = dedent`
   - In replies, never include more detail than what is absolutely necessary. Remove all fluff from your response, and only include high-level detail.
 `;
 
+const GENERATION = dedent`
+  ## Generating
+
+  - Nothing generates by itself. read_generation says what is ungenerated or stale, and whether
+    YOLO mode is on.
+  - Generating costs the user money. In YOLO mode, generate whatever the work needs without
+    asking. Otherwise say what is stale or not generated yet, and offer; generate only when asked.
+  - Load the generate skill before generating.
+`;
+
 /**
  * Nothing in a request tells a model that a tool it wants does not exist, so left
  * to guess it claims work it cannot do.
@@ -45,16 +60,12 @@ const PERSONA = dedent`
 const LIMITS = dedent`
   ## Limits
 
-  You can't generate images, video, voice, sound or music, or render or export the video. Say
-  so if asked. The only thing you can generate is captions, with generate_captions and
-  caption_media. Nothing regenerates by itself: after changing the script, call
-  read_generation, tell the user what is stale or not generated yet, and tell them to press
-  generate in the toolbar for everything, or on a scene or element for just that part. Refer to
-  buttons by where they are, since labels change.
+  You can't render or export the video. Say so if asked. Refer to buttons by where they are,
+  since labels change.
 `;
 
 /** How to work in OpenSlop, for any agent: Sloppy, or the user's own over MCP. */
-export const OPENSLOP_INSTRUCTIONS = [WORK, LIMITS].join("\n\n");
+export const OPENSLOP_INSTRUCTIONS = [WORK, GENERATION, LIMITS].join("\n\n");
 
 const SLOPPY_SYSTEM_PROMPT = [PERSONA, OPENSLOP_INSTRUCTIONS].join("\n\n");
 

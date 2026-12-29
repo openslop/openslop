@@ -1,3 +1,4 @@
+import { disabledPluginsDef } from "../plugin-toggles";
 import { AttributeSchema } from "../attributes/schema";
 import {
 	durationDef,
@@ -12,19 +13,19 @@ import {
 import { imagesEdit, referenceImagesDef } from "../attributes/reference-images";
 import { modelEntry } from "../models";
 import type { ModelRef } from "../types";
-import { continuityDef, startFrameDef, uploadedFrameDef } from "./start-frame";
+import { continuityDef, startFrameDef } from "./start-frame";
 
 export const videoAttributesFor = (model: ModelRef) => {
 	const { resolutions, maxDurationSec } = modelEntry("video", model);
 	return AttributeSchema.from([
 		...OWN_MODEL_DEFS,
 		startFrameDef,
-		continuityDef,
-		uploadedFrameDef,
 		{
 			...referenceImagesDef,
 			edit: { ...imagesEdit, continuity: true },
 		},
+		continuityDef,
+		disabledPluginsDef,
 		resolutionDef(resolutions),
 		durationDef(maxDurationSec),
 		loopDef,

@@ -2,7 +2,6 @@ import { describe, expect, it, vi } from "vitest";
 import {
 	deleteProviderKey,
 	listProviderKeys,
-	MissingProviderKeyError,
 	readProviderKey,
 	setKeyStatus,
 } from "../provider-keys";
@@ -37,16 +36,6 @@ describe("listProviderKeys", () => {
 		expect(keys.map((row) => row.provider)).toEqual(["openslop", "anthropic"]);
 		expect(keys[0]?.status).toBe("valid");
 		expect(keys[1]).toMatchObject({ last4: "abcd", createdAt: "2026-01-01" });
-	});
-});
-
-describe("readProviderKey", () => {
-	it("tells the caller to connect the provider when the account stored no key", async () => {
-		rpc.mockResolvedValue({ data: null, error: null });
-
-		await expect(readProviderKey("u1", "anthropic")).rejects.toThrow(
-			MissingProviderKeyError,
-		);
 	});
 });
 

@@ -59,16 +59,11 @@ describe("ProviderKeyForm", () => {
 		await submit();
 
 		const input = container.querySelector("input");
-		act(() => {
-			Object.getOwnPropertyDescriptor(
-				HTMLInputElement.prototype,
-				"value",
-			)?.set?.call(input, "sk-another-key");
-			input?.dispatchEvent(new Event("input", { bubbles: true }));
-		});
+		if (!input) throw new Error("no key field");
+		await type(input, "sk-another-key");
 
 		expect(container.querySelector('[role="alert"]')).toBeNull();
-		expect(input?.getAttribute("aria-invalid")).toBe("false");
+		expect(input.getAttribute("aria-invalid")).toBe("false");
 	});
 
 	it("saves the pasted key without its stray whitespace, then closes the form", async () => {

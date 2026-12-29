@@ -20,4 +20,21 @@ describe("seekAndPlay", () => {
 
 		expect(audio.paused).toBe(true);
 	});
+
+	it("holds the video while it seeks, then plays on from there a frame later", () => {
+		vi.useFakeTimers({ toFake: ["requestAnimationFrame"] });
+		const video = { frame: 0, playing: true };
+		const player: SeekablePlayer = {
+			pause: () => (video.playing = false),
+			seekTo: (frame) => (video.frame = frame),
+			play: () => (video.playing = true),
+			getContainerNode: () => null,
+		};
+
+		seekAndPlay(player, 120);
+		expect(video).toEqual({ frame: 120, playing: false });
+
+		vi.advanceTimersToNextFrame();
+		expect(video).toEqual({ frame: 120, playing: true });
+	});
 });

@@ -4,15 +4,16 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { act } from "react";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { createNameRef } from "@/lib/canvas/name-refs";
-import type { ContentElement, GeneratedElement } from "@/lib/canvas/types";
+import type { ContentElement, GeneratableElement } from "@/lib/canvas/types";
 import { asset, stored } from "@/lib/canvas/__tests__/_assets";
-import { findElementById } from "@/lib/canvas/editor-ops";
+import { requireElement } from "@/lib/canvas/editor-ops";
 import {
 	parseReferenceImages,
 	REFERENCE_IMAGES_ATTR,
 	serializeReferenceImages,
 } from "@/lib/connectors/attributes/reference-images";
 import { GenerationQueueProvider } from "@/lib/generation/generation-queue-provider";
+import { MediaPanelProvider } from "@/app/components/canvas/media/media-panel-context";
 import { ProjectStoreProvider } from "@/lib/project/project-store-provider";
 import { createProjectStore } from "@/lib/project/store";
 import { resultQueue } from "@/lib/project/__tests__/_canvas";
@@ -33,6 +34,7 @@ vi.mock("@/app/components/canvas/workspace-context", () => ({
 	useShowWorkspace: () => true,
 }));
 vi.mock("../use-previous-pictures", () => ({
+	usePreviousPictureCount: () => 1,
 	usePreviousPictures: () => ({
 		kind: "ready",
 		pictures: [{ name: "Last frame", url: "https://img/last.png" }],
@@ -51,11 +53,7 @@ const mia = asset("asset_avatar", { name: "Mia" });
 const ned = asset("asset_avatar", { name: "Ned" });
 const vox = asset("asset_voice", { name: "Vox" });
 
-const text = (id: string, value = "") => ({
-	id,
-	type: "image" as const,
-	text: value,
-});
+const text = (id: string, value = "") => ({ id, text: value });
 
 /** An element whose prompt tags each of `names`, as typing @Name does. */
 function tagging(type: "image" | "video", ...names: string[]): ContentElement {
@@ -71,25 +69,29 @@ function tagging(type: "image" | "video", ...names: string[]): ContentElement {
 }
 
 let canvas: ReturnType<typeof mountOnCanvas>;
+let store: ReturnType<typeof createProjectStore>;
 
 afterEach(() => canvas.unmount());
 
 const target = (element: ContentElement) => ({
-	element: element as GeneratedElement,
+	element: element as GeneratableElement,
 	attrKey: "images",
 	label: "References",
 });
 
 function mount(element: ContentElement, children: React.ReactNode) {
 	canvas = mountOnCanvas([mia, ned, vox, element]);
+	store = createProjectStore();
 	canvas.render(
-		<ProjectStoreProvider store={createProjectStore()}>
+		<ProjectStoreProvider store={store}>
 			<TooltipProvider>
 				<GenerationQueueProvider
 					initialState={resultQueue({ [mia.id]: { imageUrl: MIA } }).outcomes()}
 					storage={noHistory}
 				>
-					<EditorPanelProvider>{children}</EditorPanelProvider>
+					<EditorPanelProvider>
+						<MediaPanelProvider>{children}</MediaPanelProvider>
+					</EditorPanelProvider>
 				</GenerationQueueProvider>
 			</TooltipProvider>
 		</ProjectStoreProvider>,
@@ -100,7 +102,7 @@ function open(element: ContentElement, continuity = false) {
 	mount(
 		element,
 		continuity ? (
-			<ContinuityReferencesPopover {...target(element)} toggle={null} />
+			<ContinuityReferencesPopover {...target(element)} />
 		) : (
 			<ReferenceImagesPopover {...target(element)} />
 		),
@@ -117,6 +119,30 @@ function open(element: ContentElement, continuity = false) {
 	return trigger?.getAttribute("aria-label");
 }
 
+function mountWithOwn(...urls: string[]) {
+	const element = {
+		...tagging("image"),
+		generationAttributes: {
+			[REFERENCE_IMAGES_ATTR]: serializeReferenceImages(urls),
+		},
+	} as ContentElement;
+	mount(
+		element,
+		<ReferenceImagesEditor
+			{...target(element)}
+			attrKey={REFERENCE_IMAGES_ATTR}
+			Section={PanelSection}
+		/>,
+	);
+}
+
+const own = () => {
+	const [image] = requireElement(canvas.editor, "el");
+	return parseReferenceImages(
+		image.generationAttributes?.[REFERENCE_IMAGES_ATTR],
+	);
+};
+
 const tile = (name: string) =>
 	document.body.querySelector(`button[aria-label="View ${name} larger"]`);
 
@@ -128,13 +154,12 @@ describe("ReferenceImagesPopover", () => {
 		expect(document.body.querySelector(`img[src="${MIA}"]`)).not.toBeNull();
 	});
 
-	it("leaves out characters with no avatar picture", () => {
-		expect(open(tagging("image", "Mia", "Ned", "Vox"))).toBe(
-			"References: Project (0) + 1",
-		);
-		expect(tile("Mia")).not.toBeNull();
-		expect(tile("Ned")).toBeNull();
-		expect(tile("Vox")).toBeNull();
+	it("previews and counts on its trigger only the tagged assets with a picture", () => {
+		open(tagging("image", "Ned", "Mia", "Vox"));
+
+		const trigger = document.body.querySelector('[aria-label^="References:"]');
+		expect(trigger?.querySelectorAll('[data-slot="avatar"]')).toHaveLength(1);
+		expect(trigger?.textContent).toBe("1");
 	});
 
 	it("adds nothing for tagged assets when none has an avatar", () => {
@@ -150,6 +175,15 @@ describe("ReferenceImagesPopover", () => {
 		);
 		expect(document.body.textContent).toContain("+1 from tagged assets");
 		expect(document.body.textContent).toContain("+1 from the previous scene");
+	});
+
+	it("adds nothing from the previous scene while unlinked from it", () => {
+		const unlinked = {
+			...tagging("video"),
+			generationAttributes: { continuity: "false" },
+		} as ContentElement;
+
+		expect(open(unlinked, true)).toBe("References: Project (0)");
 	});
 
 	it.each([
@@ -170,32 +204,35 @@ describe("ReferenceImagesPopover", () => {
 	});
 
 	it("takes only the removed reference off the element's own", async () => {
-		const element = {
-			...tagging("image"),
-			generationAttributes: {
-				[REFERENCE_IMAGES_ATTR]: serializeReferenceImages([
-					stored("first.png"),
-					stored("second.png"),
-				]),
-			},
-		} as ContentElement;
-		mount(
-			element,
-			<ReferenceImagesEditor
-				{...target(element)}
-				attrKey={REFERENCE_IMAGES_ATTR}
-				Section={PanelSection}
-			/>,
-		);
+		mountWithOwn(stored("first.png"), stored("second.png"));
 
 		await click('button[aria-label="Remove Reference 1 from references"]');
 
-		const [image] = findElementById(canvas.editor, "el") ?? [];
-		expect(
-			parseReferenceImages(
-				image?.generationAttributes?.[REFERENCE_IMAGES_ATTR],
-			),
-		).toEqual([stored("second.png")]);
+		expect(own()).toEqual([stored("second.png")]);
+	});
+
+	it("adds the picture picked from the media library to the element's own", async () => {
+		mountWithOwn(stored("first.png"));
+		act(() =>
+			store
+				.getState()
+				.addMedia([
+					{ kind: "image", name: "second", url: stored("second.png") },
+				]),
+		);
+
+		await click('button[aria-label="Add reference image"]');
+		await click('button[aria-label="Use this"]');
+
+		expect(own()).toEqual([stored("first.png"), stored("second.png")]);
+	});
+
+	it("goes back to the project's references on Reset", async () => {
+		mountWithOwn(stored("first.png"));
+
+		await click('button[aria-label="Reset references"]');
+
+		expect(own()).toBeUndefined();
 	});
 
 	it("says the references are the project's, even with none yet", () => {

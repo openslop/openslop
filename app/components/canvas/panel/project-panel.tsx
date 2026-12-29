@@ -1,6 +1,5 @@
 "use client";
 
-import type { ReactNode } from "react";
 import {
 	FilmSlate,
 	Hourglass,
@@ -8,6 +7,7 @@ import {
 	Translate,
 	type IconComponent,
 } from "@/components/ui/icon";
+import { MediaToggle } from "@/components/ui/media-toggle";
 import { SelectMenuTrigger } from "@/components/ui/select-menu";
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import { useProject } from "@/lib/project/use-project";
@@ -28,17 +28,37 @@ function ReadOnlySetting({
 }: {
 	label: string;
 	Icon: IconComponent;
-	value: ReactNode;
+	value: string;
 	tooltip: string;
 }) {
 	return (
 		<PanelField label={label}>
 			<SimpleTooltip label={tooltip}>
-				<SelectMenuTrigger aria-label={label} aria-disabled>
+				<SelectMenuTrigger aria-label={`${label}: ${value}`} aria-disabled>
 					<Icon size={12} />
 					{value}
 				</SelectMenuTrigger>
 			</SimpleTooltip>
+		</PanelField>
+	);
+}
+
+function YoloField() {
+	const yoloMode = useProject((state) => state.yoloMode);
+	const setYoloMode = useProject((state) => state.setYoloMode);
+	return (
+		<PanelField
+			label="YOLO mode"
+			info="Sloppy or your own agent generates without asking you first"
+		>
+			<MediaToggle
+				value={yoloMode ? "on" : "off"}
+				onChange={(value) => setYoloMode(value === "on")}
+				options={[
+					{ value: "on", label: "YOLO mode on", text: "On" },
+					{ value: "off", label: "YOLO mode off", text: "Off" },
+				]}
+			/>
 		</PanelField>
 	);
 }
@@ -74,6 +94,7 @@ export function ProjectPanel() {
 				value={getTemplateById(template)?.name ?? "None"}
 				tooltip="Set when the project was created"
 			/>
+			<YoloField />
 			<PanelField label="Cost">
 				<ProjectCostBadge size="xsLabel" />
 			</PanelField>

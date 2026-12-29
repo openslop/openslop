@@ -5,7 +5,6 @@ import {
 	type ElementType,
 } from "./types";
 import { resolveModel, type ConnectorModels } from "@/lib/connectors/models";
-import type { ModelRef } from "@/lib/connectors/types";
 import { splitAttributes } from "./element-attributes";
 import { ZERO_WIDTH_SPACE } from "./constants";
 import { attributeSchemaFor } from "./element-connector";
@@ -19,34 +18,34 @@ export type CreateElementOptions = {
 	defaultModels?: ConnectorModels;
 };
 
-function newElementModel(
+/** `attrs` on the model a new element is created on, before its schema resolves them. */
+const newElementAttributes = (
 	type: ElementType,
 	attrs: Record<string, string> | undefined,
 	defaultModels: ConnectorModels,
-): ModelRef | undefined {
+): Record<string, string> => {
 	const connector = connectorOf(type);
 	return connector && ownsModel(type)
-		? resolveModel(connector, attrs, defaultModels[connector])
-		: undefined;
-}
+		? { ...attrs, ...resolveModel(connector, attrs, defaultModels[connector]) }
+		: { ...attrs };
+};
 
-/** `attrs` on the model a new element is created on, before its schema resolves them. */
-export const newElementAttributes = (
+/** What an element given `attrs` holds: the ones it offers, over its defaults. */
+export const resolveAttributes = (
 	type: ElementType,
 	attrs: Record<string, string> | undefined,
 	defaultModels: ConnectorModels,
-): Record<string, string> => ({
-	...attrs,
-	...newElementModel(type, attrs, defaultModels),
-});
+): Record<string, string> => {
+	const given = newElementAttributes(type, attrs, defaultModels);
+	return attributeSchemaFor(type, given).resolve(given);
+};
 
 export function createCanvasElement<T extends ElementType>(
 	type: T,
 	options: CreateElementOptions = {},
 ): ElementOf<T> {
 	const { id = makeNodeId(), attrs, text = "", defaultModels = {} } = options;
-	const given = newElementAttributes(type, attrs, defaultModels);
-	const attributes = attributeSchemaFor(type, given).resolve(given);
+	const attributes = resolveAttributes(type, attrs, defaultModels);
 	return {
 		id,
 		type,

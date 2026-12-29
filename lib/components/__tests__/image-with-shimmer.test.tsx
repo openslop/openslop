@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { ImageWithShimmer } from "../image-with-shimmer";
@@ -25,6 +25,10 @@ const shimmering = () =>
 	container.querySelector('[data-slot="skeleton"]') !== null;
 
 beforeEach(() => {
+	// happy-dom calls every image complete, which next/image takes for a load.
+	vi.spyOn(HTMLImageElement.prototype, "complete", "get").mockReturnValue(
+		false,
+	);
 	root = createRoot(container);
 });
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useEffectEvent } from "react";
+import get from "lodash/get";
 import { useSlateStatic } from "slate-react";
 import {
 	agentChannel,
@@ -11,14 +12,17 @@ import {
 	type BridgeCall,
 	type TabPresence,
 } from "@/lib/agent/mcp/bridge";
-import { writeToolInputText } from "@/lib/agent/tap-tool-input";
 import { SCRIPT_STREAM_FIELDS } from "@/lib/agent/tools/registry";
 import { useAgentTools } from "@/lib/agent/tools/use-agent-tools";
 import { errorMessage } from "@/lib/errors";
-import { createScriptSink } from "@/lib/script/script-writer";
+import { createScriptWriter } from "@/lib/script/script-writer";
+import { sleep } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
 import { useAccount } from "@/lib/user/use-account";
 import { useOpenWorkspace } from "../canvas/workspace-context";
+
+/** Under the 60 seconds MCP clients give a call to answer. */
+const MAX_WAIT_MS = 50_000;
 
 /** Runs the tool calls the user's own agent makes over MCP on this project, as Sloppy's own calls run. */
 export function AgentBridge() {
@@ -29,20 +33,18 @@ export function AgentBridge() {
 
 	const run = useEffectEvent(async (call: BridgeCall) => {
 		openWorkspace();
-		const outcome = await runTool(call);
-		// write_script puts its text on the canvas as the input streams in; MCP calls arrive whole, so write it once its input parses.
-		if (outcome.ok)
-			writeToolInputText(
-				SCRIPT_STREAM_FIELDS,
-				() => createScriptSink(editor),
-				call,
-			);
+		const outcome = await runTool(call, () => sleep(MAX_WAIT_MS));
+		const scriptField = SCRIPT_STREAM_FIELDS.get(call.toolName);
+		// An MCP call arrives whole, so no stream has written its script yet.
+		if (outcome.ok && scriptField)
+			createScriptWriter(editor)(get(call.input, scriptField));
 		return outcome;
 	});
 
 	useEffect(() => {
 		const supabase = createClient();
 		const tab = crypto.randomUUID();
+		const openedAt = Date.now();
 		let unmounted = false;
 		const channel = supabase
 			.channel(agentChannel(userId), {
@@ -63,9 +65,10 @@ export function AgentBridge() {
 			});
 		void supabase.realtime.setAuth().then(() => {
 			if (unmounted) return;
+			// Runs again on every reconnect.
 			channel.subscribe((status) => {
 				if (status === "SUBSCRIBED")
-					void channel.track({ openedAt: Date.now() } satisfies TabPresence);
+					void channel.track({ openedAt } satisfies TabPresence);
 			});
 		});
 		return () => {

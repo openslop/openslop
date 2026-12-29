@@ -2,14 +2,8 @@
 
 import { useId, type ReactNode, type Ref } from "react";
 import { useSlateStatic } from "slate-react";
-import {
-	DropdownMenu,
-	DropdownMenuContent,
-	DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { InfoTip } from "@/components/ui/info-tip";
 import { Input } from "@/components/ui/input";
-import { SelectMenuItem, SelectMenuTrigger } from "@/components/ui/select-menu";
+import { SelectMenu, SelectMenuTrigger } from "@/components/ui/select-menu";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { mergeAttrs } from "@/lib/canvas/editor-ops";
@@ -18,18 +12,12 @@ import type { CanvasElement } from "@/lib/canvas/types";
 import type { AttributeDef } from "@/lib/connectors/attributes/schema";
 import { cn } from "@/lib/utils";
 import { useWriteThrough } from "@/app/components/canvas/hooks/use-write-through";
+import { UNSET } from "../attributes/attribute-trigger";
 
-export function FieldLabel({
-	info,
-	children,
-}: {
-	info?: string;
-	children: ReactNode;
-}) {
+export function FieldLabel({ children }: { children: ReactNode }) {
 	return (
-		<span className="flex items-center gap-1 text-label-xs uppercase tracking-wide text-muted-foreground">
+		<span className="flex text-label-xs uppercase tracking-wide text-muted-foreground">
 			{children}
-			{info && <InfoTip label={info} />}
 		</span>
 	);
 }
@@ -141,11 +129,11 @@ function TextField({
 	placeholder,
 }: {
 	label: string;
-	value: string | undefined;
+	value: string;
 	onChange: (value: string) => void;
 	placeholder?: string;
 }) {
-	const [draft, setDraft] = useWriteThrough(value ?? "", onChange);
+	const [draft, setDraft] = useWriteThrough(value, onChange);
 	return (
 		<label className="flex flex-col gap-1">
 			<FieldLabel>{label}</FieldLabel>
@@ -167,38 +155,31 @@ function EnumField({
 }: {
 	label: string;
 	options: readonly string[];
-	value: string | undefined;
-	onChange: (value: string | undefined) => void;
+	value: string;
+	onChange: (value: string) => void;
 }) {
 	return (
 		<div className="flex flex-col gap-1">
 			<FieldLabel>{label}</FieldLabel>
-			<DropdownMenu modal={false}>
-				<DropdownMenuTrigger asChild>
-					<SelectMenuTrigger aria-label={label} className="w-full">
-						<span
-							className={value ? "text-foreground" : "text-muted-foreground"}
-						>
-							{value ?? "—"}
-						</span>
-					</SelectMenuTrigger>
-				</DropdownMenuTrigger>
-				<DropdownMenuContent
-					align="start"
-					className="max-h-64 min-w-(--radix-dropdown-menu-trigger-width)"
+			<SelectMenu
+				value={value}
+				onChange={onChange}
+				options={["", ...options].map((option) => ({
+					value: option,
+					label: option || UNSET,
+				}))}
+				contentClassName="max-h-64 min-w-(--radix-dropdown-menu-trigger-width)"
+				itemClassName="text-muted-foreground"
+			>
+				<SelectMenuTrigger
+					aria-label={`${label}: ${value || "None"}`}
+					className="w-full"
 				>
-					{[undefined, ...options].map((option) => (
-						<SelectMenuItem
-							key={option ?? ""}
-							selected={option === value}
-							onSelect={() => onChange(option)}
-							className="text-muted-foreground"
-						>
-							{option ?? "—"}
-						</SelectMenuItem>
-					))}
-				</DropdownMenuContent>
-			</DropdownMenu>
+					<span className={value ? "text-foreground" : "text-muted-foreground"}>
+						{value || UNSET}
+					</span>
+				</SelectMenuTrigger>
+			</SelectMenu>
 		</div>
 	);
 }
@@ -217,21 +198,22 @@ export function AttributeFields({
 	return (
 		<div className="grid grid-cols-2 content-start gap-2">
 			{defs.map(({ key, label, edit }) => {
-				const set = (next: string | undefined) =>
-					mergeAttrs(editor, element.id, { [key]: next });
+				const value = attrs[key] ?? "";
+				const set = (next: string) =>
+					mergeAttrs(editor, element.id, { [key]: next || undefined });
 				return edit?.kind === "enum" ? (
 					<EnumField
 						key={key}
 						label={label}
 						options={edit.value.options}
-						value={attrs[key]}
+						value={value}
 						onChange={set}
 					/>
 				) : (
 					<TextField
 						key={key}
 						label={label}
-						value={attrs[key]}
+						value={value}
 						onChange={set}
 						placeholder={edit?.kind === "text" ? edit.placeholder : undefined}
 					/>

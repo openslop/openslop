@@ -90,8 +90,22 @@ describe("resolveElements", () => {
 		expect(resolved[0].id).toBe("img1");
 	});
 
-	it("returns empty for no elements", () => {
-		expect(resolveElements([], () => ASSET)).toEqual([]);
+	it("keeps the motion, looping and scene a video was given", () => {
+		const clip = makeElement("v1", "video", {
+			motion: "kenBurnsIn",
+			loop: "true",
+		});
+		const [resolved] = resolveElements(
+			[scene([], "scene-1"), scene([clip], "scene-2")],
+			() => ASSET,
+		);
+
+		expect(resolved).toMatchObject({
+			sceneId: "scene-2",
+			sceneNumber: 2,
+			loop: true,
+			motion: "kenBurnsIn",
+		});
 	});
 
 	it("reads loops from the attributes (default 1)", () => {
