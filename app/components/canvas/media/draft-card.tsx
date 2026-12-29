@@ -8,7 +8,15 @@ import {
 	mediaDraftTypeOf,
 	type AssetElement,
 	type MediaContentType,
+	type MediaDraftType,
 } from "@/lib/canvas/types";
+import { buildNode } from "@/lib/generation/generation-graph";
+import {
+	useGenerationQueue,
+	useQueueSelector,
+} from "@/lib/generation/generation-queue-provider";
+import { useBuildContext } from "@/lib/generation/use-build-context";
+import { Badge } from "@/components/ui/badge";
 import { MediaToggle } from "@/components/ui/media-toggle";
 import { ModelAttribute } from "../elements/attributes/model-attribute";
 import { ELEMENT_CONFIGS } from "../elements/element-configs";
@@ -20,6 +28,7 @@ import { GenerateButton } from "../elements/generate-button";
 import { ResetButton } from "../elements/reset-edits-button";
 import { PanelCard, PanelField } from "../panel/panel-card";
 import { DraftPictures, DraftSettings } from "./draft-attributes";
+import { generateDraft, runningJobIds } from "./draft-job";
 import { DraftPrompt } from "./draft-prompt";
 
 const TYPE_OPTIONS = MEDIA_CONTENT_TYPES.map((type) => ({
@@ -41,18 +50,37 @@ function ClearDraftButton({ draft }: { draft: AssetElement }) {
 	);
 }
 
-/** Each job makes a new version in the media, so a draft only ever generates. */
-function DraftGenerateButton() {
-	const { hasPrompt, job, queuedReason, generate } = useGenerateControls();
+/** Each job makes a new version in the media, so a draft can always start another. */
+function DraftGenerateButton({
+	draft,
+}: {
+	draft: AssetElement<MediaDraftType>;
+}) {
+	const { hasPrompt } = useGenerateControls();
+	const queue = useGenerationQueue();
+	const buildContext = useBuildContext();
 	return (
 		<GenerateButton
-			job={job}
+			job={null}
 			hasPrompt={hasPrompt}
 			hasResult={false}
-			queuedReason={queuedReason}
-			onGenerate={generate}
+			queuedReason={null}
+			onGenerate={() => generateDraft(queue, buildNode(draft, buildContext()))}
 			className="w-full"
 		/>
+	);
+}
+
+function DraftJobCount({ draftId }: { draftId: string }) {
+	const count = useQueueSelector((q) => runningJobIds(q, draftId).length);
+	return (
+		<span role="status" className="flex">
+			{count > 0 && (
+				<Badge variant="muted" size="sm">
+					Generating <span className="font-numeric">{count}</span>
+				</Badge>
+			)}
+		</span>
 	);
 }
 
@@ -68,7 +96,7 @@ export function DraftCard({
 		requireAsset(editor.children, mediaDraftTypeOf(type)),
 	);
 	return (
-		<PanelCard title="Generate">
+		<PanelCard title="Generate" action={<DraftJobCount draftId={draft.id} />}>
 			<MediaToggle
 				ariaLabel="Type"
 				value={type}
@@ -82,7 +110,7 @@ export function DraftCard({
 				<DraftPictures element={draft} />
 				<DraftPrompt draft={draft} />
 				<DraftSettings element={draft} />
-				<DraftGenerateButton />
+				<DraftGenerateButton draft={draft} />
 				<ClearDraftButton draft={draft} />
 			</GenerateControlsProvider>
 		</PanelCard>

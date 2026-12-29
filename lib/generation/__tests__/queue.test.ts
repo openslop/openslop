@@ -701,6 +701,26 @@ describe("GenerationQueue", () => {
 		});
 	});
 
+	it("records a version without touching its element's result or job", () => {
+		generateMock.mockReturnValue(pending());
+		generationQueue.enqueueGraph([imageNode("rec1")]);
+		const version = {
+			elementId: "rec1",
+			elementType: "image" as const,
+			inputs: inputsFor(),
+			result: { imageUrl: "other.png", durationSec: 0 },
+			pinned: false,
+		};
+
+		generationQueue.recordVersion(version);
+
+		expect(committed).toHaveBeenCalledExactlyOnceWith(version);
+		expect(generationQueue.getGeneration("rec1")).toMatchObject({
+			job: { state: "generating" },
+			outcome: { state: "empty" },
+		});
+	});
+
 	describe("startedAt", () => {
 		it("is stamped when the job starts", () => {
 			vi.setSystemTime(1_000);
