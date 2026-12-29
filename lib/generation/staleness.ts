@@ -48,6 +48,7 @@ export function needsGenerationKeeping(
 		(node: GenerationNode): boolean =>
 			!kept.has(node.id) && judge(node, queue, needs),
 	);
+	needs.cache = new WeakMap();
 	return needs;
 }
 
