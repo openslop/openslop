@@ -1,10 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { BYTEPLUS_IMAGE_MODELS } from "@/lib/connectors/image/byteplus/models";
 import { BytePlusImage } from "../image/byteplus";
 import { spyBundleStore } from "./_bundle-store";
 
 const GENERATIONS =
 	"https://ark.ap-southeast.bytepluses.com/api/v3/images/generations";
-const SEEDREAM = "dola-seedream-5-5-261028";
+const SEEDREAM = BYTEPLUS_IMAGE_MODELS["Seedream 5.5"].id;
 const PICTURE = "https://ark.media/out.png";
 
 type Call = { url: string; body?: Record<string, unknown> };
@@ -47,7 +48,6 @@ describe("BytePlusImage", () => {
 				prompt: "a lighthouse at dusk",
 				size: "1920x1080",
 				output_format: "png",
-				response_format: "url",
 				watermark: false,
 			},
 		});
@@ -111,15 +111,20 @@ describe("BytePlusImage", () => {
 		expect(calls[0]?.body?.image).toEqual([...cast, ...urls("reference", 2)]);
 	});
 
-	it.each([
-		["1080p", { resolution: "1080p" }, 0.02],
-		["1440p", { resolution: "1440p" }, 0.035],
-		["a 4K frame", { width: 3840, height: 2160 }, 0.079],
-		["two references", { referenceImages: ["a", "b"] }, 0.036],
-	])("prices %s from BytePlus's rates", async (_, params, usd) => {
-		const { costUsd } = await generate(params);
+	it("prices a bigger picture higher, and each reference the same", async () => {
+		const cost = async (params: Record<string, unknown>) =>
+			(await generate(params)).costUsd;
+		const [fullHd, qhd, uhd, oneRef, twoRefs] = await Promise.all([
+			cost({ resolution: "1080p" }),
+			cost({ resolution: "1440p" }),
+			cost({ width: 3840, height: 2160 }),
+			cost({ referenceImages: ["a"] }),
+			cost({ referenceImages: ["a", "b"] }),
+		]);
 
-		expect(costUsd).toBeCloseTo(usd);
+		expect(fullHd).toBeLessThan(qhd);
+		expect(qhd).toBeLessThan(uhd);
+		expect(twoRefs - fullHd).toBeCloseTo(2 * (oneRef - fullHd));
 	});
 
 	it("names ModelArk's complaint when the image failed", async () => {

@@ -18,13 +18,13 @@ const Generated = z.object({
 
 const MAX_REFERENCES = 10;
 
-// ModelArk charges Seedream 5.5 by output pixels, plus each input image.
+// ModelArk's list price, by the output's pixels: https://docs.byteplus.com/en/docs/ModelArk/model-pricing
+function usdPerOutput(pixels: number) {
+	if (pixels <= (1536 * 1.05) ** 2) return 0.02;
+	if (pixels <= (2048 * 1.05) ** 2) return 0.035;
+	return 0.079;
+}
 const USD_PER_INPUT_IMAGE = 0.008;
-const usdPerOutput = (pixels: number) =>
-	pixels <= 2_601_123 ? 0.02 : pixels <= 4_624_220 ? 0.035 : 0.079;
-
-const seedreamCostUsd = (pixels: number, inputImages: number) =>
-	usdPerOutput(pixels) + inputImages * USD_PER_INPUT_IMAGE;
 
 const imageRef = (seat: number) => `Image ${seat}`;
 
@@ -77,7 +77,6 @@ export class BytePlusImage
 				...(image.length > 0 && { image }),
 				size: `${width}x${height}`,
 				output_format: "png",
-				response_format: "url",
 				watermark: false,
 			},
 		);
@@ -85,7 +84,8 @@ export class BytePlusImage
 		if ("error" in first) throw new Error(`BytePlus: ${first.error.message}`);
 		return {
 			url: first.url,
-			costUsd: seedreamCostUsd(width * height, image.length),
+			costUsd:
+				usdPerOutput(width * height) + image.length * USD_PER_INPUT_IMAGE,
 		};
 	}
 }
