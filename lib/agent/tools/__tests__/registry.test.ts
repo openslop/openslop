@@ -761,6 +761,18 @@ describe("model tools", () => {
 			expect(output).toContain(`- ${model} from ${provider}`);
 	});
 
+	it("says a model takes its lyrics as text", async () => {
+		const outcome = await run("read_model_attributes", {
+			type: "music",
+			provider: "fal",
+			model: "MiniMax Music 3",
+		});
+
+		expect(outcome.ok && outcome.output).toContain(
+			'- <music> with model="MiniMax Music 3": lyrics as text.',
+		);
+	});
+
 	it("reads the values a model allows for its own attributes", async () => {
 		const durations = attributeSchemaFor("video", KLING)
 			.modelDefs.filter(({ key }) => key === "duration")
