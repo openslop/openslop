@@ -13,7 +13,7 @@ export const POST = (request: Request) =>
 			global: { headers: { Authorization: `Bearer ${token}` } },
 		});
 		const user = token && (await userOf(supabase, token));
-		if (!token || !user)
+		if (!user)
 			return new Response(null, {
 				status: 401,
 				headers: {

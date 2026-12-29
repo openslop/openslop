@@ -4,11 +4,11 @@ import { MagicEdit } from "@/components/ui/icon";
 import { getPrimaryUrl } from "@/lib/connectors/asset-url";
 import { useElementHistorySelector } from "@/lib/generation/generation-queue-provider";
 import type { MediaItem } from "@/lib/project/media";
-import { TileMenuItem, type TilePrimary } from "../elements/tile-actions";
+import type { TileAction } from "../elements/tile-actions";
 import { useMediaPanel } from "./media-panel-context";
 
 /** Loads the request that made `item` back into its draft, when a draft made it. */
-export function useLoadRequest(item: MediaItem): TilePrimary | undefined {
+export function useLoadRequest(item: MediaItem): TileAction | undefined {
 	const { reuse, draftIds } = useMediaPanel();
 	const version = useElementHistorySelector((history) =>
 		draftIds
@@ -17,15 +17,10 @@ export function useLoadRequest(item: MediaItem): TilePrimary | undefined {
 	);
 	return (
 		version && {
+			text: "Load request",
 			label: `Load the request that made ${item.name}`,
 			icon: MagicEdit,
 			onSelect: () => reuse(version),
 		}
 	);
 }
-
-export const LoadRequestItem = ({ onSelect }: TilePrimary) => (
-	<TileMenuItem icon={MagicEdit} onSelect={onSelect}>
-		Load request
-	</TileMenuItem>
-);

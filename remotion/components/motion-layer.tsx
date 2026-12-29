@@ -24,13 +24,7 @@ export function MotionLayer({
 	);
 	return (
 		<AbsoluteFill style={clip}>
-			<AbsoluteFill
-				style={{
-					transform,
-					transformOrigin: "center",
-					willChange: "transform",
-				}}
-			>
+			<AbsoluteFill style={{ transform, willChange: "transform" }}>
 				{children}
 			</AbsoluteFill>
 		</AbsoluteFill>

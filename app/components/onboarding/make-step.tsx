@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { Check } from "@/components/ui/icon";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ImageWithShimmer } from "@/lib/components/image-with-shimmer";
 import { useMediaSettled } from "@/lib/components/use-media-settled";
 import { SETUP_MEDIA } from "@/lib/onboarding/media-needs";
 import {
@@ -11,7 +10,6 @@ import {
 	formatTypesFor,
 	type FormatType,
 } from "@/lib/onboarding/format-types";
-import { isVideoThumbnailUrl } from "@/lib/project/thumbnail";
 import { cn } from "@/lib/utils";
 import { AnswerStack, FloatingCard } from "./answer-card";
 import { MediaIcon, mediaLabel } from "./media-icon";
@@ -74,7 +72,7 @@ function FormatTypeTile({
 				orientation === "portrait" ? "aspect-2/3" : "aspect-4/3",
 			)}
 		>
-			<TileMedia src={media} />
+			<TileClip src={media} />
 			<span className="pointer-events-none absolute inset-0 flex flex-col justify-end">
 				<span className="flex flex-col bg-linear-to-t from-on-media/80 to-transparent p-2.5 pt-6 sm:p-3 sm:pt-7">
 					<span className="flex items-center gap-1.5 text-label leading-4 font-medium text-on-media-foreground sm:text-body">
@@ -121,46 +119,24 @@ function FormatTypeTile({
 	);
 }
 
-const TILE_MEDIA_CLASS =
-	"absolute inset-0 size-full object-cover transition-transform duration-(--duration-fast) ease-(--ease-productive) group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100";
-
-/** A clip loops muted; a still stands in until the clip exists. */
-function TileMedia({
-	src,
-	className = TILE_MEDIA_CLASS,
-	sizes = "(min-width: 640px) 216px, (min-width: 360px) 50vw, 100vw",
-}: {
-	src: string;
-	className?: string;
-	sizes?: string;
-}) {
+function TileClip({ src }: { src: string }) {
 	const [video, setVideo] = useState<HTMLVideoElement | null>(null);
 	const settled = useMediaSettled(video);
-	if (isVideoThumbnailUrl(src))
-		return (
-			<>
-				<video
-					ref={setVideo}
-					src={src}
-					autoPlay
-					muted
-					loop
-					playsInline
-					className={className}
-				/>
-				{!settled && (
-					<Skeleton className="absolute inset-0 rounded-none" aria-hidden />
-				)}
-			</>
-		);
 	return (
-		<ImageWithShimmer
-			src={src}
-			alt=""
-			fill
-			sizes={sizes}
-			className={className}
-		/>
+		<>
+			<video
+				ref={setVideo}
+				src={src}
+				autoPlay
+				muted
+				loop
+				playsInline
+				className="absolute inset-0 size-full object-cover transition-transform duration-(--duration-fast) ease-(--ease-productive) group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+			/>
+			{!settled && (
+				<Skeleton className="absolute inset-0 rounded-none" aria-hidden />
+			)}
+		</>
 	);
 }
 
@@ -173,11 +149,7 @@ function PickedTypes({ picked }: { picked: string[] }) {
 				{types.map(({ id, label, example, Icon, media, needs }) => (
 					<FloatingCard key={id} className="items-stretch gap-2">
 						<div className="relative min-h-14 w-22 shrink-0 overflow-hidden rounded-sm bg-surface-recessed">
-							<TileMedia
-								src={media}
-								sizes="88px"
-								className="absolute inset-0 size-full object-cover"
-							/>
+							<TileClip src={media} />
 							<span className="absolute top-1 left-1 flex size-5 items-center justify-center rounded-md bg-element-card text-foreground shadow-elevation-1">
 								<Icon size={12} />
 							</span>

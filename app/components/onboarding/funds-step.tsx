@@ -12,12 +12,10 @@ import { StepFrame, type StepNav } from "./step-frame";
 export function FundsStep({
 	nav,
 	returnPath,
-	onLater,
 }: {
 	nav: StepNav;
 	/** Finishes setting up, then says where checkout should come back to. */
 	returnPath: () => Promise<string>;
-	onLater: () => void;
 }) {
 	return (
 		<StepFrame
@@ -26,7 +24,7 @@ export function FundsStep({
 			subtitle={ADD_FUNDS_DESCRIPTION}
 			panel={<BalanceCard />}
 			footer={
-				<Button variant="panel" size="sm" onClick={onLater}>
+				<Button variant="panel" size="sm" onClick={nav.onNext}>
 					Later
 					<ArrowRight />
 				</Button>

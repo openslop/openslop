@@ -5,10 +5,11 @@ import { logger } from "@/lib/api/logger";
 export async function GET(request: Request) {
 	const { searchParams, origin } = new URL(request.url);
 	const code = searchParams.get("code");
+	const next = searchParams.get("next");
 
-	const failed = NextResponse.redirect(
-		`${origin}/login?error=auth_callback_failed`,
-	);
+	const login = new URL("/login?error=auth_callback_failed", origin);
+	if (next) login.searchParams.set("next", next);
+	const failed = NextResponse.redirect(login);
 	if (!code) {
 		logger.error(
 			{
@@ -26,6 +27,8 @@ export async function GET(request: Request) {
 		logger.error(error, "Auth callback failed");
 		return failed;
 	}
-	const next = new URL(searchParams.get("next") ?? "/", origin);
-	return NextResponse.redirect(next.origin === origin ? next : `${origin}/`);
+	const destination = new URL(next ?? "/", origin);
+	return NextResponse.redirect(
+		destination.origin === origin ? destination : `${origin}/`,
+	);
 }

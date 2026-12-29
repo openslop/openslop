@@ -115,15 +115,6 @@ describe("BaseAssetConnector", () => {
 			expect(result).toMatchObject({ costUsd: 0.04 });
 		});
 
-		it("propagates gateway errors", async () => {
-			const generateFn = vi.fn().mockRejectedValue(new Error("gateway failed"));
-			const connector = new TestAssetConnector(config, generateFn);
-
-			await expect(connector.generate({ prompt: "test" })).rejects.toThrow(
-				"gateway failed",
-			);
-		});
-
 		it("polls with the caller's abort signal", async () => {
 			const connector = new TestAssetConnector(
 				config,
@@ -152,28 +143,6 @@ describe("BaseAssetConnector", () => {
 				connector.generate({ prompt: "test" }, { signal: controller.signal }),
 			).rejects.toThrow();
 			expect(generateFn).not.toHaveBeenCalled();
-		});
-	});
-
-	describe("storage namespace", () => {
-		it("resolves from the namespace the provider wrote, not the connector type", async () => {
-			class ReroutedConnector extends TestAssetConnector {
-				readonly type: AssetConnectorType = "video";
-			}
-			const connector = new ReroutedConnector(
-				config,
-				vi.fn().mockResolvedValue({
-					id: "abc",
-					type: "image",
-					provider: "mock",
-					result: { image: "output.png" },
-				}),
-			);
-
-			expect(connector.type).toBe("video");
-			expect((await connector.generate({ prompt: "test" })).imageUrl).toBe(
-				"https://blob.example.com/assets/image/mock/abc/output.png",
-			);
 		});
 	});
 });

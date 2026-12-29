@@ -1,8 +1,7 @@
 "use client";
 
-import type { ReactNode } from "react";
 import { Image } from "@/components/ui/icon";
-import { isToggleOn } from "@/lib/canvas/types";
+import { isToggleOn, type GeneratableElement } from "@/lib/canvas/types";
 import {
 	CONTINUITY_ATTR,
 	CONTINUITY_FRAMES,
@@ -16,6 +15,7 @@ import {
 	type ReferenceImagesPopoverProps,
 } from "./reference-images-popover";
 import {
+	usePreviousPictureCount,
 	usePreviousPictures,
 	type PreviousPictures,
 } from "./use-previous-pictures";
@@ -27,35 +27,47 @@ function caption(previous: PreviousPictures, linked: boolean) {
 	return `+${previous.pictures.length} from the previous scene`;
 }
 
-export function ContinuityReferencesPopover({
-	toggle,
-	...popover
-}: ReferenceImagesPopoverProps & { toggle: ReactNode }) {
+export function ContinuityReferencesPopover(
+	popover: ReferenceImagesPopoverProps,
+) {
 	const linked = isToggleOn(
 		popover.element.generationAttributes?.[CONTINUITY_ATTR],
 	);
-	const previous = usePreviousPictures(popover.element, CONTINUITY_FRAMES);
-	const pictures = previous.kind === "ready" ? previous.pictures : [];
+	const count = usePreviousPictureCount(popover.element, CONTINUITY_FRAMES);
 
 	return (
-		<ReferenceImagesPopover {...popover} added={linked ? pictures.length : 0}>
-			<AddedReferences caption={caption(previous, linked)} action={toggle}>
-				{pictures.length > 0 && (
-					<div className={cn("transition-opacity", !linked && "opacity-40")}>
-						<ThumbnailGrid columns={2}>
-							{pictures.map(({ name, url }) => (
-								<ViewableTile
-									key={url}
-									name={name}
-									previewUrl={url}
-									context="Continuity"
-									Icon={Image}
-								/>
-							))}
-						</ThumbnailGrid>
-					</div>
-				)}
-			</AddedReferences>
+		<ReferenceImagesPopover {...popover} added={linked ? count : 0}>
+			<ContinuityPictures element={popover.element} linked={linked} />
 		</ReferenceImagesPopover>
+	);
+}
+
+function ContinuityPictures({
+	element,
+	linked,
+}: {
+	element: GeneratableElement;
+	linked: boolean;
+}) {
+	const previous = usePreviousPictures(element, CONTINUITY_FRAMES);
+	const pictures = previous.kind === "ready" ? previous.pictures : [];
+	return (
+		<AddedReferences caption={caption(previous, linked)}>
+			{pictures.length > 0 && (
+				<div className={cn("transition-opacity", !linked && "opacity-40")}>
+					<ThumbnailGrid columns={2}>
+						{pictures.map(({ name, url }) => (
+							<ViewableTile
+								key={url}
+								name={name}
+								previewUrl={url}
+								context="Continuity"
+								Icon={Image}
+							/>
+						))}
+					</ThumbnailGrid>
+				</div>
+			)}
+		</AddedReferences>
 	);
 }

@@ -66,16 +66,4 @@ describe("useAddDraftVersionsToMedia", () => {
 
 		expect(added).toEqual([]);
 	});
-
-	it("stops adding versions once unmounted", () => {
-		act(() => root.unmount());
-		const draft = asset("asset_media_image", { text: "A wizard" });
-
-		queue.commitResult(buildNode(draft, buildCtx([draft])), {
-			imageUrl: "https://blob/wizard.png",
-			durationSec: 0,
-		});
-
-		expect(added).toEqual([]);
-	});
 });

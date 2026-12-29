@@ -44,11 +44,10 @@ export const continuityDef: AttributeDef = {
 	edit: {
 		kind: "toggle",
 		value: toggleValue,
-		off: { icon: LinkedOff, label: "Unlink for a fresh look" },
-		on: { icon: LinkedOn, label: "Link the previous scene's look" },
+		off: { icon: LinkedOff, label: "Unlinked from the previous scene" },
+		on: { icon: LinkedOn, label: "Linked to the previous scene's look" },
 	},
 	default: TOGGLE_OFF,
-	hidden: true,
 };
 
 /** `at` is how far through the video the frame sits. */
@@ -69,18 +68,3 @@ export const START_FRAME: FrameKey = "last";
 
 /** The end is left to the start frame. */
 export const CONTINUITY_FRAMES: readonly FrameKey[] = ["first", "middle"];
-
-export const UPLOADED_FRAME_ATTR = "uploadedFrame";
-
-/** Kept while the video opens on the visual before it, so the upload can be chosen again. */
-export const uploadedFrameDef: AttributeDef = {
-	key: UPLOADED_FRAME_ATTR,
-	label: "Uploaded picture",
-	edit: { kind: "frame", value: storedUrl("An uploaded picture") },
-	hidden: true,
-};
-
-export const openingOn = (picture: string): Record<string, string> => ({
-	[START_FRAME_ATTR]: picture,
-	[UPLOADED_FRAME_ATTR]: picture,
-});

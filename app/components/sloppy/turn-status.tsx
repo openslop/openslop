@@ -9,7 +9,7 @@ import OrbLoader from "../orb-loader";
 import { Reasoning } from "./reasoning";
 import { Tool } from "./tool";
 import { stepPresentation } from "./tool-presentation";
-import { namingStep, reasoningOpen, runLabel } from "./turn-display";
+import { formatDuration, reasoningOpen, runLabel } from "./turn-display";
 
 function StepList({ steps, live }: { steps: StepPart[]; live: boolean }) {
 	return (
@@ -91,13 +91,10 @@ export function StepRun({
 	live: boolean;
 	seconds?: number;
 }) {
-	const latest = namingStep(steps);
-	const face = latest && stepPresentation(latest);
 	return (
 		<Disclosure
 			marker={live ? <OrbLoader /> : undefined}
-			icon={live ? undefined : face?.icon}
-			disabled={!latest}
+			disabled={steps.length === 0}
 			label={live ? <LiveLabel steps={steps} /> : runLabel(steps, seconds)}
 		>
 			<StepList steps={steps} live={live} />
@@ -112,7 +109,7 @@ export function WorkedStatus({ seconds }: { seconds: number | undefined }) {
 			<span>
 				{seconds === undefined
 					? "Worked"
-					: `Worked for ${Math.round(seconds)}s`}
+					: `Worked for ${formatDuration(seconds)}`}
 			</span>
 		</div>
 	);

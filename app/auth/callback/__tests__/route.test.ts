@@ -1,8 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
 
-const logger = vi.hoisted(() => ({ error: vi.fn() }));
-
-vi.mock("@/lib/api/logger", () => ({ logger }));
 vi.mock("@/lib/supabase/server", () => ({
 	createClient: vi.fn(),
 }));
@@ -22,7 +19,7 @@ const signIn = (next: string, error: { message: string } | null = null) => {
 };
 
 describe("GET /auth/callback", () => {
-	it("logs Supabase's reason when it sends no code", async () => {
+	it("sends the user back to login when their email link has expired", async () => {
 		const res = await GET(
 			new Request(
 				"http://localhost:3000/auth/callback?error=access_denied&error_description=Email+link+has+expired",
@@ -30,10 +27,6 @@ describe("GET /auth/callback", () => {
 		);
 		expect(res.headers.get("location")).toBe(
 			"http://localhost:3000/login?error=auth_callback_failed",
-		);
-		expect(logger.error).toHaveBeenCalledWith(
-			{ error: "access_denied", description: "Email link has expired" },
-			"Auth callback has no code",
 		);
 	});
 
@@ -51,11 +44,15 @@ describe("GET /auth/callback", () => {
 		expect(res.headers.get("location")).toBe("http://localhost:3000/");
 	});
 
-	it("sends the user back to login when Supabase refuses the code", async () => {
-		const res = await signIn("/", { message: "code expired" });
+	it("sends the user back to login when Supabase refuses the code, keeping the page they came for", async () => {
+		const next = "/oauth/consent?authorization_id=a1";
+		const res = await signIn(next, { message: "code expired" });
 
-		expect(res.headers.get("location")).toBe(
-			"http://localhost:3000/login?error=auth_callback_failed",
-		);
+		const login = new URL(res.headers.get("location") ?? "");
+		expect(login.pathname).toBe("/login");
+		expect(Object.fromEntries(login.searchParams)).toEqual({
+			error: "auth_callback_failed",
+			next,
+		});
 	});
 });

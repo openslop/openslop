@@ -1,8 +1,9 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { ActionMenu } from "@/components/ui/action-menu";
 import { EmptyState } from "@/components/ui/empty-state";
-import { Palette } from "@/components/ui/icon";
+import { Palette, StockAlt, Upload } from "@/components/ui/icon";
 import {
 	ASSET_KIND_SPECS,
 	ASSET_KINDS,
@@ -19,8 +20,8 @@ import {
 import { useAssetEditors } from "../elements/asset-edit-context";
 import { ASSET_KIND_ICONS } from "../elements/asset-kinds";
 import { uploadingTiles } from "../elements/uploading-tile";
-import { AddMediaMenu } from "../elements/add-media-menu";
 import { NoReferenceImages } from "../elements/reference-images";
+import { useEditorPanel } from "./editor-panel-context";
 import { PagedTiles } from "./paged-tiles";
 import { PanelCard } from "./panel-card";
 import { AddButton } from "@/components/ui/add-button";
@@ -73,6 +74,31 @@ function NamedAssetsCard({ kind }: { kind: AssetKind }) {
 	);
 }
 
+function AddReferenceMenu({ onUpload }: { onUpload: () => void }) {
+	const { setActive } = useEditorPanel();
+	return (
+		<ActionMenu
+			align="end"
+			items={[
+				{
+					key: "upload",
+					label: "Upload",
+					icon: <Upload />,
+					onSelect: onUpload,
+				},
+				{
+					key: "generate",
+					label: "Generate",
+					icon: <StockAlt />,
+					onSelect: () => setActive("media"),
+				},
+			]}
+		>
+			<AddButton label="Add project reference" />
+		</ActionMenu>
+	);
+}
+
 function ReferencesCard() {
 	const { urls, add, remove } = useReferenceImages();
 	const { openPicker, uploading, inputElement } = useMediaUpload({
@@ -86,9 +112,7 @@ function ReferencesCard() {
 			<AssetCard
 				title="Project references"
 				empty={<NoReferenceImages />}
-				action={
-					<AddMediaMenu label="Add project reference" onUpload={openPicker} />
-				}
+				action={<AddReferenceMenu onUpload={openPicker} />}
 			>
 				{[
 					...urls.map((url, index) => (

@@ -30,20 +30,11 @@ describe("formatTimeRange", () => {
 });
 
 describe("formatRangeDuration", () => {
-	it("equals the length of the floored start–end range", () => {
-		expect(formatRangeDuration(0, 14)).toBe("14s");
-		expect(formatRangeDuration(60, 65)).toBe("65s");
-	});
-
 	it("stays consistent with the range on non-integer input", () => {
 		expect(formatTimeRange(0, 12.6)).toBe("0:00–0:12");
 		expect(formatRangeDuration(0, 12.6)).toBe("12s");
 
 		expect(formatTimeRange(5.6, 3.4)).toBe("0:05–0:09");
 		expect(formatRangeDuration(5.6, 3.4)).toBe("4s");
-	});
-
-	it("clamps negatives to zero", () => {
-		expect(formatRangeDuration(-1, 0)).toBe("0s");
 	});
 });

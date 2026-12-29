@@ -5,7 +5,11 @@ import { afterEach, describe, expect, it } from "vitest";
 import { element } from "@/lib/canvas/__tests__/_assets";
 import { flatAttributes } from "@/lib/canvas/element-attributes";
 import { findElementById } from "@/lib/canvas/editor-ops";
-import { mountOnCanvas, type } from "@/app/components/canvas/__tests__/_mount";
+import {
+	click,
+	mountOnCanvas,
+	type,
+} from "@/app/components/canvas/__tests__/_mount";
 import { trimEndDef } from "@/lib/connectors/attributes/common";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AttributeBadge } from "@/app/components/canvas/elements/attribute-badge";
@@ -69,6 +73,14 @@ describe("InputAttributeField", () => {
 		mount({ trimEnd: "4" });
 
 		await enter("");
+
+		expect(stored()).toBeUndefined();
+	});
+
+	it("clears the value on Reset", async () => {
+		mount({ trimEnd: "4" });
+
+		await click('button[aria-label="Reset trim end"]');
 
 		expect(stored()).toBeUndefined();
 	});

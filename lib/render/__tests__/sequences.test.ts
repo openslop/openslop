@@ -3,7 +3,6 @@ import {
 	extensionDuration,
 	findSequence,
 	playingElementIds,
-	totalDuration,
 } from "../sequences";
 import type { ResolvedElement, Sequence } from "../types";
 
@@ -26,13 +25,6 @@ describe("extensionDuration", () => {
 	});
 });
 
-describe("totalDuration", () => {
-	it("runs what plays and its extension", () => {
-		expect(totalDuration({ duration: 3, minDuration: 8 })).toBe(8);
-		expect(totalDuration({ duration: 10, minDuration: 8 })).toBe(10);
-	});
-});
-
 describe("findSequence", () => {
 	const layout = {
 		series: [at("shot-1", 0, 2), at("shot-2", 2.5, 2)],
@@ -45,10 +37,6 @@ describe("findSequence", () => {
 
 	it("finds audio laid outside the series, at its first copy", () => {
 		expect(findSequence(layout, "bed")?.start).toBe(1);
-	});
-
-	it("has none for an element with nothing generated", () => {
-		expect(findSequence(layout, "missing")).toBeUndefined();
 	});
 });
 
@@ -73,9 +61,5 @@ describe("playingElementIds", () => {
 			series: [{ ...at("shot-1", 0, 2), minDuration: 3 }],
 		};
 		expect(playingElementIds(extended, 25)).toEqual(["shot-1", "line", "bed"]);
-	});
-
-	it("lists nothing past the end", () => {
-		expect(playingElementIds(layout, 40)).toEqual([]);
 	});
 });

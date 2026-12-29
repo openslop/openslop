@@ -11,6 +11,10 @@ Follow @CONVENTIONS.md, the canonical coding style for this repo.
   - `/web-design-guidelines`
   - `/vercel-react-best-practices`
   - Check against @CONVENTIONS.md
+- For anything interactive, trace it off the happy path: undo, cancel, reload, and an edit or upload while a generation runs.
+- Check every visual change in a browser, in light and dark mode and at a narrow width: headless when unattended, visible otherwise.
+- Before pushing, have a fresh agent review the diff knowing only what it is for. Fix what holds up and repeat with a new agent until one comes back clean, three rounds at most. If they keep finding real problems, simplify the design.
+- A change to `README.md` or `docs/local-mode.md` goes into its translations in `docs/readme/` too.
 
 ## Project structure
 

@@ -100,7 +100,7 @@ Click your profile icon, then **Settings** > **Add providers**, and connect a pr
 
 - **Everything:** all 7 types: Text, Speech, Images, Videos, Music, Sound and Captions.
 - **Faceless voiceover videos:** Text, Speech and Images.
-- **Cinematic videos:** Text and Videos.
+- **Cinematic videos:** Text, Videos and Music.
 
 </td>
 <td width="50%">

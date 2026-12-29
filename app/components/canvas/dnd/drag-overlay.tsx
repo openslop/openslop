@@ -1,5 +1,5 @@
-import { useMemo } from "react";
-import { createEditor, Descendant } from "slate";
+import { useState } from "react";
+import { createEditor } from "slate";
 import { Editable, Slate } from "slate-react";
 import type { ContentElement } from "@/lib/canvas/types";
 import { useAssets } from "@/lib/canvas/use-assets";
@@ -19,15 +19,11 @@ const renderElement = renderCanvasElement({
 /** Draws the dragged card in a throwaway editor, with the assets so its name chips still resolve. */
 export function DragOverlayPreview({ block }: { block: ContentElement }) {
 	const assets = useAssets();
-	const editor = useMemo(() => withCanvas(createEditor()), []);
-	const value = useMemo<Descendant[]>(
-		() => structuredClone([...assets, block]),
-		[assets, block],
-	);
+	const [editor] = useState(() => withCanvas(createEditor()));
 
 	return (
 		<div className={styles.dragOverlay}>
-			<Slate editor={editor} initialValue={value}>
+			<Slate editor={editor} initialValue={structuredClone([...assets, block])}>
 				<Editable
 					readOnly={true}
 					renderElement={renderElement}

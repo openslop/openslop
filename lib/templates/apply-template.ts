@@ -1,14 +1,15 @@
 import { Editor } from "slate";
 import { requireAsset } from "@/lib/canvas/assets";
 import {
-	removeAssets,
+	removeProjectAssets,
 	setAsset,
 	setReferenceImages,
 } from "@/lib/canvas/asset-ops";
 import { buildNode } from "@/lib/generation/generation-graph";
 import type { BuildContext } from "@/lib/generation/graph";
 import type { GenerationQueue } from "@/lib/generation/queue";
-import { ProjectDataSchema, type ProjectStore } from "@/lib/project/store";
+import type { ProjectStore } from "@/lib/project/store";
+import { DEFAULT_VIDEO_FORMAT } from "@/lib/project/video-format";
 import { getTemplate } from "./templates";
 
 export function applyTemplate(
@@ -19,19 +20,17 @@ export function applyTemplate(
 	templateId: string,
 ) {
 	const template = getTemplate(templateId);
-	const { title, scriptSettings } = ProjectDataSchema.parse({});
-	store.setState({
-		title,
-		scriptSettings: {
-			...scriptSettings,
-			template: template.id,
-			length: template.length,
-		},
+	const { setTitle, updateScriptSettings } = store.getState();
+	setTitle("");
+	updateScriptSettings({
+		template: template.id,
+		length: template.length,
+		format: DEFAULT_VIDEO_FORMAT,
 	});
 
 	const characters = Object.entries(template.characters);
 	Editor.withoutNormalizing(editor, () => {
-		removeAssets(editor);
+		removeProjectAssets(editor);
 
 		setAsset(editor, "asset_style", undefined, {
 			text: template.style.description,

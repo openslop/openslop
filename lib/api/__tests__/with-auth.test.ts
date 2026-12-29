@@ -7,10 +7,6 @@ vi.mock("next/headers", () => ({
 	headers: async () => new Headers({ "x-vercel-id": "iad1::abc-123" }),
 }));
 
-vi.mock("../logger", () => ({
-	logger: { error: vi.fn() },
-}));
-
 describe("withErrorEnvelope", () => {
 	it("returns a generic message and logs the internal error under the platform request id", async () => {
 		const internal =
