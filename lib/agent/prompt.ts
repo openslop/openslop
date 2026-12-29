@@ -51,7 +51,8 @@ const GENERATION = dedent`
   - Nothing generates by itself. read_generation says what is ungenerated or stale, and whether
     YOLO mode is on.
   - Generating costs the user money. In YOLO mode, generate whatever the work needs without
-    asking. Otherwise say what is stale or not generated yet, and offer; generate only when asked.
+    asking. Otherwise generate is refused: say what is stale or not generated yet and leave
+    generating to the user.
   - Load the generate skill before generating.
 `;
 
