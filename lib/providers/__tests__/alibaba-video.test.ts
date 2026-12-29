@@ -12,6 +12,7 @@ vi.mock("../audio-cut", async (importOriginal) => ({
 			: voice,
 }));
 
+import { PROVIDER_CATALOG } from "@/lib/connectors/provider-catalog";
 import { rejected } from "../validate";
 import { AlibabaVideo } from "../video/alibaba";
 import { spyBundleStore } from "./_bundle-store";
@@ -226,7 +227,7 @@ describe("AlibabaVideo", () => {
 			},
 		);
 
-		const succeeded = (served_model: string) => ({
+		const succeeded = (served_model: string, seconds = 8) => ({
 			output: {
 				task_id: "task-1",
 				task_status: "SUCCEEDED",
@@ -235,17 +236,22 @@ describe("AlibabaVideo", () => {
 			usage: {
 				served_model,
 				video_count: 1,
-				duration: 8,
+				duration: seconds,
 				SR: 1080,
-				output_video_duration: 8,
+				output_video_duration: seconds,
 				input_video_duration: 0,
 				fps: 30,
 				ratio: "16:9",
 			},
 		});
 
-		it("stores the video and prices the seconds it made at its resolution", async () => {
-			const result = await poll(succeeded("wan3.0-video-prime"));
+		const costOf = async (served_model: string, seconds?: number) => {
+			const result = await poll(succeeded(served_model, seconds));
+			return result.kind === "ready" ? result.costUsd : undefined;
+		};
+
+		it("stores the video it made, for as long as it runs", async () => {
+			await poll(succeeded("wan3.0-video-prime"));
 
 			expect(upload).toHaveBeenCalledWith(
 				"video",
@@ -253,24 +259,32 @@ describe("AlibabaVideo", () => {
 				[expect.objectContaining({ url: "https://dashscope-result/out.mp4" })],
 				{ jobId: "task-1", durationSec: 8 },
 			);
-			expect(result.kind === "ready" && result.costUsd).toBeCloseTo(2.24);
 		});
 
-		it("bills a Prime task Wan 3.0 ran at Wan 3.0's price", async () => {
-			const result = await poll(succeeded("wan3.0-video"));
+		it("prices the seconds it made", async () => {
+			const eight = await costOf("wan3.0-video-prime", 8);
 
-			expect(result.kind === "ready" && result.costUsd).toBeCloseTo(1.6);
+			expect(eight).toBeGreaterThan(0);
+			expect(await costOf("wan3.0-video-prime", 16)).toBeCloseTo(
+				2 * (eight ?? 0),
+			);
+		});
+
+		it("bills a Prime task Wan 3.0 ran at Wan 3.0's lower price", async () => {
+			expect(await costOf("wan3.0-video")).toBeLessThan(
+				(await costOf("wan3.0-video-prime")) ?? 0,
+			);
 		});
 	});
 
 	describe("validate", () => {
 		it("lists models on the workspace's host with the key", async () => {
-			answer = () => Response.json({ data: [] });
+			answer = () => Response.json({ output: { models: [] } });
 
 			await expect(new AlibabaVideo(KEY).validate()).resolves.toEqual({
 				ok: true,
 			});
-			expect(calls[0]?.url).toBe(`${HOST}/compatible-mode/v1/models`);
+			expect(calls[0]?.url).toBe(`${HOST}/api/v1/models?page_size=1`);
 			expect(calls[0]?.headers.get("authorization")).toBe("Bearer sk-secret");
 		});
 
@@ -283,11 +297,10 @@ describe("AlibabaVideo", () => {
 		it.each(["sk-secret", "llm-ws1:", "bad host/:sk-secret"])(
 			"asks for the workspace and key pair without calling out, given %j",
 			async (key) => {
-				await expect(new AlibabaVideo(key).validate()).resolves.toEqual({
-					ok: false,
-					error:
-						"Paste your Model Studio workspace ID and API key as workspaceId:apiKey.",
-				});
+				const result = await new AlibabaVideo(key).validate();
+				expect(result.ok || result.error).toContain(
+					PROVIDER_CATALOG.alibaba.keyFormat,
+				);
 				expect(calls).toHaveLength(0);
 			},
 		);

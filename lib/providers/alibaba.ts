@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { PROVIDER_CATALOG } from "@/lib/connectors/provider-catalog";
 import type { ValidationResult } from "@/lib/connectors/provider-key";
 import { validateByProbe } from "./validate";
 
@@ -39,7 +40,7 @@ export async function alibabaFetch<T>(
 	return schema.parse(body);
 }
 
-/** Listing models is free and checks the key against its own workspace. */
+/** Listing models checks the key against its own workspace. */
 export const validateAlibabaKey = async (
 	key: string,
 ): Promise<ValidationResult> => {
@@ -47,9 +48,8 @@ export const validateAlibabaKey = async (
 	if (!account.success)
 		return {
 			ok: false,
-			error:
-				"Paste your Model Studio workspace ID and API key as workspaceId:apiKey.",
+			error: `Paste your Model Studio workspace ID and API key as ${PROVIDER_CATALOG.alibaba.keyFormat}.`,
 		};
 	const { host, headers } = account.data;
-	return validateByProbe(`${host}/compatible-mode/v1/models`, { headers });
+	return validateByProbe(`${host}/api/v1/models?page_size=1`, { headers });
 };
