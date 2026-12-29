@@ -157,22 +157,20 @@ describe("voicePreview for a voice the vendor has no preview of", () => {
 		fetchMock.mockResolvedValue(upstream(2));
 	});
 
-	it.each([
-		["its own language", "fr", PREVIEW_LINES.fr],
-		["English when it names none", undefined, PREVIEW_LINES.en],
-	])(
-		"has the voice speak a preview line in %s",
-		async (_, language, prompt) => {
-			getVoice.mockResolvedValue({ ...VOICE, previewUrl: undefined, language });
-			await voicePreview(tts, { ...CARTESIA, voiceId: "v-sol" });
+	it("has the voice speak a preview line in its own language", async () => {
+		getVoice.mockResolvedValue({
+			...VOICE,
+			previewUrl: undefined,
+			language: "fr",
+		});
+		await voicePreview(tts, { ...CARTESIA, voiceId: "v-sol" });
 
-			expect(generate).toHaveBeenCalledWith(
-				expect.objectContaining({ voiceId: "v-sol", prompt }),
-			);
-		},
-	);
+		expect(generate).toHaveBeenCalledWith(
+			expect.objectContaining({ voiceId: "v-sol", prompt: PREVIEW_LINES.fr }),
+		);
+	});
 
-	it("has the voice speak a preview line, and stores that", async () => {
+	it("has a voice that names no language speak an English preview line, and stores that", async () => {
 		const preview = await voicePreview(tts, { ...CARTESIA, voiceId: "v-sol" });
 
 		expect(generate).toHaveBeenCalledWith(

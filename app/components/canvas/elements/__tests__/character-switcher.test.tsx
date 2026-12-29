@@ -43,6 +43,10 @@ function render(name: string | undefined, characters: string[]) {
 }
 
 describe("CharacterSwitcher", () => {
+	it("says who speaks", () => {
+		expect(label(render("Hero", ["Hero"]))).toBe(`Hero. ${LABEL}`);
+	});
+
 	it("says a line has no character picked", () => {
 		expect(label(render(undefined, ["Hero"]))).toBe(
 			`No character picked for this line. ${LABEL}`,
@@ -79,7 +83,7 @@ describe("picking who speaks", () => {
 			</TooltipProvider>,
 		);
 
-		await openMenu(`button[aria-label="${LABEL}"]`);
+		await openMenu(`button[aria-label="Hero. ${LABEL}"]`);
 		await chooseMenuItem("Villain");
 
 		const [spoken] = findElementById(canvas.editor, "el") ?? [];
