@@ -38,10 +38,7 @@ beforeEach(async () => {
 	});
 });
 
-afterEach(() => {
-	act(() => root.unmount());
-	vi.useRealTimers();
-});
+afterEach(() => act(() => root.unmount()));
 
 const press = (selector: string) =>
 	act(async () => {

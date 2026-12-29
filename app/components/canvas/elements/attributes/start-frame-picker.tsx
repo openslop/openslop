@@ -253,7 +253,11 @@ export function StartFramePicker(target: AttributeTarget) {
 				tooltip={summaryOf(target.label, summary)}
 				lead={<FrameSourceLead element={target.element} source={source} />}
 			/>
-			<PopoverContent align="end" className={THUMBNAIL_POPOVER_WIDTH}>
+			<PopoverContent
+				align="end"
+				aria-label={target.label}
+				className={THUMBNAIL_POPOVER_WIDTH}
+			>
 				<StartFrameOptions {...target} />
 			</PopoverContent>
 		</Popover>

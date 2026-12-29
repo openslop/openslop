@@ -1,4 +1,6 @@
+import mapValues from "lodash/mapValues";
 import pick from "lodash/pick";
+import pickBy from "lodash/pickBy";
 import { z } from "zod";
 import { createEmitter } from "@/lib/store/emitter";
 import { AssetResultSchema } from "../connectors/types";
@@ -97,8 +99,9 @@ export class GenerationStore {
 	getResultRevision = () => this.resultRevision;
 
 	outcomes = (): SavedOutcomes =>
-		Object.fromEntries(
-			Array.from(this.generations, ([id, { outcome }]) => [id, outcome]),
+		pickBy(
+			mapValues(Object.fromEntries(this.generations), "outcome"),
+			({ state }) => state !== "empty",
 		);
 
 	ids = (): string[] => Array.from(this.generations.keys());
@@ -139,13 +142,12 @@ export class GenerationStore {
 	}
 
 	settle(id: string, outcome: Outcome) {
-		this.setJob(id, null);
+		this.dropJob(id);
 		this.setOutcome(id, outcome);
 	}
 
 	dropJob(id: string) {
-		if (this.get(id).outcome.state === "empty") this.generations.delete(id);
-		else this.setJob(id, null);
+		this.setJob(id, null);
 	}
 
 	copy(fromId: string, toId: string) {

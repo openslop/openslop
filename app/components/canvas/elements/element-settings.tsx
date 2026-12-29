@@ -22,7 +22,6 @@ interface SettingsProps {
 	element: GeneratableElement;
 }
 
-/** The generation settings laid flat, for a header with room. */
 export function FlatGenerationSettings({ element }: SettingsProps) {
 	return elementSchema(element).generationSettingsDefs.map((def) => (
 		<FlatAttribute key={def.key} element={element} def={def} />
@@ -73,7 +72,7 @@ function SettingsMenu({
 					<Icon />
 				</HeaderIconButton>
 			</PopoverTrigger>
-			<PopoverContent align="start" className="w-64">
+			<PopoverContent align="start" aria-label={title} className="w-64">
 				<SectionTitle>{title}</SectionTitle>
 				<p className="mb-2 text-label-xs text-muted-foreground">{note}</p>
 				<div className="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-2">

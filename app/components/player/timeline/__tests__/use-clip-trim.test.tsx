@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 
+import { act } from "react";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { content, scene } from "@/lib/canvas/__tests__/_fixtures";
 import {
@@ -56,9 +57,14 @@ const stored = () => {
 	return element;
 };
 
-function dragHandle(edge: "start" | "end", fromX: number, toX: number) {
+function handleOf(edge: "start" | "end") {
 	const handle = document.querySelector(`[data-testid="${edge}"]`);
 	if (!handle) throw new Error(`no ${edge} handle`);
+	return handle;
+}
+
+function dragHandle(edge: "start" | "end", fromX: number, toX: number) {
+	const handle = handleOf(edge);
 	pointer(handle, "pointerdown", fromX);
 	pointer(handle, "pointermove", toX);
 	pointer(handle, "pointerup", toX);
@@ -88,4 +94,18 @@ it("snaps a dragged edge to a target within reach", () => {
 	dragHandle("end", 100, 98);
 
 	expect(getTrimEnd(stored())).toBe(NEARBY_SEC);
+});
+
+it("brings back what was trimmed off a double-clicked edge, keeping the other trim", () => {
+	dragHandle("start", 0, 30);
+	dragHandle("end", 100, 70);
+
+	act(() => {
+		handleOf("end").dispatchEvent(
+			new MouseEvent("dblclick", { bubbles: true }),
+		);
+	});
+
+	expect(getTrimEnd(stored())).toBeUndefined();
+	expect(getTrimStart(stored())).toBe(3);
 });

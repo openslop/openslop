@@ -44,7 +44,7 @@ function TogglePopover({
 					</Button>
 				</PopoverTrigger>
 			</SimpleTooltip>
-			<PopoverContent align="start" className="w-72">
+			<PopoverContent align="start" aria-label={label} className="w-72">
 				<AttributePopoverSection
 					title={label}
 					action={

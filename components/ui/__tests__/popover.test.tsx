@@ -14,7 +14,7 @@ beforeEach(() => {
 	act(() =>
 		root.render(
 			<Popover open onOpenChange={onOpenChange}>
-				<PopoverContent>
+				<PopoverContent aria-label="Export">
 					<PopoverHeader title="Export" />
 				</PopoverContent>
 			</Popover>,

@@ -10,7 +10,7 @@ import {
 
 describe("CaptionStyleSchema", () => {
 	it("accepts every preset", () => {
-		for (const preset of CAPTION_PRESETS) {
+		for (const preset of Object.values(CAPTION_PRESETS)) {
 			expect(CaptionStyleSchema.parse(preset.style)).toEqual(preset.style);
 		}
 	});

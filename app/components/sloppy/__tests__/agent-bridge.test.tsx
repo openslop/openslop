@@ -21,6 +21,7 @@ const state = vi.hoisted(() => ({
 	onStatus: undefined as ((status: string) => void) | undefined,
 	tracked: [] as unknown[],
 	tab: "",
+	joined: undefined as { topic: string; private: boolean } | undefined,
 }));
 
 let editor: Editor;
@@ -57,14 +58,17 @@ vi.mock("@/lib/supabase/client", () => ({
 		};
 		return {
 			channel: (
-				_name: string,
-				{ config }: { config: { presence: { key: string } } },
+				topic: string,
+				{ config }: { config: { private: boolean; presence: { key: string } } },
 			) => {
 				state.tab = config.presence.key;
+				state.joined = { topic, private: config.private };
 				return channel;
 			},
 			realtime: { setAuth: async () => {} },
-			removeChannel: async () => {},
+			removeChannel: async () => {
+				state.onCall = undefined;
+			},
 		};
 	},
 }));
@@ -114,6 +118,18 @@ describe("AgentBridge", () => {
 		expect(state.answers).toEqual([
 			{ id, outcome: { ok: true, output: "My slop" } },
 		]);
+	});
+
+	it("takes calls only on the user's own private channel", () => {
+		expect(state.joined).toEqual({ topic: "agent:user-1", private: true });
+	});
+
+	it("takes no more calls once the user leaves the project", async () => {
+		act(() => root.render(null));
+
+		await call({}, "read_title");
+
+		expect(state.runTool).not.toHaveBeenCalled();
 	});
 
 	it("leaves a call to the project tab opened after it", async () => {
