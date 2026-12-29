@@ -56,8 +56,6 @@ export function AttributeBadge({
 	const [value, setValue] = useAttribute(element, attrKey);
 	if (!edit) return null;
 
-	const summary = summaryOf(label, value);
-
 	if (edit.kind === "images") {
 		const target = { element, attrKey, label };
 		return edit.continuity ? (
@@ -79,9 +77,9 @@ export function AttributeBadge({
 				value={value}
 				onCommit={setValue}
 				label={label}
-				tooltip={summary}
 				placeholder={edit.placeholder}
 				rows={edit.rows}
+				icon={edit.icon}
 			/>
 		);
 	}
@@ -137,7 +135,10 @@ export function AttributeBadge({
 
 	return (
 		<EnumMenu element={element} def={def} options={edit.value.options}>
-			<ButtonMenuTrigger icon={<edit.icon />} aria-label={summary}>
+			<ButtonMenuTrigger
+				icon={<edit.icon />}
+				aria-label={summaryOf(label, value)}
+			>
 				{formatValue(value, unit)}
 			</ButtonMenuTrigger>
 		</EnumMenu>

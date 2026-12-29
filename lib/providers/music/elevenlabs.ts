@@ -29,7 +29,7 @@ export class ElevenLabsMusic
 					: undefined,
 			modelId: params.model as MusicModelId,
 			outputFormat: ELEVENLABS_OUTPUT_FORMAT,
-			forceInstrumental: !isToggleOn(params.lyrics),
+			forceInstrumental: !isToggleOn(params.vocals),
 		});
 	}
 }

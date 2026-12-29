@@ -260,7 +260,15 @@ describe("API routes", () => {
 				mediaUrl: `${BLOB_BASE_URL}/assets/upload/user/a1/clip.mp4`,
 			},
 		],
-		["music", { prompt: "jazz", lyrics: "true", durationSeconds: 30 }],
+		[
+			"music",
+			{
+				prompt: "jazz",
+				vocals: "true",
+				lyrics: "Morning light",
+				durationSeconds: 30,
+			},
+		],
 	])("keeps everything a %s request asked for", async (type, body) => {
 		const { POST } = await assetRoute(type);
 		await POST(makeRequest(`/api/v1/${type}`, body));
