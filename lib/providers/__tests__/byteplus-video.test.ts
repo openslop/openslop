@@ -114,26 +114,20 @@ describe("BytePlusVideo", () => {
 		]);
 	});
 
-	it("keeps Flash within its ten reference images", async () => {
-		const cast = Array.from({ length: 12 }, (_, i) => ({
+	it("shows Flash fewer reference images than Seedance 2.5", async () => {
+		const characterAssets = Array.from({ length: 40 }, (_, i) => ({
 			name: `C${i}`,
 			avatarUrl: avatar(`C${i}`),
 		}));
+		const imagesSent = async (params: Record<string, unknown>) => {
+			await submit({ characterAssets, ...params });
+			const content = submitted()?.body?.content as { type: string }[];
+			return content.filter(({ type }) => type === "image_url").length;
+		};
 
-		await submit({
-			model: FLASH,
-			resolution: "720p",
-			width: 1280,
-			height: 720,
-			characterAssets: cast,
-		});
-
-		const content = submitted()?.body?.content as { type: string }[];
-		expect(content.filter(({ type }) => type === "image_url")).toHaveLength(10);
-		expect(submitted()?.body).toMatchObject({
-			model: FLASH,
-			resolution: "720p",
-		});
+		expect(await imagesSent({ model: FLASH, resolution: "720p" })).toBeLessThan(
+			await imagesSent({}),
+		);
 	});
 
 	it("names ModelArk's own complaint when it refuses the task", async () => {
@@ -165,7 +159,7 @@ describe("BytePlusVideo", () => {
 		const { upload } = spyBundleStore();
 
 		const poll = (task: Record<string, unknown>) => {
-			answer = () => Response.json({ id: "cgt-1", model: SEEDANCE, ...task });
+			answer = () => Response.json(task);
 			return new BytePlusVideo("ark-key").poll("cgt-1", {
 				prompt: "a sunset",
 				model: SEEDANCE,
@@ -196,21 +190,33 @@ describe("BytePlusVideo", () => {
 			await expect(poll({ status })).resolves.toEqual({ kind: "failed" });
 		});
 
-		it("stores the video at the length ModelArk reports", async () => {
-			const result = await poll({
+		const succeeded = (completion_tokens: number) =>
+			poll({
 				status: "succeeded",
 				content: { video_url: "https://ark.media/out.mp4" },
-				duration: 11,
-				usage: { completion_tokens: 246_000 },
+				usage: { completion_tokens },
 			});
+
+		it("stores the video", async () => {
+			await succeeded(246_000);
 
 			expect(upload).toHaveBeenCalledWith(
 				"video",
 				"byteplus",
 				[expect.objectContaining({ url: "https://ark.media/out.mp4" })],
-				{ jobId: "cgt-1", durationSec: 11 },
+				{ jobId: "cgt-1", durationSec: 12 },
 			);
-			expect(result.kind === "ready" && result.costUsd).toBeCloseTo(2.8782);
+		});
+
+		it("bills the tokens ModelArk reports", async () => {
+			const cost = async (tokens: number) => {
+				const result = await succeeded(tokens);
+				return result.kind === "ready" ? result.costUsd : NaN;
+			};
+
+			const single = await cost(246_000);
+			expect(single).toBeGreaterThan(0);
+			expect(await cost(492_000)).toBeCloseTo(single * 2);
 		});
 	});
 

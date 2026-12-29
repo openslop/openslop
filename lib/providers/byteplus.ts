@@ -1,7 +1,6 @@
 import { z } from "zod";
 import { validateByProbe } from "./validate";
 
-// From BytePlus's own SDK (byteplus-python-sdk-v2, byteplussdkarkruntime).
 const BASE_URL = "https://ark.ap-southeast.bytepluses.com/api/v3";
 
 export const TASKS = "/contents/generations/tasks";

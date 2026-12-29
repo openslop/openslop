@@ -51,7 +51,7 @@ export const PROVIDER_CATALOG: Record<typeof HOSTED_PROVIDER, ProviderMeta> &
 		name: "BytePlus ModelArk",
 		description: "Seedance video generation from ByteDance.",
 		mark: { src: logo("bytedance").light, masked: false },
-		keysUrl: "https://console.byteplus.com/ark",
+		keysUrl: "https://ai.byteplus.com/ark/region:ap-southeast-1/apiKey",
 	},
 	runware: {
 		name: "Runware",
