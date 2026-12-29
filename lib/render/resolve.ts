@@ -36,12 +36,18 @@ export function resolveElements(
 			const result = getResult(element.id);
 			const url = getPrimaryUrl(result, spec.outputKind);
 			if (!result || !url) {
-				const nextVisualOrSpeech = scene.children
-					.slice(index + 1)
-					.find((after) =>
-						isSpeech(after) ? getResult(after.id) : isForeground(after),
+				const generatedSpeechPlaysOver =
+					isForeground(element) &&
+					isSpeech(
+						scene.children
+							.slice(index + 1)
+							.find((after) =>
+								isSpeech(after)
+									? getResult(after.id) !== null
+									: isForeground(after),
+							),
 					);
-				if (isForeground(element) && isSpeech(nextVisualOrSpeech))
+				if (generatedSpeechPlaysOver)
 					resolved.push({ ...identity, ...PLACEHOLDER_MEDIA });
 				continue;
 			}
