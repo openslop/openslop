@@ -118,5 +118,5 @@ export function useResize({
 		},
 	};
 
-	return { size, handleProps, resizing };
+	return { size, handle: { axis, resizing, handleProps } };
 }

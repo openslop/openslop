@@ -5,16 +5,14 @@ import { createRoot } from "react-dom/client";
 import { describe, expect, it } from "vitest";
 import { useTimelineZoom, ZOOM_RANGE } from "../use-timeline-zoom";
 
-function renderTimelineHook(
-	totalDurationSec = 100,
-	viewportWidth = 1000,
-	playheadSec = 0,
-) {
+const VIEWPORT_WIDTH = 1000;
+
+function renderTimelineHook(totalDurationSec: number, playheadSec = 0) {
 	let latest: ReturnType<typeof useTimelineZoom> | undefined;
 	const scroller = {
 		scrollLeft: 0,
 		scrollTo({ left }: { left: number }) {
-			const max = totalDurationSec * (latest?.pxPerSec ?? 0) - viewportWidth;
+			const max = totalDurationSec * (latest?.pxPerSec ?? 0) - VIEWPORT_WIDTH;
 			this.scrollLeft = Math.min(Math.max(left, 0), Math.max(max, 0));
 		},
 	};
@@ -22,7 +20,7 @@ function renderTimelineHook(
 	function TestHarness() {
 		latest = useTimelineZoom(
 			totalDurationSec,
-			viewportWidth,
+			VIEWPORT_WIDTH,
 			viewport,
 			() => playheadSec,
 		);
@@ -56,7 +54,7 @@ function renderTimelineHook(
 
 describe("useTimelineZoom", () => {
 	it("scales pxPerSec by the zoom percent", () => {
-		const hook = renderTimelineHook(50, 1000);
+		const hook = renderTimelineHook(50);
 		expect(hook.current.pxPerSec).toBe(20);
 
 		hook.setZoom(250);
@@ -66,7 +64,7 @@ describe("useTimelineZoom", () => {
 	});
 
 	it("keeps the playhead at the same place on screen through every zoom", () => {
-		const hook = renderTimelineHook(100, 1000, 50);
+		const hook = renderTimelineHook(100, 50);
 		const playheadOnScreen = () =>
 			50 * hook.current.pxPerSec - hook.scroller.scrollLeft;
 		expect(playheadOnScreen()).toBe(500);
@@ -81,7 +79,7 @@ describe("useTimelineZoom", () => {
 	});
 
 	it("steps the buttons through the zoom stops, from wherever a drag left off", () => {
-		const hook = renderTimelineHook(100, 1000);
+		const hook = renderTimelineHook(100);
 		expect(hook.current.canZoomOut).toBe(false);
 
 		hook.zoomIn();

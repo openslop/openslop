@@ -1,9 +1,9 @@
 import type { ComponentType, ReactNode } from "react";
-import type { GeneratedElement } from "@/lib/canvas/types";
+import type { GeneratableElement } from "@/lib/canvas/types";
 
 /** The attribute of an element an editor sets. */
 export type AttributeTarget = {
-	element: GeneratedElement;
+	element: GeneratableElement;
 	attrKey: string;
 	label: string;
 };

@@ -21,11 +21,26 @@ describe("secondsCap", () => {
 	);
 });
 
+/** Silent 128 kbps, 44.1 kHz MPEG-1 Layer III frames, 1152 samples in 417 bytes each. */
+const mp3 = (seconds: number): ArrayBuffer => {
+	const frame = Buffer.alloc(417);
+	frame.writeUInt32BE(0xfffb9000);
+	const frames = Math.round((seconds * 44100) / 1152);
+	return new Uint8Array(Buffer.alloc(frames * frame.length, frame)).buffer;
+};
+
 describe("trimAudio", () => {
 	it("keeps the opening seconds of a WAV in a WAV", async () => {
 		const { data, contentType } = await trimAudio(wav(10), 4);
 
 		expect(contentType).toMatch(/^audio\/wav/);
+		expect(await audioDurationSec(data)).toBeCloseTo(4, 1);
+	});
+
+	it("keeps the opening seconds of an MP3 in an MP3", async () => {
+		const { data, contentType } = await trimAudio(mp3(10), 4);
+
+		expect(contentType).toBe("audio/mpeg");
 		expect(await audioDurationSec(data)).toBeCloseTo(4, 1);
 	});
 
@@ -88,10 +103,15 @@ describe("cutVoice", () => {
 		await cutVoice(VOICE, 4);
 		await cutVoice(VOICE, 4);
 		await cutVoice(VOICE, 5);
+		await cutVoice(
+			{ ...VOICE, url: "https://assets.test/assets/preview/voice/mira/audio" },
+			4,
+		);
 
 		const ids = upload.mock.calls.map((call) => call[4]?.id);
 		expect(ids[0]).toBe(ids[1]);
 		expect(ids[2]).not.toBe(ids[0]);
+		expect(ids[3]).not.toBe(ids[0]);
 	});
 
 	it.each([10, Infinity, 9.96])(

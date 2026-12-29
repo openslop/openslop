@@ -1,5 +1,5 @@
 import mapValues from "lodash/mapValues";
-import type { CanvasElement, GeneratedElement } from "@/lib/canvas/types";
+import type { CanvasElement, GeneratableElement } from "@/lib/canvas/types";
 import type {
 	AssetResult,
 	ConnectorPlugin,
@@ -19,14 +19,14 @@ export const pluginCtx = ({
 
 export const readsOf = (
 	plugin: ConnectorPlugin,
-	element: GeneratedElement,
+	element: GeneratableElement,
 	canvas: CanvasElement[] = [],
 	settings?: BuildContext["settings"],
 ) => pluginRecords([plugin], "reads", element, buildCtx(canvas, { settings }));
 
 export const dependenciesOf = (
 	plugin: ConnectorPlugin,
-	element: GeneratedElement,
+	element: GeneratableElement,
 	canvas: CanvasElement[] = [],
 ) =>
 	mapValues(

@@ -23,7 +23,7 @@ import {
 	type AttributeChanges,
 } from "./editor-ops";
 import { createCanvasElement } from "./create-canvas-element";
-import { isAssetElement, isProjectAsset } from "./guards";
+import { isProjectAsset } from "./guards";
 import { insertElement } from "./insert-element";
 import { getElementBodyText } from "./osml-serializer";
 import type { ElementVersion } from "@/lib/generation/versions";
@@ -116,21 +116,19 @@ export function clearDraft(editor: Editor, draft: AssetElement): void {
 	);
 }
 
-export function removeAssets(editor: Editor): void {
-	Transforms.removeNodes(editor, { at: [], match: isAssetElement });
-}
-
-/** Returns what puts it back. */
-export function removeAsset(
+/** Returns what puts them back, at the top. */
+function removeMatching(
 	editor: Editor,
-	type: AssetType,
-	name?: string,
+	match: (node: unknown) => boolean,
 ): () => void {
-	const match = (node: unknown) => isAsset(node, type, name);
 	const removed = editor.children.filter(match);
 	Transforms.removeNodes(editor, { at: [], match });
 	return () => Transforms.insertNodes(editor, removed, { at: [0] });
 }
+
+/** Returns what puts it back. */
+export const removeAsset = (editor: Editor, type: AssetType, name?: string) =>
+	removeMatching(editor, (node) => isAsset(node, type, name));
 
 export function addNamedAsset(
 	editor: Editor,
@@ -154,9 +152,5 @@ export function removeProjectAssets(editor: Editor): () => void {
 }
 
 /** Removes everything named `name`, returning what puts it back. */
-export function removeNamedAsset(editor: Editor, name: string): () => void {
-	const theirs = (node: unknown) => isNamedAsset(node, name);
-	const removed = editor.children.filter(theirs);
-	Transforms.removeNodes(editor, { at: [], match: theirs });
-	return () => Transforms.insertNodes(editor, removed, { at: [0] });
-}
+export const removeNamedAsset = (editor: Editor, name: string) =>
+	removeMatching(editor, (node) => isNamedAsset(node, name));

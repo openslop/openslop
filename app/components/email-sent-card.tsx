@@ -2,6 +2,7 @@
 
 import AuthCard from "./auth-card";
 import { Button } from "@/components/ui/button";
+import { FieldError } from "@/components/ui/field-error";
 import { Mail } from "@/components/ui/icon";
 
 interface EmailSentCardProps {
@@ -46,11 +47,7 @@ export default function EmailSentCard({
 			>
 				{loading ? "Sending…" : resendLabel}
 			</Button>
-			{error && (
-				<p role="alert" className="text-center text-body text-destructive">
-					{error}
-				</p>
-			)}
+			{error && <FieldError size="cta">{error}</FieldError>}
 		</AuthCard>
 	);
 }

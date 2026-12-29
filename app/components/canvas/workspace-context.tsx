@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { useSlateStatic } from "slate-react";
 import { isScriptEmpty } from "@/lib/canvas/scenes";
 import { createRequiredContext } from "@/lib/components/create-required-context";
@@ -23,10 +23,11 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
 		() => !isScriptEmpty(editor.children),
 	);
 
-	const value = useMemo(
-		() => ({ showWorkspace, openWorkspace: () => setShowWorkspace(true) }),
-		[showWorkspace],
+	return (
+		<WorkspaceContext
+			value={{ showWorkspace, openWorkspace: () => setShowWorkspace(true) }}
+		>
+			{children}
+		</WorkspaceContext>
 	);
-
-	return <WorkspaceContext value={value}>{children}</WorkspaceContext>;
 }

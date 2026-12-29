@@ -8,7 +8,7 @@ import {
 } from "@/app/components/models/model-select";
 import { MODEL_PROVENANCE } from "@/app/components/models/provenance";
 import { mergeAttrs } from "@/lib/canvas/editor-ops";
-import { connectorOf, type GeneratedElement } from "@/lib/canvas/types";
+import { connectorOf, type GeneratableElement } from "@/lib/canvas/types";
 import { modelSourceFor, resolveModel } from "@/lib/connectors/models";
 import { useModelChain } from "@/lib/connectors/use-default-models";
 import { flatAttributes } from "@/lib/canvas/element-attributes";
@@ -17,13 +17,11 @@ export function ModelAttribute({
 	element,
 	label,
 	look = "inline",
-	className,
 }: {
-	element: GeneratedElement;
+	element: GeneratableElement;
 	label: string;
 	/** `panel` matches the side panel's other dropdowns. */
 	look?: "inline" | "panel";
-	className?: string;
 }) {
 	const editor = useSlateStatic();
 	const chain = useModelChain();
@@ -38,9 +36,9 @@ export function ModelAttribute({
 			onChange={(next) => mergeAttrs(editor, element.id, next)}
 		>
 			{look === "panel" ? (
-				<ModelPanelTrigger model={value} label={label} className={className} />
+				<ModelPanelTrigger model={value} label={label} />
 			) : (
-				<ModelSelectTrigger model={value} label={label} className={className} />
+				<ModelSelectTrigger model={value} label={label} />
 			)}
 		</ModelSelect>
 	);

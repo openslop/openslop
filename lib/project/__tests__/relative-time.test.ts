@@ -1,13 +1,10 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, vi, beforeEach } from "vitest";
 import { relativeTime } from "../relative-time";
 
 describe("relativeTime", () => {
 	beforeEach(() => {
 		vi.useFakeTimers();
 		vi.setSystemTime(new Date("2026-06-12T12:00:00Z"));
-	});
-	afterEach(() => {
-		vi.useRealTimers();
 	});
 
 	const ago = (ms: number) => new Date(Date.now() - ms).toISOString();

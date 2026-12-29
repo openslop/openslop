@@ -7,10 +7,11 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import type { AssetResult } from "@/lib/connectors/types";
 import { namesOfKind, findAsset } from "@/lib/canvas/assets";
 import { asset } from "@/lib/canvas/__tests__/_assets";
+import { withAssets } from "@/lib/canvas/editor/with-assets";
 import { getElementBodyText } from "@/lib/canvas/osml-serializer";
-import { content, scene } from "@/lib/canvas/__tests__/_fixtures";
 import {
 	click,
+	clickButton,
 	mountOnCanvas,
 	type,
 } from "@/app/components/canvas/__tests__/_mount";
@@ -40,7 +41,7 @@ vi.mock("@/app/components/canvas/elements/output-preview", () => ({
 	OutputPreview: Nothing,
 }));
 vi.mock("@/app/components/canvas/elements/element-settings", () => ({
-	ElementSettings: Nothing,
+	GenerationSettingsMenu: Nothing,
 }));
 vi.mock("@/app/components/canvas/elements/attributes/model-attribute", () => ({
 	ModelAttribute: () => <button type="button">Avatar model</button>,
@@ -104,28 +105,28 @@ describe("NewNamedAssetDialog", () => {
 			</Dialog>,
 		);
 
-	it("hands on a character's name, normalized, and adds nothing itself", async () => {
+	it("hands on a character's name as written, minus braces and edge spaces, and adds nothing itself", async () => {
 		canvas = mountOnCanvas();
 		open();
 
 		await type(
 			field<HTMLInputElement>('input[aria-label="Character name"]'),
-			"narrator",
+			" DJ {Kai} ",
 		);
 		await click('button[type="submit"]');
 
-		expect(onCreated).toHaveBeenCalledWith("character", "Narrator");
+		expect(onCreated).toHaveBeenCalledWith("character", "DJ Kai");
 		expect(canvas.editor.children).toEqual([]);
 	});
 
 	it("hands on the kind picked", async () => {
 		canvas = mountOnCanvas();
-		open({ name: "old mill" });
+		open({ name: "Isle of Skye" });
 
 		await click('button[role="radio"]:nth-child(2)');
 		await click('button[type="submit"]');
 
-		expect(onCreated).toHaveBeenCalledWith("location", "Old Mill");
+		expect(onCreated).toHaveBeenCalledWith("location", "Isle of Skye");
 	});
 
 	it.each([
@@ -168,10 +169,7 @@ describe("ImageAssetEditDialog", () => {
 		await type(field<HTMLTextAreaElement>("textarea"), "a burnt mill");
 		expect(appearance()).toBe("a burnt mill");
 
-		const remove = Array.from(document.body.querySelectorAll("button")).find(
-			(button) => button.textContent === "Delete",
-		);
-		await act(async () => remove?.click());
+		await clickButton("Delete");
 		expect(onClose).toHaveBeenCalled();
 		expect(findAsset(canvas.editor.children, "asset_location", "Mill")).toBe(
 			undefined,
@@ -209,11 +207,7 @@ describe("CharacterEditDialog", () => {
 		const appearance = field<HTMLTextAreaElement>("textarea");
 		expect(appearance.readOnly).toBe(true);
 
-		const unlock = Array.from(document.body.querySelectorAll("button")).find(
-			(button) => button.textContent === "Unlock",
-		);
-		if (!unlock) throw new Error("no Unlock button");
-		await act(async () => unlock.click());
+		await clickButton("Unlock");
 
 		expect(appearance.readOnly).toBe(false);
 		expect(document.activeElement).toBe(appearance);
@@ -259,15 +253,38 @@ describe("CharacterEditDialog", () => {
 		expect(voiceEditorShown()).toBe(true);
 	});
 
-	it("starts a name no character has with the avatar and voice off", () => {
-		canvas = mountOnCanvas([scene([content("speech", "n1", "hello")])]);
-
+	it("brings a look switched off back from the toast's undo, in place of the blank one switched on since", async () => {
+		canvas = mountOnCanvas([mia("a girl"), miaVoice()]);
+		withAssets(canvas.editor);
 		open();
 
-		expect(isOn("Avatar")).toBe(false);
-		expect(isOn("Voice")).toBe(false);
-		expect(document.body.querySelector("textarea")).toBeNull();
-		expect(voiceEditorShown()).toBe(false);
+		await flip("Avatar");
+		const [message, { action }] = toast.mock.lastCall ?? [];
+		await flip("Avatar");
+		expect(appearanceOf("Mia")).toBe("");
+		act(() => action.props.onClick());
+
+		expect(message).toBe("Removed Mia's avatar");
+		expect(appearanceOf("Mia")).toBe("a girl");
+		expect(canvas.editor.children).toHaveLength(2);
+	});
+
+	it("keeps the avatar of a character with no voice, who would be lost without it", async () => {
+		canvas = mountOnCanvas([mia("a girl")]);
+		open();
+
+		await flip("Avatar");
+
+		expect(appearanceOf("Mia")).toBe("a girl");
+	});
+
+	it("keeps the voice of a character with no avatar, who would be lost without it", async () => {
+		canvas = mountOnCanvas([miaVoice()]);
+		open();
+
+		await flip("Voice");
+
+		expect(has("asset_voice")).toBe(true);
 	});
 
 	it("deletes the character's look and voice at once, closes, and brings them back from the toast's undo", async () => {
@@ -278,10 +295,7 @@ describe("CharacterEditDialog", () => {
 		]);
 		open();
 
-		const remove = Array.from(document.body.querySelectorAll("button")).find(
-			(button) => button.textContent === "Delete",
-		);
-		await act(async () => remove?.click());
+		await clickButton("Delete");
 
 		expect(namesOfKind(canvas.editor.children, "character")).toEqual([
 			"Narrator",

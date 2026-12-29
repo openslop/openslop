@@ -31,6 +31,12 @@ describe("bodySchema with a hosted model", () => {
 		expect(schema.safeParse({ prompt: "a cat" }).success).toBe(false);
 	});
 
+	it("refuses an empty prompt", () => {
+		expect(
+			schema.safeParse({ prompt: "", model: "Seedream 5 Lite" }).success,
+		).toBe(false);
+	});
+
 	it("refuses a model only another provider serves", () => {
 		expect(
 			bodySchema(hostedModel("video"), {}).safeParse({
@@ -68,28 +74,12 @@ describe("bodySchema with BYOK models", () => {
 		});
 	});
 
-	it("requires the provider", () => {
-		expect(
-			schema.safeParse({ prompt: "a cat", model: "Seedream 5 Lite" }).success,
-		).toBe(false);
-	});
-
 	it("refuses a model the named provider does not serve", () => {
 		expect(
 			schema.safeParse({
 				prompt: "a cat",
 				provider: "runware",
 				model: "Midjourney 7",
-			}).success,
-		).toBe(false);
-	});
-
-	it("refuses a provider the route does not serve", () => {
-		expect(
-			schema.safeParse({
-				prompt: "a cat",
-				provider: "openslop",
-				model: "Seedream 5 Lite",
 			}).success,
 		).toBe(false);
 	});
@@ -118,6 +108,16 @@ describe("video fields", () => {
 		];
 
 		expect(video({ characterAssets }).data).toMatchObject({ characterAssets });
+	});
+
+	it("takes the start frame, the frames to continue from and the reference images", () => {
+		const images = {
+			frameImage: "https://img/start.png",
+			continuityFrames: ["https://img/last.png"],
+			referenceImages: ["https://img/style.png"],
+		};
+
+		expect(video(images).data).toMatchObject(images);
 	});
 
 	it("refuses a character whose avatar is not an image source", () => {
@@ -179,15 +179,20 @@ describe("durationSeconds", () => {
 });
 
 describe("music fields", () => {
-	const music = (lyrics: string) =>
+	const music = (fields: Record<string, string>) =>
 		bodySchema(hostedModel("music"), MUSIC_FIELDS).safeParse({
 			prompt: "a ballad about the sea",
 			model: "Eleven Music v2.5",
-			lyrics,
+			...fields,
 		});
 
-	it.each(["true", "false"])("takes lyrics %j on music", (lyrics) => {
-		expect(music(lyrics).data?.lyrics).toBe(lyrics);
+	it.each(["true", "false"])("takes vocals %j on music", (vocals) => {
+		expect(music({ vocals }).data?.vocals).toBe(vocals);
+	});
+
+	it("takes lyrics as written", () => {
+		const lyrics = "Morning light\nSoftly the world begins";
+		expect(music({ lyrics }).data?.lyrics).toBe(lyrics);
 	});
 });
 

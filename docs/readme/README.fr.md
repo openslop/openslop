@@ -40,7 +40,7 @@
 
 ## Aperçu
 
-OpenSlop relie tous vos outils IA préférés dans un seul flux de travail pour que vous puissiez faire de belles vidéos en quelques minutes, sans plus jongler entre dix onglets. Vous apportez vos comptes IA, OpenSlop apporte le flux de travail. C'est tout.
+OpenSlop relie tous vos modèles préférés dans un seul flux de travail, quel que soit le fournisseur et où qu'ils tournent, pour que vous puissiez faire de belles vidéos en quelques minutes, sans plus jongler entre dix onglets. Vous apportez vos comptes IA, OpenSlop apporte le flux de travail. C'est tout.
 
 Ça tourne dans votre navigateur, rien à installer. Open source, gratuit pour toujours. Construit par des ingénieurs venus de Meta, Google, Stripe et Dropbox.
 
@@ -117,13 +117,13 @@ Generate all (tout générer) met chaque élément en file d'attente et lance d'
 
 ### Lecteur et timeline
 
-Regardez le montage se remplir, sous-titres mot par mot. Quatre pistes en dessous : visuels, voix, effets, musique. Parcourez la règle, sautez de scène en scène, ou passez à la bande storyboard.
+Regardez le montage se remplir, sous-titres mot par mot. Cinq pistes en dessous : sous-titres, visuels, voix, effets, musique. Parcourez la règle, sautez de scène en scène, ou passez à la bande storyboard.
 
 [Le lecteur →](../../app/components/player)
 
 </td>
 <td width="50%">
-  <img src="../../assets/features/timeline-dark.svg" alt="Le lecteur joue avec des sous-titres mot par mot pendant que la tête de lecture balaie une timeline à quatre pistes" width="100%">
+  <img src="../../assets/features/timeline-dark.svg" alt="Le lecteur joue avec des sous-titres mot par mot pendant que la tête de lecture balaie une timeline à cinq pistes" width="100%">
 </td>
 </tr>
 <tr>

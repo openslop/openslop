@@ -35,13 +35,11 @@ export const estimateTotalLength = defineTool({
 		if (!budget) return `${estimate} Target: auto, so any length is fine.`;
 
 		const { minSec, maxSec } = budget;
-		const verdict =
-			runtime < minSec
-				? `under by ${seconds(minSec - runtime)}`
-				: runtime > maxSec
-					? `over by ${seconds(runtime - maxSec)}`
-					: "within the target range";
-
-		return `${estimate} Target: ${length} (${seconds(minSec)} to ${seconds(maxSec)}) - ${verdict}.`;
+		const target = `${estimate} Target: ${length} (${seconds(minSec)} to ${seconds(maxSec)})`;
+		if (runtime < minSec)
+			return `${target} - under by ${seconds(minSec - runtime)}.`;
+		if (runtime > maxSec)
+			return `${target} - over by ${seconds(runtime - maxSec)}.`;
+		return `${target} - within the target range.`;
 	},
 });

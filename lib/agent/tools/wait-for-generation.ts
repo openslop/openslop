@@ -1,0 +1,29 @@
+import { dedent } from "@/lib/dedent";
+import { z } from "zod";
+import { Hourglass } from "@/components/ui/icon";
+import { describeStates } from "../element-state";
+import { defineTool } from "./define-tool";
+
+export const waitForGeneration = defineTool({
+	description: dedent`
+	  Wait for elements to finish generating, then read where each one stands. If some are
+	  still going when it answers, call it again for those. One the user cancelled reads as it
+	  did before: leave it unless they ask.
+	`,
+	input: z.object({
+		ids: z
+			.array(z.string().min(1))
+			.min(1)
+			.describe("The element ids generate returned."),
+	}),
+	output: z.string(),
+	icon: Hourglass,
+	retention: "turn",
+	label: "Waiting for generations",
+	execute: async ({ ids }, ctx) => {
+		await Promise.race([ctx.generationSettled(ids), ctx.interrupted()]);
+		return describeStates(
+			ctx.elementStates().filter(({ id }) => ids.includes(id)),
+		);
+	},
+});
