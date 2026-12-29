@@ -210,12 +210,14 @@ describe("FalVideo", () => {
 	it("names fal's own complaint when it refuses the request", async () => {
 		answer = () =>
 			Response.json(
-				{ detail: [{ msg: "duration too long" }] },
+				{
+					detail: [{ msg: "duration too long" }, { msg: "prompt flagged" }],
+				},
 				{ status: 422 },
 			);
 
 		await expect(submit({ prompt: "a sunset" })).rejects.toThrow(
-			'fal.ai: [{"msg":"duration too long"}]',
+			"fal.ai: duration too long, prompt flagged",
 		);
 	});
 
