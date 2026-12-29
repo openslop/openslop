@@ -8,10 +8,14 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { AlertCircleFilled, Plus } from "@/components/ui/icon";
 import { keepFocus } from "@/components/ui/keep-focus";
-import { SelectMenu } from "@/components/ui/select-menu";
+import {
+	inlineControlClassName,
+	SelectMenu,
+} from "@/components/ui/select-menu";
 import { mergeAttrs } from "@/lib/canvas/editor-ops";
 import type { ContentElement } from "@/lib/canvas/types";
 import { useNamesOfKind } from "@/lib/canvas/use-assets";
+import { cn } from "@/lib/utils";
 import { useAssetEditors } from "./asset-edit-context";
 import { NamedAssetImage } from "./named-asset-image";
 
@@ -22,11 +26,9 @@ const missingReason = (name: string | undefined) =>
 
 function CharacterPill({ name }: { name: string }) {
 	return (
-		<div className="inline-flex h-6 max-w-[140px] shrink-0 items-center gap-1.5 rounded-md pl-1 pr-2 text-muted-foreground transition-colors hover:bg-button-hover hover:text-foreground">
+		<div className={cn(inlineControlClassName, "max-w-[140px] shrink-0 pl-1")}>
 			<NamedAssetImage name={name} className="rounded-md" />
-			<span className="truncate text-label-xs font-medium text-foreground">
-				{name}
-			</span>
+			<span className="truncate text-label-xs">{name}</span>
 		</div>
 	);
 }
