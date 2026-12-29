@@ -53,6 +53,13 @@ const canvas = [
 
 const text = () => document.body.textContent ?? "";
 
+const rows = () =>
+	Array.from(
+		document.body.querySelectorAll(
+			'[aria-label="Results that will regenerate"] li',
+		),
+	).map((row) => row.textContent);
+
 const queued = () =>
 	["first", "second", "third"].filter((id) => queue.getJob(id) !== null);
 
@@ -96,13 +103,7 @@ describe("RunConfirmProvider", () => {
 		await open([chain("watercolor").third]);
 
 		expect(document.body.querySelector('[role="alertdialog"]')).not.toBeNull();
-		expect(text()).toContain("This will also regenerate 2 results");
-		const rows = Array.from(
-			document.body.querySelectorAll(
-				'[aria-label="Results that will regenerate"] li',
-			),
-		).map((row) => row.textContent);
-		expect(rows).toEqual([
+		expect(rows()).toEqual([
 			expect.stringContaining("Scene 1 · ImageThe art style changed"),
 			expect.stringContaining("Scene 2 · ImageFirst changed"),
 		]);
@@ -113,7 +114,7 @@ describe("RunConfirmProvider", () => {
 
 		await click('button[aria-label="Keep this one: Scene 1 · Image"]');
 
-		expect(text()).toContain("Nothing else will regenerate");
+		expect(rows()).toEqual([]);
 		expect(queue.getVersion("first")?.pinned).toBe(false);
 		await confirm();
 		expect(queue.getVersion("first")?.pinned).toBe(true);
@@ -167,7 +168,7 @@ describe("RunConfirmProvider", () => {
 		await confirm();
 
 		expect(queued()).toEqual(["first", "second", "third"]);
-		expect(text()).toContain("This will also regenerate 2 results");
+		expect(rows()).toHaveLength(2);
 		exitAnimation.remove();
 	});
 });
