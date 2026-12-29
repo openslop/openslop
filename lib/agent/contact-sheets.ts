@@ -57,10 +57,7 @@ function drawSheet(frames: DecodedFrame[], columns: number) {
 async function uploadSheet(frames: DecodedFrame[], columns: number) {
 	const jpeg = await toJpeg(drawSheet(frames, columns));
 	const file = new File([jpeg], "contact-sheet.jpg", { type: jpeg.type });
-	return {
-		url: await uploadFile("image", file),
-		times: frames.map(({ atSec }) => atSec),
-	};
+	return { url: await uploadFile("image", file) };
 }
 
 /** Browser only. */

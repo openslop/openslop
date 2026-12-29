@@ -10,7 +10,7 @@ import { failedOutcome } from "@/lib/generation/element-generation";
 import { elementResult } from "../element-result";
 
 const { SHEETS, contactSheets } = vi.hoisted(() => {
-	const SHEETS = [{ url: "https://img/sheet.jpg", times: [0, 1, 2] }];
+	const SHEETS = [{ url: "https://img/sheet.jpg" }];
 	return { SHEETS, contactSheets: vi.fn(async () => SHEETS) };
 });
 vi.mock("../contact-sheets", () => ({ contactSheets }));

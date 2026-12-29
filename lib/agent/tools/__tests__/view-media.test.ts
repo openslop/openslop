@@ -14,10 +14,7 @@ it("shows the model every picture of every file it looks at", async () => {
 			{
 				name: "river",
 				durationSec: 6,
-				images: [
-					{ url: RIVER_START, times: [0, 1, 2] },
-					{ url: RIVER_END, times: [3, 4, 5, 6] },
-				],
+				images: [{ url: RIVER_START }, { url: RIVER_END }],
 				words: [],
 			},
 		],

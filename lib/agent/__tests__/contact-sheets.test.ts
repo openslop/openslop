@@ -1,5 +1,6 @@
 import range from "lodash/range";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { seconds } from "@/lib/format";
 import { contactSheets } from "../contact-sheets";
 
 type Drawn = { width: number; height: number; labels: string[] };
@@ -52,22 +53,20 @@ const sheetsOf = (
 	return contactSheets(`https://vid/${name}.mp4`, startSec, endSec);
 };
 
+const drawnTimes = () => sheets.flatMap(({ labels }) => labels);
+
 describe("contactSheets", () => {
 	it("tiles a short video onto one sheet, each frame with its time", async () => {
 		await expect(sheetsOf("short", 3)).resolves.toEqual([
-			{ url: "starts at 0.00s", times: [0, 1, 2] },
+			{ url: "starts at 0.00s" },
 		]);
-		expect(sheets.map(({ labels }) => labels)).toEqual([
-			["0.00s", "1.00s", "2.00s"],
-		]);
+		expect(drawnTimes()).toEqual([0, 1, 2].map(seconds));
 	});
 
 	it("times a clip's frames in the whole video, stopping short of the shot after its cut", async () => {
-		const [{ times }] = await sheetsOf("clip", 1200, 1.3, 8.3);
+		await sheetsOf("clip", 1200, 1.3, 8.3);
 
-		expect(times).toHaveLength(7);
-		expect(times[0]).toBe(1.3);
-		expect(times.at(-1)).toBeCloseTo(7.3);
+		expect(drawnTimes()).toEqual(range(1.3, 8).map(seconds));
 	});
 
 	it.each([
@@ -76,24 +75,22 @@ describe("contactSheets", () => {
 	])("fits half a minute of %s video on one sheet", async (shape, size) => {
 		Object.assign(frame, size);
 
-		const [first, ...rest] = await sheetsOf(shape, 30);
+		await expect(sheetsOf(shape, 30)).resolves.toHaveLength(1);
 
-		expect(rest).toEqual([]);
-		expect(first.times).toEqual(range(30));
+		expect(drawnTimes()).toEqual(range(30).map(seconds));
 		for (const { width, height } of sheets)
 			expect(Math.max(width, height)).toBeLessThanOrEqual(1932);
 	});
 
 	it("keeps whole seconds for a length that isn't whole", async () => {
-		const [{ times }] = await sheetsOf("fraction", 5.04);
+		await sheetsOf("fraction", 5.04);
 
-		expect(times).toEqual([0, 1, 2, 3, 4, 5]);
+		expect(drawnTimes()).toEqual(range(6).map(seconds));
 	});
 
 	it("keeps a frame a second however long the video is", async () => {
-		const long = await sheetsOf("long", 600);
-		const times = long.flatMap((sheet) => sheet.times);
+		await sheetsOf("long", 600);
 
-		expect(times).toEqual(range(600));
+		expect(drawnTimes()).toEqual(range(600).map(seconds));
 	});
 });

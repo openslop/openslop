@@ -5,11 +5,6 @@ import { ResultViewSchema, type ResultView } from "../element-result";
 import { seconds } from "@/lib/format";
 import { defineTool, imageOutput } from "./define-tool";
 
-const imageLine = ({ url, times }: ResultView["images"][number]) =>
-	times
-		? `contact sheet of the frames at ${times.map(seconds).join(", ")}: ${url}`
-		: `image: ${url}`;
-
 const wordLine = ({ text, startMs, endMs }: ResultView["words"][number]) =>
 	`[${seconds(startMs / 1000)}-${seconds(endMs / 1000)}] ${text}`;
 
@@ -22,7 +17,7 @@ export const describeResult = ({
 }: ResultView) =>
 	[
 		...(durationSec > 0 ? [`${seconds(durationSec)} long`] : []),
-		...images.map(imageLine),
+		...images.map(({ url }) => `image: ${url}`),
 		...(lastFrameUrl ? [`last frame: ${lastFrameUrl}`] : []),
 		...words.map(wordLine),
 	].join("\n");

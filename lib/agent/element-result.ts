@@ -14,14 +14,9 @@ import {
 import { contactSheets } from "./contact-sheets";
 import { elementState, type ElementState } from "./element-state";
 
-const ImageSchema = z.object({
-	url: z.string(),
-	times: z.array(z.number()).optional(),
-});
-
 export const ResultViewSchema = z.object({
 	durationSec: z.number(),
-	images: z.array(ImageSchema),
+	images: z.array(z.object({ url: z.string() })),
 	lastFrameUrl: z.string().optional(),
 	words: z.array(CaptionSchema),
 });
