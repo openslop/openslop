@@ -5,6 +5,10 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { click, clickButton } from "@/app/components/canvas/__tests__/_mount";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import {
+	CONCURRENCY_RANGE,
+	DEFAULT_CONCURRENCY_LIMITS,
+} from "@/lib/generation/concurrency";
 import { account } from "@/lib/user/__tests__/_account";
 import { AccountStoreProvider } from "@/lib/user/account-store-provider";
 import { ConcurrencyTab } from "../concurrency-tab";
@@ -35,7 +39,10 @@ beforeEach(() => {
 	act(() =>
 		root.render(
 			<AccountStoreProvider
-				account={{ ...account, concurrencyLimits: { video: 10 } }}
+				account={{
+					...account,
+					concurrencyLimits: { video: CONCURRENCY_RANGE.max },
+				}}
 			>
 				<TooltipProvider>
 					<ConcurrencyTab />
@@ -52,22 +59,26 @@ afterEach(() => {
 
 it("lists a limit for every type the queue runs, the user's changes over the defaults", () => {
 	expect(shown()).toEqual({
-		Images: "3",
-		Videos: "10",
-		Speech: "1",
-		Captions: "1",
-		Sound: "1",
-		Music: "1",
+		Images: String(DEFAULT_CONCURRENCY_LIMITS.image),
+		Videos: String(CONCURRENCY_RANGE.max),
+		Speech: String(DEFAULT_CONCURRENCY_LIMITS.speech),
+		Captions: String(DEFAULT_CONCURRENCY_LIMITS.captions),
+		Sound: String(DEFAULT_CONCURRENCY_LIMITS.sound),
+		Music: String(DEFAULT_CONCURRENCY_LIMITS.music),
 	});
 });
 
 it("saves a raised limit to the account", async () => {
+	const raised = DEFAULT_CONCURRENCY_LIMITS.image + 1;
+
 	await click('button[aria-label="Raise the images limit"]');
 
 	expect(updateUser).toHaveBeenCalledWith({
-		data: { concurrencyLimits: { video: 10, image: 4 } },
+		data: {
+			concurrencyLimits: { video: CONCURRENCY_RANGE.max, image: raised },
+		},
 	});
-	expect(shown().Images).toBe("4");
+	expect(shown().Images).toBe(String(raised));
 });
 
 it("stops at the ends of the range", () => {
@@ -89,7 +100,7 @@ it("resets every limit to the defaults", async () => {
 	expect(updateUser).toHaveBeenCalledWith({
 		data: { concurrencyLimits: {} },
 	});
-	expect(shown().Videos).toBe("3");
+	expect(shown().Videos).toBe(String(DEFAULT_CONCURRENCY_LIMITS.video));
 });
 
 it("has nothing to reset once every limit is back at its default", async () => {
@@ -116,5 +127,5 @@ it("shows an error when a change can't be saved", async () => {
 			message: "Failed to save your account: offline",
 		}),
 	);
-	expect(shown().Music).toBe("1");
+	expect(shown().Music).toBe(String(DEFAULT_CONCURRENCY_LIMITS.music));
 });

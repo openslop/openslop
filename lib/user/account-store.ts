@@ -60,12 +60,9 @@ export function createAccountStore(initial: AccountData): AccountStore {
 	return createStore<AccountContext>()((set, get) => {
 		// Serialized so a pick made mid-flight builds on the previous one, not a stale snapshot.
 		const queue = new PQueue({ concurrency: 1 });
-		const apply = <K extends keyof Settings>(
-			key: K,
-			makeNext: () => Settings[K],
-		) =>
+		const applySettings = (makeNext: () => Partial<Settings>) =>
 			queue.add(async () => {
-				const next = { [key]: makeNext() } as Pick<Settings, K>;
+				const next = makeNext();
 				await persistMetadata(next);
 				set(next);
 			});
@@ -101,25 +98,27 @@ export function createAccountStore(initial: AccountData): AccountStore {
 			},
 
 			setModels: (patch) =>
-				apply("models", () => ({ ...get().models, ...patch })),
+				applySettings(() => ({ models: { ...get().models, ...patch } })),
 
-			resetModels: () => apply("models", () => ({})),
+			resetModels: () => applySettings(() => ({ models: {} })),
 
 			setConcurrencyLimits: (patch) =>
-				apply("concurrencyLimits", () => ({
-					...get().concurrencyLimits,
-					...patch,
+				applySettings(() => ({
+					concurrencyLimits: { ...get().concurrencyLimits, ...patch },
 				})),
 
 			stepConcurrencyLimit: (type, by) =>
-				apply("concurrencyLimits", () => {
+				applySettings(() => {
 					const changed = get().concurrencyLimits;
 					const { min, max } = CONCURRENCY_RANGE;
 					const limit = withDefaultLimits(changed)[type] + by;
-					return { ...changed, [type]: clamp(limit, min, max) };
+					return {
+						concurrencyLimits: { ...changed, [type]: clamp(limit, min, max) },
+					};
 				}),
 
-			resetConcurrencyLimits: () => apply("concurrencyLimits", () => ({})),
+			resetConcurrencyLimits: () =>
+				applySettings(() => ({ concurrencyLimits: {} })),
 
 			saveOnboarding: async (onboarding) => {
 				await persistMetadata({ onboarding });

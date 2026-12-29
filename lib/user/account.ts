@@ -12,8 +12,8 @@ export const AccountSchema = z
 			avatar_url: z.string().optional(),
 			/** The model each connector type falls back to across every project, ignored if it is not a model map. */
 			models: connectorModelsSchema.catch({}),
-			/** How many elements of each type generate at once, where the user changed it. */
-			concurrencyLimits: concurrencyLimitsSchema,
+			/** How many elements of each type generate at once, where the user changed it, ignored if any limit is invalid. */
+			concurrencyLimits: concurrencyLimitsSchema.catch({}),
 			onboarding: OnboardingSchema.catch({}),
 		}),
 	})

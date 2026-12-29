@@ -19,13 +19,11 @@ export const DEFAULT_CONCURRENCY_LIMITS: ConcurrencyLimits = {
 	captions: 1,
 };
 
-/** The limits a user changed from the defaults; anything else on the record is dropped. */
-export const concurrencyLimitsSchema = z
-	.partialRecord(
-		z.enum(ASSET_CONNECTOR_TYPES),
-		z.number().int().min(CONCURRENCY_RANGE.min).max(CONCURRENCY_RANGE.max),
-	)
-	.catch({});
+/** The limits a user changed from the defaults. */
+export const concurrencyLimitsSchema = z.partialRecord(
+	z.enum(ASSET_CONNECTOR_TYPES),
+	z.number().int().min(CONCURRENCY_RANGE.min).max(CONCURRENCY_RANGE.max),
+);
 
 export type ChangedConcurrencyLimits = z.infer<typeof concurrencyLimitsSchema>;
 
