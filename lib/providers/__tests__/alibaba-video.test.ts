@@ -184,11 +184,14 @@ describe("AlibabaVideo", () => {
 	describe("poll", () => {
 		const { upload } = spyBundleStore();
 
-		const poll = (task: Record<string, unknown>) => {
+		const poll = (
+			task: Record<string, unknown>,
+			model = "wan3.0-video-prime",
+		) => {
 			answer = () => Response.json({ request_id: "r", ...task });
 			return new AlibabaVideo(KEY).poll("task-1", {
 				prompt: "a sunset",
-				model: "wan3.0-video-prime",
+				model,
 				duration: 10,
 				resolution: "1080p",
 			});
@@ -227,7 +230,7 @@ describe("AlibabaVideo", () => {
 			},
 		);
 
-		const succeeded = (served_model: string, seconds = 8) => ({
+		const succeeded = (served_model?: string, seconds = 8) => ({
 			output: {
 				task_id: "task-1",
 				task_status: "SUCCEEDED",
@@ -245,8 +248,12 @@ describe("AlibabaVideo", () => {
 			},
 		});
 
-		const costOf = async (served_model: string, seconds?: number) => {
-			const result = await poll(succeeded(served_model, seconds));
+		const costOf = async (
+			served_model?: string,
+			seconds?: number,
+			model?: string,
+		) => {
+			const result = await poll(succeeded(served_model, seconds), model);
 			return result.kind === "ready" ? result.costUsd : undefined;
 		};
 
@@ -267,6 +274,12 @@ describe("AlibabaVideo", () => {
 			expect(eight).toBeGreaterThan(0);
 			expect(await costOf("wan3.0-video-prime", 16)).toBeCloseTo(
 				2 * (eight ?? 0),
+			);
+		});
+
+		it("prices a Wan 3.0 task, which names no served model, as Wan 3.0", async () => {
+			expect(await costOf(undefined, 8, "wan3.0-video")).toBe(
+				await costOf("wan3.0-video", 8),
 			);
 		});
 

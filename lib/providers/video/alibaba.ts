@@ -1,10 +1,10 @@
 import { z } from "zod";
 import { DEFAULT_DURATION_SEC } from "@/lib/canvas/types";
-import { pictured, type Voiced, voiced } from "@/lib/connectors/characters";
+import { pictured, voiced } from "@/lib/connectors/characters";
 import { renderPrompt, seats } from "@/lib/connectors/name-refs";
 import { ALIBABA_VIDEO_MODELS } from "@/lib/connectors/video/alibaba/models";
 import { alibabaFetch, validateAlibabaKey } from "../alibaba";
-import { cutVoice, secondsCap } from "../audio-cut";
+import { type AudioLimits, audibleSpeakers } from "./speakers";
 import { requestedSize } from "../requested-size";
 import { BaseVideoProvider, type VideoJob, type VideoRequest } from "./base";
 import { directionOf, type Direction } from "./direction";
@@ -23,7 +23,8 @@ const USD_PER_SEC: {
 const Created = z.object({ output: z.object({ task_id: z.string() }) });
 
 const Usage = z.object({
-	served_model: z.string(),
+	// Only Prime reports it, as the model it billed.
+	served_model: z.string().optional(),
 	SR: z.number(),
 	output_video_duration: z.number(),
 });
@@ -48,9 +49,12 @@ function alibabaModel(model: string): AlibabaModel {
 }
 
 const MAX_IMAGES = 10;
-const MAX_AUDIOS = 5;
 // Wan's limit is a strict 15 s, and each of the five cuts can run a frame long.
-const AUDIO_SEC = { min: 1, total: 14.75 };
+const WAN_AUDIO: AudioLimits = {
+	maxAudios: 5,
+	minAudioSec: 1,
+	totalAudioSec: 14.75,
+};
 
 type WanMedia = {
 	type: "first_frame" | "reference_image" | "reference_audio";
@@ -58,22 +62,6 @@ type WanMedia = {
 };
 
 type WanCast = { prompt: string; media: WanMedia[] };
-
-const audible = async (characters: Voiced[]): Promise<Voiced[]> => {
-	const heard = characters
-		.filter(({ voice }) => voice.durationSec >= AUDIO_SEC.min)
-		.slice(0, MAX_AUDIOS);
-	const cap = secondsCap(
-		heard.map(({ voice }) => voice.durationSec),
-		AUDIO_SEC.total,
-	);
-	return Promise.all(
-		heard.map(async (character) => ({
-			...character,
-			voice: await cutVoice(character.voice, cap),
-		})),
-	);
-};
 
 /** Wan takes a first frame or references, never both, and its prompt names each reference by its place among its type. */
 async function castWan({
@@ -95,7 +83,7 @@ async function castWan({
 		...continuityFrames,
 	].slice(0, MAX_IMAGES);
 	const refOf = seats(cast, (seat) => `Image ${seat}`);
-	const speakers = await audible(voiced(characters));
+	const speakers = await audibleSpeakers(voiced(characters), WAN_AUDIO);
 	const cues = speakers.map(
 		({ name }, index) =>
 			`${refOf(name)} speaks in the voice of Audio ${index + 1}.`,
@@ -128,7 +116,10 @@ async function wanTask(params: VideoRequest) {
 }
 
 /** Billed at the model that actually ran, which Prime can hand down to Wan 3.0. */
-function costOf({ served_model, SR, output_video_duration }: Usage): number {
+function costOf(
+	model: string,
+	{ served_model = model, SR, output_video_duration }: Usage,
+): number {
 	const perSec: Partial<Record<string, number>> =
 		USD_PER_SEC[alibabaModel(served_model).id];
 	const price = perSec[`${SR}p`];
@@ -137,7 +128,10 @@ function costOf({ served_model, SR, output_video_duration }: Usage): number {
 	return price * output_video_duration;
 }
 
-function toVideoJob({ output, usage }: z.infer<typeof Task>): VideoJob {
+function toVideoJob(
+	model: string,
+	{ output, usage }: z.infer<typeof Task>,
+): VideoJob {
 	switch (output.task_status) {
 		case "PENDING":
 		case "RUNNING":
@@ -148,7 +142,7 @@ function toVideoJob({ output, usage }: z.infer<typeof Task>): VideoJob {
 				kind: "completed",
 				url: output.video_url,
 				durationSec: usage.output_video_duration,
-				costUsd: costOf(usage),
+				costUsd: costOf(model, usage),
 			};
 		default:
 			throw new Error(
@@ -185,8 +179,12 @@ export class AlibabaVideo extends BaseVideoProvider {
 		return output.task_id;
 	}
 
-	protected async _poll(jobId: string): Promise<VideoJob> {
+	protected async _poll(
+		jobId: string,
+		request: VideoRequest,
+	): Promise<VideoJob> {
 		return toVideoJob(
+			request.model,
 			await alibabaFetch(
 				this.apiKey,
 				`/tasks/${encodeURIComponent(jobId)}`,

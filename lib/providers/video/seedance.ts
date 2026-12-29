@@ -1,14 +1,11 @@
 import compact from "lodash/compact";
 import { renderPrompt, seats } from "@/lib/connectors/name-refs";
 import { pictured, type Voiced, voiced } from "@/lib/connectors/characters";
-import { cutVoice, secondsCap } from "../audio-cut";
+import { type AudioLimits, audibleSpeakers } from "./speakers";
 import type { Direction } from "./direction";
 
-export type SeedanceLimits = {
+export type SeedanceLimits = AudioLimits & {
 	maxReferences: number;
-	maxAudios: number;
-	minAudioSec: number;
-	totalAudioSec: number;
 	voicesNeedPictures: boolean;
 };
 
@@ -18,25 +15,6 @@ export const SEEDANCE_2_5: SeedanceLimits = {
 	minAudioSec: 2,
 	totalAudioSec: 30,
 	voicesNeedPictures: false,
-};
-
-const audibleSpeakers = async (
-	speakers: Voiced[],
-	{ maxAudios, minAudioSec, totalAudioSec }: SeedanceLimits,
-): Promise<Voiced[]> => {
-	const heard = speakers
-		.filter(({ voice }) => voice.durationSec >= minAudioSec)
-		.slice(0, maxAudios);
-	const cap = secondsCap(
-		heard.map(({ voice }) => voice.durationSec),
-		totalAudioSec,
-	);
-	return Promise.all(
-		heard.map(async (speaker) => ({
-			...speaker,
-			voice: await cutVoice(speaker.voice, cap),
-		})),
-	);
 };
 
 const voiceCue =
