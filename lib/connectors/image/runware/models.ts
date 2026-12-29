@@ -1,6 +1,6 @@
 import { IMAGE_FORMATS } from "../enums";
 
-// From each model's page on runware.ai, at the settings we send. GPT Image bills tokens, so it's Runware's typical run.
+// From each model's page on runware.ai, at the settings we send. GPT Image bills tokens, so it is the page's text-to-image example.
 export const RUNWARE_IMAGE_MODELS = {
 	"Muse Image": {
 		id: "meta:muse@image",
@@ -37,6 +37,6 @@ export const RUNWARE_IMAGE_MODELS = {
 		formats: IMAGE_FORMATS,
 		description:
 			"OpenAI's image model, best for detailed compositions and precise edits from reference images.",
-		usdPerImage: 0.0703,
+		usdPerImage: 0.0431,
 	},
 } as const;
