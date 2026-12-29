@@ -5,7 +5,6 @@ import type {
 	NodeId,
 } from "@/lib/generation/graph";
 import type { GenerationQueue } from "@/lib/generation/queue";
-import { generationInputs } from "@/lib/generation/staleness";
 
 const isJobOf = (draftId: NodeId) => (id: NodeId) =>
 	id === draftId || id.startsWith(`${draftId}:`);
@@ -37,11 +36,11 @@ function draftJobNode(
 		inputs: draft.inputs,
 		dependsOn: draft.dependsOn,
 		request: draft.request,
-		lands: (result) =>
+		lands: (result, inputs) =>
 			queue.recordVersion({
 				elementId: draft.id,
 				elementType: draft.elementType,
-				inputs: generationInputs(draft, queue),
+				inputs,
 				result,
 				pinned: false,
 			}),

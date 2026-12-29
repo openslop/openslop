@@ -9,6 +9,7 @@ import {
 	versionOf,
 } from "../element-generation";
 import { isNodeStale } from "../staleness";
+import type { ElementNode, LandingNode } from "../graph";
 import type { CommittedVersion } from "../versions";
 import { inputsFor, imageNode } from "./_graph";
 import { readyOutcome, readyGeneration, generationOf } from "./_generations";
@@ -537,8 +538,8 @@ describe("GenerationQueue", () => {
 	});
 
 	describe("a node that lands", () => {
-		const landing = (lands: (result: AssetResult) => void) => ({
-			...imageNode("pass"),
+		const landing = (lands: LandingNode["lands"], deps?: ElementNode[]) => ({
+			...imageNode("pass", deps),
 			lands,
 		});
 
@@ -549,10 +550,35 @@ describe("GenerationQueue", () => {
 			generationQueue.enqueueGraph([landing(lands)]);
 			await vi.runAllTimersAsync();
 
-			expect(lands).toHaveBeenCalledExactlyOnceWith(result);
+			expect(lands).toHaveBeenCalledExactlyOnceWith(result, inputsFor("pass"));
 			expect(generationQueue.outcomes()).toEqual({});
 			expect(generationQueue.isBusy()).toBe(false);
 			expect(committed).not.toHaveBeenCalled();
+		});
+
+		it("hands on the inputs it ran with, though a dependency changed since", async () => {
+			const job = Promise.withResolvers<AssetResult>();
+			const lands = vi.fn<LandingNode["lands"]>();
+			const alice = imageNode("alice");
+			generateMock.mockReturnValue(job.promise);
+			generationQueue.commitResult(alice, {
+				imageUrl: "before.png",
+				durationSec: 0,
+			});
+			generationQueue.enqueueGraph([landing(lands, [alice])]);
+
+			generationQueue.commitResult(alice, {
+				imageUrl: "after.png",
+				durationSec: 0,
+			});
+			const result = { imageUrl: "a.png", durationSec: 0 };
+			job.resolve(result);
+			await vi.runAllTimersAsync();
+
+			expect(lands).toHaveBeenCalledExactlyOnceWith(
+				result,
+				inputsFor("pass", {}, { alice: "before.png" }),
+			);
 		});
 
 		it("fails when its result can't be handed on", async () => {

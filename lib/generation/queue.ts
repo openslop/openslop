@@ -264,7 +264,7 @@ export class GenerationQueue {
 			);
 			if (signal.aborted) return;
 			if ("lands" in node) {
-				node.lands(result);
+				node.lands(result, inputs);
 				this.store.dropJob(elementId);
 				this.store.notify();
 				return;
