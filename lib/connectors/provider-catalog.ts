@@ -14,11 +14,7 @@ export type ProviderMeta = {
 	mark: BrandMark;
 };
 
-export type BYOKProviderMeta = ProviderMeta & {
-	keysUrl: string;
-	/** How to paste a key that isn't one plain token. */
-	keyFormat?: string;
-};
+export type BYOKProviderMeta = ProviderMeta & { keysUrl: string };
 
 /**
  * Every provider a generation can be routed through. `openslop` is the hosted
@@ -59,10 +55,9 @@ export const PROVIDER_CATALOG: Record<typeof HOSTED_PROVIDER, ProviderMeta> &
 	},
 	kling: {
 		name: "Kling",
-		description: "Kling video with elements and lip sync.",
+		description: "Kling's video models, with sound and lip sync.",
 		mark: { src: logo("kling").light, masked: true },
-		keysUrl: "https://app.klingai.com/global/dev",
-		keyFormat: "accessKey:secretKey",
+		keysUrl: "https://kling.ai/dev/api-key",
 	},
 	cartesia: {
 		name: "Cartesia",

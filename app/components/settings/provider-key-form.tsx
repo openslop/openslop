@@ -68,7 +68,7 @@ export function ProviderKeyForm({
 					setApiKey(event.target.value);
 					setError(null);
 				}}
-				placeholder={meta.keyFormat ?? "Paste in your API key here"}
+				placeholder="Paste in your API key here"
 				aria-invalid={!!error}
 				aria-describedby={error ? errorId : undefined}
 			/>

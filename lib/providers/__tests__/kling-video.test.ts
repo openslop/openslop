@@ -1,11 +1,9 @@
-import { createHmac } from "node:crypto";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { rejected } from "../validate";
-import { KlingVideo, klingToken } from "../video/kling-api";
+import { KlingVideo } from "../video/kling";
 import { spyBundleStore } from "./_bundle-store";
 
 const HOST = "https://api-singapore.klingai.com";
-const KEY = "ak-1:sk-1";
 
 type Call = { method: string; url: string; body?: Record<string, unknown> };
 
@@ -50,40 +48,25 @@ const REQUEST = {
 	height: 1080,
 } as const;
 
+const kling = () => new KlingVideo("kling-key");
+
 const submit = (params: Record<string, unknown>) =>
-	new KlingVideo(KEY).submit({ ...REQUEST, ...params });
+	kling().submit({ ...REQUEST, ...params });
 
 const settings = { resolution: "1080p", aspect_ratio: "16:9", duration: 8 };
 
-describe("klingToken", () => {
-	it("signs an HS256 token issued by the access key with the secret key", () => {
-		const token = klingToken(KEY, 1_000);
-		const [header, claims, signature] = token.split(".");
-		const decode = (part = "") =>
-			JSON.parse(Buffer.from(part, "base64url").toString());
-
-		expect(decode(header)).toEqual({ alg: "HS256", typ: "JWT" });
-		expect(decode(claims)).toEqual({ iss: "ak-1", exp: 2_800, nbf: 995 });
-		expect(signature).toBe(
-			createHmac("sha256", "sk-1")
-				.update(`${header}.${claims}`)
-				.digest("base64url"),
-		);
-	});
-});
-
 describe("KlingVideo", () => {
-	it("creates a text-to-video task with the model in the path and a signed token", async () => {
+	it("creates an omni task with the model in the path and the key as bearer", async () => {
 		await expect(submit({ prompt: "a sunset" })).resolves.toBe("task-1");
 
 		expect(submitted()).toEqual({
 			method: "POST",
-			url: `${HOST}/text-to-video/kling-4.0`,
-			body: { prompt: "a sunset", settings },
+			url: `${HOST}/omni-video/kling-4.0`,
+			body: { contents: [{ type: "prompt", text: "a sunset" }], settings },
 		});
 		const init = vi.mocked(fetch).mock.calls[0]?.[1];
-		expect(new Headers(init?.headers).get("authorization")).toMatch(
-			/^Bearer [\w-]+\.[\w-]+\.[\w-]+$/,
+		expect(new Headers(init?.headers).get("authorization")).toBe(
+			"Bearer kling-key",
 		);
 	});
 
@@ -99,73 +82,55 @@ describe("KlingVideo", () => {
 			referenceImages: ["https://img/ref.png"],
 		});
 
-		expect(submitted()).toEqual({
-			method: "POST",
-			url: `${HOST}/omni-video/kling-4.0`,
-			body: {
-				contents: [
-					{ type: "prompt", text: "@image_1 waves at @image_2" },
-					{ type: "refer_image", url: avatar("Sol"), id: "image_1" },
-					{ type: "refer_image", url: avatar("Mira"), id: "image_2" },
-					{ type: "refer_image", url: "https://img/ref.png", id: "image_3" },
-				],
-				settings,
-			},
-		});
+		expect(submitted()?.body?.contents).toEqual([
+			{ type: "prompt", text: "@image_1 waves at @image_2" },
+			{ type: "refer_image", url: avatar("Sol"), id: "image_1" },
+			{ type: "refer_image", url: avatar("Mira"), id: "image_2" },
+			{ type: "refer_image", url: "https://img/ref.png", id: "image_3" },
+		]);
 	});
 
-	it("pins the start frame and lets it set the aspect ratio", async () => {
-		await submit({ prompt: "a sunset", frameImage: "https://img/frame.png" });
+	it("puts the start frame before the other images and lets it set the aspect ratio", async () => {
+		await submit({
+			characterAssets: [MIRA],
+			frameImage: "https://img/frame.png",
+		});
 
 		expect(submitted()?.body).toEqual({
 			contents: [
-				{
-					type: "prompt",
-					text: "The video starts exactly on @first_frame. a sunset",
-				},
+				{ type: "prompt", text: "Sol waves at @image_1" },
 				{
 					type: "first_frame",
 					url: "https://img/frame.png",
 					id: "first_frame",
 				},
+				{ type: "refer_image", url: avatar("Mira"), id: "image_1" },
 			],
 			settings: { ...settings, aspect_ratio: "adaptive" },
 		});
 	});
 
-	it("runs Flash at 720p on its own path", async () => {
-		await submit({
-			prompt: "a sunset",
-			model: "kling-4.0-flash",
-			resolution: "720p",
-		});
-
-		expect(submitted()).toMatchObject({
-			url: `${HOST}/text-to-video/kling-4.0-flash`,
-			body: { settings: { resolution: "720p" } },
-		});
-	});
-
-	it("refuses a resolution the model can't render", async () => {
-		await expect(
-			submit({ model: "kling-4.0-flash", resolution: "1080p" }),
-		).rejects.toThrow("kling-4.0-flash cannot render 1080p");
-	});
-
 	it("surfaces Kling's reason when it refuses a task", async () => {
 		answer = () =>
-			Response.json({ code: 1102, message: "Account balance not enough" });
+			Response.json(
+				{ code: 1102, message: "Resource pack exhausted" },
+				{ status: 429 },
+			);
 
 		await expect(submit({ prompt: "a sunset" })).rejects.toThrow(
-			"Kling: Account balance not enough",
+			"Kling: Resource pack exhausted",
 		);
 	});
 
 	describe("poll", () => {
 		const upload = spyBundleStore().upload;
-		const poll = () => new KlingVideo(KEY).poll("task-1", REQUEST);
+		const poll = (duration: number = REQUEST.duration) =>
+			kling().poll("task-1", { ...REQUEST, duration });
 		const task = (status: string, details?: Record<string, unknown>) => () =>
 			Response.json({ code: 0, data: [{ id: "task-1", status, ...details }] });
+		const succeeded = task("succeeded", {
+			outputs: [{ type: "video", url: "https://kling/out.mp4", duration: "8" }],
+		});
 
 		it("asks for the task by id and waits while it runs", async () => {
 			answer = task("processing");
@@ -183,51 +148,47 @@ describe("KlingVideo", () => {
 			await expect(poll()).rejects.toThrow("Kling: content flagged");
 		});
 
-		it("stores the finished video, priced by the seconds Kling made", async () => {
-			answer = task("succeeded", {
-				outputs: [
-					{ type: "video", url: "https://kling/out.mp4", duration: "10" },
-				],
-			});
+		it("stores the finished video", async () => {
+			answer = succeeded;
 
-			const result = await poll();
-
-			expect(result).toMatchObject({
+			await expect(poll()).resolves.toMatchObject({
 				kind: "ready",
-				asset: { metadata: { jobId: "task-1", durationSec: 10 } },
+				asset: { metadata: { jobId: "task-1", durationSec: 8 } },
 			});
-			expect(result.kind === "ready" && result.costUsd).toBeCloseTo(2.35);
 			expect(upload.mock.calls[0]?.[2]).toEqual([
 				expect.objectContaining({ url: "https://kling/out.mp4" }),
 			]);
 		});
+
+		it("bills by the second", async () => {
+			answer = succeeded;
+			const costOf = async (duration: number) => {
+				const result = await poll(duration);
+				return result.kind === "ready" ? result.costUsd : undefined;
+			};
+
+			const short = await costOf(8);
+			expect(short).toBeGreaterThan(0);
+			expect(await costOf(16)).toBeCloseTo(2 * (short ?? 0));
+		});
 	});
 
 	describe("validate", () => {
-		it("probes the task list with a signed token", async () => {
+		it("lists one task with the key", async () => {
 			answer = () => Response.json({ code: 0, data: [] });
 
-			await expect(new KlingVideo(KEY).validate()).resolves.toEqual({
-				ok: true,
+			await expect(kling().validate()).resolves.toEqual({ ok: true });
+			expect(submitted()).toEqual({
+				method: "POST",
+				url: `${HOST}/tasks`,
+				body: { limit: 1 },
 			});
-			expect(submitted()?.url).toBe(
-				`${HOST}/v1/videos/text2video?pageNum=1&pageSize=1`,
-			);
 		});
 
 		it("rejects a key Kling refuses", async () => {
 			answer = () => new Response(null, { status: 401 });
 
-			await expect(new KlingVideo(KEY).validate()).resolves.toEqual(rejected);
-		});
-
-		it("asks for both keys when only one is pasted", async () => {
-			await expect(new KlingVideo("ak-only").validate()).resolves.toEqual({
-				ok: false,
-				error:
-					"Paste your Kling access key and secret key as accessKey:secretKey.",
-			});
-			expect(calls).toEqual([]);
+			await expect(kling().validate()).resolves.toEqual(rejected);
 		});
 	});
 });

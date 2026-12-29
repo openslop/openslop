@@ -7,7 +7,7 @@ import { falPoll, falRun, falSubmit, validateFalKey } from "../fal";
 import { requestedSize } from "../requested-size";
 import { BaseVideoProvider, type VideoJob, type VideoRequest } from "./base";
 import { directionOf, type Direction } from "./direction";
-import { castOmni } from "./kling";
+import { castOmni } from "./kling-omni";
 import { castSeedance, SEEDANCE_2_5 } from "./seedance";
 
 type FalModel = (typeof FAL_VIDEO_MODELS)[keyof typeof FAL_VIDEO_MODELS];
