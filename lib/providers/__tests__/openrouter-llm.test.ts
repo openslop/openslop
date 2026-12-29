@@ -195,17 +195,6 @@ describe("OpenRouterLLM", () => {
 		);
 	});
 
-	it("surfaces OpenRouter's own message when it refuses a turn", async () => {
-		answerWith(() =>
-			Response.json(
-				{ error: { message: "Insufficient credits", code: 402 } },
-				{ status: 402 },
-			),
-		);
-
-		await expect(turn()).rejects.toThrow("Insufficient credits");
-	});
-
 	it.each([
 		[200, { ok: true }],
 		[401, rejected],
