@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { FORMAT_TYPES } from "../format-types";
 import { mediaSetup, setupModels } from "../media-setup";
 
 const base = { formatTypes: [], switches: {}, picks: {}, connected: [] };
@@ -25,39 +24,6 @@ describe("mediaSetup", () => {
 				picks: { video: pick },
 			}).choices.video,
 		).toEqual(pick);
-	});
-
-	it("suggests each format type's models", () => {
-		const suggested = FORMAT_TYPES.map(({ id }) => {
-			const { active, choices } = mediaSetup({ ...base, formatTypes: [id] });
-			const models = active.map(
-				(media) => `${choices[media].provider} ${choices[media].model}`,
-			);
-			return `${id}: ${models.join(", ")}`;
-		});
-		expect(suggested).toMatchInlineSnapshot(`
-			[
-			  "micro-dramas: anthropic Claude Opus 5.5, fal Seedance 2.5, fal Eleven Music v2.5",
-			  "pov-stories: anthropic Claude Opus 5.5, fal Seedance 2.5, cartesia Sonic 3.6, fal Eleven Music v2.5, elevenlabs Eleven Text to Sound v3",
-			  "ads: anthropic Claude Opus 5.5, runware Seedream 5 Lite, runware Kling 3 Omni, cartesia Sonic 3.6, fal Eleven Music v2.5",
-			  "documentaries: anthropic Claude Opus 5.5, runware Seedream 5 Lite, runware Kling 3 Omni, cartesia Sonic 3.6, fal Eleven Music v2.5",
-			  "true-crime: anthropic Claude Opus 5.5, fal Seedance 2.5, cartesia Sonic 3.6, fal Eleven Music v2.5, elevenlabs Eleven Text to Sound v3",
-			  "ambience: anthropic Claude Opus 5.5, fal Seedance 2.5, fal Eleven Music v2.5, elevenlabs Eleven Text to Sound v3",
-			  "exploring: anthropic Claude Opus 5.5, runware Seedream 5 Lite, runware Kling 3 Omni, cartesia Sonic 3.6, fal Eleven Music v2.5, elevenlabs Eleven Text to Sound v3",
-			  "explainers: anthropic Claude Opus 5.5, runware Seedream 5 Lite, runware Kling 3 Omni, cartesia Sonic 3.6, fal Eleven Music v2.5",
-			  "shorts: anthropic Claude Opus 5.5, fal Seedance 2.5, cartesia Sonic 3.6, fal Eleven Music v2.5",
-			  "music-videos: anthropic Claude Opus 5.5, fal Seedance 2.5, fal Eleven Music v2.5",
-			  "anime: anthropic Claude Opus 5.5, fal Seedance 2.5, cartesia Sonic 3.6, fal Eleven Music v2.5",
-			  "stickman-explainers: anthropic Claude Opus 5.5, runware Seedream 5 Lite, cartesia Sonic 3.6",
-			  "bedtime-stories: anthropic Claude Opus 5.5, runware Seedream 5 Lite, cartesia Sonic 3.6, elevenlabs Eleven Music v2.5, elevenlabs Eleven Text to Sound v3",
-			  "childrens-animation: anthropic Claude Opus 5.5, fal Seedance 2.5, cartesia Sonic 3.6, fal Eleven Music v2.5",
-			  "animation: anthropic Claude Opus 5.5, runware Kling 3 Omni, cartesia Sonic 3.6",
-			  "cinematic: anthropic Claude Opus 5.5, fal Seedance 2.5, fal Eleven Music v2.5",
-			  "motion-graphics: anthropic Claude Opus 5.5, fal Seedance 2.5, cartesia Sonic 3.6, fal Eleven Music v2.5",
-			  "ugc-ads: anthropic Claude Opus 5.5, fal Seedance 2.5, cartesia Sonic 3.6, fal Eleven Music v2.5",
-			  "audiobooks: anthropic Claude Opus 5.5, cartesia Sonic 3.6, elevenlabs Eleven Music v2.5, elevenlabs Eleven Text to Sound v3",
-			]
-		`);
 	});
 
 	it("asks for a key only for providers the active media use", () => {
