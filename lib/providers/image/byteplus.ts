@@ -2,6 +2,11 @@ import { z } from "zod";
 import type { BundleFile } from "@/lib/api/bundle-store";
 import { pictured } from "@/lib/connectors/characters";
 import { BYTEPLUS_IMAGE_MODELS } from "@/lib/connectors/image/byteplus/models";
+import {
+	IMAGE_MIME_TYPES,
+	type ImageFormat,
+} from "@/lib/connectors/image/enums";
+import { imageFormats } from "@/lib/connectors/image/models";
 import type { VendorParams } from "@/lib/connectors/models";
 import { renderPrompt, seats } from "@/lib/connectors/name-refs";
 import type { ImageGenerateParams } from "@/lib/connectors/types";
@@ -10,7 +15,7 @@ import { byteplusFetch, ErrorBody, validateBytePlusKey } from "../byteplus";
 import { requestedSize } from "../requested-size";
 import type { ImageProvider } from "../types";
 
-type RawImageResult = { url: string } & RawResult;
+type RawImageResult = { url: string; format: ImageFormat } & RawResult;
 
 const Generated = z.object({
 	data: z.array(z.union([z.object({ url: z.string() }), ErrorBody])).nonempty(),
@@ -50,14 +55,20 @@ export class BytePlusImage
 		return validateBytePlusKey(this.apiKey);
 	}
 
-	protected toFiles({ url }: RawImageResult): BundleFile[] {
+	protected toFiles({ url, format }: RawImageResult): BundleFile[] {
 		return [
-			{ key: "image", filename: "output.png", contentType: "image/png", url },
+			{
+				key: "image",
+				filename: `output.${format}`,
+				contentType: IMAGE_MIME_TYPES[format],
+				url,
+			},
 		];
 	}
 
 	protected async _generate(params: VendorParams<ImageGenerateParams>) {
 		const entry = byteplusModel(params.model);
+		const format = params.format ?? imageFormats(entry)[0];
 		const { width, height } = requestedSize(entry, params);
 		const cast = pictured(params.characterAssets ?? []).slice(
 			0,
@@ -76,7 +87,7 @@ export class BytePlusImage
 				prompt: renderPrompt(params.prompt, seats(cast, imageRef)),
 				...(image.length > 0 && { image }),
 				size: `${width}x${height}`,
-				output_format: "png",
+				output_format: format === "jpg" ? "jpeg" : format,
 				watermark: false,
 			},
 		);
@@ -84,6 +95,7 @@ export class BytePlusImage
 		if ("error" in first) throw new Error(`BytePlus: ${first.error.message}`);
 		return {
 			url: first.url,
+			format,
 			costUsd:
 				usdPerOutput(width * height) + image.length * USD_PER_INPUT_IMAGE,
 		};

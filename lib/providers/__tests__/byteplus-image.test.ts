@@ -75,6 +75,25 @@ describe("BytePlusImage", () => {
 		);
 	});
 
+	it("asks for a JPEG when one is chosen, and stores it as one", async () => {
+		await generate({ format: "jpg" });
+
+		expect(calls[0]?.body?.output_format).toBe("jpeg");
+		expect(upload).toHaveBeenCalledWith(
+			"image",
+			"byteplus",
+			[
+				{
+					key: "image",
+					filename: "output.jpg",
+					contentType: "image/jpeg",
+					url: PICTURE,
+				},
+			],
+			undefined,
+		);
+	});
+
 	it("names its cast as images in the prompt and sends them before other references", async () => {
 		await generate({
 			prompt: "{{Sol}} hands {{Mira}} a lantern",

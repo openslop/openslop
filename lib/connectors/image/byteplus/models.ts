@@ -4,7 +4,7 @@ export const BYTEPLUS_IMAGE_MODELS = {
 		cost: "low",
 		speed: "medium",
 		resolutions: ["1080p", "1440p"],
-		formats: ["png"],
+		formats: ["png", "jpg"],
 		description:
 			"ByteDance's image model, a step up from Seedream 5 Lite in detail and edits from reference images.",
 	},
