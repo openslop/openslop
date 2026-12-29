@@ -3,7 +3,8 @@ import { z } from "zod";
 import type { SpeechEstimate } from "@/lib/canvas/spoken-words";
 import { SPEECH_WORDS_PER_MINUTE } from "@/lib/project/video-length";
 import { Hourglass } from "@/components/ui/icon";
-import { defineTool, seconds } from "./define-tool";
+import { seconds } from "@/lib/format";
+import { defineTool } from "./define-tool";
 
 const line = ({ id, words, seconds: sec }: SpeechEstimate) =>
 	`speech ${id}: ${words} words, about ${seconds(sec)}`;

@@ -13,21 +13,26 @@ describe("describeResult", () => {
 		).toBe("image: https://example.com/wolf.jpg");
 	});
 
-	it("gives a video its length and each frame its time", () => {
+	it("gives a video its length, its contact sheets and its last frame", () => {
 		expect(
 			describeResult({
 				durationSec: 6,
-				images: [
-					{ url: "https://example.com/first.jpg", at: 0 },
-					{ url: "https://example.com/last.jpg", at: 6 },
-				],
+				images: [],
+				video: {
+					contactSheets: [
+						{ url: "https://example.com/opening.jpg" },
+						{ url: "https://example.com/ending.jpg" },
+					],
+					lastFrameUrl: "https://example.com/last.jpg",
+				},
 				words: [],
 			}),
 		).toBe(
 			[
 				"6.00s long",
-				"frame at 0.00s: https://example.com/first.jpg",
-				"frame at 6.00s: https://example.com/last.jpg",
+				"contact sheet: https://example.com/opening.jpg",
+				"contact sheet: https://example.com/ending.jpg",
+				"last frame: https://example.com/last.jpg",
 			].join("\n"),
 		);
 	});
