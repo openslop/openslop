@@ -46,7 +46,7 @@ function VoiceFields({ element }: VoiceProps) {
 			/>
 			<VoicePicker
 				filters={filters}
-				model={resolveModel("voice", voice)}
+				model={resolveModel("speech", voice)}
 				selectedVoiceId={voice.pickedVoiceId ?? result?.voiceId}
 				onSelect={(picked) =>
 					mergeAttrs(editor, element.id, { pickedVoiceId: picked.id })

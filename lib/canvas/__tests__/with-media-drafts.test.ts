@@ -3,7 +3,7 @@ import type { Descendant } from "slate";
 import { HistoryEditor, withHistory } from "slate-history";
 import { withReact } from "slate-react";
 import { asset, makeEditor } from "@/lib/canvas/__tests__/_assets";
-import { removeAssets } from "@/lib/canvas/asset-ops";
+import { removeAsset } from "@/lib/canvas/asset-ops";
 import { findAsset, getAssets } from "@/lib/canvas/assets";
 import { MEDIA_DRAFT_TYPES, type CanvasEditor } from "@/lib/canvas/types";
 import { applyScriptToEditor } from "@/lib/project/apply-script";
@@ -53,7 +53,7 @@ describe("withMediaDrafts", () => {
 		const editor = editorWith(SCRIPT);
 		const before = editor.children;
 
-		removeAssets(editor);
+		removeAsset(editor, "asset_media_image");
 		expect(draftTypes(editor)).toEqual(MEDIA_DRAFT_TYPES.toSorted());
 
 		HistoryEditor.undo(editor);

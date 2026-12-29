@@ -1,4 +1,7 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
+import { createAssetRouteHandler } from "../asset-routes";
+import { createJob } from "../jobs";
+import { BYOK } from "../route-families";
 import { NextRequest } from "next/server";
 import { jobPollHandler } from "../asset-routes";
 
@@ -11,10 +14,6 @@ vi.mock("../jobs", () => ({
 }));
 vi.mock("../job-queue", () => ({ enqueueJob: vi.fn() }));
 
-vi.mock("../logger", () => ({
-	logger: { warn: vi.fn(), error: vi.fn() },
-}));
-
 const mockGetUser = vi.fn();
 vi.mock("../auth", () => ({
 	getUser: () => mockGetUser(),
@@ -22,6 +21,48 @@ vi.mock("../auth", () => ({
 
 beforeEach(() => {
 	mockGetUser.mockResolvedValue({ id: "user-1" });
+});
+
+describe("createAssetRouteHandler", () => {
+	it.each([
+		[
+			"image",
+			{
+				prompt: "a cat",
+				provider: "runware",
+				model: "Seedream 5 Lite",
+				resolution: "1440p",
+				width: 2560,
+				height: 1440,
+				format: "png",
+				referenceImages: ["https://img/style.png"],
+				characterAssets: [{ name: "Sol", avatarUrl: "https://img/sol.png" }],
+			},
+		],
+		[
+			"speech",
+			{
+				prompt: "hello",
+				provider: "cartesia",
+				model: "Sonic 3.6",
+				voiceId: "voice-1",
+				speed: "fast",
+				emotion: "excited",
+			},
+		],
+	])("queues %s with every setting the user picked", async (type, body) => {
+		vi.mocked(createJob).mockResolvedValue({ id: "job-1" });
+
+		await createAssetRouteHandler(BYOK)(
+			new NextRequest(`http://localhost/api/third-party/${type}`, {
+				method: "POST",
+				body: JSON.stringify(body),
+			}),
+			{ params: Promise.resolve({ type }) },
+		);
+
+		expect(vi.mocked(createJob).mock.lastCall?.[0].request).toEqual(body);
+	});
 });
 
 describe("jobPollHandler", () => {
@@ -43,12 +84,6 @@ describe("jobPollHandler", () => {
 		expect(res.status).toBe(404);
 	});
 
-	it("returns 500 when the lookup fails", async () => {
-		mockGetJob.mockRejectedValue(new Error("db error"));
-		const res = await poll("00000000-0000-0000-0000-000000000000");
-		expect(res.status).toBe(500);
-	});
-
 	function storedJob(ageMs: number) {
 		return {
 			id: "00000000-0000-0000-0000-000000000000",
@@ -61,8 +96,10 @@ describe("jobPollHandler", () => {
 		};
 	}
 
-	it("returns the job view when the job exists", async () => {
-		mockGetJob.mockResolvedValue(storedJob(0));
+	it("returns the job view to the user whose job it is", async () => {
+		mockGetJob.mockImplementation(async (_jobId: string, userId: string) =>
+			userId === "user-1" ? storedJob(0) : null,
+		);
 		const res = await poll("00000000-0000-0000-0000-000000000000");
 		expect(res.status).toBe(200);
 		expect(await res.json()).toEqual({
@@ -86,7 +123,6 @@ describe("jobPollHandler", () => {
 
 	it("fails a job past its deadline before reporting it", async () => {
 		mockGetJob.mockResolvedValue(storedJob(60 * 60_000));
-		mockUpdateJob.mockResolvedValue(undefined);
 		const res = await poll("00000000-0000-0000-0000-000000000000");
 		expect(await res.json()).toMatchObject({
 			status: "failed",

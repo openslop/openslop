@@ -5,15 +5,15 @@ import { PROVIDERS, type ConnectorType, type Provider } from "./types";
 
 export type ProviderMatch = { provider: Provider; models: string[] };
 
-/** Providers named by the query or serving a matching model in the browsed capabilities, with the models that matched. */
+/** Providers named by the query or serving a matching model in the browsed capability, with the models that matched. */
 export function searchProviders(
 	query: string,
-	capabilities: ConnectorType[] | null,
+	capability: ConnectorType | null,
 ): ProviderMatch[] {
 	const needle = query.trim().toLowerCase();
 	return PROVIDERS.flatMap((provider) => {
 		const types = modalitiesFor(provider).filter(
-			(type) => !capabilities || capabilities.includes(type),
+			(type) => !capability || type === capability,
 		);
 		if (types.length === 0) return [];
 		if (!needle) return [{ provider, models: [] }];

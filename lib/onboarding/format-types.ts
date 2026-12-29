@@ -38,9 +38,9 @@ const onboardingAsset = (name: string) => blobAsset("onboarding", name);
 
 const FILM: MediaNeeds = {
 	text: "required",
-	videos: "required",
+	video: "required",
 	music: "required",
-	images: "optional",
+	image: "optional",
 	speech: "optional",
 };
 
@@ -64,7 +64,7 @@ export const FORMAT_TYPES = [
 		example: "First-person vlogs and aesthetic scenes",
 		needs: {
 			text: "required",
-			videos: "required",
+			video: "required",
 			speech: "recommended",
 			music: "recommended",
 			sound: "recommended",
@@ -79,10 +79,10 @@ export const FORMAT_TYPES = [
 		example: "Clean product spots that stop the scroll",
 		needs: {
 			text: "required",
-			videos: "required",
+			video: "required",
 			music: "recommended",
 			speech: "recommended",
-			images: "recommended",
+			image: "recommended",
 		},
 	},
 	{
@@ -95,9 +95,9 @@ export const FORMAT_TYPES = [
 		needs: {
 			text: "required",
 			speech: "required",
-			videos: "required",
+			video: "required",
 			music: "recommended",
-			images: "recommended",
+			image: "recommended",
 		},
 	},
 	{
@@ -110,7 +110,7 @@ export const FORMAT_TYPES = [
 		needs: {
 			text: "required",
 			speech: "required",
-			videos: "required",
+			video: "required",
 			music: "required",
 			sound: "recommended",
 		},
@@ -124,10 +124,10 @@ export const FORMAT_TYPES = [
 		example: "Cozy lo-fi loops and chill backgrounds",
 		needs: {
 			text: "required",
-			videos: "required",
+			video: "required",
 			music: "required",
 			sound: "recommended",
-			images: "optional",
+			image: "optional",
 		},
 	},
 	{
@@ -139,8 +139,8 @@ export const FORMAT_TYPES = [
 		example: "A little of everything, try it all",
 		needs: {
 			text: "required",
-			images: "recommended",
-			videos: "recommended",
+			image: "recommended",
+			video: "recommended",
 			speech: "recommended",
 			music: "recommended",
 			sound: "recommended",
@@ -156,8 +156,8 @@ export const FORMAT_TYPES = [
 		needs: {
 			text: "required",
 			speech: "required",
-			images: "required",
-			videos: "recommended",
+			image: "required",
+			video: "recommended",
 			music: "recommended",
 		},
 	},
@@ -170,7 +170,7 @@ export const FORMAT_TYPES = [
 		example: "Quick clips for TikTok, Reels, and Shorts",
 		needs: {
 			text: "required",
-			videos: "required",
+			video: "required",
 			music: "recommended",
 			speech: "recommended",
 		},
@@ -184,9 +184,9 @@ export const FORMAT_TYPES = [
 		example: "Visuals synced to your track's beat",
 		needs: {
 			text: "required",
-			videos: "required",
+			video: "required",
 			music: "required",
-			images: "optional",
+			image: "optional",
 		},
 	},
 	{
@@ -198,10 +198,10 @@ export const FORMAT_TYPES = [
 		example: "Anime scenes, openings, and episodes",
 		needs: {
 			text: "required",
-			videos: "required",
+			video: "required",
 			music: "required",
 			speech: "recommended",
-			images: "optional",
+			image: "optional",
 		},
 	},
 	{
@@ -214,7 +214,7 @@ export const FORMAT_TYPES = [
 		needs: {
 			text: "required",
 			speech: "required",
-			images: "required",
+			image: "required",
 		},
 	},
 	{
@@ -227,7 +227,7 @@ export const FORMAT_TYPES = [
 		needs: {
 			text: "required",
 			speech: "required",
-			images: "required",
+			image: "required",
 			music: "required",
 			sound: "recommended",
 		},
@@ -241,7 +241,7 @@ export const FORMAT_TYPES = [
 		example: "Fun cartoons and adventures for kids",
 		needs: {
 			text: "required",
-			videos: "required",
+			video: "required",
 			speech: "required",
 			music: "recommended",
 		},
@@ -253,7 +253,7 @@ export const FORMAT_TYPES = [
 		orientation: "landscape",
 		media: onboardingAsset("animation.mp4"),
 		example: "2D, 3D, and stylized animated stories",
-		needs: { text: "required", videos: "required", speech: "recommended" },
+		needs: { text: "required", video: "required", speech: "recommended" },
 	},
 	{
 		id: "cinematic",
@@ -273,7 +273,7 @@ export const FORMAT_TYPES = [
 		example: "Bold graphics and visual essays",
 		needs: {
 			text: "required",
-			videos: "required",
+			video: "required",
 			speech: "required",
 			music: "recommended",
 		},
@@ -287,7 +287,7 @@ export const FORMAT_TYPES = [
 		example: "Creator-style reviews and unboxings",
 		needs: {
 			text: "required",
-			videos: "required",
+			video: "required",
 			speech: "required",
 			music: "recommended",
 		},

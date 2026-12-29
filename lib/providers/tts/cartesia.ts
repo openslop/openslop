@@ -1,5 +1,4 @@
 import type { Caption } from "@remotion/captions";
-import { unstable_cache } from "next/cache";
 import Cartesia from "@cartesia/cartesia-js";
 import type { VoiceInfo, VoiceSearchParams } from "@/lib/connectors/types";
 import {
@@ -36,7 +35,6 @@ type RawTTSResult = {
 const USD_PER_CHARACTER = 299 / 8_000_000;
 
 const SAMPLE_RATE = 44100;
-const ENCODING: RawEncoding = "pcm_f32le";
 const CARTESIA_VOLUME = 1.0;
 
 const CARTESIA_SPEED: Record<TTSSpeed, number> = {
@@ -45,18 +43,10 @@ const CARTESIA_SPEED: Record<TTSSpeed, number> = {
 	fast: 1.5,
 };
 
-const PCM_WAV_PARAMS: Record<
-	RawEncoding,
-	Pick<PcmFormat, "audioFormat" | "bitsPerSample">
-> = {
-	pcm_f32le: { audioFormat: 3, bitsPerSample: 32 },
-	pcm_s16le: { audioFormat: 1, bitsPerSample: 16 },
-	pcm_mulaw: { audioFormat: 7, bitsPerSample: 8 },
-	pcm_alaw: { audioFormat: 6, bitsPerSample: 8 },
-};
-
+const ENCODING: RawEncoding = "pcm_f32le";
 const STREAMED_FORMAT: PcmFormat = {
-	...PCM_WAV_PARAMS[ENCODING],
+	audioFormat: 3,
+	bitsPerSample: 32,
 	sampleRate: SAMPLE_RATE,
 	channels: 1,
 };
@@ -67,6 +57,7 @@ const TRAILING_PAUSE_SEC = 1;
 const PREVIEW_HOST = "files.cartesia.ai";
 const PAGE_SIZE = 100;
 const MAX_VOICES = 1000;
+const VOICES_CACHE_SEC = 3600;
 
 type VoiceListPage = {
 	data: Voice[];
@@ -91,6 +82,7 @@ export async function collectVoices(
 	while (voices.length < limit) {
 		const page = await client.get<VoiceListPage>("/voices", {
 			query: { ...params, limit: PAGE_SIZE, starting_after: cursor },
+			fetchOptions: { next: { revalidate: VOICES_CACHE_SEC } },
 		});
 		voices.push(...page.data);
 		if (!page.has_more || !page.next_page) break;
@@ -98,13 +90,6 @@ export async function collectVoices(
 	}
 	return voices;
 }
-
-const collectVoicesCached = unstable_cache(
-	(apiKey: string, params: VoiceQueryParams, limit: number): Promise<Voice[]> =>
-		collectVoices(new Cartesia({ apiKey }), params, limit),
-	["cartesia-voices"],
-	{ revalidate: 3600 },
-);
 
 const toVoiceInfo = (voice: Voice): VoiceInfo => ({
 	id: voice.id,
@@ -174,15 +159,15 @@ export class CartesiaTTS
 					return voices;
 				})
 			: voices;
-		return ranked.slice(0, params.limit || ranked.length);
+		return ranked.slice(0, params.limit);
 	}
 
 	private async listVoices({
 		gender,
 		language,
 	}: VoiceSearchParams): Promise<VoiceInfo[]> {
-		const voices = await collectVoicesCached(
-			this.apiKey,
+		const voices = await collectVoices(
+			this.client,
 			{ gender, language, expand: ["preview_file_url"] },
 			MAX_VOICES,
 		);
@@ -213,6 +198,9 @@ export class CartesiaTTS
 				},
 			};
 			for await (const response of socket.generate(request)) {
+				if (response.type === "error") {
+					throw new Error(`Cartesia: ${response.error}`);
+				}
 				if (response.type === "chunk" && response.audio) {
 					audioChunks.push(response.audio);
 				}

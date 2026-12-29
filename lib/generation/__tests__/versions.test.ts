@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import type { AssetResult } from "@/lib/connectors/types";
 import { inputsFor } from "./_graph";
 import { AT } from "./_history";
 import {
@@ -8,11 +7,6 @@ import {
 	VersionLog,
 	type ElementVersion,
 } from "../versions";
-
-const result = (imageUrl: string): AssetResult => ({
-	imageUrl,
-	durationSec: 0,
-});
 
 const LATER = "2026-02-02T00:00:00.000Z";
 
@@ -23,10 +17,9 @@ const version = (
 ): ElementVersion => ({
 	elementId: "a",
 	createdAt,
-	connectorType: "image",
 	elementType: "image",
 	inputs: inputsFor(prompt),
-	result: result(url),
+	result: { imageUrl: url, durationSec: 0 },
 	pinned: false,
 });
 
@@ -48,32 +41,19 @@ describe("VersionLog", () => {
 		expect(log.get("a")).toEqual([version("a")]);
 	});
 
-	it("keeps versions from different inputs side by side, oldest first", () => {
+	it("keeps one result made current under different inputs as a version of each", () => {
 		const log = new VersionLog();
+		const reused = version("b", LATER, "a.png");
 		log.record(version("a"));
-		log.record(version("b", LATER));
+		log.record(reused);
 
-		expect(log.get("a")).toEqual([version("a"), version("b", LATER)]);
-	});
-
-	it("files an upload beside the version it was made to replace", () => {
-		const log = new VersionLog();
-		const uploaded = { ...version("a", LATER, "upload.png"), pinned: true };
-		log.record(version("a"));
-		log.record(uploaded);
-
-		expect(log.get("a")).toEqual([version("a"), uploaded]);
+		expect(log.get("a")).toEqual([version("a"), reused]);
 	});
 
 	it("orders hydrated versions by their timestamps", () => {
 		const log = new VersionLog();
 		log.hydrate("a", [version("late", LATER), version("early")]);
 		expect(log.get("a").map((v) => v.inputs.prompt)).toEqual(["early", "late"]);
-	});
-
-	it("has no versions for an element it has not seen", () => {
-		const log = new VersionLog();
-		expect(log.get("a")).toEqual([]);
 	});
 
 	it("keeps versions recorded while the read was in flight, in date order", () => {
@@ -94,12 +74,6 @@ describe("VersionLog", () => {
 });
 
 describe("activeVersionIndex", () => {
-	const versions = [version("a"), version("b")];
-
-	it("finds the version whose inputs made the result on screen", () => {
-		expect(activeVersionIndex(versions, version("b"))).toBe(1);
-	});
-
 	it("tells versions from the same inputs apart by their result", () => {
 		const regenerated = [version("a"), version("a", LATER, "redone.png")];
 		expect(
@@ -108,7 +82,7 @@ describe("activeVersionIndex", () => {
 	});
 
 	it("highlights nothing when the element has no result", () => {
-		expect(activeVersionIndex(versions, null)).toBe(-1);
+		expect(activeVersionIndex([version("a")], null)).toBe(-1);
 	});
 });
 

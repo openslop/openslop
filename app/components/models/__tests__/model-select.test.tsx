@@ -3,21 +3,24 @@
 import { act, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+	chooseMenuItem,
+	menuItems,
+	menuRows,
+	openMenu,
+	openSubmenu,
+	submenuRow,
+} from "@/app/components/canvas/__tests__/_mount";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import type { ModelRef, Provider } from "@/lib/connectors/types";
 
 const keyed = new Set<Provider>();
-const openSettings = vi.fn();
 
 vi.mock("../use-provider-keys", () => {
 	const keyFor = (provider: Provider) =>
 		keyed.has(provider) ? { provider } : null;
 	return { useProviderKeyLookup: () => keyFor };
 });
-
-vi.mock("@/lib/settings/use-settings", () => ({
-	useSettings: () => ({ open: openSettings }),
-}));
 
 import { ModelSelect } from "../model-select";
 
@@ -29,8 +32,8 @@ afterEach(() => {
 	keyed.clear();
 });
 
-/** Opens a speech-to-text picker by default, served today by OpenSlop, Cartesia and ElevenLabs. */
-function openPicker(value: ModelRef, footer?: ReactNode) {
+/** Opens a captions picker by default, served today by OpenSlop, Cartesia and ElevenLabs. */
+async function openPicker(value: ModelRef, footer?: ReactNode) {
 	const onChange = vi.fn();
 	const container = document.body.appendChild(document.createElement("div"));
 	root = createRoot(container);
@@ -38,7 +41,7 @@ function openPicker(value: ModelRef, footer?: ReactNode) {
 		root?.render(
 			<TooltipProvider>
 				<ModelSelect
-					type="stt"
+					type="captions"
 					value={value}
 					onChange={onChange}
 					footer={footer}
@@ -48,64 +51,35 @@ function openPicker(value: ModelRef, footer?: ReactNode) {
 			</TooltipProvider>,
 		),
 	);
-	const trigger = container.querySelector("button");
-	act(() => {
-		trigger?.dispatchEvent(
-			new PointerEvent("pointerdown", { bubbles: true, button: 0 }),
-		);
-	});
+	await openMenu("button");
 	return onChange;
-}
-
-const menuRows = (menu: ParentNode = document.body) =>
-	Array.from(menu.querySelectorAll<HTMLElement>('[role^="menuitem"]'));
-
-const providerRow = (name: string) => {
-	const row = menuRows().find(
-		(item) =>
-			item.hasAttribute("aria-haspopup") && item.textContent?.startsWith(name),
-	);
-	if (!row) throw new Error(`no provider row ${name}`);
-	return row;
-};
-
-/** Opens a provider's submenu the way the keyboard does, and returns its rows. */
-function openProvider(name: string) {
-	const row = providerRow(name);
-	act(() => {
-		row.focus();
-		row.dispatchEvent(
-			new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }),
-		);
-	});
-	const id = row.getAttribute("aria-controls");
-	const submenu = id && document.getElementById(id);
-	if (!submenu) throw new Error(`no submenu for ${name}`);
-	return menuRows(submenu);
 }
 
 const isChecked = (row: HTMLElement) =>
 	Boolean(row.firstElementChild?.querySelector(".icon"));
 
 describe("ModelSelect", () => {
-	it("marks the provider of the selected model, without opening it", () => {
+	it("marks the provider of the selected model, without opening it", async () => {
 		keyed.add("openslop");
 		keyed.add("elevenlabs");
-		openPicker({ provider: "elevenlabs", model: "Scribe v3" });
+		await openPicker({ provider: "elevenlabs", model: "Scribe v3" });
 
-		expect(isChecked(providerRow("ElevenLabs"))).toBe(true);
-		expect(isChecked(providerRow("OpenSlop"))).toBe(false);
+		expect(isChecked(submenuRow("ElevenLabs"))).toBe(true);
+		expect(isChecked(submenuRow("OpenSlop"))).toBe(false);
 	});
 
-	it("opens a provider into its models, each read out with its provider", () => {
+	it("opens a provider into its models, each read out whole", async () => {
 		keyed.add("openslop");
 		keyed.add("cartesia");
-		const onChange = openPicker({ provider: "openslop", model: "Scribe v3" });
+		const onChange = await openPicker({
+			provider: "openslop",
+			model: "Scribe v3",
+		});
 
-		const rows = openProvider("Cartesia");
-		expect(rows.map((row) => row.getAttribute("aria-label"))).toEqual([
-			"Ink Whisper (Cartesia)",
-		]);
+		const rows = await openSubmenu("Cartesia");
+		expect(rows).toHaveLength(1);
+		expect(rows[0]?.textContent).toContain("Ink Whisper");
+		expect(rows[0]?.hasAttribute("aria-label")).toBe(false);
 
 		act(() => rows[0]?.click());
 		expect(onChange).toHaveBeenCalledWith({
@@ -114,20 +88,20 @@ describe("ModelSelect", () => {
 		});
 	});
 
-	it("reads out which model is picked", () => {
+	it("reads out which model is picked", async () => {
 		keyed.add("openslop");
 		keyed.add("cartesia");
-		openPicker({ provider: "cartesia", model: "Ink Whisper" });
+		await openPicker({ provider: "cartesia", model: "Ink Whisper" });
 
-		const [row] = openProvider("Cartesia");
+		const [row] = await openSubmenu("Cartesia");
 		expect(row?.getAttribute("role")).toBe("menuitemradio");
 		expect(row?.getAttribute("aria-checked")).toBe("true");
 	});
 
-	it("lists only providers with a key, and never offers to connect one", () => {
+	it("lists only providers with a key, and never offers to connect one", async () => {
 		keyed.add("openslop");
 		keyed.add("cartesia");
-		openPicker({ provider: "openslop", model: "Scribe v3" });
+		await openPicker({ provider: "openslop", model: "Scribe v3" });
 
 		expect(
 			menuRows()
@@ -137,19 +111,20 @@ describe("ModelSelect", () => {
 		expect(document.body.textContent).not.toContain("Connect");
 	});
 
-	it("ends with Configure models, the only row when nothing is connected", () => {
-		openPicker({ provider: "openslop", model: "Scribe v3" });
+	it("ends with Configure models, the only row when nothing is connected", async () => {
+		await openPicker({ provider: "openslop", model: "Scribe v3" });
 
-		expect(menuRows().map((row) => row.textContent)).toEqual([
-			"Configure models",
-		]);
-		act(() => menuRows()[0]?.click());
-		expect(openSettings).toHaveBeenCalledWith("models");
+		expect(menuItems()).toEqual(["Configure models"]);
+		await chooseMenuItem("Configure models");
+		expect(window.location.search).toBe("?settings=models");
 	});
 
-	it("groups the models under their provider when only one provider is connected", () => {
+	it("groups the models under their provider when only one provider is connected", async () => {
 		keyed.add("openslop");
-		const onChange = openPicker({ provider: "openslop", model: "Scribe v3" });
+		const onChange = await openPicker({
+			provider: "openslop",
+			model: "Scribe v3",
+		});
 
 		const rows = menuRows();
 		expect(rows.map((row) => row.textContent)).toEqual([
@@ -157,14 +132,11 @@ describe("ModelSelect", () => {
 			"Configure models",
 		]);
 		expect(rows.filter((row) => row.hasAttribute("aria-haspopup"))).toEqual([
-			providerRow("OpenSlop"),
+			submenuRow("OpenSlop"),
 		]);
 		expect(rows.map(isChecked)).toEqual([true, false]);
 
-		const models = openProvider("OpenSlop");
-		expect(models.map((row) => row.getAttribute("aria-label"))).toEqual([
-			"Scribe v3 (OpenSlop)",
-		]);
+		const models = await openSubmenu("OpenSlop");
 		expect(models.map((row) => row.getAttribute("aria-checked"))).toEqual([
 			"true",
 		]);
@@ -176,17 +148,13 @@ describe("ModelSelect", () => {
 		});
 	});
 
-	it("puts the caller's rows between the providers and Configure models", () => {
+	it("puts the caller's rows between the providers and Configure models", async () => {
 		keyed.add("openslop");
-		openPicker(
+		await openPicker(
 			{ provider: "openslop", model: "Scribe v3" },
 			<div role="menuitem">Effort</div>,
 		);
 
-		expect(menuRows().map((row) => row.textContent)).toEqual([
-			"OpenSlop",
-			"Effort",
-			"Configure models",
-		]);
+		expect(menuItems()).toEqual(["OpenSlop", "Effort", "Configure models"]);
 	});
 });

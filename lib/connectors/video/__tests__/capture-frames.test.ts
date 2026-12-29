@@ -15,9 +15,7 @@ const media = vi.hoisted(() => ({
 
 vi.mock("mediabunny", () => ({
 	ALL_FORMATS: [],
-	UrlSource: class {
-		constructor(readonly url: string) {}
-	},
+	UrlSource: class {},
 	Input: class {
 		constructor() {
 			media.inputs++;
@@ -32,7 +30,6 @@ vi.mock("mediabunny", () => ({
 				yield media.missing
 					? null
 					: {
-							timestamp,
 							canvas: {
 								toBlob: (done: (blob: Blob | null) => void) =>
 									done(
@@ -154,5 +151,14 @@ describe("a video cut short", () => {
 			[0.5, 2.5, 4.5],
 			[0.5, 4.5, 8.5],
 		]);
+	});
+
+	it("gives the last frame of the new cut after a trim, not the one uploaded before it", async () => {
+		await expect(
+			captureFrames("https://vid/trimmed.mp4", ["last"]),
+		).resolves.toEqual(["https://img/frame@8.5"]);
+		await expect(
+			captureFrames("https://vid/trimmed.mp4", ["last"], 4),
+		).resolves.toEqual(["https://img/frame@4.5"]);
 	});
 });

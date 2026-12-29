@@ -1,21 +1,32 @@
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import { useDroppable } from "@dnd-kit/core";
 import {
 	SortableContext,
 	verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
-import { RenderElementProps } from "slate-react";
-import type { DragData } from "@/lib/canvas/drag-ops";
-import type { Scene } from "@/lib/canvas/types";
-import { useSceneSegment } from "@/app/components/player/render-layout-context";
+import { type RenderElementProps, useSlateStatic } from "slate-react";
+import { usePlayerControl } from "@/app/components/player/player-control-context";
+import {
+	useLayout,
+	useSceneSegment,
+} from "@/app/components/player/render-layout-context";
+import { Badge } from "@/components/ui/badge";
+import { DeleteButton } from "@/components/ui/delete-button";
+import { Play } from "@/components/ui/icon";
+import { TooltipIconButton } from "@/components/ui/icon-button";
+import { keepFocus } from "@/components/ui/keep-focus";
 import { sceneLabel } from "@/lib/canvas/constants";
+import { removeBlock } from "@/lib/canvas/editor-ops";
+import type { Scene } from "@/lib/canvas/types";
+import { toFrames } from "@/lib/render/frames";
+import type { SceneSegment } from "@/lib/render/scene-segments";
+import { formatRangeDuration, formatTimeRange } from "@/lib/render/timestamps";
 import { useDropIndex } from "../dnd/drag-transfer-context";
+import { useGenerateScope } from "../hooks/use-generate-scope";
 import { useSceneNumber } from "../hooks/use-scene-number";
-import { PlayFromHereButton } from "./play-from-here-button";
+import { ElementActionButton } from "./element-action-button";
+import { GenerateStatusIcon } from "./generate-status-icon";
 import { REVEAL_ON_HOVER } from "./reveal-on-hover";
-import { SceneDeleteButton } from "./scene-delete-button";
-import { SceneGenerateButton } from "./scene-generate-button";
-import { SceneTimestamp } from "./scene-timestamp";
 
 /** Opens a gap at the end of the scene while a cross-scene drag would land there. */
 function useDropPadding(scene: Scene): React.CSSProperties {
@@ -29,6 +40,52 @@ function useDropPadding(scene: Scene): React.CSSProperties {
 	};
 }
 
+function SceneTimestamp({ start, duration }: SceneSegment) {
+	return (
+		<span className="ml-1.5 flex items-center gap-2 font-normal font-numeric">
+			{formatTimeRange(start, duration)}
+			<Badge variant="muted" size="inlineSm">
+				{formatRangeDuration(start, duration)}
+			</Badge>
+		</span>
+	);
+}
+
+function PlayFromHereButton({ segment }: { segment?: SceneSegment }) {
+	const { layout } = useLayout();
+	const { playFromFrame } = usePlayerControl();
+	return (
+		<TooltipIconButton
+			label={segment ? "Play from here" : "Generate scene to play"}
+			ariaLabel="Play from here"
+			size="sm"
+			chip
+			unavailable={!segment}
+			onMouseDown={keepFocus}
+			onClick={() => {
+				if (segment) playFromFrame(toFrames(segment.start, layout.fps));
+			}}
+		>
+			<Play />
+		</TooltipIconButton>
+	);
+}
+
+function SceneGenerateButton({ scene }: { scene: Scene }) {
+	const select = useCallback(() => scene.children, [scene.children]);
+	const { status, run, description } = useGenerateScope(select, "scene");
+	return (
+		<ElementActionButton
+			icon={<GenerateStatusIcon state={status.state} />}
+			label={description}
+			look="icon"
+			variant="generate"
+			unavailable={status.state !== "pending"}
+			onClick={run}
+		/>
+	);
+}
+
 function SceneHeader({
 	scene,
 	sceneNumber,
@@ -36,6 +93,7 @@ function SceneHeader({
 	scene: Scene;
 	sceneNumber: number;
 }) {
+	const editor = useSlateStatic();
 	const segment = useSceneSegment(scene);
 	return (
 		<div
@@ -43,14 +101,18 @@ function SceneHeader({
 			contentEditable={false}
 		>
 			{sceneLabel(sceneNumber)}
-			{segment && (
-				<SceneTimestamp start={segment.start} duration={segment.duration} />
-			)}
+			{segment && <SceneTimestamp {...segment} />}
 			<div
-				className={`ml-auto flex items-center gap-1 p-1 ${REVEAL_ON_HOVER.scene}`}
+				className={`ml-auto flex items-center gap-1 p-1 [content-visibility:auto] ${REVEAL_ON_HOVER.scene}`}
 			>
-				<SceneDeleteButton scene={scene} />
-				<PlayFromHereButton scene={scene} />
+				<DeleteButton
+					ariaLabel="Delete scene"
+					size="sm"
+					chip
+					onMouseDown={keepFocus}
+					onClick={() => removeBlock(editor, scene.id)}
+				/>
+				<PlayFromHereButton segment={segment} />
 				<SceneGenerateButton scene={scene} />
 			</div>
 		</div>
@@ -72,10 +134,7 @@ export function SceneContainer({
 		() => scene.children.map((card) => card.id),
 		[scene.children],
 	);
-	const { setNodeRef } = useDroppable({
-		id: scene.id,
-		data: { sceneId: scene.id } satisfies DragData,
-	});
+	const { setNodeRef } = useDroppable({ id: scene.id });
 	return (
 		<div
 			{...attributes}

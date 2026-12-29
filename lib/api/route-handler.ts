@@ -7,53 +7,12 @@ import { withHostedBalance, withErrorEnvelope, withSession } from "./with-auth";
 
 type AuthTier = typeof withSession;
 
-type ParseResult<T> = { ok: true; data: T } | { ok: false; response: Response };
+type ReadInput = (request: NextRequest) => unknown;
 
-function toResult<TSchema extends z.ZodType>(
-	schema: TSchema,
-	input: unknown,
-	label: string,
-): ParseResult<z.infer<TSchema>> {
-	const parsed = schema.safeParse(input);
-	if (parsed.success) return { ok: true, data: parsed.data };
-	const { message } = parsed.error.issues[0];
-	logger.warn(`${label}: ${message}`);
-	return { ok: false, response: badRequest(message) };
-}
+const readBody: ReadInput = (request) => request.json();
 
-async function parseBody<TSchema extends z.ZodType>(
-	request: NextRequest,
-	schema: TSchema,
-	label: string,
-): Promise<ParseResult<z.infer<TSchema>>> {
-	let body: unknown;
-	try {
-		body = await request.json();
-	} catch {
-		logger.warn(`${label}: malformed JSON body`);
-		return { ok: false, response: badRequest("Invalid JSON") };
-	}
-	return toResult(schema, body, label);
-}
-
-function parseSearchParams<TSchema extends z.ZodType>(
-	request: NextRequest,
-	schema: TSchema,
-	label: string,
-): ParseResult<z.infer<TSchema>> {
-	return toResult(
-		schema,
-		Object.fromEntries(request.nextUrl.searchParams),
-		label,
-	);
-}
-
-/** Turns a request into validated data, or into the 400 that explains why not. */
-type ParseSource = <TSchema extends z.ZodType>(
-	request: NextRequest,
-	schema: TSchema,
-	label: string,
-) => ParseResult<z.infer<TSchema>> | Promise<ParseResult<z.infer<TSchema>>>;
+const readSearchParams: ReadInput = (request) =>
+	Object.fromEntries(request.nextUrl.searchParams);
 
 type RouteOptions<TSchema extends z.ZodType, TContext> = {
 	schema: TSchema;
@@ -61,15 +20,27 @@ type RouteOptions<TSchema extends z.ZodType, TContext> = {
 	handle: (ctx: TContext) => Promise<Response>;
 };
 
-async function withParsed<TData>(
-	parsing: ParseResult<TData> | Promise<ParseResult<TData>>,
-	handle: (data: TData) => Promise<Response>,
+async function withInput<TSchema extends z.ZodType>(
+	request: NextRequest,
+	read: ReadInput,
+	{ schema, label }: { schema: TSchema; label: string },
+	handle: (input: z.infer<TSchema>) => Promise<Response>,
 ): Promise<Response> {
-	const parsed = await parsing;
-	return parsed.ok ? handle(parsed.data) : parsed.response;
+	let raw: unknown;
+	try {
+		raw = await read(request);
+	} catch {
+		logger.warn(`${label}: malformed JSON body`);
+		return badRequest("Invalid JSON");
+	}
+	const parsed = schema.safeParse(raw);
+	if (parsed.success) return handle(parsed.data);
+	const { message } = parsed.error.issues[0];
+	logger.warn(`${label}: ${message}`);
+	return badRequest(message);
 }
 
-function routeHandler(authTier: AuthTier, parse: ParseSource) {
+function routeHandler(authTier: AuthTier, read: ReadInput) {
 	return function createHandler<TSchema extends z.ZodType>(
 		options: RouteOptions<
 			TSchema,
@@ -78,7 +49,7 @@ function routeHandler(authTier: AuthTier, parse: ParseSource) {
 	) {
 		return async (request: NextRequest) =>
 			authTier(options.label, (user) =>
-				withParsed(parse(request, options.schema, options.label), (input) =>
+				withInput(request, read, options, (input) =>
 					options.handle({ user, input, request }),
 				),
 			);
@@ -87,12 +58,12 @@ function routeHandler(authTier: AuthTier, parse: ParseSource) {
 
 export const createHostedRouteHandler = routeHandler(
 	withHostedBalance,
-	parseBody,
+	readBody,
 );
-export const createSessionRouteHandler = routeHandler(withSession, parseBody);
+export const createSessionRouteHandler = routeHandler(withSession, readBody);
 export const createSessionQueryRouteHandler = routeHandler(
 	withSession,
-	parseSearchParams,
+	readSearchParams,
 );
 
 /** Path-addressed routes: a segment the schema rejects names nothing, so it answers 404. */
@@ -110,7 +81,7 @@ export function createSessionParamRouteHandler<TSchema extends z.ZodType>(
 		});
 }
 
-function publicRouteHandler(parse: ParseSource) {
+function publicRouteHandler(read: ReadInput) {
 	return function createHandler<TSchema extends z.ZodType>(
 		options: RouteOptions<
 			TSchema,
@@ -119,13 +90,13 @@ function publicRouteHandler(parse: ParseSource) {
 	) {
 		return async (request: NextRequest) =>
 			withErrorEnvelope(options.label, () =>
-				withParsed(parse(request, options.schema, options.label), (input) =>
+				withInput(request, read, options, (input) =>
 					options.handle({ input, request }),
 				),
 			);
 	};
 }
 
-export const createPublicRouteHandler = publicRouteHandler(parseBody);
+export const createPublicRouteHandler = publicRouteHandler(readBody);
 export const createPublicQueryRouteHandler =
-	publicRouteHandler(parseSearchParams);
+	publicRouteHandler(readSearchParams);

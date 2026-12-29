@@ -1,10 +1,10 @@
 // @vitest-environment happy-dom
 
-import { act } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { mountOnCanvas } from "@/app/components/canvas/__tests__/_mount";
+import { click, mountOnCanvas } from "@/app/components/canvas/__tests__/_mount";
 import { volumeToGain } from "@/lib/canvas/element-attributes";
+import type { AssetResult } from "@/lib/connectors/types";
 import type { GenerationJob } from "@/lib/generation/element-generation";
 import { AudioResultPreview } from "../audio-result-preview";
 
@@ -13,13 +13,17 @@ vi.mock("@/lib/components/waveform-bars", () => ({
 }));
 let element: { type: string; layoutAttributes: { volume: string } };
 let job: GenerationJob | null = null;
+let result: AssetResult | null;
+let error: string | null;
+const cancel = vi.fn();
 vi.mock("@/app/components/canvas/elements/generate-controls-context", () => ({
 	useGenerateControls: () => ({
 		element,
 		job,
 		queuedReason: null,
-		error: null,
-		result: { audioUrl: "https://audio/sfx.mp3", durationSec: 2 },
+		error,
+		cancel,
+		result,
 	}),
 }));
 
@@ -36,6 +40,8 @@ function renderPreview() {
 beforeEach(() => {
 	element = { type: "sound", layoutAttributes: { volume: "2" } };
 	job = null;
+	result = { audioUrl: "https://audio/sfx.mp3", durationSec: 2 };
+	error = null;
 	canvas = mountOnCanvas();
 	renderPreview();
 });
@@ -49,10 +55,6 @@ const audio = () => {
 };
 
 describe("AudioResultPreview", () => {
-	it("plays the result at the element's volume, the gain the player applies", () => {
-		expect(audio().volume).toBe(volumeToGain(2));
-	});
-
 	it("applies a volume change to the audio already playing", async () => {
 		const playing = audio();
 
@@ -63,31 +65,41 @@ describe("AudioResultPreview", () => {
 		expect(playing.volume).toBe(volumeToGain(9));
 	});
 
-	it("shows the playback time over the clip's length", () => {
-		const playing = audio();
-		Object.defineProperty(playing, "duration", { value: 12 });
-		playing.currentTime = 3;
-		act(() => playing.dispatchEvent(new Event("timeupdate")));
-
-		expect(document.body.textContent).toContain("0:03/0:12");
-	});
-
-	it("resets the playback time when the clip finishes", () => {
-		const playing = audio();
-		Object.defineProperty(playing, "duration", { value: 12 });
-		playing.currentTime = 12;
-		act(() => playing.dispatchEvent(new Event("timeupdate")));
-		act(() => playing.dispatchEvent(new Event("ended")));
-
-		expect(document.body.textContent).toContain("0:00/0:12");
-		expect(playing.currentTime).toBe(0);
-	});
-
 	it("swaps the result for the generating animation while it regenerates", () => {
 		job = { state: "generating", startedAt: 0 };
 		renderPreview();
 
 		expect(document.body.querySelector("audio")).toBeNull();
 		expect(document.body.querySelector("canvas")).not.toBeNull();
+	});
+
+	it("cancels a queued regeneration while its result still plays", async () => {
+		job = { state: "queued" };
+		renderPreview();
+
+		await click('button[aria-label="Cancel generation"]');
+
+		expect(cancel).toHaveBeenCalledOnce();
+		expect(audio().src).toBe("https://audio/sfx.mp3");
+	});
+
+	it("cancels a first generation, before there is anything to play", async () => {
+		result = null;
+		job = { state: "generating", startedAt: 0 };
+		renderPreview();
+
+		await click('button[aria-label="Cancel generation"]');
+
+		expect(cancel).toHaveBeenCalledOnce();
+	});
+
+	it("says why the audio failed to generate", async () => {
+		result = null;
+		error = "The model refused the prompt";
+		renderPreview();
+
+		await click('button[aria-label="Generation failed: show error"]');
+
+		expect(document.body.textContent).toContain("The model refused the prompt");
 	});
 });

@@ -1,4 +1,6 @@
-import type { ReactNode } from "react";
+import uniq from "lodash/uniq";
+import uniqBy from "lodash/uniqBy";
+import { Fragment, type ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import { InfoTip } from "@/components/ui/info-tip";
 import {
@@ -23,7 +25,11 @@ import {
 import { onOptionChange } from "@/components/ui/option-change";
 import { RadioCard, RadioGroup } from "@/components/ui/radio-group";
 import { KNOWN_AGENT_LOGOS } from "@/lib/agent/mcp/agent-logos";
-import { byokProviders, hostedMakers } from "@/lib/onboarding/run-offers";
+import { modelMaker } from "@/lib/connectors/model-makers";
+import { listModels } from "@/lib/connectors/models";
+import { HOSTED_PROVIDER } from "@/lib/connectors/provider-catalog";
+import { SETUP_MEDIA } from "@/lib/onboarding/media-needs";
+import { byokProvidersFor } from "@/lib/onboarding/model-choice";
 import type { RunChoice } from "@/lib/onboarding/steps";
 import { LogoImage } from "../logo-image";
 import { ProviderIcon } from "../models/provider-icon";
@@ -31,16 +37,44 @@ import OpenSlopLogo from "../open-slop-logo";
 import { FloatingCard } from "./answer-card";
 import { StepFrame, type StepNav } from "./step-frame";
 
-const PROVIDERS = byokProviders();
-const MAKERS = hostedMakers();
+const PROVIDERS = uniq(SETUP_MEDIA.flatMap(byokProvidersFor));
 
-const FEATURES: [IconComponent, string, string][] = [
-	[Heart, "Free to use forever", "The whole workflow, open source"],
-	[LightningFilled, "Picks the model", "Routes each shot to the best one"],
-	[Wand2, "Writes every prompt", "Skills tuned for each model"],
-	[Mic, "Human voices", "Top-quality, natural speech"],
-	[Music, "Music on the beat", "Scored to your video's cuts"],
-	[Volume2, "Sound effects", "For every scene"],
+const HOSTED_MAKERS = uniqBy(
+	SETUP_MEDIA.flatMap(listModels)
+		.filter(({ provider }) => provider === HOSTED_PROVIDER)
+		.flatMap(({ model }) => modelMaker(model) ?? []),
+	"brand",
+);
+
+type FeatureProps = { icon: IconComponent; title: string; subtitle: string };
+
+const FEATURES: FeatureProps[] = [
+	{
+		icon: Heart,
+		title: "Free to use forever",
+		subtitle: "The whole workflow, open source",
+	},
+	{
+		icon: LightningFilled,
+		title: "Picks the model",
+		subtitle: "Routes each shot to the best one",
+	},
+	{
+		icon: Wand2,
+		title: "Writes every prompt",
+		subtitle: "Skills tuned for each model",
+	},
+	{
+		icon: Mic,
+		title: "Human voices",
+		subtitle: "Top-quality, natural speech",
+	},
+	{
+		icon: Music,
+		title: "Music on the beat",
+		subtitle: "Scored to your video's cuts",
+	},
+	{ icon: Volume2, title: "Sound effects", subtitle: "For every scene" },
 ];
 
 const RUN_CHOICES: { value: RunChoice }[] = [
@@ -108,7 +142,7 @@ export function RunStep({
 						</Fact>
 					}
 					accounts={<Fact icon={<CheckCircle />}>Just this one</Fact>}
-					models={MAKERS.map(({ brand, logo }) => (
+					models={HOSTED_MAKERS.map(({ brand, logo }) => (
 						<LogoImage key={brand} logo={logo} alt={brand} size={16} />
 					))}
 				/>
@@ -243,19 +277,9 @@ function EitherWay() {
 
 				<FloatingCard className="w-full flex-col p-3">
 					<ul className="grid grid-cols-2 gap-x-4 gap-y-2.5">
-						{FEATURES.map(([Icon, title, line]) => (
-							<li key={title} className="flex items-start gap-2">
-								<span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-md bg-element-input text-foreground">
-									<Icon size={14} />
-								</span>
-								<span className="flex min-w-0 flex-col">
-									<span className="text-label font-medium text-foreground">
-										{title}
-									</span>
-									<span className="text-label-xs text-muted-foreground">
-										{line}
-									</span>
-								</span>
+						{FEATURES.map((feature) => (
+							<li key={feature.title}>
+								<Feature {...feature} />
 							</li>
 						))}
 					</ul>
@@ -265,32 +289,27 @@ function EitherWay() {
 	);
 }
 
+function Feature({ icon: Icon, title, subtitle }: FeatureProps) {
+	return (
+		<div className="flex items-start gap-2">
+			<span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-md bg-element-input text-foreground">
+				<Icon size={14} />
+			</span>
+			<div className="flex min-w-0 flex-col">
+				<span className="text-label font-medium text-foreground">{title}</span>
+				<span className="text-label-xs text-muted-foreground">{subtitle}</span>
+			</div>
+		</div>
+	);
+}
+
 function DemoCard({
-	icon: Icon,
-	title,
-	subtitle,
 	children,
-}: {
-	icon: IconComponent;
-	title: string;
-	subtitle: string;
-	children: ReactNode;
-}) {
+	...feature
+}: FeatureProps & { children: ReactNode }) {
 	return (
 		<FloatingCard className="w-full flex-col gap-2.5 p-3">
-			<div className="flex items-start gap-2">
-				<span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-md bg-element-input text-foreground">
-					<Icon size={14} />
-				</span>
-				<div className="flex min-w-0 flex-col">
-					<span className="text-label font-medium text-foreground">
-						{title}
-					</span>
-					<span className="text-label-xs text-muted-foreground">
-						{subtitle}
-					</span>
-				</div>
-			</div>
+			<Feature {...feature} />
 			<div className="hidden overflow-hidden rounded-md bg-element-input p-2 xl:block">
 				{children}
 			</div>
@@ -300,6 +319,44 @@ function DemoCard({
 
 /** Mini SVG recreation of OpenSlop's multi-track timeline with timecodes, beats, and clips. */
 function TimelineGraphic() {
+	const video = {
+		clipClass: "fill-media-video/20 stroke-media-video/55",
+		labelClass: "fill-media-video font-medium",
+	};
+	const image = {
+		clipClass: "fill-media-image/20 stroke-media-image/55",
+		labelClass: "fill-media-image font-medium",
+	};
+	const speech = {
+		clipClass: "fill-media-speech/20 stroke-media-speech/55",
+		labelClass: "fill-media-speech font-medium",
+	};
+	const sound = {
+		clipClass: "fill-media-sound/20 stroke-media-sound/55",
+		labelClass: "fill-media-sound font-medium",
+	};
+	const sceneTrack = { y: 19, height: 16, labelY: 30, fontSize: 8.5 };
+	const audioTrack = { y: 39, height: 15, labelY: 49.5, fontSize: 8 };
+	const clips = [
+		{ ...sceneTrack, ...video, x: 4, width: 108, label: "Scene 1 · Intro" },
+		{ ...sceneTrack, ...video, x: 116, width: 124, label: "Scene 2 · Chase" },
+		{ ...sceneTrack, ...image, x: 244, width: 112, label: "Scene 3 · Title" },
+		{
+			...audioTrack,
+			...speech,
+			x: 12,
+			width: 116,
+			label: "Voice · “In 2049...”",
+		},
+		{ ...audioTrack, ...sound, x: 136, width: 76, label: "SFX · Rain" },
+		{
+			...audioTrack,
+			...speech,
+			x: 220,
+			width: 118,
+			label: "Voice · “One case...”",
+		},
+	];
 	return (
 		<svg
 			viewBox="0 0 360 80"
@@ -309,18 +366,11 @@ function TimelineGraphic() {
 		>
 			{/* Timecode ruler */}
 			<g className="fill-muted-foreground font-numeric" fontSize="8">
-				<text x="6" y="9">
-					0:00
-				</text>
-				<text x="96" y="9">
-					0:04
-				</text>
-				<text x="186" y="9">
-					0:08
-				</text>
-				<text x="276" y="9">
-					0:12
-				</text>
+				{["0:00", "0:04", "0:08", "0:12"].map((time, index) => (
+					<text key={time} x={6 + index * 90} y="9">
+						{time}
+					</text>
+				))}
 			</g>
 			<g className="stroke-border" strokeWidth="1">
 				<line x1="0" y1="14" x2="360" y2="14" />
@@ -329,105 +379,26 @@ function TimelineGraphic() {
 				<line x1="270" y1="10" x2="270" y2="14" />
 			</g>
 
-			{/* Video track */}
-			<rect
-				x="4"
-				y="19"
-				width="108"
-				height="16"
-				rx="3"
-				className="fill-media-video/20 stroke-media-video/55"
-			/>
-			<text
-				x="10"
-				y="30"
-				fontSize="8.5"
-				className="fill-media-video font-medium"
-			>
-				Scene 1 · Intro
-			</text>
-			<rect
-				x="116"
-				y="19"
-				width="124"
-				height="16"
-				rx="3"
-				className="fill-media-video/20 stroke-media-video/55"
-			/>
-			<text
-				x="122"
-				y="30"
-				fontSize="8.5"
-				className="fill-media-video font-medium"
-			>
-				Scene 2 · Chase
-			</text>
-			<rect
-				x="244"
-				y="19"
-				width="112"
-				height="16"
-				rx="3"
-				className="fill-media-image/20 stroke-media-image/55"
-			/>
-			<text
-				x="250"
-				y="30"
-				fontSize="8.5"
-				className="fill-media-image font-medium"
-			>
-				Scene 3 · Title
-			</text>
-
-			{/* Speech + SFX track */}
-			<rect
-				x="12"
-				y="39"
-				width="116"
-				height="15"
-				rx="3"
-				className="fill-media-speech/20 stroke-media-speech/55"
-			/>
-			<text
-				x="18"
-				y="49.5"
-				fontSize="8"
-				className="fill-media-speech font-medium"
-			>
-				Voice · &ldquo;In 2049...&rdquo;
-			</text>
-			<rect
-				x="136"
-				y="39"
-				width="76"
-				height="15"
-				rx="3"
-				className="fill-media-sound/20 stroke-media-sound/55"
-			/>
-			<text
-				x="142"
-				y="49.5"
-				fontSize="8"
-				className="fill-media-sound font-medium"
-			>
-				SFX · Rain
-			</text>
-			<rect
-				x="220"
-				y="39"
-				width="118"
-				height="15"
-				rx="3"
-				className="fill-media-speech/20 stroke-media-speech/55"
-			/>
-			<text
-				x="226"
-				y="49.5"
-				fontSize="8"
-				className="fill-media-speech font-medium"
-			>
-				Voice · &ldquo;One case...&rdquo;
-			</text>
+			{clips.map((clip) => (
+				<Fragment key={clip.label}>
+					<rect
+						x={clip.x}
+						y={clip.y}
+						width={clip.width}
+						height={clip.height}
+						rx="3"
+						className={clip.clipClass}
+					/>
+					<text
+						x={clip.x + 6}
+						y={clip.labelY}
+						fontSize={clip.fontSize}
+						className={clip.labelClass}
+					>
+						{clip.label}
+					</text>
+				</Fragment>
+			))}
 
 			{/* Beat-synced Music track */}
 			<rect

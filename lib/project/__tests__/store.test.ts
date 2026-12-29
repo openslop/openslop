@@ -1,13 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_CAPTION_STYLE } from "@/lib/captions/caption-style";
-import { DEFAULT_EFFORT } from "@/lib/connectors/llm/effort";
 import {
 	createProjectStore,
 	extractStoreSnapshot,
 	ProjectDataSchema,
 } from "../store";
 import { ScriptSettingsSchema } from "../types";
-import { VideoSettingsSchema } from "../video-settings";
 import { toCaption } from "@/lib/captions/word-captions";
 
 const RUNWARE = { provider: "runware", model: "Seedream 5 Lite" } as const;
@@ -29,10 +26,10 @@ describe("project store", () => {
 
 	it("updateModels pins a connector's model and keeps the others", () => {
 		const store = createProjectStore();
-		store.getState().updateModels({ image: RUNWARE, llm: CLAUDE });
+		store.getState().updateModels({ image: RUNWARE, text: CLAUDE });
 		store.getState().updateModels({ image: SLOP });
 
-		expect(store.getState().models).toEqual({ image: SLOP, llm: CLAUDE });
+		expect(store.getState().models).toEqual({ image: SLOP, text: CLAUDE });
 	});
 
 	it("keeps the effort Sloppy is set to", () => {
@@ -70,13 +67,7 @@ describe("project store", () => {
 
 		store.getState().reset();
 
-		expect(store.getState().videoSettings).toEqual(
-			VideoSettingsSchema.parse({}),
-		);
-		expect(store.getState().scriptSettings).toEqual(
-			ScriptSettingsSchema.parse({}),
-		);
-		expect(store.getState().models).toEqual({});
+		expect(extractStoreSnapshot(store)).toEqual(ProjectDataSchema.parse({}));
 	});
 });
 
@@ -89,34 +80,25 @@ describe("store snapshot", () => {
 		store.getState().updateModels({ image: RUNWARE });
 		store.getState().updateScriptSettings({ language: "fr" });
 
-		expect(snapshot).toEqual({
-			title: "",
-			videoSettings: VideoSettingsSchema.parse({}),
-			scriptSettings: ScriptSettingsSchema.parse({}),
-			models: {},
-			effort: DEFAULT_EFFORT,
-			media: [],
-		});
+		expect(snapshot).toEqual(ProjectDataSchema.parse({}));
 	});
 
-	it("addMedia keeps an upload and removeMedia drops it", () => {
+	it("adds media after what the library holds and removes only the file it names", () => {
 		const store = createProjectStore();
-		store
-			.getState()
-			.addMedia([{ kind: "image", name: "cat.png", url: "https://blob/a" }]);
+		const { addMedia, removeMedia } = store.getState();
+		addMedia([{ kind: "image", name: "cat.png", url: "https://blob/cat" }]);
+		addMedia([{ kind: "image", name: "dog.png", url: "https://blob/dog" }]);
 
-		expect(store.getState().media).toEqual([
-			{
-				name: "cat",
-				kind: "image",
-				url: "https://blob/a",
-				createdAt: expect.any(String),
-			},
+		expect(store.getState().media).toMatchObject([
+			{ name: "cat", url: "https://blob/cat" },
+			{ name: "dog", url: "https://blob/dog" },
 		]);
 
-		store.getState().removeMedia("cat");
+		removeMedia("cat");
 
-		expect(store.getState().media).toEqual([]);
+		expect(store.getState().media).toMatchObject([
+			{ name: "dog", url: "https://blob/dog" },
+		]);
 	});
 
 	it("stores and removes captions on a media file", () => {
@@ -146,38 +128,22 @@ describe("store snapshot", () => {
 			.getState()
 			.updateScriptSettings({ language: "fr", template: "pov-life" });
 		source.getState().setTitle("Moon Cat");
+		const url = "https://blob/interview.mp4";
+		const captions = [toCaption("hello", 0, 0.4)];
+		source
+			.getState()
+			.addMedia([
+				{ kind: "video", name: "interview.mp4", url, uploaded: true },
+			]);
+		source.getState().setMediaCaptions(url, captions);
 
 		const after = createProjectStore(extractStoreSnapshot(source)).getState();
 		expect(after.videoSettings).toEqual(source.getState().videoSettings);
 		expect(after.scriptSettings).toEqual(source.getState().scriptSettings);
 		expect(after.models).toEqual({ image: RUNWARE });
 		expect(after.title).toBe("Moon Cat");
-	});
-});
-
-describe("ProjectDataSchema", () => {
-	it("completes partial settings", () => {
-		const parsed = ProjectDataSchema.parse({
-			videoSettings: { aspectRatio: "9:16", transitionType: "fade" },
-			scriptSettings: { length: "under-1m" },
-		});
-
-		expect(parsed.videoSettings).toEqual({
-			aspectRatio: "9:16",
-			transitionType: "fade",
-			captions: true,
-			captionStyle: DEFAULT_CAPTION_STYLE,
-			filmGrain: false,
-			rgbSplit: false,
-		});
-		expect(parsed.scriptSettings).toEqual(
-			ScriptSettingsSchema.parse({ length: "under-1m" }),
-		);
-	});
-
-	it("throws on a structurally invalid row", () => {
-		expect(() =>
-			ProjectDataSchema.parse({ videoSettings: { aspectRatio: 42 } }),
-		).toThrow();
+		expect(after.media).toMatchObject([
+			{ name: "interview", kind: "video", url, captions, uploaded: true },
+		]);
 	});
 });

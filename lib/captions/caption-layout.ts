@@ -36,7 +36,7 @@ export function wordsAt(
 export function groupIntoLines(
 	captions: Caption[],
 	lineMs: number,
-	indexOffset = 0,
+	firstWordIndex = 0,
 ): CaptionLine[] {
 	const { pages } = createTikTokStyleCaptions({
 		// Remotion starts a line only at a word with a leading space, regardless of language
@@ -47,7 +47,7 @@ export function groupIntoLines(
 		combineTokensWithinMilliseconds: lineMs,
 	});
 	const lines: CaptionLine[] = [];
-	let nextWordIndex = indexOffset;
+	let nextWordIndex = firstWordIndex;
 	for (const { startMs, durationMs, tokens } of pages) {
 		lines.push({
 			firstWordIndex: nextWordIndex,

@@ -1,12 +1,13 @@
 "use client";
 
 import { BottomTransportBar } from "./bottom-transport-bar";
-import { DOCK_DEFAULT_HEIGHT } from "./dock-layout";
 import { BOTTOM_VIEWS } from "./bottom-views";
 import { useBottomView } from "./bottom-view-context";
 import { TimelineZoomProvider } from "./timeline/timeline-zoom-context";
 import { ResizeHandle } from "@/app/components/resize/resize-handle";
 import { useResize } from "@/app/components/resize/use-resize";
+
+const DEFAULT_HEIGHT = 260;
 
 /** The zoom sits above the resize state, so a dock drag never re-renders the timeline. */
 export function BottomDock() {
@@ -19,10 +20,10 @@ export function BottomDock() {
 
 function ResizableDock() {
 	const { view } = useBottomView();
-	const { size, handleProps, resizing } = useResize({
+	const { size, handle } = useResize({
 		axis: "vertical",
 		handleEdge: "start",
-		defaultSize: DOCK_DEFAULT_HEIGHT,
+		defaultSize: DEFAULT_HEIGHT,
 		minSize: 160,
 		maxViewportFraction: 0.75,
 	});
@@ -35,12 +36,7 @@ function ResizableDock() {
 			style={fillsDock ? { height: size } : undefined}
 		>
 			{fillsDock ? (
-				<ResizeHandle
-					axis="vertical"
-					label="Resize bottom panel"
-					resizing={resizing}
-					handleProps={handleProps}
-				/>
+				<ResizeHandle {...handle} label="Resize bottom panel" />
 			) : null}
 			<BottomTransportBar />
 			{fillsDock ? (

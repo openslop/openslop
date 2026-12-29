@@ -41,13 +41,9 @@ void main() {
 
 type Size = { width: number; height: number };
 type Draw = Size & { cell: number; seed: number };
-export type Placement = Size & { x: number; y: number };
 
 /** Lays sizes left to right in rows of `rowWidth`, returning each one's spot and the extent they fill. */
-export function packRows(
-	sizes: Size[],
-	rowWidth: number,
-): { placements: Placement[]; width: number; height: number } {
+function packRows(sizes: Size[], rowWidth: number) {
 	let x = 0;
 	let y = 0;
 	let rowHeight = 0;
@@ -218,7 +214,6 @@ function createRenderer() {
 			context.globalCompositeOperation = "source-in";
 			context.fillStyle = colors[i];
 			context.fillRect(0, 0, width, height);
-			context.globalCompositeOperation = "source-over";
 		});
 	}
 

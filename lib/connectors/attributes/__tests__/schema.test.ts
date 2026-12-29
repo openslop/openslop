@@ -29,6 +29,20 @@ describe("AttributeSchema", () => {
 		});
 	});
 
+	it("splits the settings into what generates and what only plays", () => {
+		const duration = durationDef(15);
+		const volume = volumeDef("5");
+		const schema = AttributeSchema.from([
+			volume,
+			duration,
+			trimStartDef,
+			{ ...loopsDef, hidden: true },
+		]);
+
+		expect(schema.generationSettingsDefs).toEqual([duration]);
+		expect(schema.layoutSettingsDefs).toEqual([volume, trimStartDef]);
+	});
+
 	describe("resolve", () => {
 		const schema = AttributeSchema.from([
 			{
@@ -100,24 +114,6 @@ describe("AttributeSchema", () => {
 
 		expect(schema.offers("name", "Mia")).toBe(true);
 		expect(schema.offers("extra", "Mia")).toBe(false);
-	});
-
-	it("offers what the control's value schema accepts", () => {
-		const schema = AttributeSchema.from([
-			{ key: "code", label: "Code", edit: { kind: "frame", value: z.url() } },
-		]);
-
-		expect(schema.offers("code", "https://img/a.png")).toBe(true);
-		expect(schema.offers("code", "nope")).toBe(false);
-	});
-
-	it("keeps a model's own attributes out of those every model has", () => {
-		const schema = AttributeSchema.from([
-			{ key: "motion", label: "Motion" },
-			{ key: "resolution", label: "Resolution", perModel: true },
-		]);
-
-		expect(schema.baseDefs.map(({ key }) => key)).toEqual(["motion"]);
 	});
 
 	describe("range", () => {

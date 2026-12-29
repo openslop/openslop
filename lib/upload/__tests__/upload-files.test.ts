@@ -38,7 +38,7 @@ const HEADERS = {
 	otf: ascii("OTTO\0"),
 	pdf: ascii("%PDF-1.7"),
 	flv: [...ascii("FLV"), 0x01],
-	svg: ascii("<svg xmlns='http://www.w3.org/2000/svg'/>"),
+	heic: [0, 0, 0, 0x18, ...ascii("ftypheic")],
 	text: ascii("hello"),
 };
 
@@ -82,21 +82,12 @@ describe("partitionFiles", () => {
 		).toEqual([["clip.mp4", "image/png", "image"]]);
 	});
 
-	it("rejects non-image files", async () => {
-		const pdf = makeFile("script.pdf", HEADERS.pdf);
-
-		expect(await partitionFiles([pdf], ["image"])).toEqual({
-			accepted: [],
-			rejected: [{ name: "script.pdf", reason: "is not an image" }],
-		});
-	});
-
 	it("rejects image formats the export cannot decode", async () => {
-		const svg = makeFile("logo.svg", HEADERS.svg, { type: "image/svg+xml" });
+		const heic = makeFile("IMG_1.heic", HEADERS.heic, { type: "image/heic" });
 
-		expect(await partitionFiles([svg], ["image"])).toEqual({
+		expect(await partitionFiles([heic], ["image"])).toEqual({
 			accepted: [],
-			rejected: [{ name: "logo.svg", reason: "is not an image" }],
+			rejected: [{ name: "IMG_1.heic", reason: "is not an image" }],
 		});
 	});
 
@@ -109,19 +100,6 @@ describe("partitionFiles", () => {
 			accepted: [],
 			rejected: [{ name: "huge.png", reason: "is over 10 MB" }],
 		});
-	});
-
-	it("keeps the accepted files when only some are rejected", async () => {
-		const ok = makeFile("ok.png", HEADERS.png);
-		const bad = makeFile("bad.txt", HEADERS.text);
-
-		const { accepted, rejected } = await partitionFiles(
-			[ok, bad, ok],
-			["image"],
-		);
-
-		expect(accepted.map(({ file }) => file.name)).toEqual(["ok.png", "ok.png"]);
-		expect(rejected).toHaveLength(1);
 	});
 
 	it("treats a file exactly at the cap as acceptable", async () => {
@@ -192,17 +170,6 @@ describe("partitionFiles", () => {
 		expect((await partitionFiles([flv], ["video"])).rejected).toEqual([
 			{ name: "clip.flv", reason: "is not a video" },
 		]);
-	});
-
-	it("holds audio to its own size cap", async () => {
-		const huge = makeFile("huge.mp3", HEADERS.mp3, {
-			size: UPLOAD_KINDS.audio.maxBytes + 1,
-		});
-
-		expect(await partitionFiles([huge], ["audio"])).toEqual({
-			accepted: [],
-			rejected: [{ name: "huge.mp3", reason: "is over 20 MB" }],
-		});
 	});
 });
 

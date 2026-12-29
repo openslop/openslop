@@ -15,7 +15,6 @@ export const versionWith = (
 ): Version => ({
 	result,
 	inputs: inputsFor(),
-	connectorType: "image",
 	pinned: false,
 	...fields,
 });

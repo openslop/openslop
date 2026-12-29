@@ -12,21 +12,18 @@ const slopella = localFont({
 	src: "../public/fonts/Slopella.woff2",
 	variable: "--font-slopella",
 	weight: "100 900",
-	display: "swap",
 });
 
 const sentient = localFont({
 	src: "../public/fonts/Sentient.woff2",
 	variable: "--font-sentient",
 	weight: "400",
-	display: "swap",
 });
 
 const inter = localFont({
 	src: "../public/fonts/InterVariable.woff2",
 	variable: "--font-inter",
 	weight: "100 900",
-	display: "swap",
 });
 
 const instrumentSerif = Instrument_Serif({

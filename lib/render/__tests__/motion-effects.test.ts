@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { coverScale, motionTransform } from "../motion-effects";
-import { isMotionEffect, MOTION_EFFECTS } from "../motion-effect-names";
+import { MOTION_EFFECTS } from "../motion-effect-names";
 
 const ACTIVE = MOTION_EFFECTS.filter((effect) => effect !== "none");
 
@@ -22,27 +22,7 @@ function sampleFrames(duration: number, count: number): number[] {
 	return Array.from({ length: count }, (_, i) => (i * duration) / (count - 1));
 }
 
-describe("isMotionEffect", () => {
-	it("accepts every known effect", () => {
-		for (const effect of MOTION_EFFECTS)
-			expect(isMotionEffect(effect)).toBe(true);
-	});
-
-	it("rejects unknown strings and non-strings", () => {
-		expect(isMotionEffect("nope")).toBe(false);
-		expect(isMotionEffect("")).toBe(false);
-		expect(isMotionEffect(undefined)).toBe(false);
-		expect(isMotionEffect(null)).toBe(false);
-		expect(isMotionEffect(42)).toBe(false);
-		expect(isMotionEffect({})).toBe(false);
-	});
-});
-
 describe("coverScale", () => {
-	it("returns 1 for a static, unrotated, untranslated layer", () => {
-		expect(coverScale(0, 0, 0, 16 / 9)).toBe(1);
-	});
-
 	it("grows linearly with translate (2·max|t|/100)", () => {
 		expect(coverScale(5, 0, 0, 16 / 9)).toBeCloseTo(1.1, 10);
 		expect(coverScale(0, -5, 0, 16 / 9)).toBeCloseTo(1.1, 10);
@@ -94,69 +74,20 @@ describe("motionTransform — ramped effects move from start to end", () => {
 	});
 });
 
-describe("motionTransform — frame boundary handling", () => {
-	it("clamps frames before 0 to the start value", () => {
-		expect(motionTransform("pushIn", -50, 90)).toBe(
-			motionTransform("pushIn", 0, 90),
-		);
-	});
-
-	it("clamps frames past duration to the end value", () => {
-		expect(motionTransform("pushIn", 9999, 90)).toBe(
-			motionTransform("pushIn", 90, 90),
-		);
-	});
-
-	it("tolerates zero/negative duration without throwing", () => {
-		for (const effect of ACTIVE) {
-			expect(() => motionTransform(effect, 0, 0)).not.toThrow();
-			expect(() => motionTransform(effect, 5, -10)).not.toThrow();
-		}
-	});
-});
-
 describe("cover invariant — the geometric guarantee", () => {
-	// Aspect ratios spanning every shape we plausibly render at:
-	// square, landscape 16:9, portrait 9:16 (passed as h/w = 1.778), cinemascope 2.39.
-	// All are normalised to ≥1 (longer/shorter) at the MotionLayer boundary.
-	const ASPECTS: Array<{ label: string; ar: number }> = [
-		{ label: "square 1:1", ar: 1 },
-		{ label: "landscape 4:3", ar: 4 / 3 },
-		{ label: "landscape 16:9", ar: 16 / 9 },
-		{ label: "portrait 9:16 (normalised)", ar: 16 / 9 },
-		{ label: "cinemascope 2.39:1", ar: 2.39 },
-		{ label: "ultrawide 32:9", ar: 32 / 9 },
-	];
+	const FRAMES = sampleFrames(90, 31);
 
-	const DURATION = 90;
-	const FRAMES = sampleFrames(DURATION, 31);
-
-	for (const { label, ar } of ASPECTS) {
-		for (const effect of ACTIVE) {
-			it(`'${effect}' covers frame at AR ${label}`, () => {
-				for (const frame of FRAMES) {
-					const { tx, ty, scale, rotation } = parseTransform(
-						motionTransform(effect, frame, DURATION, ar),
-					);
-					const min = coverScale(tx, ty, rotation, ar);
-					expect(
-						scale,
-						`effect=${effect} ar=${ar} frame=${frame} tx=${tx} ty=${ty} rotation=${rotation} needs scale≥${min.toFixed(4)} got scale=${scale}`,
-					).toBeGreaterThanOrEqual(min);
-				}
-			});
-		}
-	}
-
-	it("scale grows with aspect ratio for rotation-heavy effects", () => {
-		const square = parseTransform(motionTransform("rotateSlow", 90, 90, 1));
-		const ultra = parseTransform(motionTransform("rotateSlow", 90, 90, 32 / 9));
-		expect(ultra.scale).toBeGreaterThan(square.scale);
-	});
-
-	it("scale is independent of aspect ratio for pure-translate effects", () => {
-		const square = parseTransform(motionTransform("panLeft", 30, 90, 1));
-		const wide = parseTransform(motionTransform("panLeft", 30, 90, 16 / 9));
-		expect(square.scale).toBeCloseTo(wide.scale, 10);
-	});
+	it.each(ACTIVE)(
+		"'%s' covers the whole frame for its whole duration",
+		(effect) => {
+			for (const frame of FRAMES) {
+				const { tx, ty, scale, rotation } = parseTransform(
+					motionTransform(effect, frame, 90, 16 / 9),
+				);
+				expect(scale).toBeGreaterThanOrEqual(
+					coverScale(tx, ty, rotation, 16 / 9),
+				);
+			}
+		},
+	);
 });

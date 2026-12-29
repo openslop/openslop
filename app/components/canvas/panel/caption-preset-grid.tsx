@@ -4,12 +4,11 @@ import { useState } from "react";
 import isEqual from "lodash/isEqual";
 import {
 	CAPTION_PRESETS,
-	CAPTION_THUMBNAIL_SAMPLE,
 	type CaptionPreset,
 } from "@/lib/captions/caption-presets";
 import type { CaptionStyle } from "@/lib/captions/caption-style";
 import { cn } from "@/lib/utils";
-import { CaptionStage, useCaptionCycle } from "./caption-stage";
+import { CaptionStage } from "./caption-stage";
 
 const WIDTH = 96;
 const HEIGHT = 54;
@@ -26,7 +25,6 @@ function PresetCard({
 	onSelect: () => void;
 }) {
 	const [active, setActive] = useState(false);
-	const activeIndex = useCaptionCycle(CAPTION_THUMBNAIL_SAMPLE.length, active);
 
 	return (
 		<button
@@ -44,8 +42,8 @@ function PresetCard({
 		>
 			<CaptionStage
 				style={preset.style}
-				captions={CAPTION_THUMBNAIL_SAMPLE}
-				activeIndex={activeIndex}
+				sentence="Look at this"
+				playing={active}
 				width={WIDTH}
 				height={HEIGHT}
 				fontSizePx={FONT_PX}
@@ -65,9 +63,9 @@ export function CaptionPresetGrid({
 }) {
 	return (
 		<div className="grid grid-cols-2 gap-1">
-			{CAPTION_PRESETS.map((preset) => (
+			{Object.entries(CAPTION_PRESETS).map(([key, preset]) => (
 				<PresetCard
-					key={preset.key}
+					key={key}
 					preset={preset}
 					selected={isEqual(style, preset.style)}
 					onSelect={() => onSelect(preset.style)}

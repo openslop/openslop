@@ -35,9 +35,7 @@ function MediaChoices({
 	onPick: (url: string) => void;
 }) {
 	const [query, setQuery] = useState("");
-	const [selectedKind, setSelectedKind] = useState<UploadKind>(
-		kinds[0] ?? "image",
-	);
+	const [selectedKind, setSelectedKind] = useState(kinds[0]);
 	const media = useProject((state) => state.media);
 	const items = findMedia(media, selectedKind, query);
 	return (
@@ -120,7 +118,11 @@ export function MediaPickerPopover({
 		<Popover open={open} onOpenChange={setOpen}>
 			{upload.inputElement}
 			<PopoverTrigger asChild>{children}</PopoverTrigger>
-			<PopoverContent align="end" className={THUMBNAIL_POPOVER_WIDTH}>
+			<PopoverContent
+				align="end"
+				aria-label="Media"
+				className={THUMBNAIL_POPOVER_WIDTH}
+			>
 				<PopoverHeader
 					title="Media"
 					icon={StockAlt}

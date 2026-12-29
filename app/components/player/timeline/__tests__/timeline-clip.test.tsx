@@ -7,6 +7,7 @@ import {
 	useGenerationQueue,
 } from "@/lib/generation/generation-queue-provider";
 import type { GenerationJob } from "@/lib/generation/element-generation";
+import { resolvedElement } from "@/lib/render/__tests__/_resolved-element";
 import type { ResolvedElement, Trim } from "@/lib/render/types";
 import { TimelineClip, TimelineExtension } from "../timeline-clip";
 
@@ -16,24 +17,15 @@ vi.mock("@/lib/components/use-media-settled", () => ({
 
 const PX_PER_SEC = 10;
 
-const element = (over: Partial<ResolvedElement> = {}): ResolvedElement => ({
-	id: "video",
-	type: "video",
-	role: "foreground",
-	layer: "visual",
-	sceneId: "s1",
-	sceneNumber: 1,
-	prompt: "slow pan",
-	url: "https://vid/a.mp4",
-	trimDurationSec: 5,
-	mediaDurationSec: 5,
-	trimStartSec: 0,
-	loops: 1,
-	loop: false,
-	volume: 5,
-	motion: "none",
-	...over,
-});
+const element = (over: Partial<ResolvedElement> = {}) =>
+	resolvedElement({
+		id: "video",
+		type: "video",
+		url: "https://vid/a.mp4",
+		trimDurationSec: 5,
+		mediaDurationSec: 5,
+		...over,
+	});
 
 function HoldJob({ job }: { job: GenerationJob | null }) {
 	const queue = useGenerationQueue();
@@ -47,11 +39,9 @@ const markup = (
 	{
 		trim = el,
 		job = null,
-		sceneNumber,
 	}: {
 		trim?: Trim;
 		job?: GenerationJob | null;
-		sceneNumber?: number;
 	} = {},
 ) =>
 	renderToStaticMarkup(
@@ -69,7 +59,6 @@ const markup = (
 					width={duration * PX_PER_SEC}
 					label="slow pan"
 					selected={false}
-					sceneNumber={sceneNumber}
 					pxPerSec={PX_PER_SEC}
 					trim={trim}
 				/>
@@ -127,20 +116,12 @@ describe("TimelineClip regeneration", () => {
 			const job = state === "generating" ? { state, startedAt: 0 } : { state };
 			const html = markup(element(), 5, { job });
 			expect(html).toContain(`role="status" aria-label="${label}"`);
-			expect(html).toContain(`aria-label="Video, ${named}, 0:00–0:05"`);
+			expect(html).toContain(
+				`aria-label="Scene 1, Video, ${named}, 0:00–0:05"`,
+			);
 			expect(DITHER.test(html)).toBe(dithers);
 		},
 	);
-
-	it("names the scene before the regenerating clip", () => {
-		const html = markup(element(), 5, {
-			job: { state: "generating", startedAt: 0 },
-			sceneNumber: 1,
-		});
-		expect(html).toContain(
-			'aria-label="Scene 1, Video, regenerating, 0:00–0:05"',
-		);
-	});
 });
 
 const extension = (el: ResolvedElement, start: number, duration: number) =>

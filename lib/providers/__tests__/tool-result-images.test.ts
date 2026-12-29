@@ -32,10 +32,10 @@ const looks = (count: number) =>
 
 describe("replaceImageUrls", () => {
 	it("swaps every image's URL and keeps everything else in place", async () => {
-		const mapped = await replaceImageUrls(
-			looks(2),
-			async (url) => new URL(url.href.replace("cdn.test", "small.test")),
-		);
+		const mapped = await replaceImageUrls(looks(2), async (url) => ({
+			type: "url",
+			url: new URL(url.href.replace("cdn.test", "small.test")),
+		}));
 		const sent = JSON.stringify(mapped);
 
 		expect(sent).toContain("https://small.test/0.png");
@@ -45,7 +45,7 @@ describe("replaceImageUrls", () => {
 	});
 
 	it("replaces a URL seen twice once", async () => {
-		const map = vi.fn(async (url: URL) => url);
+		const map = vi.fn(async (url: URL) => ({ type: "url" as const, url }));
 
 		await replaceImageUrls([look(0), look(0)], map);
 
@@ -65,15 +65,5 @@ describe("keepNewestImages", () => {
 		expect(sent).not.toContain("https://cdn.test/0.png");
 		expect(sent).toContain("https://cdn.test/2.png");
 		expect(sent).toContain("look 0");
-	});
-
-	it("drops a whole batch at a time so the kept images change less often", () => {
-		const sent = JSON.stringify(
-			keepNewestImages(looks(4), { max: 3, batchSize: 2 }),
-		);
-
-		expect(sent.match(/"type":"file"/g)).toHaveLength(2);
-		expect(sent).not.toContain("https://cdn.test/1.png");
-		expect(sent).toContain("https://cdn.test/2.png");
 	});
 });

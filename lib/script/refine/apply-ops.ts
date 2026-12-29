@@ -1,9 +1,8 @@
 import compact from "lodash/compact";
-import { Editor, Path, Transforms } from "slate";
+import { Editor, Node, Path, Transforms } from "slate";
 import { setAsset } from "@/lib/canvas/asset-ops";
 import { findAsset, kindOfName, kindOfType } from "@/lib/canvas/assets";
 import { flatAttributes } from "@/lib/canvas/element-attributes";
-import { attributeSchemaFor } from "@/lib/canvas/element-connector";
 import {
 	findElementById,
 	mergeAttrs,
@@ -12,9 +11,10 @@ import {
 	type AttributeChanges,
 } from "@/lib/canvas/editor-ops";
 import { isAssetElement, isContentElement } from "@/lib/canvas/guards";
-import { newElementAttributes } from "@/lib/canvas/create-canvas-element";
+import { resolveAttributes } from "@/lib/canvas/create-canvas-element";
 import { insertElement } from "@/lib/canvas/insert-element";
-import { isScene } from "@/lib/canvas/scenes";
+import { insertScene } from "@/lib/canvas/insert-scene";
+import { getContentElements } from "@/lib/canvas/scenes";
 import type { AssetType, CanvasElement, ElementType } from "@/lib/canvas/types";
 import type { RefineOp } from "./types";
 
@@ -30,15 +30,16 @@ export type RefineReport = {
 
 const OK: RefineOpResult = { ok: true, inserted: [] };
 
-/** Every one of `edits` the schema of the element's edited `attributes` never offers. */
+/** Every one of `edits` the element would not hold once its edited `attributes` resolve. */
 function attributeProblem(
+	editor: Editor,
 	type: ElementType,
 	edits: AttributeChanges,
 	attributes: Record<string, string>,
 ): string | undefined {
-	const schema = attributeSchemaFor(type, attributes);
+	const resolved = resolveAttributes(type, attributes, editor.defaultModels());
 	const misses = Object.entries(withAttrs({}, edits))
-		.filter(([key, value]) => !schema.offers(key, value))
+		.filter(([key, value]) => resolved[key] !== value)
 		.map(([key, value]) => `${key} "${value}"`);
 	return misses.length > 0
 		? `${type} offers no ${misses.join(", ")}`
@@ -115,15 +116,13 @@ function resolveInsertPath(
 	editor: Editor,
 	op: Pick<Extract<RefineOp, { op: "insert" }>, "anchor_id" | "position">,
 ): Path | null {
-	if (!op.anchor_id) {
-		const firstScene = editor.children.findIndex(isScene);
-		return op.position === "before" && firstScene >= 0
-			? [firstScene, 0]
-			: [editor.children.length];
-	}
-	const entry = findElementById(editor, op.anchor_id);
+	const before = op.position === "before";
+	const anchorId =
+		op.anchor_id || getContentElements(editor.children).at(before ? 0 : -1)?.id;
+	if (!anchorId) return [editor.children.length, 0];
+	const entry = findElementById(editor, anchorId);
 	if (!entry || !isContentElement(entry[0])) return null;
-	return op.position === "before" ? entry[1] : Path.next(entry[1]);
+	return before ? entry[1] : Path.next(entry[1]);
 }
 
 function applyInsert(
@@ -132,11 +131,7 @@ function applyInsert(
 ): RefineOpResult {
 	const refused = refusal(
 		op.elements.map(({ type, attrs }) =>
-			attributeProblem(
-				type,
-				attrs ?? {},
-				newElementAttributes(type, attrs, editor.defaultModels()),
-			),
+			attributeProblem(editor, type, attrs ?? {}, attrs ?? {}),
 		),
 	);
 	if (refused) return refused;
@@ -145,6 +140,9 @@ function applyInsert(
 	if (!at) {
 		return { ok: false, reason: `no element "${op.anchor_id}" to anchor on` };
 	}
+
+	const sceneAt = Path.parent(at);
+	if (!Node.has(editor, sceneAt)) insertScene(editor, sceneAt, []);
 
 	let path = at;
 	const inserted: string[] = [];
@@ -162,9 +160,9 @@ function applyAsset(
 	const existing = findAsset(editor.children, type, attrs?.name);
 	const attributes = existing
 		? withAttrs(flatAttributes(existing), attrs ?? {})
-		: newElementAttributes(type, attrs, editor.defaultModels());
+		: (attrs ?? {});
 	const refused = refusal([
-		attributeProblem(type, attrs ?? {}, attributes),
+		attributeProblem(editor, type, attrs ?? {}, attributes),
 		nameProblem(editor, type, attrs?.name),
 	]);
 	if (refused) return refused;
@@ -215,6 +213,7 @@ function applySet(
 	const refused = refusal([
 		renameProblem(found, edits.name),
 		attributeProblem(
+			editor,
 			found.type,
 			edits,
 			withAttrs(flatAttributes(found), edits),

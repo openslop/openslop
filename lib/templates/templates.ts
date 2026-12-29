@@ -12,7 +12,7 @@ import { VIDEO_LENGTHS } from "@/lib/project/video-length";
 
 const text = z.string().min(1);
 const templateAsset = text.transform((name) => blobAsset("template", name));
-const voice = VoiceSchema.extend({
+const character = VoiceSchema.extend({
 	gender: VoiceSchema.shape.gender.unwrap(),
 	age: VoiceSchema.shape.age.unwrap(),
 	pitch: VoiceSchema.shape.pitch.unwrap(),
@@ -22,12 +22,14 @@ const voice = VoiceSchema.extend({
 	pickedVoiceId: VoiceSchema.shape.pickedVoiceId.unwrap(),
 	provider: VoiceSchema.shape.provider.unwrap(),
 	model: VoiceSchema.shape.model.unwrap(),
+	appearance: text.optional(),
+	avatar: templateAsset.optional(),
 }).strict();
 
 export const TemplateSchema = z.strictObject({
 	id: text,
 	name: text,
-	/** The sentence opener the pill shows and the user's brief starts with. */
+	/** The sentence opener the pill shows and the user's message starts with. */
 	promptPrefix: text,
 	color: z.string().regex(/^#[\da-f]{6}$/i),
 	exampleText: text,
@@ -37,13 +39,7 @@ export const TemplateSchema = z.strictObject({
 		description: text,
 	}),
 	referenceImages: z.array(templateAsset),
-	characters: z.record(
-		text,
-		voice.extend({
-			appearance: text.optional(),
-			avatar: templateAsset.optional(),
-		}),
-	),
+	characters: z.record(text, character),
 	showcase: z.strictObject({
 		image: templateAsset,
 		title: text,

@@ -1,12 +1,9 @@
 import { HttpAssetGateway } from "@/lib/gateway/http";
 import { BaseAssetConnector } from "../asset-base";
-import type { AttributeSchema } from "../attributes/schema";
-import { imageAttributesFor } from "./attributes";
 import type {
 	AssetResult,
 	ImageGenerateParams,
 	ResolvedConnectorConfig,
-	ModelRef,
 } from "../types";
 
 export class HttpImageConnector extends BaseAssetConnector<
@@ -18,9 +15,5 @@ export class HttpImageConnector extends BaseAssetConnector<
 
 	constructor(config: ResolvedConnectorConfig) {
 		super(new HttpAssetGateway(config, "image"), config);
-	}
-
-	static attributesFor(model: ModelRef): AttributeSchema {
-		return imageAttributesFor(model);
 	}
 }

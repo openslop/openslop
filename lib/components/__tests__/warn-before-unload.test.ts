@@ -2,12 +2,7 @@
 
 import { describe, expect, it } from "vitest";
 import { warnBeforeUnload } from "../warn-before-unload";
-
-const leave = () => {
-	const event = new Event("beforeunload", { cancelable: true });
-	window.dispatchEvent(event);
-	return event.defaultPrevented;
-};
+import { leave } from "./_leave";
 
 describe("warnBeforeUnload", () => {
 	it("asks before leaving only while work would be lost", () => {

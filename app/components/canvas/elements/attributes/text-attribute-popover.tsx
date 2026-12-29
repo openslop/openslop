@@ -1,56 +1,54 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { useSlateStatic } from "slate-react";
 import { Popover, PopoverContent } from "@/components/ui/popover";
+import type { IconComponent } from "@/components/ui/icon";
+import { ICON_SIZES } from "@/components/ui/icon-button";
 import { Textarea } from "@/components/ui/textarea";
-import { mergeAttrs } from "@/lib/canvas/editor-ops";
 import { useIsMac } from "@/lib/components/use-is-mac";
-import type { AttributeTarget } from "./attribute-target";
 import { AttributeTrigger } from "./attribute-trigger";
 
-type TextAttributePopoverProps = AttributeTarget & {
+type TextAttributePopoverProps = {
 	value: string;
-	tooltip: string;
+	onCommit: (value: string | null) => void;
+	label: string;
 	placeholder?: string;
 	rows?: number;
+	icon?: IconComponent;
 };
 
 export function TextAttributePopover({
-	element,
-	attrKey,
 	value,
+	onCommit,
 	label,
-	tooltip,
 	placeholder,
 	rows = 3,
+	icon: Icon,
 }: TextAttributePopoverProps) {
-	const editor = useSlateStatic();
 	const [open, setOpen] = useState(false);
 	const [draft, setDraft] = useState(value);
+	const addLabel = `Add ${label.toLowerCase()}`;
 	const cancelRef = useRef(false);
 	const saveKeys = useIsMac() ? "⌘↵" : "Ctrl+Enter";
 
-	const commit = (next: string) => {
-		if (next === value) return;
-		mergeAttrs(editor, element.id, { [attrKey]: next });
-	};
-
 	const handleOpenChange = (next: boolean) => {
 		if (next || cancelRef.current) setDraft(value);
-		else commit(draft);
+		else if (draft !== value) onCommit(draft || null);
 		cancelRef.current = false;
 		setOpen(next);
 	};
 
 	return (
 		<Popover open={open} onOpenChange={handleOpenChange}>
-			<AttributeTrigger tooltip={tooltip}>
-				{value || <span className="opacity-50">— add</span>}
+			<AttributeTrigger
+				tooltip={value ? label : addLabel}
+				lead={Icon && <Icon size={ICON_SIZES.sm} />}
+			>
+				{value || addLabel}
 			</AttributeTrigger>
 			<PopoverContent
 				align="start"
-				sideOffset={4}
+				aria-label={label}
 				onEscapeKeyDown={() => {
 					cancelRef.current = true;
 				}}
@@ -65,10 +63,8 @@ export function TextAttributePopover({
 					placeholder={placeholder}
 					onChange={(e) => setDraft(e.target.value)}
 					onKeyDown={(e) => {
-						if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
-							commit(draft);
-							setOpen(false);
-						}
+						if (e.key === "Enter" && (e.metaKey || e.ctrlKey))
+							handleOpenChange(false);
 					}}
 					className="resize-none"
 				/>

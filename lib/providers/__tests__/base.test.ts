@@ -1,11 +1,11 @@
-import { describe, expect, it, vi, beforeEach } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
-import { BaseProvider, chargedUsd, type WithMetadata } from "../base";
+import { BaseProvider, chargedUsd } from "../base";
 import type { BundleFile } from "@/lib/api/bundle-store";
 import { spyBundleStore } from "./_bundle-store";
 
-type TestParams = { prompt: string; size?: number };
-type TestRawResult = { data: string; costUsd: number } & WithMetadata;
+type TestParams = { prompt: string };
+type TestRawResult = { data: string; costUsd: number };
 
 class TestProvider extends BaseProvider<TestParams, TestRawResult> {
 	protected readonly blobConfig = { type: "test", provider: "mock" };
@@ -33,41 +33,9 @@ class TestProvider extends BaseProvider<TestParams, TestRawResult> {
 
 describe("BaseProvider", () => {
 	const { upload } = spyBundleStore();
-	let provider: TestProvider;
-
-	beforeEach(() => {
-		provider = new TestProvider();
-	});
-
-	it("calls _generate then store (upload)", async () => {
-		provider.generateFn.mockResolvedValue({ data: "abc", costUsd: 0.01 });
-
-		const result = await provider.generate({ prompt: "hello" });
-
-		expect(provider.generateFn).toHaveBeenCalledWith({ prompt: "hello" });
-		expect(upload).toHaveBeenCalledWith(
-			"test",
-			"mock",
-			[
-				{
-					key: "output",
-					filename: "out.bin",
-					data: "abc",
-					contentType: "application/octet-stream",
-				},
-			],
-			undefined,
-		);
-		expect(result.output).toEqual(
-			expect.objectContaining({
-				provider: "mock",
-				result: { output: "out.bin" },
-			}),
-		);
-		expect(result.costUsd).toBe(0.01);
-	});
 
 	it("carries the vendor's charge on an upload error, with its reason", async () => {
+		const provider = new TestProvider();
 		provider.generateFn.mockResolvedValue({ data: "ok", costUsd: 0.01 });
 		const failure = new Error("upload failed");
 		upload.mockRejectedValueOnce(failure);

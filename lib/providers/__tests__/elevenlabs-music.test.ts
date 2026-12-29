@@ -13,15 +13,6 @@ import { ELEVENLABS_OUTPUT_FORMAT } from "../elevenlabs";
 import { ElevenLabsMusic } from "../music/elevenlabs";
 import { spyBundleStore } from "./_bundle-store";
 
-function mockReadableStream(data: Uint8Array) {
-	return new ReadableStream<Uint8Array>({
-		start(controller) {
-			controller.enqueue(data);
-			controller.close();
-		},
-	});
-}
-
 const MODEL = "music_v2_5";
 
 describe("ElevenLabsMusic", () => {
@@ -30,7 +21,7 @@ describe("ElevenLabsMusic", () => {
 	it("omits musicLengthMs and computes duration from buffer when no duration provided", async () => {
 		// 16000 bytes at 128 kbps CBR mp3 = 1 second
 		const audio = new Uint8Array(16000);
-		mockCompose.mockResolvedValue(mockReadableStream(audio));
+		mockCompose.mockResolvedValue(new Blob([audio]).stream());
 
 		const provider = new ElevenLabsMusic("test-key");
 		const result = await provider.generate({ prompt: "jazz", model: MODEL });
@@ -47,7 +38,7 @@ describe("ElevenLabsMusic", () => {
 	});
 
 	it("passes custom duration", async () => {
-		mockCompose.mockResolvedValue(mockReadableStream(new Uint8Array([0])));
+		mockCompose.mockResolvedValue(new Blob([new Uint8Array([0])]).stream());
 
 		const provider = new ElevenLabsMusic("test-key");
 		await provider.generate({
@@ -64,13 +55,13 @@ describe("ElevenLabsMusic", () => {
 	it.each([
 		["unset", undefined],
 		["off", TOGGLE_OFF],
-	])("composes an instrumental with lyrics %s", async (_label, lyrics) => {
-		mockCompose.mockResolvedValue(mockReadableStream(new Uint8Array([0])));
+	])("composes an instrumental with vocals %s", async (_label, vocals) => {
+		mockCompose.mockResolvedValue(new Blob([new Uint8Array([0])]).stream());
 
 		await new ElevenLabsMusic("test-key").generate({
 			prompt: "lofi beats",
 			model: MODEL,
-			lyrics,
+			vocals,
 		});
 
 		expect(mockCompose).toHaveBeenCalledWith(
@@ -78,13 +69,13 @@ describe("ElevenLabsMusic", () => {
 		);
 	});
 
-	it("lets the model sing with lyrics on", async () => {
-		mockCompose.mockResolvedValue(mockReadableStream(new Uint8Array([0])));
+	it("lets the model sing with vocals on", async () => {
+		mockCompose.mockResolvedValue(new Blob([new Uint8Array([0])]).stream());
 
 		await new ElevenLabsMusic("test-key").generate({
 			prompt: "a ballad about the sea",
 			model: MODEL,
-			lyrics: TOGGLE_ON,
+			vocals: TOGGLE_ON,
 		});
 
 		expect(mockCompose).toHaveBeenCalledWith(
@@ -95,7 +86,7 @@ describe("ElevenLabsMusic", () => {
 	it("bills a track by its length", async () => {
 		const billFor = async (seconds: number) => {
 			const at128Kbps = new Uint8Array(seconds * 16_000);
-			mockCompose.mockResolvedValue(mockReadableStream(at128Kbps));
+			mockCompose.mockResolvedValue(new Blob([at128Kbps]).stream());
 			const { costUsd } = await new ElevenLabsMusic("test-key").generate({
 				prompt: "jazz",
 				model: MODEL,

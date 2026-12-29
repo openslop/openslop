@@ -1,14 +1,15 @@
+import mapValues from "lodash/mapValues";
 import pick from "lodash/pick";
+import pickBy from "lodash/pickBy";
 import { z } from "zod";
 import { createEmitter } from "@/lib/store/emitter";
-import { ASSET_CONNECTOR_TYPES, AssetResultSchema } from "../connectors/types";
+import { AssetResultSchema } from "../connectors/types";
 import { GenerationInputsSchema } from "./inputs";
 import type { CommittedVersion } from "./versions";
 
 const VersionSchema = z.object({
 	result: AssetResultSchema,
 	inputs: GenerationInputsSchema,
-	connectorType: z.enum(ASSET_CONNECTOR_TYPES),
 	/** The result is never regenerated, so Generate All and staleness leave it be. */
 	pinned: z.boolean(),
 });
@@ -98,8 +99,9 @@ export class GenerationStore {
 	getResultRevision = () => this.resultRevision;
 
 	outcomes = (): SavedOutcomes =>
-		Object.fromEntries(
-			Array.from(this.generations, ([id, { outcome }]) => [id, outcome]),
+		pickBy(
+			mapValues(Object.fromEntries(this.generations), "outcome"),
+			({ state }) => state !== "empty",
 		);
 
 	ids = (): string[] => Array.from(this.generations.keys());
@@ -140,18 +142,12 @@ export class GenerationStore {
 	}
 
 	settle(id: string, outcome: Outcome) {
-		this.setJob(id, null);
+		this.dropJob(id);
 		this.setOutcome(id, outcome);
 	}
 
-	remove(id: string) {
-		if (versionOf(this.get(id))) this.resultRevision++;
-		this.generations.delete(id);
-	}
-
 	dropJob(id: string) {
-		if (this.get(id).outcome.state === "empty") this.generations.delete(id);
-		else this.setJob(id, null);
+		this.setJob(id, null);
 	}
 
 	copy(fromId: string, toId: string) {

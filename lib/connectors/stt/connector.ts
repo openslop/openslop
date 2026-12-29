@@ -12,10 +12,10 @@ export class HttpSTTConnector extends BaseJobConnector<
 	STTGenerateParams,
 	STTResult
 > {
-	readonly type = "stt" as const;
+	readonly type = "captions" as const;
 
 	constructor(config: ResolvedConnectorConfig) {
-		super(new HttpAssetGateway(config, "stt"), config);
+		super(new HttpAssetGateway(config, "captions"), config);
 	}
 
 	async resolveBundle(bundle: AssetBundle): Promise<STTResult> {

@@ -2,7 +2,6 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/client";
 import { selectColumns } from "@/lib/supabase/select-columns";
-import type { ProjectMeta } from "./project-document";
 import type { SavedProject } from "./saved-project";
 
 export const ProjectRowSchema = z.object({
@@ -16,7 +15,8 @@ export type ProjectRow = z.infer<typeof ProjectRowSchema>;
 
 export const PROJECT_ROW_COLUMNS = selectColumns(ProjectRowSchema);
 
-export type SaveProjectInput = SavedProject & ProjectMeta;
+export type SaveProjectInput = SavedProject &
+	Pick<ProjectRow, "name" | "thumbnail_url">;
 
 export async function insertProject(
 	supabase: SupabaseClient,
@@ -42,8 +42,15 @@ export async function createProject(): Promise<ProjectRow> {
 
 export async function deleteProject(id: string): Promise<void> {
 	const supabase = createClient();
-	const { error } = await supabase.from("projects").delete().eq("id", id);
+	const { data, error } = await supabase
+		.from("projects")
+		.delete()
+		.eq("id", id)
+		.select("id")
+		.maybeSingle();
 	if (error) throw error;
+	// Row-level security turns a write it refuses into one that matches no row.
+	if (!data) throw new Error("The project was deleted or you were signed out");
 }
 
 export async function saveProject(

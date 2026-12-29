@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { Editor } from "slate";
+import { HistoryEditor, withHistory } from "slate-history";
 import { DEFAULT_TTS_MODEL } from "@/lib/connectors/tts/models";
+import { inputsFor } from "@/lib/generation/__tests__/_graph";
 import { getPromptText } from "@/lib/generation/inputs";
 import {
 	addNamedAsset,
@@ -10,8 +12,8 @@ import {
 	restoreDraft,
 	ensureAsset,
 	removeAsset,
-	removeAssets,
 	removeNamedAsset,
+	removeProjectAssets,
 	setAsset,
 	setReferenceImages,
 } from "../asset-ops";
@@ -140,7 +142,7 @@ describe("setAsset", () => {
 					attrs: { provider: "openslop", model: "Seedream 5 Lite" },
 				}),
 			],
-			{ image: PINNED, voice: CARTESIA },
+			{ image: PINNED, speech: CARTESIA },
 		);
 
 		setAsset(editor, "asset_avatar", "Mia", { text: "Brown hair" });
@@ -189,20 +191,22 @@ describe("setReferenceImages", () => {
 	});
 });
 
-describe("removeAssets", () => {
-	it("removes every asset and keeps the scenes", () => {
+describe("removeProjectAssets", () => {
+	it("removes the project's assets and keeps the media drafts and scenes", () => {
+		const draft = asset("asset_media_image", { text: "A wizard" });
 		const first = scene("s1", speech("n1"));
 		const editor = makeEditor([
 			asset("asset_style", { text: "ink wash" }),
 			asset("asset_avatar", { name: "Mia" }),
 			asset("asset_voice", { name: "Mia" }),
 			asset("asset_voice", { name: "Narrator" }),
+			draft,
 			first,
 		]);
 
-		removeAssets(editor);
+		removeProjectAssets(editor);
 
-		expect(editor.children).toEqual([first]);
+		expect(editor.children).toEqual([draft, first]);
 	});
 });
 
@@ -398,6 +402,29 @@ describe("restoreDraft", () => {
 	});
 });
 
+describe("the canvas's undo", () => {
+	const wizard = asset("asset_media_image", { text: "A wizard" });
+	const dragon = { inputs: inputsFor("A dragon") };
+
+	it.each<[string, (editor: Editor) => void, string]>([
+		[
+			"restored",
+			(editor) => restoreDraft(editor, "asset_media_image", dragon),
+			"A dragon",
+		],
+		["cleared", (editor) => clearDraft(editor, wizard), ""],
+	])("leaves a %s draft as it is", (_, change, prompt) => {
+		const editor = withHistory(makeEditor([wizard]));
+
+		change(editor);
+		HistoryEditor.undo(editor);
+
+		expect(
+			getPromptText(requireAsset(editor.children, "asset_media_image")),
+		).toBe(prompt);
+	});
+});
+
 describe("clearDraft", () => {
 	const newDraft = () => {
 		const editor = makeEditor([], { image: PINNED });
@@ -408,19 +435,20 @@ describe("clearDraft", () => {
 
 	const edit = (editor: Editor) =>
 		restoreDraft(editor, "asset_media_image", {
-			inputs: {
-				prompt: "A wizard",
-				attributes: { provider: "openslop", model: "Muse Image" },
-				reads: {},
-				dependencies: {},
-			},
+			inputs: inputsFor("A wizard", {
+				provider: "openslop",
+				model: "Muse Image",
+			}),
 		});
 
-	it("counts a draft as blank until it is edited", () => {
+	it.each([
+		["its prompt", { text: "A wizard" }],
+		["its model", { attrs: { model: "Muse Image" } }],
+	])("counts a draft as blank until %s changes", (_, change) => {
 		const { editor, draft } = newDraft();
 		expect(isBlankDraft(editor, draft())).toBe(true);
 
-		edit(editor);
+		setAsset(editor, "asset_media_image", undefined, change);
 
 		expect(isBlankDraft(editor, draft())).toBe(false);
 	});

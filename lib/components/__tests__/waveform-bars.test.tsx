@@ -10,7 +10,6 @@ vi.mock("../peaks", async (original) => ({
 	...(await original<typeof import("../peaks")>()),
 	loadPeaks,
 }));
-vi.mock("@/lib/toast-error", () => ({ toastError: vi.fn() }));
 
 const container = document.body.appendChild(document.createElement("div"));
 let root: Root;
@@ -23,9 +22,13 @@ const bars = () =>
 	container.querySelectorAll('[role="slider"] [style*="mask"]');
 const skeleton = () => container.querySelector('[data-slot="skeleton"]');
 
+const waveform = (src: string) => (
+	<Waveform src={src} currentTime={0} duration={20} onSeek={() => {}} />
+);
+
 const render = (src: string) =>
 	act(async () => {
-		root.render(<Waveform src={src} />);
+		root.render(waveform(src));
 		await vi.dynamicImportSettled();
 	});
 
@@ -51,13 +54,13 @@ describe("Waveform bars", () => {
 		await render("https://audio/a.mp3");
 		act(() => root.unmount());
 
-		act(() => mount().render(<Waveform src="https://audio/a.mp3" />));
+		act(() => mount().render(waveform("https://audio/a.mp3")));
 
 		expect(skeleton()).toBeNull();
 		expect(bars()).toHaveLength(2);
 	});
 
-	it("leave the player usable when the audio fails to decode", async () => {
+	it("leave the slider usable when the audio fails to decode", async () => {
 		vi.spyOn(console, "error").mockImplementation(() => {});
 		const failed = Promise.reject(new Error("no audio"));
 		failed.catch(() => {});
@@ -67,6 +70,33 @@ describe("Waveform bars", () => {
 
 		expect(skeleton()).toBeNull();
 		expect(bars()).toHaveLength(0);
-		expect(container.querySelector("audio")).not.toBeNull();
+		expect(container.querySelector('[role="slider"]')).not.toBeNull();
+	});
+
+	it("draw the next source after one that failed to decode", async () => {
+		vi.spyOn(console, "error").mockImplementation(() => {});
+		const failed = Promise.reject(new Error("no audio"));
+		failed.catch(() => {});
+		loadPeaks.mockReturnValueOnce(failed);
+		await render("https://audio/broken.mp3");
+		expect(bars()).toHaveLength(0);
+
+		loadPeaks.mockReturnValue(Promise.resolve([0.5, 1]));
+		await render("https://audio/a.mp3");
+
+		expect(bars()).toHaveLength(2);
+	});
+
+	it("ask for a source that fails to load once, not in a loop", async () => {
+		vi.spyOn(console, "error").mockImplementation(() => {});
+		const fetch = vi.fn(async () => new Response(null, { status: 404 }));
+		vi.stubGlobal("fetch", fetch);
+		const peaks = await vi.importActual<typeof import("../peaks")>("../peaks");
+		loadPeaks.mockImplementation(peaks.loadPeaks);
+
+		await render("https://audio/missing.mp3");
+
+		await vi.waitFor(() => expect(skeleton()).toBeNull());
+		expect(fetch).toHaveBeenCalledOnce();
 	});
 });

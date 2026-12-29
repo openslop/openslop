@@ -62,7 +62,6 @@ beforeEach(() => {
 
 afterEach(() => {
 	act(() => root.unmount());
-	vi.useRealTimers();
 });
 
 describe("TooltipProvider", () => {
@@ -74,6 +73,24 @@ describe("TooltipProvider", () => {
 
 	it("still opens a tooltip on keyboard focus", () => {
 		render();
+		act(() => trigger().focus());
+		expect(onOpenChange).toHaveBeenCalledWith(true);
+	});
+
+	it("opens a label's tooltip on keyboard focus of the switch inside it", () => {
+		act(() =>
+			root.render(
+				<TooltipProvider>
+					<Tooltip onOpenChange={onOpenChange}>
+						<TooltipTrigger asChild>
+							<label>
+								<button type="button">Lyrics</button>
+							</label>
+						</TooltipTrigger>
+					</Tooltip>
+				</TooltipProvider>,
+			),
+		);
 		act(() => trigger().focus());
 		expect(onOpenChange).toHaveBeenCalledWith(true);
 	});

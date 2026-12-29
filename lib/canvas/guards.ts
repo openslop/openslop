@@ -7,16 +7,13 @@ import {
 	type AssetElement,
 	type AssetType,
 	type ContentElement,
-	type ContentType,
 	type ElementType,
 	type CanvasElement,
 	type NameRefElement,
 	type ElementOf,
+	isContentType,
 	isMediaDraftType,
 } from "./types";
-
-export const isContentType = (type: string): type is ContentType =>
-	Object.hasOwn(CONTENT_TYPES, type);
 
 export const isContentElement = (node: unknown): node is ContentElement =>
 	Element.isElement(node) && isContentType(node.type);

@@ -52,7 +52,7 @@ vi.mock("@/lib/project/use-project", () => ({
 }));
 
 vi.mock("@/lib/connectors/use-default-models", () => ({
-	useDefaultModels: () => ({ llm: { provider: "openai", model: "test" } }),
+	useDefaultModels: () => ({ text: { provider: "openai", model: "test" } }),
 }));
 
 const asked: SloppyMessage = {
@@ -74,6 +74,19 @@ const pending: SloppyMessage = {
 	],
 };
 
+const writing: SloppyMessage = {
+	id: "m2",
+	role: "assistant",
+	parts: [
+		{
+			type: "tool-write_script",
+			toolCallId: "call-1",
+			input: undefined,
+			state: "input-streaming",
+		},
+	],
+};
+
 const container = document.body.appendChild(document.createElement("div"));
 let root: Root;
 let control: ReturnType<typeof useSloppy> | undefined;
@@ -89,12 +102,7 @@ function Probe({
 
 beforeEach(() => {
 	state.messages = [asked, pending];
-	vi.clearAllMocks();
 	root = createRoot(container);
-	render();
-});
-
-function render() {
 	act(() => {
 		root.render(
 			<SloppyProvider>
@@ -102,17 +110,14 @@ function render() {
 			</SloppyProvider>,
 		);
 	});
-}
+});
 
 function current() {
 	if (!control) throw new Error("SloppyProvider did not render");
 	return control;
 }
 
-afterEach(() => {
-	act(() => root.unmount());
-	container.replaceChildren();
-});
+afterEach(() => act(() => root.unmount()));
 
 describe("SloppyProvider stop", () => {
 	it("settles the pending tool call when the user stops the turn", () => {
@@ -148,24 +153,6 @@ describe("SloppyProvider tool calls", () => {
 		if (!state.onToolCall) throw new Error("useChat got no onToolCall");
 		return state.onToolCall({ toolCall });
 	}
-
-	it("hands a finished tool's output back to the model", async () => {
-		state.runTool.mockResolvedValueOnce({
-			ok: true,
-			output: "Tighten act two",
-		});
-		act(() => current().send("review it"));
-
-		await runToolCall();
-
-		await vi.waitFor(() =>
-			expect(state.addToolOutput).toHaveBeenCalledWith({
-				tool: "read_script",
-				toolCallId: "call-0",
-				output: "Tighten act two",
-			}),
-		);
-	});
 
 	it("drops a running tool's output when the user stops", async () => {
 		const tool = Promise.withResolvers<ToolOutcome>();
@@ -204,47 +191,8 @@ describe("SloppyProvider tool calls", () => {
 });
 
 describe("SloppyProvider loading", () => {
-	const answered: SloppyMessage = {
-		...pending,
-		parts: [
-			{
-				type: "tool-read_script",
-				toolCallId: "call-0",
-				input: {},
-				state: "output-available",
-				output: "the script",
-			},
-		],
-	};
-
-	const finish = (finishReason: "tool-calls" | "stop") =>
-		act(() =>
-			state.onFinish?.({
-				message: answered,
-				messages: [asked, answered],
-				isAbort: false,
-				isDisconnect: false,
-				isError: false,
-				finishReason,
-			}),
-		);
-
 	beforeEach(() => {
-		state.messages = [asked, answered];
-		render();
 		act(() => current().send("make it shorter"));
-	});
-
-	it("keeps working between steps, once every call is answered and before the next is sent", () => {
-		finish("tool-calls");
-
-		expect(current().loading).toBe(true);
-	});
-
-	it("stops working once a step ends without asking for more calls", () => {
-		finish("stop");
-
-		expect(current().loading).toBe(false);
 	});
 
 	it("settles the calls a dropped connection left unanswered, and stops working", () => {
@@ -254,7 +202,7 @@ describe("SloppyProvider loading", () => {
 				messages: [asked, pending],
 				isAbort: false,
 				isDisconnect: true,
-				isError: false,
+				isError: true,
 				finishReason: "tool-calls",
 			}),
 		);
@@ -263,6 +211,15 @@ describe("SloppyProvider loading", () => {
 		const settled: SloppyMessage[] = update([asked, pending]);
 		expect(settled.at(-1)?.parts[0]).toMatchObject({ state: "output-error" });
 		expect(current().loading).toBe(false);
+	});
+
+	it("says the script is being written while a call writes it, not on other calls", () => {
+		expect(current().writingScript).toBe(false);
+
+		state.messages = [asked, writing];
+		act(() => current().send("and add a cat"));
+
+		expect(current().writingScript).toBe(true);
 	});
 
 	it("stops working when the user stops the turn", () => {

@@ -1,18 +1,13 @@
 import { describe, expect, it } from "vitest";
-import type { ContentElement } from "@/lib/canvas/types";
+import { element } from "@/lib/canvas/__tests__/_assets";
 import { isVideoThumbnailUrl, pickThumbnailUrl } from "../thumbnail";
 import { resultQueue } from "./_canvas";
 
-const element = (
-	id: string,
-	type: ContentElement["type"] = "image",
-): ContentElement => ({
-	id,
-	type,
-	children: [{ id: `${id}-t`, text: "" }],
-});
-
-const SCRIPT = [element("1", "speech"), element("2", "video"), element("3")];
+const SCRIPT = [
+	element("1", "speech"),
+	element("2", "video"),
+	element("3", "image"),
+];
 
 describe("pickThumbnailUrl", () => {
 	it.each([

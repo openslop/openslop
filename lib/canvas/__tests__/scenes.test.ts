@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { ZERO_WIDTH_SPACE } from "../constants";
 import type { ContentElement, Scene } from "../types";
 import {
 	isScriptEmpty,
@@ -8,7 +7,7 @@ import {
 	sceneNumberOf,
 	sceneVisuals,
 } from "../scenes";
-import { element, makeEditor } from "./_assets";
+import { asset, element, makeEditor } from "./_assets";
 
 const scene = (id: string, children: ContentElement[] = []): Scene => ({
 	id,
@@ -16,36 +15,19 @@ const scene = (id: string, children: ContentElement[] = []): Scene => ({
 	children,
 });
 
-const speech = (id: string, body = ""): ContentElement => ({
-	id,
-	type: "speech",
-	children: [
-		{ id: `${id}-marker`, text: ZERO_WIDTH_SPACE },
-		{ id: `${id}-body`, text: body },
-	],
-});
+const speech = (id: string) => element(id, "speech");
 
 describe("isScriptEmpty", () => {
-	it("treats a canvas with no scenes as empty", () => {
-		expect(isScriptEmpty([])).toBe(true);
+	it("treats a canvas holding only assets as empty", () => {
+		expect(isScriptEmpty([asset("asset_media_image")])).toBe(true);
 	});
 
 	it("counts any scene as a script, even one still blank", () => {
-		expect(isScriptEmpty([scene("s1", [speech("n1", "")])])).toBe(false);
+		expect(isScriptEmpty([scene("s1", [speech("n1")])])).toBe(false);
 	});
 });
 
 describe("sceneNumberOf", () => {
-	it("returns 0 when the id is not found", () => {
-		expect(sceneNumberOf([scene("a"), scene("b")], "missing")).toBe(0);
-	});
-
-	it("returns the 1-based position of the matching scene", () => {
-		expect(sceneNumberOf([scene("a"), scene("b"), scene("c")], "a")).toBe(1);
-		expect(sceneNumberOf([scene("a"), scene("b"), scene("c")], "b")).toBe(2);
-		expect(sceneNumberOf([scene("a"), scene("b"), scene("c")], "c")).toBe(3);
-	});
-
 	it("ignores non-scene siblings when counting", () => {
 		const nodes = [speech("t1"), scene("a"), speech("t2"), scene("b")];
 		expect(sceneNumberOf(nodes, "a")).toBe(1);

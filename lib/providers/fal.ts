@@ -9,13 +9,18 @@ const clientOf = (apiKey: string) => createFalClient({ credentials: apiKey });
 const ErrorBody = z.object({ detail: z.unknown() });
 
 // fal reports a failed request as COMPLETED with an error.
-const FailedStatus = z.object({ error: z.string().min(1) });
+const CompletedStatus = z.object({ error: z.string().optional() });
 
 const messageOf = (body: unknown): string | undefined => {
 	const parsed = ErrorBody.safeParse(body);
 	if (!parsed.success) return undefined;
 	const { detail } = parsed.data;
 	return typeof detail === "string" ? detail : JSON.stringify(detail);
+};
+
+const throwIfFailed = (status: unknown) => {
+	const { error } = CompletedStatus.parse(status);
+	if (error) throw new Error(`fal.ai: ${error}`);
 };
 
 async function withFal<T>(call: () => Promise<T>): Promise<T> {
@@ -52,8 +57,7 @@ export const falPoll = (
 		const client = clientOf(apiKey);
 		const status = await client.queue.status(endpoint, { requestId });
 		if (status.status !== "COMPLETED") return { kind: "pending" };
-		const failed = FailedStatus.safeParse(status);
-		if (failed.success) throw new Error(`fal.ai: ${failed.data.error}`);
+		throwIfFailed(status);
 		const { data } = await client.queue.result(endpoint, { requestId });
 		return { kind: "completed", data };
 	});
@@ -65,6 +69,20 @@ export const falRun = (
 	input: Record<string, unknown>,
 ): Promise<unknown> =>
 	withFal(async () => (await clientOf(apiKey).run(endpoint, { input })).data);
+
+/** Queues a long request and waits for its output, like making a song. */
+export const falSubscribe = (
+	apiKey: string,
+	endpoint: string,
+	input: Record<string, unknown>,
+): Promise<unknown> =>
+	withFal(async () => {
+		const { data } = await clientOf(apiKey).subscribe(endpoint, {
+			input,
+			onQueueUpdate: throwIfFailed,
+		});
+		return data;
+	});
 
 /** Listing assets is free and open to any key that can run models. */
 export const validateFalKey = (apiKey: string) =>

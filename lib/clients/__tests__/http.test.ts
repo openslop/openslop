@@ -97,6 +97,16 @@ describe("apiFetch", () => {
 		);
 	});
 
+	it("tells a refused request from a failed one by its status", async () => {
+		fetchMock.mockResolvedValue(
+			Response.json({ error: "Not found" }, { status: 404 }),
+		);
+
+		await expect(apiFetch("/api/jobs/job-1")).rejects.toMatchObject({
+			status: 404,
+		});
+	});
+
 	it("carries the platform request id on the thrown error", async () => {
 		fetchMock.mockResolvedValue({
 			ok: false,
@@ -187,21 +197,19 @@ describe("query params", () => {
 	});
 
 	it("appends encoded params", async () => {
-		await apiFetch("/api/v1/tts/voices", { params: { gender: "feminine" } });
+		await apiFetch("/api/v1/speech/voices", { params: { gender: "feminine" } });
 
 		expect(fetchMock).toHaveBeenCalledWith(
-			"/api/v1/tts/voices?gender=feminine",
+			"/api/v1/speech/voices?gender=feminine",
 			expect.anything(),
 		);
 	});
 
 	it("drops undefined values and an empty query string", async () => {
-		const params = { age: undefined } as unknown as Record<string, string>;
-
-		await apiFetch("/api/v1/tts/voices", { params });
+		await apiFetch("/api/v1/speech/voices", { params: { age: undefined } });
 
 		expect(fetchMock).toHaveBeenCalledWith(
-			"/api/v1/tts/voices",
+			"/api/v1/speech/voices",
 			expect.anything(),
 		);
 	});

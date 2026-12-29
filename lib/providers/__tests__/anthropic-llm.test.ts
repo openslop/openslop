@@ -1,4 +1,4 @@
-import { describe, expect, it, vi, beforeEach } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { LanguageModelV3CallOptions } from "@ai-sdk/provider";
 import { generateText, tool, type ModelMessage } from "ai";
 import { z } from "zod";
@@ -14,6 +14,7 @@ vi.mock("../resized-image", () => ({
 		new URL(url.href.replace("cdn.test", "small.test")),
 }));
 
+import { blobStore } from "@/lib/blob";
 import { AnthropicLLM } from "../llm/anthropic";
 
 const MODEL_ID = "claude-opus-5";
@@ -45,10 +46,6 @@ function respondWith(text: string) {
 }
 
 describe("AnthropicLLM", () => {
-	beforeEach(() => {
-		calls.length = 0;
-	});
-
 	describe("cost", () => {
 		const perMillion = (
 			modelId: string,
@@ -72,18 +69,10 @@ describe("AnthropicLLM", () => {
 			});
 
 		it("prices cache reads at a tenth and cache writes at a quarter more", () => {
-			const { costOf } = new AnthropicLLM("test-key").agentModel(MODEL_ID);
-
-			const costUsd = costOf({
-				inputTokens: 600_000,
-				inputTokenDetails: {
-					noCacheTokens: 100_000,
-					cacheReadTokens: 200_000,
-					cacheWriteTokens: 300_000,
-				},
-				outputTokens: 0,
-				outputTokenDetails: { textTokens: 0, reasoningTokens: 0 },
-				totalTokens: 600_000,
+			const costUsd = perMillion(MODEL_ID, {
+				noCacheTokens: 100_000,
+				cacheReadTokens: 200_000,
+				cacheWriteTokens: 300_000,
 			});
 
 			expect(costUsd).toBeCloseTo(
@@ -118,21 +107,9 @@ describe("AnthropicLLM", () => {
 		});
 
 		it("fails loudly for a model it has no price for", () => {
-			const { costOf } = new AnthropicLLM("test-key").agentModel("custom");
-
-			expect(() =>
-				costOf({
-					inputTokens: 0,
-					inputTokenDetails: {
-						noCacheTokens: 0,
-						cacheReadTokens: 0,
-						cacheWriteTokens: 0,
-					},
-					outputTokens: 0,
-					outputTokenDetails: { textTokens: 0, reasoningTokens: 0 },
-					totalTokens: 0,
-				}),
-			).toThrow('No price for Anthropic model "custom"');
+			expect(() => perMillion("custom", {})).toThrow(
+				'No price for Anthropic model "custom"',
+			);
 		});
 	});
 });
@@ -178,7 +155,7 @@ describe("agentModel", () => {
 		expect(new Headers(init?.headers).get("x-api-key")).toBe("test-key");
 	});
 
-	const lookAt = (index: number, extension = "png"): ModelMessage[] => [
+	const lookAt = (index: number): ModelMessage[] => [
 		{
 			role: "assistant",
 			content: [
@@ -205,7 +182,7 @@ describe("agentModel", () => {
 								mediaType: "image",
 								data: {
 									type: "url",
-									url: new URL(`https://cdn.test/${index}.${extension}`),
+									url: new URL(`https://cdn.test/${index}.png`),
 								},
 							},
 						],
@@ -230,30 +207,23 @@ describe("agentModel", () => {
 		return JSON.stringify(calls.at(-1)?.prompt);
 	};
 
-	it.each([
-		[20, "cdn.test"],
-		[21, "small.test"],
-	])("sends %i images from %s", async (count, host) => {
-		const sent = await sendLooks(MODEL_ID, count);
+	it("sends every image as its resized copy", async () => {
+		const sent = await sendLooks(MODEL_ID, 2);
 
-		expect(sent.match(new RegExp(`https://${host}/`, "g"))).toHaveLength(count);
+		expect(sent).toContain("https://small.test/0.png");
+		expect(sent).toContain("https://small.test/1.png");
+		expect(sent).not.toContain("cdn.test");
 	});
 
-	it("sends Claude an SVG as a raster copy, since it reads none", async () => {
-		respondWith("ok");
-		const { model } = new AnthropicLLM("test-key").agentModel(MODEL_ID);
-		await generateText({
-			model,
-			messages: [
-				{ role: "user", content: "look at the logo" },
-				...lookAt(0, "svg"),
-				...lookAt(1),
-			],
-		});
-		const sent = JSON.stringify(calls.at(-1)?.prompt);
+	it("sends an image in our store as bytes in local mode", async () => {
+		vi.stubEnv("NEXT_PUBLIC_OPENSLOP_LOCAL", "1");
+		vi.spyOn(blobStore, "holds").mockReturnValue(true);
+		vi.stubGlobal("fetch", async () => new Response("copy"));
 
-		expect(sent).toContain("https://small.test/0.svg");
-		expect(sent).toContain("https://cdn.test/1.png");
+		const sent = await sendLooks(MODEL_ID, 1);
+
+		expect(sent).toContain('"type":"data"');
+		expect(sent).not.toContain("small.test");
 	});
 
 	it("drops the oldest images a batch at a time past the model's limit", async () => {

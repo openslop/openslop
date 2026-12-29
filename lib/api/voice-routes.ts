@@ -17,25 +17,23 @@ export const createVoiceSearchHandler = <TPicked extends ModelRef>(
 	family: RouteFamily<TPicked>,
 ) =>
 	createSessionQueryRouteHandler({
-		schema: voiceSearchParamsSchema.and(family.model("tts")),
+		schema: voiceSearchParamsSchema.and(family.model("speech")),
 		label: "Voice search",
 		handle: async ({ user, input }) => {
-			const tts = await family.providerFor(user.id, "tts", input);
+			const tts = await family.providerFor(user.id, "speech", input);
 			const voices = await tts.search(omit(input, MODEL_REF_KEYS));
 			return NextResponse.json<VoiceSearchResponse>({ voices });
 		},
 	});
 
-const previewParamsSchema = z.object({ voiceId: requiredVoiceId });
-
 export const createVoicePreviewHandler = <TPicked extends ModelRef>(
 	family: RouteFamily<TPicked>,
 ) =>
 	createSessionQueryRouteHandler({
-		schema: previewParamsSchema.and(family.model("tts")),
+		schema: z.object({ voiceId: requiredVoiceId }).and(family.model("speech")),
 		label: "Voice preview",
 		handle: async ({ user, input }) => {
-			const tts = await family.providerFor(user.id, "tts", input);
+			const tts = await family.providerFor(user.id, "speech", input);
 			return NextResponse.json<VoicePreviewResponse>(
 				{ preview: await voicePreview(tts, input) },
 				{ headers: { "Cache-Control": "private, max-age=3600" } },

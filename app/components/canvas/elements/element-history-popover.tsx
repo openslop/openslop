@@ -1,7 +1,7 @@
 "use client";
 
 import { renderPrompt } from "@/lib/connectors/name-refs";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { TooltipIconButton } from "@/components/ui/icon-button";
@@ -19,19 +19,21 @@ import {
 	PopoverTrigger,
 } from "@/components/ui/popover";
 import { Skeleton } from "@/components/ui/skeleton";
-import { SimpleTooltip } from "@/components/ui/tooltip";
 import { useSlateStatic } from "slate-react";
 import { applyElementVersion } from "@/lib/canvas/editor-ops";
 import { getVolumeGain } from "@/lib/canvas/element-playback";
 import { formatCost, truncateMiddle } from "@/lib/format";
-import { useGenerationQueue } from "@/lib/generation/generation-queue-provider";
+import {
+	useElementHistoryStore,
+	useGenerationQueue,
+} from "@/lib/generation/generation-queue-provider";
 import { versionKey, type ElementVersion } from "@/lib/generation/versions";
 import { relativeTime } from "@/lib/project/relative-time";
 import { cn } from "@/lib/utils";
 import {
 	useElementHistory,
 	useElementHistoryCostUsd,
-	useLoadElementHistory,
+	useElementVersionCount,
 } from "../hooks/use-element-history";
 import { AudioPlayer } from "./audio-player";
 import { useGenerateControls } from "./generate-controls-context";
@@ -78,7 +80,7 @@ function VersionThumbnail(viewed: MediaViewerProps) {
 	return (
 		<ThumbnailFace look="muted" className="group/tile w-16 shrink-0">
 			<MediaWithSkeleton outputKind={viewed.kind} src={viewed.src} alt="" />
-			<TilePrimaryAction {...largeView.primary} />
+			<TilePrimaryAction {...largeView.action} />
 			{largeView.dialog}
 		</ThumbnailFace>
 	);
@@ -187,12 +189,12 @@ function LoadingRows() {
 	);
 }
 
-/**
- * Versions are read on open, and the list that subscribes to them only mounts
- * while the popover is open, so no card watches versions it never shows.
- */
+/** A closed card watches only the count; the list that watches the versions mounts on open. */
 export function ElementHistoryPopover({ elementId }: { elementId: string }) {
-	const loadHistory = useLoadElementHistory();
+	const { load: loadHistory } = useElementHistoryStore();
+	useEffect(() => loadHistory(elementId), [loadHistory, elementId]);
+	const count = useElementVersionCount(elementId);
+	const showsCount = count > 1;
 	const [open, setOpen] = useState(false);
 
 	return (
@@ -203,13 +205,26 @@ export function ElementHistoryPopover({ elementId }: { elementId: string }) {
 				setOpen(next);
 			}}
 		>
-			<SimpleTooltip label="Generation history">
-				<PopoverTrigger asChild>
-					<HeaderIconButton ariaLabel="Generation history">
-						<History />
-					</HeaderIconButton>
-				</PopoverTrigger>
-			</SimpleTooltip>
+			<PopoverTrigger asChild>
+				<HeaderIconButton
+					label="Generation history"
+					className="relative"
+					ariaLabel={
+						showsCount ? `Generation history, ${count} versions` : undefined
+					}
+				>
+					<History />
+					{showsCount && (
+						<Badge
+							variant="muted"
+							size="count"
+							className="absolute top-0 right-0"
+						>
+							{count}
+						</Badge>
+					)}
+				</HeaderIconButton>
+			</PopoverTrigger>
 			<PopoverContent
 				align="start"
 				aria-label="Generation history"
@@ -241,7 +256,7 @@ function ElementVersionList({
 	onClose: () => void;
 }) {
 	const { versions, status, activeIndex } = useElementHistory(elementId);
-	const loadHistory = useLoadElementHistory();
+	const { load: loadHistory } = useElementHistoryStore();
 	const queue = useGenerationQueue();
 	const editor = useSlateStatic();
 	const restore = (version: ElementVersion) => {

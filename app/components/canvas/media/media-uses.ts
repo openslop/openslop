@@ -12,13 +12,10 @@ import { sceneVisuals } from "@/lib/canvas/scenes";
 import {
 	CONTENT_TYPES,
 	type ContentElement,
-	type GeneratedElement,
+	type GeneratableElement,
 } from "@/lib/canvas/types";
 import { REFERENCE_IMAGES_ATTR } from "@/lib/connectors/attributes/reference-images";
-import {
-	openingOn,
-	START_FRAME_ATTR,
-} from "@/lib/connectors/video/start-frame";
+import { START_FRAME_ATTR } from "@/lib/connectors/video/start-frame";
 import { buildNode } from "@/lib/generation/generation-graph";
 import type { BuildContext } from "@/lib/generation/graph";
 import type { GenerationQueue } from "@/lib/generation/queue";
@@ -26,7 +23,7 @@ import type { MediaItem } from "@/lib/project/media";
 import type { UploadKind } from "@/lib/upload/upload-files";
 import { commitUploaded } from "@/lib/upload/uploaded-result";
 
-type UseTarget = { label: string; element: GeneratedElement };
+type UseTarget = { label: string; element: GeneratableElement };
 
 type ApplyDeps = {
 	editor: Editor;
@@ -40,7 +37,7 @@ export type MediaUse = {
 	targets: (nodes: Descendant[], kind: UploadKind) => UseTarget[];
 	apply: (
 		deps: ApplyDeps,
-		element: GeneratedElement,
+		element: GeneratableElement,
 		item: MediaItem,
 	) => void | Promise<void>;
 };
@@ -88,7 +85,7 @@ const MEDIA_USES: readonly MediaUse[] = [
 		kinds: ["image"],
 		targets: scenesWhere((visual) => elementOffers(visual, START_FRAME_ATTR)),
 		apply: ({ editor }, element, { url }) =>
-			mergeAttrs(editor, element.id, openingOn(url)),
+			mergeAttrs(editor, element.id, { [START_FRAME_ATTR]: url }),
 	},
 	{
 		label: "Reference image",

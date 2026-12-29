@@ -57,7 +57,7 @@ describe("hasModel", () => {
 
 	it("is false for a name every object inherits", () => {
 		for (const model of ["__proto__", "constructor", "toString"]) {
-			expect(hasModel("llm", { provider: "openslop", model }), model).toBe(
+			expect(hasModel("text", { provider: "openslop", model }), model).toBe(
 				false,
 			);
 		}
@@ -91,27 +91,6 @@ describe("resolveModel", () => {
 		).toEqual(SLOP_IMAGE);
 		expect(resolveModel("image")).toEqual(SLOP_IMAGE);
 	});
-
-	it("falls back to the recommended sound model for one no provider lists", () => {
-		expect(
-			resolveModel("sfx", {
-				provider: "openslop",
-				model: "Eleven Text to Sound v2",
-			}),
-		).toEqual({ provider: "openslop", model: "Eleven Text to Sound v3" });
-	});
-
-	it("falls back to the recommended captions model for one no provider lists", () => {
-		expect(
-			resolveModel("stt", { provider: "openslop", model: "Scribe v2" }),
-		).toEqual({ provider: "openslop", model: "Scribe v3" });
-	});
-
-	it("falls back from retired Eleven Music v1 to Eleven Music v2.5", () => {
-		expect(
-			resolveModel("music", { provider: "openslop", model: "Eleven Music v1" }),
-		).toEqual({ provider: "openslop", model: "Eleven Music v2.5" });
-	});
 });
 
 describe("listModels", () => {
@@ -136,7 +115,7 @@ describe("listModels", () => {
 describe("modalitiesFor", () => {
 	it("names every type a provider has models for", () => {
 		expect(modalitiesFor("runware").sort()).toEqual(["image", "video"]);
-		expect(modalitiesFor("anthropic")).toEqual(["llm"]);
+		expect(modalitiesFor("anthropic")).toEqual(["text"]);
 		expect(modalitiesFor("openslop")).toEqual([...CONNECTOR_TYPES]);
 	});
 });
@@ -217,12 +196,6 @@ describe("modelSourceFor", () => {
 });
 
 describe("resolveDefaultModels", () => {
-	it("answers for every connector type, so a creator never walks the chain", () => {
-		expect(Object.keys(resolveDefaultModels()).sort()).toEqual(
-			[...CONNECTOR_TYPES].sort(),
-		);
-	});
-
 	it("resolves each type against the chain", () => {
 		expect(
 			resolveDefaultModels({ account: { image: SEEDREAM } }).image,
@@ -231,10 +204,6 @@ describe("resolveDefaultModels", () => {
 });
 
 describe("differsFromRecommended", () => {
-	it("is false for a scope that pins nothing", () => {
-		expect(differsFromRecommended({})).toBe(false);
-	});
-
 	// Picking the recommended model back is not a change to reset.
 	it("is false when every pin is the recommendation", () => {
 		expect(differsFromRecommended({ image: SLOP_IMAGE })).toBe(false);

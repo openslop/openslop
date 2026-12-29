@@ -2,8 +2,8 @@ import { Editor, Range } from "slate";
 import type { CanvasEditor } from "@/lib/canvas/types";
 import { serializeOSMLWithScenes } from "@/lib/canvas/osml-serializer";
 import { parseOSML } from "@/lib/canvas/osml-stream-parser";
-import { splitScenes } from "@/lib/project/serialize";
-import { isContentElement, isCanvasElement } from "@/lib/canvas/guards";
+import { SCENE_MARKER_PATTERN } from "@/lib/canvas/constants";
+import { isContentElement } from "@/lib/canvas/guards";
 
 /** A fragment keeps the ancestor chain, so a few words would still carry their tags. */
 const coversWholeElement = (editor: CanvasEditor, at: Range) =>
@@ -11,11 +11,6 @@ const coversWholeElement = (editor: CanvasEditor, at: Range) =>
 		([, path]) => Range.surrounds(at, Editor.range(editor, path)),
 	);
 
-/**
- * Puts OSML on `text/plain`. The Slate fragment is left untouched, so in-app
- * copy/paste stays lossless and keeps flowing through `withFlatPaste` and
- * `withNodeId`.
- */
 export const withOSMLClipboard = (editor: CanvasEditor): CanvasEditor => {
 	const { setFragmentData, insertTextData } = editor;
 
@@ -28,9 +23,10 @@ export const withOSMLClipboard = (editor: CanvasEditor): CanvasEditor => {
 	};
 
 	editor.insertTextData = (data) => {
-		const elements = splitScenes(data.getData("text/plain"))
-			.flatMap((sceneOsml) => parseOSML(sceneOsml, editor.defaultModels()))
-			.filter(isCanvasElement);
+		const elements = data
+			.getData("text/plain")
+			.split(SCENE_MARKER_PATTERN)
+			.flatMap((sceneOsml) => parseOSML(sceneOsml, editor.defaultModels()));
 		if (elements.length === 0) return insertTextData(data);
 		editor.insertFragment(elements);
 		return true;
