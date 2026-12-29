@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { ArrowLeft, RobotFill } from "@/components/ui/icon";
 import { Button } from "@/components/ui/button";
 import { useOpenWorkspace } from "./canvas/workspace-context";
+import { useEditorPanel } from "@/app/components/canvas/panel/editor-panel-context";
 import { LeaveLink } from "./leave-link";
 import { useTemplate } from "@/lib/templates/use-template";
 import { useSloppy } from "./sloppy/sloppy-provider";
@@ -37,6 +38,7 @@ function BackToMySlopLink() {
 
 export default function ComposerHero() {
 	const openWorkspace = useOpenWorkspace();
+	const { setActive } = useEditorPanel();
 	const { applyTemplate } = useTemplate();
 	const { send } = useSloppy();
 	const setBrief = useProject((state) => state.setBrief);
@@ -45,6 +47,11 @@ export default function ComposerHero() {
 	const [addingFunds, setAddingFunds] = useState(false);
 	const submittingRef = useRef(false);
 	const textModel = useDefaultModels().text;
+
+	const openComposerWorkspace = () => {
+		setActive("sloppy");
+		openWorkspace();
+	};
 
 	// Sloppy writes on the hosted text model, which an empty balance cannot pay for.
 	const outOfHostedFunds = async () =>
@@ -72,7 +79,7 @@ export default function ComposerHero() {
 					void outOfHostedFunds()
 						.then((empty) => {
 							if (empty) return setAddingFunds(true);
-							openWorkspace();
+							openComposerWorkspace();
 							send(message);
 							setBrief("");
 						})
@@ -87,7 +94,7 @@ export default function ComposerHero() {
 				variant="panel"
 				size="sm"
 				className="relative mt-3"
-				onClick={openWorkspace}
+				onClick={openComposerWorkspace}
 			>
 				Skip to a blank canvas
 			</Button>

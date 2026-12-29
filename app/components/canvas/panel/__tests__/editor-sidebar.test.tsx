@@ -73,12 +73,12 @@ describe("EditorSidebar", () => {
 		expect(container.textContent).not.toContain("caption settings");
 	});
 
-	it("opens an empty project on Sloppy, where the first prompt is answered", async () => {
+	it("starts with no panel open in an empty project", async () => {
 		hasScript = false;
 
 		await open();
 
-		expect(openPanel()).toBe("Sloppy");
+		expect(openPanel()).toBeUndefined();
 	});
 
 	it("asks before going Home while media generates", async () => {
