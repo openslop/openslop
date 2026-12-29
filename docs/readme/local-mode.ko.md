@@ -13,31 +13,22 @@
 프로젝트와 비디오는 내 컴퓨터에 남습니다. 인터넷으로 나가는 것은 AI 서비스에 보내는 요청뿐입니다.
 
 <p align="center">
-  <img src="../../assets/features/local-dark.svg" alt="터미널에서 npm run local을 실행하면 OpenSlop이 localhost:3000에서 열리고, 이 컴퓨터에 저장된 프로젝트가 보입니다" width="100%">
+  <img src="../../assets/features/local-dark.svg" alt="터미널에서 npm create openslop -y를 실행하면 OpenSlop이 localhost:3000에서 열리고, 이 컴퓨터에 저장된 프로젝트가 보입니다" width="100%">
 </p>
 
-## 준비물
-
-| 내 컴퓨터             | Node.js 22+ | Docker Desktop       |
-| --------------------- | ----------- | -------------------- |
-| M1 이상 Mac           | ✅          | —                    |
-| Intel Mac             | ✅          | ✅ 쓰는 동안 켜 두기 |
-| Windows 10 또는 11    | ✅          | ✅ 쓰는 동안 켜 두기 |
-| Linux(x64 또는 arm64) | ✅          | —                    |
-
-AI 제공업체 키도 하나 이상 필요합니다. 어떤 키가 필요한지는 5단계에 있습니다.
-
 ## 설치
-
-**터미널을 써 본 적이 있나요?** 1, 2단계를 마친 뒤 3, 4단계 대신 `npm create openslop`을 실행하세요. 새 `openslop` 폴더에 OpenSlop을 받아 바로 시작합니다.
 
 <table>
 <tr>
 <td width="50%" valign="middle">
 
-#### 1. Node.js 설치
+### 1. Node.js 설치
 
-[Node.js 다운로드 페이지](https://nodejs.org/en/download)로 가세요. 초록색 설치 프로그램 버튼(**Windows Installer** 또는 **macOS Installer**)을 누르고, 받은 파일을 열어 안내대로 진행하세요. 22 이상이면 어떤 버전이든 됩니다.
+**[Node.js 다운로드](https://nodejs.org/en/download)**
+
+초록색 **Windows Installer** 또는 **macOS Installer** 버튼을 누르세요. 받은 파일을 여세요. 끝날 때까지 **Next** 또는 **계속**을 누르세요.
+
+**Linux:** 그 페이지 위쪽의 명령을 실행하세요.
 
 </td>
 <td width="50%">
@@ -48,11 +39,15 @@ AI 제공업체 키도 하나 이상 필요합니다. 어떤 키가 필요한지
 <tr>
 <td width="50%" valign="middle">
 
-#### 2. Docker Desktop 설치 (Windows와 Intel Mac만)
+### 2. Windows나 Intel Mac인가요? Docker Desktop 설치
 
-_Linux이거나 M1 이상 칩(M2, M3 등)의 Mac이라면 건너뛰세요. Mac의 칩은 Apple 메뉴 > **이 Mac에 관하여**의 **칩**에서 확인할 수 있습니다._
+**Linux이거나 M1 이상 Mac이면 3단계로 건너뛰세요.**
 
-[docker.com](https://www.docker.com/products/docker-desktop/)에서 **Download Docker Desktop**을 누르고, 내 컴퓨터를 고른 뒤 설치하세요. 실행한 다음, OpenSlop을 쓰는 동안 계속 열어 두세요.
+**[Docker Desktop 다운로드](https://www.docker.com/products/docker-desktop/)**
+
+설치하세요. 여세요. 계속 열어 두세요.
+
+<sub>어떤 Mac인지 모르겠다면 Apple 메뉴 > **이 Mac에 관하여**. **Intel**이라고 나오면 Docker Desktop이 필요합니다.</sub>
 
 </td>
 <td width="50%">
@@ -63,40 +58,41 @@ _Linux이거나 M1 이상 칩(M2, M3 등)의 Mac이라면 건너뛰세요. Mac�
 <tr>
 <td width="50%" valign="middle">
 
-#### 3. OpenSlop 내려받기
+### 3. 터미널 열기
 
-[OpenSlop GitHub 페이지](https://github.com/openslop/openslop)에서 초록색 **Code** 버튼을 누른 다음 **Download ZIP**을 누르세요. [ZIP을 바로 내려받을](https://github.com/openslop/openslop/archive/refs/heads/master.zip) 수도 있습니다.
+**Windows:** <kbd>⊞ Windows</kbd>를 누르고, `cmd`를 입력하고, <kbd>Enter</kbd>.
+
+**Mac:** <kbd>⌘ Cmd</kbd>+<kbd>Space</kbd>를 누르고, `terminal`을 입력하고, <kbd>Enter</kbd>.
+
+**Linux:** 터미널 앱을 여세요.
 
 </td>
 <td width="50%">
-  <img src="../../assets/features/local-step-download-light.svg#gh-light-mode-only" alt="GitHub에서 초록색 Code 버튼이 메뉴를 열고 Download ZIP을 누른다" width="100%">
-  <img src="../../assets/features/local-step-download-dark.svg#gh-dark-mode-only" alt="GitHub에서 초록색 Code 버튼이 메뉴를 열고 Download ZIP을 누른다" width="100%">
+  <img src="../../assets/features/local-step-terminal-light.svg#gh-light-mode-only" alt="Windows에서는 Windows 키를 누르고 cmd를 입력한 뒤 Enter. Mac에서는 Command와 Space를 누르고 terminal을 입력한 뒤 Enter" width="100%">
+  <img src="../../assets/features/local-step-terminal-dark.svg#gh-dark-mode-only" alt="Windows에서는 Windows 키를 누르고 cmd를 입력한 뒤 Enter. Mac에서는 Command와 Space를 누르고 terminal을 입력한 뒤 Enter" width="100%">
 </td>
 </tr>
 <tr>
 <td width="50%" valign="middle">
 
-#### 4. 압축을 풀고 OpenSlop 시작
-
-Windows에서는 ZIP을 오른쪽 클릭 > **Extract All**, 그다음 새 폴더를 오른쪽 클릭 > **Open in Terminal**을 고르세요. Mac에서는 ZIP을 더블 클릭한 다음 새 폴더를 오른쪽 클릭 > **New Terminal at Folder**를 고르세요. 터미널에서 다음을 실행하세요.
+### 4. 이 줄을 붙여넣고 Enter
 
 ```bash
-npm install
-npm run local
+npm create openslop -y
 ```
 
-처음에는 몇 분 걸립니다. 그다음 OpenSlop이 브라우저에서 열리고, 이미 로그인되어 있습니다. 멈추려면 터미널에서 Ctrl+C를 누르세요. 프로젝트는 다음에도 그대로 남아 있습니다.
+몇 분 기다리세요. OpenSlop이 브라우저에서 열립니다.
 
 </td>
 <td width="50%">
-  <img src="../../assets/features/local-step-terminal-light.svg#gh-light-mode-only" alt="다운로드 폴더에서 ZIP을 풀고 터미널로 연 다음, npm install과 npm run local로 OpenSlop을 시작한다" width="100%">
-  <img src="../../assets/features/local-step-terminal-dark.svg#gh-dark-mode-only" alt="다운로드 폴더에서 ZIP을 풀고 터미널로 연 다음, npm install과 npm run local로 OpenSlop을 시작한다" width="100%">
+  <img src="../../assets/features/local-step-start-light.svg#gh-light-mode-only" alt="터미널에서 npm create openslop -y를 실행하면 OpenSlop이 로그인된 상태로 브라우저에서 열림" width="100%">
+  <img src="../../assets/features/local-step-start-dark.svg#gh-dark-mode-only" alt="터미널에서 npm create openslop -y를 실행하면 OpenSlop이 로그인된 상태로 브라우저에서 열림" width="100%">
 </td>
 </tr>
 <tr>
 <td width="50%" valign="middle">
 
-#### 5. AI 키 추가
+### 5. AI 키 추가
 
 프로필 아이콘을 누르고 **Settings** > **Add providers**로 가서, 내 키로 제공자를 연결하세요. 필요한 키는 무엇을 만드느냐에 따라 다릅니다.
 
@@ -112,6 +108,14 @@ npm run local
 </tr>
 </table>
 
+## 다음에 쓸 때
+
+**3, 4단계를 다시 하세요.** Docker Desktop을 설치했다면 먼저 여세요. 프로젝트와 키는 그대로 있습니다.
+
+OpenSlop을 멈추려면 터미널에서 <kbd>Ctrl</kbd>+<kbd>C</kbd>를 누르세요.
+
+<sub>전에 ZIP으로 설치했나요? 그 폴더에서 계속 `npm run local`을 쓰세요.</sub>
+
 ## 지원 공급자
 
 5단계에서 자기 키로 이 중 어느 것이든 연결하세요.
@@ -123,14 +127,6 @@ npm run local
 내 코딩 에이전트로 이 컴퓨터의 OpenSlop에서 무료로 동영상을 만드세요. `http://localhost:3000/api/mcp`를 MCP 서버로 추가하면 됩니다. [연결 방법](../agents.md)
 
 <img height="16" valign="middle" alt="" src="../../public/logos/amp.svg" />&nbsp;[Amp](https://ampcode.com/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../public/logos/antigravity.svg" />&nbsp;[Antigravity CLI](https://antigravity.google/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../public/logos/claude.svg" />&nbsp;[Claude Code](https://claude.com/product/claude-code) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../public/logos/codex.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../public/logos/codex-white.svg#gh-dark-mode-only" />&nbsp;[Codex](https://openai.com/codex) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../public/logos/cursor.svg" />&nbsp;[Cursor](https://cursor.com/cli) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../public/logos/droid.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../public/logos/droid-white.svg#gh-dark-mode-only" />&nbsp;[Droid](https://www.factory.ai/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../public/logos/fx.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../public/logos/fx-white.svg#gh-dark-mode-only" />&nbsp;[fx](https://fx.sh/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../public/logos/gemini.svg" />&nbsp;[Gemini CLI](https://github.com/google-gemini/gemini-cli) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../public/logos/copilot.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../public/logos/copilot-white.svg#gh-dark-mode-only" />&nbsp;[GitHub Copilot](https://github.com/features/copilot) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../public/logos/grok.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../public/logos/grok-white.svg#gh-dark-mode-only" />&nbsp;[Grok](https://x.ai/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../public/logos/hermes.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../public/logos/hermes-white.svg#gh-dark-mode-only" />&nbsp;[Hermes](https://github.com/NousResearch/hermes-agent) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../public/logos/kimi.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../public/logos/kimi-white.svg#gh-dark-mode-only" />&nbsp;[Kimi Code](https://www.kimi.com/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../public/logos/kiro.svg" />&nbsp;[Kiro](https://kiro.dev/cli/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../public/logos/mastracode.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../public/logos/mastracode-white.svg#gh-dark-mode-only" />&nbsp;[Mastra Code](https://mastra.ai/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../public/logos/vibe.svg" />&nbsp;[Mistral Vibe](https://mistral.ai/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../public/logos/muse.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../public/logos/muse-white.svg#gh-dark-mode-only" />&nbsp;[Muse Code](https://developer.meta.com/ai/products/muse-code/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../public/logos/pi.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../public/logos/pi-white.svg#gh-dark-mode-only" />&nbsp;[Oh My Pi](https://github.com/can1357/oh-my-pi) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../public/logos/opencode.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../public/logos/opencode-white.svg#gh-dark-mode-only" />&nbsp;[OpenCode](https://opencode.ai/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../public/logos/pi.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../public/logos/pi-white.svg#gh-dark-mode-only" />&nbsp;[Pi](https://github.com/badlogic/pi-mono/tree/main/packages/coding-agent) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../public/logos/vscode.svg" />&nbsp;[VS Code](https://code.visualstudio.com/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../public/logos/windsurf.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../public/logos/windsurf-white.svg#gh-dark-mode-only" />&nbsp;[Windsurf](https://windsurf.com/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../public/logos/zed.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../public/logos/zed-white.svg#gh-dark-mode-only" />&nbsp;[Zed](https://zed.dev/)
-
-## 그다음부터
-
-| 하려는 일           | 방법                                                         |
-| ------------------- | ------------------------------------------------------------ |
-| OpenSlop 시작       | OpenSlop 폴더에서 터미널을 열고 `npm run local` 실행         |
-| OpenSlop 중지       | 그 터미널에서 <kbd>Ctrl</kbd>+<kbd>C</kbd>                   |
-| 하던 작업 이어 하기 | `npm run local`을 다시 실행. 프로젝트와 키가 그대로 있습니다 |
 
 ## 로컬 모드와 온라인
 
@@ -145,19 +141,20 @@ npm run local
 
 ## 문제가 생기면
 
-| 터미널에 나온 내용                                           | 할 일                                                                        |
-| ------------------------------------------------------------ | ---------------------------------------------------------------------------- |
-| `OpenSlop needs Node.js 22 or newer`                         | 1단계에서 Node.js 22 이상을 설치하고, 새 터미널을 열어 같은 명령을 다시 실행 |
-| `` `npx supabase start …` failed `` (Windows 또는 Intel Mac) | Docker Desktop을 열고 엔진이 돌아갈 때까지 기다린 뒤 같은 명령을 다시 실행   |
-| 그 밖의 문제                                                 | 터미널 출력을 붙여 [Discord](https://discord.gg/zeP5482ced)에 물어보기       |
+| 터미널에 나온 내용                                              | 할 일                                                                      |
+| --------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `OpenSlop needs Node.js 22 or newer`, 또는 `npm`을 찾을 수 없음 | 1단계를 다시 하고, 새 터미널을 열어 같은 명령을 다시 실행                  |
+| `` `npx supabase start …` failed `` (Windows 또는 Intel Mac)    | Docker Desktop을 열고 엔진이 돌아갈 때까지 기다린 뒤 같은 명령을 다시 실행 |
+| 그 밖의 문제                                                    | 터미널 출력을 붙여 [Discord](https://discord.gg/zeP5482ced)에 물어보기     |
 
 <details>
 <summary>내려받는 것</summary>
 
-- `npm install`은 앱 코드를 받습니다.
-- 처음 `npm run local`을 실행하면 다음도 한 번만 내려받습니다.
-  - **Supabase**: 데이터베이스와 파일 저장소입니다. `~/.supabase/cache`에 저장됩니다. Windows와 Intel Mac에서는 대신 Docker Desktop 안에 저장됩니다.
-  - **Chrome Headless Shell**: 프로젝트를 비디오 파일로 만듭니다. `node_modules/.remotion`에 저장됩니다.
+처음 `npm create openslop -y`를 실행하면 다음을 내려받습니다.
+
+- **OpenSlop**: 앱입니다. 사용자 폴더 안의 새 `openslop` 폴더에 저장됩니다.
+- **Supabase**: 데이터베이스와 파일 저장소입니다. `~/.supabase/cache`에 저장됩니다. Windows와 Intel Mac에서는 대신 Docker Desktop 안에 저장됩니다.
+- **Chrome Headless Shell**: 프로젝트를 비디오 파일로 만듭니다. `openslop/node_modules/.remotion`에 저장됩니다.
 
 </details>
 

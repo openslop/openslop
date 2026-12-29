@@ -151,7 +151,7 @@ Generate all（全部生成）会把每个元素排进队列，并先处理依�
 
 </td>
 <td width="50%">
-  <img src="../../assets/features/local-dark.svg" alt="终端运行 npm run local，随后 OpenSlop 在 localhost:3000 打开，显示保存在这台电脑上的项目" width="100%">
+  <img src="../../assets/features/local-dark.svg" alt="终端运行 npm create openslop -y，随后 OpenSlop 在 localhost:3000 打开，显示保存在这台电脑上的项目" width="100%">
 </td>
 </tr>
 </table>
