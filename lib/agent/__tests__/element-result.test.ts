@@ -73,8 +73,8 @@ describe("elementResult", () => {
 			ok: true,
 			view: {
 				durationSec: 6,
-				images: SHEETS,
-				lastFrameUrl: "https://img/last.jpg",
+				images: [],
+				video: { contactSheets: SHEETS, lastFrameUrl: "https://img/last.jpg" },
 				words: [],
 			},
 		});

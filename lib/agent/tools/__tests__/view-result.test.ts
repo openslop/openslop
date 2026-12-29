@@ -17,18 +17,21 @@ describe("describeResult", () => {
 		expect(
 			describeResult({
 				durationSec: 6,
-				images: [
-					{ url: "https://example.com/opening.jpg" },
-					{ url: "https://example.com/ending.jpg" },
-				],
-				lastFrameUrl: "https://example.com/last.jpg",
+				images: [],
+				video: {
+					contactSheets: [
+						{ url: "https://example.com/opening.jpg" },
+						{ url: "https://example.com/ending.jpg" },
+					],
+					lastFrameUrl: "https://example.com/last.jpg",
+				},
 				words: [],
 			}),
 		).toBe(
 			[
 				"6.00s long",
-				"image: https://example.com/opening.jpg",
-				"image: https://example.com/ending.jpg",
+				"contact sheet: https://example.com/opening.jpg",
+				"contact sheet: https://example.com/ending.jpg",
 				"last frame: https://example.com/last.jpg",
 			].join("\n"),
 		);

@@ -1,26 +1,39 @@
 import { dedent } from "@/lib/dedent";
 import { z } from "zod";
 import { Eye } from "@/components/ui/icon";
-import { ResultViewSchema, type ResultView } from "../element-result";
+import {
+	ResultViewSchema,
+	type ResultView,
+	type VideoView,
+} from "../element-result";
 import { seconds } from "@/lib/format";
 import { defineTool, imageOutput } from "./define-tool";
 
 const wordLine = ({ text, startMs, endMs }: ResultView["words"][number]) =>
 	`[${seconds(startMs / 1000)}-${seconds(endMs / 1000)}] ${text}`;
 
+const videoLines = ({ contactSheets, lastFrameUrl }: VideoView) => [
+	...contactSheets.map(({ url }) => `contact sheet: ${url}`),
+	`last frame: ${lastFrameUrl}`,
+];
+
 /** What the model is about to see, URL by URL, then every word with its time. */
 export const describeResult = ({
 	durationSec,
 	images,
-	lastFrameUrl,
+	video,
 	words,
 }: ResultView) =>
 	[
 		...(durationSec > 0 ? [`${seconds(durationSec)} long`] : []),
 		...images.map(({ url }) => `image: ${url}`),
-		...(lastFrameUrl ? [`last frame: ${lastFrameUrl}`] : []),
+		...(video ? videoLines(video) : []),
 		...words.map(wordLine),
 	].join("\n");
+
+/** The pictures the model is shown, in the order `describeResult` lists them. */
+export const shownUrls = ({ images, video }: ResultView) =>
+	[...images, ...(video?.contactSheets ?? [])].map(({ url }) => url);
 
 export const viewResult = defineTool({
 	description: dedent`
@@ -40,7 +53,7 @@ export const viewResult = defineTool({
 	output: ResultViewSchema,
 	icon: Eye,
 	toModelOutput: ({ output }) =>
-		imageOutput(describeResult(output), ...output.images.map(({ url }) => url)),
+		imageOutput(describeResult(output), ...shownUrls(output)),
 	retention: "turn",
 	label: "Viewing result",
 	execute: async ({ id }, ctx) => {

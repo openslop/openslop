@@ -14,10 +14,19 @@ import {
 import { contactSheets } from "./contact-sheets";
 import { elementState, type ElementState } from "./element-state";
 
+const ImageSchema = z.object({ url: z.string() });
+
+const VideoViewSchema = z.object({
+	contactSheets: z.array(ImageSchema),
+	lastFrameUrl: z.string(),
+});
+
+export type VideoView = z.infer<typeof VideoViewSchema>;
+
 export const ResultViewSchema = z.object({
 	durationSec: z.number(),
-	images: z.array(z.object({ url: z.string() })),
-	lastFrameUrl: z.string().optional(),
+	images: z.array(ImageSchema),
+	video: VideoViewSchema.optional(),
 	words: z.array(CaptionSchema),
 });
 
@@ -45,14 +54,14 @@ async function resultPictures(
 	{ imageUrl, videoUrl }: AssetResult,
 	startSec: number,
 	endSec?: number,
-): Promise<Pick<ResultView, "images" | "lastFrameUrl">> {
+): Promise<Pick<ResultView, "images" | "video">> {
 	if (imageUrl) return { images: [{ url: imageUrl }] };
 	if (!videoUrl) return { images: [] };
-	const [images, [lastFrameUrl]] = await Promise.all([
+	const [sheets, [lastFrameUrl]] = await Promise.all([
 		contactSheets(videoUrl, startSec, endSec),
 		captureFrames(videoUrl, [START_FRAME], endSec),
 	]);
-	return { images, lastFrameUrl };
+	return { images: [], video: { contactSheets: sheets, lastFrameUrl } };
 }
 
 /** Browser only. */
