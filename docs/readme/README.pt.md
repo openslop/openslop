@@ -131,7 +131,7 @@ Assista ao corte enquanto ele vai sendo preenchido, com legendas palavra por pal
 
 ### Traga suas próprias chaves
 
-Os modelos hospedados vêm com sua conta. Cole uma chave da Anthropic, OpenAI, fal.ai, Runware, Cartesia ou ElevenLabs e os modelos deles aparecem em todos os seletores. As chaves ficam no Supabase Vault e nunca chegam ao navegador.
+Os modelos hospedados vêm com sua conta. Cole uma chave da Anthropic, OpenAI, fal.ai, Runware, Kling, Cartesia ou ElevenLabs e os modelos deles aparecem em todos os seletores. As chaves ficam no Supabase Vault e nunca chegam ao navegador.
 
 [Modelos e chaves de provedores →](../../ARCHITECTURE.md#models-and-keys)
 
@@ -232,7 +232,7 @@ Só para o app online. O [modo local](local-mode.pt.md) roda hoje no seu própri
 <summary>Quais modelos de IA posso usar?</summary>
 <br />
 
-Imagens da Runware, vídeo da Runware e da fal.ai, vozes da Cartesia, música e efeitos sonoros da ElevenLabs, e Claude da Anthropic ou GPT da OpenAI para escrever. Você escolhe o modelo de cada card.
+Imagens da Runware, vídeo da Runware, da fal.ai e da Kling, vozes da Cartesia, música e efeitos sonoros da ElevenLabs, e Claude da Anthropic ou GPT da OpenAI para escrever. Você escolhe o modelo de cada card.
 
 </details>
 

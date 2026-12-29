@@ -131,7 +131,7 @@ Watch the cut as it fills in, captions word by word. Five lanes underneath: capt
 
 ### Bring your own keys
 
-Hosted models come with your account. Paste a key for Anthropic, OpenAI, fal.ai, Runware, Cartesia, or ElevenLabs and their models show up in every picker. Keys live in Supabase Vault and never reach the browser.
+Hosted models come with your account. Paste a key for Anthropic, OpenAI, fal.ai, Runware, Kling, Cartesia, or ElevenLabs and their models show up in every picker. Keys live in Supabase Vault and never reach the browser.
 
 [Models and provider keys →](ARCHITECTURE.md#models-and-keys)
 
@@ -232,7 +232,7 @@ Only for the online app. [Local mode](docs/local-mode.md) runs on your own Mac, 
 <summary>Which AI models can I use?</summary>
 <br />
 
-Images from Runware, video from Runware and fal.ai, voices from Cartesia, music and sound effects from ElevenLabs, and Claude from Anthropic or GPT from OpenAI for writing. You pick the model for each card.
+Images from Runware, video from Runware, fal.ai and Kling, voices from Cartesia, music and sound effects from ElevenLabs, and Claude from Anthropic or GPT from OpenAI for writing. You pick the model for each card.
 
 </details>
 

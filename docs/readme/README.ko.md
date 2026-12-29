@@ -131,7 +131,7 @@ Generate all(모두 생성)은 모든 요소를 큐에 넣고 의존하는 것�
 
 ### 자기 키 가져오기
 
-호스팅 모델은 계정에 딸려 옵니다. Anthropic, OpenAI, fal.ai, Runware, Cartesia, ElevenLabs 키를 붙여 넣으면 그 모델들이 모든 선택 메뉴에 나타납니다. 키는 Supabase Vault에 보관되고 브라우저에는 절대 닿지 않습니다.
+호스팅 모델은 계정에 딸려 옵니다. Anthropic, OpenAI, fal.ai, Runware, Kling, Cartesia, ElevenLabs 키를 붙여 넣으면 그 모델들이 모든 선택 메뉴에 나타납니다. 키는 Supabase Vault에 보관되고 브라우저에는 절대 닿지 않습니다.
 
 [모델과 공급자 키 →](../../ARCHITECTURE.md#models-and-keys)
 
@@ -232,7 +232,7 @@ OpenSlop은 에이전트 없이도 쓸 수 있습니다. 원한다면 내 에이
 <summary>어떤 AI 모델을 쓸 수 있나요?</summary>
 <br />
 
-이미지는 Runware, 동영상은 Runware와 fal.ai, 음성은 Cartesia, 음악과 효과음은 ElevenLabs, 글쓰기는 Anthropic의 Claude 또는 OpenAI의 GPT입니다. 카드마다 모델을 고를 수 있습니다.
+이미지는 Runware, 동영상은 Runware와 fal.ai와 Kling, 음성은 Cartesia, 음악과 효과음은 ElevenLabs, 글쓰기는 Anthropic의 Claude 또는 OpenAI의 GPT입니다. 카드마다 모델을 고를 수 있습니다.
 
 </details>
 
