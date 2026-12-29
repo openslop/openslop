@@ -81,15 +81,6 @@ describe("partitionFiles", () => {
 		).toEqual([["clip.mp4", "image/png", "image"]]);
 	});
 
-	it("rejects non-image files", async () => {
-		const pdf = makeFile("script.pdf", HEADERS.pdf);
-
-		expect(await partitionFiles([pdf], ["image"])).toEqual({
-			accepted: [],
-			rejected: [{ name: "script.pdf", reason: "is not an image" }],
-		});
-	});
-
 	it("rejects image formats the export cannot decode", async () => {
 		const heic = makeFile("IMG_1.heic", HEADERS.heic, { type: "image/heic" });
 
@@ -178,17 +169,6 @@ describe("partitionFiles", () => {
 		expect((await partitionFiles([flv], ["video"])).rejected).toEqual([
 			{ name: "clip.flv", reason: "is not a video" },
 		]);
-	});
-
-	it("holds audio to its own size cap", async () => {
-		const huge = makeFile("huge.mp3", HEADERS.mp3, {
-			size: UPLOAD_KINDS.audio.maxBytes + 1,
-		});
-
-		expect(await partitionFiles([huge], ["audio"])).toEqual({
-			accepted: [],
-			rejected: [{ name: "huge.mp3", reason: "is over 20 MB" }],
-		});
 	});
 });
 

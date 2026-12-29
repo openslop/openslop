@@ -1,4 +1,7 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
+import { createAssetRouteHandler } from "../asset-routes";
+import { createJob } from "../jobs";
+import { BYOK } from "../route-families";
 import { NextRequest } from "next/server";
 import { jobPollHandler } from "../asset-routes";
 
@@ -18,6 +21,48 @@ vi.mock("../auth", () => ({
 
 beforeEach(() => {
 	mockGetUser.mockResolvedValue({ id: "user-1" });
+});
+
+describe("createAssetRouteHandler", () => {
+	it.each([
+		[
+			"image",
+			{
+				prompt: "a cat",
+				provider: "runware",
+				model: "Seedream 5 Lite",
+				resolution: "1440p",
+				width: 2560,
+				height: 1440,
+				format: "png",
+				referenceImages: ["https://img/style.png"],
+				characterAssets: [{ name: "Sol", avatarUrl: "https://img/sol.png" }],
+			},
+		],
+		[
+			"speech",
+			{
+				prompt: "hello",
+				provider: "cartesia",
+				model: "Sonic 3.6",
+				voiceId: "voice-1",
+				speed: "fast",
+				emotion: "excited",
+			},
+		],
+	])("queues %s with every setting the user picked", async (type, body) => {
+		vi.mocked(createJob).mockResolvedValue({ id: "job-1" });
+
+		await createAssetRouteHandler(BYOK)(
+			new NextRequest(`http://localhost/api/third-party/${type}`, {
+				method: "POST",
+				body: JSON.stringify(body),
+			}),
+			{ params: Promise.resolve({ type }) },
+		);
+
+		expect(vi.mocked(createJob).mock.lastCall?.[0].request).toEqual(body);
+	});
 });
 
 describe("jobPollHandler", () => {

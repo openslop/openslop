@@ -32,10 +32,10 @@ const looks = (count: number) =>
 
 describe("replaceImageUrls", () => {
 	it("swaps every image's URL and keeps everything else in place", async () => {
-		const mapped = await replaceImageUrls(
-			looks(2),
-			async (url) => new URL(url.href.replace("cdn.test", "small.test")),
-		);
+		const mapped = await replaceImageUrls(looks(2), async (url) => ({
+			type: "url",
+			url: new URL(url.href.replace("cdn.test", "small.test")),
+		}));
 		const sent = JSON.stringify(mapped);
 
 		expect(sent).toContain("https://small.test/0.png");
@@ -45,7 +45,7 @@ describe("replaceImageUrls", () => {
 	});
 
 	it("replaces a URL seen twice once", async () => {
-		const map = vi.fn(async (url: URL) => url);
+		const map = vi.fn(async (url: URL) => ({ type: "url" as const, url }));
 
 		await replaceImageUrls([look(0), look(0)], map);
 

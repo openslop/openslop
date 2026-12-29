@@ -19,6 +19,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { content, scene } from "@/lib/canvas/__tests__/_fixtures";
 import { isContentElement } from "@/lib/canvas/guards";
 import { getContentElements, isScene } from "@/lib/canvas/scenes";
+import type { Scene } from "@/lib/canvas/types";
 import { readyOutcome } from "@/lib/generation/__tests__/_generations";
 import { inputsFor } from "@/lib/generation/__tests__/_graph";
 import { storageOf } from "@/lib/generation/__tests__/_history";
@@ -52,13 +53,22 @@ vi.mock("@/app/components/player/render-layout-context", () => ({
 			sequences: { sound: [{ element: { id: "wind" }, start: 2 }] },
 		},
 	}),
-	useSceneSegment: () => undefined,
+	useSceneSegment: ({ id }: Scene) =>
+		id === "night" ? { start: 3, duration: 4 } : undefined,
 }));
 
 let frame: number;
+let playing: boolean;
 const player = {
 	getCurrentFrame: () => frame,
-	isPlaying: () => false,
+	getContainerNode: () => null,
+	isPlaying: () => playing,
+	play: () => {
+		playing = true;
+	},
+	pause: () => {
+		playing = false;
+	},
 	seekTo: (next: number) => {
 		frame = next;
 	},
@@ -93,6 +103,7 @@ let canvas: ReturnType<typeof mountOnCanvas>;
 
 beforeEach(() => {
 	frame = 0;
+	playing = false;
 	canvas = mountOnCanvas([
 		scene([content("sound", "rain", "heavy rain")], "storm"),
 		scene(
@@ -160,6 +171,13 @@ describe("a scene on the canvas", () => {
 		await click('[data-scene-id="storm"] button[aria-label="Delete scene"]');
 
 		expect(elementIds()).toEqual(["wind", "owl"]);
+	});
+
+	it("plays the video from where the scene starts", async () => {
+		await click('[data-scene-id="night"] button[aria-label="Play from here"]');
+		await vi.waitUntil(() => playing);
+
+		expect(frame).toBe(72);
 	});
 });
 

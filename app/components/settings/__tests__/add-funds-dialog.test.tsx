@@ -83,4 +83,22 @@ describe("AddFundsDialog", () => {
 		const [, checkout] = fetch.mock.lastCall ?? [];
 		expect(JSON.parse(String(checkout?.body))).toMatchObject({ amountUsd: 37 });
 	});
+
+	it("says why checkout refused the coupon", async () => {
+		vi.spyOn(globalThis, "fetch").mockResolvedValue(
+			Response.json({ error: "This code has expired" }, { status: 400 }),
+		);
+		const coupon = document.body.querySelector<HTMLInputElement>(
+			'input[name="promotionCode"]',
+		);
+		if (!coupon) throw new Error("no coupon field");
+
+		await clickButton(`$${PICKED_USD}`);
+		await type(coupon, "LAUNCH20");
+		await clickButton(`Top up $${PICKED_USD}`);
+
+		expect(document.body.querySelector('[role="alert"]')?.textContent).toBe(
+			"This code has expired",
+		);
+	});
 });
