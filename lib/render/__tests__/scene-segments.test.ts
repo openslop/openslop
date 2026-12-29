@@ -7,7 +7,7 @@ import {
 	findSegmentAtFrame,
 	type SceneSegment,
 } from "../scene-segments";
-import { blankScene } from "../placeholder";
+import { openingPlaceholder } from "../placeholder";
 import { layoutOf } from "./_layout";
 import { resolvedElement } from "./_resolved-element";
 
@@ -168,9 +168,9 @@ describe("buildSceneSegments", () => {
 		expect(segments[0].duration).toBeCloseTo(segments[1].start);
 	});
 
-	it("gives a blank scene the scene of the element that opened it", () => {
+	it("gives the opening placeholder the scene of the element that opened it", () => {
 		const speech = resolved("n.mp3", { id: "s2", number: 2 });
-		const [segment] = segmentsOf([sequence(0, 2, blankScene(speech))]);
+		const [segment] = segmentsOf([sequence(0, 2, openingPlaceholder(speech))]);
 		expect(segment).toMatchObject({
 			sceneId: "s2",
 			label: "Scene 2",

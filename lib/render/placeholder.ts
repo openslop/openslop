@@ -24,7 +24,7 @@ export const isStill = (element: ResolvedElement) =>
 	isPlaceholder(element) || CONTENT_TYPES[element.type].outputKind === "image";
 
 /** The placeholder under speech that opens the video before any visual. */
-export const blankScene = ({
+export const openingPlaceholder = ({
 	sceneId,
 	sceneNumber,
 }: ResolvedElement): ResolvedElement => ({

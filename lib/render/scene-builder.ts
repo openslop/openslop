@@ -8,7 +8,7 @@ import {
 } from "./types";
 import { ASPECT_RATIO_DIMENSIONS } from "../project/aspect-ratio";
 import type { VideoSettings } from "../project/video-settings";
-import { blankScene, isStill } from "./placeholder";
+import { openingPlaceholder, isStill } from "./placeholder";
 import { totalDuration } from "./sequences";
 import { loopStrideSec } from "./audio-fade";
 import { toFrames, toSeconds } from "./frames";
@@ -101,7 +101,7 @@ export function buildRenderLayout(
 			case "overlay":
 				if (!current) {
 					current = sequenceAt(
-						blankScene(element),
+						openingPlaceholder(element),
 						overlayCursor,
 						MIN_DURATION_SEC,
 					);

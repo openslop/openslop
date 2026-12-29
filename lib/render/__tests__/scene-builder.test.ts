@@ -98,7 +98,7 @@ describe("buildRenderLayout", () => {
 	});
 
 	describe("overlay elements (speech)", () => {
-		it("collapses consecutive leading overlays into one blank scene", () => {
+		it("collapses consecutive leading overlays into one placeholder", () => {
 			const layout = layoutOf([
 				el({ id: "n1", type: "speech", trimDurationSec: 3 }),
 				el({ id: "n2", type: "speech", trimDurationSec: 4 }),
@@ -164,7 +164,7 @@ describe("buildRenderLayout", () => {
 			expect(totalDuration(layout.series[1])).toBe(6);
 		});
 
-		it("stretches the blank scene over the overlays that open the video, before the first visual", () => {
+		it("stretches the placeholder over the overlays that open the video, before the first visual", () => {
 			const layout = crossfaded([
 				el({ id: "n1", type: "speech", trimDurationSec: 9 }),
 				el({ id: "c1", type: "speech", trimDurationSec: 3 }),

@@ -104,7 +104,7 @@ describe("estimateRuntime", () => {
 		expect(held("1")).toBe(estimateSpeechSec(9));
 	});
 
-	it("counts speech before the first visual, which plays over a blank scene", () => {
+	it("counts speech before the first visual, which plays over a placeholder", () => {
 		expect(
 			runtime([
 				scene(element("speech", words(180)), element("image", "A forest.")),
