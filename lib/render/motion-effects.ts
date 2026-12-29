@@ -98,12 +98,11 @@ export function motionTransform(
 	effect: ActiveMotionEffect,
 	frame: number,
 	durationInFrames: number,
-	aspectRatio = 16 / 9,
+	aspectRatio: number,
 ): string {
 	const duration = Math.max(1, durationInFrames);
-	const aspect = Math.max(1, aspectRatio);
 	const { tx, ty, rotation, extraScale } = SPECS[effect](frame, duration);
 	const scale =
-		coverScale(tx, ty, rotation, aspect) + COVER_HEADROOM + extraScale;
+		coverScale(tx, ty, rotation, aspectRatio) + COVER_HEADROOM + extraScale;
 	return `translate(${tx.toFixed(3)}%, ${ty.toFixed(3)}%) scale(${scale.toFixed(4)}) rotate(${rotation.toFixed(3)}deg)`;
 }

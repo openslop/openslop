@@ -11,7 +11,7 @@ import { findElementById, requireElement } from "@/lib/canvas/editor-ops";
 import { serializeOSMLWithScenes } from "@/lib/canvas/osml-serializer";
 import { getContentElements } from "@/lib/canvas/scenes";
 import { estimateSpeechLengths } from "@/lib/canvas/spoken-words";
-import { isGeneratable } from "@/lib/canvas/types";
+import { isGeneratable, outputKindOf } from "@/lib/canvas/types";
 import { estimateRuntime } from "@/lib/render/estimate-runtime";
 import { estimateVisualSpans } from "@/lib/render/visual-spans";
 import {
@@ -37,7 +37,6 @@ import { useAccountStoreHandle } from "@/lib/user/account-store-provider";
 import {
 	commitUploaded,
 	isUploadable,
-	uploadKindOf,
 	uploadedResult,
 } from "@/lib/upload/uploaded-result";
 import { elementResult, resultView } from "../element-result";
@@ -169,7 +168,11 @@ export function useAgentTools() {
 					return commitUploaded(
 						queue,
 						buildNode(element, buildContext()),
-						uploadedMedia(store.getState().media, url, uploadKindOf(element)),
+						uploadedMedia(
+							store.getState().media,
+							url,
+							outputKindOf(element.type),
+						),
 					);
 				},
 				viewMedia: async (item) => resultView(await uploadedResult(item)),
