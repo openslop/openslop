@@ -1,4 +1,3 @@
-import { snapDurationUp } from "@/lib/canvas/types";
 import type { DurationSetting, VisualSpan } from "./visual-spans";
 import { estimateSpeechSec } from "../project/video-length";
 
@@ -23,7 +22,7 @@ const fit = (span: FittableSpan): DurationFit => {
 	const needed = estimateSpeechSec(span.words) + DURATION_FIT_LEEWAY_SEC;
 	return {
 		span,
-		duration: snapDurationUp(Math.max(needed, sec), maxSec),
+		duration: Math.min(Math.ceil(Math.max(needed, sec)), maxSec),
 		needed,
 	};
 };

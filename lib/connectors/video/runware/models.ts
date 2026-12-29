@@ -1,4 +1,5 @@
-import { STANDARD_MAX_DURATION_SEC } from "@/lib/canvas/types";
+/** The longest most video models generate in one go. */
+const STANDARD_MAX_DURATION_SEC = 15;
 
 const ANIMATION =
 	"Best for animation and anything that isn't live action. Characters speak many languages.";

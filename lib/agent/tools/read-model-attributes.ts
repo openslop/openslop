@@ -17,7 +17,7 @@ import { defineTool } from "./define-tool";
 function allowedValues(def: AttributeDef): string {
 	if (def.edit?.kind === "range") return `${def.edit.min} to ${def.edit.max}`;
 	if (def.edit?.kind === "images")
-		return `up to ${def.edit.max} images, counting the characters' pictures and any start frame`;
+		return `up to ${def.edit.max} images, counting the characters' pictures, any start frame and any continuity frames`;
 	return disjunction(optionsOf(def)) || "as text";
 }
 

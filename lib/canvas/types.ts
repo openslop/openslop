@@ -79,19 +79,8 @@ export const isKindCaptionable = (kind: ResultKind): boolean =>
 
 export const ContentTypeSchema = z.enum(keysOf(CONTENT_TYPES));
 
-/** Every whole second from the shortest to the longest a model generates. */
-export const durationOptions = (minSec: number, maxSec: number): string[] =>
-	range(minSec, maxSec + 1).map(String);
-
-/** The longest most video models generate in one go. */
-export const STANDARD_MAX_DURATION_SEC = 15;
-
 export const DEFAULT_DURATION = "10";
 export const DEFAULT_DURATION_SEC = Number(DEFAULT_DURATION);
-
-/** The shortest option that still covers `seconds`, or the longest the model has. */
-export const snapDurationUp = (seconds: number, maxSec: number): number =>
-	Math.min(Math.ceil(seconds), maxSec);
 
 export const VOLUME_OPTIONS = range(0, 11).map(String);
 

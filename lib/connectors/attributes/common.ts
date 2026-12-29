@@ -1,3 +1,4 @@
+import range from "lodash/range";
 import { z } from "zod";
 import {
 	Clock,
@@ -12,7 +13,6 @@ import { boundsOf, parseNumber } from "@/lib/canvas/element-attributes";
 import {
 	DEFAULT_DURATION,
 	DEFAULT_LOOPS,
-	durationOptions,
 	LOOPS_MIN,
 	LOOPS_RULE,
 	TOGGLE_OFF,
@@ -90,7 +90,7 @@ export const durationDef = ({
 	key: "duration",
 	label: "Duration",
 	unit: "s",
-	edit: rangeEdit(durationOptions(minDurationSec, maxDurationSec), Clock),
+	edit: rangeEdit(range(minDurationSec, maxDurationSec + 1).map(String), Clock),
 	default: DEFAULT_DURATION,
 	perModel: true,
 });

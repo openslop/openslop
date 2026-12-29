@@ -1,17 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isKindCaptionable, snapDurationUp } from "../types";
-
-describe("snapDurationUp", () => {
-	it("takes the shortest option that still covers the seconds asked for", () => {
-		expect(snapDurationUp(4, 15)).toBe(4);
-		expect(snapDurationUp(4.1, 15)).toBe(5);
-	});
-
-	it("holds the model's longest option rather than inventing one", () => {
-		expect(snapDurationUp(25, 15)).toBe(15);
-		expect(snapDurationUp(25, 30)).toBe(25);
-	});
-});
+import { isKindCaptionable } from "../types";
 
 describe("isKindCaptionable", () => {
 	it("captions video and audio files, never images", () => {
