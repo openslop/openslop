@@ -18,6 +18,11 @@ const messageOf = (body: unknown): string | undefined => {
 	return typeof detail === "string" ? detail : JSON.stringify(detail);
 };
 
+const throwIfFailed = (status: unknown) => {
+	const { error } = CompletedStatus.parse(status);
+	if (error) throw new Error(`fal.ai: ${error}`);
+};
+
 async function withFal<T>(call: () => Promise<T>): Promise<T> {
 	try {
 		return await call();
@@ -52,8 +57,7 @@ export const falPoll = (
 		const client = clientOf(apiKey);
 		const status = await client.queue.status(endpoint, { requestId });
 		if (status.status !== "COMPLETED") return { kind: "pending" };
-		const { error } = CompletedStatus.parse(status);
-		if (error) throw new Error(`fal.ai: ${error}`);
+		throwIfFailed(status);
 		const { data } = await client.queue.result(endpoint, { requestId });
 		return { kind: "completed", data };
 	});
@@ -65,6 +69,20 @@ export const falRun = (
 	input: Record<string, unknown>,
 ): Promise<unknown> =>
 	withFal(async () => (await clientOf(apiKey).run(endpoint, { input })).data);
+
+/** Queues a long request and waits for its output, like making a song. */
+export const falSubscribe = (
+	apiKey: string,
+	endpoint: string,
+	input: Record<string, unknown>,
+): Promise<unknown> =>
+	withFal(async () => {
+		const { data } = await clientOf(apiKey).subscribe(endpoint, {
+			input,
+			onQueueUpdate: throwIfFailed,
+		});
+		return data;
+	});
 
 /** Listing assets is free and open to any key that can run models. */
 export const validateFalKey = (apiKey: string) =>
