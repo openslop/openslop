@@ -20,7 +20,7 @@ export const OPENROUTER_LLM_MODELS = {
 			"OpenAI's most capable model, for the hardest writing and edits.",
 		efforts: EFFORTS,
 	},
-	"Gemini 4 Neon": {
+	"Gemini Neon": {
 		id: "google/gemini-4-neon",
 		cost: "medium",
 		speed: "medium",
