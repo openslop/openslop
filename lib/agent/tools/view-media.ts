@@ -4,7 +4,7 @@ import { Eye } from "@/components/ui/icon";
 import { requireMedia } from "@/lib/project/media";
 import { ResultViewSchema } from "../element-result";
 import { defineTool, imageOutput } from "./define-tool";
-import { describeResult } from "./view-result";
+import { describeResult, shownUrls } from "./view-result";
 
 const MediaViewSchema = ResultViewSchema.extend({ name: z.string() });
 
@@ -16,8 +16,9 @@ const describeMedia = ({ name, ...view }: MediaView) =>
 export const viewMedia = defineTool({
 	description: dedent`
 	  Look at files from read_media, every one you need in a single call so you see them side
-	  by side. An image comes back as itself, a video as a few timed frames plus its length,
-	  and audio as its length. If captions exist, every timed word is included.
+	  by side. An image comes back as itself. A video comes back as its length, the URL of
+	  its last frame, and contact sheets of a frame a second with each frame's time on it.
+	  Audio comes back as its length. If captions exist, every timed word is included.
 	`,
 	input: z.object({
 		urls: z
@@ -30,7 +31,7 @@ export const viewMedia = defineTool({
 	toModelOutput: ({ output }) =>
 		imageOutput(
 			output.map(describeMedia).join("\n\n"),
-			...output.flatMap(({ images }) => images.map(({ url }) => url)),
+			...output.flatMap(shownUrls),
 		),
 	retention: "turn",
 	label: "Viewing media",
