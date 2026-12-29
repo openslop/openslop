@@ -230,10 +230,10 @@ describe("buildNode", () => {
 			LAYOUT_ATTRIBUTE_KEYS.map((key) => [key, "1"]),
 		);
 		const node = resolve(
-			element("vid-1", "video", { ...layoutOnly, model: "Seedance 2 Fast" }),
+			element("vid-1", "video", { ...layoutOnly, model: "Seedance 2.6 Flash" }),
 		);
 
-		expect(node.inputs.attributes).toEqual({ model: "Seedance 2 Fast" });
+		expect(node.inputs.attributes).toEqual({ model: "Seedance 2.6 Flash" });
 	});
 
 	it("leaves a node that reads nothing alone when the project state changes", () => {

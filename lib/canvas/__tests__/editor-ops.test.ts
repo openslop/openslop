@@ -207,15 +207,15 @@ describe("mergeAttrs", () => {
 	it("resets a value the new model doesn't offer to its default", () => {
 		const video = createCanvasElement("video", {
 			id: "v1",
-			attrs: { provider: "runware", model: "Seedance 2.5", duration: "30" },
+			attrs: { provider: "runware", model: "Seedance 2.6", duration: "30" },
 		});
 		const editor = makeEditor([scene([video])]);
 
-		mergeAttrs(editor, "v1", { model: "Seedance 2 Fast" });
+		mergeAttrs(editor, "v1", { model: "Kling 3 Omni" });
 
 		const [node] = (editor.children[0] as Scene).children;
 		expect(node.generationAttributes).toMatchObject({
-			model: "Seedance 2 Fast",
+			model: "Kling 3 Omni",
 			duration: DEFAULT_DURATION,
 		});
 	});

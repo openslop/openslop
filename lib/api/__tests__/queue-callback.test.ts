@@ -38,7 +38,7 @@ describe("retryWithBackoff", () => {
 		[2, 20],
 		[5, 160],
 		[6, 300],
-		[14, 300],
+		[23, 300],
 	])("delivery %i is retried after %i seconds", (deliveryCount, seconds) => {
 		expect(
 			retryWithBackoff(new Error("db down"), delivery(deliveryCount)),
@@ -46,7 +46,7 @@ describe("retryWithBackoff", () => {
 		expect(logger.error).not.toHaveBeenCalled();
 	});
 
-	it.each([15, 16, 40])(
+	it.each([24, 25, 40])(
 		"delivery %i is acknowledged and its error logged",
 		(deliveryCount) => {
 			const error = new Error("db down");
