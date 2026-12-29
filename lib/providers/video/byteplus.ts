@@ -46,7 +46,6 @@ const Task = z.discriminatedUnion("status", [
 	z.object({
 		status: z.literal("succeeded"),
 		content: z.object({ video_url: z.string() }),
-		duration: z.number().nullish(),
 		usage: z.object({ completion_tokens: z.number() }),
 	}),
 	ErrorBody.extend({ status: z.literal("failed") }),
@@ -120,7 +119,6 @@ function toVideoJob(
 			return {
 				kind: "completed",
 				url: task.content.video_url,
-				durationSec: task.duration ?? undefined,
 				costUsd: costOf(shotOf(request), task.usage.completion_tokens),
 			};
 		case "failed":
