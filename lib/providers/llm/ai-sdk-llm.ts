@@ -90,9 +90,9 @@ const imageData = async (
 
 /** Keeps our images links until they are fitted, which the SDK would otherwise download whole. */
 const OUR_IMAGES = blobStore
-	.urls()
+	.assetsUrls()
 	// The SDK lowercases a URL before it matches these.
-	.map((base) => new RegExp(`^${escapeRegExp(base)}/assets/`, "i"));
+	.map((assets) => new RegExp(`^${escapeRegExp(assets)}`, "i"));
 
 const fitImages = ({ maxImages, sentUrl, inline = false }: ImageRules) =>
 	({
