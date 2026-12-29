@@ -102,10 +102,16 @@ type Dialect = {
 	inputs: (references: string[], format: ImageFormat) => object;
 };
 
+const outputFormat = (format: ImageFormat) =>
+	format === "jpg" ? "jpeg" : format;
+
+const images = (references: string[]) =>
+	references.length > 0 ? { images: references } : {};
+
 const FLUX_2: Dialect = {
 	maxReferences: 8,
 	inputs: (references, format) => ({
-		output_format: format === "jpg" ? "jpeg" : format,
+		output_format: outputFormat(format),
 		...Object.fromEntries(
 			references.map((url, i) => [
 				i === 0 ? "input_image" : `input_image_${i + 1}`,
@@ -116,10 +122,14 @@ const FLUX_2: Dialect = {
 };
 
 const DIALECTS: Record<ModelId, Dialect> = {
-	"flux-3-image": {
+	"flux-3.1-image": {
 		maxReferences: 10,
-		inputs: (images) => (images.length > 0 ? { images } : {}),
+		inputs: (references, format) => ({
+			output_format: outputFormat(format),
+			...images(references),
+		}),
 	},
+	"flux-3-image": { maxReferences: 10, inputs: images },
 	"flux-2-pro": FLUX_2,
 	"flux-2-max": FLUX_2,
 };

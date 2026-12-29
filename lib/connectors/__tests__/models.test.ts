@@ -108,6 +108,7 @@ describe("listModels", () => {
 			row(SEEDREAM),
 			row({ provider: "runware", model: "Grok Imagine 2.0" }),
 			row({ provider: "runware", model: "GPT Image 2.6 Sunburst" }),
+			row({ provider: "bfl", model: "FLUX 3.1" }),
 			row({ provider: "bfl", model: "FLUX 3" }),
 			row({ provider: "bfl", model: "FLUX.2 Pro" }),
 			row({ provider: "bfl", model: "FLUX.2 Max" }),

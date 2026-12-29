@@ -137,6 +137,23 @@ describe("BflImage", () => {
 		expect(sent()?.images).toEqual(urls(10));
 	});
 
+	it("sends FLUX 3.1 its references as a list and asks for JPEG", async () => {
+		const { output } = await generate({
+			model: "flux-3.1-image",
+			referenceImages: urls(12),
+		});
+
+		expect(calls[0]?.url).toBe("https://api.bfl.ai/v1/flux-3.1-image");
+		expect(sent()).toEqual({
+			prompt: "a cat",
+			width: 1280,
+			height: 720,
+			output_format: "jpeg",
+			images: urls(10),
+		});
+		expect(output.result.image).toBe("output.jpg");
+	});
+
 	it.each(["flux-2-pro", "flux-2-max"])(
 		"numbers %s's references and asks for its format",
 		async (model) => {
