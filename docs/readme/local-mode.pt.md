@@ -29,6 +29,8 @@ Você também precisa da chave de pelo menos um provedor de IA. O passo 5 mostra
 
 ## Instalação
 
+**Já usou um terminal?** Depois dos passos 1 e 2, rode `npm create openslop` no lugar dos passos 3 e 4. Ele coloca o OpenSlop em uma pasta nova chamada `openslop` e o inicia.
+
 <table>
 <tr>
 <td width="50%" valign="middle">
@@ -145,8 +147,8 @@ Use seu próprio agente de programação para criar vídeos no OpenSlop de graç
 
 | O terminal mostra                                              | Faça isto                                                                                            |
 | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `OpenSlop needs Node.js 22 or newer`                           | Instale o Node.js 22 ou mais novo pelo passo 1, abra um terminal novo e rode `npm run local` de novo |
-| `` `npx supabase start …` failed `` (Windows ou Mac com Intel) | Abra o Docker Desktop, espere o motor rodar e rode `npm run local` de novo                           |
+| `OpenSlop needs Node.js 22 or newer`                           | Instale o Node.js 22 ou mais novo pelo passo 1, abra um terminal novo e rode o mesmo comando de novo |
+| `` `npx supabase start …` failed `` (Windows ou Mac com Intel) | Abra o Docker Desktop, espere o motor rodar e rode o mesmo comando de novo                           |
 | Qualquer outra coisa                                           | Pergunte no [Discord](https://discord.gg/zeP5482ced) com o que o terminal mostrou                    |
 
 <details>

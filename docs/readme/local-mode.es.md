@@ -29,6 +29,8 @@ También necesitas la clave de al menos un proveedor de IA. El paso 5 te dice cu
 
 ## Instalación
 
+**¿Ya has usado un terminal?** Después de los pasos 1 y 2, ejecuta `npm create openslop` en lugar de los pasos 3 y 4. Pone OpenSlop en una carpeta nueva llamada `openslop` y lo arranca.
+
 <table>
 <tr>
 <td width="50%" valign="middle">
@@ -143,11 +145,11 @@ Usa tu propio agente de programación para crear vídeos en OpenSlop gratis, en 
 
 ## Si algo falla
 
-| El terminal dice                                              | Haz esto                                                                                                   |
-| ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `OpenSlop needs Node.js 22 or newer`                          | Instala Node.js 22 o más nuevo desde el paso 1, abre un terminal nuevo y vuelve a ejecutar `npm run local` |
-| `` `npx supabase start …` failed `` (Windows o Mac con Intel) | Abre Docker Desktop, espera a que el motor esté en marcha y vuelve a ejecutar `npm run local`              |
-| Cualquier otra cosa                                           | Pregunta en [Discord](https://discord.gg/zeP5482ced) con lo que muestra el terminal                        |
+| El terminal dice                                              | Haz esto                                                                                                    |
+| ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `OpenSlop needs Node.js 22 or newer`                          | Instala Node.js 22 o más nuevo desde el paso 1, abre un terminal nuevo y vuelve a ejecutar el mismo comando |
+| `` `npx supabase start …` failed `` (Windows o Mac con Intel) | Abre Docker Desktop, espera a que el motor esté en marcha y vuelve a ejecutar el mismo comando              |
+| Cualquier otra cosa                                           | Pregunta en [Discord](https://discord.gg/zeP5482ced) con lo que muestra el terminal                         |
 
 <details>
 <summary>Qué se descarga</summary>

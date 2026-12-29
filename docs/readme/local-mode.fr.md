@@ -29,6 +29,8 @@ Il vous faut aussi la clé d'au moins un fournisseur d'IA. L'étape 5 indique le
 
 ## Installation
 
+**Vous avez déjà utilisé un terminal ?** Après les étapes 1 et 2, lancez `npm create openslop` à la place des étapes 3 et 4. La commande place OpenSlop dans un nouveau dossier `openslop` et le démarre.
+
 <table>
 <tr>
 <td width="50%" valign="middle">
@@ -143,11 +145,11 @@ Utilisez votre propre agent de code pour créer des vidéos dans OpenSlop gratui
 
 ## En cas de problème
 
-| Le terminal affiche                                             | Faites ceci                                                                                                  |
-| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `OpenSlop needs Node.js 22 or newer`                            | Installez Node.js 22 ou plus récent depuis l'étape 1, ouvrez un nouveau terminal et relancez `npm run local` |
-| `` `npx supabase start …` failed `` (Windows ou Mac avec Intel) | Ouvrez Docker Desktop, attendez que son moteur tourne et relancez `npm run local`                            |
-| Autre chose                                                     | Demandez sur [Discord](https://discord.gg/zeP5482ced) avec ce qu'affiche le terminal                         |
+| Le terminal affiche                                             | Faites ceci                                                                                                   |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `OpenSlop needs Node.js 22 or newer`                            | Installez Node.js 22 ou plus récent depuis l'étape 1, ouvrez un nouveau terminal et relancez la même commande |
+| `` `npx supabase start …` failed `` (Windows ou Mac avec Intel) | Ouvrez Docker Desktop, attendez que son moteur tourne et relancez la même commande                            |
+| Autre chose                                                     | Demandez sur [Discord](https://discord.gg/zeP5482ced) avec ce qu'affiche le terminal                          |
 
 <details>
 <summary>Ce qui est téléchargé</summary>

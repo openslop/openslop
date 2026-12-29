@@ -29,6 +29,8 @@
 
 ## 设置
 
+**用过终端？** 完成第 1、2 步后，运行 `npm create openslop` 即可代替第 3、4 步。它会把 OpenSlop 放进新的 `openslop` 文件夹并启动。
+
 <table>
 <tr>
 <td width="50%" valign="middle">
@@ -143,11 +145,11 @@ npm run local
 
 ## 遇到问题
 
-| 终端显示                                                   | 这样做                                                                  |
-| ---------------------------------------------------------- | ----------------------------------------------------------------------- |
-| `OpenSlop needs Node.js 22 or newer`                       | 从第 1 步安装 Node.js 22 或更新版本，打开新终端，再运行 `npm run local` |
-| `` `npx supabase start …` failed `` (Windows 或 Intel Mac) | 打开 Docker Desktop，等引擎运行起来，再运行 `npm run local`             |
-| 其他情况                                                   | 到 [Discord](https://discord.gg/zeP5482ced) 提问，附上终端输出的内容    |
+| 终端显示                                                   | 这样做                                                               |
+| ---------------------------------------------------------- | -------------------------------------------------------------------- |
+| `OpenSlop needs Node.js 22 or newer`                       | 从第 1 步安装 Node.js 22 或更新版本，打开新终端，再运行同一条命令    |
+| `` `npx supabase start …` failed `` (Windows 或 Intel Mac) | 打开 Docker Desktop，等引擎运行起来，再运行同一条命令                |
+| 其他情况                                                   | 到 [Discord](https://discord.gg/zeP5482ced) 提问，附上终端输出的内容 |
 
 <details>
 <summary>会下载什么</summary>

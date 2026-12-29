@@ -70,20 +70,19 @@ const { env } = JSON.parse(
 		],
 		{
 			capture: true,
-			hint: "On Windows or an Intel Mac, install Docker Desktop (https://www.docker.com/products/docker-desktop/), open it, then run `npm run local` again.",
+			hint: "On Windows or an Intel Mac, install Docker Desktop (https://www.docker.com/products/docker-desktop/), open it, then run the same command again.",
 		},
 	),
 );
 npx(["supabase", "migration", "up"]);
-npx(["supabase", "seed", "buckets"]);
+npx(["supabase", "seed", "buckets", "--yes"]);
 await ensureLocalUser(env.API_URL, env.SECRET_KEY);
 
-npx([
-	"remotion",
-	"bundle",
-	"remotion/index.ts",
-	`--out-dir=${REMOTION_BUNDLE}`,
-]);
+// Captured, because in a terminal Remotion stops to ask about .gitignore
+npx(
+	["remotion", "bundle", "remotion/index.ts", `--out-dir=${REMOTION_BUNDLE}`],
+	{ capture: true },
+);
 npx(["remotion", "browser", "ensure"]);
 
 const next = spawn("npx", ["next", "dev", "-H", "localhost"], {

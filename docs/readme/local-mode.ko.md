@@ -29,6 +29,8 @@ AI 제공업체 키도 하나 이상 필요합니다. 어떤 키가 필요한지
 
 ## 설치
 
+**터미널을 써 본 적이 있나요?** 1, 2단계를 마친 뒤 3, 4단계 대신 `npm create openslop`을 실행하세요. 새 `openslop` 폴더에 OpenSlop을 받아 바로 시작합니다.
+
 <table>
 <tr>
 <td width="50%" valign="middle">
@@ -143,11 +145,11 @@ npm run local
 
 ## 문제가 생기면
 
-| 터미널에 나온 내용                                           | 할 일                                                                              |
-| ------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
-| `OpenSlop needs Node.js 22 or newer`                         | 1단계에서 Node.js 22 이상을 설치하고, 새 터미널을 열어 `npm run local`을 다시 실행 |
-| `` `npx supabase start …` failed `` (Windows 또는 Intel Mac) | Docker Desktop을 열고 엔진이 돌아갈 때까지 기다린 뒤 `npm run local`을 다시 실행   |
-| 그 밖의 문제                                                 | 터미널 출력을 붙여 [Discord](https://discord.gg/zeP5482ced)에 물어보기             |
+| 터미널에 나온 내용                                           | 할 일                                                                        |
+| ------------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| `OpenSlop needs Node.js 22 or newer`                         | 1단계에서 Node.js 22 이상을 설치하고, 새 터미널을 열어 같은 명령을 다시 실행 |
+| `` `npx supabase start …` failed `` (Windows 또는 Intel Mac) | Docker Desktop을 열고 엔진이 돌아갈 때까지 기다린 뒤 같은 명령을 다시 실행   |
+| 그 밖의 문제                                                 | 터미널 출력을 붙여 [Discord](https://discord.gg/zeP5482ced)에 물어보기       |
 
 <details>
 <summary>내려받는 것</summary>

@@ -1,6 +1,7 @@
 {
 	"$schema": "https://unpkg.com/knip@latest/schema.json",
 	"entry": [
+		"create-openslop/index.mjs",
 		"remotion/index.ts",
 		"remotion/root.tsx",
 		"remotion.config.ts",

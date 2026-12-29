@@ -29,6 +29,8 @@ AI プロバイダのキーも最低 1 つ必要です。どれが要るかは�
 
 ## セットアップ
 
+**ターミナルを使ったことがありますか？** 手順 1 と 2 のあと、手順 3 と 4 の代わりに `npm create openslop` を実行できます。新しい `openslop` フォルダに OpenSlop を入れて起動します。
+
 <table>
 <tr>
 <td width="50%" valign="middle">
@@ -143,11 +145,11 @@ npm run local
 
 ## うまくいかないとき
 
-| ターミナルの表示                                                  | やること                                                                                 |
-| ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `OpenSlop needs Node.js 22 or newer`                              | 手順 1 で Node.js 22 以降を入れ、新しいターミナルを開いて `npm run local` をもう一度実行 |
-| `` `npx supabase start …` failed `` (Windows または Intel の Mac) | Docker Desktop を開き、エンジンが動き出したら `npm run local` をもう一度実行             |
-| それ以外                                                          | ターミナルの表示を添えて [Discord](https://discord.gg/zeP5482ced) で質問                 |
+| ターミナルの表示                                                  | やること                                                                            |
+| ----------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `OpenSlop needs Node.js 22 or newer`                              | 手順 1 で Node.js 22 以降を入れ、新しいターミナルを開いて同じコマンドをもう一度実行 |
+| `` `npx supabase start …` failed `` (Windows または Intel の Mac) | Docker Desktop を開き、エンジンが動き出したら同じコマンドをもう一度実行             |
+| それ以外                                                          | ターミナルの表示を添えて [Discord](https://discord.gg/zeP5482ced) で質問            |
 
 <details>
 <summary>ダウンロードされるもの</summary>

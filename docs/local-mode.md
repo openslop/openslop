@@ -29,6 +29,8 @@ You also need a key from at least one AI provider. Step 5 shows which.
 
 ## Set up
 
+**Used a terminal before?** After steps 1 and 2, run `npm create openslop` instead of steps 3 and 4. It puts OpenSlop in a new `openslop` folder and starts it.
+
 <table>
 <tr>
 <td width="50%" valign="middle">
@@ -143,11 +145,11 @@ Use your own coding agent to make videos in OpenSlop for free, right on your com
 
 ## If something goes wrong
 
-| The terminal says                                          | Do this                                                                                 |
-| ---------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `OpenSlop needs Node.js 22 or newer`                       | Install Node.js 22 or newer from step 1, open a new terminal, and rerun `npm run local` |
-| `` `npx supabase start …` failed `` (Windows or Intel Mac) | Open Docker Desktop, wait until its engine is running, and rerun `npm run local`        |
-| Anything else                                              | Ask on [Discord](https://discord.gg/zeP5482ced) with what the terminal printed          |
+| The terminal says                                          | Do this                                                                                      |
+| ---------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `OpenSlop needs Node.js 22 or newer`                       | Install Node.js 22 or newer from step 1, open a new terminal, and run the same command again |
+| `` `npx supabase start …` failed `` (Windows or Intel Mac) | Open Docker Desktop, wait until its engine is running, and run the same command again        |
+| Anything else                                              | Ask on [Discord](https://discord.gg/zeP5482ced) with what the terminal printed               |
 
 <details>
 <summary>What gets downloaded</summary>
