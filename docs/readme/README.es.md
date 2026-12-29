@@ -131,7 +131,7 @@ Mira el montaje mientras se rellena, con subtítulos palabra por palabra. Cinco 
 
 ### Trae tus propias claves
 
-Los modelos alojados vienen con tu cuenta. Pega una clave de Anthropic, OpenAI, fal.ai, Runware, Cartesia o ElevenLabs y sus modelos aparecen en todos los selectores. Las claves viven en Supabase Vault y nunca llegan al navegador.
+Los modelos alojados vienen con tu cuenta. Pega una clave de Anthropic, OpenAI, fal.ai, Runware, Alibaba Cloud, Cartesia o ElevenLabs y sus modelos aparecen en todos los selectores. Las claves viven en Supabase Vault y nunca llegan al navegador.
 
 [Modelos y claves de proveedor →](../../ARCHITECTURE.md#models-and-keys)
 
@@ -232,7 +232,7 @@ Solo para la app en línea. El [modo local](local-mode.es.md) funciona hoy en tu
 <summary>¿Qué modelos de IA puedo usar?</summary>
 <br />
 
-Imágenes de Runware, vídeo de Runware y fal.ai, voces de Cartesia, música y efectos de sonido de ElevenLabs, y Claude de Anthropic o GPT de OpenAI para escribir. Eliges el modelo de cada tarjeta.
+Imágenes de Runware, vídeo de Runware, fal.ai y Alibaba Cloud, voces de Cartesia, música y efectos de sonido de ElevenLabs, y Claude de Anthropic o GPT de OpenAI para escribir. Eliges el modelo de cada tarjeta.
 
 </details>
 

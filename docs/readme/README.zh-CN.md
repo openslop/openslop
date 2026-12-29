@@ -131,7 +131,7 @@ Generate all（全部生成）会把每个元素排进队列，并先处理依�
 
 ### 带上你自己的密钥
 
-托管模型随账号附带。粘贴一个 Anthropic、OpenAI、fal.ai、Runware、Cartesia 或 ElevenLabs 的密钥，它们的模型就会出现在每个选择器里。密钥存放在 Supabase Vault 中，永远不会到达浏览器。
+托管模型随账号附带。粘贴一个 Anthropic、OpenAI、fal.ai、Runware、Alibaba Cloud、Cartesia 或 ElevenLabs 的密钥，它们的模型就会出现在每个选择器里。密钥存放在 Supabase Vault 中，永远不会到达浏览器。
 
 [模型和提供商密钥 →](../../ARCHITECTURE.md#models-and-keys)
 
@@ -232,7 +232,7 @@ Generate all（全部生成）会把每个元素排进队列，并先处理依�
 <summary>能用哪些 AI 模型？</summary>
 <br />
 
-图片来自 Runware，视频来自 Runware 和 fal.ai，语音来自 Cartesia，音乐和音效来自 ElevenLabs，写作用 Anthropic 的 Claude 或 OpenAI 的 GPT。每张卡片都能选模型。
+图片来自 Runware，视频来自 Runware、fal.ai 和 Alibaba Cloud，语音来自 Cartesia，音乐和音效来自 ElevenLabs，写作用 Anthropic 的 Claude 或 OpenAI 的 GPT。每张卡片都能选模型。
 
 </details>
 

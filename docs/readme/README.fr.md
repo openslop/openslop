@@ -131,7 +131,7 @@ Regardez le montage se remplir, sous-titres mot par mot. Cinq pistes en dessous 
 
 ### Apportez vos propres clés
 
-Les modèles hébergés viennent avec votre compte. Collez une clé Anthropic, OpenAI, fal.ai, Runware, Cartesia ou ElevenLabs et leurs modèles apparaissent dans chaque sélecteur. Les clés vivent dans Supabase Vault et n'atteignent jamais le navigateur.
+Les modèles hébergés viennent avec votre compte. Collez une clé Anthropic, OpenAI, fal.ai, Runware, Alibaba Cloud, Cartesia ou ElevenLabs et leurs modèles apparaissent dans chaque sélecteur. Les clés vivent dans Supabase Vault et n'atteignent jamais le navigateur.
 
 [Modèles et clés de fournisseurs →](../../ARCHITECTURE.md#models-and-keys)
 
@@ -232,7 +232,7 @@ Seulement pour l'application en ligne. Le [mode local](local-mode.fr.md) fonctio
 <summary>Quels modèles d'IA puis-je utiliser ?</summary>
 <br />
 
-Images de Runware, vidéo de Runware et fal.ai, voix de Cartesia, musique et effets sonores d'ElevenLabs, et Claude d'Anthropic ou GPT d'OpenAI pour l'écriture. Vous choisissez le modèle de chaque carte.
+Images de Runware, vidéo de Runware, fal.ai et Alibaba Cloud, voix de Cartesia, musique et effets sonores d'ElevenLabs, et Claude d'Anthropic ou GPT d'OpenAI pour l'écriture. Vous choisissez le modèle de chaque carte.
 
 </details>
 
