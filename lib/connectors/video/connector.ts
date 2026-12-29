@@ -1,12 +1,9 @@
 import { HttpAssetGateway } from "@/lib/gateway/http";
 import { BaseAssetConnector } from "../asset-base";
-import type { AttributeSchema } from "../attributes/schema";
-import { videoAttributesFor } from "./attributes";
 import type {
 	AssetResult,
 	ResolvedConnectorConfig,
 	VideoGenerateParams,
-	ModelRef,
 } from "../types";
 
 export class HttpVideoConnector extends BaseAssetConnector<
@@ -18,9 +15,5 @@ export class HttpVideoConnector extends BaseAssetConnector<
 
 	constructor(config: ResolvedConnectorConfig) {
 		super(new HttpAssetGateway(config, "video"), config);
-	}
-
-	static attributesFor(model: ModelRef): AttributeSchema {
-		return videoAttributesFor(model);
 	}
 }

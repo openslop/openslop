@@ -3,9 +3,14 @@
 import { act } from "react";
 import { Transforms } from "slate";
 import { Editable } from "slate-react";
-import { expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { content, scene } from "@/lib/canvas/__tests__/_fixtures";
-import { mountOnCanvas } from "@/app/components/canvas/__tests__/_mount";
+import {
+	click,
+	clickButton,
+	mountOnCanvas,
+} from "@/app/components/canvas/__tests__/_mount";
+import { ActiveSceneProvider } from "@/app/components/scene-selection/active-scene-context";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { setAsset } from "@/lib/canvas/asset-ops";
 import { isScene } from "@/lib/canvas/scenes";
@@ -14,26 +19,38 @@ import { Storyboard } from "../storyboard";
 
 let scenes: Scene[] = [];
 vi.mock("@/app/components/player/render-layout-context", () => ({
-	useLayout: () => ({ layout: { width: 9, height: 16 }, segments: [], scenes }),
+	useLayout: () => ({ layout: { width: 9, height: 16, fps: 30 }, scenes }),
+	useSceneSegment: ({ id }: Scene) =>
+		id === "second" ? { start: 4 } : undefined,
 }));
-vi.mock("@/app/components/player/use-select-scene", () => ({
-	useSelectScene: () => () => {},
+const { jumpTo } = vi.hoisted(() => ({ jumpTo: vi.fn() }));
+vi.mock("@/app/components/player/player-control-context", () => ({
+	usePlayerControl: () => ({ jumpTo }),
 }));
-vi.mock("../storyboard-scene", () => ({ StoryboardScene: () => null }));
 
-it("adds the scene before the one clicked after an edit and a new asset", () => {
-	const canvas = mountOnCanvas([
+let canvas: ReturnType<typeof mountOnCanvas>;
+beforeEach(() => {
+	canvas = mountOnCanvas([
 		scene([content("speech", "a")], "first"),
 		scene([content("speech", "b")], "second"),
 	]);
-	const { editor } = canvas;
-	scenes = editor.children.filter(isScene);
+	scenes = canvas.editor.children.filter(isScene);
 	canvas.render(
 		<TooltipProvider>
-			<Editable />
-			<Storyboard />
+			<ActiveSceneProvider>
+				<Editable />
+				<Storyboard />
+			</ActiveSceneProvider>
 		</TooltipProvider>,
 	);
+});
+afterEach(() => canvas.unmount());
+
+const selectedScene = () =>
+	document.querySelector('[aria-current="true"]')?.getAttribute("aria-label");
+
+it("adds the scene before the one clicked after an edit and a new asset", () => {
+	const { editor } = canvas;
 
 	act(() => {
 		Transforms.insertText(editor, "typed", { at: [1, 0, 0] });
@@ -50,5 +67,34 @@ it("adds the scene before the one clicked after an edit and a new asset", () => 
 		expect.any(String),
 		"second",
 	]);
-	canvas.unmount();
+});
+
+it("selects the clicked scene and jumps to its start", async () => {
+	await click('button[aria-label="Scene 2"]');
+
+	expect(selectedScene()).toBe("Scene 2");
+	expect(jumpTo).toHaveBeenCalledExactlyOnceWith(120);
+});
+
+it("selects a scene with nothing on the timeline without seeking", async () => {
+	await click('button[aria-label="Scene 1"]');
+
+	expect(selectedScene()).toBe("Scene 1");
+	expect(jumpTo).not.toHaveBeenCalled();
+});
+
+it("deletes the scene the user picked once they confirm, and no other", async () => {
+	const { editor } = canvas;
+
+	act(() => {
+		document
+			.querySelector('button[aria-label="Scene 2"]')
+			?.dispatchEvent(
+				new KeyboardEvent("keydown", { key: "Delete", bubbles: true }),
+			);
+	});
+	expect(editor.children.map((node) => node.id)).toEqual(["first", "second"]);
+
+	await clickButton("Delete scene");
+	expect(editor.children.map((node) => node.id)).toEqual(["first"]);
 });

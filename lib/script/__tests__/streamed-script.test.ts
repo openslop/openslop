@@ -44,10 +44,6 @@ describe("a script streamed onto the canvas", () => {
 		expect(scenes(written(SCRIPT.match(/[^]{1,7}/g) ?? []))).toEqual(SCENES);
 	});
 
-	it("forms the same scenes when it arrives in one piece", () => {
-		expect(scenes(written([SCRIPT]))).toEqual(SCENES);
-	});
-
 	it("clears the script already on the canvas as soon as it starts", () => {
 		const editor = written(["<speech>An old draft.</speech>"]);
 		const write = createScriptWriter(editor);

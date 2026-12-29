@@ -12,6 +12,7 @@ describe("spaceBetween", () => {
 		expect(spaceBetween("猫", "は")).toBe("");
 		expect(spaceBetween("我们", "都")).toBe("");
 		expect(spaceBetween("AI", "は")).toBe("");
+		expect(spaceBetween("は", "AI")).toBe("");
 		expect(spaceBetween("สวัสดี", "ครับ")).toBe("");
 	});
 
@@ -19,9 +20,12 @@ describe("spaceBetween", () => {
 		expect(spaceBetween("Hi", ",")).toBe("");
 		expect(spaceBetween("there", "?!")).toBe("");
 		expect(spaceBetween("said", ")")).toBe("");
+		expect(spaceBetween("there", '."')).toBe("");
 		expect(spaceBetween("said", "(")).toBe(" ");
 		expect(spaceBetween("so", "-")).toBe(" ");
 		expect(spaceBetween("Hi", "'cause")).toBe(" ");
+		expect(spaceBetween("salt", "&")).toBe(" ");
+		expect(spaceBetween("and", "/")).toBe(" ");
 	});
 });
 

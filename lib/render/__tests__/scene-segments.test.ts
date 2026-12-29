@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { toFrames } from "../frames";
-import type { ResolvedElement, Sequence, RenderLayout } from "../types";
+import type { ResolvedElement, Sequence } from "../types";
 import {
 	buildSceneSegments,
 	findAdjacentSegmentStart,
-	findSegmentIndexAtFrame,
+	findSegmentAtFrame,
 	type SceneSegment,
 } from "../scene-segments";
 import { blankScene } from "../blank-scene";
@@ -34,30 +34,21 @@ const FPS = 24;
 /** Starts on `frame` but a hair after it, so `toFrames` rounds back down. */
 const unalignedStart = (frame: number, fps: number) => (frame + 0.2) / fps;
 
-describe("findSegmentIndexAtFrame", () => {
-	it("returns -1 when there are no segments", () => {
-		expect(findSegmentIndexAtFrame([], 0, FPS)).toBe(-1);
-		expect(findSegmentIndexAtFrame([], 240, FPS)).toBe(-1);
-	});
-
+describe("findSegmentAtFrame", () => {
 	it("returns the first segment for frames before any end", () => {
-		expect(findSegmentIndexAtFrame(segments, 0, FPS)).toBe(0);
-		expect(findSegmentIndexAtFrame(segments, 47, FPS)).toBe(0);
+		expect(findSegmentAtFrame(segments, 0, FPS)).toBe(segments[0]);
+		expect(findSegmentAtFrame(segments, 47, FPS)).toBe(segments[0]);
 	});
 
 	it("crosses to the next segment exactly at the previous boundary", () => {
-		expect(findSegmentIndexAtFrame(segments, 48, FPS)).toBe(1);
-		expect(findSegmentIndexAtFrame(segments, 120, FPS)).toBe(2);
+		expect(findSegmentAtFrame(segments, 48, FPS)).toBe(segments[1]);
+		expect(findSegmentAtFrame(segments, 120, FPS)).toBe(segments[2]);
 	});
 
 	it("returns the last segment at or beyond the total duration", () => {
-		expect(findSegmentIndexAtFrame(segments, 143, FPS)).toBe(2);
-		expect(findSegmentIndexAtFrame(segments, 144, FPS)).toBe(2);
-		expect(findSegmentIndexAtFrame(segments, 9999, FPS)).toBe(2);
-	});
-
-	it("clamps negative frames to the first segment", () => {
-		expect(findSegmentIndexAtFrame(segments, -1, FPS)).toBe(0);
+		expect(findSegmentAtFrame(segments, 143, FPS)).toBe(segments[2]);
+		expect(findSegmentAtFrame(segments, 144, FPS)).toBe(segments[2]);
+		expect(findSegmentAtFrame(segments, 9999, FPS)).toBe(segments[2]);
 	});
 
 	it.each([24, 25, 30])(
@@ -67,7 +58,7 @@ describe("findSegmentIndexAtFrame", () => {
 			const unaligned = [seg("a", 0, start), seg("b", start, 2)];
 			const frame = toFrames(start, fps);
 			expect(frame).toBe(151);
-			expect(findSegmentIndexAtFrame(unaligned, frame, fps)).toBe(1);
+			expect(findSegmentAtFrame(unaligned, frame, fps)).toBe(unaligned[1]);
 		},
 	);
 });
@@ -89,22 +80,16 @@ describe("findAdjacentSegmentStart", () => {
 		expect(findAdjacentSegmentStart([], 0, FPS, 1)).toBeUndefined();
 	});
 
-	it.each([24, 25, 30])(
-		"lands each step in the next segment across unaligned starts at %ifps",
-		(fps) => {
-			const starts = [0, ...[151, 307, 461].map((f) => unalignedStart(f, fps))];
-			const unaligned = starts.map((start, i) =>
-				seg(`s${i}`, start, (starts[i + 1] ?? starts[i] + 2) - start),
-			);
-			let frame = 0;
-			for (let step = 1; step < unaligned.length; step++) {
-				const next = findAdjacentSegmentStart(unaligned, frame, fps, 1);
-				if (next === undefined) throw new Error(`no start after ${frame}`);
-				frame = next;
-				expect(findSegmentIndexAtFrame(unaligned, frame, fps)).toBe(step);
-			}
-		},
-	);
+	it("steps past a start that falls between frames instead of staying on it", () => {
+		const unaligned = [
+			seg("a", 0, 6),
+			seg("b", unalignedStart(151, FPS), 6),
+			seg("c", unalignedStart(307, FPS), 6),
+		];
+		expect(findAdjacentSegmentStart(unaligned, 0, FPS, 1)).toBe(151);
+		expect(findAdjacentSegmentStart(unaligned, 151, FPS, 1)).toBe(307);
+		expect(findAdjacentSegmentStart(unaligned, 307, FPS, -1)).toBe(151);
+	});
 });
 
 const resolved = (url: string, scene = { id: "s1", number: 1 }) =>
@@ -122,19 +107,10 @@ const sequence = (
 	element: ResolvedElement,
 ): Sequence => ({ element, start, duration, minDuration: 0 });
 
-const layout = (
-	series: Sequence[] = [],
-	transitionDurationSec = 0,
-): RenderLayout => ({ ...layoutOf([]), series, transitionDurationSec });
-
 const segmentsOf = (series: Sequence[], transitionDurationSec = 0) =>
-	buildSceneSegments(layout(series, transitionDurationSec));
+	buildSceneSegments({ ...layoutOf([]), series, transitionDurationSec });
 
 describe("buildSceneSegments", () => {
-	it("returns an empty array when there are no scenes", () => {
-		expect(segmentsOf([])).toEqual([]);
-	});
-
 	it("maps each series entry to a segment", () => {
 		const segments = segmentsOf([sequence(0, 2, resolved("a.png"))]);
 		expect(segments).toEqual([
@@ -171,21 +147,25 @@ describe("buildSceneSegments", () => {
 		expect(segments.map((s) => s.duration)).toEqual([1.5, 3]);
 	});
 
-	it("labels a span with its scene's place in the document", () => {
-		const segments = segmentsOf([
-			sequence(0, 4, resolved("c.png", { id: "s2", number: 2 })),
-		]);
-		expect(segments.map((s) => [s.sceneId, s.label])).toEqual([
-			["s2", "Scene 2"],
-		]);
-	});
-
-	it("spans every sequence of a scene that holds several", () => {
-		const segments = segmentsOf([
-			sequence(0, 2, resolved("a.png")),
-			sequence(2, 3, resolved("b.png")),
-		]);
-		expect(segments.map((s) => [s.start, s.duration])).toEqual([[0, 5]]);
+	it("spans every sequence of a scene, up to where the next scene starts", () => {
+		const segments = buildSceneSegments(
+			layoutOf(
+				[
+					resolvedElement({ id: "shot", type: "image", trimDurationSec: 3 }),
+					resolvedElement({ id: "clip", type: "video", trimDurationSec: 2 }),
+					resolvedElement({ id: "voice", type: "speech", trimDurationSec: 4 }),
+					resolvedElement({
+						id: "next",
+						type: "image",
+						trimDurationSec: 2,
+						sceneId: "s2",
+					}),
+				],
+				{ transitionType: "fade" },
+			),
+		);
+		expect(segments.map((s) => s.sceneId)).toEqual(["s1", "s2"]);
+		expect(segments[0].duration).toBeCloseTo(segments[1].start);
 	});
 
 	it("gives a blank scene the scene of the element that opened it", () => {

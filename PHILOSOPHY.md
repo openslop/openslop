@@ -56,6 +56,10 @@ Small diffs get read, big ones get skimmed. Deleting code is progress.
 
 FaceTime once let a caller hear the other person before they picked up: something ran in a state it should never have run in. Every test can pass and that bug still ships, because nobody wrote down the states.
 
+## 11. Worth it, or not at all
+
+Most of the PRs we turn down work. Two thirds of the ones we closed with a reason cost more than they gave: a guard for something nobody does, a cache for a delay nobody feels, a layer for a caller that doesn't exist. Before asking whether code is right, ask whether we'd miss it.
+
 ---
 
 Quotes in 01 to 06 are from John Ousterhout's _A Philosophy of Software Design_. Read it. Quotes in 10 are from David Khourshid's [The FaceTime Bug and the Dangers of Implicit State Machines](https://medium.com/@DavidKPiano/the-facetime-bug-and-the-dangers-of-implicit-state-machines-a5f0f61bdaa2).

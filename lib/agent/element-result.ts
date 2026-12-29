@@ -1,7 +1,8 @@
 import compact from "lodash/compact";
 import { z } from "zod";
 import { referenceUrls } from "@/lib/canvas/assets";
-import { isGenerated, type CanvasElement } from "@/lib/canvas/types";
+import { getTrimEnd } from "@/lib/canvas/element-attributes";
+import { isGeneratable, type CanvasElement } from "@/lib/canvas/types";
 import { ASSET_URL_FIELDS } from "@/lib/connectors/asset-url";
 import { type AssetResult, CaptionSchema } from "@/lib/connectors/types";
 import { captureFrames } from "@/lib/connectors/video/capture-frames";
@@ -43,20 +44,25 @@ const holdsMedia = (result: AssetResult) =>
 /** Browser only for a video, whose frames are decoded and hosted for the model to fetch. */
 async function resultImages(
 	result: AssetResult,
+	endSec?: number,
 ): Promise<ResultView["images"]> {
 	if (result.imageUrl) return [{ url: result.imageUrl }];
 	if (!result.videoUrl) return [];
-	const urls = await captureFrames(result.videoUrl, FRAME_KEYS);
+	const urls = await captureFrames(result.videoUrl, FRAME_KEYS, endSec);
+	const lastSec = Math.min(endSec ?? Infinity, result.durationSec);
 	return FRAME_KEYS.map((key, index) => ({
 		url: urls[index],
-		at: FRAMES[key].at * result.durationSec,
+		at: FRAMES[key].at * lastSec,
 	}));
 }
 
-/** Browser only. What a stored result shows the model: its images, length and words. */
-export const resultView = async (result: AssetResult): Promise<ResultView> => ({
+/** Browser only. What a stored result shows the model: its images up to `endSec`, length and words. */
+export const resultView = async (
+	result: AssetResult,
+	endSec?: number,
+): Promise<ResultView> => ({
 	durationSec: result.durationSec,
-	images: await resultImages(result),
+	images: await resultImages(result, endSec),
 	words: result.textTimestamps ?? [],
 });
 
@@ -77,7 +83,7 @@ export async function elementResult(
 				}
 			: { ok: false, reason: "has no reference images uploaded" };
 	}
-	if (!isGenerated(element))
+	if (!isGeneratable(element))
 		return {
 			ok: false,
 			reason: `is of type ${element.type}, which generates nothing`,
@@ -90,5 +96,5 @@ export async function elementResult(
 			reason: compact([NO_RESULT[state], detail]).join(": "),
 		};
 	}
-	return { ok: true, view: await resultView(result) };
+	return { ok: true, view: await resultView(result, getTrimEnd(element)) };
 }

@@ -3,7 +3,6 @@ import {
 	ACCESS_CODE_LENGTH,
 	emptyAccessCode,
 	eraseBefore,
-	isComplete,
 	pasteCode,
 	typeChar,
 } from "../access-code";
@@ -77,12 +76,5 @@ describe("pasteCode", () => {
 
 	it("ignores a paste with no usable characters", () => {
 		expect(pasteCode("!!!")).toBeNull();
-	});
-});
-
-describe("isComplete", () => {
-	it("is true only when every box is filled", () => {
-		expect(isComplete(code("ABCDEF"))).toBe(true);
-		expect(isComplete(code("ABCDE"))).toBe(false);
 	});
 });

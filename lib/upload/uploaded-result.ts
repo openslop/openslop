@@ -7,7 +7,7 @@ import {
 import { replaceCaptions } from "@/lib/captions/caption-edits";
 import { assetUrlField } from "@/lib/connectors/asset-url";
 import type { AssetResult } from "@/lib/connectors/types";
-import type { GenerationNode } from "@/lib/generation/graph";
+import type { ElementNode } from "@/lib/generation/graph";
 import type { GenerationQueue } from "@/lib/generation/queue";
 import type { UploadedMedia } from "@/lib/project/media";
 import type { UploadKind } from "./upload-files";
@@ -72,7 +72,7 @@ export const uploadKindOf = (element: UploadableElement): UploadKind =>
 /** Pinned, so Generate All never overwrites what the user chose. */
 export async function commitUploaded(
 	queue: GenerationQueue,
-	node: GenerationNode,
+	node: ElementNode,
 	media: UploadedMedia,
 ): Promise<void> {
 	queue.commitResult(node, await uploadedResult(media), { pinned: true });

@@ -8,22 +8,16 @@ import { toSeconds } from "@/lib/render/frames";
 import { gainToPosition, positionToGain } from "@/lib/render/gain-taper";
 import { formatTime } from "@/lib/render/timestamps";
 import { usePlayerControl } from "./player-control-context";
-import {
-	FRAME_EVENTS,
-	usePlayerMuted,
-	usePlayerValue,
-	usePlayerVolume,
-} from "./use-player-state";
-import { useActiveSegmentIndex } from "./use-active-segment-index";
+import { usePlayerMuted, usePlayerVolume } from "./use-player-state";
+import { usePlayhead } from "./use-playhead";
+import { useActiveSegment } from "./use-active-segment";
 import { useLayout } from "./render-layout-context";
 import { ScrubBar } from "./scrub-bar";
 
 export function TimeDisplay() {
 	const { layout } = useLayout();
-	const seconds = usePlayerValue(
-		FRAME_EVENTS,
-		(player) => Math.floor(toSeconds(player.getCurrentFrame(), layout.fps)),
-		0,
+	const seconds = usePlayhead((frame) =>
+		Math.floor(toSeconds(frame, layout.fps)),
 	);
 	return (
 		<span className="shrink-0 whitespace-nowrap font-numeric text-label text-muted-foreground">
@@ -34,9 +28,7 @@ export function TimeDisplay() {
 }
 
 export function ScenePill() {
-	const { segments } = useLayout();
-	const activeIndex = useActiveSegmentIndex();
-	const active = segments[activeIndex];
+	const active = useActiveSegment();
 	if (!active) return null;
 	return (
 		<Button

@@ -7,12 +7,12 @@ import {
 import { createCanvasElement } from "@/lib/canvas/create-canvas-element";
 import {
 	type ElementType,
-	type GeneratedElement,
+	type GeneratableElement,
 	type CanvasElement,
 } from "@/lib/canvas/types";
 import { createProjectStore, type ProjectStore } from "@/lib/project/store";
 import { LAYOUT_ATTRIBUTE_KEYS } from "@/lib/canvas/element-attributes";
-import { flattenGraph, type GenerationNode } from "../graph";
+import { flattenGraph, type ElementNode } from "../graph";
 import { GenerationQueue } from "../queue";
 import { buildNode } from "../generation-graph";
 import { DEFAULT_TTS_MODEL } from "@/lib/connectors/tts/models";
@@ -39,25 +39,25 @@ const element = (
 	attributes?: Record<string, string>,
 ) => elementWithText(id, type, "a sunset", attributes);
 
-const resolveOn = (el: GeneratedElement, canvas: CanvasElement[]) =>
+const resolveOn = (el: GeneratableElement, canvas: CanvasElement[]) =>
 	buildNode(el, storeCtx(store, [...assets, ...canvas]));
 
-const resolve = (el: GeneratedElement) => resolveOn(el, []);
+const resolve = (el: GeneratableElement) => resolveOn(el, []);
 
-const idsOf = (el: GeneratedElement) =>
+const idsOf = (el: GeneratableElement) =>
 	flattenGraph([resolve(el)]).map((node) => node.id);
 
-const edgesOf = (node: GenerationNode) =>
+const edgesOf = (node: ElementNode) =>
 	Object.fromEntries(
 		Object.entries(node.dependsOn).map(([label, dep]) => [label, dep.id]),
 	);
 
-const commit = (queue: GenerationQueue, node: GenerationNode, url: string) =>
+const commit = (queue: GenerationQueue, node: ElementNode, url: string) =>
 	queue.commitResult(node, { imageUrl: url, durationSec: 0 });
 
-const generateAll = (queue: GenerationQueue, root: GenerationNode) => {
+const generateAll = (queue: GenerationQueue, root: ElementNode) => {
 	for (const node of flattenGraph([root]))
-		commit(queue, node, `${node.id}.out`);
+		if ("elementType" in node) commit(queue, node, `${node.id}.out`);
 };
 
 beforeEach(() => {
@@ -99,9 +99,9 @@ describe("buildNode", () => {
 
 		expect(node.id).toBe(target.id);
 		expect(node.inputs.prompt).toBe("said");
-		expect(node.request).toMatchObject({
+		expect(node).toMatchObject({
 			elementType: type,
-			connectorType,
+			request: { connectorType },
 		});
 	});
 

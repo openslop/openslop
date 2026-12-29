@@ -6,7 +6,6 @@ import {
 	type PointerEvent,
 	type ReactNode,
 	useMemo,
-	useRef,
 	useState,
 } from "react";
 import chunk from "lodash/chunk";
@@ -35,18 +34,13 @@ interface ScrubBarProps {
 	keyStep: number;
 	onScrubStart?: () => void;
 	onScrubEnd?: () => void;
-	/** Null when the pointer leaves. */
-	onHoverChange?: (hover: ScrubHover | null) => void;
+	renderTooltip?: (hover: ScrubHover) => ReactNode;
 	/** Fractions (0–1) where the track breaks, such as scene boundaries. */
 	breaks?: readonly number[];
 	/** Dims the track and takes it out of the pointer and tab path. */
 	disabled?: boolean;
 	className?: string;
-	children?: ReactNode;
 }
-
-/** Height of the interactive track; callers reserve this to avoid layout shift. */
-export const SCRUB_BAR_HEIGHT = "h-5";
 
 const NO_BREAKS: readonly number[] = [];
 const BREAK_HALF_WIDTH_PX = 1;
@@ -94,43 +88,28 @@ export function ScrubBar({
 	keyStep,
 	onScrubStart,
 	onScrubEnd,
-	onHoverChange,
+	renderTooltip,
 	breaks = NO_BREAKS,
 	disabled,
 	className,
-	children,
 }: ScrubBarProps) {
-	const trackRef = useRef<HTMLDivElement>(null);
-	const [hoverRatio, setHoverRatio] = useState<number | null>(null);
+	const [hover, setHover] = useState<ScrubHover | null>(null);
 
-	const hoverFrom = (event: PointerEvent<HTMLElement>): ScrubHover | null => {
-		const rect = trackRef.current?.getBoundingClientRect();
-		if (!rect) return null;
+	const hoverFrom = (event: PointerEvent<HTMLElement>): ScrubHover => {
+		const rect = event.currentTarget.getBoundingClientRect();
 		const x = event.clientX - rect.left;
 		return { x, width: rect.width, ratio: clamp(x / rect.width, 0, 1) };
 	};
 
 	const drag = usePointerDrag({
 		onStart: onScrubStart,
-		onMove: (event) => {
-			const hover = hoverFrom(event);
-			if (hover) onScrub(hover.ratio);
-		},
+		onMove: (event) => onScrub(hoverFrom(event).ratio),
 		onEnd: onScrubEnd,
 	});
 
 	const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
-		const hover = hoverFrom(event);
-		if (hover) {
-			setHoverRatio(hover.ratio);
-			onHoverChange?.(hover);
-		}
+		setHover(hoverFrom(event));
 		drag.onPointerMove(event);
-	};
-
-	const onPointerLeave = () => {
-		setHoverRatio(null);
-		onHoverChange?.(null);
 	};
 
 	const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -162,7 +141,6 @@ export function ScrubBar({
 
 	return (
 		<div
-			ref={trackRef}
 			role="slider"
 			tabIndex={disabled ? -1 : 0}
 			aria-label={ariaLabel}
@@ -172,17 +150,16 @@ export function ScrubBar({
 			aria-valuetext={ariaValueText}
 			aria-disabled={disabled || undefined}
 			className={cn(
-				"group relative flex cursor-pointer touch-none select-none items-center rounded-md focus-ring unavailable:pointer-events-none unavailable:opacity-50",
-				SCRUB_BAR_HEIGHT,
+				"group relative flex h-5 cursor-pointer touch-none select-none items-center rounded-md focus-ring unavailable:pointer-events-none unavailable:opacity-50",
 				className,
 			)}
 			style={{
 				"--scrub-pos": value,
-				"--scrub-preview": hoverRatio ?? 0,
+				"--scrub-preview": hover?.ratio ?? 0,
 			}}
 			{...drag}
 			onPointerMove={onPointerMove}
-			onPointerLeave={onPointerLeave}
+			onPointerLeave={() => setHover(null)}
 			onKeyDown={disabled ? undefined : onKeyDown}
 		>
 			{track}
@@ -190,7 +167,7 @@ export function ScrubBar({
 				className="pointer-events-none absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-scrub-progress ring-2 ring-border"
 				style={thumbStyle}
 			/>
-			{children}
+			{hover && renderTooltip?.(hover)}
 		</div>
 	);
 }

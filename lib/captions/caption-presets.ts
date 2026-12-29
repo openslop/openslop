@@ -1,4 +1,3 @@
-import type { Caption } from "@remotion/captions";
 import { keysOf } from "@/lib/utils";
 import {
 	DEFAULT_CAPTION_STYLE,
@@ -6,14 +5,15 @@ import {
 	type CaptionTextStyle,
 } from "./caption-style";
 
-type LabeledStyle = {
+export type CaptionPreset = {
 	label: string;
 	style: CaptionStyle;
 };
 
-export type CaptionPreset = LabeledStyle & { key: CaptionPresetKey };
-
-const preset = (label: string, style: Partial<CaptionStyle>): LabeledStyle => ({
+const preset = (
+	label: string,
+	style: Partial<CaptionStyle>,
+): CaptionPreset => ({
 	label,
 	style: { ...DEFAULT_CAPTION_STYLE, ...style },
 });
@@ -23,7 +23,7 @@ const textStyle = (style: Partial<CaptionTextStyle>): CaptionTextStyle => ({
 	...style,
 });
 
-const PRESETS = {
+export const CAPTION_PRESETS = {
 	classic: preset("Classic", {}),
 	karaoke: preset("Karaoke", {
 		font: "Bangers",
@@ -59,34 +59,4 @@ const PRESETS = {
 	}),
 };
 
-export type CaptionPresetKey = keyof typeof PRESETS;
-
-export const CAPTION_PRESET_KEYS = keysOf(PRESETS);
-
-export const CAPTION_PRESETS: readonly CaptionPreset[] =
-	CAPTION_PRESET_KEYS.map((key) => ({ key, ...PRESETS[key] }));
-
-export const captionPresetStyle = (key: CaptionPresetKey): CaptionStyle =>
-	PRESETS[key].style;
-
-export const captionPresetLabel = (key: CaptionPresetKey): string =>
-	PRESETS[key].label;
-
-export const SAMPLE_WORD_MS = 420;
-
-const sampleCaptions = (sentence: string): Caption[] =>
-	sentence.split(" ").map((word, index) => ({
-		text: word,
-		startMs: index * SAMPLE_WORD_MS,
-		endMs: (index + 1) * SAMPLE_WORD_MS,
-		timestampMs: null,
-		confidence: null,
-	}));
-
-/** Stand-in speech for the panel preview. */
-export const CAPTION_SAMPLE = sampleCaptions(
-	"Style your captions exactly how you like them",
-);
-
-/** Stand-in speech for the preset thumbnails. */
-export const CAPTION_THUMBNAIL_SAMPLE = sampleCaptions("Look at this");
+export const CAPTION_PRESET_KEYS = keysOf(CAPTION_PRESETS);

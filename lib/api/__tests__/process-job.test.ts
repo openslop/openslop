@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { logger } from "@/lib/api/logger";
 import { ChargedError } from "@/lib/providers/base";
 
 const mockLoadJobForProcessing = vi.fn();
@@ -19,9 +20,6 @@ vi.mock("@/lib/api/route-families", async (importOriginal) => ({
 	...(await importOriginal<typeof import("@/lib/api/route-families")>()),
 	providerForPick: (...args: unknown[]) => mockProviderForPick(...args),
 }));
-
-const logger = vi.hoisted(() => ({ error: vi.fn(), warn: vi.fn() }));
-vi.mock("@/lib/api/logger", () => ({ logger }));
 
 const { processQueuedJob } = await import("@/lib/api/process-job");
 
@@ -60,7 +58,6 @@ const VIDEO_VENDOR_PARAMS = {
 describe("processQueuedJob", () => {
 	beforeEach(() => {
 		mockClaimJob.mockResolvedValue(true);
-		mockUpdateJob.mockResolvedValue(undefined);
 		mockProviderForPick.mockResolvedValue({
 			generate: mockGenerate,
 			submit: mockSubmit,
@@ -171,6 +168,20 @@ describe("processQueuedJob", () => {
 			expect(mockUpdateJob).toHaveBeenCalledExactlyOnceWith(JOB_ID, {
 				status: "pending",
 				metadata: { providerJobId: "upstream-9" },
+			});
+		});
+
+		it("runs on the account of the user who asked for it", async () => {
+			mockLoadJobForProcessing.mockResolvedValue(videoJob());
+			mockProviderForPick.mockImplementation(async (userId: string) => ({
+				submit: async () => `submitted by ${userId}`,
+			}));
+
+			await processQueuedJob(JOB_ID);
+
+			expect(mockUpdateJob).toHaveBeenCalledExactlyOnceWith(JOB_ID, {
+				status: "pending",
+				metadata: { providerJobId: "submitted by user-1" },
 			});
 		});
 

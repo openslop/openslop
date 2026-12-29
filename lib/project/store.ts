@@ -25,6 +25,7 @@ import { VideoSettingsSchema, type VideoSettings } from "./video-settings";
 /** Everything else the project holds is on the canvas. Parsing fills every default. */
 export const ProjectDataSchema = z.object({
 	title: z.string().default(""),
+	brief: z.string().default(""),
 	videoSettings: VideoSettingsSchema.default(() =>
 		VideoSettingsSchema.parse({}),
 	),
@@ -36,16 +37,19 @@ export const ProjectDataSchema = z.object({
 	/** The effort Sloppy thinks at, for a text model that takes it. */
 	effort: EffortSchema.default(DEFAULT_EFFORT),
 	media: z.array(MediaItemSchema).default([]),
+	yoloMode: z.boolean().default(true),
 });
 
 export type ProjectData = z.infer<typeof ProjectDataSchema>;
 
 export type ProjectContext = ProjectData & {
 	setTitle: (title: string) => void;
+	setBrief: (brief: string) => void;
 	updateVideoSettings: (partial: DeepPartial<VideoSettings>) => void;
 	updateScriptSettings: (settings: Partial<ScriptSettings>) => void;
 	updateModels: (models: ConnectorModels) => void;
 	setEffort: (effort: Effort) => void;
+	setYoloMode: (yoloMode: boolean) => void;
 	addMedia: (uploads: NewMedia[]) => void;
 	setMediaCaptions: (url: string, captions: Caption[] | undefined) => void;
 	removeMedia: (name: string) => void;
@@ -66,6 +70,7 @@ export function createProjectStore(
 		immer((set) => ({
 			...initial,
 			setTitle: (title) => set({ title }),
+			setBrief: (brief) => set({ brief }),
 			updateVideoSettings: (partial) =>
 				set((state) => {
 					merge(state.videoSettings, partial);
@@ -79,6 +84,7 @@ export function createProjectStore(
 					Object.assign(state.models, models);
 				}),
 			setEffort: (effort) => set({ effort }),
+			setYoloMode: (yoloMode) => set({ yoloMode }),
 			addMedia: (uploads) =>
 				set((state) => {
 					state.media.push(...toMediaItems(state.media, uploads));

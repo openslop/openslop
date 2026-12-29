@@ -53,6 +53,18 @@ describe("createScriptWriter", () => {
 		).toMatchObject([pinned]);
 	});
 
+	it("keeps the speaker and delivery the script gives a line", () => {
+		const editor = makeEditor();
+
+		createScriptWriter(editor)(
+			'<speech name="Ayla" emotion="excited">Snow!</speech>',
+		);
+
+		expect(
+			editor.children.filter(isContentElement).map(flatAttributes),
+		).toMatchObject([{ name: "Ayla", emotion: "excited" }]);
+	});
+
 	it("writes later text through the editor, never into the node it inserted", () => {
 		const editor = makeEditor();
 		const write = createScriptWriter(editor);
@@ -108,6 +120,17 @@ describe("createScriptSink", () => {
 			["speech", "Once upon a time"],
 			["speech", "The end"],
 		]);
+	});
+
+	it("shows what has arrived while the stream is still open", async () => {
+		const editor = makeEditor();
+		const sink = createScriptSink(editor);
+
+		sink.write("<speech>Once upon a time</speech>");
+
+		await expect
+			.poll(() => elements(editor))
+			.toEqual([["speech", "Once upon a time"]]);
 	});
 
 	it("throws a write that failed when the stream ends", () => {

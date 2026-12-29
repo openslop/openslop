@@ -16,8 +16,14 @@ import { ELEMENT_CONFIGS } from "./element-configs";
 import { useUploadLock } from "./upload-lock";
 
 const LOOKS = {
-	card: "rounded-md bg-element-input",
-	panel: "rounded-xl bg-input",
+	card: {
+		box: "rounded-md bg-element-input px-3 py-2",
+		placeholder: "top-2",
+	},
+	panel: {
+		box: "flex min-h-32 flex-col rounded-xl bg-input p-3",
+		placeholder: "top-3",
+	},
 } as const;
 
 const FOLDS = {
@@ -33,6 +39,7 @@ export function ElementInput({
 	fold = "fixed",
 	dir,
 	lock,
+	footer,
 	className,
 	children,
 }: {
@@ -43,6 +50,7 @@ export function ElementInput({
 	className?: string;
 	/** Shown over the prompt, which stays read-only while it is. */
 	lock?: ReactNode;
+	footer?: ReactNode;
 	children: ReactNode;
 }) {
 	const locked = Boolean(lock);
@@ -50,13 +58,18 @@ export function ElementInput({
 		<div
 			dir={dir}
 			className={cn(
-				"relative min-w-0 border border-transparent px-3 py-2 transition-colors hover:border-element-input-border-hover focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/30",
-				LOOKS[look],
+				"relative min-w-0 border border-transparent transition-colors hover:border-element-input-border-hover focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/30",
+				LOOKS[look].box,
 				className,
 			)}
 		>
 			{getElementText(element) === ZERO_WIDTH_SPACE && (
-				<div className="pointer-events-none absolute top-2 inset-s-3 text-start text-label text-muted-foreground select-none">
+				<div
+					className={cn(
+						"pointer-events-none absolute inset-x-3 text-start text-label leading-relaxed text-muted-foreground select-none",
+						LOOKS[look].placeholder,
+					)}
+				>
 					{ELEMENT_CONFIGS[element.type].placeholder}
 				</div>
 			)}
@@ -70,6 +83,14 @@ export function ElementInput({
 			>
 				{children}
 			</div>
+			{footer && (
+				<div
+					contentEditable={false}
+					className="mt-auto flex flex-wrap gap-2 pt-3 select-none"
+				>
+					{footer}
+				</div>
+			)}
 			{locked && (
 				<div
 					contentEditable={false}

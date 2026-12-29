@@ -54,7 +54,7 @@ export type RenderLayout = Omit<VideoSettings, "aspectRatio"> & {
 
 export const COMPOSITION_ID = "VideoComposition";
 
-export const DEFAULT_FPS = 24;
+export const FPS = 24;
 
 /** No scene is ever shorter than this, however little content it holds. */
 export const MIN_DURATION_SEC = 1;

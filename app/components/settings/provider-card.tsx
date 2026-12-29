@@ -9,7 +9,7 @@ import {
 } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ConfirmDeleteDialog } from "@/components/ui/confirm-delete-dialog";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import {
 	AlertCircle,
 	AlertCircleFilled,
@@ -37,7 +37,11 @@ import { formatDate } from "@/lib/format";
 import { isLocalMode } from "@/lib/local-mode";
 import { cn } from "@/lib/utils";
 import { toastError } from "@/lib/toast-error";
-import { useSettings } from "@/lib/settings/use-settings";
+import {
+	openSettings,
+	settingsQuery,
+	useSettings,
+} from "@/lib/settings/use-settings";
 import { useAccount } from "@/lib/user/use-account";
 import { balanceLevel } from "@/lib/user/balance";
 import { useBalance } from "@/lib/user/use-balance";
@@ -45,7 +49,7 @@ import { UsdAmount } from "../usd-amount";
 import { AddFundsDialog } from "./add-funds-dialog";
 import { ProviderKeyForm } from "./provider-key-form";
 
-const KEY_STATUS = {
+export const KEY_STATUS = {
 	valid: { variant: "default", Icon: CheckCircle, label: "Connected" },
 	invalid: { variant: "tertiary", Icon: AlertCircle, label: "Not working" },
 	unverified: { variant: "caution", Icon: Hourglass, label: "Unverified" },
@@ -116,21 +120,25 @@ export function HostedProviderCard() {
 
 /** The URL holds the dialog, so the out-of-balance toast opens it the same way the button does. */
 function AddFunds() {
-	const settings = useSettings();
+	const { provider } = useSettings();
 	return (
 		<>
 			<Button
 				size="sm"
 				variant="generate"
-				onClick={() => settings.open("models", HOSTED_PROVIDER)}
+				onClick={() => openSettings("models", HOSTED_PROVIDER)}
 			>
 				<Plus />
 				Add funds
 			</Button>
 			<AddFundsDialog
-				open={settings.provider === HOSTED_PROVIDER}
+				open={provider === HOSTED_PROVIDER}
 				onOpenChange={(open) => {
-					if (!open) settings.open("models");
+					if (!open) openSettings("models");
+				}}
+				returnPath={() => {
+					const { pathname, search } = window.location;
+					return `${pathname}?${settingsQuery(new URLSearchParams(search), "models")}`;
 				}}
 			/>
 		</>
@@ -170,7 +178,7 @@ export function ProviderCard({
 	// A link that names a provider has to land on it, not at the top of a list
 	// it happens to be in.
 	useEffect(() => {
-		if (selected && card.current) scrollIntoContainer(card.current, "center");
+		if (selected && card.current) scrollIntoContainer(card.current);
 	}, [selected]);
 
 	return (
@@ -219,7 +227,7 @@ export function ProviderCard({
 				</div>
 			)}
 
-			<ConfirmDeleteDialog
+			<ConfirmDialog
 				target={removing}
 				onClose={() => setRemoving(undefined)}
 				title={() => `Delete your ${meta.name} key?`}

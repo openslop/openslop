@@ -21,17 +21,13 @@ div.react-colorful {
 	border-radius: calc(infinity * 1px);
 }
 
+.react-colorful .react-colorful__pointer {
+	width: 0.75rem;
+	height: 0.75rem;
+	border-width: 1px;
+}
+
 .react-colorful .react-colorful__saturation-pointer {
 	width: 0.625rem;
 	height: 0.625rem;
-}
-
-.react-colorful .react-colorful__hue-pointer,
-.react-colorful .react-colorful__alpha-pointer {
-	width: 0.75rem;
-	height: 0.75rem;
-}
-
-.react-colorful .react-colorful__pointer {
-	border-width: 1px;
 }

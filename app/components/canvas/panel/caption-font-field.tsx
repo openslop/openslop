@@ -57,7 +57,7 @@ export function CaptionFontField({
 		>
 			<SimpleTooltip label="Font">
 				<PopoverTrigger
-					aria-label="Caption font"
+					aria-label={`Caption font: ${captionFontLabel(value)}`}
 					className="flex h-8 w-full items-center justify-between gap-2 rounded-md bg-input px-3 text-body text-foreground transition-colors hover:bg-surface-hover focus-ring"
 				>
 					<span
@@ -71,6 +71,7 @@ export function CaptionFontField({
 			</SimpleTooltip>
 			<PopoverContent
 				align="start"
+				aria-label="Caption font"
 				className="w-64 min-w-(--radix-popover-trigger-width) p-1"
 			>
 				{CAPTION_FONT_PREVIEW_STYLESHEETS.map((href) => (

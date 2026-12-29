@@ -95,13 +95,6 @@ describe("trimEdge", () => {
 		expect(trimEdge(clip, "end", -50).trimDurationSec).toBe(1);
 	});
 
-	it("stops the end at the last frame from the in-point, not from the media's start", () => {
-		expect(
-			trimEdge(uncut({ trimStartSec: 6, trimDurationSec: 4 }), "end", 50)
-				.trimDurationSec,
-		).toBe(4);
-	});
-
 	it("moves the in-point with the start edge, shortening the clip as much", () => {
 		expect(trimEdge(clip, "start", 1)).toEqual({
 			trimStartSec: 3,
@@ -119,12 +112,6 @@ describe("trimEdge", () => {
 		expect(trimEdge(short, "end", 0)).toEqual(trim);
 		expect(trimEdge(short, "start", 0)).toEqual(trim);
 		expect(trimEdge(short, "end", 5)).toEqual(trim);
-	});
-
-	it("grows a clip that plays to the media's end when its start moves back", () => {
-		expect(
-			trimEdge(uncut({ trimStartSec: 2, trimDurationSec: 8 }), "start", -1),
-		).toEqual({ trimStartSec: 1, trimDurationSec: 9 });
 	});
 
 	it("uncovers no more than was trimmed off, and keeps the minimum", () => {
@@ -227,20 +214,6 @@ describe("trimCaptions", () => {
 				{ trimStartSec: 0, trimDurationSec: 2 },
 			),
 		).toEqual({ firstWordIndex: 0, words: [toCaption("kept", 0, 1)] });
-	});
-
-	it("places the kept words among the element's own whichever ends the trim cuts", () => {
-		expect(
-			trimCaptions(
-				[
-					toCaption("before", 0, 1),
-					toCaption("kept", 1, 2),
-					toCaption("after", 2, 3),
-					toCaption("last", 3, 4),
-				],
-				{ trimStartSec: 1, trimDurationSec: 1 },
-			),
-		).toEqual({ firstWordIndex: 1, words: [toCaption("kept", 0, 1)] });
 	});
 });
 

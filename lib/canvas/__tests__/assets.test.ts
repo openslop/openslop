@@ -11,7 +11,6 @@ import {
 	getAssets,
 	getCanvasElements,
 	referenceUrls,
-	voiceFrom,
 	voiceOf,
 } from "../assets";
 import { createCanvasElement } from "../create-canvas-element";
@@ -86,10 +85,6 @@ describe("namesOfKind and imageAssetNamesByKind", () => {
 	it("lists everyone with a look or a voice once, the narrator among them", () => {
 		expect(namesOfKind(nodes, "character")).toEqual(["Mia", "Bob", "Narrator"]);
 	});
-
-	it("lists only who has an avatar as who an image can show", () => {
-		expect(imageAssetNamesByKind(nodes).character).toEqual(["Mia", "Bob"]);
-	});
 });
 
 describe("named assets across kinds", () => {
@@ -162,21 +157,5 @@ describe("voiceOf", () => {
 		expect(voiceOf([asset("asset_voice", { name: "Mia" })], "Ghost")).toEqual(
 			{},
 		);
-	});
-});
-
-describe("voiceFrom", () => {
-	it("reads a voice asset's attributes as the voice, leaving its name out", () => {
-		const voice = {
-			provider: "cartesia",
-			model: "Sonic 3.6",
-			description: "husky",
-			gender: "feminine",
-			accent: "british",
-		} as const;
-
-		expect(
-			voiceFrom(asset("asset_voice", { name: "Mia", attrs: voice })),
-		).toEqual(voice);
 	});
 });

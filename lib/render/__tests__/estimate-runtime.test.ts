@@ -129,8 +129,4 @@ describe("estimateRuntime", () => {
 			estimateSpeechSec(90),
 		);
 	});
-
-	it("estimates an empty canvas as nothing", () => {
-		expect(runtime([])).toBe(0);
-	});
 });

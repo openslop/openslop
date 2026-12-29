@@ -1,6 +1,6 @@
 import PQueue from "p-queue";
 import { createEmitter } from "@/lib/store/emitter";
-import type { Autosaver } from "./autosave";
+import type { SaveProjectInput } from "./api";
 import type { ProjectDocument } from "./project-document";
 import type { SavedProject } from "./saved-project";
 
@@ -12,7 +12,8 @@ export type CanvasVersion = {
 export type CanvasHistoryState = {
 	versions: readonly CanvasVersion[];
 	status: "loading" | "ready" | "failed";
-	previewId: string | null;
+	/** The version on screen, with what the canvas returns to. */
+	preview: { id: string; stash: SaveProjectInput } | null;
 };
 
 export interface CanvasVersionStorage {
@@ -38,12 +39,10 @@ export class CanvasHistory {
 	private state: CanvasHistoryState = {
 		versions: [],
 		status: "loading",
-		previewId: null,
+		preview: null,
 	};
 	/** The version still absorbing saves, and when it stops taking them. */
 	private open: { id: string; until: number } | null = null;
-	/** What the canvas returns to, held for as long as a preview lasts. */
-	private stash: SavedProject | null = null;
 	/** One write at a time, so each save sees the version the last one opened. */
 	private readonly writes = new PQueue({ concurrency: 1 });
 	private readonly emitter = createEmitter();
@@ -51,12 +50,15 @@ export class CanvasHistory {
 	constructor(
 		private readonly storage: CanvasVersionStorage,
 		private readonly document: ProjectDocument,
-		private readonly autosaver: Autosaver,
 	) {}
 
 	subscribe = this.emitter.subscribe;
 
 	getState = (): CanvasHistoryState => this.state;
+
+	/** The project to save, which a preview never changes. */
+	latest = (): SaveProjectInput =>
+		this.state.preview?.stash ?? this.document.read();
 
 	private setState(patch: Partial<CanvasHistoryState>) {
 		this.state = { ...this.state, ...patch };
@@ -92,17 +94,15 @@ export class CanvasHistory {
 	}
 
 	preview = async (id: string): Promise<void> => {
-		if (this.state.previewId === id) return;
+		if (this.state.preview?.id === id) return;
 		const content = await this.storage.read(id);
-		if (!this.stash) this.stash = this.document.read();
-		this.autosaver.suspend();
+		this.setState({ preview: { id, stash: this.latest() } });
 		this.document.write(content);
-		this.setState({ previewId: id });
 	};
 
 	backToLatest = (): void => {
-		if (this.stash) this.document.write(this.stash);
-		this.endPreview();
+		if (this.state.preview) this.document.write(this.state.preview.stash);
+		this.setState({ preview: null });
 	};
 
 	/** Adopts what is on screen, edits made during the preview included. */
@@ -110,13 +110,6 @@ export class CanvasHistory {
 		void this.writes.add(() => {
 			this.open = null;
 		});
-		this.endPreview();
-		this.autosaver.schedule();
+		this.setState({ preview: null });
 	};
-
-	private endPreview() {
-		this.stash = null;
-		this.autosaver.resume();
-		this.setState({ previewId: null });
-	}
 }

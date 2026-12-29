@@ -13,7 +13,7 @@ import {
 import type { ConnectorModels, DefaultScope } from "@/lib/connectors/models";
 import { useModelChain } from "@/lib/connectors/use-default-models";
 import { useProject } from "@/lib/project/use-project";
-import { useSettings } from "@/lib/settings/use-settings";
+import { openSettings } from "@/lib/settings/use-settings";
 import { toastError } from "@/lib/toast-error";
 import { useAccount } from "@/lib/user/use-account";
 import { keysOf } from "@/lib/utils";
@@ -40,7 +40,6 @@ export function ModelsPanel() {
 	const chain = useModelChain();
 	const updateProjectModels = useProject((state) => state.updateModels);
 	const setAccountModels = useAccount((state) => state.setModels);
-	const settings = useSettings();
 
 	const { label, info } = SCOPES[scope];
 	const editing =
@@ -79,7 +78,7 @@ export function ModelsPanel() {
 				size="sm"
 				variant="panel"
 				className="w-full"
-				onClick={() => settings.open("models")}
+				onClick={() => openSettings("models")}
 			>
 				<Settings />
 				Manage

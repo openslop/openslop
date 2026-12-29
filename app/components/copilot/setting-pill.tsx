@@ -18,7 +18,6 @@ export function SettingPill<T extends string>({
 	value,
 	options,
 	onChange,
-	className,
 	style,
 }: {
 	name: string;
@@ -26,7 +25,6 @@ export function SettingPill<T extends string>({
 	value: T;
 	options: SettingPillOption<T>[];
 	onChange: (value: T) => void;
-	className?: string;
 	style?: CSSProperties;
 }) {
 	const selected = options.find((option) => option.value === value);
@@ -53,7 +51,6 @@ export function SettingPill<T extends string>({
 			<ButtonMenuTrigger
 				icon={icon}
 				aria-label={`${name}: ${selected.label}`}
-				className={className}
 				style={style}
 			>
 				{selected.label}
