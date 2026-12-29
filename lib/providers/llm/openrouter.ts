@@ -30,8 +30,7 @@ const reasoningEffort = {
 } satisfies LanguageModelMiddleware;
 
 const OPENROUTER: AiSdkVendor = {
-	model: (apiKey, modelId) =>
-		createOpenRouter({ apiKey, appName: "OpenSlop" }).chat(modelId),
+	model: (apiKey, modelId) => createOpenRouter({ apiKey }).chat(modelId),
 	// Caching the last block too keeps a turn's transcript warm across its round trips.
 	providerOptions: CACHED_PREFIX,
 	cachedPrefix: CACHED_PREFIX,
