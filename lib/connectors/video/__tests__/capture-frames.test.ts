@@ -52,11 +52,16 @@ vi.mock("@/lib/upload/upload-file", () => ({
 	},
 }));
 
-const { previewFrames, captureFrames } = await import("../capture-frames");
+const { previewFrames, captureFrames, lastFrameSec } =
+	await import("../capture-frames");
+
+const START_SEC = 0.5;
+const END = START_SEC + lastFrameSec(8);
+const CUT_AT_4 = START_SEC + lastFrameSec(4);
 
 beforeEach(() => {
 	media.track = {
-		getFirstTimestamp: () => Promise.resolve(0.5),
+		getFirstTimestamp: () => Promise.resolve(START_SEC),
 		computeDuration: () => Promise.resolve(8.5),
 	};
 	media.timestamps = [];
@@ -72,9 +77,9 @@ describe("captureFrames", () => {
 			captureFrames("https://vid/a.mp4", ["middle", "first"]),
 		).resolves.toEqual(["https://img/frame@4.5", "https://img/frame@0.5"]);
 		await expect(captureFrames("https://vid/a.mp4", ["last"])).resolves.toEqual(
-			["https://img/frame@8.5"],
+			[`https://img/frame@${END}`],
 		);
-		expect(media.timestamps).toEqual([[0.5, 4.5, 8.5]]);
+		expect(media.timestamps).toEqual([[0.5, 4.5, END]]);
 		expect(media.dispose).toHaveBeenCalledOnce();
 	});
 
@@ -112,7 +117,7 @@ describe("previewFrames", () => {
 		await captureFrames("https://vid/shared.mp4", ["first"]);
 		expect(await frames.first.text()).toBe("frame@0.5");
 		expect(await frames.middle.text()).toBe("frame@4.5");
-		expect(await frames.last.text()).toBe("frame@8.5");
+		expect(await frames.last.text()).toBe(`frame@${END}`);
 		expect(media.inputs).toBe(1);
 	});
 
@@ -137,28 +142,28 @@ describe("previewFrames", () => {
 });
 
 describe("a video cut short", () => {
-	it("takes its frames up to where it ends, decoding each cut once", async () => {
+	it("takes its frames up to just before its cut, where the next shot starts, decoding each cut once", async () => {
 		await expect(
 			captureFrames("https://vid/cut.mp4", ["first", "middle", "last"], 4),
 		).resolves.toEqual([
 			"https://img/frame@0.5",
 			"https://img/frame@2.5",
-			"https://img/frame@4.5",
+			`https://img/frame@${CUT_AT_4}`,
 		]);
 		await previewFrames("https://vid/cut.mp4", 4);
 		await previewFrames("https://vid/cut.mp4", 20);
 		expect(media.timestamps).toEqual([
-			[0.5, 2.5, 4.5],
-			[0.5, 4.5, 8.5],
+			[0.5, 2.5, CUT_AT_4],
+			[0.5, 4.5, END],
 		]);
 	});
 
 	it("gives the last frame of the new cut after a trim, not the one uploaded before it", async () => {
 		await expect(
 			captureFrames("https://vid/trimmed.mp4", ["last"]),
-		).resolves.toEqual(["https://img/frame@8.5"]);
+		).resolves.toEqual([`https://img/frame@${END}`]);
 		await expect(
 			captureFrames("https://vid/trimmed.mp4", ["last"], 4),
-		).resolves.toEqual(["https://img/frame@4.5"]);
+		).resolves.toEqual([`https://img/frame@${CUT_AT_4}`]);
 	});
 });
