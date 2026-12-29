@@ -81,7 +81,7 @@ export function ConnectViaMcp({ url }: { url: string }) {
 		<Tabs defaultValue={options[0]?.id} className="min-w-0 gap-3">
 			<TabsList
 				aria-label="Agent"
-				className="scroll-fade-r w-full justify-start overflow-x-auto"
+				className="scrollbar-hidden scroll-fade-r w-full justify-start overflow-x-auto"
 			>
 				{options.map((option) => (
 					<TabsTrigger key={option.id} value={option.id}>
