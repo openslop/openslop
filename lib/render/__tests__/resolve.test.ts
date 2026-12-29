@@ -98,6 +98,11 @@ describe("resolveElements", () => {
 			["video", "sound", "speech"],
 		],
 		["after the speech", ["speech", "video"], ["speech"]],
+		[
+			"when no other visual comes before the speech",
+			["video", "image", "speech"],
+			["image", "speech"],
+		],
 		["with no speech", ["video", "music"], ["music"]],
 	])("keeps a visual with no result only %s", (_, types, kept) => {
 		const resolved = resolveElements(
