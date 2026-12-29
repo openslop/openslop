@@ -3,6 +3,6 @@ export const FAL_STT_MODELS = {
 		id: "fal-ai/elevenlabs/speech-to-text/scribe-v2",
 		cost: "medium",
 		speed: "medium",
-		description: "Speech in any language, through fal.ai.",
+		description: "Best for speech in any of 99 languages.",
 	},
 } as const;
