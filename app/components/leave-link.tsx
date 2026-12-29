@@ -11,7 +11,7 @@ type LeaveLinkProps = Omit<
 	"href" | "onNavigate"
 > & { href: string };
 
-/** A link out of the editor. It asks first while media generates, since leaving drops it. */
+/** A link out of the editor. It asks first while media generates, since leaving drops all but started videos. */
 export function LeaveLink({ href, ...props }: LeaveLinkProps) {
 	const queue = useGenerationQueue();
 	const router = useRouter();
@@ -32,7 +32,7 @@ export function LeaveLink({ href, ...props }: LeaveLinkProps) {
 				target={asking ? href : undefined}
 				onClose={() => setAsking(false)}
 				title={() => "Leave while generating?"}
-				description="Anything still generating won't be added to your project. You may still be charged for what has already started."
+				description="Videos that have started will finish and show up when you come back. Anything else still generating won't be added, though you may still be charged for it."
 				actionLabel="Leave"
 				onConfirm={(to) => router.push(to)}
 			/>
