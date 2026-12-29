@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ContentType } from "@/lib/canvas/types";
+import { lineText } from "@/lib/captions/caption-layout";
 import { toCaption } from "@/lib/captions/word-captions";
 import { layoutCaptions } from "../caption-sequences";
 import type { Caption } from "@remotion/captions";
@@ -103,6 +104,25 @@ describe("layoutCaptions", () => {
 		};
 		expect(spans(layoutOf([trimmed]))).toEqual([
 			{ id: "vid", start: 0.5, duration: 1 },
+		]);
+	});
+
+	it("keeps the words on both edges of a cut that rounds to less than a frame inside them", () => {
+		const words = [
+			toCaption("before", 0.98, 1),
+			toCaption("first", 1, 2),
+			toCaption("last", 2, 3.01),
+			toCaption("after", 3.01, 3.03),
+		];
+		const cut = {
+			...el("vid", "video", words, 4),
+			trimStartSec: 1.004,
+			trimDurationSec: 2.006,
+		};
+		const layout = layoutOf([cut]);
+		expect(spans(layout)).toEqual([{ id: "vid", start: 0, duration: 2 }]);
+		expect(layoutCaptions(layout).map(({ line }) => lineText(line))).toEqual([
+			"first last",
 		]);
 	});
 
