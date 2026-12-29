@@ -49,21 +49,48 @@
 	}
 }
 
-/* Fades the right edge of a sideways scroller until its end; no effect when everything fits. */
-@utility scroll-fade-r {
-	scroll-padding-right: 3rem;
-	animation: scroll-fade-r linear;
+/* Fades each edge of a sideways scroller that has more past it; no effect when everything fits. */
+@utility scroll-fade-x {
+	--scroll-fade: 2rem;
+	scroll-padding-inline: var(--scroll-fade);
+	animation: scroll-fade-x linear;
 	animation-timeline: scroll(self inline);
 }
 
-@keyframes scroll-fade-r {
-	0%,
+@keyframes scroll-fade-x {
+	0% {
+		mask-image: linear-gradient(
+			to right,
+			black calc(100% - var(--scroll-fade)),
+			transparent
+		);
+	}
+	1%,
 	99% {
-		mask-image: linear-gradient(to right, black calc(100% - 3rem), transparent);
+		mask-image: linear-gradient(
+			to right,
+			transparent,
+			black var(--scroll-fade),
+			black calc(100% - var(--scroll-fade)),
+			transparent
+		);
 	}
 	100% {
-		mask-image: none;
+		mask-image: linear-gradient(
+			to right,
+			transparent,
+			black var(--scroll-fade)
+		);
 	}
+}
+
+/* Cuts the next 18px tile's rounded outline, 1.5px wider, out of the one it overlaps by 6px. */
+@utility avatar-stack-cut {
+	mask:
+		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='21' height='21'%3E%3Crect width='21' height='21' rx='5.5'/%3E%3C/svg%3E")
+			10.5px -1.5px / 21px 21px no-repeat,
+		linear-gradient(black, black);
+	mask-composite: exclude;
 }
 
 /* Two tint strengths of a clip's own colour; the ramp flips both with the theme. */

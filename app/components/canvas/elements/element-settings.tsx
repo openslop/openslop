@@ -22,7 +22,7 @@ interface SettingsProps {
 	element: GeneratableElement;
 }
 
-/** The generation settings laid flat, for a header with room. */
+/** The generation settings laid flat, as the card header shows them. */
 export function FlatGenerationSettings({ element }: SettingsProps) {
 	return elementSchema(element).generationSettingsDefs.map((def) => (
 		<FlatAttribute key={def.key} element={element} def={def} />
