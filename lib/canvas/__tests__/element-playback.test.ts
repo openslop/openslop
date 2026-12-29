@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { modelEntry } from "@/lib/connectors/models";
+import { DEFAULT_VIDEO_MODEL } from "@/lib/connectors/video/models";
 import { VOLUME, volumeToGain } from "../element-attributes";
 import {
 	getDuration,
@@ -12,7 +14,6 @@ import {
 	DEFAULT_DURATION_SEC,
 	DEFAULT_LOOPS,
 	durationOptions,
-	STANDARD_MAX_DURATION_SEC,
 	TOGGLE_OFF,
 	VOLUME_OPTIONS,
 	type ContentElement,
@@ -93,7 +94,11 @@ describe("getMotion", () => {
 
 describe("getDuration", () => {
 	it("reads every option the picker offers", () => {
-		for (const duration of durationOptions(STANDARD_MAX_DURATION_SEC)) {
+		const { minDurationSec, maxDurationSec } = modelEntry(
+			"video",
+			DEFAULT_VIDEO_MODEL,
+		);
+		for (const duration of durationOptions(minDurationSec, maxDurationSec)) {
 			expect(getDuration(el("video", { duration }))).toBe(Number(duration));
 		}
 	});

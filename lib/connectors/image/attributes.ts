@@ -28,7 +28,7 @@ export function imageAttributesFor(model: ModelRef) {
 	const entry = modelEntry("image", model);
 	return AttributeSchema.from([
 		...OWN_MODEL_DEFS,
-		referenceImagesDef,
+		referenceImagesDef(entry.maxReferenceImages),
 		disabledPluginsDef,
 		resolutionDef(entry.resolutions),
 		formatDef(imageFormats(entry)),

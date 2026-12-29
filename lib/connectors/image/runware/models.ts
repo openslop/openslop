@@ -6,6 +6,7 @@ export const RUNWARE_IMAGE_MODELS = {
 		cost: "low",
 		speed: "high",
 		resolutions: ["1152p"],
+		maxReferenceImages: 10,
 		description:
 			"Best for top image quality and clean, legible text in images.",
 	},
@@ -14,6 +15,7 @@ export const RUNWARE_IMAGE_MODELS = {
 		cost: "low",
 		speed: "high",
 		resolutions: ["1440p"],
+		maxReferenceImages: 14,
 		description:
 			"A fast all-rounder that follows detailed prompts and renders at a higher resolution.",
 	},
@@ -22,6 +24,7 @@ export const RUNWARE_IMAGE_MODELS = {
 		cost: "medium",
 		speed: "high",
 		resolutions: ["720p"],
+		maxReferenceImages: 5,
 		description:
 			"xAI's image model, strong at prompt-faithful scenes and edits from a reference image.",
 	},
@@ -30,6 +33,7 @@ export const RUNWARE_IMAGE_MODELS = {
 		cost: "medium",
 		speed: "low",
 		resolutions: ["1152p", "1440p"],
+		maxReferenceImages: 16,
 		formats: IMAGE_FORMATS,
 		description:
 			"OpenAI's image model, best for detailed compositions and precise edits from reference images.",

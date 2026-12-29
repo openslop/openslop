@@ -113,7 +113,6 @@ const omni = klingOmni({
 const CONDITIONERS: Record<ModelId, Conditioner> = {
 	// Runware allows 0.2 s over the 15 s, which covers a cut running a frame long.
 	"bytedance:seedance@2.0-fast": seedance({
-		maxReferences: 9,
 		maxAudios: 3,
 		minAudioSec: 2,
 		totalAudioSec: 15,
@@ -148,7 +147,7 @@ export class RunwareVideo extends BaseVideoProvider {
 		if (!entry) throw new Error(`Runware has no video model "${params.model}"`);
 		const { resolution, ...size } = requestedSize(entry, params);
 		const conditioning = await CONDITIONERS[entry.id]({
-			...directionOf(params),
+			...directionOf(params, entry),
 			size,
 			resolution,
 		});

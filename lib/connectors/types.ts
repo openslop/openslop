@@ -56,9 +56,10 @@ export type ModelEntry = ModelMeta & {
 	description?: string;
 };
 
-/** A visual model also says which resolutions the vendor renders it at, its default first. */
+/** A visual model also says which resolutions the vendor renders it at, its default first, and the most reference images it takes. */
 export type VisualModelEntry = ModelEntry & {
 	resolutions: readonly [MediaResolution, ...MediaResolution[]];
+	maxReferenceImages: number;
 };
 
 /** An image model may list the formats it returns, default first. Unlisted means the raster formats. */
@@ -66,8 +67,9 @@ export type ImageModelEntry = VisualModelEntry & {
 	formats?: readonly [ImageFormat, ...ImageFormat[]];
 };
 
-/** A video model also says the longest clip it generates in one go. */
+/** A video model also says the shortest and longest clip it generates in one go. */
 export type VideoModelEntry = VisualModelEntry & {
+	minDurationSec: number;
 	maxDurationSec: number;
 };
 

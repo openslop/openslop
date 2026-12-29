@@ -5,7 +5,6 @@ import { cutVoice, secondsCap } from "../audio-cut";
 import type { Direction } from "./direction";
 
 export type SeedanceLimits = {
-	maxReferences: number;
 	maxAudios: number;
 	minAudioSec: number;
 	totalAudioSec: number;
@@ -13,7 +12,6 @@ export type SeedanceLimits = {
 };
 
 export const SEEDANCE_2_5: SeedanceLimits = {
-	maxReferences: 30,
 	maxAudios: 10,
 	minAudioSec: 2,
 	totalAudioSec: 30,
@@ -52,11 +50,18 @@ type SeedanceCast = {
 
 /** What Seedance sees and hears, the pictures named in the prompt by `imageRef`. */
 export async function castSeedance(
-	{ prompt, startFrame, characters, references, continuityFrames }: Direction,
+	{
+		prompt,
+		startFrame,
+		characters,
+		references,
+		continuityFrames,
+		maxReferenceImages,
+	}: Direction,
 	limits: SeedanceLimits,
 	imageRef: (seat: number) => string,
 ): Promise<SeedanceCast> {
-	const slots = startFrame ? limits.maxReferences - 1 : limits.maxReferences;
+	const slots = startFrame ? maxReferenceImages - 1 : maxReferenceImages;
 	const cast = pictured(characters).slice(0, slots);
 	const pictures = [
 		...cast.map(({ avatarUrl }) => avatarUrl),

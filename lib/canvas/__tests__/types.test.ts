@@ -11,10 +11,6 @@ describe("snapDurationUp", () => {
 		expect(snapDurationUp(25, 15)).toBe(15);
 		expect(snapDurationUp(25, 30)).toBe(25);
 	});
-
-	it("holds the shortest option for anything under it", () => {
-		expect(snapDurationUp(0, 15)).toBe(4);
-	});
 });
 
 describe("isKindCaptionable", () => {

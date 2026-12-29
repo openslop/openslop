@@ -34,6 +34,7 @@ vi.mock("@runware/sdk-js", () => ({
 import { EmptyRemoteFileError } from "@/lib/api/bundle-store";
 import { DEFAULT_DURATION_SEC } from "@/lib/canvas/types";
 import { chargedUsd } from "../base";
+import { RUNWARE_VIDEO_MODELS } from "@/lib/connectors/video/runware/models";
 import { RunwareVideo } from "../video/runware";
 import { spyBundleStore } from "./_bundle-store";
 
@@ -452,6 +453,23 @@ describe("RunwareVideo", () => {
 					}),
 				);
 				expect(request).not.toHaveProperty("providerSettings");
+			});
+
+			it("fills as many reference slots as each model's catalog entry takes", async () => {
+				const many = Array.from({ length: 40 }, (_, i) => avatar(`ref-${i}`));
+				for (const { id, maxReferenceImages } of [
+					RUNWARE_VIDEO_MODELS["Kling 3 Omni"],
+					RUNWARE_VIDEO_MODELS["Kling 4 Omni"],
+				]) {
+					mockVideoInference.mockClear();
+					const request = await omniRequest(
+						{ prompt: "a sunset", referenceImages: many },
+						id,
+					);
+					expect(request.inputs.referenceImages).toEqual(
+						many.slice(0, maxReferenceImages),
+					);
+				}
 			});
 
 			it("drops a voice under 5 s and cuts one over 30 s", async () => {

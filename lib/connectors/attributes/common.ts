@@ -24,6 +24,7 @@ import {
 	DEFAULT_MOTION,
 	MOTION_EFFECTS,
 } from "@/lib/render/motion-effect-names";
+import type { VideoModelEntry } from "../types";
 import type { AttributeDef } from "./schema";
 
 /** A slider over consecutive whole-number options, which stay the only values it accepts. */
@@ -79,11 +80,17 @@ export const motionDef: AttributeDef = {
 	default: DEFAULT_MOTION,
 };
 
-export const durationDef = (maxSec: number): AttributeDef => ({
+export const durationDef = ({
+	minDurationSec,
+	maxDurationSec,
+}: Pick<
+	VideoModelEntry,
+	"minDurationSec" | "maxDurationSec"
+>): AttributeDef => ({
 	key: "duration",
 	label: "Duration",
 	unit: "s",
-	edit: rangeEdit(durationOptions(maxSec), Clock),
+	edit: rangeEdit(durationOptions(minDurationSec, maxDurationSec), Clock),
 	default: DEFAULT_DURATION,
 	perModel: true,
 });

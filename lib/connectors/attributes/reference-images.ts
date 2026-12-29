@@ -35,8 +35,12 @@ export const imagesEdit = {
 } as const;
 
 /** No default: an absent value is what makes an element inherit the project's references. */
-export const referenceImagesDef: AttributeDef = {
+export const referenceImagesDef = (
+	max: number,
+	continuity?: true,
+): AttributeDef => ({
 	key: REFERENCE_IMAGES_ATTR,
 	label: "References",
-	edit: imagesEdit,
-};
+	edit: { ...imagesEdit, max, continuity },
+	perModel: true,
+});

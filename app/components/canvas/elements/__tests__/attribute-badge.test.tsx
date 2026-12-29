@@ -106,7 +106,10 @@ describe("FlatAttribute", () => {
 	};
 
 	it("lays a range flat as a bounded number field instead of a slider", () => {
-		mount({ duration: "9" }, durationDef(15));
+		mount(
+			{ duration: "9" },
+			durationDef({ minDurationSec: 4, maxDurationSec: 15 }),
+		);
 
 		const field = document.querySelector('[role="spinbutton"]');
 		expect(field?.getAttribute("aria-label")).toBe("Duration");

@@ -14,6 +14,7 @@ vi.mock("@runware/sdk-js", () => ({
 	},
 }));
 
+import { RUNWARE_IMAGE_MODELS } from "@/lib/connectors/image/runware/models";
 import { RunwareImage } from "../image/runware";
 import { spyBundleStore } from "./_bundle-store";
 
@@ -71,6 +72,24 @@ describe("RunwareImage", () => {
 				},
 			}),
 		);
+	});
+
+	it("sends no more reference images than the model's catalog entry takes", async () => {
+		const { id, maxReferenceImages } = RUNWARE_IMAGE_MODELS["Grok Imagine 2.0"];
+		const pictures = Array.from(
+			{ length: maxReferenceImages + 3 },
+			(_, i) => `https://img/${i}.png`,
+		);
+
+		await new RunwareImage("test-key").generate({
+			prompt: "a cat",
+			model: id,
+			referenceImages: pictures,
+		});
+
+		expect(mockImageInference.mock.lastCall?.[0].inputs).toEqual({
+			referenceImages: pictures.slice(0, maxReferenceImages),
+		});
 	});
 
 	it("stores the picture itself, decoded from Runware's base64", async () => {

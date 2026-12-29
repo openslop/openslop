@@ -40,8 +40,13 @@ type AttributeEdit =
 	| { kind: "seconds"; value: z.ZodType<string>; min: number }
 	/** A whole number, at least `min` and with no ceiling, typed in or scrubbed. */
 	| { kind: "count"; value: z.ZodType<string>; min: number }
-	/** Image URLs as tiles; `continuity` adds the previous visual's pictures. */
-	| { kind: "images"; value: z.ZodType<string>; continuity?: true }
+	/** Image URLs as tiles, of which the model takes `max`; `continuity` adds the previous visual's pictures. */
+	| {
+			kind: "images";
+			value: z.ZodType<string>;
+			max?: number;
+			continuity?: true;
+	  }
 	/** One picture to open on: the visual before, or an image URL. */
 	| { kind: "frame"; value: z.ZodType<string> };
 

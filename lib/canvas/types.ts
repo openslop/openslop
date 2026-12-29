@@ -4,7 +4,7 @@ import type { ReactEditor } from "slate-react";
 import range from "lodash/range";
 import { z } from "zod";
 import type { ConnectorModels } from "@/lib/connectors/models";
-import { clamp, keysOf } from "@/lib/utils";
+import { keysOf } from "@/lib/utils";
 
 export type ResultKind = "image" | "video" | "audio";
 
@@ -79,11 +79,9 @@ export const isKindCaptionable = (kind: ResultKind): boolean =>
 
 export const ContentTypeSchema = z.enum(keysOf(CONTENT_TYPES));
 
-export const DURATION_MIN = 4;
-
-/** Every whole second from DURATION_MIN up to the longest a model generates. */
-export const durationOptions = (maxSec: number): string[] =>
-	range(DURATION_MIN, maxSec + 1).map(String);
+/** Every whole second from the shortest to the longest a model generates. */
+export const durationOptions = (minSec: number, maxSec: number): string[] =>
+	range(minSec, maxSec + 1).map(String);
 
 /** The longest most video models generate in one go. */
 export const STANDARD_MAX_DURATION_SEC = 15;
@@ -93,7 +91,7 @@ export const DEFAULT_DURATION_SEC = Number(DEFAULT_DURATION);
 
 /** The shortest option that still covers `seconds`, or the longest the model has. */
 export const snapDurationUp = (seconds: number, maxSec: number): number =>
-	clamp(Math.ceil(seconds), DURATION_MIN, maxSec);
+	Math.min(Math.ceil(seconds), maxSec);
 
 export const VOLUME_OPTIONS = range(0, 11).map(String);
 

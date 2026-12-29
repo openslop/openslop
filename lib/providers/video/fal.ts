@@ -127,12 +127,10 @@ function falModel(model: string): FalModel {
 }
 
 function shotOf(params: VideoRequest): Shot {
-	const { resolution, width, height } = requestedSize(
-		falModel(params.model),
-		params,
-	);
+	const entry = falModel(params.model);
+	const { resolution, width, height } = requestedSize(entry, params);
 	return {
-		...directionOf(params),
+		...directionOf(params, entry),
 		duration: params.duration ?? DEFAULT_DURATION_SEC,
 		resolution,
 		aspectRatio: height > width ? "9:16" : "16:9",
