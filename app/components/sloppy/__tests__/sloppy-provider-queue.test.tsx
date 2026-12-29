@@ -161,9 +161,11 @@ it("writes the script onto the canvas while Sloppy is still writing it", async (
 		),
 	);
 
-	expect(getContentElements(editor.children).map(getElementBodyText)).toEqual([
-		"A cat learns to surf",
-	]);
+	await vi.waitFor(() =>
+		expect(getContentElements(editor.children).map(getElementBodyText)).toEqual(
+			["A cat learns to surf"],
+		),
+	);
 });
 
 it("says why when a turn fails", async () => {
