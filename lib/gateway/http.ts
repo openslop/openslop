@@ -17,6 +17,7 @@ import {
 	JOB_CANCELLED,
 	JobPollSchema,
 	JobSubmissionSchema,
+	type JobPoll,
 	type JobSubmission,
 } from "./base";
 import { apiPrefixFor } from "./prefix";
@@ -30,14 +31,18 @@ function cancelOnAbort(jobId: string, signal: AbortSignal) {
 	else signal.addEventListener("abort", cancel, { once: true });
 }
 
+const pollJob = (jobId: string, signal?: AbortSignal): Promise<JobPoll> =>
+	apiJson(`/api/jobs/${jobId}`, JobPollSchema, { signal });
+
 /** Polls until the job settles: what it made, or its failure thrown. */
 export async function awaitOutput(
 	jobId: string,
 	signal?: AbortSignal,
+	poll: AssetGateway<unknown>["poll"] = pollJob,
 ): Promise<{ bundle: BundleResponse; costUsd: number | null }> {
 	if (signal) cancelOnAbort(jobId, signal);
 	const settled = await awaitCompletion(
-		() => apiJson(`/api/jobs/${jobId}`, JobPollSchema, { signal }),
+		() => poll(jobId, signal),
 		(job) => isTerminal(job.status),
 	);
 	if (settled.status === "failed")
@@ -71,6 +76,8 @@ export class HttpAssetGateway<TParams> implements AssetGateway<TParams> {
 			body: { ...params, projectId: this.config.projectId, element },
 		});
 	}
+
+	poll = pollJob;
 }
 
 export class HttpTTSGateway extends HttpAssetGateway<TTSGenerateParams> {
