@@ -47,7 +47,7 @@ export class UnreachableError extends Error {
 	}
 }
 
-/** A route answered with an error; `requestId` finds the request in Vercel's logs. */
+/** A server answered with an error; `requestId` finds one of our routes' requests in Vercel's logs. */
 export class ApiError extends Error {
 	constructor(
 		message: string,

@@ -91,6 +91,24 @@ describe("BflImage", () => {
 		expect(costUsd).toBeCloseTo(0.048);
 	});
 
+	it("prices a finished task from the cost it settled at", async () => {
+		submission = () =>
+			Response.json({ id: "task-1", polling_url: POLLING_URL });
+		polls = [
+			() =>
+				Response.json({
+					id: "task-1",
+					status: "Ready",
+					result: { sample: SAMPLE },
+					cost: 6,
+				}),
+		];
+
+		const { costUsd } = await generate();
+
+		expect(costUsd).toBeCloseTo(0.06);
+	});
+
 	it("renders at the size asked for", async () => {
 		await generate({ width: 1152, height: 2048 });
 

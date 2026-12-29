@@ -23,9 +23,16 @@ const TIMEOUT_MS = 600_000;
 
 const WORKING = ["Pending", "Reasoning", "Generating"];
 
-const Submitted = z.object({ polling_url: z.url(), cost: z.number() });
+const Credits = z.number().nullish();
 
-const Task = z.object({ status: z.string(), result: z.unknown() });
+const Submitted = z.object({ polling_url: z.url(), cost: Credits });
+
+// A finished task may carry its settled cost, which wins over the quote.
+const Task = z.object({
+	status: z.string(),
+	result: z.unknown(),
+	cost: Credits,
+});
 
 const Output = z.object({ sample: z.url() });
 
@@ -72,14 +79,18 @@ async function runBfl(
 	model: string,
 	input: object,
 ): Promise<{ url: string; costUsd: number }> {
-	const { polling_url, cost } = await submit(apiKey, model, input);
+	const submitted = await submit(apiKey, model, input);
 	const deadline = AbortSignal.timeout(TIMEOUT_MS);
-	const { status, result } = await awaitCompletion(
-		() => pollTask(apiKey, polling_url, deadline),
+	const { status, result, cost } = await awaitCompletion(
+		() => pollTask(apiKey, submitted.polling_url, deadline),
 		(task) => !WORKING.includes(task.status),
 	);
 	if (status !== "Ready") throw new Error(`Black Forest Labs: ${status}`);
-	return { url: Output.parse(result).sample, costUsd: cost * USD_PER_CREDIT };
+	const credits = z.number().parse(cost ?? submitted.cost);
+	return {
+		url: Output.parse(result).sample,
+		costUsd: credits * USD_PER_CREDIT,
+	};
 }
 
 type RawImageResult = { url: string; format: ImageFormat } & RawResult;
