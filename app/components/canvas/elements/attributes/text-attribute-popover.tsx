@@ -2,6 +2,8 @@
 
 import { useRef, useState } from "react";
 import { Popover, PopoverContent } from "@/components/ui/popover";
+import type { IconComponent } from "@/components/ui/icon";
+import { ICON_SIZES } from "@/components/ui/icon-button";
 import { Textarea } from "@/components/ui/textarea";
 import { useIsMac } from "@/lib/components/use-is-mac";
 import { AttributeTrigger } from "./attribute-trigger";
@@ -12,6 +14,7 @@ type TextAttributePopoverProps = {
 	label: string;
 	placeholder?: string;
 	rows?: number;
+	icon?: IconComponent;
 };
 
 export function TextAttributePopover({
@@ -20,6 +23,7 @@ export function TextAttributePopover({
 	label,
 	placeholder,
 	rows = 3,
+	icon: Icon,
 }: TextAttributePopoverProps) {
 	const [open, setOpen] = useState(false);
 	const [draft, setDraft] = useState(value);
@@ -36,7 +40,10 @@ export function TextAttributePopover({
 
 	return (
 		<Popover open={open} onOpenChange={handleOpenChange}>
-			<AttributeTrigger tooltip={value ? label : addLabel}>
+			<AttributeTrigger
+				tooltip={value ? label : addLabel}
+				lead={Icon && <Icon size={ICON_SIZES.sm} />}
+			>
 				{value || addLabel}
 			</AttributeTrigger>
 			<PopoverContent

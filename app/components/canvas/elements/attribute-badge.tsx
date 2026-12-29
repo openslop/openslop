@@ -79,6 +79,7 @@ export function AttributeBadge({
 				label={label}
 				placeholder={edit.placeholder}
 				rows={edit.rows}
+				icon={edit.icon}
 			/>
 		);
 	}

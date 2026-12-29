@@ -30,6 +30,7 @@ export const lyricsDef: AttributeDef = {
 	label: "Lyrics",
 	edit: {
 		kind: "text",
+		icon: UserOverdub,
 		placeholder: "The words to sing. Leave empty for an instrumental.",
 		rows: 8,
 	},
