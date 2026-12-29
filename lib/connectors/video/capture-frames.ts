@@ -78,23 +78,18 @@ export async function decodeFrames(
 	}
 }
 
-async function decodeNamedFrames(
-	videoUrl: string,
-	endSec = Infinity,
-): Promise<Frames> {
-	const frames = await decodeFrames(videoUrl, (lengthSec) => {
-		const end = Math.min(lengthSec, endSec);
-		return FRAME_KEYS.map((key) =>
-			Math.min(end * FRAMES[key].at, lastFrameSec(end)),
-		);
-	});
-	const jpegs = await Promise.all(frames.map(({ canvas }) => toJpeg(canvas)));
-	return zipObject(FRAME_KEYS, jpegs) as Frames;
-}
-
 /** Browser only. A hosted video never changes, so each cut of it is decoded once while it is among the latest. */
 export const previewFrames = memoAsync(
-	decodeNamedFrames,
+	async (videoUrl: string, endSec?: number): Promise<Frames> => {
+		const frames = await decodeFrames(videoUrl, (lengthSec) => {
+			const end = Math.min(lengthSec, endSec ?? Infinity);
+			return FRAME_KEYS.map((key) =>
+				Math.min(end * FRAMES[key].at, lastFrameSec(end)),
+			);
+		});
+		const jpegs = await Promise.all(frames.map(({ canvas }) => toJpeg(canvas)));
+		return zipObject(FRAME_KEYS, jpegs) as Frames;
+	},
 	(videoUrl: string, endSec?: number) => `${endSec ?? ""}@${videoUrl}`,
 	{ max: PREVIEW_VIDEOS_KEPT },
 );
