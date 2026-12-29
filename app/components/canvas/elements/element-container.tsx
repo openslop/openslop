@@ -33,11 +33,7 @@ import { ElementHistoryPopover } from "./element-history-popover";
 import { HeaderIconButton } from "./header-icon-button";
 import { HeaderResetEditsButton } from "./reset-edits-button";
 import { GenerateControlsProvider } from "./generate-controls-context";
-import {
-	FlatGenerationSettings,
-	GenerationSettingsMenu,
-	LayoutSettingsMenu,
-} from "./element-settings";
+import { FlatGenerationSettings, LayoutSettingsMenu } from "./element-settings";
 import { ElementPrompt } from "./element-input";
 import { ELEMENT_CONFIGS } from "./element-configs";
 import { AddMediaButton } from "./element-media-picker";
@@ -50,12 +46,6 @@ interface ElementContainerProps {
 	element: ContentElement;
 	children: React.ReactNode;
 }
-
-/** The header lays the generation settings flat from 672px; below, a menu holds them. */
-const SETTINGS_FOLD = {
-	flat: "hidden @2xl/header:contents",
-	folded: "contents @2xl/header:hidden",
-};
 
 /** Below 768px the header's tools move behind More actions, leaving the settings room. */
 const TOOLS_FOLD = {
@@ -95,12 +85,12 @@ export function ElementContainer({
 						className="flex min-h-7 shrink-0 items-center gap-1.5 select-none"
 					>
 						{config.lead && <config.lead element={element} />}
-						{ownsModel(element.type) && (
-							<ModelAttribute element={element} label="Model" />
-						)}
-						<span className={SETTINGS_FOLD.flat}>
+						<div className="scrollbar-hidden scroll-fade-x -m-0.5 flex min-w-0 items-center gap-1.5 overflow-x-auto p-0.5 *:shrink-0">
+							{ownsModel(element.type) && (
+								<ModelAttribute element={element} label="Model" />
+							)}
 							<FlatGenerationSettings element={element} />
-						</span>
+						</div>
 						<ElementStaleIndicator />
 						<HeaderResetEditsButton />
 						<div
@@ -109,9 +99,6 @@ export function ElementContainer({
 								REVEAL_ON_HOVER.card,
 							)}
 						>
-							<span className={SETTINGS_FOLD.folded}>
-								<GenerationSettingsMenu element={element} />
-							</span>
 							<ElementTools element={element} />
 							<Separator orientation="vertical" className="mx-1 h-4" />
 							<AddMediaButton look="icon" />
