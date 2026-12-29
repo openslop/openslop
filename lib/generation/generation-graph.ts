@@ -70,7 +70,10 @@ export class GenerationGraph {
 					attributes: element.generationAttributes ?? {},
 					reads: pluginRecords(plugins, "reads", element, this.ctx),
 				},
-				dependsOn: this.dependenciesOf(element, plugins),
+				dependsOn: mapValues(
+					pluginRecords(plugins, "dependencies", element, this.ctx),
+					(target) => this.build(target),
+				),
 				elementType: element.type,
 				request: {
 					connectorType: connector.type,
@@ -82,16 +85,6 @@ export class GenerationGraph {
 		} finally {
 			this.visiting.delete(id);
 		}
-	}
-
-	private dependenciesOf(
-		element: GeneratableElement,
-		plugins: ConnectorPlugin[],
-	) {
-		return mapValues(
-			pluginRecords(plugins, "dependencies", element, this.ctx),
-			(target) => this.build(target),
-		);
 	}
 
 	private intern(node: ElementNode) {

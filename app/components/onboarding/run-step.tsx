@@ -1,3 +1,5 @@
+import uniq from "lodash/uniq";
+import uniqBy from "lodash/uniqBy";
 import { Fragment, type ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import { InfoTip } from "@/components/ui/info-tip";
@@ -23,7 +25,11 @@ import {
 import { onOptionChange } from "@/components/ui/option-change";
 import { RadioCard, RadioGroup } from "@/components/ui/radio-group";
 import { KNOWN_AGENT_LOGOS } from "@/lib/agent/mcp/agent-logos";
-import { byokProviders, hostedMakers } from "@/lib/onboarding/run-offers";
+import { modelMaker } from "@/lib/connectors/model-makers";
+import { listModels } from "@/lib/connectors/models";
+import { HOSTED_PROVIDER } from "@/lib/connectors/provider-catalog";
+import { SETUP_MEDIA } from "@/lib/onboarding/media-needs";
+import { byokProvidersFor } from "@/lib/onboarding/model-choice";
 import type { RunChoice } from "@/lib/onboarding/steps";
 import { LogoImage } from "../logo-image";
 import { ProviderIcon } from "../models/provider-icon";
@@ -31,8 +37,14 @@ import OpenSlopLogo from "../open-slop-logo";
 import { FloatingCard } from "./answer-card";
 import { StepFrame, type StepNav } from "./step-frame";
 
-const PROVIDERS = byokProviders();
-const MAKERS = hostedMakers();
+const PROVIDERS = uniq(SETUP_MEDIA.flatMap(byokProvidersFor));
+
+const HOSTED_MAKERS = uniqBy(
+	SETUP_MEDIA.flatMap(listModels)
+		.filter(({ provider }) => provider === HOSTED_PROVIDER)
+		.flatMap(({ model }) => modelMaker(model) ?? []),
+	"brand",
+);
 
 type FeatureProps = { icon: IconComponent; title: string; subtitle: string };
 
@@ -130,7 +142,7 @@ export function RunStep({
 						</Fact>
 					}
 					accounts={<Fact icon={<CheckCircle />}>Just this one</Fact>}
-					models={MAKERS.map(({ brand, logo }) => (
+					models={HOSTED_MAKERS.map(({ brand, logo }) => (
 						<LogoImage key={brand} logo={logo} alt={brand} size={16} />
 					))}
 				/>

@@ -73,6 +73,21 @@ describe("AttributeBadge", () => {
 				trimEnd: "4",
 			});
 		});
+
+		it("writes the side of a toggle picked to its element", async () => {
+			const clip = element("el", "video", "", { loop: "true" });
+			canvas = mountOnCanvas([clip]);
+			canvas.render(
+				<TooltipProvider>
+					<AttributeBadge element={clip} def={loopDef} />
+				</TooltipProvider>,
+			);
+
+			await click('[aria-label="Loop"] [role="radio"][aria-checked="false"]');
+
+			const [written] = requireElement(canvas.editor, "el");
+			expect(flatAttributes(written).loop).toBe("false");
+		});
 	});
 });
 

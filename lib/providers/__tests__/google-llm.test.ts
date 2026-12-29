@@ -12,7 +12,7 @@ import { GoogleLLM } from "../llm/google";
 import { rejected } from "../validate";
 
 const MODEL_ID = "gemini-4-neon";
-const IMAGE_BYTES = new Uint8Array([1, 2, 3, 4]);
+const IMAGE_BYTES = new TextEncoder().encode("RIFF\0\0\0\0WEBPVP8 ");
 const ELSEWHERE = "https://elsewhere.test";
 
 type Sent = {

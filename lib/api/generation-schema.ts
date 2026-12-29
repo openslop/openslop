@@ -105,7 +105,8 @@ export const AUDIO_FIELDS = {
 
 export const MUSIC_FIELDS = {
 	...AUDIO_FIELDS,
-	lyrics: z.enum([TOGGLE_OFF, TOGGLE_ON]).optional(),
+	vocals: z.enum([TOGGLE_OFF, TOGGLE_ON]).optional(),
+	lyrics: z.string().optional(),
 } as const;
 
 /** Captions read their media alone, so they take no prompt. */

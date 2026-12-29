@@ -27,6 +27,13 @@ beforeEach(() => {
 });
 afterEach(() => act(() => root.unmount()));
 
+it("opens the settings from the account menu", async () => {
+	await openMenu('button[aria-label="Account menu"]');
+	await chooseMenuItem("Settings");
+
+	expect(window.location.search).toBe("?settings=models");
+});
+
 it("signs the user out, then reloads the page as signed out", async () => {
 	const signingOut = Promise.withResolvers<void>();
 	vi.mocked(signOut).mockReturnValue(signingOut.promise);

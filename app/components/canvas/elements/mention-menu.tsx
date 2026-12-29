@@ -85,6 +85,7 @@ export function MentionMenu({
 			<PopoverAnchor virtualRef={caret} />
 			<PopoverContent
 				align="start"
+				aria-label="Named assets"
 				className="max-h-64 w-48 overflow-y-auto p-1 font-body"
 				onOpenAutoFocus={(event) => event.preventDefault()}
 				onCloseAutoFocus={(event) => event.preventDefault()}
