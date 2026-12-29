@@ -115,22 +115,14 @@ function Transcript({
 	);
 }
 
-function newChatBlocker(loading: boolean, empty: boolean) {
-	if (loading) return WAIT_FOR_SLOPPY;
-	if (empty) return "This chat is already empty";
-	return null;
-}
-
 export function NewChatButton() {
-	const empty = useSloppyMessages().length === 0;
 	const { loading, newConversation } = useSloppy();
-	const blocker = newChatBlocker(loading, empty);
 	return (
 		<AddButton
-			label={blocker ?? "New chat"}
+			label={loading ? WAIT_FOR_SLOPPY : "New chat"}
 			ariaLabel="New chat"
 			variant="quiet"
-			unavailable={blocker !== null}
+			unavailable={loading}
 			onClick={newConversation}
 		/>
 	);

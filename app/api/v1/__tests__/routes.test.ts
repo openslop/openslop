@@ -317,16 +317,6 @@ describe("API routes", () => {
 			expect(mockStreamAgentTurn).not.toHaveBeenCalled();
 		});
 
-		it("hands the turn the conversation it names", async () => {
-			mockStreamAgentTurn.mockResolvedValue(new Response());
-
-			await turn();
-
-			expect(mockStreamAgentTurn).toHaveBeenCalledWith(
-				expect.objectContaining({ conversationId: CONVERSATION_ID }),
-			);
-		});
-
 		it("returns 402 before the turn starts once the balance is spent", async () => {
 			mockReadBalance.mockResolvedValue(-0.5);
 

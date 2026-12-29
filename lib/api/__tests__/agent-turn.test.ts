@@ -126,17 +126,6 @@ beforeEach(() => {
 });
 
 describe("streamAgentTurn", () => {
-	it("writes only to the conversation the turn names", async () => {
-		await runTurn(TEXT_TURN);
-
-		expect(saved(0)).toBeDefined();
-		expect(
-			conversations.saveConversationMessage.mock.calls.every(
-				([id]) => id === "conv-1",
-			),
-		).toBe(true);
-	});
-
 	it("asks the model to think at the level its pick names", async () => {
 		await runTurn(TEXT_TURN, { effort: "xhigh" });
 

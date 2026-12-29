@@ -163,13 +163,6 @@ describe("SloppyProvider new conversation", () => {
 		expect(current().conversationId).not.toBe("c1");
 		expect(state.chat).toEqual({ id: current().conversationId, messages: [] });
 	});
-
-	it("doesn't start over while Sloppy is working", () => {
-		act(() => current().send("review it"));
-		act(() => current().newConversation());
-
-		expect(current().conversationId).toBe("c1");
-	});
 });
 
 describe("SloppyProvider tool calls", () => {

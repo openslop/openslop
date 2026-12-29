@@ -62,25 +62,14 @@ it("ends the chat with what is queued, each with a way to remove it", async () =
 });
 
 describe("NewChatButton", () => {
-	const newChat = () =>
-		container.querySelector('button[aria-label="New chat"]');
-
-	it("starts over from a chat with messages", async () => {
-		render(<NewChatButton />, { messages: [asked], loading: false });
-
-		expect(newChat()?.getAttribute("aria-disabled")).toBeNull();
-		await click('button[aria-label="New chat"]');
-		expect(sloppy.newConversation).toHaveBeenCalledTimes(1);
-	});
-
 	it.each([
-		["while Sloppy is working", [asked], true],
-		["on a chat that is already empty", [], false],
-	])("stays reachable but does nothing %s", async (_, messages, loading) => {
-		render(<NewChatButton />, { messages, loading });
+		["starts over", false, 1],
+		["does nothing while Sloppy is working", true, 0],
+	])("%s", async (_, loading, calls) => {
+		render(<NewChatButton />, { loading });
 
-		expect(newChat()?.getAttribute("aria-disabled")).toBe("true");
 		await click('button[aria-label="New chat"]');
-		expect(sloppy.newConversation).not.toHaveBeenCalled();
+
+		expect(sloppy.newConversation).toHaveBeenCalledTimes(calls);
 	});
 });

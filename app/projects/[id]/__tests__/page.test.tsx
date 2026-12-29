@@ -43,7 +43,7 @@ vi.mock("@/lib/api/provider-keys", () => ({
 	listProviderKeys: async () => [],
 }));
 vi.mock("@/lib/api/conversations", () => ({
-	loadTranscript: async () => server.messages,
+	loadConversation: async () => ({ id: "c1", messages: server.messages }),
 }));
 vi.mock("@/lib/supabase/server", () => ({
 	createClient: async () => ({

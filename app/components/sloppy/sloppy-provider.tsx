@@ -222,7 +222,6 @@ export function SloppyProvider({ children }: { children: ReactNode }) {
 				flushQueuedMessages();
 			},
 			newConversation: () => {
-				if (loading) return;
 				queuedMessages.setState([], true);
 				setConversation({ id: crypto.randomUUID(), messages: [] });
 			},
