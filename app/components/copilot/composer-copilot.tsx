@@ -258,7 +258,7 @@ export default function ComposerCopilot({
 					</div>
 				</div>
 				<div className="flex items-start justify-between gap-2 pt-2">
-					<div className="scrollbar-overlay scroll-fade-r flex min-w-0 items-center gap-1 overflow-x-auto *:shrink-0 sm:gap-2 lg:flex-wrap lg:overflow-visible">
+					<div className="scrollbar-overlay scroll-fade-x flex min-w-0 items-center gap-1 overflow-x-auto *:shrink-0 sm:gap-2 lg:flex-wrap lg:overflow-visible">
 						{media.inputElement}
 						<AttachMenu uploadMedia={media.openPicker} uploading={uploading} />
 						<SettingPill

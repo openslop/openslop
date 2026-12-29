@@ -2,7 +2,12 @@
 
 import { useCallback, useSyncExternalStore } from "react";
 
-export function useMediaValue<M extends EventTarget, T>(
+interface MediaEvents {
+	addEventListener(event: string, listener: () => void): void;
+	removeEventListener(event: string, listener: () => void): void;
+}
+
+export function useMediaValue<M extends MediaEvents, T>(
 	media: M | null,
 	events: readonly string[],
 	read: (media: M) => T,

@@ -4,11 +4,13 @@ import { z } from "zod";
 import { attributeSchemaFor } from "@/lib/canvas/element-connector";
 import {
 	AssetTypeSchema,
+	connectorOf,
 	ContentTypeSchema,
 	ElementTypeSchema,
 	type ElementType,
 } from "@/lib/canvas/types";
 import type { AttributeDef } from "@/lib/connectors/attributes/schema";
+import { listModels } from "@/lib/connectors/models";
 
 const ELEMENT_TEXT = `The element's content: the spoken line for speech; the prompt for every other content type; the appearance for asset_avatar, asset_location and asset_prop, and the style for asset_style. asset_voice and asset_references have none, so omit it.`;
 
@@ -34,15 +36,22 @@ function attributeValue(def: AttributeDef) {
 const shapeOf = (defs: readonly AttributeDef[]) =>
 	Object.fromEntries(defs.map((def) => [def.key, attributeValue(def)]));
 
+/** Every attribute a type can carry, whichever model it is on. */
+function defsOf(type: ElementType): readonly AttributeDef[] {
+	const connector = connectorOf(type);
+	if (!connector) return attributeSchemaFor(type).defs;
+	return listModels(connector).flatMap(
+		({ provider, model }) => attributeSchemaFor(type, { provider, model }).defs,
+	);
+}
+
 // A generated key infers as possibly undefined, which parsed JSON never holds.
 const attrsFor = (type: ElementType) =>
-	z.strictObject(shapeOf(attributeSchemaFor(type).defs)).partial() as z.ZodType<
+	z.strictObject(shapeOf(defsOf(type))).partial() as z.ZodType<
 		Record<string, string>
 	>;
 
-const everyAttribute = shapeOf(
-	ElementTypeSchema.options.flatMap((type) => attributeSchemaFor(type).defs),
-);
+const everyAttribute = shapeOf(ElementTypeSchema.options.flatMap(defsOf));
 
 const attrEdits = z
 	.strictObject(mapValues(everyAttribute, (value) => value.nullable()))

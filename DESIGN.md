@@ -42,7 +42,7 @@ Read before UI work. Flag code that deviates.
 - **Slopella** (`font-sans`, `font-title`): interface and titles.
 - **Inter** (`font-body`): body copy and form controls.
 - **`font-numeric`:** Slopella's tabular figures, for numbers that update in place. Never combine with `tabular-nums`.
-- **Instrument Serif:** the hero greeting only. **Sentient:** the entry-page wordmark only. No monospace stack.
+- **Instrument Serif:** the hero greeting only. **Sentient:** the entry-page wordmark only. No monospace stack, except `font-mono` for the text to copy in Connect via MCP.
 
 - Sizes come from the named scale (`text-badge-xs` to `text-hero`). Never `text-xs`, `text-sm`, or `text-[Npx]`.
 - Sizes from `text-label-xs` up set their own line-height. Add `leading-*` only to override; it has no effect beside `font-body` or `font-title`.

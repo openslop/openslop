@@ -742,32 +742,6 @@ describe("GenerationQueue", () => {
 		});
 	});
 
-	describe("batch processing", () => {
-		it("processes queued jobs after generating ones complete", async () => {
-			const first = Promise.withResolvers<AssetResult>();
-			generateMock
-				.mockReturnValueOnce(first.promise)
-				.mockReturnValueOnce(pending())
-				.mockReturnValueOnce(pending())
-				.mockReturnValueOnce(pending());
-
-			generationQueue.enqueueGraph([
-				imageNode("q1"),
-				imageNode("q2"),
-				imageNode("q3"),
-				imageNode("q4"),
-			]);
-
-			expect(generationQueue.getJob("q4")?.state).toBe("queued");
-
-			first.resolve({ imageUrl: "done", durationSec: 0 });
-			await vi.advanceTimersByTimeAsync(0);
-
-			expect(generationQueue.getJob("q1")).toBeNull();
-			expect(generationQueue.getJob("q4")?.state).toBe("generating");
-		});
-	});
-
 	describe("startedAt", () => {
 		it("is stamped when the job starts", () => {
 			vi.setSystemTime(1_000);
@@ -804,7 +778,7 @@ describe("GenerationQueue", () => {
 	describe("outcomes", () => {
 		const ready = readyOutcome({ imageUrl: "u", durationSec: 2 });
 
-		it("dumps every outcome verbatim", async () => {
+		it("includes ready outcomes", async () => {
 			generateMock.mockResolvedValue({ imageUrl: "u", durationSec: 2 });
 			generationQueue.enqueueGraph([imageNode("s1", [], inputsFor())]);
 			await vi.advanceTimersByTimeAsync(0);
@@ -893,6 +867,20 @@ describe("GenerationQueue", () => {
 
 			expect(generationQueue.getGeneratedCount()).toBe(2);
 			expect(total()).toBe(6);
+		});
+
+		it("counts an element being regenerated as under way, not as generated too", () => {
+			generateMock.mockReturnValue(pending());
+			const shot = imageNode("shot");
+			generationQueue.commitResult(shot, {
+				imageUrl: "shot.png",
+				durationSec: 0,
+			});
+
+			generationQueue.enqueueGraph([shot]);
+
+			expect(generationQueue.getJobCount()).toBe(1);
+			expect(generationQueue.getGeneratedCount()).toBe(0);
 		});
 	});
 

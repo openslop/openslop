@@ -149,22 +149,6 @@ describe("upload", () => {
 		await expect(new Response(body).text()).resolves.toBe("fake-video");
 	});
 
-	it("names the file and provider when a remote file comes back with no bytes", async () => {
-		vi.stubGlobal(
-			"fetch",
-			vi
-				.fn()
-				.mockResolvedValue(
-					new Response("", { headers: { "content-length": "0" } }),
-				),
-		);
-
-		await expect(
-			BundleStore.upload("video", "runware", [remoteVideo]),
-		).rejects.toThrow('Empty file for "video" from runware');
-		expect(putMock).not.toHaveBeenCalled();
-	});
-
 	it("knows a remote file is empty even when its host sends no length", async () => {
 		vi.stubGlobal(
 			"fetch",

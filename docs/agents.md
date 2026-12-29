@@ -9,13 +9,13 @@ Your own coding agent can work in OpenSlop: Claude Code, Codex, Cursor or any ot
 
 ## Connect
 
-Add OpenSlop as an MCP server in your agent, for example:
+Add OpenSlop as an MCP server in your agent. **Settings > MCP > Connect via MCP** has a tab for each agent with what to copy. For example, in Claude Code:
 
 ```bash
-claude mcp add --transport http openslop https://app.openslop.ai/api/mcp
+claude mcp add --transport http --scope user openslop https://app.openslop.ai/api/mcp
 ```
 
-In [local mode](local-mode.md), use `http://localhost:3000/api/mcp` instead. The first time, your agent opens a browser to sign in to OpenSlop and asks you to allow it. **Settings > MCP** has a prompt with the URL to paste into your agent, and lists the agents you've allowed so you can disconnect them.
+In [local mode](local-mode.md), use `http://localhost:3000/api/mcp` instead. The first time, your agent opens a browser to sign in to OpenSlop and asks you to allow it. **Settings > MCP** also lists the agents you've allowed so you can disconnect them.
 
 Then open a project in OpenSlop, or ask the agent for a new slop and open the link it gives you. The agent works on the project you opened last, and its edits show up as it makes them. OpenSlop's working rules and skills come with the server, so the agent writes scripts the way Sloppy does.
 

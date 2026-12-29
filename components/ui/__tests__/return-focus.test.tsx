@@ -15,7 +15,7 @@ function DialogFromPopover() {
 		<>
 			<Popover>
 				<PopoverTrigger>Options</PopoverTrigger>
-				<PopoverContent>
+				<PopoverContent aria-label="Options">
 					<button type="button" onClick={() => setOpen(true)}>
 						Edit
 					</button>

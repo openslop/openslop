@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, memo, type ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import {
 	FolderOpen,
 	FolderOpenFill,
@@ -238,7 +238,7 @@ function ResizablePanel({ children }: { children: ReactNode }) {
 	);
 }
 
-function EditorSidebarComponent() {
+export function EditorSidebar() {
 	const { active, setActive } = useEditorPanel();
 	const current = active ? PANELS[active] : null;
 
@@ -282,5 +282,3 @@ function EditorSidebarComponent() {
 		</div>
 	);
 }
-
-export const EditorSidebar = memo(EditorSidebarComponent);
