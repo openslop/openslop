@@ -1,6 +1,5 @@
 "use client";
 
-import type { ComponentProps } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -12,7 +11,9 @@ import {
 	DialogTitle,
 	DialogTrigger,
 } from "@/components/ui/dialog";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Tag } from "@/components/ui/icon";
+import { Skeleton } from "@/components/ui/skeleton";
 import { CONNECTOR_PRESENTATION } from "@/lib/connectors/presentation";
 import { formatCost, formatDateTime } from "@/lib/format";
 import { useProjectId } from "@/lib/project/project-provider";
@@ -23,32 +24,24 @@ import {
 import { modelLabel } from "./models/model-select";
 import { UsdAmount } from "./usd-amount";
 
-export function ProjectCostBadge({
-	children,
-	...props
-}: ComponentProps<typeof Badge>) {
-	return (
-		<Badge variant="subtle" {...props}>
-			<Tag />
-			{children}
-			<UsdAmount usd={useProjectCostUsd(useProjectId())} />
-		</Badge>
-	);
-}
-
 function ProjectCostBreakdown() {
 	const jobs = useProjectCostedJobs(useProjectId());
 	if (jobs === undefined)
 		return (
-			<p role="status" className="text-label text-muted-foreground">
-				Loading project costs…
-			</p>
+			<div aria-busy="true" className="flex flex-col gap-3">
+				<span className="sr-only">Loading project costs</span>
+				{[0, 1, 2].map((row) => (
+					<Skeleton key={row} className="h-10" />
+				))}
+			</div>
 		);
 	if (jobs.length === 0)
 		return (
-			<p role="status" className="text-label text-muted-foreground">
-				No project costs yet.
-			</p>
+			<EmptyState
+				icon={Tag}
+				title="No project costs yet"
+				description="Costs appear here when a job is billed."
+			/>
 		);
 	return (
 		<div

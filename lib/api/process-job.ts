@@ -7,7 +7,12 @@ import { chargedUsd, type AssetProvider } from "@/lib/providers/base";
 import type { VideoRequest } from "@/lib/providers/video/base";
 import type { BundleResponse } from "./asset-bundle";
 import { failIfExpired } from "./job-deadline";
-import { claimJob, loadJobForProcessing, updateJob, type JobRow } from "./jobs";
+import {
+	claimJob,
+	loadJobForProcessing,
+	updateJob,
+	type AssetJobRow,
+} from "./jobs";
 import { logger } from "./logger";
 import { familyFor, providerForPick } from "./route-families";
 
@@ -24,7 +29,7 @@ type ProviderReply =
 	| { kind: "pending"; metadata: { providerJobId: string } };
 
 // The route validated each request for its type, so each vendor call takes it as its own params.
-type CallProvider = (job: JobRow) => Promise<ProviderReply>;
+type CallProvider = (job: AssetJobRow) => Promise<ProviderReply>;
 
 const generate =
 	(type: Exclude<AssetConnectorType, "video">): CallProvider =>
@@ -72,7 +77,7 @@ const CALL_PROVIDER: Record<AssetConnectorType, CallProvider> = {
 	video: submitOrPollVideo,
 };
 
-async function failJob(job: JobRow, error: unknown): Promise<never> {
+async function failJob(job: AssetJobRow, error: unknown): Promise<never> {
 	logger.error(error, `Job ${job.id} failed`);
 	const charged = chargedUsd(error);
 	await updateJob(job.id, {
@@ -87,7 +92,7 @@ async function failJob(job: JobRow, error: unknown): Promise<never> {
 }
 
 async function recordReply(
-	job: JobRow,
+	job: AssetJobRow,
 	reply: ProviderReply,
 ): Promise<Redelivery | null> {
 	switch (reply.kind) {

@@ -17,7 +17,7 @@ const AssetJobRowSchema = JobRowSchema.extend({
 	connector_type: z.enum(ASSET_CONNECTOR_TYPES),
 });
 
-export type JobRow = z.infer<typeof AssetJobRowSchema>;
+export type AssetJobRow = z.infer<typeof AssetJobRowSchema>;
 
 /** What the poll answers with, plus what the deadline reads. */
 const JobPollRowSchema = AssetJobRowSchema.pick({
@@ -38,7 +38,7 @@ export async function createJob(input: {
 	userId: string;
 	projectId?: string | null;
 	connectorType: ConnectorType;
-	request: JobRow["request"];
+	request: AssetJobRow["request"];
 	status?: JobStatus;
 }): Promise<{ id: string }> {
 	const supabase = createServiceClient();
@@ -75,7 +75,7 @@ export async function getJob(
 
 export async function loadJobForProcessing(
 	jobId: string,
-): Promise<JobRow | null> {
+): Promise<AssetJobRow | null> {
 	const supabase = createServiceClient();
 	const { data, error } = await supabase
 		.from("jobs")

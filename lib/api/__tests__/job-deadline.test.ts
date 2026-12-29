@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { JobRow } from "@/lib/api/jobs";
+import type { AssetJobRow } from "@/lib/api/jobs";
 
 const mockUpdateJob = vi.fn();
 vi.mock("@/lib/api/jobs", () => ({
@@ -10,7 +10,7 @@ const { failIfExpired } = await import("@/lib/api/job-deadline");
 
 const MINUTE = 60_000;
 
-function job(overrides: Partial<JobRow> & { ageMs: number }): JobRow {
+function job(overrides: Partial<AssetJobRow> & { ageMs: number }): AssetJobRow {
 	const { ageMs, ...rest } = overrides;
 	return {
 		id: "job-1",

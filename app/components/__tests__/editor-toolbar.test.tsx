@@ -25,7 +25,7 @@ vi.mock("@/lib/generation/generation-queue-provider", () => ({
 		select({ isBusy: () => state.generating }),
 }));
 
-vi.mock("../project-cost-badge", () => ({ ToolbarProjectCost: () => null }));
+vi.mock("../project-cost-dialog", () => ({ ToolbarProjectCost: () => null }));
 
 vi.mock("@/lib/project/use-project", () => ({
 	useProject: (select: (state: { title: string }) => unknown) =>

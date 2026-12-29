@@ -18,7 +18,7 @@ import {
 import { useSloppy } from "./sloppy/sloppy-provider";
 import { WAIT_FOR_SLOPPY } from "./sloppy/turn-display";
 import { ExportButton } from "./player/export-button";
-import { ToolbarProjectCost } from "./project-cost-badge";
+import { ToolbarProjectCost } from "./project-cost-dialog";
 import UserProfile from "./user-profile";
 import editorStyles from "./editor.module.css";
 
