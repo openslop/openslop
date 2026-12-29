@@ -7,17 +7,12 @@ import {
 	type OSMLElement,
 } from "@/lib/canvas/osml-stream-parser";
 import { isScene } from "@/lib/canvas/scenes";
-import {
-	isContentType,
-	isMediaDraftType,
-	type AssetType,
-} from "@/lib/canvas/types";
+import { isContentType, type AssetType } from "@/lib/canvas/types";
 
 const clearScript = (editor: Editor) =>
 	Transforms.removeNodes(editor, { at: [], match: isScene });
 
 const isNewAsset = (editor: Editor, type: AssetType, name?: string): boolean =>
-	!isMediaDraftType(type) &&
 	!nameProblem(editor.children, type, name) &&
 	!findAsset(editor.children, type, name);
 

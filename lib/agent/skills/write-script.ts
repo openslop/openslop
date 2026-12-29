@@ -23,9 +23,9 @@ export const writeScript = {
 		- Keep their words EXACTLY, however long. Never summarize, rewrite or shorten, and never change, add or cut dialogue or prose. If you can't tell where the script starts, keep the text.
 		- Drop screenplay formatting (scene headings, stage directions, character cues, CONT'D), but use those details in the visuals, sound and music.
 		- Notes on look, mood, pacing or delivery shape the visuals, sound, music and delivery. They are never spoken.
-		- Apply any setting they state with its tool: set_title, update_script_settings, update_video_settings, or the assets for a character, voice or art style. Do requests about the text ("make this shorter") with edit_script after write_script.
+		- Apply any setting they state with its tool: set_title, update_script_settings, update_video_settings, or an asset in write_script for a character, voice or art style. Do requests about the text ("make this shorter") with edit_script after write_script.
 
 		## Writing
-		Call write_script once, with the assets the canvas lacks first (see assets) and then the whole script.
+		Call write_script once, with the assets the canvas lacks (see assets) and then the whole script.
 	`,
 } as const satisfies Skill;

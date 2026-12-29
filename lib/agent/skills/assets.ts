@@ -6,7 +6,7 @@ export const assets = {
 	description:
 		"Setting up the project's assets (characters, voices, locations, props, art style, reference images) for a new or existing script, and making one-off media outside it. Load it before adding or changing an asset in conjunction with writing or changing the script, or before making or editing one-off media.",
 	content: dedent`
-		A new script brings the assets it needs in write_script. Change assets with edit_script asset ops. Any visual that names an avatar, location or prop as {{Name}} gets its generated picture as a reference image.
+		Change assets with edit_script asset ops. Any visual that names an avatar, location or prop as {{Name}} gets its generated picture as a reference image.
 
 		A character consists of either an asset_avatar and/or an asset_voice with the same \`name\`. It can have one or both. References to characters (i.e. every {{Name}} in a prompt) use that exact name. Locations and props have names too, and every character, location and prop name is unique.
 		- asset_avatar: how a character looks. Its text is an image prompt for the character's picture.
@@ -18,8 +18,7 @@ export const assets = {
 		- asset_media_<type>: the Media panel's draft of each type, which generates into the media library instead of the script. Use it for one-off media: an in-between asset, an edit of an uploaded or generated image (put its URL in referenceImagesOverride), or anything else you can't use the canvas for. Generate it by id, then get the file from read_media.
 
 		## In a new script
-		Start write_script's OSML with the assets the script needs: an asset_voice for everyone who speaks (even only inside videos), an asset_avatar for every character on screen, an asset_location or asset_prop for every place or object in more than one visual, and an art style. Use the same attributes as edit_script's asset op, and never set a model. Example:
-		<asset_style>Soft watercolor storybook illustration, gentle brush strokes, warm light.</asset_style>
+		Start write_script's OSML with the assets the script needs: an asset_voice for everyone who speaks (even only inside videos), an asset_avatar for every character on screen, an asset_location or asset_prop for every place or object in more than one visual, and an art style. Use the same attributes as edit_script's asset op. Example:
 		<asset_avatar name="Red">A cheerful girl of eight with dark curly hair in two puffs and a red hooded cloak.</asset_avatar>
 		<asset_voice name="Red" gender="feminine" age="child" pitch="high" accent="american" description="bright, youthful" language="en"></asset_voice>
 

@@ -162,14 +162,13 @@ describe("createScriptWriter", () => {
 		expect(assetText(editor.children, "asset_style")).toBe("noir");
 	});
 
-	it("leaves off an asset the canvas could not name, and the user's media drafts", () => {
+	it("leaves off an asset the canvas could not name", () => {
 		const cottage = asset("asset_location", { name: "Cottage" });
 		const editor = makeEditor([cottage]);
 
 		createScriptWriter(editor)(
 			`<asset_avatar>Nobody</asset_avatar>
-			<asset_avatar name="Cottage">A house</asset_avatar>
-			<asset_media_image>A draft</asset_media_image>`,
+			<asset_avatar name="Cottage">A house</asset_avatar>`,
 		);
 
 		expect(editor.children).toEqual([cottage]);
