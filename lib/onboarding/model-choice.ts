@@ -26,18 +26,21 @@ export const byokProvidersFor = (media: SetupMedia): BYOKProvider[] =>
 export const isRecommended = (media: SetupMedia, { model }: ModelRef) =>
 	DEFAULT_MODELS[media].model === model;
 
-/** One on a provider already connected, then the recommended one. */
+/** A provider already connected, then the recommended model, then fewest keys: a provider serving more of the media in play. */
 export function defaultModel(
 	media: SetupMedia,
-	connected: BYOKProvider[],
+	{ active, connected }: { active: SetupMedia[]; connected: BYOKProvider[] },
 ): ByokModel {
+	const servedBy = active.map(byokProvidersFor);
 	const [best] = orderBy(
 		byokModels(media),
 		[
 			({ provider }) => connected.includes(provider),
 			(option) => isRecommended(media, option),
+			({ provider }) =>
+				servedBy.filter((providers) => providers.includes(provider)).length,
 		],
-		["desc", "desc"],
+		["desc", "desc", "desc"],
 	);
 	if (!best) throw new Error(`No BYOK provider serves ${media}`);
 	return { provider: best.provider, model: best.model };

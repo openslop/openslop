@@ -190,7 +190,7 @@ it("keeps the models it showed when a key connects along the way", async () => {
 	await press("Skip");
 
 	expect(server.account).toMatchObject({
-		models: { text: defaultModel("text", []) },
+		models: { text: defaultModel("text", { active: [], connected: [] }) },
 	});
 });
 

@@ -63,7 +63,6 @@ describe("OpenAIImage", () => {
 					prompt: "a cat",
 					size: "2048x1152",
 					output_format: "jpeg",
-					n: 1,
 				},
 			},
 		]);
@@ -114,17 +113,6 @@ describe("OpenAIImage", () => {
 			{ image_url: "https://img/style.avif.webp" },
 			{ image_url: "https://img/style.png" },
 		]);
-	});
-
-	it("sends at most the 16 images an edit takes", async () => {
-		await generate({
-			referenceImages: Array.from(
-				{ length: 20 },
-				(_, i) => `https://img/${i}.png`,
-			),
-		});
-
-		expect(sent[0]?.body.images).toHaveLength(16);
 	});
 
 	it("stores the decoded picture under the format it asked for", async () => {

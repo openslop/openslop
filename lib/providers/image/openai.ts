@@ -19,9 +19,6 @@ type RawImageResult = { data: string; format: ImageFormat } & RawResult;
 
 const API = "https://api.openai.com/v1/images";
 
-/** The edits endpoint takes at most 16 input images. */
-const MAX_INPUT_IMAGES = 16;
-
 // https://developers.openai.com/api/docs/pricing, USD per 1M tokens, the same for Sunburst and Flare.
 export const PRICE = { textInput: 5, imageInput: 8, imageOutput: 30 };
 
@@ -89,9 +86,7 @@ export class OpenAIImage
 			[
 				...cast.map(({ avatarUrl }) => avatarUrl),
 				...(params.referenceImages ?? []),
-			]
-				.slice(0, MAX_INPUT_IMAGES)
-				.map((url) => readableImage(new URL(url))),
+			].map((url) => readableImage(new URL(url))),
 		);
 		const response = await fetch(
 			`${API}/${images.length > 0 ? "edits" : "generations"}`,
@@ -106,7 +101,6 @@ export class OpenAIImage
 					prompt: renderPrompt(params.prompt, seats(cast, imageRef)),
 					size: `${width}x${height}`,
 					output_format: format === "jpg" ? "jpeg" : format,
-					n: 1,
 					...(images.length > 0 && {
 						images: images.map((url) => ({ image_url: url.href })),
 					}),
