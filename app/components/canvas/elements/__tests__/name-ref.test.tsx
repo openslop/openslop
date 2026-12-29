@@ -29,9 +29,6 @@ vi.mock("../named-asset/character-edit-dialog", () => ({
 		<div data-dialog={`character ${name}`} />
 	),
 }));
-vi.mock("../style/art-style-dialog", () => ({
-	ArtStyleDialog: () => null,
-}));
 
 const text = (id: string, value = "") => ({ id, text: value });
 

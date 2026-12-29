@@ -26,13 +26,11 @@ export const createVoiceSearchHandler = <TPicked extends ModelRef>(
 		},
 	});
 
-const previewParamsSchema = z.object({ voiceId: requiredVoiceId });
-
 export const createVoicePreviewHandler = <TPicked extends ModelRef>(
 	family: RouteFamily<TPicked>,
 ) =>
 	createSessionQueryRouteHandler({
-		schema: previewParamsSchema.and(family.model("speech")),
+		schema: z.object({ voiceId: requiredVoiceId }).and(family.model("speech")),
 		label: "Voice preview",
 		handle: async ({ user, input }) => {
 			const tts = await family.providerFor(user.id, "speech", input);

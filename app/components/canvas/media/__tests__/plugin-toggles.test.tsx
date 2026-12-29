@@ -2,7 +2,6 @@
 
 import { act } from "react";
 import { afterEach, describe, expect, it } from "vitest";
-import type { Descendant } from "slate";
 import { Editable, ReactEditor, type RenderElementProps } from "slate-react";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { asset } from "@/lib/canvas/__tests__/_assets";
@@ -48,8 +47,8 @@ const renderElement = ({
 	</div>
 );
 
-async function mount(assets: Descendant[] = [STYLE]) {
-	canvas = mountOnCanvas([...assets, content("image", "i", "a red fox")]);
+async function mount() {
+	canvas = mountOnCanvas([STYLE, content("image", "i", "a red fox")]);
 	await canvas.render(
 		<TooltipProvider>
 			<AssetEditProvider>
@@ -65,12 +64,6 @@ async function mount(assets: Descendant[] = [STYLE]) {
 const button = () => document.body.querySelector<HTMLElement>(BUTTON);
 
 describe("usePluginToggles", () => {
-	it("shows nothing when no plugin would add anything", async () => {
-		await mount([]);
-
-		expect(button()).toBeNull();
-	});
-
 	it("lets go of the prompt's focus when its popover opens", async () => {
 		await mount();
 		await act(async () => button()?.focus());

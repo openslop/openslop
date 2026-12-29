@@ -118,7 +118,11 @@ export function MediaPickerPopover({
 		<Popover open={open} onOpenChange={setOpen}>
 			{upload.inputElement}
 			<PopoverTrigger asChild>{children}</PopoverTrigger>
-			<PopoverContent align="end" className={THUMBNAIL_POPOVER_WIDTH}>
+			<PopoverContent
+				align="end"
+				aria-label="Media"
+				className={THUMBNAIL_POPOVER_WIDTH}
+			>
 				<PopoverHeader
 					title="Media"
 					icon={StockAlt}

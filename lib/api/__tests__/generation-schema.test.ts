@@ -179,15 +179,20 @@ describe("durationSeconds", () => {
 });
 
 describe("music fields", () => {
-	const music = (lyrics: string) =>
+	const music = (fields: Record<string, string>) =>
 		bodySchema(hostedModel("music"), MUSIC_FIELDS).safeParse({
 			prompt: "a ballad about the sea",
 			model: "Eleven Music v2.5",
-			lyrics,
+			...fields,
 		});
 
-	it.each(["true", "false"])("takes lyrics %j on music", (lyrics) => {
-		expect(music(lyrics).data?.lyrics).toBe(lyrics);
+	it.each(["true", "false"])("takes vocals %j on music", (vocals) => {
+		expect(music({ vocals }).data?.vocals).toBe(vocals);
+	});
+
+	it("takes lyrics as written", () => {
+		const lyrics = "Morning light\nSoftly the world begins";
+		expect(music({ lyrics }).data?.lyrics).toBe(lyrics);
 	});
 });
 

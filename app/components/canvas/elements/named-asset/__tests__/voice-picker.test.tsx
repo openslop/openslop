@@ -167,10 +167,6 @@ describe("VoicePicker", () => {
 		);
 	});
 
-	afterEach(() => {
-		vi.useRealTimers();
-	});
-
 	const search = async (
 		filters: VoiceSearchParams,
 		selectedVoiceId?: string,
@@ -237,10 +233,7 @@ describe("VoicePicker", () => {
 describe("VoiceEditor", () => {
 	let canvas: ReturnType<typeof mountOnCanvas>;
 	beforeEach(() => void vi.useFakeTimers());
-	afterEach(() => {
-		canvas.unmount();
-		vi.useRealTimers();
-	});
+	afterEach(() => canvas.unmount());
 
 	it("gives the character the voice picked from those found", async () => {
 		mockGatewaySequence([
