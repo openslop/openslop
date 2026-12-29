@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useCallback, useState, type ReactNode } from "react";
+import map from "lodash/map";
 import type { Editor } from "slate";
 import { useSlateStatic } from "slate-react";
 import {
@@ -15,16 +16,19 @@ import {
 import { Button } from "@/components/ui/button";
 import { sceneLabel } from "@/lib/canvas/constants";
 import { requireElement } from "@/lib/canvas/editor-ops";
+import { getCanvasElements } from "@/lib/canvas/assets";
 import { isContentElement } from "@/lib/canvas/guards";
+import { isGeneratable } from "@/lib/canvas/types";
 import { parentSceneId, sceneNumberOf } from "@/lib/canvas/scenes";
 import { plural } from "@/lib/format";
 import { useGenerationQueue } from "@/lib/generation/generation-queue-provider";
-import type { GenerationNode, NodeId } from "@/lib/generation/graph";
+import type { NodeId } from "@/lib/generation/graph";
 import {
 	planRun,
 	type PulledIn,
 	type RunPlan,
 } from "@/lib/generation/plan-run";
+import { useLiveNodes } from "@/lib/generation/use-live-nodes";
 import { ELEMENT_CONFIGS } from "../elements/element-configs";
 import { scrollToElement } from "../utils/scroll-to";
 import { type ConfirmRun, ConfirmRunContext } from "./confirm-run-context";
@@ -71,11 +75,10 @@ function PulledInRow({
 	);
 }
 
-// Radix keeps the content mounted through its exit animation, so a closed run stays held, as it was listed, until the next.
-type Held = { roots: GenerationNode[]; plan: RunPlan } & (
-	| { open: true }
-	| { open: false; shown?: NodeId }
-);
+// Radix keeps the content mounted through its exit animation, so a closed run keeps the plan it listed.
+type Held =
+	| { open: true; rootIds: NodeId[]; kept: ReadonlySet<NodeId> }
+	| { open: false; plan: RunPlan; shown?: NodeId };
 
 function PulledInDialog({
 	plan,
@@ -137,26 +140,41 @@ function PulledInDialog({
 	);
 }
 
+const NO_ROOTS: NodeId[] = [];
+
 /** Every generate control queues through here, so none replaces results outside what it asked for without saying so. */
 export function RunConfirmProvider({ children }: { children: ReactNode }) {
 	const queue = useGenerationQueue();
+	const editor = useSlateStatic();
 	const [held, setHeld] = useState<Held>();
 
-	const confirmRun: ConfirmRun = (roots) => {
-		const plan = planRun(roots, queue);
-		if (plan.pulledIn.length === 0) queue.enqueuePlan(plan);
-		else setHeld({ roots, plan, open: true });
+	// Planned from the canvas as it is now, so an undo or an edit while open changes the list instead of breaking it.
+	const rootIds = held?.open ? held.rootIds : NO_ROOTS;
+	const rootElements = useCallback(
+		() =>
+			getCanvasElements(editor.children)
+				.filter(isGeneratable)
+				.filter(({ id }) => rootIds.includes(id)),
+		[editor, rootIds],
+	);
+	const roots = useLiveNodes(rootElements);
+	const plan = held?.open ? planRun(roots, queue, held.kept) : held?.plan;
+
+	const confirmRun: ConfirmRun = (runRoots) => {
+		const first = planRun(runRoots, queue);
+		if (first.pulledIn.length === 0) queue.enqueuePlan(first);
+		else setHeld({ open: true, rootIds: map(runRoots, "id"), kept: new Set() });
 	};
 
 	const keep = (id: NodeId) =>
-		setHeld((current) => {
-			if (!current) return current;
-			const kept = new Set([...current.plan.kept, id]);
-			return { ...current, plan: planRun(current.roots, queue, kept) };
-		});
+		setHeld((current) =>
+			current?.open
+				? { ...current, kept: new Set([...current.kept, id]) }
+				: current,
+		);
 
 	const close = (shown?: NodeId) =>
-		setHeld((current) => current && { ...current, open: false, shown });
+		setHeld(plan && { open: false, plan, shown });
 
 	// Closing hands focus back to the button that ran, which cancels any scroll already under way.
 	const scrollToShown = () => {
@@ -168,9 +186,9 @@ export function RunConfirmProvider({ children }: { children: ReactNode }) {
 		<ConfirmRunContext value={confirmRun}>
 			{children}
 			<AlertDialog open={held?.open ?? false} onOpenChange={() => close()}>
-				{held && (
+				{plan && (
 					<PulledInDialog
-						plan={held.plan}
+						plan={plan}
 						onKeep={keep}
 						onShow={close}
 						onClosed={scrollToShown}

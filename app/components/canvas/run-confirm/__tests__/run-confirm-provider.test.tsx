@@ -1,11 +1,26 @@
 // @vitest-environment happy-dom
 
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { ElementNode, GenerationNode } from "@/lib/generation/graph";
-import { GenerationQueue } from "@/lib/generation/queue";
-import { imageNode as node } from "@/lib/generation/__tests__/_graph";
+import { act } from "react";
+import { Transforms, type Descendant } from "slate";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { asset } from "@/lib/canvas/__tests__/_assets";
 import { content, scene } from "@/lib/canvas/__tests__/_fixtures";
+import { getCanvasElements } from "@/lib/canvas/assets";
+import { isGeneratable, type ContentElement } from "@/lib/canvas/types";
+import {
+	PREVIOUS_VISUAL,
+	START_FRAME_ATTR,
+} from "@/lib/connectors/video/start-frame";
+import { buildCtx } from "@/lib/generation/__tests__/_context";
+import { buildNodes } from "@/lib/generation/generation-graph";
+import {
+	LiveGraphProvider,
+	useResolveNode,
+} from "@/lib/generation/live-graph-provider";
+import { GenerationQueue } from "@/lib/generation/queue";
+import { ProjectProvider } from "@/lib/project/project-provider";
+import { ProjectStoreProvider } from "@/lib/project/project-store-provider";
+import { createProjectStore } from "@/lib/project/store";
 import {
 	click,
 	clickButton,
@@ -24,12 +39,6 @@ vi.mock("@/lib/generation/generate-for-element", () => ({
 	generateForElement: () => new Promise(() => {}),
 }));
 
-const commit = (target: ElementNode) =>
-	queue.commitResult(target, {
-		imageUrl: `${target.id}-${target.inputs.prompt}.png`,
-		durationSec: 0,
-	});
-
 const scrolls: { to: string; focused: string | undefined }[] = [];
 
 vi.mock("../../utils/scroll-to", () => ({
@@ -37,21 +46,29 @@ vi.mock("../../utils/scroll-to", () => ({
 		scrolls.push({ to, focused: document.activeElement?.id }),
 }));
 
-/** Scene 3 carries on from scene 2, which carries on from scene 1. */
-function chain(style: string) {
-	const first = node("first", [], { reads: { "the art style": style } });
-	const second = node("second", [first]);
-	const third = node("third", [second]);
-	return { first, second, third };
-}
+const carryingOn = (id: string, text: string): ContentElement => ({
+	...content("video", id, text),
+	generationAttributes: { [START_FRAME_ATTR]: PREVIOUS_VISUAL },
+});
 
-const canvas = [
-	scene([content("image", "first")], "s1"),
-	scene([content("image", "second")], "s2"),
-	scene([content("image", "third")], "s3"),
+/** Scene 3's video carries on from scene 2's, which carries on from scene 1's image. */
+const chain = (opening: string) => [
+	scene([content("image", "first", opening)], "s1"),
+	scene([carryingOn("second", "it walks")], "s2"),
+	scene([carryingOn("third", "it sits")], "s3"),
 ];
 
-const text = () => document.body.textContent ?? "";
+/** Every element generated from `before`, so what changed since is stale. */
+function generated(before: Descendant[]) {
+	queue = new GenerationQueue();
+	const elements = getCanvasElements(before).filter(isGeneratable);
+	for (const node of buildNodes(elements, buildCtx(elements)))
+		queue.commitResult(node, {
+			imageUrl: `${node.id}.png`,
+			videoUrl: `${node.id}.mp4`,
+			durationSec: 1,
+		});
+}
 
 const rows = () =>
 	Array.from(
@@ -63,10 +80,18 @@ const rows = () =>
 const queued = () =>
 	["first", "second", "third"].filter((id) => queue.getJob(id) !== null);
 
-function Run({ roots }: { roots: GenerationNode[] }) {
+function Run({ root }: { root: string }) {
 	const confirmRun = useConfirmRun();
+	const resolve = useResolveNode();
+	const { editor } = mounted;
+	const run = () => {
+		const element = getCanvasElements(editor.children)
+			.filter(isGeneratable)
+			.find(({ id }) => id === root);
+		if (element) confirmRun([resolve(element)]);
+	};
 	return (
-		<button type="button" id="run" onClick={() => confirmRun(roots)}>
+		<button type="button" id="run" onClick={run}>
 			Run
 		</button>
 	);
@@ -74,20 +99,22 @@ function Run({ roots }: { roots: GenerationNode[] }) {
 
 let mounted: ReturnType<typeof mountOnCanvas>;
 
-beforeEach(() => {
-	queue = new GenerationQueue();
-	const before = chain("noir");
-	commit(before.first);
-	commit(before.second);
-	commit(before.third);
+const open = (canvas: Descendant[], root = "third") => {
 	mounted = mountOnCanvas(canvas);
-});
-
-const open = (roots: GenerationNode[]) => {
 	mounted.render(
-		<RunConfirmProvider>
-			<Run roots={roots} />
-		</RunConfirmProvider>,
+		<ProjectProvider
+			projectId="project-1"
+			initialScript=""
+			initialTranscript={[]}
+		>
+			<ProjectStoreProvider store={createProjectStore()}>
+				<LiveGraphProvider>
+					<RunConfirmProvider>
+						<Run root={root} />
+					</RunConfirmProvider>
+				</LiveGraphProvider>
+			</ProjectStoreProvider>
+		</ProjectProvider>,
 	);
 	document.getElementById("run")?.focus();
 	return click("#run");
@@ -100,17 +127,19 @@ afterEach(() => mounted.unmount());
 
 describe("RunConfirmProvider", () => {
 	it("lists each result outside the run it would replace, where it is and why", async () => {
-		await open([chain("watercolor").third]);
+		generated(chain("a dog"));
+		await open(chain("a cat"));
 
 		expect(document.body.querySelector('[role="alertdialog"]')).not.toBeNull();
 		expect(rows()).toEqual([
-			expect.stringContaining("Scene 1 · ImageThe art style changed"),
-			expect.stringContaining("Scene 2 · ImageFirst changed"),
+			expect.stringContaining("Scene 1 · ImageThe prompt changed"),
+			expect.stringContaining("Scene 2 · Video"),
 		]);
 	});
 
 	it("drops a kept row and what it alone made stale, and keeps it once confirmed", async () => {
-		await open([chain("watercolor").third]);
+		generated(chain("a dog"));
+		await open(chain("a cat"));
 
 		await click('button[aria-label="Keep this one: Scene 1 · Image"]');
 
@@ -122,7 +151,8 @@ describe("RunConfirmProvider", () => {
 	});
 
 	it("keeps nothing when cancelled after keeping a row", async () => {
-		await open([chain("watercolor").third]);
+		generated(chain("a dog"));
+		await open(chain("a cat"));
 
 		await click('button[aria-label="Keep this one: Scene 1 · Image"]');
 		await cancel();
@@ -131,30 +161,44 @@ describe("RunConfirmProvider", () => {
 		expect(queued()).toEqual([]);
 	});
 
+	it("lists the canvas as it is now when an element is undone while open", async () => {
+		generated(chain("a dog"));
+		await open(chain("a cat"));
+
+		await act(async () => Transforms.removeNodes(mounted.editor, { at: [0] }));
+
+		expect(rows()).toEqual([expect.stringContaining("Scene 1 · Video")]);
+		await confirm();
+		expect(queued()).toEqual(["second", "third"]);
+	});
+
 	it("scrolls to what uses a result only after focus is back on the button that ran", async () => {
 		scrolls.length = 0;
-		await open([node("third", [chain("watercolor").first])]);
+		generated(chain("a dog"));
+		await open(chain("a cat"));
 
 		await clickButton("Show what uses it");
 		await vi.waitFor(() =>
-			expect(scrolls).toEqual([{ to: "third", focused: "run" }]),
+			expect(scrolls).toEqual([{ to: "second", focused: "run" }]),
 		);
 
 		expect(queued()).toEqual([]);
 	});
 
 	it("names an asset by what the element using it calls it", async () => {
-		const maya = asset("asset_voice", { name: "Maya" });
-		const voice = (style: string) =>
-			node(maya.id, [], { reads: { "the art style": style } });
-		commit(voice("noir"));
-		mounted.editor.children = [maya, ...canvas];
+		const maya = (look: string) => ({
+			...asset("asset_avatar", { name: "Maya", text: look }),
+			id: "maya",
+		});
+		const canvas = (look: string) => [
+			maya(look),
+			scene([content("image", "shot", "{{Maya}} waves")], "s1"),
+		];
+		generated(canvas("tall"));
 
-		await open([
-			{ ...node("third"), dependsOn: { "Maya's voice": voice("watercolor") } },
-		]);
+		await open(canvas("short"), "shot");
 
-		expect(text()).toContain("Maya's voiceThe art style changed");
+		expect(rows()).toEqual([expect.stringContaining("Maya's image")]);
 	});
 
 	it("runs everything it listed when confirmed, and still lists it while it closes", async () => {
@@ -163,7 +207,8 @@ describe("RunConfirmProvider", () => {
 		);
 		exitAnimation.textContent =
 			'[data-state="closed"] { animation-name: exit; }';
-		await open([chain("watercolor").third]);
+		generated(chain("a dog"));
+		await open(chain("a cat"));
 
 		await confirm();
 
