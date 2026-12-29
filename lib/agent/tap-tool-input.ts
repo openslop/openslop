@@ -1,40 +1,56 @@
 import get from "lodash/get";
 import isString from "lodash/isString";
 import { parsePartialJson, type UIMessageChunk } from "ai";
-import type { ScriptSink } from "@/lib/script/script-writer";
 
 type Call = {
 	id: string;
 	field: string;
-	sink: ScriptSink;
+	write: (text: string) => void;
 	json: string;
 	written: number;
+	timer?: ReturnType<typeof setTimeout>;
 };
 
 const writeNewText = (call: Call, input: unknown) => {
 	const text: unknown = get(input, call.field);
 	// A repaired partial escape can parse shorter than the last read, so never rewind.
 	if (!isString(text) || text.length <= call.written) return;
-	call.sink.write(text.slice(call.written));
+	const newText = text.slice(call.written);
 	call.written = text.length;
+	call.write(newText);
 };
 
-/** Passes chunks through, writing each tapped tool's `fields` entry to a sink as its input streams in; tapped calls come one at a time. */
+/** Waits out the turn, since a write per token falls behind the stream. */
+const writeSoon = (
+	call: Call,
+	controller: TransformStreamDefaultController<UIMessageChunk>,
+) => {
+	call.timer ??= setTimeout(async () => {
+		call.timer = undefined;
+		try {
+			writeNewText(call, (await parsePartialJson(call.json)).value);
+		} catch (error) {
+			controller.error(error);
+		}
+	});
+};
+
+/** Passes chunks through, writing each tapped tool's `fields` entry as its input streams in; tapped calls come one at a time. */
 export function tapToolInputText(
 	fields: ReadonlyMap<string, string>,
-	open: () => ScriptSink,
+	open: () => (text: string) => void,
 ): TransformStream<UIMessageChunk, UIMessageChunk> {
 	let call: Call | undefined;
 	const start = (id: string, field: string): Call => ({
 		id,
 		field,
-		sink: open(),
+		write: open(),
 		json: "",
 		written: 0,
 	});
 
 	return new TransformStream({
-		async transform(chunk, controller) {
+		transform(chunk, controller) {
 			controller.enqueue(chunk);
 			switch (chunk.type) {
 				case "tool-input-start": {
@@ -45,7 +61,7 @@ export function tapToolInputText(
 				case "tool-input-delta": {
 					if (call?.id !== chunk.toolCallId) return;
 					call.json += chunk.inputTextDelta;
-					writeNewText(call, (await parsePartialJson(call.json)).value);
+					writeSoon(call, controller);
 					return;
 				}
 				case "tool-input-available": {
@@ -57,7 +73,6 @@ export function tapToolInputText(
 							: start(chunk.toolCallId, field);
 					call = undefined;
 					writeNewText(done, chunk.input);
-					done.sink.flush();
 				}
 			}
 		},
