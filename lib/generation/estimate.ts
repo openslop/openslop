@@ -3,6 +3,8 @@ import {
 	optionalResolution,
 	optionalVideoDuration,
 } from "@/lib/api/request-schema-fields";
+import { nodeReferenceImages } from "@/lib/connectors/image/plugins/reference-images";
+import { nodeCharacterImages } from "@/lib/connectors/plugins/character-assets";
 import { modelEntry, videoUsd } from "@/lib/connectors/models";
 import { priceUsd } from "@/lib/connectors/provider-catalog";
 import type {
@@ -11,26 +13,30 @@ import type {
 	ModelRef,
 } from "@/lib/connectors/types";
 import type { GenerationNode } from "./graph";
-import type { NodeInputs } from "./inputs";
 
 const ClipSchema = z.object({
 	...optionalResolution,
 	...optionalVideoDuration,
 });
 
+const referenceImageCount = (node: GenerationNode) =>
+	nodeReferenceImages(node.inputs).length + nodeCharacterImages(node).length;
+
 const VENDOR_ESTIMATES: {
 	[T in AssetConnectorType]: (
 		entry: ModelEntries[T],
-		inputs: NodeInputs,
+		node: GenerationNode,
 	) => number | undefined;
 } = {
-	image: ({ usdPerImage }) => usdPerImage,
-	video: (entry, { attributes }) =>
-		videoUsd(entry, ClipSchema.parse(attributes)),
-	speech: ({ usdPerCharacter }, { prompt }) => prompt.length * usdPerCharacter,
+	image: ({ usdPerImage, usdPerReferenceImage = 0 }, node) =>
+		usdPerImage + usdPerReferenceImage * referenceImageCount(node),
+	video: (entry, { inputs }) =>
+		videoUsd(entry, ClipSchema.parse(inputs.attributes)),
+	speech: ({ usdPerCharacter }, { inputs }) =>
+		inputs.prompt.length * usdPerCharacter,
 	sound: ({ usdPerRun }) => usdPerRun,
-	// The model picks a song's length from its prompt.
-	music: () => undefined,
+	// Unset where the model picks a song's length from its prompt.
+	music: ({ usdPerRun }) => usdPerRun,
 	// Priced by the length of audio a run may still be making.
 	captions: () => undefined,
 };
@@ -38,13 +44,13 @@ const VENDOR_ESTIMATES: {
 const vendorEstimate = <T extends AssetConnectorType>(
 	type: T,
 	model: ModelRef,
-	inputs: NodeInputs,
-) => VENDOR_ESTIMATES[type](modelEntry(type, model), inputs);
+	node: GenerationNode,
+) => VENDOR_ESTIMATES[type](modelEntry(type, model), node);
 
 export function estimateUsd(node: GenerationNode): number | undefined {
 	// Finding a voice makes no job, though it runs on a speech model.
 	if ("elementType" in node && node.elementType === "asset_voice") return 0;
 	const { connectorType, model } = node.request;
-	const usd = vendorEstimate(connectorType, model, node.inputs);
+	const usd = vendorEstimate(connectorType, model, node);
 	return usd === undefined ? undefined : priceUsd(model.provider, usd);
 }

@@ -36,7 +36,7 @@ const REQUESTS: Record<ModelId, (params: MusicRequest) => FalRequest> = {
 				? prompt
 				: `${prompt}\n\nInstrumental, no vocals.`,
 		},
-		costUsd: () => 0.1,
+		costUsd: () => FAL_MUSIC_MODELS["Lyria 3.5"].usdPerRun,
 	}),
 	"minimax/music-3": ({ prompt, lyrics }) => ({
 		input: {
@@ -51,7 +51,7 @@ const REQUESTS: Record<ModelId, (params: MusicRequest) => FalRequest> = {
 		...(lyrics
 			? { task: "generate/song", input: { prompt, lyrics } }
 			: { task: "generate/instrumental", input: { prompt } }),
-		costUsd: () => 0.15,
+		costUsd: () => FAL_MUSIC_MODELS["Mureka 9.5"].usdPerRun,
 	}),
 };
 

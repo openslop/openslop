@@ -28,6 +28,7 @@ export const RUNWARE_IMAGE_MODELS = {
 		description:
 			"xAI's image model, strong at prompt-faithful scenes and edits from a reference image.",
 		usdPerImage: 0.06,
+		usdPerReferenceImage: 0.01,
 	},
 	"GPT Image 2.6 Sunburst": {
 		id: "openai:gpt-image@2.6-sunburst",

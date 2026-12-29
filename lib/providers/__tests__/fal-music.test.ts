@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { TOGGLE_OFF, TOGGLE_ON } from "@/lib/canvas/types";
+import { FAL_MUSIC_MODELS } from "@/lib/connectors/music/fal/models";
 import { FalMusic } from "../music/fal";
 import { spyBundleStore } from "./_bundle-store";
 import { wav } from "./_wav";
@@ -142,7 +143,7 @@ describe("FalMusic", () => {
 			});
 
 			expect(request()?.body).toEqual({ prompt: "A ballad about the sea" });
-			expect(costUsd).toBe(0.1);
+			expect(costUsd).toBe(FAL_MUSIC_MODELS["Lyria 3.5"].usdPerRun);
 		});
 	});
 
@@ -183,7 +184,7 @@ describe("FalMusic", () => {
 				url: "https://queue.fal.run/mureka/v9.5/generate/instrumental",
 				body: { prompt: "Calm lofi beat, 1:30, no lyrics." },
 			});
-			expect(costUsd).toBe(0.15);
+			expect(costUsd).toBe(FAL_MUSIC_MODELS["Mureka 9.5"].usdPerRun);
 		});
 
 		it("sings the lyrics on its song endpoint", async () => {
@@ -199,7 +200,7 @@ describe("FalMusic", () => {
 					lyrics: LYRICS,
 				},
 			});
-			expect(costUsd).toBe(0.15);
+			expect(costUsd).toBe(FAL_MUSIC_MODELS["Mureka 9.5"].usdPerRun);
 		});
 	});
 });

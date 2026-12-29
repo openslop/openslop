@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_DURATION_SEC } from "@/lib/canvas/types";
+import { REFERENCE_IMAGES_ATTR } from "@/lib/connectors/attributes/reference-images";
 import { RUNWARE_IMAGE_MODELS } from "@/lib/connectors/image/runware/models";
 import { listModels, modelEntry } from "@/lib/connectors/models";
+import { FAL_MUSIC_MODELS } from "@/lib/connectors/music/fal/models";
 import { priceUsd } from "@/lib/connectors/provider-catalog";
 import { ELEVENLABS_SFX_MODELS } from "@/lib/connectors/sfx/elevenlabs/models";
 import { CARTESIA_TTS_MODELS } from "@/lib/connectors/tts/cartesia/models";
@@ -93,7 +95,34 @@ describe("estimateUsd", () => {
 		).toBe(0);
 	});
 
-	it("leaves music unpriced, since the model picks its length", () => {
+	it("adds each reference image at the model's rate", () => {
+		const model = "Grok Imagine 2.0";
+		const grok = RUNWARE_IMAGE_MODELS[model];
+		const node = {
+			...imageNode("n", [], {
+				prompt: "{{Ada}} waves",
+				attributes: { [REFERENCE_IMAGES_ATTR]: "/a.png,/b.png" },
+			}),
+			dependsOn: { "Ada's image": imageNode("ada") },
+		};
+
+		expect(
+			estimateUsd({
+				...node,
+				request: { ...node.request, model: { provider: "runware", model } },
+			}),
+		).toBeCloseTo(grok.usdPerImage + 3 * grok.usdPerReferenceImage);
+	});
+
+	it("prices a flat-rate song per run", () => {
+		const model = "Lyria 3.5";
+
+		expect(estimate("music", { provider: "fal", model })).toBe(
+			FAL_MUSIC_MODELS[model].usdPerRun,
+		);
+	});
+
+	it("leaves music unpriced where the model picks its length", () => {
 		expect(
 			estimate("music", { provider: "openslop", model: "Eleven Music v2.5" }),
 		).toBeUndefined();

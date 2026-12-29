@@ -10,6 +10,7 @@ import type {
 } from "@/lib/connectors/types";
 import { foundVoice, speakerVoices } from "@/lib/connectors/voice/voices";
 import type { Dependency } from "@/lib/generation/declare";
+import type { GenerationNode } from "@/lib/generation/graph";
 import { getPromptText } from "@/lib/generation/inputs";
 
 export type ParamsWithCharacters = {
@@ -28,6 +29,12 @@ const shownImages: Dependency = (element, { canvas }) =>
 			imageLabel(name),
 			findImageAsset(canvas, name),
 		]),
+	);
+
+/** The characters whose pictures a node's run sends. */
+export const nodeCharacterImages = ({ inputs, dependsOn }: GenerationNode) =>
+	referencedNames(inputs.prompt).filter(
+		(name) => imageLabel(name) in dependsOn,
 	);
 
 const characterOf = (ctx: PluginContext, name: string): Character => {

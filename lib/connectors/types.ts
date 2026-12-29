@@ -65,6 +65,7 @@ export type VisualModelEntry = ModelEntry & {
 export type ImageModelEntry = VisualModelEntry & {
 	formats?: readonly [ImageFormat, ...ImageFormat[]];
 	usdPerImage: number;
+	usdPerReferenceImage?: number;
 };
 
 /** A video model also says the longest clip it generates in one go. */
@@ -87,9 +88,10 @@ export type LlmModelEntry = ModelEntry & {
 	efforts: readonly [Effort, ...Effort[]];
 };
 
-/** A music model says when it sings lyrics written apart from its prompt. */
+/** A music model says when it sings lyrics written apart from its prompt, and its price when that is flat. */
 export type MusicModelEntry = ModelEntry & {
 	takesLyrics?: true;
+	usdPerRun?: number;
 };
 
 /** What each connector type's catalog entries carry. */
