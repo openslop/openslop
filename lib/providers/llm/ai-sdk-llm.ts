@@ -97,11 +97,6 @@ async function imageFile(mediaType: string, url: URL) {
 
 const fitImages = ({ maxImages, sentUrl }: ImageRules) =>
 	({
-		// The AI SDK downloads an image whose URL the model doesn't list, and only a URL can be resized.
-		overrideSupportedUrls: async ({ model }) => ({
-			...(await model.supportedUrls),
-			"image/*": [/^https?:\/\//],
-		}),
 		transformParams: async ({ params }) => {
 			const prompt = keepNewestImages(params.prompt, {
 				max: maxImages,

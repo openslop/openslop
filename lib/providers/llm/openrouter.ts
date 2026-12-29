@@ -29,6 +29,11 @@ const reasoningEffort = {
 	}),
 } satisfies LanguageModelMiddleware;
 
+/** The SDK lists only some image URLs, and the AI SDK downloads the rest, so they can't be resized. */
+const imageUrls = {
+	overrideSupportedUrls: () => ({ "image/*": [/^https?:\/\//] }),
+} satisfies LanguageModelMiddleware;
+
 const OPENROUTER: AiSdkVendor = {
 	model: (apiKey, modelId) => createOpenRouter({ apiKey }).chat(modelId),
 	// Caching the last block too keeps a turn's transcript warm across its round trips.
@@ -41,7 +46,7 @@ const OPENROUTER: AiSdkVendor = {
 		maxImages: 100,
 		sentUrl: (url) => resizedImage("openrouter", url, 2048),
 	}),
-	middleware: [reasoningEffort],
+	middleware: [imageUrls, reasoningEffort],
 };
 
 export class OpenRouterLLM implements LLMProvider {
