@@ -63,9 +63,11 @@ describe("contactSheets", () => {
 	});
 
 	it("times a clip's frames in the whole video, stopping short of the shot after its cut", async () => {
-		const [{ times }] = await sheetsOf("clip", 1200, 600, 603);
+		const [{ times }] = await sheetsOf("clip", 1200, 1.3, 8.3);
 
-		expect(times).toEqual([600, 601, 602]);
+		expect(times).toHaveLength(7);
+		expect(times[0]).toBe(1.3);
+		expect(times.at(-1)).toBeCloseTo(7.3);
 	});
 
 	it.each([

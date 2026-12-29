@@ -2,6 +2,7 @@ import chunk from "lodash/chunk";
 import range from "lodash/range";
 import {
 	decodeFrames,
+	lastFrameSec,
 	toJpeg,
 	type DecodedFrame,
 } from "@/lib/connectors/video/capture-frames";
@@ -70,7 +71,10 @@ export const contactSheets = memoAsync(
 			videoUrl,
 			(lengthSec) => {
 				const trim = trimClip(lengthSec, startSec, endSec);
-				return range(trim.trimStartSec, trimPointSec(trim, "end"));
+				return range(
+					trim.trimStartSec,
+					lastFrameSec(trimPointSec(trim, "end")),
+				);
 			},
 			TILE_EDGE_PX,
 		);
