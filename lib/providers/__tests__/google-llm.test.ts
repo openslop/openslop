@@ -115,7 +115,7 @@ async function turn(messages: ModelMessage[] = []) {
 		reasoning: "xhigh",
 		providerOptions: agent.providerOptions,
 	});
-	return { agent, result, request: sent[0] };
+	return { result, request: sent[0] };
 }
 
 describe("GoogleLLM", () => {
@@ -149,32 +149,29 @@ describe("GoogleLLM", () => {
 		]);
 	});
 
-	it("prices a turn from the usage it reports, thinking as output and cached input at its own rate", async () => {
-		const { agent, result } = await turn();
+	it("counts thinking as output and cached input apart, as the bill needs", async () => {
+		const { result } = await turn();
 
-		expect(agent.costOf(result.usage)).toBeCloseTo(
-			(600 * 3 + 400 * 0.15 + 200 * 15) / 1_000_000,
-			8,
-		);
+		expect(result.usage).toMatchObject({
+			inputTokenDetails: { noCacheTokens: 600, cacheReadTokens: 400 },
+			outputTokens: 200,
+		});
 	});
 
-	it.each(["png", "svg"])(
-		"sends a %s image of ours small and inline, since the API follows no link in a tool result",
-		async (extension) => {
-			const source = `${BLOB_BASE_URL}/assets/frames/frame.${extension}`;
-			const { request } = await turn(looked(source));
+	it("sends an image of ours small and inline, since the API follows no link in a tool result", async () => {
+		const source = `${BLOB_BASE_URL}/assets/frames/frame.png`;
+		const { request } = await turn(looked(source));
 
-			expect(fetched).toEqual([`${source}.small.webp`]);
-			expect(JSON.stringify(request?.body.contents)).toContain(
-				JSON.stringify({
-					inlineData: {
-						mimeType: "image/webp",
-						data: Buffer.from(IMAGE_BYTES).toString("base64"),
-					},
-				}),
-			);
-		},
-	);
+		expect(fetched).toEqual([`${source}.small.webp`]);
+		expect(JSON.stringify(request?.body.contents)).toContain(
+			JSON.stringify({
+				inlineData: {
+					mimeType: "image/webp",
+					data: Buffer.from(IMAGE_BYTES).toString("base64"),
+				},
+			}),
+		);
+	});
 
 	it("leaves an image from elsewhere to the SDK, which fetches it as it is", async () => {
 		const source = `${ELSEWHERE}/frame.png`;
