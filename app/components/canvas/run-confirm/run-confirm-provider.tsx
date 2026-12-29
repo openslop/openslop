@@ -17,7 +17,6 @@ import { sceneLabel } from "@/lib/canvas/constants";
 import { requireElement } from "@/lib/canvas/editor-ops";
 import { isContentElement } from "@/lib/canvas/guards";
 import { parentSceneId, sceneNumberOf } from "@/lib/canvas/scenes";
-import { isContentType } from "@/lib/canvas/types";
 import { plural } from "@/lib/format";
 import { useGenerationQueue } from "@/lib/generation/generation-queue-provider";
 import type { GenerationNode, NodeId } from "@/lib/generation/graph";
@@ -37,11 +36,6 @@ function placeOf(editor: Editor, { node, label }: PulledIn): string {
 	const scene = sceneNumberOf(editor.children, parentSceneId(editor, path));
 	return `${sceneLabel(scene)} · ${ELEMENT_CONFIGS[element.type].label}`;
 }
-
-const typeLabel = ({ request: { connectorType } }: GenerationNode): string =>
-	isContentType(connectorType)
-		? ELEMENT_CONFIGS[connectorType].label.toLowerCase()
-		: "element";
 
 function PulledInRow({
 	pulledIn,
@@ -70,7 +64,7 @@ function PulledInRow({
 					Keep this one
 				</Button>
 				<Button type="button" variant="ghost" size="xs" onClick={onShow}>
-					Show the {typeLabel(pulledIn.dependent)} that uses it
+					Show what uses it
 				</Button>
 			</span>
 		</li>
@@ -101,7 +95,7 @@ function PulledInDialog({
 			? {
 					title: `This will also regenerate ${count} ${plural(count, "result")}`,
 					description:
-						"What you asked for uses these, and they are out of date. Keep the ones you want, or change what uses them so it no longer depends on them.",
+						"What you asked for uses these out-of-date results. Keep the ones you want, or change what uses them.",
 					action: `Regenerate all ${count}`,
 				}
 			: {

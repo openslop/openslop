@@ -134,7 +134,7 @@ describe("RunConfirmProvider", () => {
 		scrolls.length = 0;
 		await open([node("third", [chain("watercolor").first])]);
 
-		await clickButton("Show the image that uses it");
+		await clickButton("Show what uses it");
 		await vi.waitFor(() =>
 			expect(scrolls).toEqual([{ to: "third", focused: "run" }]),
 		);
