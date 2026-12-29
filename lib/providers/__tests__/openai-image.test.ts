@@ -115,19 +115,22 @@ describe("OpenAIImage", () => {
 		]);
 	});
 
-	it("stores the decoded picture under the format it asked for", async () => {
-		await generate({ format: "webp" });
+	it("asks for a GIF with frames at most 960px a side and stores it as one", async () => {
+		await generate({ format: "gif", width: 1440, height: 2560 });
 
-		expect(sent[0]?.body).toMatchObject({ output_format: "webp" });
+		expect(sent[0]?.body).toMatchObject({
+			size: "528x960",
+			output_format: "gif",
+		});
 		expect(upload).toHaveBeenCalledWith(
 			"image",
 			"openai",
 			[
 				{
 					key: "image",
-					filename: "output.webp",
+					filename: "output.gif",
 					data: Buffer.from("hello"),
-					contentType: "image/webp",
+					contentType: "image/gif",
 				},
 			],
 			undefined,

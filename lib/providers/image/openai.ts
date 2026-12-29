@@ -13,6 +13,7 @@ import type { ImageGenerateParams } from "@/lib/connectors/types";
 import { BaseProvider, type RawResult } from "../base";
 import { readableImage, validateOpenAIKey } from "../openai";
 import { requestedSize } from "../requested-size";
+import { gifSize } from "./gif-size";
 import type { ImageProvider } from "../types";
 
 type RawImageResult = { data: string; format: ImageFormat } & RawResult;
@@ -80,7 +81,8 @@ export class OpenAIImage
 		const entry = openaiModel(params.model);
 		if (!entry) throw new Error(`OpenAI has no image model "${params.model}"`);
 		const format = params.format ?? imageFormats(entry)[0];
-		const { width, height } = requestedSize(entry, params);
+		const size = requestedSize(entry, params);
+		const { width, height } = format === "gif" ? gifSize(size) : size;
 		const cast = pictured(params.characterAssets ?? []);
 		const images = await Promise.all(
 			[
