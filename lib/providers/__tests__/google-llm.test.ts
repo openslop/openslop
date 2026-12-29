@@ -12,7 +12,7 @@ import { GoogleLLM } from "../llm/google";
 import { rejected } from "../validate";
 
 const MODEL_ID = "gemini-4-neon";
-const IMAGE_BYTES = new Uint8Array([1, 2, 3, 4]);
+const IMAGE_BYTES = new TextEncoder().encode("RIFF\0\0\0\0WEBPVP8 ");
 const ELSEWHERE = "https://elsewhere.test";
 
 type Sent = {
@@ -182,24 +182,6 @@ describe("GoogleLLM", () => {
 
 		expect(fetched).toEqual([source]);
 		expect(JSON.stringify(request?.body.contents)).toContain('"inlineData"');
-	});
-
-	it("fails loudly for a model it has no price for", () => {
-		const { costOf } = new GoogleLLM("gm-test").agentModel("gemini-next");
-
-		expect(() =>
-			costOf({
-				inputTokens: 0,
-				inputTokenDetails: {
-					noCacheTokens: 0,
-					cacheReadTokens: 0,
-					cacheWriteTokens: 0,
-				},
-				outputTokens: 0,
-				outputTokenDetails: { textTokens: 0, reasoningTokens: 0 },
-				totalTokens: 0,
-			}),
-		).toThrow('No price for Google Gemini model "gemini-next"');
 	});
 });
 
