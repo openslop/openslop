@@ -28,7 +28,7 @@ function CharacterPill({ name }: { name: string }) {
 	return (
 		<div className={cn(inlineControlClassName, "max-w-[140px] shrink-0 pl-1")}>
 			<NamedAssetImage name={name} className="rounded-md" />
-			<span className="truncate text-label-xs">{name}</span>
+			<span className="truncate">{name}</span>
 		</div>
 	);
 }
