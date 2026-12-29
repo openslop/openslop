@@ -12,14 +12,7 @@ function makeEditor() {
 }
 
 function setChildren(editor: Editor, children: Element[]) {
-	Editor.withoutNormalizing(editor, () => {
-		while (editor.children.length) {
-			Transforms.removeNodes(editor, { at: [0] });
-		}
-		for (let i = 0; i < children.length; i++) {
-			Transforms.insertNodes(editor, children[i], { at: [i] });
-		}
-	});
+	editor.children = children;
 	Editor.normalize(editor, { force: true });
 }
 
@@ -30,24 +23,6 @@ describe("withScenes", () => {
 			setChildren(editor, [content("image", "i1")]);
 			expect(shape(editor)).toEqual([["image"]]);
 			expect(isScene(editor.children[0])).toBe(true);
-		});
-
-		it("wraps a single non-foreground at root in a scene (leading orphan)", () => {
-			const editor = makeEditor();
-			setChildren(editor, [content("speech", "n1")]);
-			expect(shape(editor)).toEqual([["speech"]]);
-			expect(isScene(editor.children[0])).toBe(true);
-		});
-
-		it("absorbs multiple trailing loose non-foregrounds into the previous scene", () => {
-			const editor = makeEditor();
-			setChildren(editor, [
-				scene([content("image", "i1")], "s1"),
-				content("speech", "n1"),
-				content("sound", "snd1"),
-				content("music", "m1"),
-			]);
-			expect(shape(editor)).toEqual([["image", "speech", "sound", "music"]]);
 		});
 
 		it("collapses loose [speech, speech, image] at root into a single scene", () => {

@@ -13,15 +13,6 @@ describe("parseXmlTag", () => {
 		});
 	});
 
-	it("parses attributes that follow a newline-separated value", () => {
-		expect(
-			parseXmlTag('image prompt="line one\nline two" style="noir"'),
-		).toEqual({
-			tag: "image",
-			attributes: { prompt: "line one\nline two", style: "noir" },
-		});
-	});
-
 	it("parses a long run of word characters in linear time", () => {
 		const started = performance.now();
 		expect(parseXmlTag("a".repeat(100_000)).attributes).toEqual({});

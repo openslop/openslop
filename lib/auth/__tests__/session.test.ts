@@ -23,7 +23,6 @@ const CALLBACK = "https://app.test/auth/callback";
 beforeEach(() => {
 	signInWithOtp.mockResolvedValue({ error: null });
 	signInWithOAuth.mockResolvedValue({ error: null });
-	signOutFn.mockResolvedValue({ error: null });
 	vi.stubGlobal("window", {
 		location: { origin: "https://app.test", search: "" },
 	});

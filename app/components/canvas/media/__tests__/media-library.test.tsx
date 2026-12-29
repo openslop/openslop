@@ -25,6 +25,7 @@ import {
 	openMenu,
 } from "@/app/components/canvas/__tests__/_mount";
 import { asset, element, stored } from "@/lib/canvas/__tests__/_assets";
+import { requireAsset } from "@/lib/canvas/assets";
 import { findElementById } from "@/lib/canvas/editor-ops";
 import { flatAttributes } from "@/lib/canvas/element-attributes";
 import { scene } from "@/lib/canvas/__tests__/_fixtures";
@@ -223,12 +224,6 @@ describe("MediaLibrary", () => {
 					url: "https://a/gen",
 					costUsd: 0.12,
 				},
-				{
-					kind: "image",
-					name: "uploaded.png",
-					url: "https://a/up",
-					uploaded: true,
-				},
 			]),
 		);
 		expect(document.body.textContent).not.toContain("$");
@@ -285,7 +280,32 @@ describe("MediaLibrary", () => {
 		const [video] = findElementById(canvas.editor, "v1") ?? [];
 		expect(video && flatAttributes(video)).toMatchObject({
 			startFrame: PIC,
-			uploadedFrame: PIC,
+		});
+	});
+
+	it("adds a picture to a scene's reference images from Use as", async () => {
+		await openWithPicture(
+			element("i1", "image", "a fox", {
+				referenceImagesOverride: stored("den.png"),
+			}),
+		);
+
+		await chooseTileMenuItem("pic", "Use as", "Reference image", "Scene 1");
+
+		const [image] = findElementById(canvas.editor, "i1") ?? [];
+		expect(image && flatAttributes(image)).toMatchObject({
+			referenceImagesOverride: `${stored("den.png")},${PIC}`,
+		});
+	});
+
+	it("adds a picture to the references of what the panel is making", async () => {
+		await openWithPicture(element("i1", "image", "a fox"));
+
+		await chooseTileMenuItem("pic", "Add to references");
+
+		const draft = requireAsset(canvas.editor.children, "asset_media_image");
+		expect(flatAttributes(draft)).toMatchObject({
+			referenceImagesOverride: PIC,
 		});
 	});
 });

@@ -106,6 +106,12 @@ describe("applyTemplate", () => {
 		expect(settings().length).toBe(getTemplate("pov-life").length);
 	});
 
+	it("drops the format of the script before it, so Sloppy picks one that fits", () => {
+		store.getState().updateScriptSettings({ format: "audiobook" });
+		apply("pov-life");
+		expect(settings().format).toBe("auto");
+	});
+
 	it("keeps the language the user picked", () => {
 		store.getState().updateScriptSettings({ language: "es" });
 		apply("pov-life");

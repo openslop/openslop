@@ -3,7 +3,11 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createUIMessageStreamResponse, type UIMessageChunk } from "ai";
+import {
+	createUIMessageStreamResponse,
+	type FinishReason,
+	type UIMessageChunk,
+} from "ai";
 import { toast } from "sonner";
 import type { Editor } from "slate";
 import type { SloppyMessage } from "@/lib/agent/types";
@@ -13,6 +17,8 @@ import { content, scene } from "@/lib/canvas/__tests__/_fixtures";
 import { withScenes } from "@/lib/canvas/editor/with-scenes";
 import { getElementBodyText } from "@/lib/canvas/osml-serializer";
 import { getContentElements } from "@/lib/canvas/scenes";
+import { ProjectStoreProvider } from "@/lib/project/project-store-provider";
+import { createProjectStore, ProjectDataSchema } from "@/lib/project/store";
 import { SloppyProvider, useSloppy } from "../sloppy-provider";
 
 const { runTool, textModel, fetchOrThrow } = vi.hoisted(() => ({
@@ -35,7 +41,6 @@ vi.mock("@/lib/agent/tools/use-agent-tools", () => ({
 }));
 let editor: Editor;
 vi.mock("slate-react", () => ({ useSlateStatic: () => editor }));
-vi.mock("@/lib/project/use-project", () => ({ useProject: () => "medium" }));
 vi.mock("@/lib/connectors/use-default-models", () => ({
 	useDefaultModels: () => ({ text: textModel() }),
 }));
@@ -75,7 +80,7 @@ const begin = (messageId: string): UIMessageChunk[] => [
 	{ type: "start-step" },
 ];
 
-const end = (finishReason: "stop" | "tool-calls"): UIMessageChunk[] => [
+const end = (finishReason: FinishReason): UIMessageChunk[] => [
 	{ type: "finish-step" },
 	{ type: "finish", finishReason },
 ];
@@ -125,9 +130,13 @@ beforeEach(async () => {
 	root = createRoot(container);
 	await settle(() =>
 		root.render(
-			<SloppyProvider>
-				<Probe onRender={(control) => (sloppy = control)} />
-			</SloppyProvider>,
+			<ProjectStoreProvider
+				store={createProjectStore(ProjectDataSchema.parse({ effort: "high" }))}
+			>
+				<SloppyProvider>
+					<Probe onRender={(control) => (sloppy = control)} />
+				</SloppyProvider>
+			</ProjectStoreProvider>,
 		),
 	);
 	await settle(() => sloppy.send("write a script"));
@@ -169,6 +178,22 @@ it("says why when a turn fails", async () => {
 	);
 	expect(sloppy.loading).toBe(false);
 });
+
+it.each<FinishReason>(["content-filter", "length"])(
+	"says so, and goes no further, when the model ends a turn early with %s",
+	async (finishReason) => {
+		runTool.mockResolvedValueOnce({ ok: true, output: "the script" });
+
+		await settle(() => {
+			steps[0].stream(...begin("a1"), readScript, ...end(finishReason));
+			steps[0].close();
+		});
+
+		expect(toast.error).toHaveBeenCalledOnce();
+		expect(sloppy.loading).toBe(false);
+		expect(steps).toHaveLength(1);
+	},
+);
 
 it("stops working once the user leaves the project", async () => {
 	const tool = Promise.withResolvers<ToolOutcome>();
@@ -214,6 +239,12 @@ it("tells Sloppy why a tool failed", async () => {
 			errorText: "no element n1",
 		}),
 	);
+});
+
+it("runs a turn at the effort the project picked", () => {
+	expect(requests()).toMatchObject([
+		["/api/third-party/agent", { effort: "high" }],
+	]);
 });
 
 it("finishes a turn on the model it began with, and starts the next on the one picked since", async () => {

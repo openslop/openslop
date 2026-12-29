@@ -46,6 +46,15 @@ const TEXT_TURN: LanguageModelV3StreamPart[] = [
 	finish,
 ];
 
+const toolCallTurn = (
+	toolName: string,
+	input: string,
+): LanguageModelV3StreamPart[] => [
+	{ type: "stream-start", warnings: [] },
+	{ type: "tool-call", toolCallId: "call-1", toolName, input },
+	{ ...finish, finishReason: { unified: "tool-calls", raw: "tool_use" } },
+];
+
 const asked = (text: string): SloppyMessage => ({
 	id: `m-user-${text}`,
 	role: "user",
@@ -159,13 +168,12 @@ describe("streamAgentTurn", () => {
 	});
 
 	it("logs a cost it could not record", async () => {
-		const error = vi.spyOn(logger, "error").mockImplementation(() => {});
 		recordSpend.mockRejectedValueOnce(new Error("insert failed"));
 
 		await runTurn(TEXT_TURN);
 
 		await vi.waitFor(() =>
-			expect(error).toHaveBeenCalledWith(
+			expect(logger.error).toHaveBeenCalledWith(
 				new Error("insert failed"),
 				"Sloppy turn spend",
 			),
@@ -173,7 +181,6 @@ describe("streamAgentTurn", () => {
 	});
 
 	it("hands the editor a model failure as its message, and logs the whole error", async () => {
-		const error = vi.spyOn(logger, "error").mockImplementation(() => {});
 		const failure = new Error("model overloaded");
 
 		const chunks = await runTurn([
@@ -185,8 +192,8 @@ describe("streamAgentTurn", () => {
 			type: "error",
 			errorText: "model overloaded",
 		});
-		expect(error).toHaveBeenCalledOnce();
-		expect(error).toHaveBeenCalledWith(failure, "Sloppy turn");
+		expect(logger.error).toHaveBeenCalledOnce();
+		expect(logger.error).toHaveBeenCalledWith(failure, "Sloppy turn");
 	});
 
 	it("stores the assistant message the step produced", async () => {
@@ -208,16 +215,9 @@ describe("streamAgentTurn", () => {
 
 	// A call answered with an error is what sends the model back round to retry.
 	it("hands a call it could not read back as that call's own failure", async () => {
-		const chunks = await runTurn([
-			{ type: "stream-start", warnings: [] },
-			{
-				type: "tool-call",
-				toolCallId: "call-1",
-				toolName: "set_title",
-				input: '{"title": <parameter name="title">Moon Cat}',
-			},
-			{ ...finish, finishReason: { unified: "tool-calls", raw: "tool_use" } },
-		]);
+		const chunks = await runTurn(
+			toolCallTurn("set_title", '{"title": <parameter name="title">Moon Cat}'),
+		);
 
 		expect(chunks).toContainEqual(
 			expect.objectContaining({
@@ -230,16 +230,9 @@ describe("streamAgentTurn", () => {
 	});
 
 	it("runs a call whose input had one stray closing brace", async () => {
-		const chunks = await runTurn([
-			{ type: "stream-start", warnings: [] },
-			{
-				type: "tool-call",
-				toolCallId: "call-1",
-				toolName: "edit_script",
-				input: '{"ops":[{"op":"remove","id":"n1"}}]}',
-			},
-			{ ...finish, finishReason: { unified: "tool-calls", raw: "tool_use" } },
-		]);
+		const chunks = await runTurn(
+			toolCallTurn("edit_script", '{"ops":[{"op":"remove","id":"n1"}}]}'),
+		);
 
 		expect(chunks).toContainEqual(
 			expect.objectContaining({
@@ -252,38 +245,22 @@ describe("streamAgentTurn", () => {
 	});
 
 	it("logs input the model will retry as a warning naming the tool", async () => {
-		const warn = vi.spyOn(logger, "warn").mockImplementation(() => {});
-		const error = vi.spyOn(logger, "error").mockImplementation(() => {});
+		await runTurn(toolCallTurn("set_title", JSON.stringify({ title: 3 })));
 
-		await runTurn([
-			{ type: "stream-start", warnings: [] },
-			{
-				type: "tool-call",
-				toolCallId: "call-1",
-				toolName: "set_title",
-				input: JSON.stringify({ title: 3 }),
-			},
-			{ ...finish, finishReason: { unified: "tool-calls", raw: "tool_use" } },
-		]);
-
-		expect(warn).toHaveBeenCalledWith(
+		expect(logger.warn).toHaveBeenCalledWith(
 			expect.objectContaining({ toolName: "set_title" }),
 			"Sloppy made an invalid set_title call",
 		);
-		expect(error).not.toHaveBeenCalled();
+		expect(logger.error).not.toHaveBeenCalled();
 	});
 
 	it("surfaces a tool call for the editor to run", async () => {
-		const chunks = await runTurn([
-			{ type: "stream-start", warnings: [] },
-			{
-				type: "tool-call",
-				toolCallId: "call-1",
-				toolName: "edit_script",
-				input: JSON.stringify({ ops: [{ op: "remove", id: "n1" }] }),
-			},
-			{ ...finish, finishReason: { unified: "tool-calls", raw: "tool_use" } },
-		]);
+		const chunks = await runTurn(
+			toolCallTurn(
+				"edit_script",
+				JSON.stringify({ ops: [{ op: "remove", id: "n1" }] }),
+			),
+		);
 
 		expect(chunks).toContainEqual(
 			expect.objectContaining({

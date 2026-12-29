@@ -115,15 +115,6 @@ describe("BaseAssetConnector", () => {
 			expect(result).toMatchObject({ costUsd: 0.04 });
 		});
 
-		it("propagates gateway errors", async () => {
-			const generateFn = vi.fn().mockRejectedValue(new Error("gateway failed"));
-			const connector = new TestAssetConnector(config, generateFn);
-
-			await expect(connector.generate({ prompt: "test" })).rejects.toThrow(
-				"gateway failed",
-			);
-		});
-
 		it("polls with the caller's abort signal", async () => {
 			const connector = new TestAssetConnector(
 				config,

@@ -1,12 +1,4 @@
-import {
-	afterEach,
-	beforeEach,
-	describe,
-	expect,
-	it,
-	vi,
-	type Mock,
-} from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_MODELS } from "@/lib/connectors/models";
 import type { AssetResult } from "@/lib/connectors/types";
 import type { generateForElement } from "@/lib/generation/generate-for-element";
@@ -26,7 +18,7 @@ import {
 } from "../captions-job";
 import { toCaption } from "../word-captions";
 
-let generateMock: Mock<typeof generateForElement>;
+const generateMock = vi.fn<typeof generateForElement>();
 
 vi.mock("@/lib/generation/generate-for-element", () => ({
 	generateForElement: (...args: Parameters<typeof generateForElement>) =>
@@ -42,22 +34,15 @@ const stt = () =>
 	elementCaptionsNode(queue, element, DEFAULT_MODELS.captions, "project-1");
 
 describe("an element's captions job", () => {
-	let stopRecording: () => void;
-	let record: Mock<(version: CommittedVersion) => void>;
+	const record = vi.fn<(version: CommittedVersion) => void>();
 
 	beforeEach(async () => {
 		vi.useFakeTimers();
-		generateMock = vi.fn<typeof generateForElement>();
 		queue = new GenerationQueue();
-		record = vi.fn();
-		stopRecording = queue.onCommitted(record);
+		queue.onCommitted(record);
 		generateMock.mockResolvedValue(spoken);
 		queue.enqueueGraph([imageNode("speech")]);
 		await vi.runAllTimersAsync();
-	});
-
-	afterEach(() => {
-		stopRecording();
 	});
 
 	it("lands the words on the element, under its inputs, and records no version of their own", async () => {
@@ -158,9 +143,7 @@ describe("a library file's captions job", () => {
 	it("lands the words on the file and leaves no outcome behind", async () => {
 		queue = new GenerationQueue();
 		const store = songStore();
-		generateMock = vi
-			.fn<typeof generateForElement>()
-			.mockResolvedValue({ durationSec: 2, textTimestamps: heard });
+		generateMock.mockResolvedValue({ durationSec: 2, textTimestamps: heard });
 		const node = mediaCaptionsNode(
 			store,
 			song,

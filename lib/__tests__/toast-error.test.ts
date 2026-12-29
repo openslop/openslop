@@ -1,10 +1,15 @@
-import { describe, expect, it, vi } from "vitest";
-import { toast } from "sonner";
+// @vitest-environment happy-dom
+
+import { act, createElement } from "react";
+import { createRoot } from "react-dom/client";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
+import { toast, Toaster } from "sonner";
 import { OUT_OF_BALANCE_STATUS } from "../api/error-envelope";
 import { ApiError } from "../clients/http";
+import { HOSTED_PROVIDER } from "../connectors/provider-catalog";
 import { toastError } from "../toast-error";
 
-vi.mock("sonner", () => ({ toast: { error: vi.fn() } }));
+vi.mock("sonner", { spy: true });
 
 const errorToast = vi.mocked(toast.error);
 
@@ -34,15 +39,27 @@ describe("toastError", () => {
 		});
 	});
 
-	it("offers to add funds when the hosted balance has run out", () => {
-		toastError(
-			new ApiError("You've run out of balance", null, OUT_OF_BALANCE_STATUS),
+	it("opens the funds dialog from Add funds when the hosted balance has run out", () => {
+		vi.useFakeTimers();
+		const container = document.body.appendChild(document.createElement("div"));
+		const root = createRoot(container);
+		onTestFinished(() => act(() => root.unmount()));
+		act(() => root.render(createElement(Toaster)));
+		act(() => {
+			toastError(
+				new ApiError("You've run out of balance", null, OUT_OF_BALANCE_STATUS),
+			);
+			vi.runAllTimers();
+		});
+
+		act(() =>
+			Array.from(container.querySelectorAll("button"))
+				.find(({ textContent }) => textContent === "Add funds")
+				?.click(),
 		);
-		expect(errorToast).toHaveBeenCalledWith(
-			"You've run out of balance",
-			expect.objectContaining({
-				action: expect.objectContaining({ label: "Add funds" }),
-			}),
+
+		expect(window.location.search).toBe(
+			`?settings=models&provider=${HOSTED_PROVIDER}`,
 		);
 	});
 

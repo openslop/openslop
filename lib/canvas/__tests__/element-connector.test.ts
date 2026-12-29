@@ -42,7 +42,7 @@ describe("resolveElementConnector", () => {
 			[],
 		);
 		expect(connector.model).toEqual(DEFAULT_IMAGE_MODEL);
-		expect(connector.config).toBe(registry.image);
+		expect(connector.config).toEqual(registry.image);
 	});
 });
 
@@ -141,6 +141,6 @@ describe("media drafts", () => {
 		const draft = asset("asset_media_image");
 		const connector = resolveElementConnector(draft, registry, [draft]);
 		expect(connector.type).toBe("image");
-		expect(connector.config).toBe(registry.image);
+		expect(connector.config).toEqual(registry.image);
 	});
 });

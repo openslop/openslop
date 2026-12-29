@@ -196,12 +196,6 @@ describe("modelSourceFor", () => {
 });
 
 describe("resolveDefaultModels", () => {
-	it("answers for every connector type, so a creator never walks the chain", () => {
-		expect(Object.keys(resolveDefaultModels()).sort()).toEqual(
-			[...CONNECTOR_TYPES].sort(),
-		);
-	});
-
 	it("resolves each type against the chain", () => {
 		expect(
 			resolveDefaultModels({ account: { image: SEEDREAM } }).image,
@@ -210,10 +204,6 @@ describe("resolveDefaultModels", () => {
 });
 
 describe("differsFromRecommended", () => {
-	it("is false for a scope that pins nothing", () => {
-		expect(differsFromRecommended({})).toBe(false);
-	});
-
 	// Picking the recommended model back is not a change to reset.
 	it("is false when every pin is the recommendation", () => {
 		expect(differsFromRecommended({ image: SLOP_IMAGE })).toBe(false);

@@ -25,7 +25,6 @@ function ProjectHistoryHotkeys({ editor }: { editor: CanvasEditor }) {
 
 function mountHistoryKeymap() {
 	const editor = withHistory(withReact(createEditor()));
-	editor.defaultModels = () => ({});
 	editor.children = [scene([content("speech")])];
 	const undo = vi.spyOn(editor, "undo").mockImplementation(() => {});
 	const redo = vi.spyOn(editor, "redo").mockImplementation(() => {});
@@ -41,7 +40,7 @@ function mountHistoryKeymap() {
 			</Slate>,
 		),
 	);
-	return { container, editor, undo, redo };
+	return { container, undo, redo };
 }
 
 function platformModifier() {
@@ -54,10 +53,7 @@ function press(
 	target: HTMLElement,
 	key: string,
 	modifiers: Partial<
-		Pick<
-			KeyboardEvent,
-			"ctrlKey" | "metaKey" | "shiftKey" | "altKey" | "isComposing"
-		>
+		Pick<KeyboardEvent, "ctrlKey" | "metaKey" | "shiftKey">
 	> = {},
 ) {
 	const event = new KeyboardEvent("keydown", {
@@ -146,8 +142,6 @@ describe("project history keymap", () => {
 
 		press(slateEditor, "z", mod);
 		press(button, "z", mod);
-		press(button, "z", { ...mod, altKey: true });
-		press(button, "z", { ...mod, isComposing: true });
 		expect(undo).toHaveBeenCalledTimes(1);
 		expect(redo).not.toHaveBeenCalled();
 	});

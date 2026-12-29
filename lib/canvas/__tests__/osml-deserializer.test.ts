@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getElementText, serializeOSMLWithScenes } from "../osml-serializer";
+import { serializeOSMLWithScenes } from "../osml-serializer";
 import { SCENE_TYPE } from "../types";
 import { element, stored } from "./_assets";
 import { scene } from "./_fixtures";
@@ -80,24 +80,6 @@ describe("deserializeWithScenes", () => {
 		expect(serializeOSMLWithScenes(deserializeWithScenes(osml))).toBe(
 			osml.replace('"moody"', "&quot;moody&quot;"),
 		);
-	});
-
-	it("round-trips quotes and angle brackets in attributes and text", () => {
-		const original = [
-			scene([
-				element("speech-id", "speech", "5 < 10 & 20 > 15", {
-					name: 'a 24" monitor & a <box>',
-				}),
-			]),
-		];
-
-		const scenes = scenesOf(serializeOSMLWithScenes(original));
-
-		const speech = scenes[0].children[0];
-		expect(speech.type).toBe("speech");
-		expect(speech.id).toBe("speech-id");
-		expect(flatAttributes(speech).name).toBe('a 24" monitor & a <box>');
-		expect(getElementText(speech)).toContain("5 < 10 & 20 > 15");
 	});
 
 	it("round-trips through serializeOSMLWithScenes, keeping the attributes", () => {

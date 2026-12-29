@@ -7,13 +7,7 @@ import { content } from "./_fixtures";
 
 function makeEditor() {
 	const editor = withNodeId(withReact(createEditor()));
-	editor.children = [
-		{
-			id: "root",
-			type: "speech",
-			children: [{ id: "t0", text: "Hello" }],
-		},
-	];
+	editor.children = [content("speech", "root", "Hello")];
 	return editor;
 }
 

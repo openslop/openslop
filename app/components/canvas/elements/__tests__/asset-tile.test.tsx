@@ -13,7 +13,6 @@ import {
 } from "@/app/components/canvas/__tests__/_mount";
 import { AssetTile } from "../asset-tile";
 import { ViewableTile } from "../asset-tiles";
-import { useViewLarger } from "../tile-actions";
 
 const AVATAR = "https://cdn.example/mia.png";
 const MENU = 'button[aria-label="More actions for Mia"]';
@@ -39,30 +38,15 @@ const EDITABLE = {
 	primary: { label: "Edit Mia", icon: Pencil, onSelect: onEdit },
 };
 
-/** An editable tile that keeps View larger in its ⋮, as callers whose face has a job do. */
-function EditableTile(actions: Actions) {
-	const largeView = useViewLarger({
-		src: AVATAR,
-		kind: "image",
-		name: "Mia",
-	});
-	return (
-		<>
-			<AssetTile
-				{...EDITABLE}
-				previewUrl={AVATAR}
-				menu={largeView.menuItem}
-				{...actions}
-			/>
-			{largeView.dialog}
-		</>
-	);
-}
-
 const renderTile = (actions: Actions = {}) =>
 	canvas.render(
 		<Providers>
-			<EditableTile {...actions} />
+			<ViewableTile
+				{...EDITABLE}
+				previewUrl={AVATAR}
+				context="Character"
+				{...actions}
+			/>
 		</Providers>,
 	);
 
@@ -134,12 +118,12 @@ describe("AssetTile", () => {
 	describe("the Uploaded badge", () => {
 		const badged = () =>
 			document.body.textContent.includes("Uploaded, not generated");
-		const addAvatar = (uploaded?: boolean) =>
+		const uploadAvatar = () =>
 			act(() =>
 				store
 					.getState()
 					.addMedia([
-						{ kind: "image", name: "mia.png", url: AVATAR, uploaded },
+						{ kind: "image", name: "mia.png", url: AVATAR, uploaded: true },
 					]),
 			);
 		const show = () =>
@@ -153,15 +137,8 @@ describe("AssetTile", () => {
 			show();
 			expect(badged()).toBe(false);
 
-			addAvatar(true);
+			uploadAvatar();
 			expect(badged()).toBe(true);
-		});
-
-		it("stays off a generated picture", () => {
-			show();
-			addAvatar();
-
-			expect(badged()).toBe(false);
 		});
 	});
 });

@@ -68,18 +68,3 @@ export const START_FRAME: FrameKey = "last";
 
 /** The end is left to the start frame. */
 export const CONTINUITY_FRAMES: readonly FrameKey[] = ["first", "middle"];
-
-export const UPLOADED_FRAME_ATTR = "uploadedFrame";
-
-/** Kept while the video opens on the visual before it, so the upload can be chosen again. */
-export const uploadedFrameDef: AttributeDef = {
-	key: UPLOADED_FRAME_ATTR,
-	label: "Uploaded picture",
-	edit: { kind: "frame", value: storedUrl("An uploaded picture") },
-	hidden: true,
-};
-
-export const openingOn = (picture: string): Record<string, string> => ({
-	[START_FRAME_ATTR]: picture,
-	[UPLOADED_FRAME_ATTR]: picture,
-});

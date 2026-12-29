@@ -1,34 +1,18 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Descendant } from "slate";
 import { createCanvasElement } from "@/lib/canvas/create-canvas-element";
-import { splitAttributes } from "@/lib/canvas/element-attributes";
-import {
-	SCENE_TYPE,
-	type ContentElement,
-	type Scene,
-} from "@/lib/canvas/types";
+import { content, scene } from "@/lib/canvas/__tests__/_fixtures";
+import type { ContentElement } from "@/lib/canvas/types";
 import { createProjectStore, type ProjectStore } from "@/lib/project/store";
 
 // Real useCallback semantics: the value survives only while its deps are
 // identical, which is the whole subject of these tests.
-let slots: { deps?: unknown[]; value: unknown }[] = [];
-let slot = 0;
-const render = <T>(hook: () => T): T => {
-	slot = 0;
-	return hook();
-};
+let last: { deps: unknown[]; value: unknown } | undefined;
 vi.mock("react", () => ({
-	useCallback: <T>(fn: T, deps?: unknown[]) => {
-		const index = slot++;
-		const cached = slots[index];
-		const unchanged =
-			cached?.deps &&
-			deps &&
-			cached.deps.length === deps.length &&
-			cached.deps.every((dep, i) => Object.is(dep, deps[i]));
-		if (unchanged) return cached.value as T;
-		slots[index] = { deps, value: fn };
-		return fn;
+	useCallback: <T>(fn: T, deps: unknown[]) => {
+		if (!last?.deps.every((dep, i) => Object.is(dep, deps[i])))
+			last = { deps, value: fn };
+		return last.value as T;
 	},
 }));
 
@@ -46,36 +30,31 @@ vi.mock("@/lib/project/project-provider", () => ({
 
 const { useBuildContext } = await import("../use-build-context");
 
-const video = (id: string, text: string): ContentElement => ({
-	id,
-	type: "video",
-	...splitAttributes({ continuity: "true" }),
-	children: [{ id: `${id}-t`, text }],
-});
+const video = (id: string, text: string) => content("video", id, text);
 
 /** A document is a new array for every edit, as Slate hands it back. */
 const document = (...elements: ContentElement[]): Descendant[] => [
-	{ id: "scene-1", type: SCENE_TYPE, children: elements } as Scene,
+	scene(elements),
 ];
 
 beforeEach(() => {
-	slots = [];
+	last = undefined;
 	store = createProjectStore();
 });
 
 describe("useBuildContext", () => {
 	it("keeps its identity while the document is edited", () => {
 		editor.children = document(video("vid-1", "shot one"));
-		const before = render(useBuildContext);
+		const before = useBuildContext();
 
 		editor.children = document(video("vid-1", "shot one, rewritten"));
 
-		expect(render(useBuildContext)).toBe(before);
+		expect(useBuildContext()).toBe(before);
 	});
 
 	it("reads the canvas when called, not when rendered", () => {
 		editor.children = document(video("vid-1", "shot one"));
-		const context = render(useBuildContext);
+		const context = useBuildContext();
 
 		editor.children = document(video("vid-1", "shot one, rewritten"));
 
@@ -85,26 +64,30 @@ describe("useBuildContext", () => {
 	});
 
 	it("keeps its identity while the settings change", () => {
-		const before = render(useBuildContext);
+		const before = useBuildContext();
 
 		store.getState().updateVideoSettings({ aspectRatio: "9:16" });
 
-		expect(render(useBuildContext)).toBe(before);
+		expect(useBuildContext()).toBe(before);
 	});
 
 	it("reads the settings when called, not when rendered", () => {
-		const context = render(useBuildContext);
+		const context = useBuildContext();
 
 		store.getState().updateVideoSettings({ aspectRatio: "9:16" });
 
 		expect(context().settings.aspectRatio).toBe("9:16");
 	});
 
+	it("books what it builds to the open project", () => {
+		expect(useBuildContext()().projectId).toBe("project-1");
+	});
+
 	it("reads every element of the document, assets first", () => {
 		const style = createCanvasElement("asset_style", { text: "noir" });
 		editor.children = [style, ...document(video("vid-1", "shot one"))];
 
-		const { canvas } = render(useBuildContext)();
+		const { canvas } = useBuildContext()();
 
 		expect(canvas.map(({ id }) => id)).toEqual([style.id, "vid-1"]);
 	});

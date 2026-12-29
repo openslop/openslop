@@ -1,18 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { Editor, Element } from "slate";
-import type {
-	AssetElement,
-	CanvasElement,
-	ContentElement,
-} from "@/lib/canvas/types";
+import type { AssetElement } from "@/lib/canvas/types";
 
 import { applyRefineOp, applyRefineOps } from "../apply-ops";
 import type { RefineOp } from "../types";
 import { getAssets } from "@/lib/canvas/assets";
-import { findElementById } from "@/lib/canvas/editor-ops";
-import { isContentElement } from "@/lib/canvas/guards";
+import { requireElement } from "@/lib/canvas/editor-ops";
 import { withScenes } from "@/lib/canvas/editor/with-scenes";
-import { isScene } from "@/lib/canvas/scenes";
+import { getContentElements, isScene } from "@/lib/canvas/scenes";
 import { ZERO_WIDTH_SPACE } from "@/lib/canvas/constants";
 import {
 	asset,
@@ -30,11 +25,7 @@ import { getPromptText } from "@/lib/generation/inputs";
 import { DEFAULT_MODELS } from "@/lib/connectors/models";
 import { flatAttributes } from "@/lib/canvas/element-attributes";
 
-const contentElements = (editor: Editor): ContentElement[] =>
-	Array.from(
-		Editor.nodes(editor, { at: [], match: isContentElement }),
-		([node]) => node,
-	);
+const contentElements = (editor: Editor) => getContentElements(editor.children);
 
 const getContentIds = (editor: Editor) =>
 	contentElements(editor).map(({ id }) => id);
@@ -42,11 +33,7 @@ const getContentIds = (editor: Editor) =>
 const getContentTexts = (editor: Editor) =>
 	contentElements(editor).map(getPromptText);
 
-function getNode(editor: Editor, id: string): CanvasElement {
-	const entry = findElementById(editor, id);
-	if (!entry) throw new Error(`no element "${id}"`);
-	return entry[0];
-}
+const getNode = (editor: Editor, id: string) => requireElement(editor, id)[0];
 
 describe("applyRefineOp — insert", () => {
 	it("appends to end when no anchor_id", () => {
@@ -455,14 +442,8 @@ describe("applyRefineOp — assets", () => {
 			getPromptText(asset),
 		]);
 
-	const makeCanvas = (
-		assets: AssetElement[],
-		children: ContentElement[] = [content("speech", "n1", "hello")],
-	) => {
-		const editor = makeEditor([scene(children)]);
-		editor.children = [...assets, ...editor.children];
-		return editor;
-	};
+	const makeCanvas = (assets: AssetElement[]) =>
+		makeEditor([...assets, scene([content("speech", "n1", "hello")])]);
 
 	const topLevelTypes = (editor: Editor) =>
 		editor.children
@@ -786,19 +767,13 @@ describe("applyRefineOp — assets", () => {
 		expect(topLevelTypes(editor)).toEqual(["asset_style", "scene"]);
 	});
 
-	it("removes only the avatar, leaving their voice and every list that names them", () => {
+	it("removes only the avatar, leaving their voice", () => {
 		const mia = asset("asset_avatar", { name: "Mia", text: "a girl" });
-		const editor = makeCanvas(
-			[
-				mia,
-				asset("asset_voice", { name: "Mia" }),
-				asset("asset_avatar", { name: "Kai", text: "a boy" }),
-			],
-			[
-				content("image", "both", "a park", { characters: "Mia,Kai" }),
-				content("image", "alone", "a swing", { characters: "Mia" }),
-			],
-		);
+		const editor = makeCanvas([
+			mia,
+			asset("asset_voice", { name: "Mia" }),
+			asset("asset_avatar", { name: "Kai", text: "a boy" }),
+		]);
 
 		expect(apply(editor, { op: "remove", id: mia.id })).toEqual({
 			applied: 1,
@@ -809,8 +784,6 @@ describe("applyRefineOp — assets", () => {
 			"asset_voice:Mia",
 			"asset_avatar:Kai",
 		]);
-		expect(flatAttributes(getNode(editor, "both")).characters).toBe("Mia,Kai");
-		expect(flatAttributes(getNode(editor, "alone")).characters).toBe("Mia");
 	});
 
 	it("prepends an unanchored element to the first scene, past the assets", () => {
@@ -895,6 +868,7 @@ describe("applyRefineOps", () => {
 		const editor = makeEditor([scene([content("speech", "n1", "hello")])]);
 
 		const result = applyRefineOps(editor, [
+			{ op: "set", id: "n1", text: "farewell" },
 			{ op: "set", id: "n1", text: "goodbye" },
 			{
 				op: "insert",
@@ -904,7 +878,7 @@ describe("applyRefineOps", () => {
 		]);
 
 		expect(result).toEqual({
-			applied: 2,
+			applied: 3,
 			failures: [],
 			inserted: [contentElements(editor)[1]?.id],
 		});

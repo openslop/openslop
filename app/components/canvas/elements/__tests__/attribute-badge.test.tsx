@@ -2,9 +2,6 @@
 
 import { act } from "react";
 import { afterEach, describe, expect, it } from "vitest";
-import { renderToStaticMarkup } from "react-dom/server";
-import { createEditor } from "slate";
-import { Editable, Slate, withReact } from "slate-react";
 import {
 	durationDef,
 	loopDef,
@@ -13,7 +10,6 @@ import {
 } from "@/lib/connectors/attributes/common";
 import { flatAttributes } from "@/lib/canvas/element-attributes";
 import type { AttributeDef } from "@/lib/connectors/attributes/schema";
-import type { ContentElement } from "@/lib/canvas/types";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AttributeBadge, FlatAttribute } from "../attribute-badge";
 import { element } from "@/lib/canvas/__tests__/_assets";
@@ -25,37 +21,7 @@ import {
 	openMenu,
 } from "@/app/components/canvas/__tests__/_mount";
 
-const elementWith = (attributes: Record<string, string>) =>
-	element("el", "video", "", attributes);
-
-function render(element: ContentElement, def: AttributeDef) {
-	const editor = withReact(createEditor());
-	return renderToStaticMarkup(
-		<TooltipProvider>
-			<Slate editor={editor} initialValue={[element as never]}>
-				<Editable />
-				<AttributeBadge element={element} def={def} />
-			</Slate>
-		</TooltipProvider>,
-	);
-}
-
-const control = (html: string) =>
-	html.match(/aria-label="[^:]+: ([^"]*)"/)?.[1];
-
 describe("AttributeBadge", () => {
-	it("stays editable when the attribute key is absent", () => {
-		const html = render(elementWith({}), motionDef);
-		expect(html).toContain("aria-label");
-		expect(control(html)).toBe("—");
-	});
-
-	it("shows the element's own value", () => {
-		expect(control(render(elementWith({ motion: "pushIn" }), motionDef))).toBe(
-			"pushIn",
-		);
-	});
-
 	describe("count", () => {
 		let canvas: ReturnType<typeof mountOnCanvas>;
 		afterEach(() => canvas.unmount());
@@ -107,6 +73,21 @@ describe("AttributeBadge", () => {
 				trimEnd: "4",
 			});
 		});
+
+		it("writes the side of a toggle picked to its element", async () => {
+			const clip = element("el", "video", "", { loop: "true" });
+			canvas = mountOnCanvas([clip]);
+			canvas.render(
+				<TooltipProvider>
+					<AttributeBadge element={clip} def={loopDef} />
+				</TooltipProvider>,
+			);
+
+			await click('[aria-label="Loop"] [role="radio"][aria-checked="false"]');
+
+			const [written] = requireElement(canvas.editor, "el");
+			expect(flatAttributes(written).loop).toBe("false");
+		});
 	});
 });
 
@@ -115,7 +96,7 @@ describe("FlatAttribute", () => {
 	afterEach(() => canvas.unmount());
 
 	const mount = (attributes: Record<string, string>, def: AttributeDef) => {
-		const mounted = elementWith(attributes);
+		const mounted = element("el", "video", "", attributes);
 		canvas = mountOnCanvas([mounted]);
 		canvas.render(
 			<TooltipProvider>

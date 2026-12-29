@@ -41,9 +41,7 @@ export const scene = (children: ContentElement[], id = "s"): Scene => ({
 
 /** Leaves the editor normalized with a caret, the state plugins assume they run in. */
 export function seedScene(editor: CanvasEditor, node: Scene): void {
-	Editor.withoutNormalizing(editor, () => {
-		Transforms.insertNodes(editor, node);
-	});
+	Transforms.insertNodes(editor, node);
 	Editor.normalize(editor, { force: true });
 	Transforms.select(editor, Editor.end(editor, []));
 }
@@ -53,4 +51,16 @@ export function shape(editor: Editor): string[][] {
 	return editor.children.map((s) =>
 		isScene(s) ? s.children.map((c) => c.type) : [`!${(s as Element).type}`],
 	);
+}
+
+export function fakeDataTransfer(
+	initial: Record<string, string> = {},
+): DataTransfer {
+	const store = { ...initial };
+	return {
+		getData: (format: string) => store[format] ?? "",
+		setData: (format: string, value: string) => {
+			store[format] = value;
+		},
+	} as unknown as DataTransfer;
 }

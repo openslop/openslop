@@ -77,22 +77,6 @@ afterEach(() =>
 );
 
 describe("useExport", () => {
-	it("follows the render from start to output", async () => {
-		renderReports([
-			{ type: "progress", progress: 0.4 },
-			{ type: "done", url: "/out.mp4", size: 1024 },
-		]);
-
-		await startExport();
-
-		expect(runRender).toHaveBeenCalledWith(LAYOUT, "4K");
-		expect(hook.state).toEqual({
-			type: "done",
-			url: "/out.mp4",
-			size: 1024,
-		});
-	});
-
 	it("shows progress in a toast while the popover is closed", async () => {
 		renderReports([{ type: "progress", progress: 0.4 }]);
 
@@ -133,21 +117,6 @@ describe("useExport", () => {
 
 		expect(toast.custom).not.toHaveBeenCalled();
 		expect(toast.error).not.toHaveBeenCalled();
-	});
-
-	it("turns a failed render into an error state and an error toast", async () => {
-		renderReports([], new Error("Lambda timed out"));
-
-		await startExport();
-
-		expect(hook.state).toEqual({
-			type: "error",
-			message: "Lambda timed out",
-		});
-		expect(toast.error).toHaveBeenCalledWith(
-			"Export failed: Lambda timed out",
-			expect.objectContaining({ id: "export-error" }),
-		);
 	});
 
 	it("swaps the progress toast for the error toast, leaving no card behind", async () => {

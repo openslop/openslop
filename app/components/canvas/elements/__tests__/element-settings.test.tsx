@@ -1,8 +1,11 @@
 // @vitest-environment happy-dom
 
+import { act } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { element } from "@/lib/canvas/__tests__/_assets";
+import { requireElement } from "@/lib/canvas/editor-ops";
+import { flatAttributes } from "@/lib/canvas/element-attributes";
 import type { ContentType } from "@/lib/canvas/types";
 import { click, mountOnCanvas } from "@/app/components/canvas/__tests__/_mount";
 import {
@@ -14,8 +17,8 @@ const trigger = (title: string) => `button[aria-label="${title}"]`;
 
 let canvas: ReturnType<typeof mountOnCanvas>;
 
-const mount = (type: ContentType) => {
-	const mounted = element("el", type);
+const mount = (type: ContentType, attributes?: Record<string, string>) => {
+	const mounted = element("el", type, "", attributes);
 	canvas = mountOnCanvas([mounted]);
 	canvas.render(
 		<TooltipProvider>
@@ -25,33 +28,24 @@ const mount = (type: ContentType) => {
 	);
 };
 
-const listedLabels = () =>
-	Array.from(
-		document.body.querySelectorAll(
-			'[data-slot="popover-content"] .grid > span',
-		),
-		({ textContent }) => textContent,
-	);
-
 afterEach(() => canvas.unmount());
 
 describe("settings menus", () => {
-	it.each([
-		{ title: "Generation settings", labels: ["Emotion", "Speed"] },
-		{
-			title: "Playback settings",
-			labels: ["Volume", "Trim start", "Trim end"],
-		},
-	])(
-		"lists only its own attributes under $title",
-		async ({ title, labels }) => {
-			mount("speech");
+	it("sets an element's volume from its Playback settings", async () => {
+		mount("speech", { volume: "5" });
 
-			await click(trigger(title));
+		await click(trigger("Playback settings"));
+		await act(async () =>
+			document.body
+				.querySelector('[role="slider"][aria-label="Volume"]')
+				?.dispatchEvent(
+					new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }),
+				),
+		);
 
-			expect(listedLabels()).toEqual(labels);
-		},
-	);
+		const [speech] = requireElement(canvas.editor, "el");
+		expect(flatAttributes(speech).volume).toBe("6");
+	});
 
 	it("leaves out a menu with nothing in it", () => {
 		mount("sound");

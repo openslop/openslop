@@ -1,14 +1,14 @@
 "use client";
 
-import { memo, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { getAspectRatioValue } from "@/lib/project/aspect-ratio";
 import { useVideoSetting } from "@/lib/project/use-video-setting";
-import { SIDE_PLAYER_DEFAULT_WIDTH } from "./dock-layout";
 import { ResizeHandle } from "@/app/components/resize/resize-handle";
 import { useResize } from "@/app/components/resize/use-resize";
 import { PreviewPanel } from "./preview-panel";
 
 const TOP_DEFAULT = 300;
+const SIDE_DEFAULT = 560;
 /** Width always left for the rail and the canvas next to the side player, so cards don't get squeezed. */
 const CANVAS_MIN_WIDTH = 480;
 
@@ -28,7 +28,7 @@ function FitToAspectRatio({ children }: { children: ReactNode }) {
 	);
 }
 
-function TopPlayerPanelComponent() {
+export function TopPlayerPanel() {
 	const { size, handle } = useResize({
 		axis: "vertical",
 		handleEdge: "end",
@@ -49,11 +49,11 @@ function TopPlayerPanelComponent() {
 	);
 }
 
-function SidePlayerPanelComponent() {
+export function SidePlayerPanel() {
 	const { size, handle } = useResize({
 		axis: "horizontal",
 		handleEdge: "start",
-		defaultSize: SIDE_PLAYER_DEFAULT_WIDTH,
+		defaultSize: SIDE_DEFAULT,
 		minSize: 250,
 		maxViewportFraction: 0.75,
 		keepFree: CANVAS_MIN_WIDTH,
@@ -70,6 +70,3 @@ function SidePlayerPanelComponent() {
 		</div>
 	);
 }
-
-export const TopPlayerPanel = memo(TopPlayerPanelComponent);
-export const SidePlayerPanel = memo(SidePlayerPanelComponent);

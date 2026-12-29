@@ -18,7 +18,6 @@ import {
 } from "../element-history";
 
 const row = (overrides: Record<string, unknown> = {}) => ({
-	id: "11111111-1111-1111-1111-111111111111",
 	element_id: "el-1",
 	created_at: "2026-01-01T00:00:00.000Z",
 	element_type: "image",
@@ -156,13 +155,9 @@ describe("saveElementVersion", () => {
 		expect(theirs.id).not.toBe(mine.id);
 	});
 
-	it("writes the element type the version was generated as", async () => {
-		const saved = await savedRow("p1", makeVersion({ elementType: "video" }));
-		expect(saved.element_type).toBe("video");
-	});
-
 	it("reads back the version it wrote", async () => {
 		const version = makeVersion({
+			elementType: "video",
 			inputs: {
 				prompt: "a fox",
 				attributes: { style: "ink" },

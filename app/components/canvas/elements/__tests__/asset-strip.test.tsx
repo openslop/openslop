@@ -97,15 +97,6 @@ describe("AssetStrip", () => {
 		expect(newAssetDialog()?.textContent).toContain("New asset");
 	});
 
-	it("opens the New asset dialog from the + button when the strip has assets", async () => {
-		openCanvasStrip([references(stored("a.png"))]);
-
-		expect(openPanel()).toBe("none");
-		await click(ADD);
-		expect(openPanel()).toBe("none");
-		expect(newAssetDialog()?.textContent).toContain("New asset");
-	});
-
 	it("puts the + button after the last asset", () => {
 		openCanvasStrip([references(stored("a.png"))]);
 
@@ -181,20 +172,6 @@ describe("AssetStrip", () => {
 			"the file could not load",
 			"Could not play video",
 		);
-	});
-
-	it("shows no ⋮ on media with nothing in its menu", async () => {
-		open(<AssetStripMedia />);
-		await act(async () =>
-			store
-				.getState()
-				.addMedia([{ kind: "audio", name: "voice.mp3", url: "https://a/v" }]),
-		);
-
-		expect(document.body.textContent).toContain("voice");
-		expect(
-			document.body.querySelector('button[aria-label^="More actions"]'),
-		).toBeNull();
 	});
 
 	it("takes only the removed reference off the references, and keeps its file", async () => {

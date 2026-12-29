@@ -52,6 +52,38 @@ describe("GenerationQueue", () => {
 
 			expect(shown).toBe("queued");
 		});
+
+		it("shows subscribers a waiting element start once a slot frees", async () => {
+			const first = Promise.withResolvers<AssetResult>();
+			generateMock
+				.mockReturnValueOnce(first.promise)
+				.mockReturnValue(pending());
+			const queue = new GenerationQueue({ limits: { image: 1 } });
+			queue.enqueueGraph([imageNode("b1"), imageNode("b2")]);
+			let shown: string | undefined;
+			queue.subscribe(() => {
+				shown = queue.getJob("b2")?.state;
+			});
+
+			first.resolve({ imageUrl: "b1.png", durationSec: 0 });
+			await vi.advanceTimersByTimeAsync(0);
+
+			expect(shown).toBe("generating");
+		});
+
+		it("shows subscribers a waiting element fail with the dependency it waited on", async () => {
+			vi.spyOn(console, "error").mockImplementation(() => {});
+			generateMock.mockRejectedValue(new Error("avatar boom"));
+			generationQueue.enqueueGraph([imageNode("image", [imageNode("alice")])]);
+			let shown: string | null = null;
+			generationQueue.subscribe(() => {
+				shown = errorOf(generationQueue.getGeneration("image"));
+			});
+
+			await vi.advanceTimersByTimeAsync(0);
+
+			expect(shown).toBe("alice failed: avatar boom");
+		});
 	});
 
 	describe("settled", () => {
@@ -85,22 +117,6 @@ describe("GenerationQueue", () => {
 	});
 
 	describe("enqueue", () => {
-		it("queues an element at the concurrency limit", () => {
-			generateMock.mockReturnValue(pending());
-
-			generationQueue.enqueueGraph([
-				imageNode("b1"),
-				imageNode("b2"),
-				imageNode("b3"),
-			]);
-			generationQueue.enqueueGraph([imageNode("b4")]);
-
-			expect(generationQueue.getJob("b1")?.state).toBe("generating");
-			expect(generationQueue.getJob("b2")?.state).toBe("generating");
-			expect(generationQueue.getJob("b3")?.state).toBe("generating");
-			expect(generationQueue.getJob("b4")?.state).toBe("queued");
-		});
-
 		it("limits each connector type independently", () => {
 			generateMock.mockReturnValue(pending());
 			const queue = new GenerationQueue({ limits: { image: 1, speech: 2 } });
@@ -685,32 +701,6 @@ describe("GenerationQueue", () => {
 		});
 	});
 
-	describe("batch processing", () => {
-		it("processes queued jobs after generating ones complete", async () => {
-			const first = Promise.withResolvers<AssetResult>();
-			generateMock
-				.mockReturnValueOnce(first.promise)
-				.mockReturnValueOnce(pending())
-				.mockReturnValueOnce(pending())
-				.mockReturnValueOnce(pending());
-
-			generationQueue.enqueueGraph([
-				imageNode("q1"),
-				imageNode("q2"),
-				imageNode("q3"),
-				imageNode("q4"),
-			]);
-
-			expect(generationQueue.getJob("q4")?.state).toBe("queued");
-
-			first.resolve({ imageUrl: "done", durationSec: 0 });
-			await vi.advanceTimersByTimeAsync(0);
-
-			expect(generationQueue.getJob("q1")).toBeNull();
-			expect(generationQueue.getJob("q4")?.state).toBe("generating");
-		});
-	});
-
 	describe("startedAt", () => {
 		it("is stamped when the job starts", () => {
 			vi.setSystemTime(1_000);
@@ -747,7 +737,7 @@ describe("GenerationQueue", () => {
 	describe("outcomes", () => {
 		const ready = readyOutcome({ imageUrl: "u", durationSec: 2 });
 
-		it("dumps every outcome verbatim", async () => {
+		it("includes ready outcomes", async () => {
 			generateMock.mockResolvedValue({ imageUrl: "u", durationSec: 2 });
 			generationQueue.enqueueGraph([imageNode("s1", [], inputsFor())]);
 			await vi.advanceTimersByTimeAsync(0);
@@ -836,6 +826,20 @@ describe("GenerationQueue", () => {
 
 			expect(generationQueue.getGeneratedCount()).toBe(2);
 			expect(total()).toBe(6);
+		});
+
+		it("counts an element being regenerated as under way, not as generated too", () => {
+			generateMock.mockReturnValue(pending());
+			const shot = imageNode("shot");
+			generationQueue.commitResult(shot, {
+				imageUrl: "shot.png",
+				durationSec: 0,
+			});
+
+			generationQueue.enqueueGraph([shot]);
+
+			expect(generationQueue.getJobCount()).toBe(1);
+			expect(generationQueue.getGeneratedCount()).toBe(0);
 		});
 	});
 

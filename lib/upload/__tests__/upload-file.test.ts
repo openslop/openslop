@@ -69,8 +69,6 @@ describe("uploadFile in local mode", () => {
 	});
 
 	it("stores the file in local storage and returns where it is", async () => {
-		store.mockResolvedValue({ error: null });
-
 		const url = await uploadFile("video", file);
 
 		const [pathname, token, stored] = store.mock.calls[0];

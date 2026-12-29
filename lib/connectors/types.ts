@@ -1,7 +1,12 @@
 import type { LanguageModelV4CallOptions } from "@ai-sdk/provider";
 import type { Caption } from "@remotion/captions";
 import { z } from "zod";
-import { ContentTypeSchema, type CanvasElement } from "@/lib/canvas/types";
+import type { IconComponent } from "@/components/ui/icon";
+import {
+	ContentTypeSchema,
+	type CanvasElement,
+	type EditableAssetType,
+} from "@/lib/canvas/types";
 import type { Dependency, Read } from "@/lib/generation/declare";
 import type { MediaResolution } from "@/lib/project/aspect-ratio";
 import type { voiceSearchParamsSchema } from "@/lib/project/types";
@@ -76,6 +81,11 @@ export type LlmModelEntry = ModelEntry & {
 	efforts: readonly [Effort, ...Effort[]];
 };
 
+/** A music model says when it sings lyrics written apart from its prompt. */
+export type MusicModelEntry = ModelEntry & {
+	takesLyrics?: true;
+};
+
 /** What each connector type's catalog entries carry. */
 export type ModelEntries = {
 	text: LlmModelEntry;
@@ -83,7 +93,7 @@ export type ModelEntries = {
 	image: ImageModelEntry;
 	video: VideoModelEntry;
 	sound: ModelEntry;
-	music: ModelEntry;
+	music: MusicModelEntry;
 	captions: ModelEntry;
 };
 
@@ -122,8 +132,17 @@ export interface PluginContext {
 	signal?: AbortSignal;
 }
 
+/** Lets an element switch the whole plugin off; `asset` is the project asset it draws on. */
+export type PluginToggle = {
+	label: string;
+	icon: IconComponent;
+	offIcon: IconComponent;
+	asset: EditableAssetType;
+};
+
 export interface ConnectorPlugin<TParams = unknown, TResult = unknown> {
 	name: string;
+	toggle?: PluginToggle;
 	dependencies?: readonly Dependency[];
 	/** The model the element generates on, when it is picked somewhere other than the element. */
 	model?(element: CanvasElement, canvas: CanvasElement[]): ModelPick;
@@ -205,6 +224,7 @@ export interface Connector {
 
 export type MusicGenerateParams = ConnectorGenerateParams & {
 	durationSeconds?: number;
+	vocals?: string;
 	lyrics?: string;
 };
 

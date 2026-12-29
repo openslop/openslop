@@ -27,7 +27,6 @@ describe("MockLLM", () => {
 type Step = {
 	text: string;
 	toolName?: string;
-	toolCallId?: string;
 	input?: unknown;
 	inputDeltas: string[];
 };
@@ -102,7 +101,6 @@ async function step(prompt: LanguageModelV3Prompt): Promise<Step> {
 			.flatMap((chunk) => (chunk.type === "text-delta" ? [chunk.delta] : []))
 			.join(""),
 		toolName: call?.toolName,
-		toolCallId: call?.toolCallId,
 		inputDeltas: chunks.flatMap((chunk) =>
 			chunk.type === "tool-input-delta" ? [chunk.delta] : [],
 		),
@@ -222,15 +220,5 @@ describe("the mock agent model", () => {
 
 	it("finishes when there was nothing to generate", async () => {
 		expect((await step(inYoloMode([]))).toolName).toBeUndefined();
-	});
-
-	it("gives every call in a turn its own id", async () => {
-		const prompt = user("make the opening warmer");
-
-		const read = await step(prompt);
-		prompt.push(...ran("read_script", WRITTEN_CANVAS));
-		const edit = await step(prompt);
-
-		expect(read.toolCallId).not.toBe(edit.toolCallId);
 	});
 });

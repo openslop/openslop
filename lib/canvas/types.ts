@@ -155,6 +155,9 @@ export type AssetType = keyof typeof ASSET_TYPES;
 /** The assets every scene draws on; a media draft feeds nothing. */
 export type ProjectAssetType = Exclude<AssetType, MediaDraftType>;
 
+/** The assets with a dialog of their own. */
+export type EditableAssetType = Exclude<ProjectAssetType, "asset_references">;
+
 export const isMediaDraftType = (type: string): type is MediaDraftType =>
 	Object.hasOwn(MEDIA_DRAFT_SPECS, type);
 

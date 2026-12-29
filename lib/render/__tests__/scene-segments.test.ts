@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { toFrames } from "../frames";
-import type { ResolvedElement, Sequence, RenderLayout } from "../types";
+import type { ResolvedElement, Sequence } from "../types";
 import {
 	buildSceneSegments,
 	findAdjacentSegmentStart,
@@ -107,13 +107,8 @@ const sequence = (
 	element: ResolvedElement,
 ): Sequence => ({ element, start, duration, minDuration: 0 });
 
-const layout = (
-	series: Sequence[] = [],
-	transitionDurationSec = 0,
-): RenderLayout => ({ ...layoutOf([]), series, transitionDurationSec });
-
 const segmentsOf = (series: Sequence[], transitionDurationSec = 0) =>
-	buildSceneSegments(layout(series, transitionDurationSec));
+	buildSceneSegments({ ...layoutOf([]), series, transitionDurationSec });
 
 describe("buildSceneSegments", () => {
 	it("maps each series entry to a segment", () => {

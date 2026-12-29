@@ -89,9 +89,15 @@ EOF
   - **Body**: use this template:
     ```
     ## Summary
-    <1-3 bullet points describing changes>
+    <the problem in plain words. For a bug: what triggers it, what the user sees, why it happens>
+    <1-3 bullets on what the change does about it>
+
+    Closes #<issue>
 
     ## Test plan
     <brief checklist of how to verify>
     ```
+  - Look for the issue the PR closes (`gh issue list --search`). Drop the `Closes` line if there is none.
+  - Claim only what the diff does and what you checked. Say what you didn't verify.
+- After any later push, update the description if it no longer matches the code.
 - Return the PR URL to the user.

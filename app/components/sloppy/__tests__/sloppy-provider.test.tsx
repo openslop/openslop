@@ -74,6 +74,19 @@ const pending: SloppyMessage = {
 	],
 };
 
+const writing: SloppyMessage = {
+	id: "m2",
+	role: "assistant",
+	parts: [
+		{
+			type: "tool-write_script",
+			toolCallId: "call-1",
+			input: undefined,
+			state: "input-streaming",
+		},
+	],
+};
+
 const container = document.body.appendChild(document.createElement("div"));
 let root: Root;
 let control: ReturnType<typeof useSloppy> | undefined;
@@ -90,10 +103,6 @@ function Probe({
 beforeEach(() => {
 	state.messages = [asked, pending];
 	root = createRoot(container);
-	render();
-});
-
-function render() {
 	act(() => {
 		root.render(
 			<SloppyProvider>
@@ -101,7 +110,7 @@ function render() {
 			</SloppyProvider>,
 		);
 	});
-}
+});
 
 function current() {
 	if (!control) throw new Error("SloppyProvider did not render");
@@ -182,22 +191,7 @@ describe("SloppyProvider tool calls", () => {
 });
 
 describe("SloppyProvider loading", () => {
-	const answered: SloppyMessage = {
-		...pending,
-		parts: [
-			{
-				type: "tool-read_script",
-				toolCallId: "call-0",
-				input: {},
-				state: "output-available",
-				output: "the script",
-			},
-		],
-	};
-
 	beforeEach(() => {
-		state.messages = [asked, answered];
-		render();
 		act(() => current().send("make it shorter"));
 	});
 
@@ -217,6 +211,15 @@ describe("SloppyProvider loading", () => {
 		const settled: SloppyMessage[] = update([asked, pending]);
 		expect(settled.at(-1)?.parts[0]).toMatchObject({ state: "output-error" });
 		expect(current().loading).toBe(false);
+	});
+
+	it("says the script is being written while a call writes it, not on other calls", () => {
+		expect(current().writingScript).toBe(false);
+
+		state.messages = [asked, writing];
+		act(() => current().send("and add a cat"));
+
+		expect(current().writingScript).toBe(true);
 	});
 
 	it("stops working when the user stops the turn", () => {

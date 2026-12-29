@@ -46,25 +46,51 @@
 		background-color: color-mix(in oklab, var(--scrollbar) 65%, transparent);
 		background-clip: content-box;
 		border: 2px solid transparent;
-		border-radius: 9999px;
 	}
 }
 
-/* Fades the right edge of a sideways scroller until its end; no effect when everything fits. */
-@utility scroll-fade-r {
-	scroll-padding-right: 3rem;
-	animation: scroll-fade-r linear;
+/* Fades each edge of a sideways scroller that has more past it; no effect when everything fits. */
+@utility scroll-fade-x {
+	--scroll-fade: 2rem;
+	scroll-padding-inline: var(--scroll-fade);
+	animation: scroll-fade-x linear;
 	animation-timeline: scroll(self inline);
 }
 
-@keyframes scroll-fade-r {
-	0%,
+@keyframes scroll-fade-x {
+	0% {
+		mask-image: linear-gradient(
+			to right,
+			black calc(100% - var(--scroll-fade)),
+			transparent
+		);
+	}
+	1%,
 	99% {
-		mask-image: linear-gradient(to right, black calc(100% - 3rem), transparent);
+		mask-image: linear-gradient(
+			to right,
+			transparent,
+			black var(--scroll-fade),
+			black calc(100% - var(--scroll-fade)),
+			transparent
+		);
 	}
 	100% {
-		mask-image: none;
+		mask-image: linear-gradient(
+			to right,
+			transparent,
+			black var(--scroll-fade)
+		);
 	}
+}
+
+/* Cuts the next 18px tile's rounded outline, 1.5px wider, out of the one it overlaps by 6px. */
+@utility avatar-stack-cut {
+	mask:
+		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='21' height='21'%3E%3Crect width='21' height='21' rx='5.5'/%3E%3C/svg%3E")
+			10.5px -1.5px / 21px 21px no-repeat,
+		linear-gradient(black, black);
+	mask-composite: exclude;
 }
 
 /* Two tint strengths of a clip's own colour; the ramp flips both with the theme. */
@@ -233,6 +259,7 @@
 	--accent: var(--blurple-500);
 	--accent-foreground: #fff;
 	--accent-soft: var(--blurple-500-a);
+	--link: var(--blurple-500);
 	--destructive: var(--red-500);
 	--destructive-foreground: #fff;
 	--success: var(--green-500);
@@ -377,6 +404,7 @@
 	--tertiary: #772a4d;
 	--tertiary-foreground: #d29cb8;
 	--accent-foreground: #fff;
+	--link: var(--blurple-700);
 	--destructive-foreground: #fff;
 
 	--indicator: #4f273a;
@@ -451,6 +479,7 @@
 	--color-accent: var(--accent);
 	--color-accent-foreground: var(--accent-foreground);
 	--color-accent-soft: var(--accent-soft);
+	--color-link: var(--link);
 	--color-destructive: var(--destructive);
 	--color-destructive-foreground: var(--destructive-foreground);
 	--color-success: var(--success);
@@ -597,7 +626,6 @@
 	border-radius: inherit;
 	background-image: url("/grain.png");
 	background-size: 50px 50px;
-	background-repeat: repeat;
 	opacity: var(--grain-opacity);
 	pointer-events: none;
 	z-index: 1;
@@ -753,10 +781,6 @@
 	padding: 1px;
 	border-radius: inherit;
 	pointer-events: none;
-	-webkit-mask:
-		linear-gradient(#000 0 0) content-box,
-		linear-gradient(#000 0 0);
-	-webkit-mask-composite: xor;
 	mask:
 		linear-gradient(#000 0 0) content-box,
 		linear-gradient(#000 0 0);
@@ -1031,7 +1055,6 @@
 	);
 	background-size: 200% auto;
 	background-clip: text;
-	-webkit-background-clip: text;
 	-webkit-text-fill-color: transparent;
 	animation: shimmer 2s linear infinite;
 }

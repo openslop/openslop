@@ -66,6 +66,9 @@ export const fitDurations = defineTool({
 	  Images already stretch, uploaded videos keep their own length, and videos with no
 	  speech under them have nothing to fit, so all three are left alone. To change how long a
 	  video with speech runs, change its speech, or set its ${trimEndDef.key} to end it sooner.
+
+	  Trims are left as they are: a video with a ${trimEndDef.key} still ends there, whatever its
+	  \`duration\`. If it should play longer, change or drop the ${trimEndDef.key} with edit_script.
 	`,
 	input: z.object({
 		element_ids: z.array(z.string()).optional(),
