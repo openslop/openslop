@@ -16,8 +16,8 @@ type AlibabaModel =
 const USD_PER_SEC: {
 	[M in AlibabaModel as M["id"]]: Record<M["resolutions"][number], number>;
 } = {
-	"wan3.0-video": { "720p": 0.1, "1080p": 0.2 },
-	"wan3.0-video-prime": { "720p": 0.14, "1080p": 0.28 },
+	"wan3.0-video": { "480p": 0.05, "720p": 0.1, "1080p": 0.2 },
+	"wan3.0-video-prime": { "480p": 0.068, "720p": 0.14, "1080p": 0.28 },
 };
 
 const Created = z.object({ output: z.object({ task_id: z.string() }) });

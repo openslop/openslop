@@ -8,7 +8,13 @@ export type AspectRatio = (typeof ASPECT_RATIOS)[number];
 
 export const DEFAULT_ASPECT_RATIO: AspectRatio = "16:9";
 
-export const MEDIA_RESOLUTIONS = ["720p", "1080p", "1152p", "1440p"] as const;
+export const MEDIA_RESOLUTIONS = [
+	"480p",
+	"720p",
+	"1080p",
+	"1152p",
+	"1440p",
+] as const;
 
 export type MediaResolution = (typeof MEDIA_RESOLUTIONS)[number];
 
@@ -23,6 +29,7 @@ export const ASPECT_RATIO_DIMENSIONS: Record<
 > = {
 	"16:9": {
 		sizes: {
+			"480p": { width: 854, height: 480 },
 			"720p": { width: 1280, height: 720 },
 			"1080p": { width: 1920, height: 1080 },
 			"1152p": { width: 2048, height: 1152 },
@@ -32,6 +39,7 @@ export const ASPECT_RATIO_DIMENSIONS: Record<
 	},
 	"9:16": {
 		sizes: {
+			"480p": { width: 480, height: 854 },
 			"720p": { width: 720, height: 1280 },
 			"1080p": { width: 1080, height: 1920 },
 			"1152p": { width: 1152, height: 2048 },
