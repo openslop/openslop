@@ -2,13 +2,13 @@ import { createAnthropic } from "@ai-sdk/anthropic";
 import type { SharedV3ProviderOptions } from "@ai-sdk/provider";
 import type { LanguageModelMiddleware } from "ai";
 import { ANTHROPIC_LLM_MODELS } from "@/lib/connectors/llm/anthropic/models";
-import { isAvifUrl, isSvgUrl } from "@/lib/connectors/image/enums";
+import { resizedImage } from "../resized-image";
 import { validateByProbe } from "../validate";
 import type { AgentModel } from "./agent-model";
 import {
 	aiSdkAgentModel,
 	type AiSdkVendor,
-	type ImageLimits,
+	type ImageRules,
 	type TokenPrice,
 } from "./ai-sdk-llm";
 import type { LLMProvider } from "./base";
@@ -59,14 +59,15 @@ const MAX_IMAGES_PER_REQUEST_BY_MODEL: Partial<Record<ModelId, number>> = {
 	"claude-haiku-4-5-20251001": 100,
 };
 
-const imageLimits = (modelId: string): ImageLimits => ({
+/** Past 20 images in one request, the API refuses any over this many pixels a side. */
+const MAX_EDGE_PX = 3000;
+
+const imageRules = (modelId: string): ImageRules => ({
 	maxImages:
 		MAX_IMAGES_PER_REQUEST_BY_MODEL[modelId as ModelId] ??
 		MAX_IMAGES_PER_REQUEST,
-	// Past 20 images in one request, the API refuses any over 3000 px a side.
-	maxFullSize: 20,
-	maxEdgePx: 3000,
-	unreadable: (url) => isSvgUrl(url) || isAvifUrl(url),
+	// Always the copy: Claude Fable 5.2 refuses a turn whose earlier images change.
+	sentUrl: (url) => resizedImage("anthropic", url, MAX_EDGE_PX),
 });
 
 type SchemaNode = Record<string, unknown>;
@@ -115,7 +116,7 @@ const ANTHROPIC: AiSdkVendor = {
 	providerOptions: CACHED_PREFIX,
 	cachedPrefix: CACHED_PREFIX,
 	prices: PRICES,
-	images: imageLimits,
+	images: imageRules,
 	middleware: [strictTools],
 };
 

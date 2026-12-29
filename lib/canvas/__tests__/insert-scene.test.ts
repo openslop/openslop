@@ -11,22 +11,7 @@ import { makeEditor } from "./_assets";
 import { content, scene, shape } from "./_fixtures";
 
 const seededEditor = (defaultModels: ConnectorModels = {}) =>
-	makeEditor(
-		[
-			{
-				id: "scene-1",
-				type: "scene",
-				children: [
-					{
-						id: "img-1",
-						type: "image",
-						children: [{ id: "t1", text: "a cat" }],
-					},
-				],
-			},
-		],
-		defaultModels,
-	);
+	makeEditor([scene([content("image", "img-1", "a cat")])], defaultModels);
 
 describe("insertScene", () => {
 	it("starts the scene's element on the editor's default model", () => {

@@ -4,13 +4,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import type { Descendant } from "slate";
+import { content, scene } from "@/lib/canvas/__tests__/_fixtures";
 import { getCanvasElements } from "@/lib/canvas/assets";
 import { createCanvasElement } from "@/lib/canvas/create-canvas-element";
-import {
-	SCENE_TYPE,
-	type ContentElement,
-	type GeneratableElement,
-} from "@/lib/canvas/types";
+import type { ContentElement, GeneratableElement } from "@/lib/canvas/types";
 import { createProjectStore, type ProjectContext } from "@/lib/project/store";
 import type { GenerationNode } from "../graph";
 import { LiveGraphProvider, useResolveNode } from "../live-graph-provider";
@@ -52,14 +49,10 @@ const render = () =>
 		),
 	);
 
-const element = (id: string, text: string): ContentElement => ({
-	id,
-	type: "image",
-	children: [{ id: `${id}-t`, text }],
-});
+const element = (id: string, text: string) => content("image", id, text);
 
 const edit = (...elements: ContentElement[]) => {
-	editor.children = [{ id: "scene-1", type: SCENE_TYPE, children: elements }];
+	editor.children = [scene(elements)];
 };
 
 beforeEach(() => {

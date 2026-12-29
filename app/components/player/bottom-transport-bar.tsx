@@ -9,6 +9,7 @@ import { usePlayerControl } from "./player-control-context";
 import { usePlayerPlacement } from "./player-placement-context";
 import { useLayout } from "./render-layout-context";
 import { usePlayerPlaying } from "./use-player-state";
+import { useReadPlayhead } from "./use-playhead";
 import { SegmentedSeekBar } from "./segmented-seek-bar";
 import { TimelineZoomControl } from "./timeline/timeline-zoom-control";
 import {
@@ -25,17 +26,16 @@ function BottomTransportBarComponent() {
 	const { showPlayer } = usePlayerPlacement();
 	const { layout, ready, segments } = useLayout();
 	const playing = usePlayerPlaying();
+	const readPlayhead = useReadPlayhead();
 
-	// Stepping scenes reads the live player's frame; Play reveals the hidden panel that mounts one.
-	const canPlay = ready && segments.length > 0;
-	const canSeek = canPlay && player !== null;
+	const canSeek = segments.length > 0;
+	const canPlay = ready && canSeek;
 	const playLabel = playing ? "Pause" : "Play";
 
 	const seekToAdjacentScene = (direction: -1 | 1) => {
-		if (!player) return;
 		const target = findAdjacentSegmentStart(
 			segments,
-			player.getCurrentFrame(),
+			readPlayhead(),
 			layout.fps,
 			direction,
 		);

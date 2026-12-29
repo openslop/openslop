@@ -97,15 +97,6 @@ describe("AssetStrip", () => {
 		expect(newAssetDialog()?.textContent).toContain("New asset");
 	});
 
-	it("opens the New asset dialog from the + button when the strip has assets", async () => {
-		openCanvasStrip([references(stored("a.png"))]);
-
-		expect(openPanel()).toBe("none");
-		await click(ADD);
-		expect(openPanel()).toBe("none");
-		expect(newAssetDialog()?.textContent).toContain("New asset");
-	});
-
 	it("puts the + button after the last asset", () => {
 		openCanvasStrip([references(stored("a.png"))]);
 

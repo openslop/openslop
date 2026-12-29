@@ -71,6 +71,7 @@ describe("Waveform", () => {
 		expect(slider.hasAttribute("aria-disabled")).toBe(false);
 		expect(slider.getAttribute("aria-label")).toBe("Seek");
 		expect(slider.getAttribute("aria-valuenow")).toBe("50");
+		expect(slider.getAttribute("aria-valuetext")).toBe("0:10 of 0:20");
 	});
 
 	it("seeks to where it is clicked", () => {
