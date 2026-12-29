@@ -1,4 +1,4 @@
-import type { LanguageModelV4 } from "@ai-sdk/provider";
+import type { LanguageModelV4, SharedV4FileData } from "@ai-sdk/provider";
 import {
 	type LanguageModelMiddleware,
 	type LanguageModelUsage,
@@ -8,6 +8,9 @@ import {
 	type BYOKProvider,
 	PROVIDER_CATALOG,
 } from "@/lib/connectors/provider-catalog";
+import { fetchOk } from "@/lib/api/asset-bundle";
+import { blobStore } from "@/lib/blob";
+import { isLocalMode } from "@/lib/local-mode";
 import type { AgentModel } from "./agent-model";
 import { keepNewestImages, replaceImageUrls } from "./tool-result-images";
 
@@ -73,6 +76,12 @@ function costOf(
 
 const IMAGES_DROPPED_PER_BATCH = 10;
 
+/** In local mode our store is on the user's machine, where no vendor can fetch from. */
+const imageData = async (url: URL): Promise<SharedV4FileData> =>
+	isLocalMode() && blobStore.holds(url.href)
+		? { type: "data", data: await (await fetchOk(url.href, "image")).bytes() }
+		: { type: "url", url };
+
 const fitImages = ({ maxImages, sentUrl }: ImageRules) =>
 	({
 		transformParams: async ({ params }) => {
@@ -82,7 +91,9 @@ const fitImages = ({ maxImages, sentUrl }: ImageRules) =>
 			});
 			return {
 				...params,
-				prompt: await replaceImageUrls(prompt, sentUrl),
+				prompt: await replaceImageUrls(prompt, async (url) =>
+					imageData(await sentUrl(url)),
+				),
 			};
 		},
 	}) satisfies LanguageModelMiddleware;
