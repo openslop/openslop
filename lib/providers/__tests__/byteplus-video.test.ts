@@ -5,14 +5,15 @@ vi.mock("../audio-cut", async (importOriginal) => ({
 	cutVoice: async (voice: { url: string; durationSec: number }) => voice,
 }));
 
+import { BYTEPLUS_VIDEO_MODELS } from "@/lib/connectors/video/byteplus/models";
 import { rejected } from "../validate";
 import { BytePlusVideo } from "../video/byteplus";
 import { spyBundleStore } from "./_bundle-store";
 
 const TASKS =
 	"https://ark.ap-southeast.bytepluses.com/api/v3/contents/generations/tasks";
-const SEEDANCE = "dreamina-seedance-2-5-260628";
-const FLASH = "dreamina-seedance-2-5-flash-261115";
+const SEEDANCE = BYTEPLUS_VIDEO_MODELS["Seedance 2.5"].id;
+const FLASH = BYTEPLUS_VIDEO_MODELS["Seedance 2.5 Flash"].id;
 
 type Call = { method: string; url: string; body?: Record<string, unknown> };
 
