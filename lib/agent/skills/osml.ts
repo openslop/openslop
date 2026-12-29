@@ -68,10 +68,10 @@ export const osml = {
 		## <sound>
 		- A sound effect a <video> doesn't already have. The body is a short prompt, like rain, wind, a crackling fire or footsteps.
 		- Put it right before the line it goes with.
-		- loops: how many times it repeats (default ${DEFAULT_LOOPS}). ${LOOPS_RULE} Use more for background sounds like rain or wind, and 1 for a one-off like a door. Example:
+		- duration: seconds to generate, on models that have it. A second or two for a one-off like a door, and as long as the speech it goes under for a background sound like rain or wind. On models without it, repeat a background sound with loops.
+		- loops: how many times it repeats (default ${DEFAULT_LOOPS}). ${LOOPS_RULE} Example:
 		  <sound loops="4">Wind</sound>
 		  <speech name="Narrator" emotion="peaceful">They walked through the windy forest.</speech>
-		- duration: seconds to generate, on the models that have it.
 		- No voices: no sighs, gasps, laughter or crying.
 
 		## <music>

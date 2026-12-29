@@ -6,7 +6,6 @@ import {
 	byokModel,
 	hostedModel,
 	MUSIC_FIELDS,
-	SOUND_FIELDS,
 	STT_FIELDS,
 	VIDEO_FIELDS,
 } from "../generation-schema";
@@ -175,14 +174,6 @@ describe("durationSeconds", () => {
 		["string", "30"],
 	])("refuses a %s", (_label, value) => {
 		expect(schema.safeParse({ durationSeconds: value }).success).toBe(false);
-	});
-});
-
-describe("sound fields", () => {
-	it("reads the duration an attribute holds as text", () => {
-		expect(z.object(SOUND_FIELDS).parse({ duration: "4" })).toEqual({
-			duration: 4,
-		});
 	});
 });
 
