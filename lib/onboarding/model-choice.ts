@@ -26,7 +26,7 @@ export const byokProvidersFor = (media: SetupMedia): BYOKProvider[] =>
 export const isRecommended = (media: SetupMedia, { model }: ModelRef) =>
 	DEFAULT_MODELS[media].model === model;
 
-/** A provider already connected, then the recommended model, then fewest keys: a provider serving more of the media in play. */
+/** Fewest keys breaks a tie between providers serving the same model. */
 export function defaultModel(
 	media: SetupMedia,
 	{ active, connected }: { active: SetupMedia[]; connected: BYOKProvider[] },
