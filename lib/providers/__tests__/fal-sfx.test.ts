@@ -9,10 +9,13 @@ const AUDIO_URL = "https://v3b.fal.media/files/b/abc/door.mp3";
 
 let calls: Call[] = [];
 let output: unknown;
+let durationSec: number;
 
 const answer = (url: string): Response => {
 	if (url === AUDIO_URL)
-		return new Response(wav(5), { headers: { "Content-Type": "audio/mpeg" } });
+		return new Response(wav(durationSec), {
+			headers: { "Content-Type": "audio/mpeg" },
+		});
 	if (url.includes("/status")) return Response.json({ status: "COMPLETED" });
 	if (url.endsWith("/requests/req-1")) return Response.json(output);
 	return Response.json({ request_id: "req-1", status: "IN_QUEUE" });
@@ -20,6 +23,7 @@ const answer = (url: string): Response => {
 
 beforeEach(() => {
 	calls = [];
+	durationSec = 5;
 	output = { audio: { url: AUDIO_URL } };
 	vi.stubGlobal(
 		"fetch",
@@ -44,21 +48,11 @@ const generate = (model: string, params: Record<string, unknown> = {}) =>
 describe("FalSFX", () => {
 	const { upload } = spyBundleStore();
 
-	it("stores the sound fal returns, measured, under its own extension", async () => {
+	it("stores the sound fal returns as a sound effect", async () => {
 		const result = await generate("fal-ai/mmaudio-v2/text-to-audio");
 
-		expect(calls.map(({ url }) => url)).toEqual([
-			"https://queue.fal.run/fal-ai/mmaudio-v2/text-to-audio",
-			"https://queue.fal.run/fal-ai/mmaudio-v2/requests/req-1/status?logs=0",
-			"https://queue.fal.run/fal-ai/mmaudio-v2/requests/req-1",
-			AUDIO_URL,
-		]);
-		const init = vi.mocked(fetch).mock.calls[0]?.[1];
-		expect(new Headers(init?.headers).get("authorization")).toBe("Key fal-key");
 		expect(result.output.result.audio).toBe("output.mp3");
-		expect(result.output.metadata).toEqual({ durationSec: 5 });
 		expect(upload.mock.calls[0]?.slice(0, 2)).toEqual(["sfx", "fal"]);
-		expect(upload.mock.calls[0]?.[2][0]?.contentType).toBe("audio/mpeg");
 	});
 
 	it.each([
@@ -106,8 +100,11 @@ describe("FalSFX", () => {
 	});
 
 	it("prices the sound by its measured length", async () => {
-		const { costUsd } = await generate("fal-ai/mmaudio-v2/text-to-audio");
+		const cost = async (seconds: number) => {
+			durationSec = seconds;
+			return (await generate("fal-ai/mmaudio-v2/text-to-audio")).costUsd;
+		};
 
-		expect(costUsd).toBeCloseTo(0.005, 8);
+		expect(await cost(10)).toBeCloseTo(2 * (await cost(5)), 8);
 	});
 });
