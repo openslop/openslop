@@ -61,6 +61,8 @@ export class FalSTT
 		const durationSec = await audioDurationSec(data);
 		const output = await falRun(this.apiKey, model, {
 			audio_url: new File([data], "sound.m4a", { type: "audio/mp4" }),
+			tag_audio_events: false,
+			diarize: false,
 		});
 		return {
 			textTimestamps: scribeWords(Transcript.parse(output).words),

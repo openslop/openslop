@@ -10,7 +10,7 @@ export const ScribeToken = z.object({
 
 type ScribeToken = z.infer<typeof ScribeToken>;
 
-/** Sounds like laughter are not captions, and Scribe times the spacing between words as tokens of its own. */
+/** Scribe times the spacing between words as tokens of its own. */
 const isTimedWord = (token: ScribeToken): token is ScribeToken & TimedToken =>
 	token.type === "word" && token.start != null && token.end != null;
 

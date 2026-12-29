@@ -194,6 +194,8 @@ describe("FalSTT", () => {
 
 		expect(mockFalRun).toHaveBeenCalledWith("fal-key", SCRIBE, {
 			audio_url: expect.any(File),
+			tag_audio_events: false,
+			diarize: false,
 		});
 		const sound: File = mockFalRun.mock.calls[0]?.[2].audio_url;
 		expect(sound.name).toBe("sound.m4a");
@@ -206,7 +208,6 @@ describe("FalSTT", () => {
 				{ text: "Hi", type: "word", start: 0, end: 0.4 },
 				{ text: " ", type: "spacing", start: 0.4, end: 0.5 },
 				{ text: "there,", type: "word", start: 0.5, end: 1 },
-				{ text: "(laughs)", type: "audio_event", start: 1, end: 1.5 },
 				{ text: "um", type: "word", start: null, end: null },
 				{ text: "pal", type: "word", start: 1.5, end: 2 },
 			],
