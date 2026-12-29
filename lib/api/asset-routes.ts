@@ -51,8 +51,6 @@ const assetRouteHandler = <TPicked extends ModelRef>(
 		schema: bodySchema(family.model(type), {
 			...fields,
 			element: JobElementSchema.optional(),
-		}).refine(({ element, projectId }) => !element || projectId, {
-			error: "element needs a projectId",
 		}),
 		label,
 		handle: withOwnedProject(async ({ user, input }) => {
@@ -63,7 +61,6 @@ const assetRouteHandler = <TPicked extends ModelRef>(
 				(await findLiveElementJob({
 					userId: user.id,
 					projectId,
-					connectorType: type,
 					request,
 					element,
 				}));

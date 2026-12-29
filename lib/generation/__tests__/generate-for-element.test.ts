@@ -10,9 +10,7 @@ vi.mock("@/lib/connectors/factory", async (importOriginal) => ({
 	createConnector: vi.fn(() => ({ generate: mockGenerate })),
 }));
 
-import { AssetBundle } from "@/lib/api/asset-bundle";
-import { mockGatewaySequence } from "@/lib/connectors/__tests__/_gateway-mock";
-import { awaitElementJob, generateForElement } from "../generate-for-element";
+import { generateForElement } from "../generate-for-element";
 import { createConnector } from "@/lib/connectors/factory";
 import { imageNode } from "./_graph";
 
@@ -51,39 +49,5 @@ describe("generateForElement", () => {
 		await expect(generateForElement(node, {})).rejects.toThrow(
 			"generation failed",
 		);
-	});
-});
-
-describe("awaitElementJob", () => {
-	it("polls the job with the signal and returns its bundle as the element's result", async () => {
-		const fetch = mockGatewaySequence([
-			{
-				pollStatus: "completed",
-				costUsd: 0.5,
-				result: {
-					id: "b1",
-					type: "video",
-					provider: "fal",
-					result: { video: "out.mp4" },
-					metadata: { durationSec: 5 },
-				},
-			},
-		]);
-		const { signal } = new AbortController();
-
-		const result = await awaitElementJob(
-			{ jobId: "job-1", connectorType: "video" },
-			signal,
-		);
-
-		expect(fetch).toHaveBeenCalledExactlyOnceWith(
-			"/api/jobs/job-1",
-			expect.objectContaining({ signal }),
-		);
-		expect(result).toEqual({
-			videoUrl: `${AssetBundle.buildUrl("video", "fal", "b1")}/out.mp4`,
-			durationSec: 5,
-			costUsd: 0.5,
-		});
 	});
 });

@@ -252,20 +252,11 @@ describe("API routes", () => {
 					expect.objectContaining({
 						userId: "user-1",
 						projectId: PROJECT_ID,
-						connectorType: "video",
 						element,
 					}),
 				);
 				expect(mockCreateJob).not.toHaveBeenCalled();
 				expect(mockEnqueueJob).not.toHaveBeenCalled();
-			});
-
-			it("refuses an element outside a project", async () => {
-				const res = await post({ element });
-
-				expect(res.status).toBe(400);
-				expect((await res.json()).error).toContain("element needs a projectId");
-				expect(mockCreateJob).not.toHaveBeenCalled();
 			});
 		});
 

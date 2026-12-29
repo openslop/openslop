@@ -6,7 +6,6 @@ import { z } from "zod";
 import { BundleResponseSchema, type BundleResponse } from "./asset-bundle";
 import {
 	ASSET_CONNECTOR_TYPES,
-	type AssetConnectorType,
 	type ConnectorType,
 } from "@/lib/connectors/types";
 import { modelRefSchema } from "@/lib/connectors/models";
@@ -174,7 +173,6 @@ const LiveElementJobSchema = JobRowSchema.pick({ id: true, inputs: true });
 export async function findLiveElementJob(input: {
 	userId: string;
 	projectId: string;
-	connectorType: AssetConnectorType;
 	request: JobRow["request"];
 	element: JobElement;
 }): Promise<{ id: string } | null> {
@@ -184,7 +182,6 @@ export async function findLiveElementJob(input: {
 		.select(selectColumns(LiveElementJobSchema))
 		.eq("user_id", input.userId)
 		.eq("project_id", input.projectId)
-		.eq("connector_type", input.connectorType)
 		.eq("element_id", input.element.id)
 		.eq("request->>provider", input.request.provider)
 		.eq("request->>model", input.request.model)

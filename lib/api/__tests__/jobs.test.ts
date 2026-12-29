@@ -235,7 +235,6 @@ describe("findLiveElementJob", () => {
 		findLiveElementJob({
 			userId: "u1",
 			projectId: "p1",
-			connectorType: "video",
 			request: { provider: "fal", model: "Seedance 2.5", prompt: "a cat" },
 			element: ELEMENT,
 		});
@@ -251,7 +250,6 @@ describe("findLiveElementJob", () => {
 		expect(table.eq.mock.calls).toEqual([
 			["user_id", "u1"],
 			["project_id", "p1"],
-			["connector_type", "video"],
 			["element_id", "shot-1"],
 			["request->>provider", "fal"],
 			["request->>model", "Seedance 2.5"],
