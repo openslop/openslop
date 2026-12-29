@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import omit from "lodash/omit";
 import { createRequiredContext } from "@/lib/components/create-required-context";
 import { useShowWorkspace } from "../workspace-context";
@@ -28,19 +28,16 @@ export function EditorPanelProvider({ children }: { children: ReactNode }) {
 	);
 	const [notices, setNotices] = useState<Notices>({});
 
-	const value = useMemo<EditorPanelValue>(
-		() => ({
-			active,
-			setActive: (key) => {
-				setActive(key);
-				if (key) setNotices((seen) => (key in seen ? omit(seen, key) : seen));
-			},
-			notices,
-			notify: (key, notice) => {
-				if (key !== active) setNotices((seen) => ({ ...seen, [key]: notice }));
-			},
-		}),
-		[active, notices],
-	);
+	const value: EditorPanelValue = {
+		active,
+		setActive: (key) => {
+			setActive(key);
+			if (key) setNotices((seen) => (key in seen ? omit(seen, key) : seen));
+		},
+		notices,
+		notify: (key, notice) => {
+			if (key !== active) setNotices((seen) => ({ ...seen, [key]: notice }));
+		},
+	};
 	return <EditorPanelContext value={value}>{children}</EditorPanelContext>;
 }

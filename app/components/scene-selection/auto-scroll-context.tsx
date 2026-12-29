@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { createRequiredContext } from "@/lib/components/create-required-context";
 
 type AutoScroll = {
@@ -14,6 +14,9 @@ export { useAutoScroll };
 
 export function AutoScrollProvider({ children }: { children: ReactNode }) {
 	const [enabled, setEnabled] = useState(true);
-	const value = useMemo(() => ({ enabled, setEnabled }), [enabled]);
-	return <AutoScrollContext value={value}>{children}</AutoScrollContext>;
+	return (
+		<AutoScrollContext value={{ enabled, setEnabled }}>
+			{children}
+		</AutoScrollContext>
+	);
 }

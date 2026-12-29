@@ -1,31 +1,28 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { useSlateStatic } from "slate-react";
 import { Popover, PopoverContent } from "@/components/ui/popover";
 import { Textarea } from "@/components/ui/textarea";
-import { mergeAttrs } from "@/lib/canvas/editor-ops";
 import { useIsMac } from "@/lib/components/use-is-mac";
-import type { AttributeTarget } from "./attribute-target";
 import { AttributeTrigger } from "./attribute-trigger";
 
-type TextAttributePopoverProps = AttributeTarget & {
+type TextAttributePopoverProps = {
 	value: string;
+	onCommit: (value: string) => void;
+	label: string;
 	tooltip: string;
 	placeholder?: string;
 	rows?: number;
 };
 
 export function TextAttributePopover({
-	element,
-	attrKey,
 	value,
+	onCommit,
 	label,
 	tooltip,
 	placeholder,
 	rows = 3,
 }: TextAttributePopoverProps) {
-	const editor = useSlateStatic();
 	const [open, setOpen] = useState(false);
 	const [draft, setDraft] = useState(value);
 	const cancelRef = useRef(false);
@@ -33,8 +30,7 @@ export function TextAttributePopover({
 
 	const handleOpenChange = (next: boolean) => {
 		if (next || cancelRef.current) setDraft(value);
-		else if (draft !== value)
-			mergeAttrs(editor, element.id, { [attrKey]: draft });
+		else if (draft !== value) onCommit(draft);
 		cancelRef.current = false;
 		setOpen(next);
 	};
@@ -46,6 +42,7 @@ export function TextAttributePopover({
 			</AttributeTrigger>
 			<PopoverContent
 				align="start"
+				aria-label={label}
 				onEscapeKeyDown={() => {
 					cancelRef.current = true;
 				}}

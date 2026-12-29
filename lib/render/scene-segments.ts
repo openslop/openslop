@@ -6,7 +6,7 @@ import { isPlaceholder } from "./placeholder";
 import { totalDuration } from "./sequences";
 import type { ResolvedElement, RenderLayout } from "./types";
 
-export type SeekThumbnail = { url: string; kind: VisualKind };
+type SeekThumbnail = { url: string; kind: VisualKind };
 
 export type SceneSegment = {
 	sceneId: string;

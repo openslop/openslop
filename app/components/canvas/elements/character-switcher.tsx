@@ -45,8 +45,7 @@ export function CharacterSwitcher({ element }: { element: ContentElement }) {
 	const names = useNamesOfKind("character");
 	const { openCreateNamedAsset } = useAssetEditors();
 	const currentName = element.generationAttributes?.name;
-	const knownName =
-		currentName && names.includes(currentName) ? currentName : undefined;
+	const knownName = names.find((name) => name === currentName);
 	const tooltip = knownName ? LABEL : missingReason(currentName);
 
 	return (
@@ -71,7 +70,7 @@ export function CharacterSwitcher({ element }: { element: ContentElement }) {
 		>
 			<button
 				type="button"
-				aria-label={knownName ? LABEL : `${tooltip}. ${LABEL}`}
+				aria-label={`${knownName ?? tooltip}. ${LABEL}`}
 				onMouseDown={keepFocus}
 				className="inline-flex cursor-pointer items-center rounded-md focus-ring"
 			>

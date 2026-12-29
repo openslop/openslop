@@ -119,3 +119,21 @@ it("keeps a video and a speech silent at volume zero", () => {
 	expect(sounds["clip.mp4"]?.volume).toBe(0);
 	expect(sounds["voice.mp3"]?.volume).toBe(0);
 });
+
+it("eases music in and out of silence, at its set level in between", () => {
+	const music = resolvedElement({
+		id: "bed",
+		type: "music",
+		url: "bed.mp3",
+		trimDurationSec: 10,
+		mediaDurationSec: 10,
+		volume: 10,
+	});
+	const bed = playedAt(1, [music, clip({ trimDurationSec: 10 })])["bed.mp3"];
+
+	const volume = bed?.volume;
+	if (typeof volume !== "function") throw new Error("Expected a fade");
+	expect(volume(0)).toBe(0);
+	expect(volume(5 * 24)).toBe(1);
+	expect(volume(10 * 24)).toBe(0);
+});

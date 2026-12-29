@@ -49,7 +49,6 @@ describe("MediaPanelProvider", () => {
 			{
 				elementId: draft.id,
 				createdAt: AT,
-				connectorType: "video",
 				elementType: "asset_media_video",
 				inputs: inputsFor("a fox runs"),
 				result: { videoUrl: RUN, durationSec: 5 },

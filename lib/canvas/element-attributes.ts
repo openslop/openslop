@@ -9,13 +9,12 @@ import { clamp } from "@/lib/utils";
 import { modelEntry, resolveModel } from "@/lib/connectors/models";
 import { positionToGain } from "../render/gain-taper";
 
-/** Raw attribute keys omitted from generation inputs: layout knobs, and what the card remembers for the user. */
+/** Raw attribute keys omitted from generation inputs. */
 export const LAYOUT_ATTRIBUTE_KEYS: readonly string[] = [
 	"loops",
 	"loop",
 	"volume",
 	"motion",
-	"uploadedFrame",
 	"trimStart",
 	"trimEnd",
 ];

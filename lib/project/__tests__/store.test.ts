@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_EFFORT } from "@/lib/connectors/llm/effort";
-import { createProjectStore, extractStoreSnapshot } from "../store";
+import {
+	createProjectStore,
+	extractStoreSnapshot,
+	ProjectDataSchema,
+} from "../store";
 import { ScriptSettingsSchema } from "../types";
-import { VideoSettingsSchema } from "../video-settings";
 import { toCaption } from "@/lib/captions/word-captions";
 
 const RUNWARE = { provider: "runware", model: "Seedream 5 Lite" } as const;
@@ -65,13 +67,7 @@ describe("project store", () => {
 
 		store.getState().reset();
 
-		expect(store.getState().videoSettings).toEqual(
-			VideoSettingsSchema.parse({}),
-		);
-		expect(store.getState().scriptSettings).toEqual(
-			ScriptSettingsSchema.parse({}),
-		);
-		expect(store.getState().models).toEqual({});
+		expect(extractStoreSnapshot(store)).toEqual(ProjectDataSchema.parse({}));
 	});
 });
 
@@ -84,15 +80,7 @@ describe("store snapshot", () => {
 		store.getState().updateModels({ image: RUNWARE });
 		store.getState().updateScriptSettings({ language: "fr" });
 
-		expect(snapshot).toEqual({
-			title: "",
-			videoSettings: VideoSettingsSchema.parse({}),
-			scriptSettings: ScriptSettingsSchema.parse({}),
-			models: {},
-			effort: DEFAULT_EFFORT,
-			media: [],
-			yoloMode: true,
-		});
+		expect(snapshot).toEqual(ProjectDataSchema.parse({}));
 	});
 
 	it("adds media after what the library holds and removes only the file it names", () => {
@@ -140,11 +128,22 @@ describe("store snapshot", () => {
 			.getState()
 			.updateScriptSettings({ language: "fr", template: "pov-life" });
 		source.getState().setTitle("Moon Cat");
+		const url = "https://blob/interview.mp4";
+		const captions = [toCaption("hello", 0, 0.4)];
+		source
+			.getState()
+			.addMedia([
+				{ kind: "video", name: "interview.mp4", url, uploaded: true },
+			]);
+		source.getState().setMediaCaptions(url, captions);
 
 		const after = createProjectStore(extractStoreSnapshot(source)).getState();
 		expect(after.videoSettings).toEqual(source.getState().videoSettings);
 		expect(after.scriptSettings).toEqual(source.getState().scriptSettings);
 		expect(after.models).toEqual({ image: RUNWARE });
 		expect(after.title).toBe("Moon Cat");
+		expect(after.media).toMatchObject([
+			{ name: "interview", kind: "video", url, captions, uploaded: true },
+		]);
 	});
 });

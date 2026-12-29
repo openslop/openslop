@@ -153,6 +153,7 @@ export const Motion = icon("motion");
 export const MonitorOff = icon("monitor-off");
 export const Package = icon("package");
 export const Palette = icon("theme-swatches");
+export const PaletteOff = icon("theme-swatches-off");
 export const PanelLeft = icon("sidebar-left");
 export const PanelRight = icon("layout-alt-4");
 export const PanelTop = icon("layout-alt-3");

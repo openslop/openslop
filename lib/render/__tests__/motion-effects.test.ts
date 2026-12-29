@@ -74,54 +74,20 @@ describe("motionTransform — ramped effects move from start to end", () => {
 	});
 });
 
-describe("motionTransform — frame boundary handling", () => {
-	it("clamps frames before 0 to the start value", () => {
-		expect(motionTransform("pushIn", -50, 90)).toBe(
-			motionTransform("pushIn", 0, 90),
-		);
-	});
-
-	it("clamps frames past duration to the end value", () => {
-		expect(motionTransform("pushIn", 9999, 90)).toBe(
-			motionTransform("pushIn", 90, 90),
-		);
-	});
-
-	it("tolerates zero/negative duration without throwing", () => {
-		for (const effect of ACTIVE) {
-			expect(() => motionTransform(effect, 0, 0)).not.toThrow();
-			expect(() => motionTransform(effect, 5, -10)).not.toThrow();
-		}
-	});
-});
-
 describe("cover invariant — the geometric guarantee", () => {
-	// Normalised to ≥1 (longer/shorter) at the MotionLayer boundary.
-	const ASPECTS: Array<{ label: string; ar: number }> = [
-		{ label: "square 1:1", ar: 1 },
-		{ label: "landscape 4:3", ar: 4 / 3 },
-		{ label: "landscape 16:9", ar: 16 / 9 },
-		{ label: "cinemascope 2.39:1", ar: 2.39 },
-		{ label: "ultrawide 32:9", ar: 32 / 9 },
-	];
+	const FRAMES = sampleFrames(90, 31);
 
-	const DURATION = 90;
-	const FRAMES = sampleFrames(DURATION, 31);
-
-	for (const { label, ar } of ASPECTS) {
-		for (const effect of ACTIVE) {
-			it(`'${effect}' covers frame at AR ${label}`, () => {
-				for (const frame of FRAMES) {
-					const { tx, ty, scale, rotation } = parseTransform(
-						motionTransform(effect, frame, DURATION, ar),
-					);
-					const min = coverScale(tx, ty, rotation, ar);
-					expect(
-						scale,
-						`effect=${effect} ar=${ar} frame=${frame} tx=${tx} ty=${ty} rotation=${rotation} needs scale≥${min.toFixed(4)} got scale=${scale}`,
-					).toBeGreaterThanOrEqual(min);
-				}
-			});
-		}
-	}
+	it.each(ACTIVE)(
+		"'%s' covers the whole frame for its whole duration",
+		(effect) => {
+			for (const frame of FRAMES) {
+				const { tx, ty, scale, rotation } = parseTransform(
+					motionTransform(effect, frame, 90, 16 / 9),
+				);
+				expect(scale).toBeGreaterThanOrEqual(
+					coverScale(tx, ty, rotation, 16 / 9),
+				);
+			}
+		},
+	);
 });

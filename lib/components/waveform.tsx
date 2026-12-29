@@ -4,6 +4,7 @@ import type { KeyboardEvent, MouseEvent } from "react";
 import dynamic from "next/dynamic";
 import { catchError } from "next/error";
 import { Skeleton } from "@/components/ui/skeleton";
+import { formatTime } from "@/lib/render/timestamps";
 import { clamp, cn } from "@/lib/utils";
 import { seekKeyStep, sliderKeyTarget } from "./slider-keys";
 
@@ -53,6 +54,7 @@ export function Waveform({
 			aria-valuemin={0}
 			aria-valuemax={100}
 			aria-valuenow={Math.round(progress * 100)}
+			aria-valuetext={`${formatTime(currentTime)} of ${formatTime(duration)}`}
 			aria-disabled={!seekable || undefined}
 			className={cn("relative cursor-pointer rounded-md focus-ring", className)}
 			onClick={seekable ? handleClick : undefined}

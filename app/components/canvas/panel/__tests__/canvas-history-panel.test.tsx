@@ -3,6 +3,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
+import { clickButton } from "@/app/components/canvas/__tests__/_mount";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { content, fakeDocument } from "@/lib/project/__tests__/_document";
 import {
@@ -75,13 +76,7 @@ const buttons = (row: number) =>
 		(button) => button.textContent,
 	);
 const press = (row: number, label: string) =>
-	act(async () => {
-		const button = Array.from(
-			rows()[row]?.querySelectorAll("button") ?? [],
-		).find((each) => each.textContent === label);
-		if (!button) throw new Error(`row ${row} has no ${label}`);
-		button.click();
-	});
+	clickButton(label, `li:nth-child(${row + 1})`);
 
 describe("CanvasHistoryPanel", () => {
 	it("previews the newest version like any other", async () => {

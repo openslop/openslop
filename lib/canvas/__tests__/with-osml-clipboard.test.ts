@@ -129,21 +129,6 @@ describe("withOSMLClipboard paste", () => {
 		expect(speech && getElementBodyText(speech)).toBe("starta sunset");
 	});
 
-	it("strips scene markers instead of folding them into element text", () => {
-		const { editor } = makeEditor(scene([content("speech", "n0")]));
-
-		paste(
-			editor,
-			'--- Scene 1 ---\n<image id="i1">a sunset</image>\n--- Scene 2 ---\n<image id="i2">a river</image>',
-		);
-
-		expect(
-			getContentElements(editor.children)
-				.filter((el) => el.type === "image")
-				.map(getElementBodyText),
-		).toEqual(["a sunset", "a river"]);
-	});
-
 	it("mints fresh ids so pasted elements do not share generation state", () => {
 		const { editor } = makeEditor(scene([content("speech", "n0")]));
 

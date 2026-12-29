@@ -1,4 +1,4 @@
-import { Editor, Text, Transforms, type Path } from "slate";
+import { Text, Transforms, type Path } from "slate";
 import { createNameRef } from "@/lib/canvas/name-refs";
 import {
 	takesNameRefs,
@@ -33,14 +33,12 @@ export const withNameRefs = (editor: CanvasEditor): CanvasEditor => {
 		for (const [index, child] of children.entries()) {
 			if (!isNameRef(child)) continue;
 			const at = [...path, index];
-			Editor.withoutNormalizing(editor, () => {
-				Transforms.removeNodes(editor, { at });
-				Transforms.insertNodes(
-					editor,
-					{ id: makeNodeId(), text: child.name },
-					{ at },
-				);
-			});
+			Transforms.removeNodes(editor, { at });
+			Transforms.insertNodes(
+				editor,
+				{ id: makeNodeId(), text: child.name },
+				{ at },
+			);
 			return true;
 		}
 		return false;

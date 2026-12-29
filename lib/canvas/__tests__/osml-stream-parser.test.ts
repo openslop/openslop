@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { OSMLStreamParser, parseOSML } from "../osml-stream-parser";
-import { getElementBodyText, getElementText } from "../osml-serializer";
+import { getElementBodyText } from "../osml-serializer";
 import { isAssetElement } from "../guards";
 import { stored } from "./_assets";
 import { flatAttributes } from "@/lib/canvas/element-attributes";
@@ -181,13 +181,11 @@ describe("parseOSML", () => {
 	it("drops pictures from outside our store", () => {
 		const [references, video] = parseOSML(
 			'<asset_references images="https://attacker.example/x.png"></asset_references>' +
-				'<video startFrame="https://attacker.example/y.png" uploadedFrame="https://attacker.example/z.png"></video>',
+				'<video startFrame="https://attacker.example/y.png"></video>',
 		);
 
-		const attrs = flatAttributes(video);
 		expect(references.generationAttributes).toEqual({});
-		expect(attrs).toMatchObject({ startFrame: "none" });
-		expect(attrs).not.toHaveProperty("uploadedFrame");
+		expect(flatAttributes(video)).toMatchObject({ startFrame: "none" });
 	});
 
 	it("puts an asset that names no model on the default one", () => {
@@ -200,16 +198,6 @@ describe("parseOSML", () => {
 			name: "Mia",
 			...pinned,
 		});
-	});
-
-	it("parses <video> with a startFrame attribute", () => {
-		const [node] = parseOSML(
-			'<video startFrame="previous">a dark forest</video>',
-		);
-
-		expect(node.type).toBe("video");
-		expect(flatAttributes(node).startFrame).toBe("previous");
-		expect(getElementText(node)).toContain("a dark forest");
 	});
 
 	// A saved project is reloaded through here, so a clobbered model would be a

@@ -20,23 +20,7 @@ let root: Root;
 let editor: Editor;
 const container = document.body.appendChild(document.createElement("div"));
 
-const CARDS = ["image-1", "image-2"];
-
-function SortableCard({
-	id,
-	leadingControl = false,
-}: {
-	id: string;
-	leadingControl?: boolean;
-}) {
-	return (
-		<SortableItem id={id} attributes={{} as RenderElementProps["attributes"]}>
-			{leadingControl && <button type="button">+</button>}
-			<DragHandle />
-			{id}
-		</SortableItem>
-	);
-}
+const CARDS = ["image-1", "image-2", "image-3"];
 
 function KeyboardSortingProbe({
 	leadingControl = false,
@@ -48,7 +32,15 @@ function KeyboardSortingProbe({
 		<DndContext {...dndContextProps}>
 			<SortableContext items={CARDS} strategy={verticalListSortingStrategy}>
 				{CARDS.map((id) => (
-					<SortableCard key={id} id={id} leadingControl={leadingControl} />
+					<SortableItem
+						key={id}
+						id={id}
+						attributes={{} as RenderElementProps["attributes"]}
+					>
+						{leadingControl && <button type="button">+</button>}
+						<DragHandle />
+						{id}
+					</SortableItem>
 				))}
 			</SortableContext>
 		</DndContext>
@@ -118,6 +110,30 @@ async function pressKey(target: EventTarget, code: string, key: string) {
 	});
 }
 
+async function mouse(
+	target: EventTarget,
+	type: "pointerdown" | "pointermove" | "pointerup",
+	clientY: number,
+) {
+	await act(async () => {
+		target.dispatchEvent(
+			new PointerEvent(type, {
+				bubbles: true,
+				isPrimary: true,
+				button: 0,
+				clientX: 10,
+				clientY,
+			}),
+		);
+		await new Promise((resolve) => setTimeout(resolve, 0));
+	});
+}
+
+function cardOrder() {
+	const [onlyScene] = editor.children;
+	return "children" in onlyScene && onlyScene.children.map((node) => node.id);
+}
+
 afterEach(() => act(() => root.unmount()));
 
 it("reorders cards with the keyboard", async () => {
@@ -139,10 +155,19 @@ it("reorders cards with the keyboard", async () => {
 	await pressKey(document, "ArrowDown", "ArrowDown");
 	await pressKey(document, "Space", " ");
 
-	const [onlyScene] = editor.children;
-	expect(
-		"children" in onlyScene && onlyScene.children.map((node) => node.id),
-	).toEqual(["image-2", "image-1"]);
+	expect(cardOrder()).toEqual(["image-2", "image-1", "image-3"]);
+});
+
+it("moves a card to where the mouse drops it", async () => {
+	await mountCanvas(<KeyboardSortingProbe />);
+	const handles = dragHandles();
+	setSortableBounds(handles);
+
+	await mouse(handles[0], "pointerdown", 50);
+	await mouse(document, "pointermove", 250);
+	await mouse(document, "pointerup", 250);
+
+	expect(cardOrder()).toEqual(["image-2", "image-3", "image-1"]);
 });
 
 it("preserves drag-handle focus when another control precedes it", async () => {

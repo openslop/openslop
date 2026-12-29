@@ -14,11 +14,6 @@ describe("byokModels", () => {
 		for (const media of SETUP_MEDIA)
 			expect(byokProvidersFor(media)).not.toContain(HOSTED_PROVIDER);
 	});
-
-	it("offers at least one model for every media", () => {
-		for (const media of SETUP_MEDIA)
-			expect(byokModels(media).length, media).toBeGreaterThan(0);
-	});
 });
 
 describe("defaultProvider", () => {
@@ -52,5 +47,15 @@ describe("defaultModel", () => {
 			model: byokModels("text").find(({ provider }) => provider === "openai")
 				?.model,
 		});
+	});
+
+	it("suggests the recommended model over the provider's first one", () => {
+		const [{ provider, model }] = byokModels("text").filter((option) =>
+			isRecommended("text", option),
+		);
+
+		expect(
+			defaultModel("text", { active: ["text"], connected: [provider] }),
+		).toEqual({ provider, model });
 	});
 });

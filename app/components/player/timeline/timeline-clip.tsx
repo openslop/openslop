@@ -58,7 +58,7 @@ function Preview({
 				"min-w-0 p-0.5",
 				width === undefined ? "flex-1" : "flex-none",
 			)}
-			style={width === undefined ? undefined : { width }}
+			style={{ width }}
 		>
 			<div className="relative h-full overflow-hidden rounded-xs timeline-preview-surface">
 				{children}

@@ -37,8 +37,8 @@ export default function SlopYard() {
 	}
 
 	function recenter(event: PointerEvent<HTMLDivElement>) {
-		event.currentTarget.style.setProperty("--px", "0");
-		event.currentTarget.style.setProperty("--py", "0");
+		event.currentTarget.style.removeProperty("--px");
+		event.currentTarget.style.removeProperty("--py");
 	}
 
 	return (
@@ -47,7 +47,7 @@ export default function SlopYard() {
 			aria-label={SCENE_LABEL}
 			onPointerMove={aim}
 			onPointerLeave={recenter}
-			className={`${styles.scene} w-full select-none`}
+			className="w-full select-none"
 		>
 			<svg
 				viewBox="0 0 800 500"

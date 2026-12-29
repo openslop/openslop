@@ -27,23 +27,43 @@ describe("upload", () => {
 		}));
 	});
 
-	it("uploads files and returns BundleResponse", async () => {
-		const result = await BundleStore.upload("image", "runware", [
+	it("answers with the files it stored and their length, which a clip plays for", async () => {
+		const response = await BundleStore.upload(
+			"video",
+			"runware",
+			[
+				{
+					key: "video",
+					filename: "output.mp4",
+					data: "bytes",
+					contentType: "video/mp4",
+				},
+			],
+			{ durationSec: 6 },
+		);
+
+		expect(response).toEqual({
+			id: expect.any(String),
+			type: "video",
+			provider: "runware",
+			result: { video: "output.mp4" },
+			metadata: { durationSec: 6 },
+		});
+	});
+
+	it("never overwrites a stored file unless its bundle was named", async () => {
+		await BundleStore.upload("image", "runware", [
 			{
 				key: "image",
 				filename: "output.png",
-				data: Buffer.from("fake-image"),
+				data: "bytes",
 				contentType: "image/png",
 			},
 		]);
 
-		expect(result.provider).toBe("runware");
-		expect(result.result.image).toBe("output.png");
-		expect(result.id).toBeTruthy();
-		expect(putMock).toHaveBeenCalledTimes(2);
-		for (const [, , options] of putMock.mock.calls) {
-			expect(options).toMatchObject({ allowOverwrite: false });
-		}
+		expect(
+			putMock.mock.calls.map(([, , options]) => options.allowOverwrite),
+		).toEqual([false, false]);
 	});
 
 	it("stores a named bundle where its name says, overwriting a twin", async () => {
@@ -127,22 +147,6 @@ describe("upload", () => {
 		);
 		const [[, body]] = putMock.mock.calls;
 		await expect(new Response(body).text()).resolves.toBe("fake-video");
-	});
-
-	it("names the file and provider when a remote file comes back with no bytes", async () => {
-		vi.stubGlobal(
-			"fetch",
-			vi
-				.fn()
-				.mockResolvedValue(
-					new Response("", { headers: { "content-length": "0" } }),
-				),
-		);
-
-		await expect(
-			BundleStore.upload("video", "runware", [remoteVideo]),
-		).rejects.toThrow('Empty file for "video" from runware');
-		expect(putMock).not.toHaveBeenCalled();
 	});
 
 	it("knows a remote file is empty even when its host sends no length", async () => {

@@ -8,6 +8,7 @@ import AuthCard from "./auth-card";
 import EmailSentCard from "./email-sent-card";
 import { LogoImage } from "./logo-image";
 import { Button } from "@/components/ui/button";
+import { FieldError } from "@/components/ui/field-error";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 
@@ -125,11 +126,7 @@ export default function AuthForm({
 				</Button>
 			</form>
 
-			{error && (
-				<p role="alert" className="text-center text-body text-destructive">
-					{error}
-				</p>
-			)}
+			{error && <FieldError size="cta">{error}</FieldError>}
 
 			<OrDivider />
 			<GoogleOAuthButton onClick={handleGoogle} />

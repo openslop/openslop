@@ -29,15 +29,8 @@ vi.mock("../named-asset/character-edit-dialog", () => ({
 		<div data-dialog={`character ${name}`} />
 	),
 }));
-vi.mock("../style/art-style-dialog", () => ({
-	ArtStyleDialog: () => null,
-}));
 
-const text = (id: string, value = "") => ({
-	id,
-	type: "image" as const,
-	text: value,
-});
+const text = (id: string, value = "") => ({ id, text: value });
 
 const image: ContentElement = {
 	id: "i",
@@ -127,11 +120,6 @@ describe("NameRef", () => {
 			expect(
 				findAsset(canvas.editor.children, "asset_avatar", "Ned"),
 			).toBeUndefined();
-		});
-
-		it("offers no edit button for a name that isn't a named asset", () => {
-			expect(editButton("Mia")).not.toBeNull();
-			expect(editButton("Ghost")).toBeNull();
 		});
 
 		it("opens the new named asset dialog on an unknown name from its chip, adding nothing yet", async () => {

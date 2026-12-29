@@ -4,7 +4,7 @@ import type { PlayerRef } from "@remotion/player";
 import { act, useEffect } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { click } from "@/app/components/canvas/__tests__/_mount";
+import { click, pointer } from "@/app/components/canvas/__tests__/_mount";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { layoutOf } from "@/lib/render/__tests__/_layout";
 import { resolvedElement } from "@/lib/render/__tests__/_resolved-element";
@@ -23,7 +23,14 @@ import { PlayerPlacementToggle } from "../player-placement-toggle";
 import { TimelineZoomProvider } from "../timeline/timeline-zoom-context";
 
 const layout = layoutOf([
-	resolvedElement({ id: "opening", type: "video", trimDurationSec: 10 }),
+	resolvedElement({ id: "opening", type: "video", trimDurationSec: 5 }),
+	resolvedElement({
+		id: "closing",
+		type: "video",
+		sceneId: "s2",
+		sceneNumber: 2,
+		trimDurationSec: 5,
+	}),
 ]);
 vi.mock("../render-layout-context", () => ({
 	useLayout: () => ({
@@ -90,7 +97,20 @@ beforeEach(async () => {
 	);
 });
 
-afterEach(() => act(() => root.unmount()));
+afterEach(() => {
+	act(() => root.unmount());
+	vi.useRealTimers();
+});
+
+/** The seek bar, laid out from x 100 to 500. */
+function seekBarAt100() {
+	const seekBar = document.querySelector('[role="slider"][aria-label="Seek"]');
+	if (!seekBar) throw new Error("no seek bar rendered");
+	vi.spyOn(seekBar, "getBoundingClientRect").mockReturnValue(
+		new DOMRect(100, 0, 400, 20),
+	);
+	return seekBar;
+}
 
 describe("BottomTransportBar", () => {
 	it("plays the video, then pauses it", async () => {
@@ -110,26 +130,54 @@ describe("BottomTransportBar", () => {
 		expect(document.querySelector('[data-testid="preview"]')).not.toBeNull();
 	});
 
-	it("seeks to the point of the video the seek bar is pressed at", () => {
-		const seekBar = document.querySelector(
-			'[role="slider"][aria-label="Seek"]',
-		);
-		if (!seekBar) throw new Error("no seek bar rendered");
-		vi.spyOn(seekBar, "getBoundingClientRect").mockReturnValue(
-			new DOMRect(100, 0, 400, 20),
-		);
+	it("steps scenes with the player hidden, and shows where it is", async () => {
+		await click('[aria-label="Hidden"]');
 
-		act(() => {
-			seekBar.dispatchEvent(
-				new PointerEvent("pointerdown", {
-					bubbles: true,
-					button: 0,
-					pointerId: 1,
-					clientX: 200,
-				}),
-			);
-		});
+		await click('button[aria-label="Next scene"]');
+
+		expect(
+			document.querySelector('button[aria-label="Scroll to Scene 2"]'),
+		).not.toBeNull();
+	});
+
+	it("seeks to the point of the video the seek bar is pressed at", () => {
+		pointer(seekBarAt100(), "pointerdown", 200);
 
 		expect(video.frame).toBe(60);
+	});
+
+	it("previews the scene under the pointer, its picture once the pointer holds still", () => {
+		vi.useFakeTimers();
+		const seekBar = seekBarAt100();
+		const holdStill = () => act(() => vi.advanceTimersByTime(1_000));
+		const picture = () => seekBar.querySelector("video")?.src;
+
+		pointer(seekBar, "pointermove", 200);
+		expect(seekBar.textContent).toBe("0:02Scene 1");
+		expect(picture()).toBeUndefined();
+
+		holdStill();
+		expect(picture()).toContain("opening");
+
+		pointer(seekBar, "pointermove", 400);
+		expect(seekBar.textContent).toBe("0:07Scene 2");
+		expect(picture()).toContain("opening");
+
+		holdStill();
+		expect(picture()).toContain("closing");
+	});
+
+	it("drops the preview when the pointer leaves, and starts over when it returns", () => {
+		vi.useFakeTimers();
+		const seekBar = seekBarAt100();
+		pointer(seekBar, "pointermove", 200);
+		act(() => vi.advanceTimersByTime(1_000));
+
+		pointer(seekBar, "pointerout", 200);
+		expect(seekBar.textContent).toBe("");
+
+		pointer(seekBar, "pointermove", 200);
+		expect(seekBar.textContent).toBe("0:02Scene 1");
+		expect(seekBar.querySelector("video")).toBeNull();
 	});
 });

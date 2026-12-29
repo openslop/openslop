@@ -1,11 +1,11 @@
-import { memo, useEffect } from "react";
+import { useEffect } from "react";
 import type { ResultKind, VisualKind } from "@/lib/canvas/types";
 import { getPrimaryUrl } from "@/lib/connectors/asset-url";
 import { useElementHistoryStore } from "@/lib/generation/generation-queue-provider";
 import { useElementHistory } from "../hooks/use-element-history";
 import { AssetTile, type AssetTileProps } from "./asset-tile";
 import { MediaViewerDetails } from "./media-viewer";
-import { useViewLarger } from "./tile-actions";
+import { TileActionItem, useViewLarger } from "./tile-actions";
 import { MEDIA_KINDS } from "./media-kinds";
 import { AudioResultPreview } from "./audio-result-preview";
 import { ErrorMessage } from "./generation-overlays";
@@ -37,7 +37,7 @@ function ViewableOutputTile(
 		details: <OutputDetails />,
 	});
 	return (
-		<AssetTile {...tile} menu={largeView.menuItem}>
+		<AssetTile {...tile} menu={<TileActionItem {...largeView.action} />}>
 			{tile.children}
 			{largeView.dialog}
 		</AssetTile>
@@ -72,7 +72,7 @@ function VisualOutputPreview({
 	);
 }
 
-function OutputPreviewComponent({
+export function OutputPreview({
 	outputKind,
 	name,
 }: {
@@ -85,5 +85,3 @@ function OutputPreviewComponent({
 		<VisualOutputPreview outputKind={outputKind} name={name} />
 	);
 }
-
-export const OutputPreview = memo(OutputPreviewComponent);

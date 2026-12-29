@@ -10,6 +10,7 @@ import {
 } from "@/app/components/canvas/__tests__/_mount";
 import { toCaption } from "@/lib/captions/word-captions";
 import { GenerationQueueProvider } from "@/lib/generation/generation-queue-provider";
+import { imageNode } from "@/lib/generation/__tests__/_graph";
 import { QueueReader } from "@/lib/generation/__tests__/_queue-reader";
 import { readyOutcome } from "@/lib/generation/__tests__/_generations";
 import type { GenerationQueue } from "@/lib/generation/queue";
@@ -18,6 +19,10 @@ import { EditableCaptionLine } from "../editable-caption-line";
 
 vi.mock("../player-control-context", () => ({
 	usePlayerControl: () => ({ player: null }),
+}));
+
+vi.mock("@/lib/generation/generate-for-element", () => ({
+	generateForElement: () => new Promise(() => {}),
 }));
 
 const speech = { id: "speech", type: "speech" } as const;
@@ -86,4 +91,11 @@ it("keeps the captions when the edit is cancelled with Escape", async () => {
 	await retype("four", "five", "Escape");
 
 	expect(savedWords()).toEqual(["one", "two", "three", "four"]);
+});
+
+it("offers no word to edit while the speech regenerates, which would drop the edit", async () => {
+	await act(async () => queue.enqueueGraph([imageNode("speech")]));
+
+	expect(container.textContent).toBe("three four");
+	expect(container.querySelector("button")).toBeNull();
 });

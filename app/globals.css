@@ -46,7 +46,6 @@
 		background-color: color-mix(in oklab, var(--scrollbar) 65%, transparent);
 		background-clip: content-box;
 		border: 2px solid transparent;
-		border-radius: 9999px;
 	}
 }
 
@@ -233,6 +232,7 @@
 	--accent: var(--blurple-500);
 	--accent-foreground: #fff;
 	--accent-soft: var(--blurple-500-a);
+	--link: var(--blurple-500);
 	--destructive: var(--red-500);
 	--destructive-foreground: #fff;
 	--success: var(--green-500);
@@ -377,6 +377,7 @@
 	--tertiary: #772a4d;
 	--tertiary-foreground: #d29cb8;
 	--accent-foreground: #fff;
+	--link: var(--blurple-700);
 	--destructive-foreground: #fff;
 
 	--indicator: #4f273a;
@@ -451,6 +452,7 @@
 	--color-accent: var(--accent);
 	--color-accent-foreground: var(--accent-foreground);
 	--color-accent-soft: var(--accent-soft);
+	--color-link: var(--link);
 	--color-destructive: var(--destructive);
 	--color-destructive-foreground: var(--destructive-foreground);
 	--color-success: var(--success);
@@ -597,7 +599,6 @@
 	border-radius: inherit;
 	background-image: url("/grain.png");
 	background-size: 50px 50px;
-	background-repeat: repeat;
 	opacity: var(--grain-opacity);
 	pointer-events: none;
 	z-index: 1;
@@ -753,10 +754,6 @@
 	padding: 1px;
 	border-radius: inherit;
 	pointer-events: none;
-	-webkit-mask:
-		linear-gradient(#000 0 0) content-box,
-		linear-gradient(#000 0 0);
-	-webkit-mask-composite: xor;
 	mask:
 		linear-gradient(#000 0 0) content-box,
 		linear-gradient(#000 0 0);
@@ -1031,7 +1028,6 @@
 	);
 	background-size: 200% auto;
 	background-clip: text;
-	-webkit-background-clip: text;
 	-webkit-text-fill-color: transparent;
 	animation: shimmer 2s linear infinite;
 }

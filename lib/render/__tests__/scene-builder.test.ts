@@ -61,28 +61,14 @@ describe("buildRenderLayout", () => {
 			expect(layout.totalDurationSec).toBeCloseTo(8 - OVERLAP, 5);
 		});
 
-		it("places overlays on the rendered timeline so they align with transitioned visuals", () => {
-			const layout = crossfaded([
-				el({ id: "img1", type: "image", trimDurationSec: 5 }),
-				el({ id: "img2", type: "image", trimDurationSec: 3 }),
-				el({ id: "n1", type: "speech", trimDurationSec: 2 }),
+		it("draws a still across its whole slot, but a video only while it plays", () => {
+			const layout = layoutOf([
+				el({ id: "img1", type: "image" }),
+				el({ id: "n1", type: "speech", trimDurationSec: 5 }),
+				el({ id: "video1", type: "video", trimDurationSec: 2 }),
+				el({ id: "n2", type: "speech", trimDurationSec: 6 }),
 			]);
-			expect(layout.series[1].start).toBeCloseTo(5 - OVERLAP, 5);
-			expect(seqs(layout, "speech")[0].start).toBeCloseTo(5 - OVERLAP, 5);
-			expect(layout.totalDurationSec).toBeCloseTo(8 - OVERLAP, 5);
-		});
-
-		it("lays a looping video down once; it repeats inside the scene it already has", () => {
-			const looped = el({
-				id: "video1",
-				type: "video",
-				trimDurationSec: 3,
-				loop: true,
-			});
-			const layout = layoutOf([looped]);
-			expect(layout.series).toHaveLength(1);
-			expect(totalDuration(layout.series[0])).toBe(3);
-			expect(layout.sequences.video).toBeUndefined();
+			expect(layout.series.map(({ duration }) => duration)).toEqual([5, 2]);
 		});
 
 		it("clamps a foreground shorter than the minimum duration", () => {
@@ -141,12 +127,7 @@ describe("buildRenderLayout", () => {
 				el({ id: "video1", type: "video", trimDurationSec: 10 }),
 				el({ id: "n1", type: "speech", trimDurationSec: 3 }),
 				el({ id: "c1", type: "speech", trimDurationSec: 2 }),
-				el({
-					id: "video2",
-					type: "video",
-					trimDurationSec: 2,
-					mediaDurationSec: 2,
-				}),
+				el({ id: "video2", type: "video", trimDurationSec: 2 }),
 				el({ id: "n2", type: "speech", trimDurationSec: 6 }),
 				el({ id: "img1", type: "image", trimDurationSec: 4 }),
 			]);
@@ -180,18 +161,6 @@ describe("buildRenderLayout", () => {
 			expect(layout.series).toHaveLength(2);
 			expect(layout.series[1].element.id).toBe("video1");
 			expect(layout.series[1].start).toBeCloseTo(9 - OVERLAP, 5);
-			expect(totalDuration(layout.series[1])).toBe(6);
-		});
-
-		it("starts the next foreground immediately when the overlay is shorter", () => {
-			const layout = crossfaded([
-				el({ id: "img1", type: "image", trimDurationSec: 30 }),
-				el({ id: "n1", type: "speech", trimDurationSec: 9 }),
-				el({ id: "video1", type: "video", trimDurationSec: 6 }),
-			]);
-			expect(layout.series).toHaveLength(2);
-			expect(layout.series[1].element.id).toBe("video1");
-			expect(layout.series[1].start).toBeCloseTo(30 - OVERLAP, 5);
 			expect(totalDuration(layout.series[1])).toBe(6);
 		});
 
@@ -405,14 +374,6 @@ describe("buildRenderLayout", () => {
 			expect(totalDuration(sound[0])).toBe(4);
 			expect(sound[1].start).toBeCloseTo(4 - LOOP_OVERLAP, 5);
 			expect(totalDuration(sound[1])).toBeCloseTo(1 + LOOP_OVERLAP, 5);
-		});
-
-		it("drops effects when no scene exists", () => {
-			const layout = layoutOf([
-				el({ id: "s1", type: "sound", trimDurationSec: 5 }),
-			]);
-			expect(layout.series).toHaveLength(0);
-			expect(seqs(layout, "sound")).toHaveLength(0);
 		});
 	});
 

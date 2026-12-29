@@ -1,3 +1,5 @@
+import { BLOB_BASE_URL } from "@/lib/blob";
+import { spyBundleStore } from "@/lib/providers/__tests__/_bundle-store";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 
@@ -250,6 +252,22 @@ describe("API routes", () => {
 		expect(mockEnqueueJob).toHaveBeenCalledWith("job-abc");
 	});
 
+	it.each([
+		[
+			"captions",
+			{
+				model: "Scribe v3",
+				mediaUrl: `${BLOB_BASE_URL}/assets/upload/user/a1/clip.mp4`,
+			},
+		],
+		["music", { prompt: "jazz", lyrics: "true", durationSeconds: 30 }],
+	])("keeps everything a %s request asked for", async (type, body) => {
+		const { POST } = await assetRoute(type);
+		await POST(makeRequest(`/api/v1/${type}`, body));
+
+		expect(mockCreateJob.mock.lastCall?.[0].request).toMatchObject(body);
+	});
+
 	it("answers 404 for a type no asset route serves", async () => {
 		const { POST } = await assetRoute("voice");
 		const res = await POST(makeRequest("/api/v1/voice", { prompt: "hi" }));
@@ -400,6 +418,36 @@ describe("API routes", () => {
 			const req = makeRequest("/api/v1/speech/voices", undefined, "GET");
 			expect((await GET(req)).status).toBe(400);
 			expect(mockTTSSearch).not.toHaveBeenCalled();
+		});
+	});
+
+	describe("GET /api/v1/speech/voices/preview", () => {
+		const { load } = spyBundleStore();
+
+		it("hands back a hosted voice's preview and how long it plays", async () => {
+			load.mockResolvedValue({
+				id: "sol",
+				type: "preview",
+				provider: "voice",
+				result: { audio: "audio" },
+				metadata: { durationSec: 6 },
+			});
+			const { GET } = await import("@/app/api/v1/speech/voices/preview/route");
+
+			const res = await GET(
+				makeRequest(
+					"/api/v1/speech/voices/preview?voiceId=v-sol&model=Sonic%203.6",
+					undefined,
+					"GET",
+				),
+			);
+
+			expect(await res.json()).toEqual({
+				preview: {
+					url: "https://assets.test/assets/preview/voice/sol/audio",
+					durationSec: 6,
+				},
+			});
 		});
 	});
 });

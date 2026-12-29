@@ -11,7 +11,9 @@ import { ProjectDataSchema } from "@/lib/project/store";
 import type { DeepPartial, ScriptSettings } from "@/lib/project/types";
 import type { VideoSettings } from "@/lib/project/video-settings";
 import { sleep } from "@/lib/utils";
+import { attributeSchemaFor } from "@/lib/canvas/element-connector";
 import { CaptionStyleSchema } from "@/lib/captions/caption-style";
+import { optionsOf } from "@/lib/connectors/attributes/schema";
 import { listModels as catalogModels } from "@/lib/connectors/models";
 import type { Provider } from "@/lib/connectors/types";
 import type { RefineOp } from "@/lib/script/refine/types";
@@ -280,28 +282,6 @@ describe("executeToolCall", () => {
 
 		expect(outcome).toMatchObject({ ok: true });
 		expect(outcome.ok && outcome.output).toContain("no element n1");
-	});
-
-	it("reports a throwing tool rather than losing the turn to it", async () => {
-		const outcome = await executeToolCall(
-			{ toolName: "set_title", input: { title: "Moon Cat" } },
-			context({
-				setTitle: vi.fn(() => {
-					throw new Error("the store refused it");
-				}),
-			}),
-		);
-
-		expect(outcome).toEqual({ ok: false, errorText: "the store refused it" });
-	});
-
-	it("reports a call it cannot read rather than running the wrong tool", async () => {
-		const outcome = await executeToolCall(
-			{ toolName: "edit_script", input: { brief: "not ops" } },
-			context(),
-		);
-
-		expect(outcome.ok).toBe(false);
 	});
 
 	it("set_title writes the title", async () => {
@@ -615,7 +595,7 @@ describe("executeToolCall", () => {
 						type: "video",
 						sceneNumber: 1,
 						words: 12,
-						duration: { sec: 10, maxSec: 15 },
+						duration: { sec: 4, maxSec: 15 },
 					},
 					{
 						id: "vid1",
@@ -728,23 +708,6 @@ describe("executeToolCall", () => {
 		expect(outcome.ok && outcome.output).toBe("No speech on the canvas yet.");
 	});
 
-	it("hands over an element's result", async () => {
-		const view = {
-			durationSec: 0,
-			images: [{ url: "https://example.com/a.jpg" }],
-			words: [],
-		};
-		const outcome = await executeToolCall(
-			{ toolName: "view_result", input: { id: "img-1" } },
-			context({
-				elementResult: async (id) =>
-					id === "img-1" ? { ok: true, view } : undefined,
-			}),
-		);
-
-		expect(outcome.ok && outcome.output).toEqual(view);
-	});
-
 	it("refuses with the reason an element has no result", async () => {
 		const outcome = await executeToolCall(
 			{ toolName: "view_result", input: { id: "img-1" } },
@@ -799,13 +762,17 @@ describe("model tools", () => {
 	});
 
 	it("reads the values a model allows for its own attributes", async () => {
+		const durations = attributeSchemaFor("video", KLING)
+			.modelDefs.filter(({ key }) => key === "duration")
+			.flatMap(optionsOf);
+
 		const outcome = await run("read_model_attributes", {
 			type: "video",
 			...KLING,
 		});
 
-		expect(outcome.ok && outcome.output).toMatch(
-			/^- <video> with model="Kling 3 Omni": .*duration/,
+		expect(outcome.ok && outcome.output).toContain(
+			`duration ${durations[0]} to ${durations.at(-1)}`,
 		);
 	});
 

@@ -1,11 +1,12 @@
 // @vitest-environment happy-dom
 
-import { act } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { createStore } from "zustand/vanilla";
 import {
 	click,
 	mountOnCanvas,
 	noHistory,
+	pointer,
 } from "@/app/components/canvas/__tests__/_mount";
 import { scrollToElement } from "@/app/components/canvas/utils/scroll-to";
 import { toCaption } from "@/lib/captions/word-captions";
@@ -41,9 +42,17 @@ const layout = layoutOf([
 	}),
 ]);
 
-const { jumpTo } = vi.hoisted(() => ({ jumpTo: vi.fn() }));
+const { jumpTo, seekTo } = vi.hoisted(() => ({
+	jumpTo: vi.fn(),
+	seekTo: vi.fn(),
+}));
 vi.mock("../../player-control-context", () => ({
-	usePlayerControl: () => ({ player: null, jumpTo }),
+	usePlayerControl: () => ({
+		player: null,
+		playhead: createStore(() => 0),
+		jumpTo,
+		seekTo,
+	}),
 }));
 vi.mock("../../render-layout-context", () => ({
 	useLayout: () => ({ layout }),
@@ -86,34 +95,35 @@ it.each([
 	},
 );
 
+it("scrubs the video along the ruler, stopping at its end", () => {
+	const ruler = document.querySelector('[role="presentation"]');
+	if (!ruler) throw new Error("no ruler rendered");
+
+	pointer(ruler, "pointerdown", 250);
+	expect(seekTo).toHaveBeenLastCalledWith(60);
+	pointer(ruler, "pointermove", 400);
+	expect(seekTo).toHaveBeenLastCalledWith(96);
+	pointer(ruler, "pointermove", 5000);
+	expect(seekTo).toHaveBeenLastCalledWith(layout.totalFrames);
+});
+
 it("draws a guide through the snap target while the dragged edge sits on it", () => {
 	const clip = document
 		.querySelector('[aria-label^="Scene 2,"]')
 		?.closest("li");
 	const handle = clip?.querySelector(".cursor-trim-end");
 	if (!clip || !handle) throw new Error("no end handle on the closing clip");
-	const pointer = (type: string, clientX: number) =>
-		act(() => {
-			handle.dispatchEvent(
-				new PointerEvent(type, {
-					bubbles: true,
-					button: 0,
-					pointerId: 1,
-					clientX,
-				}),
-			);
-		});
 	const endX = parseFloat(clip.style.left) + parseFloat(clip.style.width);
 	const guide = () =>
 		document.querySelector(`[style*="translateX(${endX}px)"]`);
 
-	pointer("pointerdown", 100);
+	pointer(handle, "pointerdown", 100);
 	expect(guide()).toBeNull();
-	pointer("pointermove", 97);
+	pointer(handle, "pointermove", 97);
 	expect(guide()).not.toBeNull();
-	pointer("pointermove", 60);
+	pointer(handle, "pointermove", 60);
 	expect(guide()).toBeNull();
-	pointer("pointermove", 97);
-	pointer("pointerup", 97);
+	pointer(handle, "pointermove", 97);
+	pointer(handle, "pointerup", 97);
 	expect(guide()).toBeNull();
 });

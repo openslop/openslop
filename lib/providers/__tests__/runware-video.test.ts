@@ -633,15 +633,15 @@ describe("RunwareVideo", () => {
 	});
 
 	describe("poll", () => {
+		const FINISHED = {
+			taskUUID: "job-1",
+			status: "success",
+			cost: 0.18,
+			videoURL: "https://r.mp4",
+		};
+
 		beforeEach(() => {
-			mockGetResponse.mockResolvedValue([
-				{
-					taskUUID: "job-1",
-					status: "success",
-					cost: 0.18,
-					videoURL: "https://r.mp4",
-				},
-			]);
+			mockGetResponse.mockResolvedValue([FINISHED]);
 		});
 
 		it("stamps the completed asset with the duration that was requested", async () => {
@@ -656,16 +656,18 @@ describe("RunwareVideo", () => {
 			expect(poll.kind === "ready" && poll.asset.metadata.durationSec).toBe(8);
 		});
 
-		it("returns the stored asset when the job is completed", async () => {
-			mockGetResponse.mockResolvedValue([
-				{
-					taskUUID: "job-1",
-					status: "success",
-					cost: 0.18,
-					videoURL: "https://result.mp4",
-				},
-			]);
+		it("stamps a video requested with no duration with the one it submits", async () => {
+			const poll = await new RunwareVideo("test-key").poll("job-1", {
+				prompt: "test",
+				model: MODEL,
+			});
 
+			expect(poll.kind === "ready" && poll.asset.metadata.durationSec).toBe(
+				DEFAULT_DURATION_SEC,
+			);
+		});
+
+		it("returns the stored asset when the job is completed", async () => {
 			const provider = new RunwareVideo("test-key");
 			const result = await provider.poll("job-1", {
 				prompt: "test",
@@ -675,7 +677,7 @@ describe("RunwareVideo", () => {
 			expect(upload).toHaveBeenCalledWith(
 				"video",
 				"runware",
-				[expect.objectContaining({ key: "video", url: "https://result.mp4" })],
+				[expect.objectContaining({ key: "video", url: FINISHED.videoURL })],
 				expect.any(Object),
 			);
 			expect(result).toMatchObject({
@@ -717,21 +719,13 @@ describe("RunwareVideo", () => {
 		});
 
 		it("carries the vendor's charge when a finished video cannot be stored", async () => {
-			mockGetResponse.mockResolvedValue([
-				{
-					taskUUID: "job-1",
-					status: "success",
-					cost: 0.31,
-					videoURL: "https://r.mp4",
-				},
-			]);
 			upload.mockRejectedValueOnce(new Error("blob unavailable"));
 
 			const error = await new RunwareVideo("test-key")
 				.poll("job-1", { prompt: "test", model: MODEL })
 				.catch((e) => e);
 
-			expect(chargedUsd(error)).toBe(0.31);
+			expect(chargedUsd(error)).toBe(FINISHED.cost);
 			expect(error).toMatchObject({ message: "blob unavailable" });
 		});
 
@@ -750,21 +744,12 @@ describe("RunwareVideo", () => {
 		});
 
 		it("hands back what the vendor charged for the finished video", async () => {
-			mockGetResponse.mockResolvedValue([
-				{
-					taskUUID: "job-1",
-					status: "success",
-					cost: 0.42,
-					videoURL: "https://r.mp4",
-				},
-			]);
-
 			const poll = await new RunwareVideo("test-key").poll("job-1", {
 				prompt: "test",
 				model: MODEL,
 			});
 
-			expect(poll.kind === "ready" && poll.costUsd).toBe(0.42);
+			expect(poll.kind === "ready" && poll.costUsd).toBe(FINISHED.cost);
 		});
 
 		it("still hands back the video when a finished job reports no cost", async () => {
