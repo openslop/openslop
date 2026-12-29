@@ -5,12 +5,13 @@ import { contactSheets } from "../contact-sheets";
 type Drawn = { width: number; height: number; labels: string[] };
 
 const frame = vi.hoisted(() => ({ width: 280, height: 158 }));
+const video = vi.hoisted(() => ({ lengthSec: 0 }));
 const sheets: Drawn[] = [];
 
 vi.mock("@/lib/connectors/video/capture-frames", async (importActual) => ({
 	...(await importActual<object>()),
-	decodeFrames: async (_url: string, timesIn: () => number[]) =>
-		timesIn().map((at) => ({ at, canvas: { ...frame } })),
+	decodeFrames: async (_url: string, timesIn: (sec: number) => number[]) =>
+		timesIn(video.lengthSec).map((at) => ({ at, canvas: { ...frame } })),
 }));
 vi.mock("@/lib/upload/upload-file", () => ({
 	uploadFile: (_kind: string, file: File) => file.text(),
@@ -41,16 +42,19 @@ beforeEach(() => {
 	vi.stubGlobal("document", { createElement: blankSheet });
 });
 
-const whole = (trimDurationSec: number) => ({
-	trimStartSec: 0,
-	trimDurationSec,
-});
+const sheetsOf = (
+	name: string,
+	lengthSec: number,
+	startSec = 0,
+	endSec?: number,
+) => {
+	video.lengthSec = lengthSec;
+	return contactSheets(`https://vid/${name}.mp4`, startSec, endSec);
+};
 
 describe("contactSheets", () => {
 	it("tiles a short video onto one sheet, first frame to last, each with its time", async () => {
-		await expect(
-			contactSheets("https://vid/short.mp4", whole(3)),
-		).resolves.toEqual([
+		await expect(sheetsOf("short", 3)).resolves.toEqual([
 			{ url: "starts at 0.00s", times: [0, 1, 2, lastFrameSec(3)] },
 		]);
 		expect(sheets.map(({ labels }) => labels)).toEqual([
@@ -59,10 +63,7 @@ describe("contactSheets", () => {
 	});
 
 	it("times a clip's frames in the whole video, stopping short of the shot after its cut", async () => {
-		const [{ times }] = await contactSheets("https://vid/long.mp4", {
-			trimStartSec: 600,
-			trimDurationSec: 3,
-		});
+		const [{ times }] = await sheetsOf("clip", 1200, 600, 603);
 
 		expect(times).toEqual([600, 601, 602, lastFrameSec(603)]);
 		expect(times.at(-1)).toBeLessThan(603);
@@ -74,10 +75,7 @@ describe("contactSheets", () => {
 	])("fits half a minute of %s video on one sheet", async (shape, size) => {
 		Object.assign(frame, size);
 
-		const [first, ...rest] = await contactSheets(
-			`https://vid/${shape}.mp4`,
-			whole(30),
-		);
+		const [first, ...rest] = await sheetsOf(shape, 30);
 
 		expect(rest).toEqual([]);
 		expect(first.times).toEqual([
@@ -89,16 +87,13 @@ describe("contactSheets", () => {
 	});
 
 	it("keeps whole seconds for a length that isn't whole, then its last frame", async () => {
-		const [{ times }] = await contactSheets(
-			"https://vid/fraction.mp4",
-			whole(5.04),
-		);
+		const [{ times }] = await sheetsOf("fraction", 5.04);
 
 		expect(times).toEqual([0, 1, 2, 3, 4, 5, lastFrameSec(5.04)]);
 	});
 
 	it("keeps a frame a second however long the video is", async () => {
-		const long = await contactSheets("https://vid/long.mp4", whole(600));
+		const long = await sheetsOf("long", 600);
 		const times = long.flatMap((sheet) => sheet.times);
 
 		expect(times).toEqual([

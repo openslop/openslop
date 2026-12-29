@@ -11,7 +11,6 @@ import {
 	versionOf,
 	type ElementGeneration,
 } from "@/lib/generation/element-generation";
-import { trimClip } from "@/lib/render/clip-trim";
 import { contactSheets } from "./contact-sheets";
 import { elementState, type ElementState } from "./element-state";
 
@@ -50,14 +49,14 @@ const holdsMedia = (result: AssetResult) =>
 
 /** Browser only for a video, whose frames are decoded and hosted for the model to fetch. */
 async function resultPictures(
-	{ imageUrl, videoUrl, durationSec }: AssetResult,
+	{ imageUrl, videoUrl }: AssetResult,
 	startSec: number,
 	endSec?: number,
 ): Promise<Pick<ResultView, "images" | "lastFrameUrl">> {
 	if (imageUrl) return { images: [{ url: imageUrl }] };
 	if (!videoUrl) return { images: [] };
 	const [images, [lastFrameUrl]] = await Promise.all([
-		contactSheets(videoUrl, trimClip(durationSec, startSec, endSec)),
+		contactSheets(videoUrl, startSec, endSec),
 		captureFrames(videoUrl, [START_FRAME], endSec),
 	]);
 	return { images, lastFrameUrl };

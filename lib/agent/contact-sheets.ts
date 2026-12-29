@@ -8,8 +8,7 @@ import {
 } from "@/lib/connectors/video/capture-frames";
 import { seconds } from "@/lib/format";
 import { memoAsync } from "@/lib/memo-async";
-import { trimPointSec } from "@/lib/render/clip-trim";
-import type { Trim } from "@/lib/render/types";
+import { trimClip, trimPointSec } from "@/lib/render/clip-trim";
 import { uploadFile } from "@/lib/upload/upload-file";
 
 /** About 60 visual tokens a frame on Claude, with faces and captions still readable. */
@@ -23,7 +22,12 @@ const GUTTER_PX = 8;
 type Layout = { columns: number; rows: number; width: number; height: number };
 
 /** Whole seconds from the trim's start, then its last played frame. */
-function sampleTimes(trim: Trim): number[] {
+function sampleTimes(
+	lengthSec: number,
+	startSec: number,
+	endSec?: number,
+): number[] {
+	const trim = trimClip(lengthSec, startSec, endSec);
 	const lastSec = lastFrameSec(trimPointSec(trim, "end"));
 	return [...range(trim.trimStartSec, lastSec), lastSec];
 }
@@ -88,10 +92,10 @@ async function uploadSheet(frames: DecodedFrame[], layout: Layout) {
 
 /** Browser only. The trimmed video a frame a second, tiled in reading order with each frame's time in the whole video. */
 export const contactSheets = memoAsync(
-	async (videoUrl: string, trim: Trim) => {
+	async (videoUrl: string, startSec: number, endSec?: number) => {
 		const frames = await decodeFrames(
 			videoUrl,
-			() => sampleTimes(trim),
+			(lengthSec) => sampleTimes(lengthSec, startSec, endSec),
 			TILE_EDGE_PX,
 		);
 		const layout = layoutOf(frames[0]);
@@ -101,6 +105,5 @@ export const contactSheets = memoAsync(
 			),
 		);
 	},
-	(videoUrl: string, { trimStartSec, trimDurationSec }: Trim) =>
-		`${trimStartSec}+${trimDurationSec}@${videoUrl}`,
+	(videoUrl, startSec, endSec) => `${startSec}-${endSec ?? ""}@${videoUrl}`,
 );

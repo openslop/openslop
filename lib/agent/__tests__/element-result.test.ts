@@ -78,10 +78,7 @@ describe("elementResult", () => {
 				words: [],
 			},
 		});
-		expect(contactSheets).toHaveBeenLastCalledWith(videoUrl, {
-			trimStartSec: 0,
-			trimDurationSec: 6,
-		});
+		expect(contactSheets).toHaveBeenLastCalledWith(videoUrl, 0, undefined);
 	});
 
 	it("shows a clip of a long video from its trim start to its cut, where the next video opens", async () => {
@@ -95,10 +92,7 @@ describe("elementResult", () => {
 				readyGeneration({ videoUrl, durationSec: 1200 }),
 			),
 		).resolves.toMatchObject({ view: { durationSec: 1200 } });
-		expect(contactSheets).toHaveBeenLastCalledWith(videoUrl, {
-			trimStartSec: 600,
-			trimDurationSec: 8,
-		});
+		expect(contactSheets).toHaveBeenLastCalledWith(videoUrl, 600, 608);
 		expect(captureFrames).toHaveBeenLastCalledWith(videoUrl, ["last"], 608);
 	});
 

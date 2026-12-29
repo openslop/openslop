@@ -41,14 +41,15 @@ export function plural(count: number, noun: string): string {
 	return count === 1 ? noun : `${noun}s`;
 }
 
+/** "1.50s". */
+export const seconds = (value: number) => `${value.toFixed(2)}s`;
+
 const USD = new Intl.NumberFormat("en-US", {
 	style: "currency",
 	currency: "USD",
 	maximumSignificantDigits: 2,
 	roundingPriority: "morePrecision",
 });
-
-export const seconds = (value: number) => `${value.toFixed(2)}s`;
 
 export const formatCost = (usd: number): string =>
 	usd === 0 ? "Free" : USD.format(usd);
