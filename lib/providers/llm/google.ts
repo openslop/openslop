@@ -1,6 +1,9 @@
 import { createGoogle } from "@ai-sdk/google";
 import type { LanguageModelV4 } from "@ai-sdk/provider";
+import type { LanguageModelMiddleware } from "ai";
+import escapeRegExp from "lodash/escapeRegExp";
 import { z } from "zod";
+import { blobStore } from "@/lib/blob";
 import { GOOGLE_LLM_MODELS } from "@/lib/connectors/llm/google/models";
 import { resizedImage } from "../resized-image";
 import { fromStatus, probe, rejected } from "../validate";
@@ -14,7 +17,8 @@ import type { LLMProvider } from "./base";
 
 type ModelId = (typeof GOOGLE_LLM_MODELS)[keyof typeof GOOGLE_LLM_MODELS]["id"];
 
-// https://aistudio.google.com/docs/pricing, Standard tier. The API reports no cache writes.
+// https://aistudio.google.com/docs/pricing, Standard tier from 2027-01-12.
+// The SDK reports no cache writes, so their rate goes uncounted.
 const PRICES: Record<ModelId, TokenPrice> = {
 	"gemini-4-carbon": { input: 4, output: 20, cacheRead: 0.2, cacheWrite: 5 },
 	"gemini-4-neon": { input: 3, output: 15, cacheRead: 0.15, cacheWrite: 3.75 },
@@ -38,6 +42,17 @@ const PRICES: Record<ModelId, TokenPrice> = {
 	},
 };
 
+/** Our images reach the middleware as links, so they are sized before they go inline. */
+const keepOurLinks = {
+	overrideSupportedUrls: async ({ model }) => ({
+		...(await model.supportedUrls),
+		// The SDK lowercases a URL before it matches these.
+		"image/*": blobStore
+			.assetsUrls()
+			.map((assets) => new RegExp(`^${escapeRegExp(assets)}`, "i")),
+	}),
+} satisfies LanguageModelMiddleware;
+
 const GOOGLE: AiSdkVendor = {
 	provider: "google",
 	// @ai-sdk/google is built on a newer @ai-sdk/provider than ai; both speak spec v4.
@@ -47,12 +62,13 @@ const GOOGLE: AiSdkVendor = {
 	// Google caches a repeated prefix by itself, so there is nothing to mark.
 	cachedPrefix: {},
 	prices: PRICES,
-	// The API follows no link in a tool result, and inline bytes count toward its 20 MB request cap.
+	// Inline images count toward the API's 20 MB request cap, so each is sent small.
 	images: () => ({
 		maxImages: 60,
 		sentUrl: (url) => resizedImage("google", url, 1024),
 		inline: true,
 	}),
+	middleware: [keepOurLinks],
 };
 
 const ErrorBodySchema = z.object({
@@ -64,7 +80,9 @@ const ErrorBodySchema = z.object({
 /** Google answers a bad key with a 400 that names the reason, not a 401. */
 async function rejectsKey(response: Response): Promise<boolean> {
 	if (response.status !== 400) return false;
-	const body = ErrorBodySchema.safeParse(await response.json());
+	const body = ErrorBodySchema.safeParse(
+		await response.json().catch(() => null),
+	);
 	return (
 		body.success &&
 		body.data.error.details.some(({ reason }) => reason === "API_KEY_INVALID")
