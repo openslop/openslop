@@ -11,5 +11,5 @@ export const VIDEO_MODELS = {
 
 export const DEFAULT_VIDEO_MODEL: ModelRef = {
 	provider: "openslop",
-	model: "Seedance 2.6",
+	model: "Seedance 2.6 Flash",
 };

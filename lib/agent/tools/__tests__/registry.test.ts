@@ -14,7 +14,10 @@ import { sleep } from "@/lib/utils";
 import { attributeSchemaFor } from "@/lib/canvas/element-connector";
 import { CaptionStyleSchema } from "@/lib/captions/caption-style";
 import { optionsOf } from "@/lib/connectors/attributes/schema";
-import { listModels as catalogModels } from "@/lib/connectors/models";
+import {
+	DEFAULT_MODELS,
+	listModels as catalogModels,
+} from "@/lib/connectors/models";
 import type { Provider } from "@/lib/connectors/types";
 import type { RefineOp } from "@/lib/script/refine/types";
 import { toCaption } from "@/lib/captions/word-captions";
@@ -737,7 +740,7 @@ describe("executeToolCall", () => {
 describe("model tools", () => {
 	const SEEDANCE = {
 		provider: "openslop",
-		model: "Seedance 2.6 Flash",
+		model: "Seedance 2.6",
 	} as const;
 	const KLING = { provider: "openslop", model: "Kling 3 Omni" } as const;
 	const run = (toolName: string, input: unknown, over = {}) =>
@@ -906,17 +909,17 @@ describe("model tools", () => {
 		[
 			"recommended",
 			{},
-			"Seedance 2.6 from openslop, OpenSlop's recommendation",
+			`${DEFAULT_MODELS.video.model} from openslop, OpenSlop's recommendation`,
 		],
 		[
 			"account",
 			{ account: { video: SEEDANCE } },
-			"Seedance 2.6 Flash from openslop, set on the user's account",
+			"Seedance 2.6 from openslop, set on the user's account",
 		],
 		[
 			"project",
 			{ project: { video: SEEDANCE }, account: { video: KLING } },
-			"Seedance 2.6 Flash from openslop, set on this project",
+			"Seedance 2.6 from openslop, set on this project",
 		],
 	] as const)(
 		"names each type's default and where it was set, from the %s",
