@@ -1,5 +1,4 @@
 import { createGoogle } from "@ai-sdk/google";
-import type { LanguageModelV4 } from "@ai-sdk/provider";
 import type { LanguageModelMiddleware } from "ai";
 import escapeRegExp from "lodash/escapeRegExp";
 import { z } from "zod";
@@ -46,18 +45,15 @@ const PRICES: Record<ModelId, TokenPrice> = {
 const keepOurLinks = {
 	overrideSupportedUrls: async ({ model }) => ({
 		...(await model.supportedUrls),
-		// The SDK lowercases a URL before it matches these.
 		"image/*": blobStore
 			.assetsUrls()
-			.map((assets) => new RegExp(`^${escapeRegExp(assets)}`, "i")),
+			.map((assets) => new RegExp(`^${escapeRegExp(assets)}`)),
 	}),
 } satisfies LanguageModelMiddleware;
 
 const GOOGLE: AiSdkVendor = {
 	provider: "google",
-	// @ai-sdk/google is built on a newer @ai-sdk/provider than ai; both speak spec v4.
-	model: (apiKey, modelId) =>
-		createGoogle({ apiKey })(modelId) as LanguageModelV4,
+	model: (apiKey, modelId) => createGoogle({ apiKey })(modelId),
 	providerOptions: {},
 	// Google caches a repeated prefix by itself, so there is nothing to mark.
 	cachedPrefix: {},

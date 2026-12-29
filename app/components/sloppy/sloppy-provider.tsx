@@ -72,6 +72,7 @@ const UNFINISHED = "Sloppy could not finish that";
 const CUT_SHORT: Partial<Record<FinishReason, string>> = {
 	"content-filter": "the model declined to answer",
 	length: "the model reached its length limit",
+	interrupted: "the reply was cut off",
 };
 
 /** Writes each script-streaming call onto the canvas while its OSML is still streaming in. */

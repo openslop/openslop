@@ -29,6 +29,7 @@ describe("MockLLM", () => {
 
 type Step = {
 	text: string;
+	toolCallId?: string;
 	toolName?: string;
 	input?: unknown;
 	inputDeltas: string[];
@@ -103,6 +104,7 @@ async function step(prompt: LanguageModelV3Prompt): Promise<Step> {
 		text: chunks
 			.flatMap((chunk) => (chunk.type === "text-delta" ? [chunk.delta] : []))
 			.join(""),
+		toolCallId: call?.toolCallId,
 		toolName: call?.toolName,
 		inputDeltas: chunks.flatMap((chunk) =>
 			chunk.type === "tool-input-delta" ? [chunk.delta] : [],
@@ -184,6 +186,14 @@ describe("the mock agent model", () => {
 		}
 
 		expect((await step(prompt)).toolName).toBeUndefined();
+	});
+
+	it("gives a later turn's tool call an id no earlier turn used", async () => {
+		const first = await step(user("a story about a girl in a red cloak"));
+		const later = await step(laterTurn("what is this video about?"));
+
+		expect(later.toolName).toBe(first.toolName);
+		expect(later.toolCallId).not.toBe(first.toolCallId);
 	});
 
 	it("makes one edit on a later turn, then finishes", async () => {

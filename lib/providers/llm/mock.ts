@@ -251,7 +251,7 @@ function mockAgentModel() {
 			const results = turnToolResults(prompt);
 			const { say, toolName, input } = mockCall(prompt, results);
 			const reasoning = mockThought(results);
-			const toolCallId = `mock-${toolName}-${results.length}`;
+			const toolCallId = `mock-${toolName}-${prompt.length}`;
 			const toolInput = JSON.stringify(input);
 			const chunks: LanguageModelV3StreamPart[] = [
 				{ type: "stream-start", warnings: [] },

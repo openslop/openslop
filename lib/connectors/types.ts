@@ -74,7 +74,7 @@ export type VideoModelEntry = VisualModelEntry & {
 
 export type Effort = Exclude<
 	LanguageModelV4CallOptions["reasoning"],
-	"provider-default" | "none" | undefined
+	"provider-default" | "none" | "max" | undefined
 >;
 
 /** A text model and the efforts it takes. */
