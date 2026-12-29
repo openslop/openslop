@@ -1,4 +1,4 @@
-import { memo, useEffect } from "react";
+import { useEffect } from "react";
 import type { ResultKind, VisualKind } from "@/lib/canvas/types";
 import { getPrimaryUrl } from "@/lib/connectors/asset-url";
 import { useElementHistoryStore } from "@/lib/generation/generation-queue-provider";
@@ -72,7 +72,7 @@ function VisualOutputPreview({
 	);
 }
 
-function OutputPreviewComponent({
+export function OutputPreview({
 	outputKind,
 	name,
 }: {
@@ -85,5 +85,3 @@ function OutputPreviewComponent({
 		<VisualOutputPreview outputKind={outputKind} name={name} />
 	);
 }
-
-export const OutputPreview = memo(OutputPreviewComponent);

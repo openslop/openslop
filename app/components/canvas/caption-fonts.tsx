@@ -26,7 +26,9 @@ export function ActiveCaptionFont() {
 export function CaptionPresetFonts() {
 	useEffect(() => {
 		Promise.all(
-			CAPTION_PRESETS.map((preset) => loadCaptionFont(preset.style.font)),
+			Object.values(CAPTION_PRESETS).map(({ style }) =>
+				loadCaptionFont(style.font),
+			),
 		).catch(reportFailure);
 	}, []);
 

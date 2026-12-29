@@ -79,6 +79,10 @@ describe("useBuildContext", () => {
 		expect(context().settings.aspectRatio).toBe("9:16");
 	});
 
+	it("books what it builds to the open project", () => {
+		expect(useBuildContext()().projectId).toBe("project-1");
+	});
+
 	it("reads every element of the document, assets first", () => {
 		const style = createCanvasElement("asset_style", { text: "noir" });
 		editor.children = [style, ...document(video("vid-1", "shot one"))];

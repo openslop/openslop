@@ -1,46 +1,35 @@
 "use client";
 
-import type { PlayerRef } from "@remotion/player";
-import { useCallback, useSyncExternalStore } from "react";
+import type { EventTypes } from "@remotion/player";
+import { useMediaValue } from "@/lib/components/use-media-value";
 import { usePlayerControl } from "./player-control-context";
 
-type PlayerEvent = "play" | "pause" | "volumechange" | "mutechange";
-
-const PLAY_EVENTS: readonly PlayerEvent[] = ["play", "pause"];
-const VOLUME_EVENTS: readonly PlayerEvent[] = ["volumechange"];
-const MUTE_EVENTS: readonly PlayerEvent[] = ["mutechange"];
-
-function usePlayerValue<T>(
-	events: readonly PlayerEvent[],
-	read: (player: PlayerRef) => T,
-	fallback: T,
-): T {
-	const { player } = usePlayerControl();
-	const subscribe = useCallback(
-		(notify: () => void) => {
-			if (!player) return () => {};
-			for (const event of events) player.addEventListener(event, notify);
-			return () => {
-				for (const event of events) player.removeEventListener(event, notify);
-			};
-		},
-		[player, events],
-	);
-	return useSyncExternalStore(
-		subscribe,
-		() => (player ? read(player) : fallback),
-		() => fallback,
-	);
-}
+const PLAY_EVENTS: readonly EventTypes[] = ["play", "pause"];
+const VOLUME_EVENTS: readonly EventTypes[] = ["volumechange"];
+const MUTE_EVENTS: readonly EventTypes[] = ["mutechange"];
+const FULLSCREEN_EVENTS: readonly EventTypes[] = ["fullscreenchange"];
 
 export function usePlayerPlaying() {
-	return usePlayerValue(PLAY_EVENTS, (player) => player.isPlaying(), false);
+	const { player } = usePlayerControl();
+	return useMediaValue(player, PLAY_EVENTS, (p) => p.isPlaying(), false);
 }
 
 export function usePlayerVolume() {
-	return usePlayerValue(VOLUME_EVENTS, (player) => player.getVolume(), 1);
+	const { player } = usePlayerControl();
+	return useMediaValue(player, VOLUME_EVENTS, (p) => p.getVolume(), 1);
 }
 
 export function usePlayerMuted() {
-	return usePlayerValue(MUTE_EVENTS, (player) => player.isMuted(), false);
+	const { player } = usePlayerControl();
+	return useMediaValue(player, MUTE_EVENTS, (p) => p.isMuted(), false);
+}
+
+export function usePlayerFullscreen() {
+	const { player } = usePlayerControl();
+	return useMediaValue(
+		player,
+		FULLSCREEN_EVENTS,
+		(p) => p.isFullscreen(),
+		false,
+	);
 }

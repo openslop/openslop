@@ -3,8 +3,7 @@ import merge from "lodash/merge";
 import { z } from "zod";
 import {
 	CAPTION_PRESET_KEYS,
-	captionPresetLabel,
-	captionPresetStyle,
+	CAPTION_PRESETS,
 } from "@/lib/captions/caption-presets";
 import {
 	CAPTION_ALIGN_X,
@@ -76,14 +75,14 @@ export const updateVideoSettings = defineTool({
 	label: "Updating video settings",
 	execute: async ({ captionPreset, captionStyle, ...rest }, ctx) => {
 		const style = captionPreset
-			? merge({}, captionPresetStyle(captionPreset), captionStyle)
+			? merge({}, CAPTION_PRESETS[captionPreset].style, captionStyle)
 			: captionStyle;
 		ctx.updateVideoSettings({ ...rest, ...(style && { captionStyle: style }) });
 
 		const changed = [
 			...Object.entries(rest).map(([key, value]) => `${key} to ${value}`),
 			captionPreset &&
-				`the ${captionPresetLabel(captionPreset)} caption preset`,
+				`the ${CAPTION_PRESETS[captionPreset].label} caption preset`,
 			...Object.keys(captionStyle ?? {}).map((key) => `caption ${key}`),
 		].filter(Boolean);
 

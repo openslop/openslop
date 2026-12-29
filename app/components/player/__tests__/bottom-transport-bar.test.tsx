@@ -97,7 +97,20 @@ beforeEach(async () => {
 	);
 });
 
-afterEach(() => act(() => root.unmount()));
+afterEach(() => {
+	act(() => root.unmount());
+	vi.useRealTimers();
+});
+
+/** The seek bar, laid out from x 100 to 500. */
+function seekBarAt100() {
+	const seekBar = document.querySelector('[role="slider"][aria-label="Seek"]');
+	if (!seekBar) throw new Error("no seek bar rendered");
+	vi.spyOn(seekBar, "getBoundingClientRect").mockReturnValue(
+		new DOMRect(100, 0, 400, 20),
+	);
+	return seekBar;
+}
 
 describe("BottomTransportBar", () => {
 	it("plays the video, then pauses it", async () => {
@@ -128,16 +141,43 @@ describe("BottomTransportBar", () => {
 	});
 
 	it("seeks to the point of the video the seek bar is pressed at", () => {
-		const seekBar = document.querySelector(
-			'[role="slider"][aria-label="Seek"]',
-		);
-		if (!seekBar) throw new Error("no seek bar rendered");
-		vi.spyOn(seekBar, "getBoundingClientRect").mockReturnValue(
-			new DOMRect(100, 0, 400, 20),
-		);
-
-		pointer(seekBar, "pointerdown", 200);
+		pointer(seekBarAt100(), "pointerdown", 200);
 
 		expect(video.frame).toBe(60);
+	});
+
+	it("previews the scene under the pointer, its picture once the pointer holds still", () => {
+		vi.useFakeTimers();
+		const seekBar = seekBarAt100();
+		const holdStill = () => act(() => vi.advanceTimersByTime(1_000));
+		const picture = () => seekBar.querySelector("video")?.src;
+
+		pointer(seekBar, "pointermove", 200);
+		expect(seekBar.textContent).toBe("0:02Scene 1");
+		expect(picture()).toBeUndefined();
+
+		holdStill();
+		expect(picture()).toContain("opening");
+
+		pointer(seekBar, "pointermove", 400);
+		expect(seekBar.textContent).toBe("0:07Scene 2");
+		expect(picture()).toContain("opening");
+
+		holdStill();
+		expect(picture()).toContain("closing");
+	});
+
+	it("drops the preview when the pointer leaves, and starts over when it returns", () => {
+		vi.useFakeTimers();
+		const seekBar = seekBarAt100();
+		pointer(seekBar, "pointermove", 200);
+		act(() => vi.advanceTimersByTime(1_000));
+
+		pointer(seekBar, "pointerout", 200);
+		expect(seekBar.textContent).toBe("");
+
+		pointer(seekBar, "pointermove", 200);
+		expect(seekBar.textContent).toBe("0:02Scene 1");
+		expect(seekBar.querySelector("video")).toBeNull();
 	});
 });

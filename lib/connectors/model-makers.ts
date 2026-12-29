@@ -4,7 +4,7 @@ import { type Brand, type Logo, logo } from "@/lib/logos";
 const MAKER_BRANDS: [RegExp, Brand][] = [
 	[/claude/i, "claude"],
 	[/\bgpt/i, "openai"],
-	[/gemini|veo|imagen/i, "gemini"],
+	[/gemini|veo|imagen|lyria/i, "gemini"],
 	[/kling/i, "kling"],
 	[/grok/i, "grok"],
 	[/muse/i, "muse"],

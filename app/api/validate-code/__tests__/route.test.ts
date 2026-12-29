@@ -4,15 +4,13 @@ import { NextRequest } from "next/server";
 const mockRpc = vi.fn();
 
 vi.mock("@/lib/supabase/server", () => ({
-	createClient: vi.fn(() =>
-		Promise.resolve({
-			rpc: (fn: string, args: Record<string, unknown>) => {
-				if (fn !== "validate_access_code")
-					throw new Error(`unexpected function: ${fn}`);
-				return mockRpc(args);
-			},
-		}),
-	),
+	createClient: async () => ({
+		rpc: (fn: string, args: Record<string, unknown>) => {
+			if (fn !== "validate_access_code")
+				throw new Error(`unexpected function: ${fn}`);
+			return mockRpc(args);
+		},
+	}),
 }));
 
 import { POST } from "../route";
