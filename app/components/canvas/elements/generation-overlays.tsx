@@ -47,6 +47,7 @@ export function ErrorMessage({ message }: { message: string }) {
 				</SimpleTooltip>
 				<PopoverContent
 					look="indicator"
+					aria-label={FAILED}
 					className="flex w-72 items-start gap-1.5"
 				>
 					<AlertCircle size={14} className="mt-px shrink-0" />

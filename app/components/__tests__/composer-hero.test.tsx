@@ -5,6 +5,13 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { HOSTED_PROVIDER } from "@/lib/connectors/provider-catalog";
 import type { ModelRef } from "@/lib/connectors/types";
+import { ProjectStoreProvider } from "@/lib/project/project-store-provider";
+import {
+	createProjectStore,
+	ProjectDataSchema,
+	type ProjectStore,
+} from "@/lib/project/store";
+import { TEMPLATES } from "@/lib/templates/templates";
 import { click } from "../canvas/__tests__/_mount";
 import ComposerHero from "../composer-hero";
 
@@ -13,6 +20,7 @@ const state = vi.hoisted(() => {
 	return {
 		send: vi.fn(),
 		openWorkspace: vi.fn(),
+		applyTemplate: vi.fn(),
 		balanceUsd: "0",
 		textModel,
 	};
@@ -38,13 +46,13 @@ vi.mock("@/lib/generation/generation-queue-provider", () => ({
 	useGenerationQueue: () => ({ isBusy: () => true }),
 }));
 vi.mock("@/lib/templates/use-template", () => ({
-	useTemplate: () => ({ applyTemplate: () => {} }),
+	useTemplate: () => ({ applyTemplate: state.applyTemplate }),
 }));
 vi.mock("@/lib/project/project-provider", () => ({
 	useProjectId: () => "project-1",
 }));
 vi.mock("../copilot/composer-copilot", () => ({
-	default: ({ onSubmit }: { onSubmit: (brief: string) => void }) => (
+	default: ({ onSubmit }: { onSubmit: (message: string) => void }) => (
 		<button
 			type="button"
 			aria-label="Submit"
@@ -55,8 +63,12 @@ vi.mock("../copilot/composer-copilot", () => ({
 
 const container = document.body.appendChild(document.createElement("div"));
 let root: Root;
+let store: ProjectStore;
 
 beforeEach(() => {
+	store = createProjectStore(
+		ProjectDataSchema.parse({ brief: "a cat learns to surf" }),
+	);
 	root = createRoot(container);
 });
 
@@ -70,7 +82,13 @@ const BYOK_MODEL: ModelRef = {
 function renderWith(textModel: ModelRef, balanceUsd: string) {
 	state.textModel = textModel;
 	state.balanceUsd = balanceUsd;
-	act(() => root.render(<ComposerHero />));
+	act(() =>
+		root.render(
+			<ProjectStoreProvider store={store}>
+				<ComposerHero />
+			</ProjectStoreProvider>,
+		),
+	);
 }
 
 const submitButton = () =>
@@ -79,6 +97,11 @@ const submitButton = () =>
 const skipButton = () =>
 	Array.from(document.body.querySelectorAll("button")).find(
 		({ textContent }) => textContent === "Skip to a blank canvas",
+	);
+
+const templateCard = (title: string) =>
+	Array.from(document.body.querySelectorAll("button")).find(({ textContent }) =>
+		textContent?.startsWith(title),
 	);
 
 const addFundsDialog = () => document.body.querySelector('[role="dialog"]');
@@ -98,15 +121,17 @@ describe("ComposerHero", () => {
 		await act(async () => submitButton()?.click());
 
 		expect(state.send).toHaveBeenCalledExactlyOnceWith("a cat learns to surf");
+		expect(store.getState().brief).toBe("");
 		expect(addFundsDialog()).toBeNull();
 	});
 
-	it("offers to add funds instead of starting Sloppy on an OpenSlop model it cannot pay for", async () => {
+	it("offers to add funds and keeps the brief instead of starting Sloppy on an OpenSlop model it cannot pay for", async () => {
 		renderWith({ provider: HOSTED_PROVIDER, model: "Claude Opus 5.5" }, "0");
 
 		await act(async () => submitButton()?.click());
 
 		expect(state.send).not.toHaveBeenCalled();
+		expect(store.getState().brief).toBe("a cat learns to surf");
 		expect(addFundsDialog()).not.toBeNull();
 	});
 
@@ -117,6 +142,27 @@ describe("ComposerHero", () => {
 
 		expect(state.send).toHaveBeenCalledExactlyOnceWith("a cat learns to surf");
 		expect(addFundsDialog()).toBeNull();
+	});
+
+	it("starts Sloppy after the user closes Add funds and picks a model they hold a key for", async () => {
+		renderWith({ provider: HOSTED_PROVIDER, model: "Claude Opus 5.5" }, "0");
+		await act(async () => submitButton()?.click());
+		await click('[role="dialog"] button[aria-label="Close"]');
+
+		renderWith(BYOK_MODEL, "0");
+		await act(async () => submitButton()?.click());
+
+		expect(state.send).toHaveBeenCalledExactlyOnceWith("a cat learns to surf");
+	});
+
+	it("sets the project up from the template picked, with its example prompt as the brief", async () => {
+		const [, template] = TEMPLATES;
+		renderWith(BYOK_MODEL, "0");
+
+		await act(async () => templateCard(template.showcase.title)?.click());
+
+		expect(state.applyTemplate).toHaveBeenCalledExactlyOnceWith(template.id);
+		expect(store.getState().brief).toBe(template.showcase.examplePrompt);
 	});
 
 	it("leaves the composer for the canvas Sloppy writes on", async () => {

@@ -85,7 +85,7 @@ export function ColorField({
 					<Swatch color={value} />
 				</PopoverTrigger>
 			</SimpleTooltip>
-			<PopoverContent align="end" className="w-60 p-3">
+			<PopoverContent align="end" aria-label={label} className="w-60 p-3">
 				<PopoverHeader title={label} />
 
 				<HexAlphaColorPicker color={color} onChange={onChange} />

@@ -17,7 +17,7 @@ import { defineTool } from "./define-tool";
 const allowedValues = (def: AttributeDef): string =>
 	def.edit?.kind === "range"
 		? `${def.edit.min} to ${def.edit.max}`
-		: disjunction(optionsOf(def));
+		: disjunction(optionsOf(def)) || "as text";
 
 export const readModelAttributes = defineTool({
 	description: dedent`

@@ -37,11 +37,10 @@ function UserProfile() {
 	const handleLogout = async () => {
 		try {
 			await signOut();
+			router.refresh();
 		} catch (cause) {
 			toastError(cause);
-			return;
 		}
-		router.refresh();
 	};
 
 	return (

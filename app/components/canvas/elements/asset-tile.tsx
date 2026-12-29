@@ -16,6 +16,7 @@ import {
 	TileActions,
 	TileCorner,
 	TilePrimaryAction,
+	type TileAction,
 	type TilePrimary,
 } from "./tile-actions";
 import { UploadedTileBadge } from "./uploaded-badge";
@@ -90,6 +91,7 @@ export function AssetTile({
 	job,
 	queuedReason = null,
 	primary,
+	actions = [],
 	menu,
 	onRemove,
 	removeFrom,
@@ -106,8 +108,10 @@ export function AssetTile({
 	Icon: IconComponent;
 	job?: GenerationJob | null;
 	queuedReason?: string | null;
-	/** What choosing the face does. */
+	/** What choosing the face does, when the caller decides it. */
 	primary?: TilePrimary;
+	/** In menu order: the last takes the face when `primary` leaves it free, the rest open the ⋮. */
+	actions?: TileAction[];
 	onRemove?: () => void;
 	removeFrom?: string;
 	onDelete?: () => void;
@@ -121,6 +125,7 @@ export function AssetTile({
 }) {
 	const { objectFit, indicatorSize, videoControls, fullWidth, captioned } =
 		VARIANTS[variant];
+	const face = primary ?? actions.at(-1);
 	return (
 		<Thumbnail fullWidth={fullWidth} className="group/tile relative">
 			<ThumbnailFace className="@container/tile">
@@ -136,7 +141,7 @@ export function AssetTile({
 					fallback={fallback}
 				/>
 				{children}
-				{primary && <TilePrimaryAction {...primary} />}
+				{face && <TilePrimaryAction {...face} />}
 				<TileCorner>
 					{job ? (
 						<GenerationStatus
@@ -151,6 +156,7 @@ export function AssetTile({
 							onRemove={onRemove}
 							removeFrom={removeFrom}
 							onDelete={onDelete}
+							menuActions={actions.filter((action) => action !== face)}
 							menu={menu}
 						/>
 					)}

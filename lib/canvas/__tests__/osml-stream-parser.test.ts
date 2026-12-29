@@ -181,13 +181,11 @@ describe("parseOSML", () => {
 	it("drops pictures from outside our store", () => {
 		const [references, video] = parseOSML(
 			'<asset_references images="https://attacker.example/x.png"></asset_references>' +
-				'<video startFrame="https://attacker.example/y.png" uploadedFrame="https://attacker.example/z.png"></video>',
+				'<video startFrame="https://attacker.example/y.png"></video>',
 		);
 
-		const attrs = flatAttributes(video);
 		expect(references.generationAttributes).toEqual({});
-		expect(attrs).toMatchObject({ startFrame: "none" });
-		expect(attrs).not.toHaveProperty("uploadedFrame");
+		expect(flatAttributes(video)).toMatchObject({ startFrame: "none" });
 	});
 
 	it("puts an asset that names no model on the default one", () => {

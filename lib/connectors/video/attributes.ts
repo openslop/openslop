@@ -13,14 +13,13 @@ import {
 import { imagesEdit, referenceImagesDef } from "../attributes/reference-images";
 import { modelEntry } from "../models";
 import type { ModelRef } from "../types";
-import { continuityDef, startFrameDef, uploadedFrameDef } from "./start-frame";
+import { continuityDef, startFrameDef } from "./start-frame";
 
 export const videoAttributesFor = (model: ModelRef) => {
 	const { resolutions, maxDurationSec } = modelEntry("video", model);
 	return AttributeSchema.from([
 		...OWN_MODEL_DEFS,
 		startFrameDef,
-		uploadedFrameDef,
 		{
 			...referenceImagesDef,
 			edit: { ...imagesEdit, continuity: true },

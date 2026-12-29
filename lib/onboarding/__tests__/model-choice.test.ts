@@ -32,7 +32,10 @@ describe("defaultProvider", () => {
 
 describe("defaultModel", () => {
 	it("picks the recommended model when the provider serves it", () => {
-		const model = defaultModel("music", { active: ["music"], connected: [] });
+		const model = defaultModel("music", {
+			active: ["music"],
+			connected: ["elevenlabs"],
+		});
 		expect(model.provider).toBe("elevenlabs");
 		expect(isRecommended("music", model)).toBe(true);
 	});
@@ -47,5 +50,15 @@ describe("defaultModel", () => {
 			model: byokModels("text").find(({ provider }) => provider === "openai")
 				?.model,
 		});
+	});
+
+	it("suggests the recommended model over the provider's first one", () => {
+		const [{ provider, model }] = byokModels("text").filter((option) =>
+			isRecommended("text", option),
+		);
+
+		expect(
+			defaultModel("text", { active: ["text"], connected: [provider] }),
+		).toEqual({ provider, model });
 	});
 });

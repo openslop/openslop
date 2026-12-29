@@ -155,13 +155,9 @@ describe("saveElementVersion", () => {
 		expect(theirs.id).not.toBe(mine.id);
 	});
 
-	it("writes the element type the version was generated as", async () => {
-		const saved = await savedRow("p1", makeVersion({ elementType: "video" }));
-		expect(saved.element_type).toBe("video");
-	});
-
 	it("reads back the version it wrote", async () => {
 		const version = makeVersion({
+			elementType: "video",
 			inputs: {
 				prompt: "a fox",
 				attributes: { style: "ink" },

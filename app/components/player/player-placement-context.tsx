@@ -2,7 +2,6 @@
 
 import {
 	useCallback,
-	useMemo,
 	useState,
 	useSyncExternalStore,
 	type ReactNode,
@@ -41,25 +40,21 @@ export function PlayerPlacementProvider({ children }: { children: ReactNode }) {
 	);
 
 	/** Hiding keeps the preferred side, so showing the player again restores it. */
-	const setPlacement = useCallback((next: PlayerPlacement) => {
+	const setPlacement = (next: PlayerPlacement) => {
 		setHidden(next === "hidden");
 		if (next !== "hidden") setPreferred(next);
-	}, []);
+	};
 
 	const showPlayer = useCallback(() => setHidden(false), []);
 
-	const placement: PlayerPlacement = hidden
-		? "hidden"
-		: narrowViewport
-			? "top"
-			: preferred;
-
-	const value = useMemo(
-		() => ({ placement, setPlacement, showPlayer, narrowViewport }),
-		[placement, setPlacement, showPlayer, narrowViewport],
-	);
+	const side = narrowViewport ? "top" : preferred;
+	const placement: PlayerPlacement = hidden ? "hidden" : side;
 
 	return (
-		<PlayerPlacementContext value={value}>{children}</PlayerPlacementContext>
+		<PlayerPlacementContext
+			value={{ placement, setPlacement, showPlayer, narrowViewport }}
+		>
+			{children}
+		</PlayerPlacementContext>
 	);
 }

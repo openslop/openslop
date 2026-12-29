@@ -25,6 +25,7 @@ import { VideoSettingsSchema, type VideoSettings } from "./video-settings";
 /** Everything else the project holds is on the canvas. Parsing fills every default. */
 export const ProjectDataSchema = z.object({
 	title: z.string().default(""),
+	brief: z.string().default(""),
 	videoSettings: VideoSettingsSchema.default(() =>
 		VideoSettingsSchema.parse({}),
 	),
@@ -43,6 +44,7 @@ export type ProjectData = z.infer<typeof ProjectDataSchema>;
 
 export type ProjectContext = ProjectData & {
 	setTitle: (title: string) => void;
+	setBrief: (brief: string) => void;
 	updateVideoSettings: (partial: DeepPartial<VideoSettings>) => void;
 	updateScriptSettings: (settings: Partial<ScriptSettings>) => void;
 	updateModels: (models: ConnectorModels) => void;
@@ -68,6 +70,7 @@ export function createProjectStore(
 		immer((set) => ({
 			...initial,
 			setTitle: (title) => set({ title }),
+			setBrief: (brief) => set({ brief }),
 			updateVideoSettings: (partial) =>
 				set((state) => {
 					merge(state.videoSettings, partial);

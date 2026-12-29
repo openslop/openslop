@@ -280,7 +280,6 @@ describe("MediaLibrary", () => {
 		const [video] = findElementById(canvas.editor, "v1") ?? [];
 		expect(video && flatAttributes(video)).toMatchObject({
 			startFrame: PIC,
-			uploadedFrame: PIC,
 		});
 	});
 

@@ -13,7 +13,6 @@ import {
 } from "@/app/components/canvas/__tests__/_mount";
 import { AssetTile } from "../asset-tile";
 import { ViewableTile } from "../asset-tiles";
-import { useViewLarger } from "../tile-actions";
 
 const AVATAR = "https://cdn.example/mia.png";
 const MENU = 'button[aria-label="More actions for Mia"]';
@@ -39,30 +38,15 @@ const EDITABLE = {
 	primary: { label: "Edit Mia", icon: Pencil, onSelect: onEdit },
 };
 
-/** An editable tile that keeps View larger in its ⋮, as callers whose face has a job do. */
-function EditableTile(actions: Actions) {
-	const largeView = useViewLarger({
-		src: AVATAR,
-		kind: "image",
-		name: "Mia",
-	});
-	return (
-		<>
-			<AssetTile
-				{...EDITABLE}
-				previewUrl={AVATAR}
-				menu={largeView.menuItem}
-				{...actions}
-			/>
-			{largeView.dialog}
-		</>
-	);
-}
-
 const renderTile = (actions: Actions = {}) =>
 	canvas.render(
 		<Providers>
-			<EditableTile {...actions} />
+			<ViewableTile
+				{...EDITABLE}
+				previewUrl={AVATAR}
+				context="Character"
+				{...actions}
+			/>
 		</Providers>,
 	);
 

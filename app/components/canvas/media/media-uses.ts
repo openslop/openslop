@@ -15,10 +15,7 @@ import {
 	type GeneratableElement,
 } from "@/lib/canvas/types";
 import { REFERENCE_IMAGES_ATTR } from "@/lib/connectors/attributes/reference-images";
-import {
-	openingOn,
-	START_FRAME_ATTR,
-} from "@/lib/connectors/video/start-frame";
+import { START_FRAME_ATTR } from "@/lib/connectors/video/start-frame";
 import { buildNode } from "@/lib/generation/generation-graph";
 import type { BuildContext } from "@/lib/generation/graph";
 import type { GenerationQueue } from "@/lib/generation/queue";
@@ -88,7 +85,7 @@ const MEDIA_USES: readonly MediaUse[] = [
 		kinds: ["image"],
 		targets: scenesWhere((visual) => elementOffers(visual, START_FRAME_ATTR)),
 		apply: ({ editor }, element, { url }) =>
-			mergeAttrs(editor, element.id, openingOn(url)),
+			mergeAttrs(editor, element.id, { [START_FRAME_ATTR]: url }),
 	},
 	{
 		label: "Reference image",

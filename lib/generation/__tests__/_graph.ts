@@ -4,9 +4,6 @@ import keyBy from "lodash/keyBy";
 import type { ElementNode } from "../graph";
 import type { GenerationInputs, NodeInputs } from "../inputs";
 
-/** Dependencies labelled by their node ids. */
-export const byId = (dependencies: ElementNode[]) => keyBy(dependencies, "id");
-
 /** An image node whose prompt is its id unless given one. */
 export const imageNode = (
 	id: string,
@@ -20,7 +17,7 @@ export const imageNode = (
 ): ElementNode => ({
 	id,
 	inputs: { prompt, attributes, reads },
-	dependsOn: byId(dependsOn),
+	dependsOn: keyBy(dependsOn, "id"),
 	elementType: "image",
 	request: {
 		connectorType,

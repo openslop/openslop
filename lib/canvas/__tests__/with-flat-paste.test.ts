@@ -133,14 +133,12 @@ describe("withFlatPaste fragment from the clipboard", () => {
 			{
 				type: "video",
 				generationAttributes: { startFrame: outside },
-				layoutAttributes: { uploadedFrame: outside },
 				children: [{ text: "a river" }],
 			},
 		]);
 
 		const [video] = getContentElements(editor.children);
 		expect(flatAttributes(video)).toMatchObject({ startFrame: "none" });
-		expect(flatAttributes(video)).not.toHaveProperty("uploadedFrame");
 		expect(
 			findAsset(editor.children, "asset_references")?.generationAttributes,
 		).toEqual({});
