@@ -3,6 +3,7 @@ export const FAL_SFX_MODELS = {
 		id: "elevenlabs/sound-effects/v3",
 		cost: "medium",
 		speed: "high",
+		maxDurationSec: 30,
 		description:
 			"Sound effects and ambience described in words, up to 30 seconds.",
 	},
@@ -17,8 +18,8 @@ export const FAL_SFX_MODELS = {
 		id: "mirelo-ai/sfx2.0/text-to-audio",
 		cost: "high",
 		speed: "medium",
-		maxDurationSec: 60,
-		description: "Sound effects and ambience, up to a minute.",
+		maxDurationSec: 600,
+		description: "Sound effects and ambience, up to ten minutes.",
 	},
 	"Stable Audio 3 Small SFX": {
 		id: "fal-ai/stable-audio-3/small/sfx/text-to-audio",

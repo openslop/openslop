@@ -81,7 +81,7 @@ export type LlmModelEntry = ModelEntry & {
 	efforts: readonly [Effort, ...Effort[]];
 };
 
-/** A sound model that can't pick its own length says the longest it makes. */
+/** A sound model that takes a length says the longest it makes. */
 export type SoundModelEntry = ModelEntry & {
 	maxDurationSec?: number;
 };

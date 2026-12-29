@@ -10,8 +10,8 @@ type ModelId = (typeof FAL_SFX_MODELS)[keyof typeof FAL_SFX_MODELS]["id"];
 
 // Prices from fal.ai's pricing API. Mirelo bills each sample, so it is asked for one.
 const REQUESTS: Record<ModelId, (params: SFXRequest) => FalAudioRequest> = {
-	"elevenlabs/sound-effects/v3": ({ prompt }) => ({
-		input: { text: prompt },
+	"elevenlabs/sound-effects/v3": ({ prompt, duration }) => ({
+		input: { text: prompt, duration_seconds: duration },
 		costUsd: (durationSec) => durationSec * 0.002,
 	}),
 	"fal-ai/mmaudio-v2/text-to-audio": ({ prompt, duration }) => ({
