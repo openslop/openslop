@@ -1056,7 +1056,8 @@
 	background-size: 200% auto;
 	background-clip: text;
 	-webkit-text-fill-color: transparent;
-	animation: shimmer 2s linear infinite;
+	/* Stepped, since each frame of a moving background repaints on the main thread */
+	animation: shimmer 2s steps(30) infinite;
 }
 
 .shimmer-surface {
