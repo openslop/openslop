@@ -71,14 +71,14 @@ export function uploadedMedia(
 	return item;
 }
 
-/** The media of one kind whose name matches the query, best match first; ties newest first. */
+/** The media of the given kinds whose name matches the query, best match first; ties newest first. */
 export const findMedia = (
 	media: MediaItem[],
-	kind: UploadKind,
+	kinds: readonly UploadKind[],
 	query: string,
 ): MediaItem[] =>
 	matchSorter(
-		media.filter((item) => item.kind === kind).toReversed(),
+		media.filter((item) => kinds.includes(item.kind)).toReversed(),
 		kebabCase(query),
 		{ keys: ["name"], baseSort: (a, b) => a.index - b.index },
 	);

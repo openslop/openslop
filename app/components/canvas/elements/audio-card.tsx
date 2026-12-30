@@ -16,7 +16,7 @@ export function AudioCard({
 	children: ReactNode;
 }) {
 	return (
-		<div className="group/tile @container/tile relative flex flex-col gap-1">
+		<div className="group/tile @container/tile relative col-span-full flex flex-col gap-1">
 			<ThumbnailCaption
 				title={name}
 				icon={<MEDIA_KINDS.audio.Icon size={10} />}

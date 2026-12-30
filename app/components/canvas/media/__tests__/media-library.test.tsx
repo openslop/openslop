@@ -23,6 +23,7 @@ import {
 	mountOnCanvas,
 	noHistory,
 	openMenu,
+	type,
 } from "@/app/components/canvas/__tests__/_mount";
 import { asset, element, stored } from "@/lib/canvas/__tests__/_assets";
 import { requireAsset } from "@/lib/canvas/assets";
@@ -91,6 +92,19 @@ const openWithSong = async () => {
 	await act(async () => store.getState().addMedia([SONG]));
 };
 
+const tileNames = () =>
+	[...document.querySelectorAll('button[aria-label^="More actions for "]')].map(
+		(button) =>
+			button.getAttribute("aria-label")?.replace("More actions for ", ""),
+	);
+function searchField(label: string) {
+	const field = document.querySelector<HTMLInputElement>(
+		`input[aria-label="${label}"]`,
+	);
+	if (!field) throw new Error(`No field labelled "${label}"`);
+	return field;
+}
+
 const chooseCaptions = (action: string) =>
 	chooseTileMenuItem("song", "Captions", action);
 
@@ -118,6 +132,52 @@ describe("MediaLibrary", () => {
 
 		expect(queue.getJob(draft.id)).toBeNull();
 		expect(document.body.textContent).toContain(`No ${kind.toLowerCase()} yet`);
+	});
+
+	it("shows every kind under All, newest first, and searches names across them", async () => {
+		open();
+		await act(async () =>
+			store
+				.getState()
+				.addMedia([
+					{ kind: "image", name: "fox.png", url: "https://a/fox" },
+					SONG,
+					{ kind: "video", name: "fox-run.mp4", url: "https://a/run" },
+				]),
+		);
+
+		await click('[role=radio][aria-label="All"]');
+
+		expect(tileNames()).toEqual(["fox-run", "song", "fox"]);
+
+		await type(searchField("Search media by name"), "fox");
+
+		expect(tileNames()).toEqual(["fox", "fox-run"]);
+	});
+
+	it("says there is no media yet under All", async () => {
+		open();
+
+		await click('[role=radio][aria-label="All"]');
+
+		expect(document.body.textContent).toContain("No media yet");
+		expect(searchField("Search media by name").placeholder).toBe(
+			"Search media…",
+		);
+	});
+
+	it("shows drafts of every kind generating under All", async () => {
+		const music = asset("asset_media_music");
+		const picture = asset("asset_media_image");
+		open(picture, {}, [music]);
+		await click('[role=radio][aria-label="All"]');
+		await act(async () =>
+			queue.enqueueGraph([imageNode(picture.id), imageNode(music.id)]),
+		);
+
+		expect(
+			document.querySelectorAll('button[aria-label="Cancel generation"]'),
+		).toHaveLength(2);
 	});
 
 	it("adds what a draft generates to the library", async () => {

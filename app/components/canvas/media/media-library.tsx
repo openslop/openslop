@@ -26,7 +26,7 @@ import {
 import { findMedia } from "@/lib/project/media";
 import { useMediaUpload } from "@/lib/project/use-media-upload";
 import { useProject } from "@/lib/project/use-project";
-import { UploadKindSchema, type UploadKind } from "@/lib/upload/upload-files";
+import { UploadKindSchema } from "@/lib/upload/upload-files";
 import { AssetTile } from "../elements/asset-tile";
 import { AudioCard } from "../elements/audio-card";
 import { ELEMENT_CONFIGS } from "../elements/element-configs";
@@ -36,6 +36,8 @@ import {
 	EmptyLibrary,
 	MEDIA_KINDS,
 	MediaLibraryFilter,
+	shownKinds,
+	type MediaFilter,
 } from "../elements/media-kinds";
 import { uploadingTiles } from "../elements/uploading-tile";
 import { PanelCard } from "../panel/panel-card";
@@ -47,7 +49,7 @@ import { useQueuedReason } from "../hooks/use-queued-reason";
 const showsDraft = (generation: ElementGeneration) =>
 	generation.job !== null || errorOf(generation) !== null;
 
-function DraftTile({ id, kind }: { id: string; kind: UploadKind }) {
+function DraftTile({ id }: { id: string }) {
 	const queue = useGenerationQueue();
 	const type = useSlateSelector(
 		(editor) =>
@@ -59,9 +61,10 @@ function DraftTile({ id, kind }: { id: string; kind: UploadKind }) {
 	const { job } = generation;
 	const error = errorOf(generation);
 	const failure = error && <ErrorMessage message={error} />;
-	const { label, Icon } = ELEMENT_CONFIGS[draftedType(type)];
+	const drafted = draftedType(type);
+	const { label, Icon } = ELEMENT_CONFIGS[drafted];
 	const cancel = () => queue.cancel(id);
-	if (kind === "audio")
+	if (CONTENT_TYPES[drafted].outputKind === "audio")
 		return (
 			<AudioCard name={label}>
 				{job && (
@@ -90,7 +93,7 @@ function DraftTile({ id, kind }: { id: string; kind: UploadKind }) {
 
 export function MediaLibrary({ type }: { type: MediaContentType }) {
 	const { outputKind } = CONTENT_TYPES[type];
-	const [kind, setKind] = useState(outputKind);
+	const [kind, setKind] = useState<MediaFilter>(outputKind);
 	const [shownFor, setShownFor] = useState(outputKind);
 	if (shownFor !== outputKind) {
 		setShownFor(outputKind);
@@ -98,18 +101,19 @@ export function MediaLibrary({ type }: { type: MediaContentType }) {
 	}
 	const [query, setQuery] = useState("");
 	const media = useProject((state) => state.media);
-	const items = findMedia(media, kind, query);
+	const kinds = shownKinds(kind, UploadKindSchema.options);
+	const items = findMedia(media, kinds, query);
 	const { openPicker, uploading, inputElement } = useMediaUpload({
 		kinds: UploadKindSchema.options,
 		multiple: true,
 	});
-	const uploadingHere = uploading.filter((file) => file.kind === kind);
+	const uploadingHere = uploading.filter((file) => kinds.includes(file.kind));
 	const referencesOf = useSlateSelector((editor) => {
 		const draft = requireAsset(editor.children, mediaDraftTypeOf(type));
 		return elementOffers(draft, REFERENCE_IMAGES_ATTR) ? draft.id : undefined;
 	});
 	const draftIds = useSlateSelector(
-		(editor) => draftIdsOf(editor, kind),
+		(editor) => draftIdsOf(editor, kind === "all" ? undefined : kind),
 		shallow,
 	);
 	const showsDrafts = useQueueSelector((q) =>
@@ -132,10 +136,12 @@ export function MediaLibrary({ type }: { type: MediaContentType }) {
 				{items.length === 0 && !showsDrafts && uploadingHere.length === 0 ? (
 					<EmptyLibrary kind={kind} query={query} />
 				) : (
-					<ThumbnailGrid columns={MEDIA_KINDS[kind].columns}>
+					<ThumbnailGrid
+						columns={kind === "all" ? 2 : MEDIA_KINDS[kind].columns}
+					>
 						{uploadingTiles(uploadingHere)}
 						{draftIds.map((id) => (
-							<DraftTile key={id} id={id} kind={kind} />
+							<DraftTile key={id} id={id} />
 						))}
 						{items.map((item) => (
 							<LibraryTile
