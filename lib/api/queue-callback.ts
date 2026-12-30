@@ -15,8 +15,8 @@ export function parseAssetQueueCallback(message: unknown): string {
 }
 
 const MAX_RETRY_DELAY_SECONDS = 300;
-// The last delivery lands ~50 min in, past the longest job deadline (video, 45 min).
-const MAX_DELIVERIES = 15;
+// The last delivery lands ~95 min in, past the longest job deadline (video, 90 min).
+const MAX_DELIVERIES = 24;
 
 export const retryWithBackoff: RetryHandler = (error, { deliveryCount }) => {
 	if (deliveryCount >= MAX_DELIVERIES) {

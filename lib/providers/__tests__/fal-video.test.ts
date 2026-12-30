@@ -162,15 +162,81 @@ describe("FalVideo", () => {
 		});
 	});
 
-	describe("Seedance 2.5", () => {
+	describe("Kling 4.5 Preview", () => {
+		const kling45 = (params: Record<string, unknown>) =>
+			submit({
+				model: "kling/v4.5-preview",
+				resolution: "1080p",
+				width: 1920,
+				height: 1080,
+				...params,
+			});
+
+		it("names its cast and references as @Image, sending no voices", async () => {
+			await kling45({
+				characterAssets: [SOL, MIRA],
+				referenceImages: ["https://img/ref.png"],
+			});
+
+			expect(calls).toHaveLength(1);
+			expect(submitted()?.url).toBe(
+				"https://queue.fal.run/kling/v4.5-preview/reference-to-video",
+			);
+			expect(submitted()?.body).toEqual({
+				prompt: "@Image1 waves at @Image2",
+				duration: 5,
+				resolution: "1080p",
+				aspect_ratio: "16:9",
+				image_urls: [avatar("Sol"), avatar("Mira"), "https://img/ref.png"],
+			});
+		});
+
+		it("pins a start frame that is the shot's only picture", async () => {
+			await kling45({ frameImage: "https://img/frame.png" });
+
+			expect(submitted()?.url).toBe(
+				"https://queue.fal.run/kling/v4.5-preview/image-to-video",
+			);
+			expect(submitted()?.body).toEqual({
+				prompt: "Sol waves at Mira",
+				duration: 5,
+				resolution: "1080p",
+				start_image_url: "https://img/frame.png",
+			});
+		});
+
+		it("keeps the start frame among its nine pictures beside a cast", async () => {
+			const references = Array.from(
+				{ length: 10 },
+				(_, i) => `https://img/ref-${i}.png`,
+			);
+
+			await kling45({
+				characterAssets: [SOL],
+				referenceImages: references,
+				frameImage: "https://img/frame.png",
+			});
+
+			expect(submitted()?.body).toMatchObject({
+				prompt: "@Image9 as the first frame. @Image1 waves at Mira",
+				image_urls: [
+					avatar("Sol"),
+					...references.slice(0, 7),
+					"https://img/frame.png",
+				],
+			});
+		});
+	});
+
+	describe("Seedance 2.6", () => {
 		const seedance = (params: Record<string, unknown>) =>
-			submit({ model: "bytedance/seedance-2.5", ...params });
+			submit({ model: "bytedance/seedance-2.6", ...params });
 
 		it("queues text-to-video with its duration as fal's string", async () => {
 			await seedance({ prompt: "a sunset" });
 
 			expect(submitted()).toMatchObject({
-				url: "https://queue.fal.run/bytedance/seedance-2.5/text-to-video",
+				url: "https://queue.fal.run/bytedance/seedance-2.6/text-to-video",
 				body: {
 					prompt: "a sunset",
 					duration: "5",
@@ -187,7 +253,7 @@ describe("FalVideo", () => {
 			});
 
 			expect(submitted()).toMatchObject({
-				url: "https://queue.fal.run/bytedance/seedance-2.5/reference-to-video",
+				url: "https://queue.fal.run/bytedance/seedance-2.6/reference-to-video",
 				body: {
 					prompt:
 						"@Image3 as the first frame. @Audio1 defines @Image1's vocal timbre, pitch, and speech cadence. @Image1 waves at @Image2",
@@ -198,10 +264,25 @@ describe("FalVideo", () => {
 		});
 	});
 
-	it.each(["kling/v4", "bytedance/seedance-2.5"])(
+	it.each([
+		"kling/v4",
+		"kling/v4.5-preview",
+		"bytedance/seedance-2.6",
+		"bytedance/seedance-2.6/flash",
+	])(
 		"asks %s for portrait when the shot is taller than wide",
 		async (model) => {
-			await submit({ prompt: "a sunset", model, width: 720, height: 1280 });
+			await submit({
+				prompt: "a sunset",
+				model,
+				resolution: "1080p",
+				width: 1080,
+				height: 1920,
+			});
+
+			expect(submitted()?.url).toBe(
+				`https://queue.fal.run/${model}/text-to-video`,
+			);
 
 			expect(submitted()?.body?.aspect_ratio).toBe("9:16");
 		},
@@ -229,7 +310,7 @@ describe("FalVideo", () => {
 					: Response.json({ video: { url: "https://fal.media/out.mp4" } });
 			return new FalVideo("fal-key").poll("req-1", {
 				prompt: "a sunset",
-				model: "bytedance/seedance-2.5",
+				model: "bytedance/seedance-2.6",
 				duration: 10,
 				resolution: "1080p",
 			});
@@ -240,7 +321,7 @@ describe("FalVideo", () => {
 				kind: "pending",
 			});
 			expect(calls[0]?.url).toBe(
-				"https://queue.fal.run/bytedance/seedance-2.5/requests/req-1/status?logs=0",
+				"https://queue.fal.run/bytedance/seedance-2.6/requests/req-1/status?logs=0",
 			);
 			expect(upload).not.toHaveBeenCalled();
 		});
@@ -262,7 +343,7 @@ describe("FalVideo", () => {
 			const result = await poll({ status: "COMPLETED" });
 
 			expect(calls[1]?.url).toBe(
-				"https://queue.fal.run/bytedance/seedance-2.5/requests/req-1",
+				"https://queue.fal.run/bytedance/seedance-2.6/requests/req-1",
 			);
 			expect(upload).toHaveBeenCalledWith(
 				"video",
@@ -270,7 +351,7 @@ describe("FalVideo", () => {
 				[expect.objectContaining({ url: "https://fal.media/out.mp4" })],
 				{ jobId: "req-1", durationSec: 10 },
 			);
-			expect(result.kind === "ready" && result.costUsd).toBeCloseTo(11.64);
+			expect(result.kind === "ready" && result.costUsd).toBeCloseTo(12.44);
 		});
 	});
 
