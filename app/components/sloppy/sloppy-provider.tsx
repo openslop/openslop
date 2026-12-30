@@ -39,7 +39,7 @@ import {
 import { useAgentTools } from "@/lib/agent/tools/use-agent-tools";
 import { until } from "@/lib/store/until";
 import { createRequiredContext } from "@/lib/components/create-required-context";
-import { createScriptSink } from "@/lib/script/script-writer";
+import { createScriptWriter } from "@/lib/script/script-writer";
 import {
 	useProjectId,
 	useInitialTranscript,
@@ -88,7 +88,7 @@ class SloppyTransport extends DefaultChatTransport<SloppyMessage> {
 			.processResponseStream(stream)
 			.pipeThrough(
 				tapToolInputText(SCRIPT_STREAM_FIELDS, () =>
-					createScriptSink(this.editor),
+					createScriptWriter(this.editor),
 				),
 			);
 	}
