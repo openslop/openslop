@@ -9,9 +9,14 @@ import {
 	Volume2,
 	type IconComponent,
 } from "@/components/ui/icon";
-import { MediaToggle } from "@/components/ui/media-toggle";
+import {
+	MediaToggle,
+	type MediaToggleOption,
+} from "@/components/ui/media-toggle";
 import { SearchField } from "@/components/ui/search-field";
 import { UploadKindSchema, type UploadKind } from "@/lib/upload/upload-files";
+
+export type MediaKindFilter = UploadKind | "all";
 
 /** `columns` is how many fit a row of a library. */
 export const MEDIA_KINDS: Record<
@@ -23,16 +28,23 @@ export const MEDIA_KINDS: Record<
 	audio: { label: "Audio", Icon: Volume2, columns: 1 },
 };
 
+const FILTER_LABELS: Record<MediaKindFilter, string> = {
+	all: "Media",
+	image: MEDIA_KINDS.image.label,
+	video: MEDIA_KINDS.video.label,
+	audio: MEDIA_KINDS.audio.label,
+};
+
 /** What a library shows when it has nothing to show. */
 export function EmptyLibrary({
 	kind,
 	query,
 }: {
-	kind: UploadKind;
+	kind: MediaKindFilter;
 	query: string;
 }) {
 	const sought = query.trim();
-	const { label } = MEDIA_KINDS[kind];
+	const label = FILTER_LABELS[kind];
 	return sought ? (
 		<EmptyState
 			icon={Search}
@@ -47,6 +59,12 @@ export function EmptyLibrary({
 		/>
 	);
 }
+
+const ALL_OPTION: MediaToggleOption<MediaKindFilter> = {
+	value: "all",
+	label: "All",
+	text: "All",
+};
 
 const KIND_OPTIONS = UploadKindSchema.options.map((kind) => ({
 	value: kind,
@@ -63,17 +81,17 @@ export function MediaLibraryFilter({
 	onQueryChange,
 	children,
 }: {
-	kind: UploadKind;
+	kind: MediaKindFilter;
 	kinds?: readonly UploadKind[];
-	onKindChange: (kind: UploadKind) => void;
+	onKindChange: (kind: MediaKindFilter) => void;
 	query: string;
 	onQueryChange: (query: string) => void;
 	children?: ReactNode;
 }) {
-	const label = MEDIA_KINDS[kind].label.toLowerCase();
+	const label = FILTER_LABELS[kind].toLowerCase();
 	return (
-		<div className="flex items-center gap-2">
-			<div className="min-w-0 flex-1">
+		<div className="flex flex-wrap items-center gap-2">
+			<div className="min-w-28 flex-1">
 				<SearchField
 					size="sm"
 					value={query}
@@ -84,17 +102,24 @@ export function MediaLibraryFilter({
 					spellCheck={false}
 				/>
 			</div>
-			{kinds.length > 1 && (
-				<MediaToggle
-					ariaLabel="Media type"
-					value={kind}
-					onChange={onKindChange}
-					options={KIND_OPTIONS.filter((option) =>
-						kinds.includes(option.value),
+			{(kinds.length > 1 || children) && (
+				<div className="flex shrink-0 items-center gap-2">
+					{kinds.length > 1 && (
+						<MediaToggle
+							ariaLabel="Media type"
+							value={kind}
+							onChange={onKindChange}
+							options={[
+								ALL_OPTION,
+								...KIND_OPTIONS.filter((option) =>
+									kinds.includes(option.value),
+								),
+							]}
+						/>
 					)}
-				/>
+					{children}
+				</div>
 			)}
-			{children}
 		</div>
 	);
 }

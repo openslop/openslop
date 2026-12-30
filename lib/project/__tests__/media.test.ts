@@ -60,23 +60,49 @@ describe("findMedia", () => {
 		upload("old-sky"),
 		upload("sky-blue"),
 		upload("sky-song", "audio"),
+		upload("sky-clip", "video"),
 		upload("blue-sky"),
 	];
-	const names = (query: string) =>
-		findMedia(media, "image", query).map(({ name }) => name);
+	const names = (
+		query: string,
+		kinds: readonly MediaItem["kind"][] = ["image"],
+	) => findMedia(media, kinds, query).map(({ name }) => name);
 
 	it("lists every item of the kind, newest first, for an empty query", () => {
 		expect(names(" ")).toEqual(["blue-sky", "sky-blue", "old-sky"]);
 	});
 
+	it("lists every item of multiple kinds, newest first, for an empty query", () => {
+		expect(names(" ", ["image", "video", "audio"])).toEqual([
+			"blue-sky",
+			"sky-clip",
+			"sky-song",
+			"sky-blue",
+			"old-sky",
+		]);
+		expect(names(" ", ["image", "audio"])).toEqual([
+			"blue-sky",
+			"sky-song",
+			"sky-blue",
+			"old-sky",
+		]);
+	});
+
 	it("ranks a name starting with the query above one merely holding it", () => {
 		expect(names("sky")).toEqual(["sky-blue", "blue-sky", "old-sky"]);
+		expect(names("sky", ["image", "video", "audio"])).toEqual([
+			"sky-clip",
+			"sky-song",
+			"sky-blue",
+			"blue-sky",
+			"old-sky",
+		]);
 	});
 
 	it("finds a file by the name it was uploaded with", () => {
 		const uploaded = toMediaItems([], [upload("Beach Sunset.png")]);
 
-		expect(findMedia(uploaded, "image", "Beach Sunset")).toEqual(uploaded);
+		expect(findMedia(uploaded, ["image"], "Beach Sunset")).toEqual(uploaded);
 	});
 
 	it("matches letters in order", () => {

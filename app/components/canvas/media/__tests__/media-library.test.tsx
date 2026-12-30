@@ -23,6 +23,7 @@ import {
 	mountOnCanvas,
 	noHistory,
 	openMenu,
+	type,
 } from "@/app/components/canvas/__tests__/_mount";
 import { asset, element, stored } from "@/lib/canvas/__tests__/_assets";
 import { requireAsset } from "@/lib/canvas/assets";
@@ -296,6 +297,52 @@ describe("MediaLibrary", () => {
 		expect(image && flatAttributes(image)).toMatchObject({
 			referenceImagesOverride: `${stored("den.png")},${PIC}`,
 		});
+	});
+
+	it("lists, searches and shows empty copy across all kinds on the All tab", async () => {
+		open();
+		await click('[role=radio][aria-label="All"]');
+
+		expect(document.body.textContent).toContain("No media yet");
+		const search = document.querySelector<HTMLInputElement>(
+			'input[aria-label="Search media by name"]',
+		);
+		expect(search?.placeholder).toBe("Search media…");
+
+		await act(async () =>
+			store.getState().addMedia([
+				{ kind: "image", name: "fox.png", url: "https://a/fox" },
+				{ kind: "audio", name: "fox-song.mp3", url: "https://a/song" },
+				{ kind: "video", name: "wolf.mp4", url: "https://a/wolf" },
+			]),
+		);
+
+		const captions = () =>
+			Array.from(
+				document.querySelectorAll('[data-slot="thumbnail-caption"]'),
+			).map((node) => node.textContent);
+		expect(captions()).toEqual(["wolf", "fox-song", "fox"]);
+
+		if (!search) throw new Error("missing media search field");
+		await type(search, "fox");
+		expect(captions()).toEqual(["fox", "fox-song"]);
+	});
+
+	it("shows drafts of every kind on the All tab", async () => {
+		const imageDraft = asset("asset_media_image");
+		const musicDraft = asset("asset_media_music");
+		open(imageDraft, {}, [musicDraft]);
+		await act(async () =>
+			queue.enqueueGraph([imageNode(imageDraft.id), imageNode(musicDraft.id)]),
+		);
+
+		await click('[role=radio][aria-label="All"]');
+
+		expect(
+			document.querySelectorAll('button[aria-label="Cancel generation"]'),
+		).toHaveLength(2);
+		expect(document.body.textContent).toContain("Image");
+		expect(document.body.textContent).toContain("Music");
 	});
 
 	it("adds a picture to the references of what the panel is making", async () => {

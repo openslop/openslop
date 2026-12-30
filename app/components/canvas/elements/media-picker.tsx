@@ -19,7 +19,11 @@ import { useProject } from "@/lib/project/use-project";
 import type { UploadKind } from "@/lib/upload/upload-files";
 import { useEditorPanel } from "../panel/editor-panel-context";
 import { MediaAssetTile } from "./asset-tiles";
-import { EmptyLibrary, MediaLibraryFilter } from "./media-kinds";
+import {
+	EmptyLibrary,
+	MediaLibraryFilter,
+	type MediaKindFilter,
+} from "./media-kinds";
 import { uploadingTiles } from "./uploading-tile";
 
 type MediaUpload = ReturnType<typeof useMediaUpload>;
@@ -35,9 +39,13 @@ function MediaChoices({
 	onPick: (url: string) => void;
 }) {
 	const [query, setQuery] = useState("");
-	const [selectedKind, setSelectedKind] = useState(kinds[0]);
+	const [selectedKind, setSelectedKind] = useState<MediaKindFilter>(kinds[0]);
 	const media = useProject((state) => state.media);
-	const items = findMedia(media, selectedKind, query);
+	const items = findMedia(
+		media,
+		selectedKind === "all" ? kinds : [selectedKind],
+		query,
+	);
 	return (
 		<>
 			<MediaLibraryFilter
@@ -48,7 +56,7 @@ function MediaChoices({
 				onQueryChange={setQuery}
 			>
 				<TooltipIconButton
-					label={`Upload ${selectedKind}`}
+					label={`Upload ${selectedKind === "all" ? "media" : selectedKind}`}
 					variant="inherit"
 					unavailable={upload.uploading.length > 0}
 					onClick={upload.openPicker}
