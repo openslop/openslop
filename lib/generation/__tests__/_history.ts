@@ -9,4 +9,5 @@ export const storageOf = (
 ): ElementVersionStorage => ({
 	read,
 	write: vi.fn((committed) => Promise.resolve({ ...committed, createdAt: AT })),
+	copy: vi.fn(() => Promise.resolve([])),
 });

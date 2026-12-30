@@ -1,4 +1,5 @@
 import { createEmitter } from "@/lib/store/emitter";
+import type { Duplication } from "./queue";
 import { toastError } from "@/lib/toast-error";
 import type { CommittedVersion, ElementVersion } from "./versions";
 import { VersionLog } from "./versions";
@@ -7,6 +8,8 @@ export interface ElementVersionStorage {
 	read(elementId: string): Promise<ElementVersion[]>;
 	/** Resolves with the version as stored; storage alone decides its date. */
 	write(version: CommittedVersion): Promise<ElementVersion>;
+	/** Stores every version of `fromId` under `toId` too, dated as the original's, and resolves with the copies. */
+	copy(fromId: string, toId: string): Promise<ElementVersion[]>;
 }
 
 export type ElementHistoryStatus = "loading" | "ready" | "failed";
@@ -46,6 +49,19 @@ export class ElementHistory {
 		this.statuses.set(elementId, status);
 		this.emitter.notify();
 	}
+
+	/** Reads the copies from storage, so an original whose history never loaded still hands over all of it. */
+	duplicate = async ({ fromId, toId }: Duplication): Promise<void> => {
+		this.setStatus(toId, "loading");
+		try {
+			this.log.hydrate(toId, await this.storage.copy(fromId, toId));
+		} catch (error) {
+			toastError(error, "Copying this element's history failed");
+			this.setStatus(toId, "failed");
+			return;
+		}
+		this.setStatus(toId, "ready");
+	};
 
 	record = async (committed: CommittedVersion): Promise<void> => {
 		try {

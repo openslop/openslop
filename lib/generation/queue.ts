@@ -37,12 +37,15 @@ type InFlight = {
 	connectorType: AssetConnectorType;
 };
 
+export type Duplication = { fromId: string; toId: string };
+
 export class GenerationQueue {
 	private readonly store: GenerationStore;
 	private queued: GenerationNode[] = [];
 	private inFlight = new Map<string, InFlight>();
 	private readonly limits: ConcurrencyLimits;
 	private readonly committed = createEmitter<CommittedVersion>();
+	private readonly duplicated = createEmitter<Duplication>();
 
 	constructor({
 		limits,
@@ -56,6 +59,7 @@ export class GenerationQueue {
 	}
 
 	onCommitted = this.committed.subscribe;
+	onDuplicated = this.duplicated.subscribe;
 
 	subscribe = (listener: () => void) => this.store.subscribe(listener);
 	getGeneration = (id: string): ElementGeneration => this.store.get(id);
@@ -118,6 +122,7 @@ export class GenerationQueue {
 	duplicate(fromId: string, toId: string) {
 		this.store.copy(fromId, toId);
 		this.store.notify();
+		this.duplicated.notify({ fromId, toId });
 	}
 
 	setError(elementId: string, message: string) {

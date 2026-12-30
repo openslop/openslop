@@ -94,9 +94,34 @@ export async function saveElementVersion(
 	return toVersion(RowSchema.parse(data));
 }
 
+/** The copies keep their dates, so a duplicate lists its takes in the original's order. */
+async function copyElementVersions(
+	projectId: string,
+	fromId: string,
+	toId: string,
+): Promise<ElementVersion[]> {
+	const copies = (await fetchElementVersions(projectId, fromId)).map(
+		(version) => ({ ...version, elementId: toId }),
+	);
+	if (copies.length === 0) return [];
+	const { data, error } = await createClient()
+		.from(TABLE)
+		.upsert(
+			copies.map((copy) => ({
+				...toRow(projectId, copy),
+				created_at: copy.createdAt,
+			})),
+			{ onConflict: "id" },
+		)
+		.select(COLUMNS);
+	if (error) throw error;
+	return parseElementVersions(data);
+}
+
 export const elementHistoryStorage = (
 	projectId: string,
 ): ElementVersionStorage => ({
 	read: (elementId) => fetchElementVersions(projectId, elementId),
 	write: (version) => saveElementVersion(projectId, version),
+	copy: (fromId, toId) => copyElementVersions(projectId, fromId, toId),
 });

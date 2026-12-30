@@ -10,6 +10,7 @@ const untouched = () => Promise.reject(new Error("this test reads no history"));
 export const noHistory: ElementVersionStorage = {
 	read: untouched,
 	write: untouched,
+	copy: untouched,
 };
 
 /** A canvas with no editable surface, as an asset dialog sees it. */
