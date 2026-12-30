@@ -110,7 +110,7 @@ The harness is client-side, so Sloppy works through the same canvas, queue and s
 | **Provider**     | `lib/providers/`       | A server-side vendor adapter, shared by both route families.                                                                       |
 | **Hosted**       | `/api/v1`              | Models OpenSlop serves on its own keys.                                                                                            |
 | **BYOK**         | `/api/third-party`     | Models a user serves on their own key.                                                                                             |
-| **Gateway**      | `lib/gateway/`         | The HTTP client from a connector to a route family.                                                                                |
+| **Gateway**      | `lib/gateway/`         | The HTTP client to a route family.                                                                                                 |
 | **Job**          | `jobs`                 | A row an asset route hands to a Vercel Queue worker, which calls the provider and uploads the result to Blob. The client polls it. |
 | **Provider key** | `provider_keys`, Vault | A user's key for a vendor. Read by the service role only for the request that uses it, never sent to a client.                     |
 

@@ -21,7 +21,7 @@ import {
 } from "@/lib/captions/auto-captions";
 import { useCaptionMedia } from "@/lib/captions/use-caption-media";
 import { resolveModel } from "@/lib/connectors/models";
-import { useCreateConnector } from "@/lib/connectors/use-create-connector";
+import { HttpTTSGateway } from "@/lib/gateway/http";
 import { uploadedMedia } from "@/lib/project/media";
 import { useProjectId } from "@/lib/project/project-provider";
 import { useGenerationQueue } from "@/lib/generation/generation-queue-provider";
@@ -54,7 +54,6 @@ export function useAgentTools() {
 	const buildContext = useBuildContext();
 	const projectId = useProjectId();
 	const captionMedia = useCaptionMedia();
-	const createConnector = useCreateConnector();
 
 	return useCallback(
 		(
@@ -177,27 +176,18 @@ export function useAgentTools() {
 				},
 				viewMedia: async (item) => resultView(await uploadedResult(item)),
 				searchVoices: (name, params) =>
-					createConnector(
-						"speech",
-						resolveModel(
+					new HttpTTSGateway({
+						projectId,
+						model: resolveModel(
 							"speech",
 							voiceOf(editor.children, name),
 							editor.defaultModels().speech,
 						),
-					).searchVoices(params),
+					}).searchVoices(params),
 				...pick(store.getState(), PROJECT_SETTERS),
 			};
 			return executeToolCall(call, ctx);
 		},
-		[
-			editor,
-			store,
-			account,
-			queue,
-			buildContext,
-			projectId,
-			captionMedia,
-			createConnector,
-		],
+		[editor, store, account, queue, buildContext, projectId, captionMedia],
 	);
 }
