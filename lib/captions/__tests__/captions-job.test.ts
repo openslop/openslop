@@ -15,6 +15,7 @@ import {
 	captionsNodeId,
 	elementCaptionsNode,
 	mediaCaptionsNode,
+	type CaptionsRequest,
 } from "../captions-job";
 import { toCaption } from "../word-captions";
 
@@ -29,9 +30,14 @@ const spoken = { audioUrl: "https://example.com/a.wav", durationSec: 2 };
 const heard = [toCaption("hi", 0, 1)];
 const element = { id: "speech", type: "speech" } as const;
 
+const request: CaptionsRequest = {
+	model: DEFAULT_MODELS.captions,
+	projectId: "project-1",
+	language: "auto",
+};
+
 let queue: GenerationQueue;
-const stt = () =>
-	elementCaptionsNode(queue, element, DEFAULT_MODELS.captions, "project-1");
+const stt = (asked = request) => elementCaptionsNode(queue, element, asked);
 
 describe("an element's captions job", () => {
 	const record = vi.fn<(version: CommittedVersion) => void>();
@@ -114,6 +120,18 @@ describe("an element's captions job", () => {
 		});
 	});
 
+	it("tells the provider the language spoken when the project sets one", async () => {
+		generateMock.mockClear();
+		generateMock.mockResolvedValue({ durationSec: 2, textTimestamps: heard });
+		queue.enqueueGraph([stt({ ...request, language: "hi" })]);
+		await vi.runAllTimersAsync();
+
+		expect(generateMock.mock.calls[0][0].inputs.attributes).toEqual({
+			mediaUrl: spoken.audioUrl,
+			language: "hi",
+		});
+	});
+
 	it("captions a video from its own footage", async () => {
 		const footage = { videoUrl: "https://example.com/v.mp4", durationSec: 2 };
 		queue.commitResult(imageNode("speech"), footage);
@@ -127,7 +145,7 @@ describe("an element's captions job", () => {
 	it("refuses a result with no sound", () => {
 		queue.commitResult(imageNode("speech"), { durationSec: 0 });
 
-		expect(stt).toThrow(/no sound/);
+		expect(() => stt()).toThrow(/no sound/);
 	});
 });
 
@@ -144,12 +162,7 @@ describe("a library file's captions job", () => {
 		queue = new GenerationQueue();
 		const store = songStore();
 		generateMock.mockResolvedValue({ durationSec: 2, textTimestamps: heard });
-		const node = mediaCaptionsNode(
-			store,
-			song,
-			DEFAULT_MODELS.captions,
-			"project-1",
-		);
+		const node = mediaCaptionsNode(store, song, request);
 
 		queue.enqueueGraph([node]);
 		await queue.settled([node.id]);
@@ -163,12 +176,7 @@ describe("a library file's captions job", () => {
 
 	it("refuses a picture", () => {
 		expect(() =>
-			mediaCaptionsNode(
-				songStore(),
-				{ ...song, kind: "image" },
-				DEFAULT_MODELS.captions,
-				"project-1",
-			),
+			mediaCaptionsNode(songStore(), { ...song, kind: "image" }, request),
 		).toThrow(/no audio/);
 	});
 });

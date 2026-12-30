@@ -20,10 +20,10 @@ import {
 	withoutCaptions,
 } from "@/lib/captions/auto-captions";
 import { useCaptionMedia } from "@/lib/captions/use-caption-media";
+import { useCaptionsRequest } from "@/lib/captions/use-captions-request";
 import { resolveModel } from "@/lib/connectors/models";
 import { useCreateConnector } from "@/lib/connectors/use-create-connector";
 import { uploadedMedia } from "@/lib/project/media";
-import { useProjectId } from "@/lib/project/project-provider";
 import { useGenerationQueue } from "@/lib/generation/generation-queue-provider";
 import { buildNode, buildNodes } from "@/lib/generation/generation-graph";
 import { hasPrompt } from "@/lib/generation/graph";
@@ -53,8 +53,8 @@ export function useAgentTools() {
 	const account = useAccountStoreHandle();
 	const queue = useGenerationQueue();
 	const buildContext = useBuildContext();
-	const projectId = useProjectId();
 	const captionMedia = useCaptionMedia();
+	const captionsRequest = useCaptionsRequest();
 	const createConnector = useCreateConnector();
 
 	return useCallback(
@@ -155,8 +155,7 @@ export function useAgentTools() {
 									autoCaptionElements(editor.children),
 									queue.getResult,
 								),
-						resolveModel("captions", editor.defaultModels().captions),
-						projectId,
+						captionsRequest(),
 					);
 				},
 				captionMedia,
@@ -192,8 +191,8 @@ export function useAgentTools() {
 			account,
 			queue,
 			buildContext,
-			projectId,
 			captionMedia,
+			captionsRequest,
 			createConnector,
 		],
 	);

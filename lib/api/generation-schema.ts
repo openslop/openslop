@@ -7,7 +7,7 @@ import {
 	HOSTED_PROVIDER,
 	type BYOKProvider,
 } from "@/lib/connectors/provider-catalog";
-import { TTS_SPEEDS } from "@/lib/connectors/tts/enums";
+import { TTS_LANGUAGES, TTS_SPEEDS } from "@/lib/connectors/tts/enums";
 import type { ConnectorType, ModelRef } from "@/lib/connectors/types";
 import {
 	byokProviderField,
@@ -113,4 +113,5 @@ export const MUSIC_FIELDS = {
 export const STT_FIELDS = {
 	prompt: z.string().default(""),
 	mediaUrl: storedUrl("mediaUrl"),
+	language: z.enum(TTS_LANGUAGES).optional(),
 } as const;

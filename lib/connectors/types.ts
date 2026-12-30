@@ -9,6 +9,7 @@ import {
 } from "@/lib/canvas/types";
 import type { Dependency, Read } from "@/lib/generation/declare";
 import type { MediaResolution } from "@/lib/project/aspect-ratio";
+import type { TTSLanguage } from "./tts/enums";
 import type { voiceSearchParamsSchema } from "@/lib/project/types";
 import type { CharacterSchema } from "@/lib/api/request-schema-fields";
 import type { ImageFormat } from "./image/enums";
@@ -251,9 +252,10 @@ export type TTSGenerateParams = ConnectorGenerateParams & {
 	format?: string;
 };
 
-/** The sound to turn into text, which the server requires. */
+/** The sound to turn into text, which the server requires, and the language spoken in it when known. */
 export type STTGenerateParams = ConnectorGenerateParams & {
 	mediaUrl?: string;
+	language?: TTSLanguage;
 };
 
 export type SourcedSTTParams = STTGenerateParams & {

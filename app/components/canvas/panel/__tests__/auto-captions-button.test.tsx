@@ -10,6 +10,8 @@ import type { generateForElement } from "@/lib/generation/generate-for-element";
 import type { GenerationQueue } from "@/lib/generation/queue";
 import { resultQueue } from "@/lib/project/__tests__/_canvas";
 import { EmptyProject } from "@/lib/project/__tests__/_empty-project";
+import { ProjectStoreProvider } from "@/lib/project/project-store-provider";
+import { createProjectStore, ProjectDataSchema } from "@/lib/project/store";
 import { content, scene } from "@/lib/canvas/__tests__/_fixtures";
 import {
 	clickButton,
@@ -34,7 +36,7 @@ let queue: GenerationQueue;
 let canvas: ReturnType<typeof mountOnCanvas>;
 afterEach(() => canvas.unmount());
 
-it("captions only the lines that have no captions yet, on the project's Captions model", async () => {
+it("captions only the lines that have no captions yet, on the project's Captions model and language", async () => {
 	canvas = mountOnCanvas([
 		scene([
 			content("speech", "fresh", "hello"),
@@ -52,12 +54,18 @@ it("captions only the lines that have no captions yet, on the project's Captions
 	}).outcomes();
 	canvas.render(
 		<EmptyProject>
-			<GenerationQueueProvider initialState={outcomes} storage={noHistory}>
-				<TooltipProvider>
-					<AutoCaptionsButton />
-					<QueueReader onRead={(read) => (queue = read)} />
-				</TooltipProvider>
-			</GenerationQueueProvider>
+			<ProjectStoreProvider
+				store={createProjectStore(
+					ProjectDataSchema.parse({ scriptSettings: { language: "es" } }),
+				)}
+			>
+				<GenerationQueueProvider initialState={outcomes} storage={noHistory}>
+					<TooltipProvider>
+						<AutoCaptionsButton />
+						<QueueReader onRead={(read) => (queue = read)} />
+					</TooltipProvider>
+				</GenerationQueueProvider>
+			</ProjectStoreProvider>
 		</EmptyProject>,
 	);
 
@@ -66,4 +74,5 @@ it("captions only the lines that have no captions yet, on the project's Captions
 	expect(queue.getJob(captionsNodeId("fresh"))).not.toBeNull();
 	expect(queue.getJob(captionsNodeId("captioned"))).toBeNull();
 	expect(generate.mock.lastCall?.[0].request.model).toEqual(INK_WHISPER);
+	expect(generate.mock.lastCall?.[0].inputs.attributes.language).toBe("es");
 });

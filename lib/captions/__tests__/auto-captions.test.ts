@@ -147,8 +147,11 @@ describe("captionElements", () => {
 		const report = captionElements(
 			queue,
 			[element("fresh"), element("edited")],
-			DEFAULT_MODELS.captions,
-			"project-1",
+			{
+				model: DEFAULT_MODELS.captions,
+				projectId: "project-1",
+				language: "auto",
+			},
 		);
 		await vi.waitFor(() =>
 			expect(queue.getResult("fresh")?.textTimestamps).toEqual(heardAgain),

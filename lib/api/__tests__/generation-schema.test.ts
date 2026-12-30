@@ -221,4 +221,12 @@ describe("STT fields", () => {
 			"mediaUrl must be an HTTP(S) URL",
 		);
 	});
+	it("takes the language spoken, and refuses one we don't offer", () => {
+		const mediaUrl = `${STORE}/assets/upload/user/abc/clip.mp4`;
+		const heard = (language: string) =>
+			schema.safeParse({ model: "Scribe v3", mediaUrl, language });
+
+		expect(heard("hi").data?.language).toBe("hi");
+		expect(heard("auto").success).toBe(false);
+	});
 });

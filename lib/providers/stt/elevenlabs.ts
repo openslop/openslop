@@ -1,6 +1,7 @@
 import { ElevenLabsClient } from "@elevenlabs/elevenlabs-js";
 import type { SpeechToTextWordResponseModel } from "@elevenlabs/elevenlabs-js/api";
 import type { BundleFile } from "@/lib/api/bundle-store";
+import type { TTSLanguage } from "@/lib/connectors/tts/enums";
 import { BaseProvider } from "../base";
 import { timestampsFile } from "../timestamps-file";
 import { trimmedWords, type TimedToken } from "@/lib/captions/word-captions";
@@ -16,6 +17,11 @@ const isTimedWord = (
 	word: SpeechToTextWordResponseModel,
 ): word is SpeechToTextWordResponseModel & TimedToken =>
 	word.type === "word" && word.start !== undefined && word.end !== undefined;
+
+/** Scribe knows Tagalog by its standard form, Filipino. */
+const SCRIBE_LANGUAGE_CODES: Partial<Record<TTSLanguage, string>> = {
+	tl: "fil",
+};
 
 export class ElevenLabsSTT
 	extends BaseProvider<STTRequest, RawSTT>
@@ -40,11 +46,12 @@ export class ElevenLabsSTT
 		return [timestampsFile(result.textTimestamps)];
 	}
 
-	protected async _generate({ mediaUrl, model }: STTRequest) {
+	protected async _generate({ mediaUrl, model, language }: STTRequest) {
 		const { words, audioDurationSecs } = await this.client.speechToText.convert(
 			{
 				modelId: model,
 				cloudStorageUrl: mediaUrl,
+				languageCode: language && (SCRIBE_LANGUAGE_CODES[language] ?? language),
 				timestampsGranularity: "word",
 				tagAudioEvents: false,
 			},

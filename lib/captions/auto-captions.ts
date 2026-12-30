@@ -5,14 +5,18 @@ import {
 	type ContentElement,
 	type ElementRef,
 } from "@/lib/canvas/types";
-import type { AssetResult, ModelRef } from "@/lib/connectors/types";
+import type { AssetResult } from "@/lib/connectors/types";
 import type { GenerationQueue } from "@/lib/generation/queue";
 import {
 	versionOf,
 	type ElementGeneration,
 } from "@/lib/generation/element-generation";
 import { captionsEdited } from "./caption-edits";
-import { captionsNodeId, elementCaptionsNode } from "./captions-job";
+import {
+	captionsNodeId,
+	elementCaptionsNode,
+	type CaptionsRequest,
+} from "./captions-job";
 
 type ContentRef = Pick<ContentElement, "id" | "type">;
 
@@ -65,13 +69,10 @@ export function planCaptions(
 export function enqueueCaptions(
 	queue: GenerationQueue,
 	elements: ElementRef[],
-	model: ModelRef,
-	projectId: string,
+	request: CaptionsRequest,
 ) {
 	queue.enqueueGraph(
-		elements.map((element) =>
-			elementCaptionsNode(queue, element, model, projectId),
-		),
+		elements.map((element) => elementCaptionsNode(queue, element, request)),
 	);
 }
 
@@ -79,10 +80,9 @@ export function enqueueCaptions(
 export function captionElements(
 	queue: GenerationQueue,
 	elements: ContentRef[],
-	model: ModelRef,
-	projectId: string,
+	request: CaptionsRequest,
 ): CaptionsReport {
 	const { ready, skipped } = planCaptions(elements, queue.getGeneration);
-	enqueueCaptions(queue, ready, model, projectId);
+	enqueueCaptions(queue, ready, request);
 	return { queued: ready.map(({ id }) => id), skipped };
 }

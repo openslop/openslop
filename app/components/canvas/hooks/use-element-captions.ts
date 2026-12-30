@@ -1,4 +1,3 @@
-import { useSlateStatic } from "slate-react";
 import { enqueueCaptions } from "@/lib/captions/auto-captions";
 import { captionsNodeId } from "@/lib/captions/captions-job";
 import {
@@ -7,27 +6,20 @@ import {
 	resetCaptions,
 } from "@/lib/captions/caption-edits";
 import type { ElementRef, GeneratableElement } from "@/lib/canvas/types";
-import { resolveModel } from "@/lib/connectors/models";
 import type { AssetResult } from "@/lib/connectors/types";
-import { useProjectId } from "@/lib/project/project-provider";
+import { useCaptionsRequest } from "@/lib/captions/use-captions-request";
 import {
 	useGenerationQueue,
 	useQueueSelector,
 } from "@/lib/generation/generation-queue-provider";
 import { errorOf } from "@/lib/generation/element-generation";
 
-/** Generates captions for each element's result, with the project's Captions pick at the time. */
+/** Generates captions for each element's result, with the project's Captions pick and language at the time. */
 export function useGenerateCaptions() {
 	const queue = useGenerationQueue();
-	const editor = useSlateStatic();
-	const projectId = useProjectId();
+	const captionsRequest = useCaptionsRequest();
 	return (elements: ElementRef[]) =>
-		enqueueCaptions(
-			queue,
-			elements,
-			resolveModel("captions", editor.defaultModels().captions),
-			projectId,
-		);
+		enqueueCaptions(queue, elements, captionsRequest());
 }
 
 export function useElementCaptions(
