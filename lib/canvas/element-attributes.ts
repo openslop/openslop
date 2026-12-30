@@ -6,7 +6,6 @@ import {
 	type SplitAttributes,
 } from "./types";
 import { clamp } from "@/lib/utils";
-import { modelEntry, resolveModel } from "@/lib/connectors/models";
 import { positionToGain } from "../render/gain-taper";
 
 /** Raw attribute keys omitted from generation inputs. */
@@ -60,19 +59,8 @@ export function clampedNumber(
 	return value === undefined ? undefined : clamp(value, min, max);
 }
 
-/** The longest `duration` the element's video model generates. */
-export const getMaxDuration = (element: ContentElement): number =>
-	modelEntry("video", resolveModel("video", element.generationAttributes))
-		.maxDurationSec;
-
 export const getTrimStart = (element: ContentElement): number =>
 	clampedNumber(element.layoutAttributes?.trimStart, { min: 0 }) ?? 0;
 
 export const getTrimEnd = (element: ContentElement): number | undefined =>
 	clampedNumber(element.layoutAttributes?.trimEnd, { min: 0 });
-
-export function layoutAttributeSignature(element: ContentElement): string {
-	return LAYOUT_ATTRIBUTE_KEYS.map(
-		(key) => element.layoutAttributes?.[key] ?? "",
-	).join(":");
-}

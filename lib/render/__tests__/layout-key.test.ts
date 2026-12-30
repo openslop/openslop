@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { getLayoutKey } from "../layout-key";
 import { element } from "@/lib/canvas/__tests__/_assets";
 import { scene } from "@/lib/canvas/__tests__/_fixtures";
+import { LAYOUT_ATTRIBUTE_KEYS } from "@/lib/canvas/element-attributes";
 
 const el = (id: string, attributes?: Record<string, string>) =>
 	element(id, "sound", "", attributes);
@@ -19,9 +20,15 @@ describe("getLayoutKey", () => {
 		expect(getLayoutKey([scene(a)])).not.toBe(getLayoutKey([scene(b)]));
 	});
 
-	it("changes when loops changes on any element", () => {
-		const a = [el("s1", { loops: "1" })];
-		const b = [el("s1", { loops: "4" })];
+	it.each(LAYOUT_ATTRIBUTE_KEYS)("changes when %s changes", (key) => {
+		const a = [el("s1", { [key]: "1" })];
+		const b = [el("s1", { [key]: "2" })];
+		expect(getLayoutKey([scene(a)])).not.toBe(getLayoutKey([scene(b)]));
+	});
+
+	it("tells a value on one layout attribute from the same value on another", () => {
+		const a = [el("s1", { loops: "2" })];
+		const b = [el("s1", { volume: "2" })];
 		expect(getLayoutKey([scene(a)])).not.toBe(getLayoutKey([scene(b)]));
 	});
 
