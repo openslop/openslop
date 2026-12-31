@@ -1,15 +1,17 @@
 import compact from "lodash/compact";
 import { z } from "zod";
 import { DEFAULT_DURATION_SEC } from "@/lib/canvas/types";
+import { renderPrompt } from "@/lib/connectors/name-refs";
 import { KLING_VIDEO_MODELS } from "@/lib/connectors/video/kling/models";
 import type { AspectRatio, MediaResolution } from "@/lib/project/aspect-ratio";
 import { requestedSize } from "../requested-size";
 import { validateByProbe } from "../validate";
 import { BaseVideoProvider, type VideoJob, type VideoRequest } from "./base";
-import { directionOf } from "./direction";
-import { castOmni } from "./kling-omni";
+import { castPictures, directionOf } from "./direction";
 
 const BASE_URL = "https://api-singapore.klingai.com";
+
+const MAX_IMAGES = 10;
 
 type KlingModel = (typeof KLING_VIDEO_MODELS)[keyof typeof KLING_VIDEO_MODELS];
 
@@ -96,27 +98,17 @@ function settingsOf(params: VideoRequest): Settings {
 	};
 }
 
-async function contentsOf(params: VideoRequest): Promise<Content[]> {
-	const direction = directionOf(params);
-	const { prompt, elements, referenceImages } = await castOmni(
-		{
-			...direction,
-			// A Kling voice is made by its own async task first, so characters go in as pictures only.
-			characters: direction.characters.map(
-				({ voice: _, ...character }) => character,
-			),
-		},
+function contentsOf(params: VideoRequest): Content[] {
+	const { startFrame, ...direction } = directionOf(params);
+	const { referenceImages, refOf } = castPictures(
+		direction,
+		startFrame ? MAX_IMAGES - 1 : MAX_IMAGES,
 		(seat) => `@image_${seat}`,
 	);
-	const { startFrame } = direction;
-	const images = [
-		...elements.map(({ avatarUrl }) => avatarUrl),
-		...referenceImages,
-	];
 	return compact<Content>([
-		{ type: "prompt", text: prompt },
+		{ type: "prompt", text: renderPrompt(direction.prompt, refOf) },
 		startFrame && { type: "first_frame", url: startFrame, id: "first_frame" },
-		...images.map((url, i) => ({
+		...referenceImages.map((url, i) => ({
 			type: "refer_image" as const,
 			url,
 			id: `image_${i + 1}`,
@@ -154,7 +146,7 @@ export class KlingVideo extends BaseVideoProvider {
 			this.apiKey,
 			`/omni-video/${id}`,
 			Created,
-			{ contents: await contentsOf(params), settings: settingsOf(params) },
+			{ contents: contentsOf(params), settings: settingsOf(params) },
 		);
 		return taskId;
 	}

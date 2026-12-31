@@ -110,6 +110,24 @@ describe("KlingVideo", () => {
 		});
 	});
 
+	it("names every character it sends beside a start frame", async () => {
+		const names = ["Ana", "Ben", "Cleo", "Dev"];
+		await submit({
+			prompt: names.map((name) => `{{${name}}}`).join(" "),
+			characterAssets: names.map((name) => ({ name, avatarUrl: avatar(name) })),
+			frameImage: "https://img/frame.png",
+		});
+
+		expect(submitted()?.body?.contents).toMatchObject([
+			{ type: "prompt", text: "@image_1 @image_2 @image_3 @image_4" },
+			{ type: "first_frame" },
+			...names.map((name, i) => ({
+				url: avatar(name),
+				id: `image_${i + 1}`,
+			})),
+		]);
+	});
+
 	it("surfaces Kling's reason when it refuses a task", async () => {
 		answer = () =>
 			Response.json(
