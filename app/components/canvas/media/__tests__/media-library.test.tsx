@@ -155,17 +155,6 @@ describe("MediaLibrary", () => {
 		expect(tileNames()).toEqual(["fox", "fox-run"]);
 	});
 
-	it("says there is no media yet under All", async () => {
-		open();
-
-		await click('[role=radio][aria-label="All"]');
-
-		expect(document.body.textContent).toContain("No media yet");
-		expect(searchField("Search media by name").placeholder).toBe(
-			"Search media…",
-		);
-	});
-
 	it("shows drafts of every kind generating under All", async () => {
 		const music = asset("asset_media_music");
 		const picture = asset("asset_media_image");

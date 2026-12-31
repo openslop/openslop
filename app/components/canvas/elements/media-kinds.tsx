@@ -95,8 +95,8 @@ export function MediaLibraryFilter({
 }) {
 	const label = filterNoun(kind);
 	return (
-		<div className="flex items-center gap-2">
-			<div className="min-w-0 flex-1">
+		<div className="flex flex-wrap items-center gap-2">
+			<div className="min-w-40 flex-1">
 				<SearchField
 					size="sm"
 					value={query}
@@ -107,18 +107,20 @@ export function MediaLibraryFilter({
 					spellCheck={false}
 				/>
 			</div>
-			{kinds.length > 1 && (
-				<MediaToggle
-					ariaLabel="Media type"
-					value={kind}
-					onChange={onKindChange}
-					options={[
-						ALL_OPTION,
-						...KIND_OPTIONS.filter((option) => kinds.includes(option.value)),
-					]}
-				/>
-			)}
-			{children}
+			<div className="flex items-center gap-2">
+				{kinds.length > 1 && (
+					<MediaToggle
+						ariaLabel="Media type"
+						value={kind}
+						onChange={onKindChange}
+						options={[
+							ALL_OPTION,
+							...KIND_OPTIONS.filter((option) => kinds.includes(option.value)),
+						]}
+					/>
+				)}
+				{children}
+			</div>
 		</div>
 	);
 }
