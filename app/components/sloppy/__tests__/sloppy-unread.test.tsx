@@ -11,9 +11,6 @@ import { SloppyUnread } from "../sloppy-unread";
 
 let loading = false;
 vi.mock("../sloppy-provider", () => ({ useSloppy: () => ({ loading }) }));
-vi.mock("@/app/components/canvas/workspace-context", () => ({
-	useShowWorkspace: () => true,
-}));
 
 type Panel = ReturnType<typeof useEditorPanel>;
 let panel: Panel;
