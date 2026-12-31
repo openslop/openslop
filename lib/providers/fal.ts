@@ -6,7 +6,9 @@ type FalJob = { kind: "pending" } | { kind: "completed"; data: unknown };
 
 const clientOf = (apiKey: string) => createFalClient({ credentials: apiKey });
 
-const ErrorBody = z.object({ detail: z.unknown() });
+const ErrorBody = z.object({
+	detail: z.union([z.string(), z.array(z.object({ msg: z.string() }))]),
+});
 
 // fal reports a failed request as COMPLETED with an error.
 const CompletedStatus = z.object({ error: z.string().optional() });
@@ -15,7 +17,9 @@ const messageOf = (body: unknown): string | undefined => {
 	const parsed = ErrorBody.safeParse(body);
 	if (!parsed.success) return undefined;
 	const { detail } = parsed.data;
-	return typeof detail === "string" ? detail : JSON.stringify(detail);
+	return typeof detail === "string"
+		? detail
+		: detail.map(({ msg }) => msg).join(", ");
 };
 
 const throwIfFailed = (status: unknown) => {

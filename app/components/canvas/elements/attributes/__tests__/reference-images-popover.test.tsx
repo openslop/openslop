@@ -30,9 +30,6 @@ import {
 	ReferenceImagesPopover,
 } from "../reference-images-popover";
 
-vi.mock("@/app/components/canvas/workspace-context", () => ({
-	useShowWorkspace: () => true,
-}));
 vi.mock("../use-previous-pictures", () => ({
 	usePreviousPictureCount: () => 1,
 	usePreviousPictures: () => ({

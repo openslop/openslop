@@ -37,8 +37,8 @@ import { chargedUsd } from "../base";
 import { RunwareVideo } from "../video/runware";
 import { spyBundleStore } from "./_bundle-store";
 
-const MODEL = "bytedance:seedance@2.0-fast";
-const SEEDANCE_25 = "bytedance:seedance@2.5";
+const MODEL = "bytedance:seedance@2.6-flash";
+const SEEDANCE_26 = "bytedance:seedance@2.6";
 
 describe("RunwareVideo", () => {
 	const { upload } = spyBundleStore();
@@ -59,7 +59,7 @@ describe("RunwareVideo", () => {
 			expect(upload).not.toHaveBeenCalled();
 			expect(mockVideoInference).toHaveBeenCalledWith({
 				positivePrompt: "a sunset",
-				model: "bytedance:seedance@2.0-fast",
+				model: "bytedance:seedance@2.6-flash",
 				width: 1280,
 				height: 720,
 				duration: DEFAULT_DURATION_SEC,
@@ -93,7 +93,7 @@ describe("RunwareVideo", () => {
 
 			expect(mockVideoInference).toHaveBeenCalledWith(
 				expect.objectContaining({
-					positivePrompt: "@Image 2 as the first frame. animate this",
+					positivePrompt: "@Image2 as the first frame. animate this",
 					inputs: {
 						referenceImages: ["https://img/avatar.png", "https://img/last.png"],
 					},
@@ -110,7 +110,7 @@ describe("RunwareVideo", () => {
 
 			expect(mockVideoInference).toHaveBeenCalledWith(
 				expect.objectContaining({
-					positivePrompt: "@Image 1 as the first frame. animate this",
+					positivePrompt: "@Image1 as the first frame. animate this",
 					inputs: {
 						referenceImages: ["https://img/last.png"],
 					},
@@ -119,7 +119,7 @@ describe("RunwareVideo", () => {
 		});
 
 		const references = Array.from(
-			{ length: 10 },
+			{ length: 11 },
 			(_, i) => `https://img/ref-${i}.png`,
 		);
 
@@ -127,15 +127,15 @@ describe("RunwareVideo", () => {
 			{
 				frameImage: undefined,
 				positivePrompt: "animate this",
-				sent: references.slice(0, 9),
+				sent: references.slice(0, 10),
 			},
 			{
 				frameImage: "https://img/last.png",
-				positivePrompt: "@Image 9 as the first frame. animate this",
-				sent: [...references.slice(0, 8), "https://img/last.png"],
+				positivePrompt: "@Image10 as the first frame. animate this",
+				sent: [...references.slice(0, 9), "https://img/last.png"],
 			},
 		])(
-			"caps Seedance at nine reference images, keeping the first ones and any start frame",
+			"caps Seedance 2.6 Flash at ten reference images, keeping the first ones and any start frame",
 			async ({ frameImage, positivePrompt, sent }) => {
 				await new RunwareVideo("test-key").submit({
 					prompt: "animate this",
@@ -172,7 +172,7 @@ describe("RunwareVideo", () => {
 			expect(mockVideoInference).toHaveBeenCalledWith(
 				expect.objectContaining({
 					positivePrompt:
-						"@Image 2 as the first frame. @Audio1 defines Sol's vocal timbre, pitch, and speech cadence. @Audio2 defines Mira's vocal timbre, pitch, and speech cadence. they talk",
+						"@Image2 as the first frame. @Audio1 defines Sol's vocal timbre, pitch, and speech cadence. @Audio2 defines Mira's vocal timbre, pitch, and speech cadence. they talk",
 					inputs: {
 						referenceImages: ["https://img/avatar.png", "https://img/last.png"],
 						referenceAudios: [
@@ -184,62 +184,44 @@ describe("RunwareVideo", () => {
 			);
 		});
 
-		it.each([
-			{
+		it("gives Seedance voices even with no picture", async () => {
+			await new RunwareVideo("test-key").submit({
+				prompt: "they talk",
 				model: MODEL,
-				positivePrompt: "they talk",
-				inputs: undefined,
-			},
-			{
-				model: SEEDANCE_25,
-				positivePrompt:
-					"@Audio1 defines Sol's vocal timbre, pitch, and speech cadence. @Audio2 defines Mira's vocal timbre, pitch, and speech cadence. they talk",
-				inputs: {
-					referenceAudios: ["https://audio/sol.mp3", "https://audio/mira.mp3"],
-				},
-			},
-		])(
-			"gives $model voices with no picture only when it takes audio alone",
-			async ({ model, positivePrompt, inputs }) => {
-				await new RunwareVideo("test-key").submit({
-					prompt: "they talk",
-					model,
-					characterAssets: VOICES,
-				});
+				characterAssets: VOICES,
+			});
 
-				const request = mockVideoInference.mock.calls[0]?.[0];
-				expect(request.positivePrompt).toBe(positivePrompt);
-				expect(request.inputs).toEqual(inputs);
-			},
-		);
+			const request = mockVideoInference.mock.calls[0]?.[0];
+			expect(request.positivePrompt).toBe(
+				"@Audio1 defines Sol's vocal timbre, pitch, and speech cadence. @Audio2 defines Mira's vocal timbre, pitch, and speech cadence. they talk",
+			);
+			expect(request.inputs).toEqual({
+				referenceAudios: ["https://audio/sol.mp3", "https://audio/mira.mp3"],
+			});
+		});
 
-		it("caps Seedance at three voices, keeping the first ones", async () => {
-			const voices = ["Sol", "Mira", "Ash", "Kai"].map((name) =>
+		it("caps Seedance 2.6 Flash at five voices, keeping the first ones", async () => {
+			const voices = ["Sol", "Mira", "Ash", "Kai", "Lyra", "Bo"].map((name) =>
 				speaking(name, `https://audio/${name}.mp3`, 4),
 			);
 
 			await new RunwareVideo("test-key").submit({
 				prompt: "they talk",
 				model: MODEL,
-				referenceImages: ["https://img/avatar.png"],
 				characterAssets: voices,
 			});
 
-			expect(mockVideoInference).toHaveBeenCalledWith(
-				expect.objectContaining({
-					positivePrompt:
-						"@Audio1 defines Sol's vocal timbre, pitch, and speech cadence. @Audio2 defines Mira's vocal timbre, pitch, and speech cadence. @Audio3 defines Ash's vocal timbre, pitch, and speech cadence. they talk",
-					inputs: {
-						referenceImages: ["https://img/avatar.png"],
-						referenceAudios: voices.slice(0, 3).map(({ voice }) => voice.url),
-					},
-				}),
+			const { positivePrompt, inputs } = mockVideoInference.mock.calls[0]?.[0];
+			expect(inputs.referenceAudios).toEqual(
+				voices.slice(0, 5).map(({ voice }) => voice.url),
 			);
+			expect(positivePrompt).toContain("@Audio5 defines Lyra's");
+			expect(positivePrompt).not.toContain("@Audio6");
 		});
 
-		it("cuts voices evenly so that all of them fit Seedance's 15 s together", async () => {
+		it("cuts voices evenly so that all of them fit Seedance's 30 s together", async () => {
 			const voices = ["Sol", "Mira"].map((name) =>
-				speaking(name, `https://audio/${name}.mp3`, 10),
+				speaking(name, `https://audio/${name}.mp3`, 20),
 			);
 
 			await new RunwareVideo("test-key").submit({
@@ -256,8 +238,8 @@ describe("RunwareVideo", () => {
 					inputs: {
 						referenceImages: ["https://img/avatar.png"],
 						referenceAudios: [
-							"https://audio/Sol.mp3#7.5s",
-							"https://audio/Mira.mp3#7.5s",
+							"https://audio/Sol.mp3#15s",
+							"https://audio/Mira.mp3#15s",
 						],
 					},
 				}),
@@ -272,7 +254,7 @@ describe("RunwareVideo", () => {
 				characterAssets: [
 					speaking("Blip", "https://audio/blip.mp3", 1),
 					...VOICES,
-					speaking("Long", "https://audio/long.mp3", 16),
+					speaking("Long", "https://audio/long.mp3", 25),
 				],
 			});
 
@@ -283,16 +265,16 @@ describe("RunwareVideo", () => {
 					inputs: {
 						referenceImages: ["https://img/avatar.png"],
 						referenceAudios: [
-							"https://audio/sol.mp3#5s",
-							"https://audio/mira.mp3#5s",
-							"https://audio/long.mp3#5s",
+							"https://audio/sol.mp3",
+							"https://audio/mira.mp3",
+							"https://audio/long.mp3#16s",
 						],
 					},
 				}),
 			);
 		});
 
-		it("lets Seedance 2.5 hear ten voices sharing 30 s, and see 30 pictures", async () => {
+		it("lets Seedance 2.6 hear ten voices sharing 30 s, and see 30 pictures", async () => {
 			const voices = Array.from({ length: 11 }, (_, i) =>
 				speaking(`V${i}`, `https://audio/v${i}.mp3`, 6),
 			);
@@ -303,7 +285,7 @@ describe("RunwareVideo", () => {
 
 			await new RunwareVideo("test-key").submit({
 				prompt: "they talk",
-				model: SEEDANCE_25,
+				model: SEEDANCE_26,
 				referenceImages: pictures,
 				characterAssets: voices,
 			});
@@ -329,7 +311,7 @@ describe("RunwareVideo", () => {
 
 			expect(mockVideoInference).toHaveBeenCalledWith(
 				expect.objectContaining({
-					positivePrompt: "@Image 1 talks to @Image 2 and Kai",
+					positivePrompt: "@Image1 talks to @Image2 and Kai",
 					inputs: {
 						referenceImages: [
 							"https://img/sol.png",
@@ -350,8 +332,51 @@ describe("RunwareVideo", () => {
 			});
 
 			expect(mockVideoInference.mock.calls[0]?.[0].positivePrompt).toBe(
-				"@Audio1 defines @Image 1's vocal timbre, pitch, and speech cadence. @Image 1 waves",
+				"@Audio1 defines @Image1's vocal timbre, pitch, and speech cadence. @Image1 waves",
 			);
+		});
+
+		describe("Kling 4.5 Preview", () => {
+			const kling45 = async (params: Record<string, unknown>) => {
+				await new RunwareVideo("test-key").submit({
+					prompt: "{{Sol}} waves",
+					model: "klingai:kling-video@4.5-preview",
+					characterAssets: [{ ...SOL, avatarUrl: "https://img/sol.png" }],
+					referenceImages: ["https://img/ref.png"],
+					...params,
+				});
+				return mockVideoInference.mock.calls[0]?.[0];
+			};
+
+			it.each([
+				[
+					{ width: 1920, height: 1080 },
+					{ width: 1888, height: 1072 },
+				],
+				[
+					{ width: 1080, height: 1920 },
+					{ width: 1072, height: 1888 },
+				],
+			])("asks for its own frame for %o, with no inputs", async (size, own) => {
+				const request = await kling45(size);
+
+				expect(request).toMatchObject({ positivePrompt: "Sol waves", ...own });
+				expect(request).not.toHaveProperty("inputs");
+				expect(request).not.toHaveProperty("resolution");
+			});
+
+			it("opens on a start frame, sized by resolution", async () => {
+				const request = await kling45({ frameImage: "https://img/last.png" });
+
+				expect(request).toMatchObject({
+					inputs: {
+						frameImages: [{ image: "https://img/last.png", frame: "first" }],
+					},
+					resolution: "1080p",
+				});
+				expect(request.inputs).not.toHaveProperty("referenceImages");
+				expect(request).not.toHaveProperty("width");
+			});
 		});
 
 		describe("Kling Omni", () => {

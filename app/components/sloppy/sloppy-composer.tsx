@@ -146,6 +146,8 @@ export function SloppyComposer() {
 						</TooltipIconButton>
 					</MediaPickerPopover>
 					<TextModelSelect side="top" />
+				</div>
+				<div className="flex shrink-0 items-center gap-1">
 					<YoloToggle />
 					<SuggestionButton
 						onPick={suggest}
@@ -155,8 +157,6 @@ export function SloppyComposer() {
 								: null
 						}
 					/>
-				</div>
-				<div className="flex items-center gap-1">
 					{(!loading || hasText) && (
 						<TooltipIconButton
 							label={blocker ?? sendLabel}

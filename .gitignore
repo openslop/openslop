@@ -65,4 +65,5 @@ public/assets/
 .claude/memory/
 .claude/plans/
 .claude/launch.json
+.claude/worktrees/
 .gstack/

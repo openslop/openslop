@@ -41,7 +41,7 @@ describe("bodySchema with a hosted model", () => {
 		expect(
 			bodySchema(hostedModel("video"), {}).safeParse({
 				prompt: "a cat",
-				model: "Seedance 2.5",
+				model: "Kling 3 Omni Pro",
 			}).success,
 		).toBe(false);
 	});

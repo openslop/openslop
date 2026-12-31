@@ -20,10 +20,6 @@ import {
 } from "@/app/components/canvas/__tests__/_mount";
 import { AssetsPanel } from "../assets-panel";
 
-vi.mock("@/app/components/canvas/workspace-context", () => ({
-	useShowWorkspace: () => true,
-}));
-
 const UPLOADED = stored("new.png");
 vi.mock("@/lib/project/use-media-upload", () => ({
 	useMediaUpload: ({ onUpload }: { onUpload?: (urls: string[]) => void }) => ({

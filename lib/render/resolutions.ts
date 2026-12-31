@@ -1,16 +1,17 @@
 import { BASE_OUTPUT } from "@/lib/project/aspect-ratio";
+import { keysOf } from "@/lib/utils";
 
-export const RESOLUTIONS = ["480p", "720p", "1080p", "1440p", "4K"] as const;
-
-export type Resolution = (typeof RESOLUTIONS)[number];
-
-const OUTPUT_WIDTHS: Record<Resolution, number> = {
+const OUTPUT_WIDTHS = {
 	"480p": 864,
 	"720p": 1280,
 	"1080p": 1920,
 	"1440p": 2560,
 	"4K": 3840,
 };
+
+export type Resolution = keyof typeof OUTPUT_WIDTHS;
+
+export const RESOLUTIONS = keysOf(OUTPUT_WIDTHS);
 
 /** Presets name the landscape width; the factor scales a portrait canvas the same. */
 export const renderScale = (resolution: Resolution): number =>

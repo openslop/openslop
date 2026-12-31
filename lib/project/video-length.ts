@@ -51,11 +51,5 @@ export type VideoLength = (typeof VIDEO_LENGTHS)[number];
 
 export const DEFAULT_VIDEO_LENGTH: VideoLength = "auto";
 
-/** The spoken-word budget a length imposes, or nothing when it imposes none. */
-export const videoLengthBudget = (
-	length: VideoLength,
-): VideoLengthSpec | undefined =>
-	length === "auto" ? undefined : VIDEO_LENGTH_SPECS[length];
-
 export const videoLengthLabel = (length: VideoLength): string =>
 	length === "auto" ? "Auto" : VIDEO_LENGTH_SPECS[length].label;

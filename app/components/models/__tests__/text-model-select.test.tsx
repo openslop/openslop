@@ -72,6 +72,16 @@ describe("TextModelSelect", () => {
 		);
 	});
 
+	it("says what it sets on focus", () => {
+		const trigger = render(OPUS);
+
+		act(() => trigger.focus());
+
+		expect(document.querySelector('[role="tooltip"]')?.textContent).toBe(
+			"Model",
+		);
+	});
+
 	it("shows medium when the model doesn't take the project's effort", () => {
 		store.getState().setEffort("minimal");
 

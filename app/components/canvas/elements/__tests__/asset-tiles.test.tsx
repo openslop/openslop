@@ -30,9 +30,6 @@ import { MediaPanelProvider } from "@/app/components/canvas/media/media-panel-co
 import { MediaAssetTile, NamedAssetTile } from "../asset-tiles";
 import type { TilePrimary } from "../tile-actions";
 
-vi.mock("@/app/components/canvas/workspace-context", () => ({
-	useShowWorkspace: () => true,
-}));
 vi.mock("../named-asset/character-edit-dialog", () => ({
 	CharacterEditDialog: ({ name }: { name: string }) => (
 		<div data-editing={name} />

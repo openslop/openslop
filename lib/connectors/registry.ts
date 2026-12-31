@@ -20,7 +20,17 @@ import { HttpVoiceConnector } from "./voice/connector";
 /** What each generatable type adds to its connector: all a type does that another does not. */
 export type ConnectorRegistry = Record<GeneratableType, ConnectorConfig>;
 
+/** Runs first: a later plugin's words would make a blank prompt look written. */
+const promptRequiredPlugin: ConnectorPlugin = {
+	name: "prompt-required",
+	transformPrompt(prompt) {
+		if (!prompt) throw new Error("Enter a prompt first");
+		return prompt;
+	},
+};
+
 const visualPlugins = (type: "image" | "video"): ConnectorPlugin[] => [
+	promptRequiredPlugin,
 	createArtStylePlugin(),
 	createCharacterAssetsPlugin({ voices: type === "video" }),
 	createReferenceImagesPlugin(),

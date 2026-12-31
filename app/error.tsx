@@ -7,7 +7,7 @@ export default function ErrorPage({
 	error,
 	retry,
 }: {
-	error: Error;
+	error: Error & { digest?: string };
 	retry: () => void;
 }) {
 	return (
@@ -16,7 +16,9 @@ export default function ErrorPage({
 				Something went wrong
 			</h1>
 			<p role="alert" className="text-body text-muted-foreground text-balance">
-				{errorMessage(error)}
+				{error.digest
+					? "This page didn't load. Try again in a moment."
+					: errorMessage(error)}
 			</p>
 			<Button size="sm" onClick={retry}>
 				Try again

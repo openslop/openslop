@@ -43,7 +43,7 @@ function videoJob(metadata: Record<string, unknown> = {}) {
 		connector_type: "video",
 		request: {
 			provider: "openslop",
-			model: "Seedance 2 Fast",
+			model: "Seedance 2.6 Flash",
 			prompt: "a cat",
 		},
 		metadata,
@@ -52,7 +52,7 @@ function videoJob(metadata: Record<string, unknown> = {}) {
 
 const VIDEO_VENDOR_PARAMS = {
 	prompt: "a cat",
-	model: "bytedance:seedance@2.0-fast",
+	model: "bytedance:seedance@2.6-flash",
 };
 
 describe("processQueuedJob", () => {
