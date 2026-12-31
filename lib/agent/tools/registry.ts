@@ -13,6 +13,7 @@ import { generate } from "./generate";
 import { generateCaptions } from "./generate-captions";
 import { listModels } from "./list-models";
 import { loadSkill } from "./load-skill";
+import { readHistory } from "./read-history";
 import { readMedia } from "./read-media";
 import { readGeneration } from "./read-generation";
 import { readModelAttributes } from "./read-model-attributes";
@@ -51,6 +52,7 @@ export const SLOPPY_TOOLS = {
 	generate_captions: generateCaptions,
 	caption_media: captionMedia,
 	view_result: viewResult,
+	read_history: readHistory,
 	read_media: readMedia,
 	view_media: viewMedia,
 	set_element_result: setElementResult,
