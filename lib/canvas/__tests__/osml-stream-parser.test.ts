@@ -204,11 +204,11 @@ describe("parseOSML", () => {
 	// model pick that never survives a reload.
 	it("keeps a model the OSML names over the schema default", () => {
 		const [node] = parseOSML(
-			'<video provider="runware" model="Seedance 2 Fast">a sunset</video>',
+			'<video provider="runware" model="Seedance 2.6 Flash">a sunset</video>',
 		);
 		expect(flatAttributes(node)).toMatchObject({
 			provider: "runware",
-			model: "Seedance 2 Fast",
+			model: "Seedance 2.6 Flash",
 		});
 	});
 });

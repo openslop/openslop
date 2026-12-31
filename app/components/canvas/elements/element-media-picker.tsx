@@ -2,15 +2,12 @@
 
 import { Plus } from "@/components/ui/icon";
 import { Spinner } from "@/components/ui/spinner";
+import { outputKindOf } from "@/lib/canvas/types";
 import { useGenerationQueue } from "@/lib/generation/generation-queue-provider";
 import { uploadedMedia } from "@/lib/project/media";
 import { useProjectStoreHandle } from "@/lib/project/project-store-provider";
 import type { UploadKind } from "@/lib/upload/upload-files";
-import {
-	commitUploaded,
-	isUploadable,
-	uploadKindOf,
-} from "@/lib/upload/uploaded-result";
+import { commitUploaded, isUploadable } from "@/lib/upload/uploaded-result";
 import {
 	ElementActionButton,
 	type ElementActionLook,
@@ -56,5 +53,5 @@ function AddMediaPicker({
 export function AddMediaButton({ look }: { look?: ElementActionLook }) {
 	const { element } = useGenerateControls();
 	if (!isUploadable(element)) return null;
-	return <AddMediaPicker kind={uploadKindOf(element)} look={look} />;
+	return <AddMediaPicker kind={outputKindOf(element.type)} look={look} />;
 }

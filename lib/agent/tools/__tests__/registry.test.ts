@@ -13,6 +13,7 @@ import type { VideoSettings } from "@/lib/project/video-settings";
 import { sleep } from "@/lib/utils";
 import { CaptionStyleSchema } from "@/lib/captions/caption-style";
 import {
+	DEFAULT_MODELS,
 	listModels as catalogModels,
 	modelEntry,
 } from "@/lib/connectors/models";
@@ -736,7 +737,10 @@ describe("executeToolCall", () => {
 });
 
 describe("model tools", () => {
-	const SEEDANCE = { provider: "openslop", model: "Seedance 2 Fast" } as const;
+	const SEEDANCE = {
+		provider: "openslop",
+		model: "Seedance 2.6",
+	} as const;
 	const KLING = { provider: "openslop", model: "Kling 3 Omni" } as const;
 	const run = (toolName: string, input: unknown, over = {}) =>
 		executeToolCall({ toolName, input }, context(over));
@@ -750,7 +754,7 @@ describe("model tools", () => {
 		const output = String(outcome.ok && outcome.output);
 
 		expect(output).toContain("Videos (type video)\n");
-		expect(output).toContain("- Seedance 2 Fast from openslop.");
+		expect(output).toContain("- Seedance 2.6 Flash from openslop.");
 		expect(output).not.toContain("from runware");
 	});
 
@@ -793,9 +797,21 @@ describe("model tools", () => {
 		);
 	});
 
+	it("says a model takes no reference images", async () => {
+		const outcome = await run("read_model_attributes", {
+			type: "video",
+			provider: "runware",
+			model: "Kling 4.5 Preview",
+		});
+
+		expect(outcome.ok && outcome.output).toContain(
+			"referenceImagesOverride takes no images",
+		);
+	});
+
 	it.each([
-		["openslop", "Seedance 2 Fast"],
-		["runware", "Seedance 2.5"],
+		["openslop", "Seedance 2.6 Flash"],
+		["runware", "Seedance 2.6"],
 	] as const)(
 		"hands back a model's skill with its values (%s, %s)",
 		async (provider, model) => {
@@ -830,11 +846,11 @@ describe("model tools", () => {
 		const outcome = await run("read_model_attributes", {
 			type: "video",
 			provider: "runware",
-			model: "Seedance 2.5",
+			model: "Seedance 2.6",
 		});
 
 		expect(outcome.ok && outcome.output).toContain(
-			`\n\n# Skill for Seedance 2.5\n\n${seedance.content}\n\n# Skill for provider runware\n\n${RUNWARE_SKILL}`,
+			`\n\n# Skill for Seedance 2.6\n\n${seedance.content}\n\n# Skill for provider runware\n\n${RUNWARE_SKILL}`,
 		);
 	});
 
@@ -908,17 +924,17 @@ describe("model tools", () => {
 		[
 			"recommended",
 			{},
-			"Kling 3 Omni from openslop, OpenSlop's recommendation",
+			`${DEFAULT_MODELS.video.model} from openslop, OpenSlop's recommendation`,
 		],
 		[
 			"account",
 			{ account: { video: SEEDANCE } },
-			"Seedance 2 Fast from openslop, set on the user's account",
+			"Seedance 2.6 from openslop, set on the user's account",
 		],
 		[
 			"project",
 			{ project: { video: SEEDANCE }, account: { video: KLING } },
-			"Seedance 2 Fast from openslop, set on this project",
+			"Seedance 2.6 from openslop, set on this project",
 		],
 	] as const)(
 		"names each type's default and where it was set, from the %s",

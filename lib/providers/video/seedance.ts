@@ -1,33 +1,32 @@
 import compact from "lodash/compact";
-import { renderPrompt, seats } from "@/lib/connectors/name-refs";
-import { pictured, type Voiced, voiced } from "@/lib/connectors/characters";
+import { renderPrompt } from "@/lib/connectors/name-refs";
+import { type Voiced, voiced } from "@/lib/connectors/characters";
 import { cutVoice, secondsCap } from "../audio-cut";
-import type { Direction } from "./direction";
+import { castPictures, type Direction } from "./direction";
 
-export type SeedanceLimits = {
-	maxAudios: number;
-	minAudioSec: number;
-	totalAudioSec: number;
-	voicesNeedPictures: boolean;
+const MIN_AUDIO_SEC = 2;
+const TOTAL_AUDIO_SEC = 30;
+
+export type SeedanceLimits = { maxAudios: number };
+
+export const SEEDANCE_2_6: SeedanceLimits = {
+	maxAudios: 10,
 };
 
-export const SEEDANCE_2_5: SeedanceLimits = {
-	maxAudios: 10,
-	minAudioSec: 2,
-	totalAudioSec: 30,
-	voicesNeedPictures: false,
+export const SEEDANCE_2_6_FLASH: SeedanceLimits = {
+	maxAudios: 5,
 };
 
 const audibleSpeakers = async (
 	speakers: Voiced[],
-	{ maxAudios, minAudioSec, totalAudioSec }: SeedanceLimits,
+	maxAudios: number,
 ): Promise<Voiced[]> => {
 	const heard = speakers
-		.filter(({ voice }) => voice.durationSec >= minAudioSec)
+		.filter(({ voice }) => voice.durationSec >= MIN_AUDIO_SEC)
 		.slice(0, maxAudios);
 	const cap = secondsCap(
 		heard.map(({ voice }) => voice.durationSec),
-		totalAudioSec,
+		TOTAL_AUDIO_SEC,
 	);
 	return Promise.all(
 		heard.map(async (speaker) => ({
@@ -48,39 +47,19 @@ type SeedanceCast = {
 	referenceAudios: string[];
 };
 
-/** What Seedance sees and hears, the pictures named in the prompt by `imageRef`. */
+/** What Seedance sees and hears, each named in the prompt. */
 export async function castSeedance(
-	{
-		prompt,
-		startFrame,
-		characters,
-		references,
-		continuityFrames,
-		maxReferenceImages,
-	}: Direction,
-	limits: SeedanceLimits,
-	imageRef: (seat: number) => string,
+	direction: Direction,
+	{ maxAudios }: SeedanceLimits,
 ): Promise<SeedanceCast> {
-	const slots = startFrame ? maxReferenceImages - 1 : maxReferenceImages;
-	const cast = pictured(characters).slice(0, slots);
-	const pictures = [
-		...cast.map(({ avatarUrl }) => avatarUrl),
-		...references,
-		...continuityFrames,
-	].slice(0, slots);
-	const referenceImages = startFrame ? [...pictures, startFrame] : pictures;
-	const speakers =
-		limits.voicesNeedPictures && referenceImages.length === 0
-			? []
-			: voiced(characters);
-	const heard = await audibleSpeakers(speakers, limits);
-	const refOf = seats(cast, imageRef);
-	const cues = compact([
-		startFrame && `${imageRef(referenceImages.length)} as the first frame.`,
-		...heard.map(voiceCue(refOf)),
-	]);
+	const { referenceImages, refOf, frameCue } = castPictures(direction);
+	const heard = await audibleSpeakers(voiced(direction.characters), maxAudios);
 	return {
-		prompt: [...cues, renderPrompt(prompt, refOf)].join(" "),
+		prompt: compact([
+			frameCue,
+			...heard.map(voiceCue(refOf)),
+			renderPrompt(direction.prompt, refOf),
+		]).join(" "),
 		referenceImages,
 		referenceAudios: heard.map(({ voice }) => voice.url),
 	};

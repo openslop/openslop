@@ -13,7 +13,7 @@ const HOSTED_IMAGE = {
 const BYOK_IMAGE = { provider: "runware", model: "Seedream 5 Lite" } as const;
 const HOSTED_VIDEO = {
 	provider: "openslop",
-	model: "Seedance 2 Fast",
+	model: "Seedance 2.6 Flash",
 } as const;
 const HOSTED_TTS = { provider: "openslop", model: "Sonic 3.6" } as const;
 const BYOK_TTS = { provider: "cartesia", model: "Sonic 3.6" } as const;

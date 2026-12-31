@@ -79,7 +79,7 @@ describe("durationFits over an estimated canvas", () => {
 			scene(
 				element("video", "A pan.", {
 					provider: "runware",
-					model: "Seedance 2.5",
+					model: "Seedance 2.6",
 				}),
 				element("speech", words(120)),
 			),

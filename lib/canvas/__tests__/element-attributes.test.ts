@@ -2,8 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
 	getTrimEnd,
 	getTrimStart,
-	LAYOUT_ATTRIBUTE_KEYS,
-	layoutAttributeSignature,
 	splitAttributes,
 	volumeToGain,
 } from "../element-attributes";
@@ -46,20 +44,6 @@ describe("volumeToGain", () => {
 	it("follows a 3 dB per step taper", () => {
 		expect(toDb(1)).toBeCloseTo(-27);
 		expect(toDb(5)).toBeCloseTo(-15);
-	});
-});
-
-describe("layoutAttributeSignature", () => {
-	it.each(LAYOUT_ATTRIBUTE_KEYS)("changes when %s changes", (key) => {
-		expect(layoutAttributeSignature(el({ [key]: "1" }))).not.toBe(
-			layoutAttributeSignature(el({ [key]: "2" })),
-		);
-	});
-
-	it("tells a value on one layout attribute from the same value on another", () => {
-		expect(layoutAttributeSignature(el({ loops: "2" }))).not.toBe(
-			layoutAttributeSignature(el({ volume: "2" })),
-		);
 	});
 });
 

@@ -102,7 +102,7 @@ describe("getDuration", () => {
 	});
 
 	it("reads up to the longest its own model generates", () => {
-		const seedance = { provider: "runware", model: "Seedance 2.5" };
+		const seedance = { provider: "runware", model: "Seedance 2.6" };
 		expect(getDuration(el("video", { ...seedance, duration: "30" }))).toBe(30);
 	});
 

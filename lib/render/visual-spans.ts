@@ -2,9 +2,13 @@ import type { Descendant } from "slate";
 import { isSpeech } from "@/lib/canvas/guards";
 import { isScene } from "@/lib/canvas/scenes";
 import { spokenWords } from "@/lib/canvas/spoken-words";
-import { CONTENT_TYPES, type ContentType } from "@/lib/canvas/types";
+import {
+	CONTENT_TYPES,
+	type ContentElement,
+	type ContentType,
+} from "@/lib/canvas/types";
+import { modelEntry, resolveModel } from "@/lib/connectors/models";
 import type { Version } from "@/lib/generation/element-generation";
-import { getMaxDuration } from "../canvas/element-attributes";
 import { getDuration } from "../canvas/element-playback";
 
 /** A video's `duration` attribute and the longest its model generates. */
@@ -19,6 +23,10 @@ export type VisualSpan = {
 	/** Where generating it sets its length. */
 	duration?: DurationSetting;
 };
+
+export const getMaxDuration = (element: ContentElement): number =>
+	modelEntry("video", resolveModel("video", element.generationAttributes))
+		.maxDurationSec;
 
 /** Speech before the first visual belongs to no visual. */
 export const estimateVisualSpans = (
