@@ -24,7 +24,7 @@ export type VisualSpan = {
 	duration?: DurationSetting;
 };
 
-const getMaxDuration = (element: ContentElement): number =>
+export const getMaxDuration = (element: ContentElement): number =>
 	modelEntry("video", resolveModel("video", element.generationAttributes))
 		.maxDurationSec;
 
