@@ -295,7 +295,7 @@ it("makes a model the project's default only when the user has its provider's ke
 		});
 
 	expect((await setDefault("speech", "cartesia", "Sonic 3.6")).ok).toBe(true);
-	expect((await setDefault("video", "runware", "Seedance 2.5")).ok).toBe(false);
+	expect((await setDefault("video", "runware", "Seedance 2.6")).ok).toBe(false);
 
 	expect(store.getState().models).toEqual({
 		speech: { provider: "cartesia", model: "Sonic 3.6" },

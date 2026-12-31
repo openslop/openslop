@@ -8,7 +8,7 @@ export default defineConfig({
 		restoreMocks: true,
 		unstubEnvs: true,
 		unstubGlobals: true,
-		exclude: [...configDefaults.exclude, "e2e/**"],
+		exclude: [...configDefaults.exclude, "e2e/**", ".claude/worktrees/**"],
 		coverage: {
 			provider: "v8",
 			reporter: ["text", "json-summary"],

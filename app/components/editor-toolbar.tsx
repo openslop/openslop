@@ -81,7 +81,7 @@ export function EditorToolbar() {
 
 	return (
 		<div
-			className={`relative z-40 grid w-full shrink-0 grid-cols-[minmax(max-content,1fr)_minmax(0,auto)_minmax(max-content,1fr)] items-center justify-items-start gap-3 py-1.5 pr-4 pl-0 ${editorStyles.toolbarEnter}`}
+			className={`relative z-40 grid w-full shrink-0 grid-cols-[minmax(max-content,1fr)_minmax(0,auto)_minmax(max-content,1fr)] items-center justify-items-start gap-3 py-1.5 pr-2 pl-0 ${editorStyles.toolbarEnter}`}
 		>
 			<div className="flex w-14 shrink-0 justify-center pl-1 lg:w-[72px]">
 				<UserProfile />

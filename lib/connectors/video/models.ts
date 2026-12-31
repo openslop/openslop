@@ -13,5 +13,5 @@ export const VIDEO_MODELS = {
 
 export const DEFAULT_VIDEO_MODEL: ModelRef = {
 	provider: "openslop",
-	model: "Kling 3 Omni",
+	model: "Seedance 2.6 Flash",
 };

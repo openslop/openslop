@@ -29,9 +29,6 @@ vi.hoisted(() => {
 vi.mock("@/lib/generation/generate-for-element", () => ({
 	generateForElement: () => new Promise(() => {}),
 }));
-vi.mock("@/app/components/canvas/workspace-context", () => ({
-	useShowWorkspace: () => true,
-}));
 
 let queue: GenerationQueue;
 let canvas: ReturnType<typeof mountOnCanvas>;

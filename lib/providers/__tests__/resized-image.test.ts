@@ -1,10 +1,9 @@
 import sharp from "sharp";
 import { describe, expect, it, vi } from "vitest";
-import type { BundleFileData } from "@/lib/api/bundle-store";
 import { resizedImage } from "../resized-image";
 import { spyBundleStore } from "./_bundle-store";
 
-const { load, upload } = spyBundleStore();
+const { load, upload, uploadedFile } = spyBundleStore();
 
 const ours = new URL("https://assets.test/assets/upload/user/a/photo.png");
 
@@ -21,8 +20,7 @@ const serveImage = async (width: number, height: number, orientation = 1) => {
 };
 
 const uploadedSize = async () => {
-	const [file] = upload.mock.calls[0][2] as BundleFileData[];
-	const { width, height } = await sharp(file.data as Buffer).metadata();
+	const { width, height } = await sharp(uploadedFile("image").data).metadata();
 	return { width, height };
 };
 

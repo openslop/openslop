@@ -2,7 +2,6 @@ import {
 	type CanvasElement,
 	type ElementOf,
 	type OutputType,
-	outputKindOf,
 } from "@/lib/canvas/types";
 import { replaceCaptions } from "@/lib/captions/caption-edits";
 import { assetUrlField } from "@/lib/connectors/asset-url";
@@ -65,9 +64,6 @@ export const isUploadable = (
 	element: CanvasElement,
 ): element is UploadableElement =>
 	(UPLOADABLE_TYPES as readonly string[]).includes(element.type);
-
-export const uploadKindOf = (element: UploadableElement): UploadKind =>
-	outputKindOf(element.type);
 
 /** Pinned, so Generate All never overwrites what the user chose. */
 export async function commitUploaded(

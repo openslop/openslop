@@ -85,9 +85,6 @@ export const DURATION_MIN = 4;
 export const durationOptions = (maxSec: number): string[] =>
 	range(DURATION_MIN, maxSec + 1).map(String);
 
-/** The longest most video models generate in one go. */
-export const STANDARD_MAX_DURATION_SEC = 15;
-
 export const DEFAULT_DURATION = "10";
 export const DEFAULT_DURATION_SEC = Number(DEFAULT_DURATION);
 

@@ -42,25 +42,24 @@ export function SeekTooltip({ hover }: { hover: ScrubHover }) {
 			style={{ left, width: TOOLTIP_WIDTH }}
 		>
 			<div className="relative aspect-video w-full overflow-hidden rounded-sm bg-on-media/80 ring-1 ring-border">
-				{thumbnail ? (
-					thumbnail.kind === "image" ? (
-						<Image
-							src={thumbnail.url}
-							alt=""
-							fill
-							sizes={`${TOOLTIP_WIDTH}px`}
-							className="object-contain"
-						/>
-					) : (
-						<video
-							src={thumbnail.url}
-							preload="metadata"
-							muted
-							playsInline
-							className="h-full w-full object-contain"
-						/>
-					)
-				) : null}
+				{thumbnail?.kind === "image" && (
+					<Image
+						src={thumbnail.url}
+						alt=""
+						fill
+						sizes={`${TOOLTIP_WIDTH}px`}
+						className="object-contain"
+					/>
+				)}
+				{thumbnail?.kind === "video" && (
+					<video
+						src={thumbnail.url}
+						preload="metadata"
+						muted
+						playsInline
+						className="h-full w-full object-contain"
+					/>
+				)}
 			</div>
 			<div className="mt-1 flex items-center justify-between gap-2 rounded-md bg-on-media/80 px-2 py-1 text-label text-on-media-foreground shadow-elevation-1">
 				<span className="font-numeric">{formatTime(secondsAt(hover))}</span>
