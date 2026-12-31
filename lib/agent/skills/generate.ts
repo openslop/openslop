@@ -19,6 +19,6 @@ export const generate = {
 		2. Call wait_for_generation, starting with the elements that the waiting elements depend on, then view_result on each new picture and video. Fix a result's prompt and generate it again only if it has a mistake the viewer would notice. Outside YOLO mode, offer to generate it again instead.
 		3. Rewrite each waiting video's Shot 1 to match the previous visual's last frame, or add the picture's URL to the waiting asset. Then generate it and the elements that depend on it. Repeat steps 2 and 3 until every element is generated.
 
-		If you need to cancel while fixing a prompt or regenerating, check read_generation first and cancel only queued elements. Leave elements that are already generating to finish, because they are paid for either way, and cancel a generating element only when the user asks you to stop it.
+		Cancel only queued elements. Let ones already generating finish, since they're paid for either way, unless the user asks you to stop them. To redo one that's generating, wait for it to finish, then generate it again.
 	`,
 } as const satisfies Skill;
