@@ -1,13 +1,13 @@
 import { z } from "zod";
 import { DEFAULT_DURATION_SEC } from "@/lib/canvas/types";
-import { pictured, voiced } from "@/lib/connectors/characters";
-import { renderPrompt, seats } from "@/lib/connectors/name-refs";
+import { voiced } from "@/lib/connectors/characters";
+import { renderPrompt } from "@/lib/connectors/name-refs";
 import { ALIBABA_VIDEO_MODELS } from "@/lib/connectors/video/alibaba/models";
 import { alibabaFetch, validateAlibabaKey } from "../alibaba";
 import { type AudioLimits, audibleSpeakers } from "./speakers";
 import { requestedSize } from "../requested-size";
 import { BaseVideoProvider, type VideoJob, type VideoRequest } from "./base";
-import { directionOf, type Direction } from "./direction";
+import { castPictures, directionOf, type Direction } from "./direction";
 
 type AlibabaModel =
 	(typeof ALIBABA_VIDEO_MODELS)[keyof typeof ALIBABA_VIDEO_MODELS];
@@ -64,25 +64,18 @@ type WanMedia = {
 type WanCast = { prompt: string; media: WanMedia[] };
 
 /** Wan takes a first frame or references, never both, and its prompt names each reference by its place among its type. */
-async function castWan({
-	prompt,
-	startFrame,
-	characters,
-	references,
-	continuityFrames,
-}: Direction): Promise<WanCast> {
+async function castWan(direction: Direction): Promise<WanCast> {
+	const { prompt, startFrame, characters } = direction;
 	if (startFrame)
 		return {
 			prompt: renderPrompt(prompt),
 			media: [{ type: "first_frame", url: startFrame }],
 		};
-	const cast = pictured(characters).slice(0, MAX_IMAGES);
-	const images = [
-		...cast.map(({ avatarUrl }) => avatarUrl),
-		...references,
-		...continuityFrames,
-	].slice(0, MAX_IMAGES);
-	const refOf = seats(cast, (seat) => `Image ${seat}`);
+	const { referenceImages, refOf } = castPictures(
+		direction,
+		MAX_IMAGES,
+		(seat) => `Image ${seat}`,
+	);
 	const speakers = await audibleSpeakers(voiced(characters), WAN_AUDIO);
 	const cues = speakers.map(
 		({ name }, index) =>
@@ -91,7 +84,9 @@ async function castWan({
 	return {
 		prompt: [...cues, renderPrompt(prompt, refOf)].join(" "),
 		media: [
-			...images.map((url): WanMedia => ({ type: "reference_image", url })),
+			...referenceImages.map(
+				(url): WanMedia => ({ type: "reference_image", url }),
+			),
 			...speakers.map(
 				({ voice }): WanMedia => ({ type: "reference_audio", url: voice.url }),
 			),
