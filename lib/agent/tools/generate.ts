@@ -26,7 +26,7 @@ export const generate = defineTool({
 	execute: async ({ ids }, ctx) => {
 		if (!ctx.readProject().yoloMode) {
 			throw new Error(
-				"YOLO mode is off, so I cannot start generations. Turn YOLO mode on or generate from the canvas.",
+				"YOLO mode is off. The user can turn it on or generate from the canvas.",
 			);
 		}
 		return ctx.generate(ids);
