@@ -14,6 +14,7 @@ import { GenerationQueueProvider } from "@/lib/generation/generation-queue-provi
 import { ProjectStoreProvider } from "@/lib/project/project-store-provider";
 import { createProjectStore } from "@/lib/project/store";
 import { chooseFiles, pngFile } from "@/lib/upload/__tests__/_files";
+import type { UploadKind } from "@/lib/upload/upload-files";
 import { MediaPicker } from "../media-picker";
 
 vi.mock("@/app/components/canvas/workspace-context", () => ({
@@ -31,18 +32,16 @@ it("hands a list every file uploaded at once", async () => {
 	canvas = mountOnCanvas();
 	canvas.render(
 		<ProjectStoreProvider store={createProjectStore()}>
-			<TooltipProvider>
-				<EditorPanelProvider>
-					<MediaPicker
-						kinds={["image"]}
-						onPickMany={(urls) => {
-							picked = urls;
-						}}
-					>
-						<button type="button">Add</button>
-					</MediaPicker>
-				</EditorPanelProvider>
-			</TooltipProvider>
+			<EditorPanelProvider>
+				<MediaPicker
+					kinds={["image"]}
+					onPickMany={(urls) => {
+						picked = urls;
+					}}
+				>
+					<button type="button">Add</button>
+				</MediaPicker>
+			</EditorPanelProvider>
 		</ProjectStoreProvider>,
 	);
 
@@ -52,35 +51,16 @@ it("hands a list every file uploaded at once", async () => {
 	expect(picked).toEqual(["https://blob/fox.png", "https://blob/owl.png"]);
 });
 
-it("hides the type tabs when a picker accepts one kind", async () => {
-	canvas = mountOnCanvas();
-	canvas.render(
-		<ProjectStoreProvider store={createProjectStore()}>
-			<TooltipProvider>
-				<EditorPanelProvider>
-					<MediaPicker kinds={["image"]} onPick={() => {}}>
-						<button type="button">Open</button>
-					</MediaPicker>
-				</EditorPanelProvider>
-			</TooltipProvider>
-		</ProjectStoreProvider>,
-	);
-
-	await click("button");
-
-	expect(document.querySelector('[aria-label="Media type"]')).toBeNull();
-});
-
-it("shows All first with only accepted kinds when a picker accepts multiple kinds", async () => {
+function renderPicker(kinds: readonly UploadKind[]) {
 	const store = createProjectStore();
 	canvas = mountOnCanvas();
 	canvas.render(
 		<ProjectStoreProvider store={store}>
-			<GenerationQueueProvider storage={noHistory}>
+			<GenerationQueueProvider initialState={{}} storage={noHistory}>
 				<TooltipProvider>
 					<EditorPanelProvider>
 						<MediaPanelProvider>
-							<MediaPicker kinds={["image", "audio"]} onPick={() => {}}>
+							<MediaPicker kinds={kinds} onPick={() => {}}>
 								<button type="button">Open</button>
 							</MediaPicker>
 						</MediaPanelProvider>
@@ -89,6 +69,19 @@ it("shows All first with only accepted kinds when a picker accepts multiple kind
 			</GenerationQueueProvider>
 		</ProjectStoreProvider>,
 	);
+	return store;
+}
+
+it("hides the type tabs when a picker accepts one kind", async () => {
+	renderPicker(["image"]);
+
+	await click("button");
+
+	expect(document.querySelector('[aria-label="Media type"]')).toBeNull();
+});
+
+it("shows All first with only accepted kinds when a picker accepts multiple kinds", async () => {
+	const store = renderPicker(["image", "audio"]);
 
 	await act(async () =>
 		store.getState().addMedia([

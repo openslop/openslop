@@ -28,12 +28,8 @@ export const MEDIA_KINDS: Record<
 	audio: { label: "Audio", Icon: Volume2, columns: 1 },
 };
 
-const FILTER_LABELS: Record<MediaKindFilter, string> = {
-	all: "Media",
-	image: MEDIA_KINDS.image.label,
-	video: MEDIA_KINDS.video.label,
-	audio: MEDIA_KINDS.audio.label,
-};
+const filterLabel = (kind: MediaKindFilter) =>
+	kind === "all" ? "Media" : MEDIA_KINDS[kind].label;
 
 /** What a library shows when it has nothing to show. */
 export function EmptyLibrary({
@@ -44,7 +40,7 @@ export function EmptyLibrary({
 	query: string;
 }) {
 	const sought = query.trim();
-	const label = FILTER_LABELS[kind];
+	const label = filterLabel(kind);
 	return sought ? (
 		<EmptyState
 			icon={Search}
@@ -88,7 +84,7 @@ export function MediaLibraryFilter({
 	onQueryChange: (query: string) => void;
 	children?: ReactNode;
 }) {
-	const label = FILTER_LABELS[kind].toLowerCase();
+	const label = filterLabel(kind).toLowerCase();
 	return (
 		<div className="flex flex-wrap items-center gap-2">
 			<div className="min-w-28 flex-1">
@@ -102,24 +98,20 @@ export function MediaLibraryFilter({
 					spellCheck={false}
 				/>
 			</div>
-			{(kinds.length > 1 || children) && (
-				<div className="flex shrink-0 items-center gap-2">
-					{kinds.length > 1 && (
-						<MediaToggle
-							ariaLabel="Media type"
-							value={kind}
-							onChange={onKindChange}
-							options={[
-								ALL_OPTION,
-								...KIND_OPTIONS.filter((option) =>
-									kinds.includes(option.value),
-								),
-							]}
-						/>
-					)}
-					{children}
-				</div>
-			)}
+			<div className="flex shrink-0 items-center gap-2">
+				{kinds.length > 1 && (
+					<MediaToggle
+						ariaLabel="Media type"
+						value={kind}
+						onChange={onKindChange}
+						options={[
+							ALL_OPTION,
+							...KIND_OPTIONS.filter((option) => kinds.includes(option.value)),
+						]}
+					/>
+				)}
+				{children}
+			</div>
 		</div>
 	);
 }

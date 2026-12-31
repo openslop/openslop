@@ -100,25 +100,19 @@ export function MediaLibrary({ type }: { type: MediaContentType }) {
 	}
 	const [query, setQuery] = useState("");
 	const media = useProject((state) => state.media);
-	const selectedKind = kind === "all" ? undefined : kind;
-	const items = findMedia(
-		media,
-		selectedKind ? [selectedKind] : UploadKindSchema.options,
-		query,
-	);
+	const kinds = kind === "all" ? UploadKindSchema.options : [kind];
+	const items = findMedia(media, kinds, query);
 	const { openPicker, uploading, inputElement } = useMediaUpload({
 		kinds: UploadKindSchema.options,
 		multiple: true,
 	});
-	const uploadingHere = selectedKind
-		? uploading.filter((file) => file.kind === selectedKind)
-		: uploading;
+	const uploadingHere = uploading.filter((file) => kinds.includes(file.kind));
 	const referencesOf = useSlateSelector((editor) => {
 		const draft = requireAsset(editor.children, mediaDraftTypeOf(type));
 		return elementOffers(draft, REFERENCE_IMAGES_ATTR) ? draft.id : undefined;
 	});
 	const draftIds = useSlateSelector(
-		(editor) => draftIdsOf(editor, selectedKind),
+		(editor) => kinds.flatMap((shown) => draftIdsOf(editor, shown)),
 		shallow,
 	);
 	const showsDrafts = useQueueSelector((q) =>
@@ -142,7 +136,7 @@ export function MediaLibrary({ type }: { type: MediaContentType }) {
 					<EmptyLibrary kind={kind} query={query} />
 				) : (
 					<ThumbnailGrid
-						columns={selectedKind ? MEDIA_KINDS[selectedKind].columns : 2}
+						columns={kind === "all" ? 2 : MEDIA_KINDS[kind].columns}
 					>
 						{uploadingTiles(uploadingHere)}
 						{draftIds.map((id) => (
