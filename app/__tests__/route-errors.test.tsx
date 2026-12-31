@@ -38,6 +38,17 @@ describe("error pages", () => {
 		expect(container.querySelector("main")?.hasAttribute("role")).toBe(false);
 	});
 
+	it("error.tsx hides the placeholder message of an error from the server", () => {
+		const error = Object.assign(new Error("Minified React error #441"), {
+			digest: "123",
+		});
+		act(() => root.render(<ErrorPage {...props} error={error} />));
+
+		expect(
+			container.querySelector('[role="alert"]')?.textContent,
+		).not.toContain(error.message);
+	});
+
 	it("global-error.tsx wraps the same page in its own document", () => {
 		const html = renderToStaticMarkup(<GlobalError {...props} />);
 		expect(html).toMatch(/^<html/);
