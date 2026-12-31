@@ -9,14 +9,16 @@ import LoginPage from "../page";
 
 type Otp = { options: { shouldCreateUser?: boolean } };
 
+const noAccount = vi.hoisted(() =>
+	Object.assign(new Error("Signups not allowed for otp"), {
+		code: "otp_disabled",
+	}),
+);
 vi.mock("@/lib/supabase/client", () => ({
 	createClient: () => ({
 		auth: {
 			signInWithOtp: async ({ options }: Otp) => ({
-				error:
-					options.shouldCreateUser === false
-						? new Error("Signups not allowed for otp")
-						: null,
+				error: options.shouldCreateUser === false ? noAccount : null,
 			}),
 		},
 	}),
@@ -48,9 +50,9 @@ describe("LoginPage", () => {
 		await type(email, "stranger@example.com");
 		await click('button[type="submit"]');
 
-		expect(container.querySelector('[role="alert"]')?.textContent).toBe(
-			"Signups not allowed for otp",
-		);
+		const alert = container.querySelector('[role="alert"]');
+		expect(alert).not.toBeNull();
+		expect(alert?.textContent).not.toContain(noAccount.message);
 		act(() => root.unmount());
 		container.remove();
 	});

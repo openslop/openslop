@@ -10,10 +10,9 @@ import type { ResolvedConnectorConfig } from "./types";
 export abstract class BaseJobConnector<
 	TParams extends { prompt: string },
 	TResult,
-	TGateway extends AssetGateway<TParams> = AssetGateway<TParams>,
 > extends BaseConnector<TParams, TResult> {
 	constructor(
-		protected gateway: TGateway,
+		protected gateway: AssetGateway<TParams>,
 		config: ResolvedConnectorConfig,
 	) {
 		super(config);
@@ -47,8 +46,7 @@ export abstract class BaseJobConnector<
 export abstract class BaseAssetConnector<
 	TParams extends { prompt: string },
 	TResult,
-	TGateway extends AssetGateway<TParams> = AssetGateway<TParams>,
-> extends BaseJobConnector<TParams, TResult, TGateway> {
+> extends BaseJobConnector<TParams, TResult> {
 	abstract readonly assetKey: ResultKind;
 
 	async resolveBundle(bundle: AssetBundle): Promise<TResult> {

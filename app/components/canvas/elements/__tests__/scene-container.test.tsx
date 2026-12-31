@@ -35,9 +35,6 @@ import { click, mountOnCanvas } from "@/app/components/canvas/__tests__/_mount";
 import { ElementContainer } from "../element-container";
 import { SceneContainer } from "../scene-container";
 
-vi.mock("@/app/components/canvas/workspace-context", () => ({
-	useShowWorkspace: () => true,
-}));
 vi.mock("@/lib/components/waveform-bars", () => ({
 	WaveformBars: () => null,
 }));

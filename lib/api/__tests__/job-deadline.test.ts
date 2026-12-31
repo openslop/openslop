@@ -49,13 +49,13 @@ describe("failIfExpired", () => {
 	});
 
 	it("gives video a longer deadline", async () => {
-		const video = job({ connector_type: "video", ageMs: 30 * MINUTE });
+		const video = job({ connector_type: "video", ageMs: 60 * MINUTE });
 		await expect(failIfExpired(video)).resolves.toBe(video);
 
 		const expired = await failIfExpired(
-			job({ connector_type: "video", ageMs: 50 * MINUTE }),
+			job({ connector_type: "video", ageMs: 95 * MINUTE }),
 		);
-		expect(expired.error).toBe("Job timed out after 45 minutes");
+		expect(expired.error).toBe("Job timed out after 90 minutes");
 	});
 
 	it("never touches a finished job", async () => {

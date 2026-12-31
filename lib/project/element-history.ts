@@ -1,9 +1,11 @@
 import { v5 as uuidv5 } from "uuid";
 import { z } from "zod";
 import { ElementTypeSchema } from "@/lib/canvas/types";
-import { AssetResultSchema } from "@/lib/connectors/types";
+import {
+	versionFields,
+	VersionSchema,
+} from "@/lib/generation/element-generation";
 import type { ElementVersionStorage } from "@/lib/generation/history";
-import { GenerationInputsSchema } from "@/lib/generation/inputs";
 import {
 	versionKey,
 	type CommittedVersion,
@@ -14,22 +16,17 @@ import { selectColumns } from "@/lib/supabase/select-columns";
 
 const TABLE = "element_history";
 
-const RowSchema = z.object({
+const RowSchema = VersionSchema.extend({
 	element_id: z.string(),
 	created_at: z.string(),
 	element_type: ElementTypeSchema,
-	inputs: GenerationInputsSchema,
-	result: AssetResultSchema,
-	pinned: z.boolean(),
 });
 
 const toVersion = (row: z.infer<typeof RowSchema>): ElementVersion => ({
 	elementId: row.element_id,
 	createdAt: row.created_at,
 	elementType: row.element_type,
-	inputs: row.inputs,
-	result: row.result,
-	pinned: row.pinned,
+	...versionFields(row),
 });
 
 const toRow = (projectId: string, version: CommittedVersion) => ({
@@ -37,9 +34,7 @@ const toRow = (projectId: string, version: CommittedVersion) => ({
 	project_id: projectId,
 	element_id: version.elementId,
 	element_type: version.elementType,
-	inputs: version.inputs,
-	result: version.result,
-	pinned: version.pinned,
+	...versionFields(version),
 });
 
 const COLUMNS = selectColumns(RowSchema);

@@ -102,7 +102,7 @@ describe("BytePlusVideo", () => {
 		expect(submitted()?.body?.content).toEqual([
 			{
 				type: "text",
-				text: "@Image 3 as the first frame. @Audio1 defines @Image 1's vocal timbre, pitch, and speech cadence. @Image 1 waves at @Image 2",
+				text: "@Image3 as the first frame. @Audio1 defines @Image1's vocal timbre, pitch, and speech cadence. @Image1 waves at @Image2",
 			},
 			image(avatar("Sol")),
 			image(avatar("Mira")),

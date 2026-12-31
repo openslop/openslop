@@ -3,7 +3,7 @@ import { videoAttributesFor } from "../attributes";
 
 describe("videoAttributesFor", () => {
 	it.each([
-		{ model: "Seedance 2.5", resolution: "720p" },
+		{ model: "Seedance 2.6", resolution: "720p" },
 		{ model: "Kling 3 Omni Pro", resolution: "1080p" },
 	])(
 		"defaults $model to $resolution, the first it renders",
@@ -22,7 +22,7 @@ describe("videoAttributesFor", () => {
 				"1080p",
 			);
 
-		expect(offers1080p("Seedance 2.5")).toBe(true);
-		expect(offers1080p("Seedance 2 Fast")).toBe(false);
+		expect(offers1080p("Seedance 2.6")).toBe(true);
+		expect(offers1080p("Kling 3 Omni")).toBe(false);
 	});
 });

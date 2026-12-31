@@ -11,6 +11,14 @@ import { withScenes } from "@/lib/canvas/editor/with-scenes";
 import { getElementBodyText } from "@/lib/canvas/osml-serializer";
 import { getContentElements } from "@/lib/canvas/scenes";
 import { AgentBridge } from "../agent-bridge";
+import {
+	EditorPanelProvider,
+	useEditorPanel,
+} from "@/app/components/canvas/panel/editor-panel-context";
+import {
+	useShowWorkspace,
+	WorkspaceProvider,
+} from "@/app/components/canvas/workspace-context";
 
 type Broadcast = (message: { payload: unknown }) => Promise<void>;
 
@@ -34,10 +42,6 @@ vi.mock("@/lib/agent/tools/use-agent-tools", () => ({
 vi.mock("@/lib/user/use-account", () => ({
 	useAccount: <T,>(select: (state: { user: { id: string } }) => T) =>
 		select({ user: { id: "user-1" } }),
-}));
-
-vi.mock("../../canvas/workspace-context", () => ({
-	useOpenWorkspace: () => () => {},
 }));
 
 vi.mock("@/lib/supabase/client", () => ({
@@ -74,13 +78,43 @@ vi.mock("@/lib/supabase/client", () => ({
 }));
 
 let root: Root;
+type Panel = ReturnType<typeof useEditorPanel>;
+let panel: Panel;
+let showWorkspace: boolean;
+
+function Reader({
+	onRead,
+}: {
+	onRead: (panel: Panel, showWorkspace: boolean) => void;
+}) {
+	onRead(useEditorPanel(), useShowWorkspace());
+	return null;
+}
+
+function renderBridge() {
+	act(() =>
+		root.render(
+			<WorkspaceProvider>
+				<EditorPanelProvider>
+					<AgentBridge />
+					<Reader
+						onRead={(read, show) => {
+							panel = read;
+							showWorkspace = show;
+						}}
+					/>
+				</EditorPanelProvider>
+			</WorkspaceProvider>,
+		),
+	);
+}
 
 beforeEach(() => {
 	editor = withScenes(makeEditor([scene([content("speech", "old", "Old")])]));
 	state.answers = [];
 	state.tracked = [];
 	root = createRoot(document.createElement("div"));
-	act(() => root.render(<AgentBridge />));
+	renderBridge();
 });
 
 afterEach(() => {
@@ -106,6 +140,26 @@ const call = (
 	);
 
 describe("AgentBridge", () => {
+	it("opens an empty workspace without Sloppy and preserves a panel the user opens", async () => {
+		act(() => root.render(null));
+		editor = makeEditor([]);
+		renderBridge();
+		state.runTool.mockResolvedValue({ ok: true, output: "My slop" });
+
+		expect(showWorkspace).toBe(false);
+		expect(panel.active).toBeNull();
+
+		await call({}, "read_title");
+
+		expect(showWorkspace).toBe(true);
+		expect(panel.active).toBeNull();
+
+		act(() => panel.setActive("assets"));
+		await call({}, "read_title");
+
+		expect(panel.active).toBe("assets");
+	});
+
 	it("answers the call it was sent with what the tool returned", async () => {
 		const id = "3f0c2f3e-8a53-4c55-9d0e-0a6f5b1c7d21";
 		state.runTool.mockResolvedValue({

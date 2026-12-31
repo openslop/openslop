@@ -13,12 +13,12 @@ import {
 } from "@/app/components/models/model-select";
 import type {
 	ModelRef,
-	TTSConnector,
 	VoiceInfo,
 	VoiceSearchParams,
 } from "@/lib/connectors/types";
-import { useCreateConnector } from "@/lib/connectors/use-create-connector";
 import { errorMessage } from "@/lib/errors";
+import { HttpTTSGateway } from "@/lib/gateway/http";
+import { useProjectId } from "@/lib/project/project-provider";
 import {
 	startPlayback,
 	stopFailedPlayback,
@@ -38,7 +38,7 @@ const LOADING: VoiceSearch = { status: "loading" };
 
 function useVoiceSearch(
 	filters: VoiceSearchParams,
-	connector: TTSConnector,
+	gateway: HttpTTSGateway,
 ): VoiceSearch {
 	const [search, setSearch] = useState<VoiceSearch>(LOADING);
 
@@ -47,7 +47,7 @@ function useVoiceSearch(
 		const handle = setTimeout(async () => {
 			setSearch(LOADING);
 			try {
-				const voices = await connector.searchVoices({
+				const voices = await gateway.searchVoices({
 					...filters,
 					limit: VOICE_LIMIT,
 				});
@@ -62,7 +62,7 @@ function useVoiceSearch(
 			cancelled = true;
 			clearTimeout(handle);
 		};
-	}, [filters, connector]);
+	}, [filters, gateway]);
 
 	return search;
 }
@@ -179,12 +179,13 @@ export function VoicePicker({
 	onModelChange: (model: ModelRef) => void;
 }) {
 	const { provider, model: modelName } = model;
-	const createConnector = useCreateConnector();
-	const connector = useMemo(
-		() => createConnector("speech", { provider, model: modelName }),
-		[createConnector, provider, modelName],
+	const projectId = useProjectId();
+	const gateway = useMemo(
+		() =>
+			new HttpTTSGateway({ projectId, model: { provider, model: modelName } }),
+		[projectId, provider, modelName],
 	);
-	const search = useVoiceSearch(filters, connector);
+	const search = useVoiceSearch(filters, gateway);
 
 	return (
 		<div className="flex min-w-0 flex-col gap-1.5">
@@ -216,7 +217,7 @@ export function VoicePicker({
 							selected={voice.id === selectedVoiceId}
 							onSelect={() => onSelect(voice)}
 							loadPreview={async () =>
-								(await connector.voicePreview(voice.id)).url
+								(await gateway.voicePreview(voice.id)).url
 							}
 						/>
 					))}

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { getMaxDuration } from "@/lib/render/visual-spans";
 import { VOLUME, volumeToGain } from "../element-attributes";
 import {
 	getDuration,
@@ -12,7 +13,6 @@ import {
 	DEFAULT_DURATION_SEC,
 	DEFAULT_LOOPS,
 	durationOptions,
-	STANDARD_MAX_DURATION_SEC,
 	TOGGLE_OFF,
 	VOLUME_OPTIONS,
 	type ContentElement,
@@ -93,13 +93,13 @@ describe("getMotion", () => {
 
 describe("getDuration", () => {
 	it("reads every option the picker offers", () => {
-		for (const duration of durationOptions(STANDARD_MAX_DURATION_SEC)) {
+		for (const duration of durationOptions(getMaxDuration(el("video")))) {
 			expect(getDuration(el("video", { duration }))).toBe(Number(duration));
 		}
 	});
 
 	it("reads up to the longest its own model generates", () => {
-		const seedance = { provider: "runware", model: "Seedance 2.5" };
+		const seedance = { provider: "runware", model: "Seedance 2.6" };
 		expect(getDuration(el("video", { ...seedance, duration: "30" }))).toBe(30);
 	});
 

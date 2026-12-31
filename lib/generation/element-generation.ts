@@ -7,7 +7,7 @@ import { AssetResultSchema } from "../connectors/types";
 import { GenerationInputsSchema } from "./inputs";
 import type { CommittedVersion } from "./versions";
 
-const VersionSchema = z.object({
+export const VersionSchema = z.object({
 	result: AssetResultSchema,
 	inputs: GenerationInputsSchema,
 	/** The result is never regenerated, so Generate All and staleness leave it be. */

@@ -33,10 +33,10 @@ describe("hasModel", () => {
 	// A name means nothing on a provider that doesn't serve it.
 	it("is false for a name under the wrong provider", () => {
 		expect(
-			hasModel("video", { provider: "openslop", model: "Seedance 2.5" }),
+			hasModel("video", { provider: "openslop", model: "Kling 3 Omni Pro" }),
 		).toBe(false);
 		expect(
-			hasModel("video", { provider: "runware", model: "Seedance 2.5" }),
+			hasModel("video", { provider: "runware", model: "Kling 3 Omni Pro" }),
 		).toBe(true);
 	});
 
