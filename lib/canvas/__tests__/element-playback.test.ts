@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { getMaxDuration, VOLUME, volumeToGain } from "../element-attributes";
+import { getMaxDuration } from "@/lib/render/visual-spans";
+import { VOLUME, volumeToGain } from "../element-attributes";
 import {
 	getDuration,
 	getLoop,
