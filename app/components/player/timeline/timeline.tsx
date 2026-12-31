@@ -11,10 +11,12 @@ import { scrollToElement } from "@/app/components/canvas/utils/scroll-to";
 import { Timeline as TimelineIcon } from "@/components/ui/icon";
 import type { LayerType } from "@/lib/canvas/types";
 import { renderPrompt } from "@/lib/connectors/name-refs";
-import { toFrames } from "@/lib/render/frames";
+import { toFrames, toSeconds } from "@/lib/render/frames";
+import { snapTargets } from "@/lib/render/snap";
 import { clamp, cn } from "@/lib/utils";
 import { usePlayerControl } from "../player-control-context";
 import { usePlayerScrub } from "../use-player-scrub";
+import { useReadPlayhead } from "../use-playhead";
 import { useLayout } from "../render-layout-context";
 import {
 	ClipOutline,
@@ -34,8 +36,7 @@ import {
 } from "./timeline-rows";
 import { RULER_TAIL_PX, useTimelineZoomContext } from "./timeline-zoom-context";
 import { TimelineTrimHandles } from "./timeline-trim-handle";
-import { useClipTrim } from "./use-clip-trim";
-import { useSnapTargets, type SnapTargetsFor } from "./use-snap-targets";
+import { useClipTrim, type SnapTargetsFor } from "./use-clip-trim";
 
 const MIN_CLIP_WIDTH_PX = 2;
 
@@ -222,7 +223,14 @@ export function Timeline() {
 	const hoverHead = useRef<HoverHeadHandle>(null);
 	const rows = useMemo(() => buildTimelineRows(layout), [layout]);
 	const captionRows = useMemo(() => buildCaptionRows(layout), [layout]);
-	const snapTargetsFor = useSnapTargets(rows, layout.fps);
+	const readPlayhead = useReadPlayhead();
+	const snapTargetsFor: SnapTargetsFor = (elementId) => [
+		toSeconds(readPlayhead(), layout.fps),
+		...snapTargets(
+			rows.flatMap((row) => row.clips),
+			elementId,
+		),
+	];
 	const [snapGuideContainer, setSnapGuideContainer] =
 		useState<HTMLElement | null>(null);
 	const { viewportRef, pxPerSec } = useTimelineZoomContext();

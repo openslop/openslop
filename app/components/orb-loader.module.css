@@ -20,7 +20,8 @@
 
 .loader svg :global(#clipping) {
 	filter: contrast(15);
-	animation: roundness calc(var(--time-animation) / 2) linear infinite;
+	/* Stepped, since each frame of a moving mask repaints on the main thread */
+	animation: roundness calc(var(--time-animation) / 2) steps(3) infinite;
 }
 
 .loader svg :global(#clipping) polygon {
@@ -34,18 +35,18 @@
 
 .loader svg :global(#clipping) polygon:nth-child(2) {
 	transform-origin: 50% 50%;
-	animation: rotation var(--time-animation) linear infinite reverse;
+	animation: rotation var(--time-animation) steps(30) infinite reverse;
 }
 
 .loader svg :global(#clipping) polygon:nth-child(3) {
 	transform-origin: 50% 60%;
-	animation: rotation var(--time-animation) linear infinite;
+	animation: rotation var(--time-animation) steps(30) infinite;
 	animation-delay: calc(var(--time-animation) / -3);
 }
 
 .loader svg :global(#clipping) polygon:nth-child(4) {
 	transform-origin: 40% 40%;
-	animation: rotation var(--time-animation) linear infinite reverse;
+	animation: rotation var(--time-animation) steps(30) infinite reverse;
 }
 
 @keyframes rotation {

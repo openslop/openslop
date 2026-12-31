@@ -1,4 +1,7 @@
-import type { SupabaseClient } from "@supabase/supabase-js";
+import {
+	isAuthSessionMissingError,
+	type SupabaseClient,
+} from "@supabase/supabase-js";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/client";
 import { selectColumns } from "@/lib/supabase/select-columns";
@@ -33,11 +36,11 @@ export async function insertProject(
 
 export async function createProject(): Promise<ProjectRow> {
 	const supabase = createClient();
-	const {
-		data: { user },
-	} = await supabase.auth.getUser();
-	if (!user) throw new Error("Not authenticated");
-	return insertProject(supabase, user.id);
+	const { data, error } = await supabase.auth.getUser();
+	if (isAuthSessionMissingError(error))
+		throw new Error("You were signed out", { cause: error });
+	if (error) throw error;
+	return insertProject(supabase, data.user.id);
 }
 
 export async function deleteProject(id: string): Promise<void> {

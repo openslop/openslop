@@ -16,9 +16,6 @@ let sloppyBusy = false;
 vi.mock("@/app/components/sloppy/sloppy-provider", () => ({
 	useSloppy: () => ({ send, loading: sloppyBusy }),
 }));
-vi.mock("@/app/components/canvas/workspace-context", () => ({
-	useShowWorkspace: () => true,
-}));
 vi.mock("../generate-controls-context", () => ({
 	useGenerateControls: () => ({ result: null, job: null }),
 }));

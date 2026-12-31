@@ -21,14 +21,8 @@ import type { TTSLanguage } from "@/lib/connectors/tts/enums";
 import { CartesiaSTT } from "../stt/cartesia";
 import { ElevenLabsSTT } from "../stt/elevenlabs";
 
-const { upload } = spyBundleStore();
+const { uploadedCaptions } = spyBundleStore();
 const MEDIA_URL = "https://assets.test/assets/video/clip.mp4";
-
-const uploadedCaptions = () => {
-	const [, , [file]] = upload.mock.calls[0];
-	if (!("data" in file)) throw new Error("Captions were not written inline");
-	return JSON.parse(String(file.data));
-};
 
 describe("ElevenLabsSTT", () => {
 	const transcribe = (language?: TTSLanguage) =>

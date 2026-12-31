@@ -22,6 +22,14 @@ describe("toastError", () => {
 		);
 	});
 
+	it("reads the message of a plain object, as a refused save rejects with", () => {
+		toastError({ message: "permission denied", code: "42501" }, "Save failed");
+		expect(errorToast).toHaveBeenCalledWith(
+			"Save failed: permission denied",
+			expect.anything(),
+		);
+	});
+
 	it("stays open until the user dismisses it", () => {
 		toastError(new Error("boom"));
 		expect(errorToast).toHaveBeenCalledWith("boom", {

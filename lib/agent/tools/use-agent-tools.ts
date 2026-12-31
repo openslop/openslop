@@ -11,7 +11,7 @@ import { findElementById, requireElement } from "@/lib/canvas/editor-ops";
 import { serializeOSMLWithScenes } from "@/lib/canvas/osml-serializer";
 import { getContentElements } from "@/lib/canvas/scenes";
 import { estimateSpeechLengths } from "@/lib/canvas/spoken-words";
-import { isGeneratable } from "@/lib/canvas/types";
+import { isGeneratable, outputKindOf } from "@/lib/canvas/types";
 import { estimateRuntime } from "@/lib/render/estimate-runtime";
 import { estimateVisualSpans } from "@/lib/render/visual-spans";
 import {
@@ -22,8 +22,9 @@ import {
 import { useCaptionMedia } from "@/lib/captions/use-caption-media";
 import { useCaptionsRequest } from "@/lib/captions/use-captions-request";
 import { resolveModel } from "@/lib/connectors/models";
-import { useCreateConnector } from "@/lib/connectors/use-create-connector";
+import { HttpTTSGateway } from "@/lib/gateway/http";
 import { uploadedMedia } from "@/lib/project/media";
+import { useProjectId } from "@/lib/project/project-provider";
 import { useGenerationQueue } from "@/lib/generation/generation-queue-provider";
 import { buildNode, buildNodes } from "@/lib/generation/generation-graph";
 import { hasPrompt } from "@/lib/generation/graph";
@@ -37,7 +38,6 @@ import { useAccountStoreHandle } from "@/lib/user/account-store-provider";
 import {
 	commitUploaded,
 	isUploadable,
-	uploadKindOf,
 	uploadedResult,
 } from "@/lib/upload/uploaded-result";
 import { elementResult, resultView } from "../element-result";
@@ -53,9 +53,9 @@ export function useAgentTools() {
 	const account = useAccountStoreHandle();
 	const queue = useGenerationQueue();
 	const buildContext = useBuildContext();
+	const projectId = useProjectId();
 	const captionMedia = useCaptionMedia();
 	const captionsRequest = useCaptionsRequest();
-	const createConnector = useCreateConnector();
 
 	return useCallback(
 		(
@@ -168,19 +168,23 @@ export function useAgentTools() {
 					return commitUploaded(
 						queue,
 						buildNode(element, buildContext()),
-						uploadedMedia(store.getState().media, url, uploadKindOf(element)),
+						uploadedMedia(
+							store.getState().media,
+							url,
+							outputKindOf(element.type),
+						),
 					);
 				},
 				viewMedia: async (item) => resultView(await uploadedResult(item)),
 				searchVoices: (name, params) =>
-					createConnector(
-						"speech",
-						resolveModel(
+					new HttpTTSGateway({
+						projectId,
+						model: resolveModel(
 							"speech",
 							voiceOf(editor.children, name),
 							editor.defaultModels().speech,
 						),
-					).searchVoices(params),
+					}).searchVoices(params),
 				...pick(store.getState(), PROJECT_SETTERS),
 			};
 			return executeToolCall(call, ctx);
@@ -191,9 +195,9 @@ export function useAgentTools() {
 			account,
 			queue,
 			buildContext,
+			projectId,
 			captionMedia,
 			captionsRequest,
-			createConnector,
 		],
 	);
 }

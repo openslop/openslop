@@ -23,6 +23,7 @@ export const isLocalUrl = (url: string) =>
 
 /** Every agent's tab, built from `url`, the MCP endpoint on the page's own origin. */
 export function connectOptions(url: string): ConnectOption[] {
+	const mcpServersJson = JSON.stringify({ mcpServers: { [SERVER]: { url } } });
 	const options: ConnectOption[] = [
 		{
 			id: "claude-code",
@@ -45,7 +46,7 @@ export function connectOptions(url: string): ConnectOption[] {
 			name: "Cursor",
 			brand: "cursor",
 			label: "mcp.json",
-			copy: JSON.stringify({ mcpServers: { [SERVER]: { url } } }),
+			copy: mcpServersJson,
 			link: {
 				label: "Open in Cursor",
 				href: `cursor://anysphere.cursor-deeplink/mcp/install?name=${SERVER}&config=${encodeURIComponent(btoa(JSON.stringify({ url })))}`,
@@ -124,7 +125,7 @@ export function connectOptions(url: string): ConnectOption[] {
 			name: "Windsurf",
 			brand: "windsurf",
 			label: "mcp_config.json",
-			copy: JSON.stringify({ mcpServers: { [SERVER]: { url } } }),
+			copy: mcpServersJson,
 			next: "Add this to `~/.config/devin/mcp_config.json` (on Windows, `%APPDATA%/devin/mcp_config.json`), then open Customize > MCPs and sign in.",
 		},
 		{
@@ -190,7 +191,7 @@ export function connectOptions(url: string): ConnectOption[] {
 			name: "Kimi Code",
 			brand: "kimi",
 			label: "mcp.json",
-			copy: JSON.stringify({ mcpServers: { [SERVER]: { url } } }),
+			copy: mcpServersJson,
 			next: `Add this to \`~/.kimi-code/mcp.json\`, then run \`/mcp-config login ${SERVER}\` in Kimi Code.`,
 		},
 		{
@@ -246,7 +247,7 @@ export function connectOptions(url: string): ConnectOption[] {
 			name: "Mastra Code",
 			brand: "mastracode",
 			label: "mcp.json",
-			copy: JSON.stringify({ mcpServers: { [SERVER]: { url } } }),
+			copy: mcpServersJson,
 			next: `Add this to \`~/.mastracode/mcp.json\`, run \`/mcp\` in Mastra Code, pick ${SERVER}, then Authenticate.`,
 		},
 		{

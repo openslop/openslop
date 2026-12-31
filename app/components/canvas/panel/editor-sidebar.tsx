@@ -208,7 +208,7 @@ function Rail() {
 					</Fragment>
 				))}
 			</div>
-			<div className="flex w-full shrink-0 flex-col items-center gap-1 pb-3">
+			<div className="flex w-full shrink-0 flex-col items-center gap-1 pb-2">
 				<Separator className="my-1" />
 				{PINNED_PANEL_KEYS.map((key) => (
 					<PanelRailItem key={key} panelKey={key} />
@@ -228,7 +228,7 @@ function ResizablePanel({ children }: { children: ReactNode }) {
 	return (
 		<>
 			<div
-				className="flex shrink-0 flex-col gap-3 pr-1 pb-3 text-panel-fg max-sm:flex-1"
+				className="flex shrink-0 flex-col gap-3 pr-1 pb-2 text-panel-fg max-sm:flex-1"
 				style={{ width: size }}
 			>
 				{children}

@@ -1,6 +1,5 @@
-import type { ReactNode } from "react";
 import { Avatar, AvatarFallback, AvatarGroup } from "@/components/ui/avatar";
-import { Globe, Tag, User } from "@/components/ui/icon";
+import { Globe, Tag, User, type IconComponent } from "@/components/ui/icon";
 import { onOptionChange } from "@/components/ui/option-change";
 import { RadioCard, RadioGroup } from "@/components/ui/radio-group";
 import type { Kind } from "@/lib/onboarding/steps";
@@ -8,13 +7,24 @@ import { useAccount } from "@/lib/user/use-account";
 import { UserAvatar } from "../user-avatar";
 import { StepFrame, type StepNav } from "./step-frame";
 
-const KINDS: { value: Kind; title: string; subtitle: string }[] = [
-	{ value: "solo", title: "Just me", subtitle: "Your own space" },
-	{ value: "team", title: "My team", subtitle: "Make videos together" },
+const KINDS: {
+	value: Kind;
+	title: string;
+	subtitle: string;
+	others: IconComponent[];
+}[] = [
+	{ value: "solo", title: "Just me", subtitle: "Your own space", others: [] },
+	{
+		value: "team",
+		title: "My team",
+		subtitle: "Make videos together",
+		others: [User, User],
+	},
 	{
 		value: "clients",
 		title: "My clients",
 		subtitle: "Videos for brands you serve",
+		others: [Tag, Globe],
 	},
 ];
 
@@ -40,9 +50,9 @@ export function WhoStep({
 				onValueChange={onOptionChange(KINDS, onChange)}
 				className="grid-cols-1 sm:grid-cols-3"
 			>
-				{KINDS.map(({ value, title, subtitle }) => (
+				{KINDS.map(({ value, title, subtitle, others }) => (
 					<RadioCard key={value} value={value}>
-						<KindAvatars kind={value} />
+						<KindAvatars others={others} />
 						<span className="flex flex-col gap-0.5">
 							<span className="text-label font-medium text-foreground">
 								{title}
@@ -58,31 +68,18 @@ export function WhoStep({
 	);
 }
 
-function Placeholder({ icon }: { icon: ReactNode }) {
-	return (
-		<Avatar>
-			<AvatarFallback className="text-muted-foreground">{icon}</AvatarFallback>
-		</Avatar>
-	);
-}
-
-function KindAvatars({ kind }: { kind: Kind }) {
+function KindAvatars({ others }: { others: IconComponent[] }) {
 	const user = useAccount((state) => state.user);
 	return (
 		<AvatarGroup className="*:data-[slot=avatar]:ring-element-card">
 			<UserAvatar user={user} />
-			{kind === "team" && (
-				<>
-					<Placeholder icon={<User />} />
-					<Placeholder icon={<User />} />
-				</>
-			)}
-			{kind === "clients" && (
-				<>
-					<Placeholder icon={<Tag />} />
-					<Placeholder icon={<Globe />} />
-				</>
-			)}
+			{others.map((Icon, index) => (
+				<Avatar key={index}>
+					<AvatarFallback className="text-muted-foreground">
+						<Icon />
+					</AvatarFallback>
+				</Avatar>
+			))}
 		</AvatarGroup>
 	);
 }

@@ -3,7 +3,7 @@ import { element, elements, makeEditor } from "@/lib/canvas/__tests__/_assets";
 import { flatAttributes } from "@/lib/canvas/element-attributes";
 import { isContentElement } from "@/lib/canvas/guards";
 import { SCENE_TYPE } from "@/lib/canvas/types";
-import { createScriptSink, createScriptWriter } from "../script-writer";
+import { createScriptWriter } from "../script-writer";
 
 describe("createScriptWriter", () => {
 	it("grows an element in the document as its text arrives", () => {
@@ -104,44 +104,5 @@ describe("createScriptWriter", () => {
 		expect(editor.children.map((node) => "type" in node && node.type)).toEqual([
 			"speech",
 		]);
-	});
-});
-
-describe("createScriptSink", () => {
-	it("lands every chunk on the canvas once flushed", () => {
-		const editor = makeEditor();
-		const sink = createScriptSink(editor);
-
-		sink.write("<speech>Once ");
-		sink.write("upon a time</speech>\n<speech>The end</speech>");
-		sink.flush();
-
-		expect(elements(editor)).toEqual([
-			["speech", "Once upon a time"],
-			["speech", "The end"],
-		]);
-	});
-
-	it("shows what has arrived while the stream is still open", async () => {
-		const editor = makeEditor();
-		const sink = createScriptSink(editor);
-
-		sink.write("<speech>Once upon a time</speech>");
-
-		await expect
-			.poll(() => elements(editor))
-			.toEqual([["speech", "Once upon a time"]]);
-	});
-
-	it("throws a write that failed when the stream ends", () => {
-		const editor = makeEditor();
-		editor.defaultModels = () => {
-			throw new Error("no models");
-		};
-		const sink = createScriptSink(editor);
-
-		sink.write("<image>A forest</image>");
-
-		expect(() => sink.flush()).toThrow("no models");
 	});
 });

@@ -11,7 +11,6 @@ export type TimelineClip = Sequence & { key: string };
 
 export type TimelineRow = {
 	key: string;
-	id: ElementRole;
 	label: string;
 	kind: LayerType;
 	clips: TimelineClip[];
@@ -70,7 +69,6 @@ export function buildTimelineRows(layout: RenderLayout): TimelineRow[] {
 		);
 		return lanes.map((lane, index) => ({
 			key: `${role}-${index}`,
-			id: role,
 			label: ROW_LABELS[role],
 			kind: lane[0].element.layer,
 			clips: lane.map((sequence) => ({
