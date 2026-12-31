@@ -1,7 +1,7 @@
 const ANIMATION =
 	"Best for animation and anything that isn't live action. Characters speak many languages.";
 
-// From each model's page on fal.ai, which bills Seedance per token and quotes this per second.
+// From each model's page on fal.ai, which bills Seedance per token: width * height * 24 / 1024 a second.
 export const FAL_VIDEO_MODELS = {
 	"Seedance 2.6": {
 		id: "bytedance/seedance-2.6",
