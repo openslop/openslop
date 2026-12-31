@@ -17,7 +17,7 @@ import { ProviderIcon } from "./provider-icon";
 
 /** The project's text model and the effort it runs at, which is medium when the model doesn't take the project's. */
 export function TextModelSelect(
-	props: Pick<ComponentProps<typeof ModelSelect>, "side" | "tooltip">,
+	props: Pick<ComponentProps<typeof ModelSelect>, "side">,
 ) {
 	const model = useDefaultModels().text;
 	const updateModels = useProject((state) => state.updateModels);
@@ -34,6 +34,7 @@ export function TextModelSelect(
 			type="text"
 			value={model}
 			onChange={(text) => updateModels({ text })}
+			tooltip="Model"
 			footer={
 				<EffortMenu levels={levels} value={effort} onChange={setEffort} />
 			}

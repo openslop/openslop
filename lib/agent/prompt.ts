@@ -19,6 +19,8 @@ const WORK = dedent`
     after it), then read_generation.
   - When you change a visual and the next video starts on its last frame (startFrame="previous"),
     update that video's Shot 1 in the same edit_script call.
+  - Use the default models. Change one only if the user asks, its provider isn't connected, or
+    it can't do what the script needs, and tell the user which model you picked and why.
   - Before a tool call, say in one short sentence what you're changing.
   - Finish by replying to the user.
   - Ask only when the answer would change the work. Otherwise decide and say what you chose.

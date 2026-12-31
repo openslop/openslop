@@ -34,10 +34,6 @@ import {
 const toastError = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/toast-error", () => ({ toastError }));
 
-vi.mock("@/app/components/canvas/workspace-context", () => ({
-	useShowWorkspace: () => true,
-}));
-
 let canvas: ReturnType<typeof mountOnCanvas>;
 let store: ProjectStore;
 afterEach(() => canvas.unmount());

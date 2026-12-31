@@ -4,13 +4,23 @@ import pickBy from "lodash/pickBy";
 import { nanoid } from "nanoid";
 import { DEFAULT_DURATION_SEC } from "@/lib/canvas/types";
 import { RUNWARE_VIDEO_MODELS } from "@/lib/connectors/video/runware/models";
-import type { Dimensions, MediaResolution } from "@/lib/project/aspect-ratio";
+import type {
+	AspectRatio,
+	Dimensions,
+	MediaResolution,
+} from "@/lib/project/aspect-ratio";
+import { renderPrompt } from "@/lib/connectors/name-refs";
 import { validateRunwareKey, withRunware } from "../runware";
 import { requestedSize } from "../requested-size";
 import { BaseVideoProvider, type VideoJob, type VideoRequest } from "./base";
 import { directionOf, type Direction } from "./direction";
 import { castOmni } from "./kling";
-import { castSeedance, SEEDANCE_2_5, type SeedanceLimits } from "./seedance";
+import {
+	castSeedance,
+	SEEDANCE_2_6,
+	SEEDANCE_2_6_FLASH,
+	type SeedanceLimits,
+} from "./seedance";
 
 type Sources = Direction & {
 	size: Dimensions;
@@ -83,7 +93,6 @@ const seedance =
 		const { prompt, referenceImages, referenceAudios } = await castSeedance(
 			sources,
 			limits,
-			(seat) => `@Image ${seat}`,
 		);
 		return {
 			positivePrompt: prompt,
@@ -91,6 +100,30 @@ const seedance =
 			...sources.size,
 		};
 	};
+
+/** Kling 4.5 takes only these 1080p frames, a little off the standard ones. */
+const KLING_4_5_SIZES: Record<AspectRatio, Dimensions> = {
+	"16:9": { width: 1888, height: 1072 },
+	"9:16": { width: 1072, height: 1888 },
+};
+
+/** Kling 4.5 takes no references or voices here, only a start frame. */
+const kling45: Conditioner = async ({
+	prompt,
+	startFrame,
+	size,
+	resolution,
+}) => {
+	const positivePrompt = renderPrompt(prompt);
+	if (startFrame)
+		return {
+			positivePrompt,
+			inputs: { frameImages: [{ image: startFrame, frame: "first" }] },
+			resolution,
+		};
+	const aspectRatio = size.height > size.width ? "9:16" : "16:9";
+	return { positivePrompt, ...KLING_4_5_SIZES[aspectRatio] };
+};
 
 type RunwareVideoTask = { status: string; videoURL?: string; cost?: number };
 
@@ -111,15 +144,8 @@ const omni = klingOmni({
 });
 
 const CONDITIONERS: Record<ModelId, Conditioner> = {
-	// Runware allows 0.2 s over the 15 s, which covers a cut running a frame long.
-	"bytedance:seedance@2.0-fast": seedance({
-		maxReferences: 9,
-		maxAudios: 3,
-		minAudioSec: 2,
-		totalAudioSec: 15,
-		voicesNeedPictures: true,
-	}),
-	"bytedance:seedance@2.5": seedance(SEEDANCE_2_5),
+	"bytedance:seedance@2.6": seedance(SEEDANCE_2_6),
+	"bytedance:seedance@2.6-flash": seedance(SEEDANCE_2_6_FLASH),
 	"klingai:kling-video@o3-standard": omni,
 	"klingai:kling-video@o3-pro": omni,
 	// 4.0 always makes sound and rejects providerSettings.
@@ -127,6 +153,7 @@ const CONDITIONERS: Record<ModelId, Conditioner> = {
 		soundSetting: false,
 		resolutionWithFrame: true,
 	}),
+	"klingai:kling-video@4.5-preview": kling45,
 };
 
 const runwareModel = (model: string) =>

@@ -19,10 +19,6 @@ import { getPromptText } from "@/lib/generation/inputs";
 import { MediaAssetTile } from "@/app/components/canvas/elements/asset-tiles";
 import { MediaPanelProvider, useMediaPanel } from "../media-panel-context";
 
-vi.mock("@/app/components/canvas/workspace-context", () => ({
-	useShowWorkspace: () => true,
-}));
-
 let canvas: ReturnType<typeof mountOnCanvas>;
 afterEach(() => canvas.unmount());
 

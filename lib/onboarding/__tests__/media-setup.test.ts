@@ -16,7 +16,7 @@ describe("mediaSetup", () => {
 	});
 
 	it("keeps a person's own pick over the default", () => {
-		const pick = { provider: "fal", model: "Seedance 2.5" } as const;
+		const pick = { provider: "fal", model: "Seedance 2.6" } as const;
 		expect(
 			mediaSetup({
 				...base,

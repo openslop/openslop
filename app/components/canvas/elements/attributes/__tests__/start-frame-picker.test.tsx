@@ -21,10 +21,6 @@ import { EditorPanelProvider } from "@/app/components/canvas/panel/editor-panel-
 import { PanelSection } from "@/app/components/canvas/panel/panel-card";
 import { DraftStartFrame, StartFramePicker } from "../start-frame-picker";
 
-vi.mock("@/app/components/canvas/workspace-context", () => ({
-	useShowWorkspace: () => true,
-}));
-
 vi.mock("../use-previous-pictures", () => ({
 	usePreviousPictures: () => ({ kind: "ready", pictures: [] }),
 }));

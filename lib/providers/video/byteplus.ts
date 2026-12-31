@@ -11,7 +11,7 @@ import {
 import { requestedSize } from "../requested-size";
 import { BaseVideoProvider, type VideoJob, type VideoRequest } from "./base";
 import { directionOf, type Direction } from "./direction";
-import { castSeedance, SEEDANCE_2_5, type SeedanceLimits } from "./seedance";
+import { castSeedance, type SeedanceLimits } from "./seedance";
 
 type BytePlusModel =
 	(typeof BYTEPLUS_VIDEO_MODELS)[keyof typeof BYTEPLUS_VIDEO_MODELS];
@@ -24,12 +24,8 @@ type Shot = Direction & {
 };
 
 const LIMITS: Record<BytePlusModel["id"], SeedanceLimits> = {
-	"dreamina-seedance-2-5-260628": SEEDANCE_2_5,
-	"dreamina-seedance-2-5-flash-261115": {
-		...SEEDANCE_2_5,
-		maxReferences: 10,
-		maxAudios: 5,
-	},
+	"dreamina-seedance-2-5-260628": { maxReferences: 30, maxAudios: 10 },
+	"dreamina-seedance-2-5-flash-261115": { maxReferences: 10, maxAudios: 5 },
 };
 
 // ModelArk's list price per million tokens for a task with no video input.
@@ -76,7 +72,6 @@ async function byteplusTask(shot: Shot) {
 	const { prompt, referenceImages, referenceAudios } = await castSeedance(
 		shot,
 		LIMITS[shot.model],
-		(seat) => `@Image ${seat}`,
 	);
 	return {
 		model: shot.model,

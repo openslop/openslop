@@ -3,11 +3,12 @@ import { dedent } from "@/lib/dedent";
 import { z } from "zod";
 import {
 	SPEECH_WORDS_PER_MINUTE,
-	videoLengthBudget,
+	VIDEO_LENGTH_SPECS,
 } from "@/lib/project/video-length";
 import { trimEndDef } from "@/lib/connectors/attributes/common";
 import { Hourglass } from "@/components/ui/icon";
-import { defineTool, seconds } from "./define-tool";
+import { seconds } from "@/lib/format";
+import { defineTool } from "./define-tool";
 
 const minutes = (sec: number) => (sec / 60).toFixed(1);
 
@@ -31,10 +32,10 @@ export const estimateTotalLength = defineTool({
 		const { length } = ctx.readProject().scriptSettings;
 		const estimate = `About ${seconds(runtime)} of video (${minutes(runtime)} minutes), carrying ${words} spoken words.`;
 
-		const budget = videoLengthBudget(length);
-		if (!budget) return `${estimate} Target: auto, so any length is fine.`;
+		if (length === "auto")
+			return `${estimate} Target: auto, so any length is fine.`;
 
-		const { minSec, maxSec } = budget;
+		const { minSec, maxSec } = VIDEO_LENGTH_SPECS[length];
 		const target = `${estimate} Target: ${length} (${seconds(minSec)} to ${seconds(maxSec)})`;
 		if (runtime < minSec)
 			return `${target} - under by ${seconds(minSec - runtime)}.`;

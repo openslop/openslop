@@ -282,7 +282,7 @@ export default function ComposerCopilot({
 							options={LANGUAGE_OPTIONS}
 							onChange={(next) => updateScriptSettings({ language: next })}
 						/>
-						<TextModelSelect tooltip="Model" />
+						<TextModelSelect />
 						<SettingPill
 							name="Length"
 							icon={<Hourglass />}
