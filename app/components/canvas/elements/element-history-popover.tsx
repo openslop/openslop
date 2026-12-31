@@ -86,27 +86,6 @@ function VersionThumbnail(viewed: MediaViewerProps) {
 	);
 }
 
-function ElementVersionThumbnail({
-	version: { result, createdAt },
-	name,
-}: {
-	version: ElementVersion;
-	name: string;
-}) {
-	const src = result.videoUrl ?? result.imageUrl;
-	if (!src) return null;
-	return (
-		<VersionThumbnail
-			src={src}
-			kind={result.videoUrl ? "video" : "image"}
-			name={name}
-			context="Version history"
-			createdAt={createdAt}
-			costUsd={result.costUsd}
-		/>
-	);
-}
-
 function ElementVersionRow({
 	version,
 	label,
@@ -118,7 +97,8 @@ function ElementVersionRow({
 	active: boolean;
 	onRestore: () => void;
 }) {
-	const { audioUrl, uploaded, costUsd } = version.result;
+	const { audioUrl, videoUrl, imageUrl, uploaded, costUsd } = version.result;
+	const visualUrl = videoUrl ?? imageUrl;
 	const volume = getVolumeGain(useGenerateControls().element);
 	return (
 		<li
@@ -129,7 +109,16 @@ function ElementVersionRow({
 			)}
 		>
 			<div className="flex items-center gap-2.5">
-				<ElementVersionThumbnail version={version} name={`version ${label}`} />
+				{visualUrl && (
+					<VersionThumbnail
+						src={visualUrl}
+						kind={videoUrl ? "video" : "image"}
+						name={`version ${label}`}
+						context="Version history"
+						createdAt={version.createdAt}
+						costUsd={costUsd}
+					/>
+				)}
 				<div className="flex min-w-0 flex-1 flex-col gap-0.5">
 					<span className="flex items-center gap-1.5 text-label-xs text-foreground">
 						<span className="font-numeric">v{label}</span>

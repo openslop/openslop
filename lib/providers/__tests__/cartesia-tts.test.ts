@@ -125,7 +125,7 @@ describe("collectVoices", () => {
 const MODEL = "sonic-3.6";
 
 describe("CartesiaTTS", () => {
-	const { upload } = spyBundleStore();
+	const { uploadedFile, uploadedCaptions } = spyBundleStore();
 
 	describe("generate", () => {
 		beforeEach(() => {
@@ -162,11 +162,7 @@ describe("CartesiaTTS", () => {
 
 			expect(result.output.result.audio).toBe("output.wav");
 			expect(result.output.result.timestamps).toBe("timestamps.json");
-			const [, , files] = upload.mock.calls[0];
-			const timestamps = files.find((f) => f.key === "timestamps");
-			if (!timestamps || !("data" in timestamps))
-				throw new Error("Captions were not written inline");
-			expect(JSON.parse(String(timestamps.data))).toEqual([
+			expect(uploadedCaptions()).toEqual([
 				{
 					text: "hello",
 					startMs: 0,
@@ -227,9 +223,8 @@ describe("CartesiaTTS", () => {
 				model: MODEL,
 			});
 
-			const [, , files] = upload.mock.calls[0];
-			const audio = files.find((file) => file.key === "audio");
-			if (!audio || !("data" in audio) || !Buffer.isBuffer(audio.data))
+			const audio = uploadedFile("audio");
+			if (!Buffer.isBuffer(audio.data))
 				throw new Error("Expected the audio file to carry its bytes");
 			expect(audio.contentType).toBe("audio/wav");
 			expect(audio.data.toString("latin1", 0, 4)).toBe("RIFF");
@@ -253,9 +248,8 @@ describe("CartesiaTTS", () => {
 				encoding: "pcm_f32le",
 				sample_rate: 44100,
 			});
-			const [, , files] = upload.mock.calls[0];
-			const audio = files.find((file) => file.key === "audio");
-			if (!audio || !("data" in audio) || !Buffer.isBuffer(audio.data))
+			const audio = uploadedFile("audio");
+			if (!Buffer.isBuffer(audio.data))
 				throw new Error("Expected the audio file to carry its bytes");
 			const WAVE_FORMAT_IEEE_FLOAT = 3;
 			expect(audio.data.readUInt16LE(20)).toBe(WAVE_FORMAT_IEEE_FLOAT);
@@ -311,11 +305,7 @@ describe("CartesiaTTS", () => {
 				model: MODEL,
 			});
 
-			const [, , files] = upload.mock.calls[0];
-			const timestamps = files.find((file) => file.key === "timestamps");
-			if (!timestamps || !("data" in timestamps))
-				throw new Error("Captions were not written inline");
-			expect(JSON.parse(String(timestamps.data))).toMatchObject([
+			expect(uploadedCaptions()).toMatchObject([
 				{ text: "hello", startMs: 0, endMs: 400 },
 				{ text: "world", startMs: 500, endMs: 900 },
 			]);

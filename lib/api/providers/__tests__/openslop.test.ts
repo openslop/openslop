@@ -115,8 +115,8 @@ describe("hostedProviderFor", () => {
 	});
 
 	it("throws for a model OpenSlop does not host", () => {
-		expect(() => hostedProviderFor("video", "Seedance 2.5")).toThrow(
-			'"openslop" has no video model "Seedance 2.5"',
+		expect(() => hostedProviderFor("video", "Kling 3 Omni Pro")).toThrow(
+			'"openslop" has no video model "Kling 3 Omni Pro"',
 		);
 	});
 });

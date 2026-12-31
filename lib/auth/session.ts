@@ -23,6 +23,8 @@ export async function sendMagicLink({
 		email,
 		options: { emailRedirectTo: callbackUrl(), shouldCreateUser, data },
 	});
+	if (error?.code === "otp_disabled")
+		throw new Error("No account uses this email", { cause: error });
 	if (error) throw error;
 }
 

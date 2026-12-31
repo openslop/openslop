@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import { Thumbnail, ThumbnailFace } from "@/components/ui/thumbnail";
 import { getVolumeGain } from "@/lib/canvas/element-playback";
 import { cn } from "@/lib/utils";
@@ -11,76 +10,45 @@ import { mediaTint } from "./media-tint";
 import { TileCorner } from "./tile-actions";
 import { UploadedBadge } from "./uploaded-badge";
 
-function AudioFace({ children }: { children: ReactNode }) {
+export function AudioResultPreview() {
+	const { element, job, queuedReason, result, error, cancel } =
+		useGenerateControls();
+	const generating = job?.state === "generating";
+	const src = generating ? undefined : result?.audioUrl;
+	const status = job && (
+		<GenerationStatus job={job} queuedReason={queuedReason} onCancel={cancel} />
+	);
 	return (
 		<Thumbnail fullWidth className="group/tile relative">
 			<ThumbnailFace look="muted" className="@container/tile">
-				{children}
+				{src ? (
+					<>
+						<div
+							className={cn(
+								"absolute inset-0 timeline-preview-surface",
+								mediaTint(element.type),
+							)}
+						>
+							<AudioPlayer
+								key={src}
+								src={src}
+								volume={getVolumeGain(element)}
+								layout="stacked"
+								corner={status}
+							/>
+						</div>
+						<TileCorner position="bottom-right">
+							<UploadedBadge />
+						</TileCorner>
+					</>
+				) : (
+					<>
+						<DitherLoader type={element.type} generating={generating} />
+						{error && <ErrorMessage message={error} />}
+						{status && <TileCorner>{status}</TileCorner>}
+					</>
+				)}
 			</ThumbnailFace>
 		</Thumbnail>
-	);
-}
-
-function AudioResult({ src }: { src: string }) {
-	const { element, job, queuedReason, cancel } = useGenerateControls();
-	return (
-		<AudioFace>
-			<div
-				className={cn(
-					"absolute inset-0 timeline-preview-surface",
-					mediaTint(element.type),
-				)}
-			>
-				<AudioPlayer
-					key={src}
-					src={src}
-					volume={getVolumeGain(element)}
-					layout="stacked"
-					corner={
-						job && (
-							<GenerationStatus
-								job={job}
-								queuedReason={queuedReason}
-								onCancel={cancel}
-							/>
-						)
-					}
-				/>
-			</div>
-			<TileCorner position="bottom-right">
-				<UploadedBadge />
-			</TileCorner>
-		</AudioFace>
-	);
-}
-
-function AudioPlaceholder() {
-	const { element, job, queuedReason, error, cancel } = useGenerateControls();
-	return (
-		<AudioFace>
-			<DitherLoader
-				type={element.type}
-				generating={job?.state === "generating"}
-			/>
-			{error && <ErrorMessage message={error} />}
-			{job && (
-				<TileCorner>
-					<GenerationStatus
-						job={job}
-						queuedReason={queuedReason}
-						onCancel={cancel}
-					/>
-				</TileCorner>
-			)}
-		</AudioFace>
-	);
-}
-
-export function AudioResultPreview() {
-	const { result, job } = useGenerateControls();
-	return result?.audioUrl && job?.state !== "generating" ? (
-		<AudioResult src={result.audioUrl} />
-	) : (
-		<AudioPlaceholder />
 	);
 }

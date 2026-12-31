@@ -13,6 +13,10 @@ import {
 } from "@/lib/project/store";
 import { TEMPLATES } from "@/lib/templates/templates";
 import { click } from "../canvas/__tests__/_mount";
+import {
+	EditorPanelProvider,
+	useEditorPanel,
+} from "@/app/components/canvas/panel/editor-panel-context";
 import ComposerHero from "../composer-hero";
 
 const state = vi.hoisted(() => {
@@ -64,6 +68,13 @@ vi.mock("../copilot/composer-copilot", () => ({
 const container = document.body.appendChild(document.createElement("div"));
 let root: Root;
 let store: ProjectStore;
+type ActivePanel = ReturnType<typeof useEditorPanel>["active"];
+let activePanel: ActivePanel;
+
+function PanelReader({ onRead }: { onRead: (active: ActivePanel) => void }) {
+	onRead(useEditorPanel().active);
+	return null;
+}
 
 beforeEach(() => {
 	store = createProjectStore(
@@ -85,7 +96,10 @@ function renderWith(textModel: ModelRef, balanceUsd: string) {
 	act(() =>
 		root.render(
 			<ProjectStoreProvider store={store}>
-				<ComposerHero />
+				<EditorPanelProvider>
+					<ComposerHero />
+					<PanelReader onRead={(active) => (activePanel = active)} />
+				</EditorPanelProvider>
 			</ProjectStoreProvider>,
 		),
 	);
@@ -131,6 +145,7 @@ describe("ComposerHero", () => {
 		await act(async () => submitButton()?.click());
 
 		expect(state.send).not.toHaveBeenCalled();
+		expect(activePanel).toBeNull();
 		expect(store.getState().brief).toBe("a cat learns to surf");
 		expect(addFundsDialog()).not.toBeNull();
 	});
@@ -167,18 +182,22 @@ describe("ComposerHero", () => {
 
 	it("leaves the composer for the canvas Sloppy writes on", async () => {
 		renderWith(BYOK_MODEL, "0");
+		expect(activePanel).toBeNull();
 
 		await act(async () => submitButton()?.click());
 
 		expect(state.openWorkspace).toHaveBeenCalledOnce();
+		expect(activePanel).toBe("sloppy");
 	});
 
-	it("skips to a blank canvas without starting Sloppy", async () => {
+	it("skips to a blank canvas with the Sloppy panel open, without starting Sloppy", async () => {
 		renderWith(BYOK_MODEL, "0");
+		expect(activePanel).toBeNull();
 
 		await act(async () => skipButton()?.click());
 
 		expect(state.openWorkspace).toHaveBeenCalledOnce();
+		expect(activePanel).toBe("sloppy");
 		expect(state.send).not.toHaveBeenCalled();
 	});
 

@@ -24,9 +24,6 @@ import { AddMediaButton } from "../element-media-picker";
 const element = createCanvasElement("image", { text: "a fox" });
 const FOX = "https://cdn.example/fox.png";
 
-vi.mock("@/app/components/canvas/workspace-context", () => ({
-	useShowWorkspace: () => true,
-}));
 const UPLOADED = "https://cdn.example/owl.png";
 vi.mock("@vercel/blob/client", () => ({
 	upload: async () => ({ url: UPLOADED }),

@@ -1,31 +1,38 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { UIMessageChunk } from "ai";
+import {
+	convertArrayToReadableStream,
+	convertReadableStreamToArray,
+} from "ai/test";
 import { tapToolInputText } from "../tap-tool-input";
 
-/** Each opened sink as the text it was written, then "|" once flushed. */
+const FIELDS = new Map([["write_script", "osml"]]);
+
+/** What each tapped call wrote, and the chunks that came out. */
 const run = async (chunks: UIMessageChunk[]) => {
-	const sinks: string[][] = [];
-	const passed: UIMessageChunk[] = [];
-	const stream = new ReadableStream<UIMessageChunk>({
-		start(controller) {
-			chunks.forEach((chunk) => controller.enqueue(chunk));
-			controller.close();
-		},
-	}).pipeThrough(
-		tapToolInputText(new Map([["write_script", "osml"]]), () => {
-			const writes: string[] = [];
-			sinks.push(writes);
-			return {
-				write: (chunk) => void writes.push(chunk),
-				flush: () => void writes.push("|"),
-			};
-		}),
+	const calls: string[][] = [];
+	const passed = await convertReadableStreamToArray(
+		convertArrayToReadableStream(chunks).pipeThrough(
+			tapToolInputText(FIELDS, () => {
+				const writes: string[] = [];
+				calls.push(writes);
+				return (text) => void writes.push(text);
+			}),
+		),
 	);
-	const reader = stream.getReader();
-	for (let next = await reader.read(); !next.done; next = await reader.read()) {
-		passed.push(next.value);
-	}
-	return { sinks, passed };
+	return { written: calls.map((writes) => writes.join("")), passed };
+};
+
+/** A tapped stream still open, and what it passes on once read to its end. */
+const openStream = (write: (text: string) => void) => {
+	const { readable, writable } = tapToolInputText(FIELDS, () => write);
+	const writer = writable.getWriter();
+	return {
+		// A failed write rejects these too; `passed` is what reports it.
+		send: (...chunks: UIMessageChunk[]) =>
+			chunks.forEach((chunk) => void writer.write(chunk).catch(() => {})),
+		passed: convertReadableStreamToArray(readable),
+	};
 };
 
 const start = (toolCallId: string, toolName = "write_script") =>
@@ -47,7 +54,7 @@ const available = (
 	}) as const;
 
 describe("tapToolInputText", () => {
-	it("writes the field as it streams, unescaped, and flushes once the call is whole", async () => {
+	it("writes the field unescaped and passes every chunk on", async () => {
 		const chunks = [
 			start("w"),
 			delta("w", '{"os'),
@@ -57,36 +64,62 @@ describe("tapToolInputText", () => {
 			available("w", '<speech>Hi\n"there"</speech>'),
 		];
 
-		const { sinks, passed } = await run(chunks);
+		const { written, passed } = await run(chunks);
 
-		expect(sinks).toEqual([["<speech>Hi", '\n"there"', "</speech>", "|"]]);
+		expect(written).toEqual(['<speech>Hi\n"there"</speech>']);
 		expect(passed).toEqual(chunks);
 	});
 
-	it("never writes a half-arrived escape", async () => {
-		const { sinks } = await run([
-			start("w"),
-			delta("w", '{"osml":"a\\'),
-			delta("w", 'nb"}'),
-			available("w", "a\nb"),
-		]);
+	it("writes what has arrived while the call is still streaming, tokens that arrive together at once", async () => {
+		const write = vi.fn();
+		const { send } = openStream(write);
 
-		expect(sinks[0]?.join("")).toBe("a\nb|");
+		send(start("w"), delta("w", '{"osml":"Once '), delta("w", "upon"));
+		await vi.waitFor(() => expect(write).toHaveBeenCalled());
+		send(delta("w", " a time"));
+		await vi.waitFor(() => expect(write).toHaveBeenCalledTimes(2));
+
+		expect(write.mock.calls).toEqual([["Once upon"], [" a time"]]);
+	});
+
+	it("never writes a half-arrived escape", async () => {
+		const write = vi.fn();
+		const { send } = openStream(write);
+
+		send(start("w"), delta("w", '{"osml":"a\\'));
+		await vi.waitFor(() => expect(write).toHaveBeenCalled());
+		send(delta("w", 'nb"}'));
+		await vi.waitFor(() => expect(write).toHaveBeenCalledTimes(2));
+
+		expect(write.mock.calls).toEqual([["a"], ["\nb"]]);
 	});
 
 	it("writes a call that arrives unstreamed whole", async () => {
-		const { sinks } = await run([available("w", "<speech>Hi</speech>")]);
+		const { written } = await run([available("w", "<speech>Hi</speech>")]);
 
-		expect(sinks).toEqual([["<speech>Hi</speech>", "|"]]);
+		expect(written).toEqual(["<speech>Hi</speech>"]);
 	});
 
 	it("leaves other tools' calls alone", async () => {
-		const { sinks } = await run([
+		const { written } = await run([
 			start("e", "edit_script"),
 			delta("e", '{"osml":"<speech>no</speech>"}'),
 			available("e", "<speech>no</speech>", "edit_script"),
 		]);
 
-		expect(sinks).toEqual([]);
+		expect(written).toEqual([]);
+	});
+
+	it.each([
+		["while the call streams", delta("w", '{"osml":"Hi')],
+		["once the call is whole", available("w", "Hi")],
+	])("fails the stream when a write fails %s", async (_when, chunk) => {
+		const { send, passed } = openStream(() => {
+			throw new Error("no models");
+		});
+
+		send(start("w"), chunk);
+
+		await expect(passed).rejects.toThrow("no models");
 	});
 });

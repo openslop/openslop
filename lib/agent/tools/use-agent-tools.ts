@@ -11,7 +11,7 @@ import { findElementById, requireElement } from "@/lib/canvas/editor-ops";
 import { serializeOSMLWithScenes } from "@/lib/canvas/osml-serializer";
 import { getContentElements } from "@/lib/canvas/scenes";
 import { estimateSpeechLengths } from "@/lib/canvas/spoken-words";
-import { isGeneratable } from "@/lib/canvas/types";
+import { isGeneratable, outputKindOf } from "@/lib/canvas/types";
 import { estimateRuntime } from "@/lib/render/estimate-runtime";
 import { estimateVisualSpans } from "@/lib/render/visual-spans";
 import {
@@ -21,7 +21,7 @@ import {
 } from "@/lib/captions/auto-captions";
 import { useCaptionMedia } from "@/lib/captions/use-caption-media";
 import { resolveModel } from "@/lib/connectors/models";
-import { useCreateConnector } from "@/lib/connectors/use-create-connector";
+import { HttpTTSGateway } from "@/lib/gateway/http";
 import { uploadedMedia } from "@/lib/project/media";
 import { useProjectId } from "@/lib/project/project-provider";
 import { useGenerationQueue } from "@/lib/generation/generation-queue-provider";
@@ -37,7 +37,6 @@ import { useAccountStoreHandle } from "@/lib/user/account-store-provider";
 import {
 	commitUploaded,
 	isUploadable,
-	uploadKindOf,
 	uploadedResult,
 } from "@/lib/upload/uploaded-result";
 import { elementResult, resultView } from "../element-result";
@@ -55,7 +54,6 @@ export function useAgentTools() {
 	const buildContext = useBuildContext();
 	const projectId = useProjectId();
 	const captionMedia = useCaptionMedia();
-	const createConnector = useCreateConnector();
 
 	return useCallback(
 		(
@@ -169,32 +167,27 @@ export function useAgentTools() {
 					return commitUploaded(
 						queue,
 						buildNode(element, buildContext()),
-						uploadedMedia(store.getState().media, url, uploadKindOf(element)),
+						uploadedMedia(
+							store.getState().media,
+							url,
+							outputKindOf(element.type),
+						),
 					);
 				},
 				viewMedia: async (item) => resultView(await uploadedResult(item)),
 				searchVoices: (name, params) =>
-					createConnector(
-						"speech",
-						resolveModel(
+					new HttpTTSGateway({
+						projectId,
+						model: resolveModel(
 							"speech",
 							voiceOf(editor.children, name),
 							editor.defaultModels().speech,
 						),
-					).searchVoices(params),
+					}).searchVoices(params),
 				...pick(store.getState(), PROJECT_SETTERS),
 			};
 			return executeToolCall(call, ctx);
 		},
-		[
-			editor,
-			store,
-			account,
-			queue,
-			buildContext,
-			projectId,
-			captionMedia,
-			createConnector,
-		],
+		[editor, store, account, queue, buildContext, projectId, captionMedia],
 	);
 }

@@ -4,7 +4,7 @@ import { createCanvasElement } from "@/lib/canvas/create-canvas-element";
 import { projectSettings } from "@/lib/generation/__tests__/_context";
 import { pluginCtx, readsOf } from "./_plugin-ctx";
 
-const SEEDANCE = { provider: "runware", model: "Seedance 2 Fast" } as const;
+const SEEDANCE = { provider: "runware", model: "Seedance 2.6 Flash" } as const;
 const MUSE_IMAGE = { provider: "openslop", model: "Muse Image" } as const;
 const image = createCanvasElement("image", { id: "i1" });
 const portraitSettings = projectSettings({ aspectRatio: "9:16" });
@@ -29,7 +29,7 @@ describe("createDimensionsPlugin", () => {
 		[
 			"a video at the resolution it names",
 			"video",
-			{ model: "Seedance 2.5", resolution: "1080p" },
+			{ model: "Seedance 2.6", resolution: "1080p" },
 			{ resolution: "1080p", width: 1080, height: 1920 },
 		],
 		[

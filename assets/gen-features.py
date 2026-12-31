@@ -957,7 +957,7 @@ def card_generate(theme):
     COLX = CX + CW + 24
     COLW = SX + SW - 14 - COLX
     rows = [
-        ("video", "Video", ("Seedance 2 Fast", "runware"), None, ["Slow motion on the drift, smoke billowing off the", "rear tyres as the car swings back into line."], "media"),
+        ("video", "Video", ("Seedance 2.6 Flash", "runware"), None, ["Slow motion on the drift, smoke billowing off the", "rear tyres as the car swings back into line."], "media"),
         ("speech", "Speech", None, None, ["The rear wheels broke loose. Takeshi kept the", "wheel light and let the silvia swing."], "audio"),
         ("sound", "Sound", ("Eleven Text to Sound v3", "elevenlabs"), None, ["tyre screech, long and close"], "audio"),
     ]

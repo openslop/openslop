@@ -8,9 +8,6 @@ import { createProjectStore } from "@/lib/project/store";
 import { chooseFiles, pngFile } from "@/lib/upload/__tests__/_files";
 import { MediaPicker } from "../media-picker";
 
-vi.mock("@/app/components/canvas/workspace-context", () => ({
-	useShowWorkspace: () => true,
-}));
 vi.mock("@/lib/upload/upload-file", () => ({
 	uploadFile: async (_: string, { name }: File) => `https://blob/${name}`,
 }));

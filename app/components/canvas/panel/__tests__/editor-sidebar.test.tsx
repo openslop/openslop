@@ -8,10 +8,6 @@ import { click } from "@/app/components/canvas/__tests__/_mount";
 import { EditorPanelProvider } from "../editor-panel-context";
 import { EditorSidebar } from "../editor-sidebar";
 
-let hasScript = true;
-vi.mock("@/app/components/canvas/workspace-context", () => ({
-	useShowWorkspace: () => hasScript,
-}));
 vi.mock("next/link", () => import("@/app/components/__tests__/_link"));
 vi.mock("next/navigation", () => ({ useRouter: () => ({}) }));
 vi.mock("@/lib/generation/generation-queue-provider", () => ({
@@ -56,7 +52,6 @@ const open = () => {
 const openPanel = () => container.querySelector("h2")?.textContent;
 
 afterEach(() => {
-	hasScript = true;
 	act(() => root.unmount());
 });
 
@@ -73,12 +68,10 @@ describe("EditorSidebar", () => {
 		expect(container.textContent).not.toContain("caption settings");
 	});
 
-	it("opens an empty project on Sloppy, where the first prompt is answered", async () => {
-		hasScript = false;
-
+	it("starts with no panel open", async () => {
 		await open();
 
-		expect(openPanel()).toBe("Sloppy");
+		expect(openPanel()).toBeUndefined();
 	});
 
 	it("asks before going Home while media generates", async () => {

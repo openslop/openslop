@@ -50,7 +50,7 @@ vi.mock("@/lib/api/auth", () => ({
 /** The model each hosted route serves; a body with a prompt names it unless it says otherwise. */
 const HOSTED_MODELS: Record<string, string> = {
 	image: "Seedream 5 Lite",
-	video: "Seedance 2 Fast",
+	video: "Seedance 2.6 Flash",
 	music: "Eleven Music v2.5",
 	sound: "Eleven Text to Sound v3",
 	speech: "Sonic 3.6",

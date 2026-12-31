@@ -48,27 +48,27 @@ describe("coverScale", () => {
 
 describe("motionTransform — ramped effects move from start to end", () => {
 	it("pushIn zoom grows across the duration", () => {
-		const start = parseTransform(motionTransform("pushIn", 0, 90));
-		const end = parseTransform(motionTransform("pushIn", 90, 90));
+		const start = parseTransform(motionTransform("pushIn", 0, 90, 16 / 9));
+		const end = parseTransform(motionTransform("pushIn", 90, 90, 16 / 9));
 		expect(end.scale).toBeGreaterThan(start.scale);
 	});
 
 	it("pullOut zoom shrinks across the duration", () => {
-		const start = parseTransform(motionTransform("pullOut", 0, 90));
-		const end = parseTransform(motionTransform("pullOut", 90, 90));
+		const start = parseTransform(motionTransform("pullOut", 0, 90, 16 / 9));
+		const end = parseTransform(motionTransform("pullOut", 90, 90, 16 / 9));
 		expect(end.scale).toBeLessThan(start.scale);
 	});
 
 	it("panRight tx ramps from negative to positive", () => {
-		const start = parseTransform(motionTransform("panRight", 0, 90));
-		const end = parseTransform(motionTransform("panRight", 90, 90));
+		const start = parseTransform(motionTransform("panRight", 0, 90, 16 / 9));
+		const end = parseTransform(motionTransform("panRight", 90, 90, 16 / 9));
 		expect(start.tx).toBeLessThan(0);
 		expect(end.tx).toBeGreaterThan(0);
 	});
 
 	it("rotateSlow rotation ramps from 0 to its peak", () => {
-		const start = parseTransform(motionTransform("rotateSlow", 0, 90));
-		const end = parseTransform(motionTransform("rotateSlow", 90, 90));
+		const start = parseTransform(motionTransform("rotateSlow", 0, 90, 16 / 9));
+		const end = parseTransform(motionTransform("rotateSlow", 90, 90, 16 / 9));
 		expect(Math.abs(start.rotation)).toBeLessThan(0.01);
 		expect(end.rotation).toBeGreaterThan(start.rotation);
 	});

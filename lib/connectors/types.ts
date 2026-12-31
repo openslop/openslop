@@ -305,13 +305,6 @@ export type VoicePreviewResponse = z.infer<typeof VoicePreviewResponseSchema>;
 
 export type VoiceSearchParams = z.infer<typeof voiceSearchParamsSchema>;
 
-export interface TTSConnector extends Connector {
-	readonly type: "speech";
-	generate(params: TTSGenerateParams): Promise<TTSResult>;
-	searchVoices(params: VoiceSearchParams): Promise<VoiceInfo[]>;
-	voicePreview(voiceId: string): Promise<HostedVoicePreview>;
-}
-
 export type VideoGenerateParams = ConnectorGenerateParams & {
 	characterAssets?: Character[];
 	referenceImages?: string[];

@@ -45,9 +45,6 @@ vi.mock("@/lib/project/project-provider", () => ({
 	useProjectId: () => "project-1",
 }));
 
-vi.mock("@/app/components/canvas/workspace-context", () => ({
-	useShowWorkspace: () => true,
-}));
 vi.mock("@/app/components/canvas/elements/audio-player", () => ({
 	AudioPlayer: () => null,
 }));

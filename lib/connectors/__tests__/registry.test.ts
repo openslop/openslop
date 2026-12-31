@@ -3,6 +3,7 @@ import { asset, element } from "@/lib/canvas/__tests__/_assets";
 import { buildNode } from "@/lib/generation/generation-graph";
 import { GenerationQueue } from "@/lib/generation/queue";
 import { buildCtx, projectSettings } from "@/lib/generation/__tests__/_context";
+import { PREVIOUS_VISUAL, START_FRAME_ATTR } from "../video/start-frame";
 import { mockGatewaySuccess } from "./_gateway-mock";
 
 describe("DEFAULT_CONNECTOR_REGISTRY", () => {
@@ -81,4 +82,26 @@ describe("DEFAULT_CONNECTOR_REGISTRY", () => {
 			/turnaround.*Red.*red hood/,
 		);
 	});
+
+	it.each(["image", "video"] as const)(
+		"refuses to generate a blank %s for the video that opens on it",
+		async (type) => {
+			const fetch = vi.spyOn(globalThis, "fetch");
+			const style = asset("asset_style", { text: "noir" });
+			const blank = element("blank", type, "");
+			const video = element("vid", "video", "the door opens", {
+				[START_FRAME_ATTR]: PREVIOUS_VISUAL,
+			});
+			const queue = new GenerationQueue();
+
+			queue.enqueueGraph([buildNode(video, buildCtx([style, blank, video]))]);
+
+			await vi.waitFor(() => expect(queue.isBusy()).toBe(false));
+			expect(fetch).not.toHaveBeenCalled();
+			expect(queue.outcomes()).toMatchObject({
+				blank: { state: "failed" },
+				vid: { state: "failed" },
+			});
+		},
+	);
 });
