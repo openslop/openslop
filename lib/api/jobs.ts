@@ -51,7 +51,7 @@ const JOB_POLL_COLUMNS = selectColumns(JobPollRowSchema);
 
 export async function createJob(input: {
 	userId: string;
-	projectId?: string | null;
+	projectId?: string;
 	connectorType: ConnectorType;
 	request: JobRow["request"];
 	status?: JobStatus;
@@ -61,7 +61,7 @@ export async function createJob(input: {
 		.from("jobs")
 		.insert({
 			user_id: input.userId,
-			project_id: input.projectId ?? null,
+			project_id: input.projectId,
 			connector_type: input.connectorType,
 			request: input.request,
 			status: input.status,

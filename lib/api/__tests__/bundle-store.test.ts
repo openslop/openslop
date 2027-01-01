@@ -20,7 +20,6 @@ describe("upload", () => {
 	const putMock = vi.fn();
 
 	beforeEach(() => {
-		blobStore.url = "https://blob.example.com";
 		putMock.mockResolvedValue({ url: "https://blob/stored" });
 		vi.doMock("@vercel/blob", () => ({
 			put: (...args: unknown[]) => putMock(...args),

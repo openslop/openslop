@@ -9,13 +9,12 @@ type XmlTag = {
 const ATTRIBUTE_PATTERN = /\b(\w+)="([^"]*)"/g;
 
 export function parseXmlTag(tagString: string): XmlTag {
-	const trimmed = tagString.trim();
 	const attributes = Object.fromEntries(
-		Array.from(trimmed.matchAll(ATTRIBUTE_PATTERN), ([, key, value]) => [
+		Array.from(tagString.matchAll(ATTRIBUTE_PATTERN), ([, key, value]) => [
 			key,
 			unescapeXml(value),
 		]),
 	);
-	const [rawTag] = trimmed.split(/\s/, 1);
+	const [rawTag] = tagString.split(/\s/, 1);
 	return { tag: rawTag.replace(/\/$/, ""), attributes };
 }

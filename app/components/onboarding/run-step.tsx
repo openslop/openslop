@@ -207,9 +207,7 @@ function Fact({
 }) {
 	return (
 		<span className="flex items-center gap-1.5 font-medium text-foreground">
-			<span className="inline-flex shrink-0 items-center justify-center">
-				{icon}
-			</span>
+			{icon}
 			<span>{children}</span>
 			{info && <InfoTip label={info} />}
 		</span>

@@ -9,11 +9,11 @@ export function insertElement(
 	editor: Editor,
 	type: ElementType,
 	at: Path,
-	overrides?: Pick<CreateElementOptions, "attrs" | "text">,
+	{ attrs, text }: Pick<CreateElementOptions, "attrs" | "text"> = {},
 ): string {
 	const node = createCanvasElement(type, {
-		attrs: overrides?.attrs,
-		text: overrides?.text?.trim(),
+		attrs,
+		text: text?.trim(),
 		defaultModels: editor.defaultModels(),
 	});
 	Transforms.insertNodes(editor, node, { at });

@@ -12,7 +12,6 @@ import type { AssetResult } from "@/lib/connectors/types";
 import type { GeneratableElement } from "@/lib/canvas/types";
 import type { GenerationJob } from "@/lib/generation/element-generation";
 import type { ElementNode } from "@/lib/generation/graph";
-import { useGenerationJob } from "./use-generation-job";
 import { useQueuedReason } from "./use-queued-reason";
 
 export type GenerateControls = {
@@ -34,7 +33,7 @@ export function useGenerate(element: GeneratableElement): GenerateControls {
 	const node = useLiveNode(element);
 	const result = useQueueSelector((q) => q.getResult(node.id));
 	const error = useQueueSelector((q) => errorOf(q.getGeneration(node.id)));
-	const job = useGenerationJob(node.id);
+	const job = useQueueSelector((q) => q.getJob(node.id));
 	const queuedReason = useQueuedReason(node.id);
 	const staleReason = useQueueSelector((q) => staleReasonOf(node, q));
 

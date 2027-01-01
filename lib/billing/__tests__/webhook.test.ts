@@ -208,7 +208,7 @@ describe("fundsEntriesFor", () => {
 });
 
 describe("recordFundsEntries", () => {
-	beforeEach(() => upsert.mockReset().mockResolvedValue({ error: null }));
+	beforeEach(() => upsert.mockResolvedValue({ error: null }));
 
 	it("adds nothing for a replayed event's rows", async () => {
 		await recordFundsEntries([PURCHASE]);

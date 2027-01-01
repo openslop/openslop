@@ -16,7 +16,7 @@ function makeGateway(
 	return {
 		generate: async (params) => {
 			result = await generateImpl(params);
-			return { jobId: result.id || "job", status: "pending" };
+			return { jobId: result.id, status: "pending" };
 		},
 		poll: async (jobId) => {
 			if (!result) throw new Error("generate was not called");
@@ -30,29 +30,24 @@ class TestAssetConnector extends BaseAssetConnector<TestParams, TestResult> {
 	readonly assetKey = "image";
 
 	constructor(
-		config: ResolvedConnectorConfig,
-		generateFn?: (params: TestParams) => Promise<BundleResponse>,
-		costUsd?: number | null,
+		generateFn: (params: TestParams) => Promise<BundleResponse>,
+		costUsd?: number,
 	) {
-		super(
-			makeGateway(
-				generateFn ??
-					(async () => ({
-						id: "x",
-						type: "image",
-						provider: "mock",
-						result: {},
-					})),
-				costUsd,
-			),
-			config,
-		);
+		super(makeGateway(generateFn, costUsd), config);
 	}
 }
 
 const config: ResolvedConnectorConfig = {
 	projectId: "project-1",
 	model: { provider: "openslop", model: "Seedream 5 Lite" },
+};
+
+const RESPONSE: BundleResponse = {
+	id: "abc",
+	type: "image",
+	provider: "mock",
+	result: { image: "output.png" },
+	metadata: { durationSec: 5 },
 };
 
 describe("BaseAssetConnector", () => {
@@ -62,7 +57,7 @@ describe("BaseAssetConnector", () => {
 
 	describe("resolveBundle", () => {
 		it("defaults duration to 0 when metadata is missing", async () => {
-			const connector = new TestAssetConnector(config);
+			const connector = new TestAssetConnector(vi.fn());
 			const bundle = new AssetBundle(
 				"https://blob.example.com/assets/image/mock/xyz",
 				{
@@ -77,15 +72,8 @@ describe("BaseAssetConnector", () => {
 
 	describe("_generate (via generate)", () => {
 		it("submits then polls the gateway and resolves the bundle", async () => {
-			const response: BundleResponse = {
-				id: "abc",
-				type: "image",
-				provider: "mock",
-				result: { image: "output.png" },
-				metadata: { durationSec: 5 },
-			};
-			const generateFn = vi.fn().mockResolvedValue(response);
-			const connector = new TestAssetConnector(config, generateFn);
+			const generateFn = vi.fn().mockResolvedValue(RESPONSE);
+			const connector = new TestAssetConnector(generateFn);
 
 			const result = await connector.generate({ prompt: "test" });
 
@@ -101,13 +89,7 @@ describe("BaseAssetConnector", () => {
 
 		it("carries the job's cost onto the result", async () => {
 			const connector = new TestAssetConnector(
-				config,
-				vi.fn().mockResolvedValue({
-					id: "abc",
-					type: "image",
-					provider: "mock",
-					result: { image: "output.png" },
-				}),
+				vi.fn().mockResolvedValue(RESPONSE),
 				0.04,
 			);
 
@@ -117,13 +99,7 @@ describe("BaseAssetConnector", () => {
 
 		it("polls with the caller's abort signal", async () => {
 			const connector = new TestAssetConnector(
-				config,
-				vi.fn().mockResolvedValue({
-					id: "abc",
-					type: "image",
-					provider: "mock",
-					result: { image: "output.png" },
-				}),
+				vi.fn().mockResolvedValue(RESPONSE),
 			);
 			const poll = vi.spyOn(connector["gateway"], "poll");
 			const { signal } = new AbortController();
@@ -135,7 +111,7 @@ describe("BaseAssetConnector", () => {
 
 		it("submits no job once the caller has cancelled", async () => {
 			const generateFn = vi.fn();
-			const connector = new TestAssetConnector(config, generateFn);
+			const connector = new TestAssetConnector(generateFn);
 			const controller = new AbortController();
 			controller.abort();
 

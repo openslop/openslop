@@ -346,13 +346,6 @@ describe("CartesiaTTS", () => {
 		});
 
 		it("forwards emotion controls to Cartesia", async () => {
-			mockGenerate.mockReturnValue(
-				streamOf([
-					{ type: "chunk", audio: pcmChunk(1) },
-					{ type: "done", done: true },
-				]),
-			);
-
 			const provider = new CartesiaTTS("test-key");
 			await provider.generate({
 				prompt: "test",
