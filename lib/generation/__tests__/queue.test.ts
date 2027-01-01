@@ -371,6 +371,15 @@ describe("GenerationQueue", () => {
 			expect(versionOf(generationQueue.getGeneration("d4"))?.pinned).toBe(true);
 		});
 
+		it("tells its listeners which element was copied to which", () => {
+			const duplicated = vi.fn();
+			generationQueue.onDuplicated(duplicated);
+
+			generationQueue.duplicate("d7", "d8");
+
+			expect(duplicated).toHaveBeenCalledWith({ fromId: "d7", toId: "d8" });
+		});
+
 		it("lands the copy of an in-flight element idle", () => {
 			generateMock.mockReturnValue(pending());
 			generationQueue.enqueueGraph([imageNode("d5")]);

@@ -33,7 +33,7 @@ describe("ElementHistory", () => {
 
 	it("surfaces a failed write and files nothing", async () => {
 		const history = new ElementHistory({
-			read: () => Promise.resolve([]),
+			...storageOf(),
 			write: () => Promise.reject(new Error("denied")),
 		});
 
@@ -76,5 +76,42 @@ describe("ElementHistory", () => {
 		history.load("a");
 		await vi.waitFor(() => expect(statuses).toEqual(["loading", "ready"]));
 		expect(history.get("a")).toEqual([stored]);
+	});
+
+	it("hands a duplicate the original's stored versions as its own, in their order", async () => {
+		const older = {
+			...version("older"),
+			createdAt: "2025-12-01T00:00:00.000Z",
+		};
+		const copies = [stored, older].map((original) => ({
+			...original,
+			elementId: "b",
+		}));
+		const storage = { ...storageOf(), copy: vi.fn().mockResolvedValue(copies) };
+		const history = new ElementHistory(storage);
+		await history.record(version("a"));
+
+		await history.duplicate({ fromId: "a", toId: "b" });
+
+		expect(storage.copy).toHaveBeenCalledWith("a", "b");
+		expect(history.status("b")).toBe("ready");
+		expect(history.get("b")).toEqual([copies[1], copies[0]]);
+		expect(history.get("a")).toEqual([{ ...version("a"), createdAt: AT }]);
+	});
+
+	it("surfaces a failed copy and leaves the duplicate's history empty", async () => {
+		const history = new ElementHistory({
+			...storageOf(),
+			copy: () => Promise.reject(new Error("denied")),
+		});
+
+		await history.duplicate({ fromId: "a", toId: "b" });
+
+		expect(history.status("b")).toBe("ready");
+		expect(history.get("b")).toEqual([]);
+		expect(toastError).toHaveBeenCalledWith(
+			expect.any(Error),
+			"Copying this element's history failed",
+		);
 	});
 });

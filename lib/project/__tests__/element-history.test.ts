@@ -216,4 +216,49 @@ describe("elementHistoryStorage", () => {
 			{ ...version, createdAt: "2026-01-01T00:00:00.000Z" },
 		]);
 	});
+
+	it("copies an element's versions under the duplicate, each dated as the original's", async () => {
+		const table = new Map<unknown, Row>();
+		let at = 0;
+		upsert.mockImplementation((values: Row | Row[]) => {
+			const rows: Row[] = [values].flat().map((value) => ({
+				created_at: `2026-01-0${++at}T00:00:00.000Z`,
+				...value,
+			}));
+			for (const saved of rows) table.set(saved.id, saved);
+			return {
+				select: () =>
+					Array.isArray(values)
+						? Promise.resolve({ data: rows, error: null })
+						: { single: async () => ({ data: rows[0], error: null }) },
+			};
+		});
+		select.mockImplementation(() => query([...table.values()]));
+		const storage = elementHistoryStorage("p1");
+		const first = await storage.write(makeVersion());
+		const second = await storage.write(
+			makeVersion({
+				result: { durationSec: 0, imageUrl: "https://cdn/b.png" },
+			}),
+		);
+
+		const copies = await storage.copy("el-1", "el-9");
+
+		const asCopy = (version: typeof first) => ({
+			...version,
+			elementId: "el-9",
+		});
+		expect(copies).toEqual([asCopy(first), asCopy(second)]);
+		expect(await storage.read("el-9")).toEqual([asCopy(first), asCopy(second)]);
+		expect(await storage.read("el-1")).toEqual([first, second]);
+		expect(table.size).toBe(4);
+	});
+
+	it("writes nothing for an element with no versions", async () => {
+		upsert.mockClear();
+		select.mockImplementation(() => query([]));
+
+		expect(await elementHistoryStorage("p1").copy("el-1", "el-9")).toEqual([]);
+		expect(upsert).not.toHaveBeenCalled();
+	});
 });
