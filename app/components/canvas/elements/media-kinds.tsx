@@ -1,15 +1,20 @@
 "use client";
 
+import upperFirst from "lodash/upperFirst";
 import type { ReactNode } from "react";
 import { EmptyState } from "@/components/ui/empty-state";
 import {
 	Image,
 	Search,
+	StockAlt,
 	Video,
 	Volume2,
 	type IconComponent,
 } from "@/components/ui/icon";
-import { MediaToggle } from "@/components/ui/media-toggle";
+import {
+	MediaToggle,
+	type MediaToggleOption,
+} from "@/components/ui/media-toggle";
 import { SearchField } from "@/components/ui/search-field";
 import { UploadKindSchema, type UploadKind } from "@/lib/upload/upload-files";
 
@@ -23,16 +28,28 @@ export const MEDIA_KINDS: Record<
 	audio: { label: "Audio", Icon: Volume2, columns: 1 },
 };
 
+/** What a library's toggle shows: one kind, or every kind the library takes. */
+export type MediaFilter = UploadKind | "all";
+
+export const shownKinds = (
+	filter: MediaFilter,
+	kinds: readonly UploadKind[],
+): readonly UploadKind[] => (filter === "all" ? kinds : [filter]);
+
+/** What the filter's media are called in a sentence, e.g. "images", or "media" for all of them. */
+export const filterNoun = (filter: MediaFilter) =>
+	filter === "all" ? "media" : MEDIA_KINDS[filter].label.toLowerCase();
+
 /** What a library shows when it has nothing to show. */
 export function EmptyLibrary({
 	kind,
 	query,
 }: {
-	kind: UploadKind;
+	kind: MediaFilter;
 	query: string;
 }) {
 	const sought = query.trim();
-	const { label } = MEDIA_KINDS[kind];
+	const noun = filterNoun(kind);
 	return sought ? (
 		<EmptyState
 			icon={Search}
@@ -42,11 +59,17 @@ export function EmptyLibrary({
 	) : (
 		<EmptyState
 			icon={Search}
-			title={`No ${label.toLowerCase()} yet`}
-			description={`${label} you upload or generate show up here`}
+			title={`No ${noun} yet`}
+			description={`${upperFirst(noun)} you upload or generate show up here`}
 		/>
 	);
 }
+
+const ALL_OPTION: MediaToggleOption<MediaFilter> = {
+	value: "all",
+	label: "All",
+	icon: StockAlt,
+};
 
 const KIND_OPTIONS = UploadKindSchema.options.map((kind) => ({
 	value: kind,
@@ -54,7 +77,7 @@ const KIND_OPTIONS = UploadKindSchema.options.map((kind) => ({
 	icon: MEDIA_KINDS[kind].Icon,
 }));
 
-/** A library's search by name beside the toggle for which of its `kinds` it shows, then any `children`. */
+/** A library's search by name beside the toggle for which of its `kinds` it shows, all of them first, then any `children`. */
 export function MediaLibraryFilter({
 	kind,
 	kinds = UploadKindSchema.options,
@@ -63,17 +86,17 @@ export function MediaLibraryFilter({
 	onQueryChange,
 	children,
 }: {
-	kind: UploadKind;
+	kind: MediaFilter;
 	kinds?: readonly UploadKind[];
-	onKindChange: (kind: UploadKind) => void;
+	onKindChange: (kind: MediaFilter) => void;
 	query: string;
 	onQueryChange: (query: string) => void;
 	children?: ReactNode;
 }) {
-	const label = MEDIA_KINDS[kind].label.toLowerCase();
+	const label = filterNoun(kind);
 	return (
-		<div className="flex items-center gap-2">
-			<div className="min-w-0 flex-1">
+		<div className="flex flex-wrap items-center gap-2">
+			<div className="min-w-40 flex-1">
 				<SearchField
 					size="sm"
 					value={query}
@@ -84,17 +107,20 @@ export function MediaLibraryFilter({
 					spellCheck={false}
 				/>
 			</div>
-			{kinds.length > 1 && (
-				<MediaToggle
-					ariaLabel="Media type"
-					value={kind}
-					onChange={onKindChange}
-					options={KIND_OPTIONS.filter((option) =>
-						kinds.includes(option.value),
-					)}
-				/>
-			)}
-			{children}
+			<div className="flex items-center gap-2">
+				{kinds.length > 1 && (
+					<MediaToggle
+						ariaLabel="Media type"
+						value={kind}
+						onChange={onKindChange}
+						options={[
+							ALL_OPTION,
+							...KIND_OPTIONS.filter((option) => kinds.includes(option.value)),
+						]}
+					/>
+				)}
+				{children}
+			</div>
 		</div>
 	);
 }
