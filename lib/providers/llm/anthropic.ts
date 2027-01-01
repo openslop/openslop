@@ -9,6 +9,7 @@ import {
 	aiSdkAgentModel,
 	type AiSdkVendor,
 	type ImageRules,
+	priceTable,
 	type TokenPrice,
 } from "./ai-sdk-llm";
 import type { LLMProvider } from "./base";
@@ -110,12 +111,11 @@ const strictTools = {
 } satisfies LanguageModelMiddleware;
 
 const ANTHROPIC: AiSdkVendor = {
-	provider: "anthropic",
 	model: (apiKey, modelId) => createAnthropic({ apiKey })(modelId),
 	// Caching the last block too keeps a turn's transcript warm across its round trips.
 	providerOptions: CACHED_PREFIX,
 	cachedPrefix: CACHED_PREFIX,
-	prices: PRICES,
+	costOf: priceTable("anthropic", PRICES),
 	images: imageRules,
 	middleware: [strictTools],
 };

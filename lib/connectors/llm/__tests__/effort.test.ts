@@ -11,4 +11,8 @@ describe("effortFor", () => {
 	it("falls back to medium for a level the model doesn't take", () => {
 		expect(effortFor(levels, "minimal")).toBe("medium");
 	});
+
+	it("falls back to high for a model without a medium", () => {
+		expect(effortFor(["low", "high", "xhigh"], "medium")).toBe("high");
+	});
 });

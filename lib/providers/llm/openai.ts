@@ -8,6 +8,7 @@ import type { AgentModel } from "./agent-model";
 import {
 	aiSdkAgentModel,
 	type AiSdkVendor,
+	priceTable,
 	type TokenPrice,
 } from "./ai-sdk-llm";
 import type { LLMProvider } from "./base";
@@ -29,12 +30,11 @@ const isUnreadable = (url: string) =>
 	isSvgUrl(url) || isGifUrl(url) || isAvifUrl(url);
 
 const OPENAI: AiSdkVendor = {
-	provider: "openai",
 	model: (apiKey, modelId) => createOpenAI({ apiKey }).responses(modelId),
 	providerOptions: STATELESS,
 	// OpenAI caches a repeated prefix by itself, so there is nothing to mark.
 	cachedPrefix: {},
-	prices: PRICES,
+	costOf: priceTable("openai", PRICES),
 	images: () => ({
 		maxImages: 1500,
 		// The API resizes large images itself, so only a format it can't read needs a copy.

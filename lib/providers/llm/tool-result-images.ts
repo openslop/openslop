@@ -63,23 +63,25 @@ export function keepNewestImages(
 	);
 }
 
-/** Each distinct image URL swapped for the data `replace` gives it, called once per URL. */
+type ImageFile = Pick<ImageUrlPart, "mediaType"> & { data: SharedV4FileData };
+
+/** Each distinct image URL swapped for the file `replace` gives it, called once per URL. */
 export async function replaceImageUrls(
 	prompt: LanguageModelV4Prompt,
-	replace: (url: URL) => Promise<SharedV4FileData>,
+	replace: (image: ImageUrlPart) => Promise<ImageFile>,
 ): Promise<LanguageModelV4Prompt> {
-	const hrefs = new Set(
-		toolResultImages(prompt).map(({ data }) => data.url.href),
+	const images = new Map(
+		toolResultImages(prompt).map((image) => [image.data.url.href, image]),
 	);
 	const replacements = new Map(
 		await Promise.all(
-			[...hrefs].map(
-				async (href) => [href, await replace(new URL(href))] as const,
+			[...images].map(
+				async ([href, image]) => [href, await replace(image)] as const,
 			),
 		),
 	);
 	return mapToolResultImages(prompt, (image) => ({
 		...image,
-		data: replacements.get(image.data.url.href) ?? image.data,
+		...replacements.get(image.data.url.href),
 	}));
 }

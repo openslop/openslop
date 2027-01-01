@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { LanguageModelV3CallOptions } from "@ai-sdk/provider";
-import { generateText, tool, type ModelMessage } from "ai";
+import { generateText, tool } from "ai";
 import { z } from "zod";
 import { MockLanguageModelV3 } from "ai/test";
 
@@ -16,6 +16,7 @@ vi.mock("../resized-image", () => ({
 
 import { blobStore } from "@/lib/blob";
 import { AnthropicLLM } from "../llm/anthropic";
+import { lookAt } from "./_look-at";
 
 const MODEL_ID = "claude-opus-5";
 
@@ -155,43 +156,6 @@ describe("agentModel", () => {
 		expect(new Headers(init?.headers).get("x-api-key")).toBe("test-key");
 	});
 
-	const lookAt = (index: number): ModelMessage[] => [
-		{
-			role: "assistant",
-			content: [
-				{
-					type: "tool-call",
-					toolCallId: `v${index}`,
-					toolName: "view_result",
-					input: {},
-				},
-			],
-		},
-		{
-			role: "tool",
-			content: [
-				{
-					type: "tool-result",
-					toolCallId: `v${index}`,
-					toolName: "view_result",
-					output: {
-						type: "content",
-						value: [
-							{
-								type: "file",
-								mediaType: "image",
-								data: {
-									type: "url",
-									url: new URL(`https://cdn.test/${index}.png`),
-								},
-							},
-						],
-					},
-				},
-			],
-		},
-	];
-
 	const sendLooks = async (modelId: string, count: number) => {
 		respondWith("ok");
 		const { model } = new AnthropicLLM("test-key").agentModel(modelId);
@@ -200,7 +164,7 @@ describe("agentModel", () => {
 			messages: [
 				{ role: "user", content: "look at all of them" },
 				...Array.from({ length: count }, (_look, index) =>
-					lookAt(index),
+					lookAt(`${index}.png`),
 				).flat(),
 			],
 		});
@@ -218,7 +182,7 @@ describe("agentModel", () => {
 	it("sends an image in our store as bytes in local mode", async () => {
 		vi.stubEnv("NEXT_PUBLIC_OPENSLOP_LOCAL", "1");
 		vi.spyOn(blobStore, "holds").mockReturnValue(true);
-		vi.stubGlobal("fetch", async () => new Response("copy"));
+		vi.stubGlobal("fetch", async () => new Response("RIFF\0\0\0\0WEBPVP8 "));
 
 		const sent = await sendLooks(MODEL_ID, 1);
 

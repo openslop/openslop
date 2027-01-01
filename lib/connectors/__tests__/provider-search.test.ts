@@ -13,6 +13,7 @@ describe("searchProviders", () => {
 		expect(names("")).toEqual([
 			"openslop",
 			"anthropic",
+			"openrouter",
 			"openai",
 			"fal",
 			"runware",
@@ -29,7 +30,11 @@ describe("searchProviders", () => {
 	// Knowing the model you want should be enough to find who serves it, hosted or not.
 	it("matches a provider by a model it serves", () => {
 		expect(names("claude sonnet")).toEqual(["anthropic"]);
-		expect(names("claude opus")).toEqual(["openslop", "anthropic"]);
+		expect(names("claude opus")).toEqual([
+			"openslop",
+			"anthropic",
+			"openrouter",
+		]);
 	});
 
 	it("says which models matched, so a row can explain itself", () => {
@@ -47,6 +52,7 @@ describe("searchProviders", () => {
 					"Claude Haiku 4.5",
 				],
 			},
+			{ provider: "openrouter", models: ["Claude Opus 5.6"] },
 		]);
 	});
 

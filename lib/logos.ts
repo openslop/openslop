@@ -26,6 +26,7 @@ const HAS_WHITE_COPY = {
 	muse: true,
 	openai: true,
 	opencode: true,
+	openrouter: true,
 	pi: true,
 	runware: false,
 	vibe: false,

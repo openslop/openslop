@@ -1,4 +1,5 @@
-import type { LanguageModelV4, SharedV4FileData } from "@ai-sdk/provider";
+import type { LanguageModelV4 } from "@ai-sdk/provider";
+import { resolveFullMediaType } from "@ai-sdk/provider-utils";
 import {
 	type LanguageModelMiddleware,
 	type LanguageModelUsage,
@@ -38,49 +39,61 @@ export type AiSdkVendor = Pick<
 	AgentModel,
 	"providerOptions" | "cachedPrefix"
 > & {
-	provider: BYOKProvider;
 	model: (apiKey: string, modelId: string) => LanguageModelV4;
-	prices: Readonly<Record<string, TokenPrice>>;
+	costOf: (usage: LanguageModelUsage, modelId: string) => number;
 	images: (modelId: string) => ImageRules;
 	middleware?: LanguageModelMiddleware[];
 };
 
-function costOf(
-	{ provider, prices }: Pick<AiSdkVendor, "provider" | "prices">,
-	modelId: string,
-	usage: LanguageModelUsage,
-): number {
-	const price = prices[modelId];
-	if (!price)
-		throw new Error(
-			`No price for ${PROVIDER_CATALOG[provider].name} model "${modelId}"`,
+/** Prices a turn's usage from a vendor's published rates. */
+export const priceTable =
+	(
+		provider: BYOKProvider,
+		prices: Readonly<Record<string, TokenPrice>>,
+	): AiSdkVendor["costOf"] =>
+	(usage, modelId) => {
+		const price = prices[modelId];
+		if (!price)
+			throw new Error(
+				`No price for ${PROVIDER_CATALOG[provider].name} model "${modelId}"`,
+			);
+		const {
+			noCacheTokens = 0,
+			cacheReadTokens = 0,
+			cacheWriteTokens = 0,
+		} = usage.inputTokenDetails;
+		const promptTokens = noCacheTokens + cacheReadTokens + cacheWriteTokens;
+		const rates =
+			price.longPrompt && promptTokens > price.longPrompt.overTokens
+				? price.longPrompt
+				: price;
+		return (
+			(noCacheTokens * rates.input +
+				cacheReadTokens * rates.cacheRead +
+				cacheWriteTokens * rates.cacheWrite +
+				(usage.outputTokens ?? 0) * rates.output) /
+			1_000_000
 		);
-	const {
-		noCacheTokens = 0,
-		cacheReadTokens = 0,
-		cacheWriteTokens = 0,
-	} = usage.inputTokenDetails;
-	const promptTokens = noCacheTokens + cacheReadTokens + cacheWriteTokens;
-	const rates =
-		price.longPrompt && promptTokens > price.longPrompt.overTokens
-			? price.longPrompt
-			: price;
-	return (
-		(noCacheTokens * rates.input +
-			cacheReadTokens * rates.cacheRead +
-			cacheWriteTokens * rates.cacheWrite +
-			(usage.outputTokens ?? 0) * rates.output) /
-		1_000_000
-	);
-}
+	};
 
 const IMAGES_DROPPED_PER_BATCH = 10;
 
 /** In local mode our store is on the user's machine, where no vendor can fetch from. */
-const imageData = async (url: URL): Promise<SharedV4FileData> =>
-	isLocalMode() && blobStore.holds(url.href)
-		? { type: "data", data: await (await fetchOk(url.href, "image")).bytes() }
-		: { type: "url", url };
+async function imageFile(mediaType: string, url: URL) {
+	if (!(isLocalMode() && blobStore.holds(url.href)))
+		return { mediaType, data: { type: "url" as const, url } };
+	const data = {
+		type: "data" as const,
+		data: await (await fetchOk(url.href, "image")).bytes(),
+	};
+	// Not every vendor's SDK works out the format of bytes typed only `image/*`.
+	return {
+		mediaType: resolveFullMediaType({
+			part: { type: "file", mediaType, data },
+		}),
+		data,
+	};
+}
 
 const fitImages = ({ maxImages, sentUrl }: ImageRules) =>
 	({
@@ -91,8 +104,8 @@ const fitImages = ({ maxImages, sentUrl }: ImageRules) =>
 			});
 			return {
 				...params,
-				prompt: await replaceImageUrls(prompt, async (url) =>
-					imageData(await sentUrl(url)),
+				prompt: await replaceImageUrls(prompt, async ({ mediaType, data }) =>
+					imageFile(mediaType, await sentUrl(data.url)),
 				),
 			};
 		},
@@ -113,6 +126,6 @@ export function aiSdkAgentModel(
 		}),
 		providerOptions: vendor.providerOptions,
 		cachedPrefix: vendor.cachedPrefix,
-		costOf: (usage) => costOf(vendor, modelId, usage),
+		costOf: (usage) => vendor.costOf(usage, modelId),
 	};
 }

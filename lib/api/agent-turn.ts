@@ -103,12 +103,15 @@ export async function streamAgentTurn(
 				logger.warn(call.error, `Sloppy made an invalid ${call.toolName} call`);
 			}
 		},
-		onEnd: async ({ usage }) => {
+		// Adding up steps drops the raw usage a vendor reports its cost in, and a turn is one step.
+		onEnd: async ({ finalStep: { usage } }) => {
 			logger.info({ usage }, "Sloppy turn usage");
 			// The SDK drops anything a callback throws, so a lost ledger row has to be logged here.
-			await request
-				.recordSpend(costOf(usage))
-				.catch((error) => logger.error(error, "Sloppy turn spend"));
+			try {
+				await request.recordSpend(costOf(usage));
+			} catch (error) {
+				logger.error(error, "Sloppy turn spend");
+			}
 		},
 	});
 
