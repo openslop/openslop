@@ -1,8 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { toCaption } from "@/lib/captions/word-captions";
 import { apiJson, UnreachableError } from "@/lib/clients/http";
 import { RenderHandle, RenderProgress } from "../render-api";
 import type { RenderLayout } from "../types";
 import { runRender, type RenderUpdate } from "../render-client";
+import { layoutOf } from "./_layout";
+import { resolvedElement } from "./_resolved-element";
 
 vi.mock("@/lib/clients/http", async (importOriginal) => ({
 	...(await importOriginal<typeof import("@/lib/clients/http")>()),
@@ -61,6 +64,34 @@ describe("runRender", () => {
 			RenderProgress,
 			{ method: "POST", body: HANDLE },
 		);
+	});
+
+	it("sends each clip only the words it shows", async () => {
+		apiJsonMock
+			.mockResolvedValueOnce(HANDLE)
+			.mockResolvedValueOnce({ type: "done", url: "/out.mp4", size: 1024 });
+		const shown = toCaption("shown", 11, 12);
+		const clip = {
+			trimStartSec: 10,
+			trimDurationSec: 5,
+			mediaDurationSec: 60,
+			captions: [toCaption("before", 1, 2), shown, toCaption("after", 30, 31)],
+		};
+
+		await collect(
+			runRender(
+				layoutOf([
+					resolvedElement({ id: "vid", type: "video", ...clip }),
+					resolvedElement({ id: "line", type: "speech", ...clip }),
+				]),
+				"720p",
+			),
+		);
+
+		const sent = { element: { captions: [shown] } };
+		expect(apiJsonMock.mock.calls[0][2]).toMatchObject({
+			body: { inputProps: { series: [sent], sequences: { speech: [sent] } } },
+		});
 	});
 
 	it("keeps polling when a progress request never reaches the server", async () => {
