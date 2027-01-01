@@ -1023,7 +1023,32 @@ describe("GenerationQueue", () => {
 			expect(generationQueue.getJob("image")?.state).toBe("queued");
 		});
 
-		it("leaves no error on a dependent released for a reason other than failure", async () => {
+		it("cancels what waits on a cancelled regeneration instead of running it on the old result", () => {
+			generateMock.mockImplementation(pending);
+			const alice = imageNode("alice");
+			const image = imageNode("image", [alice]);
+			generationQueue.commitResult(alice, {
+				imageUrl: "old.png",
+				durationSec: 0,
+			});
+
+			generationQueue.enqueueGraph([
+				alice,
+				image,
+				imageNode("sequel", [image]),
+				imageNode("unrelated"),
+			]);
+			generationQueue.cancel("alice");
+
+			expect(startedIds()).toEqual(["alice", "unrelated"]);
+			expect(generationQueue.getJobIds()).toEqual(["unrelated"]);
+			expect(generationQueue.getResult("alice")).toEqual({
+				imageUrl: "old.png",
+				durationSec: 0,
+			});
+		});
+
+		it("leaves no error on a dependent cancelled with its dependency", async () => {
 			generateMock.mockImplementation(pending);
 
 			generationQueue.enqueueGraph([imageNode("image", [imageNode("alice")])]);

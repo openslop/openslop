@@ -6,6 +6,7 @@ import { Popover as PopoverPrimitive } from "radix-ui";
 import { CloseButton } from "@/components/ui/close-button";
 import { SectionTitle } from "@/components/ui/section-title";
 import { Separator } from "@/components/ui/separator";
+import { scrollOverDialog } from "@/components/ui/scroll-over-dialog";
 import { cn } from "@/lib/utils";
 import type { IconComponent } from "@/components/ui/icon";
 import { ICON_SIZES } from "@/components/ui/icon-button";
@@ -50,6 +51,7 @@ function PopoverContent({
 		<PopoverPrimitive.Portal>
 			<PopoverPrimitive.Content
 				data-slot="popover-content"
+				{...scrollOverDialog}
 				align={align}
 				sideOffset={sideOffset}
 				className={cn(

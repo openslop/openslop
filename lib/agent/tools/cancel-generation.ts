@@ -7,7 +7,7 @@ import { optionalElementIds } from "./inputs";
 
 export const cancelGeneration = defineTool({
 	description: dedent`
-	  Cancel queued elements, along with any queued element left without one it needs. Leave
+	  Cancel queued elements, along with any queued element that depends on them. Leave
 	  elements that are already generating to finish, because they are paid for either way.
 	  Cancel a generating element, or omit ids to cancel everything, only when the user asks
 	  you to stop running generations. Ids with nothing to cancel come back in notRunning.

@@ -12,6 +12,8 @@ import {
 	type ProjectStore,
 } from "@/lib/project/store";
 import { TEMPLATES } from "@/lib/templates/templates";
+import { AccountStoreProvider } from "@/lib/user/account-store-provider";
+import { account, providerKey } from "@/lib/user/__tests__/_account";
 import { click } from "../canvas/__tests__/_mount";
 import {
 	EditorPanelProvider,
@@ -90,17 +92,23 @@ const BYOK_MODEL: ModelRef = {
 	model: "Claude Opus 5.5",
 };
 
-function renderWith(textModel: ModelRef, balanceUsd: string) {
+function renderWith(
+	textModel: ModelRef,
+	balanceUsd: string,
+	providerKeys = [providerKey(HOSTED_PROVIDER), providerKey("anthropic")],
+) {
 	state.textModel = textModel;
 	state.balanceUsd = balanceUsd;
 	act(() =>
 		root.render(
-			<ProjectStoreProvider store={store}>
-				<EditorPanelProvider>
-					<ComposerHero />
-					<PanelReader onRead={(active) => (activePanel = active)} />
-				</EditorPanelProvider>
-			</ProjectStoreProvider>,
+			<AccountStoreProvider account={{ ...account, providerKeys }}>
+				<ProjectStoreProvider store={store}>
+					<EditorPanelProvider>
+						<ComposerHero />
+						<PanelReader onRead={(active) => (activePanel = active)} />
+					</EditorPanelProvider>
+				</ProjectStoreProvider>
+			</AccountStoreProvider>,
 		),
 	);
 }
@@ -137,6 +145,17 @@ describe("ComposerHero", () => {
 		expect(state.send).toHaveBeenCalledExactlyOnceWith("a cat learns to surf");
 		expect(store.getState().brief).toBe("");
 		expect(addFundsDialog()).toBeNull();
+	});
+
+	it("asks for the key and keeps the brief instead of starting Sloppy on a model with none", async () => {
+		renderWith(BYOK_MODEL, "0", [providerKey(HOSTED_PROVIDER)]);
+
+		await act(async () => submitButton()?.click());
+
+		expect(state.send).not.toHaveBeenCalled();
+		expect(state.openWorkspace).not.toHaveBeenCalled();
+		expect(store.getState().brief).toBe("a cat learns to surf");
+		expect(window.location.search).toBe("?settings=models&provider=anthropic");
 	});
 
 	it("offers to add funds and keeps the brief instead of starting Sloppy on an OpenSlop model it cannot pay for", async () => {

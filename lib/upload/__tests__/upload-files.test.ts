@@ -153,6 +153,16 @@ describe("partitionFiles", () => {
 		expect(rejected).toEqual([{ name: "clip.mp4", reason: "is not audio" }]);
 	});
 
+	it("takes an Android voice recording as audio, though its bytes say only MP4", async () => {
+		const memo = makeFile("memo.m4a", HEADERS.mp4);
+
+		const { accepted } = await partitionFiles([memo], UploadKindSchema.options);
+
+		expect(accepted.map(summarize)).toEqual([
+			["memo.m4a", "audio/mp4", "audio"],
+		]);
+	});
+
 	it("takes an Ogg file that holds Opus as Ogg audio", async () => {
 		const note = makeFile("note.ogg", HEADERS.opus);
 

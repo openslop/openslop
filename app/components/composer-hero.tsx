@@ -18,9 +18,11 @@ import { useDefaultModels } from "@/lib/connectors/use-default-models";
 import { HOSTED_PROVIDER } from "@/lib/connectors/provider-catalog";
 import { isLocalMode } from "@/lib/local-mode";
 import { createClient } from "@/lib/supabase/client";
+import { openSettings } from "@/lib/settings/use-settings";
 import { toastError } from "@/lib/toast-error";
 import { balanceLevel, readBalanceUsd } from "@/lib/user/balance";
 import { cn } from "@/lib/utils";
+import { useProviderKeyLookup } from "./models/use-provider-keys";
 import { AddFundsDialog } from "./settings/add-funds-dialog";
 
 const localHour = () => new Date().getHours();
@@ -47,6 +49,7 @@ export default function ComposerHero() {
 	const [addingFunds, setAddingFunds] = useState(false);
 	const submittingRef = useRef(false);
 	const textModel = useDefaultModels().text;
+	const missingKey = !useProviderKeyLookup()(textModel.provider);
 
 	const openWorkspaceWithSloppy = () => {
 		setActive("sloppy");
@@ -75,6 +78,7 @@ export default function ComposerHero() {
 			<ComposerCopilot
 				onSubmit={(message) => {
 					if (submittingRef.current) return;
+					if (missingKey) return openSettings("models", textModel.provider);
 					submittingRef.current = true;
 					void outOfHostedFunds()
 						.then((empty) => {
