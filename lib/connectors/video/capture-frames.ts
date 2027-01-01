@@ -29,6 +29,9 @@ export const toJpeg = (canvas: HTMLCanvasElement): Promise<Blob> =>
 		),
 	);
 
+export const uploadJpeg = (jpeg: Blob, name: string): Promise<string> =>
+	uploadFile("image", new File([jpeg], name, { type: jpeg.type }));
+
 async function longEdge(track: InputVideoTrack, px: number) {
 	const [width, height] = await Promise.all([
 		track.getDisplayWidth(),
@@ -97,10 +100,7 @@ export const previewFrames = memoAsync(
 const uploadFrame = memoAsync(
 	async (videoUrl: string, key: FrameKey, endSec?: number): Promise<string> => {
 		const jpeg = (await previewFrames(videoUrl, endSec))[key];
-		return uploadFile(
-			"image",
-			new File([jpeg], `frame-${key}.jpg`, { type: jpeg.type }),
-		);
+		return uploadJpeg(jpeg, `frame-${key}.jpg`);
 	},
 	(videoUrl, key, endSec) => `${key}:${endSec ?? ""}@${videoUrl}`,
 );

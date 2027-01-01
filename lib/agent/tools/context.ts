@@ -33,7 +33,10 @@ export type AgentToolContext = Pick<
 	estimateSpeechLengths: () => SpeechEstimate[];
 	estimateVisualSpans: () => VisualSpan[];
 	estimateRuntime: () => number;
-	elementResult: (id: string) => Promise<ElementResult | undefined>;
+	elementResult: (
+		id: string,
+		at?: readonly number[],
+	) => Promise<ElementResult | undefined>;
 	elementStates: () => ElementState[];
 	generate: (ids?: string[]) => { queued: string[]; skipped: string[] };
 	cancelGeneration: (ids?: string[]) => {
@@ -50,7 +53,7 @@ export type AgentToolContext = Pick<
 	generateCaptions: (ids?: string[]) => CaptionsReport;
 	captionMedia: (item: MediaItem) => Promise<Caption[] | undefined>;
 	setElementResult: (id: string, url: string) => Promise<void>;
-	viewMedia: (item: MediaItem) => Promise<ResultView>;
+	viewMedia: (item: MediaItem, at?: readonly number[]) => Promise<ResultView>;
 	/** Searches the model the named voice speaks on, since a voice id only works there. */
 	searchVoices: (
 		name: string,

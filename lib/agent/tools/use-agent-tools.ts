@@ -77,9 +77,9 @@ export function useAgentTools() {
 						store.getState().videoSettings,
 						queue.getVersion,
 					),
-				elementResult: async (id) => {
+				elementResult: async (id, at) => {
 					const element = findElementById(editor, id)?.[0];
-					return element && elementResult(element, queue.getGeneration(id));
+					return element && elementResult(element, queue.getGeneration(id), at);
 				},
 				elementStates: () => {
 					const context = buildContext();
@@ -174,7 +174,8 @@ export function useAgentTools() {
 						),
 					);
 				},
-				viewMedia: async (item) => resultView(await uploadedResult(item)),
+				viewMedia: async (item, at) =>
+					resultView(await uploadedResult(item), 0, undefined, at),
 				searchVoices: (name, params) =>
 					new HttpTTSGateway({
 						projectId,

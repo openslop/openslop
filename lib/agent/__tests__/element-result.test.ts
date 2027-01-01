@@ -14,12 +14,37 @@ const { SHEETS, contactSheets } = vi.hoisted(() => {
 	return { SHEETS, contactSheets: vi.fn(async () => SHEETS) };
 });
 vi.mock("../contact-sheets", () => ({ contactSheets }));
+const video = vi.hoisted(() => ({ lengthSec: 6 }));
 const captureFrames = vi.hoisted(() =>
 	vi.fn(async (_url: string, frames: readonly string[]) =>
 		frames.map((frame) => `https://img/${frame}.jpg`),
 	),
 );
-vi.mock("@/lib/connectors/video/capture-frames", () => ({ captureFrames }));
+const decodeFrames = vi.hoisted(() =>
+	vi.fn(
+		async (
+			_url: string,
+			timesIn: (lengthSec: number) => number[],
+			_edgePx?: number,
+		) =>
+			timesIn(video.lengthSec).map((atSec) => ({
+				atSec,
+				canvas: { width: 1280, height: 720 },
+			})),
+	),
+);
+const toJpeg = vi.hoisted(() =>
+	vi.fn(async () => new Blob(["jpeg"], { type: "image/jpeg" })),
+);
+const uploadJpeg = vi.hoisted(() =>
+	vi.fn(async (_jpeg: Blob, name: string) => `https://img/${name}`),
+);
+vi.mock("@/lib/connectors/video/capture-frames", () => ({
+	captureFrames,
+	decodeFrames,
+	toJpeg,
+	uploadJpeg,
+}));
 
 const image = createCanvasElement("image");
 const wolf = "https://example.com/wolf.jpg";
@@ -95,6 +120,64 @@ describe("elementResult", () => {
 		expect(contactSheets).toHaveBeenLastCalledWith(videoUrl, 600, 608);
 		expect(captureFrames).toHaveBeenLastCalledWith(videoUrl, ["last"], 608);
 	});
+
+	it("returns full-size frames at source-video timestamps instead of contact sheets, including on trimmed clips", async () => {
+		const videoUrl = "https://example.com/fox.mp4";
+		video.lengthSec = 1200;
+		contactSheets.mockClear();
+		captureFrames.mockClear();
+
+		await expect(
+			elementResult(
+				createCanvasElement("video", {
+					attrs: { trimStart: "600", trimEnd: "608" },
+				}),
+				readyGeneration({ videoUrl, durationSec: 1200 }),
+				[601.5, 606],
+			),
+		).resolves.toEqual({
+			ok: true,
+			view: {
+				durationSec: 1200,
+				images: [],
+				video: {
+					frames: [
+						{ atSec: 601.5, url: "https://img/frame-601.5.jpg" },
+						{ atSec: 606, url: "https://img/frame-606.jpg" },
+					],
+				},
+				words: [],
+			},
+		});
+		expect(decodeFrames).toHaveBeenLastCalledWith(
+			videoUrl,
+			expect.any(Function),
+		);
+		expect(decodeFrames.mock.lastCall?.[2]).toBeUndefined();
+		expect(contactSheets).not.toHaveBeenCalled();
+		expect(captureFrames).not.toHaveBeenCalled();
+	});
+
+	it.each([
+		[6, "6.00s is outside the video (6.00s long)."],
+		[9.5, "9.50s is outside the video (6.00s long)."],
+	])(
+		"fails with the video's length when %s is outside the video",
+		async (atSec, message) => {
+			video.lengthSec = 6;
+
+			await expect(
+				elementResult(
+					createCanvasElement("video"),
+					readyGeneration({
+						videoUrl: "https://example.com/wolf.mp4",
+						durationSec: 6,
+					}),
+					[atSec],
+				),
+			).rejects.toThrow(message);
+		},
+	);
 
 	it.each([
 		[
