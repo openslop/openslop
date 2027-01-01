@@ -9,6 +9,7 @@ import { FalMusic } from "@/lib/providers/music/fal";
 import { ElevenLabsSFX } from "@/lib/providers/sfx/elevenlabs";
 import { CartesiaSTT } from "@/lib/providers/stt/cartesia";
 import { ElevenLabsSTT } from "@/lib/providers/stt/elevenlabs";
+import { FalSTT } from "@/lib/providers/stt/fal";
 import { CartesiaTTS } from "@/lib/providers/tts/cartesia";
 import type { ConnectorType } from "@/lib/connectors/types";
 import type { Providers } from "@/lib/providers/types";
@@ -30,6 +31,7 @@ const VENDORS: Record<
 	fal: {
 		music: FalMusic,
 		video: FalVideo,
+		captions: FalSTT,
 	},
 	runware: { image: RunwareImage, video: RunwareVideo },
 	cartesia: { speech: CartesiaTTS, captions: CartesiaSTT },
