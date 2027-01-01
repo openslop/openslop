@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { blobStore } from "@/lib/blob";
 import {
-	AUDIO_FIELDS,
 	bodySchema,
 	byokModel,
 	hostedModel,
@@ -161,7 +160,7 @@ describe("sized request fields", () => {
 });
 
 describe("durationSeconds", () => {
-	const schema = z.object(AUDIO_FIELDS);
+	const schema = z.object(MUSIC_FIELDS);
 
 	it("takes a positive number", () => {
 		expect(schema.parse({ durationSeconds: 30 })).toEqual({

@@ -7,6 +7,7 @@ import { OpenAILLM } from "@/lib/providers/llm/openai";
 import { ElevenLabsMusic } from "@/lib/providers/music/elevenlabs";
 import { FalMusic } from "@/lib/providers/music/fal";
 import { ElevenLabsSFX } from "@/lib/providers/sfx/elevenlabs";
+import { FalSFX } from "@/lib/providers/sfx/fal";
 import { CartesiaSTT } from "@/lib/providers/stt/cartesia";
 import { ElevenLabsSTT } from "@/lib/providers/stt/elevenlabs";
 import { CartesiaTTS } from "@/lib/providers/tts/cartesia";
@@ -29,6 +30,7 @@ const VENDORS: Record<
 	openai: { text: OpenAILLM },
 	fal: {
 		music: FalMusic,
+		sound: FalSFX,
 		video: FalVideo,
 	},
 	runware: { image: RunwareImage, video: RunwareVideo },

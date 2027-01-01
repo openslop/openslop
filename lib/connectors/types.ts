@@ -81,6 +81,11 @@ export type LlmModelEntry = ModelEntry & {
 	efforts: readonly [Effort, ...Effort[]];
 };
 
+/** A sound model that takes a length says the longest it makes. */
+export type SoundModelEntry = ModelEntry & {
+	maxDurationSec?: number;
+};
+
 /** A music model says when it sings lyrics written apart from its prompt. */
 export type MusicModelEntry = ModelEntry & {
 	takesLyrics?: true;
@@ -92,7 +97,7 @@ export type ModelEntries = {
 	speech: ModelEntry;
 	image: ImageModelEntry;
 	video: VideoModelEntry;
-	sound: ModelEntry;
+	sound: SoundModelEntry;
 	music: MusicModelEntry;
 	captions: ModelEntry;
 };
@@ -229,7 +234,7 @@ export type MusicGenerateParams = ConnectorGenerateParams & {
 };
 
 export type SFXGenerateParams = ConnectorGenerateParams & {
-	durationSeconds?: number;
+	duration?: number;
 };
 
 export type Character = z.infer<typeof CharacterSchema>;

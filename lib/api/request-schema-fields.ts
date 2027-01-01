@@ -20,7 +20,7 @@ export const coercedPositiveNumber = z
 	.transform(Number)
 	.pipe(positiveNumber);
 
-export const optionalVideoDuration = {
+export const optionalDuration = {
 	duration: coercedPositiveNumber.optional(),
 } as const;
 

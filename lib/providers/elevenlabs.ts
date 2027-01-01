@@ -22,9 +22,10 @@ export const validateElevenLabsKey = (apiKey: string) =>
 	});
 
 /** Shared base for ElevenLabs providers that emit a single audio asset. */
-export abstract class BaseElevenLabsAudio<
-	TParams extends { durationSeconds?: number },
-> extends BaseProvider<TParams, AudioResult> {
+export abstract class BaseElevenLabsAudio<TParams> extends BaseProvider<
+	TParams,
+	AudioResult
+> {
 	protected readonly client: ElevenLabsClient;
 
 	constructor(private readonly apiKey: string) {

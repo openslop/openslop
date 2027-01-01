@@ -41,7 +41,7 @@ describe("ElevenLabsSFX", () => {
 			const { costUsd } = await new ElevenLabsSFX("test-key").generate({
 				prompt: "boom",
 				model: MODEL,
-				durationSeconds: seconds,
+				duration: seconds,
 			});
 			return costUsd;
 		};
@@ -57,7 +57,7 @@ describe("ElevenLabsSFX", () => {
 
 		await new ElevenLabsSFX("test-key").generate({
 			prompt: "crash",
-			durationSeconds: 30,
+			duration: 30,
 			model: MODEL,
 		});
 

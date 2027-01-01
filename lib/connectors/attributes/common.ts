@@ -12,6 +12,7 @@ import { boundsOf, parseNumber } from "@/lib/canvas/element-attributes";
 import {
 	DEFAULT_DURATION,
 	DEFAULT_LOOPS,
+	DURATION_MIN,
 	durationOptions,
 	LOOPS_MIN,
 	LOOPS_RULE,
@@ -79,11 +80,14 @@ export const motionDef: AttributeDef = {
 	default: DEFAULT_MOTION,
 };
 
-export const durationDef = (maxSec: number): AttributeDef => ({
+export const durationDef = (
+	maxSec: number,
+	minSec = DURATION_MIN,
+): AttributeDef => ({
 	key: "duration",
 	label: "Duration",
 	unit: "s",
-	edit: rangeEdit(durationOptions(maxSec), Clock),
+	edit: rangeEdit(durationOptions(maxSec, minSec), Clock),
 	default: DEFAULT_DURATION,
 	perModel: true,
 });

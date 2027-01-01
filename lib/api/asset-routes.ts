@@ -8,10 +8,10 @@ import { createJob, getJob, updateJob } from "./jobs";
 import { enqueueJob } from "./job-queue";
 import { failIfExpired } from "./job-deadline";
 import {
-	AUDIO_FIELDS,
 	MUSIC_FIELDS,
 	bodySchema,
 	IMAGE_FIELDS,
+	SOUND_FIELDS,
 	STT_FIELDS,
 	TTS_FIELDS,
 	VIDEO_FIELDS,
@@ -28,7 +28,7 @@ const ASSET_ROUTES = {
 	video: { fields: VIDEO_FIELDS, label: "Video submission" },
 	speech: { fields: TTS_FIELDS, label: "Speech generation" },
 	music: { fields: MUSIC_FIELDS, label: "Music generation" },
-	sound: { fields: AUDIO_FIELDS, label: "Sound generation" },
+	sound: { fields: SOUND_FIELDS, label: "Sound generation" },
 	captions: { fields: STT_FIELDS, label: "Captions generation" },
 } satisfies Record<
 	AssetConnectorType,
