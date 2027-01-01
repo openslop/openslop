@@ -27,15 +27,10 @@ export function turnBlocks(parts: TurnPart[]): TurnBlock[] {
 	let index = 0;
 	for (const part of parts) {
 		const last = blocks.at(-1);
-		if (isTextUIPart(part)) {
-			blocks.push({ kind: "reply", part });
-		} else if (isStepPart(part)) {
-			if (last?.kind === "run") last.steps.push(part);
-			else {
-				blocks.push({ kind: "run", index, steps: [part] });
-				index += 1;
-			}
-		}
+		if (isTextUIPart(part)) blocks.push({ kind: "reply", part });
+		else if (!isStepPart(part)) continue;
+		else if (last?.kind === "run") last.steps.push(part);
+		else blocks.push({ kind: "run", index: index++, steps: [part] });
 	}
 	return blocks;
 }
@@ -57,16 +52,13 @@ export function turnTimer(metadata: SloppyMetadata | undefined, now: number) {
 		onPart(type: StreamPartType, at: number): SloppyMetadata | undefined {
 			const last = runs.at(-1);
 			const open = last !== undefined && last.endedAt === undefined;
-			if (STEP_STARTS.has(type) && !open) runs = [...runs, { startedAt: at }];
 			// Sent only once something ends, so a saved start always has an end after it.
-			if (type === "text-start" && open)
+			if (type === "finish") return { startedAt, runs, endedAt: at };
+			if (type === "text-start" && open) {
 				runs = runs.with(-1, { ...last, endedAt: at });
-			else if (type !== "finish") return;
-			return {
-				startedAt,
-				runs,
-				...(type === "finish" && { endedAt: at }),
-			};
+				return { startedAt, runs };
+			}
+			if (STEP_STARTS.has(type) && !open) runs = [...runs, { startedAt: at }];
 		},
 	};
 }
