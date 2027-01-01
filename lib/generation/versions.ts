@@ -1,5 +1,3 @@
-import keyBy from "lodash/keyBy";
-import sortBy from "lodash/sortBy";
 import sum from "lodash/sum";
 import type { ElementType } from "@/lib/canvas/types";
 import { resultIdentity } from "../connectors/asset-url";
@@ -12,8 +10,6 @@ export type CommittedVersion = Version & {
 };
 
 export type ElementVersion = CommittedVersion & { createdAt: string };
-
-const NO_VERSIONS: readonly ElementVersion[] = [];
 
 /** One version is these inputs and this result: a regeneration from unchanged inputs is its own version. */
 export const versionKey = ({
@@ -37,25 +33,3 @@ export const totalCostUsd = (
 	const costs = versions.flatMap(({ result }) => result.costUsd ?? []);
 	return costs.length > 0 ? sum(costs) : undefined;
 };
-
-export class VersionLog {
-	private byElement = new Map<string, ElementVersion[]>();
-	get = (elementId: string): readonly ElementVersion[] =>
-		this.byElement.get(elementId) ?? NO_VERSIONS;
-
-	hydrate(elementId: string, stored: ElementVersion[]) {
-		const merged = {
-			...keyBy(stored, versionKey),
-			...keyBy(this.get(elementId), versionKey),
-		};
-		this.byElement.set(elementId, sortBy(merged, "createdAt"));
-	}
-
-	record(version: ElementVersion) {
-		const byKey = keyBy(this.get(version.elementId), versionKey);
-		this.byElement.set(
-			version.elementId,
-			Object.values({ ...byKey, [versionKey(version)]: version }),
-		);
-	}
-}

@@ -7,15 +7,23 @@ import type { CommittedVersion, ElementVersion } from "../versions";
 const { toastError } = vi.hoisted(() => ({ toastError: vi.fn() }));
 vi.mock("@/lib/toast-error", () => ({ toastError }));
 
-const version = (prompt: string): CommittedVersion => ({
+const EARLIER = "2025-12-01T00:00:00.000Z";
+const LATER = "2026-02-02T00:00:00.000Z";
+
+const version = (prompt: string, url = `${prompt}.png`): CommittedVersion => ({
 	elementId: "a",
 	elementType: "image",
 	inputs: inputsFor(prompt),
-	result: { imageUrl: `${prompt}.png`, durationSec: 0 },
+	result: { imageUrl: url, durationSec: 0 },
 	pinned: false,
 });
 
-const stored: ElementVersion = { ...version("kept"), createdAt: AT };
+const dated = (
+	committed: CommittedVersion,
+	createdAt = AT,
+): ElementVersion => ({ ...committed, createdAt });
+
+const stored = dated(version("kept"));
 
 describe("ElementHistory", () => {
 	it("files a version once storage has dated it", async () => {
@@ -27,8 +35,59 @@ describe("ElementHistory", () => {
 		await history.record(version("a"));
 
 		expect(storage.write).toHaveBeenCalledWith(version("a"));
-		expect(history.get("a")).toEqual([{ ...version("a"), createdAt: AT }]);
+		expect(history.get("a")).toEqual([dated(version("a"))]);
 		expect(listener).toHaveBeenCalledTimes(1);
+	});
+
+	it("keeps each version the same inputs made, newest last", async () => {
+		const history = new ElementHistory(storageOf());
+
+		await history.record(version("a"));
+		await history.record(version("a", "redone.png"));
+
+		expect(history.get("a")).toEqual([
+			dated(version("a")),
+			dated(version("a", "redone.png")),
+		]);
+	});
+
+	it("keeps one version per result, overwriting the same result recorded again", async () => {
+		const history = new ElementHistory(storageOf());
+
+		await history.record(version("a"));
+		await history.record(version("a"));
+
+		expect(history.get("a")).toEqual([dated(version("a"))]);
+	});
+
+	it("keeps one result made current under different inputs as a version of each", async () => {
+		const history = new ElementHistory(storageOf());
+
+		await history.record(version("a"));
+		await history.record(version("b", "a.png"));
+
+		expect(history.get("a")).toEqual([
+			dated(version("a")),
+			dated(version("b", "a.png")),
+		]);
+	});
+
+	it("keeps versions recorded while the read was in flight, in date order", async () => {
+		const old = dated(version("old"), EARLIER);
+		const same = dated(version("same"));
+		const added = dated(version("new"), LATER);
+		const read = Promise.withResolvers<ElementVersion[]>();
+		const storage = storageOf(() => read.promise);
+		vi.mocked(storage.write).mockResolvedValueOnce(added);
+		const history = new ElementHistory(storage);
+
+		history.load("a");
+		await history.record(version("new"));
+		await history.record(version("same"));
+		read.resolve([same, old]);
+		await vi.waitFor(() => expect(history.status("a")).toBe("ready"));
+
+		expect(history.get("a")).toEqual([old, same, added]);
 	});
 
 	it("surfaces a failed write and files nothing", async () => {
