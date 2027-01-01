@@ -66,6 +66,7 @@ const context = (over: Partial<AgentToolContext> = {}): AgentToolContext => ({
 	readProject: () => project(),
 	modelDefaults: () => ({}),
 	editScript: () => ({ applied: 0, failures: [], inserted: [] }),
+	duplicateElement: () => "copy",
 	setTitle: () => {},
 	updateVideoSettings: () => {},
 	updateScriptSettings: () => {},

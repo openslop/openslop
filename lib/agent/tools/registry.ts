@@ -5,6 +5,7 @@ import type { AgentToolContext } from "./context";
 import type { Retention } from "./define-tool";
 import { cancelGeneration } from "./cancel-generation";
 import { captionMedia } from "./caption-media";
+import { duplicateElement } from "./duplicate-element";
 import { estimateSpeechLengths } from "./estimate-speech-lengths";
 import { estimateTotalLength } from "./estimate-total-length";
 import { editScript } from "./edit-script";
@@ -42,6 +43,7 @@ export const SLOPPY_TOOLS = {
 	read_template: readTemplate,
 	read_video_settings: readVideoSettings,
 	edit_script: editScript,
+	duplicate_element: duplicateElement,
 	write_script: writeScript,
 	update_script_settings: updateScriptSettings,
 	update_video_settings: updateVideoSettings,
