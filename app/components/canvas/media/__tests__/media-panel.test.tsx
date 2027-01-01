@@ -42,7 +42,7 @@ it("generates the draft of the type picked, and no other", async () => {
 		<ProjectProvider
 			projectId="project-1"
 			initialScript=""
-			initialTranscript={[]}
+			initialConversation={{ id: "c1", messages: [] }}
 		>
 			<ProjectStoreProvider store={createProjectStore()}>
 				<GenerationQueueProvider initialState={{}} storage={noHistory}>

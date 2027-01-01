@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import type { SloppyMessage } from "@/lib/agent/types";
+import type { SloppyConversation } from "@/lib/agent/types";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { createProjectStore } from "@/lib/project/store";
 import { ProjectProvider } from "@/lib/project/project-provider";
@@ -39,11 +39,11 @@ function Editor() {
 export default function ProjectEditor({
 	projectId,
 	initial,
-	initialTranscript,
+	initialConversation,
 }: {
 	projectId: string;
 	initial: SavedProject;
-	initialTranscript: SloppyMessage[];
+	initialConversation: SloppyConversation;
 }): ReactNode {
 	const [store] = useState(() => createProjectStore(initial.store));
 
@@ -57,7 +57,7 @@ export default function ProjectEditor({
 					<ProjectProvider
 						projectId={projectId}
 						initialScript={initial.script}
-						initialTranscript={initialTranscript}
+						initialConversation={initialConversation}
 					>
 						<CanvasProviders>
 							<Editor />

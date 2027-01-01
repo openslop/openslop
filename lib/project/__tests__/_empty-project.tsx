@@ -5,7 +5,7 @@ export const EmptyProject = ({ children }: { children: ReactNode }) => (
 	<ProjectProvider
 		projectId="project-1"
 		initialScript=""
-		initialTranscript={[]}
+		initialConversation={{ id: "c1", messages: [] }}
 	>
 		{children}
 	</ProjectProvider>

@@ -20,11 +20,15 @@ vi.mock("@/lib/api/auth", () => ({ getUser: () => mockGetUser() }));
 vi.mock("@/lib/api/providers/byok", () => ({ byokProviderFor: vi.fn() }));
 
 vi.mock("@/lib/api/projects", () => ({ ownsProject: async () => true }));
+vi.mock("@/lib/api/conversations", async (importOriginal) => ({
+	...(await importOriginal<typeof import("@/lib/api/conversations")>()),
+	openConversation: async () => true,
+}));
 vi.mock("@/lib/api/agent-turn", async (importOriginal) => ({
 	...(await importOriginal<typeof import("@/lib/api/agent-turn")>()),
 	streamAgentTurn: async ({ llm, recordSpend }: AgentTurnRequest) => {
 		await recordSpend(0.5);
-		return Response.json(await llm());
+		return Response.json(llm);
 	},
 }));
 
@@ -105,6 +109,7 @@ describe("POST /api/third-party/agent", () => {
 					model: "Claude Opus 5",
 					effort: "medium",
 					projectId: "00000000-0000-4000-8000-000000000000",
+					conversationId: "00000000-0000-4000-8000-000000000001",
 					messages: [
 						{ id: "m1", role: "user", parts: [{ type: "text", text: "hi" }] },
 					],

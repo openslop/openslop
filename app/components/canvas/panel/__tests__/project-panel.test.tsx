@@ -31,7 +31,7 @@ const renderPanel = (store = createProjectStore()) => {
 		<ProjectProvider
 			projectId="project-1"
 			initialScript=""
-			initialTranscript={[]}
+			initialConversation={{ id: "c1", messages: [] }}
 		>
 			<ProjectStoreProvider store={store}>
 				<TooltipProvider>

@@ -39,7 +39,7 @@ function openFox() {
 		<ProjectProvider
 			projectId="project-1"
 			initialScript=""
-			initialTranscript={[]}
+			initialConversation={{ id: "c1", messages: [] }}
 		>
 			<ProjectStoreProvider store={createProjectStore()}>
 				<GenerationQueueProvider initialState={{}} storage={noHistory}>

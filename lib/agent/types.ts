@@ -17,3 +17,5 @@ export type SloppyTools = InferUITools<typeof SLOPPY_TOOLS>;
 
 /** The transcript's message, in the one shape both the panel and storage take. */
 export type SloppyMessage = UIMessage<SloppyMetadata, UIDataTypes, SloppyTools>;
+
+export type SloppyConversation = { id: string; messages: SloppyMessage[] };

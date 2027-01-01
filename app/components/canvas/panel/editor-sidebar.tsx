@@ -28,7 +28,10 @@ import { TooltipIconButton } from "@/components/ui/icon-button";
 import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
 import { SloppyComposer } from "@/app/components/sloppy/sloppy-composer";
-import { SloppyPanel } from "@/app/components/sloppy/sloppy-panel";
+import {
+	NewChatButton,
+	SloppyPanel,
+} from "@/app/components/sloppy/sloppy-panel";
 import { useEditorPanel } from "./editor-panel-context";
 import {
 	PINNED_PANEL_KEYS,
@@ -54,6 +57,7 @@ type PanelEntry = {
 	iconActive: IconComponent;
 	Panel: () => React.ReactNode;
 	Footer?: () => React.ReactNode;
+	Actions?: () => React.ReactNode;
 };
 
 const PANELS: Record<PanelKey, PanelEntry> = {
@@ -117,6 +121,7 @@ const PANELS: Record<PanelKey, PanelEntry> = {
 		iconActive: RobotFill,
 		Panel: SloppyPanel,
 		Footer: SloppyComposer,
+		Actions: NewChatButton,
 	},
 };
 
@@ -256,14 +261,16 @@ export function EditorSidebar() {
 						<h2 className="text-body font-semibold text-panel-label">
 							{current.label}
 						</h2>
-						<TooltipIconButton
-							label="Close panel"
-							variant="quiet"
-							className="ml-auto"
-							onClick={() => setActive(null)}
-						>
-							<X />
-						</TooltipIconButton>
+						<div className="ml-auto flex items-center">
+							{current.Actions && <current.Actions />}
+							<TooltipIconButton
+								label="Close panel"
+								variant="quiet"
+								onClick={() => setActive(null)}
+							>
+								<X />
+							</TooltipIconButton>
+						</div>
 					</div>
 					<div
 						key={active}
