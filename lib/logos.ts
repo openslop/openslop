@@ -3,6 +3,7 @@ export type Logo = { light: string; dark?: string };
 
 /** Every brand in `public/logos/`, and whether it has a `-white` copy for dark mode. */
 const HAS_WHITE_COPY = {
+	alibaba: false,
 	amp: false,
 	antigravity: false,
 	cartesia: true,

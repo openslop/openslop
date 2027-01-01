@@ -20,12 +20,11 @@ export const directionOf = (request: VideoRequest): Direction => ({
 	continuityFrames: request.continuityFrames ?? [],
 });
 
-const imageRef = (seat: number) => `@Image${seat}`;
-
 /** The shot's pictures as one numbered list, characters first and any start frame last. */
 export function castPictures(
 	{ startFrame, characters, references, continuityFrames }: Direction,
 	maxPictures: number,
+	imageRef = (seat: number) => `@Image${seat}`,
 ) {
 	const slots = startFrame ? maxPictures - 1 : maxPictures;
 	const cast = pictured(characters).slice(0, slots);

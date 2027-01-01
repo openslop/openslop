@@ -4,6 +4,7 @@ import { grokImagine } from "./grok-imagine";
 import { kling45 } from "./kling-4-5";
 import { klingOmni } from "./kling-omni";
 import { seedance } from "./seedance";
+import { wan } from "./wan";
 
 export type ModelSkill = { models: readonly string[]; content: string };
 
@@ -14,6 +15,7 @@ export const MODEL_SKILLS: readonly ModelSkill[] = [
 	seedance,
 	grokImagine,
 	gptImage,
+	wan,
 ];
 
 export const modelSkillOf = (model: string): string | undefined =>

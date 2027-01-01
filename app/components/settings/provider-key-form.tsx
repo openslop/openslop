@@ -27,6 +27,7 @@ export function ProviderKeyForm({
 	const meta = PROVIDER_CATALOG[provider];
 	const saveKey = useAccount((state) => state.saveKey);
 	const fieldId = useId();
+	const hintId = useId();
 	const errorId = useId();
 	const [apiKey, setApiKey] = useState("");
 	const [error, setError] = useState<string | null>(null);
@@ -68,10 +69,19 @@ export function ProviderKeyForm({
 					setApiKey(event.target.value);
 					setError(null);
 				}}
-				placeholder="Paste in your API key here"
+				placeholder={meta.keyFormat ?? "Paste in your API key here"}
 				aria-invalid={!!error}
-				aria-describedby={error ? errorId : undefined}
+				aria-describedby={
+					[meta.keyHint && hintId, error && errorId]
+						.filter(Boolean)
+						.join(" ") || undefined
+				}
 			/>
+			{meta.keyHint && (
+				<p id={hintId} className="text-label-xs text-muted-foreground">
+					{meta.keyHint}
+				</p>
+			)}
 			<div className="flex flex-wrap items-center gap-2">
 				<Button
 					type="submit"
