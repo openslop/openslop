@@ -15,8 +15,8 @@ import { DitherLoader } from "@/app/components/canvas/elements/dither-loader";
 import { GenerationIndicator } from "@/app/components/canvas/elements/generation-indicator";
 import { useGenerationJob } from "@/app/components/canvas/hooks/use-generation-job";
 import { useQueuedReason } from "@/app/components/canvas/hooks/use-queued-reason";
-import type { GenerationJob } from "@/lib/generation/element-generation";
 import { mediaUrlAt } from "@/lib/render/clip-trim";
+import { isPlaceholder } from "@/lib/render/placeholder";
 import { formatTimeRange } from "@/lib/render/timestamps";
 import type { ResolvedElement, Trim } from "@/lib/render/types";
 import { cn } from "@/lib/utils";
@@ -31,6 +31,10 @@ const MIN_CHARS = 4;
 
 const FRAME =
 	"relative flex h-full w-full flex-col overflow-hidden rounded-sm border transition-[border-color] duration-(--duration-faster) ease-productive motion-reduce:transition-none";
+const LOOKS = {
+	solid: "timeline-clip-surface",
+	dashed: "timeline-preview-surface border-dashed",
+};
 const edge = (selected: boolean) =>
 	selected
 		? "border-current/60"
@@ -172,20 +176,22 @@ function ClipFrame({
 	label,
 	colorClass,
 	selected,
+	look,
 	className,
 	children,
 }: {
 	label: string;
 	colorClass: string;
 	selected: boolean;
-	className: string;
+	look: keyof typeof LOOKS;
+	className?: string;
 	children: ReactNode;
 }) {
 	return (
 		<div
 			role="img"
 			aria-label={label}
-			className={cn(FRAME, className, colorClass, edge(selected))}
+			className={cn(FRAME, LOOKS[look], className, colorClass, edge(selected))}
 		>
 			{children}
 			{selected ? <SelectedWash /> : null}
@@ -214,20 +220,20 @@ export function ClipOutline({
 
 function ClipPreview({
 	element,
-	regenerating,
+	generating,
 	pxPerSec,
 	trim,
 }: {
 	element: ResolvedElement;
-	regenerating: boolean;
+	generating: boolean;
 	pxPerSec: number;
 	trim: Trim;
 }) {
 	const { layer, outputKind } = ELEMENT_CONFIGS[element.type];
-	if (regenerating)
+	if (generating || isPlaceholder(element))
 		return (
 			<Preview>
-				<DitherLoader type={element.type} generating />
+				<DitherLoader type={element.type} generating={generating} />
 			</Preview>
 		);
 	if (layer === "audio")
@@ -245,11 +251,6 @@ function ClipPreview({
 		/>
 	);
 }
-
-const JOB_LABELS: Record<GenerationJob["state"], string> = {
-	queued: "queued",
-	generating: "regenerating",
-};
 
 export function TimelineClip({
 	clip,
@@ -272,14 +273,15 @@ export function TimelineClip({
 	const range = formatTimeRange(clip.start, clip.duration);
 	const job = useGenerationJob(element.id);
 	const queuedReason = useQueuedReason(element.id);
-	const regenerating = job?.state === "generating";
+	const placeholder = isPlaceholder(element);
 	const scene =
 		element.role === "foreground" ? sceneLabel(element.sceneNumber) : null;
 	const accessibleLabel = [
 		scene,
 		config.label,
+		placeholder && "nothing generated",
 		element.captions && "captioned",
-		job && JOB_LABELS[job.state],
+		job?.state,
 		range,
 	]
 		.filter(Boolean)
@@ -290,7 +292,7 @@ export function TimelineClip({
 			label={accessibleLabel}
 			colorClass={config.colorClass}
 			selected={selected}
-			className="timeline-clip-surface"
+			look={placeholder ? "dashed" : "solid"}
 		>
 			<ClipHeader
 				icon={config.Icon}
@@ -300,7 +302,7 @@ export function TimelineClip({
 			<div className="flex min-h-0 flex-1">
 				<ClipPreview
 					element={element}
-					regenerating={regenerating}
+					generating={job?.state === "generating"}
 					pxPerSec={pxPerSec}
 					trim={trim}
 				/>
@@ -347,7 +349,7 @@ export function TimelineExtension({
 			label={`${face.label}, ${formatTimeRange(start, duration)}`}
 			colorClass={config.colorClass}
 			selected={selected}
-			className="timeline-preview-surface border-dashed"
+			look="dashed"
 		>
 			<ClipHeader icon={face.icon} label={face.label} width={width} />
 			<div className="flex min-h-0 flex-1 opacity-60">
@@ -386,7 +388,8 @@ export function TimelineCaptionClip({
 			label={`Caption, ${formatTimeRange(clip.start, clip.duration)}: ${text}`}
 			colorClass={ELEMENT_CONFIGS[clip.element.type].colorClass}
 			selected={selected}
-			className="timeline-clip-surface justify-center"
+			look="solid"
+			className="justify-center"
 		>
 			<ClipHeader icon={Captions} label={text} width={width} />
 		</ClipFrame>

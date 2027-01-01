@@ -1,6 +1,6 @@
 import type { Caption } from "@remotion/captions";
 import { clamp } from "@/lib/utils";
-import { isBlankScene } from "./blank-scene";
+import { isPlaceholder } from "./placeholder";
 import {
 	MIN_DURATION_SEC,
 	type ResolvedElement,
@@ -22,9 +22,9 @@ export const mediaUrlAt = (url: string, sec: number): string =>
 const hasNoMedia = (mediaDurationSec: number): boolean =>
 	mediaDurationSec === 0;
 
-/** The blank scene stands in for no element, so nothing can store its trim. */
+/** A placeholder has no media to trim yet. */
 export function trimmableEdges(element: ResolvedElement): TrimEdge[] {
-	if (isBlankScene(element)) return [];
+	if (isPlaceholder(element)) return [];
 	return hasNoMedia(element.mediaDurationSec) ? ["end"] : ["start", "end"];
 }
 

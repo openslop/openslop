@@ -17,8 +17,8 @@ import { totalDuration } from "@/lib/render/sequences";
 import { audioFadeSec } from "@/lib/render/audio-fade";
 import { getPresentation } from "@/lib/render/transition-presentations";
 import { audioVolume } from "@/lib/render/audio-volume";
+import { isStill } from "@/lib/render/placeholder";
 import { volumeToGain } from "@/lib/canvas/element-attributes";
-import { CONTENT_TYPES } from "@/lib/canvas/types";
 import { Captions } from "../components/captions";
 import { FilmGrain } from "../components/film-grain";
 import { FrameImage } from "../components/frame-image";
@@ -90,7 +90,7 @@ function SequenceContent({ element }: { element: ResolvedElement }) {
 		case "visual":
 			return (
 				<MotionLayer effect={element.motion}>
-					{CONTENT_TYPES[element.type].outputKind === "image" ? (
+					{isStill(element) ? (
 						<FrameImage src={element.url} style={coverStyle} />
 					) : (
 						<ElementVideo element={element} />

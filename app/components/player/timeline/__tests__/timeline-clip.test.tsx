@@ -9,6 +9,7 @@ import {
 import type { GenerationJob } from "@/lib/generation/element-generation";
 import { resolvedElement } from "@/lib/render/__tests__/_resolved-element";
 import type { ResolvedElement, Trim } from "@/lib/render/types";
+import { PLACEHOLDER_MEDIA } from "@/lib/render/placeholder";
 import { TimelineClip, TimelineExtension } from "../timeline-clip";
 
 vi.mock("@/lib/components/use-media-settled", () => ({
@@ -103,25 +104,30 @@ describe("TimelineClip regeneration", () => {
 	it("shows no indicator while the element is idle", () => {
 		const html = markup(element(), 5);
 		expect(html).not.toContain('role="status"');
-		expect(html).not.toContain("regenerating");
+		expect(html).not.toContain("generating");
 		expect(html).not.toMatch(DITHER);
 	});
 
 	it.each([
-		["queued", "Queued…", "queued", false],
-		["generating", "Generating 0s", "regenerating", true],
-	] as const)(
-		"marks a clip whose element is %s",
-		(state, label, named, dithers) => {
-			const job = state === "generating" ? { state, startedAt: 0 } : { state };
-			const html = markup(element(), 5, { job });
-			expect(html).toContain(`role="status" aria-label="${label}"`);
-			expect(html).toContain(
-				`aria-label="Scene 1, Video, ${named}, 0:00–0:05"`,
-			);
-			expect(DITHER.test(html)).toBe(dithers);
-		},
-	);
+		["queued", "Queued…", false],
+		["generating", "Generating 0s", true],
+	] as const)("marks a clip whose element is %s", (state, label, dithers) => {
+		const job = state === "generating" ? { state, startedAt: 0 } : { state };
+		const html = markup(element(), 5, { job });
+		expect(html).toContain(`role="status" aria-label="${label}"`);
+		expect(html).toContain(`aria-label="Scene 1, Video, ${state}, 0:00–0:05"`);
+		expect(DITHER.test(html)).toBe(dithers);
+	});
+});
+
+describe("TimelineClip placeholder", () => {
+	it("says nothing is generated and draws no footage", () => {
+		const html = markup(element(PLACEHOLDER_MEDIA), 5);
+		expect(html).toContain(
+			'aria-label="Scene 1, Video, nothing generated, 0:00–0:05"',
+		);
+		expect(html).not.toMatch(/<(img|video) /);
+	});
 });
 
 const extension = (el: ResolvedElement, start: number, duration: number) =>

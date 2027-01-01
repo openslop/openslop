@@ -102,6 +102,8 @@ The harness is client-side, so Sloppy works through the same canvas, queue and s
 
 `lib/render/` resolves the canvas and results into a timeline, the one length model shared by the preview, the render and Sloppy. One Remotion composition draws it, so the preview is the export.
 
+A **placeholder** is a black still in that timeline, under speech whose visual has nothing generated yet or that opens the video before any visual.
+
 ## Models and keys
 
 | Term             | Where                  | Means                                                                                                                              |
