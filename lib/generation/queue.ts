@@ -92,8 +92,12 @@ export class GenerationQueue {
 		}
 	}
 
+	/** Takes the queued elements waiting on it along, which would otherwise run on its old result. */
 	cancel(elementId: string) {
 		if (this.getJob(elementId) === null) return;
+		for (const node of this.queued)
+			if (Object.values(node.dependsOn).some(({ id }) => id === elementId))
+				this.cancel(node.id);
 		this.abortJob(elementId);
 		this.store.dropJob(elementId);
 		this.store.notify();
@@ -201,8 +205,8 @@ export class GenerationQueue {
 		for (const node of this.queued) {
 			const [blocker] = this.blockingDependencies(node);
 			const runnable = !blocker && this.hasCapacity(node.request.connectorType);
-			const releasable = blocker && this.getJob(blocker[1].id) === null;
-			if (runnable || releasable) return { node, blocker };
+			const blockerFailed = blocker && this.getJob(blocker[1].id) === null;
+			if (runnable || blockerFailed) return { node, blocker };
 		}
 	}
 
@@ -210,19 +214,17 @@ export class GenerationQueue {
 		for (let next = this.nextReady(); next; next = this.nextReady()) {
 			const { node, blocker } = next;
 			this.queued = this.queued.filter((candidate) => candidate !== node);
-			if (blocker) this.release(node, blocker);
+			if (blocker) this.failWith(node, blocker);
 			else void this.runJob(node);
 		}
 	}
 
-	private release(
+	private failWith(
 		node: GenerationNode,
 		[label, dep]: [string, GenerationNode],
 	) {
 		const cause = errorOf(this.store.get(dep.id));
-		if (cause)
-			this.store.settle(node.id, failedOutcome(`${label} failed: ${cause}`));
-		else this.store.dropJob(node.id);
+		this.store.settle(node.id, failedOutcome(`${label} failed: ${cause}`));
 		this.store.notify();
 	}
 

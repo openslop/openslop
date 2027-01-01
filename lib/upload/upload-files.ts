@@ -117,7 +117,10 @@ async function classifyFile<K extends FileKind>(
 	file: File,
 	kinds: readonly K[],
 ): Promise<AcceptedFile<K> | RejectedFile> {
-	const type = (await fileTypeFromBlob(file))?.mime.split(";")[0] ?? "";
+	const detected = (await fileTypeFromBlob(file))?.mime.split(";")[0] ?? "";
+	// `file-type` takes an MP4 for video unless Apple branded it as audio, which Android recorders don't
+	const isM4a = detected === "video/mp4" && /\.m4a$/i.test(file.name);
+	const type = isM4a ? "audio/mp4" : detected;
 	const kind = kindOf(type, kinds);
 	if (!kind)
 		return {
