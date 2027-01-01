@@ -1,10 +1,9 @@
 // @vitest-environment happy-dom
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { click } from "@/app/components/canvas/__tests__/_mount";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { type } from "@/app/components/canvas/__tests__/_mount";
+import { click, type } from "@/app/components/canvas/__tests__/_mount";
 import { ProviderKeyForm } from "../provider-key-form";
 
 const saveKey = vi.fn();

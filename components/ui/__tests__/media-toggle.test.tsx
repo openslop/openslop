@@ -3,6 +3,7 @@
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, it, vi } from "vitest";
+import { click } from "@/app/components/canvas/__tests__/_mount";
 import { MediaToggle, MediaToggleFlags } from "../media-toggle";
 import { TooltipProvider } from "../tooltip";
 
@@ -36,7 +37,7 @@ it("keeps an unavailable option reachable for its tooltip, but never picks it", 
 	expect(onChange).not.toHaveBeenCalled();
 });
 
-it("turns on or off only the flag pressed", () => {
+it("turns on or off only the flag pressed", async () => {
 	const onToggle = vi.fn();
 	act(() =>
 		root.render(
@@ -52,17 +53,11 @@ it("turns on or off only the flag pressed", () => {
 			</TooltipProvider>,
 		),
 	);
-	const press = (label: string) =>
-		act(() =>
-			container
-				.querySelector<HTMLButtonElement>(`[aria-label="${label}"]`)
-				?.click(),
-		);
 
-	press("Italic");
+	await click('[aria-label="Italic"]');
 	expect(onToggle).toHaveBeenCalledExactlyOnceWith("italic", true);
 
 	onToggle.mockClear();
-	press("Bold");
+	await click('[aria-label="Bold"]');
 	expect(onToggle).toHaveBeenCalledExactlyOnceWith("bold", false);
 });
