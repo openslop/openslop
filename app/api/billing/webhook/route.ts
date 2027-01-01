@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { badRequest } from "@/lib/api/response";
-import { withErrorEnvelope } from "@/lib/api/with-auth";
+import { withErrorEnvelope } from "@/lib/api/with-error-envelope";
 import {
 	constructWebhookEvent,
 	fundsEntriesFor,
