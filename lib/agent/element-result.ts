@@ -5,21 +5,34 @@ import { getTrimEnd, getTrimStart } from "@/lib/canvas/element-attributes";
 import { isGeneratable, type CanvasElement } from "@/lib/canvas/types";
 import { ASSET_URL_FIELDS } from "@/lib/connectors/asset-url";
 import { type AssetResult, CaptionSchema } from "@/lib/connectors/types";
-import { captureFrames } from "@/lib/connectors/video/capture-frames";
+import {
+	captureFrames,
+	decodeFrames,
+	toJpeg,
+} from "@/lib/connectors/video/capture-frames";
 import { START_FRAME } from "@/lib/connectors/video/start-frame";
+import { seconds } from "@/lib/format";
 import {
 	versionOf,
 	type ElementGeneration,
 } from "@/lib/generation/element-generation";
+import { uploadFile } from "@/lib/upload/upload-file";
 import { contactSheets } from "./contact-sheets";
 import { elementState, type ElementState } from "./element-state";
 
 const ImageSchema = z.object({ url: z.string() });
 
-const VideoViewSchema = z.object({
-	contactSheets: z.array(ImageSchema),
-	lastFrameUrl: z.string(),
-});
+const FrameSchema = z.object({ atSec: z.number(), url: z.string() });
+
+const VideoViewSchema = z.union([
+	z.object({
+		contactSheets: z.array(ImageSchema),
+		lastFrameUrl: z.string(),
+	}),
+	z.object({
+		frames: z.array(FrameSchema),
+	}),
+]);
 
 export type VideoView = z.infer<typeof VideoViewSchema>;
 
@@ -49,14 +62,35 @@ const NO_RESULT: Record<ElementState["state"], string> = {
 const holdsMedia = (result: AssetResult) =>
 	ASSET_URL_FIELDS.some((field) => result[field]);
 
+async function framesAt(videoUrl: string, at: readonly number[]) {
+	const frames = await decodeFrames(videoUrl, (lengthSec) => {
+		const outside = at.find((atSec) => atSec < 0 || atSec >= lengthSec);
+		if (outside !== undefined)
+			throw new Error(
+				`${seconds(outside)} is outside the video (${seconds(lengthSec)} long).`,
+			);
+		return [...at];
+	});
+	return Promise.all(
+		frames.map(async ({ atSec, canvas }) => {
+			const jpeg = await toJpeg(canvas);
+			const file = new File([jpeg], `frame-${atSec}.jpg`, { type: jpeg.type });
+			return { atSec, url: await uploadFile("image", file) };
+		}),
+	);
+}
+
 /** Browser only for a video, whose frames are decoded and hosted for the model to fetch. */
 async function resultPictures(
 	{ imageUrl, videoUrl }: AssetResult,
 	startSec: number,
 	endSec?: number,
+	at?: readonly number[],
 ): Promise<Pick<ResultView, "images" | "video">> {
 	if (imageUrl) return { images: [{ url: imageUrl }] };
 	if (!videoUrl) return { images: [] };
+	if (at?.length)
+		return { images: [], video: { frames: await framesAt(videoUrl, at) } };
 	const [sheets, [lastFrameUrl]] = await Promise.all([
 		contactSheets(videoUrl, startSec, endSec),
 		captureFrames(videoUrl, [START_FRAME], endSec),
@@ -69,15 +103,17 @@ export const resultView = async (
 	result: AssetResult,
 	startSec = 0,
 	endSec?: number,
+	at?: readonly number[],
 ): Promise<ResultView> => ({
 	durationSec: result.durationSec,
-	...(await resultPictures(result, startSec, endSec)),
+	...(await resultPictures(result, startSec, endSec, at)),
 	words: result.textTimestamps ?? [],
 });
 
 export async function elementResult(
 	element: CanvasElement,
 	generation: ElementGeneration,
+	at?: readonly number[],
 ): Promise<ElementResult> {
 	if (element.type === "asset_references") {
 		const urls = referenceUrls([element]);
@@ -107,6 +143,11 @@ export async function elementResult(
 	}
 	return {
 		ok: true,
-		view: await resultView(result, getTrimStart(element), getTrimEnd(element)),
+		view: await resultView(
+			result,
+			getTrimStart(element),
+			getTrimEnd(element),
+			at,
+		),
 	};
 }

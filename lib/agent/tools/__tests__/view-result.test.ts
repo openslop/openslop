@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { toCaption } from "@/lib/captions/word-captions";
-import { describeResult } from "../view-result";
+import { describeResult, shownUrls } from "../view-result";
 
 describe("describeResult", () => {
 	it("names an image by its URL", () => {
@@ -35,6 +35,32 @@ describe("describeResult", () => {
 				"last frame: https://example.com/last.jpg",
 			].join("\n"),
 		);
+	});
+
+	it("lists full-size requested frames with their times and URLs", () => {
+		const view = {
+			durationSec: 10,
+			images: [],
+			video: {
+				frames: [
+					{ atSec: 2, url: "https://example.com/frame-2.jpg" },
+					{ atSec: 7.5, url: "https://example.com/frame-7.5.jpg" },
+				],
+			},
+			words: [],
+		};
+
+		expect(describeResult(view)).toBe(
+			[
+				"10.00s long",
+				"frame at 2.00s: https://example.com/frame-2.jpg",
+				"frame at 7.50s: https://example.com/frame-7.5.jpg",
+			].join("\n"),
+		);
+		expect(shownUrls(view)).toEqual([
+			"https://example.com/frame-2.jpg",
+			"https://example.com/frame-7.5.jpg",
+		]);
 	});
 
 	it("lists every word with when it is said", () => {

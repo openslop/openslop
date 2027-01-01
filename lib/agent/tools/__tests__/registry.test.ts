@@ -322,15 +322,20 @@ describe("executeToolCall", () => {
 			words: [],
 		}));
 		const outcome = await executeToolCall(
-			{ toolName: "view_media", input: { urls: [cat.url, dog.url] } },
+			{
+				toolName: "view_media",
+				input: {
+					files: [{ url: cat.url }, { url: dog.url, at: [1.5, 3] }],
+				},
+			},
 			context({
 				readProject: () => ({ ...project(), media: [cat, dog] }),
 				viewMedia,
 			}),
 		);
 
-		expect(viewMedia).toHaveBeenCalledWith(cat);
-		expect(viewMedia).toHaveBeenCalledWith(dog);
+		expect(viewMedia).toHaveBeenCalledWith(cat, undefined);
+		expect(viewMedia).toHaveBeenCalledWith(dog, [1.5, 3]);
 		expect(outcome).toEqual({
 			ok: true,
 			output: [
@@ -709,6 +714,43 @@ describe("executeToolCall", () => {
 		);
 
 		expect(outcome.ok && outcome.output).toBe("No speech on the canvas yet.");
+	});
+
+	it("passes requested frame timestamps through view_result", async () => {
+		const elementResult = vi.fn(async () => ({
+			ok: true as const,
+			view: {
+				durationSec: 8,
+				images: [],
+				video: {
+					frames: [{ atSec: 2.5, url: "https://blob/frame-2.5.jpg" }],
+				},
+				words: [],
+			},
+		}));
+		const outcome = await executeToolCall(
+			{ toolName: "view_result", input: { id: "vid-1", at: [2.5] } },
+			context({ elementResult }),
+		);
+
+		expect(elementResult).toHaveBeenCalledWith("vid-1", [2.5]);
+		expect(outcome.ok).toBe(true);
+	});
+
+	it("refuses negative or empty frame timestamps in view_result", async () => {
+		const elementResult = vi.fn(async () => undefined);
+		const negative = await executeToolCall(
+			{ toolName: "view_result", input: { id: "vid-1", at: [-1] } },
+			context({ elementResult }),
+		);
+		const empty = await executeToolCall(
+			{ toolName: "view_result", input: { id: "vid-1", at: [] } },
+			context({ elementResult }),
+		);
+
+		expect(negative.ok).toBe(false);
+		expect(empty.ok).toBe(false);
+		expect(elementResult).not.toHaveBeenCalled();
 	});
 
 	it("refuses with the reason an element has no result", async () => {
