@@ -7,7 +7,12 @@ import map from "lodash/map";
 import partition from "lodash/partition";
 import pick from "lodash/pick";
 import { voiceOf } from "@/lib/canvas/assets";
-import { findElementById, requireElement } from "@/lib/canvas/editor-ops";
+import {
+	duplicateElement,
+	findElementById,
+	requireElement,
+} from "@/lib/canvas/editor-ops";
+import { isContentElement } from "@/lib/canvas/guards";
 import { serializeOSMLWithScenes } from "@/lib/canvas/osml-serializer";
 import { getContentElements } from "@/lib/canvas/scenes";
 import { estimateSpeechLengths } from "@/lib/canvas/spoken-words";
@@ -132,6 +137,16 @@ export function useAgentTools() {
 					const report = applyRefineOps(editor, ops);
 					if (wasReadCurrent) markScriptRead();
 					return report;
+				},
+				duplicateElement: (id) => {
+					const [element] = requireElement(editor, id);
+					if (!isContentElement(element))
+						throw new Error(
+							`${id} is an asset. Only elements in the scenes can be duplicated.`,
+						);
+					const copyId = duplicateElement(editor, id);
+					queue.duplicate(id, copyId);
+					return copyId;
 				},
 				isConnected: (provider) =>
 					findProviderKey(account.getState().providerKeys, provider) !== null,

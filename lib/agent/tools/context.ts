@@ -46,6 +46,7 @@ export type AgentToolContext = Pick<
 	readProject: () => ProjectData;
 	modelDefaults: () => ModelDefaults;
 	editScript: (ops: RefineOp[]) => RefineReport;
+	duplicateElement: (id: string) => string;
 	isConnected: (provider: Provider) => boolean;
 	generateCaptions: (ids?: string[]) => CaptionsReport;
 	captionMedia: (item: MediaItem) => Promise<Caption[] | undefined>;

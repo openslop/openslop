@@ -14,6 +14,7 @@ import { scene } from "@/lib/canvas/__tests__/_fixtures";
 import { getCanvasElements } from "@/lib/canvas/assets";
 import { requireElement } from "@/lib/canvas/editor-ops";
 import { getElementBodyText } from "@/lib/canvas/osml-serializer";
+import { getContentElements } from "@/lib/canvas/scenes";
 import type { GeneratableElement } from "@/lib/canvas/types";
 import { captionsNodeId } from "@/lib/captions/captions-job";
 import { toCaption } from "@/lib/captions/word-captions";
@@ -166,6 +167,44 @@ describe("edit_script read guard", () => {
 
 		expect((await edit("Overwritten")).ok).toBe(false);
 		expect(bodyText()).toBe("Hand edited. The cat is on the mat.");
+	});
+});
+
+describe("duplicate_element", () => {
+	const duplicate = (id: string) =>
+		runTool({ toolName: "duplicate_element", input: { id } });
+
+	it("puts a copy with the same text and result after the original", async () => {
+		queue = resultQueue({ video: { videoUrl: "cat.mp4" } });
+		act(() => root.render(<Probe />));
+
+		const outcome = await duplicate("video");
+
+		const [original, copy] = getContentElements(editor.children);
+		expect(original.id).toBe("video");
+		expect(outcome).toEqual({ ok: true, output: copy.id });
+		expect(bodyText(copy.id)).toBe("A cat");
+		expect(queue.getGeneration(copy.id)).toEqual(queue.getGeneration("video"));
+	});
+
+	it("needs the script read again before the next edit", async () => {
+		await read();
+		await duplicate("line");
+
+		expect((await edit("Revised")).ok).toBe(false);
+	});
+
+	it("refuses an unknown id, and an asset, since each name has only one", async () => {
+		const mia = asset("asset_avatar", { name: "Mia" });
+		editor = makeEditor([mia, scene([element("photo", "image", "A cat")])]);
+		act(() => root.render(<Probe />));
+
+		for (const id of ["ghost", mia.id])
+			expect(await duplicate(id)).toMatchObject({
+				ok: false,
+				errorText: expect.stringContaining(id),
+			});
+		expect(getCanvasElements(editor.children)).toHaveLength(2);
 	});
 });
 
