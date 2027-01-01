@@ -44,6 +44,9 @@ export const withNameRefs = (editor: CanvasEditor): CanvasEditor => {
 		return false;
 	};
 
+	// Slate throws after 42 passes per changed node, and a prompt takes several per name.
+	editor.shouldNormalize = () => true;
+
 	editor.normalizeNode = (entry, options) => {
 		const [node, path] = entry;
 		if (isContentElement(node)) {

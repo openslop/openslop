@@ -6,7 +6,7 @@ import { ZERO_WIDTH_SPACE } from "../constants";
 import { withCanvas } from "../editor/with-canvas";
 import { flatAttributes } from "../element-attributes";
 import { isNameRef } from "../guards";
-import { getElementText } from "../osml-serializer";
+import { getElementText, serializeOSMLWithScenes } from "../osml-serializer";
 import { getContentElements } from "../scenes";
 import type { CanvasEditor } from "../types";
 import { element, makeEditor } from "./_assets";
@@ -70,6 +70,19 @@ describe("withCanvas", () => {
 
 		const [image] = getContentElements(editor.children);
 		expect(image.children.filter(isNameRef)).toMatchObject([{ name: "Red" }]);
+	});
+
+	it("pastes and reopens a prompt with hundreds of {{Name}}s", () => {
+		const editor = open("<image>a fox</image>");
+		Transforms.select(editor, Editor.end(editor, []));
+
+		paste(editor, `<image>${"{{Red}} and ".repeat(300)}</image>`);
+
+		const reopened = open(serializeOSMLWithScenes(editor.children));
+		const images = getContentElements(reopened.children);
+		expect(
+			images.flatMap(({ children }) => children.filter(isNameRef)),
+		).toHaveLength(300);
 	});
 
 	it("keeps a soft break inside its element", () => {
