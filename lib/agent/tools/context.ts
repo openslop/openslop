@@ -35,7 +35,11 @@ export type AgentToolContext = Pick<
 	estimateRuntime: () => number;
 	elementResult: (id: string) => Promise<ElementResult | undefined>;
 	elementStates: () => ElementState[];
-	generate: (ids?: string[]) => { queued: string[]; skipped: string[] };
+	generate: (ids?: string[]) => {
+		queued: string[];
+		pulledIn: { id: string; cause: string }[];
+		skipped: string[];
+	};
 	cancelGeneration: (ids?: string[]) => {
 		cancelled: string[];
 		notRunning: string[];

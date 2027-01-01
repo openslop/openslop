@@ -75,7 +75,8 @@ The canvas is the project. Each term means one thing everywhere in the code:
 | **Outcome**               | `Outcome`                    | What the last generation left: nothing, a version, or an error. Saved with the project.                                                                         |
 | **Version**               | `versions.ts`                | A result with the inputs it came from. Not a canvas version.                                                                                                    |
 | **Stale**                 | `staleness.ts`               | A node with a result whose inputs changed, or with a dependency that was regenerated or needs generating.                                                       |
-| **Pinned**                | `pinned` on a version        | A result the user supplied, such as an upload. It never goes stale.                                                                                             |
+| **Run plan**              | `planRun`                    | What generating some elements queues: them, and every dependency that needs it. Stale results outside them are confirmed, or reported when Sloppy runs it.      |
+| **Pinned**                | `pinned` on a version        | A result the user supplied, such as an upload, or kept when a run would replace it. It never goes stale.                                                        |
 
 ## Project
 

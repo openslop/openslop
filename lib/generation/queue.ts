@@ -16,9 +16,10 @@ import {
 	versionFields,
 	type SavedOutcomes,
 } from "./element-generation";
-import { generationInputs, needsGeneration } from "./staleness";
+import { planRun, type RunPlan } from "./plan-run";
+import { generationInputs } from "./staleness";
 import type { CommittedVersion } from "./versions";
-import { flattenGraph, type ElementNode, type GenerationNode } from "./graph";
+import type { ElementNode, GenerationNode } from "./graph";
 
 type ConcurrencyLimits = Record<AssetConnectorType, number>;
 
@@ -75,21 +76,20 @@ export class GenerationQueue {
 	settled = (ids: string[]): Promise<void> =>
 		until(this, (queue) => ids.every((id) => queue.getJob(id) === null));
 
-	/** Roots are always queued: asking to generate something means regenerating it. */
 	enqueueGraph(roots: GenerationNode[]) {
-		const rootIds = new Set(roots.map((root) => root.id));
-		let added = false;
-		for (const node of flattenGraph(roots)) {
+		this.enqueuePlan(planRun(roots, this));
+	}
+
+	/** Runs `plan` as it was made, so results landing since cannot add to what was confirmed. */
+	enqueuePlan(plan: RunPlan) {
+		for (const id of plan.kept) this.store.pin(id);
+		for (const node of plan.nodes) {
 			if (this.getJob(node.id) !== null) continue;
-			if (!rootIds.has(node.id) && !needsGeneration(node, this)) continue;
 			this.store.enqueue(node.id);
 			this.queued.push(node);
-			added = true;
 		}
-		if (added) {
-			this.store.notify();
-			this.processQueue();
-		}
+		this.store.notify();
+		this.processQueue();
 	}
 
 	cancel(elementId: string) {

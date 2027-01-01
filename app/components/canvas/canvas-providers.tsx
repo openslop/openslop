@@ -20,6 +20,7 @@ import { AgentBridge } from "../sloppy/agent-bridge";
 import { EditorPanelProvider } from "./panel/editor-panel-context";
 import { MediaPanelProvider } from "./media/media-panel-context";
 import { AssetEditProvider } from "./elements/named-asset/asset-edit-provider";
+import { RunConfirmProvider } from "./run-confirm/run-confirm-provider";
 import { useEditorSession } from "./hooks/use-editor-session";
 import { useProjectHistoryHotkeys } from "./project-history-keymap";
 
@@ -36,6 +37,7 @@ const CanvasScopedProviders = composeProviders(
 	SloppyProvider,
 	EditorPanelProvider,
 	MediaPanelProvider,
+	RunConfirmProvider,
 	AssetEditProvider,
 );
 

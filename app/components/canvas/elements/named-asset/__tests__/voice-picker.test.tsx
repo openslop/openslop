@@ -23,6 +23,7 @@ import {
 	mountOnCanvas,
 	noHistory,
 } from "@/app/components/canvas/__tests__/_mount";
+import { RunConfirmProvider } from "@/app/components/canvas/run-confirm/run-confirm-provider";
 import { VoiceEditor } from "../voice-editor";
 import { VoicePicker, VoiceRow } from "../voice-picker";
 
@@ -247,9 +248,11 @@ describe("VoiceEditor", () => {
 					<AccountStoreProvider account={account}>
 						<GenerationQueueProvider initialState={{}} storage={noHistory}>
 							<LiveGraphProvider>
-								<TooltipProvider>
-									<VoiceEditor element={mia} />
-								</TooltipProvider>
+								<RunConfirmProvider>
+									<TooltipProvider>
+										<VoiceEditor element={mia} />
+									</TooltipProvider>
+								</RunConfirmProvider>
 							</LiveGraphProvider>
 						</GenerationQueueProvider>
 					</AccountStoreProvider>

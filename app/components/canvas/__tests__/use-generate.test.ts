@@ -35,6 +35,11 @@ vi.mock("@/lib/generation/generation-queue-provider", () => ({
 	useQueueSelector: <T>(selector: (q: GenerationQueue) => T) => selector(queue),
 }));
 
+// Confirming is the dialog's concern; these tests are about what a click queues.
+vi.mock("../run-confirm/confirm-run-context", () => ({
+	useConfirmRun: () => (roots: GenerationNode[]) => queue.enqueueGraph(roots),
+}));
+
 let canvas: ContentElement[] = [];
 // Like the real hook, the context keeps its identity while text inside an
 // element changes, and reads the canvas when it is made.

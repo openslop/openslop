@@ -5,6 +5,7 @@ import {
 	failedOutcome,
 	EMPTY_GENERATION,
 	GenerationStore,
+	versionOf,
 } from "../element-generation";
 
 const result = (imageUrl: string): AssetResult => ({
@@ -65,5 +66,23 @@ describe("GenerationStore", () => {
 		expect(store.ids()).toEqual(["b"]);
 		expect(store.get("a")).toEqual(EMPTY_GENERATION);
 		expect(listener).toHaveBeenCalledTimes(1);
+	});
+
+	it("pins the current result in place", () => {
+		const store = new GenerationStore();
+		commit(store, "a", "a.png");
+
+		store.pin("a");
+
+		expect(versionOf(store.get("a"))).toMatchObject({
+			pinned: true,
+			result: result("a.png"),
+		});
+	});
+
+	it("refuses to pin an element with nothing to keep", () => {
+		expect(() => new GenerationStore().pin("empty")).toThrow(
+			"There is no result here to keep",
+		);
 	});
 });

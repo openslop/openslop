@@ -37,6 +37,11 @@ vi.mock("@/lib/generation/generation-queue-provider", () => ({
 	useQueueSelector: <T>(selector: (q: GenerationQueue) => T) => selector(queue),
 }));
 
+// Confirming is the dialog's concern; these tests are about what a click queues.
+vi.mock("../run-confirm/confirm-run-context", () => ({
+	useConfirmRun: () => (roots: GenerationNode[]) => queue.enqueueGraph(roots),
+}));
+
 // The hook under test is about which elements get queued, so bind a real
 // context rather than standing up the config and project providers.
 

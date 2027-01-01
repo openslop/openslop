@@ -8,6 +8,7 @@ import { createStore } from "zustand/vanilla";
 import { DragTransferContext } from "@/app/components/canvas/dnd/drag-transfer-context";
 import { MediaPanelProvider } from "@/app/components/canvas/media/media-panel-context";
 import { EditorPanelProvider } from "@/app/components/canvas/panel/editor-panel-context";
+import { RunConfirmProvider } from "@/app/components/canvas/run-confirm/run-confirm-provider";
 import {
 	PlayerControlProvider,
 	usePlayerControl,
@@ -125,16 +126,18 @@ beforeEach(() => {
 							<TooltipProvider>
 								<EditorPanelProvider>
 									<MediaPanelProvider>
-										<PlayingElementsProvider>
-											<DragTransferContext value={createStore(() => null)}>
-												<PlayerPlacementProvider>
-													<PlayerControlProvider>
-														<Preview />
-														<Editable renderElement={renderElement} />
-													</PlayerControlProvider>
-												</PlayerPlacementProvider>
-											</DragTransferContext>
-										</PlayingElementsProvider>
+										<RunConfirmProvider>
+											<PlayingElementsProvider>
+												<DragTransferContext value={createStore(() => null)}>
+													<PlayerPlacementProvider>
+														<PlayerControlProvider>
+															<Preview />
+															<Editable renderElement={renderElement} />
+														</PlayerControlProvider>
+													</PlayerPlacementProvider>
+												</DragTransferContext>
+											</PlayingElementsProvider>
+										</RunConfirmProvider>
 									</MediaPanelProvider>
 								</EditorPanelProvider>
 							</TooltipProvider>

@@ -18,6 +18,7 @@ import {
 	mountOnCanvas,
 	noHistory,
 } from "@/app/components/canvas/__tests__/_mount";
+import { RunConfirmProvider } from "@/app/components/canvas/run-confirm/run-confirm-provider";
 import { GenerateControlsProvider } from "../generate-controls-context";
 import { OutputPreview } from "../output-preview";
 
@@ -45,11 +46,13 @@ function openFox() {
 				<GenerationQueueProvider initialState={{}} storage={noHistory}>
 					<QueueReader onRead={(read) => (queue = read)} />
 					<LiveGraphProvider>
-						<TooltipProvider>
-							<GenerateControlsProvider element={fox}>
-								<OutputPreview outputKind="image" name="Fox" />
-							</GenerateControlsProvider>
-						</TooltipProvider>
+						<RunConfirmProvider>
+							<TooltipProvider>
+								<GenerateControlsProvider element={fox}>
+									<OutputPreview outputKind="image" name="Fox" />
+								</GenerateControlsProvider>
+							</TooltipProvider>
+						</RunConfirmProvider>
 					</LiveGraphProvider>
 				</GenerationQueueProvider>
 			</ProjectStoreProvider>

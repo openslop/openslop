@@ -10,11 +10,13 @@ export const generate = defineTool({
 	  Start generating elements, along with any missing or stale element they use. Omit ids for
 	  every missing or stale element in the scenes. Provide ids to generate those again, even if
 	  up to date. Returns before they finish. Skips elements with no prompt and the user's own
-	  uploads.
+	  uploads. pulledIn lists the stale results you didn't ask for that this also replaces, and
+	  why. Tell the user about them.
 	`,
 	input: z.object({ ids: optionalElementIds }),
 	output: z.object({
 		queued: z.array(z.string()),
+		pulledIn: z.array(z.object({ id: z.string(), cause: z.string() })),
 		skipped: z.array(z.string()),
 	}),
 	icon: Sparkles,

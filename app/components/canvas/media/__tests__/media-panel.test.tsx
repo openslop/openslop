@@ -8,6 +8,7 @@ import {
 	mountOnCanvas,
 	noHistory,
 } from "@/app/components/canvas/__tests__/_mount";
+import { RunConfirmProvider } from "@/app/components/canvas/run-confirm/run-confirm-provider";
 import { EditorPanelProvider } from "@/app/components/canvas/panel/editor-panel-context";
 import { asset } from "@/lib/canvas/__tests__/_assets";
 import { QueueReader } from "@/lib/generation/__tests__/_queue-reader";
@@ -48,15 +49,17 @@ it("generates the draft of the type picked, and no other", async () => {
 				<GenerationQueueProvider initialState={{}} storage={noHistory}>
 					<QueueReader onRead={(read) => (queue = read)} />
 					<LiveGraphProvider>
-						<AccountStoreProvider account={account}>
-							<TooltipProvider>
-								<EditorPanelProvider>
-									<MediaPanelProvider>
-										<MediaPanel />
-									</MediaPanelProvider>
-								</EditorPanelProvider>
-							</TooltipProvider>
-						</AccountStoreProvider>
+						<RunConfirmProvider>
+							<AccountStoreProvider account={account}>
+								<TooltipProvider>
+									<EditorPanelProvider>
+										<MediaPanelProvider>
+											<MediaPanel />
+										</MediaPanelProvider>
+									</EditorPanelProvider>
+								</TooltipProvider>
+							</AccountStoreProvider>
+						</RunConfirmProvider>
 					</LiveGraphProvider>
 				</GenerationQueueProvider>
 			</ProjectStoreProvider>
