@@ -38,8 +38,8 @@ import type Cartesia from "@cartesia/cartesia-js";
 import { CartesiaTTS, collectVoices } from "../tts/cartesia";
 import { spyBundleStore } from "./_bundle-store";
 
-/** pcm_f32le @ 44.1kHz mono: 4 bytes per sample. */
-const PCM_BYTES_PER_SEC = 44100 * 4;
+/** pcm_s16le @ 44.1kHz mono: 2 bytes per sample. */
+const PCM_BYTES_PER_SEC = 44100 * 2;
 const pcmChunk = (seconds: number) =>
 	Buffer.alloc(seconds * PCM_BYTES_PER_SEC, 1);
 
@@ -245,15 +245,15 @@ describe("CartesiaTTS", () => {
 
 			expect(mockGenerate.mock.lastCall?.[0].output_format).toEqual({
 				container: "raw",
-				encoding: "pcm_f32le",
+				encoding: "pcm_s16le",
 				sample_rate: 44100,
 			});
 			const audio = uploadedFile("audio");
 			if (!Buffer.isBuffer(audio.data))
 				throw new Error("Expected the audio file to carry its bytes");
-			const WAVE_FORMAT_IEEE_FLOAT = 3;
-			expect(audio.data.readUInt16LE(20)).toBe(WAVE_FORMAT_IEEE_FLOAT);
-			expect(audio.data.readUInt16LE(34)).toBe(32);
+			const WAVE_FORMAT_PCM = 1;
+			expect(audio.data.readUInt16LE(20)).toBe(WAVE_FORMAT_PCM);
+			expect(audio.data.readUInt16LE(34)).toBe(16);
 			expect(audio.data.readUInt32LE(24)).toBe(44100);
 		});
 
