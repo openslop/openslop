@@ -34,12 +34,12 @@ export const describeResult = ({
 		...words.map(wordLine),
 	].join("\n");
 
+const videoPictures = (video: VideoView) =>
+	"frames" in video ? video.frames : video.contactSheets;
+
 /** The pictures the model is shown, in the order `describeResult` lists them. */
 export const shownUrls = ({ images, video }: ResultView) =>
-	[
-		...images,
-		...(video ? ("frames" in video ? video.frames : video.contactSheets) : []),
-	].map(({ url }) => url);
+	[...images, ...(video ? videoPictures(video) : [])].map(({ url }) => url);
 
 export const frameTimes = z
 	.array(z.number().nonnegative())

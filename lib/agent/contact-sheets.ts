@@ -4,12 +4,12 @@ import {
 	decodeFrames,
 	lastFrameSec,
 	toJpeg,
+	uploadJpeg,
 	type DecodedFrame,
 } from "@/lib/connectors/video/capture-frames";
 import { seconds } from "@/lib/format";
 import { memoAsync } from "@/lib/memo-async";
 import { trimClip, trimPointSec } from "@/lib/render/clip-trim";
-import { uploadFile } from "@/lib/upload/upload-file";
 
 /** About 60 visual tokens a frame on Claude, with faces and captions still readable. */
 const TILE_EDGE_PX = 280;
@@ -56,8 +56,7 @@ function drawSheet(frames: DecodedFrame[], columns: number) {
 
 async function uploadSheet(frames: DecodedFrame[], columns: number) {
 	const jpeg = await toJpeg(drawSheet(frames, columns));
-	const file = new File([jpeg], "contact-sheet.jpg", { type: jpeg.type });
-	return { url: await uploadFile("image", file) };
+	return { url: await uploadJpeg(jpeg, "contact-sheet.jpg") };
 }
 
 /** Browser only. */

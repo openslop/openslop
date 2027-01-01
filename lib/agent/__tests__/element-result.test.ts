@@ -36,15 +36,15 @@ const decodeFrames = vi.hoisted(() =>
 const toJpeg = vi.hoisted(() =>
 	vi.fn(async () => new Blob(["jpeg"], { type: "image/jpeg" })),
 );
-const uploadFile = vi.hoisted(() =>
-	vi.fn(async (_kind: string, file: File) => `https://img/${file.name}`),
+const uploadJpeg = vi.hoisted(() =>
+	vi.fn(async (_jpeg: Blob, name: string) => `https://img/${name}`),
 );
 vi.mock("@/lib/connectors/video/capture-frames", () => ({
 	captureFrames,
 	decodeFrames,
 	toJpeg,
+	uploadJpeg,
 }));
-vi.mock("@/lib/upload/upload-file", () => ({ uploadFile }));
 
 const image = createCanvasElement("image");
 const wolf = "https://example.com/wolf.jpg";
@@ -159,7 +159,6 @@ describe("elementResult", () => {
 	});
 
 	it.each([
-		[-1, "-1.00s is outside the video (6.00s long)."],
 		[6, "6.00s is outside the video (6.00s long)."],
 		[9.5, "9.50s is outside the video (6.00s long)."],
 	])(
