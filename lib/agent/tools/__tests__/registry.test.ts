@@ -21,6 +21,8 @@ import {
 import type { Provider } from "@/lib/connectors/types";
 import type { RefineOp } from "@/lib/script/refine/types";
 import { toCaption } from "@/lib/captions/word-captions";
+import { inputsFor } from "@/lib/generation/__tests__/_graph";
+import type { ElementVersion } from "@/lib/generation/versions";
 
 const RUNWARE_SKILL = "- Runware's quirk.";
 
@@ -58,6 +60,7 @@ const context = (over: Partial<AgentToolContext> = {}): AgentToolContext => ({
 	estimateVisualSpans: () => [],
 	estimateRuntime: () => 0,
 	elementResult: async () => undefined,
+	elementHistory: async () => ({ versions: [], activeIndex: -1 }),
 	elementStates: () => [],
 	generate: () => ({ queued: [], skipped: [] }),
 	cancelGeneration: () => ({ cancelled: [], notRunning: [] }),
@@ -935,6 +938,58 @@ describe("model tools", () => {
 			);
 		},
 	);
+});
+
+describe("read_history", () => {
+	const version = (
+		createdAt: string,
+		result: Partial<ElementVersion["result"]>,
+	): ElementVersion => ({
+		elementId: "photo",
+		elementType: "image",
+		inputs: inputsFor(createdAt),
+		result: { durationSec: 0, ...result },
+		pinned: false,
+		createdAt,
+	});
+	const readHistory = (versions: ElementVersion[], activeIndex: number) =>
+		executeToolCall(
+			{ toolName: "read_history", input: { id: "photo" } },
+			context({ elementHistory: async () => ({ versions, activeIndex }) }),
+		);
+	const [MON, TUE, WED] = ["2026-01-05", "2026-01-06", "2026-01-07"];
+
+	it("lists versions newest first, marking only the current one", async () => {
+		const versions = [
+			version(MON, { imageUrl: "cat.png" }),
+			version(TUE, { imageUrl: "dog.png" }),
+			version(WED, { imageUrl: "cat.png" }),
+		];
+
+		expect(await readHistory(versions, 0)).toEqual({
+			ok: true,
+			output: [
+				{ url: "cat.png", createdAt: WED, current: false },
+				{ url: "dog.png", createdAt: TUE, current: false },
+				{ url: "cat.png", createdAt: MON, current: true },
+			],
+		});
+	});
+
+	it("gives the URL of sound and video", async () => {
+		const versions = [
+			version(MON, { audioUrl: "line.mp3" }),
+			version(TUE, { videoUrl: "cat.mp4" }),
+		];
+
+		expect(await readHistory(versions, 1)).toMatchObject({
+			output: [{ url: "cat.mp4" }, { url: "line.mp3" }],
+		});
+	});
+
+	it("is empty for an element that never had a result", async () => {
+		expect(await readHistory([], -1)).toEqual({ ok: true, output: [] });
+	});
 });
 
 describe("a call the editor cannot run", () => {

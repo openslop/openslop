@@ -24,15 +24,20 @@ import { resolveModel } from "@/lib/connectors/models";
 import { HttpTTSGateway } from "@/lib/gateway/http";
 import { uploadedMedia } from "@/lib/project/media";
 import { useProjectId } from "@/lib/project/project-provider";
-import { useGenerationQueue } from "@/lib/generation/generation-queue-provider";
+import {
+	useElementHistoryStore,
+	useGenerationQueue,
+} from "@/lib/generation/generation-queue-provider";
 import { buildNode, buildNodes } from "@/lib/generation/generation-graph";
 import { hasPrompt } from "@/lib/generation/graph";
 import { needsGeneration } from "@/lib/generation/staleness";
 import { staleReason } from "@/lib/generation/stale-reason";
 import { useBuildContext } from "@/lib/generation/use-build-context";
+import { activeVersionIndex } from "@/lib/generation/versions";
 import { findProviderKey } from "@/lib/connectors/provider-key";
 import { applyRefineOps } from "@/lib/script/refine/apply-ops";
 import { useProjectStoreHandle } from "@/lib/project/project-store-provider";
+import { until } from "@/lib/store/until";
 import { useAccountStoreHandle } from "@/lib/user/account-store-provider";
 import {
 	commitUploaded,
@@ -51,6 +56,7 @@ export function useAgentTools() {
 	const store = useProjectStoreHandle();
 	const account = useAccountStoreHandle();
 	const queue = useGenerationQueue();
+	const history = useElementHistoryStore();
 	const buildContext = useBuildContext();
 	const projectId = useProjectId();
 	const captionMedia = useCaptionMedia();
@@ -80,6 +86,18 @@ export function useAgentTools() {
 				elementResult: async (id) => {
 					const element = findElementById(editor, id)?.[0];
 					return element && elementResult(element, queue.getGeneration(id));
+				},
+				elementHistory: async (id) => {
+					requireElement(editor, id);
+					history.load(id);
+					await until(history, (h) => h.status(id) !== "loading");
+					if (history.status(id) === "failed")
+						throw new Error(`Could not read the history of ${id}. Try again.`);
+					const versions = history.get(id);
+					return {
+						versions,
+						activeIndex: activeVersionIndex(versions, queue.getVersion(id)),
+					};
 				},
 				elementStates: () => {
 					const context = buildContext();
@@ -188,6 +206,15 @@ export function useAgentTools() {
 			};
 			return executeToolCall(call, ctx);
 		},
-		[editor, store, account, queue, buildContext, projectId, captionMedia],
+		[
+			editor,
+			store,
+			account,
+			queue,
+			history,
+			buildContext,
+			projectId,
+			captionMedia,
+		],
 	);
 }

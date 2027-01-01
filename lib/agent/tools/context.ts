@@ -13,6 +13,7 @@ import type {
 	VoiceSearchParams,
 } from "@/lib/connectors/types";
 import type { ModelDefaults } from "@/lib/connectors/models";
+import type { ElementVersion } from "@/lib/generation/versions";
 import type { CaptionsReport } from "@/lib/captions/auto-captions";
 
 export const PROJECT_SETTERS = [
@@ -34,6 +35,9 @@ export type AgentToolContext = Pick<
 	estimateVisualSpans: () => VisualSpan[];
 	estimateRuntime: () => number;
 	elementResult: (id: string) => Promise<ElementResult | undefined>;
+	elementHistory: (
+		id: string,
+	) => Promise<{ versions: readonly ElementVersion[]; activeIndex: number }>;
 	elementStates: () => ElementState[];
 	generate: (ids?: string[]) => { queued: string[]; skipped: string[] };
 	cancelGeneration: (ids?: string[]) => {

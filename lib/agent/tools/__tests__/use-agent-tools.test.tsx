@@ -18,8 +18,12 @@ import type { GeneratableElement } from "@/lib/canvas/types";
 import { captionsNodeId } from "@/lib/captions/captions-job";
 import { toCaption } from "@/lib/captions/word-captions";
 import { buildCtx } from "@/lib/generation/__tests__/_context";
+import { inputsFor } from "@/lib/generation/__tests__/_graph";
+import { storageOf } from "@/lib/generation/__tests__/_history";
 import { buildNode } from "@/lib/generation/generation-graph";
+import { ElementHistory } from "@/lib/generation/history";
 import { GenerationQueue } from "@/lib/generation/queue";
+import type { ElementVersion } from "@/lib/generation/versions";
 import { resultQueue } from "@/lib/project/__tests__/_canvas";
 import { createProjectStore } from "@/lib/project/store";
 import { mockGatewaySequence } from "@/lib/connectors/__tests__/_gateway-mock";
@@ -30,6 +34,7 @@ import { useAgentTools } from "../use-agent-tools";
 
 let editor: Editor;
 let queue: GenerationQueue;
+let history: ElementHistory;
 const store = createProjectStore();
 const accountStore = createAccountStore({
 	...account,
@@ -48,6 +53,7 @@ vi.mock("@/lib/project/project-provider", () => ({
 }));
 vi.mock("@/lib/generation/generation-queue-provider", () => ({
 	useGenerationQueue: () => queue,
+	useElementHistoryStore: () => history,
 }));
 vi.mock("@/lib/generation/generate-for-element", () => ({
 	generateForElement: () => new Promise(() => {}),
@@ -90,6 +96,7 @@ beforeEach(() => {
 		]),
 	]);
 	queue = new GenerationQueue();
+	history = new ElementHistory(storageOf());
 	root = createRoot(container);
 	act(() => root.render(<Probe />));
 });
@@ -232,6 +239,79 @@ it("puts the user's own file on an element, where Generate All leaves it", async
 	expect(queue.getVersion("photo")).toMatchObject({
 		result: { imageUrl: stored("cat.png"), uploaded: true },
 		pinned: true,
+	});
+});
+
+describe("read_history", () => {
+	const version = (name: string, createdAt: string): ElementVersion => ({
+		elementId: "photo",
+		elementType: "image",
+		inputs: inputsFor(name),
+		result: { imageUrl: stored(name), durationSec: 0 },
+		pinned: false,
+		createdAt,
+	});
+	const older = version("cat.png", "2026-01-05");
+	const newer = version("dog.png", "2026-01-06");
+	const listed = {
+		ok: true,
+		output: [
+			{ url: stored("dog.png"), createdAt: "2026-01-06", current: true },
+			{ url: stored("cat.png"), createdAt: "2026-01-05", current: false },
+		],
+	};
+	const readHistory = (id = "photo") =>
+		runTool({ toolName: "read_history", input: { id } });
+	const openWith = (read: () => Promise<ElementVersion[]>) => {
+		editor = makeEditor([scene([element("photo", "image", "A cat")])]);
+		queue = new GenerationQueue();
+		queue.restoreVersion(newer);
+		history = new ElementHistory(storageOf(read));
+		act(() => root.render(<Probe />));
+	};
+
+	it("waits for the stored versions, then lists them", async () => {
+		const slow = Promise.withResolvers<ElementVersion[]>();
+		openWith(() => slow.promise);
+
+		const outcome = readHistory();
+		slow.resolve([older, newer]);
+
+		expect(await outcome).toEqual(listed);
+	});
+
+	it("reports a failed read, and reads again on the next call", async () => {
+		vi.spyOn(console, "error").mockImplementation(() => {});
+		openWith(
+			vi
+				.fn()
+				.mockRejectedValueOnce(new Error("offline"))
+				.mockResolvedValue([older, newer]),
+		);
+
+		expect((await readHistory()).ok).toBe(false);
+		expect(await readHistory()).toEqual(listed);
+	});
+
+	it("refuses an id that is not on the canvas", async () => {
+		openWith(async () => []);
+
+		expect(await readHistory("nope")).toEqual({
+			ok: false,
+			errorText: 'Element "nope" is not on the canvas',
+		});
+	});
+
+	it("gives a URL that set_element_result can put back", async () => {
+		openWith(async () => [older, newer]);
+		expect(await readHistory()).toEqual(listed);
+
+		await runTool({
+			toolName: "set_element_result",
+			input: { results: [{ id: "photo", url: listed.output[1].url }] },
+		});
+
+		expect(queue.getResult("photo")?.imageUrl).toBe(stored("cat.png"));
 	});
 });
 
