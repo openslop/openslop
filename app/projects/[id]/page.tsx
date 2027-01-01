@@ -1,15 +1,20 @@
 import { notFound, redirect } from "next/navigation";
 import { loadTranscript } from "@/lib/api/conversations";
 import { listProviderKeys } from "@/lib/api/provider-keys";
+import { loadElementJobs } from "@/lib/api/jobs";
 import { rowId } from "@/lib/api/request-schema-fields";
+import { ProjectRowSchema } from "@/lib/project/api";
 import {
 	SAVED_PROJECT_COLUMNS,
 	parseSavedProject,
 } from "@/lib/project/saved-project";
 import { createClient } from "@/lib/supabase/server";
+import { selectColumns } from "@/lib/supabase/select-columns";
 import { AccountSchema } from "@/lib/user/account";
 import { AccountStoreProvider } from "@/lib/user/account-store-provider";
 import ProjectEditor from "./project-editor";
+
+const SavedAtSchema = ProjectRowSchema.pick({ updated_at: true });
 
 export default async function ProjectPage({
 	params,
@@ -30,7 +35,7 @@ export default async function ProjectPage({
 		supabase.auth.getUser(),
 		supabase
 			.from("projects")
-			.select(SAVED_PROJECT_COLUMNS)
+			.select(`${SAVED_PROJECT_COLUMNS}, ${selectColumns(SavedAtSchema)}`)
 			.eq("id", id)
 			.maybeSingle(),
 	]);
@@ -39,9 +44,11 @@ export default async function ProjectPage({
 	if (error) throw error;
 	if (!project) notFound();
 
-	const [providerKeys, transcript] = await Promise.all([
+	const { updated_at: savedAt } = SavedAtSchema.parse(project);
+	const [providerKeys, transcript, elementJobs] = await Promise.all([
 		listProviderKeys(user.id),
 		loadTranscript(id, user.id),
+		loadElementJobs(id, savedAt),
 	]);
 
 	return (
@@ -51,6 +58,7 @@ export default async function ProjectPage({
 		>
 			<ProjectEditor
 				projectId={id}
+				elementJobs={elementJobs}
 				initial={parseSavedProject(project)}
 				initialTranscript={transcript}
 			/>

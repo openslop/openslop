@@ -13,6 +13,7 @@ const FOX = "https://cdn.example/fox.png";
 const SAVED = {
 	script: '<image id="shot-1">a fox at dawn</image>',
 	store: { title: "Fox and friends" },
+	updated_at: "2026-12-01T00:00:00+00:00",
 	generation: {
 		"shot-1": {
 			state: "ready",
@@ -41,6 +42,9 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("@/lib/api/provider-keys", () => ({
 	listProviderKeys: async () => [],
+}));
+vi.mock("@/lib/api/jobs", () => ({
+	loadElementJobs: async () => [],
 }));
 vi.mock("@/lib/api/conversations", () => ({
 	loadTranscript: async () => server.messages,

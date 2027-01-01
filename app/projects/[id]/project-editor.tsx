@@ -9,6 +9,7 @@ import { ProjectStoreProvider } from "@/lib/project/project-store-provider";
 import type { SavedProject } from "@/lib/project/saved-project";
 import { GenerationQueueProvider } from "@/lib/generation/generation-queue-provider";
 import { elementHistoryStorage } from "@/lib/project/element-history";
+import type { ElementJob } from "@/lib/generation/recorded-job";
 import { CanvasProviders } from "@/app/components/canvas/canvas-providers";
 import PrePromptView from "@/app/components/pre-prompt-view";
 import UserProfile from "@/app/components/user-profile";
@@ -38,10 +39,12 @@ function Editor() {
 
 export default function ProjectEditor({
 	projectId,
+	elementJobs,
 	initial,
 	initialTranscript,
 }: {
 	projectId: string;
+	elementJobs: ElementJob[];
 	initial: SavedProject;
 	initialTranscript: SloppyMessage[];
 }): ReactNode {
@@ -51,6 +54,7 @@ export default function ProjectEditor({
 		<TooltipProvider>
 			<GenerationQueueProvider
 				initialState={initial.generation}
+				elementJobs={elementJobs}
 				storage={elementHistoryStorage(projectId)}
 			>
 				<ProjectStoreProvider store={store}>

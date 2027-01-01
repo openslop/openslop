@@ -1,3 +1,4 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { v5 as uuidv5 } from "uuid";
 import { z } from "zod";
 import { ElementTypeSchema } from "@/lib/canvas/types";
@@ -77,10 +78,11 @@ async function fetchElementVersions(
  * row's `created_at`, so the returned date is the version's first, not this run's.
  */
 export async function saveElementVersion(
+	supabase: SupabaseClient,
 	projectId: string,
 	version: CommittedVersion,
 ): Promise<ElementVersion> {
-	const { data, error } = await createClient()
+	const { data, error } = await supabase
 		.from(TABLE)
 		.upsert(toRow(projectId, version), { onConflict: "id" })
 		.select(COLUMNS)
@@ -93,5 +95,5 @@ export const elementHistoryStorage = (
 	projectId: string,
 ): ElementVersionStorage => ({
 	read: (elementId) => fetchElementVersions(projectId, elementId),
-	write: (version) => saveElementVersion(projectId, version),
+	write: (version) => saveElementVersion(createClient(), projectId, version),
 });

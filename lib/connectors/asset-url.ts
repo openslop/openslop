@@ -1,4 +1,5 @@
 import compact from "lodash/compact";
+import type { AssetBundle } from "@/lib/api/asset-bundle";
 import type { ResultKind } from "@/lib/canvas/types";
 import type { AssetResult } from "./types";
 
@@ -25,3 +26,12 @@ export function getPrimaryUrl(
 ): string | undefined {
 	return result?.[assetUrlField(kind)];
 }
+
+/** A result that is its bundle's one media file. */
+export const bundledResult = (
+	kind: ResultKind,
+	bundle: AssetBundle,
+): AssetResult => ({
+	[assetUrlField(kind)]: bundle.resolve(kind),
+	durationSec: bundle.durationSec,
+});

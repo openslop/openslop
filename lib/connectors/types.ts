@@ -8,6 +8,7 @@ import {
 	type EditableAssetType,
 } from "@/lib/canvas/types";
 import type { Dependency, Read } from "@/lib/generation/declare";
+import type { JobElement } from "@/lib/generation/inputs";
 import type { MediaResolution } from "@/lib/project/aspect-ratio";
 import type { voiceSearchParamsSchema } from "@/lib/project/types";
 import type { CharacterSchema } from "@/lib/api/request-schema-fields";
@@ -128,8 +129,10 @@ export interface PluginContext {
 	dependencies?: Record<string, AssetResult>;
 	/** What the node's plugins read, as its inputs recorded it. */
 	reads?: Record<string, string>;
-	/** Aborts when the caller cancels the generation. */
+	/** Aborts when the caller stops waiting; `JOB_CANCELLED` as the reason cancels the job too. */
 	signal?: AbortSignal;
+	/** The element the job generates for, so the job outlives the tab that started it. */
+	element?: JobElement;
 }
 
 /** Lets an element switch the whole plugin off; `asset` is the project asset it draws on. */
