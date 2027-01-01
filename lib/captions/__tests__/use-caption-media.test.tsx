@@ -35,7 +35,7 @@ function Probe({ onRead }: { onRead: (read: typeof captionMedia) => void }) {
 	return null;
 }
 
-beforeEach(() => {
+function mount(language = "auto") {
 	root = createRoot(container);
 	act(() =>
 		root.render(
@@ -43,7 +43,10 @@ beforeEach(() => {
 				<EmptyProject>
 					<ProjectStoreProvider
 						store={createProjectStore(
-							ProjectDataSchema.parse({ media: [song] }),
+							ProjectDataSchema.parse({
+								media: [song],
+								scriptSettings: { language },
+							}),
 						)}
 					>
 						<GenerationQueueProvider initialState={{}} storage={storageOf()}>
@@ -54,7 +57,9 @@ beforeEach(() => {
 			</Slate>,
 		),
 	);
-});
+}
+
+beforeEach(() => mount());
 
 afterEach(() => act(() => root.unmount()));
 
@@ -68,4 +73,17 @@ it("fails with what went wrong when the file can't be captioned", async () => {
 	generate.mockRejectedValue(new Error("Out of credits"));
 
 	await act(() => expect(captionMedia(song)).rejects.toThrow("Out of credits"));
+});
+
+it("asks for the words in the project's language", async () => {
+	act(() => root.unmount());
+	mount("es");
+	generate.mockResolvedValue({ durationSec: 2, textTimestamps: heard });
+
+	await act(() => captionMedia(song));
+
+	expect(generate.mock.lastCall?.[0].inputs.attributes).toEqual({
+		mediaUrl: song.url,
+		language: "es",
+	});
 });

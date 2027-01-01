@@ -6,6 +6,8 @@ import { captionsNodeId } from "@/lib/captions/captions-job";
 import { toCaption } from "@/lib/captions/word-captions";
 import type { GenerationQueue } from "@/lib/generation/queue";
 import { ProjectProvider } from "@/lib/project/project-provider";
+import { ProjectStoreProvider } from "@/lib/project/project-store-provider";
+import { createProjectStore } from "@/lib/project/store";
 import { resultQueue } from "@/lib/project/__tests__/_canvas";
 import { content } from "@/lib/canvas/__tests__/_fixtures";
 import {
@@ -56,9 +58,11 @@ const renderButton = () =>
 			initialScript=""
 			initialTranscript={[]}
 		>
-			<TooltipProvider>
-				<ElementCaptionsButton element={LINE} />
-			</TooltipProvider>
+			<ProjectStoreProvider store={createProjectStore()}>
+				<TooltipProvider>
+					<ElementCaptionsButton element={LINE} />
+				</TooltipProvider>
+			</ProjectStoreProvider>
 		</ProjectProvider>,
 	);
 

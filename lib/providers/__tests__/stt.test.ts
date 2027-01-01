@@ -17,6 +17,7 @@ vi.mock("@cartesia/cartesia-js", () => ({
 }));
 
 import { toCaption } from "@/lib/captions/word-captions";
+import type { TTSLanguage } from "@/lib/connectors/tts/enums";
 import { CartesiaSTT } from "../stt/cartesia";
 import { ElevenLabsSTT } from "../stt/elevenlabs";
 
@@ -24,12 +25,35 @@ const { uploadedCaptions } = spyBundleStore();
 const MEDIA_URL = "https://assets.test/assets/video/clip.mp4";
 
 describe("ElevenLabsSTT", () => {
-	const transcribe = () =>
+	const transcribe = (language?: TTSLanguage) =>
 		new ElevenLabsSTT("key").generate({
 			prompt: "",
 			mediaUrl: MEDIA_URL,
 			model: "scribe_v3",
+			language,
 		});
+
+	it.each([
+		["the language it is told", "hi", "hi"],
+		["Tagalog as Filipino, the code Scribe knows", "tl", "fil"],
+	] as const)("asks Scribe for %s", async (_case, language, code) => {
+		mockConvert.mockResolvedValue({ audioDurationSecs: 1, words: [] });
+
+		await transcribe(language);
+
+		expect(mockConvert.mock.lastCall?.[0].languageCode).toBe(code);
+	});
+
+	it("leaves Scribe to detect the language when told none", async () => {
+		mockConvert.mockResolvedValue({ audioDurationSecs: 1, words: [] });
+
+		await transcribe();
+
+		expect(mockConvert.mock.lastCall?.[0]).not.toHaveProperty(
+			"languageCode",
+			expect.anything(),
+		);
+	});
 
 	it("keeps only spoken words, without the spacing Scribe times between them", async () => {
 		mockConvert.mockResolvedValue({
@@ -83,12 +107,23 @@ describe("CartesiaSTT", () => {
 		);
 	});
 
-	const transcribe = () =>
+	const transcribe = (language?: TTSLanguage) =>
 		new CartesiaSTT("key").generate({
 			prompt: "",
 			mediaUrl: MEDIA_URL,
 			model: "ink-whisper",
+			language,
 		});
+
+	it("tells Ink the language spoken, so it transcribes rather than translates", async () => {
+		mockTranscribe.mockResolvedValue({ duration: 1, words: [] });
+
+		await transcribe("ja");
+
+		expect(mockTranscribe.mock.lastCall?.[0]).toMatchObject({
+			language: "ja",
+		});
+	});
 
 	it("trims the space Ink leads some words with, and keeps words with none", async () => {
 		mockTranscribe.mockResolvedValue({

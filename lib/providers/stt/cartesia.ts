@@ -30,7 +30,7 @@ export class CartesiaSTT
 		return [timestampsFile(result.textTimestamps)];
 	}
 
-	protected async _generate({ mediaUrl, model }: STTRequest) {
+	protected async _generate({ mediaUrl, model, language }: STTRequest) {
 		// Ink reads an upload, not a URL
 		const media = await fetch(mediaUrl);
 		if (!media.ok)
@@ -38,6 +38,7 @@ export class CartesiaSTT
 		const { words, duration } = await this.client.stt.transcribe({
 			file: media,
 			model,
+			language,
 			timestamp_granularities: ["word"],
 		});
 		const textTimestamps = trimmedWords(
