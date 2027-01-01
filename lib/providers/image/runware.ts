@@ -12,22 +12,11 @@ import { pictured } from "@/lib/connectors/characters";
 import { validateRunwareKey, withRunware } from "../runware";
 import type { VendorParams } from "@/lib/connectors/models";
 import { RUNWARE_IMAGE_MODELS } from "@/lib/connectors/image/runware/models";
-import type { Dimensions } from "@/lib/project/aspect-ratio";
+import { gifSize } from "./gif-size";
 import { requestedSize } from "../requested-size";
 import type { ImageProvider } from "../types";
 
 type RawImageResult = { data: string; format: ImageFormat } & RawResult;
-
-const GIF_MAX_SIDE = 960;
-const SIZE_STEP = 16;
-
-/** Runware takes GIF frames at most 960px a side, in steps of 16. */
-function fitGif({ width, height }: Dimensions): Dimensions {
-	const scale = Math.min(1, GIF_MAX_SIDE / Math.max(width, height));
-	const fit = (side: number) =>
-		Math.floor((side * scale) / SIZE_STEP) * SIZE_STEP;
-	return { width: fit(width), height: fit(height) };
-}
 
 const imageRef = (seat: number) => `Image ${seat}`;
 
@@ -73,7 +62,7 @@ export class RunwareImage
 			const results = await runware.imageInference({
 				positivePrompt: renderPrompt(params.prompt, seats(cast, imageRef)),
 				model: params.model,
-				...(format === "gif" ? fitGif(size) : size),
+				...(format === "gif" ? gifSize(size) : size),
 				outputType: "base64Data",
 				// The SDK types leave out SVG and GIF, which the API takes for the models that list them.
 				outputFormat: format.toUpperCase() as IOutputFormat,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { HOSTED_PROVIDER } from "@/lib/connectors/provider-catalog";
-import { SETUP_MEDIA } from "../media-needs";
+import { SETUP_MEDIA, type SetupMedia } from "../media-needs";
 import {
 	byokModels,
 	byokProvidersFor,
@@ -23,6 +23,13 @@ describe("defaultProvider", () => {
 		).toBe("openai");
 	});
 
+	it("shares one provider between media it can serve", () => {
+		const active: SetupMedia[] = ["video", "music"];
+		expect(defaultProvider("video", { active, connected: [] })).toBe(
+			defaultProvider("music", { active, connected: [] }),
+		);
+	});
+
 	it("breaks a tie on the provider with more models", () => {
 		expect(defaultProvider("video", { active: ["video"], connected: [] })).toBe(
 			"runware",
@@ -38,6 +45,14 @@ describe("defaultModel", () => {
 		});
 		expect(model.provider).toBe("elevenlabs");
 		expect(isRecommended("music", model)).toBe(true);
+	});
+
+	it("keeps the recommended model over a provider serving more of the media in play", () => {
+		const model = defaultModel("text", {
+			active: [...SETUP_MEDIA],
+			connected: [],
+		});
+		expect(isRecommended("text", model)).toBe(true);
 	});
 
 	it("falls back to the provider's first model", () => {
