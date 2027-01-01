@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { priceUsd } from "@/lib/connectors/provider-catalog";
 import { HOSTED } from "../route-families";
 import { providerForPick } from "../route-families";
 
@@ -40,7 +41,7 @@ describe("HOSTED.openSpend", () => {
 		);
 		expect(jobs.updateJob).toHaveBeenCalledWith("job-1", {
 			status: "completed",
-			cost_usd: HOSTED.priceUsd(0.5),
+			cost_usd: priceUsd("openslop", 0.5),
 		});
 	});
 });

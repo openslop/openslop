@@ -64,12 +64,19 @@ export type VisualModelEntry = ModelEntry & {
 /** An image model may list the formats it returns, default first. Unlisted means the raster formats. */
 export type ImageModelEntry = VisualModelEntry & {
 	formats?: readonly [ImageFormat, ...ImageFormat[]];
+	usdPerImage: number;
+	usdPerReferenceImage?: number;
 };
 
 /** A video model also says the longest clip it generates in one go. */
 export type VideoModelEntry = VisualModelEntry & {
 	maxDurationSec: number;
+	usdPerSec: Partial<Record<MediaResolution, number>>;
 };
+
+export type TtsModelEntry = ModelEntry & { usdPerCharacter: number };
+
+export type SfxModelEntry = ModelEntry & { usdPerRun: number };
 
 export type Effort = Exclude<
 	LanguageModelV4CallOptions["reasoning"],
@@ -81,18 +88,19 @@ export type LlmModelEntry = ModelEntry & {
 	efforts: readonly [Effort, ...Effort[]];
 };
 
-/** A music model says when it sings lyrics written apart from its prompt. */
+/** A music model says when it sings lyrics written apart from its prompt, and its price when that is flat. */
 export type MusicModelEntry = ModelEntry & {
 	takesLyrics?: true;
+	usdPerRun?: number;
 };
 
 /** What each connector type's catalog entries carry. */
 export type ModelEntries = {
 	text: LlmModelEntry;
-	speech: ModelEntry;
+	speech: TtsModelEntry;
 	image: ImageModelEntry;
 	video: VideoModelEntry;
-	sound: ModelEntry;
+	sound: SfxModelEntry;
 	music: MusicModelEntry;
 	captions: ModelEntry;
 };

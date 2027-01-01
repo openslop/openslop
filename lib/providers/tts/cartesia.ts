@@ -1,5 +1,7 @@
 import type { Caption } from "@remotion/captions";
 import Cartesia from "@cartesia/cartesia-js";
+import { entryById } from "@/lib/connectors/models";
+import { CARTESIA_TTS_MODELS } from "@/lib/connectors/tts/cartesia/models";
 import type { VoiceInfo, VoiceSearchParams } from "@/lib/connectors/types";
 import {
 	DEFAULT_TTS_EMOTION,
@@ -30,9 +32,6 @@ type RawTTSResult = {
 	data: Buffer;
 	textTimestamps: Caption[];
 } & RawResult;
-
-/** Cartesia reports no per-request cost; the Scale plan is $299 for 8M characters. */
-const USD_PER_CHARACTER = 299 / 8_000_000;
 
 const SAMPLE_RATE = 44100;
 const CARTESIA_VOLUME = 1.0;
@@ -175,6 +174,7 @@ export class CartesiaTTS
 	}
 
 	protected async _generate(params: TTSRequest) {
+		const { usdPerCharacter } = entryById(CARTESIA_TTS_MODELS, params.model);
 		const socket = await this.client.tts.websocket();
 		await socket.connect();
 
@@ -226,7 +226,7 @@ export class CartesiaTTS
 			return {
 				data: wavFromPcm(padded, STREAMED_FORMAT),
 				textTimestamps: trimmedWords(tokens),
-				costUsd: params.prompt.length * USD_PER_CHARACTER,
+				costUsd: params.prompt.length * usdPerCharacter,
 				// Word timestamps stop at the last word, and may be absent.
 				metadata: {
 					durationSec: pcmDurationSec(padded.length, STREAMED_FORMAT),

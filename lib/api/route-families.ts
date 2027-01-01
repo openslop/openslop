@@ -1,11 +1,10 @@
 import pick from "lodash/pick";
 import type { z } from "zod";
-import { isByokProvider } from "@/lib/connectors/provider-catalog";
+import { isByokProvider, priceUsd } from "@/lib/connectors/provider-catalog";
 import {
 	MODEL_REF_KEYS,
 	type ConnectorType,
 	type ModelRef,
-	type Provider,
 } from "@/lib/connectors/types";
 import type { Providers } from "@/lib/providers/types";
 import { byokModel, hostedModel, type BYOKModelRef } from "./generation-schema";
@@ -31,12 +30,7 @@ export type RouteFamily<TPicked extends ModelRef> = {
 		userId: string,
 		picked: TPicked & { projectId?: string },
 	) => Promise<(costUsd: number) => Promise<unknown>>;
-	priceUsd: (vendorUsd: number) => number;
 };
-
-const PLATFORM_FEE = 0.25;
-
-const withPlatformFee = (vendorUsd: number) => vendorUsd * (1 + PLATFORM_FEE);
 
 export const HOSTED: RouteFamily<ModelRef> = {
 	createHandler: createHostedRouteHandler,
@@ -54,10 +48,9 @@ export const HOSTED: RouteFamily<ModelRef> = {
 		return (costUsd) =>
 			updateJob(id, {
 				status: "completed",
-				cost_usd: withPlatformFee(costUsd),
+				cost_usd: priceUsd(picked.provider, costUsd),
 			});
 	},
-	priceUsd: withPlatformFee,
 };
 
 export const BYOK: RouteFamily<BYOKModelRef> = {
@@ -66,7 +59,6 @@ export const BYOK: RouteFamily<BYOKModelRef> = {
 	providerFor: (userId, type, picked) =>
 		byokProviderFor(userId, picked.provider, type),
 	openSpend: async () => async () => {},
-	priceUsd: (vendorUsd) => vendorUsd,
 };
 
 const isByokPick = (picked: ModelRef): picked is BYOKModelRef =>
@@ -81,6 +73,3 @@ export const providerForPick = <K extends ConnectorType>(
 	isByokPick(picked)
 		? BYOK.providerFor(userId, type, picked)
 		: HOSTED.providerFor(userId, type, picked);
-
-export const familyFor = (provider: Provider) =>
-	isByokProvider(provider) ? BYOK : HOSTED;

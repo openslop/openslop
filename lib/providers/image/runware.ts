@@ -10,7 +10,7 @@ import { BaseProvider, type RawResult } from "../base";
 import { renderPrompt, seats } from "@/lib/connectors/name-refs";
 import { pictured } from "@/lib/connectors/characters";
 import { validateRunwareKey, withRunware } from "../runware";
-import type { VendorParams } from "@/lib/connectors/models";
+import { entryById, type VendorParams } from "@/lib/connectors/models";
 import { RUNWARE_IMAGE_MODELS } from "@/lib/connectors/image/runware/models";
 import type { Dimensions } from "@/lib/project/aspect-ratio";
 import { requestedSize } from "../requested-size";
@@ -30,9 +30,6 @@ function fitGif({ width, height }: Dimensions): Dimensions {
 }
 
 const imageRef = (seat: number) => `Image ${seat}`;
-
-const runwareModel = (model: string) =>
-	Object.values(RUNWARE_IMAGE_MODELS).find(({ id }) => id === model);
 
 export class RunwareImage
 	extends BaseProvider<VendorParams<ImageGenerateParams>, RawImageResult>
@@ -60,8 +57,7 @@ export class RunwareImage
 	}
 
 	protected async _generate(params: VendorParams<ImageGenerateParams>) {
-		const entry = runwareModel(params.model);
-		if (!entry) throw new Error(`Runware has no image model "${params.model}"`);
+		const entry = entryById(RUNWARE_IMAGE_MODELS, params.model);
 		const format = params.format ?? imageFormats(entry)[0];
 		const { resolution: _, ...size } = requestedSize(entry, params);
 		const cast = pictured(params.characterAssets ?? []);
