@@ -54,6 +54,36 @@ function SwatchButton({
 	);
 }
 
+function OpacityInput({
+	label,
+	color,
+	onChange,
+}: {
+	label: string;
+	color: string;
+	onChange: (color: string) => void;
+}) {
+	const [draft, setDraft] = useState<string>();
+	return (
+		<label className="flex h-7 shrink-0 items-center rounded-md bg-input pr-1 pl-2 focus-within:ring-2 focus-within:ring-ring">
+			<span className="sr-only">{label}</span>
+			<input
+				type="number"
+				min={0}
+				max={100}
+				value={draft ?? alphaPercent(color)}
+				onChange={(event) => {
+					setDraft(event.target.value);
+					onChange(withAlphaPercent(color, event.target.valueAsNumber));
+				}}
+				onBlur={() => setDraft(undefined)}
+				className="w-9 bg-transparent text-right font-numeric text-label-xs text-foreground outline-none"
+			/>
+			<span className="text-label-xs text-muted-foreground">%</span>
+		</label>
+	);
+}
+
 /**
  * Color picker in a popover: a saturation field with hue and opacity sliders,
  * hex entry, and the palette. A layer that can be switched off also gets a
@@ -99,20 +129,11 @@ export function ColorField({
 						aria-label={`${label} hex`}
 						className="h-7 w-full min-w-0 rounded-md bg-input px-2 font-numeric text-label-xs text-foreground uppercase outline-none focus-ring"
 					/>
-					<label className="flex h-7 shrink-0 items-center rounded-md bg-input pr-1 pl-2 focus-within:ring-2 focus-within:ring-ring">
-						<span className="sr-only">{label} opacity</span>
-						<input
-							type="number"
-							min={0}
-							max={100}
-							value={alphaPercent(color)}
-							onChange={(event) =>
-								onChange(withAlphaPercent(color, event.target.valueAsNumber))
-							}
-							className="w-9 bg-transparent text-right font-numeric text-label-xs text-foreground outline-none"
-						/>
-						<span className="text-label-xs text-muted-foreground">%</span>
-					</label>
+					<OpacityInput
+						label={`${label} opacity`}
+						color={color}
+						onChange={onChange}
+					/>
 				</div>
 
 				<div className="mt-3 grid grid-cols-7 gap-1.5 border-t border-border pt-3">

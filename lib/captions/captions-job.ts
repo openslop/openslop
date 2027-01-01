@@ -46,6 +46,8 @@ export function elementCaptionsNode(
 		queue.reviseResult(element, (current) => {
 			if (soundOf(current) !== mediaUrl)
 				throw new Error("The clip changed while it was captioned");
+			if (words.length === 0 && current.textTimestamps?.length)
+				throw new Error("No words were heard");
 			return replaceCaptions(current, words);
 		}),
 	);

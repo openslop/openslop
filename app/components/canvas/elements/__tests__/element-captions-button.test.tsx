@@ -87,6 +87,30 @@ describe("ElementCaptionsButton", () => {
 		expect(words()).toEqual(ORIGINAL);
 	});
 
+	it("regenerates edited captions only once confirmed", async () => {
+		await choose("Regenerate captions");
+		expect(queue.getJob(captionsNodeId(LINE.id))).toBeNull();
+
+		await clickButton("Regenerate captions");
+
+		expect(queue.getJob(captionsNodeId(LINE.id))).not.toBeNull();
+	});
+
+	it("regenerates unedited captions without asking", async () => {
+		queue = resultQueue({
+			[LINE.id]: {
+				...SPOKEN,
+				textTimestamps: ORIGINAL,
+				originalTextTimestamps: ORIGINAL,
+			},
+		});
+		renderButton();
+
+		await choose("Regenerate captions");
+
+		expect(queue.getJob(captionsNodeId(LINE.id))).not.toBeNull();
+	});
+
 	it("takes the captions off the line once Remove is confirmed", async () => {
 		await choose("Remove captions");
 		expect(words()).toEqual(EDITED);

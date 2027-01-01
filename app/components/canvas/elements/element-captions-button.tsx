@@ -65,7 +65,8 @@ export function ElementCaptionsButton({
 }) {
 	const controls = useGenerateControls();
 	const captions = useElementCaptions(element, controls.result);
-	const [removing, setRemoving] = useState(false);
+	const [confirming, setConfirming] = useState<"regenerate" | "remove">();
+	const closeConfirm = () => setConfirming(undefined);
 
 	const face = faceOf(controls, captions);
 	if (face)
@@ -80,10 +81,16 @@ export function ElementCaptionsButton({
 			</HeaderIconButton>
 		);
 
+	const regenerate = captions.edited
+		? () => setConfirming("regenerate")
+		: captions.generate;
+
 	return (
 		<>
 			<ActionMenu
-				items={captionsActions(captions, () => setRemoving(true))}
+				items={captionsActions({ ...captions, generate: regenerate }, () =>
+					setConfirming("remove"),
+				)}
 				align="end"
 			>
 				<HeaderIconButton
@@ -94,8 +101,16 @@ export function ElementCaptionsButton({
 				</HeaderIconButton>
 			</ActionMenu>
 			<ConfirmDialog
-				target={removing ? element : undefined}
-				onClose={() => setRemoving(false)}
+				target={confirming === "regenerate" ? element : undefined}
+				onClose={closeConfirm}
+				title={() => "Regenerate this element's captions?"}
+				description="New captions replace these, including the edits you made."
+				actionLabel="Regenerate captions"
+				onConfirm={captions.generate}
+			/>
+			<ConfirmDialog
+				target={confirming === "remove" ? element : undefined}
+				onClose={closeConfirm}
 				title={() => "Remove this element's captions?"}
 				description="Only this element loses its captions and any edits to them. Getting them back means generating them again."
 				actionLabel="Remove captions"
