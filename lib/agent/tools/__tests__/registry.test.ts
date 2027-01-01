@@ -211,6 +211,46 @@ describe("executeToolCall", () => {
 		});
 	});
 
+	it.each([
+		["without ids", {}],
+		["with ids", { ids: ["n1"] }],
+	])("refuses generate %s when YOLO mode is off", async (_, input) => {
+		const generate = vi.fn(() => ({ queued: ["n1"], skipped: [] }));
+		const outcome = await executeToolCall(
+			{ toolName: "generate", input },
+			context({
+				readProject: () => ProjectDataSchema.parse({ yoloMode: false }),
+				generate,
+			}),
+		);
+
+		expect(generate).not.toHaveBeenCalled();
+		expect(outcome.ok).toBe(false);
+		expect(!outcome.ok && outcome.errorText).toContain("YOLO mode is off");
+	});
+
+	it("checks YOLO mode when generate runs so turning it off mid-turn stops generation", async () => {
+		let yoloMode = true;
+		const generate = vi.fn(() => ({ queued: ["n1"], skipped: [] }));
+		const ctx = context({
+			readProject: () => ProjectDataSchema.parse({ yoloMode }),
+			generate,
+		});
+
+		expect(
+			(await executeToolCall({ toolName: "generate", input: {} }, ctx)).ok,
+		).toBe(true);
+		yoloMode = false;
+		const blocked = await executeToolCall(
+			{ toolName: "generate", input: { ids: ["n1"] } },
+			ctx,
+		);
+
+		expect(generate).toHaveBeenCalledTimes(1);
+		expect(blocked.ok).toBe(false);
+		expect(!blocked.ok && blocked.errorText).toContain("YOLO mode is off");
+	});
+
 	it("waits for the named elements to settle, then reads only those", async () => {
 		const settled = Promise.withResolvers<void>();
 		const elementStates = vi.fn((): ElementState[] => [
