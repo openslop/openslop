@@ -1,6 +1,11 @@
 "use client";
 
-import { InsertElement, Mcp, type IconComponent } from "@/components/ui/icon";
+import {
+	InsertElement,
+	Mcp,
+	SlidersHorizontal,
+	type IconComponent,
+} from "@/components/ui/icon";
 import { SectionTitle } from "@/components/ui/section-title";
 import type { SettingsTab } from "@/lib/settings/use-settings";
 import { cn } from "@/lib/utils";
@@ -12,6 +17,7 @@ const GROUPS: { heading: string; items: NavItem[] }[] = [
 		heading: "Account",
 		items: [
 			{ tab: "models", label: "Models", icon: InsertElement },
+			{ tab: "concurrency", label: "Concurrency", icon: SlidersHorizontal },
 			{ tab: "mcp", label: "MCP", icon: Mcp },
 		],
 	},

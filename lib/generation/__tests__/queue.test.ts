@@ -134,6 +134,47 @@ describe("GenerationQueue", () => {
 			expect(queue.getJob("t2")?.state).toBe("generating");
 		});
 
+		it("starts waiting elements as soon as a limit is raised", () => {
+			generateMock.mockReturnValue(pending());
+			const queue = new GenerationQueue({ limits: { image: 1 } });
+			queue.enqueueGraph(["r1", "r2", "r3"].map((id) => imageNode(id)));
+
+			queue.setLimits({ image: 2 });
+
+			expect(queue.getJob("r2")?.state).toBe("generating");
+			expect(queue.getJob("r3")?.state).toBe("queued");
+		});
+
+		it("lets running elements finish when a limit is lowered, and holds the rest", async () => {
+			const first = Promise.withResolvers<AssetResult>();
+			generateMock
+				.mockReturnValueOnce(first.promise)
+				.mockReturnValue(pending());
+			const queue = new GenerationQueue({ limits: { image: 2 } });
+			queue.enqueueGraph(["l1", "l2", "l3"].map((id) => imageNode(id)));
+
+			queue.setLimits({ image: 1 });
+			expect(queue.getJob("l1")?.state).toBe("generating");
+			expect(queue.getJob("l2")?.state).toBe("generating");
+
+			first.resolve({ imageUrl: "l1.png", durationSec: 0 });
+			await vi.advanceTimersByTimeAsync(0);
+			expect(queue.getResult("l1")).toMatchObject({ imageUrl: "l1.png" });
+			expect(queue.getJob("l3")?.state).toBe("queued");
+		});
+
+		it("goes back to the default limits for types no longer changed", () => {
+			generateMock.mockReturnValue(pending());
+			const queue = new GenerationQueue({ limits: { image: 1 } });
+			queue.enqueueGraph(["d1", "d2", "d3", "d4"].map((id) => imageNode(id)));
+
+			queue.setLimits({});
+
+			expect(
+				["d1", "d2", "d3", "d4"].map((id) => queue.getJob(id)?.state),
+			).toEqual(["generating", "generating", "generating", "queued"]);
+		});
+
 		it("does not start an element that is already generating again", () => {
 			generateMock.mockReturnValue(pending());
 

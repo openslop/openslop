@@ -114,3 +114,64 @@ describe("createAccountStore model defaults", () => {
 		expect(s.getState().models).toEqual({ speech });
 	});
 });
+
+describe("createAccountStore concurrency limits", () => {
+	const ok = { error: null };
+
+	it("saves a change on top of the ones already made", async () => {
+		const s = createAccountStore({
+			...account,
+			concurrencyLimits: { video: 5 },
+		});
+		updateUser.mockResolvedValue(ok);
+
+		await s.getState().setConcurrencyLimits({ image: 2 });
+
+		expect(updateUser).toHaveBeenLastCalledWith({
+			data: { concurrencyLimits: { video: 5, image: 2 } },
+		});
+		expect(s.getState().concurrencyLimits).toEqual({ video: 5, image: 2 });
+	});
+
+	it("runs quick changes one at a time, so none overwrites another", async () => {
+		const s = createAccountStore(account);
+		const first = Promise.withResolvers<typeof ok>();
+		updateUser.mockReturnValueOnce(first.promise).mockResolvedValueOnce(ok);
+
+		const a = s.getState().setConcurrencyLimits({ video: 4 });
+		const b = s.getState().setConcurrencyLimits({ music: 2 });
+		first.resolve(ok);
+		await Promise.all([a, b]);
+
+		expect(updateUser).toHaveBeenLastCalledWith({
+			data: { concurrencyLimits: { video: 4, music: 2 } },
+		});
+		expect(s.getState().concurrencyLimits).toEqual({ video: 4, music: 2 });
+	});
+
+	it("adds up quick steps, each from the limit the one before it saved", async () => {
+		const s = createAccountStore(account);
+		const first = Promise.withResolvers<typeof ok>();
+		updateUser.mockReturnValueOnce(first.promise).mockResolvedValue(ok);
+
+		const a = s.getState().stepConcurrencyLimit("video", 1);
+		const b = s.getState().stepConcurrencyLimit("video", 1);
+		first.resolve(ok);
+		await Promise.all([a, b]);
+
+		expect(s.getState().concurrencyLimits).toEqual({ video: 5 });
+	});
+
+	it("keeps a step inside the range", async () => {
+		const s = createAccountStore({
+			...account,
+			concurrencyLimits: { video: 10 },
+		});
+		updateUser.mockResolvedValue(ok);
+
+		await s.getState().stepConcurrencyLimit("video", 1);
+		await s.getState().stepConcurrencyLimit("speech", -1);
+
+		expect(s.getState().concurrencyLimits).toEqual({ video: 10, speech: 1 });
+	});
+});

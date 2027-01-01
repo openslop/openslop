@@ -69,6 +69,32 @@ describe("GenerationQueueProvider", () => {
 		act(() => root.unmount());
 	});
 
+	it("follows the account's limits while the project is open", async () => {
+		const root = createRoot(document.createElement("div"));
+		const render = (limits: { image: number }) =>
+			act(async () =>
+				root.render(
+					<GenerationQueueProvider
+						initialState={{}}
+						storage={storageOf()}
+						limits={limits}
+					>
+						<Probe />
+					</GenerationQueueProvider>,
+				),
+			);
+		await render({ image: 1 });
+		await act(async () =>
+			queue?.enqueueGraph([imageNode("a"), imageNode("b")]),
+		);
+		expect(queue?.getJob("b")?.state).toBe("queued");
+
+		await render({ image: 2 });
+
+		expect(queue?.getJob("b")?.state).toBe("generating");
+		act(() => root.unmount());
+	});
+
 	it("drops its jobs when the project closes", async () => {
 		const root = await openProject();
 		queue?.enqueueGraph([imageNode("img")]);

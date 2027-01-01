@@ -21,6 +21,7 @@ describe("AccountSchema", () => {
 				avatarUrl: "https://lh3.example.com/ada.png",
 			},
 			models: { text: { provider: "anthropic", model: "claude" } },
+			concurrencyLimits: {},
 			onboarding: {},
 		});
 	});
@@ -40,6 +41,7 @@ describe("AccountSchema", () => {
 				avatarUrl: undefined,
 			},
 			models: {},
+			concurrencyLimits: {},
 			onboarding: {},
 		});
 	});
@@ -51,6 +53,32 @@ describe("AccountSchema", () => {
 				email: "ada@example.com",
 				user_metadata: { models: "stale" },
 			}).models,
+		).toEqual({});
+	});
+
+	it("reads the concurrency limits the user changed", () => {
+		expect(
+			AccountSchema.parse({
+				id: "ada",
+				email: "ada@example.com",
+				user_metadata: { concurrencyLimits: { video: 6, speech: 2 } },
+			}).concurrencyLimits,
+		).toEqual({ video: 6, speech: 2 });
+	});
+
+	it.each([
+		["not a map", "fast"],
+		["below the range", { video: 0 }],
+		["above the range", { video: 11 }],
+		["not a whole number", { video: 2.5 }],
+		["for a type the queue doesn't run", { text: 2 }],
+	])("falls back to the default limits when they're %s", (_, stored) => {
+		expect(
+			AccountSchema.parse({
+				id: "ada",
+				email: "ada@example.com",
+				user_metadata: { concurrencyLimits: stored },
+			}).concurrencyLimits,
 		).toEqual({});
 	});
 

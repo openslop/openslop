@@ -8,6 +8,7 @@ import { ProjectProvider } from "@/lib/project/project-provider";
 import { ProjectStoreProvider } from "@/lib/project/project-store-provider";
 import type { SavedProject } from "@/lib/project/saved-project";
 import { GenerationQueueProvider } from "@/lib/generation/generation-queue-provider";
+import { useAccount } from "@/lib/user/use-account";
 import { elementHistoryStorage } from "@/lib/project/element-history";
 import { CanvasProviders } from "@/app/components/canvas/canvas-providers";
 import PrePromptView from "@/app/components/pre-prompt-view";
@@ -46,12 +47,14 @@ export default function ProjectEditor({
 	initialTranscript: SloppyMessage[];
 }): ReactNode {
 	const [store] = useState(() => createProjectStore(initial.store));
+	const limits = useAccount((state) => state.concurrencyLimits);
 
 	return (
 		<TooltipProvider>
 			<GenerationQueueProvider
 				initialState={initial.generation}
 				storage={elementHistoryStorage(projectId)}
+				limits={limits}
 			>
 				<ProjectStoreProvider store={store}>
 					<ProjectProvider

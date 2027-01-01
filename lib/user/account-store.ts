@@ -10,6 +10,13 @@ import {
 } from "@/lib/connectors/provider-key";
 import type { ConnectorModels } from "@/lib/connectors/models";
 import type { BYOKProvider } from "@/lib/connectors/provider-catalog";
+import type { AssetConnectorType } from "@/lib/connectors/types";
+import {
+	CONCURRENCY_RANGE,
+	withDefaultLimits,
+	type ChangedConcurrencyLimits,
+} from "@/lib/generation/concurrency";
+import { clamp } from "@/lib/utils";
 import type { Onboarding } from "@/lib/onboarding/onboarding";
 import { createClient } from "@/lib/supabase/client";
 import type { Account } from "./account";
@@ -29,14 +36,21 @@ export type AccountContext = AccountData & {
 	/** Several types at once, since one pick can cover more than one. */
 	setModels: (patch: ConnectorModels) => Promise<void>;
 	resetModels: () => Promise<void>;
+	setConcurrencyLimits: (patch: ChangedConcurrencyLimits) => Promise<void>;
+	/** From the limit the change before it left, so quick clicks add up. */
+	stepConcurrencyLimit: (type: AssetConnectorType, by: number) => Promise<void>;
+	resetConcurrencyLimits: () => Promise<void>;
 	saveOnboarding: (onboarding: Onboarding) => Promise<void>;
 };
 
 export type AccountStore = StoreApi<AccountContext>;
 
+/** The settings a change builds on, so changes are saved one at a time. */
+type Settings = Pick<AccountData, "models" | "concurrencyLimits">;
+
 /** The account's settings live on the user record, so they follow the login. */
 async function persistMetadata(
-	data: { models: ConnectorModels } | { onboarding: Onboarding },
+	data: Partial<Settings> | { onboarding: Onboarding },
 ): Promise<void> {
 	const { error } = await createClient().auth.updateUser({ data });
 	if (error) throw new Error(`Failed to save your account: ${error.message}`);
@@ -46,11 +60,11 @@ export function createAccountStore(initial: AccountData): AccountStore {
 	return createStore<AccountContext>()((set, get) => {
 		// Serialized so a pick made mid-flight builds on the previous one, not a stale snapshot.
 		const queue = new PQueue({ concurrency: 1 });
-		const applyModels = (makeNext: () => ConnectorModels) =>
+		const applySettings = (makeNext: () => Partial<Settings>) =>
 			queue.add(async () => {
 				const next = makeNext();
-				await persistMetadata({ models: next });
-				set({ models: next });
+				await persistMetadata(next);
+				set(next);
 			});
 		const applyView = <T extends ProviderKeysView>(view: T): T => {
 			set({ providerKeys: view.providerKeys });
@@ -83,9 +97,28 @@ export function createAccountStore(initial: AccountData): AccountStore {
 				);
 			},
 
-			setModels: (patch) => applyModels(() => ({ ...get().models, ...patch })),
+			setModels: (patch) =>
+				applySettings(() => ({ models: { ...get().models, ...patch } })),
 
-			resetModels: () => applyModels(() => ({})),
+			resetModels: () => applySettings(() => ({ models: {} })),
+
+			setConcurrencyLimits: (patch) =>
+				applySettings(() => ({
+					concurrencyLimits: { ...get().concurrencyLimits, ...patch },
+				})),
+
+			stepConcurrencyLimit: (type, by) =>
+				applySettings(() => {
+					const changed = get().concurrencyLimits;
+					const { min, max } = CONCURRENCY_RANGE;
+					const limit = withDefaultLimits(changed)[type] + by;
+					return {
+						concurrencyLimits: { ...changed, [type]: clamp(limit, min, max) },
+					};
+				}),
+
+			resetConcurrencyLimits: () =>
+				applySettings(() => ({ concurrencyLimits: {} })),
 
 			saveOnboarding: async (onboarding) => {
 				await persistMetadata({ onboarding });

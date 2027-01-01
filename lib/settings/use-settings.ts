@@ -4,7 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { z } from "zod";
 import { ProviderSchema, type Provider } from "@/lib/connectors/types";
 
-const tabSchema = z.enum(["models", "mcp"]);
+const tabSchema = z.enum(["models", "concurrency", "mcp"]);
 
 export type SettingsTab = z.infer<typeof tabSchema>;
 
