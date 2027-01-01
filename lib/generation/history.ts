@@ -57,8 +57,6 @@ export class ElementHistory {
 			this.log.hydrate(toId, await this.storage.copy(fromId, toId));
 		} catch (error) {
 			toastError(error, "Copying this element's history failed");
-			this.setStatus(toId, "failed");
-			return;
 		}
 		this.setStatus(toId, "ready");
 	};

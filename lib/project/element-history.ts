@@ -94,7 +94,6 @@ export async function saveElementVersion(
 	return toVersion(RowSchema.parse(data));
 }
 
-/** The copies keep their dates, so a duplicate lists its takes in the original's order. */
 async function copyElementVersions(
 	projectId: string,
 	fromId: string,
