@@ -4,7 +4,6 @@ import { AT } from "./_history";
 import {
 	activeVersionIndex,
 	totalCostUsd,
-	VersionLog,
 	type ElementVersion,
 } from "../versions";
 
@@ -21,56 +20,6 @@ const version = (
 	inputs: inputsFor(prompt),
 	result: { imageUrl: url, durationSec: 0 },
 	pinned: false,
-});
-
-describe("VersionLog", () => {
-	it("keeps each version the same inputs made, newest last", () => {
-		const log = new VersionLog();
-		log.record(version("a"));
-		const again = version("a", LATER, "redone.png");
-		log.record(again);
-
-		expect(log.get("a")).toEqual([version("a"), again]);
-	});
-
-	it("keeps one version per result, overwriting the same result recorded again", () => {
-		const log = new VersionLog();
-		log.record(version("a"));
-		log.record(version("a"));
-
-		expect(log.get("a")).toEqual([version("a")]);
-	});
-
-	it("keeps one result made current under different inputs as a version of each", () => {
-		const log = new VersionLog();
-		const reused = version("b", LATER, "a.png");
-		log.record(version("a"));
-		log.record(reused);
-
-		expect(log.get("a")).toEqual([version("a"), reused]);
-	});
-
-	it("orders hydrated versions by their timestamps", () => {
-		const log = new VersionLog();
-		log.hydrate("a", [version("late", LATER), version("early")]);
-		expect(log.get("a").map((v) => v.inputs.prompt)).toEqual(["early", "late"]);
-	});
-
-	it("keeps versions recorded while the read was in flight, in date order", () => {
-		const log = new VersionLog();
-		log.record(version("new", LATER));
-		log.record(version("same"));
-		log.hydrate("a", [
-			version("same"),
-			version("old", "2025-12-01T00:00:00.000Z"),
-		]);
-
-		expect(log.get("a")).toEqual([
-			version("old", "2025-12-01T00:00:00.000Z"),
-			version("same"),
-			version("new", LATER),
-		]);
-	});
 });
 
 describe("activeVersionIndex", () => {

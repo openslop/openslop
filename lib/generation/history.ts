@@ -1,7 +1,14 @@
+import keyBy from "lodash/keyBy";
+import sortBy from "lodash/sortBy";
 import { createEmitter } from "@/lib/store/emitter";
 import { toastError } from "@/lib/toast-error";
-import type { CommittedVersion, ElementVersion } from "./versions";
-import { VersionLog } from "./versions";
+import {
+	versionKey,
+	type CommittedVersion,
+	type ElementVersion,
+} from "./versions";
+
+const NO_VERSIONS: readonly ElementVersion[] = [];
 
 export interface ElementVersionStorage {
 	read(elementId: string): Promise<ElementVersion[]>;
@@ -12,8 +19,8 @@ export interface ElementVersionStorage {
 export type ElementHistoryStatus = "loading" | "ready" | "failed";
 
 export class ElementHistory {
-	private readonly log = new VersionLog();
 	private readonly emitter = createEmitter();
+	private readonly versions = new Map<string, readonly ElementVersion[]>();
 	private readonly statuses = new Map<string, ElementHistoryStatus>();
 
 	constructor(private readonly storage: ElementVersionStorage) {}
@@ -21,7 +28,7 @@ export class ElementHistory {
 	subscribe = this.emitter.subscribe;
 
 	get = (elementId: string): readonly ElementVersion[] =>
-		this.log.get(elementId);
+		this.versions.get(elementId) ?? NO_VERSIONS;
 
 	status = (elementId: string): ElementHistoryStatus =>
 		this.statuses.get(elementId) ?? "loading";
@@ -33,7 +40,8 @@ export class ElementHistory {
 		this.storage
 			.read(elementId)
 			.then((stored) => {
-				this.log.hydrate(elementId, stored);
+				const merged = [...stored, ...this.get(elementId)];
+				this.setVersions(elementId, sortBy(merged, "createdAt"));
 				this.setStatus(elementId, "ready");
 			})
 			.catch((error: unknown) => {
@@ -42,6 +50,10 @@ export class ElementHistory {
 			});
 	};
 
+	private setVersions(elementId: string, versions: ElementVersion[]) {
+		this.versions.set(elementId, Object.values(keyBy(versions, versionKey)));
+	}
+
 	private setStatus(elementId: string, status: ElementHistoryStatus) {
 		this.statuses.set(elementId, status);
 		this.emitter.notify();
@@ -49,7 +61,11 @@ export class ElementHistory {
 
 	record = async (committed: CommittedVersion): Promise<void> => {
 		try {
-			this.log.record(await this.storage.write(committed));
+			const version = await this.storage.write(committed);
+			this.setVersions(version.elementId, [
+				...this.get(version.elementId),
+				version,
+			]);
 		} catch (error) {
 			toastError(error, "Saving this version failed");
 			return;
