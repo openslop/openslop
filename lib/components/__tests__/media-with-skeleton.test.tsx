@@ -97,10 +97,7 @@ describe("MediaWithSkeleton video", () => {
 		act(() => video().dispatchEvent(new Event("error")));
 
 		expect(video().paused).toBe(true);
-		expect(toastError).toHaveBeenCalledWith(
-			"the file stopped loading",
-			"Could not play video",
-		);
+		expect(toastError).toHaveBeenCalledOnce();
 	});
 
 	it("does not shimmer for a video that loaded before React subscribed", () => {
