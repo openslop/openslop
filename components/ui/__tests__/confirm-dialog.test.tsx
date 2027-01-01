@@ -45,11 +45,13 @@ describe("ConfirmDialog", () => {
 		expect(dialog()).toBeNull();
 	});
 
-	it("names the target and hands it back on confirm", () => {
+	it("names the latest target and hands it back on confirm", () => {
 		render("Ada");
-		expect(dialog()?.textContent).toContain("Delete Ada?");
+		render(undefined);
+		render("Grace");
+		expect(dialog()?.textContent).toContain("Delete Grace?");
 		act(() => button("Delete character")?.click());
-		expect(onConfirm).toHaveBeenCalledExactlyOnceWith("Ada");
+		expect(onConfirm).toHaveBeenCalledExactlyOnceWith("Grace");
 	});
 
 	it("cancel closes without confirming", () => {

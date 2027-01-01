@@ -2,14 +2,17 @@
 
 import { act } from "react";
 import { createRoot } from "react-dom/client";
-import { expect, it, vi } from "vitest";
-import { MediaToggle } from "../media-toggle";
+import { afterEach, expect, it, vi } from "vitest";
+import { click } from "@/app/components/canvas/__tests__/_mount";
+import { MediaToggle, MediaToggleFlags } from "../media-toggle";
 import { TooltipProvider } from "../tooltip";
+
+const container = document.body.appendChild(document.createElement("div"));
+const root = createRoot(container);
+afterEach(() => act(() => root.render(null)));
 
 it("keeps an unavailable option reachable for its tooltip, but never picks it", () => {
 	const onChange = vi.fn();
-	const container = document.body.appendChild(document.createElement("div"));
-	const root = createRoot(container);
 	act(() =>
 		root.render(
 			<TooltipProvider>
@@ -32,5 +35,29 @@ it("keeps an unavailable option reachable for its tooltip, but never picks it", 
 	expect(right?.getAttribute("aria-disabled")).toBe("true");
 	act(() => right?.click());
 	expect(onChange).not.toHaveBeenCalled();
-	act(() => root.unmount());
+});
+
+it("turns on or off only the flag pressed", async () => {
+	const onToggle = vi.fn();
+	act(() =>
+		root.render(
+			<TooltipProvider>
+				<MediaToggleFlags
+					values={{ bold: true, italic: false }}
+					onToggle={onToggle}
+					options={[
+						{ value: "bold", label: "Bold", text: "B" },
+						{ value: "italic", label: "Italic", text: "I" },
+					]}
+				/>
+			</TooltipProvider>,
+		),
+	);
+
+	await click('[aria-label="Italic"]');
+	expect(onToggle).toHaveBeenCalledExactlyOnceWith("italic", true);
+
+	onToggle.mockClear();
+	await click('[aria-label="Bold"]');
+	expect(onToggle).toHaveBeenCalledExactlyOnceWith("bold", false);
 });

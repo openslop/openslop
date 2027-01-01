@@ -54,16 +54,18 @@ describe("replaceImageUrls", () => {
 });
 
 describe("keepNewestImages", () => {
-	it("keeps the newest images up to the max and notes the earlier ones", () => {
-		const sent = JSON.stringify(
-			keepNewestImages(looks(3), { max: 2, batchSize: 1 }),
-		);
+	it("keeps the newest images up to the max, leaving a note where an earlier one was", () => {
+		const kept = keepNewestImages(looks(3), { max: 2, batchSize: 1 });
 
-		expect(sent.match(/"type":"file"/g)).toHaveLength(2);
-		expect(sent).toContain("only the newest 2 images stay in view");
-		expect(sent).toContain("no more than 2 images at a time");
-		expect(sent).not.toContain("https://cdn.test/0.png");
-		expect(sent).toContain("https://cdn.test/2.png");
-		expect(sent).toContain("look 0");
+		expect(kept.slice(1)).toEqual([look(1), look(2)]);
+		expect(kept[0]).toMatchObject({
+			content: [
+				{
+					output: {
+						value: [{ type: "text", text: "look 0" }, { type: "text" }],
+					},
+				},
+			],
+		});
 	});
 });

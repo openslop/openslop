@@ -113,6 +113,17 @@ describe("TextModelSelect", () => {
 		expect(store.getState().models).toEqual({ text: OPUS });
 	});
 
+	it("checks only the picked model among its provider's models", async () => {
+		render(OPUS);
+
+		await openMenu("button");
+		await openSubmenu("Anthropic");
+
+		const checked = document.querySelectorAll('[aria-checked="true"]');
+		expect(checked).toHaveLength(1);
+		expect(checked[0].textContent).toContain(OPUS.model);
+	});
+
 	it("moves the project to the model picked", async () => {
 		render(OPUS);
 

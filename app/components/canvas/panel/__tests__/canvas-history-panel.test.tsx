@@ -40,6 +40,7 @@ function setUp() {
 	};
 	const document = fakeDocument("unsaved edits");
 	return {
+		storage,
 		history: new CanvasHistory(storage, document),
 		onCanvas: () => document.current().script,
 	};
@@ -79,6 +80,17 @@ const press = (row: number, label: string) =>
 	clickButton(label, `li:nth-child(${row + 1})`);
 
 describe("CanvasHistoryPanel", () => {
+	it("says so when the history can't load, and lists it on Try again", async () => {
+		vi.spyOn(console, "error").mockImplementation(() => {});
+		const { history, storage } = setUp();
+		vi.spyOn(storage, "list").mockRejectedValueOnce(new Error("offline"));
+		await open(history);
+		expect(container.querySelector('[role="alert"]')).not.toBeNull();
+
+		await clickButton("Try again");
+		expect(rows()).toHaveLength(3);
+	});
+
 	it("previews the newest version like any other", async () => {
 		const { history, onCanvas } = setUp();
 		await open(history);

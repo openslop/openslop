@@ -188,7 +188,11 @@ describe("previous-visual plugin", () => {
 
 		it("opens on a previous video's end alone", async () => {
 			await expect(
-				afterVideo({ prompt: "slow pan", startFrame: "previous" }),
+				afterVideo({
+					prompt: "slow pan",
+					startFrame: "previous",
+					continuity: "false",
+				}),
 			).resolves.toEqual({
 				prompt: "slow pan",
 				frameImage: "https://img/last.png",

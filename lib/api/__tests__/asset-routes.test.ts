@@ -111,14 +111,16 @@ describe("jobPollHandler", () => {
 		});
 	});
 
-	it("reports what a finished job cost", async () => {
+	it("hands back what a finished job made and what it cost", async () => {
+		const result = { image: "output.png" };
 		mockGetJob.mockResolvedValue({
 			...storedJob(0),
 			status: "completed",
+			result,
 			cost_usd: 0.04,
 		});
 		const res = await poll("00000000-0000-0000-0000-000000000000");
-		expect(await res.json()).toMatchObject({ costUsd: 0.04 });
+		expect(await res.json()).toMatchObject({ result, costUsd: 0.04 });
 	});
 
 	it("fails a job past its deadline before reporting it", async () => {

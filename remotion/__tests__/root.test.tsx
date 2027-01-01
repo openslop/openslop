@@ -4,6 +4,7 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { Thumbnail } from "@remotion/player";
 import { beforeEach, expect, it, vi } from "vitest";
+import { captionFontSizePx } from "@/lib/captions/caption-style";
 import { toCaption } from "@/lib/captions/word-captions";
 import { layoutOf } from "@/lib/render/__tests__/_layout";
 import { resolvedElement } from "@/lib/render/__tests__/_resolved-element";
@@ -81,13 +82,20 @@ const imagesIn = (frame: HTMLElement) =>
 		.filter((image) => !premounted(image))
 		.map(({ src }) => src);
 
-it("shows both scenes while one fades into the next", async () => {
-	const faded = layoutOf(scenes, { transitionType: "fade" });
+it("fades the next scene in over the one before it", async () => {
+	const frame = await exportedFrame(
+		1.8,
+		layoutOf(scenes, { transitionType: "fade" }),
+	);
 
-	expect(imagesIn(await exportedFrame(1.8, faded))).toEqual([
+	expect(imagesIn(frame)).toEqual([
 		"https://img/first.png",
 		"https://img/last.png",
 	]);
+	const next = frame
+		.querySelector('img[src*="last"]')
+		?.closest<HTMLElement>('[style*="opacity"]');
+	expect(Number(next?.style.opacity)).toBeCloseTo(0.5, 1);
 });
 
 it("moves a still by the motion it was given", async () => {
@@ -113,6 +121,37 @@ it("draws captions only while they are on", async () => {
 
 	expect(on.textContent).toBe("hello");
 	expect(off.textContent).toBe("");
+});
+
+it("draws captions in the look chosen, with the spoken word in its own", async () => {
+	const speech = resolvedElement({
+		id: "nar",
+		type: "speech",
+		trimDurationSec: 2,
+		mediaDurationSec: 2,
+		captions: [toCaption("hello", 0, 1), toCaption("world", 1, 2)],
+	});
+	const { captionStyle } = layoutOf([]);
+	const styled = layoutOf([speech], {
+		aspectRatio: "9:16",
+		captionStyle: {
+			...captionStyle,
+			font: "Bangers",
+			fontSize: 54,
+			casing: "upper",
+			activeWord: { ...captionStyle.activeWord, fill: "#ffe14d" },
+		},
+	});
+	const frame = await exportedFrame(1.5, styled);
+
+	const [hello, world] = frame.querySelectorAll("span");
+	expect(hello.style.color).toBe(captionStyle.base.fill);
+	expect(world.style.color).toBe("#ffe14d");
+	expect(world.parentElement?.style.fontFamily).toContain("Bangers");
+	expect(world.parentElement?.style.fontSize).toBe(
+		`${captionFontSizePx(54, styled.height)}px`,
+	);
+	expect(world.parentElement?.style.textTransform).toBe("uppercase");
 });
 
 it("captures no frame until the caption font has loaded", async () => {

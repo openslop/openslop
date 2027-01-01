@@ -45,7 +45,7 @@ describe("AddFundsDialog", () => {
 		expect(window.location.assign).toHaveBeenCalledWith(CHECKOUT_URL);
 	});
 
-	it("checks out with the coupon the user applied", async () => {
+	it("shows the discount of the coupon the user applied and checks out with it", async () => {
 		const fetch = vi
 			.spyOn(globalThis, "fetch")
 			.mockResolvedValueOnce(Response.json({ discountLabel: "20% off" }))
@@ -58,6 +58,9 @@ describe("AddFundsDialog", () => {
 		await clickButton(`$${PICKED_USD}`);
 		await type(coupon, "LAUNCH20");
 		await clickButton("Apply");
+		expect(document.body.querySelector('[role="status"]')?.textContent).toBe(
+			"20% off",
+		);
 		await clickButton(`Top up $${PICKED_USD}`);
 
 		const [, checkout] = fetch.mock.lastCall ?? [];

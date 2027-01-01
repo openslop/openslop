@@ -217,6 +217,18 @@ describe("VoicePicker", () => {
 		expect(pressed("Bram")).toBe("true");
 	});
 
+	it("previews the voice whose button was pressed", async () => {
+		const fetch = mockGatewaySequence([
+			{ payload: { voices: [VOICE, { ...VOICE, id: "v2", name: "Bram" }] } },
+			{ payload: { preview: { url: "https://vendor/bram.mp3" } } },
+		]);
+		await search({});
+
+		await click('[aria-label="Bram"] button[aria-label="Play"]');
+
+		expect(fetch.mock.lastCall?.[0]).toContain("voiceId=v2");
+	});
+
 	it("says why the voices could not be found", async () => {
 		vi.stubGlobal("fetch", async () =>
 			Response.json({ error: "Cartesia is overloaded" }, { status: 503 }),

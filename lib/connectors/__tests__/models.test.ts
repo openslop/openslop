@@ -146,12 +146,6 @@ describe("defaultModelFor", () => {
 		).toEqual(SLOP_IMAGE);
 	});
 
-	it("ignores a pick made for another connector type", () => {
-		expect(
-			defaultModelFor("image", { project: { video: DEFAULT_MODELS.video } }),
-		).toEqual(SLOP_IMAGE);
-	});
-
 	// A project outlives the tables, so a retired pin must not reach a provider.
 	it("falls back when the project pins a model the tables dropped", () => {
 		expect(

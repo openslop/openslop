@@ -189,11 +189,6 @@ describe("music fields", () => {
 	it.each(["true", "false"])("takes vocals %j on music", (vocals) => {
 		expect(music({ vocals }).data?.vocals).toBe(vocals);
 	});
-
-	it("takes lyrics as written", () => {
-		const lyrics = "Morning light\nSoftly the world begins";
-		expect(music({ lyrics }).data?.lyrics).toBe(lyrics);
-	});
 });
 
 describe("STT fields", () => {

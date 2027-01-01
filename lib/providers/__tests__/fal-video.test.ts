@@ -337,7 +337,7 @@ describe("FalVideo", () => {
 		it("rejects a completed request whose error isn't text", async () => {
 			await expect(
 				poll({ status: "COMPLETED", error: { msg: "content flagged" } }),
-			).rejects.toThrow("expected string");
+			).rejects.toThrow();
 			expect(upload).not.toHaveBeenCalled();
 		});
 

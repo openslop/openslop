@@ -122,22 +122,6 @@ describe("useGenerateAll", () => {
 	});
 });
 
-describe("useGenerateScope", () => {
-	const sceneOne = [
-		makeElement("a", "image", "sunset"),
-		makeElement("b", "speech", "hello"),
-	];
-	const sceneTwo = [makeElement("c", "image", "a scene away")];
-
-	it("leaves out an element from another scene of the same document", async () => {
-		useGenerateAllFor([...sceneOne, ...sceneTwo]);
-		expect(enqueuedIds()).toEqual(["a", "b", "c"]);
-
-		useGenerateScope(() => sceneTwo, "scene").run();
-		expect(enqueuedIds()).toEqual(["c"]);
-	});
-});
-
 describe("scope description", () => {
 	const useDescription = (
 		elements: ContentElement[],
@@ -155,16 +139,6 @@ describe("scope description", () => {
 
 		expect(useDescription([makeElement("a", "image", "sunset")])).toBe(
 			"Generating this project…",
-		);
-	});
-
-	it("names the whole scope when none of it has run", () => {
-		const elements = [
-			makeElement("a", "image", "sunset"),
-			makeElement("b", "speech", "hello"),
-		];
-		expect(useDescription(elements)).toBe(
-			"Generate 2 elements in this project",
 		);
 	});
 

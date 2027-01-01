@@ -69,6 +69,13 @@ describe("contactSheets", () => {
 		expect(drawnTimes()).toEqual(range(1.3, 8).map(seconds));
 	});
 
+	it("looks at each clip cut from one video on its own", async () => {
+		await sheetsOf("cuts", 1200, 0, 2);
+		await sheetsOf("cuts", 1200, 600, 602);
+
+		expect(drawnTimes()).toEqual([0, 1, 600, 601].map(seconds));
+	});
+
 	it.each([
 		["landscape", { width: 280, height: 158 }],
 		["portrait", { width: 158, height: 280 }],

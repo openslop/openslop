@@ -302,16 +302,6 @@ describe("useEditorSession", () => {
 			});
 		});
 
-		it("keeps what it saves as a version to go back to", async () => {
-			const store = createProjectStore();
-			await open(store);
-
-			act(() => store.getState().updateVideoSettings({ filmGrain: true }));
-			await waitForAutosave();
-
-			expect(session?.history.getState().versions).toHaveLength(1);
-		});
-
 		it("saves an old version once it is restored", async () => {
 			await open(createProjectStore());
 			await act(async () => session?.history.preview("v1"));

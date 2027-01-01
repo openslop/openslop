@@ -1,10 +1,13 @@
 // @vitest-environment happy-dom
 
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, type ComponentProps } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { toastError } from "@/lib/toast-error";
 import { MediaWithSkeleton } from "../media-with-skeleton";
+
+vi.mock("@/lib/toast-error", () => ({ toastError: vi.fn() }));
 
 // happy-dom leaves out the standard readyState constants.
 Object.assign(HTMLMediaElement, { HAVE_NOTHING: 0, HAVE_METADATA: 1 });
@@ -85,6 +88,16 @@ describe("MediaWithSkeleton video", () => {
 		act(() => video().dispatchEvent(new Event("error")));
 
 		expect(shimmering()).toBe(false);
+	});
+
+	it("stops and says so when the video fails mid-play", async () => {
+		render({ videoControls: "native" });
+		await act(async () => video().play());
+
+		act(() => video().dispatchEvent(new Event("error")));
+
+		expect(video().paused).toBe(true);
+		expect(toastError).toHaveBeenCalledOnce();
 	});
 
 	it("does not shimmer for a video that loaded before React subscribed", () => {

@@ -24,6 +24,8 @@ import { inputsFor } from "@/lib/generation/__tests__/_graph";
 import { storageOf } from "@/lib/generation/__tests__/_history";
 import { QueueReader } from "@/lib/generation/__tests__/_queue-reader";
 import { GenerationQueueProvider } from "@/lib/generation/generation-queue-provider";
+import { requireElement } from "@/lib/canvas/editor-ops";
+import { getPromptText } from "@/lib/generation/inputs";
 import { LiveGraphProvider } from "@/lib/generation/live-graph-provider";
 import type { GenerationQueue } from "@/lib/generation/queue";
 import { EmptyProject } from "@/lib/project/__tests__/_empty-project";
@@ -191,6 +193,15 @@ describe("an element's card", () => {
 		expect(document.querySelector(card("wind"))?.textContent).not.toContain(
 			"Stale:",
 		);
+	});
+
+	it("puts back the prompt its result was made from", async () => {
+		await click(
+			`${card("owl")} button[aria-label="Reset any edits made to this element"]`,
+		);
+
+		const [owl] = requireElement(canvas.editor, "owl");
+		expect(getPromptText(owl)).toBe("a screech");
 	});
 
 	it("moves the player to where its element starts when clicked", async () => {

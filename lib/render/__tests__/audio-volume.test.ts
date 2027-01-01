@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { audioVolume, fadeRamp } from "../audio-volume";
-
-describe("fadeRamp", () => {
-	it("collapses to a triangle when duration only fits a single-frame fade", () => {
-		expect(fadeRamp(2, 10)).toEqual({ input: [0, 1, 2], output: [0, 1, 0] });
-	});
-});
+import { audioVolume } from "../audio-volume";
 
 describe("audioVolume", () => {
+	it("fades a clip only two frames long up and back down", () => {
+		const volume = audioVolume(1, 2, 10);
+		if (typeof volume !== "function") throw new Error("Expected function");
+		expect([volume(0), volume(1), volume(2)]).toEqual([0, 1, 0]);
+	});
+
 	it("returns the scalar multiplier when no fade is needed", () => {
 		expect(audioVolume(0.5, 100, 0)).toBe(0.5);
 		expect(audioVolume(1, 1, 10)).toBe(1);

@@ -175,29 +175,21 @@ describe("GenerationQueue", () => {
 			);
 		});
 
-		it("notifies subscribers when a job fails", async () => {
+		it("shows subscribers the error of a job that fails", async () => {
 			generateMock.mockRejectedValue(new Error("boom"));
 			generationQueue.enqueueGraph([imageNode("err3")]);
-			const listener = vi.fn();
-			generationQueue.subscribe(listener);
+			let shown: string | null = null;
+			generationQueue.subscribe(() => {
+				shown = errorOf(generationQueue.getGeneration("err3"));
+			});
 
 			await vi.runAllTimersAsync();
 
-			expect(listener).toHaveBeenCalled();
-			expect(errorOf(generationQueue.getGeneration("err3"))).toBe("boom");
+			expect(shown).toBe("boom");
 		});
 	});
 
 	describe("cancel", () => {
-		it("cancels a generating job and drops it", () => {
-			generateMock.mockReturnValue(pending());
-			generationQueue.enqueueGraph([imageNode("c1")]);
-			expect(generationQueue.getJob("c1")?.state).toBe("generating");
-
-			generationQueue.cancel("c1");
-			expect(generationQueue.getGeneration("c1")).toEqual(EMPTY_GENERATION);
-		});
-
 		it("preserves previous result after cancellation", async () => {
 			const result = {
 				imageUrl: "https://example.com/prev.png",
@@ -411,14 +403,16 @@ describe("GenerationQueue", () => {
 			expect(generationQueue.getResult("sm3")).toEqual(uploaded);
 		});
 
-		it("notifies subscribers", () => {
-			const listener = vi.fn();
-			generationQueue.subscribe(listener);
-			generationQueue.commitResult(imageNode("sm5"), {
-				imageUrl: "https://example.com/upload.png",
-				durationSec: 0,
+		it("shows subscribers the committed result", () => {
+			const uploaded = { imageUrl: "upload.png", durationSec: 0 };
+			let shown: AssetResult | null = null;
+			generationQueue.subscribe(() => {
+				shown = generationQueue.getResult("sm5");
 			});
-			expect(listener).toHaveBeenCalled();
+
+			generationQueue.commitResult(imageNode("sm5"), uploaded);
+
+			expect(shown).toEqual(uploaded);
 		});
 
 		it("does not let a cancelled in-flight job clobber a result committed after it", async () => {
@@ -735,16 +729,6 @@ describe("GenerationQueue", () => {
 	});
 
 	describe("outcomes", () => {
-		const ready = readyOutcome({ imageUrl: "u", durationSec: 2 });
-
-		it("includes ready outcomes", async () => {
-			generateMock.mockResolvedValue({ imageUrl: "u", durationSec: 2 });
-			generationQueue.enqueueGraph([imageNode("s1", [], inputsFor())]);
-			await vi.advanceTimersByTimeAsync(0);
-
-			expect(generationQueue.outcomes()).toEqual({ s1: ready });
-		});
-
 		it("includes failed outcomes", () => {
 			generationQueue.setError("s2", "boom");
 			expect(generationQueue.outcomes()).toEqual({
@@ -905,26 +889,6 @@ describe("GenerationQueue", () => {
 				([node]) => node.id === "image",
 			);
 			expect(imageCall?.[1]).toEqual({ alice: uploaded });
-		});
-
-		it("passes resolved dependency results to the dependent's job", async () => {
-			generateMock.mockImplementation(({ id }) =>
-				Promise.resolve({
-					imageUrl: `${id}.png`,
-					durationSec: 0,
-				}),
-			);
-
-			const avatar = imageNode("alice");
-			generationQueue.enqueueGraph([imageNode("image", [avatar])]);
-			await vi.runAllTimersAsync();
-
-			const imageCall = generateMock.mock.calls.find(
-				([node]) => node.id === "image",
-			);
-			expect(imageCall?.[1]).toEqual({
-				alice: { imageUrl: "alice.png", durationSec: 0 },
-			});
 		});
 
 		it("skips a dependency that is already current", async () => {

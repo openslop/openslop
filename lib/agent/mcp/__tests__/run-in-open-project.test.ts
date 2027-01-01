@@ -44,17 +44,23 @@ const openTabs = (tabs: Record<string, { openedAt: number }[]>) => {
 
 it("hands the call to the tab once, however often presence syncs", async () => {
 	const tabs = openTabs({ tab: [{ openedAt: 1 }] });
-	const outcome = runInOpenProject(tabs.supabase, "u1", "read_title", {});
+	const input = { title: "Rain Cat" };
+	const outcome = runInOpenProject(tabs.supabase, "u1", "set_title", input);
 
 	tabs.sync();
 	tabs.sync();
 	tabs.answer({
 		id: tabs.sent[0]?.id,
-		outcome: { ok: true, output: "Rain Cat" },
+		outcome: { ok: true, output: "Set the title." },
 	});
 
-	expect(tabs.sent).toHaveLength(1);
-	await expect(outcome).resolves.toEqual({ ok: true, output: "Rain Cat" });
+	expect(tabs.sent).toEqual([
+		{ id: expect.any(String), toolName: "set_title", input },
+	]);
+	await expect(outcome).resolves.toEqual({
+		ok: true,
+		output: "Set the title.",
+	});
 });
 
 it("waits for its own answer, not one meant for another call", async () => {

@@ -40,6 +40,10 @@ afterEach(() => act(() => root.unmount()));
 const bubbles = () =>
 	[...container.querySelectorAll("li p")].map((bubble) => bubble.textContent);
 
+it("shows Sloppy working before any of its reply arrives", () => {
+	expect(container.querySelector("ol button[aria-expanded]")).not.toBeNull();
+});
+
 it("ends the chat with what is queued, each with a way to remove it", async () => {
 	expect(bubbles()).toEqual(["write a script", "add a cat", "add a dog"]);
 

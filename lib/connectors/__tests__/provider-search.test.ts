@@ -50,7 +50,11 @@ describe("searchProviders", () => {
 		]);
 	});
 
-	it("names no models when the provider itself was the match", () => {
+	it("names no models when nothing is typed or the provider itself was the match", () => {
+		expect(searchProviders("", "speech")).toEqual([
+			{ provider: "openslop", models: [] },
+			{ provider: "cartesia", models: [] },
+		]);
 		expect(searchProviders("runware", all)).toEqual([
 			{ provider: "runware", models: [] },
 		]);

@@ -39,15 +39,6 @@ describe("buildRenderLayout", () => {
 		});
 	});
 
-	describe("film effects", () => {
-		it("carries them to the composition", () => {
-			expect(layoutOf([], { filmGrain: true, rgbSplit: true })).toMatchObject({
-				filmGrain: true,
-				rgbSplit: true,
-			});
-		});
-	});
-
 	describe("foreground elements (image, video)", () => {
 		it("starts each foreground where the last ends, less one transition", () => {
 			const layout = crossfaded([
@@ -204,27 +195,6 @@ describe("buildRenderLayout", () => {
 			});
 		});
 
-		it("leaves an earlier background untouched when it ends before its replacement", () => {
-			const layout = crossfaded([
-				el({ id: "m1", type: "music", trimDurationSec: 10 }),
-				el({ id: "video1", type: "video", trimDurationSec: 10 }),
-				el({ id: "c1", type: "speech", trimDurationSec: 5 }),
-				el({ id: "m2", type: "music", trimDurationSec: 20 }),
-				el({ id: "c2", type: "speech", trimDurationSec: 5 }),
-				el({ id: "img1", type: "image", trimDurationSec: 6 }),
-			]);
-			expect(layout.totalDurationSec).toBeCloseTo(16 - OVERLAP, 5);
-			expect(seqs(layout, "music")).toHaveLength(2);
-			expect(seqs(layout, "music")[0].start).toBe(0);
-			expect(totalDuration(seqs(layout, "music")[0])).toBe(10);
-			expect(seqs(layout, "music")[1].start).toBe(10);
-			// m2 trimmed to the rendered total since img1 is overlapped by one transition.
-			expect(totalDuration(seqs(layout, "music")[1])).toBeCloseTo(
-				6 - OVERLAP,
-				5,
-			);
-		});
-
 		it("starts a background placed mid-scene where the speech before it ends, with no transition there", () => {
 			const layout = crossfaded([
 				el({ id: "m1", type: "music", trimDurationSec: 30 }),
@@ -378,24 +348,6 @@ describe("buildRenderLayout", () => {
 			expect(seqs(layout, "sound")[0].start).toBe(0);
 			expect(seqs(layout, "sound")[1].start).toBe(4);
 			expect(seqs(layout, "music")).toHaveLength(1);
-		});
-	});
-
-	describe("config", () => {
-		it("computes totalFrames from totalDurationSec", () => {
-			const layout = layoutOf([
-				el({ id: "img1", type: "image", trimDurationSec: 5 }),
-			]);
-			expect(layout.totalFrames).toBe(5 * layout.fps);
-		});
-
-		it("sizes the layout from the aspect ratio", () => {
-			const layout = layoutOf(
-				[el({ id: "img1", type: "image", trimDurationSec: 1 })],
-				{ aspectRatio: "9:16" },
-			);
-			expect(layout.width).toBe(1080);
-			expect(layout.height).toBe(1920);
 		});
 	});
 

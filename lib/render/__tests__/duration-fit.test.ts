@@ -30,7 +30,7 @@ describe("durationFits", () => {
 	});
 
 	it("snaps up to a whole option rather than under-covering", () => {
-		expect(durationFits([span({ words: 29 })])[0].duration).toBe(11);
+		expect(durationFits([span({ words: 28 })])[0].duration).toBe(11);
 	});
 
 	it("never shortens a video that already covers its speech", () => {

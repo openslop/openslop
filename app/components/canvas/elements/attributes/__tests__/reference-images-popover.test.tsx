@@ -5,7 +5,8 @@ import { act } from "react";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { createNameRef } from "@/lib/canvas/name-refs";
 import type { ContentElement, GeneratableElement } from "@/lib/canvas/types";
-import { asset, stored } from "@/lib/canvas/__tests__/_assets";
+import { asset, references, stored } from "@/lib/canvas/__tests__/_assets";
+import { referenceUrls } from "@/lib/canvas/assets";
 import { requireElement } from "@/lib/canvas/editor-ops";
 import {
 	parseReferenceImages,
@@ -76,8 +77,12 @@ const target = (element: ContentElement) => ({
 	label: "References",
 });
 
-function mount(element: ContentElement, children: React.ReactNode) {
-	canvas = mountOnCanvas([mia, ned, vox, element]);
+function mount(
+	element: ContentElement,
+	children: React.ReactNode,
+	projectUrls: string[] = [],
+) {
+	canvas = mountOnCanvas([mia, ned, vox, references(...projectUrls), element]);
 	store = createProjectStore();
 	canvas.render(
 		<ProjectStoreProvider store={store}>
@@ -206,6 +211,27 @@ describe("ReferenceImagesPopover", () => {
 		await click('button[aria-label="Remove Reference 1 from references"]');
 
 		expect(own()).toEqual([stored("second.png")]);
+	});
+
+	it("takes a project reference off this element alone", async () => {
+		const element = tagging("image");
+		mount(
+			element,
+			<ReferenceImagesEditor
+				{...target(element)}
+				attrKey={REFERENCE_IMAGES_ATTR}
+				Section={PanelSection}
+			/>,
+			[stored("first.png"), stored("second.png")],
+		);
+
+		await click('button[aria-label="Remove Reference 1 from references"]');
+
+		expect(own()).toEqual([stored("second.png")]);
+		expect(referenceUrls(canvas.editor.children)).toEqual([
+			stored("first.png"),
+			stored("second.png"),
+		]);
 	});
 
 	it("adds the picture picked from the media library to the element's own", async () => {

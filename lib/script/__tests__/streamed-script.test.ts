@@ -61,6 +61,6 @@ describe("a script streamed onto the canvas", () => {
 
 		createScriptWriter(editor)(SCRIPT);
 
-		expect(scenes(editor)).toEqual(SCENES);
+		expect(shape(editor)).toEqual([["!asset_style"], ...SCENES]);
 	});
 });

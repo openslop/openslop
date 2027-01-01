@@ -72,22 +72,17 @@ describe("resolveElements", () => {
 		});
 	});
 
-	it("skips elements without results", () => {
+	it("leaves out an element with no result and keeps the ones after it", () => {
 		const elements = [
-			makeElement("img1", "image"),
 			makeElement("nar1", "speech"),
+			makeElement("img1", "image"),
 		];
-		const results: Record<string, AssetResult | null> = {
-			img1: { imageUrl: "https://example.com/img.png", durationSec: 3 },
-			nar1: null,
-		};
 
-		const resolved = resolveElements(
-			[scene(elements)],
-			(id) => results[id] ?? null,
+		const resolved = resolveElements([scene(elements)], (id) =>
+			id === "img1" ? ASSET : null,
 		);
-		expect(resolved).toHaveLength(1);
-		expect(resolved[0].id).toBe("img1");
+
+		expect(resolved.map(({ id }) => id)).toEqual(["img1"]);
 	});
 
 	it("keeps the motion, looping and scene a video was given", () => {

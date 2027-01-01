@@ -18,6 +18,7 @@ import {
 	setReferenceImages,
 } from "../asset-ops";
 import {
+	assetText,
 	namesOfKind,
 	findAsset,
 	getAssets,
@@ -110,6 +111,14 @@ describe("setAsset", () => {
 			...PINNED,
 		});
 		expect(afterText && getPromptText(afterText)).toBe("cold");
+	});
+
+	it("clears an asset's text", () => {
+		const editor = makeEditor([asset("asset_style", { text: "ink wash" })]);
+
+		setAsset(editor, "asset_style", undefined, { text: "" });
+
+		expect(assetText(editor.children, "asset_style")).toBe("");
 	});
 
 	it("deletes an attribute set to null or undefined", () => {

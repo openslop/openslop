@@ -46,7 +46,7 @@ describe("createSpeakerVoicePlugin", () => {
 		});
 
 		it("depends on no voice while the speaker has none", () => {
-			expect(dependenciesOf(plugin, line("Ghost"), [])).toEqual({});
+			expect(dependenciesOf(plugin, line("Ghost"), [voice("Red")])).toEqual({});
 		});
 	});
 

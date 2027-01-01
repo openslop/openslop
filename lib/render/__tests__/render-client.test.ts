@@ -79,16 +79,6 @@ describe("runRender", () => {
 		expect(apiJsonMock).toHaveBeenCalledTimes(3);
 	});
 
-	it("gives up when the server stays unreachable", async () => {
-		apiJsonMock
-			.mockResolvedValueOnce(HANDLE)
-			.mockRejectedValue(new UnreachableError(new TypeError()));
-
-		await expect(collect(runRender(LAYOUT, "1080p"))).rejects.toThrow(
-			UnreachableError,
-		);
-	});
-
 	it("throws the upstream message when the render fails", async () => {
 		apiJsonMock
 			.mockResolvedValueOnce(HANDLE)

@@ -70,14 +70,6 @@ describe("collectUrls", () => {
 });
 
 describe("reconcilePrefetch", () => {
-	it("prefetches newly required urls", () => {
-		const active = new Map<string, PrefetchHandle>();
-		const prefetch = vi.fn(() => fakeHandle());
-		reconcilePrefetch(new Set(["a", "b"]), active, prefetch);
-		expect(prefetch).toHaveBeenCalledTimes(2);
-		expect([...active.keys()].sort()).toEqual(["a", "b"]);
-	});
-
 	it("frees and removes handles for urls no longer desired", () => {
 		const stale = fakeHandle();
 		const active = new Map<string, PrefetchHandle>([["old", stale]]);

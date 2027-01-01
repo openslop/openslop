@@ -9,13 +9,14 @@ import AuthForm from "../auth-form";
 type Otp = { email: string; options: { data?: Record<string, unknown> } };
 
 const outbox = vi.hoisted(() => [] as unknown[]);
+const server = vi.hoisted(() => ({ down: false }));
 const signInWithOAuth = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/supabase/client", () => ({
 	createClient: () => ({
 		auth: {
 			signInWithOtp: async ({ email, options }: Otp) => {
 				outbox.push({ email, data: options.data });
-				return { error: null };
+				return { error: server.down ? new Error("Network down") : null };
 			},
 			signInWithOAuth,
 		},
@@ -27,6 +28,7 @@ let root: Root;
 
 beforeEach(() => {
 	outbox.length = 0;
+	server.down = false;
 	container = document.body.appendChild(document.createElement("div"));
 	root = createRoot(container);
 	act(() =>
@@ -73,6 +75,17 @@ it("sends another link to the same address when asked", async () => {
 		{ email: "ada@example.com", data: { full_name: "Ada" } },
 		{ email: "ada@example.com", data: { full_name: "Ada" } },
 	]);
+});
+
+it("says why another link could not be sent", async () => {
+	await requestLink("ada@example.com");
+	server.down = true;
+
+	await clickButton("Send another login link");
+
+	expect(container.querySelector('[role="alert"]')?.textContent).toBe(
+		"Network down",
+	);
 });
 
 it("signs in with Google", async () => {
