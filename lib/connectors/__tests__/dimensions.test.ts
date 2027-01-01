@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createDimensionsPlugin } from "@/lib/connectors/plugins/dimensions";
 import { createCanvasElement } from "@/lib/canvas/create-canvas-element";
 import { projectSettings } from "@/lib/generation/__tests__/_context";
+import { runBeforeGenerate } from "../plugins";
 import { pluginCtx, readsOf } from "./_plugin-ctx";
 
 const SEEDANCE = { provider: "runware", model: "Seedance 2.6 Flash" } as const;
@@ -44,10 +45,11 @@ describe("createDimensionsPlugin", () => {
 			{ model: "Kling 3 Omni Pro" },
 			{ resolution: "1080p", width: 1080, height: 1920 },
 		],
-	] as const)("sizes %s", (_, type, named, size) => {
-		const { beforeGenerate } = createDimensionsPlugin(type);
+	] as const)("sizes %s", async (_, type, named, size) => {
 		const params = { ...SEEDANCE, prompt: "a cat", ...named };
-		expect(beforeGenerate?.(params, portrait)).toEqual({ ...params, ...size });
+		await expect(
+			runBeforeGenerate([createDimensionsPlugin(type)], params, portrait),
+		).resolves.toEqual({ ...params, ...size });
 	});
 
 	it("records the aspect ratio, so changing it stales the result", () => {

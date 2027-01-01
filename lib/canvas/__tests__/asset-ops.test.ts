@@ -28,19 +28,14 @@ import {
 import { createCanvasElement } from "../create-canvas-element";
 import { flatAttributes } from "../element-attributes";
 import { getContentElements } from "../scenes";
-import type { AssetType, ContentElement, Scene } from "../types";
+import type { AssetType, ContentElement } from "../types";
 import { asset, labels, makeEditor, references, stored } from "./_assets";
+import { scene } from "./_fixtures";
 
 const PINNED = { provider: "runware", model: "Seedream 5 Lite" } as const;
 const CARTESIA = { provider: "cartesia", model: "Sonic 3.6" } as const;
 
 const speech = (id: string) => createCanvasElement("speech", { id });
-
-const scene = (id: string, ...children: ContentElement[]): Scene => ({
-	id,
-	type: "scene",
-	children,
-});
 
 const shownBy = (editor: ReturnType<typeof makeEditor>) =>
 	getContentElements(editor.children).map(getPromptText);
@@ -49,7 +44,7 @@ describe("setAsset", () => {
 	it("adds a new asset at the top, ahead of the script", () => {
 		const editor = makeEditor([
 			asset("asset_avatar", { name: "Kai" }),
-			scene("s1", speech("n1")),
+			scene([speech("n1")], "s1"),
 		]);
 
 		setAsset(editor, "asset_style", undefined);
@@ -169,7 +164,7 @@ describe("setReferenceImages", () => {
 	it("holds the deduped list on one references element, kept when emptied", () => {
 		const editor = makeEditor([
 			references("https://img/x.png"),
-			scene("s1", speech("n1")),
+			scene([speech("n1")], "s1"),
 		]);
 
 		setReferenceImages(editor, [
@@ -194,7 +189,7 @@ describe("setReferenceImages", () => {
 describe("removeProjectAssets", () => {
 	it("removes the project's assets and keeps the media drafts and scenes", () => {
 		const draft = asset("asset_media_image", { text: "A wizard" });
-		const first = scene("s1", speech("n1"));
+		const first = scene([speech("n1")], "s1");
 		const editor = makeEditor([
 			asset("asset_style", { text: "ink wash" }),
 			asset("asset_avatar", { name: "Mia" }),
@@ -224,11 +219,13 @@ describe("removeAsset and removeNamedAsset", () => {
 			asset("asset_avatar", { name: "Bob" }),
 			asset("asset_voice", { name: "Narrator" }),
 			scene(
+				[
+					showing("image", "i1", "{{Mia}} and {{Bob}}"),
+					showing("video", "v1", "{{Mia}}"),
+				],
 				"s1",
-				showing("image", "i1", "{{Mia}} and {{Bob}}"),
-				showing("video", "v1", "{{Mia}}"),
 			),
-			scene("s2", showing("image", "i2", "{{Bob}}")),
+			scene([showing("image", "i2", "{{Bob}}")], "s2"),
 		]);
 
 	it("removes a character's avatar and voice, leaving every prompt that names it", () => {
@@ -305,7 +302,7 @@ describe("removeAsset and removeNamedAsset", () => {
 
 describe("addNamedAsset", () => {
 	it("gives a new character a look and a voice", () => {
-		const editor = makeEditor([scene("s1", speech("n1"))]);
+		const editor = makeEditor([scene([speech("n1")], "s1")]);
 
 		addNamedAsset(editor, "character", "Mia");
 
@@ -315,7 +312,7 @@ describe("addNamedAsset", () => {
 	});
 
 	it("gives a new location only its image asset", () => {
-		const editor = makeEditor([scene("s1", speech("n1"))]);
+		const editor = makeEditor([scene([speech("n1")], "s1")]);
 
 		addNamedAsset(editor, "location", "Mill");
 
@@ -325,7 +322,7 @@ describe("addNamedAsset", () => {
 
 describe("ensureAsset", () => {
 	it("adds an empty art style", () => {
-		const editor = makeEditor([scene("s1", speech("n1"))]);
+		const editor = makeEditor([scene([speech("n1")], "s1")]);
 
 		ensureAsset(editor, "asset_style");
 
@@ -355,7 +352,7 @@ describe("addElementReferences", () => {
 	it("starts from the project's references while the element uses them", () => {
 		const editor = makeEditor([
 			references(stored("a.png")),
-			scene("s1", imageWith()),
+			scene([imageWith()], "s1"),
 		]);
 
 		addElementReferences(editor, "i1", "referenceImagesOverride", [
@@ -368,7 +365,7 @@ describe("addElementReferences", () => {
 	it("adds to the element's own and never repeats one", () => {
 		const editor = makeEditor([
 			references(stored("a.png")),
-			scene("s1", imageWith({ referenceImagesOverride: stored("b.png") })),
+			scene([imageWith({ referenceImagesOverride: stored("b.png") })], "s1"),
 		]);
 
 		addElementReferences(editor, "i1", "referenceImagesOverride", [
@@ -391,7 +388,7 @@ describe("restoreDraft", () => {
 	it("puts the draft on the version's inputs", () => {
 		const editor = makeEditor([
 			asset("asset_media_image"),
-			scene("s1", speech("n1")),
+			scene([speech("n1")], "s1"),
 		]);
 
 		restoreDraft(editor, "asset_media_image", { inputs });

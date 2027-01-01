@@ -1,6 +1,13 @@
-import { Node } from "slate";
+import { Element, Node } from "slate";
 import type { CanvasEditor } from "@/lib/canvas/types";
-import { assignIdRecursively, makeNodeId } from "@/lib/canvas/node-utils";
+import { makeNodeId } from "@/lib/canvas/node-utils";
+
+const assignIdRecursively = (node: Node) => {
+	if (Element.isElement(node)) {
+		node.id ||= makeNodeId();
+		node.children.forEach(assignIdRecursively);
+	}
+};
 
 export const withNodeId = (editor: CanvasEditor): CanvasEditor => {
 	const { apply } = editor;

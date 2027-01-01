@@ -6,7 +6,7 @@ import { createEditor, type Descendant } from "slate";
 import { Slate, withReact } from "slate-react";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { asset, element } from "@/lib/canvas/__tests__/_assets";
-import { findElementById } from "@/lib/canvas/editor-ops";
+import { requireElement } from "@/lib/canvas/editor-ops";
 import { scene } from "@/lib/canvas/__tests__/_fixtures";
 import {
 	chooseMenuItem,
@@ -86,7 +86,7 @@ describe("picking who speaks", () => {
 		await openMenu(`button[aria-label="Hero. ${LABEL}"]`);
 		await chooseMenuItem("Villain");
 
-		const [spoken] = findElementById(canvas.editor, "el") ?? [];
-		expect(spoken?.generationAttributes?.name).toBe("Villain");
+		const [spoken] = requireElement(canvas.editor, "el");
+		expect(spoken.generationAttributes?.name).toBe("Villain");
 	});
 });

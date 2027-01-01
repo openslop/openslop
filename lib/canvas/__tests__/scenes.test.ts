@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import type { ContentElement, Scene } from "../types";
 import {
 	isScriptEmpty,
 	parentSceneId,
@@ -8,12 +7,7 @@ import {
 	sceneVisuals,
 } from "../scenes";
 import { asset, element, makeEditor } from "./_assets";
-
-const scene = (id: string, children: ContentElement[] = []): Scene => ({
-	id,
-	type: "scene",
-	children,
-});
+import { scene } from "./_fixtures";
 
 const speech = (id: string) => element(id, "speech");
 
@@ -23,13 +17,13 @@ describe("isScriptEmpty", () => {
 	});
 
 	it("counts any scene as a script, even one still blank", () => {
-		expect(isScriptEmpty([scene("s1", [speech("n1")])])).toBe(false);
+		expect(isScriptEmpty([scene([speech("n1")], "s1")])).toBe(false);
 	});
 });
 
 describe("sceneNumberOf", () => {
 	it("ignores non-scene siblings when counting", () => {
-		const nodes = [speech("t1"), scene("a"), speech("t2"), scene("b")];
+		const nodes = [speech("t1"), scene([], "a"), speech("t2"), scene([], "b")];
 		expect(sceneNumberOf(nodes, "a")).toBe(1);
 		expect(sceneNumberOf(nodes, "b")).toBe(2);
 	});
@@ -37,12 +31,12 @@ describe("sceneNumberOf", () => {
 
 describe("parentSceneId", () => {
 	it("returns the id of the scene holding the node", () => {
-		const editor = makeEditor([scene("s1"), scene("s2", [speech("n1")])]);
+		const editor = makeEditor([scene([], "s1"), scene([speech("n1")], "s2")]);
 		expect(parentSceneId(editor, [1, 0])).toBe("s2");
 	});
 
 	it("throws when the parent is not a scene", () => {
-		const editor = makeEditor([scene("s1")]);
+		const editor = makeEditor([scene([], "s1")]);
 		expect(() => parentSceneId(editor, [0])).toThrow(/not inside a scene/);
 	});
 });
@@ -69,9 +63,9 @@ describe("previousVisual", () => {
 describe("sceneVisuals", () => {
 	it("numbers each scene's foreground and skips scenes without one", () => {
 		const nodes = [
-			scene("s1", [speech("n1"), element("i1", "image")]),
-			scene("s2", [speech("n2")]),
-			scene("s3", [element("v1", "video")]),
+			scene([speech("n1"), element("i1", "image")], "s1"),
+			scene([speech("n2")], "s2"),
+			scene([element("v1", "video")], "s3"),
 		];
 		expect(
 			sceneVisuals(nodes).map(({ sceneNumber, visual }) => [

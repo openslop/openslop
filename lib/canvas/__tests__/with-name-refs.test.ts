@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createEditor, Editor, Transforms } from "slate";
+import { Editor, Transforms } from "slate";
 import { withReact } from "slate-react";
 import {
 	createNameRef,
@@ -12,11 +12,11 @@ import { getElementBodyText } from "@/lib/canvas/osml-serializer";
 import { getContentElements } from "@/lib/canvas/scenes";
 import type { CanvasEditor, ContentElement } from "@/lib/canvas/types";
 import { withNameRefs } from "../editor/with-name-refs";
+import { makeEditor } from "./_assets";
 import { content, scene, seedScene } from "./_fixtures";
 
 const editorWith = (element: ContentElement): CanvasEditor => {
-	const editor = withNameRefs(withReact(createEditor()));
-	editor.defaultModels = () => ({});
+	const editor = withNameRefs(withReact(makeEditor()));
 	seedScene(editor, scene([element]));
 	return editor;
 };

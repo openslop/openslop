@@ -1,16 +1,10 @@
 import { describe, expect, it } from "vitest";
-import {
-	createEditor,
-	Editor,
-	Element,
-	Transforms,
-	type Descendant,
-} from "slate";
+import { Editor, Element, Transforms, type Descendant } from "slate";
 import { withReact } from "slate-react";
 import { setAsset } from "@/lib/canvas/asset-ops";
 import { findAsset } from "@/lib/canvas/assets";
 import { getElementBodyText } from "@/lib/canvas/osml-serializer";
-import { asset, labels } from "@/lib/canvas/__tests__/_assets";
+import { asset, labels, makeEditor } from "@/lib/canvas/__tests__/_assets";
 import { withAssets } from "../editor/with-assets";
 import { content, scene } from "./_fixtures";
 
@@ -19,12 +13,8 @@ const AVATAR = asset("asset_avatar", { name: "Mia", text: "a girl" });
 const VOICE = asset("asset_voice", { name: "Mia" });
 const REFERENCES = asset("asset_references");
 
-const bare = (children: Descendant[]) => {
-	const editor = withAssets(withReact(createEditor()));
-	editor.defaultModels = () => ({});
-	editor.children = children;
-	return editor;
-};
+const bare = (children: Descendant[]) =>
+	withAssets(withReact(makeEditor(children)));
 
 const script = (id = "s1") => scene([content("speech", id, "hello")], id);
 

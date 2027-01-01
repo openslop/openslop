@@ -1,11 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
-import { createEditor } from "slate";
 import { withReact } from "slate-react";
 import { withScenes } from "../editor/with-scenes";
 import { withFlatPaste } from "../editor/with-flat-paste";
 import { withNodeId } from "../editor/with-node-id";
 import { withAssets } from "../editor/with-assets";
-import { asset } from "@/lib/canvas/__tests__/_assets";
+import { asset, makeEditor } from "@/lib/canvas/__tests__/_assets";
 import { CanvasEditor } from "@/lib/canvas/types";
 import { findAsset } from "@/lib/canvas/assets";
 import { getContentElements } from "@/lib/canvas/scenes";
@@ -22,13 +21,8 @@ import {
 	shape,
 } from "./_fixtures";
 
-function makeEditor(): CanvasEditor {
-	const editor = withNodeId(
-		withFlatPaste(withScenes(withReact(createEditor()))),
-	);
-	editor.defaultModels = () => ({});
-	return editor;
-}
+const pasteEditor = (): CanvasEditor =>
+	withNodeId(withFlatPaste(withScenes(withReact(makeEditor()))));
 
 /** What a page puts on the clipboard for Slate to read back as a fragment. */
 function pasteFragment(editor: CanvasEditor, fragment: unknown[]) {
@@ -40,7 +34,7 @@ function pasteFragment(editor: CanvasEditor, fragment: unknown[]) {
 
 describe("withFlatPaste", () => {
 	it("pastes every element of a copied scene into the canvas's scenes", () => {
-		const editor = makeEditor();
+		const editor = pasteEditor();
 		seedScene(editor, scene([content("speech", "n0")]));
 
 		editor.insertFragment([
@@ -58,7 +52,7 @@ describe("withFlatPaste", () => {
 	});
 
 	it("handles a mixed fragment of scenes and bare content", () => {
-		const editor = makeEditor();
+		const editor = pasteEditor();
 		seedScene(editor, scene([content("speech", "n0")]));
 
 		editor.insertFragment([
@@ -71,7 +65,7 @@ describe("withFlatPaste", () => {
 	});
 
 	it("lifts the tiles of a pasted fragment out of the scenes", () => {
-		const editor = withAssets(makeEditor());
+		const editor = withAssets(pasteEditor());
 		seedScene(editor, scene([content("speech", "n0")]));
 
 		editor.insertFragment([
@@ -88,7 +82,7 @@ describe("withFlatPaste", () => {
 
 describe("withFlatPaste plain text from the clipboard", () => {
 	it("keeps newlines inside the current element", () => {
-		const editor = makeEditor();
+		const editor = pasteEditor();
 		seedScene(editor, scene([content("speech", "n0", "hello")]));
 
 		editor.insertTextData(fakeDataTransfer({ "text/plain": "a\r\nb\rc" }));
@@ -101,7 +95,7 @@ describe("withFlatPaste plain text from the clipboard", () => {
 
 describe("withFlatPaste fragment from the clipboard", () => {
 	it("keeps an element's attributes and text, under an id of its own", () => {
-		const editor = makeEditor();
+		const editor = pasteEditor();
 		seedScene(editor, scene([content("image", "i0")]));
 
 		pasteFragment(editor, [
@@ -120,7 +114,7 @@ describe("withFlatPaste fragment from the clipboard", () => {
 	});
 
 	it("drops a URL the element's schema does not offer", () => {
-		const editor = withAssets(makeEditor());
+		const editor = withAssets(pasteEditor());
 		seedScene(editor, scene([content("image", "i0")]));
 		const outside = "https://attacker.example/x.png";
 
@@ -145,7 +139,7 @@ describe("withFlatPaste fragment from the clipboard", () => {
 	});
 
 	it("drops an attribute that is not text, so the canvas still saves", () => {
-		const editor = makeEditor();
+		const editor = pasteEditor();
 		seedScene(editor, scene([content("image", "i0")]));
 
 		pasteFragment(editor, [

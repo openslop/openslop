@@ -10,7 +10,7 @@ import { getElementText } from "../osml-serializer";
 import { getContentElements } from "../scenes";
 import type { CanvasEditor } from "../types";
 import { element, makeEditor } from "./_assets";
-import { content, shape } from "./_fixtures";
+import { content, fakeDataTransfer, shape } from "./_fixtures";
 
 const open = (script: string) => {
 	const editor = withCanvas(withHistory(makeEditor()));
@@ -19,7 +19,7 @@ const open = (script: string) => {
 };
 
 const paste = (editor: CanvasEditor, text: string) =>
-	editor.insertTextData({ getData: () => text } as unknown as DataTransfer);
+	editor.insertTextData(fakeDataTransfer({ "text/plain": text }));
 
 describe("withCanvas", () => {
 	it("turns a pasted script into elements, one visual to a scene", () => {

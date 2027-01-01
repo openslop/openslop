@@ -12,12 +12,8 @@ import type { VideoSettings } from "../project/video-settings";
 import { blankScene } from "./blank-scene";
 import { totalDuration } from "./sequences";
 import { loopStrideSec } from "./audio-fade";
-import { toFrames, toSeconds } from "./frames";
+import { FLOAT_SLACK, toFrames, toSeconds } from "./frames";
 import { transitionOverlapSec } from "./transitions";
-
-// Durations accumulated on the frame grid land a few ULPs above a whole frame.
-// Without this slack the total ceils into a trailing frame with no content.
-const FRAME_EPSILON = 1e-6;
 
 const sequenceAt = (
 	element: ResolvedElement,
@@ -50,7 +46,7 @@ function pushCopies(
 
 /** Drops what starts at `cutoff` or later and cuts what runs past it. */
 function cutAt(list: Sequence[] = [], cutoff: number) {
-	remove(list, ({ start }) => start > cutoff - FRAME_EPSILON);
+	remove(list, ({ start }) => start > cutoff - FLOAT_SLACK);
 	for (const sequence of list) {
 		if (sequence.start + sequence.duration > cutoff) {
 			sequence.duration = cutoff - sequence.start;
@@ -135,7 +131,7 @@ export function buildRenderLayout(
 		series,
 		sequences,
 		totalDurationSec,
-		totalFrames: Math.max(2, Math.ceil(totalDurationSec * FPS - FRAME_EPSILON)),
+		totalFrames: Math.max(2, Math.ceil(totalDurationSec * FPS - FLOAT_SLACK)),
 		transitionDurationSec,
 	};
 }

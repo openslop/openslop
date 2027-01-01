@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { signOut } from "@/lib/auth/session";
 import { toastError } from "@/lib/toast-error";
@@ -28,7 +28,7 @@ import { openSettings } from "@/lib/settings/use-settings";
 
 const IS_DEV = process.env.NODE_ENV !== "production";
 
-function UserProfile() {
+export default function UserProfile() {
 	const router = useRouter();
 	const { theme, setTheme } = useTheme();
 	const [impersonateOpen, setImpersonateOpen] = useState(false);
@@ -108,5 +108,3 @@ function UserProfile() {
 		</div>
 	);
 }
-
-export default memo(UserProfile);

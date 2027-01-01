@@ -6,13 +6,12 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { AlertCircle, Eye, RotateCcw } from "@/components/ui/icon";
 import { Skeleton } from "@/components/ui/skeleton";
-import { formatDateTime } from "@/lib/format";
+import { formatDateTime, relativeTime } from "@/lib/format";
 import {
 	useCanvasHistory,
 	useCanvasHistoryState,
 } from "@/lib/project/canvas-history-provider";
 import type { CanvasVersion } from "@/lib/project/canvas-history";
-import { relativeTime } from "@/lib/project/relative-time";
 import { toastError } from "@/lib/toast-error";
 import { useAccount } from "@/lib/user/use-account";
 import { cn } from "@/lib/utils";

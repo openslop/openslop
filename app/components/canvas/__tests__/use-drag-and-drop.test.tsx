@@ -1,24 +1,21 @@
 // @vitest-environment happy-dom
 
 import { act, type ReactNode } from "react";
-import { createRoot, type Root } from "react-dom/client";
 import { DndContext } from "@dnd-kit/core";
 import {
 	SortableContext,
 	verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
-import { createEditor, type Editor } from "slate";
-import { Slate, withReact, type RenderElementProps } from "slate-react";
+import type { RenderElementProps } from "slate-react";
 import { afterEach, expect, it } from "vitest";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { DragHandle } from "../dnd/sortable-actions";
 import { SortableItem } from "../dnd/sortable-content";
 import { useDragAndDrop } from "../dnd/use-drag-and-drop";
 import { content, scene } from "@/lib/canvas/__tests__/_fixtures";
+import { mountOnCanvas } from "./_mount";
 
-let root: Root;
-let editor: Editor;
-const container = document.body.appendChild(document.createElement("div"));
+let canvas: ReturnType<typeof mountOnCanvas>;
 
 const CARDS = ["image-1", "image-2", "image-3"];
 
@@ -27,7 +24,7 @@ function KeyboardSortingProbe({
 }: {
 	leadingControl?: boolean;
 }) {
-	const { dndContextProps } = useDragAndDrop(editor);
+	const { dndContextProps } = useDragAndDrop(canvas.editor);
 	return (
 		<DndContext {...dndContextProps}>
 			<SortableContext items={CARDS} strategy={verticalListSortingStrategy}>
@@ -47,29 +44,14 @@ function KeyboardSortingProbe({
 	);
 }
 
-async function mountCanvas(children: ReactNode) {
-	editor = withReact(createEditor());
-	root = createRoot(container);
-	await act(async () =>
-		root.render(
-			<Slate
-				editor={editor}
-				initialValue={[
-					scene(
-						CARDS.map((id) => content("image", id)),
-						"scene-1",
-					),
-				]}
-			>
-				<TooltipProvider>{children}</TooltipProvider>
-			</Slate>,
-		),
-	);
+function mountCanvas(children: ReactNode) {
+	canvas = mountOnCanvas([scene(CARDS.map((id) => content("image", id)))]);
+	canvas.render(<TooltipProvider>{children}</TooltipProvider>);
 }
 
 function dragHandles() {
 	return Array.from(
-		container.querySelectorAll<HTMLButtonElement>(
+		document.querySelectorAll<HTMLButtonElement>(
 			'button[aria-label="Drag to reorder"]',
 		),
 	);
@@ -130,14 +112,14 @@ async function mouse(
 }
 
 function cardOrder() {
-	const [onlyScene] = editor.children;
+	const [onlyScene] = canvas.editor.children;
 	return "children" in onlyScene && onlyScene.children.map((node) => node.id);
 }
 
-afterEach(() => act(() => root.unmount()));
+afterEach(() => canvas.unmount());
 
 it("reorders cards with the keyboard", async () => {
-	await mountCanvas(<KeyboardSortingProbe />);
+	mountCanvas(<KeyboardSortingProbe />);
 	const handles = dragHandles();
 	setSortableBounds(handles);
 
@@ -159,7 +141,7 @@ it("reorders cards with the keyboard", async () => {
 });
 
 it("moves a card to where the mouse drops it", async () => {
-	await mountCanvas(<KeyboardSortingProbe />);
+	mountCanvas(<KeyboardSortingProbe />);
 	const handles = dragHandles();
 	setSortableBounds(handles);
 
@@ -171,7 +153,7 @@ it("moves a card to where the mouse drops it", async () => {
 });
 
 it("preserves drag-handle focus when another control precedes it", async () => {
-	await mountCanvas(<KeyboardSortingProbe leadingControl />);
+	mountCanvas(<KeyboardSortingProbe leadingControl />);
 	const handles = dragHandles();
 	setSortableBounds(handles);
 

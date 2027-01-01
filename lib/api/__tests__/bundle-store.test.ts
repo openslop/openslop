@@ -16,6 +16,9 @@ vi.mock("@/lib/supabase/service", () => ({
 	}),
 }));
 
+const stubFetch = (response: Response) =>
+	vi.stubGlobal("fetch", vi.fn().mockResolvedValue(response));
+
 describe("upload", () => {
 	const putMock = vi.fn();
 
@@ -131,10 +134,7 @@ describe("upload", () => {
 	};
 
 	it("re-hosts remote files by streaming them into our own blob", async () => {
-		vi.stubGlobal(
-			"fetch",
-			vi.fn().mockResolvedValue(new Response("fake-video")),
-		);
+		stubFetch(new Response("fake-video"));
 
 		const result = await BundleStore.upload("video", "runware", [remoteVideo]);
 
@@ -150,14 +150,7 @@ describe("upload", () => {
 	});
 
 	it("knows a remote file is empty even when its host sends no length", async () => {
-		vi.stubGlobal(
-			"fetch",
-			vi
-				.fn()
-				.mockResolvedValue(
-					new Response(new ReadableStream({ start: (c) => c.close() })),
-				),
-		);
+		stubFetch(new Response(new ReadableStream({ start: (c) => c.close() })));
 
 		await expect(
 			BundleStore.upload("video", "runware", [remoteVideo]),
@@ -166,15 +159,7 @@ describe("upload", () => {
 	});
 
 	it("throws when a remote file's source url is already dead", async () => {
-		vi.stubGlobal(
-			"fetch",
-			vi.fn().mockResolvedValue({
-				ok: false,
-				status: 404,
-				statusText: "Not Found",
-				body: null,
-			}),
-		);
+		stubFetch(new Response(null, { status: 404, statusText: "Not Found" }));
 
 		await expect(
 			BundleStore.upload("video", "runware", [remoteVideo]),
@@ -188,17 +173,11 @@ describe("load", () => {
 	});
 
 	it("reads a stored bundle back by name", async () => {
-		vi.stubGlobal(
-			"fetch",
-			vi.fn().mockResolvedValue(
-				new Response(
-					JSON.stringify({
-						result: { audio: "preview.mp3" },
-						metadata: { durationSec: 6 },
-					}),
-					{ status: 200 },
-				),
-			),
+		stubFetch(
+			Response.json({
+				result: { audio: "preview.mp3" },
+				metadata: { durationSec: 6 },
+			}),
 		);
 
 		const response = await BundleStore.load("preview", "voice", "abc123");
@@ -216,10 +195,7 @@ describe("load", () => {
 	});
 
 	it("finds nothing under a name never stored", async () => {
-		vi.stubGlobal(
-			"fetch",
-			vi.fn().mockResolvedValue(new Response(null, { status: 404 })),
-		);
+		stubFetch(new Response(null, { status: 404 }));
 
 		await expect(
 			BundleStore.load("preview", "voice", "missing"),
@@ -228,10 +204,7 @@ describe("load", () => {
 
 	it("finds nothing in local storage, which answers 400 for a missing object", async () => {
 		vi.stubEnv("NEXT_PUBLIC_OPENSLOP_LOCAL", "1");
-		vi.stubGlobal(
-			"fetch",
-			vi.fn().mockResolvedValue(new Response(null, { status: 400 })),
-		);
+		stubFetch(new Response(null, { status: 400 }));
 
 		await expect(
 			BundleStore.load("preview", "voice", "missing"),
@@ -239,14 +212,7 @@ describe("load", () => {
 	});
 
 	it("fails loudly when the store itself misbehaves", async () => {
-		vi.stubGlobal(
-			"fetch",
-			vi
-				.fn()
-				.mockResolvedValue(
-					new Response(null, { status: 500, statusText: "Boom" }),
-				),
-		);
+		stubFetch(new Response(null, { status: 500, statusText: "Boom" }));
 
 		await expect(
 			BundleStore.load("preview", "voice", "abc123"),

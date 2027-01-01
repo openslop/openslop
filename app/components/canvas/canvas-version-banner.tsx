@@ -7,7 +7,7 @@ import {
 	useCanvasHistory,
 	useCanvasHistoryState,
 } from "@/lib/project/canvas-history-provider";
-import { relativeTime } from "@/lib/project/relative-time";
+import { relativeTime } from "@/lib/format";
 import { useCanvasVersionBlocker } from "./hooks/use-canvas-version-blocker";
 
 function BannerAction(props: Omit<ComponentProps<"button">, "className">) {

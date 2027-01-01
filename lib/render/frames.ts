@@ -19,3 +19,6 @@ export function frameSpan(
 		durationInFrames: toFrames(startSec + durationSec, fps) - from,
 	};
 }
+
+/** Times summed on the frame grid drift by a few ULPs, so comparing them allows this much. */
+export const FLOAT_SLACK = 1e-6;
