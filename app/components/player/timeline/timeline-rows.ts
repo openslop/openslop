@@ -3,6 +3,7 @@ import {
 	layoutCaptions,
 	type CaptionSequence,
 } from "@/lib/render/caption-sequences";
+import { FLOAT_SLACK } from "@/lib/render/frames";
 import { allSequences, totalDuration } from "@/lib/render/sequences";
 import type { Sequence, RenderLayout } from "@/lib/render/types";
 import { keysOf } from "@/lib/utils";
@@ -23,10 +24,6 @@ const ROW_LABELS: Record<ElementRole, string> = {
 	effect: "Effects",
 	background: "Music",
 };
-
-// Clips accumulated on the frame grid land a few ULPs apart, so a hair of
-// overlap still counts as a touch.
-const TOUCH_EPSILON = 1e-6;
 
 function sequencesForRole(layout: RenderLayout, role: ElementRole): Sequence[] {
 	return allSequences(layout)
@@ -50,7 +47,7 @@ export function packLanes<
 		const lane = lanes.find((candidate) => {
 			const last = candidate[candidate.length - 1];
 			return (
-				last.start + totalDuration(last) - toleranceSec - TOUCH_EPSILON <=
+				last.start + totalDuration(last) - toleranceSec - FLOAT_SLACK <=
 				clip.start
 			);
 		});

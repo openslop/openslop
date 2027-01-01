@@ -7,6 +7,7 @@ import { DEFAULT_CONNECTOR_REGISTRY } from "@/lib/connectors/registry";
 import { DEFAULT_TTS_MODEL } from "@/lib/connectors/tts/models";
 import type { TTSGenerateParams } from "@/lib/connectors/types";
 import type { Voice } from "@/lib/project/types";
+import { runBeforeGenerate } from "../plugins";
 import { dependenciesOf, pluginCtx } from "./_plugin-ctx";
 
 const CARTESIA = { provider: "cartesia", model: "Sonic 3.6" } as const;
@@ -26,13 +27,8 @@ const speaking = (name: string, voiceId?: string) =>
 			: {},
 	});
 
-const before = async (
-	params: TTSGenerateParams,
-	ctx: ReturnType<typeof speaking>,
-) => {
-	if (!plugin.beforeGenerate) throw new Error("no beforeGenerate");
-	return plugin.beforeGenerate({ ...DEFAULT_TTS_MODEL, ...params }, ctx);
-};
+const before = (params: TTSGenerateParams, ctx: ReturnType<typeof speaking>) =>
+	runBeforeGenerate([plugin], { ...DEFAULT_TTS_MODEL, ...params }, ctx);
 
 describe("createSpeakerVoicePlugin", () => {
 	describe("what it depends on", () => {

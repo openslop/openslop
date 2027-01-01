@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { createEditor, Transforms } from "slate";
+import { Transforms } from "slate";
 import { withReact } from "slate-react";
 import { withAssets } from "../editor/with-assets";
 import { withScenes } from "../editor/with-scenes";
@@ -8,22 +8,22 @@ import { withNodeId } from "../editor/with-node-id";
 import { withOSMLClipboard } from "../editor/with-osml-clipboard";
 import { findAsset } from "@/lib/canvas/assets";
 import { getContentElements } from "@/lib/canvas/scenes";
+import { makeEditor } from "./_assets";
 import { content, fakeDataTransfer, scene, seedScene } from "./_fixtures";
 import { getElementBodyText } from "@/lib/canvas/osml-serializer";
 import type { CanvasEditor, Scene } from "@/lib/canvas/types";
 
-function makeEditor(seed: Scene) {
+function clipboardEditor(seed: Scene) {
 	const base = withNodeId(
-		withFlatPaste(withScenes(withAssets(withReact(createEditor())))),
+		withFlatPaste(withScenes(withAssets(withReact(makeEditor())))),
 	);
 	// Slate's own setFragmentData needs a mounted DOM.
 	base.setFragmentData = vi.fn();
 
 	const editor = withOSMLClipboard(base);
-	editor.defaultModels = () => ({});
 	seedScene(editor, seed);
 
-	return { editor };
+	return editor;
 }
 
 const copy = (editor: CanvasEditor) => {
@@ -40,7 +40,7 @@ const elementOfType = (editor: CanvasEditor, type: string) =>
 
 describe("withOSMLClipboard copy", () => {
 	it("writes a whole-element selection as OSML, attributes included", () => {
-		const { editor } = makeEditor(
+		const editor = clipboardEditor(
 			scene([
 				{
 					...content("speech", "c1", "Hi there"),
@@ -56,7 +56,7 @@ describe("withOSMLClipboard copy", () => {
 	});
 
 	it("leaves a partial selection inside one element as plain text", () => {
-		const { editor } = makeEditor(
+		const editor = clipboardEditor(
 			scene([content("speech", "n1", "Hello world")]),
 		);
 		const path = [0, 0, 0];
@@ -69,7 +69,7 @@ describe("withOSMLClipboard copy", () => {
 	});
 
 	it("leaves a caret in an empty element as plain text", () => {
-		const { editor } = makeEditor(scene([content("speech", "n1")]));
+		const editor = clipboardEditor(scene([content("speech", "n1")]));
 
 		expect(copy(editor)).toBe("");
 	});
@@ -77,7 +77,7 @@ describe("withOSMLClipboard copy", () => {
 
 describe("withOSMLClipboard paste", () => {
 	it("rebuilds elements with their attributes in place of the empty element at the caret", () => {
-		const { editor } = makeEditor(scene([content("speech", "n0")]));
+		const editor = clipboardEditor(scene([content("speech", "n0")]));
 
 		const handled = paste(
 			editor,
@@ -96,7 +96,7 @@ describe("withOSMLClipboard paste", () => {
 	});
 
 	it("keeps the assets a script carries", () => {
-		const { editor } = makeEditor(scene([content("speech", "n0")]));
+		const editor = clipboardEditor(scene([content("speech", "n0")]));
 
 		paste(
 			editor,
@@ -110,7 +110,7 @@ describe("withOSMLClipboard paste", () => {
 
 	it("puts a pasted element that names no model on the project's", () => {
 		const pinned = { provider: "runware", model: "Seedream 5 Lite" } as const;
-		const { editor } = makeEditor(scene([content("speech", "n0")]));
+		const editor = clipboardEditor(scene([content("speech", "n0")]));
 		editor.defaultModels = () => ({ image: pinned });
 
 		paste(editor, "<image>a sunset</image>");
@@ -121,7 +121,7 @@ describe("withOSMLClipboard paste", () => {
 	});
 
 	it("merges the first element's text into a non-empty element at the caret, as any paste does", () => {
-		const { editor } = makeEditor(scene([content("speech", "n0", "start")]));
+		const editor = clipboardEditor(scene([content("speech", "n0", "start")]));
 
 		paste(editor, '<image id="i1">a sunset</image>');
 
@@ -130,7 +130,7 @@ describe("withOSMLClipboard paste", () => {
 	});
 
 	it("mints fresh ids so pasted elements do not share generation state", () => {
-		const { editor } = makeEditor(scene([content("speech", "n0")]));
+		const editor = clipboardEditor(scene([content("speech", "n0")]));
 
 		paste(editor, '<image id="i1">a sunset</image>');
 
@@ -140,7 +140,7 @@ describe("withOSMLClipboard paste", () => {
 	});
 
 	it("leaves an empty clipboard unhandled and the selection untouched", () => {
-		const { editor } = makeEditor(scene([content("speech", "n0", "start")]));
+		const editor = clipboardEditor(scene([content("speech", "n0", "start")]));
 		const path = [0, 0, 0];
 		const selection = {
 			anchor: { path, offset: 0 },
@@ -156,7 +156,7 @@ describe("withOSMLClipboard paste", () => {
 	});
 
 	it("pastes text that parses to no elements as plain text", () => {
-		const { editor } = makeEditor(scene([content("speech", "n0", "start")]));
+		const editor = clipboardEditor(scene([content("speech", "n0", "start")]));
 
 		paste(editor, "<div>hello</div>");
 

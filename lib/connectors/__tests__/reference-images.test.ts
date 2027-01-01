@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { references, stored } from "@/lib/canvas/__tests__/_assets";
 import { createCanvasElement } from "@/lib/canvas/create-canvas-element";
 import { createReferenceImagesPlugin } from "@/lib/connectors/image/plugins/reference-images";
+import { runBeforeGenerate } from "../plugins";
 import { pluginCtx, readsOf } from "./_plugin-ctx";
 
 const plugin = createReferenceImagesPlugin();
@@ -34,11 +35,12 @@ describe("createReferenceImagesPlugin", () => {
 			[references(STORE)],
 			{ referenceImages: [] },
 		],
-	])("%s", (_, attrs, canvas, expected) => {
+	])("%s", async (_, attrs, canvas, expected) => {
 		const ctx = pluginCtx({ reads: readsOf(plugin, image(attrs), canvas) });
-		if (!plugin.beforeGenerate) throw new Error("no beforeGenerate");
 
-		expect(plugin.beforeGenerate({ prompt: "a cat", ...attrs }, ctx)).toEqual({
+		await expect(
+			runBeforeGenerate([plugin], { prompt: "a cat", ...attrs }, ctx),
+		).resolves.toEqual({
 			prompt: "a cat",
 			...expected,
 		});

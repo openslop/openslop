@@ -16,6 +16,7 @@ import { PlayerPlacementProvider } from "@/app/components/player/player-placemen
 import { PlayingElementsProvider } from "@/app/components/scene-selection/playing-elements-context";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { content, scene } from "@/lib/canvas/__tests__/_fixtures";
+import { sceneLabel } from "@/lib/canvas/constants";
 import { isContentElement } from "@/lib/canvas/guards";
 import { getContentElements, isScene } from "@/lib/canvas/scenes";
 import type { Scene } from "@/lib/canvas/types";
@@ -161,10 +162,14 @@ describe("a scene on the canvas", () => {
 		expect(queue.getJob("owl")).toBeNull();
 	});
 
-	it("deletes itself with its elements, leaving the other scenes", async () => {
+	it("deletes itself with its elements, leaving the other scenes renumbered", async () => {
+		const night = document.querySelector('[data-scene-id="night"]');
+		expect(night?.textContent).toContain(sceneLabel(2));
+
 		await click('[data-scene-id="storm"] button[aria-label="Delete scene"]');
 
 		expect(elementIds()).toEqual(["wind", "owl"]);
+		expect(night?.textContent).toContain(sceneLabel(1));
 	});
 
 	it("plays the video from where the scene starts", async () => {

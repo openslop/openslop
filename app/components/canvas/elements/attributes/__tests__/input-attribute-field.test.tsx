@@ -4,7 +4,7 @@ import { act } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 import { element } from "@/lib/canvas/__tests__/_assets";
 import { flatAttributes } from "@/lib/canvas/element-attributes";
-import { findElementById } from "@/lib/canvas/editor-ops";
+import { requireElement } from "@/lib/canvas/editor-ops";
 import {
 	click,
 	mountOnCanvas,
@@ -37,8 +37,8 @@ function field(): HTMLInputElement {
 }
 
 const stored = () => {
-	const [video] = findElementById(canvas.editor, "v1") ?? [];
-	return video && flatAttributes(video).trimEnd;
+	const [video] = requireElement(canvas.editor, "v1");
+	return flatAttributes(video).trimEnd;
 };
 
 async function enter(text: string) {

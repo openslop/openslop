@@ -4,7 +4,11 @@ import {
 	SortableContext,
 	verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
-import { type RenderElementProps, useSlateStatic } from "slate-react";
+import {
+	type RenderElementProps,
+	useSlateSelector,
+	useSlateStatic,
+} from "slate-react";
 import { usePlayerControl } from "@/app/components/player/player-control-context";
 import {
 	useLayout,
@@ -17,13 +21,13 @@ import { TooltipIconButton } from "@/components/ui/icon-button";
 import { keepFocus } from "@/components/ui/keep-focus";
 import { sceneLabel } from "@/lib/canvas/constants";
 import { removeBlock } from "@/lib/canvas/editor-ops";
+import { sceneNumberOf } from "@/lib/canvas/scenes";
 import type { Scene } from "@/lib/canvas/types";
 import { toFrames } from "@/lib/render/frames";
 import type { SceneSegment } from "@/lib/render/scene-segments";
 import { formatRangeDuration, formatTimeRange } from "@/lib/render/timestamps";
 import { useDropIndex } from "../dnd/drag-transfer-context";
 import { useGenerateScope } from "../hooks/use-generate-scope";
-import { useSceneNumber } from "../hooks/use-scene-number";
 import { ElementActionButton } from "./element-action-button";
 import { GenerateStatusIcon } from "./generate-status-icon";
 import { REVEAL_ON_HOVER } from "./reveal-on-hover";
@@ -128,7 +132,9 @@ export function SceneContainer({
 	scene: Scene;
 	children: React.ReactNode;
 }) {
-	const sceneNumber = useSceneNumber(scene.id);
+	const sceneNumber = useSlateSelector((editor) =>
+		sceneNumberOf(editor.children, scene.id),
+	);
 	// dnd-kit compares items by reference and skips the shift animation when they change.
 	const cardIds = useMemo(
 		() => scene.children.map((card) => card.id),

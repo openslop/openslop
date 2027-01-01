@@ -6,7 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { asset, element, stored } from "@/lib/canvas/__tests__/_assets";
 import type { GeneratableElement } from "@/lib/canvas/types";
 import { flatAttributes } from "@/lib/canvas/element-attributes";
-import { findElementById, requireElement } from "@/lib/canvas/editor-ops";
+import { requireElement } from "@/lib/canvas/editor-ops";
 import { ProjectStoreProvider } from "@/lib/project/project-store-provider";
 import { createProjectStore } from "@/lib/project/store";
 import {
@@ -125,8 +125,8 @@ describe("StartFramePicker", () => {
 		});
 
 		expect(document.activeElement).toBe(tile("Previous scene"));
-		const [video] = findElementById(canvas.editor, "v1") ?? [];
-		expect(video && flatAttributes(video)).toMatchObject({
+		const [video] = requireElement(canvas.editor, "v1");
+		expect(flatAttributes(video)).toMatchObject({
 			startFrame: "previous",
 		});
 	});
@@ -145,8 +145,8 @@ describe("StartFramePicker", () => {
 
 		await chooseTileMenuItem("Uploaded picture", "Remove");
 
-		const [video] = findElementById(canvas.editor, "v1") ?? [];
-		expect(video && flatAttributes(video)).toMatchObject({
+		const [video] = requireElement(canvas.editor, "v1");
+		expect(flatAttributes(video)).toMatchObject({
 			startFrame: "none",
 		});
 	});
@@ -175,8 +175,8 @@ describe("StartFramePicker", () => {
 		await click('button[aria-label="Add start frame"]');
 		await click('button[aria-label="Use this"]');
 
-		const [video] = findElementById(canvas.editor, "v1") ?? [];
-		expect(video && flatAttributes(video)).toMatchObject({
+		const [video] = requireElement(canvas.editor, "v1");
+		expect(flatAttributes(video)).toMatchObject({
 			startFrame: PICTURE,
 		});
 	});

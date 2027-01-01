@@ -7,7 +7,7 @@ import { Link } from "@/components/ui/icon";
 import { SearchField } from "@/components/ui/search-field";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Tile } from "@/components/ui/tile";
-import { ModalityPills } from "@/app/components/models/modality-pills";
+import { IconChip } from "@/app/components/models/icon-chip";
 import { ProviderIcon } from "@/app/components/models/provider-icon";
 import { useProviderKeyLookup } from "@/app/components/models/use-provider-keys";
 import {
@@ -93,7 +93,16 @@ export function AddProvidersView({
 										<p className="text-label-xs text-muted-foreground">
 											{meta.description}
 										</p>
-										<ModalityPills modalities={modalitiesFor(provider)} />
+										<div className="flex flex-wrap items-center gap-1">
+											{modalitiesFor(provider).map((type) => (
+												<IconChip
+													key={type}
+													icon={CONNECTOR_PRESENTATION[type].Icon}
+													label={CONNECTOR_PRESENTATION[type].label}
+													iconSize={12}
+												/>
+											))}
+										</div>
 										{models.length > 0 && (
 											<p className="text-label-xs text-muted-foreground">
 												Serves {models.join(", ")}

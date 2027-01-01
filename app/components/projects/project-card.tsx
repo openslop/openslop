@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ProjectRow } from "@/lib/project/api";
 import { ImageWithShimmer } from "@/lib/components/image-with-shimmer";
 import { DeleteButton } from "@/components/ui/delete-button";
-import { relativeTime } from "@/lib/project/relative-time";
+import { relativeTime } from "@/lib/format";
 import { isVideoThumbnailUrl } from "@/lib/project/thumbnail";
 import { REVEAL_ON_HOVER } from "../canvas/elements/reveal-on-hover";
 

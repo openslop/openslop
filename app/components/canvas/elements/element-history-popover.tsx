@@ -22,13 +22,12 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useSlateStatic } from "slate-react";
 import { applyElementVersion } from "@/lib/canvas/editor-ops";
 import { getVolumeGain } from "@/lib/canvas/element-playback";
-import { formatCost, truncateMiddle } from "@/lib/format";
+import { formatCost, relativeTime, truncateMiddle } from "@/lib/format";
 import {
 	useElementHistoryStore,
 	useGenerationQueue,
 } from "@/lib/generation/generation-queue-provider";
 import { versionKey, type ElementVersion } from "@/lib/generation/versions";
-import { relativeTime } from "@/lib/project/relative-time";
 import { cn } from "@/lib/utils";
 import {
 	useElementHistory,

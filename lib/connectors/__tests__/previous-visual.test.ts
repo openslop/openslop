@@ -1,9 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
+import { element } from "@/lib/canvas/__tests__/_assets";
 import type { ContentElement } from "@/lib/canvas/types";
 import {
 	createPreviousVisualPlugin,
 	type ParamsWithPreviousVisual,
 } from "../video/plugins/previous-visual";
+import { runBeforeGenerate } from "../plugins";
 import type { AssetResult } from "../types";
 import { dependenciesOf, readsOf } from "./_plugin-ctx";
 
@@ -19,22 +21,14 @@ vi.mock("@/lib/connectors/video/capture-frames", () => ({
 const plugin = createPreviousVisualPlugin();
 
 const declaredOn = (
-	element: ContentElement,
-	canvas: ContentElement[] = [image, element],
-) => dependenciesOf(plugin, element, canvas);
+	declaring: ContentElement,
+	canvas: ContentElement[] = [image, declaring],
+) => dependenciesOf(plugin, declaring, canvas);
 
-const video = (attrs: Record<string, string> = {}): ContentElement => ({
-	id: "video-1",
-	type: "video",
-	generationAttributes: attrs,
-	children: [{ id: "t", text: "slow pan" }],
-});
+const video = (attrs: Record<string, string> = {}) =>
+	element("video-1", "video", "slow pan", attrs);
 
-const image: ContentElement = {
-	id: "img-1",
-	type: "image",
-	children: [{ id: "t", text: "a sunset" }],
-};
+const image = element("img-1", "image", "a sunset");
 
 const PREVIOUS_VIDEO_RESULT: Record<string, AssetResult> = {
 	"the previous visual": {
@@ -52,10 +46,7 @@ describe("previous-visual plugin", () => {
 	const before = (
 		params: ParamsWithPreviousVisual,
 		dependencies: Record<string, AssetResult> = {},
-	) => {
-		if (!plugin.beforeGenerate) throw new Error("no beforeGenerate");
-		return plugin.beforeGenerate(params, { dependencies });
-	};
+	) => runBeforeGenerate([plugin], params, { dependencies });
 
 	const afterVideo = (params: ParamsWithPreviousVisual) =>
 		before(params, PREVIOUS_VIDEO_RESULT);
@@ -89,11 +80,7 @@ describe("previous-visual plugin", () => {
 	});
 
 	describe("reads", () => {
-		const cut: ContentElement = {
-			...image,
-			type: "video",
-			layoutAttributes: { trimEnd: "3.5" },
-		};
+		const cut = element("img-1", "video", "a sunset", { trimEnd: "3.5" });
 
 		it("reads the last frame of the previous visual only while linked to it", () => {
 			expect(
@@ -106,7 +93,7 @@ describe("previous-visual plugin", () => {
 		});
 
 		it("reads no end from a previous image, which hands on the same picture however long it holds", () => {
-			const held = { ...image, layoutAttributes: { trimEnd: "8" } };
+			const held = element("img-1", "image", "a sunset", { trimEnd: "8" });
 			expect(
 				readsOf(plugin, video({ startFrame: "previous" }), [held, video()]),
 			).toEqual({});
@@ -115,8 +102,8 @@ describe("previous-visual plugin", () => {
 
 	describe("beforeGenerate", () => {
 		it("takes the frames from where the previous video ends", async () => {
-			if (!plugin.beforeGenerate) throw new Error("no beforeGenerate");
-			await plugin.beforeGenerate(
+			await runBeforeGenerate(
+				[plugin],
 				{ prompt: "slow pan", startFrame: "previous", continuity: "true" },
 				{
 					dependencies: PREVIOUS_VIDEO_RESULT,

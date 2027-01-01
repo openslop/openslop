@@ -1,21 +1,20 @@
 // @vitest-environment happy-dom
 
 import { act } from "react";
-import { createRoot, type Root } from "react-dom/client";
-import { createEditor } from "slate";
 import { withHistory } from "slate-history";
-import { Editable, Slate, withReact } from "slate-react";
+import { Editable } from "slate-react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { content, scene } from "@/lib/canvas/__tests__/_fixtures";
 import type { CanvasEditor } from "@/lib/canvas/types";
 import { useProjectHistoryHotkeys } from "../project-history-keymap";
+import { mountOnCanvas } from "./_mount";
 
-const roots: Root[] = [];
-const containers: HTMLElement[] = [];
+let canvas: ReturnType<typeof mountOnCanvas>;
+const controls: HTMLElement[] = [];
 
 afterEach(() => {
-	for (const root of roots.splice(0)) act(() => root.unmount());
-	for (const container of containers.splice(0)) container.remove();
+	canvas.unmount();
+	for (const control of controls.splice(0)) control.remove();
 });
 
 function ProjectHistoryHotkeys({ editor }: { editor: CanvasEditor }) {
@@ -24,23 +23,17 @@ function ProjectHistoryHotkeys({ editor }: { editor: CanvasEditor }) {
 }
 
 function mountHistoryKeymap() {
-	const editor = withHistory(withReact(createEditor()));
-	editor.children = [scene([content("speech")])];
+	canvas = mountOnCanvas([scene([content("speech")])]);
+	const editor = withHistory(canvas.editor);
 	const undo = vi.spyOn(editor, "undo").mockImplementation(() => {});
 	const redo = vi.spyOn(editor, "redo").mockImplementation(() => {});
-	const container = document.body.appendChild(document.createElement("div"));
-	const root = createRoot(container);
-	roots.push(root);
-	containers.push(container);
-	act(() =>
-		root.render(
-			<Slate editor={editor} initialValue={editor.children}>
-				<ProjectHistoryHotkeys editor={editor} />
-				<Editable />
-			</Slate>,
-		),
+	canvas.render(
+		<>
+			<ProjectHistoryHotkeys editor={editor} />
+			<Editable />
+		</>,
 	);
-	return { container, undo, redo };
+	return { undo, redo };
 }
 
 function platformModifier() {
@@ -73,7 +66,7 @@ describe("project history keymap", () => {
 	it("undoes from page controls and supports platform redo shortcuts", () => {
 		const { undo, redo } = mountHistoryKeymap();
 		const button = document.body.appendChild(document.createElement("button"));
-		containers.push(button);
+		controls.push(button);
 		const mod = platformModifier();
 
 		expect(press(button, "z", mod).defaultPrevented).toBe(true);
@@ -91,7 +84,7 @@ describe("project history keymap", () => {
 			document.createElement("textarea"),
 		);
 		const editable = document.body.appendChild(document.createElement("div"));
-		containers.push(input, textarea, editable);
+		controls.push(input, textarea, editable);
 		editable.contentEditable = "true";
 		const mod = platformModifier();
 
@@ -105,7 +98,7 @@ describe("project history keymap", () => {
 		const { undo } = mountHistoryKeymap();
 		const checkbox = document.body.appendChild(document.createElement("input"));
 		checkbox.type = "checkbox";
-		containers.push(checkbox);
+		controls.push(checkbox);
 
 		expect(press(checkbox, "z", platformModifier()).defaultPrevented).toBe(
 			true,
@@ -114,8 +107,8 @@ describe("project history keymap", () => {
 	});
 
 	it("handles controls inside contenteditable=false Slate islands", () => {
-		const { container, undo } = mountHistoryKeymap();
-		const slateEditor = container.querySelector<HTMLElement>(
+		const { undo } = mountHistoryKeymap();
+		const slateEditor = document.querySelector<HTMLElement>(
 			"[data-slate-editor]",
 		);
 		if (!slateEditor) throw new Error("Slate editable surface was not mounted");
@@ -130,13 +123,13 @@ describe("project history keymap", () => {
 	});
 
 	it("lets Slate and earlier handlers claim a shortcut once", () => {
-		const { container, undo, redo } = mountHistoryKeymap();
-		const slateEditor = container.querySelector<HTMLElement>(
+		const { undo, redo } = mountHistoryKeymap();
+		const slateEditor = document.querySelector<HTMLElement>(
 			"[data-slate-editor]",
 		);
 		if (!slateEditor) throw new Error("Slate editable surface was not mounted");
 		const button = document.body.appendChild(document.createElement("button"));
-		containers.push(button);
+		controls.push(button);
 		button.addEventListener("keydown", (event) => event.preventDefault());
 		const mod = platformModifier();
 

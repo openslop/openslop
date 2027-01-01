@@ -3,7 +3,9 @@
 import { useState, type ReactNode } from "react";
 import { useSlateStatic } from "slate-react";
 import { Image, Mic, Palette, Pencil, Play, Stop } from "@/components/ui/icon";
+import { removeAsset } from "@/lib/canvas/asset-ops";
 import { toastError } from "@/lib/toast-error";
+import { toastWithUndo } from "@/lib/toast-with-undo";
 import type { MediaItem } from "@/lib/project/media";
 import { useImageAsset } from "../hooks/use-image-asset";
 import { ASSET_KIND_ICONS } from "./asset-kinds";
@@ -19,7 +21,7 @@ import {
 	type TilePrimary,
 } from "./tile-actions";
 import { useAssetEditors } from "./asset-edit-context";
-import { deleteArtStyle, deleteNamedAsset } from "./delete-asset";
+import { deleteNamedAsset } from "./delete-asset";
 import { useLoadRequest } from "../media/load-request";
 
 /** A face that opens the editor, which has View larger itself. */
@@ -66,7 +68,12 @@ export function ArtStyleAssetTile() {
 			Icon={Palette}
 			fallback="icon"
 			primary={opensEditor("Art style", () => editAsset("asset_style"))}
-			onDelete={() => deleteArtStyle(editor)}
+			onDelete={() =>
+				toastWithUndo(
+					"Deleted the art style",
+					removeAsset(editor, "asset_style"),
+				)
+			}
 		/>
 	);
 }

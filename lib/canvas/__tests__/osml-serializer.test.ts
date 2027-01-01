@@ -7,12 +7,9 @@ import {
 import { ZERO_WIDTH_SPACE } from "../constants";
 import { createCanvasElement } from "../create-canvas-element";
 import { parseOSML } from "../osml-stream-parser";
-import {
-	SCENE_TYPE,
-	type ContentElement,
-	type Scene,
-} from "@/lib/canvas/types";
+import type { ContentElement, Scene } from "@/lib/canvas/types";
 import { asset, element } from "./_assets";
+import { scene } from "./_fixtures";
 
 const el = (
 	type: ContentElement["type"],
@@ -20,20 +17,14 @@ const el = (
 	attributes: Record<string, string> = {},
 ) => element("e1", type, text, attributes);
 
-const wrap = (...children: ContentElement[]): Scene => ({
-	id: "scene-1",
-	type: SCENE_TYPE,
-	children,
-});
-
 describe("serializeOSMLWithScenes", () => {
 	it("writes each scene under its marker, attributes after the id", () => {
 		const result = serializeOSMLWithScenes([
-			wrap(el("speech", "Once upon a time")),
-			wrap(
+			scene([el("speech", "Once upon a time")]),
+			scene([
 				el("speech", "Hello!", { name: "Bob", emotion: "excited" }),
 				el("image", "forest"),
-			),
+			]),
 		]);
 		expect(result).toBe(
 			'--- Scene 1 ---\n<speech id="e1">Once upon a time</speech>\n\n--- Scene 2 ---\n<speech id="e1" name="Bob" emotion="excited">Hello!</speech>\n<image id="e1">forest</image>',
@@ -52,7 +43,7 @@ describe("serializeOSMLWithScenes", () => {
 		});
 		const result = serializeOSMLWithScenes([
 			style,
-			wrap(el("speech", "Hello")),
+			scene([el("speech", "Hello")]),
 			voice,
 		]);
 
@@ -83,25 +74,24 @@ describe("getElementBodyText", () => {
 });
 
 describe("serialize round trip", () => {
-	const reload = (scene: Scene): Scene =>
-		wrap(...(parseOSML(serializeOSMLWithScenes([scene])) as ContentElement[]));
+	const reload = (saved: Scene): Scene =>
+		scene(parseOSML(serializeOSMLWithScenes([saved])) as ContentElement[]);
 
 	it("does not grow the script each time it is saved and reloaded", () => {
-		let scene = wrap(
-			createCanvasElement("speech", {
-				id: "e1",
-				text: "hello",
-			}),
-		);
-		const first = serializeOSMLWithScenes([scene]);
+		let current = scene([
+			createCanvasElement("speech", { id: "e1", text: "hello" }),
+		]);
+		const first = serializeOSMLWithScenes([current]);
 
-		for (let i = 0; i < 3; i++) scene = reload(scene);
+		for (let i = 0; i < 3; i++) current = reload(current);
 
-		expect(serializeOSMLWithScenes([scene])).toBe(first);
+		expect(serializeOSMLWithScenes([current])).toBe(first);
 	});
 
 	it("keeps a reloaded empty element recognisably empty", () => {
-		const scene = reload(wrap(createCanvasElement("speech", { id: "e1" })));
-		expect(Node.string(scene.children[0])).toBe(ZERO_WIDTH_SPACE);
+		const reloaded = reload(
+			scene([createCanvasElement("speech", { id: "e1" })]),
+		);
+		expect(Node.string(reloaded.children[0])).toBe(ZERO_WIDTH_SPACE);
 	});
 });

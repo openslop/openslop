@@ -9,7 +9,7 @@ import {
 import { AttributeBadge } from "@/app/components/canvas/elements/attribute-badge";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { element } from "@/lib/canvas/__tests__/_assets";
-import { findElementById } from "@/lib/canvas/editor-ops";
+import { requireElement } from "@/lib/canvas/editor-ops";
 import { lyricsDef } from "@/lib/connectors/music/attributes";
 
 let canvas: ReturnType<typeof mountOnCanvas>;
@@ -36,6 +36,6 @@ it("unsets the attribute when its text is cleared", async () => {
 	await type(field, "");
 	await click(trigger);
 
-	const [cleared] = findElementById(canvas.editor, "m1") ?? [];
-	expect(cleared?.generationAttributes).not.toHaveProperty("lyrics");
+	const [cleared] = requireElement(canvas.editor, "m1");
+	expect(cleared.generationAttributes).not.toHaveProperty("lyrics");
 });
