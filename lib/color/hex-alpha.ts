@@ -14,10 +14,7 @@ export const alphaPercent = (color: string): number => {
 	return Math.round((Number.parseInt(pair, 16) / 255) * 100);
 };
 
-/** Returns the color unchanged for a percentage the field can't supply yet. */
 export const withAlphaPercent = (color: string, percent: number): string => {
-	if (Number.isNaN(percent)) return color;
-
 	const pair = Math.round((clamp(percent, 0, 100) / 100) * 255)
 		.toString(16)
 		.padStart(2, "0");
