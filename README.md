@@ -151,7 +151,7 @@ Run OpenSlop on your own Mac, Windows or Linux computer. Your projects and video
 
 </td>
 <td width="50%">
-  <img src="./assets/features/local-dark.svg" alt="A terminal runs npm run local, then OpenSlop opens at localhost:3000 with projects saved on this computer" width="100%">
+  <img src="./assets/features/local-dark.svg" alt="A terminal runs npm create openslop -y, then OpenSlop opens at localhost:3000 with projects saved on this computer" width="100%">
 </td>
 </tr>
 </table>

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 640 360" width="640" height="360" role="img" aria-label="Paste one line and press Enter">
+<title>Paste one line and press Enter</title>
+<desc>In a terminal, npm create openslop -y is entered. OpenSlop downloads, then opens in the browser, already signed in.</desc>
+<style>
+.tw1{animation:kf-tw1 10s infinite both;transform-box:fill-box;transform-origin:left center}@keyframes kf-tw1{0%,4.00%{transform:scaleX(0);animation-timing-function:steps(22,end)}22.00%{transform:scaleX(1)}100%{transform:scaleX(1)}}
+.s2{animation:kf-s2 10s infinite both}@keyframes kf-s2{0%,23.90%{opacity:0}25.50%,38.00%{opacity:1}39.50%,100%{opacity:0}}
+.a3{animation:kf-a3 10s infinite both}@keyframes kf-a3{0%,38.90%{opacity:0;transform:translate(0,4px)}42.00%,100%{opacity:1;transform:translate(0,0)}}
+.a4{animation:kf-a4 10s infinite both}@keyframes kf-a4{0%,53.90%{opacity:0;transform:translate(0,16px)}60.00%,100%{opacity:1;transform:translate(0,0)}}
+</style>
+<defs>
+<pattern id="plus" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M12 9v6M9 12h6" stroke="#26171d" stroke-opacity="0.10" stroke-width="1"/></pattern>
+<filter id="grainf" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.95" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="matrix" values="0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0.4 0.4 0.4 0 -0.25"/></filter><pattern id="grainp" width="100" height="100" patternUnits="userSpaceOnUse"><rect width="100" height="100" filter="url(#grainf)"/></pattern>
+<clipPath id="tw1"><rect class="tw1" x="72" y="76" width="331.36" height="36.0"/></clipPath>
+</defs>
+<rect x="0" y="0" width="640" height="360" rx="0" fill="#f3f1f0" opacity="1" />
+<rect x="0" y="0" width="640" height="360" rx="0" fill="url(#plus)" opacity="1" />
+<rect x="23.0" y="24.0" width="594" height="314" rx="11.0" fill="#26171d" opacity="0.050"/><rect x="21.0" y="25.0" width="598" height="318" rx="13.0" fill="#26171d" opacity="0.035"/><rect x="17.0" y="27.0" width="606" height="326" rx="17.0" fill="#26171d" opacity="0.025"/>
+<rect x="24" y="24" width="592" height="312" rx="10" fill="#ffffff" stroke="#e6dfe2" stroke-width="1" opacity="1" />
+<rect x="24" y="24" width="592" height="312" rx="10" fill="url(#grainp)" opacity="0.2"/>
+<rect x="24" y="24" width="592" height="26" rx="10" fill="#f3f1f0" opacity="1" />
+<rect x="24" y="40" width="592" height="10" rx="0" fill="#f3f1f0" opacity="1" />
+<line x1="24" y1="50" x2="616" y2="50" stroke="#e6dfe2"/>
+<circle cx="38" cy="37" r="3.5" fill="#d9d1d5"/>
+<circle cx="50" cy="37" r="3.5" fill="#d9d1d5"/>
+<circle cx="62" cy="37" r="3.5" fill="#d9d1d5"/>
+<g color="#6a595f" opacity="1" transform="translate(294.0401,31.5) scale(0.6875)"><path fill='currentColor' d='M14 13.5H8V12.5H14ZM7.335 7.128L7.747 7.5 7.335 7.872 2.335 12.372 1.665 11.628 6.251 7.5 1.665 3.372 2.335 2.628Z'/></g>
+<text x="309.0401" y="40.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9" font-weight="500" fill="#6a595f" text-anchor="start" style="white-space:pre" >Terminal</text>
+<text x="44" y="100" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="24" font-weight="400" fill="#6a595f" text-anchor="start" style="white-space:pre" >&gt;</text>
+<text x="73" y="100" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="24" font-weight="600" fill="#26171d" style="white-space:pre" clip-path="url(#tw1)">npm create openslop -y</text>
+<g class="s2"><rect x="476" y="72" width="100" height="42" rx="10" fill="#6b6bcf" opacity="1" /></g>
+<g class="s2"><text x="526" y="99" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18" font-weight="600" fill="#ffffff" text-anchor="middle" style="white-space:pre" >Enter</text></g>
+<g class="a3"><text x="44" y="142" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="18" font-weight="400" fill="#6a595f" text-anchor="start" style="white-space:pre" >Downloading OpenSlop…</text></g>
+<g class="a4">
+<rect x="119.0" y="172.0" width="482" height="174" rx="11.0" fill="#26171d" opacity="0.050"/><rect x="117.0" y="173.0" width="486" height="178" rx="13.0" fill="#26171d" opacity="0.035"/><rect x="113.0" y="175.0" width="494" height="186" rx="17.0" fill="#26171d" opacity="0.025"/>
+<rect x="120" y="172" width="480" height="172" rx="10" fill="#ffffff" stroke="#e6dfe2" stroke-width="1" opacity="1" />
+<rect x="120" y="172" width="480" height="172" rx="10" fill="url(#grainp)" opacity="0.2"/>
+<rect x="120" y="172" width="480" height="26" rx="10" fill="#f3f1f0" opacity="1" />
+<rect x="120" y="188" width="480" height="10" rx="0" fill="#f3f1f0" opacity="1" />
+<line x1="120" y1="198" x2="600" y2="198" stroke="#e6dfe2"/>
+<circle cx="134" cy="185" r="3.5" fill="#d9d1d5"/>
+<circle cx="146" cy="185" r="3.5" fill="#d9d1d5"/>
+<circle cx="158" cy="185" r="3.5" fill="#d9d1d5"/>
+<g color="#6a595f" opacity="1" transform="translate(323.9754,179.5) scale(0.6875)"><path fill='currentColor' d='M12 15H4V14H12ZM14.25 1C15.107 1 16 1.573 16 2.5V9.5C16 10.427 15.107 11 14.25 11H1.75C.893 11 0 10.427 0 9.5V2.5C0 1.573.893 1 1.75 1ZM1.75 2C1.226 2 1 2.322 1 2.5V9.5C1 9.678 1.226 10 1.75 10H14.25C14.774 10 15 9.678 15 9.5V2.5C15 2.322 14.774 2 14.25 2Z'/></g>
+<text x="338.9754" y="188.5" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="9" font-weight="500" fill="#6a595f" text-anchor="start" style="white-space:pre" >Your browser</text>
+<g color="#3e8b6a" opacity="1" transform="translate(150,244) scale(2.7500)"><g><path fill='currentColor' d='M8 .5A7.5 7.5 0 1 1 8 15.5 7.5 7.5 0 0 1 8 .5M8 1.5A6.5 6.5 0 1 0 8 14.5 6.5 6.5 0 0 0 8 1.5M12.315 6.389L7.373 10.389 7.059 10.644 6.744 10.389 4.686 8.722 5.314 7.944 7.06 9.356 11.686 5.611Z'/></g></g>
+<text x="212" y="264" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="26" font-weight="700" fill="#26171d" text-anchor="start" style="white-space:pre" >OpenSlop is open</text>
+<text x="212" y="292" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#6a595f" text-anchor="start" style="white-space:pre" >You&#x27;re already signed in</text>
+</g>
+</svg>

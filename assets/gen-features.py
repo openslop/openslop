@@ -1253,10 +1253,10 @@ def window(c, x, y, w, h, title, icon):
 
 
 # =====================================================================================
-# 7. Run it on your computer — npm run local
+# 7. Run it on your computer — npm create openslop
 # =====================================================================================
 def card_local(theme):
-    c = Card("local", "Run it on your computer", "A terminal runs npm run local: Supabase, the migrations and the video renderer start on this machine, then Next.js starts and OpenSlop opens at localhost:3000 with the user's projects, saved on their own computer.", 12, theme)
+    c = Card("local", "Run it on your computer", "A terminal runs npm create openslop -y: Supabase, the migrations and the video renderer start on this machine, then Next.js starts and OpenSlop opens at localhost:3000 with the user's projects, saved on their own computer.", 12, theme)
     t = c.t
     c.bg()
 
@@ -1264,10 +1264,10 @@ def card_local(theme):
     TX, TY, TW, TH = 34, 34, 318, 172
     window(c, TX, TY, TW, TH, "Terminal", "terminal")
     LX, LY, LH, FS = TX + 14, TY + 50, 18, 9.5
-    prompt = "~/openslop $ "
+    prompt = "~ $ "
     c.text(LX, LY, prompt, FS, t["muted"], family=MONO)
     col = lambda s: LX + tw(s, FS, family=MONO) * 1.06
-    c.typewriter(col(prompt), LY, "npm run local", 0.4, 1.4, FS, t["fg"], family=MONO)
+    c.typewriter(col(prompt), LY, "npm create openslop -y", 0.4, 1.4, FS, t["fg"], family=MONO)
     steps = [
         (2.0, "> openslop@0.1.0 local"),
         (2.4, "> node scripts/local.mjs"),
@@ -1325,14 +1325,6 @@ def card_local(theme):
 # =====================================================================================
 # Local mode, step by step: one card per README step, drawn from the real pages they visit
 # =====================================================================================
-# GitHub's Primer tokens, read off github.com in each mode
-GH = {
-    "light": dict(canvas="#ffffff", fg="#1f2328", muted="#59636e", border="#d1d9e0", btn="#f6f8fa", primary="#1f883d", pressed="#197935",
-                  overlay="#ffffff", seg="#e6eaef", segsel="#ffffff", underline="#fd8c73", hover="#818b981f"),
-    "dark": dict(canvas="#0d1117", fg="#f0f6fc", muted="#9198a1", border="#3d444d", btn="#212830", primary="#238636", pressed="#197935",
-                 overlay="#010409", seg="#010409", segsel="#212830", underline="#f78166", hover="#656c7633"),
-}
-GH_SANS = "'Mona Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif"
 # nodejs.org/en/download in each mode
 NODE = {
     "light": dict(page="#ffffff", fg="#2c3437", border="#d9e1e4", green="#417e38", pressed="#356a2e"),
@@ -1341,23 +1333,8 @@ NODE = {
 NODE_SANS = "'Open Sans', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif"
 # docker.com has one theme; Docker Desktop follows the system
 DOCKER = dict(page="#f9fafb", fg="#17191e", blue="#2560ff", pressed="#1d4fd8", menu="#002978", hover="#ffffff1f", border="#d0d5dd")
+COMMAND_MARK = "M15 6v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3"
 WINDOWS_MARK = "M0 1.4 6.5.5v6.2H0zM7.3.4 16-.8v7.5H7.3zM0 7.5h6.5v6.2L0 12.8zM7.3 7.5H16v7.7l-8.7-1.2z"
-# Octicons, copied from github.com's markup
-OCTICONS = {
-    "code": "m11.28 3.22 4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.749.749 0 0 1-1.275-.326.749.749 0 0 1 .215-.734L13.94 8l-3.72-3.72a.749.749 0 0 1 .326-1.275.749.749 0 0 1 .734.215Zm-6.56 0a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042L2.06 8l3.72 3.72a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215L.47 8.53a.75.75 0 0 1 0-1.06Z",
-    "triangle-down": "m4.427 7.427 3.396 3.396a.25.25 0 0 0 .354 0l3.396-3.396A.25.25 0 0 0 11.396 7H4.604a.25.25 0 0 0-.177.427Z",
-    "terminal": "M0 2.75C0 1.784.784 1 1.75 1h12.5c.966 0 1.75.784 1.75 1.75v10.5A1.75 1.75 0 0 1 14.25 15H1.75A1.75 1.75 0 0 1 0 13.25Zm1.75-.25a.25.25 0 0 0-.25.25v10.5c0 .138.112.25.25.25h12.5a.25.25 0 0 0 .25-.25V2.75a.25.25 0 0 0-.25-.25ZM7.25 8a.749.749 0 0 1-.22.53l-2.25 2.25a.749.749 0 0 1-1.275-.326.749.749 0 0 1 .215-.734L5.44 8 3.72 6.28a.749.749 0 0 1 .326-1.275.749.749 0 0 1 .734.215l2.25 2.25c.141.14.22.331.22.53Zm1.5 1.5h3a.75.75 0 0 1 0 1.5h-3a.75.75 0 0 1 0-1.5Z",
-    "question": "M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8Zm8-6.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM6.92 6.085h.001a.749.749 0 1 1-1.342-.67c.169-.339.436-.701.849-.977C6.845 4.16 7.369 4 8 4a2.756 2.756 0 0 1 1.637.525c.503.377.863.965.863 1.725 0 .448-.115.83-.329 1.15-.205.307-.47.513-.692.662-.109.072-.22.138-.313.195l-.006.004a6.24 6.24 0 0 0-.26.16.952.952 0 0 0-.276.245.75.75 0 0 1-1.248-.832c.184-.264.42-.489.692-.661.103-.067.207-.132.313-.195l.007-.004c.1-.061.182-.11.258-.161a.969.969 0 0 0 .277-.245C8.96 6.514 9 6.427 9 6.25a.612.612 0 0 0-.262-.525A1.27 1.27 0 0 0 8 5.5c-.369 0-.595.09-.74.187a1.01 1.01 0 0 0-.34.398ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z",
-    "copy": "M0 6.75C0 5.784.784 5 1.75 5h1.5a.75.75 0 0 1 0 1.5h-1.5a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-1.5a.75.75 0 0 1 1.5 0v1.5A1.75 1.75 0 0 1 9.25 16h-7.5A1.75 1.75 0 0 1 0 14.25Z M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25Z",
-    "file-zip": "M3.5 1.75v11.5c0 .09.048.173.126.217a.75.75 0 0 1-.752 1.298A1.748 1.748 0 0 1 2 13.25V1.75C2 .784 2.784 0 3.75 0h5.586c.464 0 .909.185 1.237.513l2.914 2.914c.329.328.513.773.513 1.237v8.586A1.75 1.75 0 0 1 12.25 15h-.5a.75.75 0 0 1 0-1.5h.5a.25.25 0 0 0 .25-.25V4.664a.25.25 0 0 0-.073-.177L9.513 1.573a.25.25 0 0 0-.177-.073H7.25a.75.75 0 0 1 0 1.5h-.5a.75.75 0 0 1 0-1.5h-3a.25.25 0 0 0-.25.25Zm3.75 8.75h.5c.966 0 1.75.784 1.75 1.75v3a.75.75 0 0 1-.75.75h-2.5a.75.75 0 0 1-.75-.75v-3c0-.966.784-1.75 1.75-1.75ZM6 5.25a.75.75 0 0 1 .75-.75h.5a.75.75 0 0 1 0 1.5h-.5A.75.75 0 0 1 6 5.25Zm.75 2.25h.5a.75.75 0 0 1 0 1.5h-.5a.75.75 0 0 1 0-1.5ZM8 6.75A.75.75 0 0 1 8.75 6h.5a.75.75 0 0 1 0 1.5h-.5A.75.75 0 0 1 8 6.75ZM8.75 3h.5a.75.75 0 0 1 0 1.5h-.5a.75.75 0 0 1 0-1.5ZM8 9.75A.75.75 0 0 1 8.75 9h.5a.75.75 0 0 1 0 1.5h-.5A.75.75 0 0 1 8 9.75Zm-1 2.5v2.25h1v-2.25a.25.25 0 0 0-.25-.25h-.5a.25.25 0 0 0-.25.25Z",
-    "mark-github": "M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z",
-}
-
-
-def octicon(c, name, x, y, size, color, cls=""):
-    c.raw(c.wrap(f'<path transform="translate({x},{y}) scale({size / 16:.4f})" d="{OCTICONS[name]}" fill="{color}"/>', cls))
-
-
 def browser(c, x, y, w, h, url, page):
     """A browser window around `page`. Returns the page's top edge and a clip id for its contents."""
     t = c.t
@@ -1395,22 +1372,6 @@ def download_bubble(c, right, top, name, t0, done):
     c.icon("check-circle", x + 52, top + 33, 10, t["success"], cls=done_cls)
     c.text(x + 66, top + 41.5, "Done", 8.5, t["muted"], cls=done_cls)
     return x, w, h
-
-
-def os_menu(c, x, y, items, hover, cls):
-    """A right-click menu: (icon, label) rows, with `hover` = (row, t0, t1) highlighted."""
-    t = c.t
-    w, rh = 168, 24
-    h = rh * len(items) + 8
-    c.shadow(x, y, w, h, 8, 0.9, cls=cls)
-    c.rect(x, y, w, h, t["card"], rx=8, stroke=t["border"], cls=cls)
-    row, h0, h1 = hover
-    c.rect(x + 4, y + 4 + row * rh, w - 8, rh, t["hover"], rx=5, cls=f"{cls} {c.span(h0, h1, fade=0.08)}")
-    for i, (icon, label) in enumerate(items):
-        ry = y + 4 + i * rh
-        c.icon(icon, x + 12, ry + 6, 12, t["muted"], cls=cls)
-        c.text(x + 32, ry + 15.5, label, 9.5, t["fg"], cls=cls)
-    return [(x + 70, y + 4 + i * rh + rh / 2) for i in range(len(items))]
 
 
 def done_pill(c, cx, y, msg, at):
@@ -1566,148 +1527,59 @@ def card_step_docker(theme):
     c.write()
 
 
-def card_step_download(theme):
-    c = Card("local-step-download", "Download OpenSlop", "On OpenSlop's GitHub page, the green Code button opens a menu, Download ZIP is clicked, and openslop-master.zip downloads.", 11.5, theme)
-    t, g = c.t, GH[theme]
+def card_step_terminal(theme):
+    c = Card("local-step-terminal", "Open a terminal", "On Windows, press the Windows key, type cmd and press Enter. On a Mac, press Command and Space, type terminal and press Enter.", 6, theme)
+    t = c.t
     c.bg()
-    BX, BY, BW, BH = 24, 16, 592, 328
-    top, clip = browser(c, BX, BY, BW, BH, "github.com/openslop/openslop", g["canvas"])
-    Z = 1.1
-    PX, PY = BX + (BW - 492 * Z) / 2, top + 18
-    PAN = -112
-    pan = c.keys([(2.2, "transform:translate(0,0)"), (2.8, f"transform:translate(0,{PAN}px)"), (9.8, f"transform:translate(0,{PAN}px)"), (10.4, "transform:translate(0,0)")])
-    c.raw(f'<g clip-path="url(#{clip})"><g class="{pan}"><g transform="translate({PX:.1f},{PY}) scale({Z})">')
-    # the row above the file list
-    c.rect(0, 0, 273, 32, g["canvas"], rx=6, stroke=g["border"])
-    c.icon("search", 10, 8, 16, g["muted"])
-    c.text(34, 21, "Go to file", 14, g["muted"], family=GH_SANS)
-    c.rect(247, 7, 18, 18, "none", rx=4, stroke=g["border"])
-    c.text(256, 20, "T", 11, g["muted"], anchor="middle", family=GH_SANS)
-    c.rect(282, 0, 94, 32, g["btn"], rx=6, stroke=g["border"])
-    c.text(294, 21, "Add file", 14, g["fg"], weight=500, family=GH_SANS)
-    octicon(c, "triangle-down", 352, 8, 16, g["muted"])
-    c.rect(385, 0, 107, 32, g["primary"], rx=6)
-    c.rect(385, 0, 107, 32, g["pressed"], rx=6, cls=c.span(1.35, 1.6, fade=0.08))
-    octicon(c, "code", 397, 8, 16, "#ffffff")
-    c.text(421, 21, "Code", 14, "#ffffff", weight=500, family=GH_SANS)
-    octicon(c, "triangle-down", 466, 8, 16, "#ffffff")
-    # the file list behind the menu
-    c.rect(0, 44, 492, 300, g["canvas"], rx=6, stroke=g["border"])
-    for i, name in enumerate(("app", "components", "lib", "public", "remotion", "scripts", "supabase/migrations")):
-        ry = 44 + i * 42
-        if i:
-            c.raw(f'<line x1="0" y1="{ry}" x2="492" y2="{ry}" stroke="{g["border"]}"/>')
-        c.icon("folder-s", 16, ry + 13, 16, g["muted"])
-        c.text(42, ry + 26, name, 14, g["fg"], family=GH_SANS)
-    # the Code menu
-    OX, OY = 92, 35
-    ov = c.span(1.55, 4.2, fade=0.12)
-    c.raw(f'<g class="{ov}">')
-    c.shadow(OX, OY, 400, 295, 12, 0.8)
-    c.rect(OX, OY, 400, 295, g["overlay"], rx=12, stroke=g["border"])
-    c.text(OX + 16, OY + 29, "Local", 14, g["fg"], weight=600, family=GH_SANS)
-    c.text(OX + 78, OY + 29, "Codespaces", 14, g["fg"], family=GH_SANS)
-    c.rect(OX + 8, OY + 46, 52, 2, g["underline"], rx=1)
-    c.raw(f'<line x1="{OX}" y1="{OY + 48}" x2="{OX + 400}" y2="{OY + 48}" stroke="{g["border"]}"/>')
-    octicon(c, "terminal", OX + 16, OY + 66, 16, g["fg"])
-    c.text(OX + 40, OY + 79, "Clone", 14, g["fg"], weight=600, family=GH_SANS)
-    octicon(c, "question", OX + 363, OY + 68, 16, g["muted"])
-    c.rect(OX + 16, OY + 97, 220, 32, g["seg"], rx=6, stroke=g["border"] if theme == "dark" else None)
-    c.rect(OX + 16, OY + 97, 68, 32, g["segsel"], rx=6, stroke=g["border"])
-    c.text(OX + 50, OY + 118, "HTTPS", 14, g["fg"], weight=600, anchor="middle", family=GH_SANS)
-    c.text(OX + 110, OY + 118, "SSH", 14, g["fg"], anchor="middle", family=GH_SANS)
-    c.raw(f'<line x1="{OX + 137}" y1="{OY + 105}" x2="{OX + 137}" y2="{OY + 121}" stroke="{g["border"]}"/>')
-    c.text(OX + 152, OY + 118, "GitHub CLI", 14, g["fg"], family=GH_SANS)
-    c.rect(OX + 16, OY + 138, 331, 32, g["canvas"], rx=6, stroke=g["border"])
-    c.text(OX + 28, OY + 158, "https://github.com/openslop/openslop.git", 12, g["fg"], family=MONO)
-    octicon(c, "copy", OX + 360, OY + 146, 16, g["muted"])
-    c.text(OX + 16, OY + 193, "Clone using the web URL.", 14, g["muted"], family=GH_SANS)
-    c.raw(f'<line x1="{OX}" y1="{OY + 215}" x2="{OX + 400}" y2="{OY + 215}" stroke="{g["border"]}"/>')
-    c.rect(OX + 16, OY + 229, 20, 20, g["btn"], rx=5, stroke=g["border"])
-    octicon(c, "mark-github", OX + 19, OY + 232, 14, g["fg"])
-    c.text(OX + 44, OY + 244, "Open in GitHub Copilot app", 14, g["fg"], family=GH_SANS)
-    c.rect(OX + 8, OY + 255, 384, 32, g["hover"], rx=6, cls=c.span(3.2, 4.2, fade=0.08))
-    octicon(c, "file-zip", OX + 18, OY + 263, 16, g["muted"])
-    c.text(OX + 44, OY + 276, "Download ZIP", 14, g["fg"], family=GH_SANS)
-    c.raw("</g></g></g></g>")
-    code = (PX + 438 * Z, PY + 16 * Z)
-    zipx, zipy = PX + (OX + 110) * Z, PY + (OY + 271) * Z + PAN
+    KH = 64
+    press, type_, enter = c.span(0, 1.5), c.span(1.5, 3), c.span(3, 4.5)
 
-    download_bubble(c, BX + BW - 12, BY + 34, "openslop-master.zip", 4.3, 5.8)
-    done_pill(c, W / 2, H - 52, "Saved to your Downloads folder", 6.3)
+    def key(x, y, w, label, glow):
+        c.rect(x, y + 4, w, KH, t["border2"], rx=12)
+        c.rect(x, y, w, KH, t["secondary"], rx=12, stroke=t["border2"])
+        c.text(x + w / 2, y + 40, label, 18, weight=600, anchor="middle")
+        c.rect(x, y, w, KH, "none", rx=12, stroke=t["accent"], sw=3, cls=glow)
 
-    c.click(1.4, *code)
-    c.click(3.75, zipx, zipy)
-    c.cursor([(0, 560, 330), (0.3, 560, 330), (1.2, *code), (1.6, *code), (2.2, *code), (2.8, code[0], code[1] + PAN), (3.2, zipx, zipy), (3.9, zipx, zipy), (5.0, 560, 330)])
+    def row(y, system, word):
+        c.rect(24, y, 592, 148, t["card"], rx=14, stroke=t["border"])
+        c.text(48, y + 36, system, 20, weight=700)
+        ky = y + 58
+        c.icon("chevron-right", 236, ky + 24, 16, t["muted"])
+        c.rect(264, ky, 190, KH, t["bg"], rx=12, stroke=t["border2"])
+        c.text(284, ky + 41, word, 24, family=MONO)
+        c.rect(264, ky, 190, KH, "none", rx=12, stroke=t["accent"], sw=3, cls=type_)
+        c.icon("chevron-right", 466, ky + 24, 16, t["muted"])
+        key(494, ky, 98, "Enter", enter)
+        return ky
+
+    ky = row(24, "Windows", "cmd")
+    key(48, ky, 176, "    Windows", press)
+    c.raw(f'<path transform="translate(66,{ky + 18}) scale(1.75)" d="{WINDOWS_MARK}" fill="#0078d4"/>')
+    ky = row(188, "Mac", "terminal")
+    key(48, ky, 72, "", press)
+    c.raw(f'<path transform="translate(66,{ky + 14}) scale(1.5)" d="{COMMAND_MARK}" fill="none" stroke="{t["fg"]}" stroke-width="1.8"/>')
+    c.text(132, ky + 40, "+", 22, t["muted"], anchor="middle")
+    key(144, ky, 80, "Space", press)
     c.write()
 
 
-def card_step_terminal(theme):
-    c = Card("local-step-terminal", "Unzip it and run OpenSlop", "In the Downloads folder, the zip is extracted with Extract All, the new folder is opened in Terminal, and npm install then npm run local start OpenSlop at localhost:3000.", 13, theme)
+def card_step_start(theme):
+    c = Card("local-step-start", "Paste one line and press Enter", "In a terminal, npm create openslop -y is entered. OpenSlop downloads, then opens in the browser, already signed in.", 10, theme)
     t = c.t
     c.bg()
-    # the Downloads folder
-    EX, EY, EW, EH = 24, 20, 400, 200
-    window(c, EX, EY, EW, EH, "Downloads", "folder")
-    hy = EY + 46
-    for x_, label in ((EX + 40, "Name"), (EX + 230, "Type")):
-        c.text(x_, hy, label, 8.5, t["muted"], weight=500)
-    c.raw(f'<line x1="{EX + 12}" y1="{hy + 7}" x2="{EX + EW - 12}" y2="{hy + 7}" stroke="{t["border"]}"/>')
-    r1, r2 = hy + 14, hy + 38
-
-    def row(y, icon, color, name, kind, sel, cls=""):
-        c.rect(EX + 10, y, EW - 20, 22, t["secondary"], rx=4, cls=f"{cls} {sel}".strip())
-        c.icon(icon, EX + 18, y + 5, 12, color, cls=cls)
-        c.text(EX + 40, y + 14.5, name, 9.5, t["fg"], cls=cls)
-        c.text(EX + 230, y + 14.5, kind, 9, t["muted"], cls=cls)
-
-    folder_in = c.appear(2.5, dy=0, fade=0.25)
-    zip_down = c.shift(2.5, dy=24, dur=0.25)
-    c.raw(f'<g class="{zip_down}">')
-    row(r1, "archive", t["muted"], "openslop-master.zip", "Compressed (zipped) Folder", c.span(0.6, 2.3, fade=0.1))
+    window(c, 24, 24, 592, 312, "Terminal", "terminal")
+    c.text(44, 100, ">", 24, t["muted"], family=MONO)
+    c.typewriter(73, 100, "npm create openslop -y", 0.4, 2.2, 24, weight=600, family=MONO)
+    enter = c.span(2.4, 3.8)
+    c.rect(476, 72, 100, 42, t["accent"], rx=10, cls=enter)
+    c.text(526, 99, "Enter", 18, t["accentfg"], weight=600, anchor="middle", cls=enter)
+    c.text(44, 142, "Downloading OpenSlop…", 18, t["muted"], family=MONO, cls=c.appear(3.9))
+    c.raw(f'<g class="{c.appear(5.4, dy=16, fade=0.6)}">')
+    window(c, 120, 172, 480, 172, "Your browser", "monitor")
+    c.icon("check-circle", 150, 244, 44, t["success"])
+    c.text(212, 264, "OpenSlop is open", 26, weight=700)
+    c.text(212, 292, "You're already signed in", 18, t["muted"])
     c.raw("</g>")
-    row(r1, "folder", t["caution"], "openslop-master", "File folder", c.span(2.9, 4.3, fade=0.1), cls=folder_in)
-
-    m1 = c.span(1.0, 2.1, fade=0.1)
-    zrow = os_menu(c, EX + 150, r1 + 14, [("folder-open", "Open"), ("archive", "Extract All…"), ("share", "Share"), ("copy", "Copy as path")], (1, 1.5, 2.1), m1)
-    m2 = c.span(3.1, 4.3, fade=0.1)
-    frow = os_menu(c, EX + 150, r1 + 14, [("folder-open", "Open"), ("terminal", "Open in Terminal"), ("share", "Share"), ("copy", "Copy as path")], (1, 3.6, 4.3), m2)
-
-    # the terminal, opened in that folder
-    TX, TY, TW, TH = 150, 116, 466, 228
-    term = c.appear(4.5, dy=12, fade=0.3)
-    c.raw(f'<g class="{term}">')
-    window(c, TX, TY, TW, TH, "Terminal", "terminal")
-    LX, LY, LH, FS = TX + 14, TY + 46, 17, 9
-    col = lambda s: LX + tw(s, FS, family=MONO) * 1.06
-    prompt = r"PS C:\Users\you\Downloads\openslop-master> "
-    c.text(LX, LY, prompt, FS, t["muted"], family=MONO)
-    c.typewriter(col(prompt), LY, "npm install", 5.0, 5.8, FS, t["fg"], family=MONO)
-    c.text(LX, LY + LH, "added 1415 packages in 2m", FS, t["fg"], family=MONO, cls=c.appear(6.6, dy=3))
-    p2 = c.appear(7.0, dy=0)
-    c.text(LX, LY + 2 * LH + 6, prompt, FS, t["muted"], family=MONO, cls=p2)
-    c.typewriter(col(prompt), LY + 2 * LH + 6, "npm run local", 7.3, 8.2, FS, t["fg"], family=MONO, cls=p2)
-    for i, (at, parts) in enumerate((
-        (9.0, (("▲ Next.js 16.4.6", t["fg"]),)),
-        (9.3, (("- Local:   ", t["muted"]), ("http://localhost:3000", t["accent"]))),
-        (9.7, (("✓", t["success"]), (" Ready", t["fg"]))),
-    )):
-        y = LY + (3 + i) * LH + 12
-        cl = c.appear(at, dy=3)
-        x_ = LX
-        for s, color in parts:
-            c.text(x_, y, s, FS, color, family=MONO, cls=cl)
-            x_ = col(s) - LX + x_
-    c.raw("</g>")
-    done_pill(c, TX + TW / 2, H - 40, "OpenSlop opens in your browser", 10.2)
-
-    zip_xy = (EX + 110, r1 + 11)
-    fold_xy = (EX + 110, r1 + 11)
-    c.click(1.0, *zip_xy)
-    c.click(2.15, *zrow[1])
-    c.click(3.1, *fold_xy)
-    c.click(4.3, *frow[1])
-    c.cursor([(0, 400, 300), (0.3, 400, 300), (0.9, *zip_xy), (1.1, *zip_xy), (1.9, *zrow[1]), (2.3, *zrow[1]), (2.9, *fold_xy), (3.2, *fold_xy), (4.0, *frow[1]), (4.5, *frow[1]), (5.0, 620, 350)])
     c.write()
 
 
@@ -1959,7 +1831,7 @@ def main():
     for fn in (card_describe, card_sloppy, card_canvas, card_generate, card_timeline, card_providers, card_local):
         fn("dark")
     for theme in ("dark", "light"):
-        for fn in (card_step_node, card_step_docker, card_step_download, card_step_terminal, card_step_keys, card_agents_mcp):
+        for fn in (card_step_node, card_step_docker, card_step_terminal, card_step_start, card_step_keys, card_agents_mcp):
             fn(theme)
 
 

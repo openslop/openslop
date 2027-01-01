@@ -1,0 +1,20 @@
+{
+	"name": "create-openslop",
+	"version": "0.1.0",
+	"description": "Install and start OpenSlop, the open-source AI film studio, on your own computer",
+	"license": "Apache-2.0",
+	"homepage": "https://openslop.ai",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/openslop/openslop.git",
+		"directory": "create-openslop"
+	},
+	"type": "module",
+	"bin": "index.mjs",
+	"files": [
+		"index.mjs"
+	],
+	"engines": {
+		"node": ">=22"
+	}
+}
