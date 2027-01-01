@@ -3,7 +3,7 @@ import { type Pictured, pictured } from "@/lib/connectors/characters";
 import { cutVoice } from "../audio-cut";
 import type { Direction } from "./direction";
 
-const MAX_REFERENCES = 7;
+const MAX_ELEMENTS = 7;
 const MAX_ELEMENTS_WITH_FRAME = 3;
 const VOICE_SEC = { min: 5, max: 30 };
 
@@ -21,14 +21,21 @@ type OmniCast = {
 
 /** Who Kling Omni sees as an element, named by `elementRef`, and what fills the reference slots left. */
 export async function castOmni(
-	{ prompt, startFrame, characters, references, continuityFrames }: Direction,
+	{
+		prompt,
+		startFrame,
+		characters,
+		references,
+		continuityFrames,
+		maxReferenceImages,
+	}: Direction,
 	elementRef: (seat: number) => string,
 ): Promise<OmniCast> {
-	const slots = startFrame ? MAX_REFERENCES - 1 : MAX_REFERENCES;
+	const slots = startFrame ? maxReferenceImages - 1 : maxReferenceImages;
 	const shown = pictured(characters);
 	const seated = shown.slice(
 		0,
-		startFrame ? MAX_ELEMENTS_WITH_FRAME : MAX_REFERENCES,
+		startFrame ? MAX_ELEMENTS_WITH_FRAME : MAX_ELEMENTS,
 	);
 	const overflowAvatars = shown
 		.slice(seated.length)

@@ -64,11 +64,14 @@ export class RunwareImage
 		if (!entry) throw new Error(`Runware has no image model "${params.model}"`);
 		const format = params.format ?? imageFormats(entry)[0];
 		const { resolution: _, ...size } = requestedSize(entry, params);
-		const cast = pictured(params.characterAssets ?? []);
+		const cast = pictured(params.characterAssets ?? []).slice(
+			0,
+			entry.maxReferenceImages,
+		);
 		const referenceImages = [
 			...cast.map(({ avatarUrl }) => avatarUrl),
 			...(params.referenceImages ?? []),
-		];
+		].slice(0, entry.maxReferenceImages);
 		return withRunware(this.apiKey, async (runware) => {
 			const results = await runware.imageInference({
 				positivePrompt: renderPrompt(params.prompt, seats(cast, imageRef)),

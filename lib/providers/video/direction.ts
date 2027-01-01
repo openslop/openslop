@@ -1,10 +1,10 @@
 import { pictured } from "@/lib/connectors/characters";
 import { seats } from "@/lib/connectors/name-refs";
-import type { Character } from "@/lib/connectors/types";
+import type { Character, VisualModelEntry } from "@/lib/connectors/types";
 import type { VideoRequest } from "./base";
 
-/** What a shot is conditioned on, whichever vendor runs it. */
-export type Direction = {
+/** What a shot is conditioned on, whichever vendor runs it, and the most reference images its model takes. */
+export type Direction = Pick<VisualModelEntry, "maxReferenceImages"> & {
 	prompt: string;
 	startFrame?: string;
 	characters: Character[];
@@ -12,7 +12,11 @@ export type Direction = {
 	continuityFrames: string[];
 };
 
-export const directionOf = (request: VideoRequest): Direction => ({
+export const directionOf = (
+	request: VideoRequest,
+	{ maxReferenceImages }: Pick<VisualModelEntry, "maxReferenceImages">,
+): Direction => ({
+	maxReferenceImages,
 	prompt: request.prompt,
 	startFrame: request.frameImage,
 	characters: request.characterAssets ?? [],
@@ -23,11 +27,14 @@ export const directionOf = (request: VideoRequest): Direction => ({
 const imageRef = (seat: number) => `@Image${seat}`;
 
 /** The shot's pictures as one numbered list, characters first and any start frame last. */
-export function castPictures(
-	{ startFrame, characters, references, continuityFrames }: Direction,
-	maxPictures: number,
-) {
-	const slots = startFrame ? maxPictures - 1 : maxPictures;
+export function castPictures({
+	startFrame,
+	characters,
+	references,
+	continuityFrames,
+	maxReferenceImages,
+}: Direction) {
+	const slots = startFrame ? maxReferenceImages - 1 : maxReferenceImages;
 	const cast = pictured(characters).slice(0, slots);
 	const pictures = [
 		...cast.map(({ avatarUrl }) => avatarUrl),

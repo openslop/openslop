@@ -14,10 +14,14 @@ import { modelSkillOf } from "../skills/model-skills";
 import { providerSkillOf } from "../skills/provider-skills";
 import { defineTool } from "./define-tool";
 
-const allowedValues = (def: AttributeDef): string =>
-	def.edit?.kind === "range"
-		? `${def.edit.min} to ${def.edit.max}`
-		: disjunction(optionsOf(def)) || "as text";
+function allowedValues(def: AttributeDef): string {
+	if (def.edit?.kind === "range") return `${def.edit.min} to ${def.edit.max}`;
+	if (def.edit?.kind === "images" && def.edit.max === 0)
+		return "takes no images";
+	if (def.edit?.kind === "images")
+		return `up to ${def.edit.max} images, counting the characters' pictures, any start frame and any continuity frames`;
+	return disjunction(optionsOf(def)) || "as text";
+}
 
 export const readModelAttributes = defineTool({
 	description: dedent`

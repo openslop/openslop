@@ -7,15 +7,13 @@ import { castPictures, type Direction } from "./direction";
 const MIN_AUDIO_SEC = 2;
 const TOTAL_AUDIO_SEC = 30;
 
-export type SeedanceLimits = { maxReferences: number; maxAudios: number };
+export type SeedanceLimits = { maxAudios: number };
 
 export const SEEDANCE_2_6: SeedanceLimits = {
-	maxReferences: 30,
 	maxAudios: 10,
 };
 
 export const SEEDANCE_2_6_FLASH: SeedanceLimits = {
-	maxReferences: 10,
 	maxAudios: 5,
 };
 
@@ -52,12 +50,9 @@ type SeedanceCast = {
 /** What Seedance sees and hears, each named in the prompt. */
 export async function castSeedance(
 	direction: Direction,
-	{ maxReferences, maxAudios }: SeedanceLimits,
+	{ maxAudios }: SeedanceLimits,
 ): Promise<SeedanceCast> {
-	const { referenceImages, refOf, frameCue } = castPictures(
-		direction,
-		maxReferences,
-	);
+	const { referenceImages, refOf, frameCue } = castPictures(direction);
 	const heard = await audibleSpeakers(voiced(direction.characters), maxAudios);
 	return {
 		prompt: compact([

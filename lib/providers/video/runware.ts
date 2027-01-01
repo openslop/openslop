@@ -175,7 +175,7 @@ export class RunwareVideo extends BaseVideoProvider {
 		if (!entry) throw new Error(`Runware has no video model "${params.model}"`);
 		const { resolution, ...size } = requestedSize(entry, params);
 		const conditioning = await CONDITIONERS[entry.id]({
-			...directionOf(params),
+			...directionOf(params, entry),
 			size,
 			resolution,
 		});

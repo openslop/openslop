@@ -1,6 +1,6 @@
 import { resolveAttributeSchema } from "@/lib/connectors/attributes/by-type";
 import { nameDef } from "@/lib/connectors/attributes/common";
-import { referenceImagesDef } from "@/lib/connectors/attributes/reference-images";
+import { imagesEdit } from "@/lib/connectors/attributes/reference-images";
 import { AttributeSchema } from "@/lib/connectors/attributes/schema";
 import { resolveModel } from "@/lib/connectors/models";
 import { enabledPlugins } from "@/lib/connectors/plugin-toggles";
@@ -68,7 +68,12 @@ const OWN_ATTRIBUTES: Partial<Record<ElementType, SchemaFor>> = {
 	asset_style: () => AttributeSchema.from([]),
 	asset_references: () =>
 		AttributeSchema.from([
-			{ ...referenceImagesDef, key: REFERENCE_URLS_ATTR, hidden: true },
+			{
+				key: REFERENCE_URLS_ATTR,
+				label: "References",
+				edit: imagesEdit,
+				hidden: true,
+			},
 		]),
 } satisfies Record<ProjectAssetType, SchemaFor>;
 

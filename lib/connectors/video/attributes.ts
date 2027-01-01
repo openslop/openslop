@@ -10,24 +10,21 @@ import {
 	trimStartDef,
 	volumeDef,
 } from "../attributes/common";
-import { imagesEdit, referenceImagesDef } from "../attributes/reference-images";
+import { referenceImagesDef } from "../attributes/reference-images";
 import { modelEntry } from "../models";
 import type { ModelRef } from "../types";
 import { continuityDef, startFrameDef } from "./start-frame";
 
 export const videoAttributesFor = (model: ModelRef) => {
-	const { resolutions, maxDurationSec } = modelEntry("video", model);
+	const entry = modelEntry("video", model);
 	return AttributeSchema.from([
 		...OWN_MODEL_DEFS,
 		startFrameDef,
-		{
-			...referenceImagesDef,
-			edit: { ...imagesEdit, continuity: true },
-		},
+		referenceImagesDef(entry.maxReferenceImages, true),
 		continuityDef,
 		disabledPluginsDef,
-		resolutionDef(resolutions),
-		durationDef(maxDurationSec),
+		resolutionDef(entry.resolutions),
+		durationDef(entry),
 		loopDef,
 		volumeDef("10"),
 		motionDef,

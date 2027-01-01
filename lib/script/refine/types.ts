@@ -9,7 +9,10 @@ import {
 	ElementTypeSchema,
 	type ElementType,
 } from "@/lib/canvas/types";
-import type { AttributeDef } from "@/lib/connectors/attributes/schema";
+import {
+	optionsOf,
+	type AttributeDef,
+} from "@/lib/connectors/attributes/schema";
 import { listModels } from "@/lib/connectors/models";
 
 const ELEMENT_TEXT = `The element's content: the spoken line for speech; the prompt for every other content type; the appearance for asset_avatar, asset_location and asset_prop, and the style for asset_style. asset_voice and asset_references have none, so omit it.`;
@@ -17,10 +20,11 @@ const ELEMENT_TEXT = `The element's content: the spoken line for speech; the pro
 const MODEL_VALUE =
 	"Depends on the element's model: read_model_attributes lists its values.";
 
-/** A model's own values are checked on apply, against the element's model. */
-function valueOf({ edit, perModel }: AttributeDef): z.ZodType<string> {
-	if (perModel) return z.string();
-	return edit?.value ?? z.string();
+/** A model's own options are checked on apply, against the element's model. */
+function valueOf(def: AttributeDef): z.ZodType<string> {
+	const optionsDependOnModel = def.perModel && optionsOf(def).length > 0;
+	if (optionsDependOnModel) return z.string();
+	return def.edit?.value ?? z.string();
 }
 
 function attributeValue(def: AttributeDef) {

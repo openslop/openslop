@@ -85,14 +85,9 @@ async function kling(shot: Shot, apiKey: string): Promise<FalRequest> {
 	};
 }
 
-const KLING_4_5_MAX_REFERENCES = 9;
-
 /** Kling 4.5 pins a start frame only when it is the shot's one picture, and hears no voices. */
 async function kling45(shot: Shot): Promise<FalRequest> {
-	const { referenceImages, refOf, frameCue } = castPictures(
-		shot,
-		KLING_4_5_MAX_REFERENCES,
-	);
+	const { referenceImages, refOf, frameCue } = castPictures(shot);
 	const prompt = renderPrompt(shot.prompt, refOf);
 	const input = { duration: shot.duration, resolution: shot.resolution };
 	if (referenceImages.length === 0)
@@ -170,12 +165,10 @@ function falModel(model: string): FalModel {
 }
 
 function shotOf(params: VideoRequest): Shot {
-	const { resolution, width, height } = requestedSize(
-		falModel(params.model),
-		params,
-	);
+	const entry = falModel(params.model);
+	const { resolution, width, height } = requestedSize(entry, params);
 	return {
-		...directionOf(params),
+		...directionOf(params, entry),
 		duration: params.duration ?? DEFAULT_DURATION_SEC,
 		resolution,
 		aspectRatio: height > width ? "9:16" : "16:9",

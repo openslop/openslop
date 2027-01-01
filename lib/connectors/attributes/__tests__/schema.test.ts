@@ -30,7 +30,7 @@ describe("AttributeSchema", () => {
 	});
 
 	it("splits the settings into what generates and what only plays", () => {
-		const duration = durationDef(15);
+		const duration = durationDef({ minDurationSec: 4, maxDurationSec: 15 });
 		const volume = volumeDef("5");
 		const schema = AttributeSchema.from([
 			volume,
@@ -119,13 +119,19 @@ describe("AttributeSchema", () => {
 	describe("range", () => {
 		it.each([
 			[volumeDef("5"), { min: 0, max: 10 }],
-			[durationDef(15), { min: 4, max: 15 }],
+			[
+				durationDef({ minDurationSec: 4, maxDurationSec: 15 }),
+				{ min: 4, max: 15 },
+			],
 		])("slides $key over its options", (def, bounds) => {
 			expect(def.edit).toMatchObject({ kind: "range", ...bounds });
 		});
 
 		it("keeps the stored values projects already hold", () => {
-			const schema = AttributeSchema.from([volumeDef("5"), durationDef(15)]);
+			const schema = AttributeSchema.from([
+				volumeDef("5"),
+				durationDef({ minDurationSec: 4, maxDurationSec: 15 }),
+			]);
 			expect(schema.resolve({ volume: "7", duration: "12" })).toEqual({
 				volume: "7",
 				duration: "12",
