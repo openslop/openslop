@@ -32,6 +32,7 @@ export const PROVIDERS = [
 	"openai",
 	"fal",
 	"runware",
+	"kling",
 	"cartesia",
 	"elevenlabs",
 ] as const;

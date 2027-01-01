@@ -53,6 +53,12 @@ export const PROVIDER_CATALOG: Record<typeof HOSTED_PROVIDER, ProviderMeta> &
 		mark: { src: logo("runware").light, masked: false },
 		keysUrl: "https://my.runware.ai/keys",
 	},
+	kling: {
+		name: "Kling",
+		description: "Kling's video models, with sound and lip sync.",
+		mark: { src: logo("kling").light, masked: true },
+		keysUrl: "https://kling.ai/dev/api-key",
+	},
 	cartesia: {
 		name: "Cartesia",
 		description: "Low-latency speech with a large searchable voice library.",

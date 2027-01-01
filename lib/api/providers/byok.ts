@@ -13,6 +13,7 @@ import { CartesiaTTS } from "@/lib/providers/tts/cartesia";
 import type { ConnectorType } from "@/lib/connectors/types";
 import type { Providers } from "@/lib/providers/types";
 import { FalVideo } from "@/lib/providers/video/fal";
+import { KlingVideo } from "@/lib/providers/video/kling";
 import { RunwareVideo } from "@/lib/providers/video/runware";
 import { readProviderKey, setKeyStatus } from "../provider-keys";
 
@@ -33,6 +34,7 @@ const VENDORS: Record<
 	},
 	runware: { image: RunwareImage, video: RunwareVideo },
 	cartesia: { speech: CartesiaTTS, captions: CartesiaSTT },
+	kling: { video: KlingVideo },
 	elevenlabs: {
 		music: ElevenLabsMusic,
 		sound: ElevenLabsSFX,

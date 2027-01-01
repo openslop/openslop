@@ -1,45 +1,174 @@
-import { renderPrompt, seats } from "@/lib/connectors/name-refs";
-import { type Pictured, pictured } from "@/lib/connectors/characters";
-import { cutVoice } from "../audio-cut";
-import type { Direction } from "./direction";
+import compact from "lodash/compact";
+import { z } from "zod";
+import { DEFAULT_DURATION_SEC } from "@/lib/canvas/types";
+import { renderPrompt } from "@/lib/connectors/name-refs";
+import { KLING_VIDEO_MODELS } from "@/lib/connectors/video/kling/models";
+import type { AspectRatio, MediaResolution } from "@/lib/project/aspect-ratio";
+import { requestedSize } from "../requested-size";
+import { validateByProbe } from "../validate";
+import { BaseVideoProvider, type VideoJob, type VideoRequest } from "./base";
+import { castPictures, directionOf } from "./direction";
 
-const MAX_REFERENCES = 7;
-const MAX_ELEMENTS_WITH_FRAME = 3;
-const VOICE_SEC = { min: 5, max: 30 };
+const BASE_URL = "https://api-singapore.klingai.com";
 
-/** Keeps only a voice Kling can hear, cut to the longest it takes. */
-const heard = async ({ voice, ...character }: Pictured): Promise<Pictured> =>
-	voice && voice.durationSec >= VOICE_SEC.min
-		? { ...character, voice: await cutVoice(voice, VOICE_SEC.max) }
-		: character;
+const MAX_IMAGES = 10;
 
-type OmniCast = {
-	prompt: string;
-	elements: Pictured[];
-	referenceImages: string[];
+type KlingModel = (typeof KLING_VIDEO_MODELS)[keyof typeof KLING_VIDEO_MODELS];
+
+type ModelId = KlingModel["id"];
+
+type Settings = {
+	resolution: MediaResolution;
+	aspect_ratio: AspectRatio | "adaptive";
+	duration: number;
 };
 
-/** Who Kling Omni sees as an element, named by `elementRef`, and what fills the reference slots left. */
-export async function castOmni(
-	{ prompt, startFrame, characters, references, continuityFrames }: Direction,
-	elementRef: (seat: number) => string,
-): Promise<OmniCast> {
-	const slots = startFrame ? MAX_REFERENCES - 1 : MAX_REFERENCES;
-	const shown = pictured(characters);
-	const seated = shown.slice(
-		0,
-		startFrame ? MAX_ELEMENTS_WITH_FRAME : MAX_REFERENCES,
+type Content =
+	| { type: "prompt"; text: string }
+	| { type: "first_frame" | "refer_image"; url: string; id: string };
+
+// Kling's list price for a video made without an input video.
+const USD_PER_SEC: {
+	[M in KlingModel as M["id"]]: Record<M["resolutions"][number], number>;
+} = {
+	"kling-4.0": { "720p": 0.157, "1080p": 0.235 },
+	"kling-4.0-flash": { "720p": 0.094 },
+};
+
+const Refusal = z.object({ message: z.string() });
+
+const Created = z.object({ id: z.string() });
+
+const Tasks = z.array(
+	z.object({
+		status: z.enum(["submitted", "processing", "succeeded", "failed"]),
+		message: z.string().nullish(),
+		outputs: z
+			.array(z.object({ type: z.string(), url: z.string().optional() }))
+			.nullish(),
+	}),
+);
+
+const authorized = (apiKey: string) => ({
+	Authorization: `Bearer ${apiKey}`,
+	"Content-Type": "application/json",
+});
+
+async function klingFetch<T>(
+	apiKey: string,
+	path: string,
+	schema: z.ZodType<T>,
+	body?: object,
+): Promise<T> {
+	const response = await fetch(`${BASE_URL}${path}`, {
+		method: body ? "POST" : "GET",
+		headers: authorized(apiKey),
+		body: body && JSON.stringify(body),
+	});
+	if (!response.ok) {
+		const refusal = Refusal.safeParse(
+			await response.json().catch(() => undefined),
+		);
+		const reason = refusal.success
+			? refusal.data.message
+			: `answered ${response.status}`;
+		throw new Error(`Kling: ${reason}`);
+	}
+	return z.object({ data: schema }).parse(await response.json()).data;
+}
+
+function klingModel(model: string): KlingModel {
+	const entry = Object.values(KLING_VIDEO_MODELS).find(
+		({ id }) => id === model,
 	);
-	const overflowAvatars = shown
-		.slice(seated.length)
-		.map(({ avatarUrl }) => avatarUrl);
+	if (!entry) throw new Error(`Kling has no video model "${model}"`);
+	return entry;
+}
+
+function settingsOf(params: VideoRequest): Settings {
+	const { resolution, width, height } = requestedSize(
+		klingModel(params.model),
+		params,
+	);
+	const frame = height > width ? "9:16" : "16:9";
 	return {
-		prompt: renderPrompt(prompt, seats(seated, elementRef)),
-		elements: await Promise.all(seated.map(heard)),
-		referenceImages: [
-			...continuityFrames,
-			...overflowAvatars,
-			...references,
-		].slice(0, slots - seated.length),
+		resolution,
+		aspect_ratio: params.frameImage ? "adaptive" : frame,
+		duration: params.duration ?? DEFAULT_DURATION_SEC,
 	};
+}
+
+function contentsOf(params: VideoRequest): Content[] {
+	const { startFrame, ...direction } = directionOf(params);
+	const { referenceImages, refOf } = castPictures(
+		direction,
+		startFrame ? MAX_IMAGES - 1 : MAX_IMAGES,
+		(seat) => `@image_${seat}`,
+	);
+	return compact<Content>([
+		{ type: "prompt", text: renderPrompt(direction.prompt, refOf) },
+		startFrame && { type: "first_frame", url: startFrame, id: "first_frame" },
+		...referenceImages.map((url, i) => ({
+			type: "refer_image" as const,
+			url,
+			id: `image_${i + 1}`,
+		})),
+	]);
+}
+
+function costOf(model: ModelId, { resolution, duration }: Settings): number {
+	const perSec: Partial<Record<MediaResolution, number>> = USD_PER_SEC[model];
+	const price = perSec[resolution];
+	if (price === undefined)
+		throw new Error(`No price for Kling's ${model} at ${resolution}`);
+	return price * duration;
+}
+
+export class KlingVideo extends BaseVideoProvider {
+	protected readonly blobConfig = { type: "video", provider: "kling" };
+
+	constructor(private readonly apiKey: string) {
+		super();
+	}
+
+	/** Listing one task is free and needs a key that can run models. */
+	async validate() {
+		return validateByProbe(`${BASE_URL}/tasks`, {
+			method: "POST",
+			headers: authorized(this.apiKey),
+			body: JSON.stringify({ limit: 1 }),
+		});
+	}
+
+	async submit(params: VideoRequest): Promise<string> {
+		const { id } = klingModel(params.model);
+		const { id: taskId } = await klingFetch(
+			this.apiKey,
+			`/omni-video/${id}`,
+			Created,
+			{ contents: contentsOf(params), settings: settingsOf(params) },
+		);
+		return taskId;
+	}
+
+	protected async _poll(
+		jobId: string,
+		request: VideoRequest,
+	): Promise<VideoJob> {
+		const [task] = await klingFetch(
+			this.apiKey,
+			`/tasks?task_ids=${encodeURIComponent(jobId)}`,
+			Tasks,
+		);
+		if (!task) throw new Error(`Kling has no task "${jobId}"`);
+		if (task.status === "failed")
+			throw new Error(`Kling: ${task.message ?? "video generation failed"}`);
+		if (task.status !== "succeeded") return { kind: "pending" };
+		const { id } = klingModel(request.model);
+		return {
+			kind: "completed",
+			url: task.outputs?.find(({ type }) => type === "video")?.url,
+			costUsd: costOf(id, settingsOf(request)),
+		};
+	}
 }
