@@ -4,7 +4,7 @@ import type { Skill } from "./registry";
 export const assets = {
 	name: "assets",
 	description:
-		"Setting up the project's assets (characters, voices, locations, props, art style, reference images) before writing a script, and making one-off media outside it. Load it before adding or changing an asset in conjunction with writing or changing the script, or before making or editing one-off media.",
+		"Setting up the project's assets (characters, voices, locations, props, art style, reference images) for a new or existing script, and making one-off media outside it. Load it before adding or changing an asset in conjunction with writing or changing the script, or before making or editing one-off media.",
 	content: dedent`
 		Change assets with edit_script asset ops. Any visual that names an avatar, location or prop as {{Name}} gets its generated picture as a reference image.
 
@@ -17,8 +17,12 @@ export const assets = {
 		- asset_references: images, usually the user's uploads, sent as reference images with every visual.
 		- asset_media_<type>: the Media panel's draft of each type, which generates into the media library instead of the script. Use it for one-off media: an in-between asset, an edit of an uploaded or generated image (put its URL in referenceImagesOverride), or anything else you can't use the canvas for. Generate it by id, then get the file from read_media.
 
-		## Before a new script
-		Add the assets a script needs before writing it: an asset_voice for everyone who speaks (even only inside videos), an asset_avatar for every character on screen, an asset_location or asset_prop for every place or object in more than one visual, and an art style. Keep any asset the user already set.
+		## In a new script
+		Start write_script's OSML with the assets the script needs: an asset_voice for everyone who speaks (even only inside videos), an asset_avatar for every character on screen, an asset_location or asset_prop for every place or object in more than one visual, and an art style. Use the same attributes as edit_script's asset op. Example:
+		<asset_avatar name="Red">A cheerful girl of eight with dark curly hair in two puffs and a red hooded cloak.</asset_avatar>
+		<asset_voice name="Red" gender="feminine" age="child" pitch="high" accent="american" description="bright, youthful" language="en"></asset_voice>
+
+		Leave out any asset already on the canvas: write_script keeps the one that's there and ignores yours.
 
 		If a character, location or prop needs to look slightly different in some visuals (e.g. a different outfit), make a separate asset with a unique name for each variant. Generate the original first, then put its picture's URL in the variant's referenceImagesOverride. If the character speaks, give each variant an asset_voice with the variant's name and all the original's other attributes.
 
