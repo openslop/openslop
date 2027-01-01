@@ -7,11 +7,9 @@
 }
 
 .loader .box {
-	width: 100px;
 	height: 100px;
 	background: linear-gradient(180deg, var(--orb-from) 30%, var(--orb-to) 70%);
 	mask: url(#clipping);
-	-webkit-mask: url(#clipping);
 }
 
 .loader svg {

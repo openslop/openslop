@@ -21,11 +21,11 @@ import {
 	openMenu,
 } from "@/app/components/canvas/__tests__/_mount";
 
+let canvas: ReturnType<typeof mountOnCanvas>;
+afterEach(() => canvas.unmount());
+
 describe("AttributeBadge", () => {
 	describe("count", () => {
-		let canvas: ReturnType<typeof mountOnCanvas>;
-		afterEach(() => canvas.unmount());
-
 		it("writes the count stepped to its element", async () => {
 			const rain = element("el", "sound", "", { loops: "12" });
 			canvas = mountOnCanvas([rain]);
@@ -49,9 +49,6 @@ describe("AttributeBadge", () => {
 	});
 
 	describe("a choice of options", () => {
-		let canvas: ReturnType<typeof mountOnCanvas>;
-		afterEach(() => canvas.unmount());
-
 		it("writes the option picked to its element, leaving the other settings", async () => {
 			const still = element("el", "image", "", {
 				motion: "none",
@@ -92,9 +89,6 @@ describe("AttributeBadge", () => {
 });
 
 describe("FlatAttribute", () => {
-	let canvas: ReturnType<typeof mountOnCanvas>;
-	afterEach(() => canvas.unmount());
-
 	const mount = (attributes: Record<string, string>, def: AttributeDef) => {
 		const mounted = element("el", "video", "", attributes);
 		canvas = mountOnCanvas([mounted]);

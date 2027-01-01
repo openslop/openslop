@@ -99,7 +99,6 @@ beforeEach(async () => {
 
 afterEach(() => {
 	act(() => root.unmount());
-	vi.useRealTimers();
 });
 
 /** The seek bar, laid out from x 100 to 500. */

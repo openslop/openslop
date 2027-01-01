@@ -96,7 +96,6 @@ beforeEach(() => {
 
 afterEach(() => {
 	act(() => root.unmount());
-	container.replaceChildren();
 });
 
 describe("edit_script read guard", () => {

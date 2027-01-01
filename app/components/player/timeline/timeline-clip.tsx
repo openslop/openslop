@@ -11,9 +11,9 @@ import type { ResultKind } from "@/lib/canvas/types";
 import { LOOP_FACES } from "@/lib/connectors/attributes/common";
 import { truncateMiddle } from "@/lib/format";
 import { lineText } from "@/lib/captions/caption-layout";
+import { useQueueSelector } from "@/lib/generation/generation-queue-provider";
 import { DitherLoader } from "@/app/components/canvas/elements/dither-loader";
 import { GenerationIndicator } from "@/app/components/canvas/elements/generation-indicator";
-import { useGenerationJob } from "@/app/components/canvas/hooks/use-generation-job";
 import { useQueuedReason } from "@/app/components/canvas/hooks/use-queued-reason";
 import type { GenerationJob } from "@/lib/generation/element-generation";
 import { mediaUrlAt } from "@/lib/render/clip-trim";
@@ -270,7 +270,7 @@ export function TimelineClip({
 	const { element } = clip;
 	const config = ELEMENT_CONFIGS[element.type];
 	const range = formatTimeRange(clip.start, clip.duration);
-	const job = useGenerationJob(element.id);
+	const job = useQueueSelector((q) => q.getJob(element.id));
 	const queuedReason = useQueuedReason(element.id);
 	const regenerating = job?.state === "generating";
 	const scene =
