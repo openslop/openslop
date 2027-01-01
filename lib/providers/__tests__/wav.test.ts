@@ -2,15 +2,13 @@ import { describe, expect, it } from "vitest";
 import { audioDurationSec } from "../audio-duration";
 import { wavFromPcm, type PcmFormat } from "../wav";
 
-const FLOAT_MONO: PcmFormat = {
-	audioFormat: 3,
-	bitsPerSample: 32,
+const MONO: PcmFormat = {
+	bitsPerSample: 16,
 	sampleRate: 44100,
 	channels: 1,
 };
 
-const INT_STEREO: PcmFormat = {
-	audioFormat: 1,
+const STEREO: PcmFormat = {
 	bitsPerSample: 16,
 	sampleRate: 8000,
 	channels: 2,
@@ -20,7 +18,7 @@ describe("wavFromPcm", () => {
 	it("states the format in a 44-byte header ahead of the samples", () => {
 		const pcm = Buffer.from([1, 2, 3, 4, 5, 6, 7, 8]);
 
-		const wav = wavFromPcm(pcm, INT_STEREO);
+		const wav = wavFromPcm(pcm, STEREO);
 
 		expect(wav.toString("latin1", 0, 4)).toBe("RIFF");
 		expect(wav.readUInt32LE(4)).toBe(wav.length - 8);
@@ -37,9 +35,9 @@ describe("wavFromPcm", () => {
 	});
 
 	it("writes a file a WAV reader measures at the PCM's own length", async () => {
-		const pcm = Buffer.alloc(44100 * 4 * 2);
+		const pcm = Buffer.alloc(44100 * 2 * 2);
 
-		const wav = wavFromPcm(pcm, FLOAT_MONO);
+		const wav = wavFromPcm(pcm, MONO);
 
 		expect(await audioDurationSec(new Uint8Array(wav).buffer)).toBeCloseTo(2);
 	});

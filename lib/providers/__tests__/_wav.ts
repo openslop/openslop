@@ -1,7 +1,6 @@
 import { pcmSilence, type PcmFormat, wavFromPcm } from "../wav";
 
 const MONO_16BIT: PcmFormat = {
-	audioFormat: 1,
 	bitsPerSample: 16,
 	sampleRate: 8000,
 	channels: 1,

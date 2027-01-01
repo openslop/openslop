@@ -1,6 +1,4 @@
 export type PcmFormat = {
-	/** The WAVE format code of the sample encoding, e.g. 1 integer, 3 float. */
-	audioFormat: number;
 	bitsPerSample: number;
 	sampleRate: number;
 	channels: number;
@@ -15,12 +13,12 @@ export function pcmDurationSec(byteLength: number, format: PcmFormat): number {
 	return byteLength / byteRate(format);
 }
 
-/** Zero bytes are silence only in linear PCM, not in mu-law or A-law. */
 export function pcmSilence(sec: number, format: PcmFormat): Buffer {
 	return Buffer.alloc(Math.round(sec * format.sampleRate) * blockAlign(format));
 }
 
 const HEADER_BYTES = 44;
+const WAVE_FORMAT_PCM = 1;
 
 export function wavFromPcm(pcm: Buffer, format: PcmFormat): Buffer {
 	const header = Buffer.alloc(HEADER_BYTES);
@@ -30,7 +28,7 @@ export function wavFromPcm(pcm: Buffer, format: PcmFormat): Buffer {
 	header.write("WAVE", 8);
 	header.write("fmt ", 12);
 	header.writeUInt32LE(16, 16);
-	header.writeUInt16LE(format.audioFormat, 20);
+	header.writeUInt16LE(WAVE_FORMAT_PCM, 20);
 	header.writeUInt16LE(format.channels, 22);
 	header.writeUInt32LE(format.sampleRate, 24);
 	header.writeUInt32LE(byteRate(format), 28);
