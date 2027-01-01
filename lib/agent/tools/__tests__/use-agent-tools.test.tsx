@@ -315,13 +315,14 @@ describe("generate", () => {
 		expect(queue.getJob("line")).not.toBeNull();
 	});
 
-	const generatedVideo = () =>
+	const generatedVideo = (options?: { pinned: boolean }) =>
 		queue.commitResult(
 			buildNode(
 				requireElement(editor, "video")[0] as GeneratableElement,
 				buildCtx(getCanvasElements(editor.children)),
 			),
 			{ videoUrl: "cat.mp4", durationSec: 15 },
+			options,
 		);
 
 	it("reads a result as stale once its element changes", async () => {
@@ -366,6 +367,16 @@ describe("generate", () => {
 
 	it("refuses an id that is not on the canvas", async () => {
 		expect((await generate(["ghost"])).ok).toBe(false);
+	});
+
+	it("generates a pinned element again only when it is named", async () => {
+		generatedVideo({ pinned: true });
+
+		expect(await generate()).toMatchObject({ output: { queued: ["line"] } });
+		expect(await generate(["video"])).toEqual({
+			ok: true,
+			output: { queued: ["video"], skipped: [] },
+		});
 	});
 
 	it("leaves the user's own file alone", async () => {
