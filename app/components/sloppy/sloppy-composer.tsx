@@ -13,6 +13,7 @@ import {
 	MediaPickerPopover,
 	useMediaPicker,
 } from "@/app/components/canvas/elements/media-picker";
+import { DropHint } from "@/app/components/drop-hint";
 import { TextModelSelect } from "@/app/components/models/text-model-select";
 import { withMediaNudge } from "@/lib/project/media-nudge";
 import { useProject } from "@/lib/project/use-project";
@@ -174,6 +175,9 @@ export function SloppyComposer() {
 					)}
 				</div>
 			</div>
+			{picker.upload.isDraggingOver && (
+				<DropHint>Drop files to attach them</DropHint>
+			)}
 		</PanelCard>
 	);
 }

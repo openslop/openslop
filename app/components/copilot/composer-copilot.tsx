@@ -58,6 +58,7 @@ import {
 } from "@/app/components/canvas/elements/asset-strip";
 import { SettingPill, type SettingPillOption } from "./setting-pill";
 import { IDEAS } from "./ideas";
+import { DropHint } from "@/app/components/drop-hint";
 import { TextModelSelect } from "@/app/components/models/text-model-select";
 import { YoloToggle } from "@/app/components/sloppy/yolo-toggle";
 
@@ -322,9 +323,7 @@ export default function ComposerCopilot({
 				</div>
 			</div>
 			{media.isDraggingOver && (
-				<div className="pointer-events-none absolute inset-0 flex items-center justify-center rounded-xl bg-card/90 font-body text-body text-foreground">
-					Drop files to add them to your media
-				</div>
+				<DropHint>Drop files to add them to your media</DropHint>
 			)}
 		</div>
 	);

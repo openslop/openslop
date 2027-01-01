@@ -11,6 +11,7 @@ const send = vi.fn();
 const stop = vi.fn();
 let loading = false;
 let uploading: string[] = [];
+let isDraggingOver = false;
 let attach: (urls: string[]) => void;
 
 const CAT = { name: "cat", kind: "image", url: "https://blob/cat.png" };
@@ -25,7 +26,7 @@ vi.mock("@/app/components/models/text-model-select", () => ({
 vi.mock("@/app/components/canvas/elements/media-picker", () => ({
 	useMediaPicker: ({ onPickMany }: { onPickMany: typeof attach }) => {
 		attach = onPickMany;
-		return { upload: { uploading } };
+		return { upload: { uploading, isDraggingOver } };
 	},
 	MediaPickerPopover: ({ children }: { children: ReactNode }) => children,
 }));
@@ -73,6 +74,7 @@ function render() {
 beforeEach(() => {
 	loading = false;
 	uploading = [];
+	isDraggingOver = false;
 	root = createRoot(container);
 	render();
 });
@@ -104,6 +106,16 @@ describe("SloppyComposer", () => {
 			["make them the heroes\n[Attached: cat, dog]"],
 			["now shorter"],
 		]);
+	});
+
+	it("says files can be dropped only while they are dragged over it", () => {
+		const hint = "Drop files to attach them";
+		expect(container.textContent).not.toContain(hint);
+
+		isDraggingOver = true;
+		render();
+
+		expect(container.textContent).toContain(hint);
 	});
 
 	it("holds the message while a file for it uploads", async () => {
