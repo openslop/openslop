@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { HexAlphaColorPicker, HexColorInput } from "react-colorful";
+import { NumberScrubber } from "@/components/ui/number-scrubber";
 import {
 	Popover,
 	PopoverContent,
@@ -54,6 +55,12 @@ function SwatchButton({
 	);
 }
 
+/** For `pointerdown`: blurring any later races the picker's own change, or the popover's unmount. */
+function commitTypedValue() {
+	if (document.activeElement instanceof HTMLElement)
+		document.activeElement.blur();
+}
+
 /**
  * Color picker in a popover: a saturation field with hue and opacity sliders,
  * hex entry, and the palette. A layer that can be switched off also gets a
@@ -85,10 +92,19 @@ export function ColorField({
 					<Swatch color={value} />
 				</PopoverTrigger>
 			</SimpleTooltip>
-			<PopoverContent align="end" aria-label={label} className="w-60 p-3">
+			<PopoverContent
+				align="end"
+				aria-label={label}
+				className="w-60 p-3"
+				onPointerDownOutside={commitTypedValue}
+			>
 				<PopoverHeader title={label} />
 
-				<HexAlphaColorPicker color={color} onChange={onChange} />
+				<HexAlphaColorPicker
+					color={color}
+					onChange={onChange}
+					onPointerDown={commitTypedValue}
+				/>
 
 				<div className="mt-3 flex items-center gap-2">
 					<HexColorInput
@@ -97,22 +113,17 @@ export function ColorField({
 						prefixed
 						alpha
 						aria-label={`${label} hex`}
-						className="h-7 w-full min-w-0 rounded-md bg-input px-2 font-numeric text-label-xs text-foreground uppercase outline-none focus-ring"
+						className="h-8 w-full min-w-0 rounded-md bg-input px-2 font-numeric text-label-xs text-foreground uppercase outline-none focus-ring"
 					/>
-					<label className="flex h-7 shrink-0 items-center rounded-md bg-input pr-1 pl-2 focus-within:ring-2 focus-within:ring-ring">
-						<span className="sr-only">{label} opacity</span>
-						<input
-							type="number"
-							min={0}
-							max={100}
-							value={alphaPercent(color)}
-							onChange={(event) =>
-								onChange(withAlphaPercent(color, event.target.valueAsNumber))
-							}
-							className="w-9 bg-transparent text-right font-numeric text-label-xs text-foreground outline-none"
-						/>
-						<span className="text-label-xs text-muted-foreground">%</span>
-					</label>
+					<NumberScrubber
+						label={`${label} opacity`}
+						value={alphaPercent(color)}
+						min={0}
+						max={100}
+						step={1}
+						suffix="%"
+						onChange={(percent) => onChange(withAlphaPercent(color, percent))}
+					/>
 				</div>
 
 				<div className="mt-3 grid grid-cols-7 gap-1.5 border-t border-border pt-3">

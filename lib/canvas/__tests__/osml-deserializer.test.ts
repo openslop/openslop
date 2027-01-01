@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { sceneMarker } from "../constants";
 import { serializeOSMLWithScenes } from "../osml-serializer";
 import { SCENE_TYPE } from "../types";
 import { element, stored } from "./_assets";
@@ -65,6 +66,22 @@ describe("deserializeWithScenes", () => {
 		expect(nodes.map((node) => node.type)).toEqual([
 			"asset_style",
 			"asset_references",
+		]);
+	});
+
+	it("keeps an element whose text holds a scene marker line", () => {
+		const text = `Intro${sceneMarker(2)}The cat sat.`;
+
+		const scenes = scenesOf(
+			serializeOSMLWithScenes([
+				scene([element("a", "speech", text)]),
+				scene([element("b", "speech", "after")]),
+			]),
+		);
+
+		expect(scenes.map(({ children }) => children.map(getPromptText))).toEqual([
+			[text],
+			["after"],
 		]);
 	});
 

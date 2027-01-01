@@ -37,8 +37,4 @@ describe("withAlphaPercent", () => {
 		expect(withAlphaPercent("#fb0", 100)).toBe("#ffbb00ff");
 		expect(withAlphaPercent("#fb08", 0)).toBe("#ffbb0000");
 	});
-
-	it("keeps the color when the field holds no number", () => {
-		expect(withAlphaPercent("#33669980", Number.NaN)).toBe("#33669980");
-	});
 });

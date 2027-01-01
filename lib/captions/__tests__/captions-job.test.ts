@@ -92,13 +92,13 @@ describe("an element's captions job", () => {
 			originalTextTimestamps: heard,
 		};
 		queue.commitResult(imageNode("speech"), captioned);
-		generateMock.mockResolvedValue({ durationSec: 2 });
+		generateMock.mockResolvedValue({ durationSec: 2, textTimestamps: [] });
 		queue.enqueueGraph([stt()]);
 		await vi.runAllTimersAsync();
 
 		expect(queue.getResult("speech")).toEqual(captioned);
 		expect(errorOf(queue.getGeneration(captionsNodeId("speech")))).toMatch(
-			/no words/,
+			/No words/,
 		);
 	});
 
