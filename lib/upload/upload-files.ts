@@ -20,7 +20,29 @@ type UploadKindSpec = {
 	contentTypes: readonly string[];
 	/** What the file picker offers. */
 	extensions: readonly string[];
+	/** Why a file of this type still can't be used, read from its contents. */
+	problem?: (file: File) => Promise<string | undefined>;
 };
+
+/** Chrome plays HEVC only with a hardware decoder, which Linux often lacks. */
+async function videoProblem(file: File): Promise<string | undefined> {
+	const { ALL_FORMATS, BlobSource, Input } = await import("mediabunny");
+	const input = new Input({
+		source: new BlobSource(file),
+		formats: ALL_FORMATS,
+	});
+	try {
+		const hevcTracks = await input.getVideoTracks({
+			filter: async (track) => (await track.getCodec()) === "hevc",
+		});
+		if (hevcTracks.length > 0)
+			return "uses HEVC. Export it as H.264 (MP4) and upload again.";
+	} catch {
+		return "can't be read. It may be damaged.";
+	} finally {
+		input.dispose();
+	}
+}
 
 export type FileKind = UploadKind | "font";
 
@@ -43,6 +65,7 @@ export const UPLOAD_KINDS: Record<FileKind, UploadKindSpec> = {
 		maxBytes: 500 * 1024 * 1024,
 		contentTypes: ["video/mp4", "video/quicktime", "video/webm"],
 		extensions: [".mp4", ".mov", ".webm"],
+		problem: videoProblem,
 	},
 	audio: {
 		noun: "audio",
@@ -124,9 +147,11 @@ async function classifyFile<K extends FileKind>(
 			name: file.name,
 			reason: `is not ${disjunction(kinds.map((k) => UPLOAD_KINDS[k].noun))}`,
 		};
-	const { maxBytes } = UPLOAD_KINDS[kind];
+	const { maxBytes, problem } = UPLOAD_KINDS[kind];
 	if (file.size > maxBytes)
 		return { name: file.name, reason: `is over ${maxBytes / 1024 / 1024} MB` };
+	const reason = await problem?.(file);
+	if (reason) return { name: file.name, reason };
 	return { file: new File([file], file.name, { type }), kind };
 }
 
