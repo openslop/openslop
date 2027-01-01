@@ -19,6 +19,7 @@ import {
 	listModels as catalogModels,
 } from "@/lib/connectors/models";
 import type { Provider } from "@/lib/connectors/types";
+import type { VisualSpan } from "@/lib/render/visual-spans";
 import type { RefineOp } from "@/lib/script/refine/types";
 import { toCaption } from "@/lib/captions/word-captions";
 
@@ -551,155 +552,97 @@ describe("executeToolCall", () => {
 		);
 	});
 
-	it("lengthens each video element too short for the speech under it", async () => {
-		const ops: RefineOp[][] = [];
-		const outcome = await executeToolCall(
-			{ toolName: "fit_durations", input: {} },
-			context({
-				estimateVisualSpans: () => [
-					{
-						id: "ai1",
-						type: "video",
-						sceneNumber: 1,
-						words: 12,
-						duration: { sec: 4, maxSec: 15 },
+	describe("fit_durations", () => {
+		const tooShort: VisualSpan = {
+			id: "ai1",
+			type: "video",
+			sceneNumber: 1,
+			words: 12,
+			duration: { sec: 4, maxSec: 15 },
+		};
+		const covered: VisualSpan = {
+			...tooShort,
+			id: "vid1",
+			duration: { sec: 5, maxSec: 15 },
+		};
+		const still: VisualSpan = {
+			id: "img1",
+			type: "image",
+			sceneNumber: 1,
+			words: 90,
+		};
+
+		const fit = async (spans: VisualSpan[], element_ids?: string[]) => {
+			const edits: RefineOp[][] = [];
+			const outcome = await executeToolCall(
+				{ toolName: "fit_durations", input: { element_ids } },
+				context({
+					estimateVisualSpans: () => spans,
+					editScript: (ops) => {
+						edits.push(ops);
+						return { applied: ops.length, failures: [], inserted: [] };
 					},
-					{
-						id: "img1",
-						type: "image",
-						sceneNumber: 1,
-						words: 90,
-					},
-				],
-				editScript: (applied) => {
-					ops.push(applied);
-					return { applied: applied.length, failures: [], inserted: [] };
-				},
-			}),
-		);
+				}),
+			);
+			return { edits, output: outcome.ok && outcome.output };
+		};
 
-		expect(ops).toEqual([[{ op: "set", id: "ai1", attrs: { duration: "5" } }]]);
-		expect(outcome.ok && outcome.output).toContain(
-			"Scene 1 video ai1: 4s to 5s, for about 5.00s of estimated speech and leeway.",
-		);
-		expect(outcome.ok && outcome.output).toContain("Fitted 1 of 1.");
-		expect(outcome.ok && outcome.output).toContain(
-			"1 image or video left alone.",
-		);
-	});
+		it("lengthens each video element too short for the speech under it", async () => {
+			const { edits, output } = await fit([tooShort, still]);
 
-	it("names a video element whose speech outruns the longest option instead of hiding the clamp", async () => {
-		const outcome = await executeToolCall(
-			{ toolName: "fit_durations", input: { element_ids: ["vid1"] } },
-			context({
-				estimateVisualSpans: () => [
-					{
-						id: "ai1",
-						type: "video",
-						sceneNumber: 1,
-						words: 12,
-						duration: { sec: 4, maxSec: 15 },
-					},
-					{
-						id: "vid1",
-						type: "video",
-						sceneNumber: 2,
-						words: 180,
-						duration: { sec: 15, maxSec: 15 },
-					},
-				],
-			}),
-		);
+			expect(edits).toEqual([
+				[{ op: "set", id: "ai1", attrs: { duration: "5" } }],
+			]);
+			expect(output).toContain(
+				"Scene 1 video ai1: 4s to 5s, for about 5.00s of estimated speech and leeway.",
+			);
+			expect(output).toContain("Fitted 1 of 1.");
+			expect(output).toContain("1 image or video left alone.");
+		});
 
-		expect(outcome.ok && outcome.output).toContain("Scene 2 video vid1 needs");
-		expect(outcome.ok && outcome.output).toContain("split the speech");
-		expect(outcome.ok && outcome.output).not.toContain("ai1");
-		expect(outcome.ok && outcome.output).not.toContain("already cover");
-	});
+		it("names a video element whose speech outruns the longest option instead of hiding the clamp", async () => {
+			const longSpeech: VisualSpan = {
+				...covered,
+				sceneNumber: 2,
+				words: 180,
+				duration: { sec: 15, maxSec: 15 },
+			};
+			const { output } = await fit([tooShort, longSpeech], ["vid1"]);
 
-	it("leaves durations alone when every video element already covers its speech", async () => {
-		const outcome = await executeToolCall(
-			{ toolName: "fit_durations", input: { element_ids: ["vid1"] } },
-			context({
-				estimateVisualSpans: () => [
-					{
-						id: "vid1",
-						type: "video",
-						sceneNumber: 1,
-						words: 12,
-						duration: { sec: 5, maxSec: 15 },
-					},
-				],
-			}),
-		);
+			expect(output).toContain("Scene 2 video vid1 needs");
+			expect(output).toContain("split the speech");
+			expect(output).not.toContain("ai1");
+			expect(output).not.toContain("already cover");
+		});
 
-		expect(outcome.ok && outcome.output).toContain("nothing to change");
-	});
+		it("leaves durations alone when every video element already covers its speech", async () => {
+			const { output } = await fit([covered], ["vid1"]);
 
-	it("names element_ids that match no visual instead of reporting a clean pass", async () => {
-		const outcome = await executeToolCall(
-			{ toolName: "fit_durations", input: { element_ids: ["vid1", "nope"] } },
-			context({
-				estimateVisualSpans: () => [
-					{
-						id: "vid1",
-						type: "video",
-						sceneNumber: 1,
-						words: 12,
-						duration: { sec: 5, maxSec: 15 },
-					},
-				],
-			}),
-		);
+			expect(output).toContain("nothing to change");
+		});
 
-		expect(outcome.ok && outcome.output).toContain(
-			"Not a visual on the canvas: nope.",
-		);
-	});
+		it("names element_ids that match no visual instead of reporting a clean pass", async () => {
+			const { output } = await fit([covered], ["vid1", "nope"]);
 
-	it("fits the whole canvas when element_ids is empty", async () => {
-		const ops: RefineOp[][] = [];
-		const outcome = await executeToolCall(
-			{ toolName: "fit_durations", input: { element_ids: [] } },
-			context({
-				estimateVisualSpans: () => [
-					{
-						id: "ai1",
-						type: "video",
-						sceneNumber: 1,
-						words: 12,
-						duration: { sec: 4, maxSec: 15 },
-					},
-				],
-				editScript: (applied) => {
-					ops.push(applied);
-					return { applied: applied.length, failures: [], inserted: [] };
-				},
-			}),
-		);
+			expect(output).toContain("Not a visual on the canvas: nope.");
+		});
 
-		expect(ops).toEqual([[{ op: "set", id: "ai1", attrs: { duration: "5" } }]]);
-		expect(outcome.ok && outcome.output).toContain("Fitted 1 of 1.");
-	});
+		it("fits the whole canvas when element_ids is empty", async () => {
+			const { edits, output } = await fit([tooShort], []);
 
-	it("says there is nothing to fit when only stills are in scope", async () => {
-		const outcome = await executeToolCall(
-			{ toolName: "fit_durations", input: {} },
-			context({
-				estimateVisualSpans: () => [
-					{
-						id: "img1",
-						type: "image",
-						sceneNumber: 1,
-						words: 90,
-					},
-				],
-			}),
-		);
+			expect(edits).toEqual([
+				[{ op: "set", id: "ai1", attrs: { duration: "5" } }],
+			]);
+			expect(output).toContain("Fitted 1 of 1.");
+		});
 
-		expect(outcome.ok && outcome.output).toContain(
-			"No video element to generate has speech under it in scope.",
-		);
+		it("says there is nothing to fit when only stills are in scope", async () => {
+			const { output } = await fit([still]);
+
+			expect(output).toContain(
+				"No video element to generate has speech under it in scope.",
+			);
+		});
 	});
 
 	it("says the canvas has no speech rather than reporting an empty table", async () => {
