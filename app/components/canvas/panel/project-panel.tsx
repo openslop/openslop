@@ -3,6 +3,7 @@
 import {
 	FilmSlate,
 	Hourglass,
+	Tag,
 	Template,
 	Translate,
 	type IconComponent,
@@ -15,7 +16,10 @@ import { languageLabel } from "@/lib/project/language";
 import { videoFormatLabel } from "@/lib/project/video-format";
 import { videoLengthLabel } from "@/lib/project/video-length";
 import { getTemplateById } from "@/lib/templates/templates";
-import { ProjectCostBadge } from "@/app/components/project-cost-badge";
+import { UsdAmount } from "@/app/components/usd-amount";
+import { Badge } from "@/components/ui/badge";
+import { useProjectId } from "@/lib/project/project-provider";
+import { useProjectCostUsd } from "@/lib/project/project-cost";
 import { PanelCard, PanelField } from "./panel-card";
 
 const ASK_SLOPPY = "Ask Sloppy to change this";
@@ -64,6 +68,7 @@ function YoloField() {
 }
 
 export function ProjectPanel() {
+	const usd = useProjectCostUsd(useProjectId());
 	const { language, length, format, template } = useProject(
 		(state) => state.scriptSettings,
 	);
@@ -96,7 +101,10 @@ export function ProjectPanel() {
 			/>
 			<YoloField />
 			<PanelField label="Cost">
-				<ProjectCostBadge size="xsLabel" />
+				<Badge variant="subtle" size="xsLabel">
+					<Tag />
+					<UsdAmount usd={usd} />
+				</Badge>
 			</PanelField>
 		</PanelCard>
 	);

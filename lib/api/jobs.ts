@@ -2,40 +2,25 @@ import "server-only";
 import isUndefined from "lodash/isUndefined";
 import omitBy from "lodash/omitBy";
 import { z } from "zod";
-import { BundleResponseSchema, type BundleResponse } from "./asset-bundle";
+import type { BundleResponse } from "./asset-bundle";
+import { JobRowSchema } from "./job-row";
 import {
 	ASSET_CONNECTOR_TYPES,
 	type ConnectorType,
 } from "@/lib/connectors/types";
-import { modelRefSchema } from "@/lib/connectors/models";
-import {
-	JOB_STATUSES,
-	type JobStatus,
-	LIVE_STATUSES,
-} from "@/lib/gateway/base";
+import { type JobStatus, LIVE_STATUSES } from "@/lib/gateway/base";
 import { selectColumns } from "@/lib/supabase/select-columns";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
 
-const JobRowSchema = z.object({
-	id: z.string(),
-	user_id: z.string(),
-	project_id: z.string().nullable(),
+const AssetJobRowSchema = JobRowSchema.extend({
 	connector_type: z.enum(ASSET_CONNECTOR_TYPES),
-	status: z.enum(JOB_STATUSES),
-	request: modelRefSchema.loose(),
-	result: BundleResponseSchema.nullable(),
-	metadata: z.record(z.string(), z.unknown()),
-	error: z.string().nullable(),
-	cost_usd: z.number().nullable(),
-	created_at: z.string(),
-	updated_at: z.string(),
 });
 
-export type JobRow = z.infer<typeof JobRowSchema>;
+export type AssetJobRow = z.infer<typeof AssetJobRowSchema>;
 
 /** What the poll answers with, plus what the deadline reads. */
-const JobPollRowSchema = JobRowSchema.pick({
+const JobPollRowSchema = AssetJobRowSchema.pick({
 	id: true,
 	connector_type: true,
 	status: true,
@@ -53,7 +38,7 @@ export async function createJob(input: {
 	userId: string;
 	projectId?: string | null;
 	connectorType: ConnectorType;
-	request: JobRow["request"];
+	request: z.infer<typeof JobRowSchema>["request"];
 	status?: JobStatus;
 }): Promise<{ id: string }> {
 	const supabase = createServiceClient();
@@ -90,7 +75,7 @@ export async function getJob(
 
 export async function loadJobForProcessing(
 	jobId: string,
-): Promise<JobRow | null> {
+): Promise<AssetJobRow | null> {
 	const supabase = createServiceClient();
 	const { data, error } = await supabase
 		.from("jobs")
@@ -98,7 +83,7 @@ export async function loadJobForProcessing(
 		.eq("id", jobId)
 		.maybeSingle();
 	if (error) throw new Error(`Failed to load job: ${error.message}`);
-	return data ? JobRowSchema.parse(data) : null;
+	return data ? AssetJobRowSchema.parse(data) : null;
 }
 
 export async function claimJob(jobId: string): Promise<boolean> {
