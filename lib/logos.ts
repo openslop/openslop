@@ -5,6 +5,7 @@ export type Logo = { light: string; dark?: string };
 const HAS_WHITE_COPY = {
 	amp: false,
 	antigravity: false,
+	bfl: true,
 	cartesia: true,
 	claude: false,
 	codex: true,

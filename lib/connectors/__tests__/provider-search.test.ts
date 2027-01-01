@@ -18,6 +18,7 @@ describe("searchProviders", () => {
 			"runware",
 			"cartesia",
 			"elevenlabs",
+			"bfl",
 		]);
 	});
 
