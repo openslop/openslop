@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useSlateSelector } from "slate-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ThumbnailGrid } from "@/components/ui/thumbnail";
+import { useShallow } from "zustand/react/shallow";
 import { shallow } from "zustand/shallow";
 import { getAssets, requireAsset } from "@/lib/canvas/assets";
 import { elementOffers } from "@/lib/canvas/element-connector";
@@ -15,18 +16,16 @@ import {
 	type MediaContentType,
 } from "@/lib/canvas/types";
 import { REFERENCE_IMAGES_ATTR } from "@/lib/connectors/attributes/reference-images";
-import {
-	errorOf,
-	type ElementGeneration,
-} from "@/lib/generation/element-generation";
+import { errorOf } from "@/lib/generation/element-generation";
 import {
 	useGenerationQueue,
 	useQueueSelector,
 } from "@/lib/generation/generation-queue-provider";
+import type { GenerationQueue } from "@/lib/generation/queue";
 import { findMedia } from "@/lib/project/media";
 import { useMediaUpload } from "@/lib/project/use-media-upload";
 import { useProject } from "@/lib/project/use-project";
-import { UploadKindSchema, type UploadKind } from "@/lib/upload/upload-files";
+import { UploadKindSchema } from "@/lib/upload/upload-files";
 import { AssetTile } from "../elements/asset-tile";
 import { AudioCard } from "../elements/audio-card";
 import { ELEMENT_CONFIGS } from "../elements/element-configs";
@@ -40,28 +39,26 @@ import {
 import { uploadingTiles } from "../elements/uploading-tile";
 import { PanelCard } from "../panel/panel-card";
 import { AddButton } from "@/components/ui/add-button";
+import { failedJobIds, runningJobIds } from "./draft-job";
 import { LibraryTile } from "./library-tile";
 import { draftIdsOf } from "./media-panel-context";
 import { useQueuedReason } from "../hooks/use-queued-reason";
 
-const showsDraft = (generation: ElementGeneration) =>
-	generation.job !== null || errorOf(generation) !== null;
+const shownJobIds = (queue: GenerationQueue, draftId: string) => [
+	...runningJobIds(queue, draftId),
+	...failedJobIds(queue, draftId),
+];
 
-function DraftTile({ id, kind }: { id: string; kind: UploadKind }) {
+function DraftJobTile({ id, type }: { id: string; type: MediaContentType }) {
 	const queue = useGenerationQueue();
-	const type = useSlateSelector(
-		(editor) =>
-			getAssets(editor.children).find((asset) => asset.id === id)?.type,
-	);
 	const generation = useQueueSelector((q) => q.getGeneration(id));
 	const queuedReason = useQueuedReason(id);
-	if (!type || !isMediaDraftType(type) || !showsDraft(generation)) return null;
 	const { job } = generation;
 	const error = errorOf(generation);
 	const failure = error && <ErrorMessage message={error} />;
-	const { label, Icon } = ELEMENT_CONFIGS[draftedType(type)];
+	const { label, Icon } = ELEMENT_CONFIGS[type];
 	const cancel = () => queue.cancel(id);
-	if (kind === "audio")
+	if (CONTENT_TYPES[type].outputKind === "audio")
 		return (
 			<AudioCard name={label}>
 				{job && (
@@ -86,6 +83,18 @@ function DraftTile({ id, kind }: { id: string; kind: UploadKind }) {
 			{failure}
 		</AssetTile>
 	);
+}
+
+function DraftJobTiles({ draftId }: { draftId: string }) {
+	const type = useSlateSelector(
+		(editor) =>
+			getAssets(editor.children).find((asset) => asset.id === draftId)?.type,
+	);
+	const ids = useQueueSelector(useShallow((q) => shownJobIds(q, draftId)));
+	if (!type || !isMediaDraftType(type)) return null;
+	return ids.map((id) => (
+		<DraftJobTile key={id} id={id} type={draftedType(type)} />
+	));
 }
 
 export function MediaLibrary({ type }: { type: MediaContentType }) {
@@ -113,7 +122,7 @@ export function MediaLibrary({ type }: { type: MediaContentType }) {
 		shallow,
 	);
 	const showsDrafts = useQueueSelector((q) =>
-		draftIds.some((id) => showsDraft(q.getGeneration(id))),
+		draftIds.some((id) => shownJobIds(q, id).length > 0),
 	);
 
 	return (
@@ -135,7 +144,7 @@ export function MediaLibrary({ type }: { type: MediaContentType }) {
 					<ThumbnailGrid columns={MEDIA_KINDS[kind].columns}>
 						{uploadingTiles(uploadingHere)}
 						{draftIds.map((id) => (
-							<DraftTile key={id} id={id} kind={kind} />
+							<DraftJobTiles key={id} draftId={id} />
 						))}
 						{items.map((item) => (
 							<LibraryTile

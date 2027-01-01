@@ -56,10 +56,13 @@ export class GenerationQueue {
 	}
 
 	onCommitted = this.committed.subscribe;
+	/** Adds a version to its element without making it the current one. */
+	recordVersion = this.committed.notify;
 
 	subscribe = (listener: () => void) => this.store.subscribe(listener);
 	getGeneration = (id: string): ElementGeneration => this.store.get(id);
 	getJob = (id: string): GenerationJob | null => this.store.get(id).job;
+	getIds = (): string[] => this.store.ids();
 	getJobIds = (): string[] =>
 		this.store.ids().filter((id) => this.getJob(id) !== null);
 	getVersion = (id: string): Version | null => versionOf(this.store.get(id));
@@ -122,6 +125,11 @@ export class GenerationQueue {
 
 	setError(elementId: string, message: string) {
 		this.store.setOutcome(elementId, failedOutcome(message));
+		this.store.notify();
+	}
+
+	clearErrors(ids: string[]) {
+		for (const id of ids) this.store.clearError(id);
 		this.store.notify();
 	}
 
@@ -256,7 +264,7 @@ export class GenerationQueue {
 			);
 			if (signal.aborted) return;
 			if ("lands" in node) {
-				node.lands(result);
+				node.lands(result, inputs);
 				this.store.dropJob(elementId);
 				this.store.notify();
 				return;

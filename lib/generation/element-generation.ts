@@ -121,13 +121,16 @@ export class GenerationStore {
 		this.generations.set(id, { ...this.get(id), job });
 	}
 
+	clearError(id: string) {
+		const generation = this.get(id);
+		if (errorOf(generation) !== null)
+			this.generations.set(id, { ...generation, outcome: EMPTY });
+	}
+
 	/** Drops the failure being retried, so any failure it settles into is from this job. */
 	enqueue(id: string) {
-		const { outcome } = this.get(id);
-		this.generations.set(id, {
-			job: { state: "queued" },
-			outcome: outcome.state === "failed" ? EMPTY : outcome,
-		});
+		this.clearError(id);
+		this.setJob(id, { state: "queued" });
 	}
 
 	start(id: string) {

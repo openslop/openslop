@@ -7,7 +7,7 @@ import type {
 	ModelRef,
 } from "@/lib/connectors/types";
 import type { ProjectData } from "@/lib/project/store";
-import type { NodeInputs } from "./inputs";
+import type { GenerationInputs, NodeInputs } from "./inputs";
 
 export type NodeId = string;
 
@@ -30,7 +30,9 @@ type NodeBase = {
 export type ElementNode = NodeBase & { elementType: ElementType };
 
 /** Hands its result on and keeps none of its own. */
-export type LandingNode = NodeBase & { lands: (result: AssetResult) => void };
+export type LandingNode = NodeBase & {
+	lands: (result: AssetResult, inputs: GenerationInputs) => void;
+};
 
 export type GenerationNode = ElementNode | LandingNode;
 
