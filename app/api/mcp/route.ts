@@ -1,7 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { handleMcp } from "@/lib/agent/mcp/server";
 import { userOf } from "@/lib/api/auth";
-import { withErrorEnvelope } from "@/lib/api/with-auth";
+import { withErrorEnvelope } from "@/lib/api/with-error-envelope";
 import { supabaseAnonKey, supabaseUrl } from "@/lib/supabase/env";
 
 /** A 401 points the agent to Supabase's OAuth server; after sign-in it sends the user's token. */

@@ -114,7 +114,7 @@ The harness is client-side, so Sloppy works through the same canvas, queue and s
 | **Job**          | `jobs`                 | A row an asset route hands to a Vercel Queue worker, which calls the provider and uploads the result to Blob. The client polls it. |
 | **Provider key** | `provider_keys`, Vault | A user's key for a vendor. Read by the service role only for the request that uses it, never sent to a client.                     |
 
-`proxy.ts` refreshes the Supabase session; `withSession` guards the routes, and `withHostedBalance` also checks the balance on the hosted agent and asset routes.
+`proxy.ts` refreshes the Supabase session; `route-handler.ts` guards the routes, and also checks the balance on the hosted agent and asset routes.
 
 ## Onboarding
 

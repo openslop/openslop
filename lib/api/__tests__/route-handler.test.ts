@@ -5,12 +5,14 @@ import { bodySchema, hostedModel } from "../generation-schema";
 import {
 	createHostedRouteHandler,
 	createPublicQueryRouteHandler,
+	createSessionParamRouteHandler,
 	createSessionRouteHandler,
 } from "../route-handler";
 
+const mockReadBalanceUsd = vi.fn();
 vi.mock("@/lib/user/balance", async (importOriginal) => ({
 	...(await importOriginal()),
-	readBalanceUsd: async () => 5,
+	readBalanceUsd: () => mockReadBalanceUsd(),
 }));
 vi.mock("@/lib/supabase/server", () => ({ createClient: async () => ({}) }));
 
@@ -21,6 +23,7 @@ vi.mock("../auth", () => ({
 
 beforeEach(() => {
 	mockGetUser.mockResolvedValue({ id: "user-1" });
+	mockReadBalanceUsd.mockResolvedValue(5);
 });
 
 const schema = bodySchema(hostedModel("image"), {});
@@ -41,6 +44,27 @@ describe("createHostedRouteHandler", () => {
 		expect(res.status).toBe(400);
 		expect((await res.json()).error).toBe("prompt is required");
 	});
+
+	it("turns a caller away for who they are, then for their balance, before reading the input", async () => {
+		const handler = createHostedRouteHandler({
+			schema,
+			label: "TestRoute",
+			handle: async () => NextResponse.json({}),
+		});
+		const sendBadInput = () =>
+			handler(
+				new NextRequest("http://localhost/api/test", {
+					method: "POST",
+					body: "{",
+				}),
+			);
+
+		mockReadBalanceUsd.mockResolvedValue(0);
+		expect((await sendBadInput()).status).toBe(402);
+
+		mockGetUser.mockResolvedValue(null);
+		expect((await sendBadInput()).status).toBe(401);
+	});
 });
 
 describe("createSessionRouteHandler", () => {
@@ -58,6 +82,25 @@ describe("createSessionRouteHandler", () => {
 		);
 		expect(res.status).toBe(400);
 		expect(await res.json()).toEqual({ error: "Invalid JSON" });
+	});
+});
+
+describe("createSessionParamRouteHandler", () => {
+	it("says a path names nothing only to someone signed in", async () => {
+		const handler = createSessionParamRouteHandler({
+			schema: z.object({ id: z.uuid() }),
+			label: "TestParamRoute",
+			handle: async ({ params }) => NextResponse.json(params),
+		});
+		const open = (id: string) =>
+			handler(new NextRequest("http://localhost/api/test"), {
+				params: Promise.resolve({ id }),
+			});
+
+		expect((await open("nope")).status).toBe(404);
+
+		mockGetUser.mockResolvedValue(null);
+		expect((await open("nope")).status).toBe(401);
 	});
 });
 

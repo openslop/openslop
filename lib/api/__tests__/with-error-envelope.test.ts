@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { logger } from "../logger";
 import { MissingProviderKeyError } from "../provider-keys";
-import { withErrorEnvelope } from "../with-auth";
+import { withErrorEnvelope } from "../with-error-envelope";
 
 vi.mock("next/headers", () => ({
 	headers: async () => new Headers({ "x-vercel-id": "iad1::abc-123" }),
