@@ -45,7 +45,6 @@ const CARTESIA_SPEED: Record<TTSSpeed, number> = {
 
 const ENCODING: RawEncoding = "pcm_s16le";
 const STREAMED_FORMAT: PcmFormat = {
-	audioFormat: 1,
 	bitsPerSample: 16,
 	sampleRate: SAMPLE_RATE,
 	channels: 1,
