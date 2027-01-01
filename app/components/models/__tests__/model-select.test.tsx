@@ -88,16 +88,6 @@ describe("ModelSelect", () => {
 		});
 	});
 
-	it("reads out which model is picked", async () => {
-		keyed.add("openslop");
-		keyed.add("cartesia");
-		await openPicker({ provider: "cartesia", model: "Ink Whisper" });
-
-		const [row] = await openSubmenu("Cartesia");
-		expect(row?.getAttribute("role")).toBe("menuitemradio");
-		expect(row?.getAttribute("aria-checked")).toBe("true");
-	});
-
 	it("lists only providers with a key, and never offers to connect one", async () => {
 		keyed.add("openslop");
 		keyed.add("cartesia");

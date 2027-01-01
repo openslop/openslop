@@ -100,6 +100,18 @@ describe("the export popover", () => {
 		expect(runRender).toHaveBeenCalledExactlyOnceWith({ series: [{}] }, "4K");
 	});
 
+	it("can export again once a video is done", async () => {
+		vi.mocked(runRender).mockImplementation(async function* () {
+			yield { type: "done", url: "https://cdn/out.mp4", size: 1024 };
+		});
+		await startExport();
+
+		await clickButton("Export again");
+		await startExport();
+
+		expect(runRender).toHaveBeenCalledTimes(2);
+	});
+
 	it("says why an export failed, and can start it again", async () => {
 		vi.mocked(runRender).mockImplementation(async function* () {
 			yield { type: "progress", progress: 0.4 };

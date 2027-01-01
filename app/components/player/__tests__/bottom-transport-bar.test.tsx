@@ -130,20 +130,27 @@ describe("BottomTransportBar", () => {
 		expect(document.querySelector('[data-testid="preview"]')).not.toBeNull();
 	});
 
-	it("steps scenes with the player hidden, and shows where it is", async () => {
+	it("steps to the next scene and back with the player hidden, and shows where it is", async () => {
 		await click('[aria-label="Hidden"]');
 
 		await click('button[aria-label="Next scene"]');
-
 		expect(
 			document.querySelector('button[aria-label="Scroll to Scene 2"]'),
+		).not.toBeNull();
+
+		await click('button[aria-label="Previous scene"]');
+		expect(
+			document.querySelector('button[aria-label="Scroll to Scene 1"]'),
 		).not.toBeNull();
 	});
 
 	it("seeks to the point of the video the seek bar is pressed at", () => {
-		pointer(seekBarAt100(), "pointerdown", 200);
+		const seekBar = seekBarAt100();
+
+		pointer(seekBar, "pointerdown", 200);
 
 		expect(video.frame).toBe(60);
+		expect(seekBar.getAttribute("aria-valuenow")).toBe("25");
 	});
 
 	it("previews the scene under the pointer, its picture once the pointer holds still", () => {

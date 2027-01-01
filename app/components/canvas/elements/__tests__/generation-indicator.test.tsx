@@ -1,57 +1,51 @@
 // @vitest-environment happy-dom
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act } from "react";
+import { act, type ComponentProps } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { renderToStaticMarkup } from "react-dom/server";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { GenerationIndicator } from "../generation-indicator";
 
-const render = (node: React.ReactNode) =>
-	renderToStaticMarkup(<TooltipProvider>{node}</TooltipProvider>);
+const container = document.body.appendChild(document.createElement("div"));
+let root: Root;
+
+beforeEach(() => {
+	vi.useFakeTimers();
+	root = createRoot(container);
+});
+
+afterEach(() => act(() => root.unmount()));
+
+const render = (props: ComponentProps<typeof GenerationIndicator>) =>
+	act(() =>
+		root.render(
+			<TooltipProvider>
+				<GenerationIndicator {...props} />
+			</TooltipProvider>,
+		),
+	);
+
+const label = () =>
+	container.querySelector('[role="status"]')?.getAttribute("aria-label");
+const shown = () => container.querySelector('[role="status"]')?.textContent;
 
 describe("GenerationIndicator", () => {
 	it("names what a queued element waits on, keeping the short label on screen", () => {
-		const reason = "Waiting for the still frame";
-		const html = render(
-			<GenerationIndicator job={{ state: "queued" }} queuedReason={reason} />,
-		);
-		expect(html).toContain(`aria-label="${reason}"`);
-		expect(html).toMatch(/<span aria-hidden="true" class="[^"]*">Queued…</);
+		render({
+			job: { state: "queued" },
+			queuedReason: "Waiting for the still frame",
+		});
+
+		expect(label()).toBe("Waiting for the still frame");
+		expect(shown()).toBe("Queued…");
 	});
-});
-
-describe("GenerationIndicator clock", () => {
-	const container = document.body.appendChild(document.createElement("div"));
-	let root: Root;
-
-	beforeEach(() => {
-		vi.useFakeTimers();
-		root = createRoot(container);
-	});
-
-	afterEach(() => {
-		act(() => root.unmount());
-	});
-
-	const label = () =>
-		container.querySelector('[role="status"]')?.getAttribute("aria-label");
-	const shown = () =>
-		container.querySelector('[role="status"] [aria-hidden="true"].shimmer')
-			?.textContent;
 
 	it("counts whole seconds from when the job started, on its own", async () => {
 		vi.setSystemTime(10_000);
-		await act(async () =>
-			root.render(
-				<TooltipProvider>
-					<GenerationIndicator
-						job={{ state: "generating", startedAt: 7_000 }}
-						queuedReason={null}
-					/>
-				</TooltipProvider>,
-			),
-		);
+		render({
+			job: { state: "generating", startedAt: 7_000 },
+			queuedReason: null,
+		});
 		expect(label()).toBe("Generating 3s");
 		expect(shown()).toBe("3s");
 

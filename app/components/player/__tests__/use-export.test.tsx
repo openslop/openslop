@@ -1,34 +1,22 @@
 // @vitest-environment happy-dom
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act } from "react";
+import { act, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { toast } from "sonner";
+import { Toaster } from "sonner";
+import { click, clickButton } from "@/app/components/canvas/__tests__/_mount";
+import { layoutOf } from "@/lib/render/__tests__/_layout";
 import { runRender, type RenderUpdate } from "@/lib/render/render-client";
-import type { RenderLayout } from "@/lib/render/types";
+import { sleep } from "@/lib/utils";
 import { useExport } from "../use-export";
 
-vi.mock("sonner", () => ({
-	toast: { custom: vi.fn(), error: vi.fn(), dismiss: vi.fn() },
-}));
 vi.mock("@/lib/render/render-client", () => ({ runRender: vi.fn() }));
-vi.mock("../export-toast", () => ({
-	ExportProgressToast: (props: { progress: number; onView: () => void }) => (
-		<button data-toast={`progress ${props.progress}`} onClick={props.onView} />
-	),
-	ExportDoneToast: (props: {
-		url: string;
-		size: number;
-		onView: () => void;
-	}) => (
-		<button
-			data-toast={`done ${props.url} ${props.size}`}
-			onClick={props.onView}
-		/>
-	),
-}));
 
-const LAYOUT = { series: [], sequences: {} } as unknown as RenderLayout;
+const DONE: RenderUpdate = {
+	type: "done",
+	url: "https://cdn/out.mp4",
+	size: 1024,
+};
 
 let hook: ReturnType<typeof useExport>;
 function Reader({ onRead }: { onRead: (value: typeof hook) => void }) {
@@ -37,134 +25,149 @@ function Reader({ onRead }: { onRead: (value: typeof hook) => void }) {
 }
 
 const container = document.body.appendChild(document.createElement("div"));
-const toastContainer = document.body.appendChild(document.createElement("div"));
 let root: Root;
-let toastRoot: Root;
 
-/** A render that reports `updates`, then stays in flight unless it `fails`. */
-function renderReports(updates: RenderUpdate[], fails?: Error) {
+/** A render that reports `updates`, then stays in flight. */
+function renderReports(...updates: RenderUpdate[]) {
 	vi.mocked(runRender).mockImplementation(async function* () {
 		yield* updates;
-		if (fails) throw fails;
 		await new Promise(() => {});
 	});
 }
 
-const startExport = () =>
-	act(async () => {
-		void hook.exportVideo(LAYOUT, "4K");
+/** A render that gets going, then fails at a later poll. */
+function renderFails(message: string) {
+	vi.mocked(runRender).mockImplementation(async function* () {
+		yield { type: "progress", progress: 0.4 };
+		await sleep(1_000);
+		throw new Error(message);
 	});
-
-/** Draws what the last `toast.custom` call would show and returns its card. */
-function shownToast(): HTMLElement | null {
-	const draw = vi.mocked(toast.custom).mock.lastCall?.[0];
-	if (!draw) return null;
-	act(() => toastRoot.render(draw("export")));
-	return toastContainer.querySelector<HTMLElement>("[data-toast]");
 }
 
-beforeEach(() => {
+const renderWithToaster = (exporting: ReactNode) =>
+	act(() =>
+		root.render(
+			<>
+				{exporting}
+				<Toaster />
+			</>,
+		),
+	);
+
+const pass = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
+
+/** React repaints once an act ends, and a toast takes three repaints to swap or leave. */
+async function toastsSettle() {
+	await pass(500);
+	await pass(500);
+	await pass(500);
+}
+
+async function startExport() {
+	await act(async () => void hook.exportVideo(layoutOf([]), "4K"));
+	await toastsSettle();
+}
+
+const progress = () =>
+	container
+		.querySelector('[role="progressbar"]')
+		?.getAttribute("aria-valuenow");
+const download = () =>
+	container.querySelector<HTMLAnchorElement>("a[download]")?.href;
+const toasts = () => container.querySelectorAll("[data-sonner-toast]");
+
+beforeEach(async () => {
+	vi.useFakeTimers();
 	root = createRoot(container);
-	toastRoot = createRoot(toastContainer);
-	act(() => root.render(<Reader onRead={(read) => (hook = read)} />));
+	renderWithToaster(<Reader onRead={(read) => (hook = read)} />);
+	await toastsSettle();
 });
 
-afterEach(() =>
-	act(() => {
-		root.unmount();
-		toastRoot.unmount();
-	}),
-);
+afterEach(() => act(() => root.unmount()));
 
 describe("useExport", () => {
 	it("shows progress in a toast while the popover is closed", async () => {
-		renderReports([{ type: "progress", progress: 0.4 }]);
+		renderReports({ type: "progress", progress: 0.4 });
 
 		await startExport();
 
-		expect(shownToast()?.dataset.toast).toBe("progress 0.4");
-		expect(toast.custom).toHaveBeenLastCalledWith(
-			expect.any(Function),
-			expect.objectContaining({ id: "export" }),
-		);
+		expect(progress()).toBe("40");
 	});
 
-	it("shows the output in a toast while the popover is closed", async () => {
-		renderReports([{ type: "done", url: "/out.mp4", size: 1024 }]);
+	it("keeps the finished video in one toast until the user downloads it", async () => {
+		renderReports({ type: "progress", progress: 0.4 }, DONE);
 
 		await startExport();
+		await pass(60_000);
 
-		expect(shownToast()?.dataset.toast).toBe("done /out.mp4 1024");
+		expect(toasts()).toHaveLength(1);
+		expect(download()).toBe("https://cdn/out.mp4");
+
+		await click("a[download]");
+		await toastsSettle();
+		expect(toasts()).toHaveLength(0);
 	});
 
 	it("opens the popover from the toast, which then leaves", async () => {
-		renderReports([{ type: "progress", progress: 0.4 }]);
+		renderReports({ type: "progress", progress: 0.4 });
 		await startExport();
-		vi.mocked(toast.dismiss).mockClear();
 
-		const card = shownToast();
-		act(() => card?.click());
+		await clickButton("View");
+		await toastsSettle();
 
 		expect(hook.open).toBe(true);
-		expect(toast.dismiss).toHaveBeenCalledWith("export");
+		expect(toasts()).toHaveLength(0);
 	});
 
 	it("raises no toast while the popover is open", async () => {
-		renderReports([{ type: "done", url: "/out.mp4", size: 1024 }]);
+		renderReports(DONE);
 		act(() => hook.setOpen(true));
 
 		await startExport();
 
-		expect(toast.custom).not.toHaveBeenCalled();
-		expect(toast.error).not.toHaveBeenCalled();
+		expect(toasts()).toHaveLength(0);
 	});
 
-	it("swaps the progress toast for the error toast, leaving no card behind", async () => {
-		vi.mocked(runRender).mockImplementation(async function* () {
-			yield { type: "progress", progress: 0.4 };
-			throw new Error("Lambda timed out");
-		});
-		vi.mocked(toast.dismiss).mockClear();
+	it("swaps the progress toast for one that says why the export failed", async () => {
+		renderFails("Lambda timed out");
 
 		await startExport();
+		await toastsSettle();
 
-		expect(toast.dismiss).toHaveBeenCalledWith("export");
-		expect(toast.error).toHaveBeenCalledWith(
-			"Export failed: Lambda timed out",
-			expect.objectContaining({ id: "export-error" }),
-		);
-		expect(toast.custom).toHaveBeenCalledTimes(1);
+		expect(toasts()).toHaveLength(1);
+		expect(toasts()[0].textContent).toContain("Lambda timed out");
 	});
 
 	it("clears the error toast when a new export starts", async () => {
-		renderReports([], new Error("Lambda timed out"));
+		renderFails("Lambda timed out");
 		await startExport();
-		vi.mocked(toast.dismiss).mockClear();
-		renderReports([{ type: "progress", progress: 0.2 }]);
+		await toastsSettle();
+		renderReports({ type: "progress", progress: 0.2 });
 
 		await startExport();
 
-		expect(toast.dismiss).toHaveBeenCalledWith("export-error");
+		expect(toasts()).toHaveLength(1);
+		expect(progress()).toBe("20");
 	});
 
 	it("returns to idle on reset and drops the toast", async () => {
-		renderReports([{ type: "done", url: "/out.mp4", size: 1024 }]);
+		renderReports(DONE);
 		await startExport();
-		vi.mocked(toast.dismiss).mockClear();
 
 		act(() => hook.reset());
+		await toastsSettle();
 
 		expect(hook.state).toEqual({ type: "idle" });
-		expect(toast.dismiss).toHaveBeenCalledWith("export");
+		expect(toasts()).toHaveLength(0);
 	});
 
 	it("drops the toast on unmount", async () => {
-		renderReports([{ type: "progress", progress: 0.4 }]);
+		renderReports({ type: "progress", progress: 0.4 });
 		await startExport();
-		vi.mocked(toast.dismiss).mockClear();
 
-		act(() => root.render(null));
+		renderWithToaster(null);
+		await toastsSettle();
 
-		expect(toast.dismiss).toHaveBeenCalledWith("export");
+		expect(toasts()).toHaveLength(0);
 	});
 });

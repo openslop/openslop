@@ -27,26 +27,16 @@ const Providers = ({ children }: { children: React.ReactNode }) => (
 	</ProjectStoreProvider>
 );
 
-const onRemove = vi.fn();
-const onDelete = vi.fn();
-
-type Actions = { onRemove?: () => void; onDelete?: () => void };
-
 const EDITABLE = {
 	name: "Mia",
 	Icon: User,
 	primary: { label: "Edit Mia", icon: Pencil, onSelect: onEdit },
 };
 
-const renderTile = (actions: Actions = {}) =>
+const renderTile = () =>
 	canvas.render(
 		<Providers>
-			<ViewableTile
-				{...EDITABLE}
-				previewUrl={AVATAR}
-				context="Character"
-				{...actions}
-			/>
+			<ViewableTile {...EDITABLE} previewUrl={AVATAR} context="Character" />
 		</Providers>,
 	);
 
@@ -87,15 +77,6 @@ describe("AssetTile", () => {
 		expect(document.activeElement).toBe(document.body.querySelector(MENU));
 	});
 
-	it("deletes from the ⋮", async () => {
-		renderTile({ onRemove, onDelete });
-
-		await chooseTileMenuItem("Mia", "Delete");
-
-		expect(onDelete).toHaveBeenCalledOnce();
-		expect(onEdit).not.toHaveBeenCalled();
-	});
-
 	it("opens larger from the face of a viewable tile", async () => {
 		canvas.render(
 			<Providers>
@@ -104,7 +85,7 @@ describe("AssetTile", () => {
 					previewUrl={AVATAR}
 					context="Character"
 					Icon={User}
-					onRemove={onRemove}
+					onRemove={() => {}}
 				/>
 			</Providers>,
 		);

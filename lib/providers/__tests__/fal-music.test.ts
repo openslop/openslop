@@ -93,7 +93,7 @@ describe("FalMusic", () => {
 			["off", TOGGLE_OFF, true],
 			["on", TOGGLE_ON, false],
 		])(
-			"forces an instrumental with vocals %s",
+			"forces an instrumental unless vocals are on: %s",
 			async (_label, vocals, force) => {
 				await generate("elevenlabs/music/v2.5", { vocals });
 

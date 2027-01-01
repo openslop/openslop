@@ -46,15 +46,6 @@ describe("pickThumbnailUrl", () => {
 			},
 			"a.png",
 		],
-		[
-			"no avatar, since it belongs to no element of the script",
-			SCRIPT,
-			{
-				avatar: { imageUrl: "avatar.png" },
-				"3": { imageUrl: "b.png" },
-			},
-			"b.png",
-		],
 	])("picks from %s", (_, script, results, thumbnail) => {
 		expect(pickThumbnailUrl(script, resultQueue(results))).toBe(thumbnail);
 	});

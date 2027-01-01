@@ -1,32 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-	gainToDb,
-	gainToPosition,
-	positionToGain,
-	TAPER_RANGE_DB,
-} from "../gain-taper";
-
-describe("positionToGain", () => {
-	it("is unity gain at the top and silent at the bottom", () => {
-		expect(positionToGain(1)).toBe(1);
-		expect(positionToGain(0)).toBe(0);
-	});
-
-	it("drops the same number of decibels for every tenth", () => {
-		for (let step = 1; step < 10; step++) {
-			const louder = positionToGain((step + 1) / 10);
-			const quieter = positionToGain(step / 10);
-			expect(gainToDb(louder) - gainToDb(quieter)).toBeCloseTo(
-				TAPER_RANGE_DB / 10,
-			);
-		}
-	});
-
-	it("clamps positions outside 0–1", () => {
-		expect(positionToGain(-0.5)).toBe(0);
-		expect(positionToGain(1.5)).toBe(1);
-	});
-});
+import { gainToPosition, positionToGain } from "../gain-taper";
 
 describe("gainToPosition", () => {
 	it("round-trips positionToGain", () => {

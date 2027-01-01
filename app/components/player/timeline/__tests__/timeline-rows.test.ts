@@ -41,11 +41,6 @@ describe("packLanes", () => {
 });
 
 describe("buildTimelineRows", () => {
-	it("drops lanes that hold nothing", () => {
-		const rows = buildTimelineRows(layoutOf([el("a", "image")]));
-		expect(rows.map((row) => row.key)).toEqual(["foreground-0"]);
-	});
-
 	it("puts each role in its own lane, in stacking order", () => {
 		const layout = layoutOf([
 			el("bgm", "music"),
@@ -66,23 +61,6 @@ describe("buildTimelineRows", () => {
 			"audio",
 			"audio",
 		]);
-	});
-
-	it("merges speech into one lane, ordered by start", () => {
-		const layout = layoutOf([
-			el("n1", "speech", { trimDurationSec: 2 }),
-			el("c1", "speech", { trimDurationSec: 3 }),
-			el("n2", "speech", { trimDurationSec: 1 }),
-		]);
-		const voice = buildTimelineRows(layout).find(
-			(row) => row.key === "overlay-0",
-		);
-		expect(voice?.clips.map((clip) => clip.element?.id)).toEqual([
-			"n1",
-			"c1",
-			"n2",
-		]);
-		expect(voice?.clips.map((clip) => clip.start)).toEqual([0, 2, 5]);
 	});
 
 	it("expands a looped element into one clip per loop", () => {

@@ -10,6 +10,32 @@ const container = document.body.appendChild(document.createElement("div"));
 const root = createRoot(container);
 afterEach(() => act(() => root.render(null)));
 
+it("clears the color from its empty swatch", () => {
+	let cleared = false;
+	act(() =>
+		root.render(
+			<TooltipProvider>
+				<ColorField
+					label="Border color"
+					value="#ff0000"
+					swatches={[]}
+					empty={{ label: "No border", onSelect: () => (cleared = true) }}
+					onChange={() => {}}
+				/>
+			</TooltipProvider>,
+		),
+	);
+
+	act(() => container.querySelector("button")?.click());
+	act(() =>
+		document
+			.querySelector<HTMLButtonElement>('[aria-label="No border"]')
+			?.click(),
+	);
+
+	expect(cleared).toBe(true);
+});
+
 it.each([
 	["#ff0000", "Border color: #ff0000"],
 	[null, "Border color: None"],

@@ -81,6 +81,16 @@ describe("ElementCaptionsButton", () => {
 		expect(queue.getJob(captionsNodeId(LINE.id))).not.toBeNull();
 	});
 
+	it("tries again after captions failed", async () => {
+		queue = resultQueue({ [LINE.id]: SPOKEN });
+		queue.setError(captionsNodeId(LINE.id), "the model is overloaded");
+		renderButton();
+
+		await click('button[aria-label^="Captions failed"]');
+
+		expect(queue.getJob(captionsNodeId(LINE.id))).not.toBeNull();
+	});
+
 	it("puts back the generated words on Reset edits, keeping the captions", async () => {
 		await choose("Reset edits");
 

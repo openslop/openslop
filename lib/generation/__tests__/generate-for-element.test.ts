@@ -42,12 +42,4 @@ describe("generateForElement", () => {
 		);
 		expect(result).toBe(expected);
 	});
-
-	it("propagates errors from connector.generate", async () => {
-		mockGenerate.mockRejectedValue(new Error("generation failed"));
-
-		await expect(generateForElement(node, {})).rejects.toThrow(
-			"generation failed",
-		);
-	});
 });

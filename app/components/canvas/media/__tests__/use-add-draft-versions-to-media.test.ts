@@ -38,19 +38,19 @@ afterEach(() => act(() => root.unmount()));
 
 describe("useAddDraftVersionsToMedia", () => {
 	it("adds a media draft version to the media with what it cost", () => {
-		const draft = asset("asset_media_image", { text: "A wizard" });
+		const draft = asset("asset_media_video", { text: "A wizard" });
 
 		queue.commitResult(buildNode(draft, buildCtx([draft])), {
-			imageUrl: "https://blob/wizard.png",
-			durationSec: 0,
+			videoUrl: "https://blob/wizard.mp4",
+			durationSec: 5,
 			costUsd: 0.05,
 		});
 
 		expect(added).toEqual([
 			{
-				kind: "image",
-				name: "image",
-				url: "https://blob/wizard.png",
+				kind: "video",
+				name: "video",
+				url: "https://blob/wizard.mp4",
 				costUsd: 0.05,
 			},
 		]);

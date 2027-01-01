@@ -3,6 +3,7 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
+import { pointer } from "@/app/components/canvas/__tests__/_mount";
 import { ResizeHandle } from "../resize-handle";
 import { useResize } from "../use-resize";
 
@@ -59,6 +60,19 @@ describe("ResizeHandle", () => {
 		expect(handle.getAttribute("aria-valuenow")).toBe("200");
 		expect(handle.getAttribute("aria-valuemin")).toBe("100");
 		expect(handle.getAttribute("aria-valuemax")).toBe("500");
+	});
+
+	it("follows the pointer that drags it until it is let go", () => {
+		const handle = render();
+
+		pointer(handle, "pointerdown", 0, 300);
+		pointer(handle, "pointermove", 0, 340);
+		expect(handle.getAttribute("aria-valuenow")).toBe("240");
+
+		pointer(handle, "pointermove", 0, 270);
+		pointer(handle, "pointerup", 0, 270);
+		pointer(handle, "pointermove", 0, 400);
+		expect(handle.getAttribute("aria-valuenow")).toBe("170");
 	});
 
 	it("resizes by a step on the arrow key along its axis", () => {

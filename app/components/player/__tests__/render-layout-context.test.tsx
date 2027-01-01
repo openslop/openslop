@@ -42,7 +42,9 @@ beforeEach(() => {
 });
 afterEach(() => canvas.unmount());
 
-it("holds the video back while an element generates", async () => {
+it("holds the video back until the player loads, and while an element generates", async () => {
+	expect(ready).toBe(false);
+
 	await act(() => vi.dynamicImportSettled());
 	expect(ready).toBe(true);
 

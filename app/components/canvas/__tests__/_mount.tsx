@@ -53,11 +53,12 @@ export const clickButton = (name: string, within = "body") =>
 		button.click();
 	});
 
-/** Sends an event from the primary pointer at `clientX`. */
+/** Sends an event from the primary pointer at a point of the page. */
 export const pointer = (
 	target: Element,
 	type: "pointerdown" | "pointermove" | "pointerup" | "pointerout",
 	clientX: number,
+	clientY = 0,
 ) =>
 	act(() => {
 		target.dispatchEvent(
@@ -66,6 +67,7 @@ export const pointer = (
 				button: 0,
 				pointerId: 1,
 				clientX,
+				clientY,
 			}),
 		);
 	});

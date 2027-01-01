@@ -1,6 +1,5 @@
 // @vitest-environment happy-dom
 
-import type { PlayerRef } from "@remotion/player";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
@@ -40,12 +39,6 @@ vi.mock("../timeline-zoom-context", () => ({
 	}),
 }));
 
-const player = {
-	addEventListener: () => {},
-	removeEventListener: () => {},
-	seekTo: () => {},
-} as unknown as PlayerRef;
-
 let control: ReturnType<typeof usePlayerControl>;
 function Reader({ onRead }: { onRead: (value: typeof control) => void }) {
 	onRead(usePlayerControl());
@@ -77,16 +70,13 @@ const playheadSec = () => {
 	return Number(x) / PX_PER_SEC;
 };
 
-it("leaves the timeline scrolled where it is when the player unmounts", () => {
-	act(() => control.registerPlayer(player));
+it("centers the timeline on a playhead that left the view, and holds still while it stays in it", () => {
 	act(() => control.seekTo(toFrames(45, layout.fps)));
-	viewport.current.scrollLeft += 100;
-	const { scrollLeft } = viewport.current;
-
-	act(() => control.registerPlayer(null));
-
 	expect(playheadSec()).toBe(45);
-	expect(viewport.current.scrollLeft).toBe(scrollLeft);
+	expect(viewport.current.scrollLeft).toBe(4100);
+
+	act(() => control.seekTo(toFrames(46, layout.fps)));
+	expect(viewport.current.scrollLeft).toBe(4100);
 });
 
 it("stays inside a video that got shorter with no player mounted", () => {

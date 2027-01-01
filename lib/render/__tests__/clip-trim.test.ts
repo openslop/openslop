@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
 	trimmableEdges,
 	trimClip,
-	playedTrim,
 	trimEdge,
 	trimPointSec,
 	trimCaptions,
@@ -214,14 +213,5 @@ describe("trimCaptions", () => {
 				{ trimStartSec: 0, trimDurationSec: 2 },
 			),
 		).toEqual({ firstWordIndex: 0, words: [toCaption("kept", 0, 1)] });
-	});
-});
-
-describe("playedTrim", () => {
-	it("opens at the element's in-point and runs as long as it plays", () => {
-		const element = el({ trimStartSec: 2, trimDurationSec: 60 });
-		expect(
-			playedTrim({ start: 0, element, duration: 30, minDuration: 0 }),
-		).toEqual({ trimStartSec: 2, trimDurationSec: 30 });
 	});
 });

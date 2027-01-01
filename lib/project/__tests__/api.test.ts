@@ -3,13 +3,14 @@ import { describe, expect, it, vi } from "vitest";
 import { createProject, deleteProject, saveProject } from "../api";
 import { fakeDocument } from "./_document";
 
+const insert = vi.hoisted(() => vi.fn());
 const update = vi.hoisted(() => vi.fn());
 const remove = vi.hoisted(() => vi.fn());
 const getUser = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/supabase/client", () => ({
 	createClient: () => ({
 		auth: { getUser },
-		from: () => ({ update, delete: remove }),
+		from: () => ({ insert, update, delete: remove }),
 	}),
 }));
 
@@ -27,6 +28,28 @@ const project = fakeDocument("").read();
 const save = () => saveProject("p1", project);
 
 describe("createProject", () => {
+	it("gives the signed-in user a new project of their own", async () => {
+		const created = {
+			id: "p1",
+			name: "Untitled",
+			thumbnail_url: null,
+			updated_at: "2026-01-01",
+		};
+		const rows: object[] = [];
+		insert.mockImplementation((values: object) => {
+			rows.push(values);
+			return {
+				select: () => ({
+					single: async () => ({ data: created, error: null }),
+				}),
+			};
+		});
+		getUser.mockResolvedValue({ data: { user: { id: "u1" } }, error: null });
+
+		expect(await createProject()).toEqual(created);
+		expect(rows).toEqual([{ user_id: "u1" }]);
+	});
+
 	it("says why the user could not be read, as when offline", async () => {
 		const offline = new Error("Failed to fetch");
 		getUser.mockResolvedValue({ data: { user: null }, error: offline });

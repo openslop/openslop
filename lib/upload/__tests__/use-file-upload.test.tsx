@@ -68,10 +68,9 @@ it("names the kind of each file still uploading until it lands", async () => {
 	]);
 });
 
-it("keeps the files that landed when another one fails", async () => {
-	uploadFile.mockImplementationOnce(() =>
-		Promise.reject(new Error("Vercel Blob: too large")),
-	);
+it("keeps the files that landed when another one fails, and says why it failed", async () => {
+	const failure = new Error("Vercel Blob: too large");
+	uploadFile.mockImplementationOnce(() => Promise.reject(failure));
 
 	await chooseFiles(container, pngFile("bad.png"), pngFile("good.png"));
 	await act(async () => landings.forEach((land) => land()));
@@ -79,6 +78,7 @@ it("keeps the files that landed when another one fails", async () => {
 	expect(onUpload).toHaveBeenLastCalledWith([
 		{ kind: "image", name: "good.png", url: "https://blob/good.png" },
 	]);
+	expect(toastError).toHaveBeenCalledExactlyOnceWith(failure);
 });
 
 it("tells the user which file it refused and why, and uploads nothing", async () => {

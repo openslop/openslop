@@ -152,6 +152,8 @@ describe("AgentTurn", () => {
 			false,
 		);
 
-		expect(rows()).toEqual(["Worked · 1 step"]);
+		await click("button");
+
+		expect(rows()).toEqual(["Worked · 1 step", "Done thinking"]);
 	});
 });

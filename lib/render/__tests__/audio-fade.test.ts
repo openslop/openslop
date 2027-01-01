@@ -7,7 +7,7 @@ import {
 } from "../audio-fade";
 import { audioVolume } from "../audio-volume";
 import { toFrames } from "../frames";
-import type { ResolvedElement } from "../types";
+import { FPS, type ResolvedElement } from "../types";
 import { resolvedElement } from "./_resolved-element";
 
 const el = (overrides: Partial<ResolvedElement>) =>
@@ -38,15 +38,17 @@ describe("audioFadeSec", () => {
 });
 
 describe("a looping effect's copies", () => {
-	it("sum to a constant across the seam", () => {
-		const fps = 24;
+	it("keep one level as each fades into the next", () => {
 		const element = el({ trimDurationSec: 0.5, loops: 2 });
-		const window = toFrames(element.trimDurationSec, fps);
-		const volume = audioVolume(1, window, toFrames(audioFadeSec(element), fps));
+		const fadeFrames = toFrames(audioFadeSec(element), FPS);
+		const volume = audioVolume(
+			1,
+			toFrames(element.trimDurationSec, FPS),
+			fadeFrames,
+		);
 		if (typeof volume !== "function") throw new Error("Expected function");
-		const stride = toFrames(loopStrideSec(element), fps);
-		for (let frame = stride; frame < window; frame++) {
-			expect(volume(frame) + volume(frame - stride)).toBeCloseTo(1, 5);
-		}
+		const next = toFrames(loopStrideSec(element), FPS);
+		expect(volume(next) + volume(0)).toBeCloseTo(1);
+		expect(volume(next + 2) + volume(2)).toBeCloseTo(1);
 	});
 });

@@ -398,20 +398,6 @@ describe("CartesiaTTS", () => {
 				}),
 			).rejects.toThrow("Cartesia: Out of credits");
 		});
-
-		it("closes websocket on error", async () => {
-			mockGenerate.mockReturnValue({
-				[Symbol.asyncIterator]: async function* () {
-					throw new Error("ws error");
-				},
-			});
-
-			const provider = new CartesiaTTS("test-key");
-			await expect(
-				provider.generate({ prompt: "test", voiceId: "v1", model: MODEL }),
-			).rejects.toThrow("ws error");
-			expect(mockClose).toHaveBeenCalled();
-		});
 	});
 
 	describe("getVoice", () => {

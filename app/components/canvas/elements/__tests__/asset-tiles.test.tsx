@@ -35,6 +35,11 @@ vi.mock("../named-asset/character-edit-dialog", () => ({
 		<div data-editing={name} />
 	),
 }));
+vi.mock("../named-asset/image-asset-edit-dialog", () => ({
+	ImageAssetEditDialog: ({ name }: { name: string }) => (
+		<div data-editing={name} />
+	),
+}));
 
 const SHOT: MediaItem = {
 	name: "shot",
@@ -56,6 +61,7 @@ const LOAD_REQUEST = 'button[aria-label="Load the request that made shot"]';
 const draft = asset("asset_media_image");
 const red = asset("asset_avatar", { name: "Red" });
 const vox = asset("asset_voice", { name: "Vox" });
+const mill = asset("asset_location", { name: "Mill" });
 const madeTheShot: ElementVersionStorage = {
 	...noHistory,
 	read: async () => [
@@ -72,7 +78,7 @@ const madeTheShot: ElementVersionStorage = {
 
 let canvas: ReturnType<typeof mountOnCanvas>;
 beforeEach(() => {
-	canvas = mountOnCanvas([draft, red, vox]);
+	canvas = mountOnCanvas([draft, red, vox, mill]);
 });
 afterEach(() => canvas.unmount());
 
@@ -167,15 +173,15 @@ describe("NamedAssetTile", () => {
 		expect(document.body.textContent).toContain("the model is overloaded");
 	});
 
-	it.each(["Red", "Vox"])(
-		"opens the editor of %s, drawn or only voiced, adding nothing",
+	it.each(["Red", "Vox", "Mill"])(
+		"opens the editor of %s, drawn, only voiced or a place, adding nothing",
 		async (name) => {
 			await renderInProject(<NamedAssetTile name={name} />);
 
 			await click(`button[aria-label="Edit ${name}"]`);
 
 			expect(document.querySelector(`[data-editing="${name}"]`)).not.toBeNull();
-			expect(canvas.editor.children).toEqual([draft, red, vox]);
+			expect(canvas.editor.children).toEqual([draft, red, vox, mill]);
 		},
 	);
 
@@ -187,6 +193,7 @@ describe("NamedAssetTile", () => {
 		expect(labels(canvas.editor.children)).toEqual([
 			"asset_media_image",
 			"asset_voice:Vox",
+			"asset_location:Mill",
 		]);
 	});
 });

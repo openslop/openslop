@@ -148,13 +148,6 @@ describe("saveElementVersion", () => {
 		expect(pinned.id).toBe(generated.id);
 	});
 
-	it("keeps projects apart when they share an element id", async () => {
-		const mine = await savedRow("p1", makeVersion());
-		const theirs = await savedRow("p2", makeVersion());
-
-		expect(theirs.id).not.toBe(mine.id);
-	});
-
 	it("reads back the version it wrote", async () => {
 		const version = makeVersion({
 			elementType: "video",

@@ -41,6 +41,7 @@ describe("Waveform bars", () => {
 		loadPeaks.mockReturnValue(decode.promise);
 
 		await render("https://audio/a.mp3");
+		await vi.waitFor(() => expect(loadPeaks).toHaveBeenCalled());
 		expect(skeleton()).not.toBeNull();
 		expect(bars()).toHaveLength(0);
 

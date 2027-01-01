@@ -29,6 +29,11 @@ vi.mock("../named-asset/character-edit-dialog", () => ({
 		<div data-dialog={`character ${name}`} />
 	),
 }));
+vi.mock("../named-asset/image-asset-edit-dialog", () => ({
+	ImageAssetEditDialog: ({ name }: { name: string }) => (
+		<div data-dialog={`image asset ${name}`} />
+	),
+}));
 
 const text = (id: string, value = "") => ({ id, text: value });
 
@@ -42,7 +47,9 @@ const image: ContentElement = {
 		createNameRef("Ned"),
 		text("t2", " and "),
 		createNameRef("Ghost"),
-		text("t3"),
+		text("t3", " at "),
+		createNameRef("Mill"),
+		text("t4"),
 	],
 };
 
@@ -66,6 +73,7 @@ const mount = (readOnly = false) => {
 		asset("asset_avatar", { name: "Mia" }),
 		asset("asset_voice", { name: "Mia" }),
 		asset("asset_voice", { name: "Ned" }),
+		asset("asset_location", { name: "Mill" }),
 		image,
 	]);
 	withNameRefs(canvas.editor);
@@ -122,6 +130,15 @@ describe("NameRef", () => {
 			).toBeUndefined();
 		});
 
+		it("opens a location's own edit dialog, adding no character of its name", async () => {
+			await click('button[aria-label="Edit Mill"]');
+
+			expect(openDialogs()).toEqual(["image asset Mill"]);
+			expect(
+				findAsset(canvas.editor.children, "asset_voice", "Mill"),
+			).toBeUndefined();
+		});
+
 		it("opens the new named asset dialog on an unknown name from its chip, adding nothing yet", async () => {
 			expect(createButton("Ghost")).not.toBeNull();
 
@@ -133,7 +150,7 @@ describe("NameRef", () => {
 
 		it("leaves the selection alone when the edit button is clicked", async () => {
 			const editor = canvas.editor;
-			Transforms.select(editor, Editor.start(editor, [3]));
+			Transforms.select(editor, Editor.start(editor, [4]));
 			const before = editor.selection;
 
 			await click('button[aria-label="Edit Mia"]');

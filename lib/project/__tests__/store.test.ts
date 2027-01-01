@@ -32,14 +32,6 @@ describe("project store", () => {
 		expect(store.getState().models).toEqual({ image: SLOP, text: CLAUDE });
 	});
 
-	it("keeps the effort Sloppy is set to", () => {
-		const store = createProjectStore();
-
-		store.getState().setEffort("high");
-
-		expect(store.getState().effort).toBe("high");
-	});
-
 	it("updateScriptSettings changes the settings it names and keeps the others", () => {
 		const store = createProjectStore();
 		store

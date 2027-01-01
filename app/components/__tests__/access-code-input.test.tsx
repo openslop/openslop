@@ -21,27 +21,20 @@ afterEach(() => {
 	act(() => root.unmount());
 });
 
-const submit = () =>
-	act(() => {
-		container
-			.querySelector("form")
-			?.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
-	});
-
 describe("AccessCodeInput", () => {
-	it("checks the code when Get Started is pressed", async () => {
+	it("announces that a full code is being checked", async () => {
+		vi.spyOn(globalThis, "fetch").mockReturnValue(new Promise(() => {}));
+		const status = container.querySelector('[role="status"]');
+		expect(status?.textContent).toBe("");
+
+		for (const cell of container.querySelectorAll("input"))
+			await type(cell, "A");
+
+		expect(status?.textContent).not.toBe("");
+	});
+
+	it("announces an incomplete code and marks the cells invalid", async () => {
 		await click("button");
-
-		expect(container.querySelector('[role="alert"]')).not.toBeNull();
-	});
-
-	it("keeps an empty status region mounted so Validating is announced", () => {
-		expect(container.querySelector('[role="status"]')?.textContent).toBe("");
-		expect(container.querySelector('[role="alert"]')).toBeNull();
-	});
-
-	it("announces an incomplete code and marks the cells invalid", () => {
-		submit();
 
 		const alert = container.querySelector('[role="alert"]');
 		expect(alert?.textContent).toMatch(/^Enter all \d+ characters/);
@@ -70,7 +63,7 @@ describe("AccessCodeInput", () => {
 		expect(push).toHaveBeenCalledExactlyOnceWith("/signup");
 	});
 
-	it("puts focus back in the first cell after a wrong code", async () => {
+	it("starts over from an empty first cell after a wrong code", async () => {
 		vi.spyOn(globalThis, "fetch").mockResolvedValue(
 			Response.json({ error: "Invalid access code" }, { status: 403 }),
 		);
@@ -80,6 +73,7 @@ describe("AccessCodeInput", () => {
 
 		expect(container.querySelector('[role="alert"]')).not.toBeNull();
 		expect(document.activeElement).toBe(cells[0]);
+		expect(Array.from(cells, (cell) => cell.value).join("")).toBe("");
 	});
 
 	it("fills every cell from a code pasted into a later cell", () => {

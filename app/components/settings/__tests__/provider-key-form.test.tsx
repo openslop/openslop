@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { click } from "@/app/components/canvas/__tests__/_mount";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { type } from "@/app/components/canvas/__tests__/_mount";
@@ -72,7 +73,7 @@ describe("ProviderKeyForm", () => {
 		if (!input) throw new Error("no key field");
 
 		await type(input, "  sk-pasted-key-1234\n");
-		await submit();
+		await click('button[type="submit"]');
 
 		expect(saveKey).toHaveBeenCalledExactlyOnceWith(
 			"elevenlabs",

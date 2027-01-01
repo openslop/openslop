@@ -253,10 +253,15 @@ it("captions only what has no captions yet when no ids are named", async () => {
 	expect(queue.getJob(captionsNodeId("video"))).toBeNull();
 });
 
-it("captions only the elements it is given", async () => {
+it("captions only the elements it is given, again if they have captions", async () => {
+	const captions = [toCaption("meow", 0, 1)];
 	queue = resultQueue({
 		video: { videoUrl: "cat.mp4" },
-		line: { audioUrl: "line.mp3" },
+		line: {
+			audioUrl: "line.mp3",
+			textTimestamps: captions,
+			originalTextTimestamps: captions,
+		},
 	});
 	act(() => root.render(<Probe />));
 
@@ -305,6 +310,18 @@ it("makes a model the project's default only when the user has its provider's ke
 describe("generate", () => {
 	const generate = (ids?: string[]) =>
 		runTool({ toolName: "generate", input: { ids } });
+
+	it("leaves an asset no scene uses alone when no ids are named", async () => {
+		editor = makeEditor([
+			asset("asset_avatar", { name: "Mia", text: "A girl" }),
+			scene([element("photo", "image", "A cat")]),
+		]);
+		act(() => root.render(<Probe />));
+
+		await generate();
+
+		expect(queue.getJobIds()).toEqual(["photo"]);
+	});
 
 	it("starts everything missing in the scenes when no ids are named", async () => {
 		expect(await generate()).toEqual({

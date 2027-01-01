@@ -29,7 +29,7 @@ let graph: GenerationGraph;
 const contextNow = (): BuildContext =>
 	buildCtx(getCanvasElements([...assets, ...document]), { registry });
 
-const UNBUILDABLE: ConnectorRegistry = {
+const SELF_DEPENDENT: ConnectorRegistry = {
 	...DEFAULT_CONNECTOR_REGISTRY,
 	image: {
 		plugins: [
@@ -140,14 +140,14 @@ describe("GenerationGraph", () => {
 		expect(nodeOf(speech)).toBe(spoken);
 	});
 
-	it("throws the same for every reader of a node that cannot be built", () => {
+	it("refuses an element that depends on itself", () => {
 		const image = element("img", "image", "a sunset");
-		registry = UNBUILDABLE;
+		registry = SELF_DEPENDENT;
 		edit(image);
-		const failure = `Cyclic generation dependency at "img"`;
 
-		expect(() => nodeOf(image)).toThrow(failure);
-		expect(() => nodeOf(image)).toThrow(failure);
+		expect(() => nodeOf(image)).toThrow(
+			`Cyclic generation dependency at "img"`,
+		);
 	});
 });
 

@@ -29,7 +29,7 @@ beforeEach(() => {
 });
 
 describe("sendMagicLink", () => {
-	it("forwards shouldCreateUser when supplied", async () => {
+	it("emails a link that lands on the callback, creating no account when told not to", async () => {
 		await sendMagicLink({ email: "a@b.com", shouldCreateUser: false });
 		expect(signInWithOtp).toHaveBeenCalledWith({
 			email: "a@b.com",

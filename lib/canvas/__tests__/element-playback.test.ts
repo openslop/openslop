@@ -99,8 +99,11 @@ describe("getDuration", () => {
 	});
 
 	it("reads up to the longest its own model generates", () => {
-		const seedance = { provider: "runware", model: "Seedance 2.6" };
-		expect(getDuration(el("video", { ...seedance, duration: "30" }))).toBe(30);
+		const kling = { provider: "runware", model: "Kling 4.5 Preview" };
+		const longest = getMaxDuration(el("video", kling));
+		expect(
+			getDuration(el("video", { ...kling, duration: String(longest) })),
+		).toBe(longest);
 	});
 
 	it("falls back to its schema's default when missing or not offered", () => {

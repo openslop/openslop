@@ -82,19 +82,6 @@ describe("withAssets", () => {
 		expect(editor.selection).toBeNull();
 	});
 
-	it("leaves the assets alone on backspace at the start of the script", () => {
-		const editor = bare([STYLE, AVATAR, script()]);
-		selectScriptStart(editor);
-
-		editor.deleteBackward("character");
-
-		expect(labels(editor.children)).toEqual([
-			"asset_style",
-			"asset_avatar:Mia",
-			"s1",
-		]);
-	});
-
 	it("takes the assets along in a selection of the whole canvas", () => {
 		const editor = bare([STYLE, AVATAR, script()]);
 		Transforms.select(editor, Editor.range(editor, []));

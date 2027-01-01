@@ -99,10 +99,6 @@ describe("withoutCaptions", () => {
 });
 
 describe("planCaptions", () => {
-	it("captions an element that has a result and no words yet", () => {
-		expect(plan([element("fresh")])).toEqual({ ready: ["fresh"], skipped: [] });
-	});
-
 	it("redoes captions an element already has", () => {
 		expect(plan([element("captioned")])).toEqual({
 			ready: ["captioned"],

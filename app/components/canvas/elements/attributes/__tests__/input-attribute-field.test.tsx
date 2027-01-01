@@ -19,11 +19,17 @@ let canvas: ReturnType<typeof mountOnCanvas>;
 afterEach(() => canvas.unmount());
 
 function mount(attributes: Record<string, string>) {
-	const video = element("v1", "video", "", attributes);
-	canvas = mountOnCanvas([video]);
+	canvas = mountOnCanvas([element("v1", "video", "", attributes)]);
+	show(attributes);
+}
+
+function show(attributes: Record<string, string>) {
 	canvas.render(
 		<TooltipProvider>
-			<AttributeBadge element={video} def={trimEndDef} />
+			<AttributeBadge
+				element={element("v1", "video", "", attributes)}
+				def={trimEndDef}
+			/>
 		</TooltipProvider>,
 	);
 }
@@ -83,5 +89,13 @@ describe("InputAttributeField", () => {
 		await click('button[aria-label="Reset trim end"]');
 
 		expect(stored()).toBeUndefined();
+	});
+
+	it("follows a value changed elsewhere, such as an undo", () => {
+		mount({ trimEnd: "4" });
+
+		show({ trimEnd: "6" });
+
+		expect(field().value).toBe("6");
 	});
 });
