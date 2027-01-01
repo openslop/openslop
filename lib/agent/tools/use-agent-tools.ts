@@ -106,7 +106,7 @@ export function useAgentTools() {
 					);
 					const [ready, skipped] = partition(
 						nodes,
-						(node) => hasPrompt(node) && !queue.getVersion(node.id)?.pinned,
+						(node) => hasPrompt(node) && !queue.getResult(node.id)?.uploaded,
 					);
 					queue.enqueueGraph(ready);
 					return { queued: map(ready, "id"), skipped: map(skipped, "id") };
