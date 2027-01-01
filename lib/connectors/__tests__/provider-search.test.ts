@@ -14,6 +14,7 @@ describe("searchProviders", () => {
 			"openslop",
 			"anthropic",
 			"openai",
+			"google",
 			"fal",
 			"runware",
 			"cartesia",

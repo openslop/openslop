@@ -181,7 +181,7 @@ it("says why when a turn fails", async () => {
 	expect(sloppy.loading).toBe(false);
 });
 
-it.each<FinishReason>(["content-filter", "length"])(
+it.each<FinishReason>(["content-filter", "length", "interrupted"])(
 	"says so, and goes no further, when the model ends a turn early with %s",
 	async (finishReason) => {
 		runTool.mockResolvedValueOnce({ ok: true, output: "the script" });
@@ -319,7 +319,11 @@ describe("messages sent while Sloppy works", () => {
 		});
 		const wait = (step: Step, id: string) =>
 			settle(() => {
-				step.stream(...begin(id), readScript, ...end("tool-calls"));
+				step.stream(
+					...begin(id),
+					{ ...readScript, toolCallId: `call-${id}` },
+					...end("tool-calls"),
+				);
 				step.close();
 			});
 

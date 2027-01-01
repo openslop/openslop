@@ -131,7 +131,7 @@ Assista ao corte enquanto ele vai sendo preenchido, com legendas palavra por pal
 
 ### Traga suas próprias chaves
 
-Os modelos hospedados vêm com sua conta. Cole uma chave da Anthropic, OpenAI, fal.ai, Runware, Cartesia ou ElevenLabs e os modelos deles aparecem em todos os seletores. As chaves ficam no Supabase Vault e nunca chegam ao navegador.
+Os modelos hospedados vêm com sua conta. Cole uma chave da Anthropic, OpenAI, Google Gemini, fal.ai, Runware, Cartesia ou ElevenLabs e os modelos deles aparecem em todos os seletores. As chaves ficam no Supabase Vault e nunca chegam ao navegador.
 
 [Modelos e chaves de provedores →](../../ARCHITECTURE.md#models-and-keys)
 
@@ -169,7 +169,7 @@ Use o OpenSlop no seu próprio Mac, Windows ou Linux. Seus projetos e vídeos fi
 
 Use suas próprias contas. Quer um provedor que não está na lista? [Abra uma issue](https://github.com/openslop/openslop/issues/new/choose) e diga qual.
 
-<img height="16" valign="middle" alt="" src="../../public/logos/claude.svg" />&nbsp;[Anthropic](https://www.anthropic.com/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../public/logos/cartesia.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../public/logos/cartesia-white.svg#gh-dark-mode-only" />&nbsp;[Cartesia](https://cartesia.ai/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../public/logos/elevenlabs.svg" />&nbsp;[ElevenLabs](https://elevenlabs.io/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../public/logos/fal.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../public/logos/fal-white.svg#gh-dark-mode-only" />&nbsp;[fal.ai](https://fal.ai/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../public/logos/openai.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../public/logos/openai-white.svg#gh-dark-mode-only" />&nbsp;[OpenAI](https://openai.com/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../public/logos/runware.svg" />&nbsp;[Runware](https://runware.ai/)
+<img height="16" valign="middle" alt="" src="../../public/logos/claude.svg" />&nbsp;[Anthropic](https://www.anthropic.com/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../public/logos/cartesia.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../public/logos/cartesia-white.svg#gh-dark-mode-only" />&nbsp;[Cartesia](https://cartesia.ai/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../public/logos/elevenlabs.svg" />&nbsp;[ElevenLabs](https://elevenlabs.io/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../public/logos/fal.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../public/logos/fal-white.svg#gh-dark-mode-only" />&nbsp;[fal.ai](https://fal.ai/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../public/logos/gemini.svg" />&nbsp;[Google Gemini](https://ai.google.dev/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../public/logos/openai.svg#gh-light-mode-only" /><img height="16" valign="middle" alt="" src="../../public/logos/openai-white.svg#gh-dark-mode-only" />&nbsp;[OpenAI](https://openai.com/) &nbsp;·&nbsp; <img height="16" valign="middle" alt="" src="../../public/logos/runware.svg" />&nbsp;[Runware](https://runware.ai/)
 
 ## Agentes compatíveis
 
@@ -232,7 +232,7 @@ Só para o app online. O [modo local](local-mode.pt.md) roda hoje no seu própri
 <summary>Quais modelos de IA posso usar?</summary>
 <br />
 
-Imagens da Runware, vídeo da Runware e da fal.ai, vozes da Cartesia, música e efeitos sonoros da ElevenLabs, e Claude da Anthropic ou GPT da OpenAI para escrever. Você escolhe o modelo de cada card.
+Imagens da Runware, vídeo da Runware e da fal.ai, vozes da Cartesia, música e efeitos sonoros da ElevenLabs, e Claude da Anthropic, GPT da OpenAI ou Gemini do Google para escrever. Você escolhe o modelo de cada card.
 
 </details>
 

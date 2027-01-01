@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
-import type { LanguageModelV3CallOptions } from "@ai-sdk/provider";
+import type { LanguageModelV4CallOptions } from "@ai-sdk/provider";
 import { generateText, tool, type ModelMessage } from "ai";
 import { z } from "zod";
-import { MockLanguageModelV3 } from "ai/test";
+import { MockLanguageModelV4 } from "ai/test";
 
 const { createAnthropic } = vi.hoisted(() => ({
 	createAnthropic: vi.fn(() => () => model),
@@ -19,7 +19,7 @@ import { AnthropicLLM } from "../llm/anthropic";
 
 const MODEL_ID = "claude-opus-5";
 
-const model = new MockLanguageModelV3({
+const model = new MockLanguageModelV4({
 	modelId: MODEL_ID,
 	// Matches what the real provider declares, so image URLs are passed through
 	// rather than downloaded and inlined.
@@ -31,7 +31,7 @@ const USAGE = {
 	outputTokens: { total: 5, text: 5, reasoning: 0 },
 };
 
-const calls: LanguageModelV3CallOptions[] = [];
+const calls: LanguageModelV4CallOptions[] = [];
 
 function respondWith(text: string) {
 	model.doGenerate = async (options) => {

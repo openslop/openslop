@@ -7,8 +7,10 @@ export const blobAsset = (
 	name: string,
 ) => `${BLOB_BASE_URL}/assets/upload/${folder}/${name}`;
 
+const assetsUrl = (base: string) => `${base}/assets/`;
+
 const inStore = (url: URL, base: string) => {
-	const assets = URL.parse(`${base}/assets/`);
+	const assets = URL.parse(assetsUrl(base));
 	return (
 		assets !== null &&
 		url.origin === assets.origin &&
@@ -21,6 +23,11 @@ export const blobStore = {
 
 	urls(): string[] {
 		return [blobStore.url, BLOB_BASE_URL].filter(Boolean);
+	},
+
+	/** Where `holds` looks: every URL under one of these. */
+	assetsUrls(): string[] {
+		return blobStore.urls().map(assetsUrl);
 	},
 
 	/** Whether `url` points into our own store, or the fixtures store, so it is safe to fetch server side. */

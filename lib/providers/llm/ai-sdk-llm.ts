@@ -31,6 +31,8 @@ export type ImageRules = {
 	maxImages: number;
 	/** The URL the vendor is sent for an image. */
 	sentUrl: (url: URL) => Promise<URL>;
+	/** For a vendor that follows no link, so our images go as bytes. */
+	inline?: boolean;
 };
 
 /** What sets one vendor apart on the AI SDK; everything else is shared. */
@@ -76,13 +78,16 @@ function costOf(
 
 const IMAGES_DROPPED_PER_BATCH = 10;
 
-/** In local mode our store is on the user's machine, where no vendor can fetch from. */
-const imageData = async (url: URL): Promise<SharedV4FileData> =>
-	isLocalMode() && blobStore.holds(url.href)
+/** Bytes, not a link, for a vendor that follows none, and in local mode, where our store is on the user's machine. */
+const imageData = async (
+	url: URL,
+	inline: boolean,
+): Promise<SharedV4FileData> =>
+	(inline || isLocalMode()) && blobStore.holds(url.href)
 		? { type: "data", data: await (await fetchOk(url.href, "image")).bytes() }
 		: { type: "url", url };
 
-const fitImages = ({ maxImages, sentUrl }: ImageRules) =>
+const fitImages = ({ maxImages, sentUrl, inline = false }: ImageRules) =>
 	({
 		transformParams: async ({ params }) => {
 			const prompt = keepNewestImages(params.prompt, {
@@ -92,7 +97,7 @@ const fitImages = ({ maxImages, sentUrl }: ImageRules) =>
 			return {
 				...params,
 				prompt: await replaceImageUrls(prompt, async (url) =>
-					imageData(await sentUrl(url)),
+					imageData(await sentUrl(url), inline),
 				),
 			};
 		},
