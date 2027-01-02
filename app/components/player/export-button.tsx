@@ -27,33 +27,22 @@ const RESOLUTION_OPTIONS = RESOLUTIONS.map((resolution) => ({
 	label: resolution,
 }));
 
-export function exportBlocker({
-	sloppyBusy,
-	hasContent,
-	generating,
-}: {
-	sloppyBusy: boolean;
-	hasContent: boolean;
-	generating: boolean;
-}): string | null {
-	if (sloppyBusy) return WAIT_FOR_SLOPPY;
-	if (!hasContent) return "Generate at least one visual or voice element first";
+function useExportBlocker(): string | null {
+	const { layout } = useLayout();
+	const { loading } = useSloppy();
+	const generating = useQueueSelector((q) => q.isBusy());
+	if (loading) return WAIT_FOR_SLOPPY;
+	if (layout.series.length === 0)
+		return "Generate at least one visual or voice element first";
 	if (generating) return "Wait for generation to finish";
 	return null;
 }
 
 export function ExportButton() {
 	const { layout } = useLayout();
-	const generating = useQueueSelector((q) => q.isBusy());
-	const { loading } = useSloppy();
+	const blocker = useExportBlocker();
 	const { state, exportVideo, reset, open, setOpen } = useExport();
 	const [resolution, setResolution] = useState<Resolution>("1080p");
-
-	const blocker = exportBlocker({
-		sloppyBusy: loading,
-		hasContent: layout.series.length > 0,
-		generating,
-	});
 	const isRendering = state.type === "progress";
 
 	return (

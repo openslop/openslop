@@ -44,26 +44,6 @@ function sendBlocker(hasText: boolean, uploading: boolean) {
 	return null;
 }
 
-function SuggestionButton({
-	onPick,
-	blocker,
-}: {
-	onPick: () => void;
-	blocker: string | null;
-}) {
-	return (
-		<TooltipIconButton
-			label={blocker ?? "Suggest a prompt"}
-			ariaLabel="Suggest a prompt"
-			unavailable={blocker !== null}
-			onMouseDown={keepFocus}
-			onClick={onPick}
-		>
-			<Lightbulb />
-		</TooltipIconButton>
-	);
-}
-
 export function SloppyComposer() {
 	const { send, stop, loading } = useSloppy();
 	const [attached, setAttached] = useState<string[]>([]);
@@ -73,7 +53,10 @@ export function SloppyComposer() {
 	const [value, setValue] = useState("");
 	const textareaRef = useRef<HTMLTextAreaElement>(null);
 	const hasText = value.trim().length > 0;
-	const showsSuggestion = SUGGESTIONS.includes(value);
+	const suggestionBlocker =
+		hasText && !SUGGESTIONS.includes(value)
+			? "Clear your message to get a suggestion"
+			: null;
 
 	const suggest = () => {
 		setValue(pickOther(SUGGESTIONS, value));
@@ -149,14 +132,15 @@ export function SloppyComposer() {
 				</div>
 				<div className="flex shrink-0 items-center gap-1">
 					<YoloToggle />
-					<SuggestionButton
-						onPick={suggest}
-						blocker={
-							hasText && !showsSuggestion
-								? "Clear your message to get a suggestion"
-								: null
-						}
-					/>
+					<TooltipIconButton
+						label={suggestionBlocker ?? "Suggest a prompt"}
+						ariaLabel="Suggest a prompt"
+						unavailable={suggestionBlocker !== null}
+						onMouseDown={keepFocus}
+						onClick={suggest}
+					>
+						<Lightbulb />
+					</TooltipIconButton>
 					{(!loading || hasText) && (
 						<TooltipIconButton
 							label={blocker ?? sendLabel}
