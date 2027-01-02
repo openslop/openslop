@@ -84,7 +84,9 @@ function ScratchPrompt({
 		const editor = withCanvas(withHistory(createEditor()));
 		editor.defaultModels = canvas.defaultModels;
 		editor.children = scratchValue(canvas.children, draft);
-		Editor.normalize(editor, { force: true });
+		HistoryEditor.withoutSaving(editor, () =>
+			Editor.normalize(editor, { force: true }),
+		);
 		return editor;
 	});
 	const onValueChange = () => {
