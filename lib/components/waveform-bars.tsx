@@ -1,52 +1,32 @@
 "use client";
 
-import { Suspense, use, useMemo, useState } from "react";
+import type { ComponentProps, ReactNode } from "react";
+import dynamic from "next/dynamic";
+import { catchError } from "next/error";
 import { Skeleton } from "@/components/ui/skeleton";
-import { loadPeaks } from "./peaks";
-import {
-	AUDIO_SAMPLE_COUNT,
-	soundwaveMaskStyle,
-	toBarHeights,
-} from "./soundwave";
 
+// Audio decodes in the browser only.
+const DecodedBars = dynamic(
+	() => import("./decoded-bars").then((module) => module.DecodedBars),
+	{ ssr: false, loading: () => <Skeleton className="absolute inset-0" /> },
+);
+
+const DecodeBoundary = catchError(
+	({ fallback }: { fallback: ReactNode }) => fallback,
+);
+
+/** A box whose background and children show only through the audio's waveform. */
 export function WaveformBars({
 	src,
-	progress,
-}: {
-	src: string;
-	progress: number;
+	fallback,
+	...bars
+}: ComponentProps<typeof DecodedBars> & {
+	/** Shown when the audio fails to decode. */
+	fallback?: ReactNode;
 }) {
-	// In state because React retries a failed render, and asking again there would refetch forever.
-	const [loading] = useState(() => loadPeaks(src));
 	return (
-		<Suspense fallback={<Skeleton className="absolute inset-0" />}>
-			<Bars loading={loading} progress={progress} />
-		</Suspense>
-	);
-}
-
-function Bars({
-	loading,
-	progress,
-}: {
-	loading: Promise<number[]>;
-	progress: number;
-}) {
-	const peaks = use(loading);
-	const maskStyle = useMemo(
-		() => soundwaveMaskStyle(toBarHeights(peaks, AUDIO_SAMPLE_COUNT)),
-		[peaks],
-	);
-	return (
-		<>
-			<div className="absolute inset-0 bg-muted-foreground" style={maskStyle} />
-			<div
-				className="absolute inset-0 bg-foreground"
-				style={{
-					...maskStyle,
-					clipPath: `inset(0 ${(1 - progress) * 100}% 0 0)`,
-				}}
-			/>
-		</>
+		<DecodeBoundary key={src} fallback={fallback}>
+			<DecodedBars src={src} {...bars} />
+		</DecodeBoundary>
 	);
 }

@@ -1,10 +1,9 @@
 import { useState, type ReactNode } from "react";
-import dynamic from "next/dynamic";
-import { catchError } from "next/error";
 import Image from "next/image";
 import { Captions, type IconComponent } from "@/components/ui/icon";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useMediaSettled } from "@/lib/components/use-media-settled";
+import { WaveformBars } from "@/lib/components/waveform-bars";
 import { ELEMENT_CONFIGS } from "@/app/components/canvas/elements/element-configs";
 import { sceneLabel } from "@/lib/canvas/constants";
 import type { ResultKind } from "@/lib/canvas/types";
@@ -101,20 +100,24 @@ function FootagePreview({
 	);
 }
 
-// Audio decodes in the browser only.
-const ClipWaveform = dynamic(
-	() => import("./clip-waveform").then((module) => module.ClipWaveform),
-	{
-		ssr: false,
-		loading: () => <Skeleton className="absolute inset-0" aria-hidden />,
-	},
-);
+const SAMPLE_SPACING_PX = 2;
+/** Sample counts snap to this so a resize doesn't rebuild the mask per pixel. */
+const SAMPLE_QUANTUM = 16;
+const MIN_SAMPLES = 8;
 
-const FlatLineOnFailedDecode = catchError(() => (
-	<div className="flex h-full items-center">
-		<div className="h-px w-full bg-current opacity-40" />
-	</div>
-));
+const sampleCountFor = (width: number) =>
+	Math.max(
+		MIN_SAMPLES,
+		Math.round(width / SAMPLE_SPACING_PX / SAMPLE_QUANTUM) * SAMPLE_QUANTUM,
+	);
+
+function FlatLine() {
+	return (
+		<div className="flex h-full items-center">
+			<div className="h-px w-full bg-current opacity-40" />
+		</div>
+	);
+}
 
 function WaveformPreview({
 	src,
@@ -127,9 +130,13 @@ function WaveformPreview({
 }) {
 	return (
 		<Preview>
-			<FlatLineOnFailedDecode key={src}>
-				<ClipWaveform src={src} width={width} offset={offset} />
-			</FlatLineOnFailedDecode>
+			<WaveformBars
+				src={src}
+				sampleCount={sampleCountFor(width)}
+				fallback={<FlatLine />}
+				className="h-full bg-current"
+				style={{ width, translate: `${-offset}px` }}
+			/>
 		</Preview>
 	);
 }

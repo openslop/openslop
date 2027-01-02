@@ -64,6 +64,9 @@ vi.mock("@/lib/components/use-element-width", () => ({
 		width: 832,
 	}),
 }));
+vi.mock("@/lib/components/waveform-bars", () => ({
+	WaveformBars: () => null,
+}));
 vi.mock("@/app/components/canvas/utils/scroll-to", () => ({
 	scrollToElement: vi.fn(),
 }));
