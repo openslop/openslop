@@ -1,84 +1,52 @@
-import { describe, expect, it, vi } from "vitest";
-import type { AssetResult } from "@/lib/connectors/types";
-import type { GenerationNode } from "@/lib/generation/graph";
-import { GenerationQueue } from "@/lib/generation/queue";
-import { staleReason } from "@/lib/generation/stale-reason";
+import { describe, expect, it } from "vitest";
+import {
+	generationOf,
+	readyGeneration,
+} from "@/lib/generation/__tests__/_generations";
+import { failedOutcome } from "@/lib/generation/element-generation";
 import { elementState } from "../element-state";
-import { imageNode } from "@/lib/generation/__tests__/_graph";
 
-vi.mock("@/lib/generation/generate-for-element", () => ({
-	generateForElement: () => new Promise(() => {}),
-}));
-
-const node = (id: string, prompt = id) => imageNode(id, [], { prompt });
-
-const image = (imageUrl: string): AssetResult => ({ imageUrl, durationSec: 0 });
-
-const stateOf = (target: GenerationNode, queue: GenerationQueue) =>
-	elementState(
-		target.id,
-		queue.getGeneration(target.id),
-		staleReason(target, queue),
-	);
+const image = { imageUrl: "https://img/a.png", durationSec: 0 };
+const STALE = "The prompt changed";
 
 describe("elementState", () => {
-	it("reads an element that never ran as ungenerated, not as an error", () => {
-		expect(stateOf(node("a"), new GenerationQueue())).toEqual({
+	it.each([
+		["one that never ran", generationOf(), null, { state: "ungenerated" }],
+		["a settled result", readyGeneration(image), null, { state: "generated" }],
+		[
+			"a drifted result",
+			readyGeneration(image),
+			STALE,
+			{ state: "stale", detail: STALE },
+		],
+		[
+			"an upload, however far the element has drifted",
+			readyGeneration({ ...image, uploaded: true }, { pinned: true }),
+			STALE,
+			{ state: "uploaded" },
+		],
+		[
+			"a failure",
+			generationOf(failedOutcome("Provider returned 503")),
+			null,
+			{ state: "failed", detail: "Provider returned 503" },
+		],
+		[
+			"one waiting its turn",
+			generationOf(undefined, { state: "queued" }),
+			null,
+			{ state: "queued" },
+		],
+		[
+			"one being made again over an old result",
+			readyGeneration(image, {}, { state: "generating", startedAt: 0 }),
+			STALE,
+			{ state: "generating" },
+		],
+	] as const)("reads %s", (_, generation, staleReason, expected) => {
+		expect(elementState("a", generation, staleReason)).toEqual({
 			id: "a",
-			state: "ungenerated",
+			...expected,
 		});
-	});
-
-	it("reads a settled result as generated", () => {
-		const queue = new GenerationQueue();
-		queue.commitResult(node("a"), image("a.png"));
-
-		expect(stateOf(node("a"), queue)).toEqual({ id: "a", state: "generated" });
-	});
-
-	it("reads a drifted result as stale, with the reason the badge shows", () => {
-		const queue = new GenerationQueue();
-		queue.commitResult(node("a", "a knight"), image("a.png"));
-
-		expect(stateOf(node("a", "a wizard"), queue)).toEqual({
-			id: "a",
-			state: "stale",
-			detail: "The prompt changed — regenerate to update",
-		});
-	});
-
-	it("reads an upload as uploaded, however far the element has drifted", () => {
-		const queue = new GenerationQueue();
-		queue.commitResult(
-			node("a", "a knight"),
-			{ ...image("up.png"), uploaded: true },
-			{ pinned: true },
-		);
-
-		expect(stateOf(node("a", "a wizard"), queue)).toEqual({
-			id: "a",
-			state: "uploaded",
-		});
-	});
-
-	it("reads a failure with its error", () => {
-		const queue = new GenerationQueue();
-		queue.setError("a", "Provider returned 503");
-
-		expect(stateOf(node("a"), queue)).toEqual({
-			id: "a",
-			state: "failed",
-			detail: "Provider returned 503",
-		});
-	});
-
-	it("reads what the queue is working on by its job", () => {
-		const queue = new GenerationQueue({ limits: { image: 1 } });
-		queue.enqueueGraph([node("a"), node("b")]);
-
-		expect(stateOf(node("a"), queue).state).toBe("generating");
-		expect(stateOf(node("b"), queue).state).toBe("queued");
-
-		queue.cancelAll();
 	});
 });

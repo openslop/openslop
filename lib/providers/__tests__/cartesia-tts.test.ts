@@ -34,8 +34,7 @@ vi.mock("@ai-sdk/openai", () => ({
 	openai: { embedding: () => ({}) },
 }));
 
-import type Cartesia from "@cartesia/cartesia-js";
-import { CartesiaTTS, collectVoices } from "../tts/cartesia";
+import { CartesiaTTS } from "../tts/cartesia";
 import { spyBundleStore } from "./_bundle-store";
 
 /** pcm_f32le @ 44.1kHz mono: 4 bytes per sample. */
@@ -62,65 +61,6 @@ const makeVoices = (count: number, offset = 0) =>
 function makePage(data: object[], nextPage: string | null = null) {
 	return { data, has_more: nextPage !== null, next_page: nextPage };
 }
-
-const stubClient = { get: mockGet } as unknown as Cartesia;
-
-describe("collectVoices", () => {
-	it("paginates past 100 using next_page cursor", async () => {
-		mockGet
-			.mockResolvedValueOnce(makePage(makeVoices(100), "cur1"))
-			.mockResolvedValueOnce(makePage(makeVoices(100, 100), "cur2"))
-			.mockResolvedValueOnce(makePage(makeVoices(50, 200)));
-
-		const voices = await collectVoices(stubClient, {}, 250);
-
-		expect(voices).toHaveLength(250);
-		expect(voices[0].id).toBe("v0");
-		expect(voices[249].id).toBe("v249");
-		expect(mockGet).toHaveBeenCalledTimes(3);
-		expect(mockGet).toHaveBeenNthCalledWith(
-			2,
-			"/voices",
-			expect.objectContaining({
-				query: expect.objectContaining({ starting_after: "cur1" }),
-			}),
-		);
-		expect(mockGet).toHaveBeenNthCalledWith(
-			3,
-			"/voices",
-			expect.objectContaining({
-				query: expect.objectContaining({ starting_after: "cur2" }),
-			}),
-		);
-	});
-
-	it("stops at the limit even when has_more is true", async () => {
-		mockGet.mockResolvedValue(makePage(makeVoices(100), "cur1"));
-
-		const voices = await collectVoices(stubClient, {}, 100);
-
-		expect(voices).toHaveLength(100);
-		expect(mockGet).toHaveBeenCalledTimes(1);
-	});
-
-	it("passes filter params through on every page request", async () => {
-		mockGet
-			.mockResolvedValueOnce(makePage(makeVoices(100), "cur1"))
-			.mockResolvedValueOnce(makePage(makeVoices(10, 100)));
-
-		const params = {
-			q: "warm",
-			gender: "feminine" as const,
-			language: "en",
-			expand: ["preview_file_url" as const],
-		};
-		await collectVoices(stubClient, params, 250);
-
-		for (const [, options] of mockGet.mock.calls) {
-			expect(options.query).toMatchObject(params);
-		}
-	});
-});
 
 const MODEL = "sonic-3.6";
 
@@ -560,6 +500,31 @@ describe("CartesiaTTS", () => {
 			});
 
 			expect(voices.map((voice) => voice.id)).toEqual(["v100"]);
+		});
+
+		it("asks for each page after the one before, with the same filters", async () => {
+			mockGet
+				.mockResolvedValueOnce(makePage(makeVoices(100), "cur1"))
+				.mockResolvedValueOnce(makePage(makeVoices(100, 100), "cur2"))
+				.mockResolvedValueOnce(makePage(makeVoices(50, 200)));
+
+			const filters = { gender: "feminine", language: "en" } as const;
+			const voices = await new CartesiaTTS("test-key").search(filters);
+
+			expect(voices).toHaveLength(250);
+			expect(mockGet.mock.calls.map(([, { query }]) => query)).toMatchObject([
+				{ ...filters, starting_after: undefined },
+				{ ...filters, starting_after: "cur1" },
+				{ ...filters, starting_after: "cur2" },
+			]);
+		});
+
+		it("stops reading a library that never runs out of pages", async () => {
+			mockGet.mockResolvedValue(makePage(makeVoices(100), "next"));
+
+			const voices = await new CartesiaTTS("test-key").search({});
+
+			expect(voices).toHaveLength(mockGet.mock.calls.length * 100);
 		});
 
 		it("re-ranks voices by description similarity when semantic descriptors provided", async () => {

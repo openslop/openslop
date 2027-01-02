@@ -32,16 +32,13 @@ vi.mock("@/lib/project/use-project", () => ({
 		select({ title: "Test project" }),
 }));
 
-vi.mock("../canvas/hooks/use-generate-all", () => ({
-	useGenerateAll: () => ({
+vi.mock("../canvas/hooks/use-generate-scope", () => ({
+	countPhrase: () => "Generate pending",
+	useGenerateScope: () => ({
 		status: { state: "pending", count: 1, stale: 0 },
 		description: "Generate pending elements",
 		run: state.run,
 	}),
-}));
-
-vi.mock("../canvas/hooks/use-generate-scope", () => ({
-	countPhrase: () => "Generate pending",
 }));
 
 vi.mock("../sloppy/sloppy-provider", () => ({

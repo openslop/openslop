@@ -10,7 +10,6 @@ export class HttpSFXConnector extends BaseAssetConnector<
 	SFXGenerateParams,
 	AssetResult
 > {
-	readonly type = "sound" as const;
 	readonly assetKey = "audio" as const;
 
 	constructor(config: ResolvedConnectorConfig) {

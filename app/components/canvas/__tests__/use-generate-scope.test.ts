@@ -1,5 +1,4 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import type { Descendant, Editor } from "slate";
 import {
 	DEFAULT_CONNECTOR_REGISTRY,
 	type ConnectorRegistry,
@@ -10,19 +9,15 @@ import type { GenerationNode } from "@/lib/generation/graph";
 import { buildNode, GenerationGraph } from "@/lib/generation/generation-graph";
 import type { ContentElement } from "@/lib/canvas/types";
 import { element } from "@/lib/canvas/__tests__/_assets";
-import { scene } from "@/lib/canvas/__tests__/_fixtures";
 
 // No plugins, so no element depends on another and each is judged alone.
 const registry = Object.fromEntries(
 	Object.keys(DEFAULT_CONNECTOR_REGISTRY).map((type) => [type, {}]),
 ) as ConnectorRegistry;
 
-let editorUnderTest: Editor;
-
 vi.mock("slate-react", () => ({
-	useSlateStatic: () => editorUnderTest,
-	useSlateSelector: <T>(selector: (editor: Editor) => T) =>
-		selector(editorUnderTest),
+	useSlateStatic: () => ({}),
+	useSlateSelector: <T>(selector: (editor: object) => T) => selector({}),
 }));
 
 vi.mock("react", () => ({
@@ -60,15 +55,10 @@ function commitCurrent(element: ContentElement) {
 	});
 }
 
-const { useGenerateAll } = await import("../hooks/use-generate-all");
 const { useGenerateScope } = await import("../hooks/use-generate-scope");
 
-function useGenerateAllFor(elements: ContentElement[]) {
-	const children: Descendant[] = [scene(elements)];
-	// Stands in for Slate's provider by seeding the document the selector reads.
-	// eslint-disable-next-line react-hooks/globals
-	editorUnderTest = { children } as unknown as Editor;
-	useGenerateAll().run();
+function useRunScope(elements: ContentElement[]) {
+	useGenerateScope(() => elements, "project").run();
 	return enqueuedIds();
 }
 
@@ -86,9 +76,9 @@ beforeEach(() => {
 		.mockImplementation(() => {});
 });
 
-describe("useGenerateAll", () => {
+describe("running a scope", () => {
 	it("enqueues every element without a result", async () => {
-		const ids = useGenerateAllFor([
+		const ids = useRunScope([
 			makeElement("a", "image", "sunset"),
 			makeElement("b", "speech", "hello"),
 		]);
@@ -99,14 +89,14 @@ describe("useGenerateAll", () => {
 		const a = makeElement("a", "image", "sunset");
 		commitCurrent(a);
 
-		const ids = useGenerateAllFor([a, makeElement("b", "speech", "hello")]);
+		const ids = useRunScope([a, makeElement("b", "speech", "hello")]);
 		expect(ids).toEqual(["b"]);
 	});
 
 	it("re-generates an element whose prompt drifted", async () => {
 		commitCurrent(makeElement("a", "image", "old prompt"));
 
-		const ids = useGenerateAllFor([
+		const ids = useRunScope([
 			makeElement("a", "image", "new prompt"),
 			makeElement("b", "speech", "hello"),
 		]);
@@ -114,27 +104,11 @@ describe("useGenerateAll", () => {
 	});
 
 	it("skips elements with blank prompts", async () => {
-		const ids = useGenerateAllFor([
+		const ids = useRunScope([
 			makeElement("a", "image", "sunset"),
 			makeElement("b", "speech", "   "),
 		]);
 		expect(ids).toEqual(["a"]);
-	});
-});
-
-describe("useGenerateScope", () => {
-	const sceneOne = [
-		makeElement("a", "image", "sunset"),
-		makeElement("b", "speech", "hello"),
-	];
-	const sceneTwo = [makeElement("c", "image", "a scene away")];
-
-	it("leaves out an element from another scene of the same document", async () => {
-		useGenerateAllFor([...sceneOne, ...sceneTwo]);
-		expect(enqueuedIds()).toEqual(["a", "b", "c"]);
-
-		useGenerateScope(() => sceneTwo, "scene").run();
-		expect(enqueuedIds()).toEqual(["c"]);
 	});
 });
 

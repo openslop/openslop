@@ -1,8 +1,10 @@
 "use client";
 
+import type { Editor } from "slate";
 import { Lock, X } from "@/components/ui/icon";
 import { Button } from "@/components/ui/button";
 import { TooltipIconButton } from "@/components/ui/icon-button";
+import { getContentElements } from "@/lib/canvas/scenes";
 import {
 	useGenerationQueue,
 	useQueueSelector,
@@ -10,9 +12,9 @@ import {
 import { useProject } from "@/lib/project/use-project";
 import { LeaveLink } from "./leave-link";
 import { GenerateStatusIcon } from "./canvas/elements/generate-status-icon";
-import { useGenerateAll } from "./canvas/hooks/use-generate-all";
 import {
 	countPhrase,
+	useGenerateScope,
 	type GenerateStatus,
 } from "./canvas/hooks/use-generate-scope";
 import { useSloppy } from "./sloppy/sloppy-provider";
@@ -60,9 +62,11 @@ function generateLabel(status: GenerateStatus): string {
 	return countPhrase(status);
 }
 
+const allElements = (editor: Editor) => getContentElements(editor.children);
+
 export function EditorToolbar() {
 	const { loading, writingScript, stop } = useSloppy();
-	const { status, run, description } = useGenerateAll();
+	const { status, run, description } = useGenerateScope(allElements, "project");
 	const queue = useGenerationQueue();
 	const generating = useQueueSelector((q) => q.isBusy());
 	// The queue also runs assets, drafts and captions, which `status` leaves out.

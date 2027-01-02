@@ -10,7 +10,6 @@ export class HttpMusicConnector extends BaseAssetConnector<
 	MusicGenerateParams,
 	AssetResult
 > {
-	readonly type = "music" as const;
 	readonly assetKey = "audio" as const;
 
 	constructor(config: ResolvedConnectorConfig) {

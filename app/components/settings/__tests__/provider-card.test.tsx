@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
 
 import { act, type ComponentProps } from "react";
-import { createRoot } from "react-dom/client";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { clickButton } from "@/app/components/canvas/__tests__/_mount";
 import { SUGGESTED_TOP_UPS_USD } from "@/lib/billing/top-up";
@@ -41,6 +41,12 @@ const storedKeyCard = (
 const render = (onDismissed = () => {}) =>
 	renderToStaticMarkup(storedKeyCard({ selected: true, onDismissed }));
 
+let root: Root;
+beforeEach(() => {
+	root = createRoot(document.body.appendChild(document.createElement("div")));
+});
+afterEach(() => act(() => root.unmount()));
+
 describe("ProviderCard", () => {
 	beforeEach(() => {
 		form.current = null;
@@ -64,35 +70,25 @@ describe("ProviderCard", () => {
 		vi.mocked(apiJson).mockResolvedValue({
 			providerKeys: [{ ...providerKey("anthropic"), status: "invalid" }],
 		});
-		const container = document.body.appendChild(document.createElement("div"));
-		const root = createRoot(container);
 		act(() => root.render(storedKeyCard()));
-		expect(container.textContent).toContain(KEY_STATUS.valid.label);
+		expect(document.body.textContent).toContain(KEY_STATUS.valid.label);
 
 		await clickButton("Test");
 
-		expect(container.textContent).toContain(KEY_STATUS.invalid.label);
-		act(() => root.unmount());
+		expect(document.body.textContent).toContain(KEY_STATUS.invalid.label);
 	});
 
 	it("asks for a new key when the user replaces the stored one", async () => {
-		const root = createRoot(
-			document.body.appendChild(document.createElement("div")),
-		);
 		act(() => root.render(storedKeyCard()));
 		expect(document.querySelector("[data-provider-key-form]")).toBeNull();
 
 		await clickButton("Replace key");
 
 		expect(document.querySelector("[data-provider-key-form]")).not.toBeNull();
-		act(() => root.unmount());
 	});
 
 	it("deletes the provider's key once the user confirms, then asks for a new one", async () => {
 		vi.mocked(apiJson).mockResolvedValue({ providerKeys: [] });
-		const root = createRoot(
-			document.body.appendChild(document.createElement("div")),
-		);
 		act(() => root.render(storedKeyCard()));
 
 		await clickButton("Delete key");
@@ -106,7 +102,6 @@ describe("ProviderCard", () => {
 		);
 		expect(document.querySelector("[data-provider-key-form]")).not.toBeNull();
 		expect(form.current?.onCancel).toBeUndefined();
-		act(() => root.unmount());
 	});
 });
 
@@ -117,9 +112,6 @@ describe("HostedProviderCard", () => {
 		});
 		vi.spyOn(window.location, "assign").mockImplementation(() => {});
 		const [usd] = SUGGESTED_TOP_UPS_USD;
-		const root = createRoot(
-			document.body.appendChild(document.createElement("div")),
-		);
 		act(() => root.render(<HostedProviderCard />));
 
 		await clickButton("Add funds");
@@ -135,6 +127,5 @@ describe("HostedProviderCard", () => {
 				body: { amountUsd: usd, returnPath: "/?settings=models" },
 			},
 		);
-		act(() => root.unmount());
 	});
 });

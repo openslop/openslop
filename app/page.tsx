@@ -6,7 +6,6 @@ import AccessCodeInput from "./components/access-code-input";
 import ProjectsList from "./components/projects/projects-list";
 import { Onboarding } from "./components/onboarding/onboarding";
 import { isLocalMode } from "@/lib/local-mode";
-import { needsOnboarding } from "@/lib/onboarding/onboarding";
 import { listProviderKeys } from "@/lib/api/provider-keys";
 import { PROJECT_ROW_COLUMNS, ProjectRowSchema } from "@/lib/project/api";
 import { type Brand, logo } from "@/lib/logos";
@@ -31,7 +30,7 @@ export default async function Home() {
 
 	if (user) {
 		const account = AccountSchema.parse(user);
-		if (needsOnboarding(account.onboarding)) {
+		if (account.onboarding.completedAt === undefined) {
 			const providerKeys = await listProviderKeys(user.id);
 			return (
 				<AccountStoreProvider account={{ ...account, providerKeys }}>

@@ -1,9 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { BaseConnector } from "../base";
-import type { AssetConnectorType } from "../types";
 
 class TestConnector extends BaseConnector {
-	readonly type: AssetConnectorType = "image";
 	protected async _generate(): Promise<unknown> {
 		return {};
 	}

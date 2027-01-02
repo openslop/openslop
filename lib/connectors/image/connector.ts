@@ -10,7 +10,6 @@ export class HttpImageConnector extends BaseAssetConnector<
 	ImageGenerateParams,
 	AssetResult
 > {
-	readonly type = "image" as const;
 	readonly assetKey = "image" as const;
 
 	constructor(config: ResolvedConnectorConfig) {

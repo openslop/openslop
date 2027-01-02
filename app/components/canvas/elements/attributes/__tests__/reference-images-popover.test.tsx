@@ -37,13 +37,6 @@ vi.mock("../use-previous-pictures", () => ({
 		pictures: [{ name: "Last frame", url: "https://img/last.png" }],
 	}),
 }));
-vi.mock("@/lib/project/use-media-upload", () => ({
-	useMediaUpload: () => ({
-		openPicker: vi.fn(),
-		uploading: [],
-		inputElement: null,
-	}),
-}));
 
 const MIA = "https://img/mia.png";
 const mia = asset("asset_avatar", { name: "Mia" });
@@ -107,12 +100,7 @@ function open(element: ContentElement, continuity = false) {
 	const trigger = document.body.querySelector<HTMLButtonElement>(
 		'[aria-label^="References:"]',
 	);
-	act(() => {
-		trigger?.dispatchEvent(
-			new PointerEvent("pointerdown", { bubbles: true, button: 0 }),
-		);
-		trigger?.click();
-	});
+	act(() => trigger?.click());
 	return trigger?.getAttribute("aria-label");
 }
 

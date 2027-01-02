@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useSlateStatic } from "slate-react";
 import {
 	DropdownMenuItem,
@@ -28,13 +28,16 @@ import { useCaptionMedia } from "@/lib/captions/use-caption-media";
 import type { MediaItem } from "@/lib/project/media";
 import { useProject } from "@/lib/project/use-project";
 import { toastError } from "@/lib/toast-error";
-import { MediaLibraryItem } from "../elements/asset-tiles";
+import { LibraryMediaTile } from "../elements/asset-tiles";
+import { AudioCard } from "../elements/audio-card";
+import { AudioPlayer } from "../elements/audio-player";
 import {
 	CAPTIONS_PENDING,
 	captionsActions,
 	type CaptionsFace,
 } from "../elements/captions-menu";
-import { TileMenuItem } from "../elements/tile-actions";
+import { TileActionItem, TileMenuItem } from "../elements/tile-actions";
+import { useLoadRequest } from "./load-request";
 import { usesFor, type MediaUse } from "./media-uses";
 import { useDeleteMedia } from "./use-delete-media";
 
@@ -168,6 +171,31 @@ function CaptionsItem({
 	);
 }
 
+type MediaAudioRowProps = {
+	item: MediaItem;
+	menu: ReactNode;
+	onDelete: () => void;
+};
+
+/** Audio has no face to choose, so its request is always in the menu, and with it Delete. */
+function MediaAudioRow({ item, menu, onDelete }: MediaAudioRowProps) {
+	const request = useLoadRequest(item);
+	return (
+		<AudioCard
+			name={item.name}
+			menu={
+				<>
+					{request && <TileActionItem {...request} />}
+					{menu}
+				</>
+			}
+			onDelete={onDelete}
+		>
+			<AudioPlayer src={item.url} tone="panel" />
+		</AudioCard>
+	);
+}
+
 /** A piece of the project's media, with what the Media panel can do with it. */
 export function LibraryTile({
 	item,
@@ -179,9 +207,10 @@ export function LibraryTile({
 }) {
 	const captions = useMediaCaptions(item);
 	const remove = useDeleteMedia(item.name);
+	const Tile = item.kind === "audio" ? MediaAudioRow : LibraryMediaTile;
 	return (
 		<>
-			<MediaLibraryItem
+			<Tile
 				item={item}
 				menu={
 					<>

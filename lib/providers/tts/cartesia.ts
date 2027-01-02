@@ -21,10 +21,7 @@ import type {
 	GenerationRequest,
 	RawEncoding,
 } from "@cartesia/cartesia-js/resources/tts.mjs";
-import type {
-	Voice,
-	VoiceListParams,
-} from "@cartesia/cartesia-js/resources/voices.mjs";
+import type { Voice } from "@cartesia/cartesia-js/resources/voices.mjs";
 
 type RawTTSResult = {
 	data: Buffer;
@@ -64,32 +61,6 @@ type VoiceListPage = {
 	has_more: boolean;
 	next_page: string | null;
 };
-
-type VoiceQueryParams = Omit<
-	VoiceListParams,
-	"limit" | "starting_after" | "ending_before"
-> & {
-	language?: string;
-};
-
-export async function collectVoices(
-	client: Cartesia,
-	params: VoiceQueryParams,
-	limit: number,
-): Promise<Voice[]> {
-	const voices: Voice[] = [];
-	let cursor: string | undefined;
-	while (voices.length < limit) {
-		const page = await client.get<VoiceListPage>("/voices", {
-			query: { ...params, limit: PAGE_SIZE, starting_after: cursor },
-			fetchOptions: { next: { revalidate: VOICES_CACHE_SEC } },
-		});
-		voices.push(...page.data);
-		if (!page.has_more || !page.next_page) break;
-		cursor = page.next_page;
-	}
-	return voices;
-}
 
 const toVoiceInfo = (voice: Voice): VoiceInfo => ({
 	id: voice.id,
@@ -166,11 +137,23 @@ export class CartesiaTTS
 		gender,
 		language,
 	}: VoiceSearchParams): Promise<VoiceInfo[]> {
-		const voices = await collectVoices(
-			this.client,
-			{ gender, language, expand: ["preview_file_url"] },
-			MAX_VOICES,
-		);
+		const voices: Voice[] = [];
+		let cursor: string | undefined;
+		while (voices.length < MAX_VOICES) {
+			const page = await this.client.get<VoiceListPage>("/voices", {
+				query: {
+					gender,
+					language,
+					expand: ["preview_file_url"],
+					limit: PAGE_SIZE,
+					starting_after: cursor,
+				},
+				fetchOptions: { next: { revalidate: VOICES_CACHE_SEC } },
+			});
+			voices.push(...page.data);
+			if (!page.has_more || !page.next_page) break;
+			cursor = page.next_page;
+		}
 		return voices.map(toVoiceInfo);
 	}
 

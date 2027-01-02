@@ -16,7 +16,6 @@ export class HttpVoiceConnector extends BaseConnector<
 	VoiceGenerateParams,
 	AssetResult
 > {
-	readonly type = "speech" as const;
 	private readonly tts: HttpTTSGateway;
 
 	constructor(config: ResolvedConnectorConfig) {

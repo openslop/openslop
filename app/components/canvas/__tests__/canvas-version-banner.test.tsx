@@ -36,7 +36,7 @@ const render = () =>
 		<GenerationQueueProvider initialState={{}} storage={noHistory}>
 			<QueueReader onRead={(read) => (queue = read)} />
 			<TooltipProvider>
-				<CanvasHistoryProvider history={history}>
+				<CanvasHistoryProvider value={history}>
 					<CanvasVersionBanner />
 				</CanvasHistoryProvider>
 			</TooltipProvider>
