@@ -5,6 +5,7 @@ import { withHistory } from "slate-history";
 import { toast } from "sonner";
 import { onPageHidden } from "@/lib/components/on-page-hidden";
 import { warnBeforeUnload } from "@/lib/components/warn-before-unload";
+import { getCanvasElements } from "@/lib/canvas/assets";
 import { resolveDefaultModels } from "@/lib/connectors/models";
 import { useGenerationQueue } from "@/lib/generation/generation-queue-provider";
 import { applyScriptToEditor } from "@/lib/project/apply-script";
@@ -108,5 +109,12 @@ export function useEditorSession() {
 
 	useEffect(() => queue.subscribe(autosaver.schedule), [queue, autosaver]);
 
-	return { editor, history, onDocumentChange: autosaver.schedule };
+	const onDocumentChange = () => {
+		autosaver.schedule();
+		queue.cancelQueuedExcept(
+			getCanvasElements(editor.children).map(({ id }) => id),
+		);
+	};
+
+	return { editor, history, onDocumentChange };
 }

@@ -6,7 +6,7 @@ import { Slate } from "slate-react";
 import { Toaster } from "sonner";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { insertElement } from "@/lib/canvas/insert-element";
-import { updateElementText } from "@/lib/canvas/editor-ops";
+import { removeBlock, updateElementText } from "@/lib/canvas/editor-ops";
 import { getContentElements } from "@/lib/canvas/scenes";
 import { DEFAULT_MODELS, listModels } from "@/lib/connectors/models";
 import { leave } from "@/lib/components/__tests__/_leave";
@@ -245,6 +245,21 @@ describe("useEditorSession", () => {
 			act(() => session?.queue.cancel(id));
 
 			expect(leave()).toBe(false);
+		});
+
+		it("never generates an element deleted while it was queued", async () => {
+			await open(createProjectStore());
+			vi.stubGlobal("fetch", () => new Promise(() => {}));
+			const { id } = openedImage();
+			const ahead = ["a", "b", "c"].map((name) => imageNode(name));
+			act(() => session?.queue.enqueueGraph([...ahead, imageNode(id)]));
+			expect(session?.queue.getJob(id)?.state).toBe("queued");
+
+			await act(async () => {
+				if (session) removeBlock(session.editor, id);
+			});
+
+			expect(session?.queue.getJob(id)).toBeNull();
 		});
 
 		const letToastsSettle = async () => {
