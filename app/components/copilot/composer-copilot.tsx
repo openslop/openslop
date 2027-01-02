@@ -83,13 +83,7 @@ const TEMPLATE_OPTIONS: SettingPillOption<string>[] = TEMPLATES.map(
 	({ id, name }) => ({ value: id, label: name }),
 );
 
-function AttachMenu({
-	uploadMedia,
-	uploading,
-}: {
-	uploadMedia: () => void;
-	uploading: boolean;
-}) {
+function AttachMenu({ uploadMedia }: { uploadMedia: () => void }) {
 	const { openCreateNamedAsset, editAsset } = useAssetEditors();
 	const iconProps = { size: 14, className: "mr-1.5 text-foreground" };
 	const items: ActionMenuItem[] = [
@@ -119,7 +113,7 @@ function AttachMenu({
 			contentClassName="min-w-36 p-0.5"
 			itemClassName="rounded-lg text-label-xs"
 		>
-			<AddButton label="Attach" disabled={uploading} />
+			<AddButton label="Attach" />
 		</ActionMenu>
 	);
 }
@@ -202,13 +196,12 @@ export default function ComposerCopilot({
 		multiple: true,
 	});
 	const uploadingCount = media.uploading.length;
-	const uploading = uploadingCount > 0;
 	const hasText = brief.trim().length > 0;
 	const ideaBlocker =
 		hasText && !IDEAS.includes(brief)
 			? "Clear your brief to get an idea"
 			: null;
-	const blocker = submitBlocker(hasText, uploading);
+	const blocker = submitBlocker(hasText, uploadingCount > 0);
 	const textareaRef = useRef<HTMLTextAreaElement>(null);
 
 	const handleSubmit = () => {
@@ -260,7 +253,7 @@ export default function ComposerCopilot({
 				<div className="flex items-start justify-between gap-2 pt-2">
 					<div className="scrollbar-overlay scroll-fade-x flex min-w-0 items-center gap-1 overflow-x-auto *:shrink-0 sm:gap-2 lg:flex-wrap lg:overflow-visible">
 						{media.inputElement}
-						<AttachMenu uploadMedia={media.openPicker} uploading={uploading} />
+						<AttachMenu uploadMedia={media.openPicker} />
 						<SettingPill
 							name="Aspect ratio"
 							icon={<Proportions />}

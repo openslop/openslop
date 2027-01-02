@@ -17,9 +17,12 @@ describe("typeChar", () => {
 		});
 	});
 
-	it("keeps only the last character when a box already holds one", () => {
-		expect(typeChar(code("A"), 0, "AB")?.values).toEqual(code("B"));
-	});
+	it.each(["AB", "BA"])(
+		"replaces the character a box holds, wherever the caret was: %s",
+		(input) => {
+			expect(typeChar(code("A"), 0, input)?.values).toEqual(code("B"));
+		},
+	);
 
 	it("rejects characters outside A-Z0-9", () => {
 		expect(typeChar(emptyAccessCode(), 0, "-")).toBeNull();

@@ -40,6 +40,10 @@ vi.mock("../render-layout-context", () => ({
 	}),
 }));
 
+vi.mock("@/app/components/sloppy/sloppy-provider", () => ({
+	useSloppy: () => ({ writingScript: false }),
+}));
+
 function fakePlayer() {
 	const events = new EventTarget();
 	const video = { frame: 0, playing: false };

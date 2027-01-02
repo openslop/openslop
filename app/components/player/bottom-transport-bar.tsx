@@ -8,6 +8,7 @@ import { BottomViewToggle } from "./bottom-view-toggle";
 import { usePlayerControl } from "./player-control-context";
 import { usePlayerPlacement } from "./player-placement-context";
 import { useLayout } from "./render-layout-context";
+import { usePlaybackBlocker } from "./use-playback-blocker";
 import { usePlayerPlaying } from "./use-player-state";
 import { useReadPlayhead } from "./use-playhead";
 import { SegmentedSeekBar } from "./segmented-seek-bar";
@@ -24,12 +25,13 @@ const NOTHING_TO_PLAY = "Nothing to play yet";
 function BottomTransportBarComponent() {
 	const { player, jumpTo } = usePlayerControl();
 	const { showPlayer } = usePlayerPlacement();
-	const { layout, ready, segments } = useLayout();
+	const { layout, segments } = useLayout();
+	const playbackBlocker = usePlaybackBlocker();
 	const playing = usePlayerPlaying();
 	const readPlayhead = useReadPlayhead();
 
 	const canSeek = segments.length > 0;
-	const canPlay = ready && canSeek;
+	const blocker = canSeek ? playbackBlocker : NOTHING_TO_PLAY;
 	const playLabel = playing ? "Pause" : "Play";
 
 	const seekToAdjacentScene = (direction: -1 | 1) => {
@@ -67,9 +69,9 @@ function BottomTransportBarComponent() {
 						<ChevronsLeft />
 					</TooltipIconButton>
 					<TooltipIconButton
-						label={canPlay ? playLabel : NOTHING_TO_PLAY}
+						label={blocker ?? playLabel}
 						ariaLabel={playLabel}
-						unavailable={!canPlay}
+						unavailable={blocker !== null}
 						onClick={() => {
 							showPlayer();
 							player?.toggle();

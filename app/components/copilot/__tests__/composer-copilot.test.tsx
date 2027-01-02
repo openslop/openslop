@@ -192,6 +192,14 @@ it("holds the brief while an attached file uploads, then names the file in the m
 	);
 });
 
+it("keeps Attach usable while a file uploads", async () => {
+	uploadFile.mockReturnValue(new Promise(() => {}));
+	mount("");
+	await attach("fox.png");
+
+	expect(button("Attach")?.disabled).toBe(false);
+});
+
 it.each([
 	["Aspect ratio", "9:16", { aspectRatio: "9:16" }],
 	["Format", "Faceless", { format: "faceless" }],

@@ -10,6 +10,7 @@ import {
 	useLayout,
 	useSceneSegment,
 } from "@/app/components/player/render-layout-context";
+import { usePlaybackBlocker } from "@/app/components/player/use-playback-blocker";
 import { Badge } from "@/components/ui/badge";
 import { DeleteButton } from "@/components/ui/delete-button";
 import { Play } from "@/components/ui/icon";
@@ -54,13 +55,15 @@ function SceneTimestamp({ start, duration }: SceneSegment) {
 function PlayFromHereButton({ segment }: { segment?: SceneSegment }) {
 	const { layout } = useLayout();
 	const { playFromFrame } = usePlayerControl();
+	const playbackBlocker = usePlaybackBlocker();
+	const blocker = segment ? playbackBlocker : "Generate scene to play";
 	return (
 		<TooltipIconButton
-			label={segment ? "Play from here" : "Generate scene to play"}
+			label={blocker ?? "Play from here"}
 			ariaLabel="Play from here"
 			size="sm"
 			chip
-			unavailable={!segment}
+			unavailable={blocker !== null}
 			onMouseDown={keepFocus}
 			onClick={() => {
 				if (segment) playFromFrame(toFrames(segment.start, layout.fps));

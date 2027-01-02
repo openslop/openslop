@@ -69,15 +69,24 @@ describe("findAdjacentSegmentStart", () => {
 		expect(findAdjacentSegmentStart(segments, 60, FPS, 1)).toBe(120);
 	});
 
-	it("finds the previous start before the frame", () => {
-		expect(findAdjacentSegmentStart(segments, 130, FPS, -1)).toBe(120);
-		expect(findAdjacentSegmentStart(segments, 120, FPS, -1)).toBe(48);
+	it("goes back to the start of the scene once a second of it has played", () => {
+		expect(findAdjacentSegmentStart(segments, 48 + FPS, FPS, -1)).toBe(48);
 	});
 
-	it("has nothing past either end", () => {
+	it("goes back another scene from the first second, so playback can't hold it on one", () => {
+		expect(findAdjacentSegmentStart(segments, 120, FPS, -1)).toBe(48);
+		expect(findAdjacentSegmentStart(segments, 48 + 5, FPS, -1)).toBe(0);
+	});
+
+	it("goes back to the start of the video from anywhere in its first scene", () => {
+		expect(findAdjacentSegmentStart(segments, 5, FPS, -1)).toBe(0);
+		expect(findAdjacentSegmentStart(segments, 40, FPS, -1)).toBe(0);
+	});
+
+	it("has nothing after the last scene, or without scenes", () => {
 		expect(findAdjacentSegmentStart(segments, 120, FPS, 1)).toBeUndefined();
-		expect(findAdjacentSegmentStart(segments, 0, FPS, -1)).toBeUndefined();
 		expect(findAdjacentSegmentStart([], 0, FPS, 1)).toBeUndefined();
+		expect(findAdjacentSegmentStart([], 0, FPS, -1)).toBeUndefined();
 	});
 
 	it("steps past a start that falls between frames instead of staying on it", () => {

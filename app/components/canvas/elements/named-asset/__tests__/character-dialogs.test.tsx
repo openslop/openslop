@@ -287,6 +287,15 @@ describe("CharacterEditDialog", () => {
 		expect(has("asset_voice")).toBe(true);
 	});
 
+	it("keeps a switch that can't be turned off within the keyboard's reach", () => {
+		canvas = mountOnCanvas([mia("a girl")]);
+		open();
+
+		switchOf("Avatar").focus();
+
+		expect(document.activeElement).toBe(switchOf("Avatar"));
+	});
+
 	it("deletes the character's look and voice at once, closes, and brings them back from the toast's undo", async () => {
 		canvas = mountOnCanvas([
 			mia("a girl"),

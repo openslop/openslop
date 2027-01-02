@@ -29,7 +29,8 @@ export function typeChar(
 	index: number,
 	input: string,
 ): CodeEntry | null {
-	const char = input.slice(-1).toUpperCase();
+	const typed = input.replace(values[index], "");
+	const char = typed.slice(-1).toUpperCase();
 	if (char && !ALLOWED_CHAR.test(char)) return null;
 
 	const next = [...values];
