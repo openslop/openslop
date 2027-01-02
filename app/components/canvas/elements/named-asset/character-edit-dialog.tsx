@@ -11,6 +11,8 @@ import { DeleteNamedAssetButton } from "../delete-asset";
 import { SwitchField } from "./fields";
 import { VoiceEditor } from "./voice-editor";
 
+const LAST_PART = "A character needs an avatar or a voice";
+
 export function CharacterEditDialog({
 	name,
 	onClose,
@@ -43,7 +45,7 @@ export function CharacterEditDialog({
 			<SwitchField
 				label="Avatar"
 				checked={avatar !== undefined}
-				disabled={!voice}
+				lockedReason={voice ? undefined : LAST_PART}
 				onCheckedChange={toggle("asset_avatar", "avatar")}
 			/>
 			{avatar && (
@@ -56,7 +58,7 @@ export function CharacterEditDialog({
 			<SwitchField
 				label="Voice"
 				checked={voice !== undefined}
-				disabled={!avatar}
+				lockedReason={avatar ? undefined : LAST_PART}
 				onCheckedChange={toggle("asset_voice", "voice")}
 			/>
 			{voice && <VoiceEditor element={voice} />}

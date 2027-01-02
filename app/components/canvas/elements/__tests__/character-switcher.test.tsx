@@ -18,8 +18,9 @@ vi.mock("@/app/components/canvas/hooks/use-image-asset", () => ({
 	useImageAsset: () => ({ url: "" }),
 }));
 
+const openCreateNamedAsset = vi.hoisted(() => vi.fn());
 vi.mock("../asset-edit-context", () => ({
-	useAssetEditors: () => ({ openCreateNamedAsset: () => {} }),
+	useAssetEditors: () => ({ openCreateNamedAsset }),
 }));
 
 import { CharacterSwitcher } from "../character-switcher";
@@ -88,5 +89,29 @@ describe("picking who speaks", () => {
 
 		const [spoken] = findElementById(canvas.editor, "el") ?? [];
 		expect(spoken?.generationAttributes?.name).toBe("Villain");
+	});
+
+	it.each([
+		["the name the line is missing", "Ghost", "Ghost"],
+		["no name when the line already has a character", "Hero", undefined],
+	])("starts a new character with %s", async (_, current, name) => {
+		const line = element("el", "speech", "hello", { name: current });
+		canvas = mountOnCanvas([
+			asset("asset_voice", { name: "Hero" }),
+			scene([line]),
+		]);
+		canvas.render(
+			<TooltipProvider>
+				<CharacterSwitcher element={line} />
+			</TooltipProvider>,
+		);
+
+		await openMenu(`button[aria-label$="${LABEL}"]`);
+		await chooseMenuItem("New character");
+
+		expect(openCreateNamedAsset).toHaveBeenCalledExactlyOnceWith({
+			kind: "character",
+			name,
+		});
 	});
 });

@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { SelectMenu, SelectMenuTrigger } from "@/components/ui/select-menu";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
+import { SimpleTooltip } from "@/components/ui/tooltip";
 import { mergeAttrs } from "@/lib/canvas/editor-ops";
 import { flatAttributes } from "@/lib/canvas/element-attributes";
 import type { CanvasElement } from "@/lib/canvas/types";
@@ -98,26 +99,37 @@ export function TextAreaField({
 export function SwitchField({
 	label,
 	checked,
-	disabled,
+	lockedReason,
 	onCheckedChange,
 }: {
 	label: string;
 	checked: boolean;
-	disabled?: boolean;
+	/** Keeps the switch where it is and says why in a tooltip. */
+	lockedReason?: string;
 	onCheckedChange: (checked: boolean) => void;
 }) {
 	const id = useId();
+	const control = (
+		<Switch
+			id={id}
+			checked={checked}
+			aria-disabled={lockedReason !== undefined}
+			aria-description={lockedReason}
+			onCheckedChange={lockedReason ? undefined : onCheckedChange}
+		/>
+	);
 	return (
 		<div className="flex min-h-6 items-center gap-2">
 			<label htmlFor={id} className="flex">
 				<FieldLabel>{label}</FieldLabel>
 			</label>
-			<Switch
-				id={id}
-				checked={checked}
-				disabled={disabled}
-				onCheckedChange={onCheckedChange}
-			/>
+			{lockedReason ? (
+				<SimpleTooltip label={lockedReason}>
+					<span className="flex">{control}</span>
+				</SimpleTooltip>
+			) : (
+				control
+			)}
 		</div>
 	);
 }

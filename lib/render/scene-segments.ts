@@ -27,7 +27,7 @@ export function findSegmentAtFrame(
 	return current ?? segments.at(-1);
 }
 
-/** The frame of the next (1) or previous (-1) scene start, rounded like {@link findSegmentAtFrame}. */
+/** The scene start to skip to from `frame`, rounded like {@link findSegmentAtFrame}. Back restarts the scene, or in its first second goes to the one before. */
 export function findAdjacentSegmentStart(
 	segments: SceneSegment[],
 	frame: number,
@@ -35,9 +35,10 @@ export function findAdjacentSegmentStart(
 	direction: -1 | 1,
 ): number | undefined {
 	const starts = segments.map(({ start }) => toFrames(start, fps));
-	return direction === 1
-		? starts.find((start) => start > frame)
-		: starts.findLast((start) => start < frame);
+	const current = starts.findLastIndex((start) => start <= frame);
+	if (direction === 1) return starts[current + 1];
+	const justStarted = frame - starts[current] < fps;
+	return starts[justStarted ? Math.max(current - 1, 0) : current];
 }
 
 function toThumbnail(element: ResolvedElement): SeekThumbnail | null {

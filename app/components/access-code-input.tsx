@@ -109,7 +109,6 @@ export default function AccessCodeInput() {
 							}}
 							type="text"
 							inputMode="text"
-							maxLength={1}
 							value={value}
 							onChange={(event) => handleChange(index, event.target.value)}
 							onKeyDown={(event) => handleKeyDown(index, event)}

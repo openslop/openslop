@@ -38,20 +38,28 @@ import { SceneContainer } from "../scene-container";
 vi.mock("@/lib/components/waveform-bars", () => ({
 	WaveformBars: () => null,
 }));
+vi.mock("@/app/components/sloppy/sloppy-provider", () => ({
+	useSloppy: () => ({ writingScript: false }),
+}));
 vi.mock("@/lib/generation/generate-for-element", () => ({
 	generateForElement: () => new Promise(() => {}),
 }));
-vi.mock("@/app/components/player/render-layout-context", () => ({
-	useLayout: () => ({
-		layout: {
-			fps: 24,
-			series: [],
-			sequences: { sound: [{ element: { id: "wind" }, start: 2 }] },
-		},
-	}),
-	useSceneSegment: ({ id }: Scene) =>
-		id === "night" ? { start: 3, duration: 4 } : undefined,
-}));
+vi.mock("@/app/components/player/render-layout-context", async () => {
+	const { useQueueSelector } =
+		await import("@/lib/generation/generation-queue-provider");
+	return {
+		useLayout: () => ({
+			ready: useQueueSelector((q) => !q.isBusy()),
+			layout: {
+				fps: 24,
+				series: [],
+				sequences: { sound: [{ element: { id: "wind" }, start: 2 }] },
+			},
+		}),
+		useSceneSegment: ({ id }: Scene) =>
+			id === "night" ? { start: 3, duration: 4 } : undefined,
+	};
+});
 
 let frame: number;
 let playing: boolean;
@@ -198,4 +206,14 @@ describe("an element's card", () => {
 
 		expect(frame).toBe(48);
 	});
+});
+
+it("leaves the playhead alone when asked to play while an element generates", async () => {
+	await click(
+		'[data-scene-id="storm"] button[aria-label="Generate 1 element in this scene"]',
+	);
+
+	await click('[data-scene-id="night"] button[aria-label="Play from here"]');
+
+	expect(frame).toBe(0);
 });

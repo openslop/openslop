@@ -61,7 +61,12 @@ export function CharacterSwitcher({ element }: { element: ContentElement }) {
 				<>
 					{names.length > 0 && <DropdownMenuSeparator />}
 					<DropdownMenuItem
-						onSelect={() => openCreateNamedAsset({ kind: "character" })}
+						onSelect={() =>
+							openCreateNamedAsset({
+								kind: "character",
+								name: knownName ? undefined : currentName,
+							})
+						}
 						className="py-1"
 					>
 						<Plus />
