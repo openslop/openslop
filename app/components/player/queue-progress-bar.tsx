@@ -1,6 +1,9 @@
 "use client";
 
+import { useSlateSelector } from "slate-react";
+import { shallow } from "zustand/shallow";
 import { Progress } from "@/components/ui/progress";
+import { getCanvasElements } from "@/lib/canvas/assets";
 import { useQueueSelector } from "@/lib/generation/generation-queue-provider";
 import { Card } from "@/components/ui/card";
 import { DitherLoader } from "@/app/components/canvas/elements/dither-loader";
@@ -23,7 +26,13 @@ function ProgressContent({
 
 export function QueueProgressBar() {
 	const jobs = useQueueSelector((q) => q.getJobCount());
-	const generated = useQueueSelector((q) => q.getGeneratedCount());
+	const elementIds = useSlateSelector(
+		({ children }) => getCanvasElements(children).map(({ id }) => id),
+		shallow,
+	);
+	const generated = useQueueSelector(
+		(q) => elementIds.filter((id) => q.getResult(id) && !q.getJob(id)).length,
+	);
 	const total = jobs + generated;
 	// `generated` includes results reseeded on reload, so only a job under way means progress.
 	const busy = jobs > 0;

@@ -67,7 +67,6 @@ export class GenerationQueue {
 		this.getVersion(id)?.result ?? null;
 	getResultRevision = () => this.store.getResultRevision();
 	getJobCount = () => this.store.getJobCount();
-	getGeneratedCount = () => this.store.getGeneratedCount();
 	isBusy = () => this.store.isBusy();
 	outcomes = () => this.store.outcomes();
 
