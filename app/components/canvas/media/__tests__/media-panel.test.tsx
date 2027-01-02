@@ -22,6 +22,9 @@ import { AccountStoreProvider } from "@/lib/user/account-store-provider";
 import { MediaPanel } from "../media-panel";
 import { MediaPanelProvider } from "../media-panel-context";
 
+vi.mock("@/app/components/canvas/elements/asset-edit-context", () => ({
+	useAssetEditors: () => ({}),
+}));
 vi.hoisted(() => {
 	// happy-dom lacks getTargetRanges, which Slate needs to listen for beforeinput.
 	Object.assign(InputEvent.prototype, { getTargetRanges: () => [] });

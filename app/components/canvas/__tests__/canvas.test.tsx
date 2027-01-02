@@ -5,6 +5,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { content, scene, shape } from "@/lib/canvas/__tests__/_fixtures";
 import Canvas from "../canvas";
+import { AssetEditProvider } from "../elements/named-asset/asset-edit-provider";
 import { chooseMenuItem, mountOnCanvas, openMenu } from "./_mount";
 
 vi.mock("../elements/element-container", () => ({
@@ -23,7 +24,9 @@ it("adds an element right after the card whose + was pressed", async () => {
 	]);
 	await canvas.render(
 		<TooltipProvider>
-			<Canvas />
+			<AssetEditProvider>
+				<Canvas />
+			</AssetEditProvider>
 		</TooltipProvider>,
 	);
 

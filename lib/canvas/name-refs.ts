@@ -1,7 +1,7 @@
 import sumBy from "lodash/sumBy";
 import { matchSorter } from "match-sorter";
 import { Editor, Range, Transforms } from "slate";
-import { ASSET_KINDS, type AssetKind } from "./assets";
+import type { AssetKind } from "./assets";
 import { takesNameRefs } from "./guards";
 import { makeNodeId } from "./node-utils";
 import { NAME_REF_TYPE, type NameRefElement } from "./types";
@@ -22,15 +22,18 @@ export const matchNames = (names: string[], query: string) =>
 /** `start` is the index its first name has among every group's names. */
 export type MentionGroup = { kind: AssetKind; names: string[]; start: number };
 
-/** Each kind's names matching `query`, best first, leaving out kinds with none. */
+/** The names of each of `kinds` matching `query`, best first, leaving out kinds with none. */
 export function mentionGroups(
 	names: Record<AssetKind, string[]>,
 	query: string,
+	kinds: readonly AssetKind[],
 ): MentionGroup[] {
-	const matched = ASSET_KINDS.map((kind) => ({
-		kind,
-		names: matchNames(names[kind], query),
-	})).filter((group) => group.names.length > 0);
+	const matched = kinds
+		.map((kind) => ({
+			kind,
+			names: matchNames(names[kind], query),
+		}))
+		.filter((group) => group.names.length > 0);
 	return matched.map((group, i) => ({
 		...group,
 		start: sumBy(matched.slice(0, i), (prior) => prior.names.length),
