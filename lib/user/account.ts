@@ -7,8 +7,8 @@ export const AccountSchema = z
 		id: z.string(),
 		email: z.string(),
 		user_metadata: z.object({
-			full_name: z.string().optional(),
-			avatar_url: z.string().optional(),
+			full_name: z.string().optional().catch(undefined),
+			avatar_url: z.string().optional().catch(undefined),
 			/** The model each connector type falls back to across every project, ignored if it is not a model map. */
 			models: connectorModelsSchema.catch({}),
 			onboarding: OnboardingSchema.catch({}),
