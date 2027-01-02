@@ -1,4 +1,5 @@
 import mapValues from "lodash/mapValues";
+import partition from "lodash/partition";
 import type { ElementRef } from "@/lib/canvas/types";
 import type { AssetConnectorType, AssetResult } from "../connectors/types";
 import { errorMessage } from "../errors";
@@ -96,6 +97,19 @@ export class GenerationQueue {
 		if (this.getJob(elementId) === null) return;
 		this.abortJob(elementId);
 		this.store.dropJob(elementId);
+		this.store.notify();
+		this.processQueue();
+	}
+
+	/** Drops them together, so none starts as another stops holding it back. */
+	cancelQueuedExcept(elementIds: string[]) {
+		const [kept, dropped] = partition(
+			this.queued,
+			(node) => "lands" in node || elementIds.includes(node.id),
+		);
+		if (dropped.length === 0) return;
+		this.queued = kept;
+		for (const { id } of dropped) this.store.dropJob(id);
 		this.store.notify();
 		this.processQueue();
 	}

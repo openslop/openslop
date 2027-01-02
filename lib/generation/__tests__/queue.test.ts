@@ -322,6 +322,43 @@ describe("GenerationQueue", () => {
 		});
 	});
 
+	describe("cancelQueuedExcept", () => {
+		it("starts none of the elements it drops, even one only another was holding back", () => {
+			generateMock.mockReturnValue(pending());
+			const shot = imageNode("shot");
+			const queue = new GenerationQueue({
+				limits: { image: 1 },
+				initialState: {
+					shot: readyOutcome({ imageUrl: "old.png", durationSec: 0 }),
+				},
+			});
+			queue.enqueueGraph([
+				imageNode("generating"),
+				imageNode("kept"),
+				shot,
+				imageNode("video", [shot], { connectorType: "video" }),
+			]);
+
+			queue.cancelQueuedExcept(["generating", "kept"]);
+
+			expect(startedIds()).toEqual(["generating"]);
+			expect(queue.getJobIds()).toEqual(["generating", "kept"]);
+		});
+
+		it("leaves what is generating, and captions still queued", () => {
+			generateMock.mockReturnValue(pending());
+			const queue = new GenerationQueue({ limits: { image: 1 } });
+			queue.enqueueGraph([
+				imageNode("generating"),
+				{ ...imageNode("captions"), lands: vi.fn() },
+			]);
+
+			queue.cancelQueuedExcept([]);
+
+			expect(queue.getJobIds()).toEqual(["generating", "captions"]);
+		});
+	});
+
 	describe("replaceOutcomes", () => {
 		it("keeps a job that was running from landing over the results swapped in", async () => {
 			const job = Promise.withResolvers<AssetResult>();
