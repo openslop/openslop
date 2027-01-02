@@ -44,6 +44,21 @@ describe("AccountSchema", () => {
 		});
 	});
 
+	it("ignores a saved name and avatar that are not text", () => {
+		expect(
+			AccountSchema.parse({
+				id: "ada",
+				email: "ada@example.com",
+				user_metadata: { full_name: {}, avatar_url: [] },
+			}).user,
+		).toEqual({
+			id: "ada",
+			email: "ada@example.com",
+			name: "ada",
+			avatarUrl: undefined,
+		});
+	});
+
 	it("ignores saved models that are not a model map", () => {
 		expect(
 			AccountSchema.parse({
