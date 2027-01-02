@@ -40,7 +40,7 @@ export const VOICE_ATTRIBUTES = AttributeSchema.from([
 	{
 		key: "description",
 		label: "Description",
-		edit: { kind: "text", placeholder: "How the voice sounds", rows: 2 },
+		edit: { kind: "text", placeholder: "How the voice sounds" },
 	},
 	{ key: "pickedVoiceId", label: "Picked voice" },
 ]);

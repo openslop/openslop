@@ -8,16 +8,10 @@ import type { MediaItem } from "@/lib/project/media";
 import { useImageAsset } from "../hooks/use-image-asset";
 import { ASSET_KIND_ICONS } from "./asset-kinds";
 import { AssetTile, type AssetTileProps } from "./asset-tile";
-import { AudioCard } from "./audio-card";
-import { AudioPlayer } from "./audio-player";
 import { ErrorMessage } from "./generation-overlays";
 import { MEDIA_KINDS } from "./media-kinds";
 import type { MediaViewerProps } from "./media-viewer";
-import {
-	TileActionItem,
-	useViewLarger,
-	type TilePrimary,
-} from "./tile-actions";
+import { useViewLarger, type TilePrimary } from "./tile-actions";
 import { useAssetEditors } from "./asset-edit-context";
 import { deleteArtStyle, deleteNamedAsset } from "./delete-asset";
 import { useLoadRequest } from "../media/load-request";
@@ -182,33 +176,5 @@ export function LibraryMediaTile({ item, ...tile }: MediaTileProps) {
 				/>
 			)}
 		</MediaAssetTile>
-	);
-}
-
-/** Audio has no face to choose, so its request is always in the menu, and with it Delete. */
-function MediaAudioRow({ item, menu, onDelete }: MediaTileProps) {
-	const request = useLoadRequest(item);
-	return (
-		<AudioCard
-			name={item.name}
-			menu={
-				<>
-					{request && <TileActionItem {...request} />}
-					{menu}
-				</>
-			}
-			onDelete={onDelete}
-		>
-			<AudioPlayer src={item.url} tone="panel" />
-		</AudioCard>
-	);
-}
-
-/** A piece of media as a library lists it: pictures and video as tiles, audio a row wide. */
-export function MediaLibraryItem({ item, menu, onDelete }: MediaTileProps) {
-	return item.kind === "audio" ? (
-		<MediaAudioRow item={item} menu={menu} onDelete={onDelete} />
-	) : (
-		<LibraryMediaTile item={item} menu={menu} onDelete={onDelete} />
 	);
 }

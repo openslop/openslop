@@ -38,7 +38,7 @@ export function useGenerate(element: GeneratableElement): GenerateControls {
 	const queuedReason = useQueuedReason(node.id);
 	const staleReason = useQueueSelector((q) => staleReasonOf(node, q));
 
-	// Built again at the click: a live node's request may lag, see useLiveNode.
+	// Built again at the click: a live node keeps its old request when only the request changed.
 	const generate = () => {
 		const current = buildNode(element, buildContext());
 		if (!hasPrompt(current)) {

@@ -12,8 +12,6 @@ export class HttpSTTConnector extends BaseJobConnector<
 	STTGenerateParams,
 	STTResult
 > {
-	readonly type = "captions" as const;
-
 	constructor(config: ResolvedConnectorConfig) {
 		super(new HttpAssetGateway(config, "captions"), config);
 	}

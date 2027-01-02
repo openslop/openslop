@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import type { Editor } from "slate";
-import { useSlateSelector } from "slate-react";
+import { useSlateSelector, useSlateStatic } from "slate-react";
 import type { Scene } from "@/lib/canvas/types";
 import { isScene } from "@/lib/canvas/scenes";
 import {
@@ -17,10 +17,11 @@ import type { RenderLayout } from "@/lib/render/types";
 // the per-keystroke render path: they update when the rendered video would.
 const selectLayoutKey = ({ children }: Editor) => getLayoutKey(children);
 
-export function useRenderLayout(editor: Editor): {
+export function useRenderLayout(): {
 	layout: RenderLayout;
 	scenes: Scene[];
 } {
+	const editor = useSlateStatic();
 	const queue = useGenerationQueue();
 	const resultRevision = useQueueSelector((q) => q.getResultRevision());
 	const videoSettings = useProject((state) => state.videoSettings);

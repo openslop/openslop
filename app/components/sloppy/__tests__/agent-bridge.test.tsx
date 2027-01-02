@@ -109,10 +109,13 @@ function renderBridge() {
 	);
 }
 
+const OUTCOME: ToolOutcome = { ok: true, output: "My slop" };
+
 beforeEach(() => {
 	editor = withScenes(makeEditor([scene([content("speech", "old", "Old")])]));
 	state.answers = [];
 	state.tracked = [];
+	state.runTool.mockResolvedValue(OUTCOME);
 	root = createRoot(document.createElement("div"));
 	renderBridge();
 });
@@ -144,7 +147,6 @@ describe("AgentBridge", () => {
 		act(() => root.render(null));
 		editor = makeEditor([]);
 		renderBridge();
-		state.runTool.mockResolvedValue({ ok: true, output: "My slop" });
 
 		expect(showWorkspace).toBe(false);
 		expect(panel.active).toBeNull();
@@ -162,16 +164,9 @@ describe("AgentBridge", () => {
 
 	it("answers the call it was sent with what the tool returned", async () => {
 		const id = "3f0c2f3e-8a53-4c55-9d0e-0a6f5b1c7d21";
-		state.runTool.mockResolvedValue({
-			ok: true,
-			output: "My slop",
-		} satisfies ToolOutcome);
-
 		await call({}, "read_title", id);
 
-		expect(state.answers).toEqual([
-			{ id, outcome: { ok: true, output: "My slop" } },
-		]);
+		expect(state.answers).toEqual([{ id, outcome: OUTCOME }]);
 	});
 
 	it("takes calls only on the user's own private channel", () => {
@@ -187,10 +182,6 @@ describe("AgentBridge", () => {
 	});
 
 	it("leaves a call to the project tab opened after it", async () => {
-		state.runTool.mockResolvedValue({
-			ok: true,
-			output: "Wrote a new script",
-		} satisfies ToolOutcome);
 		state.tab = "a newer tab";
 
 		await call({ osml: "<speech>New</speech>" });
@@ -201,11 +192,6 @@ describe("AgentBridge", () => {
 	});
 
 	it("replaces the script with a write_script call's OSML", async () => {
-		state.runTool.mockResolvedValue({
-			ok: true,
-			output: "Wrote a new script",
-		} satisfies ToolOutcome);
-
 		await call({ osml: "<speech>New</speech>" });
 
 		expect(script()).toEqual(["New"]);
@@ -242,11 +228,6 @@ describe("AgentBridge", () => {
 	});
 
 	it("keeps the script on a call to a tool that writes none", async () => {
-		state.runTool.mockResolvedValue({
-			ok: true,
-			output: "My slop",
-		} satisfies ToolOutcome);
-
 		await call({}, "read_title");
 
 		expect(script()).toEqual(["Old"]);

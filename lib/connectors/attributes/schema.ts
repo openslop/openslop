@@ -50,7 +50,7 @@ export interface AttributeDef {
 	label: string;
 	/** Unit suffix appended to the displayed value (e.g. `"s"` for seconds). */
 	unit?: string;
-	/** What sets it. Left out, nothing on screen does. */
+	/** Its control in the settings menus, if it has one. */
 	edit?: AttributeEdit;
 	/** Value seeded into the element's attributes when it is created. */
 	default?: string;

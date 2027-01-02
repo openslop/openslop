@@ -56,8 +56,6 @@ const loopsValue = z
 export const nameDef: AttributeDef = {
 	key: "name",
 	label: "Name",
-	edit: { kind: "text" },
-	hidden: true,
 };
 
 export const OWN_MODEL_DEFS: readonly AttributeDef[] = [

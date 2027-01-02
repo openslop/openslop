@@ -24,13 +24,6 @@ import { DraftStartFrame, StartFramePicker } from "../start-frame-picker";
 vi.mock("../use-previous-pictures", () => ({
 	usePreviousPictures: () => ({ kind: "ready", pictures: [] }),
 }));
-vi.mock("@/lib/project/use-media-upload", () => ({
-	useMediaUpload: () => ({
-		openPicker: vi.fn(),
-		uploading: [],
-		inputElement: null,
-	}),
-}));
 
 const PICTURE = stored("frame.png");
 
@@ -68,12 +61,7 @@ function openPicker(startFrame: string) {
 	const trigger = document.body.querySelector<HTMLButtonElement>(
 		'[aria-label^="Start frame:"]',
 	);
-	act(() => {
-		trigger?.dispatchEvent(
-			new PointerEvent("pointerdown", { bubbles: true, button: 0 }),
-		);
-		trigger?.click();
-	});
+	act(() => trigger?.click());
 }
 
 const tile = (label: string) =>

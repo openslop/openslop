@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { getAspectRatioValue } from "@/lib/project/aspect-ratio";
+import { ASPECT_RATIO_DIMENSIONS } from "@/lib/project/aspect-ratio";
 import { useVideoSetting } from "@/lib/project/use-video-setting";
 import { ResizeHandle } from "@/app/components/resize/resize-handle";
 import { useResize } from "@/app/components/resize/use-resize";
@@ -13,7 +13,9 @@ const SIDE_DEFAULT = 560;
 const CANVAS_MIN_WIDTH = 480;
 
 function FitToAspectRatio({ children }: { children: ReactNode }) {
-	const ratio = getAspectRatioValue(useVideoSetting("aspectRatio"));
+	const { width, height } =
+		ASPECT_RATIO_DIMENSIONS[useVideoSetting("aspectRatio")].output;
+	const ratio = width / height;
 	return (
 		<div className="@container-size flex h-full w-full items-center justify-center">
 			<div

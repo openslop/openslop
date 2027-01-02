@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, type ReactNode } from "react";
-import { useSlateStatic } from "slate-react";
 import { createRequiredContext } from "@/lib/components/create-required-context";
 import { useQueueSelector } from "@/lib/generation/generation-queue-provider";
 import type { Scene } from "@/lib/canvas/types";
@@ -25,8 +24,7 @@ const [RenderLayoutContext, useLayout] =
 export { useLayout };
 
 export function RenderLayoutProvider({ children }: { children: ReactNode }) {
-	const editor = useSlateStatic();
-	const { layout, scenes } = useRenderLayout(editor);
+	const { layout, scenes } = useRenderLayout();
 	const prefetched = useAssetPrefetch(layout);
 	const generating = useQueueSelector((q) => q.isBusy());
 	const ready = prefetched && !generating;

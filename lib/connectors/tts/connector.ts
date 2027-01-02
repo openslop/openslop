@@ -12,7 +12,6 @@ export class HttpTTSConnector extends BaseAssetConnector<
 	TTSGenerateParams,
 	TTSResult
 > {
-	readonly type = "speech" as const;
 	readonly assetKey = "audio" as const;
 
 	constructor(config: ResolvedConnectorConfig) {

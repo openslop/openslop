@@ -61,7 +61,7 @@ async function open(history: CanvasHistory) {
 	await act(async () =>
 		root.render(
 			<TooltipProvider>
-				<CanvasHistoryProvider history={history}>
+				<CanvasHistoryProvider value={history}>
 					<CanvasHistoryPanel />
 				</CanvasHistoryProvider>
 			</TooltipProvider>,

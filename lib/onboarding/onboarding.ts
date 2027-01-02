@@ -30,6 +30,3 @@ export const OnboardingSchema = z.object({
 });
 
 export type Onboarding = z.infer<typeof OnboardingSchema>;
-
-export const needsOnboarding = (onboarding: Onboarding): boolean =>
-	onboarding.completedAt === undefined;

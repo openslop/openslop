@@ -1,4 +1,3 @@
-import mapValues from "lodash/mapValues";
 import { dedent } from "@/lib/dedent";
 import { conjunction } from "@/lib/format";
 import { TOGGLE_OFF, TOGGLE_ON } from "@/lib/canvas/types";
@@ -13,14 +12,12 @@ import {
 	continuityDef,
 	startFrameDef,
 } from "@/lib/connectors/video/start-frame";
-import { VIDEO_FORMAT_SPECS } from "@/lib/project/video-format";
+import { videoFormatLabel } from "@/lib/project/video-format";
 import type { Skill } from "./registry";
 
 const CONTINUITY_NAMES = conjunction(
 	CONTINUITY_FRAMES.map((key) => FRAMES[key].name.toLowerCase()),
 );
-
-export const VIDEO_FORMAT = mapValues(VIDEO_FORMAT_SPECS, (spec) => spec.label);
 
 export const videoFormats = {
 	name: "video-formats",
@@ -29,9 +26,9 @@ export const videoFormats = {
 	content: dedent`
 		The format sets which elements a script can use. If none is set, pick the closest.
 
-		- ${VIDEO_FORMAT.cinematic}: characters speak on screen, inside the video prompts. Only <video> and <music>, with occasional <speech>.
-		- ${VIDEO_FORMAT.faceless}: voices tell the story over images and video. All elements.
-		- ${VIDEO_FORMAT.audiobook}: voices with sound and music, nothing on screen. Only <speech>, <sound> and <music>.
+		- ${videoFormatLabel("cinematic")}: characters speak on screen, inside the video prompts. Only <video> and <music>, with occasional <speech>.
+		- ${videoFormatLabel("faceless")}: voices tell the story over images and video. All elements.
+		- ${videoFormatLabel("audiobook")}: voices with sound and music, nothing on screen. Only <speech>, <sound> and <music>.
 
 		## How visuals join
 		- ${START_FRAME_ATTR}="${NO_FRAME}" starts a video from scratch. ${START_FRAME_ATTR}="${PREVIOUS_VISUAL}" starts it on the previous visual: that image, or that video's last frame. Use "${PREVIOUS_VISUAL}" only when the video continues the same shot, with no cut between them. Default "${startFrameDef.default}".

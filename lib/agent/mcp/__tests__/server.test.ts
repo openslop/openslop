@@ -1,19 +1,11 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { expect, it, vi } from "vitest";
 import { BLOB_BASE_URL } from "@/lib/blob";
-import type { BridgeOutcome } from "../bridge";
 import { handleMcp } from "../server";
 
 const { runInOpenProject } = vi.hoisted(() => ({
 	runInOpenProject:
-		vi.fn<
-			(
-				supabase: unknown,
-				userId: string,
-				toolName: string,
-				input: unknown,
-			) => Promise<BridgeOutcome>
-		>(),
+		vi.fn<typeof import("../run-in-open-project").runInOpenProject>(),
 }));
 vi.mock("../run-in-open-project", () => ({ runInOpenProject }));
 vi.mock("@/lib/providers/resized-image", () => ({

@@ -46,10 +46,6 @@ export function closeSettings(): void {
 const parse = <T>(schema: z.ZodType<T>, value: string | null): T | null =>
 	schema.safeParse(value).data ?? null;
 
-/**
- * Settings live in the URL, so every way in is the same way: a menu item and a
- * pasted link both just navigate.
- */
 export function useSettings() {
 	const params = useSearchParams();
 

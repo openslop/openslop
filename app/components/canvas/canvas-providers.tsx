@@ -50,7 +50,7 @@ export function CanvasProviders({ children }: { children: ReactNode }) {
 			initialValue={editor.children}
 			onValueChange={onDocumentChange}
 		>
-			<CanvasHistoryProvider history={history}>
+			<CanvasHistoryProvider value={history}>
 				<CanvasScopedProviders>
 					<ActiveCaptionFont />
 					<SloppyUnread />

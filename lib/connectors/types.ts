@@ -215,7 +215,6 @@ export const AssetResultSchema = z.object({
 export type AssetResult = z.infer<typeof AssetResultSchema>;
 
 export interface Connector {
-	readonly type: AssetConnectorType;
 	generate(
 		params: ConnectorGenerateParams,
 		ctx?: PluginContext,

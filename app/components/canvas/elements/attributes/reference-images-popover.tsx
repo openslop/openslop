@@ -1,11 +1,15 @@
 "use client";
 
-import { useSlateStatic } from "slate-react";
+import compact from "lodash/compact";
+import isEqual from "lodash/isEqual";
+import { useSlateSelector, useSlateStatic } from "slate-react";
+import { useShallow } from "zustand/react/shallow";
 import { addElementReferences } from "@/lib/canvas/asset-ops";
 import { mergeAttrs } from "@/lib/canvas/editor-ops";
 import { Image as ImageIcon, RotateCcw } from "@/components/ui/icon";
 import {
 	ASSET_KIND_SPECS,
+	findImageAsset,
 	resolveElementReferences,
 } from "@/lib/canvas/assets";
 import { AvatarGroup } from "@/components/ui/avatar";
@@ -15,7 +19,11 @@ import {
 	THUMBNAIL_POPOVER_WIDTH,
 	ThumbnailGrid,
 } from "@/components/ui/thumbnail";
+import { getPrimaryUrl } from "@/lib/connectors/asset-url";
 import { serializeReferenceImages } from "@/lib/connectors/attributes/reference-images";
+import { referencedNames } from "@/lib/connectors/name-refs";
+import { useQueueSelector } from "@/lib/generation/generation-queue-provider";
+import { getPromptText } from "@/lib/generation/inputs";
 import { useImageAsset } from "@/app/components/canvas/hooks/use-image-asset";
 import { useReferenceImages } from "@/app/components/canvas/hooks/use-reference-images";
 import { MediaPicker } from "../media-picker";
@@ -33,7 +41,6 @@ import {
 	LEAD_AVATAR,
 	summaryOf,
 } from "./attribute-trigger";
-import { useTaggedImageAssets } from "./use-tagged-image-assets";
 
 export type ReferenceImagesPopoverProps = AttributeTarget & {
 	/** References the element adds beyond these, counted in the summary. */
@@ -61,11 +68,29 @@ function useElementReferences({ element, attrKey }: AttributeTarget) {
 	};
 }
 
-/**
- * The element's reference images as tiles, under the menu that adds more. With no
- * override they are the project's; the first add or remove copies them onto it.
- * Under them, read-only, the images its tagged named assets add.
- */
+/** The named assets tagged in the prompt that have an image, which generation adds as references. */
+function useTaggedImageAssets(element: GeneratableElement): string[] {
+	const names = referencedNames(getPromptText(element));
+	const assets = useSlateSelector(
+		(editor) =>
+			compact(
+				names.map((name) => {
+					const id = findImageAsset(editor.children, name)?.id;
+					return id && { name, id };
+				}),
+			),
+		isEqual,
+	);
+	return useQueueSelector(
+		useShallow((q) =>
+			assets
+				.filter(({ id }) => getPrimaryUrl(q.getResult(id), "image"))
+				.map(({ name }) => name),
+		),
+	);
+}
+
+/** With no override these are the project's; the first add or remove copies them onto the element. */
 export function ReferenceImagesEditor({
 	Section,
 	empty,

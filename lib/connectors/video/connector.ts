@@ -10,7 +10,6 @@ export class HttpVideoConnector extends BaseAssetConnector<
 	VideoGenerateParams,
 	AssetResult
 > {
-	readonly type = "video" as const;
 	readonly assetKey = "video" as const;
 
 	constructor(config: ResolvedConnectorConfig) {

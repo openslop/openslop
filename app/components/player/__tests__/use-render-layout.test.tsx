@@ -2,7 +2,6 @@
 
 import { act } from "react";
 import type { Descendant } from "slate";
-import { useSlateStatic } from "slate-react";
 import { afterEach, describe, expect, it } from "vitest";
 import {
 	mountOnCanvas,
@@ -28,7 +27,7 @@ let layout: RenderLayout;
 afterEach(() => canvas.unmount());
 
 function Reader({ onRead }: { onRead: (layout: RenderLayout) => void }) {
-	onRead(useRenderLayout(useSlateStatic()).layout);
+	onRead(useRenderLayout().layout);
 	return null;
 }
 

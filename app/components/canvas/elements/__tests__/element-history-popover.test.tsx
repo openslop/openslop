@@ -60,6 +60,11 @@ function renderPopover() {
 	);
 }
 
+function showHistory(...versions: ElementVersion[]) {
+	history = { versions, status: "ready", activeIndex: versions.length - 1 };
+	renderPopover();
+}
+
 const audioVersion = (prompt: string): ElementVersion => ({
 	elementId: "el-1",
 	createdAt: "2026-01-01T00:00:00.000Z",
@@ -84,12 +89,7 @@ describe("ElementHistoryPopover", () => {
 	it("reads the history on mount and counts 2 or more versions on the icon", () => {
 		expect(loadHistory).toHaveBeenCalledWith("el-1");
 
-		history = {
-			versions: [videoVersion("a"), videoVersion("b")],
-			status: "ready",
-			activeIndex: 1,
-		};
-		renderPopover();
+		showHistory(videoVersion("a"), videoVersion("b"));
 		expect(historyButton()?.textContent).toBe("2");
 		expect(historyButton()?.getAttribute("aria-label")).toBe(
 			"Generation history, 2 versions",
@@ -97,12 +97,7 @@ describe("ElementHistoryPopover", () => {
 	});
 
 	it.each([0, 1])("shows the plain icon for %i versions", (count) => {
-		history = {
-			versions: [videoVersion("a")].slice(0, count),
-			status: "ready",
-			activeIndex: count - 1,
-		};
-		renderPopover();
+		showHistory(...[videoVersion("a")].slice(0, count));
 		expect(historyButton()?.textContent).toBe("");
 		expect(historyButton()?.getAttribute("aria-label")).toBe(
 			"Generation history",
@@ -114,12 +109,7 @@ describe("ElementHistoryPopover", () => {
 			const version = videoVersion(prompt);
 			return { ...version, result: { ...version.result, costUsd } };
 		};
-		history = {
-			versions: [costing("a", 0.25), costing("b"), costing("c", 0.12)],
-			status: "ready",
-			activeIndex: 2,
-		};
-		renderPopover();
+		showHistory(costing("a", 0.25), costing("b"), costing("c", 0.12));
 		await click(HISTORY_BUTTON);
 
 		const badges = Array.from(
@@ -146,12 +136,7 @@ describe("ElementHistoryPopover", () => {
 		canvas = mountOnCanvas([
 			scene([content("video", "el-1", "harbor at dusk")]),
 		]);
-		history = {
-			versions: [videoVersion("harbor"), videoVersion("harbor at dusk")],
-			status: "ready",
-			activeIndex: 1,
-		};
-		renderPopover();
+		showHistory(videoVersion("harbor"), videoVersion("harbor at dusk"));
 		await click(HISTORY_BUTTON);
 
 		await click('button[aria-label="Use this version"]');
@@ -165,12 +150,7 @@ describe("ElementHistoryPopover", () => {
 	});
 
 	it("plays each audio version at the element's volume, following a change", async () => {
-		history = {
-			versions: [audioVersion("door"), audioVersion("door slam")],
-			status: "ready",
-			activeIndex: 1,
-		};
-		renderPopover();
+		showHistory(audioVersion("door"), audioVersion("door slam"));
 		await click(HISTORY_BUTTON);
 
 		const players = () => Array.from(document.body.querySelectorAll("audio"));
@@ -191,12 +171,7 @@ describe("ElementHistoryPopover", () => {
 	});
 
 	it("plays a version full size over the history, which stays open behind it", async () => {
-		history = {
-			versions: [videoVersion("harbor"), videoVersion("harbor at dusk")],
-			status: "ready",
-			activeIndex: 1,
-		};
-		renderPopover();
+		showHistory(videoVersion("harbor"), videoVersion("harbor at dusk"));
 		await click(HISTORY_BUTTON);
 		await click('button[aria-label="View version 1 larger"]');
 
@@ -210,12 +185,7 @@ describe("ElementHistoryPopover", () => {
 	});
 
 	it("closes the viewer on Escape and keeps the history open", async () => {
-		history = {
-			versions: [videoVersion("harbor")],
-			status: "ready",
-			activeIndex: 0,
-		};
-		renderPopover();
+		showHistory(videoVersion("harbor"));
 		await click(HISTORY_BUTTON);
 		const view = 'button[aria-label="View version 1 larger"]';
 		document.body.querySelector<HTMLElement>(view)?.focus();

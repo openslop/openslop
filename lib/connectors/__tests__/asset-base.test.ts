@@ -3,7 +3,7 @@ import { BaseAssetConnector } from "../asset-base";
 import { AssetBundle, type BundleResponse } from "@/lib/api/asset-bundle";
 import { blobStore } from "@/lib/blob";
 import type { AssetGateway } from "@/lib/gateway/base";
-import type { AssetConnectorType, ResolvedConnectorConfig } from "../types";
+import type { ResolvedConnectorConfig } from "../types";
 
 type TestParams = { prompt: string };
 type TestResult = { imageUrl?: string; durationSec: number };
@@ -26,7 +26,6 @@ function makeGateway(
 }
 
 class TestAssetConnector extends BaseAssetConnector<TestParams, TestResult> {
-	readonly type: AssetConnectorType = "image";
 	readonly assetKey = "image";
 
 	constructor(
