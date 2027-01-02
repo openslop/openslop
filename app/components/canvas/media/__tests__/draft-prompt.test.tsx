@@ -60,6 +60,26 @@ async function pressEnter(isComposing: boolean) {
 	await settle();
 }
 
+async function pressUndo({ redo = false } = {}) {
+	box().dispatchEvent(
+		new KeyboardEvent("keydown", {
+			key: "z",
+			keyCode: 90,
+			ctrlKey: true,
+			shiftKey: redo,
+			bubbles: true,
+		}),
+	);
+	await settle();
+}
+
+async function setDraftText(text: string) {
+	const draft = findAsset(canvas.editor.children, DRAFT);
+	if (!draft) throw new Error("the draft is missing");
+	updateElementText(canvas.editor, draft.id, text);
+	await settle();
+}
+
 /** A keystroke as the browser delivers it: React reads `window.event` and renders at once. */
 async function typeKey(data: string) {
 	const editable = box();
@@ -151,6 +171,15 @@ describe("DraftPrompt", () => {
 		expect(draftText()).toBe("a");
 	});
 
+	it("keeps a saved prompt when there is nothing to undo or redo", async () => {
+		await setDraftText("a red fox");
+
+		await pressUndo();
+		await pressUndo({ redo: true });
+
+		expect(draftText()).toBe("a red fox");
+	});
+
 	it("starts a new line on Enter", async () => {
 		await typeKey("a");
 		await pressEnter(false);
@@ -167,11 +196,8 @@ describe("DraftPrompt", () => {
 
 	it("rebuilds the box with a prompt set from outside", async () => {
 		const before = box();
-		const draft = findAsset(canvas.editor.children, DRAFT);
-		if (!draft) throw new Error("the draft is missing");
 
-		updateElementText(canvas.editor, draft.id, "a red fox");
-		await settle();
+		await setDraftText("a red fox");
 
 		expect(box()).not.toBe(before);
 		expect(box().textContent).toContain("a red fox");

@@ -58,7 +58,7 @@ if (Number(process.versions.node.split(".")[0]) < 22)
 		`OpenSlop needs Node.js 22 or newer, and this is ${process.version}. Get it from https://nodejs.org`,
 	);
 
-const { env } = JSON.parse(
+const { id: stackId, env } = JSON.parse(
 	npx(
 		[
 			"supabase",
@@ -116,6 +116,7 @@ next.stdout.on("data", (chunk) => {
 // Ctrl+C reaches next too; stop Supabase once it has exited
 process.on("SIGINT", () => {});
 next.on("exit", (code) => {
-	npx(["supabase", "stop"]);
+	// By id: without one, the CLI looks for the current git branch's stack
+	npx(["supabase", "stop", "--stack-id", stackId]);
 	process.exit(code ?? 0);
 });
