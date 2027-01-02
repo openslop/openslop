@@ -1,6 +1,46 @@
-import type { CSSProperties } from "react";
+"use client";
 
-export const AUDIO_SAMPLE_COUNT = 120;
+import {
+	Suspense,
+	use,
+	useMemo,
+	useState,
+	type ComponentProps,
+	type CSSProperties,
+} from "react";
+import { Skeleton } from "@/components/ui/skeleton";
+import { loadPeaks, PEAK_COUNT } from "./peaks";
+
+type BarsProps = { sampleCount: number } & Pick<
+	ComponentProps<"div">,
+	"className" | "style" | "children"
+>;
+
+export function DecodedBars({ src, ...bars }: { src: string } & BarsProps) {
+	// In state because React retries a failed render, and asking again there would refetch forever.
+	const [loading] = useState(() => loadPeaks(src));
+	return (
+		<Suspense fallback={<Skeleton className="absolute inset-0" />}>
+			<Bars loading={loading} {...bars} />
+		</Suspense>
+	);
+}
+
+function Bars({
+	loading,
+	sampleCount,
+	style,
+	...props
+}: { loading: Promise<number[]> } & BarsProps) {
+	const peaks = use(loading);
+	// Past the count `loadPeaks` extracts, more samples only repeat themselves.
+	const count = Math.min(sampleCount, PEAK_COUNT);
+	const maskStyle = useMemo(
+		() => soundwaveMaskStyle(toBarHeights(peaks, count)),
+		[peaks, count],
+	);
+	return <div {...props} style={{ ...style, ...maskStyle }} />;
+}
 
 const SOUNDWAVE_MASK_STYLE: CSSProperties = {
 	maskSize: "100% 100%",
@@ -10,7 +50,7 @@ const SOUNDWAVE_MASK_STYLE: CSSProperties = {
 };
 
 /** The whole style a soundwave needs: the mask for `heights`, stretched to fit. */
-export function soundwaveMaskStyle(heights: number[]): CSSProperties {
+function soundwaveMaskStyle(heights: number[]): CSSProperties {
 	const mask = buildSoundwaveMask(heights);
 	return { ...SOUNDWAVE_MASK_STYLE, maskImage: mask, WebkitMaskImage: mask };
 }

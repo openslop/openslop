@@ -903,7 +903,7 @@ def element(c, i, kind, text, media, t0, seed):
 
 
 def peaks(kind, seed, n=120):
-    """Plausible normalized peaks for a kind of audio, smoothed and floored the way soundwave.ts does."""
+    """Plausible normalized peaks for a kind of audio, smoothed and floored the way decoded-bars.tsx does."""
     import math
     import random
 

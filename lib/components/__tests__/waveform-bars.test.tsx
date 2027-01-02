@@ -45,7 +45,7 @@ describe("Waveform bars", () => {
 		expect(bars()).toHaveLength(0);
 
 		await act(async () => decode.resolve([0.5, 1]));
-		await vi.waitFor(() => expect(bars()).toHaveLength(2));
+		await vi.waitFor(() => expect(bars()).toHaveLength(1));
 		expect(skeleton()).toBeNull();
 	});
 
@@ -57,7 +57,7 @@ describe("Waveform bars", () => {
 		act(() => mount().render(waveform("https://audio/a.mp3")));
 
 		expect(skeleton()).toBeNull();
-		expect(bars()).toHaveLength(2);
+		expect(bars()).toHaveLength(1);
 	});
 
 	it("leave the slider usable when the audio fails to decode", async () => {
@@ -84,7 +84,7 @@ describe("Waveform bars", () => {
 		loadPeaks.mockReturnValue(Promise.resolve([0.5, 1]));
 		await render("https://audio/a.mp3");
 
-		expect(bars()).toHaveLength(2);
+		expect(bars()).toHaveLength(1);
 	});
 
 	it("ask for a source that fails to load once, not in a loop", async () => {

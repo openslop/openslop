@@ -1,20 +1,12 @@
 "use client";
 
 import type { KeyboardEvent, MouseEvent } from "react";
-import dynamic from "next/dynamic";
-import { catchError } from "next/error";
-import { Skeleton } from "@/components/ui/skeleton";
 import { formatTime } from "@/lib/render/timestamps";
 import { clamp, cn } from "@/lib/utils";
 import { seekKeyStep, sliderKeyTarget } from "./slider-keys";
+import { WaveformBars } from "./waveform-bars";
 
-// Audio decodes in the browser only.
-const WaveformBars = dynamic(
-	() => import("./waveform-bars").then((module) => module.WaveformBars),
-	{ ssr: false, loading: () => <Skeleton className="absolute inset-0" /> },
-);
-
-const NoBarsOnFailedDecode = catchError(() => null);
+const SAMPLE_COUNT = 120;
 
 /** An audio track drawn as its waveform, and the slider that seeks it. Times in seconds. */
 export function Waveform({
@@ -60,9 +52,16 @@ export function Waveform({
 			onClick={seekable ? handleClick : undefined}
 			onKeyDown={seekable ? handleKeyDown : undefined}
 		>
-			<NoBarsOnFailedDecode key={src}>
-				<WaveformBars src={src} progress={progress} />
-			</NoBarsOnFailedDecode>
+			<WaveformBars
+				src={src}
+				sampleCount={SAMPLE_COUNT}
+				className="absolute inset-0 bg-muted-foreground"
+			>
+				<div
+					className="h-full bg-foreground"
+					style={{ width: `${progress * 100}%` }}
+				/>
+			</WaveformBars>
 		</div>
 	);
 }

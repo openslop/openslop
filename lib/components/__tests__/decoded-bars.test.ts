@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildSoundwaveMask, toBarHeights } from "../soundwave";
+import { buildSoundwaveMask, toBarHeights } from "../decoded-bars";
 
 const points = (mask: string) => {
 	const match = decodeURIComponent(mask).match(/points="([^"]+)"/);
