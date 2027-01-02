@@ -28,11 +28,14 @@ export function MentionEditable({
 			{menu.mention && (
 				<MentionMenu
 					mention={menu.mention}
+					filter={menu.filter}
 					groups={menu.groups}
 					activeIndex={menu.activeIndex}
+					createIndex={menu.createIndex}
 					listboxId={menu.listboxId}
+					onFilterChange={menu.changeFilter}
 					onHighlight={menu.highlight}
-					onSelect={menu.select}
+					onChoose={menu.choose}
 					onDismiss={menu.dismiss}
 				/>
 			)}

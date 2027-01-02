@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Editor, Transforms } from "slate";
+import { ASSET_KINDS } from "../assets";
 import { matchNames, mentionAt, mentionGroups } from "../name-refs";
 import { ZERO_WIDTH_SPACE } from "../constants";
 import type { ContentElement } from "../types";
@@ -114,16 +115,21 @@ describe("mentionGroups", () => {
 	};
 
 	it("keeps each kind's matches under it, counting on from the kinds before, leaving out kinds with none", () => {
-		expect(mentionGroups(names, "mi")).toEqual([
+		expect(mentionGroups(names, "mi", ASSET_KINDS)).toEqual([
 			{ kind: "character", names: ["Mia", "Mike"], start: 0 },
 			{ kind: "location", names: ["Mill"], start: 2 },
 		]);
 	});
 
 	it("lists every kind that has names for an empty query", () => {
-		expect(mentionGroups(names, "").map(({ kind }) => kind)).toEqual([
-			"character",
-			"location",
+		expect(
+			mentionGroups(names, "", ASSET_KINDS).map(({ kind }) => kind),
+		).toEqual(["character", "location"]);
+	});
+
+	it("matches within one kind alone, counting from its first name", () => {
+		expect(mentionGroups(names, "mi", ["location"])).toEqual([
+			{ kind: "location", names: ["Mill"], start: 0 },
 		]);
 	});
 });

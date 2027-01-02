@@ -18,7 +18,11 @@ import { ImageAssetEditDialog } from "./image-asset-edit-dialog";
 
 /** The one asset dialog open at a time, so two can never stack. */
 type AssetEdit =
-	| { dialog: "create"; preset: NewNamedAsset }
+	| {
+			dialog: "create";
+			preset: NewNamedAsset;
+			onCreate?: (name: string) => void;
+	  }
 	| { dialog: "character"; name: string }
 	| { dialog: "imageAsset"; name: string }
 	| { dialog: "artStyle" };
@@ -43,8 +47,8 @@ export function AssetEditProvider({ children }: { children: ReactNode }) {
 				ensureAsset(editor, type, name);
 				setEditing(DIALOG_OF[type](name));
 			},
-			openCreateNamedAsset: (preset = {}) =>
-				setEditing({ dialog: "create", preset }),
+			openCreateNamedAsset: (preset = {}, onCreate) =>
+				setEditing({ dialog: "create", preset, onCreate }),
 		}),
 		[editor],
 	);
@@ -57,6 +61,7 @@ export function AssetEditProvider({ children }: { children: ReactNode }) {
 					<NewNamedAssetDialog
 						preset={editing.preset}
 						onCreated={(kind, name) => {
+							editing.onCreate?.(name);
 							addNamedAsset(editor, kind, name);
 							editors.editAsset(imageAssetTypeOf(kind), name);
 						}}

@@ -10,7 +10,12 @@ import { findAsset } from "@/lib/canvas/assets";
 import { updateElementText } from "@/lib/canvas/editor-ops";
 import { getElementBodyText } from "@/lib/canvas/osml-serializer";
 import { useAsset } from "@/lib/canvas/use-assets";
-import { click, mountOnCanvas } from "@/app/components/canvas/__tests__/_mount";
+import {
+	click,
+	mountOnCanvas,
+	noHistory,
+} from "@/app/components/canvas/__tests__/_mount";
+import { GenerationQueueProvider } from "@/lib/generation/generation-queue-provider";
 import { AssetEditProvider } from "@/app/components/canvas/elements/named-asset/asset-edit-provider";
 import { DraftPrompt } from "../draft-prompt";
 
@@ -18,6 +23,11 @@ vi.hoisted(() => {
 	// happy-dom lacks getTargetRanges, which Slate needs to listen for beforeinput.
 	Object.assign(InputEvent.prototype, { getTargetRanges: () => [] });
 });
+
+vi.mock(
+	"@/app/components/canvas/elements/named-asset/character-edit-dialog",
+	() => ({ CharacterEditDialog: () => null }),
+);
 
 const DRAFT = "asset_media_image";
 
@@ -92,9 +102,11 @@ beforeEach(async () => {
 	canvas = mountOnCanvas([asset(DRAFT)]);
 	canvas.render(
 		<TooltipProvider>
-			<AssetEditProvider>
-				<Prompt />
-			</AssetEditProvider>
+			<GenerationQueueProvider initialState={{}} storage={noHistory}>
+				<AssetEditProvider>
+					<Prompt />
+				</AssetEditProvider>
+			</GenerationQueueProvider>
 		</TooltipProvider>,
 	);
 	await act(settle);
@@ -139,6 +151,17 @@ describe("DraftPrompt", () => {
 		expect(draftText()).toBe("abc");
 		expect(box()).toBe(typedInto);
 		expect(document.activeElement).toBe(typedInto);
+	});
+
+	it("names an asset created from its @ menu", async () => {
+		for (const key of "@Mia") await typeKey(key);
+
+		await click('[role="option"]');
+		await click('button[type="submit"]');
+		await settle();
+
+		expect(draftText()).toBe("{{Mia}}");
+		expect(box().textContent).toContain("Mia");
 	});
 
 	it("keeps what was typed when the script's last edit is undone", async () => {

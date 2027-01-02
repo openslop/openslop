@@ -1,7 +1,7 @@
 import type { IconComponent } from "@/components/ui/icon";
 import { ICON_SIZES } from "@/components/ui/icon-button";
 
-/** Says a surface has nothing to show yet, and what would put something there. */
+/** Says a surface has nothing to show yet, and optionally what would put something there. */
 export function EmptyState({
 	icon: Icon,
 	title,
@@ -9,7 +9,7 @@ export function EmptyState({
 }: {
 	icon: IconComponent;
 	title: string;
-	description: string;
+	description?: string;
 }) {
 	return (
 		<div
@@ -20,7 +20,9 @@ export function EmptyState({
 				<Icon size={ICON_SIZES.default} />
 			</span>
 			<p className="text-label font-medium text-foreground">{title}</p>
-			<p className="text-label text-muted-foreground">{description}</p>
+			{description && (
+				<p className="text-label text-muted-foreground">{description}</p>
+			)}
 		</div>
 	);
 }
